@@ -1865,6 +1865,18 @@ __all__ = [
     "PlatformWalletReleaseRetrieveResponseReleasesItemInstances",
     "PlatformWalletReleaseRetrieveResponseReleasesItemTemplates",
     "PlatformWalletReleaseRetrieveResult",
+    "PrintDesignsDownloadPreviewPdfBody",
+    "PrintDesignsDownloadPreviewPdfParams",
+    "PrintDesignsDownloadPreviewPdfParamsPalette",
+    "PrintDesignsListResponse",
+    "PrintDesignsListResponseDesignsItem",
+    "PrintDesignsListResponseDesignsItemOptionsItem",
+    "PrintDesignsListResult",
+    "PrintDesignsRetrieveResponse",
+    "PrintDesignsRetrieveResponseDefaultForItem",
+    "PrintDesignsRetrieveResponseOptionsItem",
+    "PrintDesignsRetrieveResponseSlotsItem",
+    "PrintDesignsRetrieveResult",
     "PrintJobsCreateBody",
     "PrintJobsCreateParams",
     "PrintJobsCreateResponse",
@@ -13632,6 +13644,77 @@ class PlatformWalletReleaseRetrieveResponseReleasesItemTemplates(_Model):
     awaitingReview: int
     none: int
 
+class PrintDesignsDownloadPreviewPdfParams(_Model):
+    design: str
+    size: _Literal["a4", "letter", "half", "cr80", "cr80p", "stub", "atb", "a6", "dl", "half-letter"] | str
+    faces: _Literal["both", "front"] | str | None = None
+    face: _Literal["all", "front", "back"] | str | None = None
+    options: _Dict[str, str] | None = None
+    palette: PrintDesignsDownloadPreviewPdfParamsPalette | None = None
+    mono: bool | None = None
+
+class PrintDesignsDownloadPreviewPdfParamsPalette(_Model):
+    bg: str
+    fg: str
+    accent: str
+
+class PrintDesignsListResponse(_Model):
+    designs: _List[PrintDesignsListResponseDesignsItem]
+    total: int
+
+class PrintDesignsListResponseDesignsItem(_Model):
+    id: str
+    aliases: _List[str]
+    name: str
+    signature: bool
+    kinds: _List[_Literal["admission", "membership", "permit", "coupon", "pickup", "journey", "booking", "stay", "badge", "credential"] | str]
+    blueprints: _List[str]
+    only: bool
+    needs: _List[_Literal["photo", "art", "logo", "seat", "schedule", "sessions", "days", "stops", "mrz", "stamps", "balance", "add"] | str]
+    sizes: _List[_Literal["a4", "letter", "half", "cr80", "cr80p", "stub", "atb", "a6", "dl", "half-letter"] | str]
+    offers: _List[str]
+    options: _List[PrintDesignsListResponseDesignsItemOptionsItem]
+    mono: _Literal["native", "derived", None] | str
+    rank: int
+
+class PrintDesignsListResponseDesignsItemOptionsItem(_Model):
+    id: str
+    values: _List[str]
+    default: str
+
+class PrintDesignsRetrieveResponse(_Model):
+    id: str
+    aliases: _List[str]
+    name: str
+    signature: bool
+    kinds: _List[_Literal["admission", "membership", "permit", "coupon", "pickup", "journey", "booking", "stay", "badge", "credential"] | str]
+    blueprints: _List[str]
+    only: bool
+    needs: _List[_Literal["photo", "art", "logo", "seat", "schedule", "sessions", "days", "stops", "mrz", "stamps", "balance", "add"] | str]
+    sizes: _List[_Literal["a4", "letter", "half", "cr80", "cr80p", "stub", "atb", "a6", "dl", "half-letter"] | str]
+    offers: _List[str]
+    options: _List[PrintDesignsRetrieveResponseOptionsItem]
+    mono: _Literal["native", "derived", None] | str
+    rank: int
+    defaultFor: _List[PrintDesignsRetrieveResponseDefaultForItem]
+    slots: _List[PrintDesignsRetrieveResponseSlotsItem]
+
+class PrintDesignsRetrieveResponseDefaultForItem(_Model):
+    kind: _Literal["admission", "membership", "permit", "coupon", "pickup", "journey", "booking", "stay", "badge", "credential"] | str
+    format: str
+
+class PrintDesignsRetrieveResponseOptionsItem(_Model):
+    id: str
+    values: _List[str]
+    default: str
+
+class PrintDesignsRetrieveResponseSlotsItem(_Model):
+    id: str
+    type: str
+    face: _Literal["front", "back", "solo"] | str
+    bind: _Dict[str, _Any] | None
+    editable: bool
+
 class PrintJobsCreateParams(_Model):
     ids: _List[str]
     orgId: str
@@ -19460,6 +19543,12 @@ PlatformWalletReleaseEnableReadyBody = PlatformWalletReleaseEnableReadyParams
 PlatformWalletReleaseEnableReadyResult = PlatformWalletReleaseEnableReadyResponse
 
 PlatformWalletReleaseRetrieveResult = PlatformWalletReleaseRetrieveResponse
+
+PrintDesignsDownloadPreviewPdfBody = PrintDesignsDownloadPreviewPdfParams
+
+PrintDesignsListResult = PrintDesignsListResponse
+
+PrintDesignsRetrieveResult = PrintDesignsRetrieveResponse
 
 PrintJobsCreateBody = PrintJobsCreateParams
 

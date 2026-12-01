@@ -5184,6 +5184,7 @@
         409
       ],
       "modules": [
+        "print-designs",
         "prints"
       ]
     },
@@ -5224,6 +5225,33 @@
       ]
     },
     {
+      "code": "PRINT_DESIGN_FACE",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "print-designs"
+      ]
+    },
+    {
+      "code": "PRINT_DESIGN_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "print-designs"
+      ]
+    },
+    {
+      "code": "PRINT_DESIGN_SIZE",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "print-designs"
+      ]
+    },
+    {
       "code": "PRINT_JOB_NOT_FOUND",
       "statuses": [
         404
@@ -5248,6 +5276,15 @@
       ],
       "modules": [
         "prints"
+      ]
+    },
+    {
+      "code": "PRINT_QUERY",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "print-designs"
       ]
     },
     {
@@ -7608,6 +7645,7 @@
         "connections",
         "join",
         "passes",
+        "print-designs",
         "scan",
         "templates"
       ]

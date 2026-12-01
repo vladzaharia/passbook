@@ -25,6 +25,7 @@ import {
   updateInput,
 } from '@/shared/designer-ops/apply-more.ts';
 import { setPaper } from '@/shared/designer-ops/apply-paper.ts';
+import { setPaperBack, setPaperSlot } from '@/shared/designer-ops/apply-paper-extras.ts';
 import {
   addGenericLayout,
   setDictProp,
@@ -124,6 +125,10 @@ export function applyOp(doc: DesignDoc, o: Op): DesignDoc {
       return setList(doc, o.key, o.items);
     case 'paper':
       return setPaper(doc, o.patch);
+    case 'paper-slot':
+      return setPaperSlot(doc, o.slot, o.edit);
+    case 'paper-back':
+      return setPaperBack(doc, o.blocks);
     case 'image':
       return setSlotImage(doc, o.slot, o.asset);
     case 'brand':

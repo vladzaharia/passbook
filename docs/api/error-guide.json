@@ -4636,5 +4636,35 @@
     "when": "The developer plan is for developer organizations only, and they take no other plan.",
     "fix": "Choose a plan for this organization type.",
     "retryable": false
+  },
+  "PRINT_DESIGN_FACE": {
+    "title": "Print has no back",
+    "when": "You asked for the back of a paper size, or of a card printed front only.",
+    "fix": "Ask for face front or all, or use a card size with faces both.",
+    "retryable": false
+  },
+  "PRINT_DESIGN_NOT_FOUND": {
+    "title": "Print design not found",
+    "when": "No print design has that id or retired alias.",
+    "fix": "List designs with GET /api/v1/orgs/{orgId}/print-designs, then use an id from that list.",
+    "retryable": false
+  },
+  "PRINT_DESIGN_SIZE": {
+    "title": "Design has no frame at this size",
+    "when": "The design draws nothing at the size you asked for.",
+    "fix": "Read the design's sizes from GET /api/v1/orgs/{orgId}/print-designs/{id}, then pick one of them.",
+    "retryable": false
+  },
+  "PRINT_QUERY": {
+    "title": "Kind and size missing",
+    "when": "The list names no template, and leaves out the kind or the size.",
+    "fix": "Pass templateId, or pass both kind and size.",
+    "retryable": false
+  },
+  "AI_PASS_FORBIDDEN": {
+    "title": "Passes not allowed",
+    "when": "The member who started the run cannot change passes in this organization.",
+    "fix": "Ask an organization admin for the passes operate role, or run it as a member who has it.",
+    "retryable": false
   }
 }

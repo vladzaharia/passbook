@@ -2964,6 +2964,29 @@ func (r *PrintDesignsResource) DownloadCalibrationPDF(ctx context.Context, orgId
 	return r.c.download(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(orgId) + "/print-designs/calibration.pdf", query: queryValues(query)}, opts)
 }
 
+// DownloadPreviewPDF A sample print of a design as a PDF `POST /api/v1/orgs/{orgId}/print-designs/preview`
+func (r *PrintDesignsResource) DownloadPreviewPDF(ctx context.Context, orgId string, body *PrintDesignsDownloadPreviewPdfBody, opts ...RequestOption) error {
+	return r.c.do(ctx, call{method: "POST", path: "/api/v1/orgs/" + pathEscape(orgId) + "/print-designs/preview", body: body}, nil, opts)
+}
+
+// List List the print designs that fit a template, best first `GET /api/v1/orgs/{orgId}/print-designs`
+func (r *PrintDesignsResource) List(ctx context.Context, orgId string, query *PrintDesignsListQuery, opts ...RequestOption) (*PrintDesignsListResult, error) {
+	var out PrintDesignsListResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(orgId) + "/print-designs", query: queryValues(query)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Retrieve One print design, with its slots at a size `GET /api/v1/orgs/{orgId}/print-designs/{id}`
+func (r *PrintDesignsResource) Retrieve(ctx context.Context, orgId string, id string, query *PrintDesignsRetrieveQuery, opts ...RequestOption) (*PrintDesignsRetrieveResult, error) {
+	var out PrintDesignsRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(orgId) + "/print-designs/" + pathEscape(id), query: queryValues(query)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type WalletHealthResource struct {
 	c *core
 }

@@ -12,7 +12,10 @@ export const pdfKey = (
   audience: 'holder' | 'staff' = 'staff',
   face: PrintFace = 'all',
   turn: PrintTurn = 0,
-): string => `${printPrefix(orgId, passId, printId)}${audience}.${face}.${turn}.pdf`;
+  /** A spec design's id and version: another design or version is another object. */
+  design?: { id: string; version: string },
+): string =>
+  `${printPrefix(orgId, passId, printId)}${audience}.${face}.${turn}${design ? `.${design.id}-${design.version}` : ''}.pdf`;
 /** A bulk job's outputs share a prefix: the PDF and its status. */
 export const bulkPrefix = (orgId: string, jobId: string): string =>
   `prints/${orgId}/bulk/${jobId}/`;
