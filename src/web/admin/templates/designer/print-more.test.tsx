@@ -53,6 +53,17 @@ describe('print basics', () => {
     await user.tab();
     expect(onEdit).toHaveBeenLastCalledWith({ fields: ['seat', 'row'] });
   });
+
+  it('writes terms and bring on Enter, and on unmount', async () => {
+    const user = userEvent.setup();
+    const onEdit = vi.fn();
+    const { unmount } = render(<PrintTexts saved={saved({})} onEdit={onEdit} />);
+    await user.type(screen.getByRole('textbox', { name: 'Terms' }), 'No refunds{Enter}');
+    expect(onEdit).toHaveBeenLastCalledWith({ terms: 'No refunds' });
+    await user.type(screen.getByRole('textbox', { name: 'Bring' }), 'ID; ticket');
+    unmount();
+    expect(onEdit).toHaveBeenLastCalledWith({ bring: 'ID\nticket' });
+  });
 });
 
 describe('holder sheet', () => {

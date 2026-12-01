@@ -22,6 +22,7 @@ import {
   Select,
   SwitchRow,
 } from '../../../ui/index.ts';
+import { useCommit } from './print-commit.ts';
 
 const BARCODES = [
   { value: 'qr', label: 'QR' },
@@ -112,43 +113,54 @@ const list = (v: string, sep: string) =>
     .map((s) => s.trim())
     .filter(Boolean);
 
+function TextField({
+  label,
+  value,
+  placeholder,
+  onCommit,
+}: {
+  label: string;
+  value: string;
+  placeholder?: string;
+  onCommit: (value: string) => void;
+}) {
+  const { props, nonce } = useCommit((v) => {
+    onCommit(v);
+    return undefined;
+  });
+  return (
+    <FormField label={label}>
+      {(c) => (
+        <Input
+          {...c}
+          {...props}
+          placeholder={placeholder}
+          key={`${value}:${nonce}`}
+          defaultValue={value}
+        />
+      )}
+    </FormField>
+  );
+}
+
 /** Template fields, terms and what to bring: the printed text the layout fills. */
 export function PrintTexts({ saved, onEdit }: Pick<Props, 'saved' | 'onEdit'>) {
   const terms = typeof saved.terms === 'string' ? saved.terms : '';
   const bring = typeof saved.bring === 'string' ? saved.bring.split('\n').join('; ') : '';
   return (
     <div className="flex flex-col gap-3">
-      <FormField label={STOCK.fields}>
-        {(c) => (
-          <Input
-            {...c}
-            placeholder={STOCK.fieldsHint}
-            key={saved.fields.join(',')}
-            defaultValue={saved.fields.join(', ')}
-            onBlur={(e) => onEdit({ fields: list(e.target.value, ',') })}
-          />
-        )}
-      </FormField>
-      <FormField label={STOCK.terms}>
-        {(c) => (
-          <Input
-            {...c}
-            key={terms}
-            defaultValue={terms}
-            onBlur={(e) => onEdit({ terms: e.target.value })}
-          />
-        )}
-      </FormField>
-      <FormField label={PRINT_COPY.bringLabel}>
-        {(c) => (
-          <Input
-            {...c}
-            key={bring}
-            defaultValue={bring}
-            onBlur={(e) => onEdit({ bring: list(e.target.value, ';').join('\n') })}
-          />
-        )}
-      </FormField>
+      <TextField
+        label={STOCK.fields}
+        placeholder={STOCK.fieldsHint}
+        value={saved.fields.join(', ')}
+        onCommit={(v) => onEdit({ fields: list(v, ',') })}
+      />
+      <TextField label={STOCK.terms} value={terms} onCommit={(v) => onEdit({ terms: v })} />
+      <TextField
+        label={PRINT_COPY.bringLabel}
+        value={bring}
+        onCommit={(v) => onEdit({ bring: list(v, ';').join('\n') })}
+      />
     </div>
   );
 }
