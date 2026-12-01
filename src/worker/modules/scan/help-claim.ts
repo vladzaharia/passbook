@@ -1,5 +1,6 @@
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
 import type { ScanHelpRequest } from '../../../shared/contracts/scan-help.ts';
+import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { scopeSessionId } from './actor.ts';
@@ -25,7 +26,7 @@ export interface Responder {
  */
 export function responderOf(actor: ScanActor): Responder {
   const device = actor.scanner;
-  if (actor.apiKeyId || !device || device.deviceRole !== 'scan')
+  if (actor.apiKeyId || !device || !isStaffDeviceRole(device.deviceRole))
     throw helpError('HELP_RESPONDER_DEVICE', 'Only a staff device can answer.');
   if (actor.principal === 'admin') {
     // An admin who joined this device (never a web session: it has no device) answers as themselves.

@@ -1,10 +1,11 @@
 import type { ScanLiveRow } from '../../../shared/contracts/scan-setups.ts';
 import { audienceOf } from '../../../shared/scan-defaults.ts';
+import { isMonitorRole } from '../../../shared/scan-roles.ts';
 import type { LiveRecipient } from './live-auth.ts';
 
 /** The device's own effective settings decide; a session's value is never read here. */
 export const isPublicMonitor = (recipient: LiveRecipient) =>
-  recipient.actor.scanner?.deviceRole === 'monitor' &&
+  isMonitorRole(recipient.actor.scanner?.deviceRole) &&
   audienceOf(recipient.actor.settings) === 'public';
 
 /**

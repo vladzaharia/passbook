@@ -1,3 +1,4 @@
+import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import type { SqlValue } from '../../platform/db.ts';
 import type { ScanActor } from './actor.ts';
 import type { HistoryRaw, HistoryRow } from './history-row.ts';
@@ -52,7 +53,7 @@ export function historyPassScopePredicate(
 
 /** Only a signed-in scanning device or a console actor reads history; a screen has none. */
 export function historyReadable(actor: ScanActor): boolean {
-  return actor.role !== null && (!actor.scanner || actor.scanner.deviceRole === 'scan');
+  return actor.role !== null && (!actor.scanner || isStaffDeviceRole(actor.scanner.deviceRole));
 }
 
 /**
