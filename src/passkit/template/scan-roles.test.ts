@@ -61,5 +61,8 @@ describe('scan.roles', () => {
     const noGuest = { ...ACCESS, plans: [ACCESS.plans[1]] };
     expect(codes({ access: noGuest, roles: { guestCode: 'code' } })).toEqual(['SCAN_ROLES']);
     expect(codes({ roles: { hostEmail: 'host' } })).toEqual([]);
+    expect(
+      codes({ access: ACCESS, roles: { guestCode: 'code' }, lookup: { input: 'code' } }),
+    ).toEqual(['SCAN_ROLES']);
   });
 });

@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import type { TemplateManifest } from '../../types.ts';
+import { secretInputs } from './scope.ts';
 import {
   HIDDEN_STOP_LABEL,
   hasContactShape,
@@ -80,4 +82,13 @@ describe('hasContactShape', () => {
 
 it('names a generic label for a hidden stop flag', () => {
   expect(HIDDEN_STOP_LABEL).toBe('Check required');
+});
+
+it('treats the kiosk role inputs as secrets', () => {
+  const manifest = {
+    inputs: { type: 'object', properties: { code: { type: 'string' }, host: { type: 'string' } } },
+    bindings: [],
+    scan: { roles: { guestCode: 'code', hostEmail: 'host' } },
+  } as unknown as TemplateManifest;
+  expect([...secretInputs(manifest)].sort()).toEqual(['code', 'host']);
 });

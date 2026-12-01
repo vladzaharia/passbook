@@ -32,6 +32,8 @@ export function rolesIssues(manifest: TemplateManifest, roles: unknown, error: R
         'The guest code input is written at issue, so it cannot be required.',
         path,
       );
+    if (manifest.scan?.lookup?.input === name)
+      error('SCAN_ROLES', 'The guest code input cannot be the lookup input.', path);
     const guest = manifest.scan?.access?.plans.some((p) => p.kind === 'guest');
     if (!guest) error('SCAN_ROLES', 'A guest code needs an access plan of kind guest.', path);
   }
