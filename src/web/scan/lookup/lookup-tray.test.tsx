@@ -120,14 +120,36 @@ describe('typed pass code', () => {
     expect(onCode).not.toHaveBeenCalled();
   });
 
-  it('shows a code in groups of four but keeps the typed text', async () => {
+  it('shows a code upper case on two rows of four groups but keeps the typed text', async () => {
     const { resolve } = setup();
     const lower = GOOD.toLowerCase();
     fireEvent.change(field(), { target: { value: lower } });
-    expect((field() as HTMLInputElement).value).toBe(lower.match(/.{4}/g)?.join(' '));
+    const up = GOOD.match(/.{4}/g) ?? [];
+    expect((field() as HTMLTextAreaElement).value).toBe(
+      `${up.slice(0, 4).join(' ')}\n${up.slice(4).join(' ')}`,
+    );
     fireEvent.submit(field().closest('form') as HTMLFormElement);
     await waitFor(() => expect(resolve).toHaveBeenCalled());
     expect(resolve.mock.calls[0]?.[0].input).toMatchObject({ code: GOOD });
+  });
+
+  it('keeps the caret on edits inside a grouped code and Backspace at a gap deletes the character before it', () => {
+    setup();
+    const el = field() as HTMLTextAreaElement;
+    fireEvent.change(el, { target: { value: GOOD } });
+    const edit = (value: string, caret: number, inputType: string) => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set?.call(el, value);
+      el.setSelectionRange(caret, caret);
+      fireEvent(el, new InputEvent('input', { bubbles: true, inputType }));
+    };
+    // Backspace right after the first gap removes the space; the character before it goes instead.
+    edit(el.value.replace('H6K3 ', 'H6K3'), 4, 'deleteContentBackward');
+    expect(el.value.startsWith('H6K4 V5JW')).toBe(true);
+    expect(el.selectionStart).toBe(3);
+    // Typing mid-field leaves the caret after the new character.
+    edit(`${el.value.slice(0, 2)}C${el.value.slice(2)}`, 3, 'insertText');
+    expect(el.value.startsWith('H6CK 4V5J')).toBe(true);
+    expect(el.selectionStart).toBe(3);
   });
 
   it('searches a name made of code letters as typed', async () => {

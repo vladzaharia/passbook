@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEMO_PRINT_CODE as GOOD } from '../../../shared/print-code.ts';
-import { caretAt, shownCode, typedCode, ungroup } from './typed-code.ts';
+import { caretAt, rowedCode, shownCode, typedCode, ungroup } from './typed-code.ts';
 
 const groups = (s: string) => s.match(/.{4}/g)?.join(' ') ?? '';
 const typo = `${GOOD.slice(0, 31)}${GOOD.endsWith('2') ? '3' : '2'}`;
@@ -43,7 +43,7 @@ describe('typedCode', () => {
 describe('shownCode', () => {
   it('groups a code in progress and leaves other text alone', () => {
     expect(shownCode(GOOD)).toBe(groups(GOOD));
-    expect(shownCode('h6k34v5jw')).toBe('h6k3 4v5j w');
+    expect(shownCode('h6k34v5jw')).toBe('H6K3 4V5J W');
     for (const raw of ['Chung Hung', 'CHFHJKMPR', 'h6k34v5j', `${GOOD}2`, 'a@b.co'])
       expect(shownCode(raw)).toBe(raw);
   });
@@ -53,5 +53,20 @@ describe('shownCode', () => {
     expect(caretAt('H6K3 4V5J W', 4)).toBe(4);
     expect(caretAt('H6K3 4V5J W', 5)).toBe(6);
     expect(caretAt('H6K3 4V5J W', 99)).toBe(11);
+  });
+
+  it('breaks a code into two rows of four groups', () => {
+    expect(rowedCode(shownCode(GOOD))).toBe(
+      `${groups(GOOD.slice(0, 16))}\n${groups(GOOD.slice(16))}`,
+    );
+    expect(rowedCode('H6K3 4V5J W')).toBe('H6K3 4V5J W');
+    expect(rowedCode('Chung Hung Hung Hung Hung')).toBe('Chung Hung Hung Hung Hung');
+  });
+
+  it('counts the row break as a gap for the caret', () => {
+    const rowed = rowedCode(shownCode(GOOD));
+    expect(caretAt(rowed, 16)).toBe(16 + 3);
+    expect(caretAt(rowed, 17)).toBe(16 + 3 + 1 + 1);
+    expect(ungroup(rowed)).toBe(GOOD);
   });
 });

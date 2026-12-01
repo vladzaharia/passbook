@@ -2,12 +2,13 @@ import { Hash, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { SCAN_TRAY_COPY as COPY } from '../../../shared/copy/scan-tray.ts';
-import { ScanTextField } from '../input/wedge-field.tsx';
+import { ScanTextArea } from '../input/wedge-field.tsx';
 import { Keypad } from '../ui/keypad.tsx';
 import { Tray } from '../ui/tray.tsx';
 import { LookupConfirm } from './lookup-confirm.tsx';
 import type { LookupPanelProps } from './lookup-panel.tsx';
 import { LookupResults } from './lookup-results.tsx';
+import { rowedCode } from './typed-code.ts';
 import { useCodeField } from './use-code-field.ts';
 import { useLookup } from './use-lookup.ts';
 import './lookup.css';
@@ -32,8 +33,8 @@ export function LookupTray({
   const lookup = useLookup(api, open, allowPeople, onCode, onPass, onCheckIn, onGo);
   const { q, picked, busy, seconds, error, result } = lookup;
   const [letters, setLetters] = useState(false);
-  const field = useRef<HTMLInputElement>(null);
-  const onField = useCodeField(lookup, field);
+  const field = useRef<HTMLTextAreaElement>(null);
+  const onField = useCodeField(lookup, field, true);
   const editing = Boolean(q || picked);
   // Matches, or a line about them, list above the keys: the tray is as tall as its content.
   const grows = allowPeople
@@ -95,13 +96,19 @@ export function LookupTray({
           >
             <p className="scan-code-cap">{COPY.codeLabel}</p>
             <div className="scan-code-row">
-              <ScanTextField
+              <ScanTextArea
                 ref={field}
                 data-autofocus
                 data-scan-code
                 aria-label={allowPeople ? COPY.field : COPY.fieldCode}
                 className="scan-code-field"
-                value={lookup.shown}
+                value={rowedCode(lookup.shown)}
+                rows={2}
+                onKeyDown={(e) => {
+                  if (e.key !== 'Enter') return;
+                  e.preventDefault();
+                  lookup.submit();
+                }}
                 onChange={onField}
                 onValueRestore={lookup.change}
                 inputMode={letters ? 'text' : 'none'}

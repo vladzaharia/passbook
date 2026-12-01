@@ -29,10 +29,18 @@ function entering(raw: string): string | null {
   return CODE_CHARS.test(u) && /[0-9]/.test(u) && /[A-Z]/.test(u) ? s : null;
 }
 
-/** What the field shows: a code in progress in groups of four, anything else as typed. The kept text is never changed. */
+/** What the field shows: a code in progress in upper-case groups of four, anything else as typed. The kept text is never changed. */
 export function shownCode(raw: string): string {
   const s = entering(raw);
-  return s ? groupPrintCode(s) : raw;
+  return s ? groupPrintCode(s.toUpperCase()) : raw;
+}
+
+/** A grouped code on two rows of four groups, like the card's 4 x 2 block; anything else unchanged. */
+export function rowedCode(shown: string): string {
+  const groups = shown.split(' ');
+  return groups.length > 4 && groups.every((g) => g.length <= 4)
+    ? `${groups.slice(0, 4).join(' ')}\n${groups.slice(4).join(' ')}`
+    : shown;
 }
 
 /** The text of a field the display grouped, after an edit: the separators the display added are dropped. */
@@ -45,7 +53,7 @@ export function caretAt(shown: string, count: number): number {
   let seen = 0;
   for (let i = 0; i < shown.length; i++) {
     if (seen === count) return i;
-    if (shown.charAt(i) !== ' ') seen++;
+    if (shown.charAt(i) !== ' ' && shown.charAt(i) !== '\n') seen++;
   }
   return shown.length;
 }
