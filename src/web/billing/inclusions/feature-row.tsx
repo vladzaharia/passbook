@@ -30,6 +30,7 @@ export function FeatureRow({
   return (
     <ListRow
       rowId={item.key}
+      className="first:pt-3 last:pb-3"
       leading={icon ? <RowIcon icon={icon} /> : undefined}
       title={<span className={cn(off && 'text-fg-muted')}>{labelOf(item.key)}</span>}
       pills={

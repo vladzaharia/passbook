@@ -135,4 +135,26 @@ describe('planTicketModel', () => {
       ['passes_issued', 1450, 2000],
     ]);
   });
+
+  it('Stub (trial) at $0 shows its price; an unpriced or drifted subscription shows none', () => {
+    const stub = (priceMinor: number | null, planId = 'trial') =>
+      planFixture({
+        preset: 'trial',
+        label: 'Stub',
+        subscription: {
+          planId,
+          interval: 'month',
+          catalogVersion: 1,
+          startsOn: '2026-09-01',
+          priceMinor,
+          meters: { live_passes: { kind: 'hard', included: 100 } },
+        },
+      });
+    expect(planTicketModel(stub(0), usage({ live_passes: 40 })).price).toEqual({
+      amount: '$0',
+      per: 'a month',
+    });
+    expect(planTicketModel(stub(null), usage({ live_passes: 40 })).price).toBeNull();
+    expect(planTicketModel(stub(0, 'standard'), usage({ live_passes: 40 })).price).toBeNull();
+  });
 });

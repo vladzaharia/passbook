@@ -58,6 +58,26 @@ describe('ChangedCard', () => {
     expect(r.querySelector('[data-row-icon="api-keys"]')).not.toBeNull();
   });
 
+  it('words flag and level values through formatValue, never raw', () => {
+    render(
+      <ChangedCard
+        rows={[
+          { ...row, key: 'wallet.google', planValue: 0, value: 1 },
+          { ...row, key: 'api.rateTier', planValue: 't60', value: 't600' },
+          { ...row, key: 'members', planValue: 5, value: null },
+        ]}
+        {...props}
+      />,
+    );
+    const change = (key: string) => {
+      const from = document.querySelector(`[data-row-id="${key}"] s`);
+      return [from?.textContent, from?.parentElement?.lastElementChild?.textContent];
+    };
+    expect(change('wallet.google')).toEqual(['Off', 'On']);
+    expect(change('api.rateTier')).toEqual(['60 a minute', '600 a minute']);
+    expect(change('members')).toEqual(['5', 'No limit']);
+  });
+
   it('says No end date and warns when an end is within three days', () => {
     render(
       <ChangedCard

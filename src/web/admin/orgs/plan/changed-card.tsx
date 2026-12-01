@@ -64,7 +64,7 @@ function OverrideRow({
   return (
     <ListRow
       rowId={row.key}
-      className={cn(row.expired && 'opacity-70')}
+      className={cn('first:pt-3 last:pb-3', row.expired && 'opacity-70')}
       leading={iconOf(row.key)}
       title={label}
       pills={
@@ -108,6 +108,7 @@ function OtherRow({ row, timeZone }: { row: Exclude<ChangedRow, Override>; timeZ
   if (row.kind === 'hold') {
     return (
       <ListRow
+        className="first:pt-3 last:pb-3"
         title={CHANNEL_LABEL[row.channel]}
         pills={<Badge tone="warning">{kindLabel('hold')}</Badge>}
         meta={[row.reason, row.at ? formatDateTimeIn(row.at, timeZone) : null]
@@ -121,6 +122,7 @@ function OtherRow({ row, timeZone }: { row: Exclude<ChangedRow, Override>; timeZ
   return (
     <ListRow
       rowId={row.key}
+      className="first:pt-3 last:pb-3"
       leading={iconOf(row.key)}
       title={row.key ? labelOf(row.key) : row.label}
       pills={<Badge>{kindLabel(row.kind)}</Badge>}
@@ -158,7 +160,7 @@ export function ChangedCard({
   const [picked, setSource] = useState('all');
   const [all, setAll] = useState(false);
   const count = rows.filter((r) => !(r.kind === 'override' && r.expired)).length;
-  const kinds = [...new Set(rows.map(sourceOf))];
+  const kinds: string[] = [...new Set(rows.map(sourceOf))];
   const source = rows.length > VISIBLE && kinds.includes(picked) ? picked : 'all';
   const shown = source === 'all' ? rows : rows.filter((r) => sourceOf(r) === source);
   const list = all ? shown : shown.slice(0, VISIBLE);

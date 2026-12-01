@@ -1,7 +1,8 @@
 import type { OrgPlanDto } from '@/shared/contracts/org-plan.ts';
 import type { Usage } from '@/shared/contracts/usage.ts';
 import { PLAN_SLEEVE_COPY as COPY } from '@/shared/copy/plan-sleeve.ts';
-import { formatCalendarDate } from '@/web/lib/format.ts';
+import { CALENDAR_ZONE } from '@/shared/time-zone.ts';
+import { formatDayIn } from '@/web/lib/format.ts';
 import { planTicketModel } from './plan-ticket-model.ts';
 import { PunchMeter } from './punch-meter.tsx';
 import { Ticket } from './ticket.tsx';
@@ -12,6 +13,12 @@ export interface PlanTicketProps {
   plan: OrgPlanDto | undefined;
   /** Undefined while usage loads; null when it cannot be read. */
   usage: Usage | null | undefined;
+}
+
+/** "Sep 1, 2026" from the subscription's start day, a plain calendar date in the org zone. */
+function sinceDay(key: string): string {
+  const [y = 0, m = 1, d = 1] = key.split('-').map(Number);
+  return formatDayIn(Date.UTC(y, m - 1, d), CALENDAR_ZONE);
 }
 
 /** The plan as a ticket: name, price, the billed meters as punches. It has no actions. */
@@ -27,7 +34,7 @@ export function PlanTicket({ plan, usage }: PlanTicketProps) {
       price={m.price ?? undefined}
       stub={
         m.since ? (
-          <TicketStub rows={[{ label: COPY.since, value: formatCalendarDate(m.since) }]} />
+          <TicketStub rows={[{ label: COPY.since, value: sinceDay(m.since) }]} />
         ) : undefined
       }
     >

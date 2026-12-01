@@ -73,7 +73,7 @@ test('Overview carries no plan card, and Plan leads with the ticket', async ({ p
   const sleeve = page.getByRole('region', { name: 'Current plan' });
   await expect(sleeve.getByText('Season Pass')).toBeVisible();
   await expect(sleeve.getByText('Live passes')).toBeVisible();
-  await expect(page.getByRole('region', { name: 'What is included' })).toBeVisible();
+  await expect(page.getByRole('region', { name: "What's included" })).toBeVisible();
   await expect(page.getByText('Apple', { exact: true }).first()).toBeVisible();
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

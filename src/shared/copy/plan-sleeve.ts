@@ -25,7 +25,7 @@ export const PLAN_SLEEVE_COPY = {
   plan: 'Current plan',
   usage: 'Usage',
   limits: 'Limits',
-  included: 'What is included',
+  included: "What's included",
   price: 'Price',
   since: 'Since',
   soFar: 'so far',

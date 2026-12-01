@@ -80,7 +80,7 @@ describe('plan page', () => {
 
   it('lists what is included, grouped, without platform-off channels', async () => {
     await open(planFixture());
-    const included = within(await screen.findByRole('region', { name: 'What is included' }));
+    const included = within(await screen.findByRole('region', { name: "What's included" }));
     expect(await included.findByText('NFC tags')).toBeVisible();
   });
 
