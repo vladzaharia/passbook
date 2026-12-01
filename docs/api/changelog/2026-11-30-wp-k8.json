@@ -7,7 +7,7 @@
       "operationId": "scanners.getKioskPresets",
       "op": "GET /api/v1/kiosk-presets",
       "change": "new operation",
-      "note": ""
+      "note": "Lists the nine starting kiosk settings the wizard offers."
     },
     {
       "key": "GET /api/v1/scanning-sessions/{id}/devices/{deviceId}/kiosk-status new operation",
@@ -15,7 +15,7 @@
       "operationId": "scanners.getScanningSessionsByIdDevicesByDeviceIdKioskStatus",
       "op": "GET /api/v1/scanning-sessions/{id}/devices/{deviceId}/kiosk-status",
       "change": "new operation",
-      "note": ""
+      "note": "Shows a kiosk's live screen, battery, reader and today's counts by path."
     },
     {
       "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} body.kiosk: optional input field added",
@@ -23,7 +23,7 @@
       "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
       "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
       "change": "body.kiosk: optional input field added",
-      "note": ""
+      "note": "A kiosk's settings can be changed with `kiosk`."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/devices body.deviceRole: enum value \"kiosk\" added",
@@ -31,7 +31,7 @@
       "operationId": "scanners.postScanningSessionsByIdDevices",
       "op": "POST /api/v1/scanning-sessions/{id}/devices",
       "change": "body.deviceRole: enum value \"kiosk\" added",
-      "note": ""
+      "note": "A session device can have the role `kiosk`."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/devices body.kiosk: optional input field added",
@@ -39,7 +39,7 @@
       "operationId": "scanners.postScanningSessionsByIdDevices",
       "op": "POST /api/v1/scanning-sessions/{id}/devices",
       "change": "body.kiosk: optional input field added",
-      "note": ""
+      "note": "`kiosk` carries the kiosk settings when the role is kiosk."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/pause new operation",
@@ -47,7 +47,7 @@
       "operationId": "scanners.postScanningSessionsByIdDevicesByDeviceIdPause",
       "op": "POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/pause",
       "change": "new operation",
-      "note": ""
+      "note": "Pauses a kiosk until it is resumed."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/reload new operation",
@@ -55,7 +55,7 @@
       "operationId": "scanners.postScanningSessionsByIdDevicesByDeviceIdReload",
       "op": "POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/reload",
       "change": "new operation",
-      "note": ""
+      "note": "Tells a kiosk to reload its page."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/resume new operation",
@@ -63,7 +63,7 @@
       "operationId": "scanners.postScanningSessionsByIdDevicesByDeviceIdResume",
       "op": "POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/resume",
       "change": "new operation",
-      "note": ""
+      "note": "Resumes a paused kiosk."
     }
   ]
 }
