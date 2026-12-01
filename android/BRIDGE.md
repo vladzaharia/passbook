@@ -189,12 +189,24 @@ A read used to hold the native gate until its verdict, so a second read during r
 | Web → app | `{version:n, op:'scanAck', id:string}` |
 
 - Both sides advertise, and acks happen only when both do. The app lists `features:['scanAck']` as a top-level field of every `ready` and `capabilities` event, beside `capabilities`, never inside the snapshot (the web validates the snapshot strictly). The web sends `scanAck` only after the app advertised it, so an older app never sees the op. An older web ignores the extra event field and keeps the snapshot.
-- `features` is an optional array of names (at most 8, each at most 32 characters). Each side ignores names it does not know, so this is not a version bump: the wire stays v2 and a v1 or older app sees an extra `hello` field it ignores.
+- `features` is an optional array of names (at most 16, each at most 32 characters). Each side ignores names it does not know, so this is not a version bump: the wire stays v2 and a v1 or older app sees an extra `hello` field it ignores.
 - On every valid `scan` event, when the app advertised `scanAck`, the web posts `scanAck {id}` at once, before any verdict, then sends `result` as before. It sends the ack with the negotiated version.
 - If the web advertised `scanAck`, the app's gate holds only until the ack, at most 2 s. After that the gate is free and the app shows "Verifier did not respond. Scan again." (no `timeout` event). The verdict is matched to its `id` later without blocking further reads. A read that arrives while the gate waits for an ack shows "Finish the current scan first."
 - If the web did not advertise it, the app keeps the old behaviour: one read holds the gate until its `result` or 15 s.
 - The web owns a read that arrives during review or while a result shows: the loop holds it (review), queues it (checking, result) or answers with a chip, and says so on screen. A read the page cannot take (not started, blocked) shows a notice and gets `result` `error`.
 - An app that does not advertise `scanAck` gets today's behaviour: no ack, gate held until the verdict.
+
+## Shell features (additive, still v2)
+
+Features are `nativeSignIn`, `shell`, `insets`, `crashReports` and `lockTask`. Each side sends a feature's messages only when both listed it. Shapes are in `src/shared/contracts/native-shell.ts`. The shell appends `PassBookStaff/<version> (<ios|android>)` to the WebView user agent. New state travels in events, never in the capability snapshot.
+
+| Feature | Message |
+|---------|---------|
+| `nativeSignIn` | Web to app `{op:'signIn', id, next, stepUp?:true, prompt?:'login'}`; app to web `{event:'signInEnded', id, outcome:'cancelled'|'failed'|'unavailable', code?:'NO_BROWSER'|'STATE_MISMATCH'|'LINK_UNVERIFIED'}`. Success navigates instead of sending an event. `next` is an in-app path. |
+| `shell` | Web to app `{op:'openSettings', id, target:'app'|'shell'|'camera'|'bluetooth'|'nfc'}` (`shell` is the native reader settings) and `{op:'openWindow', id, kind:'admin'|'customer', path}`; app to web `{event:'shellResult', id, ok, code?}`. |
+| `insets` | App to web `{event:'insets', top, right, bottom, left, ime}` in CSS px, after `ready` and on change. Android only; without it the shell resizes the WebView for the keyboard. |
+| `crashReports` | App to web `{event:'crashReports', reports:[{id, kind:'crash'|'hang'|'webContent'|'anr'|'oom'|'native', at, appVersion, os, detail}]}` after `ready`, at most 20, `detail` at most 200 characters, codes only. Web to app `{op:'crashReportsAck', ids}` once `POST /scan/device/diagnostics` succeeded; the app drops acknowledged reports. |
+| `lockTask` | Web to app `{op:'lockTask', id, on}`; app to web `{event:'lockTask', id, on, ok, code?:'NOT_PERMITTED'|'UNSUPPORTED'}`. |
 
 ## Backend obligations
 

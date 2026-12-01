@@ -206,6 +206,8 @@ export const ScanningDeviceSchema = z.object({
   /** A Staff device's layout choice and what it resolved to; null on every other kind. */
   surface: ScanSurfaceChoiceSchema.nullable(),
   effectiveSurface: ScanSurfaceSchema.nullable(),
+  /** Layouts this Staff device may use; the app picks one from its width (NX6 fills it). */
+  allowedSurfaces: z.array(ScanSurfaceSchema).optional(),
   ...StaffDeviceFieldsSchema.shape,
   overrides: ScanDeviceOverridesSchema,
   settings: ScannerSettingsSchema,
