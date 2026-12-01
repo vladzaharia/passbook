@@ -258,6 +258,7 @@ export const OPERATOR_COPY = {
     toConfirmPile: 'To confirm',
     lapsedPile: 'Not confirmed out',
   },
+  keysFor: '{label}: {keys}',
   groups: { find: 'Find', record: 'Person', lists: 'Lists', anywhere: 'Anywhere' },
   input: {
     camera: 'Camera',
