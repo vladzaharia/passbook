@@ -93,4 +93,19 @@ describe('InclusionsByArea', () => {
     const keys = document.querySelector('[data-row-id="api.keys"]') as HTMLElement;
     expect(keys.querySelector('[data-row-icon="api-keys"]')).not.toBeNull();
   });
+
+  it('customer: day counts read as spans and a billed allowance replaces No limit', () => {
+    render(
+      <InclusionsByArea
+        mode="customer"
+        items={items({ 'scans.retentionDays': 183, 'passes.live': null })}
+        included={{ 'passes.live': 7500 }}
+      />,
+    );
+    const scans = document.querySelector('[data-row-id="scans.retentionDays"]') as HTMLElement;
+    expect(scans.textContent).toContain('6 months');
+    const live = document.querySelector('[data-row-id="passes.live"]') as HTMLElement;
+    expect(live.textContent).toContain('7,500 included');
+    expect(live.textContent).not.toContain('No limit');
+  });
 });

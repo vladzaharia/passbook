@@ -13,10 +13,12 @@ export interface InclusionsProps {
   mode: 'customer' | 'admin';
   /** Admin: the control at the end of each row. */
   renderAction?: (item: InclusionItem) => ReactNode;
+  /** Customer: the billed allowance by key (`includedByKey`), shown in place of "No limit". */
+  included?: Partial<Record<string, number>>;
 }
 
 /** The features by area, in FEATURE_GROUPS order. Customers see what is on; admins see one card of collapsed areas. */
-export function InclusionsByArea({ items, mode, renderAction }: InclusionsProps) {
+export function InclusionsByArea({ items, mode, renderAction, included }: InclusionsProps) {
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const base = useId();
   const byKey = new Map(items.map((i) => [i.key as string, i]));
@@ -47,7 +49,12 @@ export function InclusionsByArea({ items, mode, renderAction }: InclusionsProps)
               </h3>
               <ListRows label={title}>
                 {rows.map((item) => (
-                  <FeatureRow key={item.key} item={item} group={title} />
+                  <FeatureRow
+                    key={item.key}
+                    item={item}
+                    group={title}
+                    included={included?.[item.key]}
+                  />
                 ))}
               </ListRows>
             </section>

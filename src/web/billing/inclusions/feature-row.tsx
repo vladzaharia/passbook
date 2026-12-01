@@ -10,6 +10,7 @@ import {
   sourceLabel,
   valueText,
 } from './item.ts';
+import { includedText } from './meter-included.ts';
 import { rowIconFor } from './row-icons.ts';
 
 /** One feature in either mode: area-coloured icon, name, source pill when changed, value, action slot. */
@@ -18,12 +19,15 @@ export function FeatureRow({
   group,
   pills,
   action,
+  included,
 }: {
   item: InclusionItem;
   group: string;
   /** Admin: show the source pill on a changed row. */
   pills?: boolean;
   action?: ReactNode;
+  /** Customer: what the plan bills as included, shown where the value reads "No limit". */
+  included?: number;
 }) {
   const icon = rowIconFor(item.key, group);
   const off = isOffValue(item.key, item.value);
@@ -48,7 +52,9 @@ export function FeatureRow({
               off ? 'text-fg-muted' : 'font-semibold text-fg-strong',
             )}
           >
-            {valueText(item.key, item.value)}
+            {included !== undefined && item.value === null
+              ? includedText(included)
+              : valueText(item.key, item.value)}
           </span>
           {action}
         </>

@@ -51,9 +51,28 @@ export const isKnownKey = (key: string): key is EntitlementKey => KNOWN.has(key)
 export const labelOf = (key: string): string =>
   isKnownKey(key) ? (ENTITLEMENT_LABEL[key] ?? key) : key;
 
-/** The value as text; an unknown key shows its raw value rather than throwing. */
-export const valueText = (key: string, value: EntitlementValue | undefined): string =>
-  isKnownKey(key) ? formatValue(key, value) : String(value ?? 'Off');
+/** A span of days in the largest plain unit: "6 months", "1 year". */
+export const span = (days: number): string => {
+  if (days >= 365 && days % 365 === 0) return `${days / 365} year${days === 365 ? '' : 's'}`;
+  if (days >= 30) {
+    const months = Math.round(days / 30.4);
+    return `${months} month${months === 1 ? '' : 's'}`;
+  }
+  return `${days} day${days === 1 ? '' : 's'}`;
+};
+
+/** The value as text; day-count limits read as spans. An unknown key shows its raw value rather than throwing. */
+export const valueText = (key: string, value: EntitlementValue | undefined): string => {
+  if (!isKnownKey(key)) return String(value ?? 'Off');
+  if (
+    key.endsWith('Days') &&
+    entitlementDef(key).kind === 'limit' &&
+    typeof value === 'number' &&
+    value > 0
+  )
+    return span(value);
+  return formatValue(key, value);
+};
 
 export const isOffValue = (key: string, value: EntitlementValue | undefined): boolean =>
   isKnownKey(key) ? isOff(key, value) : value === undefined || value === 0;

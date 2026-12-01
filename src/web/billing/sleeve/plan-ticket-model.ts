@@ -144,13 +144,14 @@ export function planTicketModel(
   const terms = sub?.meters ?? null;
   const drift = sub !== null && sub.planId !== plan.preset;
   const pending = sub !== null && !drift && usage === undefined;
-  const rows = !sub || drift
-    ? planRows(plan, usage)
-    : usage
-      ? terms
-        ? billedRows(terms as Record<string, MeterTerms>, usage)
-        : openRows(plan, usage)
-      : [];
+  const rows =
+    !sub || drift
+      ? planRows(plan, usage)
+      : usage
+        ? terms
+          ? billedRows(terms as Record<string, MeterTerms>, usage)
+          : openRows(plan, usage)
+        : [];
   const priced = sub !== null && !drift && sub.priceMinor !== null;
   const full = rows.some((r) => r.hard && meterState(r.value, r.limit) === 'full');
   return {

@@ -6,6 +6,7 @@ import {
   isKnownKey,
   isOffValue,
   labelOf,
+  span,
   valueText,
 } from '@/web/billing/inclusions/item.ts';
 import { formatCount } from '@/web/lib/format.ts';
@@ -39,15 +40,6 @@ const CHANNELS = [
   ['wallet.samsung', 'Samsung'],
   ['print', 'paper'],
 ] as const;
-
-const span = (days: number): string => {
-  if (days >= 365 && days % 365 === 0) return `${days / 365} year${days === 365 ? '' : 's'}`;
-  if (days >= 30) {
-    const months = Math.round(days / 30.4);
-    return `${months} month${months === 1 ? '' : 's'}`;
-  }
-  return `${days} day${days === 1 ? '' : 's'}`;
-};
 
 /** One lead key in its short form; undefined when it is off. */
 function short(item: InclusionItem, noun?: string): string | undefined {

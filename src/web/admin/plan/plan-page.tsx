@@ -4,6 +4,7 @@ import { PLAN_SLEEVE_COPY as COPY } from '@/shared/copy/plan-sleeve.ts';
 import { PLAN_COPY } from '@/shared/copy/plans.ts';
 import { InclusionsByArea } from '@/web/billing/inclusions/inclusions.tsx';
 import { fromOwn } from '@/web/billing/inclusions/item.ts';
+import { includedByKey } from '@/web/billing/inclusions/meter-included.ts';
 import { PlanTicket } from '@/web/billing/sleeve/plan-ticket.tsx';
 import { Sleeve } from '@/web/billing/sleeve/sleeve.tsx';
 import { PageHeader, SkeletonRows } from '@/web/ui/index.ts';
@@ -79,7 +80,7 @@ export function PlanPage({ orgId, membership }: { orgId: string; membership: Org
               {own.isError ? (
                 <QueryFailed error={own.error} subject="Inclusions" onRetry={() => own.refetch()} />
               ) : own.data ? (
-                <InclusionsByArea items={items} mode="customer" />
+                <InclusionsByArea items={items} mode="customer" included={includedByKey(plan)} />
               ) : (
                 <SkeletonRows label="Loading inclusions" />
               )}
