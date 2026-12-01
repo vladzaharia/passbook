@@ -5,6 +5,7 @@ import { FeatureNotIncludedError, ValidationError } from '../../platform/errors.
 import { entitledIn } from '../../platform/feature-guard.ts';
 import { ipListTooBroad, parseCidr } from '../../platform/ip-allow.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { orgRetention } from '../retention/plan.ts';
 import type { ResolvedSessionScope } from '../scan/scanning-session-dto.ts';
 import { orgAgreementIds, orgTemplateIds } from './repo-refs.ts';
 
@@ -57,6 +58,17 @@ export async function checkKioskReferences(
   mode: Mode,
   settings: KioskDeviceSettings,
 ): Promise<void> {
+  const kept = settings.signatureRetentionDays;
+  if (kept !== null) {
+    // Walk-ins are guest passes: a signature never outlives the org's `visitors` retention (K-D10).
+    const pass = (await orgRetention(ctx, orgId)).visitors;
+    if (pass.kind === 'run' && kept > pass.days)
+      throw refuse(
+        `Keep signatures no longer than passes: ${pass.days} days.`,
+        'signatureRetentionDays',
+        'KIOSK_SIGNATURE_RETENTION',
+      );
+  }
   const walkIn = settings.walkIn;
   if (!walkIn) return;
   if (!(await orgTemplateIds(ctx.env.DB, orgId, [walkIn.templateId])).has(walkIn.templateId))
