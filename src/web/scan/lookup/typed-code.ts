@@ -1,25 +1,6 @@
 import { groupPrintCode } from '../../../shared/copy/print.ts';
-import {
-  normalisePrintCode,
-  PRINT_CODE_ALPHABET,
-  PRINT_CODE_LENGTH,
-} from '../../../shared/print-code.ts';
-
-/** Characters a print code can be typed with: the alphabet plus its look-alike aliases. */
-const CODE_CHARS = new RegExp(`^[${PRINT_CODE_ALPHABET}BSZGNUY]+$`);
-
-const squeeze = (raw: string) => raw.normalize('NFKC').replace(/[\s-]/g, '');
-
-/**
- * The canonical code for typed text that is exactly 32 code characters (spaces and hyphens ignored) with a
- * good check, `'bad'` when the check fails, else null: the text is not a print code and is handled as before.
- */
-export function typedCode(raw: string): { code: string } | 'bad' | null {
-  const s = squeeze(raw).toUpperCase();
-  if (s.length !== PRINT_CODE_LENGTH || !CODE_CHARS.test(s)) return null;
-  const n = normalisePrintCode(s);
-  return 'code' in n ? n : 'bad';
-}
+import { PRINT_CODE_LENGTH } from '../../../shared/print-code.ts';
+import { CODE_CHARS, squeeze } from '../input/typed-print-code.ts';
 
 /** The text without spaces and hyphens when it looks like a print code in progress, else null. */
 function entering(raw: string): string | null {

@@ -7,8 +7,9 @@ import { strictEmail } from '../../../shared/email.ts';
 import { errorMessage } from '../../lib/errors.ts';
 import { ScanApiError } from '../api/errors.ts';
 import type { ScanApi } from '../api/scan-api.ts';
+import { typedCode } from '../input/typed-print-code.ts';
 import { scanId } from '../platform/id.ts';
-import { shownCode, typedCode } from './typed-code.ts';
+import { shownCode } from './typed-code.ts';
 
 type Results = z.infer<typeof ScanLookupResultSchema>;
 const searchable = (q: string) =>
@@ -148,7 +149,7 @@ export function useLookup(
         return;
       }
       if (!searchable(query)) {
-        if (several) setError('More than one pass. Search by name.');
+        if (several) setError(SCAN_TRAY_COPY.several);
         else setPicked(found);
         return;
       }

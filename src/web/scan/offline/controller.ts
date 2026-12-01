@@ -6,7 +6,7 @@
 import { normalisePrintCode } from '../../../shared/print-code.ts';
 import type { OfflineMode } from '../../../shared/scan-offline.ts';
 import { todayKey } from '../../lib/format.ts';
-import { typedCode } from '../lookup/typed-code.ts';
+import { typedCode } from '../input/typed-print-code.ts';
 import { localOutcome } from '../machine/outcome.ts';
 import type { ClockPort } from '../machine/ports.ts';
 import type { Counts, ScanInput, ScanOutcome } from '../machine/types.ts';
