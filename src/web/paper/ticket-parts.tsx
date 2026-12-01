@@ -4,7 +4,7 @@ import type { PaperContent } from '../../passkit/template/paper-content.ts';
 import { codeSymbolMm } from '../../passkit/template/paper-geometry-sizes.ts';
 import type { BrandMark } from '../../shared/contracts/orgs.ts';
 import { passbookCredit } from '../../shared/copy/passbook-credit.ts';
-import { groupPrintCode, PAPER_COPY, PRINT_COPY } from '../../shared/copy/print.ts';
+import { groupPrintCode, PAPER_COPY, PRINT_COPY, spellPrintCode } from '../../shared/copy/print.ts';
 import { codeLabelOf } from '../../shared/copy/print-kinds.ts';
 import type { PaperDrawing } from './drawing.ts';
 import { buddyPose, TicketBuddy } from './ticket-buddy.tsx';
@@ -61,7 +61,7 @@ export function CodeSvg({
   label: string;
 }) {
   const [x, y, w, h] = drawing.viewBox.split(' ');
-  const spelled = groupPrintCode(code).replaceAll(' ', ', ');
+  const spelled = spellPrintCode(code);
   return (
     <svg
       className={drawing.kind === 'qr' ? 'pp-qr' : 'pp-bar'}

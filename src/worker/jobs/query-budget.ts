@@ -27,6 +27,8 @@ export function estimateQueries(job: Job): number {
       return QUEUE_QUERY_BUDGET;
     // A reissue reconciles many copies, each with its own reads: it spends a whole invocation.
     case 'wallet.reissue':
+    // A credential transfer: its own grant, batch and rebuild.
+    case 'prints.claimed_rotate':
       return QUEUE_QUERY_BUDGET;
     case 'prints.bulk':
       // Per pass: the pass, its channels, org, template and print reads.
