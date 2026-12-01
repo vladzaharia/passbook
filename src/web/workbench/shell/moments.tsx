@@ -161,7 +161,12 @@ function SecretBanner({ secret, onDone }: { secret: string; onDone: () => void }
           {shown ? (
             <span className="self-center text-xs text-warning">{QS_COPY.made.once}</span>
           ) : null}
-          <CopyButton value={secret} label="Copy key" className="max-lg:size-11" />
+          <CopyButton
+            value={secret}
+            label="Copy key"
+            variant="outline"
+            className="max-lg:size-11"
+          />
           <Button
             variant="outline"
             size="sm"

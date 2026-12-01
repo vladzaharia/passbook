@@ -65,7 +65,7 @@ describe('POST /workbench/token', () => {
     expect(key[0]?.revoked_at).toBe(1796000000000);
     const audit = await all<{ n: number }>(
       db,
-      "SELECT COUNT(*) AS n FROM audit_log WHERE target_id = ? AND action = 'api_key.revoked'",
+      "SELECT COUNT(*) AS n FROM audit_log WHERE target_id = ? AND action = 'api_key.revoke'",
       [d.key.id],
     );
     expect(audit[0]?.n).toBe(1);

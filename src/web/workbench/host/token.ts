@@ -38,9 +38,18 @@ const refusalSubs = new Set<() => void>();
 const tellRefusal = () => {
   for (const sub of refusalSubs) sub();
 };
+const inflight = new Map<string, Promise<string>>();
 /** Per org, counts key changes: a mint begun before one never keeps its refusal. */
 const epochs = new Map<string, number>();
-const bump = (orgId: string) => epochs.set(orgId, (epochs.get(orgId) ?? 0) + 1);
+const bump = (orgId: string) => {
+  epochs.set(orgId, (epochs.get(orgId) ?? 0) + 1);
+  revision++;
+  // A mint begun before the change would answer the stale refusal again.
+  inflight.delete(orgId);
+};
+/** Counts key changes in this tab and the others: a reader that failed on a refusal reads again when it moves. */
+let revision = 0;
+export const keyRevision = (): number => revision;
 const channel =
   typeof BroadcastChannel === 'function' ? new BroadcastChannel('workbench-token') : null;
 /** A key made, shown or changed in another tab: this tab's remembered refusal is stale. */
@@ -72,7 +81,6 @@ export function keysChanged(orgId: string): void {
   tellRefusal();
   channel?.postMessage({ orgId });
 }
-const inflight = new Map<string, Promise<string>>();
 const subs = new Set<() => void>();
 /** Bumped by `forgetTokens`: a mint begun before it never lands. */
 let generation = 0;

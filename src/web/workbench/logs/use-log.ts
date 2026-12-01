@@ -3,6 +3,7 @@ import type { RequestLogEntry } from '../../../shared/contracts/developer.ts';
 import { LOGS_BENCH_COPY } from '../../../shared/copy/developers-bench-logs.ts';
 import { pacer } from '../../lib/poll-hold.ts';
 import { useToolApi } from '../../lib/tool-api.tsx';
+import { useKeyRevision } from '../host/key-revision.ts';
 import { refusingApi } from '../host/refusing.ts';
 import { type Cursor, type Page, readLog } from './api.ts';
 import { type LogFilters, queryOf } from './model.ts';
@@ -65,6 +66,15 @@ export function useLog(filters: LogFilters) {
   latest.current = { settled, cursor };
   const apiRef = useRef(api);
   apiRef.current = api;
+
+  const failed = useRef(false);
+  failed.current = phase === 'failed';
+  const revision = useKeyRevision();
+  // A key was made after the read failed on the 409: read again with it.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `revision` is the trigger
+  useEffect(() => {
+    if (failed.current) setRetries((n) => n + 1);
+  }, [revision]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: `retries` is the Retry button's nudge.
   useEffect(() => {
