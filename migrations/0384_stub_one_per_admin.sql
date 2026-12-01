@@ -6,6 +6,7 @@ CREATE TRIGGER org_memberships_stub_one_per_admin BEFORE INSERT ON org_membershi
 WHEN NEW.revoked_at IS NULL AND EXISTS (SELECT 1 FROM json_each(NEW.roles) j WHERE j.value = 'org_admin')
   AND NOT EXISTS (SELECT 1 FROM org_memberships p WHERE p.org_id = NEW.org_id AND p.user_id = NEW.user_id AND p.revoked_at = NEW.created_at
     AND EXISTS (SELECT 1 FROM json_each(p.roles) j WHERE j.value = 'org_admin'))
+  AND EXISTS (SELECT 1 FROM orgs n WHERE n.id = NEW.org_id AND n.status = 'active' AND n.personal_user_id IS NULL AND n.kind = 'standard')
   AND COALESCE((SELECT s.plan_id FROM billing_subscriptions s WHERE s.org_id = NEW.org_id AND s.status = 'active'), (SELECT e.preset FROM org_entitlements e WHERE e.org_id = NEW.org_id)) = 'trial'
   AND EXISTS (SELECT 1 FROM org_memberships m JOIN orgs o ON o.id = m.org_id
     WHERE m.user_id = NEW.user_id AND m.org_id != NEW.org_id AND m.revoked_at IS NULL AND EXISTS (SELECT 1 FROM json_each(m.roles) j WHERE j.value = 'org_admin')

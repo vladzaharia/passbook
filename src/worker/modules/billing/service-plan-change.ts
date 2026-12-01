@@ -17,7 +17,12 @@ import {
   midnightAfter,
 } from './plan-change-input.ts';
 import { planFor } from './plan-change-plan.ts';
-import { purchasesEndedAt, scheduledPurchases, scheduledSubscription } from './repo-plan-change.ts';
+import {
+  purchasesEndedAt,
+  scheduledPurchases,
+  scheduledSubscription,
+  subscriptionById,
+} from './repo-plan-change.ts';
 import { type BillingBy, writeChange, writeDrop, writeUndo } from './repo-plan-change-write.ts';
 
 const changed = () => new ConflictError('The plan changed. Reload and retry.', 'BILLING_CHANGED');
@@ -144,6 +149,8 @@ export async function undoPlanChange(
     throw new ConflictError('This change can no longer be undone.', 'UNDO_NOT_ALLOWED');
   const restore = await purchasesEndedAt(ctx.env.DB, orgId, c.sub.starts_at);
   const previousId = c.sub.previous_id;
+  const previous = await subscriptionById(ctx.env.DB, orgId, previousId);
+  if (previous) await guardPlanChange(ctx, orgId, previous.plan_id);
   try {
     await writeUndo(ctx, {
       orgId,
@@ -165,6 +172,7 @@ export async function undoPlanChange(
     });
   } catch (error) {
     if (error instanceof ConflictError && error.code === 'BILLING_CHANGED') throw changed();
+    if (isStubSlotAbort(error)) throw stubSlotTaken();
     throw error;
   }
   return { subscriptionId: previousId, restoredAddonIds: restore.map((r) => r.addon_id) };
