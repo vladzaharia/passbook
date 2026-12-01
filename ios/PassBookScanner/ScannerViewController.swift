@@ -29,6 +29,10 @@ final class ScannerViewController: UIViewController, WKNavigationDelegate, WKUID
     private var cameraCard: UIView?
     private var cameraCardDismissedFor: AVAuthorizationStatus?
     private var lastCameraStatus = AVCaptureDevice.authorizationStatus(for: .video)
+    private var signInPort: WebViewSignInPort?
+    /// A universal link that opened the app: the first load goes there instead of the start URL.
+    private var launchLink: URL?
+    private var pairPendingMark = false
 
     init() {
         let hardware = ScannerHardware()
@@ -71,6 +75,10 @@ final class ScannerViewController: UIViewController, WKNavigationDelegate, WKUID
         view = webView
         emitter.webView = webView
         router.context.webView = webView
+        signInPort = WebViewSignInPort(webView: webView)
+        kit.signIn.bind(port: signInPort!)
+        kit.links.openScanner = { [weak self] url in self?.openLink(url) }
+        kit.links.openBrowser = { url in UIApplication.shared.open(url) }
         Self.primary = self
     }
 
@@ -104,6 +112,9 @@ final class ScannerViewController: UIViewController, WKNavigationDelegate, WKUID
             },
             center.addObserver(forName: UIApplication.willResignActiveNotification, object: nil, queue: .main) { [weak self] _ in
                 Task { @MainActor in self?.router.willResignActive() }
+            },
+            center.addObserver(forName: UserDefaults.didChangeNotification, object: nil, queue: .main) { [weak self] _ in
+                Task { @MainActor in self?.applyManagedPair() }
             },
         ]
         loadScanner()
@@ -148,8 +159,47 @@ final class ScannerViewController: UIViewController, WKNavigationDelegate, WKUID
     }
 
     private func loadScanner() {
-        let url = DebugStartURL.current.map(DebugStartURL.startURL(from:)) ?? URL(string: "\(trustedOrigin)/scan")!
-        webView.load(URLRequest(url: url, cachePolicy: .useProtocolCachePolicy, timeoutInterval: 30))
+        let fallback = DebugStartURL.current.map(DebugStartURL.startURL(from:)) ?? URL(string: "\(trustedOrigin)/scan")!
+        let launch = ManagedConfig.launchURL(link: launchLink, config: .current(), fallback: fallback)
+        launchLink = nil
+        pairPendingMark = pairPendingMark || launch.appliedPair
+        webView.load(URLRequest(url: launch.url, cachePolicy: .useProtocolCachePolicy, timeoutInterval: 30))
+    }
+
+    /// A link that opened the app. A scanner link replaces the first load; anything else is routed like a warm link.
+    func coldLink(_ url: URL) {
+        if let target = LinkRouter.coldStart(url) { launchLink = target } else { kit.links.receive(url) }
+    }
+
+    func receiveLink(_ url: URL) { kit.links.receive(url) }
+
+    /// The page reads `#pair=` once at boot, so a link that differs from the current page only by its fragment
+    /// needs a reload, which a fragment navigation would not do.
+    private func openLink(_ url: URL) {
+        removeLaunchCover()
+        if let current = webView.url, NavigationPolicy.isBridgeURL(current), Self.sameDocument(current, url),
+           let hash = url.fragment, let data = try? JSONSerialization.data(withJSONObject: [hash]),
+           let list = String(data: data, encoding: .utf8) {
+            webView.evaluateJavaScript("location.hash = \(list)[0]; location.reload()")
+        } else {
+            webView.load(URLRequest(url: url, cachePolicy: .useProtocolCachePolicy, timeoutInterval: 30))
+        }
+    }
+
+    private static func sameDocument(_ a: URL, _ b: URL) -> Bool {
+        var left = URLComponents(url: a, resolvingAgainstBaseURL: false)
+        var right = URLComponents(url: b, resolvingAgainstBaseURL: false)
+        left?.fragment = nil
+        right?.fragment = nil
+        return left == right
+    }
+
+    /// A managed pairing link that arrives while the app runs loads once.
+    private func applyManagedPair() {
+        let config = ManagedConfig.current()
+        guard !pairPendingMark, let pair = config.unappliedPair() else { return }
+        config.markPairApplied()
+        openLink(pair)
     }
 
     override func viewDidLayoutSubviews() {
@@ -260,7 +310,7 @@ final class ScannerViewController: UIViewController, WKNavigationDelegate, WKUID
 
     func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse, decisionHandler: @escaping @MainActor @Sendable (WKNavigationResponsePolicy) -> Void) {
         guard navigationResponse.isForMainFrame, let http = navigationResponse.response as? HTTPURLResponse,
-              ResponsePolicy.isFailure(statusCode: http.statusCode) else { decisionHandler(.allow); return }
+              ResponsePolicy.isFailure(statusCode: http.statusCode, path: http.url?.path) else { decisionHandler(.allow); return }
         Log.bridge.error("load.status")
         decisionHandler(.cancel)
         removeLaunchCover()
@@ -278,6 +328,10 @@ final class ScannerViewController: UIViewController, WKNavigationDelegate, WKUID
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        if pairPendingMark {
+            pairPendingMark = false
+            ManagedConfig.current().markPairApplied()
+        }
         removeLaunchCover()
         loadErrorView?.removeFromSuperview()
         loadErrorView = nil

@@ -19,8 +19,16 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         let controller: UIViewController = ScannerViewController.primary == nil ? ScannerViewController() : SecondWindowViewController()
         window.rootViewController = controller
         (controller as? ScannerViewController)?.sceneConnected(scene)
+        if let link = connectionOptions.userActivities.first(where: { $0.activityType == NSUserActivityTypeBrowsingWeb })?.webpageURL {
+            (controller as? ScannerViewController)?.coldLink(link)
+        }
         window.makeKeyAndVisible()
         self.window = window
+    }
+
+    func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
+        guard userActivity.activityType == NSUserActivityTypeBrowsingWeb, let url = userActivity.webpageURL else { return }
+        (window?.rootViewController as? ScannerViewController)?.receiveLink(url)
     }
 
     func sceneDidEnterBackground(_ scene: UIScene) {

@@ -79,6 +79,10 @@ enum NavigationPolicy {
 }
 
 /// A main-frame response that is not a success is shown as a load error, not as the server's error page.
+/// The native sign-in pages (`/auth/native/…`) are the exception: their refusal page is the message.
 enum ResponsePolicy {
-    static func isFailure(statusCode: Int) -> Bool { !(200...299).contains(statusCode) }
+    static func isFailure(statusCode: Int, path: String? = nil) -> Bool {
+        if path?.hasPrefix("/auth/native/") == true { return false }
+        return !(200...299).contains(statusCode)
+    }
 }
