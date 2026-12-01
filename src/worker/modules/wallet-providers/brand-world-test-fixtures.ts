@@ -55,6 +55,8 @@ export async function brandWorld() {
   const { env: queued } = withQueue(f.kit.env);
   const jobCtx = createJobContext(queued as typeof f.kit.env, 'test', { clock: systemClock });
 
+  let generations = 0;
+
   /** A brand with its own managed issuer, its enrolment following the org's. */
   async function addBrand(brandId: string) {
     const now = Date.now();
@@ -79,7 +81,9 @@ export async function brandWorld() {
   }
 
   /** The pass under `brandId`, released and active on `account`. */
-  async function issue(brandId: string | null, account: Acct, generation: number) {
+  async function issue(brandId: string | null, account: Acct) {
+    // Releases of one template share a generation counter.
+    const generation = ++generations;
     const pass = brandId
       ? await f.kit.pass({ holderEmail: `h${generation}@example.test` })
       : f.pass;
