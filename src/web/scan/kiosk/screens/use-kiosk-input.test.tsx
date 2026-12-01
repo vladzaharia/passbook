@@ -1,6 +1,7 @@
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { RawRead } from '../../input/types.ts';
+import { SCAN_TIMING } from '../../timing.ts';
 import type { KioskInputMethod } from '../types.ts';
 import { useKioskInput } from './use-kiosk-input.ts';
 
@@ -74,15 +75,19 @@ describe('kiosk input', () => {
     expect(read).toHaveBeenLastCalledWith('PASS-2', 'camera');
   });
 
-  it('keeps a refused code ignored for the longer window once it is seen again', () => {
-    const view = render(<Probe controller={{ read }} refused />);
+  it('a refused code stays ignored for a fixed window from the refusal, then is read again', () => {
+    const view = render(<Probe controller={{ read }} />);
     cam.emit?.({ method: 'camera', code: 'PASS-1' });
-    vi.advanceTimersByTime(1500);
-    cam.emit?.({ method: 'camera', code: 'PASS-1' });
-    vi.advanceTimersByTime(20_000);
-    cam.emit?.({ method: 'camera', code: 'PASS-1' });
+    view.rerender(<Probe controller={{ read }} refused />);
+    const window = SCAN_TIMING.SAME_CODE_REFUSED_IGNORE;
+    for (let t = 1000; t < window; t += 1000) {
+      vi.advanceTimersByTime(1000);
+      cam.emit?.({ method: 'camera', code: 'PASS-1' });
+    }
     expect(read).toHaveBeenCalledTimes(1);
-    view.unmount();
+    vi.advanceTimersByTime(1001);
+    cam.emit?.({ method: 'camera', code: 'PASS-1' });
+    expect(read).toHaveBeenCalledTimes(2);
   });
 
   it('holds the wake lock with input off, and releases it on unmount', async () => {
