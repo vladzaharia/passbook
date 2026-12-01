@@ -30,6 +30,25 @@ export function limitFacts(
   return { counts, limits };
 }
 
+/** Over-limit entries once the held add-ons in `removed` stop: the plan's limits plus what stays. */
+export function overAfterRemoval(
+  c: ChangeContext,
+  removed: readonly string[],
+): ChangePreview['overLimit'] {
+  const counts = c.counts as Record<string, number>;
+  return Object.entries(counts).flatMap(([key, count]) => {
+    const base = c.planValues[c.sub.plan_id]?.[key];
+    if (typeof base !== 'number') return [];
+    let limit = base;
+    for (const p of c.held) {
+      if (removed.includes(p.id)) continue;
+      const a = c.catalog.addons.find((x) => x.id === p.addon_id);
+      for (const g of a?.grants ?? []) if (g.key === key && 'add' in g) limit += g.add * p.quantity;
+    }
+    return count > limit ? [{ key, count, limit }] : [];
+  });
+}
+
 /** A downgrade into limits the org is over is refused, with the objects to archive or remove. */
 export async function refuseOverLimit(
   db: D1Database,

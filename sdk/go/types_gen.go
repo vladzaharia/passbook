@@ -598,6 +598,141 @@ type BillingCloseResponseFinalStatementLinesItem struct {
 
 type BillingCloseResult = BillingCloseResponse
 
+type BillingCreateEventPassBody = BillingCreateEventPassParams
+
+type BillingCreateEventPassParams struct {
+	Size               string   `json:"size"`
+	TemplateIds        []string `json:"templateIds"`
+	OnSaleFrom         string   `json:"onSaleFrom"`
+	DoorDays           []string `json:"doorDays"`
+	AcceptedTotalMinor *int64   `json:"acceptedTotalMinor,omitempty"`
+}
+
+type BillingCreateEventPassResponse struct {
+	ID                 string   `json:"id"`
+	OrgID              string   `json:"orgId"`
+	Size               string   `json:"size"`
+	Status             string   `json:"status"`
+	TimeZone           string   `json:"timeZone"`
+	OnSaleFrom         string   `json:"onSaleFrom"`
+	TemplateIds        []string `json:"templateIds"`
+	DoorDays           []string `json:"doorDays"`
+	ReleasedDoorDays   []string `json:"releasedDoorDays"`
+	FeeMinor           int64    `json:"feeMinor"`
+	AcceptedTotalMinor int64    `json:"acceptedTotalMinor"`
+	StartsAt           *int64   `json:"startsAt"`
+	EndsAt             int64    `json:"endsAt"`
+}
+
+type BillingCreateEventPassResult = BillingCreateEventPassResponse
+
+type BillingCreatePurchaseBody = BillingCreatePurchaseParams
+
+type BillingCreatePurchaseParams struct {
+	AddonID            string `json:"addonId"`
+	Quantity           *int64 `json:"quantity,omitempty"`
+	AcceptedTotalMinor *int64 `json:"acceptedTotalMinor,omitempty"`
+	AutoUp             *bool  `json:"autoUp,omitempty"`
+}
+
+type BillingCreatePurchaseResponse struct {
+	Purchases []BillingCreatePurchaseResponsePurchasesItem `json:"purchases"`
+}
+
+type BillingCreatePurchaseResponsePurchasesItem struct {
+	ID                 string  `json:"id"`
+	AddonID            string  `json:"addonId"`
+	Quantity           int64   `json:"quantity"`
+	Status             string  `json:"status"`
+	Renews             bool    `json:"renews"`
+	RequiredBy         *string `json:"requiredBy"`
+	AcceptedTotalMinor *int64  `json:"acceptedTotalMinor"`
+	StartsAt           int64   `json:"startsAt"`
+	StartsOn           string  `json:"startsOn"`
+	EndsAt             *int64  `json:"endsAt"`
+	EndsOn             *string `json:"endsOn"`
+}
+
+type BillingCreatePurchaseResult = BillingCreatePurchaseResponse
+
+type BillingListAddonsResponse struct {
+	OrgID               string                                `json:"orgId"`
+	PlanID              string                                `json:"planId"`
+	IncludedIds         []string                              `json:"includedIds"`
+	Addons              []BillingListAddonsResponseAddonsItem `json:"addons"`
+	EventPassDefinition string                                `json:"eventPassDefinition"`
+}
+
+type BillingListAddonsResponseAddonsItem struct {
+	ID         string   `json:"id"`
+	Name       string   `json:"name"`
+	Kind       string   `json:"kind"`
+	IconKey    string   `json:"iconKey"`
+	PriceMinor int64    `json:"priceMinor"`
+	PerUnit    bool     `json:"perUnit"`
+	Needs      []string `json:"needs"`
+	Held       int64    `json:"held"`
+}
+
+type BillingListAddonsResult = BillingListAddonsResponse
+
+type BillingListPurchasesResponse struct {
+	Purchases []BillingListPurchasesResponsePurchasesItem `json:"purchases"`
+}
+
+type BillingListPurchasesResponsePurchasesItem struct {
+	ID                 string  `json:"id"`
+	AddonID            string  `json:"addonId"`
+	Quantity           int64   `json:"quantity"`
+	Status             string  `json:"status"`
+	Renews             bool    `json:"renews"`
+	RequiredBy         *string `json:"requiredBy"`
+	AcceptedTotalMinor *int64  `json:"acceptedTotalMinor"`
+	StartsAt           int64   `json:"startsAt"`
+	StartsOn           string  `json:"startsOn"`
+	EndsAt             *int64  `json:"endsAt"`
+	EndsOn             *string `json:"endsOn"`
+}
+
+type BillingListPurchasesResult = BillingListPurchasesResponse
+
+type BillingOverageCapRetrieveResponse struct {
+	CapMinor          *int64  `json:"capMinor"`
+	EffectiveCapMinor *int64  `json:"effectiveCapMinor"`
+	Alerts            bool    `json:"alerts"`
+	ExtrasMinor       int64   `json:"extrasMinor"`
+	Percent           int64   `json:"percent"`
+	AlertLevel        int64   `json:"alertLevel"`
+	Paused            bool    `json:"paused"`
+	PlanID            *string `json:"planId"`
+	PeriodStart       *int64  `json:"periodStart"`
+	PeriodEnd         *int64  `json:"periodEnd"`
+}
+
+type BillingOverageCapRetrieveResult = BillingOverageCapRetrieveResponse
+
+type BillingOverageCapUpdateBody = BillingOverageCapUpdateParams
+
+type BillingOverageCapUpdateParams struct {
+	CapMinor *int64 `json:"capMinor"`
+	Alerts   bool   `json:"alerts"`
+}
+
+type BillingOverageCapUpdateResponse struct {
+	CapMinor          *int64  `json:"capMinor"`
+	EffectiveCapMinor *int64  `json:"effectiveCapMinor"`
+	Alerts            bool    `json:"alerts"`
+	ExtrasMinor       int64   `json:"extrasMinor"`
+	Percent           int64   `json:"percent"`
+	AlertLevel        int64   `json:"alertLevel"`
+	Paused            bool    `json:"paused"`
+	PlanID            *string `json:"planId"`
+	PeriodStart       *int64  `json:"periodStart"`
+	PeriodEnd         *int64  `json:"periodEnd"`
+}
+
+type BillingOverageCapUpdateResult = BillingOverageCapUpdateResponse
+
 type BillingPreviewPlanChangeQuery struct {
 	Plan     string  `json:"plan"`
 	Interval string  `json:"interval"`
@@ -652,6 +787,107 @@ type BillingPreviewPlanChangeResponseLinesItem struct {
 }
 
 type BillingPreviewPlanChangeResult = BillingPreviewPlanChangeResponse
+
+type BillingPreviewPurchaseBody = BillingPreviewPurchaseParams
+
+type BillingPreviewPurchaseParams struct {
+	AddonID  string `json:"addonId"`
+	Quantity *int64 `json:"quantity,omitempty"`
+}
+
+type BillingPreviewPurchaseResponse struct {
+	Buys          []BillingPreviewPurchaseResponseBuysItem  `json:"buys"`
+	Lines         []BillingPreviewPurchaseResponseLinesItem `json:"lines"`
+	TotalMinor    int64                                     `json:"totalMinor"`
+	DeltaMinor    int64                                     `json:"deltaMinor"`
+	Nudge         map[string]any                            `json:"nudge"`
+	AutoUpInstead map[string]any                            `json:"autoUpInstead"`
+}
+
+type BillingPreviewPurchaseResponseBuysItem struct {
+	AddonID  string `json:"addonId"`
+	Quantity int64  `json:"quantity"`
+	Required bool   `json:"required"`
+}
+
+type BillingPreviewPurchaseResponseLinesItem struct {
+	Kind        string  `json:"kind"`
+	AmountMinor int64   `json:"amountMinor"`
+	Timing      string  `json:"timing"`
+	Plan        *string `json:"plan,omitempty"`
+	To          *string `json:"to,omitempty"`
+	AddonID     *string `json:"addonId,omitempty"`
+	Meter       *string `json:"meter,omitempty"`
+	Quantity    *int64  `json:"quantity,omitempty"`
+	CreditID    *string `json:"creditId,omitempty"`
+	Size        *string `json:"size,omitempty"`
+}
+
+type BillingPreviewPurchaseResult = BillingPreviewPurchaseResponse
+
+type BillingProjectionRetrieveResponse struct {
+	PlanID      *string                                      `json:"planId"`
+	PeriodStart *int64                                       `json:"periodStart"`
+	PeriodEnd   *int64                                       `json:"periodEnd"`
+	Lines       []BillingProjectionRetrieveResponseLinesItem `json:"lines"`
+	TotalMinor  int64                                        `json:"totalMinor"`
+	ExtrasMinor int64                                        `json:"extrasMinor"`
+	CapMinor    *int64                                       `json:"capMinor"`
+	Percent     int64                                        `json:"percent"`
+	Paused      bool                                         `json:"paused"`
+}
+
+type BillingProjectionRetrieveResponseLinesItem struct {
+	Kind        string  `json:"kind"`
+	AmountMinor int64   `json:"amountMinor"`
+	Meter       *string `json:"meter,omitempty"`
+	AddonID     *string `json:"addonId,omitempty"`
+	Quantity    *int64  `json:"quantity,omitempty"`
+}
+
+type BillingProjectionRetrieveResult = BillingProjectionRetrieveResponse
+
+type BillingRemovePurchaseQuery struct {
+	Both *string `json:"both,omitempty"`
+}
+
+type BillingRemovePurchaseResponse struct {
+	Purchases []BillingRemovePurchaseResponsePurchasesItem `json:"purchases"`
+}
+
+type BillingRemovePurchaseResponsePurchasesItem struct {
+	ID                 string  `json:"id"`
+	AddonID            string  `json:"addonId"`
+	Quantity           int64   `json:"quantity"`
+	Status             string  `json:"status"`
+	Renews             bool    `json:"renews"`
+	RequiredBy         *string `json:"requiredBy"`
+	AcceptedTotalMinor *int64  `json:"acceptedTotalMinor"`
+	StartsAt           int64   `json:"startsAt"`
+	StartsOn           string  `json:"startsOn"`
+	EndsAt             *int64  `json:"endsAt"`
+	EndsOn             *string `json:"endsOn"`
+}
+
+type BillingRemovePurchaseResult = BillingRemovePurchaseResponse
+
+type BillingRetrieveEventPassResponse struct {
+	ID                 string   `json:"id"`
+	OrgID              string   `json:"orgId"`
+	Size               string   `json:"size"`
+	Status             string   `json:"status"`
+	TimeZone           string   `json:"timeZone"`
+	OnSaleFrom         string   `json:"onSaleFrom"`
+	TemplateIds        []string `json:"templateIds"`
+	DoorDays           []string `json:"doorDays"`
+	ReleasedDoorDays   []string `json:"releasedDoorDays"`
+	FeeMinor           int64    `json:"feeMinor"`
+	AcceptedTotalMinor int64    `json:"acceptedTotalMinor"`
+	StartsAt           *int64   `json:"startsAt"`
+	EndsAt             int64    `json:"endsAt"`
+}
+
+type BillingRetrieveEventPassResult = BillingRetrieveEventPassResponse
 
 type BillingRetrieveResponse struct {
 	OrgID        string                                 `json:"orgId"`
@@ -741,6 +977,24 @@ type BillingSetPlanResponsePreviewLinesItem struct {
 }
 
 type BillingSetPlanResult = BillingSetPlanResponse
+
+type BillingStartEventPassResponse struct {
+	ID                 string   `json:"id"`
+	OrgID              string   `json:"orgId"`
+	Size               string   `json:"size"`
+	Status             string   `json:"status"`
+	TimeZone           string   `json:"timeZone"`
+	OnSaleFrom         string   `json:"onSaleFrom"`
+	TemplateIds        []string `json:"templateIds"`
+	DoorDays           []string `json:"doorDays"`
+	ReleasedDoorDays   []string `json:"releasedDoorDays"`
+	FeeMinor           int64    `json:"feeMinor"`
+	AcceptedTotalMinor int64    `json:"acceptedTotalMinor"`
+	StartsAt           *int64   `json:"startsAt"`
+	EndsAt             int64    `json:"endsAt"`
+}
+
+type BillingStartEventPassResult = BillingStartEventPassResponse
 
 type BillingUndoPlanChangeResponse struct {
 	SubscriptionID   string   `json:"subscriptionId"`
@@ -3745,6 +3999,7 @@ type CreatedScanningDevice struct {
 	DeviceRole       string                         `json:"deviceRole"`
 	Surface          *string                        `json:"surface"`
 	EffectiveSurface *string                        `json:"effectiveSurface"`
+	AllowedSurfaces  []string                       `json:"allowedSurfaces,omitempty"`
 	Ownership        *string                        `json:"ownership,omitempty"`
 	PersonalStaffID  *string                        `json:"personalStaffId,omitempty"`
 	SignInCeiling    *string                        `json:"signInCeiling,omitempty"`
@@ -16552,6 +16807,7 @@ type ScanningDevice struct {
 	DeviceRole       string                  `json:"deviceRole"`
 	Surface          *string                 `json:"surface"`
 	EffectiveSurface *string                 `json:"effectiveSurface"`
+	AllowedSurfaces  []string                `json:"allowedSurfaces,omitempty"`
 	Ownership        *string                 `json:"ownership,omitempty"`
 	PersonalStaffID  *string                 `json:"personalStaffId,omitempty"`
 	SignInCeiling    *string                 `json:"signInCeiling,omitempty"`

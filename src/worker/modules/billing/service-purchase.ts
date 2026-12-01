@@ -11,6 +11,8 @@ import { ConflictError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditActor } from '../audit/service.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
+import { loadChangeContext } from './plan-change-input.ts';
+import { overAfterRemoval, refuseOverLimit } from './plan-change-limits.ts';
 import {
   endPurchases,
   holdUntilOf,
@@ -156,6 +158,8 @@ export async function removePurchase(
     );
   }
   const ids = [row.id, ...dependants.map((d) => d.id)];
+  const c = await loadChangeContext(ctx, orgId);
+  await refuseOverLimit(ctx.env.DB, c, c.sub.plan_id, overAfterRemoval(c, ids));
   await endPurchases(ctx, authority, ids, p.periodEnd, {
     ...auditActor(actor),
     orgId,

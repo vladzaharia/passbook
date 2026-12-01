@@ -2818,10 +2818,64 @@ func (r *BillingResource) Close(ctx context.Context, id string, opts ...RequestO
 	return &out, nil
 }
 
+// CreateEventPass Buy an event pass: a size, its templates and up to 10 door days (Idempotency-Key) `POST /api/v1/orgs/{id}/billing/event-passes`
+func (r *BillingResource) CreateEventPass(ctx context.Context, id string, body *BillingCreateEventPassBody, opts ...RequestOption) (*BillingCreateEventPassResult, error) {
+	var out BillingCreateEventPassResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/orgs/" + pathEscape(id) + "/billing/event-passes", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// CreatePurchase Buy an add-on with the add-ons it needs (Idempotency-Key) `POST /api/v1/orgs/{id}/billing/purchases`
+func (r *BillingResource) CreatePurchase(ctx context.Context, id string, body *BillingCreatePurchaseBody, opts ...RequestOption) (*BillingCreatePurchaseResult, error) {
+	var out BillingCreatePurchaseResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/orgs/" + pathEscape(id) + "/billing/purchases", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListAddons Add-ons and packs sold on the plan, with what each needs `GET /api/v1/orgs/{id}/billing/addons`
+func (r *BillingResource) ListAddons(ctx context.Context, id string, opts ...RequestOption) (*BillingListAddonsResult, error) {
+	var out BillingListAddonsResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(id) + "/billing/addons"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListPurchases Add-ons the organization holds or has coming `GET /api/v1/orgs/{id}/billing/purchases`
+func (r *BillingResource) ListPurchases(ctx context.Context, id string, opts ...RequestOption) (*BillingListPurchasesResult, error) {
+	var out BillingListPurchasesResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(id) + "/billing/purchases"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // PreviewPlanChange Preview a plan change: what it costs, ends and keeps, as it would be applied `GET /api/v1/orgs/{id}/billing/plan-change/preview`
 func (r *BillingResource) PreviewPlanChange(ctx context.Context, id string, query *BillingPreviewPlanChangeQuery, opts ...RequestOption) (*BillingPreviewPlanChangeResult, error) {
 	var out BillingPreviewPlanChangeResult
 	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(id) + "/billing/plan-change/preview", query: queryValues(query)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// PreviewPurchase Price an add-on with the add-ons it needs, and say what the next plan would save `POST /api/v1/orgs/{id}/billing/purchases/preview`
+func (r *BillingResource) PreviewPurchase(ctx context.Context, id string, body *BillingPreviewPurchaseBody, opts ...RequestOption) (*BillingPreviewPurchaseResult, error) {
+	var out BillingPreviewPurchaseResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/orgs/" + pathEscape(id) + "/billing/purchases/preview", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// RemovePurchase Remove an add-on at the period's end `DELETE /api/v1/orgs/{id}/billing/purchases/{pid}`
+func (r *BillingResource) RemovePurchase(ctx context.Context, id string, pid string, query *BillingRemovePurchaseQuery, opts ...RequestOption) (*BillingRemovePurchaseResult, error) {
+	var out BillingRemovePurchaseResult
+	if err := r.c.do(ctx, call{method: "DELETE", path: "/api/v1/orgs/" + pathEscape(id) + "/billing/purchases/" + pathEscape(pid), query: queryValues(query)}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -2836,10 +2890,28 @@ func (r *BillingResource) Retrieve(ctx context.Context, id string, opts ...Reque
 	return &out, nil
 }
 
+// RetrieveEventPass An event pass: its templates, door days and charge `GET /api/v1/orgs/{id}/billing/event-passes/{pid}`
+func (r *BillingResource) RetrieveEventPass(ctx context.Context, id string, pid string, opts ...RequestOption) (*BillingRetrieveEventPassResult, error) {
+	var out BillingRetrieveEventPassResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(id) + "/billing/event-passes/" + pathEscape(pid)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // SetPlan Change the plan: an upgrade now, a downgrade at the next period start `POST /api/v1/orgs/{id}/billing/plan-change`
 func (r *BillingResource) SetPlan(ctx context.Context, id string, body *BillingSetPlanBody, opts ...RequestOption) (*BillingSetPlanResult, error) {
 	var out BillingSetPlanResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/orgs/" + pathEscape(id) + "/billing/plan-change", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// StartEventPass Start a pending event pass on terms `POST /api/v1/platform/orgs/{id}/billing/event-passes/{pid}/start`
+func (r *BillingResource) StartEventPass(ctx context.Context, id string, pid string, opts ...RequestOption) (*BillingStartEventPassResult, error) {
+	var out BillingStartEventPassResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/orgs/" + pathEscape(id) + "/billing/event-passes/" + pathEscape(pid) + "/start"}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil

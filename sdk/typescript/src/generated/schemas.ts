@@ -464,6 +464,117 @@ export type BillingCloseResponse = {
   };
 };
 
+export type BillingCreateEventPassParams = {
+  size: "S" | "M" | "L" | "XL";
+  templateIds: Array<string>;
+  onSaleFrom: string;
+  doorDays: Array<string>;
+  acceptedTotalMinor?: number;
+};
+
+export type BillingCreateEventPassResponse = {
+  id: string;
+  orgId: string;
+  size: string;
+  status: "pending" | "active" | "ended";
+  timeZone: string;
+  onSaleFrom: string;
+  templateIds: Array<string>;
+  doorDays: Array<string>;
+  releasedDoorDays: Array<string>;
+  feeMinor: number;
+  acceptedTotalMinor: number;
+  startsAt: number | null;
+  endsAt: number;
+};
+
+export type BillingCreatePurchaseParams = {
+  addonId: string;
+  quantity?: number;
+  acceptedTotalMinor?: number;
+  autoUp?: boolean;
+};
+
+export type BillingCreatePurchaseResponse = {
+  purchases: Array<{
+    id: string;
+    addonId: string;
+    quantity: number;
+    status: "active" | "scheduled" | "ended" | "refunded";
+    renews: boolean;
+    requiredBy: string | null;
+    acceptedTotalMinor: number | null;
+    startsAt: number;
+    startsOn: string;
+    endsAt: number | null;
+    endsOn: string | null;
+  }>;
+};
+
+export type BillingListAddonsResponse = {
+  orgId: string;
+  planId: string;
+  includedIds: Array<string>;
+  addons: Array<{
+    id: string;
+    name: string;
+    kind: "pack" | "feature" | "timeboxed" | "one_off";
+    iconKey: string;
+    priceMinor: number;
+    perUnit: boolean;
+    needs: Array<string>;
+    held: number;
+  }>;
+  eventPassDefinition: string;
+};
+
+export type BillingListPurchasesResponse = {
+  purchases: Array<{
+    id: string;
+    addonId: string;
+    quantity: number;
+    status: "active" | "scheduled" | "ended" | "refunded";
+    renews: boolean;
+    requiredBy: string | null;
+    acceptedTotalMinor: number | null;
+    startsAt: number;
+    startsOn: string;
+    endsAt: number | null;
+    endsOn: string | null;
+  }>;
+};
+
+export type BillingOverageCapRetrieveResponse = {
+  capMinor: number | null;
+  effectiveCapMinor: number | null;
+  alerts: boolean;
+  extrasMinor: number;
+  percent: number;
+  alertLevel: number;
+  paused: boolean;
+  planId: string | null;
+  periodStart: number | null;
+  periodEnd: number | null;
+};
+
+export type BillingOverageCapUpdateParams = {
+  capMinor: number | null;
+  alerts: boolean;
+};
+
+export type BillingOverageCapUpdateResponse = {
+  capMinor: number | null;
+  effectiveCapMinor: number | null;
+  alerts: boolean;
+  extrasMinor: number;
+  percent: number;
+  alertLevel: number;
+  paused: boolean;
+  planId: string | null;
+  periodStart: number | null;
+  periodEnd: number | null;
+};
+
 export type BillingPreviewPlanChangeResponse = {
   kind: "upgrade" | "downgrade" | "switch";
   plan: string;
@@ -501,6 +612,93 @@ export type BillingPreviewPlanChangeResponse = {
   }>;
   holdEnds: string | null;
   annualCreditMinor: number;
+};
+
+export type BillingPreviewPurchaseParams = {
+  addonId: string;
+  quantity?: number;
+};
+
+export type BillingPreviewPurchaseResponse = {
+  buys: Array<{
+    addonId: string;
+    quantity: number;
+    required: boolean;
+  }>;
+  lines: Array<{
+    kind: string;
+    amountMinor: number;
+    timing: "advance" | "arrears";
+    plan?: string;
+    to?: string;
+    addonId?: string;
+    meter?: string;
+    quantity?: number;
+    creditId?: string;
+    size?: string;
+  }>;
+  totalMinor: number;
+  deltaMinor: number;
+  nudge: {
+    plan: string;
+    reason: "extras" | "addons";
+    savesMinor: number;
+    actions: Array<"turn_on_autoup" | "upgrade">;
+  } | null;
+  autoUpInstead: {
+    plan: string;
+    gapMinor: number;
+  } | null;
+};
+
+export type BillingProjectionRetrieveResponse = {
+  planId: string | null;
+  periodStart: number | null;
+  periodEnd: number | null;
+  lines: Array<{
+    kind: string;
+    amountMinor: number;
+    meter?: string;
+    addonId?: string;
+    quantity?: number;
+  }>;
+  totalMinor: number;
+  extrasMinor: number;
+  capMinor: number | null;
+  percent: number;
+  paused: boolean;
+};
+
+export type BillingRemovePurchaseResponse = {
+  purchases: Array<{
+    id: string;
+    addonId: string;
+    quantity: number;
+    status: "active" | "scheduled" | "ended" | "refunded";
+    renews: boolean;
+    requiredBy: string | null;
+    acceptedTotalMinor: number | null;
+    startsAt: number;
+    startsOn: string;
+    endsAt: number | null;
+    endsOn: string | null;
+  }>;
+};
+
+export type BillingRetrieveEventPassResponse = {
+  id: string;
+  orgId: string;
+  size: string;
+  status: "pending" | "active" | "ended";
+  timeZone: string;
+  onSaleFrom: string;
+  templateIds: Array<string>;
+  doorDays: Array<string>;
+  releasedDoorDays: Array<string>;
+  feeMinor: number;
+  acceptedTotalMinor: number;
+  startsAt: number | null;
+  endsAt: number;
 };
 
 export type BillingRetrieveResponse = {
@@ -583,6 +781,22 @@ export type BillingSetPlanResponse = {
     holdEnds: string | null;
     annualCreditMinor: number;
   };
+};
+
+export type BillingStartEventPassResponse = {
+  id: string;
+  orgId: string;
+  size: string;
+  status: "pending" | "active" | "ended";
+  timeZone: string;
+  onSaleFrom: string;
+  templateIds: Array<string>;
+  doorDays: Array<string>;
+  releasedDoorDays: Array<string>;
+  feeMinor: number;
+  acceptedTotalMinor: number;
+  startsAt: number | null;
+  endsAt: number;
 };
 
 export type BillingUndoPlanChangeResponse = {
@@ -2873,6 +3087,7 @@ export type CreatedScanningDevice = {
   deviceRole: "scan" | "customer" | "monitor" | "kiosk";
   surface: "auto" | "phone" | "operator" | null;
   effectiveSurface: "phone" | "operator" | null;
+  allowedSurfaces?: Array<"phone" | "operator">;
   ownership?: "shared" | "personal";
   personalStaffId?: string | null;
   signInCeiling?: "door" | "desk" | "manager";
@@ -13883,6 +14098,7 @@ export type ScanWorkspace = {
     deviceRole: "scan" | "customer" | "monitor" | "kiosk";
     surface: "auto" | "phone" | "operator" | null;
     effectiveSurface: "phone" | "operator" | null;
+    allowedSurfaces?: Array<"phone" | "operator">;
     ownership?: "shared" | "personal";
     personalStaffId?: string | null;
     signInCeiling?: "door" | "desk" | "manager";
@@ -14343,6 +14559,7 @@ export type ScanningDevice = {
   deviceRole: "scan" | "customer" | "monitor" | "kiosk";
   surface: "auto" | "phone" | "operator" | null;
   effectiveSurface: "phone" | "operator" | null;
+  allowedSurfaces?: Array<"phone" | "operator">;
   ownership?: "shared" | "personal";
   personalStaffId?: string | null;
   signInCeiling?: "door" | "desk" | "manager";

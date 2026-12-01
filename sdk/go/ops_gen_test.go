@@ -1238,10 +1238,53 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"billing.listAddons", "GET", "/api/v1/orgs/id1/billing/addons", false,
+		"", `{"orgId":"x","planId":"x","includedIds":["x"],"addons":[{"id":"x","name":"x","kind":"pack","iconKey":"x","priceMinor":0,"perUnit":false,"needs":["x"],"held":0}],"eventPassDefinition":"x"}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Billing.ListAddons(ctx, "id1")
+		},
+	},
+	{
 		"billing.close", "POST", "/api/v1/orgs/id1/billing/close", false,
 		"", `{"closedAt":0,"finalStatement":{"lines":[{"kind":"plan","amountMinor":0}],"totalMinor":0,"period":"x"}}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Billing.Close(ctx, "id1")
+		},
+	},
+	{
+		"billing.createEventPass", "POST", "/api/v1/orgs/id1/billing/event-passes", false,
+		`{"size":"S","templateIds":["x"],"onSaleFrom":"x","doorDays":["x"]}`, `{"id":"x","orgId":"x","size":"x","status":"pending","timeZone":"x","onSaleFrom":"x","templateIds":["x"],"doorDays":["x"],"releasedDoorDays":["x"],"feeMinor":0,"acceptedTotalMinor":0,"startsAt":0,"endsAt":0}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b BillingCreateEventPassBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Billing.CreateEventPass(ctx, "id1", &b)
+		},
+	},
+	{
+		"billing.retrieveEventPass", "GET", "/api/v1/orgs/id1/billing/event-passes/id2", false,
+		"", `{"id":"x","orgId":"x","size":"x","status":"pending","timeZone":"x","onSaleFrom":"x","templateIds":["x"],"doorDays":["x"],"releasedDoorDays":["x"],"feeMinor":0,"acceptedTotalMinor":0,"startsAt":0,"endsAt":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Billing.RetrieveEventPass(ctx, "id1", "id2")
+		},
+	},
+	{
+		"billing.overageCap.retrieve", "GET", "/api/v1/orgs/id1/billing/overage-cap", false,
+		"", `{"capMinor":0,"effectiveCapMinor":0,"alerts":false,"extrasMinor":0,"percent":0,"alertLevel":0,"paused":false,"planId":"x","periodStart":0,"periodEnd":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Billing.OverageCap.Retrieve(ctx, "id1")
+		},
+	},
+	{
+		"billing.overageCap.update", "PUT", "/api/v1/orgs/id1/billing/overage-cap", false,
+		`{"capMinor":0,"alerts":false}`, `{"capMinor":0,"effectiveCapMinor":0,"alerts":false,"extrasMinor":0,"percent":0,"alertLevel":0,"paused":false,"planId":"x","periodStart":0,"periodEnd":0}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b BillingOverageCapUpdateBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Billing.OverageCap.Update(ctx, "id1", &b)
 		},
 	},
 	{
@@ -1267,6 +1310,49 @@ var generatedOps = []opCase{
 		"", `{"subscriptionId":"x","restoredAddonIds":["x"]}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Billing.UndoPlanChange(ctx, "id1")
+		},
+	},
+	{
+		"billing.projection.retrieve", "GET", "/api/v1/orgs/id1/billing/projection", false,
+		"", `{"planId":"x","periodStart":0,"periodEnd":0,"lines":[{"kind":"x","amountMinor":0}],"totalMinor":0,"extrasMinor":0,"capMinor":0,"percent":0,"paused":false}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Billing.Projection.Retrieve(ctx, "id1")
+		},
+	},
+	{
+		"billing.listPurchases", "GET", "/api/v1/orgs/id1/billing/purchases", false,
+		"", `{"purchases":[{"id":"x","addonId":"x","quantity":0,"status":"active","renews":false,"requiredBy":"x","acceptedTotalMinor":0,"startsAt":0,"startsOn":"x","endsAt":0,"endsOn":"x"}]}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Billing.ListPurchases(ctx, "id1")
+		},
+	},
+	{
+		"billing.createPurchase", "POST", "/api/v1/orgs/id1/billing/purchases", false,
+		`{"addonId":"x"}`, `{"purchases":[{"id":"x","addonId":"x","quantity":0,"status":"active","renews":false,"requiredBy":"x","acceptedTotalMinor":0,"startsAt":0,"startsOn":"x","endsAt":0,"endsOn":"x"}]}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b BillingCreatePurchaseBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Billing.CreatePurchase(ctx, "id1", &b)
+		},
+	},
+	{
+		"billing.previewPurchase", "POST", "/api/v1/orgs/id1/billing/purchases/preview", false,
+		`{"addonId":"x"}`, `{"buys":[{"addonId":"x","quantity":0,"required":false}],"lines":[{"kind":"x","amountMinor":0,"timing":"advance"}],"totalMinor":0,"deltaMinor":0,"nudge":{"plan":"x","reason":"extras","savesMinor":0,"actions":["turn_on_autoup"]},"autoUpInstead":{"plan":"x","gapMinor":0}}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b BillingPreviewPurchaseBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Billing.PreviewPurchase(ctx, "id1", &b)
+		},
+	},
+	{
+		"billing.removePurchase", "DELETE", "/api/v1/orgs/id1/billing/purchases/id2", false,
+		"", `{"purchases":[{"id":"x","addonId":"x","quantity":0,"status":"active","renews":false,"requiredBy":"x","acceptedTotalMinor":0,"startsAt":0,"startsOn":"x","endsAt":0,"endsOn":"x"}]}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Billing.RemovePurchase(ctx, "id1", "id2", nil)
 		},
 	},
 	{
@@ -2324,6 +2410,13 @@ var generatedOps = []opCase{
 		"", `{"items":[{"id":"x","email":"x","groups":["x"],"developer":false,"state":"pending","createdAt":0,"expiresAt":0,"acceptedAt":0,"revokedAt":0,"createdBy":{"kind":"user","id":"x","name":"x"}}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Platform.Invitations.List(ctx, nil).All(ctx)
+		},
+	},
+	{
+		"billing.startEventPass", "POST", "/api/v1/platform/orgs/id1/billing/event-passes/id2/start", false,
+		"", `{"id":"x","orgId":"x","size":"x","status":"pending","timeZone":"x","onSaleFrom":"x","templateIds":["x"],"doorDays":["x"],"releasedDoorDays":["x"],"feeMinor":0,"acceptedTotalMinor":0,"startsAt":0,"endsAt":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Billing.StartEventPass(ctx, "id1", "id2")
 		},
 	},
 	{

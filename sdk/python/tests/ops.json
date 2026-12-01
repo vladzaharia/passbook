@@ -6138,6 +6138,47 @@
   }
  },
  {
+  "id": "billing.getOrgsByIdBillingAddons",
+  "call": "billing.list_addons",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/orgs/{id}/billing/addons",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "orgId": "x",
+   "planId": "x",
+   "includedIds": [
+    "x"
+   ],
+   "addons": [
+    {
+     "id": "x",
+     "name": "x",
+     "kind": "pack",
+     "iconKey": "x",
+     "priceMinor": 0,
+     "perUnit": false,
+     "needs": [
+      "x"
+     ],
+     "held": 0
+    }
+   ],
+   "eventPassDefinition": "x"
+  }
+ },
+ {
   "id": "billing.postOrgsByIdBillingClose",
   "call": "billing.close",
   "published": true,
@@ -6167,6 +6208,167 @@
     "totalMinor": 0,
     "period": "x"
    }
+  }
+ },
+ {
+  "id": "billing.postOrgsByIdBillingEventPasses",
+  "call": "billing.create_event_pass",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/orgs/{id}/billing/event-passes",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "size": "S",
+   "templateIds": [
+    "x"
+   ],
+   "onSaleFrom": "x",
+   "doorDays": [
+    "x"
+   ]
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "orgId": "x",
+   "size": "x",
+   "status": "pending",
+   "timeZone": "x",
+   "onSaleFrom": "x",
+   "templateIds": [
+    "x"
+   ],
+   "doorDays": [
+    "x"
+   ],
+   "releasedDoorDays": [
+    "x"
+   ],
+   "feeMinor": 0,
+   "acceptedTotalMinor": 0,
+   "startsAt": 0,
+   "endsAt": 0
+  }
+ },
+ {
+  "id": "billing.getOrgsByIdBillingEventPassesByPid",
+  "call": "billing.retrieve_event_pass",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/orgs/{id}/billing/event-passes/{pid}",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   },
+   {
+    "name": "pid",
+    "py": "pid",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "orgId": "x",
+   "size": "x",
+   "status": "pending",
+   "timeZone": "x",
+   "onSaleFrom": "x",
+   "templateIds": [
+    "x"
+   ],
+   "doorDays": [
+    "x"
+   ],
+   "releasedDoorDays": [
+    "x"
+   ],
+   "feeMinor": 0,
+   "acceptedTotalMinor": 0,
+   "startsAt": 0,
+   "endsAt": 0
+  }
+ },
+ {
+  "id": "billing.getOrgsByIdBillingOverageCap",
+  "call": "billing.overage_cap.retrieve",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/orgs/{id}/billing/overage-cap",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "capMinor": 0,
+   "effectiveCapMinor": 0,
+   "alerts": false,
+   "extrasMinor": 0,
+   "percent": 0,
+   "alertLevel": 0,
+   "paused": false,
+   "planId": "x",
+   "periodStart": 0,
+   "periodEnd": 0
+  }
+ },
+ {
+  "id": "billing.putOrgsByIdBillingOverageCap",
+  "call": "billing.overage_cap.update",
+  "published": true,
+  "http": "PUT",
+  "path": "/api/v1/orgs/{id}/billing/overage-cap",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "capMinor": 0,
+   "alerts": false
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "capMinor": 0,
+   "effectiveCapMinor": 0,
+   "alerts": false,
+   "extrasMinor": 0,
+   "percent": 0,
+   "alertLevel": 0,
+   "paused": false,
+   "planId": "x",
+   "periodStart": 0,
+   "periodEnd": 0
   }
  },
  {
@@ -6337,6 +6539,209 @@
    "subscriptionId": "x",
    "restoredAddonIds": [
     "x"
+   ]
+  }
+ },
+ {
+  "id": "billing.getOrgsByIdBillingProjection",
+  "call": "billing.projection.retrieve",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/orgs/{id}/billing/projection",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "planId": "x",
+   "periodStart": 0,
+   "periodEnd": 0,
+   "lines": [
+    {
+     "kind": "x",
+     "amountMinor": 0
+    }
+   ],
+   "totalMinor": 0,
+   "extrasMinor": 0,
+   "capMinor": 0,
+   "percent": 0,
+   "paused": false
+  }
+ },
+ {
+  "id": "billing.getOrgsByIdBillingPurchases",
+  "call": "billing.list_purchases",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/orgs/{id}/billing/purchases",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "purchases": [
+    {
+     "id": "x",
+     "addonId": "x",
+     "quantity": 0,
+     "status": "active",
+     "renews": false,
+     "requiredBy": "x",
+     "acceptedTotalMinor": 0,
+     "startsAt": 0,
+     "startsOn": "x",
+     "endsAt": 0,
+     "endsOn": "x"
+    }
+   ]
+  }
+ },
+ {
+  "id": "billing.postOrgsByIdBillingPurchases",
+  "call": "billing.create_purchase",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/orgs/{id}/billing/purchases",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "addonId": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "purchases": [
+    {
+     "id": "x",
+     "addonId": "x",
+     "quantity": 0,
+     "status": "active",
+     "renews": false,
+     "requiredBy": "x",
+     "acceptedTotalMinor": 0,
+     "startsAt": 0,
+     "startsOn": "x",
+     "endsAt": 0,
+     "endsOn": "x"
+    }
+   ]
+  }
+ },
+ {
+  "id": "billing.postOrgsByIdBillingPurchasesPreview",
+  "call": "billing.preview_purchase",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/orgs/{id}/billing/purchases/preview",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "addonId": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "buys": [
+    {
+     "addonId": "x",
+     "quantity": 0,
+     "required": false
+    }
+   ],
+   "lines": [
+    {
+     "kind": "x",
+     "amountMinor": 0,
+     "timing": "advance"
+    }
+   ],
+   "totalMinor": 0,
+   "deltaMinor": 0,
+   "nudge": {
+    "plan": "x",
+    "reason": "extras",
+    "savesMinor": 0,
+    "actions": [
+     "turn_on_autoup"
+    ]
+   },
+   "autoUpInstead": {
+    "plan": "x",
+    "gapMinor": 0
+   }
+  }
+ },
+ {
+  "id": "billing.deleteOrgsByIdBillingPurchasesByPid",
+  "call": "billing.remove_purchase",
+  "published": true,
+  "http": "DELETE",
+  "path": "/api/v1/orgs/{id}/billing/purchases/{pid}",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   },
+   {
+    "name": "pid",
+    "py": "pid",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "purchases": [
+    {
+     "id": "x",
+     "addonId": "x",
+     "quantity": 0,
+     "status": "active",
+     "renews": false,
+     "requiredBy": "x",
+     "acceptedTotalMinor": 0,
+     "startsAt": 0,
+     "startsOn": "x",
+     "endsAt": 0,
+     "endsOn": "x"
+    }
    ]
   }
  },
@@ -11738,6 +12143,51 @@
     }
    ],
    "nextCursor": null
+  }
+ },
+ {
+  "id": "billing.postPlatformOrgsByIdBillingEventPassesByPidStart",
+  "call": "billing.start_event_pass",
+  "published": false,
+  "http": "POST",
+  "path": "/api/v1/platform/orgs/{id}/billing/event-passes/{pid}/start",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   },
+   {
+    "name": "pid",
+    "py": "pid",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "orgId": "x",
+   "size": "x",
+   "status": "pending",
+   "timeZone": "x",
+   "onSaleFrom": "x",
+   "templateIds": [
+    "x"
+   ],
+   "doorDays": [
+    "x"
+   ],
+   "releasedDoorDays": [
+    "x"
+   ],
+   "feeMinor": 0,
+   "acceptedTotalMinor": 0,
+   "startsAt": 0,
+   "endsAt": 0
   }
  },
  {

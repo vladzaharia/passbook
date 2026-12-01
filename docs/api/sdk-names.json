@@ -3250,5 +3250,49 @@
     "method": "resume",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "billing.getOrgsByIdBillingOverageCap": {
+    "resource": "billing.overageCap",
+    "method": "retrieve"
+  },
+  "billing.getOrgsByIdBillingProjection": {
+    "resource": "billing.projection",
+    "method": "retrieve"
+  },
+  "billing.putOrgsByIdBillingOverageCap": {
+    "resource": "billing.overageCap",
+    "method": "update"
+  },
+  "billing.getOrgsByIdBillingAddons": {
+    "resource": "billing",
+    "method": "listAddons"
+  },
+  "billing.postOrgsByIdBillingPurchasesPreview": {
+    "resource": "billing",
+    "method": "previewPurchase"
+  },
+  "billing.postOrgsByIdBillingPurchases": {
+    "resource": "billing",
+    "method": "createPurchase"
+  },
+  "billing.getOrgsByIdBillingPurchases": {
+    "resource": "billing",
+    "method": "listPurchases"
+  },
+  "billing.deleteOrgsByIdBillingPurchasesByPid": {
+    "resource": "billing",
+    "method": "removePurchase"
+  },
+  "billing.postOrgsByIdBillingEventPasses": {
+    "resource": "billing",
+    "method": "createEventPass"
+  },
+  "billing.getOrgsByIdBillingEventPassesByPid": {
+    "resource": "billing",
+    "method": "retrieveEventPass"
+  },
+  "billing.postPlatformOrgsByIdBillingEventPassesByPidStart": {
+    "resource": "billing",
+    "method": "startEventPass"
   }
 }

@@ -2556,6 +2556,40 @@ class BillingResource:
         """End the subscription and add-ons now and create the final statement `POST /api/v1/orgs/{id}/billing/close`"""
         return self._core.request("POST", f"/api/v1/orgs/{_p(id)}/billing/close", result=m.BillingCloseResult, **opts)
 
+    def create_event_pass(
+        self,
+        id: str,
+        body: m.BillingCreateEventPassBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BillingCreateEventPassResult:
+        """Buy an event pass: a size, its templates and up to 10 door days (Idempotency-Key) `POST /api/v1/orgs/{id}/billing/event-passes`"""
+        return self._core.request("POST", f"/api/v1/orgs/{_p(id)}/billing/event-passes", body=body, result=m.BillingCreateEventPassResult, **opts)
+
+    def create_purchase(
+        self,
+        id: str,
+        body: m.BillingCreatePurchaseBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BillingCreatePurchaseResult:
+        """Buy an add-on with the add-ons it needs (Idempotency-Key) `POST /api/v1/orgs/{id}/billing/purchases`"""
+        return self._core.request("POST", f"/api/v1/orgs/{_p(id)}/billing/purchases", body=body, result=m.BillingCreatePurchaseResult, **opts)
+
+    def list_addons(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BillingListAddonsResult:
+        """Add-ons and packs sold on the plan, with what each needs `GET /api/v1/orgs/{id}/billing/addons`"""
+        return self._core.request("GET", f"/api/v1/orgs/{_p(id)}/billing/addons", result=m.BillingListAddonsResult, **opts)
+
+    def list_purchases(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BillingListPurchasesResult:
+        """Add-ons the organization holds or has coming `GET /api/v1/orgs/{id}/billing/purchases`"""
+        return self._core.request("GET", f"/api/v1/orgs/{_p(id)}/billing/purchases", result=m.BillingListPurchasesResult, **opts)
+
     def preview_plan_change(
         self,
         id: str,
@@ -2568,6 +2602,26 @@ class BillingResource:
         """Preview a plan change: what it costs, ends and keeps, as it would be applied `GET /api/v1/orgs/{id}/billing/plan-change/preview`"""
         return self._core.request("GET", f"/api/v1/orgs/{_p(id)}/billing/plan-change/preview", query={"plan": plan, "interval": interval, "keep": keep}, result=m.BillingPreviewPlanChangeResult, **opts)
 
+    def preview_purchase(
+        self,
+        id: str,
+        body: m.BillingPreviewPurchaseBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BillingPreviewPurchaseResult:
+        """Price an add-on with the add-ons it needs, and say what the next plan would save `POST /api/v1/orgs/{id}/billing/purchases/preview`"""
+        return self._core.request("POST", f"/api/v1/orgs/{_p(id)}/billing/purchases/preview", body=body, result=m.BillingPreviewPurchaseResult, **opts)
+
+    def remove_purchase(
+        self,
+        id: str,
+        pid: str,
+        *,
+        both: _Literal["true", "false"] | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BillingRemovePurchaseResult:
+        """Remove an add-on at the period's end `DELETE /api/v1/orgs/{id}/billing/purchases/{pid}`"""
+        return self._core.request("DELETE", f"/api/v1/orgs/{_p(id)}/billing/purchases/{_p(pid)}", query={"both": both}, result=m.BillingRemovePurchaseResult, **opts)
+
     def retrieve(
         self,
         id: str,
@@ -2575,6 +2629,15 @@ class BillingResource:
     ) -> m.BillingRetrieveResult:
         """Read the organization's billing: account, plan and purchases `GET /api/v1/orgs/{id}/billing`"""
         return self._core.request("GET", f"/api/v1/orgs/{_p(id)}/billing", result=m.BillingRetrieveResult, **opts)
+
+    def retrieve_event_pass(
+        self,
+        id: str,
+        pid: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BillingRetrieveEventPassResult:
+        """An event pass: its templates, door days and charge `GET /api/v1/orgs/{id}/billing/event-passes/{pid}`"""
+        return self._core.request("GET", f"/api/v1/orgs/{_p(id)}/billing/event-passes/{_p(pid)}", result=m.BillingRetrieveEventPassResult, **opts)
 
     def set_plan(
         self,
@@ -2584,6 +2647,15 @@ class BillingResource:
     ) -> m.BillingSetPlanResult:
         """Change the plan: an upgrade now, a downgrade at the next period start `POST /api/v1/orgs/{id}/billing/plan-change`"""
         return self._core.request("POST", f"/api/v1/orgs/{_p(id)}/billing/plan-change", body=body, result=m.BillingSetPlanResult, **opts)
+
+    def start_event_pass(
+        self,
+        id: str,
+        pid: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BillingStartEventPassResult:
+        """Start a pending event pass on terms `POST /api/v1/platform/orgs/{id}/billing/event-passes/{pid}/start`"""
+        return self._core.request("POST", f"/api/v1/platform/orgs/{_p(id)}/billing/event-passes/{_p(pid)}/start", result=m.BillingStartEventPassResult, **opts)
 
     def undo_plan_change(
         self,

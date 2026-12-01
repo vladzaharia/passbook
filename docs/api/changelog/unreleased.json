@@ -193,6 +193,14 @@
     "note": "Callable with an org-bound key holding nfc:write; the audit log names the key. Limited keys: pass-scope bindings of their own passes."
   },
   {
+    "key": "DELETE /api/v1/orgs/{id}/billing/purchases/{pid} new operation",
+    "class": "additive",
+    "operationId": "billing.deleteOrgsByIdBillingPurchasesByPid",
+    "op": "DELETE /api/v1/orgs/{id}/billing/purchases/{pid}",
+    "change": "new operation",
+    "note": "Ends a pack or add-on at the period end. Refused under hold, while another add-on needs it, or while counts exceed the new limits."
+  },
+  {
     "key": "DELETE /api/v1/orgs/{id}/billing/scheduled-change new operation",
     "class": "additive",
     "operationId": "billing.deleteOrgsByIdBillingScheduledChange",
@@ -238,7 +246,7 @@
     "operationId": "pass-imports.deletePassImportsMappings",
     "op": "DELETE /api/v1/pass-imports/mappings",
     "change": "200.saved[].plan.externalId.direction: field added",
-    "note": ""
+    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
   },
   {
     "key": "DELETE /api/v1/pass-imports/mappings 200.saved[].plan.externalId.master: field added",
@@ -246,7 +254,7 @@
     "operationId": "pass-imports.deletePassImportsMappings",
     "op": "DELETE /api/v1/pass-imports/mappings",
     "change": "200.saved[].plan.externalId.master: field added",
-    "note": ""
+    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
   },
   {
     "key": "DELETE /api/v1/pass-imports/mappings 200.saved[].plan.holderEmail.direction: field added",
@@ -254,7 +262,7 @@
     "operationId": "pass-imports.deletePassImportsMappings",
     "op": "DELETE /api/v1/pass-imports/mappings",
     "change": "200.saved[].plan.holderEmail.direction: field added",
-    "note": ""
+    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
   },
   {
     "key": "DELETE /api/v1/pass-imports/mappings 200.saved[].plan.holderEmail.master: field added",
@@ -262,7 +270,7 @@
     "operationId": "pass-imports.deletePassImportsMappings",
     "op": "DELETE /api/v1/pass-imports/mappings",
     "change": "200.saved[].plan.holderEmail.master: field added",
-    "note": ""
+    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
   },
   {
     "key": "DELETE /api/v1/pass-imports/mappings new operation",
@@ -329,6 +337,14 @@
     "note": "Remove this device's Web Push subscription."
   },
   {
+    "key": "DELETE /api/v1/scan/staff 200.pausedBy: field added",
+    "class": "additive",
+    "operationId": "scan.deleteScanStaff",
+    "op": "DELETE /api/v1/scan/staff",
+    "change": "200.pausedBy: field added",
+    "note": "The session names who paused the device by role (door, desk, manager or admin). Absent when it is not paused."
+  },
+  {
     "key": "DELETE /api/v1/scan/staff 200.scanner.deviceRole: enum value \"kiosk\" added",
     "class": "notable",
     "operationId": "scan.deleteScanStaff",
@@ -361,6 +377,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "DELETE /api/v1/scan/staff 200.scanner.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.deleteScanStaff",
+    "op": "DELETE /api/v1/scan/staff",
+    "change": "200.scanner.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "DELETE /api/v1/scan/staff 200.staff.pinResetRequired: field added",
     "class": "additive",
     "operationId": "scan.deleteScanStaff",
@@ -383,6 +407,14 @@
     "op": "DELETE /api/v1/scan/staff",
     "change": "200.workspace.device.alerts: field added",
     "note": "Added by the SD0 scan help and Staff device contract."
+  },
+  {
+    "key": "DELETE /api/v1/scan/staff 200.workspace.device.allowedSurfaces: field added",
+    "class": "additive",
+    "operationId": "scan.deleteScanStaff",
+    "op": "DELETE /api/v1/scan/staff",
+    "change": "200.workspace.device.allowedSurfaces: field added",
+    "note": "Lists the scanner surfaces the device may open."
   },
   {
     "key": "DELETE /api/v1/scan/staff 200.workspace.device.capabilities.draftFailures: field added",
@@ -569,6 +601,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "DELETE /api/v1/scan/staff 200.workspace.device.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.deleteScanStaff",
+    "op": "DELETE /api/v1/scan/staff",
+    "change": "200.workspace.device.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "DELETE /api/v1/scan/staff 200.workspace.device.signInCeiling: field added",
     "class": "additive",
     "operationId": "scan.deleteScanStaff",
@@ -631,6 +671,14 @@
     "op": "DELETE /api/v1/scan/staff",
     "change": "200.workspace.session.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "DELETE /api/v1/scan/staff 200.workspace.session.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.deleteScanStaff",
+    "op": "DELETE /api/v1/scan/staff",
+    "change": "200.workspace.session.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
     "key": "DELETE /api/v1/users/{id}/emails/{email} 200.lastRoles[]: enum value \"console\" added",
@@ -1127,6 +1175,70 @@
     "note": "Keys may hold scanning:admin: staff PINs and pairing codes in the one-call setup."
   },
   {
+    "key": "GET /api/v1/assistant/runs/{id} 200.links: field added",
+    "class": "additive",
+    "operationId": "assistant.getAssistantRunsById",
+    "op": "GET /api/v1/assistant/runs/{id}",
+    "change": "200.links: field added",
+    "note": "A run that ends as a question lists links the member must confirm; replying with them as a follow-up confirms them."
+  },
+  {
+    "key": "GET /api/v1/assistant/runs/{id} 200.proposal.baseRevision: field added",
+    "class": "additive",
+    "operationId": "assistant.getAssistantRunsById",
+    "op": "GET /api/v1/assistant/runs/{id}",
+    "change": "200.proposal.baseRevision: field added",
+    "note": "The proposal carries kind (template or pass). A pass proposal has passId, baseRevision and changes; a template proposal keeps templateId, baseVersion and ops."
+  },
+  {
+    "key": "GET /api/v1/assistant/runs/{id} 200.proposal.baseVersion: field removed",
+    "class": "breaking",
+    "operationId": "assistant.getAssistantRunsById",
+    "op": "GET /api/v1/assistant/runs/{id}",
+    "change": "200.proposal.baseVersion: field removed",
+    "note": "The proposal is a union on kind: template keeps templateId, baseVersion and ops; pass carries passId, baseRevision and changes."
+  },
+  {
+    "key": "GET /api/v1/assistant/runs/{id} 200.proposal.changes: field added",
+    "class": "additive",
+    "operationId": "assistant.getAssistantRunsById",
+    "op": "GET /api/v1/assistant/runs/{id}",
+    "change": "200.proposal.changes: field added",
+    "note": "The proposal carries kind (template or pass). A pass proposal has passId, baseRevision and changes; a template proposal keeps templateId, baseVersion and ops."
+  },
+  {
+    "key": "GET /api/v1/assistant/runs/{id} 200.proposal.kind: field added",
+    "class": "additive",
+    "operationId": "assistant.getAssistantRunsById",
+    "op": "GET /api/v1/assistant/runs/{id}",
+    "change": "200.proposal.kind: field added",
+    "note": "The proposal carries kind (template or pass). A pass proposal has passId, baseRevision and changes; a template proposal keeps templateId, baseVersion and ops."
+  },
+  {
+    "key": "GET /api/v1/assistant/runs/{id} 200.proposal.ops: field removed",
+    "class": "breaking",
+    "operationId": "assistant.getAssistantRunsById",
+    "op": "GET /api/v1/assistant/runs/{id}",
+    "change": "200.proposal.ops: field removed",
+    "note": "The proposal is a union on kind: template keeps templateId, baseVersion and ops; pass carries passId, baseRevision and changes."
+  },
+  {
+    "key": "GET /api/v1/assistant/runs/{id} 200.proposal.passId: field added",
+    "class": "additive",
+    "operationId": "assistant.getAssistantRunsById",
+    "op": "GET /api/v1/assistant/runs/{id}",
+    "change": "200.proposal.passId: field added",
+    "note": "The proposal carries kind (template or pass). A pass proposal has passId, baseRevision and changes; a template proposal keeps templateId, baseVersion and ops."
+  },
+  {
+    "key": "GET /api/v1/assistant/runs/{id} 200.proposal.templateId: field removed",
+    "class": "breaking",
+    "operationId": "assistant.getAssistantRunsById",
+    "op": "GET /api/v1/assistant/runs/{id}",
+    "change": "200.proposal.templateId: field removed",
+    "note": "The proposal is a union on kind: template keeps templateId, baseVersion and ops; pass carries passId, baseRevision and changes."
+  },
+  {
     "key": "GET /api/v1/assistant/runs/{id} new operation",
     "class": "additive",
     "operationId": "assistant.getAssistantRunsById",
@@ -1165,6 +1277,14 @@
     "op": "GET /api/v1/assistant/status",
     "change": "new operation",
     "note": "Reports whether the assistant is available to the organization and its remaining credits."
+  },
+  {
+    "key": "GET /api/v1/assistant/templates/{id}/history new operation",
+    "class": "additive",
+    "operationId": "assistant.getAssistantTemplatesByIdHistory",
+    "op": "GET /api/v1/assistant/templates/{id}/history",
+    "change": "new operation",
+    "note": "Per template version an assistant run saved: run, credits, the caller's own prompt, and a restored mark when the head moved back."
   },
   {
     "key": "GET /api/v1/assistant/threads/{id} new operation",
@@ -1396,7 +1516,7 @@
     "operationId": "connections.getConnectionsByIdConflicts",
     "op": "GET /api/v1/connections/{id}/conflicts",
     "change": "new operation",
-    "note": ""
+    "note": "GET lists the field conflicts of a connection."
   },
   {
     "key": "GET /api/v1/connections/{id}/files new operation",
@@ -3394,12 +3514,52 @@
     "note": "Reads the org billing account, active subscription and purchases, with dates in the org time zone."
   },
   {
+    "key": "GET /api/v1/orgs/{id}/billing/addons new operation",
+    "class": "additive",
+    "operationId": "billing.getOrgsByIdBillingAddons",
+    "op": "GET /api/v1/orgs/{id}/billing/addons",
+    "change": "new operation",
+    "note": "Lists the add-ons and packs the current plan sells, with what is held."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/billing/event-passes/{pid} new operation",
+    "class": "additive",
+    "operationId": "billing.getOrgsByIdBillingEventPassesByPid",
+    "op": "GET /api/v1/orgs/{id}/billing/event-passes/{pid}",
+    "change": "new operation",
+    "note": "Reads one event pass: its dates, price and the passes bound to it."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/billing/overage-cap new operation",
+    "class": "additive",
+    "operationId": "billing.getOrgsByIdBillingOverageCap",
+    "op": "GET /api/v1/orgs/{id}/billing/overage-cap",
+    "change": "new operation",
+    "note": "Overage cap: the cap in force, the extras so far this month, the alert level and whether new passes are paused."
+  },
+  {
     "key": "GET /api/v1/orgs/{id}/billing/plan-change/preview new operation",
     "class": "additive",
     "operationId": "billing.getOrgsByIdBillingPlanChangePreview",
     "op": "GET /api/v1/orgs/{id}/billing/plan-change/preview",
     "change": "new operation",
     "note": "Previews a plan change: the cost, the add-ons it ends and keeps, and the limits it would break."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/billing/projection new operation",
+    "class": "additive",
+    "operationId": "billing.getOrgsByIdBillingProjection",
+    "op": "GET /api/v1/orgs/{id}/billing/projection",
+    "change": "new operation",
+    "note": "The month so far rated on the plan, with the extras and the percent of the overage cap."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/billing/purchases new operation",
+    "class": "additive",
+    "operationId": "billing.getOrgsByIdBillingPurchases",
+    "op": "GET /api/v1/orgs/{id}/billing/purchases",
+    "change": "new operation",
+    "note": "Lists the add-ons and packs the org holds."
   },
   {
     "key": "GET /api/v1/orgs/{id}/developer-invitations new operation",
@@ -4052,6 +4212,22 @@
     "note": "Read an organization's brand, channels and accounts in one call, with the chain of levels that stops each channel. Needs org:read or brand:manage."
   },
   {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs new operation",
+    "class": "additive",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesigns",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs",
+    "change": "new operation",
+    "note": "Lists the print designs that fit a ticket kind and size, best first. Needs staff who can print passes, or a key with passes:write."
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} new operation",
+    "class": "additive",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+    "change": "new operation",
+    "note": "Returns one print design by id or alias. With size it lists the slots each face draws there, the ids paper-slot edits."
+  },
+  {
     "key": "GET /api/v1/orgs/{orgId}/print-designs/calibration.pdf new operation",
     "class": "additive",
     "operationId": "print-designs.getOrgsByOrgIdPrintDesignsCalibrationPdf",
@@ -4121,7 +4297,7 @@
     "operationId": "pass-imports.getPassImports",
     "op": "GET /api/v1/pass-imports",
     "change": "200.items[].mapping.fields[].entry.direction: field added",
-    "note": ""
+    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
   },
   {
     "key": "GET /api/v1/pass-imports 200.items[].mapping.fields[].entry.master: field added",
@@ -4129,7 +4305,7 @@
     "operationId": "pass-imports.getPassImports",
     "op": "GET /api/v1/pass-imports",
     "change": "200.items[].mapping.fields[].entry.master: field added",
-    "note": ""
+    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
   },
   {
     "key": "GET /api/v1/pass-imports 200.items[].plan.externalId.direction: field added",
@@ -4137,7 +4313,7 @@
     "operationId": "pass-imports.getPassImports",
     "op": "GET /api/v1/pass-imports",
     "change": "200.items[].plan.externalId.direction: field added",
-    "note": ""
+    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
   },
   {
     "key": "GET /api/v1/pass-imports 200.items[].plan.externalId.master: field added",
@@ -4145,7 +4321,7 @@
     "operationId": "pass-imports.getPassImports",
     "op": "GET /api/v1/pass-imports",
     "change": "200.items[].plan.externalId.master: field added",
-    "note": ""
+    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
   },
   {
     "key": "GET /api/v1/pass-imports 200.items[].plan.holderEmail.direction: field added",
@@ -4153,7 +4329,7 @@
     "operationId": "pass-imports.getPassImports",
     "op": "GET /api/v1/pass-imports",
     "change": "200.items[].plan.holderEmail.direction: field added",
-    "note": ""
+    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
   },
   {
     "key": "GET /api/v1/pass-imports 200.items[].plan.holderEmail.master: field added",
@@ -4161,7 +4337,7 @@
     "operationId": "pass-imports.getPassImports",
     "op": "GET /api/v1/pass-imports",
     "change": "200.items[].plan.holderEmail.master: field added",
-    "note": ""
+    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
   },
   {
     "key": "GET /api/v1/pass-imports/{id} 200.mapping.fields[].entry.direction: field added",
@@ -4169,7 +4345,7 @@
     "operationId": "pass-imports.getPassImportsById",
     "op": "GET /api/v1/pass-imports/{id}",
     "change": "200.mapping.fields[].entry.direction: field added",
-    "note": ""
+    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
   },
   {
     "key": "GET /api/v1/pass-imports/{id} 200.mapping.fields[].entry.master: field added",
@@ -4177,7 +4353,7 @@
     "operationId": "pass-imports.getPassImportsById",
     "op": "GET /api/v1/pass-imports/{id}",
     "change": "200.mapping.fields[].entry.master: field added",
-    "note": ""
+    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
   },
   {
     "key": "GET /api/v1/pass-imports/{id} 200.plan.externalId.direction: field added",
@@ -4185,7 +4361,7 @@
     "operationId": "pass-imports.getPassImportsById",
     "op": "GET /api/v1/pass-imports/{id}",
     "change": "200.plan.externalId.direction: field added",
-    "note": ""
+    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
   },
   {
     "key": "GET /api/v1/pass-imports/{id} 200.plan.externalId.master: field added",
@@ -4193,7 +4369,7 @@
     "operationId": "pass-imports.getPassImportsById",
     "op": "GET /api/v1/pass-imports/{id}",
     "change": "200.plan.externalId.master: field added",
-    "note": ""
+    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
   },
   {
     "key": "GET /api/v1/pass-imports/{id} 200.plan.holderEmail.direction: field added",
@@ -4201,7 +4377,7 @@
     "operationId": "pass-imports.getPassImportsById",
     "op": "GET /api/v1/pass-imports/{id}",
     "change": "200.plan.holderEmail.direction: field added",
-    "note": ""
+    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
   },
   {
     "key": "GET /api/v1/pass-imports/{id} 200.plan.holderEmail.master: field added",
@@ -4209,7 +4385,7 @@
     "operationId": "pass-imports.getPassImportsById",
     "op": "GET /api/v1/pass-imports/{id}",
     "change": "200.plan.holderEmail.master: field added",
-    "note": ""
+    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
   },
   {
     "key": "GET /api/v1/pass-imports/{id} 200.problems[].label: field added",
@@ -4257,7 +4433,7 @@
     "operationId": "pass-imports.getPassImportsMappings",
     "op": "GET /api/v1/pass-imports/mappings",
     "change": "200.saved[].plan.externalId.direction: field added",
-    "note": ""
+    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
   },
   {
     "key": "GET /api/v1/pass-imports/mappings 200.saved[].plan.externalId.master: field added",
@@ -4265,7 +4441,7 @@
     "operationId": "pass-imports.getPassImportsMappings",
     "op": "GET /api/v1/pass-imports/mappings",
     "change": "200.saved[].plan.externalId.master: field added",
-    "note": ""
+    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
   },
   {
     "key": "GET /api/v1/pass-imports/mappings 200.saved[].plan.holderEmail.direction: field added",
@@ -4273,7 +4449,7 @@
     "operationId": "pass-imports.getPassImportsMappings",
     "op": "GET /api/v1/pass-imports/mappings",
     "change": "200.saved[].plan.holderEmail.direction: field added",
-    "note": ""
+    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
   },
   {
     "key": "GET /api/v1/pass-imports/mappings 200.saved[].plan.holderEmail.master: field added",
@@ -4281,7 +4457,7 @@
     "operationId": "pass-imports.getPassImportsMappings",
     "op": "GET /api/v1/pass-imports/mappings",
     "change": "200.saved[].plan.holderEmail.master: field added",
-    "note": ""
+    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
   },
   {
     "key": "GET /api/v1/pass-imports/mappings new operation",
@@ -5149,6 +5325,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "GET /api/v1/scan-setups 200.items[].settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.getScanSetups",
+    "op": "GET /api/v1/scan-setups",
+    "change": "200.items[].settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "GET /api/v1/scan-setups 200.items[].staff.name, items[].adminUser.name: now nullable",
     "class": "notable",
     "operationId": "scanners.getScanSetups",
@@ -5187,6 +5371,14 @@
     "op": "GET /api/v1/scan-setups/{id}",
     "change": "200.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "GET /api/v1/scan-setups/{id} 200.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.getScanSetupsById",
+    "op": "GET /api/v1/scan-setups/{id}",
+    "change": "200.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
     "key": "GET /api/v1/scan-setups/{id} 200.staff.name, adminUser.name: now nullable",
@@ -5365,6 +5557,14 @@
     "note": "Roster entries of one pass share an opaque g; a door admits them as one."
   },
   {
+    "key": "GET /api/v1/scan/session 200.pausedBy: field added",
+    "class": "additive",
+    "operationId": "scan.getScanSession",
+    "op": "GET /api/v1/scan/session",
+    "change": "200.pausedBy: field added",
+    "note": "The session names who paused the device by role (door, desk, manager or admin). Absent when it is not paused."
+  },
+  {
     "key": "GET /api/v1/scan/session 200.scanner.deviceRole: enum value \"kiosk\" added",
     "class": "notable",
     "operationId": "scan.getScanSession",
@@ -5397,6 +5597,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "GET /api/v1/scan/session 200.scanner.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.getScanSession",
+    "op": "GET /api/v1/scan/session",
+    "change": "200.scanner.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "GET /api/v1/scan/session 200.staff.pinResetRequired: field added",
     "class": "additive",
     "operationId": "scan.getScanSession",
@@ -5419,6 +5627,14 @@
     "op": "GET /api/v1/scan/session",
     "change": "200.workspace.device.alerts: field added",
     "note": "Added by the SD0 scan help and Staff device contract."
+  },
+  {
+    "key": "GET /api/v1/scan/session 200.workspace.device.allowedSurfaces: field added",
+    "class": "additive",
+    "operationId": "scan.getScanSession",
+    "op": "GET /api/v1/scan/session",
+    "change": "200.workspace.device.allowedSurfaces: field added",
+    "note": "Lists the scanner surfaces the device may open."
   },
   {
     "key": "GET /api/v1/scan/session 200.workspace.device.capabilities.draftFailures: field added",
@@ -5605,6 +5821,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "GET /api/v1/scan/session 200.workspace.device.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.getScanSession",
+    "op": "GET /api/v1/scan/session",
+    "change": "200.workspace.device.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "GET /api/v1/scan/session 200.workspace.device.signInCeiling: field added",
     "class": "additive",
     "operationId": "scan.getScanSession",
@@ -5669,6 +5893,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "GET /api/v1/scan/session 200.workspace.session.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.getScanSession",
+    "op": "GET /api/v1/scan/session",
+    "change": "200.workspace.session.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "GET /api/v1/scan/visitors operation removed",
     "class": "breaking",
     "operationId": "scan.getScanVisitors",
@@ -5709,6 +5941,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "GET /api/v1/scanners 200.items[].settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.getScanners",
+    "op": "GET /api/v1/scanners",
+    "change": "200.items[].settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "GET /api/v1/scanners 200.items[].staff.name: now nullable",
     "class": "notable",
     "operationId": "scanners.getScanners",
@@ -5747,6 +5987,14 @@
     "op": "GET /api/v1/scanners/{id}",
     "change": "200.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "GET /api/v1/scanners/{id} 200.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.getScannersById",
+    "op": "GET /api/v1/scanners/{id}",
+    "change": "200.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
     "key": "GET /api/v1/scanners/{id} 200.staff.name: now nullable",
@@ -5797,12 +6045,28 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "GET /api/v1/scanning-sessions 200.items[].settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.getScanningSessions",
+    "op": "GET /api/v1/scanning-sessions",
+    "change": "200.items[].settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].alerts: field added",
     "class": "additive",
     "operationId": "scanners.getScanningSessionsById",
     "op": "GET /api/v1/scanning-sessions/{id}",
     "change": "200.devices[].alerts: field added",
     "note": "Added by the SD0 scan help and Staff device contract."
+  },
+  {
+    "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].allowedSurfaces: field added",
+    "class": "additive",
+    "operationId": "scanners.getScanningSessionsById",
+    "op": "GET /api/v1/scanning-sessions/{id}",
+    "change": "200.devices[].allowedSurfaces: field added",
+    "note": "Lists the scanner surfaces the device may open."
   },
   {
     "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].capabilities.draftFailures: field added",
@@ -5997,6 +6261,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.getScanningSessionsById",
+    "op": "GET /api/v1/scanning-sessions/{id}",
+    "change": "200.devices[].settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].signInCeiling: field added",
     "class": "additive",
     "operationId": "scanners.getScanningSessionsById",
@@ -6059,6 +6331,14 @@
     "op": "GET /api/v1/scanning-sessions/{id}",
     "change": "200.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "GET /api/v1/scanning-sessions/{id} 200.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.getScanningSessionsById",
+    "op": "GET /api/v1/scanning-sessions/{id}",
+    "change": "200.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
     "key": "GET /api/v1/scans/{id} 200.late: field added",
@@ -7820,6 +8100,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "PATCH /api/v1/scan-setups/{id} 200.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.patchScanSetupsById",
+    "op": "PATCH /api/v1/scan-setups/{id}",
+    "change": "200.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "PATCH /api/v1/scan-setups/{id} 200.staff.name, adminUser.name: now nullable",
     "class": "notable",
     "operationId": "scanners.patchScanSetupsById",
@@ -7850,6 +8138,14 @@
     "op": "PATCH /api/v1/scan-setups/{id}",
     "change": "body.settings.monitorAudience: optional input field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "PATCH /api/v1/scan-setups/{id} body.settings.sound: optional input field added",
+    "class": "additive",
+    "operationId": "scanners.patchScanSetupsById",
+    "op": "PATCH /api/v1/scan-setups/{id}",
+    "change": "body.settings.sound: optional input field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
     "key": "PATCH /api/v1/scan-staff/{id} 200.pinLockedToday: field added",
@@ -7916,6 +8212,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "PATCH /api/v1/scanners/{id} 200.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.patchScannersById",
+    "op": "PATCH /api/v1/scanners/{id}",
+    "change": "200.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "PATCH /api/v1/scanners/{id} 200.staff.name: now nullable",
     "class": "notable",
     "operationId": "scanners.patchScannersById",
@@ -7956,12 +8260,28 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "PATCH /api/v1/scanners/{id} body.settings.sound: optional input field added",
+    "class": "additive",
+    "operationId": "scanners.patchScannersById",
+    "op": "PATCH /api/v1/scanners/{id}",
+    "change": "body.settings.sound: optional input field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].alerts: field added",
     "class": "additive",
     "operationId": "scanners.patchScanningSessionsById",
     "op": "PATCH /api/v1/scanning-sessions/{id}",
     "change": "200.devices[].alerts: field added",
     "note": "Added by the SD0 scan help and Staff device contract."
+  },
+  {
+    "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].allowedSurfaces: field added",
+    "class": "additive",
+    "operationId": "scanners.patchScanningSessionsById",
+    "op": "PATCH /api/v1/scanning-sessions/{id}",
+    "change": "200.devices[].allowedSurfaces: field added",
+    "note": "Lists the scanner surfaces the device may open."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].capabilities.draftFailures: field added",
@@ -8156,6 +8476,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.patchScanningSessionsById",
+    "op": "PATCH /api/v1/scanning-sessions/{id}",
+    "change": "200.devices[].settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].signInCeiling: field added",
     "class": "additive",
     "operationId": "scanners.patchScanningSessionsById",
@@ -8220,6 +8548,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "PATCH /api/v1/scanning-sessions/{id} 200.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.patchScanningSessionsById",
+    "op": "PATCH /api/v1/scanning-sessions/{id}",
+    "change": "200.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "PATCH /api/v1/scanning-sessions/{id} 422 SCAN_MODE_MISMATCH for another mode's event: now 404 EVENT_NOT_FOUND",
     "class": "notable",
     "operationId": "scanners.patchScanningSessionsById",
@@ -8268,12 +8604,28 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "PATCH /api/v1/scanning-sessions/{id} body.settings.sound: optional input field added",
+    "class": "additive",
+    "operationId": "scanners.patchScanningSessionsById",
+    "op": "PATCH /api/v1/scanning-sessions/{id}",
+    "change": "body.settings.sound: optional input field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.alerts: field added",
     "class": "additive",
     "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
     "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
     "change": "200.alerts: field added",
     "note": "Added by the SD0 scan help and Staff device contract."
+  },
+  {
+    "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.allowedSurfaces: field added",
+    "class": "additive",
+    "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+    "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+    "change": "200.allowedSurfaces: field added",
+    "note": "Lists the scanner surfaces the device may open."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.capabilities.draftFailures: field added",
@@ -8466,6 +8818,14 @@
     "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
     "change": "200.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+    "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+    "change": "200.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.signInCeiling: field added",
@@ -10137,12 +10497,108 @@
     "note": "Starts a pass assistant run that creates a template or proposes edits. imageAssetIds takes up to two images added with POST /assistant/images."
   },
   {
+    "key": "POST /api/v1/assistant/runs/{id}/apply 200.passId: field added",
+    "class": "additive",
+    "operationId": "assistant.postAssistantRunsByIdApply",
+    "op": "POST /api/v1/assistant/runs/{id}/apply",
+    "change": "200.passId: field added",
+    "note": "Apply answers {templateId, version} for a template proposal and {passId, revision} for a pass proposal; the other fields are absent."
+  },
+  {
+    "key": "POST /api/v1/assistant/runs/{id}/apply 200.revision: field added",
+    "class": "additive",
+    "operationId": "assistant.postAssistantRunsByIdApply",
+    "op": "POST /api/v1/assistant/runs/{id}/apply",
+    "change": "200.revision: field added",
+    "note": "Apply answers {templateId, version} for a template proposal and {passId, revision} for a pass proposal; the other fields are absent."
+  },
+  {
+    "key": "POST /api/v1/assistant/runs/{id}/apply 200.templateId: field removed",
+    "class": "breaking",
+    "operationId": "assistant.postAssistantRunsByIdApply",
+    "op": "POST /api/v1/assistant/runs/{id}/apply",
+    "change": "200.templateId: field removed",
+    "note": "Apply answers {templateId, version} for a template proposal and {passId, revision} for a pass proposal."
+  },
+  {
+    "key": "POST /api/v1/assistant/runs/{id}/apply 200.version: field removed",
+    "class": "breaking",
+    "operationId": "assistant.postAssistantRunsByIdApply",
+    "op": "POST /api/v1/assistant/runs/{id}/apply",
+    "change": "200.version: field removed",
+    "note": "Apply answers {templateId, version} for a template proposal and {passId, revision} for a pass proposal."
+  },
+  {
     "key": "POST /api/v1/assistant/runs/{id}/apply new operation",
     "class": "additive",
     "operationId": "assistant.postAssistantRunsByIdApply",
     "op": "POST /api/v1/assistant/runs/{id}/apply",
     "change": "new operation",
     "note": "Saves a run's proposal as a version, as the member or the key that started it; never a release or pass. 409 AI_PROPOSAL_STALE if the template moved."
+  },
+  {
+    "key": "POST /api/v1/assistant/runs/{id}/cancel 200.links: field added",
+    "class": "additive",
+    "operationId": "assistant.postAssistantRunsByIdCancel",
+    "op": "POST /api/v1/assistant/runs/{id}/cancel",
+    "change": "200.links: field added",
+    "note": "A run that ends as a question lists links the member must confirm; replying with them as a follow-up confirms them."
+  },
+  {
+    "key": "POST /api/v1/assistant/runs/{id}/cancel 200.proposal.baseRevision: field added",
+    "class": "additive",
+    "operationId": "assistant.postAssistantRunsByIdCancel",
+    "op": "POST /api/v1/assistant/runs/{id}/cancel",
+    "change": "200.proposal.baseRevision: field added",
+    "note": "The proposal carries kind (template or pass). A pass proposal has passId, baseRevision and changes; a template proposal keeps templateId, baseVersion and ops."
+  },
+  {
+    "key": "POST /api/v1/assistant/runs/{id}/cancel 200.proposal.baseVersion: field removed",
+    "class": "breaking",
+    "operationId": "assistant.postAssistantRunsByIdCancel",
+    "op": "POST /api/v1/assistant/runs/{id}/cancel",
+    "change": "200.proposal.baseVersion: field removed",
+    "note": "The proposal is a union on kind: template keeps templateId, baseVersion and ops; pass carries passId, baseRevision and changes."
+  },
+  {
+    "key": "POST /api/v1/assistant/runs/{id}/cancel 200.proposal.changes: field added",
+    "class": "additive",
+    "operationId": "assistant.postAssistantRunsByIdCancel",
+    "op": "POST /api/v1/assistant/runs/{id}/cancel",
+    "change": "200.proposal.changes: field added",
+    "note": "The proposal carries kind (template or pass). A pass proposal has passId, baseRevision and changes; a template proposal keeps templateId, baseVersion and ops."
+  },
+  {
+    "key": "POST /api/v1/assistant/runs/{id}/cancel 200.proposal.kind: field added",
+    "class": "additive",
+    "operationId": "assistant.postAssistantRunsByIdCancel",
+    "op": "POST /api/v1/assistant/runs/{id}/cancel",
+    "change": "200.proposal.kind: field added",
+    "note": "The proposal carries kind (template or pass). A pass proposal has passId, baseRevision and changes; a template proposal keeps templateId, baseVersion and ops."
+  },
+  {
+    "key": "POST /api/v1/assistant/runs/{id}/cancel 200.proposal.ops: field removed",
+    "class": "breaking",
+    "operationId": "assistant.postAssistantRunsByIdCancel",
+    "op": "POST /api/v1/assistant/runs/{id}/cancel",
+    "change": "200.proposal.ops: field removed",
+    "note": "The proposal is a union on kind: template keeps templateId, baseVersion and ops; pass carries passId, baseRevision and changes."
+  },
+  {
+    "key": "POST /api/v1/assistant/runs/{id}/cancel 200.proposal.passId: field added",
+    "class": "additive",
+    "operationId": "assistant.postAssistantRunsByIdCancel",
+    "op": "POST /api/v1/assistant/runs/{id}/cancel",
+    "change": "200.proposal.passId: field added",
+    "note": "The proposal carries kind (template or pass). A pass proposal has passId, baseRevision and changes; a template proposal keeps templateId, baseVersion and ops."
+  },
+  {
+    "key": "POST /api/v1/assistant/runs/{id}/cancel 200.proposal.templateId: field removed",
+    "class": "breaking",
+    "operationId": "assistant.postAssistantRunsByIdCancel",
+    "op": "POST /api/v1/assistant/runs/{id}/cancel",
+    "change": "200.proposal.templateId: field removed",
+    "note": "The proposal is a union on kind: template keeps templateId, baseVersion and ops; pass carries passId, baseRevision and changes."
   },
   {
     "key": "POST /api/v1/assistant/runs/{id}/cancel new operation",
@@ -10660,7 +11116,7 @@
     "operationId": "connections.postConnectionsByIdBackfill",
     "op": "POST /api/v1/connections/{id}/backfill",
     "change": "new operation",
-    "note": ""
+    "note": "Starts a sync run for a window of at most a year; the window is validated and audited."
   },
   {
     "key": "POST /api/v1/connections/{id}/conflicts/{cid}/resolve new operation",
@@ -10668,7 +11124,7 @@
     "operationId": "connections.postConnectionsByIdConflictsByCidResolve",
     "op": "POST /api/v1/connections/{id}/conflicts/{cid}/resolve",
     "change": "new operation",
-    "note": ""
+    "note": "POST resolves a conflict, keeping the platform or the external value."
   },
   {
     "key": "POST /api/v1/connections/{id}/files new operation",
@@ -10708,7 +11164,7 @@
     "operationId": "connections.postConnectionsByIdHooksByAction",
     "op": "POST /api/v1/connections/{id}/hooks/{action}",
     "change": "new operation",
-    "note": ""
+    "note": "Registers or removes the connector's vendor webhooks for a connection in webhook mode."
   },
   {
     "key": "POST /api/v1/connections/{id}/links new operation",
@@ -11522,6 +11978,14 @@
     "note": "Ends the subscription and its add-ons and creates the final statement."
   },
   {
+    "key": "POST /api/v1/orgs/{id}/billing/event-passes new operation",
+    "class": "additive",
+    "operationId": "billing.postOrgsByIdBillingEventPasses",
+    "op": "POST /api/v1/orgs/{id}/billing/event-passes",
+    "change": "new operation",
+    "note": "Buys an event pass for a date range. The accepted total must match the preview."
+  },
+  {
     "key": "POST /api/v1/orgs/{id}/billing/plan-change new operation",
     "class": "additive",
     "operationId": "billing.postOrgsByIdBillingPlanChange",
@@ -11536,6 +12000,22 @@
     "op": "POST /api/v1/orgs/{id}/billing/plan-change/undo",
     "change": "new operation",
     "note": "Undoes an upgrade within 7 days in the same period and restores the add-ons it ended."
+  },
+  {
+    "key": "POST /api/v1/orgs/{id}/billing/purchases new operation",
+    "class": "additive",
+    "operationId": "billing.postOrgsByIdBillingPurchases",
+    "op": "POST /api/v1/orgs/{id}/billing/purchases",
+    "change": "new operation",
+    "note": "Buys a pack or add-on, with the add-ons it requires. Send an idempotency key and the accepted total."
+  },
+  {
+    "key": "POST /api/v1/orgs/{id}/billing/purchases/preview new operation",
+    "class": "additive",
+    "operationId": "billing.postOrgsByIdBillingPurchasesPreview",
+    "op": "POST /api/v1/orgs/{id}/billing/purchases/preview",
+    "change": "new operation",
+    "note": "Prices a pack or add-on purchase before it is made, with the add-ons it pulls in."
   },
   {
     "key": "POST /api/v1/orgs/{id}/developer-invitations 403.code: DEVELOPER_INVITE_ROLE_NEEDS_SESSION added",
@@ -11608,6 +12088,14 @@
     "op": "POST /api/v1/orgs/{orgId}/identities/apple",
     "change": "new operation",
     "note": "Starts provisioning a managed Apple identity."
+  },
+  {
+    "key": "POST /api/v1/orgs/{orgId}/print-designs/preview new operation",
+    "class": "additive",
+    "operationId": "print-designs.postOrgsByOrgIdPrintDesignsPreview",
+    "op": "POST /api/v1/orgs/{orgId}/print-designs/preview",
+    "change": "new operation",
+    "note": "Draws a design with sample content and a sample code as a PDF, for a card or paper size, one face or all."
   },
   {
     "key": "POST /api/v1/orgs/{orgId}/wallet-accounts/google/managed new operation",
@@ -11719,7 +12207,7 @@
     "operationId": "pass-imports.postPassImports",
     "op": "POST /api/v1/pass-imports",
     "change": "201.mapping.fields[].entry.direction: field added",
-    "note": ""
+    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
   },
   {
     "key": "POST /api/v1/pass-imports 201.mapping.fields[].entry.master: field added",
@@ -11727,7 +12215,7 @@
     "operationId": "pass-imports.postPassImports",
     "op": "POST /api/v1/pass-imports",
     "change": "201.mapping.fields[].entry.master: field added",
-    "note": ""
+    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
   },
   {
     "key": "POST /api/v1/pass-imports 201.plan.externalId.direction: field added",
@@ -11735,7 +12223,7 @@
     "operationId": "pass-imports.postPassImports",
     "op": "POST /api/v1/pass-imports",
     "change": "201.plan.externalId.direction: field added",
-    "note": ""
+    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
   },
   {
     "key": "POST /api/v1/pass-imports 201.plan.externalId.master: field added",
@@ -11743,7 +12231,7 @@
     "operationId": "pass-imports.postPassImports",
     "op": "POST /api/v1/pass-imports",
     "change": "201.plan.externalId.master: field added",
-    "note": ""
+    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
   },
   {
     "key": "POST /api/v1/pass-imports 201.plan.holderEmail.direction: field added",
@@ -11751,7 +12239,7 @@
     "operationId": "pass-imports.postPassImports",
     "op": "POST /api/v1/pass-imports",
     "change": "201.plan.holderEmail.direction: field added",
-    "note": ""
+    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
   },
   {
     "key": "POST /api/v1/pass-imports 201.plan.holderEmail.master: field added",
@@ -11759,7 +12247,7 @@
     "operationId": "pass-imports.postPassImports",
     "op": "POST /api/v1/pass-imports",
     "change": "201.plan.holderEmail.master: field added",
-    "note": ""
+    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
   },
   {
     "key": "POST /api/v1/pass-imports body.plan.externalId.direction: optional input field added",
@@ -11767,7 +12255,7 @@
     "operationId": "pass-imports.postPassImports",
     "op": "POST /api/v1/pass-imports",
     "change": "body.plan.externalId.direction: optional input field added",
-    "note": ""
+    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
   },
   {
     "key": "POST /api/v1/pass-imports body.plan.externalId.master: optional input field added",
@@ -11775,7 +12263,7 @@
     "operationId": "pass-imports.postPassImports",
     "op": "POST /api/v1/pass-imports",
     "change": "body.plan.externalId.master: optional input field added",
-    "note": ""
+    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
   },
   {
     "key": "POST /api/v1/pass-imports body.plan.holderEmail.direction: optional input field added",
@@ -11783,7 +12271,7 @@
     "operationId": "pass-imports.postPassImports",
     "op": "POST /api/v1/pass-imports",
     "change": "body.plan.holderEmail.direction: optional input field added",
-    "note": ""
+    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
   },
   {
     "key": "POST /api/v1/pass-imports body.plan.holderEmail.master: optional input field added",
@@ -11791,7 +12279,7 @@
     "operationId": "pass-imports.postPassImports",
     "op": "POST /api/v1/pass-imports",
     "change": "body.plan.holderEmail.master: optional input field added",
-    "note": ""
+    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
   },
   {
     "key": "POST /api/v1/pass-imports request.mapping: field added",
@@ -11807,7 +12295,7 @@
     "operationId": "pass-imports.postPassImportsByIdCheck",
     "op": "POST /api/v1/pass-imports/{id}/check",
     "change": "200.mapping.fields[].entry.direction: field added",
-    "note": ""
+    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
   },
   {
     "key": "POST /api/v1/pass-imports/{id}/check 200.mapping.fields[].entry.master: field added",
@@ -11815,7 +12303,7 @@
     "operationId": "pass-imports.postPassImportsByIdCheck",
     "op": "POST /api/v1/pass-imports/{id}/check",
     "change": "200.mapping.fields[].entry.master: field added",
-    "note": ""
+    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
   },
   {
     "key": "POST /api/v1/pass-imports/{id}/check 200.plan.externalId.direction: field added",
@@ -11823,7 +12311,7 @@
     "operationId": "pass-imports.postPassImportsByIdCheck",
     "op": "POST /api/v1/pass-imports/{id}/check",
     "change": "200.plan.externalId.direction: field added",
-    "note": ""
+    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
   },
   {
     "key": "POST /api/v1/pass-imports/{id}/check 200.plan.externalId.master: field added",
@@ -11831,7 +12319,7 @@
     "operationId": "pass-imports.postPassImportsByIdCheck",
     "op": "POST /api/v1/pass-imports/{id}/check",
     "change": "200.plan.externalId.master: field added",
-    "note": ""
+    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
   },
   {
     "key": "POST /api/v1/pass-imports/{id}/check 200.plan.holderEmail.direction: field added",
@@ -11839,7 +12327,7 @@
     "operationId": "pass-imports.postPassImportsByIdCheck",
     "op": "POST /api/v1/pass-imports/{id}/check",
     "change": "200.plan.holderEmail.direction: field added",
-    "note": ""
+    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
   },
   {
     "key": "POST /api/v1/pass-imports/{id}/check 200.plan.holderEmail.master: field added",
@@ -11847,7 +12335,7 @@
     "operationId": "pass-imports.postPassImportsByIdCheck",
     "op": "POST /api/v1/pass-imports/{id}/check",
     "change": "200.plan.holderEmail.master: field added",
-    "note": ""
+    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
   },
   {
     "key": "POST /api/v1/pass-imports/{id}/check body.plan.externalId.direction: optional input field added",
@@ -11855,7 +12343,7 @@
     "operationId": "pass-imports.postPassImportsByIdCheck",
     "op": "POST /api/v1/pass-imports/{id}/check",
     "change": "body.plan.externalId.direction: optional input field added",
-    "note": ""
+    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
   },
   {
     "key": "POST /api/v1/pass-imports/{id}/check body.plan.externalId.master: optional input field added",
@@ -11863,7 +12351,7 @@
     "operationId": "pass-imports.postPassImportsByIdCheck",
     "op": "POST /api/v1/pass-imports/{id}/check",
     "change": "body.plan.externalId.master: optional input field added",
-    "note": ""
+    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
   },
   {
     "key": "POST /api/v1/pass-imports/{id}/check body.plan.holderEmail.direction: optional input field added",
@@ -11871,7 +12359,7 @@
     "operationId": "pass-imports.postPassImportsByIdCheck",
     "op": "POST /api/v1/pass-imports/{id}/check",
     "change": "body.plan.holderEmail.direction: optional input field added",
-    "note": ""
+    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
   },
   {
     "key": "POST /api/v1/pass-imports/{id}/check body.plan.holderEmail.master: optional input field added",
@@ -11879,7 +12367,7 @@
     "operationId": "pass-imports.postPassImportsByIdCheck",
     "op": "POST /api/v1/pass-imports/{id}/check",
     "change": "body.plan.holderEmail.master: optional input field added",
-    "note": ""
+    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
   },
   {
     "key": "POST /api/v1/pass-imports/{id}/check request.plan.overrides: field added",
@@ -11895,7 +12383,7 @@
     "operationId": "pass-imports.postPassImportsByIdCommit",
     "op": "POST /api/v1/pass-imports/{id}/commit",
     "change": "200.mapping.fields[].entry.direction: field added",
-    "note": ""
+    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
   },
   {
     "key": "POST /api/v1/pass-imports/{id}/commit 200.mapping.fields[].entry.master: field added",
@@ -11903,7 +12391,7 @@
     "operationId": "pass-imports.postPassImportsByIdCommit",
     "op": "POST /api/v1/pass-imports/{id}/commit",
     "change": "200.mapping.fields[].entry.master: field added",
-    "note": ""
+    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
   },
   {
     "key": "POST /api/v1/pass-imports/{id}/commit 200.plan.externalId.direction: field added",
@@ -11911,7 +12399,7 @@
     "operationId": "pass-imports.postPassImportsByIdCommit",
     "op": "POST /api/v1/pass-imports/{id}/commit",
     "change": "200.plan.externalId.direction: field added",
-    "note": ""
+    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
   },
   {
     "key": "POST /api/v1/pass-imports/{id}/commit 200.plan.externalId.master: field added",
@@ -11919,7 +12407,7 @@
     "operationId": "pass-imports.postPassImportsByIdCommit",
     "op": "POST /api/v1/pass-imports/{id}/commit",
     "change": "200.plan.externalId.master: field added",
-    "note": ""
+    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
   },
   {
     "key": "POST /api/v1/pass-imports/{id}/commit 200.plan.holderEmail.direction: field added",
@@ -11927,7 +12415,7 @@
     "operationId": "pass-imports.postPassImportsByIdCommit",
     "op": "POST /api/v1/pass-imports/{id}/commit",
     "change": "200.plan.holderEmail.direction: field added",
-    "note": ""
+    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
   },
   {
     "key": "POST /api/v1/pass-imports/{id}/commit 200.plan.holderEmail.master: field added",
@@ -11935,7 +12423,7 @@
     "operationId": "pass-imports.postPassImportsByIdCommit",
     "op": "POST /api/v1/pass-imports/{id}/commit",
     "change": "200.plan.holderEmail.master: field added",
-    "note": ""
+    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
   },
   {
     "key": "POST /api/v1/pass-imports/{id}/commit body.email.holdMs: maximum raised to 86400000",
@@ -12546,6 +13034,14 @@
     "note": "Platform invitations: invite a person to Polaris ID groups, with a link shown once."
   },
   {
+    "key": "POST /api/v1/platform/orgs/{id}/billing/event-passes/{pid}/start new operation",
+    "class": "additive",
+    "operationId": "billing.postPlatformOrgsByIdBillingEventPassesByPidStart",
+    "op": "POST /api/v1/platform/orgs/{id}/billing/event-passes/{pid}/start",
+    "change": "new operation",
+    "note": "Starts an event pass early for an org. Platform admins only."
+  },
+  {
     "key": "POST /api/v1/platform/orgs/{id}/billing/plan new operation",
     "class": "additive",
     "operationId": "billing.postPlatformOrgsByIdBillingPlan",
@@ -12682,6 +13178,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "POST /api/v1/scan-setups 201.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanSetups",
+    "op": "POST /api/v1/scan-setups",
+    "change": "201.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "POST /api/v1/scan-setups body.settings.appearance: optional input field added",
     "class": "additive",
     "operationId": "scanners.postScanSetups",
@@ -12704,6 +13208,14 @@
     "op": "POST /api/v1/scan-setups",
     "change": "body.settings.monitorAudience: optional input field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scan-setups body.settings.sound: optional input field added",
+    "class": "additive",
+    "operationId": "scanners.postScanSetups",
+    "op": "POST /api/v1/scan-setups",
+    "change": "body.settings.sound: optional input field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
     "key": "POST /api/v1/scan-staff 201.pin: now nullable",
@@ -12856,6 +13368,14 @@
     "op": "POST /api/v1/scan/device",
     "change": "200.device.alerts: field added",
     "note": "Added by the SD0 scan help and Staff device contract."
+  },
+  {
+    "key": "POST /api/v1/scan/device 200.device.allowedSurfaces: field added",
+    "class": "additive",
+    "operationId": "scan.postScanDevice",
+    "op": "POST /api/v1/scan/device",
+    "change": "200.device.allowedSurfaces: field added",
+    "note": "Lists the scanner surfaces the device may open."
   },
   {
     "key": "POST /api/v1/scan/device 200.device.capabilities.draftFailures: field added",
@@ -13042,6 +13562,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "POST /api/v1/scan/device 200.device.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.postScanDevice",
+    "op": "POST /api/v1/scan/device",
+    "change": "200.device.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "POST /api/v1/scan/device 200.device.signInCeiling: field added",
     "class": "additive",
     "operationId": "scan.postScanDevice",
@@ -13104,6 +13632,14 @@
     "op": "POST /api/v1/scan/device",
     "change": "200.session.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scan/device 200.session.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.postScanDevice",
+    "op": "POST /api/v1/scan/device",
+    "change": "200.session.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
     "key": "POST /api/v1/scan/device body.capabilities.draftFailures: optional input field added",
@@ -13266,6 +13802,14 @@
     "note": "Added by the SD0 scan help and Staff device contract."
   },
   {
+    "key": "POST /api/v1/scan/pair 200.pausedBy: field added",
+    "class": "additive",
+    "operationId": "scan.postScanPair",
+    "op": "POST /api/v1/scan/pair",
+    "change": "200.pausedBy: field added",
+    "note": "The session names who paused the device by role (door, desk, manager or admin). Absent when it is not paused."
+  },
+  {
     "key": "POST /api/v1/scan/pair 200.scanner.deviceRole: enum value \"kiosk\" added",
     "class": "notable",
     "operationId": "scan.postScanPair",
@@ -13298,6 +13842,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "POST /api/v1/scan/pair 200.scanner.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.postScanPair",
+    "op": "POST /api/v1/scan/pair",
+    "change": "200.scanner.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "POST /api/v1/scan/pair 200.staff.pinResetRequired: field added",
     "class": "additive",
     "operationId": "scan.postScanPair",
@@ -13320,6 +13872,14 @@
     "op": "POST /api/v1/scan/pair",
     "change": "200.workspace.device.alerts: field added",
     "note": "Added by the SD0 scan help and Staff device contract."
+  },
+  {
+    "key": "POST /api/v1/scan/pair 200.workspace.device.allowedSurfaces: field added",
+    "class": "additive",
+    "operationId": "scan.postScanPair",
+    "op": "POST /api/v1/scan/pair",
+    "change": "200.workspace.device.allowedSurfaces: field added",
+    "note": "Lists the scanner surfaces the device may open."
   },
   {
     "key": "POST /api/v1/scan/pair 200.workspace.device.capabilities.draftFailures: field added",
@@ -13506,6 +14066,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "POST /api/v1/scan/pair 200.workspace.device.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.postScanPair",
+    "op": "POST /api/v1/scan/pair",
+    "change": "200.workspace.device.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "POST /api/v1/scan/pair 200.workspace.device.signInCeiling: field added",
     "class": "additive",
     "operationId": "scan.postScanPair",
@@ -13570,6 +14138,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "POST /api/v1/scan/pair 200.workspace.session.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.postScanPair",
+    "op": "POST /api/v1/scan/pair",
+    "change": "200.workspace.session.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "POST /api/v1/scan/pair/preview 200.sessionName: field added",
     "class": "additive",
     "operationId": "scan.postScanPairPreview",
@@ -13618,6 +14194,14 @@
     "note": "A tag read from an external NFC reader is sent with source reader."
   },
   {
+    "key": "POST /api/v1/scan/role 200.pausedBy: field added",
+    "class": "additive",
+    "operationId": "scan.postScanRole",
+    "op": "POST /api/v1/scan/role",
+    "change": "200.pausedBy: field added",
+    "note": "The session names who paused the device by role (door, desk, manager or admin). Absent when it is not paused."
+  },
+  {
     "key": "POST /api/v1/scan/role 200.scanner.deviceRole: enum value \"kiosk\" added",
     "class": "notable",
     "operationId": "scan.postScanRole",
@@ -13650,6 +14234,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "POST /api/v1/scan/role 200.scanner.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.postScanRole",
+    "op": "POST /api/v1/scan/role",
+    "change": "200.scanner.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "POST /api/v1/scan/role 200.staff.pinResetRequired: field added",
     "class": "additive",
     "operationId": "scan.postScanRole",
@@ -13672,6 +14264,14 @@
     "op": "POST /api/v1/scan/role",
     "change": "200.workspace.device.alerts: field added",
     "note": "Added by the SD0 scan help and Staff device contract."
+  },
+  {
+    "key": "POST /api/v1/scan/role 200.workspace.device.allowedSurfaces: field added",
+    "class": "additive",
+    "operationId": "scan.postScanRole",
+    "op": "POST /api/v1/scan/role",
+    "change": "200.workspace.device.allowedSurfaces: field added",
+    "note": "Lists the scanner surfaces the device may open."
   },
   {
     "key": "POST /api/v1/scan/role 200.workspace.device.capabilities.draftFailures: field added",
@@ -13858,6 +14458,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "POST /api/v1/scan/role 200.workspace.device.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.postScanRole",
+    "op": "POST /api/v1/scan/role",
+    "change": "200.workspace.device.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "POST /api/v1/scan/role 200.workspace.device.signInCeiling: field added",
     "class": "additive",
     "operationId": "scan.postScanRole",
@@ -13920,6 +14528,14 @@
     "op": "POST /api/v1/scan/role",
     "change": "200.workspace.session.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scan/role 200.workspace.session.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.postScanRole",
+    "op": "POST /api/v1/scan/role",
+    "change": "200.workspace.session.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
     "key": "POST /api/v1/scan/scans/{scanId}/undo 200.exitAllowed: field added",
@@ -14002,6 +14618,14 @@
     "note": "A scans:write key naming a Desk terminal in x-passbook-device may sign a person out, as for /scan/actions."
   },
   {
+    "key": "POST /api/v1/scan/staff 200.pausedBy: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaff",
+    "op": "POST /api/v1/scan/staff",
+    "change": "200.pausedBy: field added",
+    "note": "The session names who paused the device by role (door, desk, manager or admin). Absent when it is not paused."
+  },
+  {
     "key": "POST /api/v1/scan/staff 200.scanner.deviceRole: enum value \"kiosk\" added",
     "class": "notable",
     "operationId": "scan.postScanStaff",
@@ -14034,6 +14658,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "POST /api/v1/scan/staff 200.scanner.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaff",
+    "op": "POST /api/v1/scan/staff",
+    "change": "200.scanner.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "POST /api/v1/scan/staff 200.staff.pinResetRequired: field added",
     "class": "additive",
     "operationId": "scan.postScanStaff",
@@ -14056,6 +14688,14 @@
     "op": "POST /api/v1/scan/staff",
     "change": "200.workspace.device.alerts: field added",
     "note": "Added by the SD0 scan help and Staff device contract."
+  },
+  {
+    "key": "POST /api/v1/scan/staff 200.workspace.device.allowedSurfaces: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaff",
+    "op": "POST /api/v1/scan/staff",
+    "change": "200.workspace.device.allowedSurfaces: field added",
+    "note": "Lists the scanner surfaces the device may open."
   },
   {
     "key": "POST /api/v1/scan/staff 200.workspace.device.capabilities.draftFailures: field added",
@@ -14242,6 +14882,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "POST /api/v1/scan/staff 200.workspace.device.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaff",
+    "op": "POST /api/v1/scan/staff",
+    "change": "200.workspace.device.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "POST /api/v1/scan/staff 200.workspace.device.signInCeiling: field added",
     "class": "additive",
     "operationId": "scan.postScanStaff",
@@ -14314,12 +14962,52 @@
     "note": "200.workspace.session.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
+    "key": "POST /api/v1/scan/staff 200.workspace.session.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaff",
+    "op": "POST /api/v1/scan/staff",
+    "change": "200.workspace.session.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/extend 200.pausedBy: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaffExtend",
+    "op": "POST /api/v1/scan/staff/extend",
+    "change": "200.pausedBy: field added",
+    "note": "The session names who paused the device by role (door, desk, manager or admin). Absent when it is not paused."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/extend 200.scanner.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaffExtend",
+    "op": "POST /api/v1/scan/staff/extend",
+    "change": "200.scanner.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "POST /api/v1/scan/staff/extend 200.staffEnded: field added",
     "class": "additive",
     "operationId": "scan.postScanStaffExtend",
     "op": "POST /api/v1/scan/staff/extend",
     "change": "200.staffEnded: field added",
     "note": "staffEnded says who signed this device's staff out remotely, and when."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/extend 200.workspace.device.allowedSurfaces: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaffExtend",
+    "op": "POST /api/v1/scan/staff/extend",
+    "change": "200.workspace.device.allowedSurfaces: field added",
+    "note": "Lists the scanner surfaces the device may open."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/extend 200.workspace.device.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaffExtend",
+    "op": "POST /api/v1/scan/staff/extend",
+    "change": "200.workspace.device.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
     "key": "POST /api/v1/scan/staff/extend 200.workspace.session.remoteApprovals: field added",
@@ -14330,12 +15018,28 @@
     "note": "Sessions carry remoteApprovals: whether devices may ask for remote approval. Turning it on needs scanning.approvals in Live."
   },
   {
+    "key": "POST /api/v1/scan/staff/extend 200.workspace.session.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaffExtend",
+    "op": "POST /api/v1/scan/staff/extend",
+    "change": "200.workspace.session.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "POST /api/v1/scan/staff/extend new operation",
     "class": "additive",
     "operationId": "scan.postScanStaffExtend",
     "op": "POST /api/v1/scan/staff/extend",
     "change": "new operation",
     "note": "Scanner devices extend a staff sign-in."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/pin 200.session.pausedBy: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaffPin",
+    "op": "POST /api/v1/scan/staff/pin",
+    "change": "200.session.pausedBy: field added",
+    "note": "The session names who paused the device by role (door, desk, manager or admin). Absent when it is not paused."
   },
   {
     "key": "POST /api/v1/scan/staff/pin 200.session.scanner.deviceRole: enum value \"kiosk\" added",
@@ -14370,6 +15074,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "POST /api/v1/scan/staff/pin 200.session.scanner.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaffPin",
+    "op": "POST /api/v1/scan/staff/pin",
+    "change": "200.session.scanner.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "POST /api/v1/scan/staff/pin 200.session.staffEnded: field added",
     "class": "additive",
     "operationId": "scan.postScanStaffPin",
@@ -14384,6 +15096,14 @@
     "op": "POST /api/v1/scan/staff/pin",
     "change": "200.session.workspace.device.alerts: field added",
     "note": "Added by the SD0 scan help and Staff device contract."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.allowedSurfaces: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaffPin",
+    "op": "POST /api/v1/scan/staff/pin",
+    "change": "200.session.workspace.device.allowedSurfaces: field added",
+    "note": "Lists the scanner surfaces the device may open."
   },
   {
     "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.capabilities.draftFailures: field added",
@@ -14562,6 +15282,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaffPin",
+    "op": "POST /api/v1/scan/staff/pin",
+    "change": "200.session.workspace.device.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.signInCeiling: field added",
     "class": "additive",
     "operationId": "scan.postScanStaffPin",
@@ -14624,6 +15352,14 @@
     "op": "POST /api/v1/scan/staff/pin",
     "change": "200.session.workspace.session.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/pin 200.session.workspace.session.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaffPin",
+    "op": "POST /api/v1/scan/staff/pin",
+    "change": "200.session.workspace.session.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
     "key": "POST /api/v1/scan/staff/pin new operation",
@@ -14746,6 +15482,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "POST /api/v1/scanners 201.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanners",
+    "op": "POST /api/v1/scanners",
+    "change": "201.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "POST /api/v1/scanners 422 SCAN_MODE_MISMATCH for another mode's event: now 404 EVENT_NOT_FOUND",
     "class": "notable",
     "operationId": "scanners.postScanners",
@@ -14776,6 +15520,14 @@
     "op": "POST /api/v1/scanners",
     "change": "body.settings.monitorAudience: optional input field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scanners body.settings.sound: optional input field added",
+    "class": "additive",
+    "operationId": "scanners.postScanners",
+    "op": "POST /api/v1/scanners",
+    "change": "body.settings.sound: optional input field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
     "key": "POST /api/v1/scanners callable by scanning:admin and scanning:write keys",
@@ -14818,6 +15570,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "POST /api/v1/scanners/{id}/mode 200.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.postScannersByIdMode",
+    "op": "POST /api/v1/scanners/{id}/mode",
+    "change": "200.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "POST /api/v1/scanners/{id}/mode 200.staff.name: now nullable",
     "class": "notable",
     "operationId": "scanners.postScannersByIdMode",
@@ -14856,6 +15616,14 @@
     "op": "POST /api/v1/scanners/{id}/pair-here",
     "change": "200.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scanners/{id}/pair-here 200.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.postScannersByIdPairHere",
+    "op": "POST /api/v1/scanners/{id}/pair-here",
+    "change": "200.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
     "key": "POST /api/v1/scanners/{id}/pair-here 200.staff.name: now nullable",
@@ -14914,6 +15682,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "POST /api/v1/scanners/{id}/revoke 200.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.postScannersByIdRevoke",
+    "op": "POST /api/v1/scanners/{id}/revoke",
+    "change": "200.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "POST /api/v1/scanners/{id}/revoke 200.staff.name: now nullable",
     "class": "notable",
     "operationId": "scanners.postScannersByIdRevoke",
@@ -14960,6 +15736,14 @@
     "op": "POST /api/v1/scanning-sessions",
     "change": "201.devices[].alerts: field added",
     "note": "Added by the SD0 scan help and Staff device contract."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions 201.devices[].allowedSurfaces: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessions",
+    "op": "POST /api/v1/scanning-sessions",
+    "change": "201.devices[].allowedSurfaces: field added",
+    "note": "Lists the scanner surfaces the device may open."
   },
   {
     "key": "POST /api/v1/scanning-sessions 201.devices[].capabilities.draftFailures: field added",
@@ -15154,6 +15938,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "POST /api/v1/scanning-sessions 201.devices[].settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessions",
+    "op": "POST /api/v1/scanning-sessions",
+    "change": "201.devices[].settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "POST /api/v1/scanning-sessions 201.devices[].signInCeiling: field added",
     "class": "additive",
     "operationId": "scanners.postScanningSessions",
@@ -15218,6 +16010,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "POST /api/v1/scanning-sessions 201.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessions",
+    "op": "POST /api/v1/scanning-sessions",
+    "change": "201.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "POST /api/v1/scanning-sessions 422 SCAN_MODE_MISMATCH for another mode's event: now 404 EVENT_NOT_FOUND",
     "class": "notable",
     "operationId": "scanners.postScanningSessions",
@@ -15250,12 +16050,28 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "POST /api/v1/scanning-sessions body.settings.sound: optional input field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessions",
+    "op": "POST /api/v1/scanning-sessions",
+    "change": "body.settings.sound: optional input field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "POST /api/v1/scanning-sessions/{id}/devices 201.alerts: field added",
     "class": "additive",
     "operationId": "scanners.postScanningSessionsByIdDevices",
     "op": "POST /api/v1/scanning-sessions/{id}/devices",
     "change": "201.alerts: field added",
     "note": "Added by the SD0 scan help and Staff device contract."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/{id}/devices 201.allowedSurfaces: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsByIdDevices",
+    "op": "POST /api/v1/scanning-sessions/{id}/devices",
+    "change": "201.allowedSurfaces: field added",
+    "note": "Lists the scanner surfaces the device may open."
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/devices 201.capabilities.draftFailures: field added",
@@ -15450,6 +16266,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "POST /api/v1/scanning-sessions/{id}/devices 201.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsByIdDevices",
+    "op": "POST /api/v1/scanning-sessions/{id}/devices",
+    "change": "201.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "POST /api/v1/scanning-sessions/{id}/devices 201.signInCeiling: field added",
     "class": "additive",
     "operationId": "scanners.postScanningSessionsByIdDevices",
@@ -15584,6 +16408,14 @@
     "op": "POST /api/v1/scanning-sessions/{id}/hold",
     "change": "200.devices[].alerts: field added",
     "note": "Added by the SD0 scan help and Staff device contract."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].allowedSurfaces: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsByIdHold",
+    "op": "POST /api/v1/scanning-sessions/{id}/hold",
+    "change": "200.devices[].allowedSurfaces: field added",
+    "note": "Lists the scanner surfaces the device may open."
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].capabilities.draftFailures: field added",
@@ -15778,6 +16610,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsByIdHold",
+    "op": "POST /api/v1/scanning-sessions/{id}/hold",
+    "change": "200.devices[].settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].signInCeiling: field added",
     "class": "additive",
     "operationId": "scanners.postScanningSessionsByIdHold",
@@ -15840,6 +16680,14 @@
     "op": "POST /api/v1/scanning-sessions/{id}/hold",
     "change": "200.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/{id}/hold 200.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsByIdHold",
+    "op": "POST /api/v1/scanning-sessions/{id}/hold",
+    "change": "200.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
     "key": "POST /api/v1/scanning-sessions/setup 200|1.preset: enum value \"capacity\" added",
@@ -15954,6 +16802,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsSetup",
+    "op": "POST /api/v1/scanning-sessions/setup",
+    "change": "200|1.sessions[].settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "POST /api/v1/scanning-sessions/setup body.doors[].more.appearance: optional input field added",
     "class": "additive",
     "operationId": "scanners.postScanningSessionsSetup",
@@ -15976,6 +16832,14 @@
     "op": "POST /api/v1/scanning-sessions/setup",
     "change": "body.doors[].more.monitorAudience: optional input field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/setup body.doors[].more.sound: optional input field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsSetup",
+    "op": "POST /api/v1/scanning-sessions/setup",
+    "change": "body.doors[].more.sound: optional input field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
     "key": "POST /api/v1/scanning-sessions/setup body.preset: enum value \"capacity\" added",
@@ -16962,6 +17826,14 @@
     "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
   },
   {
+    "key": "PUT /api/v1/orgs/{id}/billing/overage-cap new operation",
+    "class": "additive",
+    "operationId": "billing.putOrgsByIdBillingOverageCap",
+    "op": "PUT /api/v1/orgs/{id}/billing/overage-cap",
+    "change": "new operation",
+    "note": "Set the overage cap and alerts; raising the cap lifts the pause."
+  },
+  {
     "key": "PUT /api/v1/orgs/{id}/branding/{slot} 200.kind: field added",
     "class": "additive",
     "operationId": "orgs.putOrgsByIdBrandingBySlot",
@@ -17007,7 +17879,7 @@
     "operationId": "pass-imports.putPassImportsMappings",
     "op": "PUT /api/v1/pass-imports/mappings",
     "change": "200.saved[].plan.externalId.direction: field added",
-    "note": ""
+    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
   },
   {
     "key": "PUT /api/v1/pass-imports/mappings 200.saved[].plan.externalId.master: field added",
@@ -17015,7 +17887,7 @@
     "operationId": "pass-imports.putPassImportsMappings",
     "op": "PUT /api/v1/pass-imports/mappings",
     "change": "200.saved[].plan.externalId.master: field added",
-    "note": ""
+    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
   },
   {
     "key": "PUT /api/v1/pass-imports/mappings 200.saved[].plan.holderEmail.direction: field added",
@@ -17023,7 +17895,7 @@
     "operationId": "pass-imports.putPassImportsMappings",
     "op": "PUT /api/v1/pass-imports/mappings",
     "change": "200.saved[].plan.holderEmail.direction: field added",
-    "note": ""
+    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
   },
   {
     "key": "PUT /api/v1/pass-imports/mappings 200.saved[].plan.holderEmail.master: field added",
@@ -17031,7 +17903,7 @@
     "operationId": "pass-imports.putPassImportsMappings",
     "op": "PUT /api/v1/pass-imports/mappings",
     "change": "200.saved[].plan.holderEmail.master: field added",
-    "note": ""
+    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
   },
   {
     "key": "PUT /api/v1/pass-imports/mappings body.plan.externalId.direction: optional input field added",
@@ -17039,7 +17911,7 @@
     "operationId": "pass-imports.putPassImportsMappings",
     "op": "PUT /api/v1/pass-imports/mappings",
     "change": "body.plan.externalId.direction: optional input field added",
-    "note": ""
+    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
   },
   {
     "key": "PUT /api/v1/pass-imports/mappings body.plan.externalId.master: optional input field added",
@@ -17047,7 +17919,7 @@
     "operationId": "pass-imports.putPassImportsMappings",
     "op": "PUT /api/v1/pass-imports/mappings",
     "change": "body.plan.externalId.master: optional input field added",
-    "note": ""
+    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
   },
   {
     "key": "PUT /api/v1/pass-imports/mappings body.plan.holderEmail.direction: optional input field added",
@@ -17055,7 +17927,7 @@
     "operationId": "pass-imports.putPassImportsMappings",
     "op": "PUT /api/v1/pass-imports/mappings",
     "change": "body.plan.holderEmail.direction: optional input field added",
-    "note": ""
+    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
   },
   {
     "key": "PUT /api/v1/pass-imports/mappings body.plan.holderEmail.master: optional input field added",
@@ -17063,7 +17935,7 @@
     "operationId": "pass-imports.putPassImportsMappings",
     "op": "PUT /api/v1/pass-imports/mappings",
     "change": "body.plan.holderEmail.master: optional input field added",
-    "note": ""
+    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
   },
   {
     "key": "PUT /api/v1/pass-imports/mappings new operation",

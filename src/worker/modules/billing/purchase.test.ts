@@ -162,6 +162,28 @@ describe('add-ons', () => {
     expect(((await res.json()) as { code: string }).code).toBe('PLAN_HOLD');
   });
 
+  it('refuses a pack removal while counts exceed the new limits: OVER_NEW_LIMIT lists the objects', async () => {
+    const o = await org('starter');
+    await hold(o.orgId, 'scanners-5', 'o1');
+    const ids = Array.from({ length: 200 }, (_, i) => `sc-${o.orgId}-${i}`);
+    await run(
+      rk.kit.env.DB,
+      `INSERT INTO scanners
+       (id,org_id,mode,kind,device_role,name,settings,time_zone,created_at,updated_at)
+       SELECT value,?,'live','device','scan',value,'{}','UTC',1,1 FROM json_each(?)`,
+      [o.orgId, JSON.stringify(ids)],
+    );
+    const res = await call(
+      'DELETE',
+      `${o.base}/purchases/p-o1-${o.orgId}`.replace(`-${o.orgId}`, ''),
+      o.headers,
+    );
+    expect(res.status).toBe(409);
+    const body = (await res.json()) as { code: string };
+    expect(body.code).toBe('OVER_NEW_LIMIT');
+    expect(JSON.stringify(body)).toContain('scanning.devices/');
+  });
+
   it('case I: AutoUp off says Season Pass would cost $2 less; on moves instead, $110', async () => {
     const o = await org('starter');
     for (const id of ['desk-approvals', 'customer-screen', 'self-check-in'])

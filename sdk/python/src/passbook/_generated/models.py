@@ -86,12 +86,47 @@ __all__ = [
     "BillingCloseResponseFinalStatement",
     "BillingCloseResponseFinalStatementLinesItem",
     "BillingCloseResult",
+    "BillingCreateEventPassBody",
+    "BillingCreateEventPassParams",
+    "BillingCreateEventPassResponse",
+    "BillingCreateEventPassResult",
+    "BillingCreatePurchaseBody",
+    "BillingCreatePurchaseParams",
+    "BillingCreatePurchaseResponse",
+    "BillingCreatePurchaseResponsePurchasesItem",
+    "BillingCreatePurchaseResult",
+    "BillingListAddonsResponse",
+    "BillingListAddonsResponseAddonsItem",
+    "BillingListAddonsResult",
+    "BillingListPurchasesResponse",
+    "BillingListPurchasesResponsePurchasesItem",
+    "BillingListPurchasesResult",
+    "BillingOverageCapRetrieveResponse",
+    "BillingOverageCapRetrieveResult",
+    "BillingOverageCapUpdateBody",
+    "BillingOverageCapUpdateParams",
+    "BillingOverageCapUpdateResponse",
+    "BillingOverageCapUpdateResult",
     "BillingPreviewPlanChangeResponse",
     "BillingPreviewPlanChangeResponseAllowancesItem",
     "BillingPreviewPlanChangeResponseEndsItem",
     "BillingPreviewPlanChangeResponseKeepItem",
     "BillingPreviewPlanChangeResponseLinesItem",
     "BillingPreviewPlanChangeResult",
+    "BillingPreviewPurchaseBody",
+    "BillingPreviewPurchaseParams",
+    "BillingPreviewPurchaseResponse",
+    "BillingPreviewPurchaseResponseBuysItem",
+    "BillingPreviewPurchaseResponseLinesItem",
+    "BillingPreviewPurchaseResult",
+    "BillingProjectionRetrieveResponse",
+    "BillingProjectionRetrieveResponseLinesItem",
+    "BillingProjectionRetrieveResult",
+    "BillingRemovePurchaseResponse",
+    "BillingRemovePurchaseResponsePurchasesItem",
+    "BillingRemovePurchaseResult",
+    "BillingRetrieveEventPassResponse",
+    "BillingRetrieveEventPassResult",
     "BillingRetrieveResponse",
     "BillingRetrieveResponsePurchasesItem",
     "BillingRetrieveResult",
@@ -104,6 +139,8 @@ __all__ = [
     "BillingSetPlanResponsePreviewKeepItem",
     "BillingSetPlanResponsePreviewLinesItem",
     "BillingSetPlanResult",
+    "BillingStartEventPassResponse",
+    "BillingStartEventPassResult",
     "BillingUndoPlanChangeResponse",
     "BillingUndoPlanChangeResult",
     "BlueprintsCheckUseParams",
@@ -3191,6 +3228,111 @@ class BillingCloseResponseFinalStatementLinesItem(_Model):
     meter: _Literal["live_passes", "passes_issued", "emails"] | str | None = None
     quantity: int | None = None
 
+class BillingCreateEventPassParams(_Model):
+    size: _Literal["S", "M", "L", "XL"] | str
+    templateIds: _List[str]
+    onSaleFrom: str
+    doorDays: _List[str]
+    acceptedTotalMinor: int | None = None
+
+class BillingCreateEventPassResponse(_Model):
+    id: str
+    orgId: str
+    size: str
+    status: _Literal["pending", "active", "ended"] | str
+    timeZone: str
+    onSaleFrom: str
+    templateIds: _List[str]
+    doorDays: _List[str]
+    releasedDoorDays: _List[str]
+    feeMinor: int
+    acceptedTotalMinor: int
+    startsAt: int | None
+    endsAt: int
+
+class BillingCreatePurchaseParams(_Model):
+    addonId: str
+    quantity: int | None = None
+    acceptedTotalMinor: int | None = None
+    autoUp: bool | None = None
+
+class BillingCreatePurchaseResponse(_Model):
+    purchases: _List[BillingCreatePurchaseResponsePurchasesItem]
+
+class BillingCreatePurchaseResponsePurchasesItem(_Model):
+    id: str
+    addonId: str
+    quantity: int
+    status: _Literal["active", "scheduled", "ended", "refunded"] | str
+    renews: bool
+    requiredBy: str | None
+    acceptedTotalMinor: int | None
+    startsAt: int
+    startsOn: str
+    endsAt: int | None
+    endsOn: str | None
+
+class BillingListAddonsResponse(_Model):
+    orgId: str
+    planId: str
+    includedIds: _List[str]
+    addons: _List[BillingListAddonsResponseAddonsItem]
+    eventPassDefinition: str
+
+class BillingListAddonsResponseAddonsItem(_Model):
+    id: str
+    name: str
+    kind: _Literal["pack", "feature", "timeboxed", "one_off"] | str
+    iconKey: str
+    priceMinor: int
+    perUnit: bool
+    needs: _List[str]
+    held: int
+
+class BillingListPurchasesResponse(_Model):
+    purchases: _List[BillingListPurchasesResponsePurchasesItem]
+
+class BillingListPurchasesResponsePurchasesItem(_Model):
+    id: str
+    addonId: str
+    quantity: int
+    status: _Literal["active", "scheduled", "ended", "refunded"] | str
+    renews: bool
+    requiredBy: str | None
+    acceptedTotalMinor: int | None
+    startsAt: int
+    startsOn: str
+    endsAt: int | None
+    endsOn: str | None
+
+class BillingOverageCapRetrieveResponse(_Model):
+    capMinor: int | None
+    effectiveCapMinor: int | None
+    alerts: bool
+    extrasMinor: int
+    percent: int
+    alertLevel: int
+    paused: bool
+    planId: str | None
+    periodStart: int | None
+    periodEnd: int | None
+
+class BillingOverageCapUpdateParams(_Model):
+    capMinor: int | None
+    alerts: bool
+
+class BillingOverageCapUpdateResponse(_Model):
+    capMinor: int | None
+    effectiveCapMinor: int | None
+    alerts: bool
+    extrasMinor: int
+    percent: int
+    alertLevel: int
+    paused: bool
+    planId: str | None
+    periodStart: int | None
+    periodEnd: int | None
+
 class BillingPreviewPlanChangeResponse(_Model):
     kind: _Literal["upgrade", "downgrade", "switch"] | str
     plan: str
@@ -3232,6 +3374,84 @@ class BillingPreviewPlanChangeResponseLinesItem(_Model):
     addonId: str | None = None
     meter: _Literal["live_passes", "passes_issued", "emails"] | str | None = None
     quantity: int | None = None
+
+class BillingPreviewPurchaseParams(_Model):
+    addonId: str
+    quantity: int | None = None
+
+class BillingPreviewPurchaseResponse(_Model):
+    buys: _List[BillingPreviewPurchaseResponseBuysItem]
+    lines: _List[BillingPreviewPurchaseResponseLinesItem]
+    totalMinor: int
+    deltaMinor: int
+    nudge: _Dict[str, _Any] | None
+    autoUpInstead: _Dict[str, _Any] | None
+
+class BillingPreviewPurchaseResponseBuysItem(_Model):
+    addonId: str
+    quantity: int
+    required: bool
+
+class BillingPreviewPurchaseResponseLinesItem(_Model):
+    kind: str
+    amountMinor: int
+    timing: _Literal["advance", "arrears"] | str
+    plan: str | None = None
+    to: str | None = None
+    addonId: str | None = None
+    meter: str | None = None
+    quantity: int | None = None
+    creditId: str | None = None
+    size: str | None = None
+
+class BillingProjectionRetrieveResponse(_Model):
+    planId: str | None
+    periodStart: int | None
+    periodEnd: int | None
+    lines: _List[BillingProjectionRetrieveResponseLinesItem]
+    totalMinor: int
+    extrasMinor: int
+    capMinor: int | None
+    percent: int
+    paused: bool
+
+class BillingProjectionRetrieveResponseLinesItem(_Model):
+    kind: str
+    amountMinor: int
+    meter: str | None = None
+    addonId: str | None = None
+    quantity: int | None = None
+
+class BillingRemovePurchaseResponse(_Model):
+    purchases: _List[BillingRemovePurchaseResponsePurchasesItem]
+
+class BillingRemovePurchaseResponsePurchasesItem(_Model):
+    id: str
+    addonId: str
+    quantity: int
+    status: _Literal["active", "scheduled", "ended", "refunded"] | str
+    renews: bool
+    requiredBy: str | None
+    acceptedTotalMinor: int | None
+    startsAt: int
+    startsOn: str
+    endsAt: int | None
+    endsOn: str | None
+
+class BillingRetrieveEventPassResponse(_Model):
+    id: str
+    orgId: str
+    size: str
+    status: _Literal["pending", "active", "ended"] | str
+    timeZone: str
+    onSaleFrom: str
+    templateIds: _List[str]
+    doorDays: _List[str]
+    releasedDoorDays: _List[str]
+    feeMinor: int
+    acceptedTotalMinor: int
+    startsAt: int | None
+    endsAt: int
 
 class BillingRetrieveResponse(_Model):
     orgId: str
@@ -3306,6 +3526,21 @@ class BillingSetPlanResponsePreviewLinesItem(_Model):
     addonId: str | None = None
     meter: _Literal["live_passes", "passes_issued", "emails"] | str | None = None
     quantity: int | None = None
+
+class BillingStartEventPassResponse(_Model):
+    id: str
+    orgId: str
+    size: str
+    status: _Literal["pending", "active", "ended"] | str
+    timeZone: str
+    onSaleFrom: str
+    templateIds: _List[str]
+    doorDays: _List[str]
+    releasedDoorDays: _List[str]
+    feeMinor: int
+    acceptedTotalMinor: int
+    startsAt: int | None
+    endsAt: int
 
 class BillingUndoPlanChangeResponse(_Model):
     subscriptionId: str
@@ -5727,6 +5962,7 @@ class CreatedScanningDevice(_Model):
     deviceRole: _Literal["scan", "customer", "monitor", "kiosk"] | str
     surface: _Literal["auto", "phone", "operator", None] | str
     effectiveSurface: _Literal["phone", "operator", None] | str
+    allowedSurfaces: _List[_Literal["phone", "operator"] | str] | None = None
     ownership: _Literal["shared", "personal"] | str | None = None
     personalStaffId: str | None = None
     signInCeiling: _Literal["door", "desk", "manager"] | str | None = None
@@ -16130,6 +16366,7 @@ class ScanningDevice(_Model):
     deviceRole: _Literal["scan", "customer", "monitor", "kiosk"] | str
     surface: _Literal["auto", "phone", "operator", None] | str
     effectiveSurface: _Literal["phone", "operator", None] | str
+    allowedSurfaces: _List[_Literal["phone", "operator"] | str] | None = None
     ownership: _Literal["shared", "personal"] | str | None = None
     personalStaffId: str | None = None
     signInCeiling: _Literal["door", "desk", "manager"] | str | None = None
@@ -19015,13 +19252,43 @@ BillingCancelScheduledChangeResult = BillingCancelScheduledChangeResponse
 
 BillingCloseResult = BillingCloseResponse
 
+BillingCreateEventPassBody = BillingCreateEventPassParams
+
+BillingCreateEventPassResult = BillingCreateEventPassResponse
+
+BillingCreatePurchaseBody = BillingCreatePurchaseParams
+
+BillingCreatePurchaseResult = BillingCreatePurchaseResponse
+
+BillingListAddonsResult = BillingListAddonsResponse
+
+BillingListPurchasesResult = BillingListPurchasesResponse
+
+BillingOverageCapRetrieveResult = BillingOverageCapRetrieveResponse
+
+BillingOverageCapUpdateBody = BillingOverageCapUpdateParams
+
+BillingOverageCapUpdateResult = BillingOverageCapUpdateResponse
+
 BillingPreviewPlanChangeResult = BillingPreviewPlanChangeResponse
+
+BillingPreviewPurchaseBody = BillingPreviewPurchaseParams
+
+BillingPreviewPurchaseResult = BillingPreviewPurchaseResponse
+
+BillingProjectionRetrieveResult = BillingProjectionRetrieveResponse
+
+BillingRemovePurchaseResult = BillingRemovePurchaseResponse
+
+BillingRetrieveEventPassResult = BillingRetrieveEventPassResponse
 
 BillingRetrieveResult = BillingRetrieveResponse
 
 BillingSetPlanBody = BillingSetPlanParams
 
 BillingSetPlanResult = BillingSetPlanResponse
+
+BillingStartEventPassResult = BillingStartEventPassResponse
 
 BillingUndoPlanChangeResult = BillingUndoPlanChangeResponse
 
