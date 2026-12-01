@@ -1973,6 +1973,12 @@
     "fix": "Turn printing on in Admin, then send the request again.",
     "retryable": false
   },
+  "PRINT_CLAIMED": {
+    "title": "Print already claimed",
+    "when": "The ticket was already added to a phone and its code cannot start a transfer.",
+    "fix": "Ask for a new code from the pass, then print again.",
+    "retryable": false
+  },
   "PRINT_CODE_UNAVAILABLE": {
     "title": "Print code unavailable",
     "when": "The pass has no code that can be printed.",
@@ -1995,6 +2001,12 @@
     "title": "Print design not found",
     "when": "No print design has that id or retired alias.",
     "fix": "List designs with GET /api/v1/orgs/{orgId}/print-designs, then use an id from that list.",
+    "retryable": false
+  },
+  "PRINT_SLOT_LOCKED": {
+    "title": "Door code is locked",
+    "when": "A preview edit targeted the code or its typed form.",
+    "fix": "Remove that slot from edits; the door code takes none.",
     "retryable": false
   },
   "PRINT_DESIGN_SIZE": {

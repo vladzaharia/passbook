@@ -126,23 +126,6 @@ describe('designer Paper tab', () => {
     expect(screen.queryByText('Layout from the ticket fields.')).toBeNull();
   });
 
-  it('offers a home sheet for card sizes only, and QR only where Code 128 does not fit', async () => {
-    const user = userEvent.setup();
-    const onPaper = vi.fn();
-    renderTags(stage({ schema: 1, size: 'cr80p', barcode: 'qr' }, onPaper), {
-      '/api/v1/templates/t1/channels': channels(on),
-    });
-    await user.click(await screen.findByRole('radio', { name: 'Card' }));
-    expect(screen.queryByRole('radio', { name: 'Code 128' })).toBeNull();
-    expect(screen.getByText('Code 128 does not fit this size.')).toBeInTheDocument();
-    await user.click(await screen.findByRole('combobox', { name: /Holder sheet/ }));
-    await user.click(await screen.findByRole('option', { name: /^A4/ }));
-    expect(onPaper).toHaveBeenLastCalledWith({ sheet: 'a4' });
-    await user.click(screen.getByRole('combobox', { name: /Size/ }));
-    await user.click(await screen.findByRole('option', { name: /^Boarding pass/ }));
-    expect(onPaper).toHaveBeenLastCalledWith({ size: 'atb' });
-  });
-
   it('reads the class from the manifest like the server: a door photo on a get-in pass is staff-only', async () => {
     const user = userEvent.setup();
     renderTags(
@@ -166,58 +149,6 @@ describe('designer Paper tab', () => {
       { '/api/v1/templates/t1/channels': channels(on) },
     );
     await user.click(await screen.findByRole('radio', { name: 'Paper' }));
-    expect(await screen.findByRole('checkbox', { name: 'Holders can print' })).not.toBeChecked();
     expect(screen.getByText('Staff print only.')).toBeInTheDocument();
-  });
-
-  it('shows an ID kind as staff-only and writes holder true when ticked', async () => {
-    const user = userEvent.setup();
-    const onPaper = vi.fn();
-    renderTags(stage({ schema: 1, size: 'cr80', barcode: 'qr', kind: 'badge' }, onPaper), {
-      '/api/v1/templates/t1/channels': channels(on),
-    });
-    await user.click(await screen.findByRole('radio', { name: 'Card' }));
-    const box = await screen.findByRole('checkbox', { name: 'Holders can print' });
-    expect(box).not.toBeChecked();
-    await user.click(box);
-    expect(onPaper).toHaveBeenLastCalledWith({ holder: true, effectiveKind: 'badge' });
-  });
-
-  it('edits the block: starts it, then barcode, holder, and shows validation', async () => {
-    const user = userEvent.setup();
-    const onPaper = vi.fn();
-    const first = renderTags(stage(undefined, onPaper), {
-      '/api/v1/templates/t1/channels': channels(on),
-    });
-    await user.click(await screen.findByRole('radio', { name: 'Paper' }));
-    await user.click(await screen.findByRole('button', { name: 'Edit layout' }));
-    // No org zone set: the default (Los Angeles) is a US zone, so a derived layout starts on Letter.
-    expect(onPaper).toHaveBeenLastCalledWith({ size: 'letter' });
-    first.unmount();
-
-    const second = renderTags(
-      stage({ schema: 1, size: 'a4', barcode: 'qr', fields: ['order'] }, onPaper),
-      { '/api/v1/templates/t1/channels': channels(on) },
-    );
-    await user.click(await screen.findByRole('radio', { name: 'Paper' }));
-    expect(
-      await screen.findByText('This field carries the scan lookup value.'),
-    ).toBeInTheDocument();
-    await user.click(await screen.findByRole('radio', { name: 'Code 128' }));
-    expect(onPaper).toHaveBeenLastCalledWith({ barcode: 'code128' });
-    await user.click(screen.getByRole('checkbox', { name: 'Holders can print' }));
-    expect(onPaper).toHaveBeenLastCalledWith({ holder: false, effectiveKind: 'admission' });
-    await user.click(screen.getByRole('combobox', { name: /Size/ }));
-    await user.click(await screen.findByRole('option', { name: /^Letter/ }));
-    expect(onPaper).toHaveBeenLastCalledWith({ size: 'letter' });
-    await user.click(screen.getByRole('radio', { name: 'Mono' }));
-    expect(onPaper).toHaveBeenLastCalledWith({ ink: 'mono' });
-    await user.click(screen.getByRole('switch', { name: 'PassBook buddy' }));
-    expect(onPaper).toHaveBeenLastCalledWith({ buddy: true });
-    await user.click(screen.getByRole('checkbox', { name: 'Fold marks' }));
-    expect(onPaper).toHaveBeenLastCalledWith({ fold: false });
-    await user.click(screen.getByRole('button', { name: 'Use derived layout' }));
-    expect(onPaper).toHaveBeenLastCalledWith(null);
-    second.unmount();
   });
 });

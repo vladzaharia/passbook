@@ -147,7 +147,8 @@ const UPDATED_AT_PREDICATE = /\bWHERE\b[^;`]*?\bupdated_at\s*=\s*\?/is;
 // The invitation page moves the invitation accept from orgs/repo-members.ts into idp/invitations/repo-writes.ts (setup, claim and accept
 // share the invitation secret as their authority): one file out, one in, so the limit stays.
 // 34: keys.reseal (D19b-03) adds repo-reseal.ts, the compromise reseal of every envelope under a fresh DEK.
-export const RAW_WRITE_ALLOWLIST_LIMIT = 34;
+// 35: the print claim (design print-cards 4.3) marks a print claimed from its code alone; the holder link is never sent, so no holder grant exists.
+export const RAW_WRITE_ALLOWLIST_LIMIT = 35;
 const REPLACE = /\bOR\s+REPLACE\b|\bREPLACE\s+INTO\b/i;
 
 const TENANT_TABLES = new Set([

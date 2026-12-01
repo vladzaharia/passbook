@@ -89,6 +89,8 @@ export const PlatformSettingsSchema = z.object({
   'nfc.tagsEnabled': z.boolean().default(true),
   /** Paper tickets. Off stops printing for every organization. */
   'print.enabled': z.boolean().default(true),
+  /** Add to phone from a printed ticket. Off stops every claim and draws no claim code. Off until released. */
+  'print.claims.enabled': z.boolean().default(false),
   /** Join links: public self-issue. Off stops every link. */
   'join.enabled': z.boolean().default(true),
   /** Join cards one org may issue per rolling 24 hours across its live links. */
