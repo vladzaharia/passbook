@@ -527,6 +527,9 @@ __all__ = [
     "ConnectorsListResponseItemsItemRecipesItemOutputFieldsValue",
     "ConnectorsListResponseItemsItemRecipesItemVoidWhenItem",
     "ConnectorsListResult",
+    "ConnectorsObjectsListResponse",
+    "ConnectorsObjectsListResponseItemsItem",
+    "ConnectorsObjectsListResult",
     "ConnectorsRecipeSetupRetrieveResponse",
     "ConnectorsRecipeSetupRetrieveResponseProvider",
     "ConnectorsRecipeSetupRetrieveResponseProviderDocsItem",
@@ -4491,6 +4494,7 @@ class ConnectionsCreateParams(_Model):
     autoEmail: bool | None = None
     onMissing: _Literal["keep", "flag", "void"] | str | None = None
     voidWhen: _List[ConnectionsCreateParamsVoidWhenItem] | None = None
+    objects: _List[str] | None = None
     mode: _Literal["poll", "webhook", "hybrid", "manual", "snapshot"] | str | None = None
     intervalSeconds: int | None = None
     maxConcurrency: int | None = None
@@ -4528,6 +4532,7 @@ class ConnectionsCreateResponse(_Model):
     autoEmail: bool
     onMissing: _Literal["keep", "flag", "void"] | str
     voidWhen: _List[ConnectionsCreateResponseVoidWhenItem]
+    objects: _List[str]
     webhookPrevUntil: int | None
     mode: _Literal["poll", "webhook", "hybrid", "manual", "snapshot"] | str
     intervalSeconds: int | None
@@ -4770,6 +4775,7 @@ class ConnectionsListItem(_Model):
     autoEmail: bool
     onMissing: _Literal["keep", "flag", "void"] | str
     voidWhen: _List[ConnectionsListItemVoidWhenItem]
+    objects: _List[str]
     webhookPrevUntil: int | None
     mode: _Literal["poll", "webhook", "hybrid", "manual", "snapshot"] | str
     intervalSeconds: int | None
@@ -4827,6 +4833,7 @@ class ConnectionsListResponseItemsItem(_Model):
     autoEmail: bool
     onMissing: _Literal["keep", "flag", "void"] | str
     voidWhen: _List[ConnectionsListResponseItemsItemVoidWhenItem]
+    objects: _List[str]
     webhookPrevUntil: int | None
     mode: _Literal["poll", "webhook", "hybrid", "manual", "snapshot"] | str
     intervalSeconds: int | None
@@ -4983,6 +4990,7 @@ class ConnectionsRetrieveResponse(_Model):
     autoEmail: bool
     onMissing: _Literal["keep", "flag", "void"] | str
     voidWhen: _List[ConnectionsRetrieveResponseVoidWhenItem]
+    objects: _List[str]
     webhookPrevUntil: int | None
     mode: _Literal["poll", "webhook", "hybrid", "manual", "snapshot"] | str
     intervalSeconds: int | None
@@ -5078,6 +5086,7 @@ class ConnectionsRevokePreviousWebhookSecretResponse(_Model):
     autoEmail: bool
     onMissing: _Literal["keep", "flag", "void"] | str
     voidWhen: _List[ConnectionsRevokePreviousWebhookSecretResponseVoidWhenItem]
+    objects: _List[str]
     webhookPrevUntil: int | None
     mode: _Literal["poll", "webhook", "hybrid", "manual", "snapshot"] | str
     intervalSeconds: int | None
@@ -5129,6 +5138,7 @@ class ConnectionsRotateWebhookSecretResponse(_Model):
     autoEmail: bool
     onMissing: _Literal["keep", "flag", "void"] | str
     voidWhen: _List[ConnectionsRotateWebhookSecretResponseVoidWhenItem]
+    objects: _List[str]
     webhookPrevUntil: int | None
     mode: _Literal["poll", "webhook", "hybrid", "manual", "snapshot"] | str
     intervalSeconds: int | None
@@ -5404,6 +5414,7 @@ class ConnectionsUpdateParams(_Model):
     autoEmail: bool | None = None
     onMissing: _Literal["keep", "flag", "void"] | str | None = None
     voidWhen: _List[ConnectionsUpdateParamsVoidWhenItem] | None = None
+    objects: _List[str] | None = None
     mode: _Literal["poll", "webhook", "hybrid", "manual", "snapshot"] | str | None = None
     intervalSeconds: int | None = None
     maxConcurrency: int | None = None
@@ -5442,6 +5453,7 @@ class ConnectionsUpdateResponse(_Model):
     autoEmail: bool
     onMissing: _Literal["keep", "flag", "void"] | str
     voidWhen: _List[ConnectionsUpdateResponseVoidWhenItem]
+    objects: _List[str]
     webhookPrevUntil: int | None
     mode: _Literal["poll", "webhook", "hybrid", "manual", "snapshot"] | str
     intervalSeconds: int | None
@@ -5820,6 +5832,15 @@ class ConnectorsListResponseItemsItemRecipesItemVoidWhenItem(_Model):
     from_: str = _Field(alias="from")
     op: _Literal["in", "present"] | str
     values: _List[str | float | bool] | None = None
+
+class ConnectorsObjectsListResponse(_Model):
+    items: _List[ConnectorsObjectsListResponseItemsItem]
+
+class ConnectorsObjectsListResponseItemsItem(_Model):
+    key: str
+    label: str
+    required: bool
+    scope: str | None
 
 class ConnectorsRecipeSetupRetrieveResponse(_Model):
     direction: _Literal["inbound", "outbound"] | str
@@ -19914,6 +19935,8 @@ ConnectionsWebhookFailuresReplayResult = ConnectionsWebhookFailuresReplayRespons
 ConnectionsWebhookFailuresResolveResult = ConnectionsWebhookFailuresResolveResponse
 
 ConnectorsListResult = ConnectorsListResponse
+
+ConnectorsObjectsListResult = ConnectorsObjectsListResponse
 
 ConnectorsRecipeSetupRetrieveResult = ConnectorsRecipeSetupRetrieveResponse
 

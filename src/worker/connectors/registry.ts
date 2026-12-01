@@ -66,11 +66,6 @@ function mismatches(d: ConnectorDefinition): string[] {
       `object ${object} has outgoing fields but is not written`,
     );
   }
-  need(Object.keys(d.objects ?? {}).length > 0, 'every connector declares the objects it can sync');
-  need(
-    Object.keys(d.objects ?? {}).length <= 1 || d.objectOf,
-    'a connector with several objects needs objectOf',
-  );
   need((caps.auth === 'oauth2') === (d.oauth !== undefined), 'auth oauth2 and oauth go together');
   if (d.oauth) out.push(...oauthHostProblems(d.oauth));
   need(

@@ -1631,6 +1631,7 @@ export type ConnectionsCreateParams = {
     op: "in" | "present";
     values?: Array<string | number | boolean>;
   }>;
+  objects?: Array<string>;
   mode?: "poll" | "webhook" | "hybrid" | "manual" | "snapshot";
   intervalSeconds?: number;
   maxConcurrency?: number;
@@ -1666,6 +1667,7 @@ export type ConnectionsCreateResponse = {
     op: "in" | "present";
     values?: Array<string | number | boolean>;
   }>;
+  objects: Array<string>;
   webhookPrevUntil: number | null;
   mode: "poll" | "webhook" | "hybrid" | "manual" | "snapshot";
   intervalSeconds: number | null;
@@ -1895,6 +1897,7 @@ export type ConnectionsListResponse = {
       op: "in" | "present";
       values?: Array<string | number | boolean>;
     }>;
+    objects: Array<string>;
     webhookPrevUntil: number | null;
     mode: "poll" | "webhook" | "hybrid" | "manual" | "snapshot";
     intervalSeconds: number | null;
@@ -2240,6 +2243,7 @@ export type ConnectionsRetrieveResponse = {
     op: "in" | "present";
     values?: Array<string | number | boolean>;
   }>;
+  objects: Array<string>;
   webhookPrevUntil: number | null;
   mode: "poll" | "webhook" | "hybrid" | "manual" | "snapshot";
   intervalSeconds: number | null;
@@ -2339,6 +2343,7 @@ export type ConnectionsRevokePreviousWebhookSecretResponse = {
     op: "in" | "present";
     values?: Array<string | number | boolean>;
   }>;
+  objects: Array<string>;
   webhookPrevUntil: number | null;
   mode: "poll" | "webhook" | "hybrid" | "manual" | "snapshot";
   intervalSeconds: number | null;
@@ -2391,6 +2396,7 @@ export type ConnectionsRotateWebhookSecretResponse = {
     op: "in" | "present";
     values?: Array<string | number | boolean>;
   }>;
+  objects: Array<string>;
   webhookPrevUntil: number | null;
   mode: "poll" | "webhook" | "hybrid" | "manual" | "snapshot";
   intervalSeconds: number | null;
@@ -2630,6 +2636,7 @@ export type ConnectionsUpdateParams = {
     op: "in" | "present";
     values?: Array<string | number | boolean>;
   }>;
+  objects?: Array<string>;
   mode?: "poll" | "webhook" | "hybrid" | "manual" | "snapshot";
   intervalSeconds?: number;
   maxConcurrency?: number | null;
@@ -2666,6 +2673,7 @@ export type ConnectionsUpdateResponse = {
     op: "in" | "present";
     values?: Array<string | number | boolean>;
   }>;
+  objects: Array<string>;
   webhookPrevUntil: number | null;
   mode: "poll" | "webhook" | "hybrid" | "manual" | "snapshot";
   intervalSeconds: number | null;
@@ -2911,6 +2919,15 @@ export type ConnectorsListResponse = {
     entitled: boolean;
   }>;
   nextCursor: string | null;
+};
+
+export type ConnectorsObjectsListResponse = {
+  items: Array<{
+    key: string;
+    label: string;
+    required: boolean;
+    scope: string | null;
+  }>;
 };
 
 export type ConnectorsRecipeSetupRetrieveResponse = {
