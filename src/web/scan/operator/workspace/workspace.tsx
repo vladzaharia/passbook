@@ -9,30 +9,25 @@ import type { ScanApi } from '../../api/scan-api.ts';
 import { useScanMachine } from '../../machine/use-scan-machine.ts';
 import type { ScanRuntime } from '../../platform/runtime.ts';
 import { scanBrandStyle } from '../../platform/scan-branding.tsx';
-import { deskOf, resultOf } from '../../result/desk.ts';
+import { resultOf } from '../../result/desk.ts';
 import type { Announcement } from '../../ui/live-announcer.tsx';
 import { LiveAnnouncer } from '../../ui/live-announcer.tsx';
 import { isDeskRole, trackedPlace } from '../../ui/place.ts';
-import { sessionTime } from '../../ui/session-time.ts';
 import { Floor } from '../floor/floor.tsx';
-import { nextToConfirm, rollOrder, viewsFor } from '../floor/floor-model.ts';
-import { RollCallStrip } from '../floor/roll-call-cards.tsx';
+import { viewsFor } from '../floor/floor-model.ts';
 import { RollCallDialogs, useRollControls } from '../floor/roll-call-dialogs.tsx';
 import { useFloor } from '../floor/use-floor.ts';
 import { useHub } from '../floor/use-hub.ts';
 import { useRollMarks } from '../floor/use-roll-marks.ts';
 import { RESULT_LIST_ID } from '../lists/search-results.tsx';
-import { searching } from '../operator-model.ts';
-import { passIdOf, RecordPass, RecordScan } from '../record/record.tsx';
-import { RecordPreview } from '../record/record-preview.tsx';
+import { canCheckInRow, searching } from '../operator-model.ts';
 import { useOperator } from '../use-operator.ts';
 import { Kbd, OperatorField } from './command-field.tsx';
 import { HelpSheet, shortcutsFor } from './help-sheet.tsx';
-import { hintsOf } from './hints.ts';
-import { IdleView } from './idle-view.tsx';
 import { InputModeContext } from './input-mode.ts';
 import { ListBody, searchLine } from './list-body.tsx';
 import { recordContext } from './record-context.ts';
+import { RecordSlot } from './record-slot.tsx';
 import { inNowOf, sessionChip } from './session-state.ts';
 import { StatusBar } from './status-bar.tsx';
 import { TopBar, undoOf } from './top-bar.tsx';
@@ -118,13 +113,6 @@ export function OperatorWorkspace(props: WorkspaceProps) {
     () => (props.announcement ? { ...props.announcement, polite: true } : null),
     [props.announcement],
   );
-  const hints = hintsOf({
-    searching: isSearching,
-    record: recordOpen,
-    undoable: op.undoable,
-    views: views.length,
-    rollCall: call !== null,
-  });
   const shortcuts = shortcutsFor({
     record: recordOpen,
     rollCall: call !== null,
@@ -154,60 +142,21 @@ export function OperatorWorkspace(props: WorkspaceProps) {
     buddy: result ? scanView.buddy : null,
     result,
   });
-  const record = scanCard ? (
-    <div className="op-scan-card">
-      {scanCard}
-      {props.dock}
-    </div>
-  ) : op.live ? (
-    result ? (
-      <RecordScan
-        ctx={ctx}
-        outcome={result}
-        passId={passIdOf(state.loop, result)}
-        desk={deskOf(state.loop, session, machine)}
-      />
-    ) : (
-      <p className="op-checking" role="status">
-        Checking
-      </p>
-    )
-  ) : op.record?.kind === 'pass' && op.record.from === 'preview' ? (
-    op.previewRow ? (
-      <RecordPreview row={op.previewRow} timeZone={timeZone} />
-    ) : null
-  ) : op.record?.kind === 'pass' ? (
-    <>
-      {person ? (
-        <RollCallStrip
-          person={person}
-          place={person.placeName}
-          seen={sessionTime(person.since, timeZone)}
-          onMark={(status) => mark(person.passId, status)}
-          onNext={() => {
-            const next = call ? nextToConfirm(rollOrder(call), person.passId) : null;
-            if (next) op.open(next, 'roll-call');
-          }}
-        />
-      ) : null}
-      <RecordPass key={op.record.passId} ctx={ctx} record={op.record} />
-    </>
-  ) : (
-    <IdleView
-      facts={{
-        items: op.activity.items,
-        today: counts.today,
-        inNow: inNowOf(counts),
-        needYou: op.problems.open.length,
-        chip,
-        now: op.clock,
-        timeZone,
-      }}
-      keys={shortcuts.filter((row) => ['search', 'undo', 'views', 'help'].includes(row.id))}
-      onOpen={(item) => item.passId && op.open(item.passId, 'activity')}
-      onUndo={op.undo}
-      onProblems={() => op.changeView('problems')}
-      onHelp={() => op.send({ t: 'help', open: true })}
+  const record = (
+    <RecordSlot
+      op={op}
+      ctx={ctx}
+      scanCard={scanCard}
+      dock={props.dock}
+      result={result}
+      session={session}
+      machine={machine}
+      person={person}
+      mark={mark}
+      call={call}
+      counts={counts}
+      chip={chip}
+      timeZone={timeZone}
     />
   );
   return (
@@ -296,7 +245,21 @@ export function OperatorWorkspace(props: WorkspaceProps) {
             controls={controls}
           />
         </div>
-        <StatusBar online={state.online} syncedAt={op.activity.syncedAt} place="" hints={hints} />
+        <StatusBar
+          online={state.online}
+          syncedAt={op.activity.syncedAt}
+          place=""
+          timeZone={timeZone}
+          onHelp={() => op.send({ t: 'help', open: true })}
+          facts={{
+            searching: isSearching,
+            record: recordOpen,
+            undoable: op.undoable,
+            views: views.length,
+            rollCall: call !== null,
+            checkable: op.previewRow ? canCheckInRow(op.previewRow) : false,
+          }}
+        />
         <HelpSheet
           open={ui.help}
           onOpenChange={(open) => op.send({ t: 'help', open })}
