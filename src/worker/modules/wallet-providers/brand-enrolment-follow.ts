@@ -1,4 +1,5 @@
 import { type Grant, jobGrant } from '../../platform/authority.ts';
+import { classifyD1Error } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { brandsAwaitingOrg } from './repo-brand-follow.ts';
 import {
@@ -60,10 +61,10 @@ export async function followOrgEnrolment(
       enabled++;
     } catch (error) {
       // A concurrent step moved the row; the next org enable or source check tries again.
-      ctx.log.warn('wallet.brand_enrolment_follow_failed', {
+      ctx.log.error('wallet.brand_enrolment_follow_failed', {
         orgId,
-        code: 'WALLET_BRAND_ENABLE_FAILED',
-        error,
+        accountId: row.id,
+        code: classifyD1Error(error)?.kind ?? 'WALLET_BRAND_ENABLE_FAILED',
       });
     }
   }

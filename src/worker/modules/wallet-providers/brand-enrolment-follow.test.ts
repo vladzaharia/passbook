@@ -170,7 +170,74 @@ describe('brand enrolments', () => {
     expect(await enabledAt(late.brandAccount)).not.toBeNull();
     expect(await followOrgEnrolment(job, late.org.id)).toBe(0);
   });
+
+  it('an Off an admin chose stays Off, and the database refuses the system enable', async () => {
+    const s = await setup('chose-off', true);
+    // Followed On, then turned Off: a disable needs a row that is On (0317's account trigger).
+    const job = createJobContext(env as typeof k.env, 'test', { clock: systemClock });
+    expect(await followOrgEnrolment(job, s.org.id)).toBe(1);
+    await step(s, 'disable', 2, 'org_mode.job.wallet.enrolment_disable');
+    expect(await followOrgEnrolment(job, s.org.id)).toBe(0);
+    expect(await enabledAt(s.brandAccount)).toBeNull();
+    await expect(step(s, 'enable', 3)).rejects.toThrow();
+    expect(await enabledAt(s.brandAccount)).toBeNull();
+  });
+
+  it('an archived brand stays Off', async () => {
+    const s = await setup('archived', true);
+    await sql(env.DB, "UPDATE brands SET status = 'archived' WHERE id = ?", ['b-archived']);
+    const job = createJobContext(env as typeof k.env, 'test', { clock: systemClock });
+    expect(await followOrgEnrolment(job, s.org.id)).toBe(0);
+    await expect(step(s, 'enable', 1)).rejects.toThrow();
+    expect(await enabledAt(s.brandAccount)).toBeNull();
+  });
 });
+
+/** One enrolment step on the brand row, as the system: an enable under the follow purpose by default. */
+async function step(
+  s: Awaited<ReturnType<typeof setup>>,
+  kind: 'enable' | 'disable',
+  expectedRevision: number,
+  purpose = 'org_mode.job.wallet.brand_enrolment_enable',
+) {
+  const job = createJobContext(env as typeof k.env, 'test', { clock: systemClock });
+  const g = jobGrant(job, {
+    purpose,
+    job: 'wallet-brand-enrolment',
+    orgId: s.org.id,
+    mode: 'test',
+    tables: ENROLMENT_TABLES,
+    codes: { config: 'WALLET_ACCOUNT_CONFLICT' },
+  });
+  const now = Date.now();
+  const checkId =
+    kind === 'enable' ? await addCheck(s.sourceId, await currentVersion(s.sourceId)) : null;
+  await commitEnrolmentStep(job, g, {
+    accountId: s.brandAccount,
+    isNew: false,
+    provider: 'google',
+    expectedRevision,
+    revision: expectedRevision + 1,
+    event: {
+      id: k.ctx.ids.id(),
+      kind,
+      credentialId: s.sourceId,
+      ...(checkId ? { checkId } : {}),
+      actor: { type: 'system', id: null },
+      createdAt: now,
+    },
+    set: { enabled_at: kind === 'enable' ? now : null },
+  });
+}
+
+const currentVersion = async (id: string) =>
+  (
+    await first<{ v: string }>(
+      env.DB,
+      'SELECT current_version_id AS v FROM wallet_credentials WHERE id = ?',
+      [id],
+    )
+  )?.v ?? '';
 
 const routes = async (accountId: string, passId: string) =>
   (
