@@ -68,6 +68,7 @@ export const addScanningDeviceInsert = (
     surface: string;
     effectiveSurface: string;
     overrides: unknown;
+    inputMode?: string | undefined;
     adminUserId?: string | undefined;
     deviceKey?: string | undefined;
   },
@@ -80,6 +81,7 @@ export const addScanningDeviceInsert = (
       'surface',
       'effective_surface',
       'overrides',
+      'input_mode',
       'admin_user_id',
       'device_key',
     ],
@@ -89,6 +91,7 @@ export const addScanningDeviceInsert = (
       input.surface,
       input.effectiveSurface,
       JSON.stringify(input.overrides),
+      input.inputMode ?? 'auto',
       input.adminUserId ?? null,
       input.deviceKey ?? null,
     ],

@@ -1,9 +1,10 @@
 import { QrCode } from 'lucide-react';
 import { useState } from 'react';
-import type { ScanningSession } from '@/shared/contracts/scanning-sessions.ts';
+import type { ScanInputPin, ScanningSession } from '@/shared/contracts/scanning-sessions.ts';
+import { SCAN_HELP_COPY } from '@/shared/copy/scan-help.ts';
 import type { StoredSurface } from '@/shared/scan-surfaces.ts';
 import { isApiError } from '@/web/lib/errors.ts';
-import { FormField, Input, useWizard, WizardDialog } from '@/web/ui/index.ts';
+import { FormField, Input, Select, useWizard, WizardDialog } from '@/web/ui/index.ts';
 import { type Pairing, PairingFace } from '../pairing-face.tsx';
 import { useAddSessionDevice } from './api.ts';
 import { SurfacePicker } from './surface-picker.tsx';
@@ -39,6 +40,7 @@ export function AddDeviceDialog({
   // A name the dialog picked, not typed: another session's scanner may hold it, so try the next.
   const [auto, setAuto] = useState(setup);
   const [surface, setSurface] = useState<StoredSurface>('auto');
+  const [input, setInput] = useState<ScanInputPin>('auto');
   const [made, setMade] = useState<{ id: string; name: string; pairing: Pairing | null }>();
   const add = useAddSessionDevice(session.id);
   async function submit() {
@@ -51,7 +53,7 @@ export function AddDeviceDialog({
             name: next,
             ...(surface === 'customer' || surface === 'desk'
               ? { deviceRole: 'customer' }
-              : { surface }),
+              : { surface, ...(input === 'auto' ? {} : { input }) }),
           }),
         );
         return;
@@ -118,6 +120,21 @@ export function AddDeviceDialog({
         )}
       </FormField>
       <SurfacePicker value={surface} onChange={setSurface} />
+      {surface === 'customer' || surface === 'desk' ? null : (
+        <FormField label={SCAN_HELP_COPY.input.label}>
+          {(p) => (
+            <Select
+              {...p}
+              value={input}
+              onValueChange={(v) => setInput(v as ScanInputPin)}
+              options={(['auto', 'touch', 'keys'] as const).map((value) => ({
+                value,
+                label: SCAN_HELP_COPY.input[value],
+              }))}
+            />
+          )}
+        </FormField>
+      )}
     </WizardDialog>
   );
 }

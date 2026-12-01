@@ -26,7 +26,6 @@ export function CameraDock({
   const close = () => {
     setOpen(false);
     runtime.camera.stop();
-    op.machine({ type: 'camera', status: 'off' });
   };
   // biome-ignore lint/correctness/useExhaustiveDependencies: closes once, when a scan goes live
   useEffect(() => {
@@ -44,7 +43,9 @@ export function CameraDock({
         onClick={() => {
           if (paused) return;
           // The camera starts inside the tap, with its video already on the page.
+          // A held verdict would keep the scan live, and the first decode could not be told apart.
           send({ t: 'close' });
+          op.machine({ type: 'dismiss' });
           flushSync(() => setOpen(true));
           runtime.camera.start();
         }}

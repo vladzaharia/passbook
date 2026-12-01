@@ -100,6 +100,7 @@ export async function planScanningDevice(
       sessionId: parent.id,
       surface,
       overrides,
+      ...(input.input ? { input: input.input } : {}),
       deviceKey: admin?.deviceKey,
     },
     parent,

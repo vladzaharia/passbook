@@ -87976,6 +87976,14 @@
               "operator"
             ]
           },
+          "input": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "touch",
+              "keys"
+            ]
+          },
           "ownership": {
             "type": "string",
             "enum": [

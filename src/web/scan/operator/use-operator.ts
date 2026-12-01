@@ -3,8 +3,8 @@ import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { useNow } from '../../ui/rel-time.tsx';
 import type { ScanApi } from '../api/scan-api.ts';
 import { useLookup } from '../lookup/use-lookup.ts';
+import type { ScanOutcome } from '../machine/types.ts';
 import { useScanMachine } from '../machine/use-scan-machine.ts';
-import { scanId } from '../platform/id.ts';
 import type { ScanRuntime } from '../platform/runtime.ts';
 import type { Command, OperatorView } from './keys.ts';
 import { useProblemActions } from './lists/let-in.ts';
@@ -145,31 +145,23 @@ export function useOperator({
   const latest = useRef({ ui, results, undoId });
   latest.current = { ui, results, undoId };
 
-  const open = useCallback(
-    (passId: string, from: From, opts?: OpenOptions) => {
-      // Touch has no field to go back to: the row that opened it, or the panel.
-      opener.current = from === 'search' && !touchRef.current ? 'search' : rowKeyOfFocus();
-      send({ t: 'open', ref: { kind: 'pass', passId, from } });
-      requestAnimationFrame(focusHeading);
-      if (opts?.run !== 'primary-if-check-in') return;
-      // The record's own read shows a failure here; this one only decides whether to act.
-      void api
-        .resolve({
-          idempotencyKey: scanId(),
-          input: { passId, method: 'manual' },
-          clientTs: Date.now(),
-        })
-        .then(
-          (outcome) => {
-            const actionId = checkInActionOf(outcome);
-            const at = latest.current.ui.record;
-            if (actionId && outcome.card && at?.kind === 'pass' && at.passId === passId)
-              runtime.checkIn(outcome.card, actionId);
-          },
-          () => undefined,
-        );
+  const runOnRead = useRef<string | null>(null);
+  const open = useCallback((passId: string, from: From, opts?: OpenOptions) => {
+    // Touch has no field to go back to: the row that opened it, or the panel.
+    opener.current = from === 'search' && !touchRef.current ? 'search' : rowKeyOfFocus();
+    send({ t: 'open', ref: { kind: 'pass', passId, from } });
+    requestAnimationFrame(focusHeading);
+    runOnRead.current = opts?.run === 'primary-if-check-in' ? passId : null;
+  }, []);
+  // The record's own read decides whether the one tap acts: one /resolve, not two.
+  const resolved = useCallback(
+    (passId: string, outcome: ScanOutcome) => {
+      if (runOnRead.current !== passId) return;
+      runOnRead.current = null;
+      const actionId = checkInActionOf(outcome);
+      if (actionId && outcome.card) runtime.checkIn(outcome.card, actionId);
     },
-    [api, runtime],
+    [runtime],
   );
   useEffect(() => {
     if (!picked) return;
@@ -307,6 +299,7 @@ export function useOperator({
     problems,
     actions,
     open,
+    resolved,
     close,
     undo,
     changeView,

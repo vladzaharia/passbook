@@ -10,6 +10,33 @@ const patch = (sessionId: string, id: string, body: unknown, headers?: Record<st
   fixture.call('PATCH', `/scanning-sessions/${sessionId}/devices/${id}`, body, headers);
 
 describe('device input pin', () => {
+  it('reaches the scanner through its own session', async () => {
+    const { parent, device, call } = fixture;
+    const session = await parent('Input session');
+    const made = await device(session.id, 'Console 0', 'operator');
+    const headers = await fixture.pair(made.pairing?.code ?? '');
+    const read = async () =>
+      (
+        (await (await call('GET', '/scan/session', undefined, headers)).json()) as {
+          workspace?: { device?: { input?: string } };
+        }
+      ).workspace?.device?.input;
+    expect(await read()).toBe('auto');
+    await patch(session.id, made.id, { input: 'touch' });
+    expect(await read()).toBe('touch');
+  });
+
+  it('a device made with an input starts pinned', async () => {
+    const { parent, call } = fixture;
+    const session = await parent('Input create');
+    const res = await call('POST', `/scanning-sessions/${session.id}/devices`, {
+      surface: 'operator',
+      input: 'keys',
+    });
+    expect(res.status).toBe(201);
+    expect(await res.json()).toMatchObject({ input: 'keys' });
+  });
+
   it('reads auto, saves touch and keys, and reads them back', async () => {
     const { parent, device, call } = fixture;
     const session = await parent('Input');
@@ -46,6 +73,14 @@ describe('device input pin', () => {
     );
     expect([403, 404]).toContain(
       (await patch(session.id, made.id, { input: 'keys' }, userHeaders)).status,
+    );
+    await expectProblem(
+      await call('POST', `/scanning-sessions/${session.id}/devices`, {
+        deviceRole: 'customer',
+        input: 'keys',
+      }),
+      422,
+      'VALIDATION',
     );
   });
 

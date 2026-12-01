@@ -49,7 +49,10 @@ describe('Staff device contract', () => {
     for (const input of ScanInputPinSchema.options)
       expect(UpdateScanningDeviceSchema.safeParse({ input }).data?.input).toBe(input);
     expect(UpdateScanningDeviceSchema.safeParse({ input: 'mouse' }).success).toBe(false);
-    expect(CreateScanningDeviceSchema.safeParse({ input: 'touch' }).success).toBe(false);
+    expect(CreateScanningDeviceSchema.safeParse({ input: 'touch' }).data?.input).toBe('touch');
+    expect(
+      CreateScanningDeviceSchema.safeParse({ deviceRole: 'customer', input: 'touch' }).success,
+    ).toBe(false);
   });
 
   it('reads a device row from an older server, with no input', () => {

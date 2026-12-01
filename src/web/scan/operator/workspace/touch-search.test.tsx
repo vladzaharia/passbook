@@ -161,7 +161,7 @@ describe('touch results', () => {
     });
     await waitFor(() => expect(run).toHaveBeenCalledTimes(1));
     expect(run.mock.calls[0]?.[1]).toBe('in');
-    expect(resolve).toHaveBeenCalled();
+    expect(resolve).toHaveBeenCalledTimes(1);
   });
 
   it.each([
