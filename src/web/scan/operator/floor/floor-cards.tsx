@@ -1,7 +1,5 @@
-import { Activity, Monitor, Siren, Users } from 'lucide-react';
+import { Monitor, Siren, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
-import type { z } from 'zod';
-import type { ScanSummarySchema } from '../../../../shared/contracts/scan-session.ts';
 import type { SessionDevices } from '../../../../shared/contracts/scanning-session-devices.ts';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
 import { CountUp } from '../../../ui/count-up.tsx';
@@ -12,7 +10,6 @@ import { sessionTime } from '../../ui/session-time.ts';
 import { deviceState } from './floor-model.ts';
 
 const F = OPERATOR_COPY.floor;
-type Summary = z.infer<typeof ScanSummarySchema>;
 
 export function Card({
   icon,
@@ -114,46 +111,6 @@ export function InNowCard({
           <Siren aria-hidden /> {ACCESS_COPY.roll.start}
         </button>
       ) : null}
-    </Card>
-  );
-}
-
-export function ShiftCard({
-  summary,
-  since,
-  timeZone,
-  failed,
-}: {
-  summary: Summary | null;
-  since: number;
-  timeZone?: string | undefined;
-  failed: boolean;
-}) {
-  const cells: [string, number | null][] = [
-    [F.checkedIn, summary ? summary.ok : null],
-    [F.refused, summary ? summary.refused + summary.headsUp : null],
-    [F.undone, summary ? summary.undone : null],
-  ];
-  return (
-    <Card
-      icon={<Activity aria-hidden />}
-      title={F.shift}
-      meta={fill(F.since, { time: sessionTime(since, timeZone) })}
-    >
-      {failed && !summary ? (
-        <p className="op-fl-note" role="status">
-          {F.unavailable}
-        </p>
-      ) : (
-        <dl className="op-fl-stats">
-          {cells.map(([label, n]) => (
-            <div key={label}>
-              <dd>{n === null ? '–' : <CountUp value={n} />}</dd>
-              <dt>{label}</dt>
-            </div>
-          ))}
-        </dl>
-      )}
     </Card>
   );
 }
