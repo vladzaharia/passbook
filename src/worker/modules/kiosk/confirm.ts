@@ -18,7 +18,7 @@ type View = z.infer<typeof KioskViewSchema>;
 type Body = z.infer<typeof KioskConfirmSchema>;
 
 /** Handles a kiosk may confirm; `staff` handles are accepted only by the staff admit. */
-const CONFIRMABLE: readonly HandlePurpose[] = ['find', 'leave', 'group', 'admit'];
+const CONFIRMABLE: readonly HandlePurpose[] = ['find', 'leave', 'code', 'group', 'admit'];
 const SEE_DESK: View = { screen: 'see_desk' };
 
 /** The scan's own act, once per pass, as at a door: the kiosk learns whether it worked and nothing else. */
@@ -62,6 +62,8 @@ export function kioskConfirm(ctx: ServiceContext, actor: ScanActor, body: Body):
     if (used.some((u) => u.purpose === 'find' || u.purpose === 'leave')) {
       if (!confirmOffered(kioskSettingsOf(actor), leaving)) return SEE_DESK;
     }
+    if (used.some((u) => u.purpose === 'code') && !kioskSettingsOf(actor)?.entries.code)
+      return SEE_DESK;
     const passes = await passRowsByIds(
       ctx.env.DB,
       actor.orgId,

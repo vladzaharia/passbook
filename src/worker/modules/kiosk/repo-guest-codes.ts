@@ -79,3 +79,20 @@ export async function deleteExpiredGuestCodes(
   );
   return result.changes;
 }
+
+/** The pass a live code opens, or null: an expired row is as good as none. */
+export async function passIdOfGuestCode(
+  db: D1Database,
+  orgId: string,
+  mode: Mode,
+  digest: string,
+  now: number,
+): Promise<string | null> {
+  const row = await first<{ pass_id: string }>(
+    db,
+    `SELECT pass_id FROM pass_guest_codes
+     WHERE org_id = ? AND mode = ? AND code_digest = ? AND expires_at > ?`,
+    [orgId, mode, digest, now],
+  );
+  return row?.pass_id ?? null;
+}
