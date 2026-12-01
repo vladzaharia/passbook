@@ -211,6 +211,20 @@ export const addStaffPinRotate = (
     require: 'one',
   });
 
+/**
+ * End every sign-in of this person, wherever they are, without changing their role, PIN or
+ * disabled flag (a badge link or unlink): the epoch trigger moves `auth_epoch`, and each binding
+ * stores the epoch it was made under. Role, PIN and disabled changes already bump it; no caller
+ * adds this beside them.
+ */
+export const bumpStaffAuthEpoch = (g: Grant, id: string, now: number): GrantedStatement =>
+  g.update('scan_staff', {
+    set: { updated_at: maxNow(now) },
+    inc: ['auth_bump'],
+    where: { id },
+    require: 'one',
+  });
+
 /** A staff account spans modes, so disabling or rotating ends every same-org binding in the batch. */
 export const addUnbindStaffEverywhere = (g: Grant, id: string, now: number): GrantedStatement =>
   g.update('scanners', {

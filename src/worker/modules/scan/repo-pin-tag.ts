@@ -124,7 +124,13 @@ export async function setOwnPinGrant(
     require: 'one',
   });
   g.update('scanners', {
-    set: { staff_since: now, staff_seen_at: now, updated_at: maxNow(now) },
+    // The statement above moves the epoch once (trigger), and this binding is made under the new one.
+    set: {
+      staff_since: now,
+      staff_auth_epoch: staff.authEpoch + 1,
+      staff_seen_at: now,
+      updated_at: maxNow(now),
+    },
     where: { id: scanner.id, staff_id: staff.id },
   });
   g.add(grantedAudit(g, ctx, change.audit));

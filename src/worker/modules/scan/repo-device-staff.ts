@@ -1,10 +1,11 @@
 import { grant } from '../../platform/authority.ts';
 import { type Check, epochIs, exactlyOne, rowIs } from '../../platform/authority-checks.ts';
-import { tenantCheck } from '../../platform/authority-cond.ts';
+import { exists, tenantCheck } from '../../platform/authority-cond.ts';
 import { gt, inList, maxNow } from '../../platform/authority-expr.ts';
 import { run } from '../../platform/db.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { grantedAudit } from '../audit/repo-granted.ts';
 import { RACE_STAFF_BIND, RACE_STAFF_UNBIND } from './race-tags.ts';
 import { type ScannerRow, scannerEpochsOf } from './repo-device.ts';
 import { releaseClaims } from './repo-help-transition.ts';
@@ -13,6 +14,9 @@ import { bindingNotEnded } from './repo-staff-binding-check.ts';
 import { STAFF_IDLE_MS } from './staff-limits.ts';
 
 type Db = D1Database;
+
+/** Why a binding ended before it expired: the person changed, not the clock. */
+export type BindingEndReason = 'removed' | 'disabled' | 'pin_changed' | 'auth_epoch';
 
 /** Why a bind or unbind was refused rather than applied; the codes keep the staff-sign-in contract. */
 const STAFF_CODES = { config: 'SCAN_STAFF_CHANGED', lineage: 'SCAN_STAFF_CHANGED' } as const;
@@ -75,6 +79,7 @@ export async function bindStaff(
     set: {
       staff_id: staff.id,
       staff_since: now,
+      staff_auth_epoch: staff.authEpoch,
       staff_seen_at: now,
       staff_confirmed_at: now,
       staff_until: null,
@@ -92,9 +97,15 @@ export async function bindStaff(
 /**
  * Clear the observed binding. A scanner whose credential moved on, or whose binding is already
  * gone, is left alone: ending a binding only ever reduces access. It takes the caller's context so
- * the grant reads the request clock, never the wall clock.
+ * the grant reads the request clock, never the wall clock. A `reason` (the binding was ended for the
+ * person's sake, not by idle expiry) writes one audit row in the same batch, only while that binding
+ * is still the one on the row, so two requests ending it record it once.
  */
-export async function unbindStaff(ctx: ServiceContext, scanner: ScannerRow): Promise<void> {
+export async function unbindStaff(
+  ctx: ServiceContext,
+  scanner: ScannerRow,
+  reason?: BindingEndReason,
+): Promise<void> {
   if (scanner.staffId === null) return;
   const epochs = scannerEpochsOf(scanner);
   const g = grant(ctx, {
@@ -102,6 +113,27 @@ export async function unbindStaff(ctx: ServiceContext, scanner: ScannerRow): Pro
     principal: { kind: 'scanner', scannerId: scanner.id, credentialEpoch: epochs.credential },
     target: scanner.id,
   });
+  if (reason)
+    grantedAudit(
+      g,
+      ctx,
+      {
+        orgId: scanner.orgId,
+        actorType: 'scanner',
+        actorId: scanner.id,
+        action: 'scan.staff_binding.ended',
+        targetType: 'scan_staff',
+        targetId: scanner.staffId,
+        detail: { reason },
+      },
+      [
+        exists('scanners', {
+          id: scanner.id,
+          staff_id: scanner.staffId,
+          staff_since: scanner.staffSince,
+        }),
+      ],
+    );
   g.update('scanners', {
     tag: RACE_STAFF_UNBIND,
     set: {
@@ -110,6 +142,7 @@ export async function unbindStaff(ctx: ServiceContext, scanner: ScannerRow): Pro
       staff_seen_at: null,
       staff_confirmed_at: null,
       staff_until: null,
+      staff_auth_epoch: 0,
     },
     inc: ['updated_at'],
     where: { id: scanner.id, staff_id: scanner.staffId, staff_since: scanner.staffSince },
@@ -128,6 +161,7 @@ export async function unbindStaff(ctx: ServiceContext, scanner: ScannerRow): Pro
     scanner.updatedAt += 1;
     scanner.staffId = null;
     scanner.staffSince = null;
+    scanner.staffAuthEpoch = 0;
     scanner.staffSeenAt = null;
     scanner.staffConfirmedAt = null;
     scanner.staffUntil = null;
@@ -168,7 +202,12 @@ export async function confirmStaff(
       rowIs('scan_staff', staff.id, { auth_epoch: staff.authEpoch, disabled_at: null }, 'staff'),
       exactlyOne(
         'scanners',
-        { id: scanner.id, staff_id: staff.id, staff_seen_at: gt(now - STAFF_IDLE_MS - 1) },
+        {
+          id: scanner.id,
+          staff_id: staff.id,
+          staff_auth_epoch: staff.authEpoch,
+          staff_seen_at: gt(now - STAFF_IDLE_MS - 1),
+        },
         undefined,
         'staff',
       ),

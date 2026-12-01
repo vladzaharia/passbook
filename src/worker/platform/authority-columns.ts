@@ -160,6 +160,7 @@ export const EPOCH_TABLES: EpochTable[] = [
       'pair_created_by',
       'staff_id',
       'staff_since',
+      'staff_auth_epoch',
       'staff_seen_at',
       'staff_until',
       'staff_ended_by',
@@ -173,7 +174,9 @@ export const EPOCH_TABLES: EpochTable[] = [
   },
   {
     table: 'scan_staff',
-    epochs: { auth_epoch: ['role', 'pin_hash', 'pin_set_at', 'disabled_at', 'org_id'] },
+    epochs: {
+      auth_epoch: ['role', 'pin_hash', 'pin_set_at', 'disabled_at', 'org_id', 'auth_bump'],
+    },
     volatile: [
       'name',
       'updated_at',
