@@ -128,7 +128,7 @@ export async function developerInvite(
 export async function person(
   r: Rig,
   email: string,
-  roles: ('admin' | 'user' | 'developer' | 'console')[] = ['user'],
+  roles: ('admin' | 'user' | 'developer' | 'console' | 'personal')[] = ['user'],
 ) {
   const f = kit.f();
   const user = await makeUser(f, { primaryEmail: r.addr(email) });
