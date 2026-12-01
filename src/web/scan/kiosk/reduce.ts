@@ -113,6 +113,8 @@ export function nextDeadline(state: KioskState): number | null {
     if (sc.s === 'staff' && sc.phase === 'menu') at.push(sc.touchedAt + T.MENU_LOCK);
     if (config && idleApplies(sc)) {
       if (!state.idle.warning) at.push(state.idle.lastInputAt + config.idle.warnS * 1000);
+      // The warning counts down on `state.now`, so it needs a tick each second.
+      else at.push(now + 1000);
       at.push(state.idle.lastInputAt + config.idle.resetS * 1000);
     }
   }

@@ -17,6 +17,15 @@ describe('idle', () => {
     expect(reset.epoch).toBeGreaterThan(open.epoch);
   });
 
+  it('ticks every second while the warning counts down, so the clock in state moves', () => {
+    const open = run(fresh(), [[T0, { type: 'open', to: 'code' }]]).state;
+    const warned = run(open, [[T0 + 20_000, { type: 'tick' }]]).state;
+    expect(nextDeadline(warned)).toBe(T0 + 21_000);
+    const next = run(warned, [[T0 + 21_000, { type: 'tick' }]]).state;
+    expect(next.now).toBe(T0 + 21_000);
+    expect(nextDeadline(next)).toBe(T0 + 22_000);
+  });
+
   it('restarts on input', () => {
     const open = run(fresh(), [
       [T0, { type: 'open', to: 'code' }],
