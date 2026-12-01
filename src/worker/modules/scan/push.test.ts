@@ -194,6 +194,29 @@ describe('push on a help ring', () => {
   });
 });
 
+describe('push reaches only a binding that stands', () => {
+  it('skips a device whose person changed since sign-in, and one idle too long', async () => {
+    const s = await makeHelpSession({ staffRole: 'door' });
+    const desk = await s.device('scan');
+    const staff = await s.bind(desk, 'desk');
+    await subscribe(desk);
+    const calls = stubPush(201);
+    await run(kit.env.DB, 'UPDATE scan_staff SET auth_bump = auth_bump + 1 WHERE id = ?', [
+      staff.id,
+    ]);
+    await raise(s.first.headers as Hdrs);
+    expect(calls).toEqual([]);
+    await run(
+      kit.env.DB,
+      'UPDATE scanners SET staff_auth_epoch = (SELECT auth_epoch FROM scan_staff WHERE id = ?) WHERE id = ?',
+      [staff.id, desk.id],
+    );
+    await run(kit.env.DB, 'UPDATE scanners SET staff_seen_at = 1 WHERE id = ?', [desk.id]);
+    await raise(s.first.headers as Hdrs);
+    expect(calls).toEqual([]);
+  });
+});
+
 const rowOf = (scannerId: string) =>
   first<{ id: string; org_id: string; failures: number }>(
     kit.env.DB,

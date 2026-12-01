@@ -21,6 +21,8 @@ import {
 export const KioskScanSchema = z.strictObject({
   code: z.string().min(1).max(1024),
   method: z.enum(['camera', 'hid', 'nfc']),
+  /** Names this scan, so a refusal can be raised to staff later as `kiosk_admit`. */
+  scanId: IdSchema.optional(),
 });
 
 /** `POST /scan/help`: the kiosk raises its own help or asks for an approval of its own scan. */
@@ -131,6 +133,7 @@ export const KIOSK_ALLOWED_ENDPOINTS: readonly KioskEndpoint[] = [
   ep('GET', '/scan/kiosk/roster', null, KioskRosterSchema),
   ep('POST', '/scan/kiosk/batch', KioskBatchRequestSchema, KioskBatchResultSchema),
   ep('GET', '/scan/kiosk/live', null, KioskLiveSnapshotSchema),
+  ep('POST', '/staff', null, null),
   ep('POST', '/staff/pin', null, null),
   ep('DELETE', '/staff', null, null),
   ep('POST', '/scan/kiosk/staff/lookup', KioskStaffLookupSchema, KioskStaffLookupResultSchema),

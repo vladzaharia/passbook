@@ -1,6 +1,7 @@
 import type { OpenAPIHono } from '@hono/zod-openapi';
 import type { Context } from 'hono';
 import { z } from 'zod';
+import { isNamedConnector } from '../../../shared/contracts/connections-mapping.ts';
 import {
   ConnectorInfoSchema,
   ConnectorListSchema,
@@ -50,6 +51,10 @@ function flagged(e: Entitlements, def: AnyConnector): z.infer<typeof ConnectorIn
   const info = connectorInfo(def);
   const allowed = (item: string) => isEntitled(e, 'connectors', item);
   if (info.recipes.length === 0) return { ...info, entitled: allowed(def.type) };
+  if (isNamedConnector(def.type)) {
+    const on = allowed(`${def.type}/webhook`);
+    return { ...info, entitled: on, recipes: info.recipes.map((r) => ({ ...r, entitled: on })) };
+  }
   return {
     ...info,
     entitled: allowed(`${def.type}/custom`),

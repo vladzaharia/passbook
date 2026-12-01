@@ -24,6 +24,9 @@ export type Health = 'unknown' | 'healthy' | 'degraded' | 'failing' | 'paused' |
 export interface MappingEntry {
   from: string;
   transform?: { kind: string; options?: Record<string, Json> | undefined } | undefined;
+  /** Mapping v2; absent on a v1 entry, which reads as `in`. */
+  direction?: 'in' | 'out' | 'both' | undefined;
+  master?: 'platform' | 'external' | undefined;
 }
 
 export interface ConnectionRow {
