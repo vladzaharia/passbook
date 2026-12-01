@@ -325,6 +325,15 @@ func (r *PlatformOrgsBillingResource) SetPlan(ctx context.Context, id string, bo
 	return &out, nil
 }
 
+// StartEventPass Start a pending event pass on terms `POST /api/v1/platform/orgs/{id}/billing/event-passes/{pid}/start`
+func (r *PlatformOrgsBillingResource) StartEventPass(ctx context.Context, id string, pid string, opts ...RequestOption) (*PlatformOrgsBillingStartEventPassResult, error) {
+	var out PlatformOrgsBillingStartEventPassResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/orgs/" + pathEscape(id) + "/billing/event-passes/" + pathEscape(pid) + "/start"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type PlatformOrgsEntitlementsResource struct {
 	c *core
 }
@@ -2903,15 +2912,6 @@ func (r *BillingResource) RetrieveEventPass(ctx context.Context, id string, pid 
 func (r *BillingResource) SetPlan(ctx context.Context, id string, body *BillingSetPlanBody, opts ...RequestOption) (*BillingSetPlanResult, error) {
 	var out BillingSetPlanResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/orgs/" + pathEscape(id) + "/billing/plan-change", body: body}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// StartEventPass Start a pending event pass on terms `POST /api/v1/platform/orgs/{id}/billing/event-passes/{pid}/start`
-func (r *BillingResource) StartEventPass(ctx context.Context, id string, pid string, opts ...RequestOption) (*BillingStartEventPassResult, error) {
-	var out BillingStartEventPassResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/orgs/" + pathEscape(id) + "/billing/event-passes/" + pathEscape(pid) + "/start"}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil

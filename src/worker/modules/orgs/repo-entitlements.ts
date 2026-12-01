@@ -127,6 +127,7 @@ export async function writeEntitlements(ctx: ServiceContext, w: EntitlementsWrit
           job: 'catalog-publish',
           orgId: w.orgId,
           codes: { lineage: 'ENTITLEMENTS_CHANGED' },
+          tables: ['org_entitlements', 'org_entitlement_overrides', 'org_entitlement_grants'],
         })
       : grant(ctx, {
           purpose: 'platform.org.entitlements_set',

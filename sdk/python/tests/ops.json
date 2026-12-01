@@ -12147,7 +12147,7 @@
  },
  {
   "id": "billing.postPlatformOrgsByIdBillingEventPassesByPidStart",
-  "call": "billing.start_event_pass",
+  "call": "platform.orgs.billing.start_event_pass",
   "published": false,
   "http": "POST",
   "path": "/api/v1/platform/orgs/{id}/billing/event-passes/{pid}/start",

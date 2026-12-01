@@ -111,6 +111,7 @@ export async function endPurchases(
   authority: TenantPassWrite,
   ids: readonly string[],
   endsAt: number,
+  accountRevision: number,
   audit: AuditEntry,
 ): Promise<void> {
   const g = grant(ctx, {
@@ -118,12 +119,20 @@ export async function endPurchases(
     principal: tenantPrincipal(authority),
     checks: capabilityChecks(authority),
     target: authority.orgId,
+    codes: { lineage: 'BILLING_CHANGED' },
   });
   for (const id of ids)
     g.update('billing_purchases', {
       set: { ends_at: endsAt },
       where: { id, status: 'active', ends_at: null },
     });
+  // A removal or a plan change that read the same revision loses: the limit check ran on that read.
+  g.update('billing_accounts', {
+    set: { updated_at: ctx.clock.now() },
+    inc: ['revision'],
+    where: { revision: accountRevision },
+    require: 'one',
+  });
   g.add(grantedAudit(g, ctx, audit));
   await g.commit();
 }

@@ -184,6 +184,27 @@ describe('add-ons', () => {
     expect(JSON.stringify(body)).toContain('scanning.devices/');
   });
 
+  it('refuses the second of two pack removals when the first already ended: counts exceed the plan alone', async () => {
+    const o = await org('starter');
+    await hold(o.orgId, 'scanners-5', 'm1a');
+    await hold(o.orgId, 'scanners-5', 'm1b');
+    const ids = Array.from({ length: 8 }, (_, i) => `sc-${o.orgId}-${i}`);
+    await run(
+      rk.kit.env.DB,
+      `INSERT INTO scanners
+       (id,org_id,mode,kind,device_role,name,settings,time_zone,created_at,updated_at)
+       SELECT value,?,'live','device','scan',value,'{}','UTC',1,1 FROM json_each(?)`,
+      [o.orgId, JSON.stringify(ids)],
+    );
+    const first = await call('DELETE', `${o.base}/purchases/p-m1a`, o.headers);
+    expect(first.status).toBe(200);
+    const second = await call('DELETE', `${o.base}/purchases/p-m1b`, o.headers);
+    expect(second.status).toBe(409);
+    const body = (await second.json()) as { code: string };
+    expect(body.code).toBe('OVER_NEW_LIMIT');
+    expect(JSON.stringify(body)).toContain('scanning.devices/');
+  });
+
   it('case I: AutoUp off says Season Pass would cost $2 less; on moves instead, $110', async () => {
     const o = await org('starter');
     for (const id of ['desk-approvals', 'customer-screen', 'self-check-in'])

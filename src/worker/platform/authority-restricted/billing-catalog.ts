@@ -15,14 +15,13 @@ export const CATALOG_TABLES = [
   'catalog_switches',
 ] as const;
 
-/** Platform-only and global: no org writes a catalog row, and a published version never changes (trigger, 0265). */
-/** The publish job (C4b): moves presets and orgs, writes notice grants, and keeps its run row. */
+/** Platform-only and global: no org writes a catalog row, and a published version never changes (trigger, 0265). The publish job (C4b): moves presets and orgs, writes notice grants, and keeps its run row. */
 export const CATALOG_PUBLISH_JOB_PURPOSE = 'platform.job.catalog_publish';
 export const CATALOG_NOTICE_PURPOSE = 'org.job.catalog_notice';
 
 export const billingCatalogRestricted: RestrictedEntries = {
   restricted: {
     ...Object.fromEntries(CATALOG_TABLES.map((t) => [t, CATALOG_PURPOSES])),
-    catalog_publish_runs: [...CATALOG_PURPOSES, CATALOG_PUBLISH_JOB_PURPOSE],
+    catalog_publish_runs: ['platform.catalog.publish', CATALOG_PUBLISH_JOB_PURPOSE],
   },
 };

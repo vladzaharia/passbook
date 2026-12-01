@@ -41,7 +41,7 @@ export function overAfterRemoval(
     if (typeof base !== 'number') return [];
     let limit = base;
     for (const p of c.held) {
-      if (removed.includes(p.id)) continue;
+      if (removed.includes(p.id) || p.ends_at !== null) continue; // an ending pack no longer raises the limit
       const a = c.catalog.addons.find((x) => x.id === p.addon_id);
       for (const g of a?.grants ?? []) if (g.key === key && 'add' in g) limit += g.add * p.quantity;
     }

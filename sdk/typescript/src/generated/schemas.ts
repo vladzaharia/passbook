@@ -783,22 +783,6 @@ export type BillingSetPlanResponse = {
   };
 };
 
-export type BillingStartEventPassResponse = {
-  id: string;
-  orgId: string;
-  size: string;
-  status: "pending" | "active" | "ended";
-  timeZone: string;
-  onSaleFrom: string;
-  templateIds: Array<string>;
-  doorDays: Array<string>;
-  releasedDoorDays: Array<string>;
-  feeMinor: number;
-  acceptedTotalMinor: number;
-  startsAt: number | null;
-  endsAt: number;
-};
-
 export type BillingUndoPlanChangeResponse = {
   subscriptionId: string;
   restoredAddonIds: Array<string>;
@@ -10227,6 +10211,22 @@ export type PlatformOrgsBillingSetPlanResponse = {
     endsAt: number | null;
     endsOn: string | null;
   }>;
+};
+
+export type PlatformOrgsBillingStartEventPassResponse = {
+  id: string;
+  orgId: string;
+  size: string;
+  status: "pending" | "active" | "ended";
+  timeZone: string;
+  onSaleFrom: string;
+  templateIds: Array<string>;
+  doorDays: Array<string>;
+  releasedDoorDays: Array<string>;
+  feeMinor: number;
+  acceptedTotalMinor: number;
+  startsAt: number | null;
+  endsAt: number;
 };
 
 export type PlatformOrgsCreateParams = {

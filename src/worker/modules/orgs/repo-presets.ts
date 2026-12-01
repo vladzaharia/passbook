@@ -78,6 +78,7 @@ export async function writePreset(ctx: ServiceContext, w: PresetWrite): Promise<
           purpose: CATALOG_PUBLISH_JOB_PURPOSE,
           job: 'catalog-publish',
           codes: { lineage: 'ENTITLEMENTS_CHANGED' },
+          tables: ['entitlement_preset_meta', 'entitlement_presets'],
         })
       : grant(ctx, {
           purpose: 'platform.entitlement_preset.update',

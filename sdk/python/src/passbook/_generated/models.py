@@ -139,8 +139,6 @@ __all__ = [
     "BillingSetPlanResponsePreviewKeepItem",
     "BillingSetPlanResponsePreviewLinesItem",
     "BillingSetPlanResult",
-    "BillingStartEventPassResponse",
-    "BillingStartEventPassResult",
     "BillingUndoPlanChangeResponse",
     "BillingUndoPlanChangeResult",
     "BlueprintsCheckUseParams",
@@ -1659,6 +1657,8 @@ __all__ = [
     "PlatformOrgsBillingSetPlanResponse",
     "PlatformOrgsBillingSetPlanResponsePurchasesItem",
     "PlatformOrgsBillingSetPlanResult",
+    "PlatformOrgsBillingStartEventPassResponse",
+    "PlatformOrgsBillingStartEventPassResult",
     "PlatformOrgsCreateBody",
     "PlatformOrgsCreateParams",
     "PlatformOrgsCreateResult",
@@ -3526,21 +3526,6 @@ class BillingSetPlanResponsePreviewLinesItem(_Model):
     addonId: str | None = None
     meter: _Literal["live_passes", "passes_issued", "emails"] | str | None = None
     quantity: int | None = None
-
-class BillingStartEventPassResponse(_Model):
-    id: str
-    orgId: str
-    size: str
-    status: _Literal["pending", "active", "ended"] | str
-    timeZone: str
-    onSaleFrom: str
-    templateIds: _List[str]
-    doorDays: _List[str]
-    releasedDoorDays: _List[str]
-    feeMinor: int
-    acceptedTotalMinor: int
-    startsAt: int | None
-    endsAt: int
 
 class BillingUndoPlanChangeResponse(_Model):
     subscriptionId: str
@@ -12666,6 +12651,21 @@ class PlatformOrgsBillingSetPlanResponsePurchasesItem(_Model):
     endsAt: int | None
     endsOn: str | None
 
+class PlatformOrgsBillingStartEventPassResponse(_Model):
+    id: str
+    orgId: str
+    size: str
+    status: _Literal["pending", "active", "ended"] | str
+    timeZone: str
+    onSaleFrom: str
+    templateIds: _List[str]
+    doorDays: _List[str]
+    releasedDoorDays: _List[str]
+    feeMinor: int
+    acceptedTotalMinor: int
+    startsAt: int | None
+    endsAt: int
+
 class PlatformOrgsCreateParams(_Model):
     slug: str
     name: str
@@ -19288,8 +19288,6 @@ BillingSetPlanBody = BillingSetPlanParams
 
 BillingSetPlanResult = BillingSetPlanResponse
 
-BillingStartEventPassResult = BillingStartEventPassResponse
-
 BillingUndoPlanChangeResult = BillingUndoPlanChangeResponse
 
 BlueprintsUseBody = BlueprintsUseParams
@@ -19943,6 +19941,8 @@ PlatformMetricsRetrieveOverviewResult = PlatformMetricsRetrieveOverviewResponse
 PlatformOrgsBillingSetPlanBody = PlatformOrgsBillingSetPlanParams
 
 PlatformOrgsBillingSetPlanResult = PlatformOrgsBillingSetPlanResponse
+
+PlatformOrgsBillingStartEventPassResult = PlatformOrgsBillingStartEventPassResponse
 
 PlatformOrgsCreateBody = PlatformOrgsCreateParams
 

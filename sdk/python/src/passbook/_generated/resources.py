@@ -319,6 +319,15 @@ class PlatformOrgsBillingResource:
         """Move an organization to a plan of the newest catalog, from now `POST /api/v1/platform/orgs/{id}/billing/plan`"""
         return self._core.request("POST", f"/api/v1/platform/orgs/{_p(id)}/billing/plan", body=body, result=m.PlatformOrgsBillingSetPlanResult, **opts)
 
+    def start_event_pass(
+        self,
+        id: str,
+        pid: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformOrgsBillingStartEventPassResult:
+        """Start a pending event pass on terms `POST /api/v1/platform/orgs/{id}/billing/event-passes/{pid}/start`"""
+        return self._core.request("POST", f"/api/v1/platform/orgs/{_p(id)}/billing/event-passes/{_p(pid)}/start", result=m.PlatformOrgsBillingStartEventPassResult, **opts)
+
 
 class PlatformOrgsEntitlementsResource:
     def __init__(self, core: Core) -> None:
@@ -2647,15 +2656,6 @@ class BillingResource:
     ) -> m.BillingSetPlanResult:
         """Change the plan: an upgrade now, a downgrade at the next period start `POST /api/v1/orgs/{id}/billing/plan-change`"""
         return self._core.request("POST", f"/api/v1/orgs/{_p(id)}/billing/plan-change", body=body, result=m.BillingSetPlanResult, **opts)
-
-    def start_event_pass(
-        self,
-        id: str,
-        pid: str,
-        **opts: _Unpack[RequestOptions],
-    ) -> m.BillingStartEventPassResult:
-        """Start a pending event pass on terms `POST /api/v1/platform/orgs/{id}/billing/event-passes/{pid}/start`"""
-        return self._core.request("POST", f"/api/v1/platform/orgs/{_p(id)}/billing/event-passes/{_p(pid)}/start", result=m.BillingStartEventPassResult, **opts)
 
     def undo_plan_change(
         self,

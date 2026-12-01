@@ -160,7 +160,7 @@ export async function removePurchase(
   const ids = [row.id, ...dependants.map((d) => d.id)];
   const c = await loadChangeContext(ctx, orgId);
   await refuseOverLimit(ctx.env.DB, c, c.sub.plan_id, overAfterRemoval(c, ids));
-  await endPurchases(ctx, authority, ids, p.periodEnd, {
+  await endPurchases(ctx, authority, ids, p.periodEnd, c.account.revision, {
     ...auditActor(actor),
     orgId,
     action: 'org.billing_purchase_remove',

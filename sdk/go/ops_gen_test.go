@@ -2413,10 +2413,10 @@ var generatedOps = []opCase{
 		},
 	},
 	{
-		"billing.startEventPass", "POST", "/api/v1/platform/orgs/id1/billing/event-passes/id2/start", false,
+		"platform.orgs.billing.startEventPass", "POST", "/api/v1/platform/orgs/id1/billing/event-passes/id2/start", false,
 		"", `{"id":"x","orgId":"x","size":"x","status":"pending","timeZone":"x","onSaleFrom":"x","templateIds":["x"],"doorDays":["x"],"releasedDoorDays":["x"],"feeMinor":0,"acceptedTotalMinor":0,"startsAt":0,"endsAt":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return c.Billing.StartEventPass(ctx, "id1", "id2")
+			return c.Platform.Orgs.Billing.StartEventPass(ctx, "id1", "id2")
 		},
 	},
 	{

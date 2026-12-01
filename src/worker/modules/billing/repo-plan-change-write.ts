@@ -1,4 +1,5 @@
 import { grant } from '../../platform/authority.ts';
+import { AuthorityError } from '../../platform/authority-error.ts';
 import {
   BILLING_CLOSE_PLATFORM_PURPOSE,
   BILLING_CLOSE_PURPOSE,
@@ -34,13 +35,20 @@ export function billingGrant(
   by: BillingBy,
   purpose: 'change' | 'close',
 ) {
-  if (by.kind === 'platform')
+  if (by.kind === 'platform') {
+    if (purpose !== 'close')
+      throw new AuthorityError(
+        'GRANT_BAD_PURPOSE',
+        'A platform admin writes billing only to close it.',
+      );
     return grant(ctx, {
       purpose: BILLING_CLOSE_PLATFORM_PURPOSE,
       principal: { kind: 'platform', userId: by.userId, sessionIdHash: by.sessionId },
       target: orgId,
       codes: { lineage: 'BILLING_CHANGED' },
+      tables: ['billing_accounts', 'billing_subscriptions', 'billing_purchases'],
     });
+  }
   return grant(ctx, {
     purpose: purpose === 'close' ? BILLING_CLOSE_PURPOSE : BILLING_PLAN_CHANGE_PURPOSE,
     principal: tenantPrincipal(by.authority),

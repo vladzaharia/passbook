@@ -978,24 +978,6 @@ type BillingSetPlanResponsePreviewLinesItem struct {
 
 type BillingSetPlanResult = BillingSetPlanResponse
 
-type BillingStartEventPassResponse struct {
-	ID                 string   `json:"id"`
-	OrgID              string   `json:"orgId"`
-	Size               string   `json:"size"`
-	Status             string   `json:"status"`
-	TimeZone           string   `json:"timeZone"`
-	OnSaleFrom         string   `json:"onSaleFrom"`
-	TemplateIds        []string `json:"templateIds"`
-	DoorDays           []string `json:"doorDays"`
-	ReleasedDoorDays   []string `json:"releasedDoorDays"`
-	FeeMinor           int64    `json:"feeMinor"`
-	AcceptedTotalMinor int64    `json:"acceptedTotalMinor"`
-	StartsAt           *int64   `json:"startsAt"`
-	EndsAt             int64    `json:"endsAt"`
-}
-
-type BillingStartEventPassResult = BillingStartEventPassResponse
-
 type BillingUndoPlanChangeResponse struct {
 	SubscriptionID   string   `json:"subscriptionId"`
 	RestoredAddonIds []string `json:"restoredAddonIds"`
@@ -12205,6 +12187,24 @@ type PlatformOrgsBillingSetPlanResponsePurchasesItem struct {
 }
 
 type PlatformOrgsBillingSetPlanResult = PlatformOrgsBillingSetPlanResponse
+
+type PlatformOrgsBillingStartEventPassResponse struct {
+	ID                 string   `json:"id"`
+	OrgID              string   `json:"orgId"`
+	Size               string   `json:"size"`
+	Status             string   `json:"status"`
+	TimeZone           string   `json:"timeZone"`
+	OnSaleFrom         string   `json:"onSaleFrom"`
+	TemplateIds        []string `json:"templateIds"`
+	DoorDays           []string `json:"doorDays"`
+	ReleasedDoorDays   []string `json:"releasedDoorDays"`
+	FeeMinor           int64    `json:"feeMinor"`
+	AcceptedTotalMinor int64    `json:"acceptedTotalMinor"`
+	StartsAt           *int64   `json:"startsAt"`
+	EndsAt             int64    `json:"endsAt"`
+}
+
+type PlatformOrgsBillingStartEventPassResult = PlatformOrgsBillingStartEventPassResponse
 
 type PlatformOrgsCreateBody = PlatformOrgsCreateParams
 
