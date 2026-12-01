@@ -56,5 +56,6 @@ export const SCAN_READER_COPY = {
     READER_BUSY: null,
     APDU_REFUSED: null,
     CARD_LOST: 'Tag moved away. Tap it again.',
+    CARD_NO_STABLE_ID: 'This tag has no fixed ID. Use another tag.',
   } satisfies Record<ReaderErrorCode, string | null>,
 } as const;

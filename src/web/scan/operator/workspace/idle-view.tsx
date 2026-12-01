@@ -6,10 +6,9 @@ import { Buddy } from '../../../ui/art/buddy.tsx';
 import { Button } from '../../../ui/button.tsx';
 import { CountUp } from '../../../ui/count-up.tsx';
 import { sessionTime } from '../../ui/session-time.ts';
-import { keyLabel, type ShortcutRow } from '../keys.ts';
 import { type ActivityItem, nameOf, toneOf, verdictOf, viewOf } from '../lists/activity-model.ts';
 import { PersonAvatar } from '../lists/person-avatar.tsx';
-import { Kbd } from './command-field.tsx';
+import { FiveKeys, type useLearnedKeys } from './idle-keys.tsx';
 import { useCurrentInputMode } from './input-mode.ts';
 import type { InNow, SessionChip } from './session-state.ts';
 
@@ -43,14 +42,14 @@ function Mini({ item, timeZone }: { item: ActivityItem; timeZone?: string | unde
 /** The record pane with nothing open: the last check-in, the day's numbers, the keys. */
 export function IdleView({
   facts,
-  keys,
+  learned,
   onOpen,
   onUndo,
   onProblems,
   onHelp,
 }: {
   facts: IdleFacts;
-  keys: readonly ShortcutRow[];
+  learned: ReturnType<typeof useLearnedKeys>;
   onOpen: (item: ActivityItem) => void;
   onUndo: (scanId: string) => void;
   onProblems: () => void;
@@ -160,18 +159,7 @@ export function IdleView({
           </span>
         </button>
       </div>
-      {touch ? null : (
-        <button type="button" className="op-keys" onClick={onHelp}>
-          {keys.map((row) => (
-            <span key={row.id}>
-              {row.keys.map((key) => (
-                <Kbd key={key}>{keyLabel(key)}</Kbd>
-              ))}{' '}
-              {row.label}
-            </span>
-          ))}
-        </button>
-      )}
+      {touch ? null : <FiveKeys learned={learned} onHelp={onHelp} />}
     </div>
   );
 }

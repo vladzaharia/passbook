@@ -3,50 +3,38 @@ import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { useNow } from '../../ui/rel-time.tsx';
 import type { ScanApi } from '../api/scan-api.ts';
 import { useLookup } from '../lookup/use-lookup.ts';
-import type { ScanOutcome } from '../machine/types.ts';
 import { useScanMachine } from '../machine/use-scan-machine.ts';
 import type { ScanRuntime } from '../platform/runtime.ts';
 import type { Command, OperatorView } from './keys.ts';
 import { useProblemActions } from './lists/let-in.ts';
 import { problemsOf } from './lists/problems-model.ts';
+import { actOnRowCommand, focusedRowList } from './lists/row-keys.ts';
 import { useSessionActivity } from './lists/use-session-activity.ts';
 import {
-  checkInActionOf,
+  canCheckInRow,
   INITIAL,
   type RecordRef,
   reduceOperator,
   searching,
 } from './operator-model.ts';
-import { type KeyFacts, useOperatorKeys } from './use-operator-keys.ts';
+import { codeLike, scanLive } from './operator-open.ts';
+import { useCheckInRun } from './use-check-in-run.ts';
+import { useOpenRecord } from './use-open-record.ts';
+import { type Held, type KeyFacts, useOperatorKeys } from './use-operator-keys.ts';
 import { useScanFeed } from './use-scan-feed.ts';
+import { useUndoFocus } from './use-undo-focus.ts';
 import {
-  focusAfterClose,
+  flashKey,
   focusHeading,
-  focusLost,
-  focusPanel,
   focusSearch,
+  restOnLoad,
   rowKeyOfFocus,
   searchField,
+  settleFocusSoon,
 } from './workspace/focus.ts';
 import type { InputModeControl } from './workspace/input-mode.ts';
 
-/** True while the machine is working a scan or showing its answer. */
-export const scanLive = (loop: { s: string }) =>
-  loop.s === 'checking' ||
-  loop.s === 'member' ||
-  loop.s === 'reviewing' ||
-  loop.s === 'applying' ||
-  loop.s === 'verdict';
-
-type From = Extract<RecordRef, { kind: 'pass' }>['from'];
-
-/** `primary-if-check-in`: run the pass's open check in at once; otherwise the record just opens. */
-export interface OpenOptions {
-  run?: 'primary-if-check-in';
-}
-
-/** A code a scan could have read: no spaces, a digit in it, four or more characters. */
-const codeLike = (q: string) => /^[^\s@]{4,}$/.test(q) && /\d/.test(q);
+const openPassId = (r: RecordRef | null) => (r?.kind === 'pass' ? r.passId : null);
 
 /**
  * Everything the workspace decides: which list, what is typed, what is open, and what each key
@@ -83,6 +71,7 @@ export function useOperator({
   /** A roll call in progress: S, X and Enter are its marks, and it answers first. */
   const rollKeys = useRef<{ open: boolean; run: (command: Command) => boolean } | null>(null);
   const live = scanLive(state.loop);
+  const last = state.recent[0];
   // Touch: the keypad shows when asked for, and by default offline or when names cannot be searched.
   const [padChoice, setPad] = useState<boolean | null>(null);
   const allowPeople = session.scanner?.settings.lookup ?? false;
@@ -91,13 +80,15 @@ export function useOperator({
     runtime.emit({ method: 'manual', code });
   });
   const { change, submit } = lookup;
+  const checkInRun = useCheckInRun(runtime, touchRef, live, last);
   const setQuery = useCallback(
     (q: string) => {
       change(q);
+      checkInRun.reset();
       setMissed(false);
       send({ t: 'query', q });
     },
-    [change],
+    [change, checkInRun.reset],
   );
   const pad = touch && (padChoice ?? (!state.online || !allowPeople));
   const found = lookup.result;
@@ -115,7 +106,6 @@ export function useOperator({
     return [...byId.values()].sort((a, b) => b.at - a.at);
   }, [activity.items, activity.problemItems]);
   const problems = problemsOf(everything, clock, actions.settled);
-  const last = state.recent[0];
   const undoId =
     last?.scanId && last.undoable && (last.outcome.undoUntil ?? 0) > Date.now()
       ? last.scanId
@@ -141,27 +131,22 @@ export function useOperator({
   // it opens the hit, or says there was none, and clears it so search keeps working.
   const { picked, back } = lookup;
 
-  const latest = useRef({ ui, results, undoId });
-  latest.current = { ui, results, undoId };
+  useEffect(() => restOnLoad(touchRef.current), []);
 
-  const runOnRead = useRef<string | null>(null);
-  const open = useCallback((passId: string, from: From, opts?: OpenOptions) => {
-    // Touch has no field to go back to: the row that opened it, or the panel.
-    opener.current = from === 'search' && !touchRef.current ? 'search' : rowKeyOfFocus();
-    send({ t: 'open', ref: { kind: 'pass', passId, from } });
-    requestAnimationFrame(focusHeading);
-    runOnRead.current = opts?.run === 'primary-if-check-in' ? passId : null;
-  }, []);
-  // The record's own read decides whether the one tap acts: one /resolve, not two.
-  const resolved = useCallback(
-    (passId: string, outcome: ScanOutcome) => {
-      if (runOnRead.current !== passId) return;
-      runOnRead.current = null;
-      const actionId = checkInActionOf(outcome);
-      if (actionId && outcome.card) runtime.checkIn(outcome.card, actionId);
-    },
-    [runtime],
-  );
+  // A check in or an undo is under way: a second chord waits for it.
+  const busy = state.loop.s === 'checking' || state.loop.s === 'applying';
+  const latest = useRef({ ui, results, undoId, busy });
+  latest.current = { ui, results, undoId, busy };
+
+  const { waitingOn, abandon, resolved } = checkInRun;
+  const { open, close } = useOpenRecord({
+    run: checkInRun,
+    latest,
+    opener,
+    touchRef,
+    send,
+    machine,
+  });
   useEffect(() => {
     if (!picked) return;
     const passId = picked.card?.passId;
@@ -169,37 +154,30 @@ export function useOperator({
     if (passId) open(passId, 'search');
     else setMissed(true);
   }, [picked, back, open]);
+  const keepFocusAfterUndo = useUndoFocus(touchRef);
   const undo = useCallback(
     (scanId: string) => {
       machine({ type: 'undo', scanId });
-      // The Undo button leaves with the refresh: keep the operator where they were.
-      requestAnimationFrame(() => {
-        if (focusLost() && !focusHeading()) {
-          if (touchRef.current) focusPanel();
-          else focusSearch(false);
-        }
-      });
+      checkInRun.reset();
+      keepFocusAfterUndo();
     },
-    [machine],
+    [machine, checkInRun.reset, keepFocusAfterUndo],
   );
-  const close = useCallback(() => {
-    const from = opener.current;
-    opener.current = null;
-    send({ t: 'close' });
-    machine({ type: 'dismiss' });
-    requestAnimationFrame(() => focusAfterClose(from, touchRef.current));
-  }, [machine]);
   const changeView = useCallback(
     (view: OperatorView) => {
+      const onRow = rowKeyOfFocus() !== null;
       change('');
       send({ t: 'view', view });
+      if (onRow && !touchRef.current)
+        settleFocusSoon(() => document.querySelector<HTMLElement>('.op-panel [data-roving]'));
     },
     [change],
   );
 
   const run = useCallback(
-    (command: Command) => {
+    (command: Command, held?: Held) => {
       const { ui: u, results: found, undoId: target } = latest.current;
+      flashKey(command.c);
       switch (command.c) {
         case 'focus-search':
           focusSearch(true);
@@ -228,6 +206,17 @@ export function useOperator({
           else submit();
           break;
         }
+        case 'check-in-row': {
+          const row = found[u.highlight];
+          if (!row) break;
+          if (searching(u) && canCheckInRow(row))
+            open(row.passId, 'search', { run: 'primary-if-check-in' });
+          else open(row.passId, 'search');
+          break;
+        }
+        case 'save-text':
+          document.activeElement?.closest('form')?.requestSubmit();
+          break;
         case 'undo':
           if (target) undo(target);
           break;
@@ -242,10 +231,20 @@ export function useOperator({
           setQuery(u.query + command.ch);
           break;
         default:
-          if (!rollKeys.current?.run(command)) recordKeys.current?.(command);
+          if (held?.row && actOnRowCommand(command.c, held.row)) break;
+          if (!held && actOnRowCommand(command.c)) break;
+          if (held?.row && (command.c === 'out' || command.c === 'safe' || command.c === 'gone'))
+            break;
+          // The record it was pressed in is gone or changed: a late O marks no one else out.
+          if (held && command.c === 'out' && held.recordId !== openPassId(u.record)) break;
+          // The one tap is still working: a second primary would check the person in again.
+          if (command.c === 'primary' && (waitingOn(openPassId(u.record)) || latest.current.busy))
+            break;
+          if (rollKeys.current?.run(command)) break;
+          if (recordKeys.current?.(command) && !touchRef.current) settleFocusSoon(() => null);
       }
     },
-    [close, open, undo, changeView, submit, setQuery],
+    [close, open, undo, changeView, submit, setQuery, waitingOn],
   );
   const facts = (): KeyFacts => ({
     views,
@@ -253,9 +252,11 @@ export function useOperator({
     record: recordOpen,
     rollCall: rollKeys.current?.open ?? false,
     walkIn: false,
+    rowList: focusedRowList(),
     undoable: latest.current.undoId !== null,
+    recordId: openPassId(latest.current.ui.record),
   });
-  useOperatorKeys(facts, run, { onHardware: input.hardwareKey });
+  useOperatorKeys(facts, run, { onHardware: input.hardwareKey, mode: input.mode });
 
   useScanFeed({ live, latest, send, machine, last, refresh: activity.refresh });
 
@@ -272,6 +273,7 @@ export function useOperator({
     actions,
     open,
     resolved,
+    abandon,
     close,
     undo,
     changeView,

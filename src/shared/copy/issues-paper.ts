@@ -26,21 +26,6 @@ export const PAPER_WORDS = {
     ['name'],
     (p) => `Block ${p.name} cannot print. Check its text and size.`,
   ),
-  PAPER_BLOCK_BIND: named(
-    'A printed block reads something that is not on paper.',
-    ['name'],
-    (p) => `Block ${p.name} reads something that is not on paper.`,
-  ),
-  PAPER_BLOCK_KEEP: named(
-    'Too many printed blocks are kept.',
-    ['name'],
-    (p) => `Keep at most ${p.name} blocks. The rest can be left out to fit.`,
-  ),
-  PAPER_BLOCK_FIT: named(
-    'A printed block changed to fit.',
-    ['name'],
-    (p) => `Block ${p.name} was made smaller, shortened or left out to fit.`,
-  ),
   PAPER_SHEET: 'A home sheet applies to card and strip sizes only.',
   PAPER_INPUT: named(
     'A printed field names an input the template does not have.',

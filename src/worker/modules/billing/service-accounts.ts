@@ -10,6 +10,7 @@ import { ConflictError, NotFoundError, ValidationError } from '../../platform/er
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditActor } from '../audit/service.ts';
 import { byUserOfCaller } from '../idp/actor.ts';
+import { orgIsDeveloper } from '../orgs/repo-entitlements.ts';
 import { getOrgSettings } from '../settings/service.ts';
 import { localDate } from '../usage/periods.ts';
 import {
@@ -94,6 +95,13 @@ export async function setOrgPlan(
   if (!version) throw new NotFoundError('No catalog is published yet.', 'CATALOG_NOT_FOUND');
   const plan = await catalogPlan(db, version.version, input.plan);
   if (!plan) throw new ValidationError('That plan is not in the catalog.', [], 'PLAN_NOT_FOUND');
+  // The `developer` preset belongs to developer orgs and they take no other (a trigger holds the same).
+  if ((input.plan === 'developer') !== (await orgIsDeveloper(db, orgId)))
+    throw new ValidationError(
+      'That plan does not fit this organization type. Choose another plan.',
+      [{ path: 'plan', message: 'Not available for this organization.' }],
+      'PLAN_ORG_KIND_MISMATCH',
+    );
   if (
     sub.plan_id === input.plan &&
     sub.interval === input.interval &&

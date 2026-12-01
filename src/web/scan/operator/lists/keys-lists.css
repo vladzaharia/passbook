@@ -1,0 +1,123 @@
+/* Keys mode: 48 px rows, a trailing slot that reveals on hover and highlight. Touch keeps lists.css. */
+.op-app[data-input="keys"] .op-row {
+  min-height: var(--op-row, 48px);
+}
+.op-app[data-input="keys"] .op-row-main {
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 6px 8px 6px 10px;
+}
+.op-app[data-input="keys"] .op-av:not([data-size]) {
+  width: 32px;
+  height: 32px;
+  font-size: 12px;
+}
+.op-app[data-input="keys"] .op-row-title {
+  font-weight: 600;
+}
+.op-app[data-input="keys"] .op-row-meta {
+  font-size: 12.5px;
+}
+.op-app[data-input="keys"] .op-result {
+  cursor: pointer;
+}
+.op-app[data-input="keys"] .op-result:hover,
+.op-app[data-input="keys"] .op-result[data-selected] {
+  background: var(--pk-accent-subtle);
+}
+.op-app[data-input="keys"] .op-result:hover:not([data-selected]) {
+  background: var(--op-hover);
+}
+.op-app[data-input="keys"] .op-row[data-trail] .op-row-main {
+  padding-inline-end: 8px;
+}
+.op-match {
+  background: none;
+  color: var(--pk-accent-fg);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--pk-accent) 55%, transparent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 2px;
+}
+
+/* One slot, two things: the pill at rest, the action when the row is hovered or highlighted. */
+.op-row-slot {
+  display: grid;
+  align-items: center;
+  justify-items: end;
+  min-width: 104px;
+}
+.op-row-slot > * {
+  grid-area: 1 / 1;
+}
+.op-row-check {
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--pk-accent);
+  color: var(--scan-accent-on, #fff);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity var(--pk-duration-fast, 120ms) var(--pk-ease-standard, ease);
+}
+.op-row-check:hover {
+  background: color-mix(in oklab, var(--pk-accent) 88%, black);
+}
+.op-row:hover .op-row-check,
+.op-row[data-selected] .op-row-check {
+  opacity: 1;
+}
+.op-row[data-checkable]:hover .op-row-pill,
+.op-row[data-checkable][data-selected] .op-row-pill {
+  opacity: 0;
+}
+
+/* Undo, Mark out: the same slot as the trailing time. */
+.op-app[data-input="keys"] .op-row-undo,
+.op-app[data-input="keys"] .op-row[data-trail] .op-row-btn {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 8px;
+  height: 28px;
+  margin-block: auto;
+  padding: 0 10px;
+  font-size: 13px;
+  opacity: 0;
+  pointer-events: none;
+}
+.op-app[data-input="keys"] .op-row[data-trail]:hover .op-row-btn,
+.op-app[data-input="keys"] .op-row[data-trail]:focus-within .op-row-btn,
+.op-app[data-input="keys"] .op-row[data-trail][data-selected] .op-row-btn {
+  opacity: 1;
+  pointer-events: auto;
+}
+.op-app[data-input="keys"] .op-row[data-trail]:hover .op-row-time,
+.op-app[data-input="keys"] .op-row[data-trail]:focus-within .op-row-time,
+.op-app[data-input="keys"] .op-row[data-trail][data-selected] .op-row-time {
+  visibility: hidden;
+}
+/* Roll call keeps Safe and Out on every row, and Problems its actions. */
+.op-app[data-input="keys"] .op-rc-acts {
+  gap: 8px;
+}
+.op-app[data-input="keys"] .op-rc-btn {
+  height: 28px;
+}
+
+/* Empty: one muted line, centred, no buddy (the record pane has one). */
+.op-list-empty[data-keys] {
+  margin-block-start: 32px;
+  padding-block: 8px;
+  border-top: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .op-row-check {
+    transition: none;
+  }
+}

@@ -319,6 +319,15 @@ class PlatformOrgsBillingResource:
         """Move an organization to a plan of the newest catalog, from now `POST /api/v1/platform/orgs/{id}/billing/plan`"""
         return self._core.request("POST", f"/api/v1/platform/orgs/{_p(id)}/billing/plan", body=body, result=m.PlatformOrgsBillingSetPlanResult, **opts)
 
+    def start_event_pass(
+        self,
+        id: str,
+        pid: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformOrgsBillingStartEventPassResult:
+        """Start a pending event pass on terms `POST /api/v1/platform/orgs/{id}/billing/event-passes/{pid}/start`"""
+        return self._core.request("POST", f"/api/v1/platform/orgs/{_p(id)}/billing/event-passes/{_p(pid)}/start", result=m.PlatformOrgsBillingStartEventPassResult, **opts)
+
 
 class PlatformOrgsEntitlementsResource:
     def __init__(self, core: Core) -> None:
@@ -594,6 +603,31 @@ class PlatformCatalogResource:
         """Catalog versions, newest first `GET /api/v1/platform/catalog/versions`"""
         return self._core.paginate("GET", "/api/v1/platform/catalog/versions", query={"cursor": cursor}, result=m.PlatformCatalogListVersionsResult, cursor_param="cursor", **opts)
 
+    def publish_status(
+        self,
+        id: int,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformCatalogPublishStatusResult:
+        """Progress of the latest publish or retire of a version `GET /api/v1/platform/catalog/versions/{id}/publish-status`"""
+        return self._core.request("GET", f"/api/v1/platform/catalog/versions/{_p(id)}/publish-status", result=m.PlatformCatalogPublishStatusResult, **opts)
+
+    def publish_version(
+        self,
+        id: int,
+        body: m.PlatformCatalogPublishVersionBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformCatalogPublishVersionResult:
+        """Publish a draft and move the plans; send it again to resume a failed run `POST /api/v1/platform/catalog/versions/{id}/publish`"""
+        return self._core.request("POST", f"/api/v1/platform/catalog/versions/{_p(id)}/publish", body=body, result=m.PlatformCatalogPublishVersionResult, **opts)
+
+    def retire_version(
+        self,
+        id: int,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformCatalogRetireVersionResult:
+        """Retire an older published version `POST /api/v1/platform/catalog/versions/{id}/retire`"""
+        return self._core.request("POST", f"/api/v1/platform/catalog/versions/{_p(id)}/retire", result=m.PlatformCatalogRetireVersionResult, **opts)
+
     def retrieve_version(
         self,
         id: int,
@@ -608,7 +642,7 @@ class PlatformCatalogResource:
         body: m.PlatformCatalogUpdateVersionBody | _Dict[str, _Any],
         **opts: _Unpack[RequestOptions],
     ) -> m.PlatformCatalogUpdateVersionResult:
-        """Edit a draft; send its etag in If-Match `PATCH /api/v1/platform/catalog/versions/{id}`"""
+        """Edit a draft; send its etag in If-Match. planValues sets a value (null is No limit on a limit), removeValues drops one `PATCH /api/v1/platform/catalog/versions/{id}`"""
         return self._core.request("PATCH", f"/api/v1/platform/catalog/versions/{_p(id)}", body=body, result=m.PlatformCatalogUpdateVersionResult, **opts)
 
 
@@ -1480,6 +1514,33 @@ class ConnectionsUploadsResource:
         return self._core.request("PATCH", f"/api/v1/connections/uploads/{_p(file_id)}", body=body, result=m.ConnectionsUploadsUpdateResult, **opts)
 
 
+class ConnectionsConflictsResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def list(
+        self,
+        id: str,
+        *,
+        cursor: str | None = None,
+        limit: int | None = None,
+        status: _Literal["open", "resolved"] | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> Page[m.ConnectionsConflictsListItem]:
+        """List the conflicts of a connection `GET /api/v1/connections/{id}/conflicts`"""
+        return self._core.paginate("GET", f"/api/v1/connections/{_p(id)}/conflicts", query={"cursor": cursor, "limit": limit, "status": status}, result=m.ConnectionsConflictsListResult, cursor_param="cursor", **opts)
+
+    def resolve(
+        self,
+        id: str,
+        cid: str,
+        body: m.ConnectionsConflictsResolveBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ConnectionsConflictsResolveResult:
+        """Resolve a conflict by keeping one side `POST /api/v1/connections/{id}/conflicts/{cid}/resolve`"""
+        return self._core.request("POST", f"/api/v1/connections/{_p(id)}/conflicts/{_p(cid)}/resolve", body=body, result=m.ConnectionsConflictsResolveResult, **opts)
+
+
 class ConnectionsFilesResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -1697,6 +1758,7 @@ class ConnectionsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
         self.uploads = ConnectionsUploadsResource(core)
+        self.conflicts = ConnectionsConflictsResource(core)
         self.files = ConnectionsFilesResource(core)
         self.links = ConnectionsLinksResource(core)
         self.ops = ConnectionsOpsResource(core)
@@ -1705,6 +1767,15 @@ class ConnectionsResource:
         self.setup = ConnectionsSetupResource(core)
         self.webhook_arrivals = ConnectionsWebhookArrivalsResource(core)
         self.webhook_failures = ConnectionsWebhookFailuresResource(core)
+
+    def backfill(
+        self,
+        id: str,
+        body: m.ConnectionsBackfillBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ConnectionsBackfillResult:
+        """Replay a window of the source through a run of its own `POST /api/v1/connections/{id}/backfill`"""
+        return self._core.request("POST", f"/api/v1/connections/{_p(id)}/backfill", body=body, result=m.ConnectionsBackfillResult, **opts)
 
     def create(
         self,
@@ -1809,6 +1880,15 @@ class ConnectionsResource:
     ) -> m.ConnectionsRotateWebhookSecretResult:
         """Generate a new webhook secret (shown once) `POST /api/v1/connections/{id}/webhook-secret`"""
         return self._core.request("POST", f"/api/v1/connections/{_p(id)}/webhook-secret", query={"overlapSeconds": overlap_seconds}, result=m.ConnectionsRotateWebhookSecretResult, **opts)
+
+    def set_hooks(
+        self,
+        id: str,
+        action: _Literal["register", "unregister"],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ConnectionsSetHooksResult:
+        """Register or unregister the vendor's webhooks `POST /api/v1/connections/{id}/hooks/{action}`"""
+        return self._core.request("POST", f"/api/v1/connections/{_p(id)}/hooks/{_p(action)}", result=m.ConnectionsSetHooksResult, **opts)
 
     def start_oauth(
         self,
@@ -2091,6 +2171,125 @@ class IdentitiesResource:
     ) -> m.IdentitiesUpdateResult:
         """Update an Apple identity `PATCH /api/v1/identities/{id}`"""
         return self._core.request("PATCH", f"/api/v1/identities/{_p(id)}", body=body, result=m.IdentitiesUpdateResult, **opts)
+
+
+class ScanningSessionsDevicesResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def create(
+        self,
+        id: str,
+        body: m.ScanningSessionsDevicesCreateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsDevicesCreateResult:
+        """Add a device to a scanning session `POST /api/v1/scanning-sessions/{id}/devices`"""
+        return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/devices", body=body, result=m.ScanningSessionsDevicesCreateResult, **opts)
+
+    def kiosk_status(
+        self,
+        id: str,
+        device_id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsDevicesKioskStatusResult:
+        """A kiosk’s live state and today’s counts `GET /api/v1/scanning-sessions/{id}/devices/{deviceId}/kiosk-status`"""
+        return self._core.request("GET", f"/api/v1/scanning-sessions/{_p(id)}/devices/{_p(device_id)}/kiosk-status", result=m.ScanningSessionsDevicesKioskStatusResult, **opts)
+
+    def pause(
+        self,
+        id: str,
+        device_id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsDevicesPauseResult:
+        """Pause a kiosk `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/pause`"""
+        return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/devices/{_p(device_id)}/pause", result=m.ScanningSessionsDevicesPauseResult, **opts)
+
+    def reload(
+        self,
+        id: str,
+        device_id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsDevicesReloadResult:
+        """Reload a kiosk `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/reload`"""
+        return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/devices/{_p(device_id)}/reload", result=m.ScanningSessionsDevicesReloadResult, **opts)
+
+    def resume(
+        self,
+        id: str,
+        device_id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsDevicesResumeResult:
+        """Resume a kiosk `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/resume`"""
+        return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/devices/{_p(device_id)}/resume", result=m.ScanningSessionsDevicesResumeResult, **opts)
+
+    def update(
+        self,
+        id: str,
+        device_id: str,
+        body: m.ScanningSessionsDevicesUpdateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsDevicesUpdateResult:
+        """Configure one device `PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}`"""
+        return self._core.request("PATCH", f"/api/v1/scanning-sessions/{_p(id)}/devices/{_p(device_id)}", body=body, result=m.ScanningSessionsDevicesUpdateResult, **opts)
+
+
+class ScanningSessionsResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+        self.devices = ScanningSessionsDevicesResource(core)
+
+    def kiosk_presets(
+        self,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsKioskPresetsResult:
+        """Kiosk presets `GET /api/v1/kiosk-presets`"""
+        return self._core.request("GET", "/api/v1/kiosk-presets", result=m.ScanningSessionsKioskPresetsResult, **opts)
+
+    def list(
+        self,
+        *,
+        cursor: str | None = None,
+        limit: int | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> Page[m.ScanningSession]:
+        """Scanning sessions `GET /api/v1/scanning-sessions`"""
+        return self._core.paginate("GET", "/api/v1/scanning-sessions", query={"cursor": cursor, "limit": limit}, result=m.ScanningSessionsListResult, cursor_param="cursor", **opts)
+
+    def override_hours(
+        self,
+        id: str,
+        body: m.ScanningSessionsOverrideHoursBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsOverrideHoursResult:
+        """Close now, open now or go back to the session hours `POST /api/v1/scanning-sessions/{id}/hold`"""
+        return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/hold", body=body, result=m.ScanningSessionsOverrideHoursResult, **opts)
+
+    def retrieve(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsRetrieveResult:
+        """Session rules and devices `GET /api/v1/scanning-sessions/{id}`"""
+        return self._core.request("GET", f"/api/v1/scanning-sessions/{_p(id)}", result=m.ScanningSessionsRetrieveResult, **opts)
+
+    def setup(
+        self,
+        body: m.ScanningSessionsSetupBody | _Dict[str, _Any],
+        *,
+        dry_run: _Literal["true", "false"] | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsSetupResult:
+        """Set up scanning in one call (Idempotency-Key supported) `POST /api/v1/scanning-sessions/setup`"""
+        return self._core.request("POST", "/api/v1/scanning-sessions/setup", body=body, query={"dryRun": dry_run}, idempotent=True, result=m.ScanningSessionsSetupResult, **opts)
+
+    def update(
+        self,
+        id: str,
+        body: m.ScanningSessionsUpdateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsUpdateResult:
+        """Update shared session rules `PATCH /api/v1/scanning-sessions/{id}`"""
+        return self._core.request("PATCH", f"/api/v1/scanning-sessions/{_p(id)}", body=body, result=m.ScanningSessionsUpdateResult, **opts)
 
 
 class MessageRulesRunsResource:
@@ -2437,9 +2636,128 @@ class OperationsResource:
         return self._core.request("POST", f"/api/v1/operations/{_p(id)}/retry", idempotent=True, result=m.OperationsRetryResult, **opts)
 
 
+class BillingOverageCapResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def retrieve(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BillingOverageCapRetrieveResult:
+        """Read the organization's overage cap and where the month stands against it `GET /api/v1/orgs/{id}/billing/overage-cap`"""
+        return self._core.request("GET", f"/api/v1/orgs/{_p(id)}/billing/overage-cap", result=m.BillingOverageCapRetrieveResult, **opts)
+
+    def update(
+        self,
+        id: str,
+        body: m.BillingOverageCapUpdateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BillingOverageCapUpdateResult:
+        """Set the organization's overage cap and alerts `PUT /api/v1/orgs/{id}/billing/overage-cap`"""
+        return self._core.request("PUT", f"/api/v1/orgs/{_p(id)}/billing/overage-cap", body=body, result=m.BillingOverageCapUpdateResult, **opts)
+
+
+class BillingProjectionResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def retrieve(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BillingProjectionRetrieveResult:
+        """Read the month so far, rated on the organization's plan `GET /api/v1/orgs/{id}/billing/projection`"""
+        return self._core.request("GET", f"/api/v1/orgs/{_p(id)}/billing/projection", result=m.BillingProjectionRetrieveResult, **opts)
+
+
 class BillingResource:
     def __init__(self, core: Core) -> None:
         self._core = core
+        self.overage_cap = BillingOverageCapResource(core)
+        self.projection = BillingProjectionResource(core)
+
+    def cancel_scheduled_change(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BillingCancelScheduledChangeResult:
+        """Remove the scheduled downgrade and the add-ons kept with it `DELETE /api/v1/orgs/{id}/billing/scheduled-change`"""
+        return self._core.request("DELETE", f"/api/v1/orgs/{_p(id)}/billing/scheduled-change", result=m.BillingCancelScheduledChangeResult, **opts)
+
+    def close(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BillingCloseResult:
+        """End the subscription and add-ons now and create the final statement `POST /api/v1/orgs/{id}/billing/close`"""
+        return self._core.request("POST", f"/api/v1/orgs/{_p(id)}/billing/close", result=m.BillingCloseResult, **opts)
+
+    def create_event_pass(
+        self,
+        id: str,
+        body: m.BillingCreateEventPassBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BillingCreateEventPassResult:
+        """Buy an event pass: a size, its templates and up to 10 door days (Idempotency-Key) `POST /api/v1/orgs/{id}/billing/event-passes`"""
+        return self._core.request("POST", f"/api/v1/orgs/{_p(id)}/billing/event-passes", body=body, result=m.BillingCreateEventPassResult, **opts)
+
+    def create_purchase(
+        self,
+        id: str,
+        body: m.BillingCreatePurchaseBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BillingCreatePurchaseResult:
+        """Buy an add-on with the add-ons it needs (Idempotency-Key) `POST /api/v1/orgs/{id}/billing/purchases`"""
+        return self._core.request("POST", f"/api/v1/orgs/{_p(id)}/billing/purchases", body=body, result=m.BillingCreatePurchaseResult, **opts)
+
+    def list_addons(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BillingListAddonsResult:
+        """Add-ons and packs sold on the plan, with what each needs `GET /api/v1/orgs/{id}/billing/addons`"""
+        return self._core.request("GET", f"/api/v1/orgs/{_p(id)}/billing/addons", result=m.BillingListAddonsResult, **opts)
+
+    def list_purchases(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BillingListPurchasesResult:
+        """Add-ons the organization holds or has coming `GET /api/v1/orgs/{id}/billing/purchases`"""
+        return self._core.request("GET", f"/api/v1/orgs/{_p(id)}/billing/purchases", result=m.BillingListPurchasesResult, **opts)
+
+    def preview_plan_change(
+        self,
+        id: str,
+        *,
+        plan: str,
+        interval: _Literal["month", "year"],
+        keep: str | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BillingPreviewPlanChangeResult:
+        """Preview a plan change: what it costs, ends and keeps, as it would be applied `GET /api/v1/orgs/{id}/billing/plan-change/preview`"""
+        return self._core.request("GET", f"/api/v1/orgs/{_p(id)}/billing/plan-change/preview", query={"plan": plan, "interval": interval, "keep": keep}, result=m.BillingPreviewPlanChangeResult, **opts)
+
+    def preview_purchase(
+        self,
+        id: str,
+        body: m.BillingPreviewPurchaseBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BillingPreviewPurchaseResult:
+        """Price an add-on with the add-ons it needs, and say what the next plan would save `POST /api/v1/orgs/{id}/billing/purchases/preview`"""
+        return self._core.request("POST", f"/api/v1/orgs/{_p(id)}/billing/purchases/preview", body=body, result=m.BillingPreviewPurchaseResult, **opts)
+
+    def remove_purchase(
+        self,
+        id: str,
+        pid: str,
+        *,
+        both: _Literal["true", "false"] | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BillingRemovePurchaseResult:
+        """Remove an add-on at the period's end `DELETE /api/v1/orgs/{id}/billing/purchases/{pid}`"""
+        return self._core.request("DELETE", f"/api/v1/orgs/{_p(id)}/billing/purchases/{_p(pid)}", query={"both": both}, result=m.BillingRemovePurchaseResult, **opts)
 
     def retrieve(
         self,
@@ -2448,6 +2766,32 @@ class BillingResource:
     ) -> m.BillingRetrieveResult:
         """Read the organization's billing: account, plan and purchases `GET /api/v1/orgs/{id}/billing`"""
         return self._core.request("GET", f"/api/v1/orgs/{_p(id)}/billing", result=m.BillingRetrieveResult, **opts)
+
+    def retrieve_event_pass(
+        self,
+        id: str,
+        pid: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BillingRetrieveEventPassResult:
+        """An event pass: its templates, door days and charge `GET /api/v1/orgs/{id}/billing/event-passes/{pid}`"""
+        return self._core.request("GET", f"/api/v1/orgs/{_p(id)}/billing/event-passes/{_p(pid)}", result=m.BillingRetrieveEventPassResult, **opts)
+
+    def set_plan(
+        self,
+        id: str,
+        body: m.BillingSetPlanBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BillingSetPlanResult:
+        """Change the plan: an upgrade now, a downgrade at the next period start `POST /api/v1/orgs/{id}/billing/plan-change`"""
+        return self._core.request("POST", f"/api/v1/orgs/{_p(id)}/billing/plan-change", body=body, result=m.BillingSetPlanResult, **opts)
+
+    def undo_plan_change(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BillingUndoPlanChangeResult:
+        """Undo a chosen upgrade within seven days of the same period `POST /api/v1/orgs/{id}/billing/plan-change/undo`"""
+        return self._core.request("POST", f"/api/v1/orgs/{_p(id)}/billing/plan-change/undo", result=m.BillingUndoPlanChangeResult, **opts)
 
 
 class DeveloperInvitationsResource:
@@ -3317,6 +3661,14 @@ class PassesResource:
         """Mint a new scan code; the old code stops working `POST /api/v1/passes/{id}/new-code`"""
         return self._core.request("POST", f"/api/v1/passes/{_p(id)}/new-code", result=m.PassesRotateCodeResult, **opts)
 
+    def rotate_guest_code(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PassesRotateGuestCodeResult:
+        """Mint a new guest code; the old code stops working `POST /api/v1/passes/{id}/guest-code`"""
+        return self._core.request("POST", f"/api/v1/passes/{_p(id)}/guest-code", result=m.PassesRotateGuestCodeResult, **opts)
+
     def rotate_link(
         self,
         id: str,
@@ -3711,6 +4063,39 @@ class ScanHelpResource:
         return self._core.request("GET", f"/api/v1/scan-help/{_p(id)}", result=m.ScanHelpRetrieveResult, **opts)
 
 
+class ScanHostsResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def create(
+        self,
+        body: m.ScanHostsCreateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanHostsCreateResult:
+        """Add a host `POST /api/v1/scan-hosts`"""
+        return self._core.request("POST", "/api/v1/scan-hosts", body=body, result=m.ScanHostsCreateResult, **opts)
+
+    def list(
+        self,
+        *,
+        cursor: str | None = None,
+        limit: int | None = None,
+        q: str | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> Page[m.ScanHostsListItem]:
+        """List hosts `GET /api/v1/scan-hosts`"""
+        return self._core.paginate("GET", "/api/v1/scan-hosts", query={"cursor": cursor, "limit": limit, "q": q}, result=m.ScanHostsListResult, cursor_param="cursor", **opts)
+
+    def update(
+        self,
+        id: str,
+        body: m.ScanHostsUpdateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanHostsUpdateResult:
+        """Edit or deactivate a host `PATCH /api/v1/scan-hosts/{id}`"""
+        return self._core.request("PATCH", f"/api/v1/scan-hosts/{_p(id)}", body=body, result=m.ScanHostsUpdateResult, **opts)
+
+
 class ScanSetupsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -3950,82 +4335,6 @@ class ScannersResource:
     ) -> m.ScannersUpdateResult:
         """Edit a scanner `PATCH /api/v1/scanners/{id}`"""
         return self._core.request("PATCH", f"/api/v1/scanners/{_p(id)}", body=body, result=m.ScannersUpdateResult, **opts)
-
-
-class ScanningSessionsDevicesResource:
-    def __init__(self, core: Core) -> None:
-        self._core = core
-
-    def create(
-        self,
-        id: str,
-        body: m.ScanningSessionsDevicesCreateBody | _Dict[str, _Any],
-        **opts: _Unpack[RequestOptions],
-    ) -> m.ScanningSessionsDevicesCreateResult:
-        """Add a device to a scanning session `POST /api/v1/scanning-sessions/{id}/devices`"""
-        return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/devices", body=body, result=m.ScanningSessionsDevicesCreateResult, **opts)
-
-    def update(
-        self,
-        id: str,
-        device_id: str,
-        body: m.ScanningSessionsDevicesUpdateBody | _Dict[str, _Any],
-        **opts: _Unpack[RequestOptions],
-    ) -> m.ScanningSessionsDevicesUpdateResult:
-        """Configure one device `PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}`"""
-        return self._core.request("PATCH", f"/api/v1/scanning-sessions/{_p(id)}/devices/{_p(device_id)}", body=body, result=m.ScanningSessionsDevicesUpdateResult, **opts)
-
-
-class ScanningSessionsResource:
-    def __init__(self, core: Core) -> None:
-        self._core = core
-        self.devices = ScanningSessionsDevicesResource(core)
-
-    def list(
-        self,
-        *,
-        cursor: str | None = None,
-        limit: int | None = None,
-        **opts: _Unpack[RequestOptions],
-    ) -> Page[m.ScanningSession]:
-        """Scanning sessions `GET /api/v1/scanning-sessions`"""
-        return self._core.paginate("GET", "/api/v1/scanning-sessions", query={"cursor": cursor, "limit": limit}, result=m.ScanningSessionsListResult, cursor_param="cursor", **opts)
-
-    def override_hours(
-        self,
-        id: str,
-        body: m.ScanningSessionsOverrideHoursBody | _Dict[str, _Any],
-        **opts: _Unpack[RequestOptions],
-    ) -> m.ScanningSessionsOverrideHoursResult:
-        """Close now, open now or go back to the session hours `POST /api/v1/scanning-sessions/{id}/hold`"""
-        return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/hold", body=body, result=m.ScanningSessionsOverrideHoursResult, **opts)
-
-    def retrieve(
-        self,
-        id: str,
-        **opts: _Unpack[RequestOptions],
-    ) -> m.ScanningSessionsRetrieveResult:
-        """Session rules and devices `GET /api/v1/scanning-sessions/{id}`"""
-        return self._core.request("GET", f"/api/v1/scanning-sessions/{_p(id)}", result=m.ScanningSessionsRetrieveResult, **opts)
-
-    def setup(
-        self,
-        body: m.ScanningSessionsSetupBody | _Dict[str, _Any],
-        *,
-        dry_run: _Literal["true", "false"] | None = None,
-        **opts: _Unpack[RequestOptions],
-    ) -> m.ScanningSessionsSetupResult:
-        """Set up scanning in one call (Idempotency-Key supported) `POST /api/v1/scanning-sessions/setup`"""
-        return self._core.request("POST", "/api/v1/scanning-sessions/setup", body=body, query={"dryRun": dry_run}, idempotent=True, result=m.ScanningSessionsSetupResult, **opts)
-
-    def update(
-        self,
-        id: str,
-        body: m.ScanningSessionsUpdateBody | _Dict[str, _Any],
-        **opts: _Unpack[RequestOptions],
-    ) -> m.ScanningSessionsUpdateResult:
-        """Update shared session rules `PATCH /api/v1/scanning-sessions/{id}`"""
-        return self._core.request("PATCH", f"/api/v1/scanning-sessions/{_p(id)}", body=body, result=m.ScanningSessionsUpdateResult, **opts)
 
 
 class ScansResource:
@@ -4626,6 +4935,7 @@ class Resources:
         self.events = EventsResource(core)
         self.holders = HoldersResource(core)
         self.identities = IdentitiesResource(core)
+        self.scanning_sessions = ScanningSessionsResource(core)
         self.message_rules = MessageRulesResource(core)
         self.nfc = NfcResource(core)
         self.operations = OperationsResource(core)
@@ -4648,12 +4958,12 @@ class Resources:
         self.scan_agreements = ScanAgreementsResource(core)
         self.scan_events = ScanEventsResource(core)
         self.scan_help = ScanHelpResource(core)
+        self.scan_hosts = ScanHostsResource(core)
         self.scan_setups = ScanSetupsResource(core)
         self.scan_staff = ScanStaffResource(core)
         self.scan_zones = ScanZonesResource(core)
         self.terminal = TerminalResource(core)
         self.scanners = ScannersResource(core)
-        self.scanning_sessions = ScanningSessionsResource(core)
         self.scans = ScansResource(core)
         self.templates = TemplatesResource(core)
         self.template_imports = TemplateImportsResource(core)

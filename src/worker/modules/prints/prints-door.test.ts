@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { fakeAuth, makeOrg } from '../../../../test/helpers/index.ts';
 import type { ScanOutcome } from '../../../shared/contracts/scan.ts';
+import { printCodeCheck } from '../../../shared/print-code.ts';
 import { createApp } from '../../app.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { seedBundlePrincipal } from '../bundles/test-auth-fixtures.ts';
@@ -128,8 +129,11 @@ describe('print codes at the door', () => {
     const testDoor = await kit.scanner({ templateIds: [tpl], mode: 'test' });
     expect(await resolve(testDoor, p.code)).toMatchObject({ kind: 'refused', reason: 'live_pass' });
     const s = await kit.scanner({ templateIds: [tpl] });
-    const made = `P${p.code.slice(1).split('').reverse().join('')}`;
+    const payload = 'CFHJKMPRTVWX23456789CFHJKMPRTV';
+    const made = payload + printCodeCheck(payload);
     expect(await resolve(s, made)).toMatchObject({ kind: 'refused', reason: 'not_found' });
+    const badCheck = `${made.slice(0, 31)}${made[31] === '2' ? '3' : '2'}`;
+    expect(await resolve(s, badCheck)).toMatchObject({ kind: 'refused', reason: 'not_found' });
   });
 
   it('stores a unique keyed hash and the roster hash, never the code', async () => {

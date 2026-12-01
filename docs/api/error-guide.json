@@ -581,6 +581,12 @@
     "fix": "List the versions with GET /api/v1/platform/catalog/versions, then request one that exists.",
     "retryable": false
   },
+  "CATALOG_PATCH_INVALID": {
+    "title": "Invalid entitlement value",
+    "when": "A draft edit names an entitlement key that does not exist, a value that does not fit the key's kind (null is only valid for a limit), or sets and removes the same key.",
+    "fix": "Use keys from the entitlement registry and a value of the key's kind; use removeValues to drop a value.",
+    "retryable": false
+  },
   "CATALOG_PATCH_UNKNOWN": {
     "title": "Unknown plan, add-on, meter or row",
     "when": "The edit names a plan, add-on, meter or row the draft does not have.",
@@ -4659,6 +4665,282 @@
     "title": "Passes not allowed",
     "when": "The member who started the run cannot change passes in this organization.",
     "fix": "Ask an organization admin for the passes operate role, or run it as a member who has it.",
+    "retryable": false
+  },
+  "CONNECTION_CONFLICT_NOT_FOUND": {
+    "title": "Conflict not found",
+    "when": "No conflict with that id exists on this connection.",
+    "fix": "List the conflicts with GET /api/v1/connections/{id}/conflicts and use an id from the list.",
+    "retryable": false
+  },
+  "CONNECTION_CONFLICT_RESOLVED": {
+    "title": "Conflict resolved",
+    "when": "The conflict was already resolved with the other side.",
+    "fix": "Read the conflict to see which side was kept; a resolved conflict does not reopen.",
+    "retryable": false
+  },
+  "BACKFILL_UNSUPPORTED": {
+    "title": "Backfill not supported",
+    "when": "The connector cannot list records, so there is nothing to backfill.",
+    "fix": "Use a connector that reads records, or sync normally.",
+    "retryable": false
+  },
+  "BACKFILL_WINDOW": {
+    "title": "Backfill window not allowed",
+    "when": "The window is longer than a year or ends in the future.",
+    "fix": "Send a from and to that span at most a year and have begun.",
+    "retryable": false
+  },
+  "HOOKS_NEEDS_WEBHOOK_MODE": {
+    "title": "Webhook mode required",
+    "when": "The connection is not in webhook mode, so it has no callback URL to register.",
+    "fix": "Set the connection to webhook mode, then register the hooks again.",
+    "retryable": false
+  },
+  "HOOKS_UNSUPPORTED": {
+    "title": "Hooks not supported",
+    "when": "The connector does not manage vendor webhooks.",
+    "fix": "Register the webhook in the vendor's own settings instead.",
+    "retryable": false
+  },
+  "PLAN_ORG_KIND_MISMATCH": {
+    "title": "Plan does not fit organization",
+    "when": "The developer plan is for developer organizations only, and they take no other plan.",
+    "fix": "Choose a plan for this organization type.",
+    "retryable": false
+  },
+  "CATALOG_INVALID": {
+    "title": "Draft breaks catalog rules",
+    "when": "The draft has errors, so it cannot be published.",
+    "fix": "Read the violations in the response, fix them in the draft and publish again.",
+    "retryable": false
+  },
+  "CATALOG_PUBLISH_RUNNING": {
+    "title": "Publish running",
+    "when": "Another publish or retire of the catalog is still running.",
+    "fix": "Read its progress with GET /api/v1/platform/catalog/versions/{id}/publish-status and retry when it ends.",
+    "retryable": true
+  },
+  "CATALOG_CURRENT": {
+    "title": "Current version",
+    "when": "The newest published version cannot be retired.",
+    "fix": "Publish a newer version first, then retire this one.",
+    "retryable": false
+  },
+  "CATALOG_NOT_PUBLISHED": {
+    "title": "Version not published",
+    "when": "Only a published version can be retired.",
+    "fix": "Publish the draft, or delete it instead.",
+    "retryable": false
+  },
+  "CATALOG_RETIRED": {
+    "title": "Version retired",
+    "when": "This version was already retired.",
+    "fix": "Nothing to do.",
+    "retryable": false
+  },
+  "CATALOG_RUN_NOT_FOUND": {
+    "title": "No publish run",
+    "when": "This version has no publish or retire run.",
+    "fix": "Publish the version to start one.",
+    "retryable": false
+  },
+  "ADDON_NOT_KEEPABLE": {
+    "title": "Add-on cannot be kept",
+    "when": "A keepAddonIds entry is not an add-on the lower plan sells, or it is not in use.",
+    "fix": "Send only add-on ids that the preview lists under keep.",
+    "retryable": false
+  },
+  "ADDON_REQUIRED": {
+    "title": "Add-on needs another",
+    "when": "A kept add-on needs a parent add-on that is not kept.",
+    "fix": "Keep the add-on it requires too, or untick this one, then send the request again.",
+    "retryable": false
+  },
+  "OVER_NEW_LIMIT": {
+    "title": "Over the new plan's limit",
+    "when": "The organization has more objects than the new plan allows.",
+    "fix": "Archive or remove the objects listed in the error, then send the request again.",
+    "retryable": false
+  },
+  "PLAN_HOLD": {
+    "title": "Plan on hold",
+    "when": "A downgrade is not allowed until the 3-month hold of the last change ends.",
+    "fix": "Retry after the holdEnds date in the preview.",
+    "retryable": false
+  },
+  "PLAN_NOT_AVAILABLE": {
+    "title": "Plan not available",
+    "when": "The plan is not in the catalog for this organization.",
+    "fix": "List the plans with GET /api/v1/catalog and pick one of them.",
+    "retryable": false
+  },
+  "PLAN_NOT_CHANGEABLE": {
+    "title": "Plan cannot be changed here",
+    "when": "The organization's plan is not changed by this route, for example an enterprise or platform-set plan.",
+    "fix": "Ask the platform admin to change the plan.",
+    "retryable": false
+  },
+  "PLAN_UNCHANGED": {
+    "title": "Plan unchanged",
+    "when": "The organization is already on this plan and interval.",
+    "fix": "Choose a different plan or interval.",
+    "retryable": false
+  },
+  "STUB_TOO_MANY_LIVE": {
+    "title": "Too many live passes for Stub",
+    "when": "Stub holds fewer live passes than the organization has.",
+    "fix": "Remove or archive passes, then send the request again.",
+    "retryable": false
+  },
+  "UNDO_NOT_ALLOWED": {
+    "title": "Undo not allowed",
+    "when": "The change is older than 7 days, the period has closed, or it was not a manual upgrade.",
+    "fix": "Change the plan again instead.",
+    "retryable": false
+  },
+  "ADDON_INCLUDED": {
+    "title": "Add-on included",
+    "when": "The plan already includes this add-on.",
+    "fix": "Skip the purchase.",
+    "retryable": false
+  },
+  "ADDON_NOT_FOUND": {
+    "title": "Add-on not found",
+    "when": "The add-on id is not in the catalog.",
+    "fix": "List add-ons and use an id from the list.",
+    "retryable": false
+  },
+  "ADDON_NOT_SOLD": {
+    "title": "Add-on not sold",
+    "when": "The current plan does not sell this add-on.",
+    "fix": "Pick an add-on the plan sells, or change plan.",
+    "retryable": false
+  },
+  "AUTOUP_INSTEAD": {
+    "title": "Plan move is cheaper",
+    "when": "A higher plan costs less than this purchase, and AutoUp would move to it.",
+    "fix": "Confirm the move or turn AutoUp off.",
+    "retryable": false
+  },
+  "AUTOUP_UNAVAILABLE": {
+    "title": "AutoUp unavailable",
+    "when": "AutoUp cannot move this org right now.",
+    "fix": "Buy the add-on, or change plan from the plan page.",
+    "retryable": false
+  },
+  "PREVIEW_CHANGED": {
+    "title": "Price changed",
+    "when": "The total no longer matches the preview.",
+    "fix": "Preview again and send the new total.",
+    "retryable": false
+  },
+  "PURCHASE_NOT_FOUND": {
+    "title": "Purchase not found",
+    "when": "The purchase id does not belong to this org.",
+    "fix": "List purchases and use an id from the list.",
+    "retryable": false
+  },
+  "EVENT_PASS_NOT_FOUND": {
+    "title": "Event pass not found",
+    "when": "The event pass id does not belong to this org.",
+    "fix": "Check the id.",
+    "retryable": false
+  },
+  "EVENT_PASS_NOT_SOLD": {
+    "title": "Event pass not sold",
+    "when": "The catalog does not sell this event pass.",
+    "fix": "Pick a pass the catalog sells.",
+    "retryable": false
+  },
+  "EVENT_PASS_CHANGED": {
+    "title": "Event pass changed",
+    "when": "The event pass changed since the preview.",
+    "fix": "Read it again and retry.",
+    "retryable": false
+  },
+  "EVENT_PASS_STARTED": {
+    "title": "Event pass started",
+    "when": "The event pass has already started and cannot change.",
+    "fix": "Buy another pass for the new dates.",
+    "retryable": false
+  },
+  "GUEST_CODE_EXHAUSTED": {
+    "title": "No free guest code",
+    "when": "Eight random codes in a row were already taken.",
+    "fix": "Retry the request.",
+    "retryable": true
+  },
+  "GUEST_CODE_NOT_ENABLED": {
+    "title": "No guest code on this pass",
+    "when": "The pass is not on a guest plan, or its template has no guest code field.",
+    "fix": "Use a pass on a guest plan whose template names a guest code field.",
+    "retryable": false
+  },
+  "HOST_NOT_FOUND": {
+    "title": "Host not found",
+    "when": "No host with this id exists in this org and mode.",
+    "fix": "List the hosts and use one of their ids.",
+    "retryable": false
+  },
+  "KIOSK_NOT_FOUND": {
+    "title": "Kiosk not found",
+    "when": "The device id is not a kiosk in this session.",
+    "fix": "List the session's devices and use a kiosk's id.",
+    "retryable": false
+  },
+  "KIOSK_FIELDS_UNAVAILABLE": {
+    "title": "Not for a kiosk",
+    "when": "The update sets a field a kiosk does not have, such as a surface or staff input.",
+    "fix": "Remove the field, or change the kiosk's settings under kiosk.",
+    "retryable": false
+  },
+  "KIOSK_SETTINGS_INVALID": {
+    "title": "Kiosk settings invalid",
+    "when": "The kiosk's stored settings no longer pass validation, so it cannot be controlled.",
+    "fix": "Send corrected settings under kiosk, then repeat the request.",
+    "retryable": false
+  },
+  "KIOSK_SETTINGS_NOT_KIOSK": {
+    "title": "Not a kiosk",
+    "when": "The request sends kiosk settings for a device whose role is not kiosk.",
+    "fix": "Create the device with deviceRole kiosk, or leave kiosk out.",
+    "retryable": false
+  },
+  "REACH_CONFIRM_REQUIRED": {
+    "title": "Confirm your PIN",
+    "when": "The action needs a staff PIN entered in the last 2 minutes.",
+    "fix": "Enter the PIN again, then repeat the request.",
+    "retryable": false
+  },
+  "REACH_FORBIDDEN": {
+    "title": "Not allowed for this staff member",
+    "when": "The signed-in staff member's role cannot do this on this device.",
+    "fix": "Ask a manager, or sign in with a role that can.",
+    "retryable": false
+  },
+  "SCAN_UNCONFIRMED": {
+    "title": "Scan not confirmed",
+    "when": "The scan result could not be confirmed.",
+    "fix": "Scan again.",
+    "retryable": true
+  },
+  "STAFF_EXTEND_LIMIT": {
+    "title": "Shift at its longest",
+    "when": "The staff sign-in cannot be extended any further.",
+    "fix": "Sign in again.",
+    "retryable": false
+  },
+  "STAFF_EXTEND_NOT_YET": {
+    "title": "Too early to extend",
+    "when": "Extending opens in the last 10 minutes of a staff sign-in.",
+    "fix": "Try again closer to the end of the sign-in.",
+    "retryable": false
+  },
+  "STAFF_NOT_BOUND": {
+    "title": "Nobody signed in",
+    "when": "No staff member is signed in on that device.",
+    "fix": "Sign in on the device first.",
     "retryable": false
   }
 }
