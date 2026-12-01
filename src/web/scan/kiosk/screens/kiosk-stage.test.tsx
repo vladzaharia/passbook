@@ -171,7 +171,7 @@ describe('kiosk screens', () => {
     vi.useRealTimers();
   });
 
-  it('draws no screen for an unknown halt-free home with no pass entry', () => {
+  it('draws no finder when the pass entry is off', () => {
     const { container } = show(
       fresh({
         ...CONFIG,
@@ -224,7 +224,7 @@ describe('burn-in and input', () => {
       expect(readFileSync(`${dir}/${f}`, 'utf8').split('\n').length, f).toBeLessThan(300);
   });
 
-  it('stops motion under reduced motion', async () => {
+  it('the stylesheet stills the finder under reduced motion', async () => {
     const { readFileSync } = await import('node:fs');
     const css = readFileSync('src/web/scan/kiosk/screens/kiosk-idle.css', 'utf8');
     expect(css).toMatch(/prefers-reduced-motion: reduce[\s\S]*kiosk-finder-bracket/);
