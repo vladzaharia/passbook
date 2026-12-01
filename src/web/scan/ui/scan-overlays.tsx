@@ -31,6 +31,7 @@ export function ScanOverlays({
   timeZone,
   where,
   eventNote,
+  reentry = false,
   extraActions,
   allowPeople,
   sessionTotals,
@@ -51,6 +52,7 @@ export function ScanOverlays({
   timeZone?: string;
   where?: string;
   eventNote?: string | null | undefined;
+  reentry?: boolean;
   extraActions?: Action[];
   allowPeople: boolean;
   sessionTotals: boolean;
@@ -71,6 +73,7 @@ export function ScanOverlays({
             timeZone={timeZone}
             open={sheet}
             allowPeople={allowPeople}
+            reentry={reentry}
             api={api}
             onClose={() => open(false)}
             onCheckIn={(card, actionId) => {

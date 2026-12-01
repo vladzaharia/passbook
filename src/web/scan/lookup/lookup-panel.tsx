@@ -18,6 +18,8 @@ export interface LookupPanelProps {
   /** Assign mode: a picked person goes to the tag card, and Check in is not offered. */
   onPass?: (passId: string) => void;
   allowPeople?: boolean;
+  /** The event lets a guest who is in go out and back. */
+  reentry?: boolean;
   orgId?: string;
   timeZone?: string;
   inline?: boolean;
@@ -30,12 +32,13 @@ export function LookupPanel({
   onCode,
   onPass,
   allowPeople = true,
+  reentry = false,
   orgId,
   timeZone,
   inline = false,
   onEditing,
 }: LookupPanelProps) {
-  const lookup = useLookup(api, open, allowPeople, onCode, onPass);
+  const lookup = useLookup(api, open, allowPeople, onCode, onPass, inline ? undefined : onCheckIn);
   const { q, picked, busy, seconds, error, result } = lookup;
   const field = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -112,7 +115,15 @@ export function LookupPanel({
           ) : null}
           {seconds ? <p role="status">Too many lookups. Try again in {seconds} s.</p> : null}
           {allowPeople ? (
-            <LookupResults result={result} busy={busy} query={q} onPick={lookup.pick} />
+            <LookupResults
+              result={result}
+              busy={busy}
+              query={q}
+              onPick={lookup.pick}
+              onCheckIn={inline || onPass ? undefined : lookup.checkIn}
+              pending={lookup.selecting ? (lookup.target ?? '') : null}
+              reentry={reentry}
+            />
           ) : (
             <p className="text-sm text-fg-muted">Enter the full code and press Enter.</p>
           )}

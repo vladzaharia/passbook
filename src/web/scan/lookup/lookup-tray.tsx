@@ -22,11 +22,12 @@ export function LookupTray({
   onCode,
   onPass,
   allowPeople = true,
+  reentry = false,
   orgId,
   timeZone,
   onClose,
 }: LookupPanelProps & { onClose: () => void }) {
-  const lookup = useLookup(api, open, allowPeople, onCode, onPass);
+  const lookup = useLookup(api, open, allowPeople, onCode, onPass, onCheckIn);
   const { q, picked, busy, seconds, error, result } = lookup;
   const [letters, setLetters] = useState(false);
   const field = useRef<HTMLInputElement>(null);
@@ -133,7 +134,16 @@ export function LookupTray({
                 </p>
               ) : null}
               {allowPeople ? (
-                <LookupResults tray result={result} busy={busy} query={q} onPick={lookup.pick} />
+                <LookupResults
+                  tray
+                  result={result}
+                  busy={busy}
+                  query={q}
+                  onPick={lookup.pick}
+                  onCheckIn={onPass ? undefined : lookup.checkIn}
+                  pending={lookup.selecting ? (lookup.target ?? '') : null}
+                  reentry={reentry}
+                />
               ) : null}
             </div>
             {letters ? null : (

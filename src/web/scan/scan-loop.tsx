@@ -310,13 +310,8 @@ export function ScanLoop({
         where={scanner?.name ?? ''}
         extraActions={tagExtraActions(tags.addTag)}
         eventNote={session.event?.note}
-        sheet={sheet}
-        panel={panel}
-        pass={pass}
-        api={api}
-        runtime={runtime}
-        open={open}
-        showPanel={showPanel}
+        reentry={session.event?.reentry ?? false}
+        {...{ sheet, panel, pass, api, runtime, open, showPanel }}
         closePass={() => {
           setPass(null);
           dispatch({ type: 'overlay', open: null });
