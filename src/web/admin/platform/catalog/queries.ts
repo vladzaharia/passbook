@@ -4,13 +4,21 @@ import {
   CatalogDraftSchema,
   type CatalogPatchSchema,
   CatalogValidationSchema,
+  CatalogVersionDetailSchema,
   CatalogVersionListSchema,
 } from '@/shared/contracts/index.ts';
 import { api } from '@/web/lib/api.ts';
-import { isApiError, problemToError } from '@/web/lib/errors.ts';
+import { isApiError } from '@/web/lib/errors.ts';
 
 export type CatalogDraft = z.infer<typeof CatalogDraftSchema>;
 export type CatalogPatch = z.infer<typeof CatalogPatchSchema>;
+
+/** How a version's status reads. */
+export const STATUS_LABEL: Readonly<Record<string, string>> = {
+  draft: 'Draft',
+  published: 'Published',
+  retired: 'Retired',
+};
 
 const BASE = '/api/v1/platform/catalog/versions';
 
@@ -31,18 +39,15 @@ export function useCatalogVersions() {
 }
 
 /**
- * One version with its `etag`. The read returns the etag in the header only, so this reads it from
- * there; writes return it in the body.
+ * One version with its `etag`. The read returns the etag in the header only, so it is read there; writes
+ * return it in the body. This is the one place that knows: when the read carries it in the body, this
+ * becomes `api.get(path, CatalogDraftSchema, { signal })`.
  */
 async function readVersion(id: number, signal?: AbortSignal): Promise<CatalogDraft> {
-  const res = await fetch(`${BASE}/${id}`, {
-    headers: { accept: 'application/json' },
-    credentials: 'same-origin',
+  const { data, headers } = await api.getWithHeaders(`${BASE}/${id}`, CatalogVersionDetailSchema, {
     ...(signal ? { signal } : {}),
   });
-  const body: unknown = await res.json().catch(() => null);
-  if (!res.ok) throw problemToError(res.status, body);
-  return CatalogDraftSchema.parse({ ...(body as object), etag: res.headers.get('etag') ?? '' });
+  return CatalogDraftSchema.parse({ ...data, etag: headers.get('etag') ?? '' });
 }
 
 export function useCatalogVersion(id: number | undefined) {
@@ -64,15 +69,20 @@ export function useCreateDraft() {
   });
 }
 
+/** The version was published, so it takes no edits (CATALOG_NOT_DRAFT). */
+export const isCatalogNotDraft = (cause: unknown): boolean =>
+  isApiError(cause) && cause.code === 'CATALOG_NOT_DRAFT';
+
 /** A save the draft refused because it changed since it was read (If-Match mismatch). */
-export const isCatalogConflict = (cause: unknown): boolean => isApiError(cause) && cause.isConflict;
+export const isCatalogConflict = (cause: unknown): boolean =>
+  isApiError(cause) && cause.isConflict && !isCatalogNotDraft(cause);
 
 export interface SaveDraft {
   etag: string;
   patch: CatalogPatch;
 }
 
-/** Sends the patch with If-Match. A conflict reloads the draft; check it with `isCatalogConflict`. */
+/** Sends the patch with If-Match. A refused save leaves the draft as read: reloading is the user's call. */
 export function usePatchDraft(version: number) {
   const client = useQueryClient();
   return useMutation({
@@ -82,10 +92,6 @@ export function usePatchDraft(version: number) {
       client.setQueryData(catalogKeys.version(version), draft);
       void client.invalidateQueries({ queryKey: catalogKeys.validate(version) });
       void client.invalidateQueries({ queryKey: catalogKeys.diff(version) });
-    },
-    onError: (cause) => {
-      if (isCatalogConflict(cause))
-        void client.invalidateQueries({ queryKey: catalogKeys.version(version) });
     },
   });
 }

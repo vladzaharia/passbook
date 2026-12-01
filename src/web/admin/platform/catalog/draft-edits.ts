@@ -1,7 +1,13 @@
 import type { EntitlementValue } from '@/shared/contracts/entitlements.ts';
 import { ENTITLEMENT_KEYS } from '@/shared/contracts/entitlements.ts';
 import { ENTITLEMENT_LABEL } from '@/shared/copy/entitlements.ts';
-import type { CellEdits, Matrix } from './matrix-model.ts';
+import {
+  type CellEdit,
+  type CellEdits,
+  isRemove,
+  type Matrix,
+  type SetValue,
+} from './matrix-model.ts';
 import type { CatalogPatch } from './queries.ts';
 
 export type { CellEdits };
@@ -21,7 +27,7 @@ export function setEdit(
   edits: CellEdits,
   plan: string,
   key: string,
-  value: EntitlementValue | null,
+  value: SetValue,
   stored?: EntitlementValue | null,
 ): CellEdits {
   if (stored !== undefined && same(value, stored)) return revertEdit(edits, plan, key);
@@ -40,9 +46,23 @@ export const discardEdits = (): CellEdits => NO_EDITS;
 export const editCount = (edits: CellEdits): number =>
   Object.values(edits).reduce((n, keys) => n + Object.keys(keys).length, 0);
 
-/** The PATCH body (`planValues`: plan, then key; null removes). Undefined when nothing changed. */
+/**
+ * How one edit goes on the wire. The PATCH reads `null` as "remove the value" and has no way to write
+ * "No limit", so only a removal becomes `null`. When the server takes removals as their own list, this
+ * and `toPatch` are the lines that change.
+ */
+const encode = (edit: CellEdit): unknown => (isRemove(edit) ? null : edit);
+
+/** The PATCH body (`planValues`: plan, then key). Undefined when nothing changed. */
 export function toPatch(edits: CellEdits): CatalogPatch | undefined {
-  return editCount(edits) ? { planValues: edits } : undefined;
+  if (!editCount(edits)) return undefined;
+  const planValues = Object.fromEntries(
+    Object.entries(edits).map(([plan, keys]) => [
+      plan,
+      Object.fromEntries(Object.entries(keys).map(([key, edit]) => [key, encode(edit)])),
+    ]),
+  );
+  return { planValues };
 }
 
 /** Where a cell sits in `CellIssues`. */
@@ -93,6 +113,8 @@ export interface ReviewItem {
   label: string;
   from: string;
   to: string;
+  /** Someone else changed the stored value under this edit. */
+  changed?: string;
 }
 
 /** The unsaved changes for the review step: plan, feature, from to. */

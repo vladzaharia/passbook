@@ -12,7 +12,13 @@ describe('catalog features page', () => {
     expect(await screen.findByRole('grid', { name: 'Features by plan' })).toBeInTheDocument();
     expect(screen.getByRole('columnheader', { name: /Season Pass/ })).toBeInTheDocument();
     expect(screen.getByText('Based on version 1')).toBeInTheDocument();
-    expect(screen.getByText('draft')).toBeInTheDocument();
+    expect(screen.getByText('Draft')).toBeInTheDocument();
+  });
+
+  it('shows not found for a version id that is not a number', async () => {
+    await renderApp('/admin/platform/catalog/abc', { session: 'admin', handlers });
+    expect(await screen.findByText(/not found/i)).toBeInTheDocument();
+    expect(screen.queryByRole('grid')).toBeNull();
   });
 
   it('opens the draft from the index', async () => {
@@ -28,7 +34,7 @@ describe('usePatchDraft', () => {
       return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
     };
 
-  it('sends If-Match and surfaces a stale etag as a conflict that reloads the draft', async () => {
+  it('sends If-Match and surfaces a stale etag as a conflict without refetching', async () => {
     const seen: Array<string | null> = [];
     stubFetch({
       [`${BASE}/2`]: (_u, init) => {
@@ -48,6 +54,6 @@ describe('usePatchDraft', () => {
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(seen).toEqual(['"old"']);
     expect(isCatalogConflict(result.current.error)).toBe(true);
-    expect(client.getQueryState(['platform', 'catalog', 'version', 2])?.isInvalidated).toBe(true);
+    expect(client.getQueryState(['platform', 'catalog', 'version', 2])?.isInvalidated).toBe(false);
   });
 });

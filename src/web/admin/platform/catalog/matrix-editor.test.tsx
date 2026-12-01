@@ -92,7 +92,7 @@ describe('filters and search', () => {
 
   it('says there are no changes when nothing differs', async () => {
     const user = await open('/admin/platform/catalog/1');
-    await user.click(screen.getByRole('radio', { name: 'Edited 0' }));
+    await user.click(screen.getByRole('radio', { name: 'Edited' }));
     expect(await screen.findByText('No changes yet.')).toBeInTheDocument();
   });
 });
@@ -139,33 +139,90 @@ describe('save flow', () => {
     expect(screen.getByText('Check the ladder')).toBeInTheDocument();
   });
 
-  it('shows an error as blocking in the result and a conflict with Reload', async () => {
-    let patches = 0;
-    const user = await open('/admin/platform/catalog/2', {
-      [`${BASE}/2`]: (_u: URL, init?: RequestInit) => {
-        if (init?.method === 'PATCH') {
-          patches += 1;
-          return problem(
-            409,
-            'CATALOG_VERSION_CONFLICT',
-            'The draft changed. Reload it and retry.',
-          );
-        }
-        return versionResponse(2, 'draft', 12);
-      },
-      [`${BASE}/2/validate`]: validate([{ rule: 'x', severity: 'error', message: 'Broken rule' }]),
-    });
-    await edit(user);
+  const patching = (onPatch: (init: RequestInit) => Response, tpl = 12) => ({
+    [`${BASE}/2`]: (_u: URL, init?: RequestInit) =>
+      init?.method === 'PATCH' ? onPatch(init) : versionResponse(2, 'draft', tpl),
+  });
+
+  async function reviewAndSave(user: Awaited<ReturnType<typeof open>>) {
     await user.click(screen.getByRole('button', { name: 'Review and save' }));
     const dialog = await screen.findByRole('dialog', { name: 'Review changes' });
     await user.click(within(dialog).getByRole('button', { name: 'Save draft' }));
+    return dialog;
+  }
+
+  it('shows an error as blocking in the result', async () => {
+    const user = await open('/admin/platform/catalog/2', {
+      ...patching(() => json({ ...detail(2, 'draft', 20), etag: '"v3"' })),
+      [`${BASE}/2/validate`]: validate([{ rule: 'x', severity: 'error', message: 'Broken rule' }]),
+    });
+    await edit(user);
+    await reviewAndSave(user);
+    const dialog = await screen.findByRole('dialog', { name: 'Draft saved' });
+    expect(within(dialog).getByRole('status')).toHaveTextContent('1 error to fix');
+  });
+
+  it('keeps a conflict until Reload, flags a cell changed by someone else and uses the new etag', async () => {
+    const etags: Array<string | null> = [];
+    let patches = 0;
+    let templates = 12;
+    let etag = '"v2"';
+    const user = await open('/admin/platform/catalog/2', {
+      [`${BASE}/2`]: (_u: URL, init?: RequestInit) => {
+        if (init?.method === 'PATCH') {
+          etags.push(new Headers(init.headers).get('if-match'));
+          patches += 1;
+          if (patches === 1)
+            return problem(409, 'CATALOG_VERSION_CONFLICT', 'The draft changed. Reload it.');
+          return json({ ...detail(2, 'draft', 20), etag: '"v4"' });
+        }
+        return new Response(JSON.stringify(detail(2, 'draft', templates)), {
+          status: 200,
+          headers: { 'content-type': 'application/json', etag },
+        });
+      },
+      [`${BASE}/2/validate`]: validate([]),
+    });
+    await edit(user);
+    const dialog = await reviewAndSave(user);
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(/changed/);
-    expect(patches).toBe(1);
+    templates = 15;
+    etag = '"v3"';
     await user.click(within(dialog).getByRole('button', { name: 'Reload' }));
-    await waitFor(() =>
-      expect(screen.queryByRole('dialog', { name: 'Review changes' })).toBeNull(),
+    expect(
+      await within(dialog).findByText(/Changed by someone else: was 12, now 15, yours 20/),
+    ).toBeInTheDocument();
+    const save = within(dialog).getByRole('button', { name: 'Save draft' });
+    expect(save).toBeDisabled();
+    expect(
+      screen
+        .getByRole('button', { name: /^Templates, Admit One:/, hidden: true })
+        .getAttribute('aria-label'),
+    ).toMatch(/Changed by someone else/);
+    await user.click(within(dialog).getByRole('checkbox', { name: /^Keep mine/ }));
+    await user.click(save);
+    await waitFor(() => expect(patches).toBe(2));
+    expect(etags).toEqual(['"v2"', '"v3"']);
+  });
+
+  it('says the version was published, keeps the edits visible, then goes read-only', async () => {
+    const user = await open('/admin/platform/catalog/2', {
+      ...patching(() => problem(409, 'CATALOG_NOT_DRAFT', 'Version 2 is published.')),
+    });
+    await edit(user);
+    const dialog = await reviewAndSave(user);
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'Version 2 was published. 1 change was not saved.',
     );
-    expect(cell('Templates', 'Admit One').getAttribute('aria-label')).toMatch(/20/);
+    expect(within(dialog).getByText('20')).toBeInTheDocument();
+    expect(within(dialog).queryByRole('button', { name: 'Reload' })).toBeNull();
+    await user.click(
+      within(dialog).getAllByRole('button', { name: 'Close' }).at(-1) as HTMLElement,
+    );
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(screen.queryByRole('button', { name: 'Review and save' })).toBeNull();
+    await user.click(cell('Templates', 'Admit One'));
+    expect(screen.queryByRole('spinbutton')).toBeNull();
   });
 
   it('discards after a confirm', async () => {
@@ -173,6 +230,36 @@ describe('save flow', () => {
     await edit(user);
     await user.click(screen.getByRole('button', { name: 'Discard' }));
     await user.click(await screen.findByRole('button', { name: /^Discard/ }));
+    await waitFor(() =>
+      expect(cell('Templates', 'Admit One').getAttribute('aria-label')).toMatch(/12, was 10/),
+    );
+    expect(screen.queryByRole('button', { name: 'Review and save' })).toBeNull();
+    expect(screen.queryByText('1 change')).toBeNull();
+  });
+});
+
+describe('limit editor', () => {
+  it('offers no No-limit choice and commits a typed value on an outside click', async () => {
+    const user = await open();
+    await user.click(cell('Templates', 'Admit One'));
+    const field = await screen.findByRole('spinbutton');
+    expect(screen.queryByRole('checkbox', { name: /No limit/ })).toBeNull();
+    await user.clear(field);
+    await user.type(field, '31');
+    await user.click(document.body);
+    await waitFor(() =>
+      expect(cell('Templates', 'Admit One').getAttribute('aria-label')).toMatch(/31, was 12/),
+    );
+  });
+
+  it('keeps the editor open with an error when the typed value is not valid', async () => {
+    const user = await open();
+    await user.click(cell('Templates', 'Admit One'));
+    const field = await screen.findByRole('spinbutton');
+    await user.clear(field);
+    await user.click(document.body);
+    expect(await screen.findByText('Enter a whole number, 0 or more.')).toBeInTheDocument();
+    expect(screen.getByRole('spinbutton')).toBeInTheDocument();
   });
 });
 

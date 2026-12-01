@@ -2,7 +2,6 @@
 // biome-ignore-all lint/a11y/useSemanticElements: CSS grid with sticky tracks needs div roles, not a table
 import { ChevronRight } from 'lucide-react';
 import { type CSSProperties, useRef } from 'react';
-import type { EntitlementValue } from '@/shared/contracts/entitlements.ts';
 import { GROUP_AREA, rowIconFor } from '@/web/billing/inclusions/row-icons.ts';
 import { Badge } from '@/web/ui/index.ts';
 import { PlanIcon } from '@/web/ui/plan-icon.tsx';
@@ -10,7 +9,7 @@ import { RowIcon } from '@/web/ui/row-icon.tsx';
 import { type CellIssue, cellId } from './draft-edits.ts';
 import { type NavRowKind, useGridNav } from './grid-nav.ts';
 import { MatrixCellView } from './matrix-cell.tsx';
-import type { Matrix, MatrixArea, MatrixPlan } from './matrix-model.ts';
+import type { Matrix, MatrixArea, MatrixPlan, SetValue } from './matrix-model.ts';
 import '@/generated/plan-icons.css';
 import './matrix.css';
 
@@ -30,8 +29,10 @@ export interface MatrixGridProps {
   onToggle: (title: string) => void;
   editing: CellRef | null;
   onEdit: (ref: CellRef | null) => void;
-  onCommit: (ref: CellRef, value: EntitlementValue) => void;
+  onCommit: (ref: CellRef, value: SetValue) => void;
   onRevert: (ref: CellRef) => void;
+  /** An open editor holds a typed value that is not committed yet. */
+  onDirty: (dirty: boolean) => void;
 }
 
 const accent = (iconId: string): CSSProperties =>
@@ -124,7 +125,7 @@ export function MatrixGrid(p: MatrixGridProps) {
               className="mx-head-cell mx-plan flex items-center gap-2 px-3 text-sm font-semibold text-fg-strong"
             >
               <PlanIcon id={pl.iconId} className="size-5 shrink-0" />
-              <span className="truncate">{pl.name}</span>
+              <span className="line-clamp-2 min-w-0 leading-tight">{pl.name}</span>
             </div>
           ))}
         </div>
@@ -179,6 +180,7 @@ export function MatrixGrid(p: MatrixGridProps) {
                                 onClose={() => p.onEdit(null)}
                                 onCommit={(v) => p.onCommit(ref, v)}
                                 onRevert={() => p.onRevert(ref)}
+                                onDirty={p.onDirty}
                               />
                             );
                           })}

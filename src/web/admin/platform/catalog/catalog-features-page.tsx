@@ -1,11 +1,18 @@
 import { useNavigate } from '@tanstack/react-router';
 import { Plus } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { ApiError } from '@/web/lib/errors.ts';
 import { Badge, Button, detailError, PageHeader, QueryFailed, toast } from '@/web/ui/index.ts';
 import { MatrixEditor } from './matrix-editor.tsx';
 import { MatrixSkeleton } from './matrix-states.tsx';
 import { PublishSlot } from './publish-slot.tsx';
-import { useCatalogVersion, useCatalogVersions, useCreateDraft } from './queries.ts';
+import { STATUS_LABEL, useCatalogVersion, useCatalogVersions, useCreateDraft } from './queries.ts';
+
+const NO_SUCH_VERSION = new ApiError({
+  status: 404,
+  code: 'not_found',
+  detail: 'Version not found.',
+});
 
 /** The Features tab of a catalog version: every feature by plan, editable while it is a draft. */
 export function CatalogFeaturesPage({ versionId }: { versionId: number }) {
@@ -24,6 +31,11 @@ export function CatalogFeaturesPage({ versionId }: { versionId: number }) {
     [versionId],
   );
   const header = <PageHeader title="Features" breadcrumbs={crumbs} />;
+  if (!Number.isInteger(versionId))
+    return detailError(
+      { error: NO_SUCH_VERSION, refetch: () => undefined },
+      { header, entity: 'version', to: '/admin/platform/catalog' },
+    );
   if (version.isError)
     return detailError(version, { header, entity: 'version', to: '/admin/platform/catalog' });
   if (!draft)
@@ -41,7 +53,9 @@ export function CatalogFeaturesPage({ versionId }: { versionId: number }) {
         breadcrumbs={crumbs}
         meta={
           <>
-            <Badge tone={isDraft ? 'warning' : 'neutral'}>{draft.status}</Badge>
+            <Badge tone={isDraft ? 'warning' : 'neutral'}>
+              {STATUS_LABEL[draft.status] ?? draft.status}
+            </Badge>
             {baseId !== undefined && isDraft ? <span>Based on version {baseId}</span> : null}
           </>
         }

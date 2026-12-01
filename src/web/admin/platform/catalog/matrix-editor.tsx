@@ -1,8 +1,10 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { EntitlementValue } from '@/shared/contracts/entitlements.ts';
 import { UnsavedChangesDialog, useUnsavedChangesGuard } from '@/web/ui/index.ts';
+import { changedMessage, withChanged } from './draft-conflicts.ts';
 import {
   type CellEdits,
+  cellId,
   editCount,
   NO_EDITS,
   placeViolations,
@@ -11,14 +13,20 @@ import {
   setEdit,
 } from './draft-edits.ts';
 import { type CellRef, MatrixGrid } from './matrix-grid.tsx';
-import { buildMatrix, editedCount, filterMatrix, type MatrixFilter } from './matrix-model.ts';
+import {
+  buildMatrix,
+  editedCount,
+  filterMatrix,
+  type MatrixFilter,
+  type SetValue,
+} from './matrix-model.ts';
 import { MatrixSaveBar } from './matrix-save-bar.tsx';
 import { NoRows } from './matrix-states.tsx';
 import { MatrixToolbar } from './matrix-toolbar.tsx';
-import { type CatalogDraft, useValidateVersion } from './queries.ts';
+import { type CatalogDraft, catalogKeys, useValidateVersion } from './queries.ts';
 import { ReviewDialog } from './review-dialog.tsx';
 import { useNarrow } from './use-narrow.ts';
-import { rebaseEdits, useSaveDraft } from './use-save-draft.ts';
+import { useSaveDraft } from './use-save-draft.ts';
 
 /** Every plan at once, editable in place while the version is a draft. */
 export function MatrixEditor({
@@ -31,12 +39,15 @@ export function MatrixEditor({
   /** The stored draft has an error: a publish would be refused. */
   onBlocked?: (blocked: boolean) => void;
 }) {
-  const readOnly = draft.status !== 'draft';
+  const client = useQueryClient();
+  const [locked, setLocked] = useState(false);
+  const readOnly = draft.status !== 'draft' || locked;
   const [edits, setEdits] = useState<CellEdits>(NO_EDITS);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<MatrixFilter>('all');
   const [open, setOpen] = useState<ReadonlySet<string> | null>(null);
   const [editing, setEditing] = useState<CellRef | null>(null);
+  const [typing, setTyping] = useState(false);
   const [reviewing, setReviewing] = useState(false);
   const [planPick, setPlanPick] = useState<string | undefined>();
   const box = useRef<HTMLDivElement>(null);
@@ -46,12 +57,12 @@ export function MatrixEditor({
   const shown = useMemo(() => filterMatrix(full, { filter, query }), [full, filter, query]);
   const validation = useValidateVersion(readOnly ? undefined : draft.version);
   const violations = validation.data?.violations ?? [];
-  const issues = useMemo(() => placeViolations(violations, full).cells, [violations, full]);
+  const [confirmed, setConfirmed] = useState<ReadonlySet<string>>(new Set());
   const blocked = violations.some((v) => v.severity === 'error');
   useEffect(() => onBlocked?.(blocked), [blocked, onBlocked]);
 
   const changes = editCount(edits);
-  const guard = useUnsavedChangesGuard(!readOnly && changes > 0);
+  const guard = useUnsavedChangesGuard(!readOnly && (changes > 0 || typing));
   const forced = filter !== 'all' || query.trim() !== '';
   const initialOpen = open ?? new Set(full.areas.slice(0, 1).map((a) => a.title));
   const opened = forced ? new Set(shown.areas.map((a) => a.title)) : initialOpen;
@@ -62,12 +73,39 @@ export function MatrixEditor({
   const save = useSaveDraft({
     version: draft.version,
     etag: draft.etag,
+    editable: !readOnly,
     edits,
     matrix: full,
-    onSaved: () => setEdits(NO_EDITS),
-    onReloaded: (fresh) =>
-      setEdits((prev) => rebaseEdits(prev, buildMatrix({ draft: fresh, base, edits: NO_EDITS }))),
+    base,
+    onSaved: () => {
+      setEdits(NO_EDITS);
+      setConfirmed(new Set());
+    },
+    onReloaded: (rebased) => {
+      setEdits(rebased);
+      setConfirmed(new Set());
+    },
   });
+  const issues = useMemo(
+    () => withChanged(placeViolations(violations, full).cells, save.changed, edits),
+    [violations, full, save.changed, edits],
+  );
+  const items = useMemo(
+    () =>
+      reviewItems(full).map((i) => {
+        const c = save.changed[cellId(i.plan, i.key)];
+        return c ? { ...i, changed: changedMessage(c) } : i;
+      }),
+    [full, save.changed],
+  );
+  // The published version takes no edits: dismissing the notice drops them and the grid goes read-only.
+  const dismiss = (open: boolean) => {
+    setReviewing(open);
+    if (open || save.phase.kind !== 'published') return;
+    setEdits(NO_EDITS);
+    setLocked(true);
+    void client.invalidateQueries({ queryKey: catalogKeys.version(draft.version) });
+  };
 
   const find = (ref: CellRef) => {
     for (const a of full.areas)
@@ -77,7 +115,7 @@ export function MatrixEditor({
       }
     return undefined;
   };
-  const commit = (ref: CellRef, value: EntitlementValue) => {
+  const commit = (ref: CellRef, value: SetValue) => {
     setEdits((e) => setEdit(e, ref.plan, ref.key, value, find(ref)?.stored));
     setEditing(null);
   };
@@ -127,6 +165,7 @@ export function MatrixEditor({
           onToggle={toggle}
           editing={editing}
           onEdit={setEditing}
+          onDirty={setTyping}
           onCommit={commit}
           onRevert={(ref) => {
             setEdits((e) => revertEdit(e, ref.plan, ref.key));
@@ -145,15 +184,24 @@ export function MatrixEditor({
           />
           <ReviewDialog
             open={reviewing}
-            onOpenChange={setReviewing}
+            onOpenChange={dismiss}
             phase={save.phase}
-            items={reviewItems(full)}
+            items={items}
+            confirmed={confirmed}
+            onConfirm={(plan, key, keep) =>
+              setConfirmed((prev) => {
+                const next = new Set(prev);
+                if (keep) next.add(cellId(plan, key));
+                else next.delete(cellId(plan, key));
+                return next;
+              })
+            }
             plans={full.plans}
             onUndo={(plan, key) => setEdits((e) => revertEdit(e, plan, key))}
             onSave={() => {
               void save.save().then((end) => end === 'closed' && setReviewing(false));
             }}
-            onReload={() => void save.reload().then(() => setReviewing(false))}
+            onReload={() => void save.reload()}
           />
           <UnsavedChangesDialog blocker={guard} />
         </>

@@ -43,7 +43,7 @@ export function MatrixToolbar(p: MatrixToolbarProps) {
         options={[
           { value: 'all', label: 'All' },
           { value: 'differ', label: 'Differ by plan' },
-          { value: 'edited', label: `Edited ${p.edited}` },
+          { value: 'edited', label: p.edited ? `Edited ${p.edited}` : 'Edited' },
         ]}
       />
       {p.narrow ? (

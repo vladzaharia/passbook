@@ -6,11 +6,22 @@ import {
   parseEntitlementValue,
 } from '@/shared/contracts/entitlements.ts';
 import { ENTITLEMENT_LABEL } from '@/shared/copy/entitlements.ts';
-import { FEATURE_GROUPS, formatValue, isOff } from '@/web/admin/orgs/features/values.ts';
+import { FEATURE_GROUPS, isOff } from '@/web/admin/orgs/features/values.ts';
+import { formatCell } from './cell-format.ts';
 import type { CatalogDraft } from './queries.ts';
 
-/** Unsaved cell edits by plan, then key; null removes the value from the plan. */
-export type CellEdits = Readonly<Record<string, Readonly<Record<string, EntitlementValue | null>>>>;
+/** A value an edit can set. `null` (No limit) is not one: this editor cannot write it. */
+export type SetValue = Exclude<EntitlementValue, null>;
+
+/** An edit that removes the plan's value. Not the same as the value `null`, which is "No limit". */
+export const REMOVE = Object.freeze({ remove: true as const });
+
+export type CellEdit = SetValue | typeof REMOVE;
+
+export const isRemove = (edit: CellEdit): edit is typeof REMOVE => edit === REMOVE;
+
+/** Unsaved cell edits by plan, then key. */
+export type CellEdits = Readonly<Record<string, Readonly<Record<string, CellEdit>>>>;
 
 export interface MatrixPlan {
   id: string;
@@ -118,7 +129,7 @@ export function buildMatrix(input: {
     const cells = plans.map((p): MatrixCell => {
       const stored = planValue(input.draft.planValues, p.id, key);
       const edit = input.edits?.[p.id]?.[key];
-      const value = edit === undefined ? stored : edit === null ? undefined : edit;
+      const value = edit === undefined ? stored : isRemove(edit) ? undefined : edit;
       const base = input.base ? planValue(input.base.planValues, p.id, key) : undefined;
       return {
         plan: p.id,
@@ -127,9 +138,9 @@ export function buildMatrix(input: {
         base,
         edited: input.base ? !same(value, base) : false,
         pending: edit !== undefined && !same(value, stored),
-        text: formatValue(key, value),
-        baseText: formatValue(key, base),
-        storedText: formatValue(key, stored),
+        text: formatCell(key, value),
+        baseText: formatCell(key, base),
+        storedText: formatCell(key, stored),
         off: isOff(key, value),
       };
     });

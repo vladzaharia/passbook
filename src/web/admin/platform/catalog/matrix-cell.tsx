@@ -1,12 +1,13 @@
 // biome-ignore-all lint/a11y/useFocusableInteractive: ARIA grid; the roving button inside each cell is the tab stop
 // biome-ignore-all lint/a11y/useSemanticElements: CSS grid with sticky tracks needs div roles, not a table
+
 import { Check, CircleX, Infinity as InfinityIcon, Minus, TriangleAlert } from 'lucide-react';
-import type { EntitlementValue } from '@/shared/contracts/entitlements.ts';
+import { useRef } from 'react';
 import { cn } from '@/web/lib/cn.ts';
 import { Popover, PopoverContent, PopoverTrigger } from '@/web/ui/index.ts';
-import { CellEditor } from './cell-editor.tsx';
+import { CellEditor, type EditorHandle } from './cell-editor.tsx';
 import type { CellIssue } from './draft-edits.ts';
-import type { MatrixCell, MatrixPlan, MatrixRow } from './matrix-model.ts';
+import type { MatrixCell, MatrixPlan, MatrixRow, SetValue } from './matrix-model.ts';
 
 /** A value in short form: a check, a dash, an infinity sign, or its text. */
 function Short({ row, cell }: { row: MatrixRow; cell: MatrixCell }) {
@@ -51,13 +52,15 @@ export interface MatrixCellProps {
   stop: { 'data-pos': string; tabIndex: number; onFocus: () => void };
   onOpen: () => void;
   onClose: () => void;
-  onCommit: (value: EntitlementValue) => void;
+  onCommit: (value: SetValue) => void;
   onRevert: () => void;
+  onDirty: (dirty: boolean) => void;
 }
 
 /** One gridcell. The button inside is the grid stop; editing opens the popover under it. */
 export function MatrixCellView(p: MatrixCellProps) {
   const { row, cell, plan, issues } = p;
+  const handle = useRef<EditorHandle | null>(null);
   const was = oldText(cell);
   const error = issues.find((i) => i.severity === 'error');
   const warn = !error && issues.length > 0;
@@ -105,7 +108,13 @@ export function MatrixCellView(p: MatrixCellProps) {
       ) : (
         <Popover open={p.editing} onOpenChange={(o) => (o ? p.onOpen() : p.onClose())}>
           <PopoverTrigger asChild>{body}</PopoverTrigger>
-          <PopoverContent align="start" className="w-72">
+          <PopoverContent
+            align="start"
+            className="w-72"
+            onInteractOutside={(e) => {
+              if (handle.current && !handle.current.settle()) e.preventDefault();
+            }}
+          >
             <CellEditor
               row={row}
               cell={cell}
@@ -114,6 +123,8 @@ export function MatrixCellView(p: MatrixCellProps) {
               onCommit={p.onCommit}
               onCancel={p.onClose}
               onRevert={p.onRevert}
+              handle={handle}
+              onDirty={p.onDirty}
             />
           </PopoverContent>
         </Popover>

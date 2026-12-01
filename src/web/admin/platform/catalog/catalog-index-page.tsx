@@ -10,7 +10,7 @@ import {
   SkeletonRows,
   toast,
 } from '@/web/ui/index.ts';
-import { useCatalogVersions, useCreateDraft } from './queries.ts';
+import { STATUS_LABEL, useCatalogVersions, useCreateDraft } from './queries.ts';
 
 const CRUMBS = [{ label: 'Plans' }];
 
@@ -74,7 +74,9 @@ export function CatalogIndexPage() {
                 >
                   Version {v.version}
                 </Link>
-                <Badge tone={v.status === 'draft' ? 'warning' : 'neutral'}>{v.status}</Badge>
+                <Badge tone={v.status === 'draft' ? 'warning' : 'neutral'}>
+                  {STATUS_LABEL[v.status] ?? v.status}
+                </Badge>
               </li>
             ))}
           </ul>

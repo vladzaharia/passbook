@@ -11,17 +11,17 @@ import {
   toPatch,
 } from './draft-edits.ts';
 import { draftOf } from './fixtures.ts';
-import { buildMatrix } from './matrix-model.ts';
+import { buildMatrix, REMOVE } from './matrix-model.ts';
 
 describe('edit set', () => {
   it('sets, replaces, reverts and discards', () => {
     let e = setEdit(NO_EDITS, 'starter', 'templates', 12);
     e = setEdit(e, 'starter', 'templates', 14);
-    e = setEdit(e, 'trial', 'domains', null);
+    e = setEdit(e, 'trial', 'domains', 2);
     expect(editCount(e)).toBe(2);
     expect(e.starter?.templates).toBe(14);
     e = revertEdit(e, 'starter', 'templates');
-    expect(e).toEqual({ trial: { domains: null } });
+    expect(e).toEqual({ trial: { domains: 2 } });
     expect(editCount(discardEdits())).toBe(0);
   });
 
@@ -30,17 +30,34 @@ describe('edit set', () => {
     const b = setEdit(a, 'starter', 'templates', 10, 10);
     expect(a.starter?.templates).toBe(12);
     expect(b).toEqual({});
-    expect(setEdit(NO_EDITS, 'trial', 'domains', null, undefined)).toEqual({
-      trial: { domains: null },
+    expect(setEdit(NO_EDITS, 'trial', 'domains', 2, undefined)).toEqual({
+      trial: { domains: 2 },
+    });
+    // The stored value is "No limit" (null): a number is an edit, and so is leaving it alone not.
+    expect(setEdit(NO_EDITS, 'standard', 'templates', 5, null)).toEqual({
+      standard: { templates: 5 },
     });
   });
 
-  it('converts to the PATCH body: planValues by plan and key, null removes', () => {
+  it('converts to the PATCH body by plan and key, one entry per kind of value', () => {
     expect(toPatch(NO_EDITS)).toBeUndefined();
-    const e = setEdit(setEdit(NO_EDITS, 'starter', 'templates', null), 'trial', 'domains', null);
+    let e = setEdit(NO_EDITS, 'starter', 'templates', 20);
+    e = setEdit(e, 'starter', 'wallet.google', 1);
+    e = setEdit(e, 'starter', 'brand.mark', 'full');
+    e = setEdit(e, 'trial', 'connectors', ['csv-url', 'file-upload']);
     expect(toPatch(e)).toEqual({
-      planValues: { starter: { templates: null }, trial: { domains: null } },
+      planValues: {
+        starter: { templates: 20, 'wallet.google': 1, 'brand.mark': 'full' },
+        trial: { connectors: ['csv-url', 'file-upload'] },
+      },
     });
+  });
+
+  it('never sends null for a value: only an explicit removal does', () => {
+    const sets = setEdit(setEdit(NO_EDITS, 'starter', 'templates', 0), 'starter', 'domains', 7);
+    expect(JSON.stringify(toPatch(sets))).not.toContain('null');
+    const removed = { starter: { templates: REMOVE } };
+    expect(toPatch(removed)).toEqual({ planValues: { starter: { templates: null } } });
   });
 });
 

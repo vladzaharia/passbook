@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BASE_VALUES, draftOf } from './fixtures.ts';
-import { buildMatrix, editedCount, filterMatrix, type Matrix } from './matrix-model.ts';
+import { buildMatrix, editedCount, filterMatrix, type Matrix, REMOVE } from './matrix-model.ts';
 
 const rowOf = (m: Matrix, key: string) =>
   m.areas.flatMap((a) => a.rows).find((r) => r.key === key) ?? expect.fail(`no row ${key}`);
@@ -49,7 +49,7 @@ describe('buildMatrix', () => {
     const edited = buildMatrix({
       draft,
       base: draftOf(),
-      edits: { standard: { templates: 40 }, trial: { domains: null } },
+      edits: { standard: { templates: 40 }, trial: { domains: REMOVE } },
     });
     const t = rowOf(edited, 'templates').cells;
     expect(t[1]).toMatchObject({ edited: true, pending: false, text: '12', baseText: '10' });
