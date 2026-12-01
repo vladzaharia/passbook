@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { UI_COPY } from './copy.ts';
+import { pausedLine, UI_COPY } from './copy.ts';
 import { Stage, StageChecking } from './stage.tsx';
 
 describe('Stage', () => {
@@ -33,6 +33,16 @@ describe('Stage', () => {
 });
 
 describe('Stage paused', () => {
+  it.each([
+    ['manager', 'Paused by Manager.'],
+    ['desk', 'Paused by Desk.'],
+    ['admin', 'Paused by Admin.'],
+    [null, 'Paused by a manager.'],
+    [undefined, 'Paused by a manager.'],
+  ] as const)('names the pauser role %s', async (role, line) => {
+    render(<Stage kind="paused" title="Paused" line={pausedLine(role)} />);
+    expect(await screen.findByText(line)).toBeInTheDocument();
+  });
   it('names the generic pauser, never the viewer: the session does not say who paused', async () => {
     render(<Stage kind="paused" title="Paused" line={UI_COPY.pausedBy} />);
     expect(await screen.findByText('Paused by a manager.')).toBeInTheDocument();
