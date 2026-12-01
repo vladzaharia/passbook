@@ -146,9 +146,12 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
     @Override public void reset() { if (router != null) router.reset(); }
     @Override public void command(JSONObject json) { router.dispatch(json, ctx); }
 
-    @Override public void loadStarted() { loadFailed = false; views.hideError(); }
-    @Override public void loadFinished() { if (!loadFailed) { views.hideLaunch(); ctx.handler.removeCallbacks(launchTimeout); } }
-    @Override public void loadFailed(String message) { loadFailed = true; views.showError(message); }
+    @Override public void loadStarted() { loadFailed = false; views.hideError(); if (router != null) router.pageStarted(); }
+    @Override public void loadFinished() {
+        if (!loadFailed) { views.hideLaunch(); ctx.handler.removeCallbacks(launchTimeout); }
+        if (router != null) router.pageEnded();
+    }
+    @Override public void loadFailed(String message) { loadFailed = true; views.showError(message); if (router != null) router.pageEnded(); }
 
     /** A killed renderer would otherwise take the whole app with it. Rebuild the surface; after three in a minute, wait for Reload. */
     @Override public void rendererGone(boolean crashed) {

@@ -1,5 +1,6 @@
 package im.plrs.passbook.reader;
 
+import android.util.Log;
 import androidx.activity.ComponentActivity;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -18,28 +19,45 @@ import org.json.JSONObject;
 /**
  * Native sign-in (feature nativeSignIn, op signIn). The system browser signs the person in; the WebView, which holds
  * the binding cookie, exchanges the one-time code the server hands back. The PKCE verifier, state and binding value
- * live only in {@link Store}: process memory, never written anywhere. The code is never logged.
+ * live in {@link Store}: process memory. The binding value is also in the WebView's cookie store as a short-lived
+ * cookie (Max-Age; this app never flushes it to disk) and is cleared once the exchange page has loaded. Logs carry
+ * codes only, never the code, state or verifier. Only the production origin, or the debug build's dev origin
+ * ({@link TrustedOrigin}), can sign in.
  */
 final class SignInHandler implements BridgeHandler {
     static final String FEATURE = "nativeSignIn";
     static final String RETURN_PATH = "/auth/native/return";
     /** The server's flow lifetime; a sign-in that has not come back by then is over. */
     static final long TIMEOUT_MS = 10 * 60 * 1000;
+    /** After the activity returns from a closed Custom Tab, the App Link may still be on its way. */
+    static final long TAB_GRACE_MS = 1500;
+    /** How long the binding cookie may outlive the exchange request if no page event clears it first. */
+    static final long CLEAR_AFTER_MS = 30_000;
     private static final String START_PATH = "/auth/native/start";
     private static final Pattern CODE = Pattern.compile("[A-Za-z0-9_-]{43}");
     private static final Pattern STATE = Pattern.compile("[A-Za-z0-9_-]{22,64}");
 
-    record Flow(String id, String verifier, String state, String binding, String origin, long deadline) {}
+    record Flow(String id, String verifier, String state, String binding, String origin, long deadline, boolean customTab) {}
 
     /** The one pending sign-in. A process-wide instance outlives the activity; process death ends the flow. */
-    static final class Store { volatile Flow current; }
+    static final class Store {
+        volatile Flow current;
+        /** The Custom Tab took the screen: the activity paused with the flow pending. */
+        volatile boolean tabShown;
+    }
     static final Store PROCESS = new Store();
 
     private final ReaderContext ctx;
     private final SignInPlatform platform;
     private final Store store;
     private final IntFunction<byte[]> random;
+    private final String devOrigin;
     private final Runnable expire = this::expire;
+    private final Runnable tabGrace = this::tabGrace;
+    private final Runnable clearExchanged = this::clearExchanged;
+    /** The origin whose binding cookie waits for the exchange page to finish loading. */
+    private String exchanged;
+    private boolean exchangeLoading;
 
     SignInHandler(ReaderContext ctx) {
         this(ctx, new AndroidSignIn(ctx), PROCESS, size -> {
@@ -50,11 +68,19 @@ final class SignInHandler implements BridgeHandler {
     }
 
     SignInHandler(ReaderContext ctx, SignInPlatform platform, Store store, IntFunction<byte[]> random) {
-        this.ctx = ctx; this.platform = platform; this.store = store; this.random = random;
+        this(ctx, platform, store, random, BuildConfig.DEV_ORIGIN);
+    }
+
+    SignInHandler(ReaderContext ctx, SignInPlatform platform, Store store, IntFunction<byte[]> random, String devOrigin) {
+        this.ctx = ctx; this.platform = platform; this.store = store; this.random = random; this.devOrigin = devOrigin;
     }
 
     @Override public Set<String> ops() { return Set.of("signIn"); }
-    @Override public List<String> features() { return List.of(FEATURE); }
+
+    /** Only listed when the configured origin can complete sign-in: the page must not offer what cannot work. */
+    @Override public List<String> features() {
+        return ctx.config != null && TrustedOrigin.isTrusted(ctx.config.origin(), devOrigin) ? List.of(FEATURE) : List.of();
+    }
 
     @Override public void onCreate(ComponentActivity activity) {
         platform.register(activity, this::onAuthTab);
@@ -62,28 +88,54 @@ final class SignInHandler implements BridgeHandler {
         if (pending != null) platform.schedule(expire, Math.max(0, pending.deadline() - platform.now()));
     }
 
-    @Override public void onDestroy() { platform.cancel(expire); }
+    @Override public void onDestroy() {
+        platform.cancel(expire); platform.cancel(tabGrace); platform.cancel(clearExchanged);
+    }
+
+    @Override public void onPause() {
+        Flow flow = store.current;
+        if (flow != null && flow.customTab()) store.tabShown = true;
+    }
+
+    /** Back from a Custom Tab with the flow still pending: give the link a moment to arrive, then call it cancelled. */
+    @Override public void onResume() {
+        Flow flow = store.current;
+        if (flow != null && flow.customTab() && store.tabShown) {
+            platform.cancel(tabGrace);
+            platform.schedule(tabGrace, TAB_GRACE_MS);
+        }
+    }
+
+    @Override public void onPageStarted() { if (exchanged != null) exchangeLoading = true; }
+    @Override public void onPageEnded() { if (exchanged != null && exchangeLoading) clearExchanged(); }
 
     @Override public void handle(JSONObject message, BridgeEmitter reply) {
         if (!reply.feature(FEATURE)) return;
         String id = message.optString("id");
         if (id.isEmpty() || id.length() > 100) return;
         String next = message.optString("next");
-        if (!validNext(next) || store.current != null) { end(id, "failed", null); return; }
+        if (!validNext(next)) { end(id, "failed", null); return; }
+        Flow pending = store.current;
+        // A Custom Tab that was shown and closed has no result signal of its own: a new request replaces it.
+        if (pending != null && pending.customTab() && store.tabShown) { finish(pending, "cancelled", null); pending = null; }
+        if (pending != null) { end(id, "failed", null); return; }
         String origin = ctx.config.origin();
-        if (ctx.config.isLocal() || origin.isEmpty()) { end(id, "unavailable", null); return; }
+        if (!TrustedOrigin.isTrusted(origin, devOrigin)) { end(id, "unavailable", null); return; }
         String browser = platform.browser();
         if (browser == null) { end(id, "unavailable", "NO_BROWSER"); return; }
+        // Auth Tab redirect verification needs the origin's asset links, so only production uses it.
+        boolean authTab = TrustedOrigin.isProduction(origin) && platform.authTabSupported(browser);
         String verifier = token(32), state = token(18), binding = token(32);
         String url = origin + START_PATH + "?challenge=" + sha256(verifier) + "&state=" + state
             + "&platform=android&bind=" + sha256(binding) + "&next=" + encode(next)
             + (message.optBoolean("stepUp") ? "&step_up=1" : "")
             + ("login".equals(message.optString("prompt")) ? "&prompt=login" : "");
-        Flow flow = new Flow(id, verifier, state, binding, origin, platform.now() + TIMEOUT_MS);
+        Flow flow = new Flow(id, verifier, state, binding, origin, platform.now() + TIMEOUT_MS, !authTab);
         platform.setBinding(origin, binding);
+        store.tabShown = false;
         store.current = flow;
         boolean launched;
-        try { launched = platform.launch(browser, platform.authTabSupported(browser), url, hostOf(origin), RETURN_PATH); }
+        try { launched = platform.launch(browser, authTab, url, hostOf(origin), RETURN_PATH); }
         catch (RuntimeException failed) { launched = false; }
         if (!launched) { finish(flow, "unavailable", "NO_BROWSER"); return; }
         platform.schedule(expire, TIMEOUT_MS);
@@ -97,44 +149,84 @@ final class SignInHandler implements BridgeHandler {
     /** The Auth Tab closed: with the return link, cancelled by the person, or because the link did not verify. */
     void onAuthTab(SignInPlatform.Ended how, String uri) {
         Flow flow = store.current;
-        if (flow == null) return;
+        if (flow == null || flow.customTab()) return;
         switch (how) {
             case CANCELLED -> finish(flow, "cancelled", null);
             case UNVERIFIED -> finish(flow, "failed", "LINK_UNVERIFIED");
             case FAILED -> finish(flow, "failed", null);
-            case RETURNED -> { if (!onReturn(uri)) finish(flow, "failed", null); }
+            // The browser verified this redirect and the tab is closed: nothing is left to wait for.
+            case RETURNED -> consume(flow, uri, true);
         }
     }
 
     /**
-     * The handoff link arrived (Auth Tab result or a verified App Link). False when nothing was waiting for it or it is
-     * not the return link: the caller ignores it. Otherwise the link is consumed, once.
+     * An App Link for the handoff arrived. True when it is the return link for the pending flow's origin, whether or
+     * not it is acted on, so the caller does not load it. A link that does not carry this flow's state, or is
+     * malformed, is ignored and the flow stays pending: only the state we generated consumes it.
      */
     boolean onReturn(String url) {
         Flow flow = store.current;
-        if (flow == null || url == null) return false;
-        String code = null, state = null;
+        if (flow == null || url == null || !isReturnFor(flow, url)) return false;
+        if (!flow.customTab()) { Log.w("PassBook", "native.signin_return_ignored code=AUTH_TAB_PENDING"); return true; }
+        consume(flow, url, false);
+        return true;
+    }
+
+    private static boolean isReturnFor(Flow flow, String url) {
         try {
-            URI uri = new URI(url);
-            if (!ReaderConfig.originOf(url).equals(flow.origin()) || !RETURN_PATH.equals(uri.getPath())
-                || uri.getRawQuery() == null) return false;
-            for (String pair : uri.getRawQuery().split("&")) {
-                if (pair.startsWith("code=")) code = pair.substring(5);
-                else if (pair.startsWith("state=")) state = pair.substring(6);
-            }
+            return ReaderConfig.originOf(url).equals(flow.origin()) && RETURN_PATH.equals(new URI(url).getPath());
         } catch (URISyntaxException bad) { return false; }
-        if (code == null || state == null || !CODE.matcher(code).matches() || !STATE.matcher(state).matches()) {
-            finish(flow, "failed", null);
-            return true;
+    }
+
+    /** {@code strict}: the tab is already closed, so a bad link ends the flow; otherwise it is dropped and the flow waits. */
+    private void consume(Flow flow, String url, boolean strict) {
+        String problem = null, code = null, state = null;
+        String query = url != null && isReturnFor(flow, url) ? rawQuery(url) : null;
+        if (query == null) problem = "RETURN_MISSING";
+        else {
+            for (String pair : query.split("&")) {
+                if (pair.startsWith("code=")) { if (code != null) problem = "DUPLICATE"; code = pair.substring(5); }
+                else if (pair.startsWith("state=")) { if (state != null) problem = "DUPLICATE"; state = pair.substring(6); }
+            }
+            if (problem == null && (code == null || state == null || !CODE.matcher(code).matches() || !STATE.matcher(state).matches())) {
+                problem = "MALFORMED";
+            }
+            if (problem == null && !MessageDigest.isEqual(state.getBytes(StandardCharsets.UTF_8), flow.state().getBytes(StandardCharsets.UTF_8))) {
+                problem = "STATE_MISMATCH";
+            }
         }
-        if (!MessageDigest.isEqual(state.getBytes(StandardCharsets.UTF_8), flow.state().getBytes(StandardCharsets.UTF_8))) {
-            finish(flow, "failed", "STATE_MISMATCH");
-            return true;
+        if (problem != null) {
+            Log.w("PassBook", "native.signin_return_ignored code=" + problem);
+            if (strict) finish(flow, "failed", "STATE_MISMATCH".equals(problem) ? problem : null);
+            return;
         }
         store.current = null;
         platform.cancel(expire);
-        platform.exchange(flow.origin(), "code=" + code + "&verifier=" + flow.verifier());
-        return true;
+        platform.cancel(tabGrace);
+        if (!platform.exchange(flow.origin(), "code=" + code + "&verifier=" + flow.verifier())) {
+            finish(flow, "failed", null);
+            return;
+        }
+        exchanged = flow.origin();
+        exchangeLoading = false;
+        platform.schedule(clearExchanged, CLEAR_AFTER_MS);
+    }
+
+    private static String rawQuery(String url) {
+        try { return new URI(url).getRawQuery(); } catch (URISyntaxException bad) { return null; }
+    }
+
+    private void clearExchanged() {
+        String origin = exchanged;
+        exchanged = null;
+        exchangeLoading = false;
+        platform.cancel(clearExchanged);
+        if (origin != null) platform.clearBinding(origin);
+    }
+
+    private void tabGrace() {
+        Flow flow = store.current;
+        if (flow != null && flow.customTab() && store.tabShown) finish(flow, "cancelled", null);
     }
 
     private void expire() {
@@ -145,6 +237,7 @@ final class SignInHandler implements BridgeHandler {
     private void finish(Flow flow, String outcome, String code) {
         if (store.current == flow) store.current = null;
         platform.cancel(expire);
+        platform.cancel(tabGrace);
         platform.clearBinding(flow.origin());
         end(flow.id(), outcome, code);
     }

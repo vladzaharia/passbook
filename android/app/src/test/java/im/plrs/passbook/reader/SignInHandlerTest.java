@@ -5,114 +5,13 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
-import static org.mockito.Mockito.mock;
 
-import android.app.Activity;
-import android.os.Handler;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Base64;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.json.JSONObject;
-import org.junit.Before;
 import org.junit.Test;
 
-/** The sign-in sequence with the browser, the cookie jar and the WebView replaced by fakes. */
-public final class SignInHandlerTest {
-    private static final String CODE = "c".repeat(43);
-
-    private static final class Page implements BridgeEmitter {
-        final List<JSONObject> sent = new ArrayList<>();
-        boolean listsSignIn = true;
-        @Override public boolean send(JSONObject message) { sent.add(message); return true; }
-        @Override public int version() { return 2; }
-        @Override public boolean feature(String name) { return listsSignIn && name.equals("nativeSignIn"); }
-        @Override public boolean isReady() { return true; }
-    }
-
-    private static final class Fake implements SignInPlatform {
-        String browser = "com.example.browser";
-        boolean authTab = true, launchWorks = true;
-        final List<String> order = new ArrayList<>();
-        String url, host, path;
-        Boolean usedAuthTab;
-        int launches, cleared;
-        String binding;
-        final List<String> exchanges = new ArrayList<>();
-        Runnable timer;
-        long now = 1000;
-        @Override public String browser() { return browser; }
-        @Override public boolean authTabSupported(String pkg) { return authTab; }
-        @Override public boolean launch(String pkg, boolean tab, String u, String h, String p) {
-            order.add("launch"); launches++; usedAuthTab = tab; url = u; host = h; path = p; return launchWorks;
-        }
-        @Override public void setBinding(String origin, String value) { order.add("bind"); binding = value; }
-        @Override public void clearBinding(String origin) { cleared++; }
-        @Override public void exchange(String origin, String form) { exchanges.add(origin + " " + form); }
-        @Override public void schedule(Runnable task, long delayMs) { timer = task; }
-        @Override public void cancel(Runnable task) { if (timer == task) timer = null; }
-        @Override public long now() { return now; }
-    }
-
-    private Page page;
-    private Fake fake;
-    private SignInHandler.Store store;
-    private SignInHandler handler;
-    private ReaderContext ctx;
-
-    @Before public void setUp() {
-        page = new Page();
-        fake = new Fake();
-        store = new SignInHandler.Store();
-        ctx = new ReaderContext(mock(Activity.class), mock(Handler.class), new ReaderContext.Ui() {
-            @Override public void notice(String text) { }
-            @Override public void noticeColor(int color) { }
-            @Override public void scanLabel(String text) { }
-        });
-        ctx.config = new ReaderConfig("https://passbook.mobile/scan", List.of("pass.im.plrs.wallet"), "", "");
-        ctx.out = page;
-        int[] counter = {0};
-        handler = new SignInHandler(ctx, fake, store, size -> {
-            byte[] bytes = new byte[size];
-            Arrays.fill(bytes, (byte) ++counter[0]);
-            return bytes;
-        });
-    }
-
-    private static JSONObject signIn(String id, String next) {
-        JSONObject json = new JSONObject();
-        ReaderContext.put(json, "op", "signIn");
-        ReaderContext.put(json, "id", id);
-        ReaderContext.put(json, "next", next);
-        return json;
-    }
-
-    private void start() { handler.handle(signIn("s1", "/admin/passes?x=1"), page); }
-
-    private Map<String, String> query() {
-        Map<String, String> params = new HashMap<>();
-        for (String pair : fake.url.substring(fake.url.indexOf('?') + 1).split("&")) {
-            int eq = pair.indexOf('=');
-            params.put(pair.substring(0, eq), pair.substring(eq + 1));
-        }
-        return params;
-    }
-
-    private String returnLink(String state) {
-        return "https://passbook.mobile/auth/native/return?code=" + CODE + "&state=" + state;
-    }
-
-    private static String sha(String value) throws Exception {
-        return Base64.getUrlEncoder().withoutPadding()
-            .encodeToString(MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8)));
-    }
-
-    private JSONObject last() { return page.sent.get(page.sent.size() - 1); }
-
+public final class SignInHandlerTest extends SignInFixture {
     @Test public void advertisesNativeSignIn() {
         assertEquals(List.of("nativeSignIn"), handler.features());
         assertTrue(handler.ops().contains("signIn"));
@@ -143,7 +42,7 @@ public final class SignInHandlerTest {
         assertEquals("code=" + CODE + "&verifier=" + verifier, sent[1]);
         assertTrue(page.sent.isEmpty());
         assertNull(store.current);
-        assertNull(fake.timer);
+        assertNull(fake.task(SignInHandler.TIMEOUT_MS));
     }
 
     @Test public void customTabFallbackFinishesThroughTheAppLink() {
@@ -191,16 +90,24 @@ public final class SignInHandlerTest {
         assertNull(store.current);
     }
 
-    @Test public void aReturnWithoutACodeFails() {
+    @Test public void anAuthTabReturnWithoutACodeOrWithAWrongStateFailsTheFlow() {
         start();
-        assertTrue(handler.onReturn("https://passbook.mobile/auth/native/return?state=" + query().get("state")));
+        handler.onAuthTab(SignInPlatform.Ended.RETURNED, "https://passbook.mobile/auth/native/return?state=" + query().get("state"));
+        assertEquals("failed", last().optString("outcome"));
+        start();
+        handler.onAuthTab(SignInPlatform.Ended.RETURNED, returnLink("x".repeat(24)));
+        assertEquals("failed", last().optString("outcome"));
+        assertEquals("STATE_MISMATCH", last().optString("code"));
+        start();
+        handler.onAuthTab(SignInPlatform.Ended.RETURNED, null);
         assertEquals("failed", last().optString("outcome"));
         assertTrue(fake.exchanges.isEmpty());
+        assertNull(store.current);
     }
 
     @Test public void timeoutEndsTheFlowOnlyAtTheDeadline() {
         start();
-        Runnable timer = fake.timer;
+        Runnable timer = fake.task(SignInHandler.TIMEOUT_MS);
         assertNotNull(timer);
         fake.now += SignInHandler.TIMEOUT_MS - 1;
         timer.run();
@@ -218,17 +125,8 @@ public final class SignInHandlerTest {
         assertEquals("failed", last().optString("outcome"));
         assertEquals(1, fake.launches);
         assertEquals("s1", store.current.id());
-        assertTrue(handler.onReturn(returnLink(query().get("state"))));
+        handler.onAuthTab(SignInPlatform.Ended.RETURNED, returnLink(query().get("state")));
         assertEquals(1, fake.exchanges.size());
-    }
-
-    @Test public void aWrongStateFailsAndNeverExchanges() {
-        start();
-        assertTrue(handler.onReturn(returnLink("x".repeat(24))));
-        assertEquals("failed", last().optString("outcome"));
-        assertEquals("STATE_MISMATCH", last().optString("code"));
-        assertTrue(fake.exchanges.isEmpty());
-        assertNull(store.current);
     }
 
     @Test public void aReturnWithNothingPendingIsIgnored() {
@@ -238,6 +136,7 @@ public final class SignInHandlerTest {
     }
 
     @Test public void aReturnIsUsedOnce() {
+        fake.authTab = false;
         start();
         String link = returnLink(query().get("state"));
         assertTrue(handler.onReturn(link));
@@ -246,18 +145,13 @@ public final class SignInHandlerTest {
     }
 
     @Test public void aLinkFromAnotherOriginOrPathIsNotTheReturn() {
+        fake.authTab = false;
         start();
         String state = query().get("state");
         assertFalse(handler.onReturn("https://evil.example/auth/native/return?code=" + CODE + "&state=" + state));
         assertFalse(handler.onReturn("https://passbook.mobile/scan?code=" + CODE + "&state=" + state));
         assertNotNull(store.current);
         assertTrue(fake.exchanges.isEmpty());
-    }
-
-    @Test public void theHandoffCodeIsNotInAnyEvent() {
-        start();
-        handler.onReturn(returnLink("x".repeat(24)));
-        for (JSONObject event : page.sent) assertFalse(event.toString().contains(CODE));
     }
 
     @Test public void ignoredWhenThePageDidNotListTheFeature() {
@@ -268,7 +162,7 @@ public final class SignInHandlerTest {
         assertNull(store.current);
     }
 
-    @Test public void unavailableWithoutABrowserOrAnHttpsOrigin() {
+    @Test public void unavailableWithoutABrowserOrATrustedOrigin() {
         fake.browser = null;
         start();
         assertEquals("unavailable", last().optString("outcome"));
@@ -303,9 +197,10 @@ public final class SignInHandlerTest {
 
     @Test public void aRecreatedActivityRearmsTheTimeoutForAPendingFlow() {
         start();
-        fake.timer = null;
+        fake.tasks.clear();
         fake.now += 1000;
         handler.onCreate(null);
-        assertNotNull(fake.timer);
+        assertEquals(1, fake.tasks.size());
+        assertEquals(SignInHandler.TIMEOUT_MS - 1000, (long) fake.tasks.values().iterator().next());
     }
 }

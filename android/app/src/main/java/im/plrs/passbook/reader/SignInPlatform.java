@@ -20,8 +20,8 @@ interface SignInPlatform {
     void setBinding(String origin, String value);
     /** Drops the binding cookie. */
     void clearBinding(String origin);
-    /** POSTs the exchange form in the WebView. */
-    void exchange(String origin, String form);
+    /** POSTs the exchange form in the WebView; false when there is no WebView to do it. */
+    boolean exchange(String origin, String form);
     void schedule(Runnable task, long delayMs);
     void cancel(Runnable task);
     /** Monotonic milliseconds. */

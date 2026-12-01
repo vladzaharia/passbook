@@ -94,6 +94,8 @@ final class BridgeRouter {
     void start() { each("onStart", BridgeHandler::onStart); }
     void reset() { each("onReset", BridgeHandler::onReset); }
     void resume() { each("onResume", BridgeHandler::onResume); }
+    void pageStarted() { each("onPageStarted", BridgeHandler::onPageStarted); }
+    void pageEnded() { each("onPageEnded", BridgeHandler::onPageEnded); }
     void pause() { each("onPause", BridgeHandler::onPause); }
     void stop() { each("onStop", BridgeHandler::onStop); }
     void saveInstanceState(Bundle state) { each("onSaveInstanceState", handler -> handler.onSaveInstanceState(state)); }

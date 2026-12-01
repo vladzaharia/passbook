@@ -15,6 +15,8 @@ import java.nio.charset.StandardCharsets;
 /** The system browser, the WebView's cookie jar and the clock behind {@link SignInHandler}. */
 final class AndroidSignIn implements SignInPlatform {
     static final String BINDING_COOKIE = "__Host-wallet_native";
+    /** Seconds; the flow itself may take up to ten minutes, so this is as short as the sign-in allows. */
+    static final int BINDING_MAX_AGE = 600;
     private final ReaderContext ctx;
     private ActivityResultLauncher<Intent> authTab;
 
@@ -54,11 +56,15 @@ final class AndroidSignIn implements SignInPlatform {
         } catch (ActivityNotFoundException none) { return false; }
     }
 
+    /** Not flushed: the jar writes it to disk on its own schedule at most, and Max-Age bounds how long it can live there. */
     @Override public void setBinding(String origin, String value) {
         CookieManager cookies = CookieManager.getInstance();
         cookies.setAcceptCookie(true);
-        cookies.setCookie(origin, BINDING_COOKIE + "=" + value + "; Secure; Path=/; HttpOnly; SameSite=Lax; Max-Age=600");
-        cookies.flush();
+        cookies.setCookie(origin, bindingCookie(value));
+    }
+
+    static String bindingCookie(String value) {
+        return BINDING_COOKIE + "=" + value + "; Secure; Path=/; HttpOnly; SameSite=Lax; Max-Age=" + BINDING_MAX_AGE;
     }
 
     @Override public void clearBinding(String origin) {
@@ -67,8 +73,10 @@ final class AndroidSignIn implements SignInPlatform {
         cookies.flush();
     }
 
-    @Override public void exchange(String origin, String form) {
-        if (ctx.web != null) ctx.web.view.postUrl(origin + "/auth/native/exchange", form.getBytes(StandardCharsets.UTF_8));
+    @Override public boolean exchange(String origin, String form) {
+        if (ctx.web == null) return false;
+        ctx.web.view.postUrl(origin + "/auth/native/exchange", form.getBytes(StandardCharsets.UTF_8));
+        return true;
     }
 
     @Override public void schedule(Runnable task, long delayMs) { ctx.handler.postDelayed(task, delayMs); }
