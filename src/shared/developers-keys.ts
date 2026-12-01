@@ -121,6 +121,7 @@ export const MINTABLE_SCOPE_CAPABILITY: Record<
   'connections:write': 'integrations:manage',
   'webhooks:manage': 'integrations:manage',
   'brand:manage': 'org:manage',
+  'identities:write': 'org:manage',
   'org:read': 'org:read',
   'org:write': 'org:manage',
   'wallet:write': 'integrations:manage',

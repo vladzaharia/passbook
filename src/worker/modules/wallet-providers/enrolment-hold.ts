@@ -77,7 +77,7 @@ async function heldRow(
   scope: HoldScope,
   wantHeld: boolean,
 ): Promise<EnrolmentRow> {
-  const row = await findEnrolment(ctx.env.DB, scope.orgId, scope.mode, scope.provider);
+  const row = await findEnrolment(ctx.env.DB, scope.orgId, scope.mode, scope.provider, null);
   if (!row) throw new NotFoundError();
   if (row.revoked_at !== null || (row.platform_hold_at !== null) !== wantHeld) throw changed();
   return row;
@@ -151,7 +151,7 @@ export async function runEnrolmentHold(
   ctx: ServiceContext,
   job: HoldScope & { reason: string; userId: string },
 ): Promise<void> {
-  const row = await findEnrolment(ctx.env.DB, job.orgId, job.mode, job.provider);
+  const row = await findEnrolment(ctx.env.DB, job.orgId, job.mode, job.provider, null);
   if (!row || row.revoked_at !== null || row.platform_hold_at !== null) return;
   const g = jobGrant(ctx, {
     purpose: 'org_mode.job.wallet.enrolment_hold',

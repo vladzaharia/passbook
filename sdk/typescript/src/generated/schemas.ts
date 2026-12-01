@@ -30,7 +30,7 @@ export type ApiKeyCurrent = {
   orgId: string | null;
   name: string;
   prefix: string;
-  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage">;
+  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
   mode?: "live" | "test";
   createdAt: number;
   lastUsedAt: number | null;
@@ -46,7 +46,7 @@ export type ApiKeyDetail = {
   name: string;
   prefix: string;
   secretPrefix?: string;
-  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage">;
+  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
   mode?: "live" | "test";
   createdBy: string | null;
   createdByName?: string | null;
@@ -82,7 +82,7 @@ export type ApiKeyMinted = {
   name: string;
   prefix: string;
   secretPrefix?: string;
-  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage">;
+  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
   mode?: "live" | "test";
   createdBy: string | null;
   createdByName?: string | null;
@@ -114,7 +114,7 @@ export type ApiKeyRotation = {
     name: string;
     prefix: string;
     secretPrefix?: string;
-    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage">;
+    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
     mode?: "live" | "test";
     createdBy: string | null;
     createdByName?: string | null;
@@ -139,7 +139,7 @@ export type ApiKeyRotation = {
     name: string;
     prefix: string;
     secretPrefix?: string;
-    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage">;
+    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
     mode?: "live" | "test";
     createdBy: string | null;
     createdByName?: string | null;
@@ -164,7 +164,7 @@ export type ApiKeyRotation = {
     name: string;
     prefix: string;
     secretPrefix?: string;
-    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage">;
+    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
     mode?: "live" | "test";
     createdBy: string | null;
     createdByName?: string | null;
@@ -189,7 +189,7 @@ export type ApiKeysCreateParams = {
   orgId: string | null;
   name: string;
   kind?: "service" | "personal" | "platform";
-  scopes?: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "templates:write" | "templates:review" | "templates:publish" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "brand:manage" | "org:read" | "org:write" | "wallet:write" | "scanning:write" | "scan-setup:read" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "api-keys:write" | "audit:read" | "logs:read" | "members:read" | "members:write" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:users" | "platform:orgs" | "platform:groups" | "platform:claims" | "platform:identities" | "platform:status" | "platform:audit" | "platform:settings" | "platform:wallet" | "platform:catalog" | "platform:billing" | "platform:billing.money">;
+  scopes?: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "templates:write" | "templates:review" | "templates:publish" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "brand:manage" | "identities:write" | "org:read" | "org:write" | "wallet:write" | "scanning:write" | "scan-setup:read" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "api-keys:write" | "audit:read" | "logs:read" | "members:read" | "members:write" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:users" | "platform:orgs" | "platform:groups" | "platform:claims" | "platform:identities" | "platform:status" | "platform:audit" | "platform:settings" | "platform:wallet" | "platform:catalog" | "platform:billing" | "platform:billing.money">;
   roles?: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
   ipAllow?: Array<string>;
   templateIds?: Array<string>;
@@ -207,7 +207,7 @@ export type ApiKeysListResponse = {
     name: string;
     prefix: string;
     secretPrefix?: string;
-    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage">;
+    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
     mode?: "live" | "test";
     createdBy: string | null;
     createdByName?: string | null;
@@ -888,6 +888,220 @@ export type BrandUpdateParams = {
 export type BrandWebLogoUploadParams = {
   png: string;
   configRevision?: number;
+};
+
+export type BrandsArchiveResponse = {
+  id: string | null;
+  default: boolean;
+  name: string;
+  branding: OrgBranding;
+  logoUrl: string | null;
+  iconUrl: string | null;
+  status: "active" | "retiring" | "archived";
+  apple: {
+    identityId: string;
+    passTypeIdentifier: string;
+    status: string;
+  } | null;
+  google: {
+    issuerId: string;
+    status: string;
+  } | null;
+  templates: number;
+  passes: number;
+  createdAt: number | null;
+  updatedAt: number | null;
+  revision: number;
+};
+
+export type BrandsCreateParams = {
+  name: string;
+  branding?: {
+    accent?: string;
+    supportEmail?: string;
+    supportUrl?: string;
+    passColors?: {
+      background: string;
+      foreground: string;
+      label: string;
+    };
+    logoHasName?: boolean;
+  };
+};
+
+export type BrandsCreateResponse = {
+  id: string | null;
+  default: boolean;
+  name: string;
+  branding: OrgBranding;
+  logoUrl: string | null;
+  iconUrl: string | null;
+  status: "active" | "retiring" | "archived";
+  apple: {
+    identityId: string;
+    passTypeIdentifier: string;
+    status: string;
+  } | null;
+  google: {
+    issuerId: string;
+    status: string;
+  } | null;
+  templates: number;
+  passes: number;
+  createdAt: number | null;
+  updatedAt: number | null;
+  revision: number;
+};
+
+export type BrandsImagesDeleteResponse = {
+  id: string | null;
+  default: boolean;
+  name: string;
+  branding: OrgBranding;
+  logoUrl: string | null;
+  iconUrl: string | null;
+  status: "active" | "retiring" | "archived";
+  apple: {
+    identityId: string;
+    passTypeIdentifier: string;
+    status: string;
+  } | null;
+  google: {
+    issuerId: string;
+    status: string;
+  } | null;
+  templates: number;
+  passes: number;
+  createdAt: number | null;
+  updatedAt: number | null;
+  revision: number;
+};
+
+export type BrandsImagesUploadParams = {
+  x3: string;
+  x2?: string;
+  configRevision?: number;
+};
+
+export type BrandsImagesUploadResponse = {
+  id: string | null;
+  default: boolean;
+  name: string;
+  branding: OrgBranding;
+  logoUrl: string | null;
+  iconUrl: string | null;
+  status: "active" | "retiring" | "archived";
+  apple: {
+    identityId: string;
+    passTypeIdentifier: string;
+    status: string;
+  } | null;
+  google: {
+    issuerId: string;
+    status: string;
+  } | null;
+  templates: number;
+  passes: number;
+  createdAt: number | null;
+  updatedAt: number | null;
+  revision: number;
+};
+
+export type BrandsListResponse = {
+  items: Array<{
+    id: string | null;
+    default: boolean;
+    name: string;
+    branding: OrgBranding;
+    logoUrl: string | null;
+    iconUrl: string | null;
+    status: "active" | "retiring" | "archived";
+    apple: {
+      identityId: string;
+      passTypeIdentifier: string;
+      status: string;
+    } | null;
+    google: {
+      issuerId: string;
+      status: string;
+    } | null;
+    templates: number;
+    passes: number;
+    createdAt: number | null;
+    updatedAt: number | null;
+    revision: number;
+  }>;
+  nextCursor: string | null;
+  slots: {
+    limit: number | null;
+    apple: number;
+    google: number;
+    brands: number;
+  };
+};
+
+export type BrandsRetrieveResponse = {
+  id: string | null;
+  default: boolean;
+  name: string;
+  branding: OrgBranding;
+  logoUrl: string | null;
+  iconUrl: string | null;
+  status: "active" | "retiring" | "archived";
+  apple: {
+    identityId: string;
+    passTypeIdentifier: string;
+    status: string;
+  } | null;
+  google: {
+    issuerId: string;
+    status: string;
+  } | null;
+  templates: number;
+  passes: number;
+  createdAt: number | null;
+  updatedAt: number | null;
+  revision: number;
+};
+
+export type BrandsUpdateParams = {
+  name?: string;
+  branding?: {
+    accent?: string;
+    supportEmail?: string;
+    supportUrl?: string;
+    passColors?: {
+      background: string;
+      foreground: string;
+      label: string;
+    };
+    logoHasName?: boolean;
+  };
+  expectedRevision: number;
+};
+
+export type BrandsUpdateResponse = {
+  id: string | null;
+  default: boolean;
+  name: string;
+  branding: OrgBranding;
+  logoUrl: string | null;
+  iconUrl: string | null;
+  status: "active" | "retiring" | "archived";
+  apple: {
+    identityId: string;
+    passTypeIdentifier: string;
+    status: string;
+  } | null;
+  google: {
+    issuerId: string;
+    status: string;
+  } | null;
+  templates: number;
+  passes: number;
+  createdAt: number | null;
+  updatedAt: number | null;
+  revision: number;
 };
 
 export type Broadcast = {
@@ -3575,8 +3789,9 @@ export type IdentitiesCertificatesRevokeResponse = {
   id: string;
   orgId: string | null;
   kind: "provision" | "rotate" | "revoke";
-  targetType: "identity" | "org" | "wallet_credential";
+  targetType: "identity" | "org" | "wallet_credential" | "brand";
   targetId: string;
+  brandId?: string | null;
   state: "queued" | "running" | "waiting" | "succeeded" | "failed" | "cancelled";
   step: string | null;
   attempt: number;
@@ -3653,6 +3868,7 @@ export type IdentitiesCreateResponse = {
   issuing?: boolean;
   nextRotationAt?: number | null;
   handle?: string | null;
+  brandId?: string | null;
 };
 
 export type IdentitiesDeleteResponse = {
@@ -3708,6 +3924,7 @@ export type IdentitiesListResponse = {
     issuing?: boolean;
     nextRotationAt?: number | null;
     handle?: string | null;
+    brandId?: string | null;
   }>;
   nextCursor: string | null;
 } | {
@@ -3775,6 +3992,7 @@ export type IdentitiesPushKeyDeleteResponse = {
   issuing?: boolean;
   nextRotationAt?: number | null;
   handle?: string | null;
+  brandId?: string | null;
 };
 
 export type IdentitiesPushKeyUploadParams = {
@@ -3830,14 +4048,16 @@ export type IdentitiesPushKeyUploadResponse = {
   issuing?: boolean;
   nextRotationAt?: number | null;
   handle?: string | null;
+  brandId?: string | null;
 };
 
 export type IdentitiesRenewResponse = {
   id: string;
   orgId: string | null;
   kind: "provision" | "rotate" | "revoke";
-  targetType: "identity" | "org" | "wallet_credential";
+  targetType: "identity" | "org" | "wallet_credential" | "brand";
   targetId: string;
+  brandId?: string | null;
   state: "queued" | "running" | "waiting" | "succeeded" | "failed" | "cancelled";
   step: string | null;
   attempt: number;
@@ -3846,6 +4066,61 @@ export type IdentitiesRenewResponse = {
   createdAt: number;
   updatedAt: number;
   finishedAt: number | null;
+};
+
+export type IdentitiesRetireParams = {
+  confirm: string;
+};
+
+export type IdentitiesRetireResponse = {
+  id: string;
+  orgId: string | null;
+  label: string;
+  passTypeIdentifier: string;
+  teamIdentifier: string;
+  source: "env" | "db";
+  certSha256: string | null;
+  certSubject: string | null;
+  certSerial: string | null;
+  notBefore: number | null;
+  notAfter: number | null;
+  daysRemaining: number | null;
+  apnsBinding: string | null;
+  apnsAvailable: boolean;
+  pushMethod?: "certificate" | "key" | "none";
+  pushKey?: {
+    keyId: string;
+    createdAt: number;
+    rotatedAt: number | null;
+    identityCount: number;
+    dependentCount: number;
+  } | null;
+  apnsHealth: "unknown" | "healthy" | "failing";
+  apnsCheckedAt?: number | null;
+  apnsReason?: string | null;
+  passCount?: number;
+  nfcEnabled: boolean;
+  nfcKeys?: Array<{
+    id: string;
+    identityId: string;
+    orgId: string;
+    keyId: string;
+    state: "active" | "retiring" | "retired";
+    createdAt: number;
+    activatedAt: number;
+    retiredAt: number | null;
+    passCount: number;
+    passesLeft: number | null;
+  }>;
+  isDefault: boolean;
+  createdAt: number;
+  kind?: "platform" | "managed" | "own";
+  status?: "provisioning" | "active" | "renewing" | "expiring" | "expired" | "retired" | "failed";
+  rotation?: "auto" | "csr" | "manual";
+  issuing?: boolean;
+  nextRotationAt?: number | null;
+  handle?: string | null;
+  brandId?: string | null;
 };
 
 export type IdentitiesRetrieveResponse = {
@@ -3896,6 +4171,7 @@ export type IdentitiesRetrieveResponse = {
   issuing?: boolean;
   nextRotationAt?: number | null;
   handle?: string | null;
+  brandId?: string | null;
 };
 
 export type IdentitiesRotateParams = {
@@ -3953,6 +4229,7 @@ export type IdentitiesRotateResponse = {
   issuing?: boolean;
   nextRotationAt?: number | null;
   handle?: string | null;
+  brandId?: string | null;
 };
 
 export type IdentitiesUpdateParams = {
@@ -4012,14 +4289,16 @@ export type IdentitiesUpdateResponse = {
   issuing?: boolean;
   nextRotationAt?: number | null;
   handle?: string | null;
+  brandId?: string | null;
 };
 
 export type IdentityRunsCancelResponse = {
   id: string;
   orgId: string | null;
   kind: "provision" | "rotate" | "revoke";
-  targetType: "identity" | "org" | "wallet_credential";
+  targetType: "identity" | "org" | "wallet_credential" | "brand";
   targetId: string;
+  brandId?: string | null;
   state: "queued" | "running" | "waiting" | "succeeded" | "failed" | "cancelled";
   step: string | null;
   attempt: number;
@@ -4035,8 +4314,9 @@ export type IdentityRunsListResponse = {
     id: string;
     orgId: string | null;
     kind: "provision" | "rotate" | "revoke";
-    targetType: "identity" | "org" | "wallet_credential";
+    targetType: "identity" | "org" | "wallet_credential" | "brand";
     targetId: string;
+    brandId?: string | null;
     state: "queued" | "running" | "waiting" | "succeeded" | "failed" | "cancelled";
     step: string | null;
     attempt: number;
@@ -4053,8 +4333,9 @@ export type IdentityRunsRetrieveResponse = {
   id: string;
   orgId: string | null;
   kind: "provision" | "rotate" | "revoke";
-  targetType: "identity" | "org" | "wallet_credential";
+  targetType: "identity" | "org" | "wallet_credential" | "brand";
   targetId: string;
+  brandId?: string | null;
   state: "queued" | "running" | "waiting" | "succeeded" | "failed" | "cancelled";
   step: string | null;
   attempt: number;
@@ -4069,8 +4350,9 @@ export type IdentityRunsRetryResponse = {
   id: string;
   orgId: string | null;
   kind: "provision" | "rotate" | "revoke";
-  targetType: "identity" | "org" | "wallet_credential";
+  targetType: "identity" | "org" | "wallet_credential" | "brand";
   targetId: string;
+  brandId?: string | null;
   state: "queued" | "running" | "waiting" | "succeeded" | "failed" | "cancelled";
   step: string | null;
   attempt: number;
@@ -4083,14 +4365,16 @@ export type IdentityRunsRetryResponse = {
 
 export type IdentityRunsStartManagedParams = {
   handle?: string;
+  brandId?: string;
 };
 
 export type IdentityRunsStartManagedResponse = {
   id: string;
   orgId: string | null;
   kind: "provision" | "rotate" | "revoke";
-  targetType: "identity" | "org" | "wallet_credential";
+  targetType: "identity" | "org" | "wallet_credential" | "brand";
   targetId: string;
+  brandId?: string | null;
   state: "queued" | "running" | "waiting" | "succeeded" | "failed" | "cancelled";
   step: string | null;
   attempt: number;
@@ -7760,7 +8044,7 @@ export type PassSetup = {
   brand: {
     name: {
       value: string | null;
-      source: "passbook" | "plan" | "org" | "template" | "pass";
+      source: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
     };
     logo: {
       value: {
@@ -7768,7 +8052,7 @@ export type PassSetup = {
         w: number;
         h: number;
       } | null;
-      source: "passbook" | "plan" | "org" | "template" | "pass";
+      source: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       templatesOwn: number;
     };
     icon: {
@@ -7777,7 +8061,7 @@ export type PassSetup = {
         w: number;
         h: number;
       } | null;
-      source: "passbook" | "plan" | "org" | "template" | "pass";
+      source: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       templatesOwn: number;
     };
     webLogo: {
@@ -7786,7 +8070,7 @@ export type PassSetup = {
         w: number;
         h: number;
       } | null;
-      source: "passbook" | "plan" | "org" | "template" | "pass";
+      source: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       sameAsLogo: boolean;
     };
     passColors: {
@@ -7795,16 +8079,16 @@ export type PassSetup = {
         foreground: string;
         label: string;
       } | null;
-      source: "passbook" | "plan" | "org" | "template" | "pass";
+      source: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       templatesOwn: number;
     };
     logoHasName: {
       value: boolean | null;
-      source: "passbook" | "plan" | "org" | "template" | "pass";
+      source: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
     };
     accent: {
       value: string | null;
-      source: "passbook" | "plan" | "org" | "template" | "pass";
+      source: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
     };
     mark: {
       chosen: "full" | "small" | "none";
@@ -7814,17 +8098,17 @@ export type PassSetup = {
     support: {
       email: {
         value: string | null;
-        source: "passbook" | "plan" | "org" | "template" | "pass";
+        source: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       };
       url: {
         value: string | null;
-        source: "passbook" | "plan" | "org" | "template" | "pass";
+        source: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       };
     };
     email: {
       fromName: {
         value: string | null;
-        source: "passbook" | "plan" | "org" | "template" | "pass";
+        source: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       };
       buddy: boolean;
     };
@@ -7834,7 +8118,7 @@ export type PassSetup = {
       on: boolean;
       allowed: boolean;
       levels: Array<{
-        level: "passbook" | "plan" | "org" | "template" | "pass";
+        level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
         state: "ok" | "partial" | "off" | "needs" | "locked";
         reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
         canChange: boolean;
@@ -7873,7 +8157,7 @@ export type PassSetup = {
       on: boolean;
       allowed: boolean;
       levels: Array<{
-        level: "passbook" | "plan" | "org" | "template" | "pass";
+        level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
         state: "ok" | "partial" | "off" | "needs" | "locked";
         reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
         canChange: boolean;
@@ -7912,7 +8196,7 @@ export type PassSetup = {
       on: boolean;
       allowed: boolean;
       levels: Array<{
-        level: "passbook" | "plan" | "org" | "template" | "pass";
+        level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
         state: "ok" | "partial" | "off" | "needs" | "locked";
         reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
         canChange: boolean;
@@ -7951,7 +8235,7 @@ export type PassSetup = {
       on: boolean;
       allowed: boolean;
       levels: Array<{
-        level: "passbook" | "plan" | "org" | "template" | "pass";
+        level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
         state: "ok" | "partial" | "off" | "needs" | "locked";
         reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
         canChange: boolean;
@@ -7990,7 +8274,7 @@ export type PassSetup = {
       on: boolean;
       allowed: boolean;
       levels: Array<{
-        level: "passbook" | "plan" | "org" | "template" | "pass";
+        level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
         state: "ok" | "partial" | "off" | "needs" | "locked";
         reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
         canChange: boolean;
@@ -8029,7 +8313,7 @@ export type PassSetup = {
       on: boolean;
       allowed: boolean;
       levels: Array<{
-        level: "passbook" | "plan" | "org" | "template" | "pass";
+        level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
         state: "ok" | "partial" | "off" | "needs" | "locked";
         reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
         canChange: boolean;
@@ -8070,6 +8354,8 @@ export type PassSetup = {
       id: string;
       provider: "apple";
       orgId: string | null;
+      brandId?: string | null;
+      brandName?: string | null;
       label: string;
       identifier: string;
       kind: "platform" | "managed" | "own";
@@ -8089,8 +8375,9 @@ export type PassSetup = {
       id: string;
       orgId: string | null;
       kind: "provision" | "rotate" | "revoke";
-      targetType: "identity" | "org" | "wallet_credential";
+      targetType: "identity" | "org" | "wallet_credential" | "brand";
       targetId: string;
+      brandId?: string | null;
       state: "queued" | "running" | "waiting" | "succeeded" | "failed" | "cancelled";
       step: string | null;
       attempt: number;
@@ -8536,37 +8823,37 @@ export type PassesChannelsRetrieveResponse = {
   };
   levels: {
     mobile?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     apple?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     google?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     samsung?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     paper?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     nfc?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
@@ -8661,37 +8948,37 @@ export type PassesChannelsUpdateResponse = {
   };
   levels: {
     mobile?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     apple?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     google?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     samsung?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     paper?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     nfc?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
@@ -9127,8 +9414,9 @@ export type PlatformAppleIdentitiesCreateResponse = {
   id: string;
   orgId: string | null;
   kind: "provision" | "rotate" | "revoke";
-  targetType: "identity" | "org" | "wallet_credential";
+  targetType: "identity" | "org" | "wallet_credential" | "brand";
   targetId: string;
+  brandId?: string | null;
   state: "queued" | "running" | "waiting" | "succeeded" | "failed" | "cancelled";
   step: string | null;
   attempt: number;
@@ -9188,6 +9476,7 @@ export type PlatformAppleIdentitiesListResponse = {
     issuing?: boolean;
     nextRotationAt?: number | null;
     handle?: string | null;
+    brandId?: string | null;
     slot: "root" | "devtest" | null;
     purpose: "passes" | "device_test";
     managed: "connector" | "deployment";
@@ -9248,6 +9537,9 @@ export type PlatformAppleIdentityMovesStartParams = {
   orgId: string;
   fromIdentityId: string;
   toIdentityId?: string | null;
+  brandId?: string | null;
+  templateId?: string;
+  toBrandId?: string | null;
 };
 
 export type PlatformAppleIdentityMovesStartResponse = {
@@ -11503,6 +11795,7 @@ export type PlatformUsersUpdateResponse = {
 
 export type PlatformWalletAccountsGoogleManagedCompleteParams = {
   issuerId: string;
+  brandId?: string;
 };
 
 export type PlatformWalletAccountsGoogleManagedCompleteResponse = {
@@ -11517,6 +11810,7 @@ export type PlatformWalletAccountsGoogleManagedCompleteResponse = {
 
 export type PlatformWalletAccountsGoogleManagedCreateParams = {
   mode: "live";
+  brandId?: string;
 };
 
 export type PlatformWalletAccountsGoogleManagedCreateResponse = {
@@ -12085,7 +12379,7 @@ export type ReleaseResponse = {
     };
   };
   diff: Array<{
-    group: "colors" | "front" | "back" | "images" | "barcode" | "links" | "strings" | "other";
+    group: "brand" | "colors" | "front" | "back" | "images" | "barcode" | "links" | "strings" | "other";
     rows: Array<{
       label: string;
       kind: "added" | "removed" | "changed";
@@ -15898,6 +16192,7 @@ export type TemplateDetail = {
   icon?: string | null;
   group?: string | null;
   aliases?: Array<string>;
+  brandId?: string | null;
   fromBlueprint?: {
     id: string;
     name: string;
@@ -16055,7 +16350,7 @@ export type TemplateRollout = {
   running: boolean;
   stalled: boolean;
   changes: Array<{
-    group: "colors" | "front" | "back" | "images" | "barcode" | "links" | "strings" | "other";
+    group: "brand" | "colors" | "front" | "back" | "images" | "barcode" | "links" | "strings" | "other";
     rows: Array<{
       label: string;
       kind: "added" | "removed" | "changed";
@@ -16113,6 +16408,7 @@ export type TemplateSummary = {
   icon?: string | null;
   group?: string | null;
   aliases?: Array<string>;
+  brandId?: string | null;
   fromBlueprint?: {
     id: string;
     name: string;
@@ -16162,6 +16458,20 @@ export type TemplatesApplyOpsResponse = {
   template: (TemplateDetail) & (Record<string, unknown> | null);
 };
 
+export type TemplatesBrandPreviewResponse = {
+  livePassesStay: number;
+  stayBrandId: string | null;
+  livePasses: number;
+};
+
+export type TemplatesBrandSetParams = {
+  brandId: string | null;
+};
+
+export type TemplatesBrandSetResponse = {
+  template: TemplateDetail;
+};
+
 export type TemplatesCandidatesApproveParams = {
   orgId: string;
   mode: "live" | "test";
@@ -16203,6 +16513,7 @@ export type TemplatesCandidatesCreateResponse = {
   audiencePolicyRevision: number;
   authorId: string;
   versionAuthorId: string | null;
+  brandId?: string | null;
   authorName?: string | null;
   versionAuthorName?: string | null;
   createdAt: number;
@@ -16240,6 +16551,7 @@ export type TemplatesCandidatesListResponse = {
     audiencePolicyRevision: number;
     authorId: string;
     versionAuthorId: string | null;
+    brandId?: string | null;
     authorName?: string | null;
     versionAuthorName?: string | null;
     createdAt: number;
@@ -16316,6 +16628,7 @@ export type TemplatesCandidatesPromoteResponse = {
   audiencePolicyRevision: number;
   authorId: string;
   versionAuthorId: string | null;
+  brandId?: string | null;
   authorName?: string | null;
   versionAuthorName?: string | null;
   createdAt: number;
@@ -16429,37 +16742,37 @@ export type TemplatesChannelsRetrieveResponse = {
   };
   levels: {
     mobile?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     apple?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     google?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     samsung?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     paper?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     nfc?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
@@ -16556,37 +16869,37 @@ export type TemplatesChannelsUpdateResponse = {
   };
   levels: {
     mobile?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     apple?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     google?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     samsung?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     paper?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     nfc?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
@@ -16735,6 +17048,7 @@ export type TemplatesReleasesCreateResponse = {
   createdAt: number;
   candidateId: string | null;
   approvalId: string | null;
+  brandId?: string | null;
   sourceReleaseId?: string;
   sourceReleaseGeneration?: number;
   sourceReleaseHash?: string;
@@ -16762,6 +17076,7 @@ export type TemplatesReleasesListResponse = {
     createdAt: number;
     candidateId: string | null;
     approvalId: string | null;
+    brandId?: string | null;
     sourceReleaseId?: string;
     sourceReleaseGeneration?: number;
     sourceReleaseHash?: string;
@@ -16787,6 +17102,7 @@ export type TemplatesReleasesListResponse = {
     createdAt: number;
     candidateId: string | null;
     approvalId: string | null;
+    brandId?: string | null;
     sourceReleaseId?: string;
     sourceReleaseGeneration?: number;
     sourceReleaseHash?: string;
@@ -16888,6 +17204,7 @@ export type TemplatesReleasesRollbackResponse = {
   createdAt: number;
   candidateId: string | null;
   approvalId: string | null;
+  brandId?: string | null;
   sourceReleaseId?: string;
   sourceReleaseGeneration?: number;
   sourceReleaseHash?: string;
@@ -17244,8 +17561,15 @@ export type UsageRetrieveResponse = {
   }>;
 };
 
+export type WalletAccountsGoogleIssuersRetireResponse = {
+  credentialId: string;
+  brandId: string | null;
+  retiredAt: number;
+};
+
 export type WalletAccountsGoogleManagedCreateParams = {
   mode: "live";
+  brandId?: string;
 };
 
 export type WalletAccountsGoogleManagedCreateResponse = {
@@ -17587,6 +17911,8 @@ export type WalletIdentitiesListResponse = {
     id: string;
     provider: "apple";
     orgId: string | null;
+    brandId?: string | null;
+    brandName?: string | null;
     label: string;
     identifier: string;
     kind: "platform" | "managed" | "own";

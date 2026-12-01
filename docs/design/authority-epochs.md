@@ -545,7 +545,7 @@ Read by `tools/authority-scope.ts`: a file with a fence pattern must be listed h
 - `passes/{http,repo-authority}.ts`
 - `broadcasts/repo.ts`
 - `holders/{repo,repo-blocks}.ts`
-- `identities/repo-runs.ts`
+- `identities/{repo-runs,repo-handles}.ts`
 - `audit/repo.ts` (the tenant read repeats the captured authority)
 
 **WP-AI:** `assistant/{repo-runs,repo-turns,tools/repo-draft,loop/repo-loop}.ts` (the run ledger grants nothing; `SET updated_at = ?` stamps only, and the reservation reads `changes()` for its own insert)
@@ -553,6 +553,8 @@ Read by `tools/authority-scope.ts`: a file with a fence pattern must be listed h
 **WP-OP:** `operations/{repo,repo-write}.ts` (progress rows grant nothing; `SET updated_at = ?` stamps only)
 
 **WP-IM:** `passes/{repo-identity-move,repo-identity-move-candidates,repo-identity-move-state,repo-identity-move-timers,repo-pass-replaced}.ts` (identity-move rows grant nothing; `SET updated_at = ?` stamps only)
+
+**WP-BR:** `brands/repo.ts` (brand rows grant nothing; `SET updated_at = ?` stamps only)
 
 **WP-T:** `templates/{repo-authority,repo-eligible,repo-imports,repo-release-write,repo-releases,repo-source,repo-stale,repo-sync-release,repo-sync,repo-upload}.ts`
 

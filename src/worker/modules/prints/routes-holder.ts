@@ -49,7 +49,7 @@ holderPrintRoutes.get('/:token/print', async (c) => {
   const token = c.req.param('token') ?? '';
   try {
     const pass = await passForToken(ctx, token);
-    const brand = await orgBrandOf(ctx, pass.orgId);
+    const brand = await orgBrandOf(ctx, pass.orgId, pass.brandId);
     const model = await printPageModel(ctx, pass, 'holder', brand, true);
     const html = renderPrintPage({
       model,

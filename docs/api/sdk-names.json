@@ -251,6 +251,38 @@
     "resource": "brand.webLogo",
     "method": "upload"
   },
+  "brands.deleteOrgsByOrgIdBrandsByBrandId": {
+    "resource": "brands",
+    "method": "archive"
+  },
+  "brands.deleteOrgsByOrgIdBrandsByBrandIdBrandingBySlot": {
+    "resource": "brands.images",
+    "method": "delete"
+  },
+  "brands.getOrgsByOrgIdBrands": {
+    "resource": "brands",
+    "method": "list"
+  },
+  "brands.getOrgsByOrgIdBrandsByBrandId": {
+    "resource": "brands",
+    "method": "retrieve"
+  },
+  "brands.getOrgsByOrgIdBrandsByBrandIdBrandingBySlotByScale": {
+    "resource": "brands.images",
+    "method": "retrieve"
+  },
+  "brands.patchOrgsByOrgIdBrandsByBrandId": {
+    "resource": "brands",
+    "method": "update"
+  },
+  "brands.putOrgsByOrgIdBrandsByBrandIdBrandingBySlot": {
+    "resource": "brands.images",
+    "method": "upload"
+  },
+  "brands.postOrgsByOrgIdBrands": {
+    "resource": "brands",
+    "method": "create"
+  },
   "broadcasts.getBroadcasts": {
     "resource": "broadcasts",
     "method": "list"
@@ -844,6 +876,10 @@
   "identities.postIdentitiesByIdRenew": {
     "resource": "identities",
     "method": "renew"
+  },
+  "identities.postIdentitiesByIdRetire": {
+    "resource": "identities",
+    "method": "retire"
   },
   "identities.postIdentitiesByIdRevokeCertificate": {
     "resource": "identities.certificates",
@@ -1887,6 +1923,12 @@
     "sdk": false,
     "reason": "Public page or capability link; the token in the URL is the credential."
   },
+  "public.getBrandByOrgIdByBrandIdByFile": {
+    "resource": "public.brand",
+    "method": "downloadBrandLogo",
+    "sdk": false,
+    "reason": "Public page or capability link; the token in the URL is the credential."
+  },
   "public.getDevicePassByCode": {
     "resource": "public.devicePasses",
     "method": "download",
@@ -2801,6 +2843,10 @@
     "resource": "templates",
     "method": "retrieve"
   },
+  "templates.getTemplatesByIdBrandPreview": {
+    "resource": "templates.brand",
+    "method": "preview"
+  },
   "templates.getTemplatesByIdCandidates": {
     "resource": "templates.candidates",
     "method": "list"
@@ -2953,6 +2999,10 @@
     "resource": "templateImports",
     "method": "create"
   },
+  "templates.putTemplatesByIdBrand": {
+    "resource": "templates.brand",
+    "method": "set"
+  },
   "templates.putTemplatesByIdChannels": {
     "resource": "templates.channels",
     "method": "update"
@@ -3028,6 +3078,10 @@
   "wallet-credentials.getOrgsByOrgIdWalletCredentialsByIdChecksByCheckId": {
     "resource": "walletCredentials.checks",
     "method": "retrieve"
+  },
+  "wallet-credentials.postOrgsByOrgIdWalletAccountsGoogleByCredentialIdRetire": {
+    "resource": "walletAccounts.googleIssuers",
+    "method": "retire"
   },
   "wallet-credentials.postOrgsByOrgIdWalletAccountsGoogleManaged": {
     "resource": "walletAccounts.googleManaged",

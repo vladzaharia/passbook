@@ -31,14 +31,15 @@ export function findEnrolment(
   orgId: string,
   mode: Mode,
   provider: Provider,
+  brandId: string | null = null,
 ): Promise<EnrolmentRow | null> {
   return first<EnrolmentRow>(
     db,
     `SELECT id, org_id, mode, provider, credential_id, credential_source_id, identity_hash, enabled_at,
       enrolment_revision, platform_hold_at, platform_hold_reason, revoked_at,
       hmac_ciphertext IS NOT NULL AS has_hmac
-     FROM wallet_provider_accounts WHERE org_id = ? AND mode = ? AND provider = ?`,
-    [orgId, mode, provider],
+     FROM wallet_provider_accounts WHERE org_id = ? AND mode = ? AND provider = ? AND brand_id IS ?`,
+    [orgId, mode, provider, brandId],
   );
 }
 
@@ -48,8 +49,9 @@ export async function isNewModelAccount(
   orgId: string,
   mode: Mode,
   provider: Provider,
+  brandId: string | null = null,
 ): Promise<boolean> {
-  const row = await findEnrolment(db, orgId, mode, provider);
+  const row = await findEnrolment(db, orgId, mode, provider, brandId);
   return row !== null && (row.credential_source_id !== null || row.enrolment_revision > 0);
 }
 
@@ -124,7 +126,7 @@ export async function testRoundTrip(
   const row = await first<{ id: string }>(
     db,
     `SELECT r.id FROM ${table} JOIN wallet_provider_accounts t ON t.id = r.account_id
-     WHERE t.org_id = ? AND t.mode = 'test' AND t.provider = ? AND t.credential_source_id IS NOT NULL
+     WHERE t.org_id = ? AND t.mode = 'test' AND t.provider = ? AND t.brand_id IS NULL AND t.credential_source_id IS NOT NULL
        AND r.org_id = t.org_id AND r.mode = 'test' AND ${event}
        AND r.received_at > COALESCE((SELECT MAX(s.created_at) FROM wallet_enrolment_events s
          WHERE s.account_id = t.id AND s.kind = 'source'), 0)
@@ -138,6 +140,8 @@ export interface EnrolmentStep {
   accountId: string;
   /** Creates the row first (an absent enrolment). */
   isNew: boolean;
+  /** The brand a new row belongs to (null: the organization). */
+  brandId?: string | null;
   provider: Provider;
   /** The account's `enrolment_revision` the caller read; the update holds only at that value. */
   expectedRevision: number;
@@ -167,9 +171,9 @@ export function addEnrolmentStep(ctx: ServiceContext, g: Grant, step: EnrolmentS
   if (step.isNew)
     g.include(
       writePart(
-        `INSERT INTO wallet_provider_accounts (id, org_id, mode, provider, created_at, updated_at)
-         SELECT ?, {org}, {mode}, ?, ?, ? WHERE {grant} ON CONFLICT DO NOTHING`,
-        [step.accountId, step.provider, now, now],
+        `INSERT INTO wallet_provider_accounts (id, org_id, mode, provider, brand_id, created_at, updated_at)
+         SELECT ?, {org}, {mode}, ?, ?, ?, ? WHERE {grant} ON CONFLICT DO NOTHING`,
+        [step.accountId, step.provider, step.brandId ?? null, now, now],
       ),
     );
   g.insertSelect(

@@ -28,7 +28,7 @@ export async function scheduleInstance(
   if (instance.accountId === null) return 'blocked';
   const accountEpoch = await readAccountEpoch(ctx.env.DB, instance.accountId);
   if (accountEpoch === null) return 'blocked';
-  const account = await getWalletProviderReadiness(ctx, scope);
+  const account = await getWalletProviderReadiness(ctx, scope, instance.accountId);
   if (account.accountId !== instance.accountId || account.state !== 'configured') return 'blocked';
   if (instance.identityProjectionReleaseId === null) return 'blocked';
   const original = await getProjectionRetirementMetadata(
@@ -64,6 +64,7 @@ export async function scheduleInstance(
       templateId: pass.templateId,
       templateVersion: pass.templateVersion,
       appleReleaseId: pass.issuingReleaseId,
+      accountId: instance.accountId,
     });
     if (
       !approved ||

@@ -63,7 +63,7 @@ export function registerMemberPage(router: ReturnType<typeof createRouter>) {
           nonce: c.var.nonce,
           theme,
           orgName: view.organizationName || model.orgName,
-          brand: await orgBrandOf(ctx, pass.orgId),
+          brand: await orgBrandOf(ctx, pass.orgId, pass.brandId),
           orgLabel: model.orgName,
           passTitle: pass.displayTitle ?? view.description ?? model.orgName,
           downloadHref: live && model.channels.effective.apple.on ? `${base}/pass.pkpass` : null,
@@ -81,7 +81,7 @@ export function registerMemberPage(router: ReturnType<typeof createRouter>) {
           removal: model.removal,
           mode: pass.mode,
           device: passDevice(c.req.header('user-agent')),
-          support: await supportContacts(ctx, pass.orgId),
+          support: await supportContacts(ctx, pass.orgId, pass.brandId),
         });
         await assertBundleMember(ctx, bundle, pass);
         return new Response(html, { headers: PAGE_HEADERS });

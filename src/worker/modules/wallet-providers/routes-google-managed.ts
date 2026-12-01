@@ -1,7 +1,12 @@
 import {
   CompleteGoogleManagedIssuerSchema,
-  GoogleIssuerRunSchema,
+  GoogleIssuerRetiredSchema,
+  GoogleIssuerRetireParamsSchema,
   GoogleManagedIssuerRequestSchema,
+  GoogleManagedStatusQuerySchema,
+} from '../../../shared/contracts/wallet-google-issuers.ts';
+import {
+  GoogleIssuerRunSchema,
   GoogleManagedOrgParamsSchema,
   GoogleManagedStatusSchema,
   GoogleSharedIssuerInfoSchema,
@@ -17,8 +22,13 @@ import { serviceContext } from '../../platform/service-context.ts';
 import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { byUserOf } from '../idp/actor.ts';
 import { authOf } from '../passes/http.ts';
-import { managedIssuerStatus, requestManagedIssuer } from './google-managed-service.ts';
-import { completeManualIssuer, startManagedIssuer } from './issuer-provision.ts';
+import {
+  managedIssuerStatus,
+  requestManagedIssuer,
+  retireManagedIssuer,
+} from './google-managed-service.ts';
+import { completeManualIssuer } from './issuer-complete.ts';
+import { startManagedIssuer } from './issuer-provision.ts';
 import { startKeyRotation } from './sa-key-rotation.ts';
 import { sharedIssuerInfo, shareGoogleIssuer } from './shared-issuer.ts';
 
@@ -38,8 +48,11 @@ const keyOf = ({ keyId }: { keyId: string | null }) => (keyId ? { keyId } : {});
 /** Mounted inside the org wallet routes (`/api/v1/orgs`, tenant session). */
 export const googleManagedOrgRoutes = createRouter();
 
+/** Mounted beside them with no session guard: a Live `identities:write` key may ask for the issuer too. */
+export const googleManagedStartRoutes = createRouter();
+
 register(
-  googleManagedOrgRoutes,
+  googleManagedStartRoutes,
   'wallet credentials',
   {
     method: 'post',
@@ -49,13 +62,44 @@ register(
     body: GoogleManagedIssuerRequestSchema,
     response: GoogleIssuerRunSchema,
     status: 202,
-    xFeature: 'identity.managed',
+    auth: {
+      scope: 'identities:write',
+      capability: 'org:manage',
+      feature: 'identity.managed',
+      stepUp: { maxAgeSec: STEP_UP_SECONDS },
+    },
   },
   async (c) =>
     c.json(
-      await requestManagedIssuer(serviceContext(c), sessionOf(c), c.req.valid('param').orgId),
+      await requestManagedIssuer(
+        serviceContext(c),
+        authOf(c),
+        c.req.valid('param').orgId,
+        c.req.valid('json').brandId ?? null,
+      ),
       202,
     ),
+);
+
+register(
+  googleManagedStartRoutes,
+  'wallet credentials',
+  {
+    method: 'post',
+    path: '/{orgId}/wallet-accounts/google/{credentialId}/retire',
+    summary: 'Retire a managed Google issuer for good',
+    params: GoogleIssuerRetireParamsSchema,
+    response: GoogleIssuerRetiredSchema,
+    auth: {
+      scope: 'identities:write',
+      capability: 'org:manage',
+      stepUp: { maxAgeSec: STEP_UP_SECONDS },
+    },
+  },
+  async (c) => {
+    const { orgId, credentialId } = c.req.valid('param');
+    return c.json(await retireManagedIssuer(serviceContext(c), authOf(c), orgId, credentialId));
+  },
 );
 
 register(
@@ -66,10 +110,18 @@ register(
     path: '/{orgId}/wallet-accounts/google/managed',
     summary: 'Read the latest managed Google issuer run',
     params: GoogleManagedOrgParamsSchema,
+    query: GoogleManagedStatusQuerySchema,
     response: GoogleManagedStatusSchema,
   },
   async (c) =>
-    c.json(await managedIssuerStatus(serviceContext(c), sessionOf(c), c.req.valid('param').orgId)),
+    c.json(
+      await managedIssuerStatus(
+        serviceContext(c),
+        sessionOf(c),
+        c.req.valid('param').orgId,
+        c.req.valid('query').brandId ?? null,
+      ),
+    ),
 );
 
 register(
@@ -130,6 +182,7 @@ register(
       (
         await startManagedIssuer(serviceContext(c), {
           orgId: c.req.valid('param').orgId,
+          brandId: c.req.valid('json').brandId ?? null,
           createdBy: by.createdBy,
           ...keyOf(by),
         })
@@ -157,6 +210,7 @@ register(
     return c.json(
       await completeManualIssuer(serviceContext(c), {
         orgId: c.req.valid('param').orgId,
+        brandId: c.req.valid('json').brandId ?? null,
         issuerId: c.req.valid('json').issuerId,
         adminId: by.createdBy,
         ...keyOf(by),

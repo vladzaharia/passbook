@@ -57,6 +57,7 @@ export const scopeCapability: Record<TenantScope, OrgCapability> = {
   'audit:read': 'audit:read',
   'logs:read': 'logs:read',
   'brand:manage': 'org:manage',
+  'identities:write': 'org:manage',
   'billing:read': 'billing:read',
   'billing:write': 'billing:manage',
   'assistant:run': 'templates:author',

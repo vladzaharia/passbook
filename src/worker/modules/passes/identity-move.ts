@@ -26,6 +26,7 @@ import { carryState, stageFiles } from './identity-move-state.ts';
 import { publishPass } from './publish.ts';
 import {
   DAY_MS,
+  getParams,
   type MoveRow,
   markIssued,
   markNotified,
@@ -84,6 +85,7 @@ export async function issueReplacement(
   if (!made) {
     if (!live) return keep('old_gone');
     if (!files) return keep('files_missing');
+    const params = await getParams(db, row.op_id);
     const release = await requireApprovedRelease(ctx, live.templateId, live.orgId, 'live', 'apple');
     const plan = await stampMovePlan(
       ctx,
@@ -98,6 +100,7 @@ export async function issueReplacement(
       releaseId: release.id,
       releaseGeneration: release.generation,
       identityId: row.to_identity_id,
+      brandId: params?.to_brand_set === 1 ? params.to_brand_id : live.brandId,
       input: plan(live).personalization ?? live.personalization,
       holderEmail: live.holderEmail,
       externalId: null,

@@ -91,10 +91,11 @@ describe('service-account key rotation', () => {
     expect(await pem(m.platform.id)).toBe(newPem);
     expect(await pem(managed.id)).toBe(newPem);
     expect((await readGoogleSecret(m.ctx, managed.id)).credentials.issuerId).toBe('6100');
-    // The credential keeps its id; only its revision moved (an enrolment names the id).
-    expect((await findCredential(db(), managed.id, managed.org_id))?.revision).toBe(
-      managed.revision + 1,
-    );
+    // The credential references the platform signer: it follows the new key with no write of its own.
+    expect(await findCredential(db(), managed.id, managed.org_id)).toMatchObject({
+      revision: managed.revision,
+      current_version_id: managed.current_version_id,
+    });
     // An org with its own key is left alone.
     expect(await pem(own.id)).not.toBe(newPem);
     const platform = await findCredential(db(), m.platform.id, null);

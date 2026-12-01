@@ -98,7 +98,10 @@ export function withLegacyProjection(proofSql: string, nowSql: string): string {
     nowSql,
     credentialKeysetCommitmentSql: 'op.credential_keyset_commitment',
   };
-  const current = projectionReleaseBindingPredicateSql(scope);
+  const current = projectionReleaseBindingPredicateSql({
+    ...scope,
+    instanceAccountSql: 'p.instance_account_id',
+  });
   if (!proofSql.includes(current))
     throw new Error('The proof does not embed the projection fence.');
   return proofSql.replace(current, () => legacyProjectionReleaseBindingPredicateSql(scope));

@@ -116,7 +116,7 @@ export function registerPassPrintRoutes(passesRoutes: Router): void {
       try {
         const { id } = c.req.valid('param');
         const { pass } = await tenantPassForWrite(ctx, authOf(c), id, passScopeOf(c));
-        const brand = await orgBrandOf(ctx, pass.orgId);
+        const brand = await orgBrandOf(ctx, pass.orgId, pass.brandId);
         const model = await printPageModel(ctx, pass, 'staff', brand, true);
         const modeQuery = pass.mode === 'test' ? '?mode=test' : '';
         const html = renderPrintPage({

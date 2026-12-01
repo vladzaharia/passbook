@@ -85,6 +85,7 @@ function shapeFits(ctx: Ctx, s: Json, seed: Json): boolean {
 
 const KIND_KEYS: Record<string, string> = {
   org: 'org',
+  brand: 'brand',
   template: 'template',
   pass: 'pass',
   holder: 'holder',
@@ -227,6 +228,8 @@ function stringFor(key: string, kind: string, ctx: Ctx): string | undefined {
     ],
     [/^(downloadUrl)$/, () => PASS.downloadUrl],
     [/^(publicUrl|url|link|joinUrl|pageUrl)$/, () => PASS.publicUrl],
+    [/^logoUrl$/, () => `${API}/orgs/${IDS.org}/branding/logo/3x?v=1`],
+    [/^iconUrl$/, () => `${API}/orgs/${IDS.org}/branding/icon/3x?v=1`],
     [/^(supportUrl|helpUrl)$/, `${SITE}/help`],
     [/^(webhookUrl|endpointUrl)$/, 'https://hooks.example.com/passbook'],
     [/^assetBaseUrl$/, () => `${API}/assets/${IDS.pass}/`],

@@ -24,12 +24,16 @@ export interface CredentialRow {
   revoked_at: number | null;
   created_at: number;
   updated_at: number;
+  /** The brand a managed Google issuer is for; null is the organization. */
+  brand_id?: string | null;
+  /** Set once when the issuer is retired: no new instances, existing ones keep updating. */
+  retired_at?: number | null;
   /** The current version's card map (Samsung): card type to the hash of its card id. */
   card_map?: string | null;
 }
 
 const COLUMNS =
-  'id, scope, org_id, mode, provider, identity_hash, identity_hint, provenance, signer_ref, next_rotation_at, revision, current_version_id, verified_at, revoked_at, created_at, updated_at, (SELECT v.card_map FROM wallet_credential_versions v WHERE v.id = wallet_credentials.current_version_id) AS card_map';
+  'id, scope, org_id, mode, provider, identity_hash, identity_hint, provenance, signer_ref, next_rotation_at, revision, current_version_id, verified_at, revoked_at, created_at, updated_at, brand_id, retired_at, (SELECT v.card_map FROM wallet_credential_versions v WHERE v.id = wallet_credentials.current_version_id) AS card_map';
 
 /** Credentials of one org and mode, or the platform's (`orgId` null, every mode), newest first. */
 export function listCredentials(
@@ -72,13 +76,14 @@ export function findActiveCredential(
   orgId: string | null,
   mode: string,
   provider: string,
+  brandId: string | null = null,
 ): Promise<CredentialRow | null> {
   return first<CredentialRow>(
     db,
     `SELECT ${COLUMNS} FROM wallet_credentials WHERE ${
       orgId === null ? "scope = 'platform'" : "scope = 'org' AND org_id = ?"
-    } AND mode = ? AND provider = ? AND revoked_at IS NULL`,
-    orgId === null ? [mode, provider] : [orgId, mode, provider],
+    } AND mode = ? AND provider = ? AND brand_id IS ? AND revoked_at IS NULL`,
+    orgId === null ? [mode, provider, brandId] : [orgId, mode, provider, brandId],
   );
 }
 
@@ -125,10 +130,14 @@ export interface SaveCredentialInput {
   eventId: string;
   cardMap: Record<string, string>;
   envelope: Envelope;
+  /** A new credential's brand (null: the organization). */
+  brandId?: string | null;
   /** A new credential's provenance and key source; a rotation leaves both. */
   origin?: { provenance: 'managed' | 'own'; signerRef: string | null };
   /** Sets the next service-account key rotation of a platform credential. */
   nextRotationAt?: number | null;
+  /** The version's signer: it stores its issuer id only and signs with that credential's key. */
+  signerRef?: string | null;
   /** The org brought its own key: PassBook's key rotation no longer reaches this credential. */
   clearSigner?: true;
 }
@@ -155,6 +164,7 @@ export function stageCredentialSave(
         'identity_hash',
         'identity_hint',
         ...(origin ? ['provenance', 'signer_ref'] : []),
+        ...(input.brandId ? ['brand_id'] : []),
         'created_at',
         'updated_at',
       ],
@@ -166,6 +176,7 @@ export function stageCredentialSave(
         input.identityHash,
         input.identityHint,
         ...(origin ? [origin.provenance, origin.signerRef] : []),
+        ...(input.brandId ? [input.brandId] : []),
         now,
         now,
       ],
@@ -181,6 +192,7 @@ export function stageCredentialSave(
       'wrapped_dek',
       'ciphertext',
       'created_at',
+      'signer_ref',
     ],
     values: [
       input.versionId,
@@ -191,6 +203,7 @@ export function stageCredentialSave(
       input.envelope.wrappedDek,
       input.envelope.ciphertext,
       now,
+      input.signerRef ?? null,
     ],
   });
   g.insertJoined('wallet_credential_events', {

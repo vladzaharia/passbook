@@ -5,6 +5,7 @@ import { NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { channelGate } from '../channels/gate.ts';
 import { orgBrandOf } from '../orgs/brand.ts';
+import { holderOrgName } from '../passes/brand-layer.ts';
 import { parseStoredPassJson } from '../passes/detail.ts';
 import type { Pass } from '../passes/repo.ts';
 import { getOrg } from '../passes/repo-read-issuance.ts';
@@ -89,7 +90,7 @@ export async function presentationForPass(ctx: ServiceContext, pass: Pass) {
   const [raw, org, brand] = await Promise.all([
     passJsonAtVersion(ctx.env.DB, pass.id, pass.version),
     getOrg(ctx.env.DB, pass.orgId),
-    orgBrandOf(ctx, pass.orgId),
+    orgBrandOf(ctx, pass.orgId, pass.brandId),
   ]);
   if (
     pass.status !== 'active' ||
@@ -104,7 +105,7 @@ export async function presentationForPass(ctx: ServiceContext, pass: Pass) {
   if (json && !canPresent(pass, json, ctx.clock.now())) {
     throw new NotFoundError('Pass not found.', 'PASS_NOT_FOUND');
   }
-  const orgName = org?.name ?? '';
+  const orgName = await holderOrgName(ctx.env.DB, pass.orgId, org?.name, pass.brandId);
   const model = {
     barcode: json ? barcodeOf(json, pass.scanCode) : null,
     orgName,

@@ -19,7 +19,7 @@ import { tenantAuthorityOf } from '../passes/http.ts';
 import { capabilityChecks, tenantPrincipal } from '../passes/repo-authority.ts';
 import { enqueueVersionCheck } from './account-check.ts';
 import { snapshotWalletCredentialContext } from './account-credential-material.ts';
-import { credentialIdentityHash } from './account-credential-source.ts';
+import { credentialIdentityHash, credentialPayload } from './account-credential-source.ts';
 import { validateGoogleAccount } from './google-credentials.ts';
 import { isActor, type WalletPlatformCaller } from './platform-caller.ts';
 import { walletReleaseByMode } from './provider-policy.ts';
@@ -203,7 +203,7 @@ export async function save(
   const kind = `wallet-credential:${credentialId}:${w.platform ? 'platform' : 'org'}:${scope.mode}:${data.provider}`;
   const envelope = await encryptSecret(
     await loadKekRing(ctx.env),
-    JSON.stringify({ version: 1, provider: data.provider, credentials: data.credentials }),
+    JSON.stringify(credentialPayload(data, origin)),
     credentialAad(versionId, scope.orgId, kind),
   );
   await saveCredential(ctx, w, {
@@ -217,6 +217,7 @@ export async function save(
     eventId: ctx.ids.id(),
     cardMap: { ...previous, ...identity.cards },
     envelope,
+    signerRef: origin?.signerRef ?? null,
     ...(origin ? { origin } : {}),
     ...(!origin && current?.signer_ref ? { clearSigner: true as const } : {}),
   });

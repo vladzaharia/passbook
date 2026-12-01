@@ -19,7 +19,7 @@ export async function readGoogleSecret(
   ctx: ServiceContext,
   credentialId: string,
   versionId: string | null = null,
-): Promise<{ credentials: GoogleWalletCredentials; versionId: string }> {
+): Promise<{ credentials: GoogleWalletCredentials; versionId: string; storedKey: boolean }> {
   const row = await versionRow(ctx.env.DB, credentialId, versionId);
   if (row?.provider !== 'google') throw corrupt();
   const opened = await openSourceVersion(
@@ -28,7 +28,11 @@ export async function readGoogleSecret(
     row,
   );
   if (opened.provider !== 'google') throw corrupt();
-  return { credentials: opened.credentials, versionId: opened.versionId };
+  return {
+    credentials: opened.credentials,
+    versionId: opened.versionId,
+    storedKey: opened.storedKey,
+  };
 }
 
 export interface SystemSave {
@@ -38,6 +42,8 @@ export interface SystemSave {
   /** Null creates the credential; a row rotates it as a new version. */
   current: CredentialRow | null;
   secret: GoogleWalletCredentials;
+  /** The brand of a new brand issuer. */
+  brandId?: string | null;
   origin?: { provenance: 'managed' | 'own'; signerRef: string | null };
   nextRotationAt?: number | null;
 }
@@ -58,9 +64,12 @@ export async function saveSystemCredential(
   if (s.current && s.current.identity_hash !== identityHash) throw corrupt();
   const platform = s.orgId === null;
   const kind = `wallet-credential:${credentialId}:${platform ? 'platform' : 'org'}:${s.mode}:google`;
+  // A managed or shared issuer references PassBook's key (`signer_ref`): it stores its issuer id only.
+  const signed = s.origin?.signerRef ?? s.current?.signer_ref ?? null;
+  const stored = signed ? { issuerId: s.secret.issuerId } : s.secret;
   const envelope = await encryptSecret(
     await loadKekRing(ctx.env),
-    JSON.stringify({ version: 1, provider: 'google', credentials: s.secret }),
+    JSON.stringify({ version: 1, provider: 'google', credentials: stored }),
     credentialAad(versionId, s.orgId, kind),
   );
   const g = jobGrant(ctx, {
@@ -88,6 +97,8 @@ export async function saveSystemCredential(
       eventId: ctx.ids.id(),
       cardMap: {},
       envelope,
+      signerRef: signed,
+      ...(s.brandId ? { brandId: s.brandId } : {}),
       ...(s.origin ? { origin: s.origin } : {}),
       ...(s.nextRotationAt === undefined ? {} : { nextRotationAt: s.nextRotationAt }),
     },

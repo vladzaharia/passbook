@@ -2,18 +2,26 @@ import { entitlementsOf, requireEntitled } from '../../platform/entitlements.ts'
 import { FeatureLimitError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { orgIsReadable } from '../orgs/repo.ts';
+import { appleSlotsUsed } from './repo-handles.ts';
 import { managedIdentityCount } from './repo-provision.ts';
 
-/** The plan includes managed identities (a cap above 0) and one more of this provider fits under it; Apple and Google count apart. */
+/**
+ * The plan includes managed identities (a cap above 0) and one more of this provider fits under it; Apple and Google
+ * count apart. Apple counts live rows and open runs of the other brands, so a brand's own failed start can retry.
+ */
 export async function requireManagedSlot(
   ctx: ServiceContext,
   orgId: string,
   provider: 'apple' | 'google',
+  brandId: string | null = null,
 ): Promise<void> {
   await requireEntitled(ctx, orgId, 'identity.managed');
   const limit = (await entitlementsOf(ctx, orgId))['identity.managed'];
   if (typeof limit !== 'number') return;
-  const used = await managedIdentityCount(ctx.env.DB, orgId, provider);
+  const used =
+    provider === 'apple'
+      ? await appleSlotsUsed(ctx.env.DB, orgId, brandId)
+      : await managedIdentityCount(ctx.env.DB, orgId, provider, brandId);
   if (used >= limit) throw new FeatureLimitError({ key: 'identity.managed', limit, used });
 }
 

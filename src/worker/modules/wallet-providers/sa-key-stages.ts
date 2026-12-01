@@ -17,6 +17,7 @@ import {
 } from './repo-google-managed.ts';
 import { iamToken } from './sa-key-access.ts';
 import type { Ref } from './sa-key-rotation.ts';
+import { scrubSignerCopies } from './signer-copy-scrub.ts';
 
 const FANOUT_PAGE = 50;
 const VERIFY_TRIES = 3;
@@ -115,6 +116,11 @@ async function replaceKey(
     const page = await activeGoogleCredentials(ctx.env.DB, after, FANOUT_PAGE);
     for (const row of page) {
       if (row.id === skipId) continue;
+      // A referenced credential follows its signer's key; only a copy it still holds is rewritten.
+      if (row.signer_ref) {
+        await scrubSignerCopies(ctx, row.id);
+        continue;
+      }
       const own = await readGoogleSecret(ctx, row.id);
       if (own.credentials.privateKeyPem !== fromPem) continue;
       await saveSystemCredential(
@@ -137,6 +143,11 @@ async function replaceKey(
     after = last.id;
     await progress?.(after);
   }
+}
+
+/** Daily: every signer-referenced version, current or older, that still holds a copy of PassBook's key loses it. */
+export function clearSignerCopies(ctx: ServiceContext): Promise<number> {
+  return scrubSignerCopies(ctx);
 }
 
 /** Fan-out after a verified switch: the old key's holders, everywhere, move to the new key. Resumable. */
@@ -163,7 +174,7 @@ async function heldBy(ctx: ServiceContext, pem: string): Promise<boolean> {
   let after = '';
   for (;;) {
     const page = await activeGoogleCredentials(ctx.env.DB, after, FANOUT_PAGE);
-    for (const row of page) if ((await pemOf(ctx, row.id)) === pem) return true;
+    for (const row of page) if (!row.signer_ref && (await pemOf(ctx, row.id)) === pem) return true;
     const last = page.at(-1);
     if (!last) return false;
     after = last.id;

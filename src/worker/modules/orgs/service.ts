@@ -28,6 +28,7 @@ import {
   countsFor,
   getOrgRow,
   identityUsableBy,
+  isBrandIdentity,
   listOrgRows,
   type OrgRow,
   slugTaken,
@@ -58,12 +59,18 @@ export async function requireOrg(ctx: ServiceContext, id: string): Promise<OrgRo
 }
 
 async function checkIdentity(ctx: ServiceContext, orgId: string | null, identityId: string | null) {
-  if (identityId && !(await identityUsableBy(ctx.env.DB, identityId, orgId)))
-    throw new NotFoundError(
-      'Default identity not found for this organization.',
-      'IDENTITY_NOT_FOUND',
-      [{ path: 'defaultIdentityId', message: 'Unknown identity.' }],
+  if (!identityId || (await identityUsableBy(ctx.env.DB, identityId, orgId))) return;
+  if (await isBrandIdentity(ctx.env.DB, identityId))
+    throw new ValidationError(
+      'A brand identity cannot be the organization default. Choose an organization identity.',
+      [{ path: 'defaultIdentityId', message: 'Belongs to a brand.' }],
+      'IDENTITY_BRAND_OWNED',
     );
+  throw new NotFoundError(
+    'Default identity not found for this organization.',
+    'IDENTITY_NOT_FOUND',
+    [{ path: 'defaultIdentityId', message: 'Unknown identity.' }],
+  );
 }
 
 async function checkSlug(ctx: ServiceContext, slug: string, exceptId?: string) {

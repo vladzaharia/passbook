@@ -1123,6 +1123,223 @@ type BrandWebLogoUploadParams struct {
 
 type BrandWebLogoUploadResult = Org
 
+type BrandsArchiveResponse struct {
+	ID        *string        `json:"id"`
+	Default   bool           `json:"default"`
+	Name      string         `json:"name"`
+	Branding  OrgBranding    `json:"branding"`
+	LogoURL   *string        `json:"logoUrl"`
+	IconURL   *string        `json:"iconUrl"`
+	Status    string         `json:"status"`
+	Apple     map[string]any `json:"apple"`
+	Google    map[string]any `json:"google"`
+	Templates int64          `json:"templates"`
+	Passes    int64          `json:"passes"`
+	CreatedAt *int64         `json:"createdAt"`
+	UpdatedAt *int64         `json:"updatedAt"`
+	Revision  int64          `json:"revision"`
+}
+
+type BrandsArchiveResult = BrandsArchiveResponse
+
+type BrandsCreateBody = BrandsCreateParams
+
+type BrandsCreateParams struct {
+	Name     string                      `json:"name"`
+	Branding *BrandsCreateParamsBranding `json:"branding,omitempty"`
+}
+
+type BrandsCreateParamsBranding struct {
+	Accent       *string                               `json:"accent,omitempty"`
+	SupportEmail *string                               `json:"supportEmail,omitempty"`
+	SupportURL   *string                               `json:"supportUrl,omitempty"`
+	PassColors   *BrandsCreateParamsBrandingPassColors `json:"passColors,omitempty"`
+	LogoHasName  *bool                                 `json:"logoHasName,omitempty"`
+}
+
+type BrandsCreateParamsBrandingPassColors struct {
+	Background string `json:"background"`
+	Foreground string `json:"foreground"`
+	Label      string `json:"label"`
+}
+
+type BrandsCreateResponse struct {
+	ID        *string        `json:"id"`
+	Default   bool           `json:"default"`
+	Name      string         `json:"name"`
+	Branding  OrgBranding    `json:"branding"`
+	LogoURL   *string        `json:"logoUrl"`
+	IconURL   *string        `json:"iconUrl"`
+	Status    string         `json:"status"`
+	Apple     map[string]any `json:"apple"`
+	Google    map[string]any `json:"google"`
+	Templates int64          `json:"templates"`
+	Passes    int64          `json:"passes"`
+	CreatedAt *int64         `json:"createdAt"`
+	UpdatedAt *int64         `json:"updatedAt"`
+	Revision  int64          `json:"revision"`
+}
+
+type BrandsCreateResult = BrandsCreateResponse
+
+type BrandsImagesDeleteResponse struct {
+	ID        *string        `json:"id"`
+	Default   bool           `json:"default"`
+	Name      string         `json:"name"`
+	Branding  OrgBranding    `json:"branding"`
+	LogoURL   *string        `json:"logoUrl"`
+	IconURL   *string        `json:"iconUrl"`
+	Status    string         `json:"status"`
+	Apple     map[string]any `json:"apple"`
+	Google    map[string]any `json:"google"`
+	Templates int64          `json:"templates"`
+	Passes    int64          `json:"passes"`
+	CreatedAt *int64         `json:"createdAt"`
+	UpdatedAt *int64         `json:"updatedAt"`
+	Revision  int64          `json:"revision"`
+}
+
+type BrandsImagesDeleteResult = BrandsImagesDeleteResponse
+
+type BrandsImagesUploadBody = BrandsImagesUploadParams
+
+type BrandsImagesUploadParams struct {
+	X3             string  `json:"x3"`
+	X2             *string `json:"x2,omitempty"`
+	ConfigRevision *int64  `json:"configRevision,omitempty"`
+}
+
+type BrandsImagesUploadResponse struct {
+	ID        *string        `json:"id"`
+	Default   bool           `json:"default"`
+	Name      string         `json:"name"`
+	Branding  OrgBranding    `json:"branding"`
+	LogoURL   *string        `json:"logoUrl"`
+	IconURL   *string        `json:"iconUrl"`
+	Status    string         `json:"status"`
+	Apple     map[string]any `json:"apple"`
+	Google    map[string]any `json:"google"`
+	Templates int64          `json:"templates"`
+	Passes    int64          `json:"passes"`
+	CreatedAt *int64         `json:"createdAt"`
+	UpdatedAt *int64         `json:"updatedAt"`
+	Revision  int64          `json:"revision"`
+}
+
+type BrandsImagesUploadResult = BrandsImagesUploadResponse
+
+type BrandsListItem struct {
+	ID        *string        `json:"id"`
+	Default   bool           `json:"default"`
+	Name      string         `json:"name"`
+	Branding  OrgBranding    `json:"branding"`
+	LogoURL   *string        `json:"logoUrl"`
+	IconURL   *string        `json:"iconUrl"`
+	Status    string         `json:"status"`
+	Apple     map[string]any `json:"apple"`
+	Google    map[string]any `json:"google"`
+	Templates int64          `json:"templates"`
+	Passes    int64          `json:"passes"`
+	CreatedAt *int64         `json:"createdAt"`
+	UpdatedAt *int64         `json:"updatedAt"`
+	Revision  int64          `json:"revision"`
+}
+
+type BrandsListQuery struct {
+	Cursor *string `json:"cursor,omitempty"`
+	Limit  *int64  `json:"limit,omitempty"`
+}
+
+type BrandsListResponse struct {
+	Items      []BrandsListResponseItemsItem `json:"items"`
+	NextCursor *string                       `json:"nextCursor"`
+	Slots      BrandsListResponseSlots       `json:"slots"`
+}
+
+type BrandsListResponseItemsItem struct {
+	ID        *string        `json:"id"`
+	Default   bool           `json:"default"`
+	Name      string         `json:"name"`
+	Branding  OrgBranding    `json:"branding"`
+	LogoURL   *string        `json:"logoUrl"`
+	IconURL   *string        `json:"iconUrl"`
+	Status    string         `json:"status"`
+	Apple     map[string]any `json:"apple"`
+	Google    map[string]any `json:"google"`
+	Templates int64          `json:"templates"`
+	Passes    int64          `json:"passes"`
+	CreatedAt *int64         `json:"createdAt"`
+	UpdatedAt *int64         `json:"updatedAt"`
+	Revision  int64          `json:"revision"`
+}
+
+type BrandsListResponseSlots struct {
+	Limit  *int64 `json:"limit"`
+	Apple  int64  `json:"apple"`
+	Google int64  `json:"google"`
+	Brands int64  `json:"brands"`
+}
+
+type BrandsRetrieveResponse struct {
+	ID        *string        `json:"id"`
+	Default   bool           `json:"default"`
+	Name      string         `json:"name"`
+	Branding  OrgBranding    `json:"branding"`
+	LogoURL   *string        `json:"logoUrl"`
+	IconURL   *string        `json:"iconUrl"`
+	Status    string         `json:"status"`
+	Apple     map[string]any `json:"apple"`
+	Google    map[string]any `json:"google"`
+	Templates int64          `json:"templates"`
+	Passes    int64          `json:"passes"`
+	CreatedAt *int64         `json:"createdAt"`
+	UpdatedAt *int64         `json:"updatedAt"`
+	Revision  int64          `json:"revision"`
+}
+
+type BrandsRetrieveResult = BrandsRetrieveResponse
+
+type BrandsUpdateBody = BrandsUpdateParams
+
+type BrandsUpdateParams struct {
+	Name             *string                     `json:"name,omitempty"`
+	Branding         *BrandsUpdateParamsBranding `json:"branding,omitempty"`
+	ExpectedRevision int64                       `json:"expectedRevision"`
+}
+
+type BrandsUpdateParamsBranding struct {
+	Accent       *string                               `json:"accent,omitempty"`
+	SupportEmail *string                               `json:"supportEmail,omitempty"`
+	SupportURL   *string                               `json:"supportUrl,omitempty"`
+	PassColors   *BrandsUpdateParamsBrandingPassColors `json:"passColors,omitempty"`
+	LogoHasName  *bool                                 `json:"logoHasName,omitempty"`
+}
+
+type BrandsUpdateParamsBrandingPassColors struct {
+	Background string `json:"background"`
+	Foreground string `json:"foreground"`
+	Label      string `json:"label"`
+}
+
+type BrandsUpdateResponse struct {
+	ID        *string        `json:"id"`
+	Default   bool           `json:"default"`
+	Name      string         `json:"name"`
+	Branding  OrgBranding    `json:"branding"`
+	LogoURL   *string        `json:"logoUrl"`
+	IconURL   *string        `json:"iconUrl"`
+	Status    string         `json:"status"`
+	Apple     map[string]any `json:"apple"`
+	Google    map[string]any `json:"google"`
+	Templates int64          `json:"templates"`
+	Passes    int64          `json:"passes"`
+	CreatedAt *int64         `json:"createdAt"`
+	UpdatedAt *int64         `json:"updatedAt"`
+	Revision  int64          `json:"revision"`
+}
+
+type BrandsUpdateResult = BrandsUpdateResponse
+
 type Broadcast struct {
 	ID         string          `json:"id"`
 	OrgID      string          `json:"orgId"`
@@ -4632,6 +4849,7 @@ type IdentitiesCertificatesRevokeResponse struct {
 	Kind       string  `json:"kind"`
 	TargetType string  `json:"targetType"`
 	TargetID   string  `json:"targetId"`
+	BrandID    *string `json:"brandId,omitempty"`
 	State      string  `json:"state"`
 	Step       *string `json:"step"`
 	Attempt    int64   `json:"attempt"`
@@ -4695,6 +4913,7 @@ type IdentitiesCreateResponse struct {
 	Issuing            *bool                                 `json:"issuing,omitempty"`
 	NextRotationAt     *int64                                `json:"nextRotationAt,omitempty"`
 	Handle             *string                               `json:"handle,omitempty"`
+	BrandID            *string                               `json:"brandId,omitempty"`
 }
 
 type IdentitiesCreateResponseNfcKeysItem struct {
@@ -4754,6 +4973,7 @@ type IdentitiesListResponse1ItemsItem struct {
 	Issuing            *bool                                         `json:"issuing,omitempty"`
 	NextRotationAt     *int64                                        `json:"nextRotationAt,omitempty"`
 	Handle             *string                                       `json:"handle,omitempty"`
+	BrandID            *string                                       `json:"brandId,omitempty"`
 }
 
 type IdentitiesListResponse1ItemsItemNfcKeysItem struct {
@@ -4819,6 +5039,7 @@ type IdentitiesPushKeyDeleteResponse struct {
 	Issuing            *bool                                        `json:"issuing,omitempty"`
 	NextRotationAt     *int64                                       `json:"nextRotationAt,omitempty"`
 	Handle             *string                                      `json:"handle,omitempty"`
+	BrandID            *string                                      `json:"brandId,omitempty"`
 }
 
 type IdentitiesPushKeyDeleteResponseNfcKeysItem struct {
@@ -4874,6 +5095,7 @@ type IdentitiesPushKeyUploadResponse struct {
 	Issuing            *bool                                        `json:"issuing,omitempty"`
 	NextRotationAt     *int64                                       `json:"nextRotationAt,omitempty"`
 	Handle             *string                                      `json:"handle,omitempty"`
+	BrandID            *string                                      `json:"brandId,omitempty"`
 }
 
 type IdentitiesPushKeyUploadResponseNfcKeysItem struct {
@@ -4897,6 +5119,7 @@ type IdentitiesRenewResponse struct {
 	Kind       string  `json:"kind"`
 	TargetType string  `json:"targetType"`
 	TargetID   string  `json:"targetId"`
+	BrandID    *string `json:"brandId,omitempty"`
 	State      string  `json:"state"`
 	Step       *string `json:"step"`
 	Attempt    int64   `json:"attempt"`
@@ -4908,6 +5131,61 @@ type IdentitiesRenewResponse struct {
 }
 
 type IdentitiesRenewResult = IdentitiesRenewResponse
+
+type IdentitiesRetireBody = IdentitiesRetireParams
+
+type IdentitiesRetireParams struct {
+	Confirm string `json:"confirm"`
+}
+
+type IdentitiesRetireResponse struct {
+	ID                 string                                `json:"id"`
+	OrgID              *string                               `json:"orgId"`
+	Label              string                                `json:"label"`
+	PassTypeIdentifier string                                `json:"passTypeIdentifier"`
+	TeamIdentifier     string                                `json:"teamIdentifier"`
+	Source             string                                `json:"source"`
+	CertSha256         *string                               `json:"certSha256"`
+	CertSubject        *string                               `json:"certSubject"`
+	CertSerial         *string                               `json:"certSerial"`
+	NotBefore          *int64                                `json:"notBefore"`
+	NotAfter           *int64                                `json:"notAfter"`
+	DaysRemaining      *int64                                `json:"daysRemaining"`
+	ApnsBinding        *string                               `json:"apnsBinding"`
+	ApnsAvailable      bool                                  `json:"apnsAvailable"`
+	PushMethod         *string                               `json:"pushMethod,omitempty"`
+	PushKey            map[string]any                        `json:"pushKey,omitempty"`
+	ApnsHealth         string                                `json:"apnsHealth"`
+	ApnsCheckedAt      *int64                                `json:"apnsCheckedAt,omitempty"`
+	ApnsReason         *string                               `json:"apnsReason,omitempty"`
+	PassCount          *int64                                `json:"passCount,omitempty"`
+	NFCEnabled         bool                                  `json:"nfcEnabled"`
+	NFCKeys            []IdentitiesRetireResponseNfcKeysItem `json:"nfcKeys,omitempty"`
+	IsDefault          bool                                  `json:"isDefault"`
+	CreatedAt          int64                                 `json:"createdAt"`
+	Kind               *string                               `json:"kind,omitempty"`
+	Status             *string                               `json:"status,omitempty"`
+	Rotation           *string                               `json:"rotation,omitempty"`
+	Issuing            *bool                                 `json:"issuing,omitempty"`
+	NextRotationAt     *int64                                `json:"nextRotationAt,omitempty"`
+	Handle             *string                               `json:"handle,omitempty"`
+	BrandID            *string                               `json:"brandId,omitempty"`
+}
+
+type IdentitiesRetireResponseNfcKeysItem struct {
+	ID          string `json:"id"`
+	IdentityID  string `json:"identityId"`
+	OrgID       string `json:"orgId"`
+	KeyID       string `json:"keyId"`
+	State       string `json:"state"`
+	CreatedAt   int64  `json:"createdAt"`
+	ActivatedAt int64  `json:"activatedAt"`
+	RetiredAt   *int64 `json:"retiredAt"`
+	PassCount   int64  `json:"passCount"`
+	PassesLeft  *int64 `json:"passesLeft"`
+}
+
+type IdentitiesRetireResult = IdentitiesRetireResponse
 
 type IdentitiesRetrieveResponse struct {
 	ID                 string                                  `json:"id"`
@@ -4940,6 +5218,7 @@ type IdentitiesRetrieveResponse struct {
 	Issuing            *bool                                   `json:"issuing,omitempty"`
 	NextRotationAt     *int64                                  `json:"nextRotationAt,omitempty"`
 	Handle             *string                                 `json:"handle,omitempty"`
+	BrandID            *string                                 `json:"brandId,omitempty"`
 }
 
 type IdentitiesRetrieveResponseNfcKeysItem struct {
@@ -4997,6 +5276,7 @@ type IdentitiesRotateResponse struct {
 	Issuing            *bool                                 `json:"issuing,omitempty"`
 	NextRotationAt     *int64                                `json:"nextRotationAt,omitempty"`
 	Handle             *string                               `json:"handle,omitempty"`
+	BrandID            *string                               `json:"brandId,omitempty"`
 }
 
 type IdentitiesRotateResponseNfcKeysItem struct {
@@ -5056,6 +5336,7 @@ type IdentitiesUpdateResponse struct {
 	Issuing            *bool                                 `json:"issuing,omitempty"`
 	NextRotationAt     *int64                                `json:"nextRotationAt,omitempty"`
 	Handle             *string                               `json:"handle,omitempty"`
+	BrandID            *string                               `json:"brandId,omitempty"`
 }
 
 type IdentitiesUpdateResponseNfcKeysItem struct {
@@ -5079,6 +5360,7 @@ type IdentityRunsCancelResponse struct {
 	Kind       string  `json:"kind"`
 	TargetType string  `json:"targetType"`
 	TargetID   string  `json:"targetId"`
+	BrandID    *string `json:"brandId,omitempty"`
 	State      string  `json:"state"`
 	Step       *string `json:"step"`
 	Attempt    int64   `json:"attempt"`
@@ -5100,6 +5382,7 @@ type IdentityRunsListResponseItemsItem struct {
 	Kind       string  `json:"kind"`
 	TargetType string  `json:"targetType"`
 	TargetID   string  `json:"targetId"`
+	BrandID    *string `json:"brandId,omitempty"`
 	State      string  `json:"state"`
 	Step       *string `json:"step"`
 	Attempt    int64   `json:"attempt"`
@@ -5116,6 +5399,7 @@ type IdentityRunsRetrieveResponse struct {
 	Kind       string  `json:"kind"`
 	TargetType string  `json:"targetType"`
 	TargetID   string  `json:"targetId"`
+	BrandID    *string `json:"brandId,omitempty"`
 	State      string  `json:"state"`
 	Step       *string `json:"step"`
 	Attempt    int64   `json:"attempt"`
@@ -5132,6 +5416,7 @@ type IdentityRunsRetryResponse struct {
 	Kind       string  `json:"kind"`
 	TargetType string  `json:"targetType"`
 	TargetID   string  `json:"targetId"`
+	BrandID    *string `json:"brandId,omitempty"`
 	State      string  `json:"state"`
 	Step       *string `json:"step"`
 	Attempt    int64   `json:"attempt"`
@@ -5142,8 +5427,11 @@ type IdentityRunsRetryResponse struct {
 	FinishedAt *int64  `json:"finishedAt"`
 }
 
+type IdentityRunsStartManagedBody = IdentityRunsStartManagedParams
+
 type IdentityRunsStartManagedParams struct {
-	Handle *string `json:"handle,omitempty"`
+	Handle  *string `json:"handle,omitempty"`
+	BrandID *string `json:"brandId,omitempty"`
 }
 
 type IdentityRunsStartManagedResponse struct {
@@ -5152,6 +5440,7 @@ type IdentityRunsStartManagedResponse struct {
 	Kind       string  `json:"kind"`
 	TargetType string  `json:"targetType"`
 	TargetID   string  `json:"targetId"`
+	BrandID    *string `json:"brandId,omitempty"`
 	State      string  `json:"state"`
 	Step       *string `json:"step"`
 	Attempt    int64   `json:"attempt"`
@@ -5161,6 +5450,8 @@ type IdentityRunsStartManagedResponse struct {
 	UpdatedAt  int64   `json:"updatedAt"`
 	FinishedAt *int64  `json:"finishedAt"`
 }
+
+type IdentityRunsStartManagedResult = IdentityRunsStartManagedResponse
 
 type InvitationsCreateBody = InvitationsCreateParams
 
@@ -7419,6 +7710,10 @@ type OrgsRetrieveLifecycleResponse struct {
 	CanReopen  bool   `json:"canReopen"`
 }
 
+type OrgsRetrievePassSetupQuery struct {
+	BrandID *string `json:"brandId,omitempty"`
+}
+
 type OrgsRetrievePassSetupResult = PassSetup
 
 type OrgsStageBrandAssetBody = OrgsStageBrandAssetParams
@@ -7482,7 +7777,8 @@ type OrgsUpdatePassSetupParamsChannels struct {
 }
 
 type OrgsUpdatePassSetupQuery struct {
-	DryRun *string `json:"dryRun,omitempty"`
+	BrandID *string `json:"brandId,omitempty"`
+	DryRun  *string `json:"dryRun,omitempty"`
 }
 
 type OrgsUpdatePassSetupResult = PassSetupResult
@@ -10794,6 +11090,7 @@ type PlatformAppleIdentitiesCreateResponse struct {
 	Kind       string  `json:"kind"`
 	TargetType string  `json:"targetType"`
 	TargetID   string  `json:"targetId"`
+	BrandID    *string `json:"brandId,omitempty"`
 	State      string  `json:"state"`
 	Step       *string `json:"step"`
 	Attempt    int64   `json:"attempt"`
@@ -10840,6 +11137,7 @@ type PlatformAppleIdentitiesListResponseItemsItem struct {
 	Issuing            *bool                                                     `json:"issuing,omitempty"`
 	NextRotationAt     *int64                                                    `json:"nextRotationAt,omitempty"`
 	Handle             *string                                                   `json:"handle,omitempty"`
+	BrandID            *string                                                   `json:"brandId,omitempty"`
 	Slot               *string                                                   `json:"slot"`
 	Purpose            string                                                    `json:"purpose"`
 	Managed            string                                                    `json:"managed"`
@@ -10935,6 +11233,9 @@ type PlatformAppleIdentityMovesListResponseItemsItem struct {
 type PlatformAppleIdentityMovesPreviewQuery struct {
 	FromIdentityID string  `json:"fromIdentityId"`
 	ToIdentityID   *string `json:"toIdentityId,omitempty"`
+	BrandID        *string `json:"brandId,omitempty"`
+	TemplateID     *string `json:"templateId,omitempty"`
+	ToBrandID      *string `json:"toBrandId,omitempty"`
 }
 
 type PlatformAppleIdentityMovesPreviewResponse struct {
@@ -10951,6 +11252,9 @@ type PlatformAppleIdentityMovesStartParams struct {
 	OrgID          string  `json:"orgId"`
 	FromIdentityID string  `json:"fromIdentityId"`
 	ToIdentityID   *string `json:"toIdentityId,omitempty"`
+	BrandID        *string `json:"brandId,omitempty"`
+	TemplateID     *string `json:"templateId,omitempty"`
+	ToBrandID      *string `json:"toBrandId,omitempty"`
 }
 
 type PlatformAppleIdentityMovesStartResponse struct {
@@ -13879,7 +14183,8 @@ type PlatformUsersUpdateResult = PlatformUsersUpdateResponse
 type PlatformWalletAccountsGoogleManagedCompleteBody = PlatformWalletAccountsGoogleManagedCompleteParams
 
 type PlatformWalletAccountsGoogleManagedCompleteParams struct {
-	IssuerID string `json:"issuerId"`
+	IssuerID string  `json:"issuerId"`
+	BrandID  *string `json:"brandId,omitempty"`
 }
 
 type PlatformWalletAccountsGoogleManagedCompleteResponse struct {
@@ -13897,7 +14202,8 @@ type PlatformWalletAccountsGoogleManagedCompleteResult = PlatformWalletAccountsG
 type PlatformWalletAccountsGoogleManagedCreateBody = PlatformWalletAccountsGoogleManagedCreateParams
 
 type PlatformWalletAccountsGoogleManagedCreateParams struct {
-	Mode string `json:"mode"`
+	Mode    string  `json:"mode"`
+	BrandID *string `json:"brandId,omitempty"`
 }
 
 type PlatformWalletAccountsGoogleManagedCreateResponse struct {
@@ -18357,6 +18663,7 @@ type TemplateDetail struct {
 	Icon                  *string                      `json:"icon,omitempty"`
 	Group                 *string                      `json:"group,omitempty"`
 	Aliases               []string                     `json:"aliases,omitempty"`
+	BrandID               *string                      `json:"brandId,omitempty"`
 	FromBlueprint         map[string]any               `json:"fromBlueprint,omitempty"`
 	OpenReview            *bool                        `json:"openReview,omitempty"`
 	PassCount             int64                        `json:"passCount"`
@@ -18604,6 +18911,7 @@ type TemplateSummary struct {
 	Icon          *string        `json:"icon,omitempty"`
 	Group         *string        `json:"group,omitempty"`
 	Aliases       []string       `json:"aliases,omitempty"`
+	BrandID       *string        `json:"brandId,omitempty"`
 	FromBlueprint map[string]any `json:"fromBlueprint,omitempty"`
 	OpenReview    *bool          `json:"openReview,omitempty"`
 	PassCount     int64          `json:"passCount"`
@@ -18658,6 +18966,30 @@ type TemplatesApplyOpsResponseReportIssuesItemFix struct {
 	Action string `json:"action"`
 }
 
+type TemplatesBrandPreviewQuery struct {
+	BrandID *string `json:"brandId,omitempty"`
+}
+
+type TemplatesBrandPreviewResponse struct {
+	LivePassesStay int64   `json:"livePassesStay"`
+	StayBrandID    *string `json:"stayBrandId"`
+	LivePasses     int64   `json:"livePasses"`
+}
+
+type TemplatesBrandPreviewResult = TemplatesBrandPreviewResponse
+
+type TemplatesBrandSetBody = TemplatesBrandSetParams
+
+type TemplatesBrandSetParams struct {
+	BrandID *string `json:"brandId"`
+}
+
+type TemplatesBrandSetResponse struct {
+	Template TemplateDetail `json:"template"`
+}
+
+type TemplatesBrandSetResult = TemplatesBrandSetResponse
+
 type TemplatesCandidatesApproveBody = TemplatesCandidatesApproveParams
 
 type TemplatesCandidatesApproveParams struct {
@@ -18705,6 +19037,7 @@ type TemplatesCandidatesCreateResponse struct {
 	AudiencePolicyRevision  float64                                          `json:"audiencePolicyRevision"`
 	AuthorID                string                                           `json:"authorId"`
 	VersionAuthorID         *string                                          `json:"versionAuthorId"`
+	BrandID                 *string                                          `json:"brandId,omitempty"`
 	AuthorName              *string                                          `json:"authorName,omitempty"`
 	VersionAuthorName       *string                                          `json:"versionAuthorName,omitempty"`
 	CreatedAt               int64                                            `json:"createdAt"`
@@ -18745,6 +19078,7 @@ type TemplatesCandidatesListItem struct {
 	AudiencePolicyRevision  float64                                    `json:"audiencePolicyRevision"`
 	AuthorID                string                                     `json:"authorId"`
 	VersionAuthorID         *string                                    `json:"versionAuthorId"`
+	BrandID                 *string                                    `json:"brandId,omitempty"`
 	AuthorName              *string                                    `json:"authorName,omitempty"`
 	VersionAuthorName       *string                                    `json:"versionAuthorName,omitempty"`
 	CreatedAt               int64                                      `json:"createdAt"`
@@ -18839,6 +19173,7 @@ type TemplatesCandidatesListResponseItemsItem struct {
 	AudiencePolicyRevision  float64                                                 `json:"audiencePolicyRevision"`
 	AuthorID                string                                                  `json:"authorId"`
 	VersionAuthorID         *string                                                 `json:"versionAuthorId"`
+	BrandID                 *string                                                 `json:"brandId,omitempty"`
 	AuthorName              *string                                                 `json:"authorName,omitempty"`
 	VersionAuthorName       *string                                                 `json:"versionAuthorName,omitempty"`
 	CreatedAt               int64                                                   `json:"createdAt"`
@@ -18884,6 +19219,7 @@ type TemplatesCandidatesPromoteResponse struct {
 	AudiencePolicyRevision  float64                                           `json:"audiencePolicyRevision"`
 	AuthorID                string                                            `json:"authorId"`
 	VersionAuthorID         *string                                           `json:"versionAuthorId"`
+	BrandID                 *string                                           `json:"brandId,omitempty"`
 	AuthorName              *string                                           `json:"authorName,omitempty"`
 	VersionAuthorName       *string                                           `json:"versionAuthorName,omitempty"`
 	CreatedAt               int64                                             `json:"createdAt"`
@@ -19411,6 +19747,7 @@ type TemplatesReleasesCreateResponse struct {
 	CreatedAt               int64   `json:"createdAt"`
 	CandidateID             *string `json:"candidateId"`
 	ApprovalID              *string `json:"approvalId"`
+	BrandID                 *string `json:"brandId,omitempty"`
 	SourceReleaseID         *string `json:"sourceReleaseId,omitempty"`
 	SourceReleaseGeneration *int64  `json:"sourceReleaseGeneration,omitempty"`
 	SourceReleaseHash       *string `json:"sourceReleaseHash,omitempty"`
@@ -19439,6 +19776,7 @@ type TemplatesReleasesListItem struct {
 	CreatedAt               int64   `json:"createdAt"`
 	CandidateID             *string `json:"candidateId"`
 	ApprovalID              *string `json:"approvalId"`
+	BrandID                 *string `json:"brandId,omitempty"`
 	SourceReleaseID         *string `json:"sourceReleaseId,omitempty"`
 	SourceReleaseGeneration *int64  `json:"sourceReleaseGeneration,omitempty"`
 	SourceReleaseHash       *string `json:"sourceReleaseHash,omitempty"`
@@ -19478,6 +19816,7 @@ type TemplatesReleasesListResponseItemsItem struct {
 	CreatedAt               int64   `json:"createdAt"`
 	CandidateID             *string `json:"candidateId"`
 	ApprovalID              *string `json:"approvalId"`
+	BrandID                 *string `json:"brandId,omitempty"`
 	SourceReleaseID         *string `json:"sourceReleaseId,omitempty"`
 	SourceReleaseGeneration *int64  `json:"sourceReleaseGeneration,omitempty"`
 	SourceReleaseHash       *string `json:"sourceReleaseHash,omitempty"`
@@ -19612,6 +19951,7 @@ type TemplatesReleasesRollbackResponse struct {
 	CreatedAt               int64   `json:"createdAt"`
 	CandidateID             *string `json:"candidateId"`
 	ApprovalID              *string `json:"approvalId"`
+	BrandID                 *string `json:"brandId,omitempty"`
 	SourceReleaseID         *string `json:"sourceReleaseId,omitempty"`
 	SourceReleaseGeneration *int64  `json:"sourceReleaseGeneration,omitempty"`
 	SourceReleaseHash       *string `json:"sourceReleaseHash,omitempty"`
@@ -20157,8 +20497,19 @@ type UsageRetrieveResponseMetersItem struct {
 
 type UsageRetrieveResult = UsageRetrieveResponse
 
+type WalletAccountsGoogleIssuersRetireResponse struct {
+	CredentialID string  `json:"credentialId"`
+	BrandID      *string `json:"brandId"`
+	RetiredAt    int64   `json:"retiredAt"`
+}
+
+type WalletAccountsGoogleIssuersRetireResult = WalletAccountsGoogleIssuersRetireResponse
+
+type WalletAccountsGoogleManagedCreateBody = WalletAccountsGoogleManagedCreateParams
+
 type WalletAccountsGoogleManagedCreateParams struct {
-	Mode string `json:"mode"`
+	Mode    string  `json:"mode"`
+	BrandID *string `json:"brandId,omitempty"`
 }
 
 type WalletAccountsGoogleManagedCreateResponse struct {
@@ -20170,6 +20521,8 @@ type WalletAccountsGoogleManagedCreateResponse struct {
 	IssuerID   *string `json:"issuerId"`
 	UpdatedAt  int64   `json:"updatedAt"`
 }
+
+type WalletAccountsGoogleManagedCreateResult = WalletAccountsGoogleManagedCreateResponse
 
 type WalletAccountsGoogleManagedRetrieveResponse struct {
 	Run map[string]any `json:"run"`
@@ -20547,6 +20900,8 @@ type WalletIdentitiesListResponseItemsItem struct {
 	ID             string  `json:"id"`
 	Provider       string  `json:"provider"`
 	OrgID          *string `json:"orgId"`
+	BrandID        *string `json:"brandId,omitempty"`
+	BrandName      *string `json:"brandName,omitempty"`
 	Label          string  `json:"label"`
 	Identifier     string  `json:"identifier"`
 	Kind           string  `json:"kind"`

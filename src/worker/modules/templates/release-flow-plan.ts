@@ -23,14 +23,14 @@ import {
   type TemplateAuthority,
   type TemplateCapability,
 } from './access.ts';
-import { groupedDiff } from './release-flow-diff.ts';
+import { brandDiffGroup, groupedDiff } from './release-flow-diff.ts';
 import { type Prepared, pickCandidate } from './release-flow-pick.ts';
 import { COUNT_CAP } from './release-impact.ts';
 import { loadReleaseState } from './release-state-facts.ts';
 import { loadStrings } from './release-strings.ts';
 import { sealedDigest } from './releases-candidate.ts';
 import { changed, scopedTemplate, writable } from './releases-domain.ts';
-import { getVersion, listVersions } from './repo.ts';
+import { getTemplate, getVersion, listVersions } from './repo.ts';
 import { countDevicesNotOnVersion, countPassesNotOnVersion } from './repo-release-impact.ts';
 import { isActiveReviewer } from './repo-release-state.ts';
 import { getActiveRelease, type ReleaseRow } from './repo-releases.ts';
@@ -256,11 +256,21 @@ export async function buildPlan(ctx: ServiceContext, p: Prepared): Promise<Relea
   return {
     version: p.version.version,
     modes: Object.fromEntries(p.modes.map((m, i) => [m, states[i]?.plan])),
-    diff: groupedDiff(fromRow && { ...fromRow, strings: await loadStrings(ctx, fromRow) }, {
-      ...p.version,
-      strings: await loadStrings(ctx, p.version),
-    }),
+    diff: [
+      ...groupedDiff(fromRow && { ...fromRow, strings: await loadStrings(ctx, fromRow) }, {
+        ...p.version,
+        strings: await loadStrings(ctx, p.version),
+      }),
+      ...(await brandChange(ctx, p, from?.brandId ?? null)),
+    ],
     fromVersion: from?.version ?? null,
     state: await loadReleaseState(ctx, p.auth, p.templateId, p.orgId, versions),
   };
+}
+
+/** The brand the head carries against the template's brand now, which the next candidate snapshots. */
+async function brandChange(ctx: ServiceContext, p: Prepared, headBrand: string | null) {
+  const template = await getTemplate(ctx.env.DB, p.templateId);
+  const group = await brandDiffGroup(ctx.env.DB, p.orgId, headBrand, template?.brandId ?? null);
+  return group ? [group] : [];
 }

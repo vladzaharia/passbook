@@ -8,8 +8,10 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { platformSupportEmail } from '../../platform/support.ts';
 import { type HolderChannels, holderChannels } from '../channels/gate.ts';
 import { orgBranding } from '../delivery/repo.ts';
+import { orgBrandOf } from '../orgs/brand.ts';
 import { brandingFiles } from '../orgs/branding-files.ts';
 import { replacedBy } from '../passes/assets.ts';
+import { holderOrgName } from '../passes/brand-layer.ts';
 import { appliedBranding, readBranding } from '../passes/branding.ts';
 import { resolveTemplate } from '../passes/builder.ts';
 import { depsOf } from '../passes/deps.ts';
@@ -51,7 +53,13 @@ export interface SupportContacts {
 export async function supportContacts(
   ctx: ServiceContext,
   orgId: string,
+  brandId?: string | null,
 ): Promise<SupportContacts> {
+  if (brandId) {
+    const brand = await orgBrandOf(ctx, orgId, brandId);
+    if (brand.supportEmail || brand.supportUrl)
+      return { email: brand.supportEmail, url: brand.supportUrl };
+  }
   const [settings, branding] = await Promise.all([
     getOrgSettings(ctx, orgId),
     orgBranding(ctx.env.DB, orgId),
@@ -147,7 +155,7 @@ export async function pageModel(ctx: ServiceContext, pass: Pass): Promise<Public
   return {
     passJson,
     assets,
-    orgName: org?.name ?? '',
+    orgName: await holderOrgName(ctx.env.DB, pass.orgId, org?.name, pass.brandId),
     removal: pass.removedAt !== null ? { message: removal?.message?.trim() || null } : null,
     channels,
   };

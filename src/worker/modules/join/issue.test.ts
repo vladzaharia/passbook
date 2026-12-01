@@ -14,6 +14,7 @@ function open(manifest: TemplateManifest, nameInput: string | null): OpenRelease
     version: 'v1',
     readiness: joinReadiness(manifest, nameInput),
     template: { manifest } as unknown as ResolvedTemplate,
+    brandId: null,
   };
 }
 

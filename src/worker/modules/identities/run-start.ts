@@ -26,6 +26,7 @@ async function startRun(
     targetType: RunRow['target_type'];
     targetId: string;
     orgId: string | null;
+    brandId?: string | null;
     createdBy: string | null;
     ref?: Record<string, unknown>;
   },
@@ -35,6 +36,7 @@ async function startRun(
   const inserted = await insertRun(db, {
     id,
     orgId: input.orgId,
+    brandId: input.brandId ?? null,
     kind: input.kind,
     targetType: input.targetType,
     targetId: input.targetId,
@@ -60,16 +62,21 @@ async function startRun(
   return { runId: id, created: true };
 }
 
-/** Managed Apple identity for an org: pass type, certificate and org default. */
+/**
+ * Managed Apple identity for an org brand (`brandId` null: the org itself): pass type and certificate; the org
+ * default too for the org brand. One run per brand may be open.
+ */
 export function startProvision(
   ctx: ServiceContext,
-  input: { orgId: string; handle?: string; createdBy: string | null },
+  input: { orgId: string; brandId?: string | null; handle?: string; createdBy: string | null },
 ): Promise<StartedRun> {
+  const brandId = input.brandId ?? null;
   return startRun(ctx, {
     kind: 'provision',
-    targetType: 'org',
-    targetId: input.orgId,
+    targetType: brandId ? 'brand' : 'org',
+    targetId: brandId ?? input.orgId,
     orgId: input.orgId,
+    brandId,
     createdBy: input.createdBy,
     ref: input.handle ? { requestedHandle: input.handle } : {},
   });

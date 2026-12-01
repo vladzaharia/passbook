@@ -154,6 +154,23 @@ describe('GET /wallet-identities', () => {
     const none = await call(`/api/v1/wallet-identities?status=retired&orgId=${orgB}`, admin);
     expect(await items(none)).toEqual([]);
   });
+
+  it('names the brand of a brand identity, null for the organization', async () => {
+    const now = fx.clock.now();
+    await run(
+      env.DB,
+      `INSERT OR IGNORE INTO brands (id, org_id, name, branding, status, revision, created_at, updated_at)
+       VALUES ('wi-brand', ?, 'Kids Club', '{}', 'active', 1, ?, ?)`,
+      [orgB, now, now],
+    );
+    await insertIdentity('wi-c', orgB);
+    await run(env.DB, "UPDATE signing_identities SET brand_id = 'wi-brand' WHERE id = 'wi-c'");
+    const res = await call(`/api/v1/wallet-identities?orgId=${orgB}`, admin);
+    const rows = ((await res.json()) as { items: { id: string; brandName: string | null }[] })
+      .items;
+    expect(rows.find((r) => r.id === 'wi-c')?.brandName).toBe('Kids Club');
+    expect(rows.find((r) => r.id === 'wi-b')?.brandName).toBeNull();
+  });
 });
 
 describe('POST /orgs/{orgId}/identities/apple', () => {

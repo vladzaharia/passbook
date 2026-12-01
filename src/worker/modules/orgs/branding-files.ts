@@ -11,6 +11,10 @@ export const brandingKey = (
     ? `orgs/${orgId}/branding/versions/${storageVersion}/${slot}@${scale}x.png`
     : `orgs/${orgId}/branding/${slot}@${scale}x.png`;
 
+/** A brand's own image, immutable per upload (`brands/images.ts` writes it). */
+const brandKey = (orgId: string, brandId: string, slot: BrandingSlot, scale: 2 | 3, v: string) =>
+  `orgs/${orgId}/brands/${brandId}/branding/versions/${v}/${slot}@${scale}x.png`;
+
 /** One stored org pass image: a slot at a scale that exists in R2. */
 export interface BrandingFile {
   /** The pass package name, e.g. `logo@3x.png`. */
@@ -31,6 +35,8 @@ export interface BrandingImageRef {
   h: number;
   /** Absent on existing uploads stored at the legacy stable key. */
   storageVersion?: string | undefined;
+  /** Set on an image the brand uploaded itself; its files sit under the brand, not the org. */
+  brandId?: string | undefined;
 }
 
 /**
@@ -45,7 +51,12 @@ export async function brandingFiles(
   const found = await Promise.all(
     images.flatMap((image) =>
       ([3, 2] as const).map(async (scale): Promise<BrandingFile | null> => {
-        const r2Key = brandingKey(orgId, image.slot, scale, image.storageVersion);
+        // A brand image without a version has no file: never fall back to the org's own.
+        if (image.brandId && !image.storageVersion) return null;
+        const r2Key =
+          image.brandId && image.storageVersion
+            ? brandKey(orgId, image.brandId, image.slot, scale, image.storageVersion)
+            : brandingKey(orgId, image.slot, scale, image.storageVersion);
         const head = await bucket.head(r2Key);
         if (!head) return null;
         const f = scale === 3 ? 1 : 2 / 3;

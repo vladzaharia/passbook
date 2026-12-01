@@ -7,10 +7,8 @@ import { PASS_SETUP_COPY } from '@/shared/copy/pass-setup.ts';
 import { scanLine } from '@/shared/copy/scan.ts';
 import { orgSetupChecks } from '@/shared/org-setup-checks.ts';
 import { copyText } from '@/web/lib/clipboard.ts';
-import { cn } from '@/web/lib/cn.ts';
 import { BELOW_XL, useMediaQuery } from '@/web/lib/media.ts';
 import {
-  Badge,
   Callout,
   DropdownMenuItem,
   detailError,
@@ -23,6 +21,8 @@ import {
   UnsavedChangesDialog,
   useUnsavedChangesGuard,
 } from '@/web/ui/index.ts';
+import { type BrandTab, BrandTabs } from '../brands/brand-tabs.tsx';
+import { BrandsTab } from '../brands/brands-tab.tsx';
 import { brandingUrl } from '../orgs/queries.ts';
 import { publishUnsaved } from '../settings/drafts.ts';
 import { isSetupChanged, usePassSetup, useSavePassSetup } from './api.ts';
@@ -42,42 +42,24 @@ import { runFix } from './fixes.ts';
 import { HolderPreview } from './holder-preview.tsx';
 import { PreviewStage, useSample } from './preview-stage.tsx';
 import { ReviewDialog } from './review-dialog.tsx';
+import { SectionNav } from './section-nav.tsx';
 import { SupportCard } from './support-card.tsx';
 
 const COPY = PASS_SETUP_COPY;
-const AREAS = ['brand', 'support', 'channels'] as const;
-
-/** Brand, Support and email, Channels: anchors to the cards, each with its open to-dos. */
-function SectionNav({ counts }: { counts: Record<(typeof AREAS)[number], number> }) {
-  return (
-    <nav aria-label="Sections" className="flex gap-1 overflow-x-auto border-b border-border">
-      {AREAS.map((a) => (
-        <a
-          key={a}
-          href={`#${a}`}
-          className={cn(
-            'inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-medium text-fg-muted',
-            'hover:text-fg-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
-          )}
-        >
-          {COPY.areas[a]}
-          {counts[a] > 0 ? <Badge tone="warning">{counts[a]}</Badge> : null}
-        </a>
-      ))}
-    </nav>
-  );
-}
-
 function BrandForm({
   orgId,
   view,
   membership,
   refetch,
+  tab,
+  onTab,
 }: {
   orgId: string;
   view: PassSetup;
   membership: OrgMembership;
   refetch: () => unknown;
+  tab: BrandTab;
+  onTab: (tab: BrandTab) => void;
 }) {
   const navigate = useNavigate();
   const save = useSavePassSetup(orgId);
@@ -167,6 +149,7 @@ function BrandForm({
   return (
     <>
       <PageHeader
+        className="mb-3"
         title={COPY.title}
         meta={
           <span>
@@ -197,102 +180,126 @@ function BrandForm({
           </>
         }
       />
-      {canEdit ? null : (
-        <Callout tone="info" className="mb-6">
-          {COPY.page.readOnly}
-        </Callout>
-      )}
-      <TwoPane
-        stickyAside
-        asideFirst
-        aside={
-          <>
-            <ChecksCard
-              checks={checks}
-              canFix={canEdit}
-              onFix={(c) =>
-                runFix(c, {
-                  view,
-                  draft,
-                  edit,
-                  openTemplate: (templateId) =>
-                    void navigate({
-                      to: '/admin/o/$orgId/templates/$templateId',
-                      params: { orgId, templateId },
-                    }),
-                })
-              }
-            />
-            {compact ? null : preview}
-          </>
-        }
-      >
-        <SectionNav counts={counts} />
-        <BrandCard
-          orgId={orgId}
-          view={view}
-          draft={draft}
-          canEdit={canEdit}
-          errors={errors}
-          edit={edit}
-          setImage={setImage}
-        />
-        {compact ? preview : null}
-        <SupportCard orgId={orgId} view={view} draft={draft} canEdit={canEdit} edit={edit} />
-        <ChannelsCard
-          orgId={orgId}
-          view={view}
-          draftFacts={draftFacts}
-          draft={draft}
-          edit={edit}
-          canEdit={canEdit}
-          canManageApple={canEdit}
-          canOperatePasses={caps.includes('passes:operate')}
-          accounts={
-            caps.includes('integrations:manage')
-              ? 'manage'
-              : caps.includes('integrations:read')
-                ? 'read'
-                : 'none'
+      <BrandTabs tab={tab} onTab={onTab}>
+        {canEdit ? null : (
+          <Callout tone="info" className="mb-6">
+            {COPY.page.readOnly}
+          </Callout>
+        )}
+        <TwoPane
+          stickyAside
+          asideFirst
+          aside={
+            <>
+              <ChecksCard
+                checks={checks}
+                canFix={canEdit}
+                onFix={(c) =>
+                  runFix(c, {
+                    view,
+                    draft,
+                    edit,
+                    openTemplate: (templateId) =>
+                      void navigate({
+                        to: '/admin/o/$orgId/templates/$templateId',
+                        params: { orgId, templateId },
+                      }),
+                  })
+                }
+              />
+              {compact ? null : preview}
+            </>
           }
-        />
-      </TwoPane>
-      {canEdit ? (
-        <SaveBar
-          dirty={dirty}
+        >
+          <SectionNav counts={counts} />
+          <BrandCard
+            orgId={orgId}
+            view={view}
+            draft={draft}
+            canEdit={canEdit}
+            errors={errors}
+            edit={edit}
+            setImage={setImage}
+          />
+          {compact ? preview : null}
+          <SupportCard orgId={orgId} view={view} draft={draft} canEdit={canEdit} edit={edit} />
+          <ChannelsCard
+            orgId={orgId}
+            view={view}
+            draftFacts={draftFacts}
+            draft={draft}
+            edit={edit}
+            canEdit={canEdit}
+            canManageApple={canEdit}
+            canOperatePasses={caps.includes('passes:operate')}
+            accounts={
+              caps.includes('integrations:manage')
+                ? 'manage'
+                : caps.includes('integrations:read')
+                  ? 'read'
+                  : 'none'
+            }
+          />
+        </TwoPane>
+        {canEdit ? (
+          <SaveBar
+            dirty={dirty}
+            saving={save.isPending}
+            paused={save.isPaused}
+            saveLabel={COPY.page.review}
+            onSave={onReview}
+            onDiscard={() => setDraft({})}
+            extra={
+              <span className="text-sm text-fg-muted">
+                {n === 1 ? COPY.page.changesOne : scanLine(COPY.page.changes, { n })}
+              </span>
+            }
+          />
+        ) : null}
+        <ReviewDialog
+          orgId={orgId}
+          patch={patch}
+          open={review}
+          onOpenChange={setReview}
           saving={save.isPending}
-          paused={save.isPaused}
-          saveLabel={COPY.page.review}
-          onSave={onReview}
-          onDiscard={() => setDraft({})}
-          extra={
-            <span className="text-sm text-fg-muted">
-              {n === 1 ? COPY.page.changesOne : scanLine(COPY.page.changes, { n })}
-            </span>
-          }
+          onConfirm={() => patch && void commit(patch)}
         />
-      ) : null}
-      <ReviewDialog
-        orgId={orgId}
-        patch={patch}
-        open={review}
-        onOpenChange={setReview}
-        saving={save.isPending}
-        onConfirm={() => patch && void commit(patch)}
-      />
+      </BrandTabs>
       <UnsavedChangesDialog blocker={guard} />
     </>
   );
 }
 
 /** Mounted behind the org gate, which admits an org:read membership. */
-export function BrandPage({ orgId, membership }: { orgId: string; membership: OrgMembership }) {
-  const query = usePassSetup(orgId);
+export function BrandPage({
+  orgId,
+  membership,
+  tab = 'brand',
+  onTab,
+}: {
+  orgId: string;
+  membership: OrgMembership;
+  tab?: BrandTab;
+  onTab: (tab: BrandTab) => void;
+}) {
+  const brands = tab === 'brands';
+  const query = usePassSetup(orgId, !brands);
+  if (brands)
+    return (
+      <>
+        <PageHeader className="mb-3" title={COPY.title} />
+        <BrandTabs tab={tab} onTab={onTab}>
+          <BrandsTab orgId={orgId} canManage={membership.capabilities.includes('org:manage')} />
+        </BrandTabs>
+      </>
+    );
   if (query.isPending)
     return (
       <>
-        <PageHeader title={COPY.title} />
-        <SkeletonDetail label={COPY.page.loading} />
+        <PageHeader className="mb-3" title={COPY.title} />
+        <BrandTabs tab={tab} onTab={onTab}>
+          <SkeletonDetail label={COPY.page.loading} />
+        </BrandTabs>
       </>
     );
   if (!query.data)
@@ -308,6 +315,8 @@ export function BrandPage({ orgId, membership }: { orgId: string; membership: Or
       view={query.data}
       membership={membership}
       refetch={query.refetch}
+      tab={tab}
+      onTab={onTab}
     />
   );
 }

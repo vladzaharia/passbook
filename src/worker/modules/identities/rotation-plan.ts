@@ -1,5 +1,6 @@
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { runRotationAlerts } from './alerts.ts';
+import { markDormant } from './dormant.ts';
 import { dueRotations } from './repo-provision.ts';
 import { startRotation } from './run-start.ts';
 
@@ -8,6 +9,7 @@ const BATCH = 25;
 
 /** Starts a rotate run for every due auto identity with no open run. */
 export async function planRotations(ctx: ServiceContext): Promise<number> {
+  await markDormant(ctx);
   let started = 0;
   for (const due of await dueRotations(ctx.env.DB, ctx.clock.now(), BATCH)) {
     try {

@@ -130,6 +130,7 @@ import { Route as AdminOOrgIdWalletAccountsIndexRouteImport } from './routes/adm
 import { Route as WorkbenchOOrgIdDesignIndexRouteImport } from './routes/workbench/o/$orgId/design.index'
 import { Route as WorkbenchOOrgIdDesignTemplateIdRouteImport } from './routes/workbench/o/$orgId/design.$templateId'
 import { Route as AdminOOrgIdBlueprintsBlueprintIdUseRouteImport } from './routes/admin/o/$orgId/blueprints/$blueprintId_.use'
+import { Route as AdminOOrgIdBrandBrandsBrandIdRouteImport } from './routes/admin/o/$orgId/brand/brands/$brandId'
 import { Route as AdminOOrgIdConnectionsConnectionIdSetupRouteImport } from './routes/admin/o/$orgId/connections/$connectionId_.setup'
 import { Route as AdminOOrgIdConnectionsWebhooksEndpointIdRouteImport } from './routes/admin/o/$orgId/connections/webhooks.$endpointId'
 import { Route as AdminOOrgIdConnectionsWebhooksNewRouteImport } from './routes/admin/o/$orgId/connections/webhooks.new'
@@ -797,6 +798,12 @@ const AdminOOrgIdBlueprintsBlueprintIdUseRoute =
     path: '/blueprints/$blueprintId/use',
     getParentRoute: () => AdminOOrgIdRouteRoute,
   } as any)
+const AdminOOrgIdBrandBrandsBrandIdRoute =
+  AdminOOrgIdBrandBrandsBrandIdRouteImport.update({
+    id: '/brand/brands/$brandId',
+    path: '/brand/brands/$brandId',
+    getParentRoute: () => AdminOOrgIdRouteRoute,
+  } as any)
 const AdminOOrgIdConnectionsConnectionIdSetupRoute =
   AdminOOrgIdConnectionsConnectionIdSetupRouteImport.update({
     id: '/connections/$connectionId_/setup',
@@ -998,6 +1005,7 @@ export interface FileRoutesByFullPath {
   '/admin/o/$orgId/wallet-accounts/': typeof AdminOOrgIdWalletAccountsIndexRoute
   '/workbench/o/$orgId/design/': typeof WorkbenchOOrgIdDesignIndexRoute
   '/admin/o/$orgId/blueprints/$blueprintId/use': typeof AdminOOrgIdBlueprintsBlueprintIdUseRoute
+  '/admin/o/$orgId/brand/brands/$brandId': typeof AdminOOrgIdBrandBrandsBrandIdRoute
   '/admin/o/$orgId/connections/$connectionId/setup': typeof AdminOOrgIdConnectionsConnectionIdSetupRoute
   '/admin/o/$orgId/connections/webhooks/$endpointId': typeof AdminOOrgIdConnectionsWebhooksEndpointIdRoute
   '/admin/o/$orgId/connections/webhooks/new': typeof AdminOOrgIdConnectionsWebhooksNewRoute
@@ -1128,6 +1136,7 @@ export interface FileRoutesByTo {
   '/admin/o/$orgId/wallet-accounts': typeof AdminOOrgIdWalletAccountsIndexRoute
   '/workbench/o/$orgId/design': typeof WorkbenchOOrgIdDesignIndexRoute
   '/admin/o/$orgId/blueprints/$blueprintId/use': typeof AdminOOrgIdBlueprintsBlueprintIdUseRoute
+  '/admin/o/$orgId/brand/brands/$brandId': typeof AdminOOrgIdBrandBrandsBrandIdRoute
   '/admin/o/$orgId/connections/$connectionId/setup': typeof AdminOOrgIdConnectionsConnectionIdSetupRoute
   '/admin/o/$orgId/connections/webhooks/$endpointId': typeof AdminOOrgIdConnectionsWebhooksEndpointIdRoute
   '/admin/o/$orgId/connections/webhooks/new': typeof AdminOOrgIdConnectionsWebhooksNewRoute
@@ -1265,6 +1274,7 @@ export interface FileRoutesById {
   '/admin/o/$orgId/wallet-accounts/': typeof AdminOOrgIdWalletAccountsIndexRoute
   '/workbench/o/$orgId/design/': typeof WorkbenchOOrgIdDesignIndexRoute
   '/admin/o/$orgId/blueprints/$blueprintId_/use': typeof AdminOOrgIdBlueprintsBlueprintIdUseRoute
+  '/admin/o/$orgId/brand/brands/$brandId': typeof AdminOOrgIdBrandBrandsBrandIdRoute
   '/admin/o/$orgId/connections/$connectionId_/setup': typeof AdminOOrgIdConnectionsConnectionIdSetupRoute
   '/admin/o/$orgId/connections/webhooks/$endpointId': typeof AdminOOrgIdConnectionsWebhooksEndpointIdRoute
   '/admin/o/$orgId/connections/webhooks/new': typeof AdminOOrgIdConnectionsWebhooksNewRoute
@@ -1403,6 +1413,7 @@ export interface FileRouteTypes {
     | '/admin/o/$orgId/wallet-accounts/'
     | '/workbench/o/$orgId/design/'
     | '/admin/o/$orgId/blueprints/$blueprintId/use'
+    | '/admin/o/$orgId/brand/brands/$brandId'
     | '/admin/o/$orgId/connections/$connectionId/setup'
     | '/admin/o/$orgId/connections/webhooks/$endpointId'
     | '/admin/o/$orgId/connections/webhooks/new'
@@ -1533,6 +1544,7 @@ export interface FileRouteTypes {
     | '/admin/o/$orgId/wallet-accounts'
     | '/workbench/o/$orgId/design'
     | '/admin/o/$orgId/blueprints/$blueprintId/use'
+    | '/admin/o/$orgId/brand/brands/$brandId'
     | '/admin/o/$orgId/connections/$connectionId/setup'
     | '/admin/o/$orgId/connections/webhooks/$endpointId'
     | '/admin/o/$orgId/connections/webhooks/new'
@@ -1669,6 +1681,7 @@ export interface FileRouteTypes {
     | '/admin/o/$orgId/wallet-accounts/'
     | '/workbench/o/$orgId/design/'
     | '/admin/o/$orgId/blueprints/$blueprintId_/use'
+    | '/admin/o/$orgId/brand/brands/$brandId'
     | '/admin/o/$orgId/connections/$connectionId_/setup'
     | '/admin/o/$orgId/connections/webhooks/$endpointId'
     | '/admin/o/$orgId/connections/webhooks/new'
@@ -2543,6 +2556,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminOOrgIdBlueprintsBlueprintIdUseRouteImport
       parentRoute: typeof AdminOOrgIdRouteRoute
     }
+    '/admin/o/$orgId/brand/brands/$brandId': {
+      id: '/admin/o/$orgId/brand/brands/$brandId'
+      path: '/brand/brands/$brandId'
+      fullPath: '/admin/o/$orgId/brand/brands/$brandId'
+      preLoaderRoute: typeof AdminOOrgIdBrandBrandsBrandIdRouteImport
+      parentRoute: typeof AdminOOrgIdRouteRoute
+    }
     '/admin/o/$orgId/connections/$connectionId_/setup': {
       id: '/admin/o/$orgId/connections/$connectionId_/setup'
       path: '/connections/$connectionId/setup'
@@ -2730,6 +2750,7 @@ interface AdminOOrgIdRouteRouteChildren {
   AdminOOrgIdVisitorsIndexRoute: typeof AdminOOrgIdVisitorsIndexRoute
   AdminOOrgIdWalletAccountsIndexRoute: typeof AdminOOrgIdWalletAccountsIndexRoute
   AdminOOrgIdBlueprintsBlueprintIdUseRoute: typeof AdminOOrgIdBlueprintsBlueprintIdUseRoute
+  AdminOOrgIdBrandBrandsBrandIdRoute: typeof AdminOOrgIdBrandBrandsBrandIdRoute
   AdminOOrgIdConnectionsConnectionIdSetupRoute: typeof AdminOOrgIdConnectionsConnectionIdSetupRoute
   AdminOOrgIdConnectionsWebhooksEndpointIdRoute: typeof AdminOOrgIdConnectionsWebhooksEndpointIdRoute
   AdminOOrgIdConnectionsWebhooksNewRoute: typeof AdminOOrgIdConnectionsWebhooksNewRoute
@@ -2780,6 +2801,7 @@ const AdminOOrgIdRouteRouteChildren: AdminOOrgIdRouteRouteChildren = {
   AdminOOrgIdWalletAccountsIndexRoute: AdminOOrgIdWalletAccountsIndexRoute,
   AdminOOrgIdBlueprintsBlueprintIdUseRoute:
     AdminOOrgIdBlueprintsBlueprintIdUseRoute,
+  AdminOOrgIdBrandBrandsBrandIdRoute: AdminOOrgIdBrandBrandsBrandIdRoute,
   AdminOOrgIdConnectionsConnectionIdSetupRoute:
     AdminOOrgIdConnectionsConnectionIdSetupRoute,
   AdminOOrgIdConnectionsWebhooksEndpointIdRoute:

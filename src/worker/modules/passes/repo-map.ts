@@ -17,6 +17,8 @@ export interface Pass {
   id: string;
   orgId: string;
   identityId: string;
+  /** The brand pinned at issue; null is the organization. */
+  brandId: string | null;
   serial: string;
   templateId: string;
   templateVersion: string;
@@ -76,6 +78,7 @@ export interface PassDbRow {
   id: string;
   org_id: string;
   identity_id: string;
+  brand_id: string | null;
   serial: string;
   template_id: string;
   template_version: string;
@@ -130,6 +133,7 @@ export function mapPass(row: PassDbRow): Pass {
     id: row.id,
     orgId: row.org_id,
     identityId: row.identity_id,
+    brandId: row.brand_id ?? null,
     serial: row.serial,
     templateId: row.template_id,
     templateVersion: row.template_version,

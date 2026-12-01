@@ -1,8 +1,8 @@
 import {
   ConfigureWalletProviderAccountSchema,
   RevokeWalletProviderAccountSchema,
+  ScopeNoBrand,
   WalletProviderReadinessSchema,
-  WalletProviderScopeSchema,
 } from '../../../shared/contracts/wallet-providers.ts';
 import { UnauthenticatedError } from '../../platform/errors.ts';
 import { createRouter, guard, register } from '../../platform/openapi.ts';
@@ -31,7 +31,7 @@ register(
     method: 'get',
     path: '/',
     summary: 'Get provider account readiness',
-    query: WalletProviderScopeSchema,
+    query: ScopeNoBrand,
     response: WalletProviderReadinessSchema,
   },
   async (c) => {

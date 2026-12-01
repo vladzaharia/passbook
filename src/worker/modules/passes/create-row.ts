@@ -1,9 +1,8 @@
-import { strictEmail } from '../../../shared/email.ts';
 import { writeEvent } from '../../platform/analytics.ts';
 import { issueToken } from '../../platform/capability-token.ts';
 import { classifyD1Error } from '../../platform/db.ts';
 import { baseUrl } from '../../platform/env.ts';
-import { AppError, ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
+import { AppError, ConflictError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { isPreviewOnlyOrg } from '../developer/fence.ts';
 import { ensurePlatformIdentity } from '../identities/repo.ts';
@@ -12,9 +11,11 @@ import { withGuestCode } from '../kiosk/guest-code.ts';
 import { indexKioskLookup } from '../kiosk/lookup-hook.ts';
 import type { TemplateRelease } from '../templates/releases.ts';
 import { assertAccessInput } from './access-input.ts';
+import { brandedOrg } from './brand-layer.ts';
 import { buildArtifact, resolveTemplate } from './builder.ts';
 import { objectFileOf } from './builder-finish.ts';
 import { assertTenantCreateAuthority } from './create-authority.ts';
+import { checkCreateTargets } from './create-checks.ts';
 import { scheduleRequiredIssuanceDelivery } from './create-delivery.ts';
 import { createRefusal } from './create-grant.ts';
 import { assertCreateAuthority, releaseChanged } from './create-release.ts';
@@ -28,8 +29,6 @@ import { assertExternalIdFree, uniqueExternalIds } from './external-id.ts';
 import { insertPass, type Pass } from './repo.ts';
 import { tombstoneExists } from './repo-credential-transfer-read.ts';
 import { livePassesBy } from './repo-import-lookup.ts';
-import { connectionForPass, connectionInOrg } from './repo-read-connection.ts';
-import { getOrg } from './repo-read-issuance.ts';
 import { getPass } from './repo-read-pass.ts';
 import { lookupValueOf, newScanCode, primaryBarcodeMessage } from './scan-code.ts';
 
@@ -41,42 +40,7 @@ export async function createPassRowWithRelease(
   credentialEnv: object,
 ): Promise<Pass> {
   const db = ctx.env.DB;
-  if (p.source === 'connection' && (!p.connectionId || p.connectionGeneration === undefined))
-    throw new ConflictError('The connection run is missing its original context.', 'PASS_CONFLICT');
-  const org = await getOrg(db, p.orgId);
-  if (org?.status !== 'active') throw new NotFoundError('Organization not found.', 'ORG_NOT_FOUND');
-  const holderEmail = p.holderEmail ? strictEmail(p.holderEmail) : null;
-  if (p.holderEmail && !holderEmail)
-    throw new ValidationError('Enter a valid email address.', [], 'EMAIL_INVALID');
-  if (p.connectionId && p.mode !== 'live')
-    throw new ConflictError('Test passes cannot use a Live connection.', 'MODE_MISMATCH');
-  if (p.connectionId && !(await connectionInOrg(db, p.connectionId, p.orgId)))
-    throw new ValidationError(
-      'The connection does not belong to this organization.',
-      [],
-      'CONNECTION_ORG',
-    );
-  if (p.source === 'connection' && p.mode !== 'live')
-    throw new ConflictError('Connection syncs require Live mode.', 'MODE_MISMATCH');
-  let connectionGeneration: number | null = null;
-  if (p.connectionId) {
-    const connection = await connectionForPass(
-      db,
-      p.connectionId,
-      p.orgId,
-      p.mode,
-      p.expectedConnectionMode,
-    );
-    if (
-      !connection ||
-      (p.source === 'connection' && connection.generation !== p.connectionGeneration)
-    )
-      throw new ConflictError('The connection changed. Reload and retry.', 'PASS_CONFLICT');
-    connectionGeneration = connection.generation;
-    // Manual issuance may bind a connection without an upstream run; pin its first
-    // authoritative strategy together with the generation before building the artifact.
-    p.expectedConnectionMode ??= connection.mode;
-  }
+  const { org, holderEmail, connectionGeneration } = await checkCreateTargets(db, p);
 
   const template = await resolveTemplate(ctx, p.orgId, p.templateId, release.version);
   if (template.id !== release.templateId || template.version !== release.version)
@@ -87,11 +51,16 @@ export async function createPassRowWithRelease(
   await assertCreateAuthority(ctx, p, connectionGeneration, release);
   const stamped = stampedAtIssue(ctx, template.manifest, p.input);
   await assertAccessInput(ctx, p.orgId, template, stamped);
+  // The pass pins the brand of its issuing release for good; the resolver refuses another brand's identity.
+  const brandId = p.brandId !== undefined ? p.brandId : (release.brandId ?? null);
+  const issuer = await brandedOrg(db, org, brandId, ctx.log);
   // A developer org's pass row names the platform identity (the foreign key needs one) but never loads it:
   // nothing is signed for it, so no certificate or key is read.
   const identity = (await isPreviewOnlyOrg(db, p.orgId))
     ? { id: PLATFORM_IDENTITY_ID, orgId: null }
-    : await depsOf(ctx.env).identities.forOrg(p.orgId, p.identityId, ctx.clock.now());
+    : await depsOf(ctx.env).identities.forOrg(p.orgId, p.identityId, ctx.clock.now(), {
+        brandId,
+      });
   if (identity.id === PLATFORM_IDENTITY_ID)
     await ensurePlatformIdentity(ctx.env, ctx.clock.now(), ctx.log);
 
@@ -109,9 +78,9 @@ export async function createPassRowWithRelease(
   const webServiceUrl = `${baseUrl(ctx.env)}/wallet`;
   const artifact = await buildArtifact(ctx, {
     orgId: p.orgId,
-    orgName: org.name,
-    personal: org.personal,
-    branding: org.branding,
+    orgName: issuer.name,
+    personal: issuer.personal,
+    branding: issuer.branding,
     passId: id,
     scanCode,
     serial,
@@ -159,6 +128,7 @@ export async function createPassRowWithRelease(
       id,
       orgId: p.orgId,
       identityId: identity.id,
+      brandId,
       serial,
       templateId: template.id,
       templateVersion: template.version,

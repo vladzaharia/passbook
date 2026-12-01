@@ -63,6 +63,8 @@ export interface AccountRow {
   ciphertext: number[] | Uint8Array | ArrayBuffer | null;
   /** The credential version a reference or tombstone was made under; NULL is a legacy envelope. */
   pin_version_id?: string | null;
+  /** NULL for the org enrolment; set on a brand enrolment (read by the keyset select only). */
+  brand_id?: string | null;
   /** The enrolment's own HMAC envelope; NULL on a legacy row. */
   hmac_kek_version?: number | null;
   hmac_iv?: number[] | Uint8Array | ArrayBuffer | null;
@@ -87,10 +89,14 @@ const OWN_KEY = 'a.hmac_kek_version, a.hmac_iv, a.hmac_wrapped_dek, a.hmac_ciphe
 const OPENABLE =
   '(a.credential_id IS NOT NULL OR a.hmac_ciphertext IS NOT NULL OR a.credential_source_id IS NOT NULL)';
 
+/** A pinned account id picks that enrolment (org or brand); else the scope's brand, NULL for the org. */
+const pick = (accountId: string | undefined) => (accountId ? 'a.id = ?' : 'a.brand_id IS ?');
+
 /** Account and its current envelope are selected in one database snapshot. */
 export function findAccount(
   db: D1Database,
   scope: WalletProviderScope,
+  accountId?: string,
 ): Promise<AccountRow | null> {
   return first<AccountRow>(
     db,
@@ -100,8 +106,8 @@ export function findAccount(
     FROM wallet_provider_accounts a
     LEFT JOIN wallet_provider_credentials c ON c.id = a.credential_id
       AND c.account_id = a.id AND c.org_id = a.org_id AND c.mode = a.mode AND c.provider = a.provider
-    WHERE a.org_id = ? AND a.mode = ? AND a.provider = ?`,
-    [scope.orgId, scope.mode, scope.provider],
+    WHERE a.org_id = ? AND a.mode = ? AND a.provider = ? AND ${pick(accountId)}`,
+    [scope.orgId, scope.mode, scope.provider, accountId ?? scope.brandId ?? null],
   );
 }
 
@@ -109,17 +115,18 @@ export function findAccount(
 export function findAccountWithCredentialKeyset(
   db: D1Database,
   scope: WalletProviderScope,
+  accountId?: string,
 ): Promise<AccountRow | null> {
   return first(
     db,
     `SELECT a.id, a.org_id, a.mode, a.provider, ${REVISION_EXPR} AS revision,
       a.credential_id, a.credential_source_id, a.revoked_at, a.updated_at, a.authority_epoch, c.kek_version, c.iv, c.wrapped_dek,
-      c.ciphertext, ${OWN_KEY}, a.enabled_at, a.platform_hold_at
+      c.ciphertext, ${OWN_KEY}, a.enabled_at, a.platform_hold_at, a.brand_id
     FROM wallet_provider_accounts a
     LEFT JOIN wallet_provider_credentials c ON c.id = a.credential_id
       AND c.account_id = a.id AND c.org_id = a.org_id AND c.mode = a.mode AND c.provider = a.provider
-    WHERE a.org_id = ? AND a.mode = ? AND a.provider = ?`,
-    [scope.orgId, scope.mode, scope.provider],
+    WHERE a.org_id = ? AND a.mode = ? AND a.provider = ? AND ${pick(accountId)}`,
+    [scope.orgId, scope.mode, scope.provider, accountId ?? scope.brandId ?? null],
   );
 }
 

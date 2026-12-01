@@ -75,6 +75,72 @@ describe('rotation planner', () => {
   });
 });
 
+describe('retired identities', () => {
+  const retire = (h: Harness, id: string, at: number) =>
+    run(h.env.DB, 'UPDATE signing_identities SET retired_at = ?, issuing = 0 WHERE id = ?', [
+      at,
+      id,
+    ]);
+
+  it('renews while a device is registered and goes dormant after 90 days without use', async () => {
+    const { h, identity, notAfter } = await provisioned('plan-retired');
+    const retiredAt = notAfter - 160 * DAY;
+    await retire(h, identity.id, retiredAt);
+    await run(
+      h.env.DB,
+      "INSERT INTO devices (device_id, identity_id, push_token, updated_at) VALUES ('d1', ?, 't', ?)",
+      [identity.id, notAfter - 10 * DAY],
+    );
+    toDaysLeft(h, notAfter, 59);
+    expect(await planRotations(h.kit.ctx)).toBe(1);
+
+    await run(h.env.DB, "UPDATE identity_runs SET state = 'failed' WHERE target_id = ?", [
+      identity.id,
+    ]);
+    await run(h.env.DB, 'UPDATE devices SET updated_at = ?', [h.kit.clock.now() - 91 * DAY]);
+    expect(await planRotations(h.kit.ctx)).toBe(0);
+  });
+
+  it('records identity.dormant once, when a retired identity first has no use for 90 days', async () => {
+    const { h, identity, notAfter } = await provisioned('plan-dormant');
+    const dormantAudits = () =>
+      all<{ id: string }>(
+        h.env.DB,
+        "SELECT id FROM audit_log WHERE action = 'identity.dormant' AND target_id = ?",
+        [identity.id],
+      );
+    const dormantAt = () =>
+      first<{ dormant_at: number | null }>(
+        h.env.DB,
+        'SELECT dormant_at FROM signing_identities WHERE id = ?',
+        [identity.id],
+      );
+    toDaysLeft(h, notAfter, 59);
+    await retire(h, identity.id, h.kit.clock.now() - 30 * DAY);
+    await planRotations(h.kit.ctx);
+    expect(await dormantAudits()).toEqual([]);
+    expect((await dormantAt())?.dormant_at).toBeNull();
+
+    h.kit.clock.set(h.kit.clock.now() + 61 * DAY);
+    await planRotations(h.kit.ctx);
+    const first90 = (await dormantAt())?.dormant_at;
+    expect(first90).toBe(h.kit.clock.now());
+    expect(await dormantAudits()).toHaveLength(1);
+
+    h.kit.clock.set(h.kit.clock.now() + DAY);
+    await planRotations(h.kit.ctx);
+    expect((await dormantAt())?.dormant_at).toBe(first90);
+    expect(await dormantAudits()).toHaveLength(1);
+  });
+
+  it('stays live inside the 90 days even with no pass or device', async () => {
+    const { h, identity, notAfter } = await provisioned('plan-recent');
+    toDaysLeft(h, notAfter, 59);
+    await retire(h, identity.id, h.kit.clock.now() - 30 * DAY);
+    expect(await planRotations(h.kit.ctx)).toBe(1);
+  });
+});
+
 describe('failure ladder', () => {
   it('alerts at 45 days, shows amber and red, then emails daily from 7 days', async () => {
     const lines: string[] = [];

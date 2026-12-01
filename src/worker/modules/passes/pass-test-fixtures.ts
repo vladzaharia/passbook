@@ -104,6 +104,7 @@ export interface Kit {
     holderEmail?: string;
     orgId?: string;
     mode?: Mode;
+    brandId?: string | null;
   }): Promise<Pass>;
 }
 
@@ -218,6 +219,7 @@ export async function setupKit(
         releaseGeneration: release.generation,
         input: { memberName: input.memberName ?? 'Alex Morgan' },
         holderEmail: input.holderEmail ?? null,
+        ...(input.brandId !== undefined ? { brandId: input.brandId } : {}),
         source: 'manual',
         mode,
         execution: { kind: 'system' },
