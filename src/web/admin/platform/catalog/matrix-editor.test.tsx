@@ -176,10 +176,7 @@ describe('save flow', () => {
             return problem(409, 'CATALOG_VERSION_CONFLICT', 'The draft changed. Reload it.');
           return json({ ...detail(2, 'draft', 20), etag: '"v4"' });
         }
-        return new Response(JSON.stringify(detail(2, 'draft', templates)), {
-          status: 200,
-          headers: { 'content-type': 'application/json', etag },
-        });
+        return json({ ...detail(2, 'draft', templates), etag });
       },
       [`${BASE}/2/validate`]: validate([]),
     });
@@ -239,11 +236,10 @@ describe('save flow', () => {
 });
 
 describe('limit editor', () => {
-  it('offers no No-limit choice and commits a typed value on an outside click', async () => {
+  it('commits a typed value on an outside click', async () => {
     const user = await open();
     await user.click(cell('Templates', 'Admit One'));
     const field = await screen.findByRole('spinbutton');
-    expect(screen.queryByRole('checkbox', { name: /No limit/ })).toBeNull();
     await user.clear(field);
     await user.type(field, '31');
     await user.click(document.body);
@@ -260,6 +256,113 @@ describe('limit editor', () => {
     await user.click(document.body);
     expect(await screen.findByText('Enter a whole number, 0 or more.')).toBeInTheDocument();
     expect(screen.getByRole('spinbutton')).toBeInTheDocument();
+  });
+});
+
+describe('No limit', () => {
+  const patches: Array<{ etag: string | null; body: unknown }> = [];
+  const saving = (reply: (n: number) => Response) => ({
+    [`${BASE}/2`]: (_u: URL, init?: RequestInit) => {
+      if (init?.method !== 'PATCH') return versionResponse(2, 'draft', 12);
+      patches.push({
+        etag: new Headers(init.headers).get('if-match'),
+        body: JSON.parse(String(init.body)),
+      });
+      return reply(patches.length);
+    },
+    [`${BASE}/2/validate`]: () => json({ version: 2, valid: true, violations: [] }),
+  });
+  const noLimit = async (user: Awaited<ReturnType<typeof open>>) => {
+    await user.click(cell('Templates', 'Admit One'));
+    await user.click(await screen.findByRole('checkbox', { name: 'No limit' }));
+    await user.click(screen.getByRole('button', { name: 'Done' }));
+  };
+  const saveDraft = async (user: Awaited<ReturnType<typeof open>>) => {
+    await user.click(screen.getByRole('button', { name: 'Review and save' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Review changes' });
+    await user.click(within(dialog).getByRole('button', { name: 'Save draft' }));
+    return dialog;
+  };
+
+  it('sets a limit to No limit, reviews it as 12 to No limit and patches null with If-Match', async () => {
+    patches.length = 0;
+    const user = await open(
+      '/admin/platform/catalog/2',
+      saving(() => json({ ...detail(2, 'draft', 12), etag: '"v3"' })),
+    );
+    await noLimit(user);
+    expect(cell('Templates', 'Admit One').getAttribute('aria-label')).toMatch(/No limit, was 12/);
+    await user.click(screen.getByRole('button', { name: 'Review and save' }));
+    const review = await screen.findByRole('dialog', { name: 'Review changes' });
+    expect(within(review).getByText('12')).toBeInTheDocument();
+    expect(within(review).getByText('No limit')).toBeInTheDocument();
+    await user.click(within(review).getByRole('button', { name: 'Save draft' }));
+    await screen.findByRole('dialog', { name: 'Draft saved' }).catch(() => undefined);
+    await waitFor(() => expect(patches).toHaveLength(1));
+    expect(patches[0]).toEqual({
+      etag: '"v2"',
+      body: { planValues: { starter: { templates: null } } },
+    });
+  });
+
+  it('edits an unlimited cell to a number and back to No limit', async () => {
+    const user = await open();
+    const standard = () => cell('Templates', 'Season Pass');
+    expect(standard().getAttribute('aria-label')).toMatch(/No limit/);
+    await user.click(standard());
+    expect(await screen.findByRole('checkbox', { name: 'No limit' })).toBeChecked();
+    await user.click(screen.getByRole('checkbox', { name: 'No limit' }));
+    const field = await screen.findByRole('spinbutton');
+    await user.type(field, '40');
+    await user.click(screen.getByRole('button', { name: 'Done' }));
+    await waitFor(() => expect(standard().getAttribute('aria-label')).toMatch(/40, was No limit/));
+    await user.click(standard());
+    await user.click(await screen.findByRole('checkbox', { name: 'No limit' }));
+    await user.click(screen.getByRole('button', { name: 'Done' }));
+    await waitFor(() => expect(screen.queryByText('1 change')).toBeNull());
+  });
+
+  it('uses the etag from the saved draft body on the next save', async () => {
+    patches.length = 0;
+    const user = await open(
+      '/admin/platform/catalog/2',
+      saving(() => json({ ...detail(2, 'draft', 12), etag: '"v7"' })),
+    );
+    await noLimit(user);
+    await saveDraft(user);
+    await waitFor(() => expect(patches).toHaveLength(1));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await user.click(cell('Templates', 'Admit One'));
+    await user.click(await screen.findByRole('checkbox', { name: 'No limit' }));
+    await user.click(screen.getByRole('button', { name: 'Done' }));
+    await saveDraft(user);
+    await waitFor(() => expect(patches).toHaveLength(2));
+    expect(patches[1]?.etag).toBe('"v7"');
+  });
+
+  it('lists what a 422 names, marks the cell and keeps the edit', async () => {
+    patches.length = 0;
+    const user = await open(
+      '/admin/platform/catalog/2',
+      saving(() =>
+        problem(422, 'CATALOG_PATCH_INVALID', 'Invalid: value for starter.templates.', [
+          { path: '/planValues/starter/templates', message: 'Bad.', code: 'invalid_value' },
+          { path: '/rows/9', message: 'Unknown row.', code: 'unknown' },
+        ]),
+      ),
+    );
+    await noLimit(user);
+    const dialog = await saveDraft(user);
+    const alert = await within(dialog).findByRole('alert');
+    expect(alert).toHaveTextContent('Templates, Admit One: Not a valid value.');
+    expect(alert).toHaveTextContent('Unknown row.');
+    expect(within(dialog).getByRole('button', { name: 'Save draft' })).toBeEnabled();
+    expect(
+      screen
+        .getByRole('button', { name: /^Templates, Admit One:/, hidden: true })
+        .getAttribute('aria-label'),
+    ).toMatch(/Not a valid value/);
+    expect(within(dialog).getByText('No limit')).toBeInTheDocument();
   });
 });
 

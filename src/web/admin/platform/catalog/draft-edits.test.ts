@@ -53,11 +53,29 @@ describe('edit set', () => {
     });
   });
 
-  it('never sends null for a value: only an explicit removal does', () => {
-    const sets = setEdit(setEdit(NO_EDITS, 'starter', 'templates', 0), 'starter', 'domains', 7);
-    expect(JSON.stringify(toPatch(sets))).not.toContain('null');
+  it('sends No limit as null in planValues', () => {
+    const e = setEdit(NO_EDITS, 'starter', 'templates', null);
+    expect(toPatch(e)).toEqual({ planValues: { starter: { templates: null } } });
+  });
+
+  it('sends a removal in removeValues, never as null', () => {
     const removed = { starter: { templates: REMOVE } };
-    expect(toPatch(removed)).toEqual({ planValues: { starter: { templates: null } } });
+    expect(toPatch(removed)).toEqual({ removeValues: { starter: ['templates'] } });
+  });
+
+  it('splits a mix of sets, No limit and removals', () => {
+    expect(
+      toPatch({
+        starter: { templates: null, domains: REMOVE, 'brand.mark': 'full' },
+        trial: { domains: REMOVE, templates: 4 },
+      }),
+    ).toEqual({
+      planValues: {
+        starter: { templates: null, 'brand.mark': 'full' },
+        trial: { templates: 4 },
+      },
+      removeValues: { starter: ['domains'], trial: ['domains'] },
+    });
   });
 });
 

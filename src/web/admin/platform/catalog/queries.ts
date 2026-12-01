@@ -4,7 +4,6 @@ import {
   CatalogDraftSchema,
   type CatalogPatchSchema,
   CatalogValidationSchema,
-  CatalogVersionDetailSchema,
   CatalogVersionListSchema,
 } from '@/shared/contracts/index.ts';
 import { api } from '@/web/lib/api.ts';
@@ -38,17 +37,9 @@ export function useCatalogVersions() {
   });
 }
 
-/**
- * One version with its `etag`. The read returns the etag in the header only, so it is read there; writes
- * return it in the body. This is the one place that knows: when the read carries it in the body, this
- * becomes `api.get(path, CatalogDraftSchema, { signal })`.
- */
-async function readVersion(id: number, signal?: AbortSignal): Promise<CatalogDraft> {
-  const { data, headers } = await api.getWithHeaders(`${BASE}/${id}`, CatalogVersionDetailSchema, {
-    ...(signal ? { signal } : {}),
-  });
-  return CatalogDraftSchema.parse({ ...data, etag: headers.get('etag') ?? '' });
-}
+/** One version with its `etag`, in the body like a write's result. */
+export const readVersion = (id: number, signal?: AbortSignal): Promise<CatalogDraft> =>
+  api.get(`${BASE}/${id}`, CatalogDraftSchema, signal ? { signal } : {});
 
 export function useCatalogVersion(id: number | undefined) {
   return useQuery({
@@ -72,6 +63,11 @@ export function useCreateDraft() {
 /** The version was published, so it takes no edits (CATALOG_NOT_DRAFT). */
 export const isCatalogNotDraft = (cause: unknown): boolean =>
   isApiError(cause) && cause.code === 'CATALOG_NOT_DRAFT';
+
+/** The draft refused the patch: a key or value it names is not valid (422). */
+export const isPatchInvalid = (cause: unknown): boolean =>
+  isApiError(cause) &&
+  (cause.code === 'CATALOG_PATCH_INVALID' || cause.code === 'CATALOG_PATCH_UNKNOWN');
 
 /** A save the draft refused because it changed since it was read (If-Match mismatch). */
 export const isCatalogConflict = (cause: unknown): boolean =>

@@ -47,22 +47,22 @@ export const editCount = (edits: CellEdits): number =>
   Object.values(edits).reduce((n, keys) => n + Object.keys(keys).length, 0);
 
 /**
- * How one edit goes on the wire. The PATCH reads `null` as "remove the value" and has no way to write
- * "No limit", so only a removal becomes `null`. When the server takes removals as their own list, this
- * and `toPatch` are the lines that change.
+ * The PATCH body. A set value goes in `planValues` (`null` is "No limit"); a removal goes in `removeValues`.
+ * Undefined when nothing changed.
  */
-const encode = (edit: CellEdit): unknown => (isRemove(edit) ? null : edit);
-
-/** The PATCH body (`planValues`: plan, then key). Undefined when nothing changed. */
 export function toPatch(edits: CellEdits): CatalogPatch | undefined {
   if (!editCount(edits)) return undefined;
-  const planValues = Object.fromEntries(
-    Object.entries(edits).map(([plan, keys]) => [
-      plan,
-      Object.fromEntries(Object.entries(keys).map(([key, edit]) => [key, encode(edit)])),
-    ]),
-  );
-  return { planValues };
+  const planValues: Record<string, Record<string, unknown>> = {};
+  const removeValues: Record<string, string[]> = {};
+  for (const [plan, keys] of Object.entries(edits))
+    for (const [key, edit] of Object.entries(keys as Record<string, CellEdit>)) {
+      if (isRemove(edit)) removeValues[plan] = [...(removeValues[plan] ?? []), key];
+      else planValues[plan] = { ...planValues[plan], [key]: edit };
+    }
+  return {
+    ...(Object.keys(planValues).length ? { planValues } : {}),
+    ...(Object.keys(removeValues).length ? { removeValues } : {}),
+  };
 }
 
 /** Where a cell sits in `CellIssues`. */

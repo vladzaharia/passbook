@@ -4,8 +4,9 @@ import { useMemo, useState } from 'react';
 import { ApiError } from '@/web/lib/errors.ts';
 import { Badge, Button, detailError, PageHeader, QueryFailed, toast } from '@/web/ui/index.ts';
 import { MatrixEditor } from './matrix-editor.tsx';
+import { matrixPlans } from './matrix-model.ts';
 import { MatrixSkeleton } from './matrix-states.tsx';
-import { PublishSlot } from './publish-slot.tsx';
+import { PublishSlot, ResumeSlot } from './publish-slot.tsx';
 import { STATUS_LABEL, useCatalogVersion, useCatalogVersions, useCreateDraft } from './queries.ts';
 
 const NO_SUCH_VERSION = new ApiError({
@@ -21,6 +22,7 @@ export function CatalogFeaturesPage({ versionId }: { versionId: number }) {
   const versions = useCatalogVersions();
   const create = useCreateDraft();
   const [blocked, setBlocked] = useState(false);
+  const [dirty, setDirty] = useState(false);
   // A draft starts as a copy of the latest published version.
   const baseId = versions.data?.items.find((v) => v.status === 'published')?.version;
   const base = useCatalogVersion(baseId);
@@ -61,24 +63,34 @@ export function CatalogFeaturesPage({ versionId }: { versionId: number }) {
         }
         actions={
           isDraft ? (
-            <PublishSlot version={draft.version} blocked={blocked} />
-          ) : hasDraft ? undefined : (
-            <Button
-              iconStart={<Plus aria-hidden />}
-              loading={create.isPending}
-              onClick={() =>
-                create.mutate(undefined, {
-                  onSuccess: (d) =>
-                    void navigate({
-                      to: '/admin/platform/catalog/$versionId',
-                      params: { versionId: String(d.version) },
-                    }),
-                  onError: (cause) => toast.error(cause, 'Could not start a draft'),
-                })
-              }
-            >
-              New draft
-            </Button>
+            <PublishSlot
+              version={draft.version}
+              plans={matrixPlans(draft)}
+              blocked={blocked}
+              dirty={dirty}
+            />
+          ) : (
+            <>
+              <ResumeSlot version={draft.version} plans={matrixPlans(draft)} />
+              {hasDraft ? null : (
+                <Button
+                  iconStart={<Plus aria-hidden />}
+                  loading={create.isPending}
+                  onClick={() =>
+                    create.mutate(undefined, {
+                      onSuccess: (d) =>
+                        void navigate({
+                          to: '/admin/platform/catalog/$versionId',
+                          params: { versionId: String(d.version) },
+                        }),
+                      onError: (cause) => toast.error(cause, 'Could not start a draft'),
+                    })
+                  }
+                >
+                  New draft
+                </Button>
+              )}
+            </>
           )
         }
       />
@@ -90,7 +102,13 @@ export function CatalogFeaturesPage({ versionId }: { versionId: number }) {
           compact
         />
       ) : (
-        <MatrixEditor key={draft.version} draft={draft} base={base.data} onBlocked={setBlocked} />
+        <MatrixEditor
+          key={draft.version}
+          draft={draft}
+          base={base.data}
+          onBlocked={setBlocked}
+          onDirty={setDirty}
+        />
       )}
     </>
   );

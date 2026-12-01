@@ -131,6 +131,11 @@ describe('api client', () => {
     expect(e.requestId).toBe('r1');
     expect(e.fields).toEqual({ email: 'Invalid email', name: 'Required' });
     expect(e.message).toBe('Check the fields.');
+    expect(e.issues).toEqual([
+      { path: 'email', message: 'Invalid email' },
+      { path: 'email', message: 'ignored duplicate' },
+      { path: 'name', message: 'Required' },
+    ]);
   });
 
   it('calls onUnauthorized for the current principal on 401 and still throws', async () => {
