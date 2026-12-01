@@ -111,6 +111,20 @@ describe('ChangedCard', () => {
     expect(screen.getByRole('button', { name: 'Show fewer' })).toBeTruthy();
   });
 
+  it('drops the source filter once the control is gone', async () => {
+    const mixed = [
+      ...many(8),
+      ...many(2).map((r, i) => ({ ...r, key: KEYS[8 + i], expired: true }) as ChangedRow),
+    ];
+    const { rerender } = render(<ChangedCard rows={mixed} {...props} />);
+    await userEvent.click(screen.getByRole('combobox'));
+    await userEvent.click(screen.getByRole('option', { name: 'Expired' }));
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
+    rerender(<ChangedCard rows={mixed.slice(0, 8)} {...props} />);
+    expect(screen.queryByRole('combobox')).toBeNull();
+    expect(screen.getAllByRole('listitem')).toHaveLength(8);
+  });
+
   it('offers no source filter or Show more at eight rows or fewer', () => {
     render(<ChangedCard rows={many(8)} {...props} />);
     expect(screen.queryByRole('combobox')).toBeNull();

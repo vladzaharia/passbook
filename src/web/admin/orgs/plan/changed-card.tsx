@@ -155,10 +155,11 @@ export function ChangedCard({
   planName?: string;
   now?: number;
 }) {
-  const [source, setSource] = useState('all');
+  const [picked, setSource] = useState('all');
   const [all, setAll] = useState(false);
   const count = rows.filter((r) => !(r.kind === 'override' && r.expired)).length;
   const kinds = [...new Set(rows.map(sourceOf))];
+  const source = rows.length > VISIBLE && kinds.includes(picked) ? picked : 'all';
   const shown = source === 'all' ? rows : rows.filter((r) => sourceOf(r) === source);
   const list = all ? shown : shown.slice(0, VISIBLE);
   const more = shown.length - VISIBLE;
