@@ -65,7 +65,7 @@ test('Overview carries no plan card, and Plan leads with the ticket', async ({ p
   await page.goto(`/admin/o/${id}`);
   await expect(page.getByRole('heading', { name: 'Overview', level: 1 })).toBeVisible();
   await expect(page.getByRole('region', { name: 'First pass' })).toBeVisible();
-  await expect(page.getByText('Powered by PassBook')).toHaveCount(0);
+  await expect(page.getByText('Powered by', { exact: true })).toHaveCount(0);
   await shoot(page, 'overview-normal');
 
   await page.getByRole('link', { name: 'Plan', exact: true }).click();

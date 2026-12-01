@@ -72,7 +72,7 @@ describe('text', () => {
       '9 Wharf Road, Wellington 6011',
       'TICKET CODE',
       'Before you go',
-      'Powered by PassBook',
+      'Powered by',
       'Print 2',
     ])
       expect(text).toContain(want);
@@ -81,7 +81,8 @@ describe('text', () => {
 
   it.each(COMBOS_PDF)('draws the footer credit by mark on %s %s', async (kind, size) => {
     const full = await pdfText(await render(sheet(kind, size)));
-    expect(full).toContain('Powered by PassBook');
+    expect(full).toContain('Powered by');
+    expect(full).toContain('PassBook');
     expect(full).not.toContain('Issued with');
     // The mark is drawn as strokes, so the small sheet has no credit text but more path operators.
     const markPages = await readPdf(await render(sheet(kind, size, { mark: 'small' })));

@@ -86,7 +86,7 @@ describe('paper ticket per class and size', () => {
     expect(html).toMatch(
       /role="img" aria-label="(QR code|Code 128 barcode)\. \w+ code PABC, DEFG, HIJK, LMNO, PQRS, TUVW, XYZ"/,
     );
-    // PassBook is a text line in the footer, once, and never a second code.
+    // PassBook is named once in the footer, and never a second code.
     expect(html.match(/PassBook/g)).toHaveLength(1);
     expect(html.match(/role="img"/g)).toHaveLength(size === 'cr80' ? 1 : 1);
   });
@@ -94,7 +94,7 @@ describe('paper ticket per class and size', () => {
   it.each(COMBOS)('%s on %s follows the footer choice', async (kind, size) => {
     const small = (await sheet(kind, size, {}, undefined, 'small')).html;
     expect(small).toContain('role="img" aria-label="PassBook"');
-    expect(small).not.toContain('Powered by PassBook');
+    expect(small).not.toContain('Powered by');
     const none = (await sheet(kind, size, {}, undefined, 'none')).html;
     expect(none).not.toContain('PassBook');
     expect(none).not.toContain('pp-passbook');

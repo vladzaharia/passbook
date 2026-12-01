@@ -35,7 +35,7 @@ export const CHANNEL_CHIP = {
 
 /** The footer as a holder sees it, by the smallest level a plan allows. */
 export const FOOTER_SAMPLE: Record<FooterLevel, string> = {
-  full: 'Powered by PassBook',
+  full: 'Powered by PassBook, with logo',
   quiet: 'PassBook logo',
   none: 'Nothing',
 };

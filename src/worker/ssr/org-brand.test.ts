@@ -108,17 +108,19 @@ describe.each(Object.entries(SURFACES))('org shell on %s', (_name, render) => {
     expect(html).not.toMatch(/src="https?:/);
   });
 
-  it('draws the credit per level: a text line, the mark alone, nothing', () => {
+  it('draws the credit per level: text with the mark, the mark alone, nothing', () => {
     const full = render(brand());
-    expect(full).toContain('<span>Powered by PassBook</span>');
+    expect(full).toMatch(
+      /<span>Powered by<\/span><span aria-hidden="true"><svg.*<\/svg><\/span><span>PassBook<\/span>/,
+    );
     expect(full).not.toContain('Issued with');
     expect(full).not.toContain('aria-label="PassBook"');
     const mark = render(small);
     expect(mark).toContain('<span role="img" aria-label="PassBook"><svg');
-    expect(mark).not.toContain('Powered by PassBook');
+    expect(mark).not.toContain('Powered by');
     const off = render(none);
     expect(off).not.toContain('Issued with');
-    expect(off).not.toContain('Powered by PassBook');
+    expect(off).not.toContain('Powered by');
     expect(off).not.toContain('aria-label="PassBook"');
   });
 
@@ -182,8 +184,8 @@ describe('email band', () => {
 
   it('ends the card with the mark line for its level', () => {
     const full = shell(brand());
-    expect(full).toContain('Powered by PassBook</td>');
-    expect(full).not.toContain('passbook-light');
+    expect(full).toMatch(/Powered by&nbsp;<picture>.*alt="".*<\/picture>&nbsp;PassBook<\/td>/);
+    expect(full).toContain('https://passbook.test/email/mark/passbook-light-2x.png');
     const mark = shell(small);
     expect(mark).toContain('alt="PassBook"');
     expect(mark).toContain('https://passbook.test/email/mark/passbook-light-2x.png');
