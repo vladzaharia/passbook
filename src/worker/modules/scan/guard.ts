@@ -32,7 +32,6 @@ import { enforceRateLimit } from '../../platform/rate-limit.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { assertConsoleGroup, assertSignIn } from '../../platform/sign-in-guard.ts';
 import { getOrgAccess } from '../orgs/access.ts';
-import { isOrgActive } from '../orgs/active.ts';
 import { tenantAuthorityOf } from '../passes/http.ts';
 import {
   adminActor,
@@ -47,12 +46,14 @@ import {
 import { managedAdminActor } from './admin-setup.ts';
 import { resolvedRowOf } from './auth-store.ts';
 import { captureScanEpochs } from './authority-checks.ts';
+import { admit } from './guard-admit.ts';
 import { snapshotCredentialEnv } from './credential-input.ts';
 import { API_KEY_TOKEN, type KeyTerminal, keyActor, keyTerminalOf } from './guard-api-key.ts';
 import { pinResetExempt, pinResetRequired } from './guard-pin-reset.ts';
 import { assertSessionAdmits } from './guard-session-admits.ts';
 import { getScanner, scannerEpochsOf } from './repo-device.ts';
 import { unbindStaff } from './repo-device-staff.ts';
+import { scannerGuardReads, scannerScopeFrom } from './repo-guard.ts';
 import { readScannerScope } from './repo-scope.ts';
 import type { ScanStaffRow } from './repo-staff.ts';
 import { loadWatchCover } from './repo-watch-cover.ts';
@@ -135,25 +136,6 @@ export interface GuardOptions {
   rateNamespace?: 'draft';
 }
 
-/** Org active, then the two rate limits (SA 2.5 steps 2 and 3). */
-async function admit(
-  c: Context<AppBindings>,
-  orgId: string,
-  actorKey: string,
-  draftKey?: string,
-): Promise<void> {
-  if (!(await isOrgActive(serviceContext(c), orgId)))
-    throw new ForbiddenError('This organization is suspended.', 'ORG_INACTIVE');
-  if (draftKey) return enforceRateLimit(c.env, 'RL_SCAN_DRAFT', draftKey);
-  // Both bindings are called at once; the org's refusal wins when both refuse, as in sequence.
-  const [orgLimit, actorLimit] = await Promise.allSettled([
-    enforceRateLimit(c.env, 'RL_SCAN_ORG', `org:${orgId}`),
-    enforceRateLimit(c.env, 'RL_SCAN', actorKey),
-  ]);
-  if (orgLimit.status === 'rejected') throw orgLimit.reason;
-  if (actorLimit.status === 'rejected') throw actorLimit.reason;
-}
-
 /**
  * Every scan route's guard, in SA 2.5 order: credential, org active, rate limits, device role,
  * staff binding. Leaves a normalized `ScanActor` on the context. A scanner's rows are read once
@@ -173,6 +155,11 @@ export function requireScanActor(options: GuardOptions = {}): MiddlewareHandler<
       'scanner' in original
         ? { scanner: { ...original.scanner } }
         : { admin: { ...original.admin, roles: [...original.admin.roles] } };
+    // One batch for a scanner credential: the store read it with the token, or read here for a key.
+    const reads =
+      'scanner' in original
+        ? await scannerGuardReads(ctx.env.DB, original.scanner, key?.row)
+        : undefined;
     let pendingStaff: ScanStaffRow | null = null;
     let scannerEpochs: { credential: number; config: number } | undefined;
     const rawScope = await rawScopeOf(c);
@@ -191,6 +178,7 @@ export function requireScanActor(options: GuardOptions = {}): MiddlewareHandler<
         auth.orgId,
         key ? `k:${key.keyId}:s:${auth.scannerId}` : `s:${auth.scannerId}`,
         options.rateNamespace === 'draft' ? `d:${auth.scannerId}` : undefined,
+        reads?.scanner.orgId === auth.orgId ? reads.orgActive : undefined,
       );
       const screensMayPass =
         !!(options.screens || options.help) &&
@@ -222,7 +210,9 @@ export function requireScanActor(options: GuardOptions = {}): MiddlewareHandler<
         !terminal && scanner.staffId && !bindingExpired(scanner, ctx.clock.now())
           ? scanner.staffId
           : null;
-      const scope = await readScannerScope(ctx.env.DB, scanner, staffId);
+      const scope = reads
+        ? scannerScopeFrom(reads, staffId)
+        : await readScannerScope(ctx.env.DB, scanner, staffId);
       const actor = scannerActor(ctx, scanner, auth.mode, auth.transport, scope);
       actor.scannerCsrfProof = csrfSecret
         ? await scanScannerCsrfProof(ctx.env, scanner.id, csrfSecret)
@@ -289,7 +279,7 @@ export function requireScanActor(options: GuardOptions = {}): MiddlewareHandler<
       c.set('scanActor', actor);
     }
     const actor = scanActorOf(c);
-    await bindScanningSession(ctx, actor);
+    await bindScanningSession(ctx, actor, reads);
     const cover = await loadWatchCover(ctx.env.DB, actor);
     if (cover) actor.watchCover = cover;
     denyInvalidScannerScope(actor);
@@ -321,7 +311,7 @@ export function requireScanActor(options: GuardOptions = {}): MiddlewareHandler<
       if (actor.staff?.pinResetRequired && !pinResetExempt(c.req.method, c.req.path))
         throw pinResetRequired();
     }
-    await captureScanEpochs(ctx.env.DB, actor, scannerEpochs, pendingStaff?.pinHash);
+    await captureScanEpochs(ctx.env.DB, actor, scannerEpochs, pendingStaff?.pinHash, reads);
     if (actor.role === null && !options.staffOptional)
       throw new ForbiddenError('Sign in to scan.', 'STAFF_REQUIRED');
     await assertSessionAdmits(c, ctx, actor);
