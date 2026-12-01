@@ -10,6 +10,8 @@ import type { SlotOf } from './schema-slots.ts';
 /** The mark's side and the space around it, as multiples of the text size. */
 const SIDE = 1.6;
 const GAP = 0.45;
+/** The pocket's foot sits this far below the baseline (the face lines up with the type's middle). */
+const DROP = 0.12;
 
 const num = (n: number) => Number(n.toFixed(4));
 
@@ -17,7 +19,7 @@ const num = (n: number) => Number(n.toFixed(4));
 function markItems(right: number, baseline: number, mm: number, ink: string): SceneItem[] {
   const side = mm * SIDE;
   const k = side / 20;
-  const box = { x: right - side, y: baseline - side + k, w: side, h: side };
+  const box = { x: right - side, y: baseline - side + k + mm * DROP, w: side, h: side };
   const u = (...v: number[]) => v.map((n) => num(n * k)).join(' ');
   const passes = [5.5, 10, 14.5].map((x) => `M${u(x, 1.5)}V${num(7 * k)}`).join('');
   const pocket = `M${u(4.5, 7)}H${num(15.5 * k)}A${u(3.5, 3.5)} 0 0 1 ${u(19, 10.5)}V${num(15.5 * k)}A${u(3.5, 3.5)} 0 0 1 ${u(15.5, 19)}H${num(4.5 * k)}A${u(3.5, 3.5)} 0 0 1 ${u(1, 15.5)}V${num(10.5 * k)}A${u(3.5, 3.5)} 0 0 1 ${u(4.5, 7)}ZM${u(8, 15.25)}q${u(2, 1.5)} ${u(4, 0)}`;

@@ -3,6 +3,9 @@ import type { Pen } from './pdf-kit.ts';
 /** The mark's side as a multiple of the credit text's size: a little taller than a line of type. */
 const SIDE = 1.6;
 
+/** How far below the baseline the pocket's foot sits, as a multiple of the text size. */
+export const DROP = 0.12;
+
 /** Width the mark takes at text size `size`, in mm. */
 export const markWidth = (size: number): number => size * SIDE;
 
@@ -14,7 +17,8 @@ export function drawMark(pen: Pen, right: number, baseline: number, size: number
   const side = markWidth(size);
   const k = side / 20;
   const x = right - side;
-  const y = baseline - side + k;
+  // The face, not the passes, sits on the type's middle: the pocket's foot drops a little below the baseline.
+  const y = baseline - side + k + size * DROP;
   const w = 2 * k;
   for (const px of [5.5, 10, 14.5])
     pen.line(x + px * k, y + 1.5 * k, x + px * k, y + 7 * k, ink, w * 0.7);
