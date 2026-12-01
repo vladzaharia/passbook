@@ -463,6 +463,8 @@
     "NOT_FOUND"
   ],
   "auth get /magic": [],
+  "auth get /native/return": [],
+  "auth get /native/start": [],
   "auth get /no-access": [],
   "auth get /oidc/callback": [
     "ACCOUNT_DISABLED",
@@ -486,6 +488,7 @@
     "INVALID_INPUT",
     "LINEAGE_CHANGED",
     "MODE_MISMATCH",
+    "NATIVE_LINK_FIRST",
     "NOT_FOUND",
     "NO_ACCESS",
     "NO_EMAIL",
@@ -577,6 +580,9 @@
     "TURNSTILE_FAILED"
   ],
   "auth post /magic/resend": [],
+  "auth post /native/exchange": [
+    "NATIVE_CODE_INVALID"
+  ],
   "billing get /{id}/billing": [
     "FORBIDDEN",
     "NOT_FOUND",
