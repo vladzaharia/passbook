@@ -133,7 +133,7 @@ export function RollCallStrip({
           {V.out} {touch ? null : <Kbd>X</Kbd>}
         </Button>
         <span className="op-rc-gap" aria-hidden />
-        <Button variant="ghost" onClick={onNext}>
+        <Button variant="ghost" data-rc-next onClick={onNext}>
           {V.rollNext}
         </Button>
       </div>

@@ -1,5 +1,9 @@
 import { IdParamSchema } from '../../../shared/contracts/common.ts';
 import {
+  CreateSessionDeviceSchema,
+  isKioskCreate,
+} from '../../../shared/contracts/scan-kiosk-admin.ts';
+import {
   CreatedScanningDeviceSchema,
   CreateScanningDeviceSchema,
 } from '../../../shared/contracts/scanning-sessions.ts';
@@ -10,6 +14,7 @@ import { ipPrefix } from '../../platform/ip.ts';
 import { type createRouter, register } from '../../platform/openapi.ts';
 import { clientIp } from '../../platform/rate-limit.ts';
 import { serviceContext } from '../../platform/service-context.ts';
+import { createKioskDevice } from '../kiosk/device-write.ts';
 import { authOf, tenantAuthorityOf } from '../passes/http.ts';
 import { credentialOnce, withoutSecrets } from './credential-once.ts';
 import { charged } from './key-credentials.ts';
@@ -38,7 +43,7 @@ export function registerSessionDevices(router: Router): void {
         feature: 'scanning.devices',
       },
       params: IdParamSchema,
-      body: CreateScanningDeviceSchema,
+      body: CreateSessionDeviceSchema,
       response: CreatedScanningDeviceSchema,
       status: 201,
     },
@@ -63,18 +68,29 @@ export function registerSessionDevices(router: Router): void {
         status: 201,
         execute: () =>
           charged(ctx, authority, code ? 1 : 0, (committed) =>
-            createScanningDevice(
-              ctx,
-              actorId,
-              modeOf(auth),
-              row.id,
-              input,
-              origin,
-              authority,
-              undefined,
-              ipPrefix(clientIp(c)),
-              committed,
-            ),
+            isKioskCreate(input)
+              ? createKioskDevice(
+                  ctx,
+                  actorId,
+                  row.id,
+                  input,
+                  origin,
+                  authority,
+                  ipPrefix(clientIp(c)),
+                  committed,
+                )
+              : createScanningDevice(
+                  ctx,
+                  actorId,
+                  modeOf(auth),
+                  row.id,
+                  CreateScanningDeviceSchema.parse(input),
+                  origin,
+                  authority,
+                  undefined,
+                  ipPrefix(clientIp(c)),
+                  committed,
+                ),
           ),
         redact: (v) => withoutSecrets(CreatedScanningDeviceSchema, v, ['pairing']),
       });
