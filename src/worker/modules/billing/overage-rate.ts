@@ -44,11 +44,15 @@ export async function rateCurrentMonth(
     standingPurchases(db, orgId),
   ]);
   const used = (meter: string) => usage.meters.find((m) => m.meter === meter)?.value ?? 0;
+  const overlayInput = await overlayRateInput(db, orgId, sub);
   const result = rateMonth({
     catalog,
     plan: plan.id,
     interval: 'month',
-    ...(await overlayRateInput(db, orgId, sub)),
+    ...overlayInput,
+    ...(overlayInput.interval === 'year'
+      ? { term: { starts: false, days: 365, daysLeft: 365 } }
+      : {}),
     days: Math.max(1, Math.round((usage.endMs - usage.startMs) / DAY_MS)),
     usage: {
       live_passes: used('live_passes'),

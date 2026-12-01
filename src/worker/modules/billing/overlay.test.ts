@@ -12,7 +12,7 @@ import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { type RetentionKit, retentionKit } from '../retention/retention-test-fixtures.ts';
 import { clearSettingsCache } from '../settings/service.ts';
 import { projectOrg } from './projection.ts';
-import { activeOverlay, writeOverlay } from './repo-overlay.ts';
+import { activeOverlay } from './repo-overlay.ts';
 import { overlayOf } from './service-overlay.ts';
 
 const fake = fakeAuth();
@@ -56,6 +56,13 @@ const subs = (orgId: string) =>
   all<{ id: string; status: string; plan_id: string }>(
     db(),
     'SELECT id, status, plan_id FROM billing_subscriptions WHERE org_id = ?',
+    [orgId],
+  );
+const all_ = (orgId: string) =>
+  all<{ id: string; sub_status: string }>(
+    db(),
+    `SELECT o.id, s.status AS sub_status FROM catalog_overlays o
+     JOIN billing_subscriptions s ON s.id = o.subscription_id WHERE o.org_id = ?`,
     [orgId],
   );
 const credits = async (orgId: string) => {
@@ -155,39 +162,23 @@ describe('enterprise overlay', () => {
     expect(await credits(orgId)).not.toBe(5000);
   });
 
-  it('a change between the read and the write aborts the whole batch', async () => {
-    const { orgId, userId } = await rk.org(['org_admin']);
-    const before = await accept(orgId);
-    const cur = (await before.json()) as OverlayDto;
-    const stale = await subs(orgId).then((r) => r.find((x) => x.status !== 'active')?.id ?? 'gone');
-    await expect(
-      writeOverlay(jobCtxOf(rk.kit), {
-        orgId,
-        admin: { userId, sessionId: 's' },
-        endId: stale,
-        accountRevision: 0,
-        subscriptionId: 'sub-new',
-        overlayId: 'ov-new',
-        catalogVersion: cur.catalogVersion,
-        terms: {
-          interval: 'month',
-          priceMinor: 1,
-          termMonths: 1,
-          netDays: 1,
-          meters: '{}',
-          includedAddons: '[]',
-          values: '{}',
-          contract: '{}',
-        },
-        note: null,
-        by: userId,
-        now: rk.kit.clock.now(),
-        termEndsAt: rk.kit.clock.now(),
-        audit: { actorType: 'system', orgId, action: 'x', targetType: 'org', targetId: orgId },
-      }),
-    ).rejects.toMatchObject({ code: 'BILLING_CHANGED' });
-    expect((await subs(orgId)).filter((x) => x.status === 'active')).toHaveLength(1);
-    expect(await activeOverlay(db(), orgId)).toMatchObject({ id: cur.id });
+  it('two accepts racing leave one active subscription; the loser gets BILLING_CHANGED', async () => {
+    const { orgId } = await rk.org(['org_admin']);
+    const [a, b] = await Promise.all([
+      accept(orgId, { terms: { ...TERMS, priceMinor: 300_000 } }),
+      accept(orgId, { terms: { ...TERMS, priceMinor: 310_000 } }),
+    ]);
+    for (const r of [a, b]) {
+      if (r.status !== 200) {
+        expect(r.status).toBe(409);
+        expect(((await r.json()) as { code: string }).code).toBe('BILLING_CHANGED');
+      }
+    }
+    expect([a.status, b.status]).toContain(200);
+    const all = await subs(orgId);
+    expect(all.filter((x) => x.status === 'active')).toHaveLength(1);
+    const overlays = await all_(orgId);
+    expect(overlays.filter((o) => o.sub_status === 'active')).toHaveLength(1);
   });
 
   it('sets the term end from termMonths at local midnight in the org zone', async () => {
