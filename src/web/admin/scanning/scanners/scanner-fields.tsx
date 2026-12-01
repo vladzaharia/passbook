@@ -71,6 +71,15 @@ export function ScannerFields({ draft, onChange, errors, mode }: ScannerFieldsPr
         </div>
         <SetupFields draft={draft} onChange={onChange} errors={errors} />
       </section>
+      {draft.deviceRole === 'customer' ? (
+        <section className="grid min-w-0 gap-4 border-t border-border pt-6">
+          <SwitchRow
+            label="Sound"
+            checked={draft.sound}
+            onCheckedChange={(sound) => onChange({ sound })}
+          />
+        </section>
+      ) : null}
       {draft.deviceRole === 'scan' ? (
         <>
           <section className="grid min-w-0 gap-4 border-t border-border pt-6">

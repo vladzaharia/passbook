@@ -1,4 +1,6 @@
 /** The photo rule of the paper content. */
+import type { Expr } from '../types.ts';
+import { ExprError, recodingFilter } from './expr.ts';
 import type { PaperKind } from './paper.ts';
 import type { PaperArt, PaperContentInput } from './paper-content.ts';
 
@@ -24,3 +26,12 @@ export const ART_ORDER: Record<PaperKind, PaperArt[]> = {
   badge: [],
   credential: [],
 };
+
+/** Wraps an evaluator so an expression that re-encodes text (url, html) is refused: the credential guard compares plain text. */
+export function plainOnly<T>(evalExpr: (e: Expr) => T): (e: Expr) => T {
+  return (e) => {
+    const filter = recodingFilter(e);
+    if (filter) throw new ExprError(`The ${filter} filter is not printed`, String(e));
+    return evalExpr(e);
+  };
+}

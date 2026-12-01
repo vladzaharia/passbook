@@ -83,6 +83,32 @@ describe('remote kiosk pause and resume (D26)', () => {
     expect(await audit('scan.device.resume', w.kiosk.id)).toHaveLength(1);
   });
 
+  it('records the pauser by role, and the session read names it until resumed', async () => {
+    const w = await world();
+    const real =
+      await vi.importActual<typeof import('./repo-device-pause.ts')>('./repo-device-pause.ts');
+    const by = () => real.pausedByOf(kit.env.DB, kit.org.id, 'live', w.kiosk.id);
+    expect(await by()).toBeNull();
+    await w.post(w.s.first.headers, w.kiosk.id, 'pause');
+    expect(await by()).toBe('manager');
+    const screen = await w.s.device('customer');
+    const read = async () => {
+      const res = await kit.get(screen.headers, '/session');
+      expect(res.status, await res.clone().text()).toBe(200);
+      return ((await res.json()) as { pausedBy?: string }).pausedBy;
+    };
+    expect(await read()).toBeUndefined();
+    await run(kit.env.DB, "UPDATE scanners SET paused_at = 1, paused_by = 'desk' WHERE id = ?", [
+      screen.id,
+    ]);
+    expect(await read()).toBe('desk');
+    await run(kit.env.DB, "UPDATE scanners SET paused_by = 'Sam' WHERE id = ?", [screen.id]);
+    expect(await read()).toBeUndefined();
+    kit.clock.advance(60_000);
+    await w.post(w.s.first.headers, w.kiosk.id, 'resume');
+    expect(await by()).toBeNull();
+  });
+
   it('is a no-op the second time: one audit row, one ring', async () => {
     const w = await world();
     rings.length = 0;

@@ -1,0 +1,141 @@
+{
+  "pages": [
+    {
+      "wMm": 85.6,
+      "hMm": 54,
+      "face": "solo",
+      "items": [
+        {
+          "type": "rect",
+          "x": 2,
+          "y": 2,
+          "w": 19,
+          "h": 18,
+          "fill": "#ffffff",
+          "radius": 1,
+          "stroke": {
+            "width": 0.4,
+            "role": "#000000"
+          }
+        },
+        {
+          "type": "text",
+          "x": 6.262,
+          "baseline": 4.693,
+          "width": 10.475,
+          "size": 2.117,
+          "color": "#000000",
+          "letterSpacing": 0.169,
+          "runs": [
+            {
+              "text": "SECTION",
+              "face": "Rubik-Bold"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 9.395,
+          "baseline": 14.387,
+          "width": 4.21,
+          "size": 5.997,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "C",
+              "face": "Rubik-Bold"
+            }
+          ]
+        },
+        {
+          "type": "rect",
+          "x": 22.5,
+          "y": 2,
+          "w": 19,
+          "h": 18,
+          "fill": "#ffffff",
+          "radius": 1,
+          "stroke": {
+            "width": 0.4,
+            "role": "#000000"
+          }
+        },
+        {
+          "type": "text",
+          "x": 29.382,
+          "baseline": 4.693,
+          "width": 5.237,
+          "size": 2.117,
+          "color": "#000000",
+          "letterSpacing": 0.169,
+          "runs": [
+            {
+              "text": "ROW",
+              "face": "Rubik-Bold"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 30.147,
+          "baseline": 14.387,
+          "width": 3.706,
+          "size": 5.997,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "F",
+              "face": "Rubik-Bold"
+            }
+          ]
+        },
+        {
+          "type": "rect",
+          "x": 43,
+          "y": 2,
+          "w": 19,
+          "h": 18,
+          "fill": "#ffffff",
+          "radius": 1,
+          "stroke": {
+            "width": 0.4,
+            "role": "#000000"
+          }
+        },
+        {
+          "type": "text",
+          "x": 49.359,
+          "baseline": 4.693,
+          "width": 6.282,
+          "size": 2.117,
+          "color": "#000000",
+          "letterSpacing": 0.169,
+          "runs": [
+            {
+              "text": "SEAT",
+              "face": "Rubik-Bold"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 49.061,
+          "baseline": 14.387,
+          "width": 6.879,
+          "size": 5.997,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "12",
+              "face": "Rubik-Bold"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "lossy": false
+}

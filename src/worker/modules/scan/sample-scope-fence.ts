@@ -1,5 +1,6 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { TimeZoneSchema } from '../../../shared/contracts/scan.ts';
+import { isScreenRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { type Check, rawCheck } from '../../platform/authority-checks.ts';
 import { tenantCheck } from '../../platform/authority-cond.ts';
 import type { SqlValue } from '../../platform/db.ts';
@@ -163,7 +164,7 @@ function sampleScopePredicate(
     scanner.orgId !== orgId ||
     scanner.mode !== mode ||
     !['device', 'terminal', 'display'].includes(scanner.kind) ||
-    !['scan', 'customer', 'monitor'].includes(scanner.deviceRole) ||
+    !(isStaffDeviceRole(scanner.deviceRole) || isScreenRole(scanner.deviceRole)) ||
     !nullableText(scanner.eventId) ||
     typeof scanner.settings !== 'string' ||
     !text(scanner.timeZone) ||
