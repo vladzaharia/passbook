@@ -11,6 +11,7 @@ import { useProblemActions } from './lists/let-in.ts';
 import { problemsOf } from './lists/problems-model.ts';
 import { useSessionActivity } from './lists/use-session-activity.ts';
 import {
+  canCheckInRow,
   checkInActionOf,
   INITIAL,
   type RecordRef,
@@ -20,13 +21,17 @@ import {
 import { type KeyFacts, useOperatorKeys } from './use-operator-keys.ts';
 import { useScanFeed } from './use-scan-feed.ts';
 import {
+  flashKey,
   focusAfterClose,
   focusHeading,
   focusLost,
   focusPanel,
   focusSearch,
+  rollNext,
   rowKeyOfFocus,
   searchField,
+  settleFocus,
+  settleFocusSoon,
 } from './workspace/focus.ts';
 import type { InputModeControl } from './workspace/input-mode.ts';
 
@@ -159,6 +164,7 @@ export function useOperator({
       runOnRead.current = null;
       const actionId = checkInActionOf(outcome);
       if (actionId && outcome.card) runtime.checkIn(outcome.card, actionId);
+      settleFocusSoon(() => null);
     },
     [runtime],
   );
@@ -172,27 +178,33 @@ export function useOperator({
   const undo = useCallback(
     (scanId: string) => {
       machine({ type: 'undo', scanId });
-      // The Undo button leaves with the refresh: keep the operator where they were.
-      requestAnimationFrame(() => {
-        if (focusLost() && !focusHeading()) {
-          if (touchRef.current) focusPanel();
-          else focusSearch(false);
-        }
-      });
+      // The Undo button leaves with the refresh, a few frames on: keep the operator where they were.
+      const hold = (left: number) =>
+        requestAnimationFrame(() => {
+          if (focusLost() && !focusHeading()) {
+            if (touchRef.current) focusPanel();
+            else settleFocus();
+          }
+          if (left > 1) hold(left - 1);
+        });
+      hold(40);
     },
     [machine],
   );
   const close = useCallback(() => {
     const from = opener.current;
     opener.current = null;
-    send({ t: 'close' });
+    send({ t: 'close', resetHighlight: touchRef.current });
     machine({ type: 'dismiss' });
     requestAnimationFrame(() => focusAfterClose(from, touchRef.current));
   }, [machine]);
   const changeView = useCallback(
     (view: OperatorView) => {
+      const onRow = rowKeyOfFocus() !== null;
       change('');
       send({ t: 'view', view });
+      if (onRow && !touchRef.current)
+        settleFocusSoon(() => document.querySelector<HTMLElement>('.op-panel .op-row'));
     },
     [change],
   );
@@ -200,6 +212,7 @@ export function useOperator({
   const run = useCallback(
     (command: Command) => {
       const { ui: u, results: found, undoId: target } = latest.current;
+      flashKey(command.c);
       switch (command.c) {
         case 'focus-search':
           focusSearch(true);
@@ -228,6 +241,17 @@ export function useOperator({
           else submit();
           break;
         }
+        case 'check-in-row': {
+          const row = found[u.highlight];
+          if (!row) break;
+          if (searching(u) && canCheckInRow(row))
+            open(row.passId, 'search', { run: 'primary-if-check-in' });
+          else open(row.passId, 'search');
+          break;
+        }
+        case 'save-text':
+          document.activeElement?.closest('form')?.requestSubmit();
+          break;
         case 'undo':
           if (target) undo(target);
           break;
@@ -242,7 +266,10 @@ export function useOperator({
           setQuery(u.query + command.ch);
           break;
         default:
-          if (!rollKeys.current?.run(command)) recordKeys.current?.(command);
+          if (rollKeys.current?.run(command)) {
+            if (command.c === 'safe' || command.c === 'gone') settleFocusSoon(rollNext);
+          } else if (recordKeys.current?.(command) && !touchRef.current)
+            settleFocusSoon(() => null);
       }
     },
     [close, open, undo, changeView, submit, setQuery],
