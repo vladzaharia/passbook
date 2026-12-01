@@ -359,16 +359,40 @@
     "fix": "Stage the PNG again with POST /api/v1/orgs/{orgId}/brand-assets and name the new sha.",
     "retryable": false
   },
+  "BRAND_CHANGED": {
+    "title": "Brand changed",
+    "when": "The brand was edited after you read it, so expectedRevision is stale.",
+    "fix": "Read the brand again, apply your change to the new revision and send it again.",
+    "retryable": false
+  },
+  "BRAND_ID_RETIRED": {
+    "title": "Brand identity retired",
+    "when": "This brand's identity of that provider was retired, and a retirement is final.",
+    "fix": "Create a new brand and start the identity there.",
+    "retryable": false
+  },
   "BRAND_IMAGE_NOT_FOUND": {
     "title": "Brand image not found",
     "when": "The organization has no stored image for this slot or hash.",
     "fix": "Upload the image with PUT /api/v1/orgs/{id}/branding/{slot} and use the URL it returns.",
     "retryable": false
   },
+  "BRAND_IN_USE": {
+    "title": "Brand in use",
+    "when": "A template, a Live release or a Live pass still uses the brand, so it cannot be archived.",
+    "fix": "Move its templates and passes to another brand, then archive it.",
+    "retryable": false
+  },
   "BRAND_MARK_NOT_ALLOWED": {
     "title": "Brand mark not on plan",
     "when": "The organization's plan does not include this branding setting.",
     "fix": "Remove the setting, or ask the platform owner to enable it for the organization.",
+    "retryable": false
+  },
+  "BRAND_NOT_FOUND": {
+    "title": "Brand not found",
+    "when": "No brand with this id exists in the organization.",
+    "fix": "List the brands with GET /api/v1/orgs/{orgId}/brands and use one of its ids.",
     "retryable": false
   },
   "BROADCAST_EMPTY": {
@@ -495,6 +519,12 @@
     "title": "Bulk run active",
     "when": "Another bulk run on these passes is still in progress.",
     "fix": "Wait for the running job to finish, then start the new one.",
+    "retryable": false
+  },
+  "BUNDLE_BRAND_MIXED": {
+    "title": "Bundle mixes brands",
+    "when": "The bundle lists passes that belong to different brands.",
+    "fix": "Keep one brand per bundle: remove the passes of the other brands or make a bundle for each.",
     "retryable": false
   },
   "BUNDLE_DUPLICATE_PASS": {
@@ -825,6 +855,24 @@
     "title": "externalId in use",
     "when": "Another pass of this template has that externalId.",
     "fix": "Send a new externalId, or PATCH the existing pass.",
+    "retryable": false
+  },
+  "IDENTITY_BRAND_MISMATCH": {
+    "title": "Identity belongs to another brand",
+    "when": "The signing identity named for a pass belongs to a different brand.",
+    "fix": "Use the brand's own identity, the organization's, or leave identityId out.",
+    "retryable": false
+  },
+  "IDENTITY_BRAND_OWNED": {
+    "title": "Identity belongs to a brand",
+    "when": "The identity set as the organization default belongs to a brand.",
+    "fix": "Choose an organization identity, or give the identity to the brand's own passes instead.",
+    "retryable": false
+  },
+  "IDENTITY_RETIRE_CONFIRM": {
+    "title": "Name does not match",
+    "when": "confirm is not the brand's name, or the organization's name for its own identity.",
+    "fix": "Send the exact name in confirm, then retry the retire.",
     "retryable": false
   },
   "OAUTH_HOST_REFUSED": {
@@ -1887,6 +1935,12 @@
     "title": "Pass was replaced",
     "when": "The pass was replaced by a pass on another Apple identity, and this call would write to the old one, for example a connection bind or sync.",
     "fix": "Use the replacement pass id from the message, then send the request again. API writes by the old id to a replaced pass are forwarded; connector syncs are refused.",
+    "retryable": false
+  },
+  "PASS_SETUP_BRAND_FIELD": {
+    "title": "Not a brand setting",
+    "when": "A pass-setup change with brandId names channels or a field only the organization sets.",
+    "fix": "Send name, passColors, logoHasName, accent or support; change the rest without brandId.",
     "retryable": false
   },
   "PASS_SETUP_CHANGED": {
