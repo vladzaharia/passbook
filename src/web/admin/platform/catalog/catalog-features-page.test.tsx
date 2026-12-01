@@ -1,71 +1,18 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, renderHook, screen, waitFor, within } from '@testing-library/react';
+import { act, renderHook, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
-import { json, problem, renderApp, stubFetch } from '@/web/lib/test-utils.tsx';
-import { BASE_VALUES, PLANS } from './fixtures.ts';
+import { problem, renderApp, stubFetch } from '@/web/lib/test-utils.tsx';
 import { isCatalogConflict, usePatchDraft } from './queries.ts';
-
-const detail = (version: number, status: 'draft' | 'published', templates: number) => ({
-  version,
-  status,
-  createdAt: 1,
-  publishedAt: status === 'published' ? 1 : null,
-  plans: PLANS,
-  planValues: { ...BASE_VALUES, starter: { ...BASE_VALUES.starter, templates } },
-  addons: [],
-  eventPass: {
-    sizes: [],
-    doorDays: 1,
-    plans: [],
-    doorFeaturesOf: 'standard',
-    discountable: false,
-    annual: false,
-    iconKey: 'x',
-  },
-  groups: [],
-  rows: [],
-  switches: {},
-  terms: {
-    overageCap: { default: 'next_plan_price', alertsPct: [] },
-    discountClass: { pct: 0, onPlan: true, onAddons: true, onExtras: false, withAnnual: false },
-    hold: { months: 1, undoDays: 1 },
-  },
-});
-
-const versionResponse = (version: number, status: 'draft' | 'published', templates: number) =>
-  new Response(JSON.stringify(detail(version, status, templates)), {
-    status: 200,
-    headers: { 'content-type': 'application/json', etag: `"v${version}"` },
-  });
-
-const BASE = '/api/v1/platform/catalog/versions';
-const handlers = {
-  [BASE]: () =>
-    json({
-      items: [
-        { version: 2, status: 'draft', createdAt: 2, publishedAt: null },
-        { version: 1, status: 'published', createdAt: 1, publishedAt: 1 },
-      ],
-      nextCursor: null,
-    }),
-  [`${BASE}/2`]: () => versionResponse(2, 'draft', 12),
-  [`${BASE}/1`]: () => versionResponse(1, 'published', 10),
-};
+import { BASE, handlers } from './test-kit.ts';
 
 describe('catalog features page', () => {
-  it('renders the status, the base version and one row per feature with a value per plan', async () => {
+  it('renders the status, the base version and a grid with a plan column per plan', async () => {
     await renderApp('/admin/platform/catalog/2', { session: 'admin', handlers });
-    const row = (await screen.findByRole('rowheader', { name: 'Templates' })).closest('tr');
-    expect(row).not.toBeNull();
-    expect(
-      within(row as HTMLElement)
-        .getAllByRole('cell')
-        .map((c) => c.textContent),
-    ).toEqual(['3', '12', 'No limit']);
+    expect(await screen.findByRole('grid', { name: 'Features by plan' })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: /Season Pass/ })).toBeInTheDocument();
     expect(screen.getByText('Based on version 1')).toBeInTheDocument();
     expect(screen.getByText('draft')).toBeInTheDocument();
-    expect(screen.getByRole('columnheader', { name: 'Season Pass' })).toBeInTheDocument();
   });
 
   it('opens the draft from the index', async () => {

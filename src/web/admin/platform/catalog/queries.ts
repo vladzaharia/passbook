@@ -91,11 +91,15 @@ export function usePatchDraft(version: number) {
   });
 }
 
+/** Validates the stored draft; the route takes no body, so unsaved edits are not part of it. */
+export const validateVersion = (version: number) =>
+  api.post(`${BASE}/${version}/validate`, CatalogValidationSchema);
+
 /** Rule violations of a version; only errors block a publish. */
 export function useValidateVersion(version: number | undefined) {
   return useQuery({
     queryKey: catalogKeys.validate(version ?? 0),
-    queryFn: () => api.post(`${BASE}/${version}/validate`, CatalogValidationSchema),
+    queryFn: () => validateVersion(version as number),
     enabled: version !== undefined,
   });
 }
