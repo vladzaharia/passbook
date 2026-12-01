@@ -97,6 +97,26 @@ describe('pass link gate on the rendered pass', () => {
     expect(links.some((l) => l.includes('evil'))).toBe(true);
   });
 
+  it.each([
+    [
+      'a splice into the share message',
+      '/sharing/text',
+      'Tickets at brand.example{{path}}',
+      '.evil.com/x',
+    ],
+    ['a business chat id', '/businessChatIdentifier', '{{path}}', 'chat-evil-1'],
+  ])('catches a model write to %s', (_n, pointer, value, after) => {
+    template = {
+      ...template,
+      manifest: {
+        ...template.manifest,
+        bindings: [...(template.manifest.bindings ?? []), { to: { pointer }, value }],
+      },
+    } as ResolvedTemplate;
+    const links = gate(base, [{ field: 'path', before: null, after }]);
+    expect(links.some((l) => l.includes('evil'))).toBe(true);
+  });
+
   it('passes a plain change and a link the member wrote', () => {
     expect(
       gate(base, [{ field: 'memberName', before: 'Alex Morgan', after: 'Sam Rivera' }]),

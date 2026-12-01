@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
@@ -60,7 +60,7 @@ describe('actionableValues', () => {
   });
 });
 
-/** A name that reads like a link; every such property is marked `@tappable` or listed in NOT_LINK. */
+/** A semantic tag whose name reads like a link must be a LINK_KEY or listed in NOT_LINK. */
 const LINK_NAME = /[Uu][Rr][Ll]|[Ee]mail|[Pp]hone|[Ww]ebsite|[Ll]ink|[Hh]ref|^uri|[a-z]Uri|URI/;
 const NOT_LINK = new Set([
   'phoneticRepresentation', // a name's spelling
@@ -68,6 +68,8 @@ const NOT_LINK = new Set([
 ]);
 /** Gated by name but declared as a semantic tag, not a typed property. */
 const SEMANTIC_ONLY = new Set(['venuePhoneNumber']);
+/** Every string property of the pass schema carries one: a link, an id a tap opens, or not a link. */
+const TAGS = ['tappable', 'opaque', 'plain'];
 
 describe('URL-like keys', () => {
   it('counts a top-level URL key as an action slot', () => {
@@ -98,12 +100,29 @@ describe('URL-like keys', () => {
       slotTargets({ sharing: { url: 'https://evil.example@brand.example' } })[0]?.target,
     ).toMatch(/^unsafe:/);
   });
-  it('classifies every link-type property of the schema, by mark and by name', () => {
+  it('gates sharing.text: a literal link and a splice into the message', () => {
+    expect(slotTargets({ sharing: { text: 'Tickets at https://Evil.example/t' } })).toEqual([
+      { target: 'https://evil.example/t', slot: 'action' },
+    ]);
+    expect(slotTargets({ sharing: { text: 'Tickets at brand.example.evil.com/x' } })).toEqual([
+      { target: 'https://brand.example.evil.com/x', slot: 'action' },
+    ]);
+    expect(slotTargets({ sharing: { text: 'Share this pass' } })).toEqual([]);
+  });
+  it('gates the ids a tap opens as opaque actions', () => {
+    expect(slotTargets({ businessChatIdentifier: 'abc123' })).toEqual([
+      { target: 'opaque:abc123', slot: 'action' },
+    ]);
+    expect(
+      slotTargets({ featuredActions: [{ identifier: 'p', type: 'place', placeIdentifier: 'I1' }] }),
+    ).toEqual([{ target: 'opaque:I1', slot: 'action' }]);
+  });
+  it('tags every string property of the schema, and the tags agree with the gate', () => {
     const marked = new Set<string>();
-    const unmarkedByName: string[] = [];
+    const opaque = new Set<string>();
+    const untagged: string[] = [];
     const dir = join(import.meta.dirname, '../schema');
-    const files = readdirSync(dir).filter((f) => f.endsWith('.ts') && !f.includes('.test.'));
-    for (const file of files) {
+    for (const file of ['pass-types.ts', 'semantic-types.ts']) {
       const src = ts.createSourceFile(
         file,
         readFileSync(join(dir, file), 'utf8'),
@@ -111,21 +130,29 @@ describe('URL-like keys', () => {
         true,
       );
       const visit = (n: ts.Node) => {
-        if (ts.isPropertySignature(n) && (ts.isIdentifier(n.name) || ts.isStringLiteral(n.name))) {
+        if (
+          ts.isPropertySignature(n) &&
+          n.type &&
+          (ts.isIdentifier(n.name) || ts.isStringLiteral(n.name))
+        ) {
           const name = n.name.text;
-          if (ts.getJSDocTags(n).some((t) => t.tagName.text === 'tappable')) marked.add(name);
-          else if (LINK_NAME.test(name) && !NOT_LINK.has(name))
-            unmarkedByName.push(`${file}:${name}`);
+          const tags = ts.getJSDocTags(n).map((t) => t.tagName.text);
+          if (tags.includes('tappable')) marked.add(name);
+          if (tags.includes('opaque')) opaque.add(name);
+          const type = n.type.getText(src);
+          const isString = /\bstring\b/.test(type) && !/^(\{|Record|Map)/.test(type);
+          if (isString && !tags.some((t) => TAGS.includes(t))) untagged.push(`${file}:${name}`);
         }
         ts.forEachChild(n, visit);
       };
       visit(src);
     }
+    expect(untagged).toEqual([]);
     // `url` is read by its parent (featured action, sharing) in `walk`; every other mark is a LINK_KEY.
     expect([...marked].filter((k) => k !== 'url' && !LINK_KEYS.has(k))).toEqual([]);
     expect([...LINK_KEYS].filter((k) => !marked.has(k) && !SEMANTIC_ONLY.has(k))).toEqual([]);
     expect(marked.has('url')).toBe(true);
-    expect(unmarkedByName).toEqual([]);
+    expect([...opaque].sort()).toEqual(['businessChatIdentifier', 'placeIdentifier']);
   });
   it('classifies every semantic tag that reads like a link', () => {
     const unclassified = Object.keys(SEMANTIC_KINDS).filter(
