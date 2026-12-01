@@ -9,6 +9,7 @@ import {
   ScanCustomerViewSchema,
 } from '../../../shared/contracts/scan-customer.ts';
 import type { ScanLiveRow } from '../../../shared/contracts/scan-setups.ts';
+import { isCustomerRole } from '../../../shared/scan-roles.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { LiveRecipient } from './live-auth.ts';
 import { isPublicMonitor, publicMonitorRow } from './live-render-audience.ts';
@@ -29,7 +30,7 @@ export function watches(recipient: LiveRecipient, entry: LiveRingRow) {
   if (actor.scanner === null || actor.scanner.id === source) return false;
   if (watch.allOrg || watch.scannerIds.includes(source)) return true;
   if (entry.sessionId && watch.sessionIds?.includes(entry.sessionId)) return true;
-  if (actor.scanner.deviceRole === 'customer') return false;
+  if (isCustomerRole(actor.scanner.deviceRole)) return false;
   if (entry.eventId && watch.eventId === entry.eventId) return true;
   return (watch.zoneIds ?? []).some((zone) => entry.zoneIds?.includes(zone));
 }
@@ -229,7 +230,7 @@ export async function liveRowsFor(
   inputs: readonly LiveRingRow[],
 ): Promise<ScanLiveRow[]> {
   const actor = recipient.actor;
-  const customer = actor.scanner?.deviceRole === 'customer';
+  const customer = isCustomerRole(actor.scanner?.deviceRole);
   const publicOnly = isPublicMonitor(recipient);
   const start = ctx.clock.now();
   const entries = inputs.filter(

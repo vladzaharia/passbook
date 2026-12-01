@@ -1,0 +1,47 @@
+{
+  "pages": [
+    {
+      "wMm": 210,
+      "hMm": 148,
+      "face": "front",
+      "items": [
+        {
+          "type": "line",
+          "x1": 0,
+          "y1": 22,
+          "x2": 37.342,
+          "y2": 22,
+          "color": "#9CA3B1",
+          "width": 0.25,
+          "dash": [2, 1.5]
+        },
+        {
+          "type": "line",
+          "x1": 47.658,
+          "y1": 22,
+          "x2": 85,
+          "y2": 22,
+          "color": "#9CA3B1",
+          "width": 0.25,
+          "dash": [2, 1.5]
+        },
+        {
+          "type": "text",
+          "x": 38.842,
+          "baseline": 22.864,
+          "width": 7.317,
+          "size": 2.469,
+          "color": "#db3643",
+          "letterSpacing": 0.198,
+          "runs": [
+            {
+              "text": "FOLD",
+              "face": "Rubik-Bold"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "lossy": false
+}

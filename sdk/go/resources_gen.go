@@ -137,7 +137,7 @@ func newAssistantRunsResource(c *core) *AssistantRunsResource {
 	}
 }
 
-// Apply Save the run's proposal to the template as the caller `POST /api/v1/assistant/runs/{id}/apply`
+// Apply Save the run's proposal to the template or Test pass as the caller `POST /api/v1/assistant/runs/{id}/apply`
 func (r *AssistantRunsResource) Apply(ctx context.Context, id string, opts ...RequestOption) (*AssistantRunsApplyResult, error) {
 	var out AssistantRunsApplyResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/assistant/runs/" + pathEscape(id) + "/apply"}, &out, opts); err != nil {
@@ -164,7 +164,7 @@ func (r *AssistantRunsResource) Retrieve(ctx context.Context, id string, opts ..
 	return &out, nil
 }
 
-// Start Start an assistant run that creates a template or proposes edits to one (Idempotency-Key) `POST /api/v1/assistant/runs`
+// Start Start an assistant run that creates a template, or proposes edits to a template or a Test pass (Idempotency-Key) `POST /api/v1/assistant/runs`
 func (r *AssistantRunsResource) Start(ctx context.Context, body *AssistantRunsStartBody, opts ...RequestOption) (*AssistantRunsStartResult, error) {
 	var out AssistantRunsStartResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/assistant/runs", body: body}, &out, opts); err != nil {
@@ -196,6 +196,15 @@ func newAssistantResource(c *core) *AssistantResource {
 func (r *AssistantResource) RetrieveStatus(ctx context.Context, opts ...RequestOption) (*AssistantRetrieveStatusResult, error) {
 	var out AssistantRetrieveStatusResult
 	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/assistant/status"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// RetrieveTemplateHistory The assistant runs that saved versions of a template, with credits and restores `GET /api/v1/assistant/templates/{id}/history`
+func (r *AssistantResource) RetrieveTemplateHistory(ctx context.Context, id string, opts ...RequestOption) (*AssistantRetrieveTemplateHistoryResult, error) {
+	var out AssistantRetrieveTemplateHistoryResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/assistant/templates/" + pathEscape(id) + "/history"}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -344,6 +353,25 @@ func (r *PlatformOrgsEntitlementsResource) Update(ctx context.Context, id string
 	return &out, nil
 }
 
+type PlatformOrgsPlanResource struct {
+	c *core
+}
+
+func newPlatformOrgsPlanResource(c *core) *PlatformOrgsPlanResource {
+	return &PlatformOrgsPlanResource{
+		c: c,
+	}
+}
+
+// Retrieve Read an organization's plan as its own admins see it, with the subscription's terms `GET /api/v1/platform/orgs/{id}/plan`
+func (r *PlatformOrgsPlanResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*PlatformOrgsPlanRetrieveResult, error) {
+	var out PlatformOrgsPlanRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/platform/orgs/" + pathEscape(id) + "/plan"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type PlatformOrgsUsageResource struct {
 	c *core
 }
@@ -439,6 +467,7 @@ type PlatformOrgsResource struct {
 	c                 *core
 	Billing           *PlatformOrgsBillingResource
 	Entitlements      *PlatformOrgsEntitlementsResource
+	Plan              *PlatformOrgsPlanResource
 	Usage             *PlatformOrgsUsageResource
 	LegalHolds        *PlatformOrgsLegalHoldsResource
 	RetentionReceipts *PlatformOrgsRetentionReceiptsResource
@@ -450,6 +479,7 @@ func newPlatformOrgsResource(c *core) *PlatformOrgsResource {
 		c:                 c,
 		Billing:           newPlatformOrgsBillingResource(c),
 		Entitlements:      newPlatformOrgsEntitlementsResource(c),
+		Plan:              newPlatformOrgsPlanResource(c),
 		Usage:             newPlatformOrgsUsageResource(c),
 		LegalHolds:        newPlatformOrgsLegalHoldsResource(c),
 		RetentionReceipts: newPlatformOrgsRetentionReceiptsResource(c),
@@ -2953,6 +2983,29 @@ func newPrintDesignsResource(c *core) *PrintDesignsResource {
 // DownloadCalibrationPDF The card printer calibration card as a PDF `GET /api/v1/orgs/{orgId}/print-designs/calibration.pdf`
 func (r *PrintDesignsResource) DownloadCalibrationPDF(ctx context.Context, orgId string, query *PrintDesignsDownloadCalibrationPdfQuery, opts ...RequestOption) (*http.Response, error) {
 	return r.c.download(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(orgId) + "/print-designs/calibration.pdf", query: queryValues(query)}, opts)
+}
+
+// DownloadPreviewPDF A sample print of a design as a PDF `POST /api/v1/orgs/{orgId}/print-designs/preview`
+func (r *PrintDesignsResource) DownloadPreviewPDF(ctx context.Context, orgId string, body *PrintDesignsDownloadPreviewPdfBody, opts ...RequestOption) error {
+	return r.c.do(ctx, call{method: "POST", path: "/api/v1/orgs/" + pathEscape(orgId) + "/print-designs/preview", body: body}, nil, opts)
+}
+
+// List List the print designs that fit a template, best first `GET /api/v1/orgs/{orgId}/print-designs`
+func (r *PrintDesignsResource) List(ctx context.Context, orgId string, query *PrintDesignsListQuery, opts ...RequestOption) (*PrintDesignsListResult, error) {
+	var out PrintDesignsListResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(orgId) + "/print-designs", query: queryValues(query)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Retrieve One print design, with its slots at a size `GET /api/v1/orgs/{orgId}/print-designs/{id}`
+func (r *PrintDesignsResource) Retrieve(ctx context.Context, orgId string, id string, query *PrintDesignsRetrieveQuery, opts ...RequestOption) (*PrintDesignsRetrieveResult, error) {
+	var out PrintDesignsRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(orgId) + "/print-designs/" + pathEscape(id), query: queryValues(query)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 type WalletHealthResource struct {

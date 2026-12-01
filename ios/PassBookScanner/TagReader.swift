@@ -32,7 +32,7 @@ final class TagReader: NSObject, NFCTagReaderSessionDelegate {
         NFCReader.stop()
         stop()
         let reader = TagReader(owner: owner, id: id)
-        guard let session = NFCTagReaderSession(pollingOption: [.iso14443], delegate: reader, queue: nil) else {
+        guard let session = NFCTagReaderSession(pollingOption: [.iso14443, .iso15693, .iso18092], delegate: reader, queue: nil) else {
             Log.bridge.error("tag.beginFailed")
             owner.onCancelled?()
             return
@@ -96,6 +96,10 @@ final class TagReader: NSObject, NFCTagReaderSessionDelegate {
             identity = (tag.identifier, tag.mifareFamily == .desfire ? "isodep" : "a", tag)
         case .iso7816(let tag):
             identity = (tag.identifier, "isodep", tag)
+        case .iso15693(let tag):
+            identity = (tag.identifier, "unknown", tag)
+        case .feliCa(let tag):
+            identity = (tag.currentIDm, "unknown", tag)
         default:
             session.invalidate(errorMessage: "This tag type is not supported.")
             return
@@ -105,12 +109,13 @@ final class TagReader: NSObject, NFCTagReaderSessionDelegate {
         session.connect(to: tag) { error in
             guard error == nil else { session.invalidate(errorMessage: "Could not read the tag."); return }
             Self.readNDEF(identity.ndef) { record in
-                let uid = TagRecordParser.uidHex(identity.uid)
+                let id = TagRecordParser.identity(identity.uid, tech: identity.tech)
+                let uid = id.uid
                 guard uid != nil || record != nil else {
                     session.invalidate(errorMessage: "This tag type is not supported.")
                     return
                 }
-                let result = TagReadResult(uid: uid, uidRandom: TagRecordParser.isRandomUID(identity.uid), tech: identity.tech, ndef: record)
+                let result = TagReadResult(uid: uid, uidRandom: id.uidRandom, tech: id.tech, ndef: record)
                 Task { @MainActor in
                     guard Self.current === self else { return }
                     self.finish()

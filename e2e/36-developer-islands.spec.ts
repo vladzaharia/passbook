@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, request as playwrightRequest, test } from '@playwright/test';
 import { stubTurnstile } from './helpers/turnstile.ts';
 
 const SHOTS = process.env.ISLAND_SHOTS;
@@ -69,9 +69,12 @@ test('developer portal islands: signed out is quiet, signed in the tester, playg
       (await page.locator('.qs-env-v').textContent()) ?? '',
     )?.[1];
     if (key) {
-      const call = await page.request.get('/api/v1/templates', {
+      // Without the page's session cookie: a key sent beside one is a browser call and is refused.
+      const caller = await playwrightRequest.newContext({ baseURL: new URL(page.url()).origin });
+      const call = await caller.get('/api/v1/templates', {
         headers: { authorization: `Bearer ${key}` },
       });
+      await caller.dispose();
       expect(call.status()).toBe(200);
       requestId = call.headers()['x-request-id'] ?? null;
     }

@@ -133,4 +133,30 @@ public class NdefReaderTest {
         assertFalse(NdefReader.isRandomUid(new byte[] {8, 1, 2, 3, 4, 5, 6}));
         assertFalse(NdefReader.isRandomUid(new byte[] {8}));
     }
+
+    @Test public void reportsOnlyContractUidLengths() {
+        assertTrue(NdefReader.uidReportable(new byte[4]));
+        assertTrue(NdefReader.uidReportable(new byte[7]));
+        assertTrue(NdefReader.uidReportable(new byte[10]));
+        assertFalse(NdefReader.uidReportable(new byte[8])); // FeliCa IDm, ISO 15693 UID
+        assertFalse(NdefReader.uidReportable(new byte[0]));
+        assertFalse(NdefReader.uidReportable(null));
+    }
+
+    @Test public void namesTechForContract() {
+        assertEquals("isodep", NdefReader.techName(true, true, false));
+        assertEquals("a", NdefReader.techName(false, true, false));
+        assertEquals("b", NdefReader.techName(false, false, true));
+        assertEquals("unknown", NdefReader.techName(false, false, false));
+    }
+
+    @Test public void decidesTagAccess() {
+        assertNull(NdefReader.tagAccess(true, false, true, false, 4));
+        assertNull(NdefReader.tagAccess(false, true, false, false, 8)); // dual tech still reads
+        assertNull(NdefReader.tagAccess(true, false, true, false, 8));
+        assertNull(NdefReader.tagAccess(true, false, false, true, 7));
+        assertEquals("UNSUPPORTED_TAG", NdefReader.tagAccess(true, false, false, false, 8)); // FeliCa, ISO 15693
+        assertEquals("IGNORE", NdefReader.tagAccess(false, false, false, false, 8)); // pass mode stays silent
+        assertEquals("UNSUPPORTED_TAG", NdefReader.tagAccess(true, false, false, true, 8));
+    }
 }

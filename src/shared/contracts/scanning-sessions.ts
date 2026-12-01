@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isStaffDeviceRole } from '../scan-roles.ts';
 import {
   IdSchema,
   ModeSchema,
@@ -206,6 +207,8 @@ export const ScanningDeviceSchema = z.object({
   /** A Staff device's layout choice and what it resolved to; null on every other kind. */
   surface: ScanSurfaceChoiceSchema.nullable(),
   effectiveSurface: ScanSurfaceSchema.nullable(),
+  /** Layouts the plan allows; input to the arrangement resolver (§9.3), not the arrangement. */
+  allowedSurfaces: z.array(ScanSurfaceSchema).optional(),
   ...StaffDeviceFieldsSchema.shape,
   overrides: ScanDeviceOverridesSchema,
   settings: ScannerSettingsSchema,
@@ -256,7 +259,7 @@ export const ScanningSessionDetailSchema = ScanningSessionSchema.extend({
 });
 const STAFF_KEYS = ['surface', ...Object.keys(StaffDeviceFieldsSchema.shape)];
 const staffOnly = (d: Record<string, unknown>) =>
-  d.deviceRole === 'scan' || STAFF_KEYS.every((key) => d[key] === undefined);
+  isStaffDeviceRole(d.deviceRole) || STAFF_KEYS.every((key) => d[key] === undefined);
 const STAFF_ONLY = 'A layout, owner, sign-in ceiling, alerts and coverage are for a Staff device.';
 const PERSONAL = 'A Personal device names its person; a Shared one names nobody.';
 export const CreateScanningDeviceSchema = z

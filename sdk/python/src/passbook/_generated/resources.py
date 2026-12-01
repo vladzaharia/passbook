@@ -125,7 +125,7 @@ class AssistantRunsResource:
         id: str,
         **opts: _Unpack[RequestOptions],
     ) -> m.AssistantRunsApplyResult:
-        """Save the run's proposal to the template as the caller `POST /api/v1/assistant/runs/{id}/apply`"""
+        """Save the run's proposal to the template or Test pass as the caller `POST /api/v1/assistant/runs/{id}/apply`"""
         return self._core.request("POST", f"/api/v1/assistant/runs/{_p(id)}/apply", result=m.AssistantRunsApplyResult, **opts)
 
     def cancel(
@@ -149,7 +149,7 @@ class AssistantRunsResource:
         body: m.AssistantRunsStartBody | _Dict[str, _Any],
         **opts: _Unpack[RequestOptions],
     ) -> m.AssistantRunsStartResult:
-        """Start an assistant run that creates a template or proposes edits to one (Idempotency-Key) `POST /api/v1/assistant/runs`"""
+        """Start an assistant run that creates a template, or proposes edits to a template or a Test pass (Idempotency-Key) `POST /api/v1/assistant/runs`"""
         return self._core.request("POST", "/api/v1/assistant/runs", body=body, result=m.AssistantRunsStartResult, **opts)
 
     def upload_image(
@@ -171,6 +171,14 @@ class AssistantResource:
     ) -> m.AssistantRetrieveStatusResult:
         """Whether the pass assistant is available to the organization, and its credits `GET /api/v1/assistant/status`"""
         return self._core.request("GET", "/api/v1/assistant/status", result=m.AssistantRetrieveStatusResult, **opts)
+
+    def retrieve_template_history(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.AssistantRetrieveTemplateHistoryResult:
+        """The assistant runs that saved versions of a template, with credits and restores `GET /api/v1/assistant/templates/{id}/history`"""
+        return self._core.request("GET", f"/api/v1/assistant/templates/{_p(id)}/history", result=m.AssistantRetrieveTemplateHistoryResult, **opts)
 
 
 class AssistantThreadsResource:
@@ -334,6 +342,19 @@ class PlatformOrgsEntitlementsResource:
         return self._core.request("PUT", f"/api/v1/platform/orgs/{_p(id)}/entitlements", body=body, result=m.PlatformOrgsEntitlementsUpdateResult, **opts)
 
 
+class PlatformOrgsPlanResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def retrieve(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformOrgsPlanRetrieveResult:
+        """Read an organization's plan as its own admins see it, with the subscription's terms `GET /api/v1/platform/orgs/{id}/plan`"""
+        return self._core.request("GET", f"/api/v1/platform/orgs/{_p(id)}/plan", result=m.PlatformOrgsPlanRetrieveResult, **opts)
+
+
 class PlatformOrgsUsageResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -428,6 +449,7 @@ class PlatformOrgsResource:
         self._core = core
         self.billing = PlatformOrgsBillingResource(core)
         self.entitlements = PlatformOrgsEntitlementsResource(core)
+        self.plan = PlatformOrgsPlanResource(core)
         self.usage = PlatformOrgsUsageResource(core)
         self.legal_holds = PlatformOrgsLegalHoldsResource(core)
         self.retention_receipts = PlatformOrgsRetentionReceiptsResource(core)
@@ -2698,6 +2720,40 @@ class PrintDesignsResource:
     ) -> httpx.Response:
         """The card printer calibration card as a PDF `GET /api/v1/orgs/{orgId}/print-designs/calibration.pdf`"""
         return self._core.request("GET", f"/api/v1/orgs/{_p(org_id)}/print-designs/calibration.pdf", query={"size": size}, raw=True, **opts)
+
+    def download_preview_pdf(
+        self,
+        org_id: str,
+        body: m.PrintDesignsDownloadPreviewPdfBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> None:
+        """A sample print of a design as a PDF `POST /api/v1/orgs/{orgId}/print-designs/preview`"""
+        return self._core.request("POST", f"/api/v1/orgs/{_p(org_id)}/print-designs/preview", body=body, **opts)
+
+    def list(
+        self,
+        org_id: str,
+        *,
+        template_id: str | None = None,
+        kind: _Literal["admission", "membership", "permit", "coupon", "pickup", "journey", "booking", "stay", "badge", "credential"] | None = None,
+        size: _Literal["a4", "letter", "half", "cr80", "cr80p", "stub", "atb", "a6", "dl", "half-letter"] | None = None,
+        blueprint: str | None = None,
+        has: str | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PrintDesignsListResult:
+        """List the print designs that fit a template, best first `GET /api/v1/orgs/{orgId}/print-designs`"""
+        return self._core.request("GET", f"/api/v1/orgs/{_p(org_id)}/print-designs", query={"templateId": template_id, "kind": kind, "size": size, "blueprint": blueprint, "has": has}, result=m.PrintDesignsListResult, **opts)
+
+    def retrieve(
+        self,
+        org_id: str,
+        id: str,
+        *,
+        size: _Literal["a4", "letter", "half", "cr80", "cr80p", "stub", "atb", "a6", "dl", "half-letter"] | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PrintDesignsRetrieveResult:
+        """One print design, with its slots at a size `GET /api/v1/orgs/{orgId}/print-designs/{id}`"""
+        return self._core.request("GET", f"/api/v1/orgs/{_p(org_id)}/print-designs/{_p(id)}", query={"size": size}, result=m.PrintDesignsRetrieveResult, **opts)
 
 
 class WalletHealthResource:

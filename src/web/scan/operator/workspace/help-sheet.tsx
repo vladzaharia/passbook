@@ -2,6 +2,7 @@ import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
 import { Dialog, DialogContent } from '../../../ui/dialog.tsx';
 import { keyLabel, SHORTCUTS, type ShortcutRow, viewKeys } from '../keys.ts';
 import { Kbd } from './command-field.tsx';
+import { useCurrentInputMode } from './input-mode.ts';
 
 const H = OPERATOR_COPY.help;
 const GROUPS = ['find', 'record', 'lists', 'anywhere'] as const;
@@ -33,6 +34,7 @@ export function HelpSheet({
   onOpenChange: (open: boolean) => void;
   rows: readonly ShortcutRow[];
 }) {
+  if (useCurrentInputMode() === 'touch') return null;
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent title={H.title} size="md">

@@ -46,6 +46,9 @@ __all__ = [
     "AssistantRetrieveStatusResponse",
     "AssistantRetrieveStatusResponseCredits",
     "AssistantRetrieveStatusResult",
+    "AssistantRetrieveTemplateHistoryResponse",
+    "AssistantRetrieveTemplateHistoryResponseVersionsItem",
+    "AssistantRetrieveTemplateHistoryResult",
     "AssistantRunsApplyResponse",
     "AssistantRunsApplyResult",
     "AssistantRunsCancelResponse",
@@ -60,6 +63,7 @@ __all__ = [
     "AssistantRunsStartParams",
     "AssistantRunsStartParamsTarget1",
     "AssistantRunsStartParamsTarget2",
+    "AssistantRunsStartParamsTarget3",
     "AssistantRunsStartResponse",
     "AssistantRunsStartResult",
     "AssistantRunsUploadImageBody",
@@ -1625,6 +1629,11 @@ __all__ = [
     "PlatformOrgsPersonalLabelsListResponse",
     "PlatformOrgsPersonalLabelsListResponseItemsItem",
     "PlatformOrgsPersonalLabelsListResult",
+    "PlatformOrgsPlanRetrieveResponse",
+    "PlatformOrgsPlanRetrieveResponseFeaturesItem",
+    "PlatformOrgsPlanRetrieveResponseLimitsItem",
+    "PlatformOrgsPlanRetrieveResponseMetersItem",
+    "PlatformOrgsPlanRetrieveResult",
     "PlatformOrgsRetentionReceiptsDownloadResponse",
     "PlatformOrgsRetentionReceiptsDownloadResponseReceipt",
     "PlatformOrgsRetentionReceiptsDownloadResult",
@@ -1861,6 +1870,18 @@ __all__ = [
     "PlatformWalletReleaseRetrieveResponseReleasesItemInstances",
     "PlatformWalletReleaseRetrieveResponseReleasesItemTemplates",
     "PlatformWalletReleaseRetrieveResult",
+    "PrintDesignsDownloadPreviewPdfBody",
+    "PrintDesignsDownloadPreviewPdfParams",
+    "PrintDesignsDownloadPreviewPdfParamsPalette",
+    "PrintDesignsListResponse",
+    "PrintDesignsListResponseDesignsItem",
+    "PrintDesignsListResponseDesignsItemOptionsItem",
+    "PrintDesignsListResult",
+    "PrintDesignsRetrieveResponse",
+    "PrintDesignsRetrieveResponseDefaultForItem",
+    "PrintDesignsRetrieveResponseOptionsItem",
+    "PrintDesignsRetrieveResponseSlotsItem",
+    "PrintDesignsRetrieveResult",
     "PrintJobsCreateBody",
     "PrintJobsCreateParams",
     "PrintJobsCreateResponse",
@@ -2957,9 +2978,23 @@ class AssistantRetrieveStatusResponseCredits(_Model):
     resetsAt: int
     timeZone: str
 
-class AssistantRunsApplyResponse(_Model):
-    templateId: str
+class AssistantRetrieveTemplateHistoryResponse(_Model):
+    headVersion: str | None
+    versions: _List[AssistantRetrieveTemplateHistoryResponseVersionsItem]
+
+class AssistantRetrieveTemplateHistoryResponseVersionsItem(_Model):
     version: str
+    runId: str | None
+    prompt: str | None
+    credits: int | None
+    restored: bool
+    appliedAt: int | None
+
+class AssistantRunsApplyResponse(_Model):
+    templateId: str | None = None
+    version: str | None = None
+    passId: str | None = None
+    revision: int | None = None
 
 class AssistantRunsCancelResponse(_Model):
     id: str
@@ -3017,7 +3052,7 @@ class AssistantRunsRetrieveResponseSummaryItem(_Model):
 
 class AssistantRunsStartParams(_Model):
     orgId: str | None = None
-    target: AssistantRunsStartParamsTarget1 | AssistantRunsStartParamsTarget2
+    target: AssistantRunsStartParamsTarget1 | AssistantRunsStartParamsTarget2 | AssistantRunsStartParamsTarget3
     threadId: str | None = None
     message: str
     imageAssetIds: _List[str] | None = None
@@ -3027,6 +3062,10 @@ class AssistantRunsStartParamsTarget1(_Model):
 
 class AssistantRunsStartParamsTarget2(_Model):
     kind: _Literal["template"] | str
+    id: str
+
+class AssistantRunsStartParamsTarget3(_Model):
+    kind: _Literal["pass"] | str
     id: str
 
 class AssistantRunsStartResponse(_Model):
@@ -8154,6 +8193,7 @@ class OrgsPlanRetrieveResponse(_Model):
     features: _List[OrgsPlanRetrieveResponseFeaturesItem]
     footer: _Literal["full", "quiet", "none"] | str
     rateTier: _Literal["t60", "t120", "t600", "t3000", "t6000", "t12000", None] | str
+    subscription: _Dict[str, _Any] | None
 
 class OrgsPlanRetrieveResponseFeaturesItem(_Model):
     key: _Literal["apple", "wallet.google", "wallet.samsung", "print", "nfc", "api", "webhooks", "templates.uploads", "identity.managed"] | str
@@ -12366,6 +12406,34 @@ class PlatformOrgsPersonalLabelsListResponseItemsItem(_Model):
     orgId: str
     label: str
 
+class PlatformOrgsPlanRetrieveResponse(_Model):
+    orgId: str
+    preset: str | None
+    label: str | None
+    limits: _List[PlatformOrgsPlanRetrieveResponseLimitsItem]
+    meters: _List[PlatformOrgsPlanRetrieveResponseMetersItem]
+    features: _List[PlatformOrgsPlanRetrieveResponseFeaturesItem]
+    footer: _Literal["full", "quiet", "none"] | str
+    rateTier: _Literal["t60", "t120", "t600", "t3000", "t6000", "t12000", None] | str
+    subscription: _Dict[str, _Any] | None
+
+class PlatformOrgsPlanRetrieveResponseFeaturesItem(_Model):
+    key: _Literal["apple", "wallet.google", "wallet.samsung", "print", "nfc", "api", "webhooks", "templates.uploads", "identity.managed"] | str
+    level: str | None
+
+class PlatformOrgsPlanRetrieveResponseLimitsItem(_Model):
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
+    limit: int | None
+    used: int | None
+
+class PlatformOrgsPlanRetrieveResponseMetersItem(_Model):
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
+    meter: _Literal["passes_issued", "emails", "ai_credits"] | str
+    limit: int | None
+    used: int
+    period: str
+    resetsAt: int
+
 class PlatformOrgsRetentionReceiptsDownloadResponse(_Model):
     receipt: PlatformOrgsRetentionReceiptsDownloadResponseReceipt
 
@@ -13610,6 +13678,77 @@ class PlatformWalletReleaseRetrieveResponseReleasesItemTemplates(_Model):
     awaitingReview: int
     none: int
 
+class PrintDesignsDownloadPreviewPdfParams(_Model):
+    design: str
+    size: _Literal["a4", "letter", "half", "cr80", "cr80p", "stub", "atb", "a6", "dl", "half-letter"] | str
+    faces: _Literal["both", "front"] | str | None = None
+    face: _Literal["all", "front", "back"] | str | None = None
+    options: _Dict[str, str] | None = None
+    palette: PrintDesignsDownloadPreviewPdfParamsPalette | None = None
+    mono: bool | None = None
+
+class PrintDesignsDownloadPreviewPdfParamsPalette(_Model):
+    bg: str
+    fg: str
+    accent: str
+
+class PrintDesignsListResponse(_Model):
+    designs: _List[PrintDesignsListResponseDesignsItem]
+    total: int
+
+class PrintDesignsListResponseDesignsItem(_Model):
+    id: str
+    aliases: _List[str]
+    name: str
+    signature: bool
+    kinds: _List[_Literal["admission", "membership", "permit", "coupon", "pickup", "journey", "booking", "stay", "badge", "credential"] | str]
+    blueprints: _List[str]
+    only: bool
+    needs: _List[_Literal["photo", "art", "logo", "seat", "schedule", "sessions", "days", "stops", "mrz", "stamps", "balance", "add"] | str]
+    sizes: _List[_Literal["a4", "letter", "half", "cr80", "cr80p", "stub", "atb", "a6", "dl", "half-letter"] | str]
+    offers: _List[str]
+    options: _List[PrintDesignsListResponseDesignsItemOptionsItem]
+    mono: _Literal["native", "derived", None] | str
+    rank: int
+
+class PrintDesignsListResponseDesignsItemOptionsItem(_Model):
+    id: str
+    values: _List[str]
+    default: str
+
+class PrintDesignsRetrieveResponse(_Model):
+    id: str
+    aliases: _List[str]
+    name: str
+    signature: bool
+    kinds: _List[_Literal["admission", "membership", "permit", "coupon", "pickup", "journey", "booking", "stay", "badge", "credential"] | str]
+    blueprints: _List[str]
+    only: bool
+    needs: _List[_Literal["photo", "art", "logo", "seat", "schedule", "sessions", "days", "stops", "mrz", "stamps", "balance", "add"] | str]
+    sizes: _List[_Literal["a4", "letter", "half", "cr80", "cr80p", "stub", "atb", "a6", "dl", "half-letter"] | str]
+    offers: _List[str]
+    options: _List[PrintDesignsRetrieveResponseOptionsItem]
+    mono: _Literal["native", "derived", None] | str
+    rank: int
+    defaultFor: _List[PrintDesignsRetrieveResponseDefaultForItem]
+    slots: _List[PrintDesignsRetrieveResponseSlotsItem]
+
+class PrintDesignsRetrieveResponseDefaultForItem(_Model):
+    kind: _Literal["admission", "membership", "permit", "coupon", "pickup", "journey", "booking", "stay", "badge", "credential"] | str
+    format: str
+
+class PrintDesignsRetrieveResponseOptionsItem(_Model):
+    id: str
+    values: _List[str]
+    default: str
+
+class PrintDesignsRetrieveResponseSlotsItem(_Model):
+    id: str
+    type: str
+    face: _Literal["front", "back", "solo"] | str
+    bind: _Dict[str, _Any] | None
+    editable: bool
+
 class PrintJobsCreateParams(_Model):
     ids: _List[str]
     orgId: str
@@ -14669,6 +14808,7 @@ class ScanSession(_Model):
     principal: _Literal["scanner", "admin"] | str
     state: _Literal["ready", "staff_required", "not_open", "closed", "unassigned"] | str
     branding: ScanBranding | None = None
+    pausedBy: _Literal["door", "desk", "manager", "admin", None] | str = None
     scanner: _Dict[str, _Any] | None
     admin: _Dict[str, _Any] | None
     event: _Dict[str, _Any] | None
@@ -14885,6 +15025,7 @@ class ScanSetupAnswer2SessionsItemSettings(_Model):
     tags: ScanSetupAnswer2SessionsItemSettingsTags | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
+    sound: bool | None = None
     customer: ScanSetupAnswer2SessionsItemSettingsCustomer | None = None
 
 class ScanSetupAnswer2SessionsItemSettingsCheckIn(_Model):
@@ -14976,6 +15117,7 @@ class ScanSetupsCreateParamsSettings(_Model):
     tags: ScanSetupsCreateParamsSettingsTags | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
+    sound: bool | None = None
 
 class ScanSetupsCreateParamsSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -15167,6 +15309,7 @@ class ScanSetupsUpdateParamsSettings(_Model):
     tags: ScanSetupsUpdateParamsSettingsTags | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
+    sound: bool | None = None
 
 class ScanSetupsUpdateParamsSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -15623,6 +15766,7 @@ class ScannerSettings(_Model):
     tags: ScannerSettingsTags | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
+    sound: bool | None = None
 
 class ScannerSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -15674,6 +15818,7 @@ class ScannersCreateParamsSettings(_Model):
     tags: ScannersCreateParamsSettingsTags | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
+    sound: bool | None = None
 
 class ScannersCreateParamsSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -15755,6 +15900,7 @@ class ScannersUpdateParamsSettings(_Model):
     tags: ScannersUpdateParamsSettingsTags | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
+    sound: bool | None = None
 
 class ScannersUpdateParamsSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -15911,6 +16057,7 @@ class ScanningSessionDetailSettings(_Model):
     tags: ScanningSessionDetailSettingsTags | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
+    sound: bool | None = None
     customer: ScanningSessionDetailSettingsCustomer | None = None
 
 class ScanningSessionDetailSettingsCheckIn(_Model):
@@ -15962,6 +16109,7 @@ class ScanningSessionSettings(_Model):
     tags: ScanningSessionSettingsTags | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
+    sound: bool | None = None
     customer: ScanningSessionSettingsCustomer | None = None
 
 class ScanningSessionSettingsCheckIn(_Model):
@@ -16032,6 +16180,7 @@ class ScanningSessionsCreateParamsSettings(_Model):
     tags: ScanningSessionsCreateParamsSettingsTags | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
+    sound: bool | None = None
     customer: ScanningSessionsCreateParamsSettingsCustomer | None = None
 
 class ScanningSessionsCreateParamsSettingsCheckIn(_Model):
@@ -16178,6 +16327,7 @@ class ScanningSessionsSetupParamsDoorsItemMore(_Model):
     tags: ScanningSessionsSetupParamsDoorsItemMoreTags | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
+    sound: bool | None = None
     customer: ScanningSessionsSetupParamsDoorsItemMoreCustomer | None = None
 
 class ScanningSessionsSetupParamsDoorsItemMoreCheckIn(_Model):
@@ -16286,6 +16436,7 @@ class ScanningSessionsUpdateParamsSettings(_Model):
     tags: ScanningSessionsUpdateParamsSettingsTags | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
+    sound: bool | None = None
     customer: ScanningSessionsUpdateParamsSettingsCustomer | None = None
 
 class ScanningSessionsUpdateParamsSettingsCheckIn(_Model):
@@ -18633,6 +18784,8 @@ ApiKeysRotateResult = ApiKeyRotation
 
 AssistantRetrieveStatusResult = AssistantRetrieveStatusResponse
 
+AssistantRetrieveTemplateHistoryResult = AssistantRetrieveTemplateHistoryResponse
+
 AssistantRunsApplyResult = AssistantRunsApplyResponse
 
 AssistantRunsCancelResult = AssistantRunsCancelResponse
@@ -19321,6 +19474,8 @@ PlatformOrgsListResult = PlatformOrgsListResponse
 
 PlatformOrgsPersonalLabelsListResult = PlatformOrgsPersonalLabelsListResponse
 
+PlatformOrgsPlanRetrieveResult = PlatformOrgsPlanRetrieveResponse
+
 PlatformOrgsRetentionReceiptsDownloadResult = PlatformOrgsRetentionReceiptsDownloadResponse
 
 PlatformOrgsRetentionReceiptsListResult = PlatformOrgsRetentionReceiptsListResponse
@@ -19424,6 +19579,12 @@ PlatformWalletReleaseEnableReadyBody = PlatformWalletReleaseEnableReadyParams
 PlatformWalletReleaseEnableReadyResult = PlatformWalletReleaseEnableReadyResponse
 
 PlatformWalletReleaseRetrieveResult = PlatformWalletReleaseRetrieveResponse
+
+PrintDesignsDownloadPreviewPdfBody = PrintDesignsDownloadPreviewPdfParams
+
+PrintDesignsListResult = PrintDesignsListResponse
+
+PrintDesignsRetrieveResult = PrintDesignsRetrieveResponse
 
 PrintJobsCreateBody = PrintJobsCreateParams
 

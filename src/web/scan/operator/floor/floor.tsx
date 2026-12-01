@@ -2,7 +2,7 @@ import type { ScanCounts } from '../../../../shared/contracts/scan.ts';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
 import { allConfirmed } from '../../roll-call/roll-call-model.ts';
 import { inNowOf } from '../workspace/session-state.ts';
-import { DevicesCard, InNowCard, ShiftCard } from './floor-cards.tsx';
+import { DevicesCard, InNowCard } from './floor-cards.tsx';
 import { ByZoneCard, OnCallCard, RollCallActions } from './roll-call-cards.tsx';
 import type { RollControls } from './roll-call-dialogs.tsx';
 import type { Floor as FloorData } from './use-floor.ts';
@@ -10,13 +10,12 @@ import './floor.css';
 
 /**
  * The floor, at 1280 and up: what is happening around this desk. While a roll call runs it gives
- * way to the call's own cards. A Door scanner has the count and its shift only.
+ * way to the call's own cards. A Door scanner has the count only.
  */
 export function Floor({
   floor,
   online,
   counts,
-  shiftStart,
   now,
   timeZone,
   controls,
@@ -24,12 +23,11 @@ export function Floor({
   floor: FloorData;
   online: boolean;
   counts: ScanCounts;
-  shiftStart: number;
   now: number;
   timeZone?: string | undefined;
   controls: RollControls;
 }) {
-  const { roll, inside, devices, shift, hub, desk } = floor;
+  const { roll, inside, devices, hub, desk } = floor;
   const call = roll.call;
   if (call)
     return (
@@ -71,12 +69,6 @@ export function Floor({
           rollDisabled={roll.busy || !online}
         />
       ) : null}
-      <ShiftCard
-        summary={shift.summary}
-        since={shiftStart}
-        timeZone={timeZone}
-        failed={shift.failed}
-      />
       {desk ? <DevicesCard items={devices.items} failed={devices.failed} now={now} /> : null}
     </aside>
   );

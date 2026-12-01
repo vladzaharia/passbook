@@ -9,7 +9,9 @@ export function SceneSvgText({ item }: { item: SceneText }) {
       x={item.x}
       y={item.baseline}
       fontSize={item.size}
-      fill={item.color}
+      fill={item.outline ? 'none' : item.color}
+      stroke={item.outline?.color}
+      strokeWidth={item.outline?.width}
       letterSpacing={item.letterSpacing || undefined}
       textLength={item.width}
       lengthAdjust="spacing"
