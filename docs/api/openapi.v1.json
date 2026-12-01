@@ -159331,6 +159331,11 @@
                   "webhookUrl": null,
                   "createdAt": 1794362400000,
                   "updatedAt": 1795399200000,
+                  "voidHold": {
+                    "heldAt": 1795570500000,
+                    "planned": 30,
+                    "live": 8
+                  },
                   "runs": [
                     {
                       "id": "0193a1b2-7c00-7000-8000-000000000023",
@@ -159357,11 +159362,6 @@
                     "p95Ms": 2400,
                     "errorRate": 0,
                     "passCount": 3
-                  },
-                  "voidHold": {
-                    "heldAt": 1795570500000,
-                    "planned": 30,
-                    "live": 8
                   }
                 }
               }
@@ -173152,8 +173152,22 @@
                     "id": "0193a1b2-7c00-7000-8000-000000000022",
                     "name": "Sam Rivera",
                     "role": "door",
-                    "pinResetRequired": true
+                    "pinResetRequired": true,
+                    "assurance": {
+                      "level": "low",
+                      "via": {
+                        "factor": "static",
+                        "pin": "personal"
+                      },
+                      "stepLevel": "low"
+                    }
                   },
+                  "levels": {
+                    "signIn": "low",
+                    "approve": "low",
+                    "access": "low"
+                  },
+                  "badges": false,
                   "staffEnded": {
                     "by": "Sam Rivera",
                     "at": 1795570500000
@@ -173619,8 +173633,22 @@
                     "id": "0193a1b2-7c00-7000-8000-000000000022",
                     "name": "Sam Rivera",
                     "role": "door",
-                    "pinResetRequired": true
+                    "pinResetRequired": true,
+                    "assurance": {
+                      "level": "low",
+                      "via": {
+                        "factor": "static",
+                        "pin": "personal"
+                      },
+                      "stepLevel": "low"
+                    }
                   },
+                  "levels": {
+                    "signIn": "low",
+                    "approve": "low",
+                    "access": "low"
+                  },
+                  "badges": false,
                   "staffEnded": {
                     "by": "Sam Rivera",
                     "at": 1795570500000
@@ -174170,8 +174198,22 @@
                     "id": "0193a1b2-7c00-7000-8000-000000000022",
                     "name": "Sam Rivera",
                     "role": "door",
-                    "pinResetRequired": true
+                    "pinResetRequired": true,
+                    "assurance": {
+                      "level": "low",
+                      "via": {
+                        "factor": "static",
+                        "pin": "personal"
+                      },
+                      "stepLevel": "low"
+                    }
                   },
+                  "levels": {
+                    "signIn": "low",
+                    "approve": "low",
+                    "access": "low"
+                  },
+                  "badges": false,
                   "staffEnded": {
                     "by": "Sam Rivera",
                     "at": 1795570500000
@@ -174574,8 +174616,22 @@
                     "id": "0193a1b2-7c00-7000-8000-000000000022",
                     "name": "Sam Rivera",
                     "role": "door",
-                    "pinResetRequired": true
+                    "pinResetRequired": true,
+                    "assurance": {
+                      "level": "low",
+                      "via": {
+                        "factor": "static",
+                        "pin": "personal"
+                      },
+                      "stepLevel": "low"
+                    }
                   },
+                  "levels": {
+                    "signIn": "low",
+                    "approve": "low",
+                    "access": "low"
+                  },
+                  "badges": false,
                   "staffEnded": {
                     "by": "Sam Rivera",
                     "at": 1795570500000
@@ -174990,8 +175046,22 @@
                       "id": "0193a1b2-7c00-7000-8000-000000000022",
                       "name": "Sam Rivera",
                       "role": "door",
-                      "pinResetRequired": true
+                      "pinResetRequired": true,
+                      "assurance": {
+                        "level": "low",
+                        "via": {
+                          "factor": "static",
+                          "pin": "personal"
+                        },
+                        "stepLevel": "low"
+                      }
                     },
+                    "levels": {
+                      "signIn": "low",
+                      "approve": "low",
+                      "access": "low"
+                    },
+                    "badges": false,
                     "staffEnded": {
                       "by": "Sam Rivera",
                       "at": 1795570500000
@@ -175419,8 +175489,22 @@
                     "id": "0193a1b2-7c00-7000-8000-000000000022",
                     "name": "Sam Rivera",
                     "role": "door",
-                    "pinResetRequired": true
+                    "pinResetRequired": true,
+                    "assurance": {
+                      "level": "low",
+                      "via": {
+                        "factor": "static",
+                        "pin": "personal"
+                      },
+                      "stepLevel": "low"
+                    }
                   },
+                  "levels": {
+                    "signIn": "low",
+                    "approve": "low",
+                    "access": "low"
+                  },
+                  "badges": false,
                   "staffEnded": {
                     "by": "Sam Rivera",
                     "at": 1795570500000
@@ -178880,8 +178964,22 @@
                     "id": "0193a1b2-7c00-7000-8000-000000000022",
                     "name": "Sam Rivera",
                     "role": "door",
-                    "pinResetRequired": true
+                    "pinResetRequired": true,
+                    "assurance": {
+                      "level": "low",
+                      "via": {
+                        "factor": "static",
+                        "pin": "personal"
+                      },
+                      "stepLevel": "low"
+                    }
                   },
+                  "levels": {
+                    "signIn": "low",
+                    "approve": "low",
+                    "access": "low"
+                  },
+                  "badges": false,
                   "staffEnded": {
                     "by": "Sam Rivera",
                     "at": 1795570500000
@@ -183042,6 +183140,10 @@
                     "max": 2,
                     "state": "open",
                     "level": "normal",
+                    "needsLevel": "low",
+                    "decidedLevel": "low",
+                    "comingName": "Sam",
+                    "extendedAt": 1795570500000,
                     "raisedAt": 1795570500000,
                     "expiresAt": 1798790399999,
                     "claimedByStaffId": "0193a1b2-7c00-7000-8000-000000000022",
@@ -183535,6 +183637,10 @@
                       "max": 2,
                       "state": "open",
                       "level": "normal",
+                      "needsLevel": "low",
+                      "decidedLevel": "low",
+                      "comingName": "Marcus",
+                      "extendedAt": 1795570500000,
                       "raisedAt": 1795570500000,
                       "expiresAt": 1798790399999,
                       "claimedByStaffId": "0193a1b2-7c00-7000-8000-000000000022",
@@ -183991,6 +184097,10 @@
                     "max": 2,
                     "state": "open",
                     "level": "normal",
+                    "needsLevel": "low",
+                    "decidedLevel": "low",
+                    "comingName": "Sam",
+                    "extendedAt": 1795570500000,
                     "raisedAt": 1795570500000,
                     "expiresAt": 1798790399999,
                     "claimedByStaffId": "0193a1b2-7c00-7000-8000-000000000022",
@@ -184436,6 +184546,10 @@
                   "max": 2,
                   "state": "open",
                   "level": "normal",
+                  "needsLevel": "low",
+                  "decidedLevel": "low",
+                  "comingName": "Sam",
+                  "extendedAt": 1795570500000,
                   "raisedAt": 1795570500000,
                   "expiresAt": 1798790399999,
                   "claimedByStaffId": "0193a1b2-7c00-7000-8000-000000000022",
@@ -184878,6 +184992,10 @@
                   "max": 2,
                   "state": "open",
                   "level": "normal",
+                  "needsLevel": "low",
+                  "decidedLevel": "low",
+                  "comingName": "Sam",
+                  "extendedAt": 1795570500000,
                   "raisedAt": 1795570500000,
                   "expiresAt": 1798790399999,
                   "claimedByStaffId": "0193a1b2-7c00-7000-8000-000000000022",
@@ -185167,6 +185285,9 @@
                 "outcome": "approved",
                 "denyReason": "not_eligible",
                 "pin": "722025",
+                "stepUp": {
+                  "pin": "633409"
+                },
                 "version": 3,
                 "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa"
               }
@@ -185521,6 +185642,10 @@
                   "max": 2,
                   "state": "open",
                   "level": "normal",
+                  "needsLevel": "low",
+                  "decidedLevel": "low",
+                  "comingName": "Sam",
+                  "extendedAt": 1795570500000,
                   "raisedAt": 1795570500000,
                   "expiresAt": 1798790399999,
                   "claimedByStaffId": "0193a1b2-7c00-7000-8000-000000000022",
@@ -185964,6 +186089,10 @@
                   "max": 2,
                   "state": "open",
                   "level": "normal",
+                  "needsLevel": "low",
+                  "decidedLevel": "low",
+                  "comingName": "Sam",
+                  "extendedAt": 1795570500000,
                   "raisedAt": 1795570500000,
                   "expiresAt": 1798790399999,
                   "claimedByStaffId": "0193a1b2-7c00-7000-8000-000000000022",
@@ -187091,6 +187220,138 @@
           "RATE_LIMITED",
           "SCANNER_UNAUTHENTICATED",
           "UNAUTHENTICATED"
+        ]
+      }
+    },
+    "/api/v1/scan/device/diagnostics": {
+      "post": {
+        "summary": "Report app crashes",
+        "tags": [
+          "scan"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reports": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 100
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "crash",
+                            "hang",
+                            "webContent",
+                            "anr",
+                            "oom",
+                            "native"
+                          ]
+                        },
+                        "at": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "appVersion": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 32,
+                          "pattern": "^[A-Za-z0-9_.:,#+\\- ]*$"
+                        },
+                        "os": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 32,
+                          "pattern": "^[A-Za-z0-9_.:,#+\\- ]*$"
+                        },
+                        "detail": {
+                          "type": "string",
+                          "maxLength": 200,
+                          "pattern": "^[A-Za-z0-9_.:,#+\\- ]*$"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "at",
+                        "appVersion",
+                        "os",
+                        "detail"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 20
+                  }
+                },
+                "required": [
+                  "reports"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ids": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Report ids to acknowledge."
+                    }
+                  },
+                  "required": [
+                    "ids"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.postScanDeviceDiagnostics",
+        "x-sdk": {
+          "resource": "terminal.diagnostics",
+          "method": "report",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "FORBIDDEN",
+          "RATE_LIMITED",
+          "SCANNER_UNAUTHENTICATED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
         ]
       }
     },
@@ -195020,6 +195281,10 @@
                       "max": 2,
                       "state": "open",
                       "level": "normal",
+                      "needsLevel": "low",
+                      "decidedLevel": "low",
+                      "comingName": "Lena",
+                      "extendedAt": 1795570500000,
                       "raisedAt": 1795570500000,
                       "expiresAt": 1798790399999,
                       "claimedByStaffId": "0193a1b2-7c00-7000-8000-000000000022",

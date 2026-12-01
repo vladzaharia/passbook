@@ -36,6 +36,7 @@ import { withParentHint } from './occupancy/parent-hint.ts';
 import { assertPickAllowed } from './pick-lookup.ts';
 import { resolveOutcome } from './resolve-outcome.ts';
 import { actTag, resolveTag } from './resolve-tag.ts';
+import { limitDiagnosticsBody, registerScanAppDiagnosticsRoute } from './routes-app-diagnostics.ts';
 import { registerScanApproverRoutes } from './routes-approvers.ts';
 import { registerScanAssetRoute } from './routes-assets.ts';
 import { registerScanBrandingRoute } from './routes-branding.ts';
@@ -69,6 +70,7 @@ const liveMethod = (input: ScanInput) => ('tag' in input ? 'manual' : input.meth
 
 export const scanRoutes = createRouter({ bodyLimit: false });
 limitScanBodies(scanRoutes);
+limitDiagnosticsBody(scanRoutes);
 
 // Admin scope rides the query on a GET (`?orgId&eventId&templateIds&timeZone`); the guard reads it.
 const DayStart = z.object({ dayStart: z.coerce.number().int().nonnegative().optional() });
@@ -117,6 +119,7 @@ registerScanHelpRoutes(scanRoutes);
 registerScanDeviceRoutes(scanRoutes);
 registerScanApproverRoutes(scanRoutes);
 registerScanPushRoutes(scanRoutes);
+registerScanAppDiagnosticsRoute(scanRoutes);
 
 register(
   scanRoutes,

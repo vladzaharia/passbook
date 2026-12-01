@@ -8088,6 +8088,10 @@
     "SCAN_CONFIG_CHANGED",
     "SCAN_STAFF_CHANGED"
   ],
+  "scan post /device/diagnostics": [
+    "FORBIDDEN",
+    "SCANNER_UNAUTHENTICATED"
+  ],
   "scan post /devices/{id}/sign-out": [
     "FORBIDDEN",
     "PIN_INVALID",
