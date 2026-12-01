@@ -21,31 +21,49 @@ function opRefs(site: Site): Map<string, OpRef> {
   return out;
 }
 
-function OpLink({ id, refs }: { id: string; refs: Map<string, OpRef> }) {
+function OpLink({
+  id,
+  refs,
+  labels,
+}: {
+  id: string;
+  refs: Map<string, OpRef>;
+  labels: Record<string, string>;
+}) {
   const ref = refs.get(id);
-  return ref ? (
-    <a className="cl-op mono xs" href={ref.href}>
-      {ref.label}
-    </a>
-  ) : (
-    <code className="cl-op xs">{id}</code>
-  );
+  if (ref)
+    return (
+      <a className="cl-op mono xs" href={ref.href}>
+        {ref.label}
+      </a>
+    );
+  const label = labels[id];
+  return label ? <span className="cl-op mono xs">{label}</span> : null;
 }
 
-function Ops({ ops, refs }: { ops: string[]; refs: Map<string, OpRef> }) {
-  const head = ops.slice(0, OPS_SHOWN);
-  const rest = ops.slice(OPS_SHOWN);
+function Ops({
+  ops,
+  refs,
+  labels,
+}: {
+  ops: string[];
+  refs: Map<string, OpRef>;
+  labels: Record<string, string>;
+}) {
+  const shown = ops.filter((id) => refs.has(id) || labels[id]);
+  const head = shown.slice(0, OPS_SHOWN);
+  const rest = shown.slice(OPS_SHOWN);
   return (
     <div className="cl-ops">
       {head.map((id) => (
-        <OpLink key={id} id={id} refs={refs} />
+        <OpLink key={id} id={id} refs={refs} labels={labels} />
       ))}
       {rest.length ? (
         <details className="cl-fold cl-ops-more">
           <summary className="xs">{rest.length} more</summary>
           <div className="cl-ops">
             {rest.map((id) => (
-              <OpLink key={id} id={id} refs={refs} />
+              <OpLink key={id} id={id} refs={refs} labels={labels} />
             ))}
           </div>
         </details>
@@ -91,10 +109,10 @@ function Notice({ n, refs }: { n: SiteNotice; refs: Map<string, OpRef> }) {
           </ol>
         )}
       </div>
-      {n.ops.length ? (
+      {n.ops.some((id) => refs.has(id) || n.opLabels[id]) ? (
         <div>
           <span className="cl-label">Operations</span>
-          <Ops ops={n.ops} refs={refs} />
+          <Ops ops={n.ops} refs={refs} labels={n.opLabels} />
         </div>
       ) : null}
     </article>

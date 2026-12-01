@@ -230,6 +230,26 @@ describe('changelog page', () => {
     expect(html).toMatch(/<a class="pill warn" href="#[a-z0-9-]+">Breaking<\/a>/);
     expect(html).toMatch(/<a class="pill neutral" href="#[a-z0-9-]+">Pre-launch<\/a>/);
   });
+  it('shows every operation as method and path, never an operationId', () => {
+    const shown = site.breaking.flatMap((n) => n.ops.filter((id) => n.opLabels[id]));
+    expect(shown.length).toBeGreaterThan(0);
+    for (const n of site.breaking)
+      for (const id of n.ops) {
+        if (n.opLabels[id]) expect(html).toMatch(/(POST|GET|PUT|PATCH|DELETE) \//);
+        expect(html).not.toContain(`>${id}<`);
+      }
+    expect(atomFeed(site, ORIGIN)).not.toMatch(/scan\.postScan/);
+  });
+  it('shows a day heading once, with the ISO date in the attribute and anchor', () => {
+    const d = site.changelog[0]?.date ?? '';
+    expect(html).toContain(`id="${d}"`);
+    expect(html).toMatch(new RegExp(`<time date[tT]ime="${d}">`));
+    expect(html).not.toMatch(new RegExp(`</time><span[^>]*> ${d}`));
+  });
+  it('counts a fold by a replaceable number', () => {
+    if (html.includes('cl-more'))
+      expect(html).toMatch(/Show\s*<span data-more-n[^>]*>\d+<\/span>\s*more/);
+  });
   it('shows the version in the footer chip', () => {
     expect(renderToStaticMarkup(<Footer site={site} />)).toContain(`#version-${latest}`);
   });

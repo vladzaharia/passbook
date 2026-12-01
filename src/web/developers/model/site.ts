@@ -283,7 +283,7 @@ export function buildSite(inputs: Inputs): Site {
     protocols,
     webhookEvents: webhookEvents(doc),
     changelog,
-    breaking: buildBreaking(inputs.changelog, areas, inputs.fragments),
+    breaking: buildBreaking(inputs.changelog, areas, inputs.fragments, entries),
     versions: [...inputs.versions].sort((a, b) => b.date.localeCompare(a.date)),
     errors: errorEntries(sorted, status, inputs),
     opCount,

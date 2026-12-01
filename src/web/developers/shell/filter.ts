@@ -20,10 +20,29 @@ export function initChangelogFilter(): void {
   }
   if (!select || !root) return;
   select.hidden = false;
+  const kind = () =>
+    document.querySelector<HTMLInputElement>('input[name="kind"]:checked')?.id.slice(2) ?? 'All';
+  const matchesKind = (row: HTMLElement, k: string) =>
+    k === 'All' || (k === 'Breaking' ? row.dataset.gated === '1' : row.dataset.kind === k);
+  /** Each fold counts the hidden lines the kind and resource filters leave visible, and goes when none do. */
+  const refold = () => {
+    const k = kind();
+    for (const more of root.querySelectorAll<HTMLElement>('.cl-more')) {
+      let n = 0;
+      for (const row of more.querySelectorAll<HTMLElement>('.cl-item'))
+        if (!row.hidden && matchesKind(row, k)) n += 1;
+      const out = more.querySelector('[data-more-n]');
+      if (out) out.textContent = String(n);
+      more.hidden = n === 0;
+    }
+  };
   select.addEventListener('change', () => {
     for (const row of root.querySelectorAll<HTMLElement>('.cl-item'))
       row.hidden = select.value !== '' && row.dataset.area !== select.value;
     for (const day of root.querySelectorAll<HTMLElement>('.cl-day'))
       day.hidden = !day.querySelector('.cl-item:not([hidden])');
+    refold();
   });
+  for (const radio of root.querySelectorAll('input[name="kind"]'))
+    radio.addEventListener('change', refold);
 }

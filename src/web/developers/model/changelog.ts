@@ -99,7 +99,11 @@ export function buildBreaking(
   files: RawChangeFile[],
   areaOf: Map<string, string>,
   fragments: RawFragment[] = [],
+  entries: readonly { op: { operationId: string }; method: string; path: string }[] = [],
 ): SiteNotice[] {
+  const labels = new Map(
+    entries.map((e) => [e.op.operationId, `${e.method.toUpperCase()} ${e.path}`]),
+  );
   const ops = new Map<string, Set<string>>();
   const named = (id: string | undefined, list: string[]) => {
     if (!id) return;
@@ -115,7 +119,12 @@ export function buildBreaking(
     for (const n of f.breaking ?? []) {
       const list = [...(ops.get(n.id) ?? [])].sort();
       const areas = [...new Set(list.map((id) => areaOf.get(id) ?? 'General'))].sort();
-      out.push({ ...n, date: f.date, ops: list, areas });
+      const opLabels: Record<string, string> = {};
+      for (const id of list) {
+        const label = labels.get(id);
+        if (label) opLabels[id] = label;
+      }
+      out.push({ ...n, date: f.date, ops: list, areas, opLabels });
     }
   return out.sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
 }

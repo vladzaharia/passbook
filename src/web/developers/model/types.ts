@@ -201,7 +201,13 @@ export interface ChangeEntry {
 }
 
 /** A breaking notice with the day it shipped and what it touches. */
-export type SiteNotice = BreakingNotice & { date: string; ops: string[]; areas: string[] };
+export type SiteNotice = BreakingNotice & {
+  date: string;
+  ops: string[];
+  areas: string[];
+  /** `METHOD /path` for each of `ops` the document knows. */
+  opLabels: Record<string, string>;
+};
 
 /** docs/api/versions.json. */
 export interface ApiVersion {

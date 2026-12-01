@@ -136,13 +136,16 @@ export function ChangelogView({ site }: { site: Site }) {
             <section key={date} className="cl-day mt6" id={date}>
               <h2 className="h3">
                 <time dateTime={date}>{shortDate(date)}</time>
-                <span className="muted xs"> {date}</span>
               </h2>
               <div className="card cl-card mt2">
                 <Groups groups={head} byId={byId} />
                 {more ? (
                   <details className="cl-fold cl-more">
-                    <summary className="sm">Show {more} more</summary>
+                    <summary className="sm">
+                      <span>
+                        Show <span data-more-n>{more}</span> more
+                      </span>
+                    </summary>
                     <Groups groups={rest} byId={byId} />
                   </details>
                 ) : null}
