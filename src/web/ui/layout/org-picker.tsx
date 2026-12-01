@@ -1,7 +1,7 @@
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 import { Command } from 'cmdk';
 import { Check } from 'lucide-react';
-import { Fragment, useId, type ReactNode, useState } from 'react';
+import { Fragment, type ReactNode, useId, useState } from 'react';
 import { cn } from '../../lib/cn.ts';
 import { PICKER_SEARCH_MIN, PICKER_TRIGGER, PickerFace } from './org-picker-face.tsx';
 
