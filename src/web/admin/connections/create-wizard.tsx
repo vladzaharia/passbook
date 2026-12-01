@@ -1,5 +1,6 @@
 import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import type { RecipeId } from '@/shared/contracts/connections.ts';
 import { isApiError } from '../../lib/errors.ts';
 import { useOrgScope } from '../../lib/org-filter.tsx';
 import { useOrgOptions } from '../../lib/search.ts';
@@ -18,7 +19,7 @@ import { useTemplate } from '../templates/api.ts';
 import { useConnector, useConnectors } from './api.ts';
 import { ConnectorStep } from './connector-picker.tsx';
 import { buildTiles, type ConnectorTile, OUTBOUND, tileKey } from './connector-tiles.ts';
-import { PASSBOOK_STEPS, railSteps, type SecretOrigin } from './create-wizard-steps.ts';
+import { PASSBOOK_STEPS, railSteps, type SecretOrigin, STEP } from './create-wizard-steps.ts';
 import { useUploadDraft } from './files/use-upload-draft.ts';
 import { takeConnectionPrefill, wizardStart } from './import-handoff.ts';
 import { type Lifecycle, lifecycleError } from './lifecycle-fields.tsx';
@@ -34,7 +35,7 @@ import { WizardAside } from './wizard-review.tsx';
 import type { ConfigDraft } from './wizard-steps.tsx';
 import { useTestOutcome } from './wizard-test.tsx';
 
-const REVIEW = PASSBOOK_STEPS.length - 1;
+const REVIEW = STEP.review;
 
 const DEFAULT_LIFE: Lifecycle = {
   mode: 'poll',
@@ -160,7 +161,7 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
     const tile = tiles.find((t) => t.key === (source === 'custom' ? 'webhook-push' : source));
     if (!tile) return;
     pickTile(tile);
-    setStep(1);
+    setStep(STEP.connect);
   }, [tiles]);
 
   // Sending out is not a stored connection: its own steps open at the endpoint, on their own URL.
@@ -224,10 +225,10 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
   function next(): boolean {
     const invalid = Object.keys(cfgErrors).length + Object.keys(secErrors).length > 0;
     const blocked =
-      (step === 0 && (!orgId || !type)) ||
-      (step === 1 && (!draft.name.trim() || invalid || (isUpload && !upload.file))) ||
-      (step === 2 && Object.keys(mapped.errors).length > 0) ||
-      (step === 3 && Boolean(lifeError));
+      (step === STEP.source && (!orgId || !type)) ||
+      (step === STEP.connect && (!draft.name.trim() || invalid || (isUpload && !upload.file))) ||
+      (step === STEP.mapping && Object.keys(mapped.errors).length > 0) ||
+      (step === STEP.issuing && Boolean(lifeError));
     if (blocked) {
       setShowErrors(true);
       return false;
@@ -321,6 +322,11 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
           after={isPush ? provider : undefined}
           upload={upload}
           onSample={setRestSample}
+          recipe={recipeNow as RecipeId | undefined}
+          onObject={(id) => {
+            const tile = tiles.find((t) => t.key === id);
+            if (tile) pickTile(tile);
+          }}
         />
       </Wizard>
       <UnsavedChangesDialog blocker={guard} />

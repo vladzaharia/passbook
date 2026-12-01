@@ -63,7 +63,7 @@ describe('oauth connection', () => {
     await next();
     expect(await screen.findByText('Sign in to Mock vendor next')).toBeVisible();
     await user.type(await screen.findByLabelText(/^Name/), 'Vendor orders');
-    for (let i = 0; i < 3; i++) await next();
+    for (let i = 0; i < 5; i++) await next();
     expect(await screen.findByText('Sign in to Mock vendor after Create')).toBeVisible();
     await next();
     await waitFor(() =>

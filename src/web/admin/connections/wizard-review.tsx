@@ -22,6 +22,7 @@ import {
 } from '../../ui/index.ts';
 import type { SourceField } from '../mapping/mapping.ts';
 import { senderIcon } from './connector-tiles.ts';
+import { STEP } from './create-wizard-steps.ts';
 import { datasetOfSample } from './demo/datasets.ts';
 import { RecordCard } from './demo/record-card.tsx';
 import { MODE_LABEL } from './labels.ts';
@@ -88,7 +89,7 @@ export function ReviewStep({
         </Callout>
       ) : null}
       <Card>
-        <CardHeader title="Setup" actions={edit(1, 'setup')} />
+        <CardHeader title="Connect" actions={edit(STEP.connect, 'connect')} />
         <CardBody>
           <KeyValue
             items={[
@@ -103,7 +104,7 @@ export function ReviewStep({
         </CardBody>
       </Card>
       <Card>
-        <CardHeader title="Mapping" actions={edit(2, 'mapping')} />
+        <CardHeader title="Mapping" actions={edit(STEP.mapping, 'mapping')} />
         <CardBody>
           <KeyValue
             items={[
@@ -120,7 +121,7 @@ export function ReviewStep({
         </CardBody>
       </Card>
       <Card>
-        <CardHeader title="Issuing" actions={edit(3, 'issuing')} />
+        <CardHeader title="Issuing" actions={edit(STEP.issuing, 'issuing')} />
         <CardBody>
           <KeyValue
             items={[
@@ -213,9 +214,9 @@ export function WizardAside({
               ? null
               : connector.capabilities.upload
                 ? 'The first row shows here.'
-                : step === 1
+                : step === STEP.connect
                   ? 'Test shows a sample record here.'
-                  : step === 2
+                  : step === STEP.mapping
                     ? 'Test to load a sample.'
                     : null}
           </p>

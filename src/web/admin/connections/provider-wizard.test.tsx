@@ -121,7 +121,7 @@ describe('setup page: where it resumes', () => {
     expect(screen.getByText(/Checked Nov 2026/)).toBeVisible();
     expect(screen.getByRole('group', { name: 'In PassBook' })).toBeInTheDocument();
     expect(screen.getByRole('group', { name: 'In Shopify' })).toBeInTheDocument();
-    expect(document.querySelectorAll('[data-locked]')).toHaveLength(5);
+    expect(document.querySelectorAll('[data-locked]')).toHaveLength(7);
   });
 
   it('opens at Test when the secret is saved and nothing verified has arrived', async () => {

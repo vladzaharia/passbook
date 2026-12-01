@@ -1,17 +1,20 @@
 import type { Dispatch, SetStateAction } from 'react';
 import type { z } from 'zod';
-import type { ConnectorInfoSchema } from '@/shared/contracts/connections.ts';
+import type { ConnectorInfoSchema, RecipeId } from '@/shared/contracts/connections.ts';
 import { errorMessage } from '../../lib/errors.ts';
 import { SkeletonKeyValue } from '../../ui/index.ts';
 import { QueryFailed } from '../../ui/query-failed.tsx';
 import type { MappingRow, SourceField } from '../mapping/mapping.ts';
 import type { targetsOf } from '../mapping/mapping-editor.tsx';
 import { prefixed } from './config-schema.ts';
+import { STEP } from './create-wizard-steps.ts';
 import { UploadConfig } from './files/upload-config.tsx';
 import type { UploadDraft } from './files/use-upload-draft.ts';
 import { type Lifecycle, LifecycleFields } from './lifecycle-fields.tsx';
 import { OAuthNote } from './oauth-connect.tsx';
+import { ObjectsStep } from './objects-step.tsx';
 import type { SampleField } from './rest/mapping-seed.ts';
+import { SyncRulesStep } from './sync-rules-step.tsx';
 import type { TestOutcome } from './test-result.tsx';
 import { WizardMapping } from './wizard-mapping.tsx';
 import { ReviewStep } from './wizard-review.tsx';
@@ -54,6 +57,9 @@ export function WizardBody(p: {
   upload: UploadDraft;
   /** The REST sample's fields, for the Mapping step. */
   onSample: (fields: SampleField[]) => void;
+  /** The sender chosen at Source, and a change of it from Objects. */
+  recipe: RecipeId | undefined;
+  onObject: (id: string) => void;
 }) {
   const { step, info, connector, orgId, orgName, draft, setDraft, showErrors, serverFields } = p;
   const { test, onTested, life, setLife, lifeError, templateOrg } = p;
@@ -61,7 +67,7 @@ export function WizardBody(p: {
   const { blockCreate, createFailed, createError, setStep, isUpload, upload, onSample } = p;
   return (
     <>
-      {step === 1 ? (
+      {step === STEP.connect ? (
         info && orgId && isUpload ? (
           <UploadConfig
             upload={upload}
@@ -116,7 +122,10 @@ export function WizardBody(p: {
           <SkeletonKeyValue label="Loading connector" />
         )
       ) : null}
-      {step === 2 ? (
+      {step === STEP.objects ? (
+        <ObjectsStep info={info} recipe={p.recipe} onChoose={p.onObject} />
+      ) : null}
+      {step === STEP.mapping ? (
         <WizardMapping
           info={info}
           orgId={orgId}
@@ -134,7 +143,8 @@ export function WizardBody(p: {
           dataset={info?.type === 'demo' ? draft.config.dataset : undefined}
         />
       ) : null}
-      {step === 3 ? (
+      {step === STEP.rules ? <SyncRulesStep info={info} /> : null}
+      {step === STEP.issuing ? (
         <LifecycleFields
           value={life}
           onChange={setLife}
@@ -143,7 +153,7 @@ export function WizardBody(p: {
           error={showErrors ? lifeError : undefined}
         />
       ) : null}
-      {step === 4 ? (
+      {step === STEP.review ? (
         <>
           <ReviewStep
             orgName={orgName}
@@ -169,7 +179,7 @@ export function WizardBody(p: {
           {createFailed ? (
             <p className="text-sm text-danger">
               {Object.keys(serverFields).length > 0
-                ? 'Fix the highlighted fields on Setup.'
+                ? 'Fix the highlighted fields on Connect.'
                 : errorMessage(createError)}
             </p>
           ) : null}

@@ -115,6 +115,8 @@ describe('webhook sender picker', () => {
     expect(await screen.findByRole('group', { name: 'In Stripe' })).toBeInTheDocument();
     await next(user);
     await next(user);
+    await next(user);
+    await next(user);
     // Issuing: holder email and the void rule come from the sender.
     expect(await screen.findByDisplayValue('/email')).toBeInTheDocument();
     expect(screen.getByDisplayValue('/status')).toBeInTheDocument();
@@ -149,7 +151,7 @@ describe('webhook sender picker', () => {
     await next(user);
     await user.type(await screen.findByLabelText(/^Name/), 'Bookings');
     expect(screen.queryByLabelText(/Signing secret/)).toBeNull();
-    for (let i = 0; i < 4; i++) await next(user);
+    for (let i = 0; i < 6; i++) await next(user);
     await waitFor(() => expect(posts).toHaveLength(1));
     expect(posts[0]).not.toHaveProperty('webhookSecret');
     expect(await screen.findByRole('heading', { name: 'Copy the secret', level: 2 })).toBeVisible();

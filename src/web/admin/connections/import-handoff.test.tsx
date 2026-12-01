@@ -130,6 +130,7 @@ describe('import to connection handoff', () => {
     expect(router.state.location.search).not.toHaveProperty('url');
     expect(router.state.location.href).not.toContain('2PACX');
     await user.click(screen.getByRole('button', { name: 'Next' }));
+    await user.click(await screen.findByRole('button', { name: 'Next' }));
     // Mapping step: the import's mapping is already there.
     expect(await screen.findByText('/Member Name')).toBeInTheDocument();
     await waitFor(() => expect(posts).toHaveLength(0));
