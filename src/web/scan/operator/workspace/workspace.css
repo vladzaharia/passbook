@@ -8,6 +8,11 @@
   --op-hit: 44px;
   --op-hit-lg: 52px;
   --op-danger-gap: 24px;
+  --op-list: 360px;
+  --op-floor: 296px;
+  --op-pad: 24px;
+  --op-rec-max: 980px;
+  --op-cap-h: 20px;
   --op-page: var(--pk-surface-page);
   --op-raised: var(--pk-surface-raised);
   --op-inset: color-mix(in oklab, var(--pk-surface-sunken) 55%, var(--pk-surface-raised));
@@ -279,4 +284,43 @@
       transform: translateY(8px);
     }
   }
+}
+
+/* Keys mode: widths by breakpoint (touch keeps its own columns). */
+.op-app[data-input="keys"] {
+  --op-list: 340px;
+  --op-floor: 280px;
+  --op-pad: 20px;
+  --op-btn: 40px;
+}
+@media (min-width: 1680px) {
+  .op-app[data-input="keys"] {
+    --op-list: 400px;
+    --op-floor: 320px;
+    --op-pad: 24px;
+    --op-rec-max: 1180px;
+  }
+}
+@media (min-width: 1024px) {
+  .op-app[data-input="keys"] .op-body {
+    grid-template-columns: var(--op-list) minmax(0, 1fr);
+  }
+  .op-app[data-input="keys"] .op-record-pane {
+    padding: calc(var(--op-pad) + 30px) var(--op-pad) var(--op-pad);
+  }
+  .op-app[data-input="keys"]:not([data-record="open"]) .op-record-pane {
+    padding-top: 80px;
+  }
+  .op-app[data-input="keys"] .op-close {
+    inset: var(--op-pad) var(--op-pad) auto auto;
+    height: 32px;
+  }
+}
+@media (min-width: 1280px) {
+  .op-app[data-input="keys"] .op-body[data-floor] {
+    grid-template-columns: var(--op-list) minmax(0, 1fr) var(--op-floor);
+  }
+}
+.op-app[data-input="keys"] :is(.op-rec-wrap, .op-checking, .op-scan-card, .op-rc-strip) {
+  max-width: var(--op-rec-max);
 }

@@ -38,6 +38,7 @@ import './record.css';
 import './record-band.css';
 import './record-body.css';
 import './record-touch.css';
+import './record-keys.css';
 
 const R = OPERATOR_COPY.record;
 

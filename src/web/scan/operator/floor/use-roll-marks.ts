@@ -17,6 +17,11 @@ export function useRollMarks(op: Operator, floor: Floor) {
     const next = status === 'none' ? null : nextToConfirm(rollOrder(call), passId);
     floor.roll.mark(passId, status);
     if (next) op.open(next, 'roll-call');
+    // Keys mode: S and X keep the hands on the keyboard, so the next record's Next button takes focus.
+    if (!op.touch && status !== 'none')
+      requestAnimationFrame(() =>
+        document.querySelector<HTMLElement>('[data-rc-next]')?.focus({ preventScroll: true }),
+      );
   };
   op.rollKeys.current = {
     open: call !== null,

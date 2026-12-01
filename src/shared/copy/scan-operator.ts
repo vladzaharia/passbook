@@ -1,5 +1,29 @@
 /** The operator console's words. Reasons, verdicts and holds stay in `scan.ts`; nothing here forks them. */
 export const OPERATOR_COPY = {
+  hints: {
+    move: 'Move',
+    open: 'Open',
+    checkIn: 'Check in',
+    clear: 'Clear',
+    search: 'Search',
+    lookUp: 'Look up code',
+    lists: 'Lists',
+    close: 'Close',
+    note: 'Note',
+    out: 'Mark out',
+    safe: 'Safe',
+    gone: 'Out',
+    next: 'Next',
+    undo: 'Undo',
+    save: 'Save',
+    cancel: 'Cancel',
+    shortcuts: 'Shortcuts',
+  },
+  learn: {
+    title: 'Five keys',
+    all: 'All shortcuts',
+  },
+  keysFor: '{label}: {keys}',
   landmark: {
     banner: 'Session',
     search: 'Find or scan',
@@ -154,6 +178,7 @@ export const OPERATOR_COPY = {
     notToday: 'Not in today',
     since: 'since {time}',
     checkIn: 'Check in',
+    more: 'Show {n} more',
     family: 'Check in family · {n}',
     markOut: 'Mark out',
     letIn: 'Let in',

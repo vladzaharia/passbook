@@ -47,6 +47,8 @@ function ActButton({
   onRun: (act: Act) => void;
 }) {
   const touch = useCurrentInputMode() === 'touch';
+  // Keys mode: a narrow bar keeps icon and cap, so the label moves to the name and the tooltip.
+  const compact = !primary && !touch && act.key !== undefined;
   const locked = act.lock === 'role' || act.lock === 'max';
   return (
     <Button
@@ -56,11 +58,14 @@ function ActButton({
       iconStart={locked ? <Lock aria-hidden /> : ICON[act.icon]}
       aria-disabled={locked || busy || undefined}
       aria-keyshortcuts={act.key === 'Enter' ? 'Enter' : act.key}
+      {...(compact
+        ? { 'aria-label': act.label, title: `${act.label} ${KEY[act.key ?? 'Enter']}` }
+        : {})}
       onClick={() => {
         if (!locked && !busy) onRun(act);
       }}
     >
-      {act.label}
+      <span className="op-act-label">{act.label}</span>
       {act.key && !touch ? (
         <span className="op-keycap" aria-hidden>
           <Kbd>{KEY[act.key]}</Kbd>
