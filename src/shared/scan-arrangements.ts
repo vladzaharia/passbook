@@ -3,6 +3,8 @@
  * `ROLES`; the resolver reads both and names neither, so adding one needs no code change here.
  */
 
+import { CONSOLE_MIN_WIDTH } from './scan-surfaces.ts';
+
 export interface Size {
   width?: number;
   height?: number;
@@ -16,15 +18,19 @@ export interface RoleSpec {
   min?: { width: number; height: number };
   /** What the box shows when the role is refused. */
   fallback?: 'scanner' | 'off';
+  /** May one box span both panes of a hinged main. Absent is true; false tests each pane on its own, so a preset's `span` data is inert for the role. */
+  spansHinge?: boolean;
 }
 
 export const ROLES = {
-  scanner: { interactive: true, min: { width: 320, height: 480 } },
+  scanner: { interactive: true, min: { width: 320, height: 480 }, spansHinge: true },
   operator: {
     interactive: true,
     needs: 'operator',
-    min: { width: 640, height: 480 },
+    min: { width: CONSOLE_MIN_WIDTH, height: 480 },
     fallback: 'scanner',
+    /** The Console is not hinge-aware: flip this to let `span` data take effect. */
+    spansHinge: false,
   },
   customer: {
     interactive: false,
@@ -34,7 +40,7 @@ export const ROLES = {
   },
   off: { interactive: false },
   /** `main` only: the width rule (D6) picks Handheld or Console on the device. */
-  auto: { interactive: true },
+  auto: { interactive: true, spansHinge: false },
 } as const satisfies Record<string, RoleSpec>;
 export type DisplayRole = keyof typeof ROLES;
 /** Roles a secondary display takes: those without input. */
@@ -51,8 +57,17 @@ export const REGION_REASONS = ['needsCamera', 'notOffered', 'unplugged'] as cons
 export type RegionReason = (typeof REGION_REASONS)[number];
 
 export type MainPlan =
-  /** `span`: on a hinged screen where the first pane is under `span.min` but the whole screen less the hinge gap meets it, the role spans both panes. */
-  | { role: DisplayRole; span?: { min: { width: number; height: number } } }
+  /** `span`: on a hinged screen where the role may span (`spansHinge`) and the first pane is under `span.min` but the whole screen less the hinge gap meets it, the role spans both panes. */
+  | {
+      role: DisplayRole;
+      span?: {
+        min: {
+          width: number;
+          height: number;
+        } /** The role the floor belongs to when `role` has no `min` of its own (`auto`). */;
+        for?: RoleWith<'min'>;
+      };
+    }
   /** `when: 'division'` splits only where the fold gives a division, else `else` applies. `always` splits 50/50 without one. */
   | { panes: [DisplayRole, DisplayRole]; when: 'division' | 'always'; else: DisplayRole };
 export interface RegionPlan {
@@ -73,7 +88,7 @@ export interface ArrangementPreset {
   handheldKinds?: readonly DeviceKind[];
 }
 
-const OPERATOR_SPAN = { min: ROLES.operator.min } as const;
+const OPERATOR_SPAN = { min: ROLES.operator.min, for: 'operator' } as const;
 const OFF: RegionPlan = { role: 'off' };
 const OPTIONAL_CUSTOMER: RegionPlan = { role: 'customer' };
 const REQUIRED_CUSTOMER: RegionPlan = { role: 'customer', required: true };

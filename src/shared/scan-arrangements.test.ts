@@ -90,20 +90,20 @@ const MAIN: Record<string, Record<string, string>> = {
   },
   split: {
     folded: 'whole:scanner',
-    unfolded: 'panes:scanner/operator',
+    unfolded: 'whole:operator',
     'half-folded': 'panes:scanner/operator',
   },
   'operator-customer': {
     folded: 'whole:scanner',
     unfolded: 'whole:operator',
-    'half-folded': 'span:operator',
+    'half-folded': 'panes:operator/off',
   },
   'scanner-customer': {
     folded: 'whole:scanner',
     unfolded: 'whole:scanner',
     'half-folded': 'span:scanner',
   },
-  inside: { folded: 'whole:scanner', unfolded: 'whole:auto', 'half-folded': 'span:auto' },
+  inside: { folded: 'whole:scanner', unfolded: 'whole:auto', 'half-folded': 'panes:auto/off' },
   outside: { folded: 'whole:scanner', unfolded: 'whole:auto', 'half-folded': 'span:auto' },
   'main-external': {
     folded: 'whole:scanner',
@@ -158,7 +158,11 @@ describe('resolveArrangement table', () => {
             main: (MAIN[key] as Record<string, string>)[mainKey],
             outer,
             external,
-            reasons: reasonsOf(tag),
+            // 1000 wide seamless: the pair needs 900 + 320, so the whole Operator is shown and the split is refused.
+            reasons:
+              key === 'split' && mainKey === 'unfolded'
+                ? { ...reasonsOf(tag), main: ['operator-too-small'] }
+                : reasonsOf(tag),
           });
         });
       });
@@ -174,16 +178,16 @@ const BY_KIND: Record<'phone' | 'tablet', Record<string, [string, string]>> = {
     split: ['whole:scanner', 'span:scanner'],
     'operator-customer': ['whole:scanner', 'span:scanner'],
     'scanner-customer': ['whole:scanner', 'span:scanner'],
-    inside: ['whole:auto', 'span:auto'],
+    inside: ['whole:auto', 'span:scanner'],
     outside: ['whole:auto', 'span:auto'],
     'main-external': ['whole:auto', 'span:auto'],
   },
   tablet: {
     auto: ['whole:auto', 'span:scanner'],
-    split: ['panes:scanner/operator', 'span:scanner'],
-    'operator-customer': ['whole:operator', 'span:operator'],
+    split: ['whole:operator', 'span:scanner'],
+    'operator-customer': ['whole:operator', 'span:scanner'],
     'scanner-customer': ['whole:scanner', 'span:scanner'],
-    inside: ['whole:auto', 'span:auto'],
+    inside: ['whole:auto', 'span:scanner'],
     outside: ['whole:auto', 'span:auto'],
     'main-external': ['whole:auto', 'span:auto'],
   },
@@ -220,11 +224,11 @@ describe('resolveArrangement fallbacks', () => {
       'operator-not-allowed',
     ]);
   });
-  it('keeps the Operator floor at 640x480, whole and seamless', () => {
+  it('keeps the Operator floor at 900x480, whole and seamless', () => {
     const at = (w: number, h?: number) =>
       resolve('operator-customer', 'unfolded', regions(true, false, w, h));
-    expect(mainOf(at(639, 900))).toBe('whole:scanner');
-    expect(mainOf(at(640, 480))).toBe('whole:operator');
+    expect(mainOf(at(899, 900))).toBe('whole:scanner');
+    expect(mainOf(at(900, 480))).toBe('whole:operator');
     expect(mainOf(at(900, 479))).toBe('whole:scanner');
     const unknown = resolve('operator-customer', 'unfolded', {
       main: { available: true },
