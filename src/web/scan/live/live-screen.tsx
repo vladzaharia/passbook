@@ -4,6 +4,7 @@ import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import type { ScanLiveRow } from '../../../shared/contracts/scan-setups.ts';
 import { SCAN_COPY } from '../../../shared/copy/scan.ts';
 import { CUSTOMER_COPY } from '../../../shared/copy/scan-customer.ts';
+import { isCustomerRole } from '../../../shared/scan-roles.ts';
 import { Button } from '../../ui/button.tsx';
 import { ScanOrgLogo, scanBrandLogoUrl, scanBrandStyle } from '../platform/scan-branding.tsx';
 import type { ScreenTone } from '../result/screen-look.ts';
@@ -63,7 +64,7 @@ export function LiveScreen({
   const refresh = useRef<HTMLButtonElement>(null);
   const lastRow = useRef<string | null>(null);
   const hold = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const customer = session.scanner?.deviceRole === 'customer';
+  const customer = isCustomerRole(session.scanner?.deviceRole);
   const beat = useMonitorBeat(rows);
   const wasUp = useRef(false);
   if (connected) wasUp.current = true;

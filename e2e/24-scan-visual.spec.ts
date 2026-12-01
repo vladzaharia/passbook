@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { gotoVisual } from './helpers/visual.ts';
 
 const passes = [
   'event',
@@ -50,7 +51,7 @@ type Viewport = (typeof viewports)[number];
 async function checkLayout(page: Page, surface: Surface, pass: string, viewport: Viewport) {
   await page.setViewportSize({ width: viewport.width, height: viewport.height });
   await page.emulateMedia({ colorScheme: viewport.scheme, reducedMotion: 'no-preference' });
-  await page.goto(`/scan?visual=1&surface=${surface}&pass=${pass}`);
+  await gotoVisual(page, `/scan?visual=1&surface=${surface}&pass=${pass}`);
   const card = page.getByTestId('scan-result');
   // Machine load only: the gallery fetches ~150 chunks cold (none is the on-demand schema import), which outlasts 5 s on a busy runner.
   await expect(card).toBeVisible({ timeout: 20_000 });
@@ -112,7 +113,7 @@ async function checkLayout(page: Page, surface: Surface, pass: string, viewport:
 async function checkWalletSheet(page: Page, surface: Surface, pass: string) {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'no-preference' });
-  await page.goto(`/scan?visual=1&surface=${surface}&pass=${pass}`);
+  await gotoVisual(page, `/scan?visual=1&surface=${surface}&pass=${pass}`);
   await page.getByRole('button', { name: /^View pass$|\. Details$/ }).click();
   const preview = page.locator('.scan-pass-sheet');
   await expect(preview).toBeVisible();
@@ -164,7 +165,7 @@ for (const surface of ['scanner', 'operator'] as const) {
 
 test('scan details remain reachable on compact screens', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto('/scan?visual=1&surface=scanner&pass=generic');
+  await gotoVisual(page, '/scan?visual=1&surface=scanner&pass=generic');
   await expect(page.getByTestId('scan-result')).toHaveAttribute('data-density', 'glance');
   await page.getByRole('button', { name: /^View pass$|\. Details$/ }).click();
   const note = page.getByText('If the printed name differs, check with a supervisor.');
@@ -175,7 +176,7 @@ test('scan details remain reachable on compact screens', async ({ page }) => {
     animations: 'disabled',
     path: test.info().outputPath('scan-visual-generic-320x640-details-scroll.png'),
   });
-  await page.goto('/scan?visual=1&surface=scanner&pass=identity');
+  await gotoVisual(page, '/scan?visual=1&surface=scanner&pass=identity');
   await page.getByRole('button', { name: /^View pass$|\. Details$/ }).click();
   const memberId = page.getByText('NW-2048-771', { exact: true });
   await memberId.scrollIntoViewIfNeeded();
@@ -185,7 +186,7 @@ test('scan details remain reachable on compact screens', async ({ page }) => {
 test('scan verdict motion respects the reduced-motion preference', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('/scan?visual=1&surface=scanner&pass=event&phase=rising');
+  await gotoVisual(page, '/scan?visual=1&surface=scanner&pass=event&phase=rising');
   const animationName = () =>
     page.locator('.scan-result').evaluate((element) => getComputedStyle(element).animationName);
   await expect.poll(animationName).toBe('scan-result-rise');
@@ -194,13 +195,15 @@ test('scan verdict motion respects the reduced-motion preference', async ({ page
   await expect.poll(animationName).toBe('scan-card-fade');
 });
 
-test('customer screens stay pass-agnostic and legible across sizes', async ({ page }) => {
-  await serveVisualLogo(page);
-  for (const pass of passes) {
+for (const pass of passes) {
+  test(`customer screen for ${pass} stays pass-agnostic and legible across sizes`, async ({
+    page,
+  }) => {
+    await serveVisualLogo(page);
     for (const viewport of viewports) {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
       await page.emulateMedia({ colorScheme: viewport.scheme, reducedMotion: 'no-preference' });
-      await page.goto(`/scan?visual=1&surface=customer&pass=${pass}`);
+      await gotoVisual(page, `/scan?visual=1&surface=customer&pass=${pass}`);
       await expect(page.getByTestId('duo-customer-display')).toHaveAttribute(
         'data-status',
         'accepted',
@@ -221,8 +224,8 @@ test('customer screens stay pass-agnostic and legible across sizes', async ({ pa
           .outputPath(`scan-visual-customer-${pass}-${viewport.width}x${viewport.height}.png`),
       });
     }
-  }
-});
+  });
+}
 
 test('Duo customer display keeps its brand lockup and status clear in short and tall layouts', async ({
   page,
@@ -230,7 +233,7 @@ test('Duo customer display keeps its brand lockup and status clear in short and 
   await serveVisualLogo(page);
   for (const viewport of viewports) {
     await page.emulateMedia({ colorScheme: viewport.scheme, reducedMotion: 'no-preference' });
-    await page.goto('/scan?visual=1&surface=duo&status=accepted');
+    await gotoVisual(page, '/scan?visual=1&surface=duo&status=accepted');
     await expect(page.getByText('Northwind Live')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Checked in', exact: true })).toBeVisible();
     await expectWithinViewport(page, '.cstage-copy');
@@ -256,7 +259,7 @@ for (const tone of tones) {
     await page.setViewportSize({ width: 800, height: 900 });
     await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
     for (const surface of ['scanner', 'operator'] as const) {
-      await page.goto(`/scan?visual=1&surface=${surface}&pass=identity&kind=${tone.kind}`);
+      await gotoVisual(page, `/scan?visual=1&surface=${surface}&pass=identity&kind=${tone.kind}`);
       await expect(page.getByTestId('scan-result')).toBeVisible({ timeout: 20_000 });
       await expect(page.getByTestId('scan-verdict')).toHaveAttribute('data-kind', tone.kind);
       await expectNoHorizontalOverflow(page);
@@ -265,7 +268,7 @@ for (const tone of tones) {
         path: test.info().outputPath(`scan-visual-verdict-${tone.kind}-${surface}.png`),
       });
     }
-    await page.goto(`/scan?visual=1&surface=duo&status=${tone.status}`);
+    await gotoVisual(page, `/scan?visual=1&surface=duo&status=${tone.status}`);
     const screen = page.getByTestId('duo-customer-display');
     await expect(screen).toHaveAttribute('data-signal', tone.signal);
     if (tone.signal === 'slate') {

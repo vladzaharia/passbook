@@ -1,0 +1,236 @@
+import XCTest
+@testable import PassBookScanner
+
+/// The real handlers, built by the same factory as the app, with a fake emitter instead of a web view.
+@MainActor
+final class BridgeBehaviorTests: XCTestCase {
+    private var emitter: RecordingEmitter!
+    private var hardware: ScannerHardware!
+    private var kit: BridgeKit!
+    private var router: BridgeRouter { kit.router }
+
+    override func setUp() async throws {
+        emitter = RecordingEmitter()
+        hardware = ScannerHardware()
+        kit = BridgeFactory.make(hardware: hardware, state: BridgeState(), context: BridgeContext(emitter: emitter))
+        kit.capabilities.pageIsTrusted = { true }
+        kit.capabilities.layout = { ["posture": "unknown", "division": NSNull()] }
+    }
+
+    private func hello(version: Int = 2, ack: Bool = true) {
+        var request: [String: Any] = ["version": version, "op": "hello", "versions": [1, 2]]
+        request["features"] = ack ? ["scanAck", "scanSettle"] : []
+        router.dispatch(request)
+    }
+
+    private func send(_ op: String, _ fields: [String: Any] = [:], version: Int = 2) {
+        router.dispatch(fields.merging(["version": version, "op": op]) { current, _ in current })
+    }
+
+    private func names() -> [String?] { emitter.events.map { $0["event"] as? String } }
+
+    private func arm() {
+        hello()
+        send("start")
+        emitter.events.removeAll()
+    }
+
+    // MARK: handshake
+
+    func testHelloAnswersWithReadyAndTheFullCapabilitiesPayload() throws {
+        hello()
+        XCTAssertEqual(names(), ["ready"])
+        let ready = try XCTUnwrap(emitter.events.first)
+        XCTAssertEqual(ready["features"] as? [String], ["scanAck", "scanSettle"])
+        XCTAssertEqual(ready["ecp"] as? Bool, false)
+        XCTAssertEqual(ready["diagnostics"] as? Bool, false)
+        XCTAssertNotNil(ready["nfc"] as? Bool)
+        XCTAssertNotNil(ready["appVersion"] as? String)
+        let capabilities = try XCTUnwrap(ready["capabilities"] as? [String: Any])
+        for key in ["platform", "appVersion", "camera", "keyboard", "nfc", "vas", "externalReader",
+                    "customerDisplay", "haptics", "hardware", "layout"] {
+            XCTAssertNotNil(capabilities[key], key)
+        }
+    }
+
+    func testAHandlerRegisteredAfterCapabilitiesStillSeesHelloBeforeReady() {
+        let late = RecordingHandler()
+        var helloBeforeReady = false
+        late.onHello = { [late] in _ = late }
+        emitter.onEmit = { event in
+            if event == "ready" { helloBeforeReady = late.hellos == 1 }
+        }
+        router.register(late)
+        hello()
+        XCTAssertTrue(helloBeforeReady)
+    }
+
+    func testNothingIsSentBeforeHelloAndARepeatHelloGetsReadyAgain() {
+        send("start")
+        XCTAssertTrue(emitter.events.isEmpty)
+        hello()
+        hello()
+        XCTAssertEqual(names(), ["ready", "ready"])
+    }
+
+    func testPageStartResetsHandshakeScanStateAndTags() {
+        arm()
+        hardware.onRead?("abc", "wedge")
+        XCTAssertTrue(kit.scan.isBusy)
+        router.pageStarted()
+        XCTAssertFalse(router.state.handshake.ready)
+        XCTAssertFalse(kit.scan.armed)
+        XCTAssertFalse(kit.scan.isBusy)
+        XCTAssertFalse(hardware.tagsEnabled)
+        XCTAssertEqual(kit.customerDisplay.status, .ready)
+    }
+
+    // MARK: scan gate
+
+    func testAScanIsSentOnceAndTheNextWaitsForTheAck() throws {
+        arm()
+        hardware.onRead?("one", "wedge")
+        hardware.onRead?("two", "wedge")
+        XCTAssertEqual(names(), ["scan"])
+        let first = try XCTUnwrap(emitter.events.first)
+        XCTAssertEqual(first["value"] as? String, "one")
+        send("scanAck", ["id": try XCTUnwrap(first["id"] as? String)])
+        XCTAssertEqual(emitter.events.compactMap { $0["value"] as? String }, ["one", "two"])
+    }
+
+    func testWithoutScanAckOnlyAResultReleasesTheGate() throws {
+        hello(ack: false)
+        send("start")
+        emitter.events.removeAll()
+        hardware.onRead?("one", "wedge")
+        hardware.onRead?("two", "wedge")
+        let id = try XCTUnwrap(emitter.events.first?["id"] as? String)
+        send("scanAck", ["id": id])
+        XCTAssertEqual(emitter.events.count, 1)
+        send("result", ["id": id, "outcome": "accepted"])
+        XCTAssertEqual(emitter.events.compactMap { $0["value"] as? String }, ["one", "two"])
+    }
+
+    func testAResultWithAnUnknownOutcomeDoesNotRelease() throws {
+        hello(ack: false)
+        send("start")
+        emitter.events.removeAll()
+        hardware.onRead?("one", "wedge")
+        hardware.onRead?("two", "wedge")
+        let id = try XCTUnwrap(emitter.events.first?["id"] as? String)
+        send("result", ["id": id, "outcome": "maybe"])
+        XCTAssertEqual(emitter.events.count, 1)
+    }
+
+    func testTheSamePayloadTwiceInARowIsDroppedAndReadsBeforeStartAreCancelled() {
+        hello()
+        hardware.onRead?("early", "wedge")
+        XCTAssertEqual(names(), ["ready", "cancelled"])
+        send("start")
+        emitter.events.removeAll()
+        hardware.onRead?("same", "wedge")
+        hardware.onRead?("same", "wedge")
+        XCTAssertEqual(names(), ["scan"])
+    }
+
+    func testStopCancelsAndDisarms() {
+        arm()
+        hardware.onRead?("one", "wedge")
+        send("stop")
+        XCTAssertEqual(names().last, "cancelled")
+        XCTAssertFalse(kit.scan.armed)
+        XCTAssertFalse(kit.scan.isBusy)
+    }
+
+    func testControlCharactersInAScanAreRefused() {
+        arm()
+        hardware.onRead?("a\u{7}b", "wedge")
+        XCTAssertTrue(emitter.events.isEmpty)
+    }
+
+    // MARK: tagRead
+
+    func testTagReadNeedsWireV2() {
+        hello(version: 1)
+        emitter.events.removeAll()
+        send("tagRead", ["id": "t", "prompt": "Hold", "timeoutMs": 1000], version: 1)
+        XCTAssertTrue(emitter.events.isEmpty)
+    }
+
+    func testInvalidTagReadsAreCancelled() {
+        hello()
+        emitter.events.removeAll()
+        send("tagRead", ["id": "t", "prompt": "Hold"])
+        send("tagRead", ["id": "t", "prompt": "Hold", "timeoutMs": 0])
+        send("tagRead", ["id": "t", "prompt": "Hold", "timeoutMs": 60001])
+        send("tagRead", ["id": "", "prompt": "Hold", "timeoutMs": 1000])
+        send("tagRead", ["id": "t", "prompt": String(repeating: "x", count: 201), "timeoutMs": 1000])
+        XCTAssertEqual(names(), Array(repeating: "cancelled", count: 5))
+    }
+
+    func testTagReadBeforeHelloIsIgnored() {
+        send("tagRead", ["id": "t"])
+        XCTAssertTrue(emitter.events.isEmpty)
+    }
+
+    func testTagReadWhileAScanIsInFlightSaysBusyWithItsId() {
+        arm()
+        hardware.onRead?("one", "wedge")
+        emitter.events.removeAll()
+        send("tagRead", ["id": "tag-1", "prompt": "Hold", "timeoutMs": 1000])
+        XCTAssertEqual(names(), ["busy"])
+        XCTAssertEqual(emitter.events.first?["id"] as? String, "tag-1")
+    }
+
+    func testTagsAreEnabledOnlyForWireV2() {
+        hello(version: 1)
+        XCTAssertFalse(hardware.tagsEnabled)
+        hello(version: 2)
+        XCTAssertTrue(hardware.tagsEnabled)
+    }
+
+    // MARK: customer display
+
+    func testCustomerStatusIsIgnoredWhileNotArmedOrWithoutADisplay() {
+        hello()
+        send("customerStatus", ["status": "accepted"])
+        XCTAssertEqual(kit.customerDisplay.status, .ready)
+        send("start")
+        send("customerStatus", ["status": "accepted"])
+        XCTAssertEqual(kit.customerDisplay.status, .ready, "no display is available in the simulator")
+    }
+
+    func testCustomerBrandingNeedsAHelloAndAValidPayload() {
+        send("customerBranding", ["branding": ["name": "x"]])
+        hello()
+        send("customerBranding", ["branding": "nope"])
+        XCTAssertEqual(kit.customerDisplay.status, .ready)
+    }
+
+    func testAStatusExpiresBackToReadyAndALaterStatusCancelsTheExpiry() async throws {
+        kit.customerDisplay.setStatus(.accepted, expiresAfter: .milliseconds(40))
+        XCTAssertEqual(kit.customerDisplay.status, .accepted)
+        for _ in 0..<100 where kit.customerDisplay.status != .ready { try await Task.sleep(for: .milliseconds(20)) }
+        XCTAssertEqual(kit.customerDisplay.status, .ready)
+
+        kit.customerDisplay.setStatus(.rejected, expiresAfter: .milliseconds(40))
+        kit.customerDisplay.setStatus(.checking)
+        try await Task.sleep(for: .milliseconds(200))
+        XCTAssertEqual(kit.customerDisplay.status, .checking)
+    }
+
+    func testStopFallsBackToReadyOnTheCustomerDisplay() {
+        arm()
+        kit.customerDisplay.setStatus(.checking)
+        send("stop")
+        XCTAssertEqual(kit.customerDisplay.status, .ready)
+    }
+
+    // MARK: ops nobody claims
+
+    func testUnknownOpsAndSettleNoOpsGetNoReply() {
+        arm()
+        for op in ["signIn", "openSettings", "lockTask", "revise", "dropped", "nope"] { send(op, ["id": "x"]) }
+        XCTAssertTrue(emitter.events.isEmpty)
+    }
+}

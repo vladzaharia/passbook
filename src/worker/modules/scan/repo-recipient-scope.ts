@@ -1,3 +1,4 @@
+import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import type { SqlValue } from '../../platform/db.ts';
 import type { ScanActor } from './actor.ts';
 import { eventMatchSql } from './repo-event-match.ts';
@@ -17,7 +18,7 @@ export function actorPassScopeSql(
   const parts: string[] = [];
   const params: SqlValue[] = [];
   const scoped =
-    actor.scanner?.deviceRole === 'scan' ||
+    isStaffDeviceRole(actor.scanner?.deviceRole) ||
     !!actor.scanningSession ||
     !!actor.event ||
     actor.templateIds.length > 0;
