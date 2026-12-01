@@ -37,5 +37,15 @@ export const planFixture = (over: Partial<OrgPlanDto> = {}): OrgPlanDto => ({
   ],
   footer: 'quiet',
   rateTier: 't600',
+  subscription: {
+    planId: 'standard',
+    interval: 'month',
+    catalogVersion: 1,
+    startsOn: '2026-09-01',
+    priceMinor: 14900,
+    meters: {
+      passes_issued: { kind: 'blocks', included: 2000, blockSize: 1000, blockMinor: 1500 },
+    },
+  },
   ...over,
 });
