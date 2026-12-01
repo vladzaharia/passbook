@@ -30,6 +30,7 @@ export const OPERATOR_CASES = [
   'problems',
   'empty',
   'refusal',
+  'blurred',
   ...RECORD_CASES,
   ...FLOOR_CASES,
 ] as const;
@@ -219,7 +220,7 @@ export function OperatorVisual({
     () =>
       createScanStore(
         fakeDeps(fakeClock(GALLERY_NOW)).deps,
-        recordState(scenario) ?? states.ready(),
+        scenario === 'blurred' ? { ...states.ready(), focused: false } : (recordState(scenario) ?? states.ready()),
       ),
     [scenario],
   );

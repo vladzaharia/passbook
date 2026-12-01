@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ScanSession } from '../../../../shared/contracts/scan-session.ts';
 import { ThemeProvider } from '../../../lib/theme.tsx';
@@ -34,7 +35,14 @@ const row = (passId: string, title: string) => ({
   lastScanAt: null,
 });
 
-function setup(over: { lookup?: ScanApi['lookup']; items?: unknown[] } = {}) {
+function setup(
+  over: {
+    lookup?: ScanApi['lookup'];
+    items?: unknown[];
+    state?: ReturnType<typeof states.ready>;
+    scanCard?: ReactNode;
+  } = {},
+) {
   const lookup = vi.fn(
     over.lookup ??
       (async ({ q }: { q: string }) => ({
@@ -80,10 +88,12 @@ function setup(over: { lookup?: ScanApi['lookup']; items?: unknown[] } = {}) {
     override: async () => fixtureOutcome('ok'),
     undo: async () => fixtureOutcome('ok'),
   } as unknown as ScanApi;
-  const store = createScanStore(fakeDeps().deps, states.ready());
+  const store = createScanStore(fakeDeps().deps, over.state ?? states.ready());
   const fields = new WedgeFields();
   const emitted: unknown[] = [];
+  const resume = vi.fn();
   const runtime = {
+    resume,
     emit: (read: unknown) => emitted.push(read),
     checkIn: () => undefined,
     fields,
@@ -113,7 +123,7 @@ function setup(over: { lookup?: ScanApi['lookup']; items?: unknown[] } = {}) {
             chips={null}
             testing={null}
             menu={null}
-            scanCard={null}
+            scanCard={over.scanCard ?? null}
             announcement={{ text: 'No visits left.', polite: false, n: 1 }}
             onTitle={() => undefined}
           />
@@ -121,7 +131,7 @@ function setup(over: { lookup?: ScanApi['lookup']; items?: unknown[] } = {}) {
       </ScanStoreContext.Provider>
     </ThemeProvider>,
   );
-  return { api, lookup, resolve, emitted, store };
+  return { api, lookup, resolve, emitted, store, resume };
 }
 
 const field = () =>
@@ -233,5 +243,34 @@ describe('the workspace', () => {
     expect(field().getAttribute('aria-controls')).toBeNull();
     fireEvent.change(field(), { target: { value: 'mar' } });
     await waitFor(() => expect(field().getAttribute('aria-controls')).toBe('op-results'));
+  });
+
+  it('losing focus shows no paused card and one line; the loop resumes by itself (blur)', () => {
+    const { store, resume } = setup({ state: states.paused('hidden') });
+    expect(screen.queryByText('Paused')).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Close/ })).toBeNull();
+    expect(resume).toHaveBeenCalled();
+    act(() => store.dispatch({ type: 'focus', focused: false }));
+    const line = screen.getByText('Click to scan').closest('.op-ready');
+    expect(line?.getAttribute('data-state')).toBe('blurred');
+    expect(line?.textContent).toBe('Click to scan');
+    expect(screen.queryByText('Ready to scan')).toBeNull();
+    act(() => store.dispatch({ type: 'focus', focused: true }));
+    expect(screen.getByText('Ready to scan').closest('.op-ready')?.textContent).toBe(
+      'Ready to scan',
+    );
+  });
+
+  it('a click on the console puts the cursor back in the field', () => {
+    const { store } = setup();
+    act(() => store.dispatch({ type: 'focus', focused: false }));
+    fireEvent.pointerDown(screen.getByTestId('operator-workspace'));
+    expect(document.activeElement).toBe(field());
+  });
+
+  it('a real pause (camera lost) still shows its card, with no Close', () => {
+    setup({ state: states.paused('camera_lost'), scanCard: <p>Camera lost</p> });
+    expect(screen.getByText('Camera lost')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Close/ })).toBeNull();
   });
 });

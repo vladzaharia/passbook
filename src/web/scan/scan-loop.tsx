@@ -17,7 +17,7 @@ import { assignOf } from './machine/assign-view.ts';
 import { escapeEvent } from './machine/escape-key.ts';
 import type { ScanOutcome } from './machine/types.ts';
 import { useScanMachine } from './machine/use-scan-machine.ts';
-import { LazyOperatorPanel } from './operator/lazy-operator-panel.tsx';
+import { LazyOperatorPanel, useOperatorAutostart } from './operator/lazy-operator-panel.tsx';
 import type { ScanRuntime } from './platform/runtime.ts';
 import { scanBrandLogoUrl } from './platform/scan-branding.tsx';
 import { useNativeCapabilities } from './platform/use-native-capabilities.ts';
@@ -105,9 +105,9 @@ export function ScanLoop({
     nativeCapabilities?.layout?.posture === 'half-folded';
   const operator = session.workspace?.device.effectiveSurface === 'operator';
   const operatorPane = operator || duoLayout;
-  // Phones keep the handheld layout and its operator panel.
   const handheld = phone && !operatorPane;
-  const workspace = operator && !duoLayout && s.started && !phone;
+  const auto = operator && !duoLayout;
+  const workspace = useOperatorAutostart(runtime, auto, s.started) && !phone;
   const nativeBarcode =
     session.workspace?.device.capabilities?.nativeBarcode ??
     nativeCapabilities?.platform === 'android';
@@ -187,7 +187,7 @@ export function ScanLoop({
       sidebar={
         operatorPane ? <LazyOperatorPanel api={api} runtime={runtime} session={session} /> : null
       }
-      screen={loopScreen(session, s.started)}
+      screen={loopScreen(session, s.started || auto)}
       capsule={{
         logoUrl,
         orgName: scanner?.orgName ?? session.admin?.orgs[0]?.name ?? '',
@@ -197,7 +197,7 @@ export function ScanLoop({
         ...(handheld && access.direction && !access.direction.onCycle
           ? { direction: SCAN_COPY.direction[access.direction.value] }
           : {}),
-        state: capsuleStateOf(s.online, l.s, s.started),
+        state: capsuleStateOf(s.online, l.s, s.started || auto),
         menu,
         onTitle: () => showPanel('shift'),
         chips: (
