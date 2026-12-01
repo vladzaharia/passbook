@@ -118,7 +118,10 @@
         },
         "appearance": "system",
         "monitorAudience": "public",
-        "sound": false
+        "sound": false,
+        "display": {
+          "arrangement": "arrangement"
+        }
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -173,7 +176,10 @@
         },
         "appearance": "system",
         "monitorAudience": "public",
-        "sound": false
+        "sound": false,
+        "display": {
+          "arrangement": "arrangement"
+        }
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -232,7 +238,10 @@
         },
         "appearance": "system",
         "monitorAudience": "public",
-        "sound": false
+        "sound": false,
+        "display": {
+          "arrangement": "arrangement"
+        }
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -296,7 +305,10 @@
         },
         "appearance": "system",
         "monitorAudience": "public",
-        "sound": false
+        "sound": false,
+        "display": {
+          "arrangement": "arrangement"
+        }
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -379,7 +391,10 @@
             },
             "appearance": "system",
             "monitorAudience": "public",
-            "sound": false
+            "sound": false,
+            "display": {
+              "arrangement": "arrangement"
+            }
           },
           "timeZone": "America/Los_Angeles",
           "status": "paired",
@@ -448,7 +463,10 @@
         },
         "appearance": "system",
         "monitorAudience": "public",
-        "sound": false
+        "sound": false,
+        "display": {
+          "arrangement": "arrangement"
+        }
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -517,6 +535,9 @@
             "appearance": "system",
             "monitorAudience": "public",
             "sound": false,
+            "display": {
+              "arrangement": "arrangement"
+            },
             "customer": {
               "welcome": "Welcome to Northwind",
               "refusedLine": "Please see the front desk",
@@ -581,6 +602,9 @@
         "appearance": "system",
         "monitorAudience": "public",
         "sound": false,
+        "display": {
+          "arrangement": "arrangement"
+        },
         "customer": {
           "welcome": "Welcome to Northwind",
           "refusedLine": "Please see the front desk",
@@ -635,7 +659,10 @@
             },
             "appearance": "system",
             "monitorAudience": "public",
-            "sound": false
+            "sound": false,
+            "display": {
+              "arrangement": "arrangement"
+            }
           },
           "capabilities": {
             "width": 320,
@@ -711,6 +738,18 @@
                 "charging": false
               },
               "code": "READER_NOT_FOUND"
+            },
+            "displays": [
+              {
+                "id": "main",
+                "kind": "inner",
+                "width": 320,
+                "height": 100
+              }
+            ],
+            "arrangement": {
+              "key": "tier",
+              "source": "device"
             },
             "draftFailures": 1,
             "surfaces": ["phone"],
@@ -774,6 +813,9 @@
         "appearance": "system",
         "monitorAudience": "public",
         "sound": false,
+        "display": {
+          "arrangement": "arrangement"
+        },
         "customer": {
           "welcome": "Welcome to Northwind",
           "refusedLine": "Please see the front desk",
@@ -828,7 +870,10 @@
             },
             "appearance": "system",
             "monitorAudience": "public",
-            "sound": false
+            "sound": false,
+            "display": {
+              "arrangement": "arrangement"
+            }
           },
           "capabilities": {
             "width": 320,
@@ -904,6 +949,18 @@
                 "charging": false
               },
               "code": "READER_NOT_FOUND"
+            },
+            "displays": [
+              {
+                "id": "main",
+                "kind": "inner",
+                "width": 320,
+                "height": 100
+              }
+            ],
+            "arrangement": {
+              "key": "tier",
+              "source": "device"
             },
             "draftFailures": 1,
             "surfaces": ["phone"],
@@ -968,6 +1025,9 @@
         "appearance": "system",
         "monitorAudience": "public",
         "sound": false,
+        "display": {
+          "arrangement": "arrangement"
+        },
         "customer": {
           "welcome": "Welcome to Northwind",
           "refusedLine": "Please see the front desk",
@@ -1025,7 +1085,10 @@
             },
             "appearance": "system",
             "monitorAudience": "public",
-            "sound": false
+            "sound": false,
+            "display": {
+              "arrangement": "arrangement"
+            }
           },
           "capabilities": {
             "width": 320,
@@ -1102,6 +1165,18 @@
               },
               "code": "READER_NOT_FOUND"
             },
+            "displays": [
+              {
+                "id": "main",
+                "kind": "inner",
+                "width": 320,
+                "height": 100
+              }
+            ],
+            "arrangement": {
+              "key": "tier",
+              "source": "device"
+            },
             "draftFailures": 1,
             "surfaces": ["phone"],
             "preferred": "phone"
@@ -1160,7 +1235,10 @@
         },
         "appearance": "system",
         "monitorAudience": "public",
-        "sound": false
+        "sound": false,
+        "display": {
+          "arrangement": "arrangement"
+        }
       },
       "capabilities": {
         "width": 320,
@@ -1236,6 +1314,18 @@
             "charging": false
           },
           "code": "READER_NOT_FOUND"
+        },
+        "displays": [
+          {
+            "id": "main",
+            "kind": "inner",
+            "width": 320,
+            "height": 100
+          }
+        ],
+        "arrangement": {
+          "key": "tier",
+          "source": "device"
         },
         "draftFailures": 1,
         "surfaces": ["phone"],
@@ -1294,7 +1384,10 @@
         },
         "appearance": "system",
         "monitorAudience": "public",
-        "sound": false
+        "sound": false,
+        "display": {
+          "arrangement": "arrangement"
+        }
       },
       "capabilities": {
         "width": 320,
@@ -1370,6 +1463,18 @@
             "charging": false
           },
           "code": "READER_NOT_FOUND"
+        },
+        "displays": [
+          {
+            "id": "main",
+            "kind": "inner",
+            "width": 320,
+            "height": 100
+          }
+        ],
+        "arrangement": {
+          "key": "tier",
+          "source": "device"
         },
         "draftFailures": 1,
         "surfaces": ["phone"],
@@ -1431,7 +1536,10 @@
         },
         "appearance": "system",
         "monitorAudience": "public",
-        "sound": false
+        "sound": false,
+        "display": {
+          "arrangement": "arrangement"
+        }
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -1487,7 +1595,10 @@
             },
             "appearance": "system",
             "monitorAudience": "public",
-            "sound": false
+            "sound": false,
+            "display": {
+              "arrangement": "arrangement"
+            }
           },
           "timeZone": "America/Los_Angeles",
           "status": "paired",
@@ -1560,7 +1671,10 @@
         },
         "appearance": "system",
         "monitorAudience": "public",
-        "sound": false
+        "sound": false,
+        "display": {
+          "arrangement": "arrangement"
+        }
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -1633,7 +1747,10 @@
         },
         "appearance": "system",
         "monitorAudience": "public",
-        "sound": false
+        "sound": false,
+        "display": {
+          "arrangement": "arrangement"
+        }
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -1716,6 +1833,9 @@
         "appearance": "system",
         "monitorAudience": "public",
         "sound": false,
+        "display": {
+          "arrangement": "arrangement"
+        },
         "customer": {
           "welcome": "Welcome to Northwind",
           "refusedLine": "Please see the front desk",
@@ -1770,7 +1890,10 @@
             },
             "appearance": "system",
             "monitorAudience": "public",
-            "sound": false
+            "sound": false,
+            "display": {
+              "arrangement": "arrangement"
+            }
           },
           "capabilities": {
             "width": 320,
@@ -1846,6 +1969,18 @@
                 "charging": false
               },
               "code": "READER_NOT_FOUND"
+            },
+            "displays": [
+              {
+                "id": "main",
+                "kind": "inner",
+                "width": 320,
+                "height": 100
+              }
+            ],
+            "arrangement": {
+              "key": "tier",
+              "source": "device"
             },
             "draftFailures": 1,
             "surfaces": ["phone"],
@@ -2037,7 +2172,10 @@
         },
         "appearance": "system",
         "monitorAudience": "public",
-        "sound": false
+        "sound": false,
+        "display": {
+          "arrangement": "arrangement"
+        }
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",

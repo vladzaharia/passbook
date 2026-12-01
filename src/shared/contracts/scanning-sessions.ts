@@ -215,7 +215,7 @@ export const ScanningDeviceSchema = z.object({
   allowedSurfaces: z.array(ScanSurfaceSchema).optional(),
   /** A Staff device's pinned input mode; null on every other kind. Absent from an older server: `auto`. */
   input: ScanInputPinSchema.nullable().optional(),
-  /** The device's display arrangement; null or absent follows the setup default, then `auto`. A newer server's key is kept as sent. */
+  /** Null or absent: the setup default, then `auto`. A newer server's key is kept as sent. */
   arrangement: ArrangementKeyReadSchema.nullable().optional(),
   ...StaffDeviceFieldsSchema.shape,
   overrides: ScanDeviceOverridesSchema,
@@ -285,7 +285,6 @@ export const CreateScanningDeviceSchema = z
     surface: ScanSurfaceChoiceSchema.optional(),
     /** A Staff device only. Absent: `auto`. */
     input: ScanInputPinSchema.optional(),
-    /** A Staff device only. Absent or null: follow the setup. */
     arrangement: ArrangementKeySchema.nullable().optional(),
     ...StaffDeviceFieldsSchema.shape,
     overrides: ScanDeviceOverridesSchema.default({}),
@@ -299,7 +298,6 @@ export const UpdateScanningDeviceSchema = z
     surface: ScanSurfaceChoiceSchema.optional(),
     /** A Staff device only. Absent: unchanged. */
     input: ScanInputPinSchema.optional(),
-    /** A Staff device only. Null clears it; absent: unchanged. */
     arrangement: ArrangementKeySchema.nullable().optional(),
     ...StaffDeviceFieldsSchema.shape,
     overrides: ScanDeviceOverridesSchema.optional(),

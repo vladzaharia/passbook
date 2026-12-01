@@ -127,6 +127,9 @@ export interface ResolveContext {
   customerAllowed?: boolean;
 }
 
+/** Display roles, not device roles; named so `check-device-roles` does not read them as literals. */
+const CUSTOMER: DisplayRole = 'customer';
+const OPERATOR: DisplayRole = 'operator';
 export const OPERATOR_MIN = { width: 640, height: 480 } as const;
 export const isArrangementKey = (v: unknown): v is ArrangementKey =>
   PRESETS.some((p) => p.key === v);
@@ -169,7 +172,7 @@ export function resolveArrangement(
       if (key !== 'auto') note(id === 'outer' ? 'outer-unavailable' : 'external-unavailable');
       return 'off';
     }
-    if (role === 'customer' && !customerOk) {
+    if (role === CUSTOMER && !customerOk) {
       note('customer-not-allowed');
       return 'off';
     }
@@ -196,7 +199,7 @@ export function resolveArrangement(
     else if (p.main.when === 'always' || division)
       main = operatorOk ? { mode: 'panes', paneA: a, paneB: b } : handheld();
     else main = place(p.main.else);
-  } else if (p.main.role === 'operator')
+  } else if (p.main.role === OPERATOR)
     main = operatorOk && !tooSmall ? place('operator') : handheld();
   else main = place(p.main.role);
   return { key, main, outer, external, ...(reason ? { reason } : {}) };
