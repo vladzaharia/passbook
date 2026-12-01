@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { ENTITLEMENT_KEYS, presetValues } from '@/shared/contracts/entitlements.ts';
 import { FEATURE_GROUPS } from '@/web/admin/orgs/features/values.ts';
@@ -13,27 +14,33 @@ const items = (over: Partial<Record<string, InclusionItem['value']>> = {}): Incl
     source: key in over ? 'override' : 'preset',
   }));
 
+const area = (title: string) => document.querySelector(`[data-group="${title}"]`) as HTMLElement;
+
 describe('InclusionsByArea', () => {
-  it('lists areas in FEATURE_GROUPS order', () => {
+  it('is one card with the total and one collapsed row per area, in FEATURE_GROUPS order', () => {
     render(<InclusionsByArea mode="admin" items={items()} />);
-    const titles = [...document.querySelectorAll('details')].map((d) => d.dataset.group);
+    expect(screen.getByRole('heading', { name: /Everything included/ }).textContent).toContain(
+      String(ENTITLEMENT_KEYS.length),
+    );
+    const titles = [...document.querySelectorAll('[data-group]')].map(
+      (d) => (d as HTMLElement).dataset.group,
+    );
     expect(titles).toEqual(FEATURE_GROUPS.map((g) => g.title));
+    for (const b of screen.getAllByRole('button', { expanded: false })) {
+      expect(b.getAttribute('aria-controls')).toBeTruthy();
+    }
   });
 
-  it('customer mode opens every area and leaves off values out', () => {
-    render(<InclusionsByArea mode="customer" items={items({ 'wallet.google': 0 })} />);
-    expect(document.querySelector('details')).toBeNull();
-    const list = screen.getByRole('list', { name: 'Wallets and delivery' });
-    expect(within(list).queryByText('Google Wallet')).toBeNull();
-    expect(screen.queryByText('Override')).toBeNull();
+  it('summarises an area: changed first, the dots and N of M; never 0 changed', () => {
+    render(<InclusionsByArea mode="admin" items={items({ 'api.keys': 3 })} />);
+    const api = area('API');
+    expect(api.textContent).toMatch(/1 changed · 3 API keys/);
+    expect(api.textContent).toMatch(/\d of 5/);
+    expect(api.querySelectorAll('[aria-hidden] > span')).toHaveLength(5);
+    expect(area('Data').textContent).not.toMatch(/0 changed/);
   });
 
-  it('never lists a block list as an inclusion, and does not count it', () => {
-    render(<InclusionsByArea mode="customer" items={items()} />);
-    expect(screen.queryByText('Blocked pass styles')).toBeNull();
-  });
-
-  it('admin mode collapses areas with counts and source pills', () => {
+  it('expands one area with its rows, source pills and the action slot; Expand all and Collapse all', async () => {
     render(
       <InclusionsByArea
         mode="admin"
@@ -41,19 +48,48 @@ describe('InclusionsByArea', () => {
         renderAction={(i) => <button type="button">Edit {i.key}</button>}
       />,
     );
-    const api = document.querySelector('details[data-group="API"]') as HTMLDetailsElement;
-    expect(api.open).toBe(false);
-    expect(api.querySelector('summary')?.textContent).toMatch(/^API · \d+ on · 1 changed$/);
+    const api = area('API');
+    expect(within(api).queryByRole('button', { name: 'Edit api.keys' })).toBeNull();
+    await userEvent.click(within(api).getByRole('button', { name: /^API/ }));
     expect(within(api).getByText('Override')).toBeTruthy();
-    expect(within(api).getAllByText('Plan').length).toBeGreaterThan(0);
+    expect(within(api).queryByText('Plan')).toBeNull();
     expect(within(api).getByRole('button', { name: 'Edit api.keys' })).toBeTruthy();
+    expect(within(api).getByRole('button', { name: /^API/ }).getAttribute('aria-expanded')).toBe(
+      'true',
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Expand all' }));
+    expect(screen.getAllByRole('list')).toHaveLength(FEATURE_GROUPS.length);
+    await userEvent.click(screen.getByRole('button', { name: 'Collapse all' }));
+    expect(screen.queryAllByRole('list')).toHaveLength(0);
   });
 
-  it('renders a key with no icon without one', () => {
-    render(<InclusionsByArea mode="admin" items={items()} />);
+  it('customer mode opens every area, leaves off values out and shows no pills', () => {
+    render(<InclusionsByArea mode="customer" items={items({ 'wallet.google': 0 })} />);
+    expect(screen.queryByRole('button')).toBeNull();
+    const list = screen.getByRole('list', { name: 'Wallets and delivery' });
+    expect(within(list).queryByText('Google Wallet')).toBeNull();
+    expect(screen.queryByText('Override')).toBeNull();
+    expect(
+      screen
+        .getByRole('region', { name: 'Wallets and delivery' })
+        .querySelector('[data-row-icon="area-wallets"]'),
+    ).not.toBeNull();
+  });
+
+  it('never lists a block list as an inclusion', () => {
+    render(<InclusionsByArea mode="customer" items={items()} />);
+    expect(screen.queryByText('Blocked pass styles')).toBeNull();
+  });
+
+  it('keeps each row icon and ignores items outside every area', async () => {
+    const odd = [
+      ...items(),
+      { key: 'mystery.key', value: 1, source: 'preset' } as unknown as InclusionItem,
+    ];
+    render(<InclusionsByArea mode="admin" items={odd} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Expand all' }));
     const row = document.querySelector('[data-row-id="ai.credits"]') as HTMLElement;
-    expect(row).not.toBeNull();
-    expect(row.querySelector('[data-row-icon]')).toBeNull();
+    expect(row.querySelector('[data-row-icon]')).not.toBeNull();
     const keys = document.querySelector('[data-row-id="api.keys"]') as HTMLElement;
     expect(keys.querySelector('[data-row-icon="api-keys"]')).not.toBeNull();
   });
