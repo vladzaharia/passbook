@@ -72,6 +72,12 @@ export function ReleaseMode({ release }: { release: WalletReleaseMode }) {
   const tone = HEADLINE_TONE[headline];
   const changed = useChangeCount(headline);
   const issuing = release.enrolments.filter((e) => e.status === 'issuing').length;
+  const empty =
+    release.credentials.length === 0 &&
+    release.enrolments.length === 0 &&
+    templateRows.every(([key]) => release.templates[key] === 0) &&
+    release.instances.open === 0 &&
+    release.instances.retired === 0;
   const ready = release.enrolments.filter((e) => e.status === 'ready').length;
   return (
     <section
@@ -96,48 +102,50 @@ export function ReleaseMode({ release }: { release: WalletReleaseMode }) {
             {HEADLINE_WORDS[headline]}
           </p>
           {headline === 'issuing' ? (
-            <>
+            <div className="flex basis-full flex-wrap gap-x-5 gap-y-1 @md:basis-auto">
               <Figure value={issuing} label={issuing === 1 ? 'organization' : 'organizations'} />
               <Figure value={release.instances.open} label="open copies" />
-            </>
+            </div>
           ) : headline === 'ready' && ready > 0 ? (
             <Figure value={ready} label="organizations ready" />
           ) : null}
         </div>
       </header>
-      <dl className="grid grid-cols-1 content-start gap-x-6 gap-y-0.5 @md:grid-cols-[7.5rem_minmax(0,1fr)] @md:gap-y-2 text-sm">
-        <Fact label="Credential">
-          {release.credentials.length === 0 ? (
-            <span className="text-fg-subtle">{RELEASE_COPY.none}</span>
-          ) : (
-            <ul className="flex flex-col gap-1">
-              {release.credentials.map((c) => (
-                <li key={c.id} className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span className="font-mono text-xs">…{c.identityHint}</span>
-                  <CheckPill credential={c} />
-                  {c.lastCheck?.ok === false ? (
-                    <span className="text-danger">{checkWords(c.lastCheck.code)}</span>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          )}
-        </Fact>
-        <Fact label="Templates">
-          <Counts
-            items={templateRows.map(([key, words]) => [words, release.templates[key]] as const)}
-          />
-        </Fact>
-        <Fact label="Copies">
-          <Counts
-            items={[
-              ['open', release.instances.open],
-              ['retired', release.instances.retired],
-            ]}
-          />
-        </Fact>
-      </dl>
-      <ReleaseOrgs enrolments={release.enrolments} label={label} />
+      {empty ? null : (
+        <dl className="grid grid-cols-1 content-start gap-x-6 gap-y-0.5 @md:grid-cols-[7.5rem_minmax(0,1fr)] @md:gap-y-2 text-sm">
+          <Fact label="Credential">
+            {release.credentials.length === 0 ? (
+              <span className="text-fg-subtle">{RELEASE_COPY.none}</span>
+            ) : (
+              <ul className="flex flex-col gap-1">
+                {release.credentials.map((c) => (
+                  <li key={c.id} className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <span className="font-mono text-xs">…{c.identityHint}</span>
+                    <CheckPill credential={c} />
+                    {c.lastCheck?.ok === false ? (
+                      <span className="text-danger">{checkWords(c.lastCheck.code)}</span>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Fact>
+          <Fact label="Templates">
+            <Counts
+              items={templateRows.map(([key, words]) => [words, release.templates[key]] as const)}
+            />
+          </Fact>
+          <Fact label="Copies">
+            <Counts
+              items={[
+                ['open', release.instances.open],
+                ['retired', release.instances.retired],
+              ]}
+            />
+          </Fact>
+        </dl>
+      )}
+      {empty ? null : <ReleaseOrgs enrolments={release.enrolments} label={label} />}
       <ReleaseApply
         provider={provider}
         mode={mode}

@@ -184,10 +184,16 @@ describe('release card', () => {
 
   it('says None, not an illustration, when no organization is enrolled and no credential is set', async () => {
     const { live } = await open(
-      releaseReport('google', 'released', { enrolments: [], credentials: [] }),
+      releaseReport('google', 'released', {
+        enrolments: [],
+        credentials: [],
+        templates: { ready: 0, withOmissions: 0, awaitingReview: 0, none: 0 },
+        instances: { open: 0, retired: 0 },
+      }),
     );
     expect(within(live).getByText('Needs credentials')).toBeInTheDocument();
-    expect(within(live).getAllByText('None')).toHaveLength(2);
+    expect(within(live).queryByText('None')).toBeNull();
+    expect(within(live).queryByText('Credential')).toBeNull();
     expect(within(live).queryByRole('group')).toBeNull();
     expect(live.querySelector('details')).toBeNull();
   });

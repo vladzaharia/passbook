@@ -80,7 +80,10 @@ export function ReleaseOrgs({ enrolments, label }: { enrolments: Enrolment[]; la
           Organizations
         </span>
         {counts.map((c) => (
-          <span key={c.status} className={cn(c.rows.length === 0 && 'text-fg-subtle')}>
+          <span
+            key={c.status}
+            className={cn('group-open:hidden', c.rows.length === 0 && 'text-fg-subtle')}
+          >
             <span className={cn(c.rows.length > 0 && 'font-semibold')}>
               {formatCount(c.rows.length)}
             </span>{' '}
