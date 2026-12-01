@@ -24,6 +24,7 @@ export const scannerSnapshot = z.strictObject({
   revokedAt: TimestampSchema.nullable(),
   staffId: IdSchema.nullable(),
   staffSince: TimestampSchema.nullable(),
+  staffAuthEpoch: z.number().int().nonnegative(),
   staffSeenAt: TimestampSchema.nullable(),
   staffConfirmedAt: TimestampSchema.nullable(),
   staffUntil: TimestampSchema.nullable(),
