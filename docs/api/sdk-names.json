@@ -1761,9 +1761,21 @@
     "resource": "platform.idp.setup",
     "method": "start"
   },
+  "print-designs.getOrgsByOrgIdPrintDesigns": {
+    "resource": "printDesigns",
+    "method": "list"
+  },
+  "print-designs.getOrgsByOrgIdPrintDesignsById": {
+    "resource": "printDesigns",
+    "method": "retrieve"
+  },
   "print-designs.getOrgsByOrgIdPrintDesignsCalibrationPdf": {
     "resource": "printDesigns",
     "method": "downloadCalibrationPdf"
+  },
+  "print-designs.postOrgsByOrgIdPrintDesignsPreview": {
+    "resource": "printDesigns",
+    "method": "downloadPreviewPdf"
   },
   "public.getBByToken": {
     "resource": "public.bundles",
