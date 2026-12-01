@@ -7097,7 +7097,7 @@ class NfcEnrollmentsCancelResponse(_Model):
     endedAt: int | None
     shownAt: int | None
     binding: _Dict[str, _Any] | None
-    errorCode: _Literal["TAG_LOST", "TAG_SECURE_REQUIRED", "TAG_CHECK_FAILED", "TAG_ALREADY_ASSIGNED", "TAG_REQUEST_BUSY", "TAG_REQUEST_EXPIRED", "TAG_HELD_BY_OTHER", "TAG_NO_ACCOUNT", "TAG_RETIRED", "TAG_UID_RANDOM", "TAG_BINDING_LIMIT", "TAG_LIMIT", "TAG_ASSURANCE_LOW", "TAG_HOLDER_CHANGED", "SCANNER_OFFLINE", "TAG_UNDO_EXPIRED", "TAG_PASS_VOIDED", "TAG_PASS_REMOVED", "TAG_PASS_EXPIRED", "TAG_TYPE_MISMATCH", "TAG_TYPE_LIMIT", "TAG_USE_MISMATCH", "TAG_SECURE_NEEDS_TAP", "TAG_TYPE_SET", "TAG_TYPE_SYSTEM", "TAG_TYPE_SCOPE", "TAG_TYPED_OFF", "TAG_TYPE_CHOOSE", None] | str
+    errorCode: _Literal["TAG_LOST", "TAG_SECURE_REQUIRED", "TAG_CHECK_FAILED", "TAG_ALREADY_ASSIGNED", "TAG_REQUEST_BUSY", "TAG_REQUEST_EXPIRED", "TAG_HELD_BY_OTHER", "TAG_NO_ACCOUNT", "TAG_RETIRED", "TAG_UID_RANDOM", "TAG_BINDING_LIMIT", "TAG_LIMIT", "TAG_ASSURANCE_LOW", "TAG_HOLDER_CHANGED", "SCANNER_OFFLINE", "TAG_UNDO_EXPIRED", "TAG_PASS_VOIDED", "TAG_PASS_REMOVED", "TAG_PASS_EXPIRED", "TAG_TYPE_MISMATCH", "TAG_TYPE_LIMIT", "TAG_USE_MISMATCH", "TAG_SECURE_NEEDS_TAP", "TAG_TYPE_SET", "TAG_TYPE_SYSTEM", "TAG_TYPE_SCOPE", "TAG_TYPED_OFF", "TAG_TYPE_CHOOSE", "TAG_MISMATCH", None] | str
     hint: str | None
 
 class NfcEnrollmentsCreateParams(_Model):
@@ -7116,7 +7116,7 @@ class NfcEnrollmentsCreateResponse(_Model):
     endedAt: int | None
     shownAt: int | None
     binding: _Dict[str, _Any] | None
-    errorCode: _Literal["TAG_LOST", "TAG_SECURE_REQUIRED", "TAG_CHECK_FAILED", "TAG_ALREADY_ASSIGNED", "TAG_REQUEST_BUSY", "TAG_REQUEST_EXPIRED", "TAG_HELD_BY_OTHER", "TAG_NO_ACCOUNT", "TAG_RETIRED", "TAG_UID_RANDOM", "TAG_BINDING_LIMIT", "TAG_LIMIT", "TAG_ASSURANCE_LOW", "TAG_HOLDER_CHANGED", "SCANNER_OFFLINE", "TAG_UNDO_EXPIRED", "TAG_PASS_VOIDED", "TAG_PASS_REMOVED", "TAG_PASS_EXPIRED", "TAG_TYPE_MISMATCH", "TAG_TYPE_LIMIT", "TAG_USE_MISMATCH", "TAG_SECURE_NEEDS_TAP", "TAG_TYPE_SET", "TAG_TYPE_SYSTEM", "TAG_TYPE_SCOPE", "TAG_TYPED_OFF", "TAG_TYPE_CHOOSE", None] | str
+    errorCode: _Literal["TAG_LOST", "TAG_SECURE_REQUIRED", "TAG_CHECK_FAILED", "TAG_ALREADY_ASSIGNED", "TAG_REQUEST_BUSY", "TAG_REQUEST_EXPIRED", "TAG_HELD_BY_OTHER", "TAG_NO_ACCOUNT", "TAG_RETIRED", "TAG_UID_RANDOM", "TAG_BINDING_LIMIT", "TAG_LIMIT", "TAG_ASSURANCE_LOW", "TAG_HOLDER_CHANGED", "SCANNER_OFFLINE", "TAG_UNDO_EXPIRED", "TAG_PASS_VOIDED", "TAG_PASS_REMOVED", "TAG_PASS_EXPIRED", "TAG_TYPE_MISMATCH", "TAG_TYPE_LIMIT", "TAG_USE_MISMATCH", "TAG_SECURE_NEEDS_TAP", "TAG_TYPE_SET", "TAG_TYPE_SYSTEM", "TAG_TYPE_SCOPE", "TAG_TYPED_OFF", "TAG_TYPE_CHOOSE", "TAG_MISMATCH", None] | str
     hint: str | None
 
 class NfcEnrollmentsListScannersResponse(_Model):
@@ -7145,7 +7145,7 @@ class NfcEnrollmentsRetrieveResponse(_Model):
     endedAt: int | None
     shownAt: int | None
     binding: _Dict[str, _Any] | None
-    errorCode: _Literal["TAG_LOST", "TAG_SECURE_REQUIRED", "TAG_CHECK_FAILED", "TAG_ALREADY_ASSIGNED", "TAG_REQUEST_BUSY", "TAG_REQUEST_EXPIRED", "TAG_HELD_BY_OTHER", "TAG_NO_ACCOUNT", "TAG_RETIRED", "TAG_UID_RANDOM", "TAG_BINDING_LIMIT", "TAG_LIMIT", "TAG_ASSURANCE_LOW", "TAG_HOLDER_CHANGED", "SCANNER_OFFLINE", "TAG_UNDO_EXPIRED", "TAG_PASS_VOIDED", "TAG_PASS_REMOVED", "TAG_PASS_EXPIRED", "TAG_TYPE_MISMATCH", "TAG_TYPE_LIMIT", "TAG_USE_MISMATCH", "TAG_SECURE_NEEDS_TAP", "TAG_TYPE_SET", "TAG_TYPE_SYSTEM", "TAG_TYPE_SCOPE", "TAG_TYPED_OFF", "TAG_TYPE_CHOOSE", None] | str
+    errorCode: _Literal["TAG_LOST", "TAG_SECURE_REQUIRED", "TAG_CHECK_FAILED", "TAG_ALREADY_ASSIGNED", "TAG_REQUEST_BUSY", "TAG_REQUEST_EXPIRED", "TAG_HELD_BY_OTHER", "TAG_NO_ACCOUNT", "TAG_RETIRED", "TAG_UID_RANDOM", "TAG_BINDING_LIMIT", "TAG_LIMIT", "TAG_ASSURANCE_LOW", "TAG_HOLDER_CHANGED", "SCANNER_OFFLINE", "TAG_UNDO_EXPIRED", "TAG_PASS_VOIDED", "TAG_PASS_REMOVED", "TAG_PASS_EXPIRED", "TAG_TYPE_MISMATCH", "TAG_TYPE_LIMIT", "TAG_USE_MISMATCH", "TAG_SECURE_NEEDS_TAP", "TAG_TYPE_SET", "TAG_TYPE_SYSTEM", "TAG_TYPE_SCOPE", "TAG_TYPED_OFF", "TAG_TYPE_CHOOSE", "TAG_MISMATCH", None] | str
     hint: str | None
 
 class NfcKeysetsCreateParams1(_Model):
@@ -17783,7 +17783,12 @@ class TerminalActParamsInput3(_Model):
 class TerminalActParamsInput3Tag(_Model):
     uid: str | None = None
     uidRandom: bool | None = None
-    tech: _Literal["a", "b", "isodep", "unknown"] | str
+    tech: _Literal["a", "b", "isodep", "v", "f", "unknown"] | str
+    type: _Literal["type2", "type3", "type4", "type5", "classic", "unknown"] | str | None = None
+    chip: str | None = None
+    ndefWritable: bool | None = None
+    capacity: int | None = None
+    locked: bool | None = None
     ndef: TerminalActParamsInput3TagNdef | None = None
     source: _Literal["native", "webnfc", "reader", "keyboard"] | str
 
@@ -17821,7 +17826,12 @@ class TerminalResolveParamsInput3(_Model):
 class TerminalResolveParamsInput3Tag(_Model):
     uid: str | None = None
     uidRandom: bool | None = None
-    tech: _Literal["a", "b", "isodep", "unknown"] | str
+    tech: _Literal["a", "b", "isodep", "v", "f", "unknown"] | str
+    type: _Literal["type2", "type3", "type4", "type5", "classic", "unknown"] | str | None = None
+    chip: str | None = None
+    ndefWritable: bool | None = None
+    capacity: int | None = None
+    locked: bool | None = None
     ndef: TerminalResolveParamsInput3TagNdef | None = None
     source: _Literal["native", "webnfc", "reader", "keyboard"] | str
 
@@ -17867,7 +17877,12 @@ class TerminalSignOutEverywhereParams(_Model):
 class TerminalSignOutEverywhereParamsRead(_Model):
     uid: str | None = None
     uidRandom: bool | None = None
-    tech: _Literal["a", "b", "isodep", "unknown"] | str
+    tech: _Literal["a", "b", "isodep", "v", "f", "unknown"] | str
+    type: _Literal["type2", "type3", "type4", "type5", "classic", "unknown"] | str | None = None
+    chip: str | None = None
+    ndefWritable: bool | None = None
+    capacity: int | None = None
+    locked: bool | None = None
     ndef: TerminalSignOutEverywhereParamsReadNdef | None = None
     source: _Literal["native", "webnfc", "reader", "keyboard"] | str
 

@@ -193,6 +193,14 @@
     "note": "Callable with an org-bound key holding nfc:write; the audit log names the key. Limited keys: pass-scope bindings of their own passes."
   },
   {
+    "key": "DELETE /api/v1/nfc/passes/{passId}/enrollments/{id} 200.errorCode: enum value \"TAG_MISMATCH\" added",
+    "class": "notable",
+    "operationId": "nfc-tags.deleteNfcPassesByPassIdEnrollmentsById",
+    "op": "DELETE /api/v1/nfc/passes/{passId}/enrollments/{id}",
+    "change": "200.errorCode: enum value \"TAG_MISMATCH\" added",
+    "note": "A tag that does not match the enrollment answers TAG_MISMATCH."
+  },
+  {
     "key": "DELETE /api/v1/orgs/{id}/branding/{slot} 200.kind: field added",
     "class": "additive",
     "operationId": "orgs.deleteOrgsByIdBrandingBySlot",
@@ -391,6 +399,14 @@
     "op": "DELETE /api/v1/scan/staff",
     "change": "200.workspace.device.capabilities.hardware[].kind: enum value \"nfc-reader\" added",
     "note": "Devices report an external NFC reader as hardware kind nfc-reader."
+  },
+  {
+    "key": "DELETE /api/v1/scan/staff 200.workspace.device.capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
+    "class": "notable",
+    "operationId": "scan.deleteScanStaff",
+    "op": "DELETE /api/v1/scan/staff",
+    "change": "200.workspace.device.capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
+    "note": "Devices may report tag-write for native NFC tag writes."
   },
   {
     "key": "DELETE /api/v1/scan/staff 200.workspace.device.capabilities.nfcReader: field added",
@@ -3322,6 +3338,14 @@
     "note": "An org-bound key may omit orgId and acts in its own organization; a session still names one."
   },
   {
+    "key": "GET /api/v1/nfc/passes/{passId}/enrollments/{id} 200.errorCode: enum value \"TAG_MISMATCH\" added",
+    "class": "notable",
+    "operationId": "nfc-tags.getNfcPassesByPassIdEnrollmentsById",
+    "op": "GET /api/v1/nfc/passes/{passId}/enrollments/{id}",
+    "change": "200.errorCode: enum value \"TAG_MISMATCH\" added",
+    "note": "A tag that does not match the enrollment answers TAG_MISMATCH."
+  },
+  {
     "key": "GET /api/v1/nfc/passes/{passId}/tags callable by nfc:read key",
     "class": "additive",
     "operationId": "nfc-tags.getNfcPassesByPassIdTags",
@@ -5421,6 +5445,14 @@
     "note": "Devices report an external NFC reader as hardware kind nfc-reader."
   },
   {
+    "key": "GET /api/v1/scan/session 200.workspace.device.capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
+    "class": "notable",
+    "operationId": "scan.getScanSession",
+    "op": "GET /api/v1/scan/session",
+    "change": "200.workspace.device.capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
+    "note": "Devices may report tag-write for native NFC tag writes."
+  },
+  {
     "key": "GET /api/v1/scan/session 200.workspace.device.capabilities.nfcReader: field added",
     "class": "additive",
     "operationId": "scan.getScanSession",
@@ -5851,6 +5883,14 @@
     "op": "GET /api/v1/scanning-sessions/{id}",
     "change": "200.devices[].capabilities.hardware[].kind: enum value \"nfc-reader\" added",
     "note": "Devices report an external NFC reader as hardware kind nfc-reader."
+  },
+  {
+    "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
+    "class": "notable",
+    "operationId": "scanners.getScanningSessionsById",
+    "op": "GET /api/v1/scanning-sessions/{id}",
+    "change": "200.devices[].capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
+    "note": "Devices may report tag-write for native NFC tag writes."
   },
   {
     "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].capabilities.nfcReader: field added",
@@ -8068,6 +8108,14 @@
     "note": "Devices report an external NFC reader as hardware kind nfc-reader."
   },
   {
+    "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
+    "class": "notable",
+    "operationId": "scanners.patchScanningSessionsById",
+    "op": "PATCH /api/v1/scanning-sessions/{id}",
+    "change": "200.devices[].capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
+    "note": "Devices may report tag-write for native NFC tag writes."
+  },
+  {
     "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].capabilities.nfcReader: field added",
     "class": "additive",
     "operationId": "scanners.patchScanningSessionsById",
@@ -8410,6 +8458,14 @@
     "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
     "change": "200.capabilities.hardware[].kind: enum value \"nfc-reader\" added",
     "note": "Devices report an external NFC reader as hardware kind nfc-reader."
+  },
+  {
+    "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
+    "class": "notable",
+    "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+    "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+    "change": "200.capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
+    "note": "Devices may report tag-write for native NFC tag writes."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.capabilities.nfcReader: field added",
@@ -11578,6 +11634,14 @@
     "note": "Callable with a live, org-bound nfc:keys key; generated keys are in this answer only (null on an Idempotency-Key replay)."
   },
   {
+    "key": "POST /api/v1/nfc/passes/{passId}/enrollments 200.errorCode: enum value \"TAG_MISMATCH\" added",
+    "class": "notable",
+    "operationId": "nfc-tags.postNfcPassesByPassIdEnrollments",
+    "op": "POST /api/v1/nfc/passes/{passId}/enrollments",
+    "change": "200.errorCode: enum value \"TAG_MISMATCH\" added",
+    "note": "A tag that does not match the enrollment answers TAG_MISMATCH."
+  },
+  {
     "key": "POST /api/v1/nfc/passes/{passId}/tags/assign 403: code TAG_KEY_LIMITED added",
     "class": "additive",
     "operationId": "nfc-tags.postNfcPassesByPassIdTagsAssign",
@@ -12786,6 +12850,38 @@
     "note": "Approval is carried by the approval grant, not by staffId, pin or alone."
   },
   {
+    "key": "POST /api/v1/scan/actions body.input|2.tag.capacity: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanActions",
+    "op": "POST /api/v1/scan/actions",
+    "change": "body.input|2.tag.capacity: optional input field added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
+    "key": "POST /api/v1/scan/actions body.input|2.tag.chip: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanActions",
+    "op": "POST /api/v1/scan/actions",
+    "change": "body.input|2.tag.chip: optional input field added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
+    "key": "POST /api/v1/scan/actions body.input|2.tag.locked: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanActions",
+    "op": "POST /api/v1/scan/actions",
+    "change": "body.input|2.tag.locked: optional input field added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
+    "key": "POST /api/v1/scan/actions body.input|2.tag.ndefWritable: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanActions",
+    "op": "POST /api/v1/scan/actions",
+    "change": "body.input|2.tag.ndefWritable: optional input field added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
     "key": "POST /api/v1/scan/actions body.input|2.tag.source: enum value \"keyboard\" added",
     "class": "additive",
     "operationId": "scan.postScanActions",
@@ -12800,6 +12896,30 @@
     "op": "POST /api/v1/scan/actions",
     "change": "body.input|2.tag.source: enum value \"reader\" added",
     "note": "A tag read from an external NFC reader is sent with source reader."
+  },
+  {
+    "key": "POST /api/v1/scan/actions body.input|2.tag.tech: enum value \"f\" added",
+    "class": "additive",
+    "operationId": "scan.postScanActions",
+    "op": "POST /api/v1/scan/actions",
+    "change": "body.input|2.tag.tech: enum value \"f\" added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
+    "key": "POST /api/v1/scan/actions body.input|2.tag.tech: enum value \"v\" added",
+    "class": "additive",
+    "operationId": "scan.postScanActions",
+    "op": "POST /api/v1/scan/actions",
+    "change": "body.input|2.tag.tech: enum value \"v\" added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
+    "key": "POST /api/v1/scan/actions body.input|2.tag.type: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanActions",
+    "op": "POST /api/v1/scan/actions",
+    "change": "body.input|2.tag.type: optional input field added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
   },
   {
     "key": "POST /api/v1/scan/batch 200.items[].outcome.exitAllowed: field added",
@@ -12856,6 +12976,14 @@
     "op": "POST /api/v1/scan/device",
     "change": "200.device.capabilities.hardware[].kind: enum value \"nfc-reader\" added",
     "note": "Devices report an external NFC reader as hardware kind nfc-reader."
+  },
+  {
+    "key": "POST /api/v1/scan/device 200.device.capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
+    "class": "notable",
+    "operationId": "scan.postScanDevice",
+    "op": "POST /api/v1/scan/device",
+    "change": "200.device.capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
+    "note": "Devices may report tag-write for native NFC tag writes."
   },
   {
     "key": "POST /api/v1/scan/device 200.device.capabilities.nfcReader: field added",
@@ -13122,6 +13250,14 @@
     "note": "Devices report an external NFC reader as hardware kind nfc-reader."
   },
   {
+    "key": "POST /api/v1/scan/device body.capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
+    "class": "additive",
+    "operationId": "scan.postScanDevice",
+    "op": "POST /api/v1/scan/device",
+    "change": "body.capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
+    "note": "Devices may report tag-write for native NFC tag writes."
+  },
+  {
     "key": "POST /api/v1/scan/device body.capabilities.nfcReader: optional input field added",
     "class": "additive",
     "operationId": "scan.postScanDevice",
@@ -13184,6 +13320,62 @@
     "op": "POST /api/v1/scan/devices/{id}/sign-out",
     "change": "new operation",
     "note": "A manager's scanner device can sign out another device in its session; the target sees who ended it."
+  },
+  {
+    "key": "POST /api/v1/scan/help body.act.input|2.tag.capacity: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanHelp",
+    "op": "POST /api/v1/scan/help",
+    "change": "body.act.input|2.tag.capacity: optional input field added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
+    "key": "POST /api/v1/scan/help body.act.input|2.tag.chip: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanHelp",
+    "op": "POST /api/v1/scan/help",
+    "change": "body.act.input|2.tag.chip: optional input field added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
+    "key": "POST /api/v1/scan/help body.act.input|2.tag.locked: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanHelp",
+    "op": "POST /api/v1/scan/help",
+    "change": "body.act.input|2.tag.locked: optional input field added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
+    "key": "POST /api/v1/scan/help body.act.input|2.tag.ndefWritable: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanHelp",
+    "op": "POST /api/v1/scan/help",
+    "change": "body.act.input|2.tag.ndefWritable: optional input field added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
+    "key": "POST /api/v1/scan/help body.act.input|2.tag.tech: enum value \"f\" added",
+    "class": "additive",
+    "operationId": "scan.postScanHelp",
+    "op": "POST /api/v1/scan/help",
+    "change": "body.act.input|2.tag.tech: enum value \"f\" added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
+    "key": "POST /api/v1/scan/help body.act.input|2.tag.tech: enum value \"v\" added",
+    "class": "additive",
+    "operationId": "scan.postScanHelp",
+    "op": "POST /api/v1/scan/help",
+    "change": "body.act.input|2.tag.tech: enum value \"v\" added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
+    "key": "POST /api/v1/scan/help body.act.input|2.tag.type: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanHelp",
+    "op": "POST /api/v1/scan/help",
+    "change": "body.act.input|2.tag.type: optional input field added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
   },
   {
     "key": "POST /api/v1/scan/help new operation",
@@ -13360,6 +13552,14 @@
     "op": "POST /api/v1/scan/pair",
     "change": "200.workspace.device.capabilities.hardware[].kind: enum value \"nfc-reader\" added",
     "note": "Devices report an external NFC reader as hardware kind nfc-reader."
+  },
+  {
+    "key": "POST /api/v1/scan/pair 200.workspace.device.capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
+    "class": "notable",
+    "operationId": "scan.postScanPair",
+    "op": "POST /api/v1/scan/pair",
+    "change": "200.workspace.device.capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
+    "note": "Devices may report tag-write for native NFC tag writes."
   },
   {
     "key": "POST /api/v1/scan/pair 200.workspace.device.capabilities.nfcReader: field added",
@@ -13634,6 +13834,38 @@
     "note": "Added by the SD0 scan help and Staff device contract."
   },
   {
+    "key": "POST /api/v1/scan/resolve body.input|2.tag.capacity: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanResolve",
+    "op": "POST /api/v1/scan/resolve",
+    "change": "body.input|2.tag.capacity: optional input field added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
+    "key": "POST /api/v1/scan/resolve body.input|2.tag.chip: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanResolve",
+    "op": "POST /api/v1/scan/resolve",
+    "change": "body.input|2.tag.chip: optional input field added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
+    "key": "POST /api/v1/scan/resolve body.input|2.tag.locked: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanResolve",
+    "op": "POST /api/v1/scan/resolve",
+    "change": "body.input|2.tag.locked: optional input field added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
+    "key": "POST /api/v1/scan/resolve body.input|2.tag.ndefWritable: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanResolve",
+    "op": "POST /api/v1/scan/resolve",
+    "change": "body.input|2.tag.ndefWritable: optional input field added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
     "key": "POST /api/v1/scan/resolve body.input|2.tag.source: enum value \"keyboard\" added",
     "class": "additive",
     "operationId": "scan.postScanResolve",
@@ -13648,6 +13880,30 @@
     "op": "POST /api/v1/scan/resolve",
     "change": "body.input|2.tag.source: enum value \"reader\" added",
     "note": "A tag read from an external NFC reader is sent with source reader."
+  },
+  {
+    "key": "POST /api/v1/scan/resolve body.input|2.tag.tech: enum value \"f\" added",
+    "class": "additive",
+    "operationId": "scan.postScanResolve",
+    "op": "POST /api/v1/scan/resolve",
+    "change": "body.input|2.tag.tech: enum value \"f\" added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
+    "key": "POST /api/v1/scan/resolve body.input|2.tag.tech: enum value \"v\" added",
+    "class": "additive",
+    "operationId": "scan.postScanResolve",
+    "op": "POST /api/v1/scan/resolve",
+    "change": "body.input|2.tag.tech: enum value \"v\" added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
+    "key": "POST /api/v1/scan/resolve body.input|2.tag.type: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanResolve",
+    "op": "POST /api/v1/scan/resolve",
+    "change": "body.input|2.tag.type: optional input field added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
   },
   {
     "key": "POST /api/v1/scan/role 200.pausedBy: field added",
@@ -13752,6 +14008,14 @@
     "op": "POST /api/v1/scan/role",
     "change": "200.workspace.device.capabilities.hardware[].kind: enum value \"nfc-reader\" added",
     "note": "Devices report an external NFC reader as hardware kind nfc-reader."
+  },
+  {
+    "key": "POST /api/v1/scan/role 200.workspace.device.capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
+    "class": "notable",
+    "operationId": "scan.postScanRole",
+    "op": "POST /api/v1/scan/role",
+    "change": "200.workspace.device.capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
+    "note": "Devices may report tag-write for native NFC tag writes."
   },
   {
     "key": "POST /api/v1/scan/role 200.workspace.device.capabilities.nfcReader: field added",
@@ -14050,6 +14314,38 @@
     "note": "Tap the lent tag instead of naming the pass (passId or read). tag defaults to none (pass) or returned (read). Not lent: 409 TAG_NOT_LENT."
   },
   {
+    "key": "POST /api/v1/scan/sign-out body.read.capacity: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanSignOut",
+    "op": "POST /api/v1/scan/sign-out",
+    "change": "body.read.capacity: optional input field added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
+    "key": "POST /api/v1/scan/sign-out body.read.chip: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanSignOut",
+    "op": "POST /api/v1/scan/sign-out",
+    "change": "body.read.chip: optional input field added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
+    "key": "POST /api/v1/scan/sign-out body.read.locked: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanSignOut",
+    "op": "POST /api/v1/scan/sign-out",
+    "change": "body.read.locked: optional input field added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
+    "key": "POST /api/v1/scan/sign-out body.read.ndefWritable: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanSignOut",
+    "op": "POST /api/v1/scan/sign-out",
+    "change": "body.read.ndefWritable: optional input field added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
     "key": "POST /api/v1/scan/sign-out body.read.source: enum value \"keyboard\" added",
     "class": "additive",
     "operationId": "scan.postScanSignOut",
@@ -14064,6 +14360,30 @@
     "op": "POST /api/v1/scan/sign-out",
     "change": "body.read.source: enum value \"reader\" added",
     "note": "A tag read from an external NFC reader is sent with source reader."
+  },
+  {
+    "key": "POST /api/v1/scan/sign-out body.read.tech: enum value \"f\" added",
+    "class": "additive",
+    "operationId": "scan.postScanSignOut",
+    "op": "POST /api/v1/scan/sign-out",
+    "change": "body.read.tech: enum value \"f\" added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
+    "key": "POST /api/v1/scan/sign-out body.read.tech: enum value \"v\" added",
+    "class": "additive",
+    "operationId": "scan.postScanSignOut",
+    "op": "POST /api/v1/scan/sign-out",
+    "change": "body.read.tech: enum value \"v\" added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
+    "key": "POST /api/v1/scan/sign-out body.read.type: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanSignOut",
+    "op": "POST /api/v1/scan/sign-out",
+    "change": "body.read.type: optional input field added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
   },
   {
     "key": "POST /api/v1/scan/sign-out keys: accepted at a Desk terminal",
@@ -14176,6 +14496,14 @@
     "op": "POST /api/v1/scan/staff",
     "change": "200.workspace.device.capabilities.hardware[].kind: enum value \"nfc-reader\" added",
     "note": "Devices report an external NFC reader as hardware kind nfc-reader."
+  },
+  {
+    "key": "POST /api/v1/scan/staff 200.workspace.device.capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
+    "class": "notable",
+    "operationId": "scan.postScanStaff",
+    "op": "POST /api/v1/scan/staff",
+    "change": "200.workspace.device.capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
+    "note": "Devices may report tag-write for native NFC tag writes."
   },
   {
     "key": "POST /api/v1/scan/staff 200.workspace.device.capabilities.nfcReader: field added",
@@ -14458,6 +14786,14 @@
     "note": "Lists the surfaces a Staff device may switch to."
   },
   {
+    "key": "POST /api/v1/scan/staff/extend 200.workspace.device.capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
+    "class": "notable",
+    "operationId": "scan.postScanStaffExtend",
+    "op": "POST /api/v1/scan/staff/extend",
+    "change": "200.workspace.device.capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
+    "note": "Devices may report tag-write for native NFC tag writes."
+  },
+  {
     "key": "POST /api/v1/scan/staff/extend 200.workspace.device.settings.sound: field added",
     "class": "additive",
     "operationId": "scan.postScanStaffExtend",
@@ -14576,6 +14912,14 @@
     "op": "POST /api/v1/scan/staff/pin",
     "change": "200.session.workspace.device.capabilities.hardware[].kind: enum value \"nfc-reader\" added",
     "note": "Devices report an external NFC reader as hardware kind nfc-reader."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
+    "class": "notable",
+    "operationId": "scan.postScanStaffPin",
+    "op": "POST /api/v1/scan/staff/pin",
+    "change": "200.session.workspace.device.capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
+    "note": "Devices may report tag-write for native NFC tag writes."
   },
   {
     "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.capabilities.nfcReader: field added",
@@ -14826,6 +15170,38 @@
     "note": "A flagged staff member gets a new random PIN, returned once with the session, from POST /scan/staff/pin. They never choose it."
   },
   {
+    "key": "POST /api/v1/scan/tag-enrollments/{id}/complete body.tag.capacity: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanTagEnrollmentsByIdComplete",
+    "op": "POST /api/v1/scan/tag-enrollments/{id}/complete",
+    "change": "body.tag.capacity: optional input field added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
+    "key": "POST /api/v1/scan/tag-enrollments/{id}/complete body.tag.chip: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanTagEnrollmentsByIdComplete",
+    "op": "POST /api/v1/scan/tag-enrollments/{id}/complete",
+    "change": "body.tag.chip: optional input field added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
+    "key": "POST /api/v1/scan/tag-enrollments/{id}/complete body.tag.locked: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanTagEnrollmentsByIdComplete",
+    "op": "POST /api/v1/scan/tag-enrollments/{id}/complete",
+    "change": "body.tag.locked: optional input field added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
+    "key": "POST /api/v1/scan/tag-enrollments/{id}/complete body.tag.ndefWritable: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanTagEnrollmentsByIdComplete",
+    "op": "POST /api/v1/scan/tag-enrollments/{id}/complete",
+    "change": "body.tag.ndefWritable: optional input field added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
     "key": "POST /api/v1/scan/tag-enrollments/{id}/complete body.tag.source: enum value \"keyboard\" added",
     "class": "additive",
     "operationId": "scan.postScanTagEnrollmentsByIdComplete",
@@ -14840,6 +15216,30 @@
     "op": "POST /api/v1/scan/tag-enrollments/{id}/complete",
     "change": "body.tag.source: enum value \"reader\" added",
     "note": "A tag read from an external NFC reader is sent with source reader."
+  },
+  {
+    "key": "POST /api/v1/scan/tag-enrollments/{id}/complete body.tag.tech: enum value \"f\" added",
+    "class": "additive",
+    "operationId": "scan.postScanTagEnrollmentsByIdComplete",
+    "op": "POST /api/v1/scan/tag-enrollments/{id}/complete",
+    "change": "body.tag.tech: enum value \"f\" added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
+    "key": "POST /api/v1/scan/tag-enrollments/{id}/complete body.tag.tech: enum value \"v\" added",
+    "class": "additive",
+    "operationId": "scan.postScanTagEnrollmentsByIdComplete",
+    "op": "POST /api/v1/scan/tag-enrollments/{id}/complete",
+    "change": "body.tag.tech: enum value \"v\" added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
+    "key": "POST /api/v1/scan/tag-enrollments/{id}/complete body.tag.type: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanTagEnrollmentsByIdComplete",
+    "op": "POST /api/v1/scan/tag-enrollments/{id}/complete",
+    "change": "body.tag.type: optional input field added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
   },
   {
     "key": "POST /api/v1/scan/tags/bind 200.opensDefault: field added",
@@ -14858,6 +15258,38 @@
     "note": "Pinned to 2026-11-22, a reused key answers 422, not 409; the SDKs raise ValidationError, not ConflictError."
   },
   {
+    "key": "POST /api/v1/scan/tags/bind body.tag.capacity: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanTagsBind",
+    "op": "POST /api/v1/scan/tags/bind",
+    "change": "body.tag.capacity: optional input field added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
+    "key": "POST /api/v1/scan/tags/bind body.tag.chip: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanTagsBind",
+    "op": "POST /api/v1/scan/tags/bind",
+    "change": "body.tag.chip: optional input field added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
+    "key": "POST /api/v1/scan/tags/bind body.tag.locked: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanTagsBind",
+    "op": "POST /api/v1/scan/tags/bind",
+    "change": "body.tag.locked: optional input field added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
+    "key": "POST /api/v1/scan/tags/bind body.tag.ndefWritable: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanTagsBind",
+    "op": "POST /api/v1/scan/tags/bind",
+    "change": "body.tag.ndefWritable: optional input field added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
     "key": "POST /api/v1/scan/tags/bind body.tag.source: enum value \"keyboard\" added",
     "class": "additive",
     "operationId": "scan.postScanTagsBind",
@@ -14874,12 +15306,68 @@
     "note": "A tag read from an external NFC reader is sent with source reader."
   },
   {
+    "key": "POST /api/v1/scan/tags/bind body.tag.tech: enum value \"f\" added",
+    "class": "additive",
+    "operationId": "scan.postScanTagsBind",
+    "op": "POST /api/v1/scan/tags/bind",
+    "change": "body.tag.tech: enum value \"f\" added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
+    "key": "POST /api/v1/scan/tags/bind body.tag.tech: enum value \"v\" added",
+    "class": "additive",
+    "operationId": "scan.postScanTagsBind",
+    "op": "POST /api/v1/scan/tags/bind",
+    "change": "body.tag.tech: enum value \"v\" added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
+    "key": "POST /api/v1/scan/tags/bind body.tag.type: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanTagsBind",
+    "op": "POST /api/v1/scan/tags/bind",
+    "change": "body.tag.type: optional input field added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
     "key": "POST /api/v1/scan/tags/bindings/{bindingId}/undo TAG_HOLDER_CHANGED: new code",
     "class": "notable",
     "operationId": "scan.postScanTagsBindingsByBindingIdUndo",
     "op": "POST /api/v1/scan/tags/bindings/{bindingId}/undo",
     "change": "TAG_HOLDER_CHANGED: new code",
     "note": "An undo after the tag changed holder now answers 409 TAG_HOLDER_CHANGED, not TAG_NOT_FOUND."
+  },
+  {
+    "key": "POST /api/v1/scan/tags/inspect body.tag.capacity: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanTagsInspect",
+    "op": "POST /api/v1/scan/tags/inspect",
+    "change": "body.tag.capacity: optional input field added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
+    "key": "POST /api/v1/scan/tags/inspect body.tag.chip: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanTagsInspect",
+    "op": "POST /api/v1/scan/tags/inspect",
+    "change": "body.tag.chip: optional input field added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
+    "key": "POST /api/v1/scan/tags/inspect body.tag.locked: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanTagsInspect",
+    "op": "POST /api/v1/scan/tags/inspect",
+    "change": "body.tag.locked: optional input field added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
+    "key": "POST /api/v1/scan/tags/inspect body.tag.ndefWritable: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanTagsInspect",
+    "op": "POST /api/v1/scan/tags/inspect",
+    "change": "body.tag.ndefWritable: optional input field added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
   },
   {
     "key": "POST /api/v1/scan/tags/inspect body.tag.source: enum value \"keyboard\" added",
@@ -14896,6 +15384,30 @@
     "op": "POST /api/v1/scan/tags/inspect",
     "change": "body.tag.source: enum value \"reader\" added",
     "note": "A tag read from an external NFC reader is sent with source reader."
+  },
+  {
+    "key": "POST /api/v1/scan/tags/inspect body.tag.tech: enum value \"f\" added",
+    "class": "additive",
+    "operationId": "scan.postScanTagsInspect",
+    "op": "POST /api/v1/scan/tags/inspect",
+    "change": "body.tag.tech: enum value \"f\" added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
+    "key": "POST /api/v1/scan/tags/inspect body.tag.tech: enum value \"v\" added",
+    "class": "additive",
+    "operationId": "scan.postScanTagsInspect",
+    "op": "POST /api/v1/scan/tags/inspect",
+    "change": "body.tag.tech: enum value \"v\" added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
+    "key": "POST /api/v1/scan/tags/inspect body.tag.type: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanTagsInspect",
+    "op": "POST /api/v1/scan/tags/inspect",
+    "change": "body.tag.type: optional input field added",
+    "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
   },
   {
     "key": "POST /api/v1/scanners 200.staff.name: now nullable",
@@ -15226,6 +15738,14 @@
     "note": "Devices report an external NFC reader as hardware kind nfc-reader."
   },
   {
+    "key": "POST /api/v1/scanning-sessions 201.devices[].capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
+    "class": "notable",
+    "operationId": "scanners.postScanningSessions",
+    "op": "POST /api/v1/scanning-sessions",
+    "change": "201.devices[].capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
+    "note": "Devices may report tag-write for native NFC tag writes."
+  },
+  {
     "key": "POST /api/v1/scanning-sessions 201.devices[].capabilities.nfcReader: field added",
     "class": "additive",
     "operationId": "scanners.postScanningSessions",
@@ -15552,6 +16072,14 @@
     "op": "POST /api/v1/scanning-sessions/{id}/devices",
     "change": "201.capabilities.hardware[].kind: enum value \"nfc-reader\" added",
     "note": "Devices report an external NFC reader as hardware kind nfc-reader."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/{id}/devices 201.capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
+    "class": "notable",
+    "operationId": "scanners.postScanningSessionsByIdDevices",
+    "op": "POST /api/v1/scanning-sessions/{id}/devices",
+    "change": "201.capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
+    "note": "Devices may report tag-write for native NFC tag writes."
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/devices 201.capabilities.nfcReader: field added",
@@ -15896,6 +16424,14 @@
     "op": "POST /api/v1/scanning-sessions/{id}/hold",
     "change": "200.devices[].capabilities.hardware[].kind: enum value \"nfc-reader\" added",
     "note": "Devices report an external NFC reader as hardware kind nfc-reader."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
+    "class": "notable",
+    "operationId": "scanners.postScanningSessionsByIdHold",
+    "op": "POST /api/v1/scanning-sessions/{id}/hold",
+    "change": "200.devices[].capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
+    "note": "Devices may report tag-write for native NFC tag writes."
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].capabilities.nfcReader: field added",

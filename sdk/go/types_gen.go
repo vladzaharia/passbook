@@ -18613,11 +18613,16 @@ type TerminalActParamsInput3 struct {
 }
 
 type TerminalActParamsInput3Tag struct {
-	Uid       *string                         `json:"uid,omitempty"`
-	UidRandom *bool                           `json:"uidRandom,omitempty"`
-	Tech      string                          `json:"tech"`
-	Ndef      *TerminalActParamsInput3TagNdef `json:"ndef,omitempty"`
-	Source    string                          `json:"source"`
+	Uid          *string                         `json:"uid,omitempty"`
+	UidRandom    *bool                           `json:"uidRandom,omitempty"`
+	Tech         string                          `json:"tech"`
+	Type         *string                         `json:"type,omitempty"`
+	Chip         *string                         `json:"chip,omitempty"`
+	NdefWritable *bool                           `json:"ndefWritable,omitempty"`
+	Capacity     *int64                          `json:"capacity,omitempty"`
+	Locked       *bool                           `json:"locked,omitempty"`
+	Ndef         *TerminalActParamsInput3TagNdef `json:"ndef,omitempty"`
+	Source       string                          `json:"source"`
 }
 
 type TerminalActParamsInput3TagNdef struct {
@@ -18662,11 +18667,16 @@ type TerminalResolveParamsInput3 struct {
 }
 
 type TerminalResolveParamsInput3Tag struct {
-	Uid       *string                             `json:"uid,omitempty"`
-	UidRandom *bool                               `json:"uidRandom,omitempty"`
-	Tech      string                              `json:"tech"`
-	Ndef      *TerminalResolveParamsInput3TagNdef `json:"ndef,omitempty"`
-	Source    string                              `json:"source"`
+	Uid          *string                             `json:"uid,omitempty"`
+	UidRandom    *bool                               `json:"uidRandom,omitempty"`
+	Tech         string                              `json:"tech"`
+	Type         *string                             `json:"type,omitempty"`
+	Chip         *string                             `json:"chip,omitempty"`
+	NdefWritable *bool                               `json:"ndefWritable,omitempty"`
+	Capacity     *int64                              `json:"capacity,omitempty"`
+	Locked       *bool                               `json:"locked,omitempty"`
+	Ndef         *TerminalResolveParamsInput3TagNdef `json:"ndef,omitempty"`
+	Source       string                              `json:"source"`
 }
 
 type TerminalResolveParamsInput3TagNdef struct {
@@ -18725,11 +18735,16 @@ type TerminalSignOutEverywhereParams struct {
 }
 
 type TerminalSignOutEverywhereParamsRead struct {
-	Uid       *string                                  `json:"uid,omitempty"`
-	UidRandom *bool                                    `json:"uidRandom,omitempty"`
-	Tech      string                                   `json:"tech"`
-	Ndef      *TerminalSignOutEverywhereParamsReadNdef `json:"ndef,omitempty"`
-	Source    string                                   `json:"source"`
+	Uid          *string                                  `json:"uid,omitempty"`
+	UidRandom    *bool                                    `json:"uidRandom,omitempty"`
+	Tech         string                                   `json:"tech"`
+	Type         *string                                  `json:"type,omitempty"`
+	Chip         *string                                  `json:"chip,omitempty"`
+	NdefWritable *bool                                    `json:"ndefWritable,omitempty"`
+	Capacity     *int64                                   `json:"capacity,omitempty"`
+	Locked       *bool                                    `json:"locked,omitempty"`
+	Ndef         *TerminalSignOutEverywhereParamsReadNdef `json:"ndef,omitempty"`
+	Source       string                                   `json:"source"`
 }
 
 type TerminalSignOutEverywhereParamsReadNdef struct {
