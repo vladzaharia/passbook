@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { makeScanner } from '../../../../test/helpers/index.ts';
 import { WebhookEventSchema } from '../../../shared/contracts/webhooks.ts';
 import { all, run, type SqlValue } from '../../platform/db.ts';
 import { buildEnvelope } from '../webhooks/payload.ts';
@@ -180,6 +181,12 @@ describe('scanner.status_changed', () => {
 });
 
 const sql = (q: string, ...a: SqlValue[]) => run(kit.env.DB, q, a);
+const devOrg = async () => {
+  if ((await all(kit.env.DB, `SELECT id FROM orgs WHERE id = 'org-dev-help'`, [])).length) return;
+  await sql(
+    `INSERT INTO orgs (id, slug, name, status, kind, created_at, updated_at) VALUES ('org-dev-help', 'org-dev-help', 'D', 'active', 'developer', 1, 1)`,
+  );
+};
 const types = async (id: string) =>
   (await feed('help_request.opened', id)).length +
   (await feed('help_request.escalated', id)).length +
@@ -273,9 +280,7 @@ describe('negative and isolation cases', () => {
   });
 
   it('a developer org emits in Test mode', async () => {
-    await sql(
-      `INSERT OR IGNORE INTO orgs (id, slug, name, status, kind, created_at, updated_at) VALUES ('org-dev-help', 'org-dev-help', 'D', 'active', 'developer', 1, 1)`,
-    );
+    await devOrg();
     const insert = (id: string, mode: string) =>
       sql(
         `INSERT INTO scan_help_requests (id, org_id, mode, session_id, requester_scanner_id, kind, topic, needs, raised_at, expires_at, idempotency_key)
@@ -286,6 +291,42 @@ describe('negative and isolation cases', () => {
       );
     await insert('dev-test', 'test');
     const rows = await feed('help_request.opened', 'dev-test');
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ mode: 'test', org_id: 'org-dev-help' });
+  });
+
+  it('a developer org cannot hold Live help requests, so Live emits nothing', async () => {
+    await devOrg();
+    await expect(
+      sql(
+        `INSERT INTO scan_help_requests (id, org_id, mode, session_id, requester_scanner_id, kind, topic, needs, raised_at, expires_at, idempotency_key)
+         VALUES ('dev-live', 'org-dev-help', 'live', 'ses', 'sc', 'help', 'scanner_help', 'desk', 1, 2, 'dev-live')`,
+      ),
+    ).rejects.toThrow(/developer org holds no Live data/);
+    expect(await feed('help_request.opened', 'dev-live')).toHaveLength(0);
+  });
+
+  it('a developer org emits scanner.status_changed in Test mode', async () => {
+    await devOrg();
+    const w = await world();
+    const { id } = await makeScanner(kit.fx, {
+      orgId: 'org-dev-help',
+      mode: 'test',
+      deviceRole: 'kiosk',
+    });
+    await sql(
+      `INSERT INTO scanning_sessions (id, org_id, mode, name, settings, time_zone, created_at, updated_at) VALUES ('dev-ses', 'org-dev-help', 'test', 'S', '{}', 'UTC', 1, 1)`,
+    );
+    await sql(
+      `INSERT INTO scanning_devices (scanner_id, session_id, org_id, mode) VALUES (?, 'dev-ses', 'org-dev-help', 'test')`,
+      id,
+    );
+    expect(w.kiosk.id).not.toBe(id);
+    await sql(
+      `UPDATE scanners SET paused_at = updated_at + 1, updated_at = updated_at + 1 WHERE id = ?`,
+      id,
+    );
+    const rows = await feed('scanner.status_changed', id);
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({ mode: 'test', org_id: 'org-dev-help' });
   });
