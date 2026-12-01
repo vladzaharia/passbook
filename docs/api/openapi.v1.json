@@ -121652,6 +121652,10 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/PlatformCatalogPublishVersionParams"
+              },
+              "example": {
+                "movePrices": "none",
+                "noticeDays": 14
               }
             }
           }
@@ -121663,6 +121667,22 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PlatformCatalogPublishVersionResponse"
+                },
+                "example": {
+                  "runId": "0193a1b2-7c00-7000-8000-0000000000e1",
+                  "version": 3,
+                  "kind": "publish",
+                  "status": "running",
+                  "movePrices": "none",
+                  "noticeDays": 14,
+                  "presetsTotal": 8,
+                  "presetsDone": 2,
+                  "current": "season",
+                  "orgsMoved": 41,
+                  "notices": 6,
+                  "errorCode": null,
+                  "startedAt": 1796090000000,
+                  "finishedAt": null
                 }
               }
             }
@@ -121683,6 +121703,7 @@
           "resource": "platform.catalog",
           "method": "publishVersion"
         },
+        "description": "Publishes a draft and moves the plans in a background job, one plan and up to 50 organizations at a time. Raises apply now; reductions reach an organization at its next period start after the notice, or at term end for an annual plan. Send it again to resume a failed run.",
         "x-sign-in": "idp",
         "x-step-up": {
           "maxAgeSec": 600,
@@ -121745,6 +121766,22 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PlatformCatalogRetireVersionResponse"
+                },
+                "example": {
+                  "runId": "0193a1b2-7c00-7000-8000-0000000000e1",
+                  "version": 3,
+                  "kind": "retire",
+                  "status": "done",
+                  "movePrices": "none",
+                  "noticeDays": 14,
+                  "presetsTotal": 0,
+                  "presetsDone": 0,
+                  "current": null,
+                  "orgsMoved": 0,
+                  "notices": 0,
+                  "errorCode": null,
+                  "startedAt": 1796090000000,
+                  "finishedAt": 1796090001000
                 }
               }
             }
@@ -121765,6 +121802,7 @@
           "resource": "platform.catalog",
           "method": "retireVersion"
         },
+        "description": "Retires an older published version that is not the newest.",
         "x-sign-in": "idp",
         "x-step-up": {
           "maxAgeSec": 600,
@@ -121833,6 +121871,22 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PlatformCatalogPublishStatusResponse"
+                },
+                "example": {
+                  "runId": "0193a1b2-7c00-7000-8000-0000000000e1",
+                  "version": 3,
+                  "kind": "publish",
+                  "status": "running",
+                  "movePrices": "none",
+                  "noticeDays": 14,
+                  "presetsTotal": 8,
+                  "presetsDone": 2,
+                  "current": "season",
+                  "orgsMoved": 41,
+                  "notices": 6,
+                  "errorCode": null,
+                  "startedAt": 1796090000000,
+                  "finishedAt": null
                 }
               }
             }
@@ -121853,6 +121907,7 @@
           "resource": "platform.catalog",
           "method": "publishStatus"
         },
+        "description": "Progress of the latest publish or retire of a version.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
