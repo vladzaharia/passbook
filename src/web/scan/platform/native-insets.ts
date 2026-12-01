@@ -18,9 +18,3 @@ export function applyNativeInsets(
   set('--native-inset-left', insets.left);
   set('--native-ime', insets.ime);
 }
-
-export function clearNativeInsets(root: HTMLElement = document.documentElement) {
-  for (const name of ['top', 'right', 'bottom', 'left'])
-    root.style.removeProperty(`--native-inset-${name}`);
-  root.style.removeProperty('--native-ime');
-}
