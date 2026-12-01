@@ -1,8 +1,12 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { makeOrg } from '../../../../test/helpers/index.ts';
 import { fakeAuth } from '../../../../test/helpers/fake-auth.ts';
 import { STATUS_SLOT } from '../../../web/developers/pages/status.tsx';
 import { createApp } from '../../app.ts';
+import { run } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';
+import { seedNote } from './incident-test-fixtures.ts';
+import { clearPublicStatusMemo } from './public.ts';
 import { type RetentionKit, retentionKit } from '../retention/retention-test-fixtures.ts';
 
 const ORIGIN = 'https://passbook.mobile';
@@ -54,5 +58,38 @@ describe('/developers/status', () => {
     expect(body.components.map((c) => c.id)).toEqual(['api', 'apple_push', 'email', 'webhooks']);
     // Google and Samsung are listed only once a platform credential exists.
     expect(Object.keys(body).sort()).toEqual(['checkedAt', 'components', 'incidents', 'overall']);
+  });
+});
+
+describe('/developers/status and targeted notes', () => {
+  it('never serves a targeted note or a target field, as HTML or JSON, and keeps the platform-wide one', async () => {
+    const db = rk.kit.env.DB;
+    await run(db, 'DELETE FROM status_incidents');
+    const org = await makeOrg(rk.kit.fx, { name: 'Route Target Gym' });
+    const at = rk.kit.clock.now();
+    await seedNote(db, { id: 'wide', title: 'Wide route note', startedAt: at });
+    await seedNote(db, {
+      id: 'targeted',
+      title: 'Targeted route note',
+      audience: 'orgs',
+      orgIds: [org.id],
+      startedAt: at,
+    });
+    clearPublicStatusMemo(db);
+    // The cache keys on the full URL, so a unique query string dodges an earlier response.
+    const json = await (await call('/developers/status.json?t=leak')).text();
+    const html = await (await call('/developers/status?t=leak')).text();
+    expect(json).toContain('Wide route note');
+    for (const text of [json, html]) {
+      for (const hidden of [
+        'Targeted route note',
+        'Route Target Gym',
+        org.id,
+        '"audience"',
+        '"orgIds"',
+      ])
+        expect(text).not.toContain(hidden);
+    }
+    await run(db, 'DELETE FROM status_incidents');
   });
 });
