@@ -6,6 +6,7 @@ import { entitledIn } from '../../platform/feature-guard.ts';
 import { ipListTooBroad, parseCidr } from '../../platform/ip-allow.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ResolvedSessionScope } from '../scan/scanning-session-dto.ts';
+import { orgAgreementIds, orgTemplateIds } from './repo-refs.ts';
 
 const refuse = (message: string, path: string, code: string) =>
   new ValidationError(message, [{ path, message }], code);
@@ -46,6 +47,31 @@ export function validateKioskSettings(
       'Choose a pass the session accepts.',
       'walkIn.templateId',
       'KIOSK_WALK_IN_TEMPLATE',
+    );
+}
+
+/** The walk-in pass and agreements are this org's own (agreements also this mode's). */
+export async function checkKioskReferences(
+  ctx: ServiceContext,
+  orgId: string,
+  mode: Mode,
+  settings: KioskDeviceSettings,
+): Promise<void> {
+  const walkIn = settings.walkIn;
+  if (!walkIn) return;
+  if (!(await orgTemplateIds(ctx.env.DB, orgId, [walkIn.templateId])).has(walkIn.templateId))
+    throw refuse(
+      'Choose one of this organization’s passes.',
+      'walkIn.templateId',
+      'KIOSK_WALK_IN_TEMPLATE',
+    );
+  const found = await orgAgreementIds(ctx.env.DB, orgId, mode, walkIn.agreementIds);
+  const at = walkIn.agreementIds.findIndex((id) => !found.has(id));
+  if (at >= 0)
+    throw refuse(
+      'Choose an agreement from this organization.',
+      `walkIn.agreementIds.${at}`,
+      'KIOSK_AGREEMENT_MISSING',
     );
 }
 

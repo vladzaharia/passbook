@@ -27,7 +27,7 @@ import { loadScanningSession } from '../scan/scanning-sessions.ts';
 import { newCapture, slotChecks } from '../scan/setup-capture.ts';
 import { issuePairing, SETUP_CODES, setupConflict } from '../scan/setup-statements.ts';
 import { kioskOf } from './control.ts';
-import { requireKioskGates, validateKioskSettings } from './settings.ts';
+import { checkKioskReferences, requireKioskGates, validateKioskSettings } from './settings.ts';
 
 // The setup types list the creatable roles; a kiosk is stored as one by this module only.
 const kioskRole = 'kiosk' as unknown as 'scan';
@@ -68,6 +68,7 @@ export async function createKioskDevice(
   });
   const { plan, scope } = await planScanningDevice(ctx, parent, base, capture, undefined, pairNow);
   validateKioskSettings(input.kiosk, scope);
+  await checkKioskReferences(ctx, parent.org_id, parent.mode, input.kiosk);
   const stored = { ...plan.settings, kiosk: input.kiosk };
   const g = adminGrant(
     ctx,
@@ -137,6 +138,7 @@ export async function updateKioskDevice(
   const next = KioskDeviceSettingsSchema.parse({ ...current.data, ...input.kiosk });
   const scope = await resolveSessionScope(ctx, session);
   validateKioskSettings(next, scope);
+  await checkKioskReferences(ctx, orgId, mode, next);
   await requireKioskGates(ctx, orgId, mode, next);
   const now = ctx.clock.now();
   const g = adminGrant(

@@ -7,9 +7,14 @@ import { all, first, run } from '../../platform/db.ts';
 import { localDayStart } from '../scan/counts.ts';
 import { scanningSessionsFixture } from '../scan/scanning-sessions-test-fixtures.ts';
 import { KIOSK_PRESETS } from './presets.ts';
+import { insertTemplate } from './refs-test-helpers.ts';
 
 const fx = scanningSessionsFixture();
-beforeAll(fx.setup);
+let walkTemplate = '';
+beforeAll(async () => {
+  await fx.setup();
+  walkTemplate = await insertTemplate(fx.kit.env.DB, fx.kit.org.id);
+});
 
 const preset = KIOSK_PRESETS[0];
 const kioskBody = (
@@ -23,7 +28,7 @@ const kioskBody = (
 const walkInSettings = () => ({
   entries: { ...preset?.settings.entries, walkIn: true },
   walkIn: {
-    templateId: crypto.randomUUID(),
+    templateId: walkTemplate,
     fields: [
       { key: 'firstName', required: true },
       { key: 'email', required: true },
