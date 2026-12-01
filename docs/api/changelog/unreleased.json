@@ -18248,6 +18248,6 @@
     "operationId": "",
     "op": "Workbench token",
     "change": "template file reads: own rate limit",
-    "note": "A Workbench token's template file reads (GET .../assets/{name}) now have their own limit, 600 a minute per session."
+    "note": "A session device can be a kiosk. New: pause, resume, reload and kiosk-status on a device, and GET /kiosk-presets."
   }
 ]
