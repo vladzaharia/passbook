@@ -84,6 +84,6 @@ register(
     const ctx = serviceContext(c);
     const authority = await tenantAuthorityOf(ctx, authOf(c), id, 'billing:manage');
     if (authority.orgId !== id) throw new ForbiddenError();
-    return c.json(await setOverageCap(ctx, requestActor(c), id, c.req.valid('json')));
+    return c.json(await setOverageCap(ctx, requestActor(c), authority, c.req.valid('json')));
   },
 );
