@@ -1,3 +1,4 @@
+import { PAUSED_COPY } from '../../../shared/copy/scan-paused.ts';
 /** Boot and Start strings that `SCAN_COPY` does not carry (SD 5.1). Everything else reads SCAN_COPY. */
 export const UI_COPY = {
   scanPairingCode: 'Scan pairing code',
@@ -26,6 +27,9 @@ export const UI_COPY = {
   offline: 'Offline',
   waiting: 'Waiting for connection',
 } as const;
+
+export const pausedLine = (role: keyof typeof PAUSED_COPY.roles | null | undefined): string =>
+  role ? fill(PAUSED_COPY.line, { role: PAUSED_COPY.roles[role] }) : PAUSED_COPY.fallback;
 
 export const fill = (text: string, values: Record<string, string | number>): string =>
   text.replace(/\{(\w+)\}/g, (m, k: string) => (k in values ? String(values[k]) : m));
