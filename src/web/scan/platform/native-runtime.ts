@@ -10,7 +10,7 @@ import {
 import type { RawRead, ScanInput } from '../input/types.ts';
 import { readFate } from '../machine/reduce-read.ts';
 import type { ScanState } from '../machine/types.ts';
-import { customerBrandingOf } from './customer-branding.ts';
+import { customerBrandingOf, customerSoundOf } from './customer-branding.ts';
 import { clearHapticSender, setHapticSender } from './haptics.ts';
 import { getNativeCapabilities, setNativeCapabilities } from './native-capabilities.ts';
 
@@ -96,7 +96,7 @@ export function createNativeRuntime(d: Deps) {
       });
     },
   });
-  native?.customerBranding(customerBrandingOf(d.session()));
+  native?.customerBranding(customerBrandingOf(d.session()), customerSoundOf(d.session()));
   return {
     native,
     /** Reflect the machine on the app: customer display status, the verdict, stop on block. */
