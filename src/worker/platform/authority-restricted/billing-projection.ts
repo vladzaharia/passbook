@@ -1,3 +1,4 @@
+import { CATALOG_NOTICE_PURPOSE, CATALOG_PUBLISH_JOB_PURPOSE } from './billing-catalog.ts';
 import { ENTITLEMENT_EXPIRY_PURPOSE } from './entitlements.ts';
 import type { RestrictedEntries } from './types.ts';
 
@@ -12,6 +13,9 @@ export const billingProjectionRestricted: RestrictedEntries = {
       // The writers that journal an entitlement change re-evaluate the pack grants' `held` in the same batch.
       'platform.org.entitlements_set',
       ENTITLEMENT_EXPIRY_PURPOSE,
+      // A reduction's notice rows (C4b), and the move that journals the org's preset change.
+      CATALOG_NOTICE_PURPOSE,
+      CATALOG_PUBLISH_JOB_PURPOSE,
     ],
     entitlement_value_ranks: [],
     org_entitlements: [BILLING_PROJECTION_PURPOSE],

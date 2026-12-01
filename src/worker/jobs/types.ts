@@ -12,6 +12,8 @@ export const JobSchema = z.discriminatedUnion('kind', [
     operationId: z.string().min(1).max(64),
     attempt: z.number().int().positive(),
   }),
+  /** Moves a published catalog version's plans to its values, one preset and 50 orgs per call. */
+  z.object({ kind: z.literal('catalog.publish_move'), runId: z.string().min(1) }),
   z.object({ kind: z.literal('push.deliver'), outboxId: z.string() }),
   z.object({ kind: z.literal('email.send'), outboxId: z.string() }),
   z.object({ kind: z.literal('join.resend'), passId: z.string(), linkId: z.string() }),

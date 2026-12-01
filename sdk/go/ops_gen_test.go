@@ -2084,6 +2084,31 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"platform.catalog.publishVersion", "POST", "/api/v1/platform/catalog/versions/1/publish", false,
+		`{"movePrices":"none","noticeDays":0}`, `{"runId":"x","version":0,"kind":"publish","status":"running","movePrices":"none","noticeDays":0,"presetsTotal":0,"presetsDone":0,"current":"x","orgsMoved":0,"notices":0,"errorCode":"x","startedAt":0,"finishedAt":0}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b PlatformCatalogPublishVersionBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Platform.Catalog.PublishVersion(ctx, int64(1), &b)
+		},
+	},
+	{
+		"platform.catalog.publishStatus", "GET", "/api/v1/platform/catalog/versions/1/publish-status", false,
+		"", `{"runId":"x","version":0,"kind":"publish","status":"running","movePrices":"none","noticeDays":0,"presetsTotal":0,"presetsDone":0,"current":"x","orgsMoved":0,"notices":0,"errorCode":"x","startedAt":0,"finishedAt":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Platform.Catalog.PublishStatus(ctx, int64(1))
+		},
+	},
+	{
+		"platform.catalog.retireVersion", "POST", "/api/v1/platform/catalog/versions/1/retire", false,
+		"", `{"runId":"x","version":0,"kind":"publish","status":"running","movePrices":"none","noticeDays":0,"presetsTotal":0,"presetsDone":0,"current":"x","orgsMoved":0,"notices":0,"errorCode":"x","startedAt":0,"finishedAt":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Platform.Catalog.RetireVersion(ctx, int64(1))
+		},
+	},
+	{
 		"platform.catalog.checkVersion", "POST", "/api/v1/platform/catalog/versions/1/validate", false,
 		"", `{"version":0,"valid":false,"violations":[{"rule":"x","severity":"error","message":"x"}]}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {

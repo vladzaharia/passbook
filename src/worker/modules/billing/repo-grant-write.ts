@@ -25,6 +25,11 @@ export function writePackGrants(
       g.delete('org_entitlement_grants', {
         where: { ...org, source: 'pack', key: r.key, source_id: r.source_id },
       });
+  for (const r of p.stored)
+    if (r.source === 'catalog_notice' && r.expires_at !== null && r.expires_at <= p.now)
+      g.delete('org_entitlement_grants', {
+        where: { ...org, source: 'catalog_notice', key: r.key, source_id: r.source_id },
+      });
   for (const [k, r] of wanted) {
     const old = had.get(k);
     if (old && same(old, r)) continue;

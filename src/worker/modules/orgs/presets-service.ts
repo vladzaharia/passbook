@@ -10,7 +10,6 @@ import {
   presetValues,
 } from '../../../shared/contracts/entitlements.ts';
 import { type EntitlementValues, entitlementImpact } from '../../../shared/entitlement-impact.ts';
-import type { PlatformCaller } from '../../platform/actor.ts';
 import type { Actor } from '../../platform/context.ts';
 import { ConflictError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -26,7 +25,13 @@ import {
   storedOverrides,
   writeEntitlements,
 } from './repo-entitlements.ts';
-import { pendingCount, pendingCounts, pendingOrgs, writePreset } from './repo-presets.ts';
+import {
+  type PresetCaller,
+  pendingCount,
+  pendingCounts,
+  pendingOrgs,
+  writePreset,
+} from './repo-presets.ts';
 import { resolve } from './service-entitlements.ts';
 
 /** Organizations one call moves: each is a grant, an audit row and a queue send. The rest wait for the next call. */
@@ -72,7 +77,7 @@ export async function listPresets(ctx: ServiceContext): Promise<EntitlementPrese
 /** One organization moves with its preset: its revision, an audit row, and the channel runs the plan change asks for. */
 async function moveOrg(
   ctx: ServiceContext,
-  admin: PlatformCaller,
+  admin: PresetCaller,
   by: string,
   actor: Actor,
   p: {
@@ -167,12 +172,12 @@ async function moveOrg(
 export async function setPreset(
   ctx: ServiceContext,
   actor: Actor,
-  admin: PlatformCaller,
+  admin: PresetCaller,
   input: SetEntitlementPresetInput,
   limit = FANOUT_MAX,
 ): Promise<SetEntitlementPresetResult> {
   const db = ctx.env.DB;
-  const by = await byUserOfCaller(db, admin);
+  const by = 'system' in admin ? admin.userId : await byUserOfCaller(db, admin);
   const meta = (await presetRows(db)).find((p) => p.preset === input.preset);
   if (!meta) throw new NotFoundError('Preset not found.', 'PRESET_NOT_FOUND');
   if (input.expectedRevision !== meta.revision) throw changed();

@@ -54,6 +54,9 @@ export const dueOrgs = (db: D1Database, now: number, limit: number, after = '') 
          OR NOT EXISTS (SELECT 1 FROM billing_purchases p WHERE p.id = g.source_id AND p.org_id = g.org_id
               AND p.status = 'active' AND p.starts_at <= ?))
        UNION
+       SELECT g.org_id FROM org_entitlement_grants g
+       WHERE g.source = 'catalog_notice' AND g.expires_at IS NOT NULL AND g.expires_at <= ?
+       UNION
        SELECT p.org_id FROM billing_purchases p
        JOIN catalog_addons a ON a.version = p.catalog_version AND a.id = p.addon_id AND a.grants <> '[]'
        WHERE p.status = 'active' AND p.starts_at <= ? AND (p.ends_at IS NULL OR p.ends_at > ?)
@@ -66,7 +69,7 @@ export const dueOrgs = (db: D1Database, now: number, limit: number, after = '') 
      ) d JOIN orgs o ON o.id = d.org_id
      JOIN org_entitlements oe ON oe.org_id = d.org_id AND (oe.projection_failed_at IS NULL OR oe.projection_failed_at <= ?)
      WHERE o.status = 'active' AND d.org_id > ? ORDER BY d.org_id LIMIT ?`,
-    [now, now, now, now, now - BACKOFF_MS, after, limit],
+    [now, now, now, now, now, now - BACKOFF_MS, after, limit],
   );
 
 export interface PackRow {

@@ -1,3 +1,4 @@
+import { handleCatalogPublishMove } from '../modules/billing/jobs-catalog-publish.ts';
 import { handleCapabilityChange } from '../modules/channels/capability.ts';
 import { handleEntitlementApply } from '../modules/channels/entitlement-apply.ts';
 import { handleAppleBump, handleReplaceCode } from '../modules/channels/jobs.ts';
@@ -32,6 +33,7 @@ export type JobHandler<K extends JobKind> = (job: JobOf<K>, ctx: ServiceContext)
 
 /** kind -> handler. The owning module implements the handler; this table is the only router. */
 export const JOB_HANDLERS: { [K in JobKind]: JobHandler<K> } = {
+  'catalog.publish_move': handleCatalogPublishMove,
   'push.deliver': handlePushDeliver,
   'email.send': handleEmailSend,
   'join.resend': handleJoinResend,
@@ -118,6 +120,8 @@ export function runJob(job: Job, ctx: ServiceContext): Promise<void> {
     case 'channel.replace_code':
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'prints.bulk':
+      return JOB_HANDLERS[job.kind](job, ctx);
+    case 'catalog.publish_move':
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'operation.run':
       return JOB_HANDLERS[job.kind](job, ctx);
