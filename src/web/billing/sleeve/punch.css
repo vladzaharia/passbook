@@ -5,7 +5,7 @@
  */
 .sl-m {
   display: grid;
-  grid-template-columns: minmax(6rem, 8rem) 8.75rem minmax(0, 1fr);
+  grid-template-columns: minmax(5.5rem, 7rem) 8.75rem minmax(0, 1fr);
   align-items: center;
   column-gap: 0.875rem;
   height: var(--sl-row-h);
@@ -100,7 +100,7 @@
 
 .sl-m[data-size="compact"] {
   --sl-row-h: 1.75rem;
-  grid-template-columns: minmax(5rem, 7rem) 5.25rem minmax(0, 1fr);
+  grid-template-columns: minmax(6rem, 9rem) 5.25rem minmax(0, 1fr);
 }
 .sl-m[data-size="compact"] .sl-pn {
   width: 5.25rem;
@@ -141,6 +141,23 @@
   .sl-m[data-size="compact"] .sl-mv {
     grid-column: 3;
   }
+}
+
+/* Stack by choice (Usage, beside the ticket): the narrow layout at any width. */
+.sl-m[data-size="stack"] {
+  --sl-row-h: 3.5rem;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  row-gap: 0.25rem;
+  align-items: start;
+}
+.sl-m[data-size="stack"] .sl-mv {
+  grid-column: 2;
+  grid-row: 1;
+}
+.sl-m[data-size="stack"] .sl-mp {
+  grid-column: 1 / -1;
+  grid-row: 2;
 }
 
 /* The punches arrive as one row, not dot by dot. */
