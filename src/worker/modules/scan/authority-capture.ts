@@ -1,6 +1,7 @@
 import { AppError, ConflictError } from '../../platform/errors.ts';
 import type { ScanActor } from './actor.ts';
 import { eventEpochStmt, sessionEpochStmt, staffEpochStmt } from './repo-authority-capture.ts';
+import type { GuardReads } from './repo-guard.ts';
 import { type ScanAuthorityEpochs, setScanEpochs } from './scan-epochs.ts';
 import { observedScanningSession } from './scanning-workspace-observation.ts';
 
@@ -30,25 +31,49 @@ export async function captureScanEpochs(
   scannerEpochs?: { credential: number; config: number },
   /** `pin_hash` of the staff row the actor's staff came from (`auth_epoch` is not on that row). */
   staffPinHash?: string,
+  /** The guard's batch: rows it holds are not read again (one snapshot with the actor's rows). */
+  pre?: GuardReads,
 ): Promise<void> {
   const { scanner, staff, scanningSession: session, event } = actor;
   const reads: D1PreparedStatement[] = [];
   const at: Record<string, number> = {};
-  const add = (key: string, statement: D1PreparedStatement) => {
-    at[key] = reads.push(statement) - 1;
+  const held: Record<string, unknown> = {};
+  const add = (key: string, statement: D1PreparedStatement, row?: unknown) => {
+    if (row) held[key] = row;
+    else at[key] = reads.push(statement) - 1;
   };
-  if (staff && scanner) add('staff', staffEpochStmt(db, staff.id, actor.orgId));
-  if (session) add('session', sessionEpochStmt(db, session.id, actor.orgId, actor.mode));
+  if (staff && scanner)
+    add(
+      'staff',
+      staffEpochStmt(db, staff.id, actor.orgId),
+      pre?.staff?.id === staff.id && pre.staff.org_id === actor.orgId ? pre.staff : undefined,
+    );
+  if (session)
+    add(
+      'session',
+      sessionEpochStmt(db, session.id, actor.orgId, actor.mode),
+      pre?.session?.id === session.id &&
+        pre.session.org_id === actor.orgId &&
+        pre.session.mode === actor.mode
+        ? pre.session
+        : undefined,
+    );
   // A mixed scope's events are captured with it: a scan narrows to one of them later.
   const scoped = [
     ...(event ? [{ event, templateIds: actor.templateIds }] : []),
     ...(actor.events ?? []),
   ];
-  for (const [i, s] of scoped.entries())
-    add(`event${i}`, eventEpochStmt(db, s.event.id, actor.orgId, actor.mode));
+  for (const [i, s] of scoped.entries()) {
+    const ev = pre?.events.get(s.event.id);
+    add(
+      `event${i}`,
+      eventEpochStmt(db, s.event.id, actor.orgId, actor.mode),
+      ev?.org_id === actor.orgId && ev.mode === actor.mode ? ev : undefined,
+    );
+  }
   const results = reads.length ? await db.batch(reads) : [];
   const row = <T>(key: string): T | undefined =>
-    results[at[key] ?? -1]?.results?.[0] as T | undefined;
+    (held[key] ?? results[at[key] ?? -1]?.results?.[0]) as T | undefined;
 
   const epochs: ScanAuthorityEpochs = { events: {} };
   if (scanner) {

@@ -48,7 +48,7 @@ export interface ScannerRow {
   [EPOCHS]?: Epochs;
 }
 
-interface Raw {
+export interface Raw {
   id: string;
   org_id: string;
   mode: Mode;
@@ -83,7 +83,7 @@ interface Raw {
   has_screens: number;
 }
 
-const COLUMNS = `id, org_id, mode, kind, device_role, name, event_id, settings, time_zone, token_prefix, token_hash,
+export const COLUMNS = `id, org_id, mode, kind, device_role, name, event_id, settings, time_zone, token_prefix, token_hash,
   csrf_secret, paired_at, expires_at, last_seen_at, contact_at, contact_prev_at, online_since, revoked_at, staff_id, staff_since, staff_auth_epoch, staff_seen_at, staff_confirmed_at, staff_until,
   ownership, personal_staff_id, sign_in_ceiling, updated_at,
   credential_epoch, config_epoch,
@@ -95,7 +95,7 @@ const COLUMNS = `id, org_id, mode, kind, device_role, name, event_id, settings, 
  * against. They hang off the row under a symbol key, like `scan-epochs.ts`: a spread keeps them,
  * `JSON.stringify` and strict zod schemas ignore them.
  */
-const toRow = (r: Raw): ScannerRow => ({
+export const toRow = (r: Raw): ScannerRow => ({
   id: r.id,
   orgId: r.org_id,
   mode: r.mode,

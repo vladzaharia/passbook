@@ -3,13 +3,8 @@ import { type Clock, systemClock } from '../../platform/clock.ts';
 import type { AppEnv } from '../../platform/env.ts';
 import { UnauthenticatedError } from '../../platform/errors.ts';
 import { safeEqual, sha256Hex } from '../../platform/ids.ts';
-import {
-  DEVICE_IDLE_MS,
-  DEVICE_MAX_MS,
-  getScannerByPrefix,
-  type ScannerRow,
-  touchScanner,
-} from './repo-device.ts';
+import { DEVICE_IDLE_MS, DEVICE_MAX_MS, type ScannerRow, touchScanner } from './repo-device.ts';
+import { keepGuardReads, readGuard } from './repo-guard.ts';
 
 export const TOUCH_EVERY_MS = 60_000;
 export { DEVICE_IDLE_MS };
@@ -31,7 +26,7 @@ export function scannerExpired(row: ScannerRow, now: number): boolean {
 }
 
 /**
- * Resolves a presented scanner token: by prefix, then a constant-time hash compare. No cache, so a
+ * Resolves a presented scanner token: by prefix (with the guard's other reads, `repo-guard.ts`), then a constant-time hash compare. No cache, so a
  * revocation bites on the next request. Revoking keeps the token columns and sets `revoked_at`;
  * that is how a removed device hears SCANNER_REVOKED instead of being unknown.
  */
@@ -39,8 +34,11 @@ export function createScannerStore(env: AppEnv, clock: Clock = systemClock): Sca
   return {
     async resolve(token, transport, meta): Promise<ScannerAuth | null> {
       if (!SCANNER_TOKEN.test(token)) return null;
-      const row = await getScannerByPrefix(env.DB, token.slice(4, 12));
-      if (!row?.tokenHash || !(await safeEqual(await sha256Hex(token), row.tokenHash))) return null;
+      // The guard's whole read rides on this one: nothing in it is used unless the hash matches.
+      const reads = await readGuard(env.DB, 'token_prefix', token.slice(4, 12));
+      const row = reads?.scanner;
+      if (!reads || !row?.tokenHash || !(await safeEqual(await sha256Hex(token), row.tokenHash)))
+        return null;
       if (transport === 'bearer' ? row.kind !== 'terminal' : row.kind === 'terminal') return null;
       const now = clock.now();
       if (row.revokedAt !== null)
@@ -65,6 +63,7 @@ export function createScannerStore(env: AppEnv, clock: Clock = systemClock): Sca
         deviceRole: row.deviceRole,
       };
       resolvedRows.set(auth, row);
+      keepGuardReads(auth, reads);
       return auth;
     },
   };
