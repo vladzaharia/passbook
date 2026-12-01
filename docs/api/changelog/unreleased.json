@@ -193,6 +193,14 @@
     "note": "Callable with an org-bound key holding nfc:write; the audit log names the key. Limited keys: pass-scope bindings of their own passes."
   },
   {
+    "key": "DELETE /api/v1/nfc/passes/{passId}/enrollments/{id} 200.errorCode: enum value \"TAG_MISMATCH\" removed",
+    "class": "breaking",
+    "operationId": "nfc-tags.deleteNfcPassesByPassIdEnrollmentsById",
+    "op": "DELETE /api/v1/nfc/passes/{passId}/enrollments/{id}",
+    "change": "200.errorCode: enum value \"TAG_MISMATCH\" removed",
+    "note": ""
+  },
+  {
     "key": "DELETE /api/v1/orgs/{id}/branding/{slot} 200.kind: field added",
     "class": "additive",
     "operationId": "orgs.deleteOrgsByIdBrandingBySlot",
@@ -289,6 +297,22 @@
     "note": "Remove this device's Web Push subscription."
   },
   {
+    "key": "DELETE /api/v1/scan/staff 200.badges: field removed",
+    "class": "breaking",
+    "operationId": "scan.deleteScanStaff",
+    "op": "DELETE /api/v1/scan/staff",
+    "change": "200.badges: field removed",
+    "note": ""
+  },
+  {
+    "key": "DELETE /api/v1/scan/staff 200.levels: field removed",
+    "class": "breaking",
+    "operationId": "scan.deleteScanStaff",
+    "op": "DELETE /api/v1/scan/staff",
+    "change": "200.levels: field removed",
+    "note": ""
+  },
+  {
     "key": "DELETE /api/v1/scan/staff 200.pausedBy: field added",
     "class": "additive",
     "operationId": "scan.deleteScanStaff",
@@ -335,6 +359,14 @@
     "op": "DELETE /api/v1/scan/staff",
     "change": "200.scanner.settings.sound: field added",
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
+    "key": "DELETE /api/v1/scan/staff 200.staff.assurance: field removed",
+    "class": "breaking",
+    "operationId": "scan.deleteScanStaff",
+    "op": "DELETE /api/v1/scan/staff",
+    "change": "200.staff.assurance: field removed",
+    "note": ""
   },
   {
     "key": "DELETE /api/v1/scan/staff 200.staff.pinResetRequired: field added",
@@ -391,6 +423,14 @@
     "op": "DELETE /api/v1/scan/staff",
     "change": "200.workspace.device.capabilities.hardware[].kind: enum value \"nfc-reader\" added",
     "note": "Devices report an external NFC reader as hardware kind nfc-reader."
+  },
+  {
+    "key": "DELETE /api/v1/scan/staff 200.workspace.device.capabilities.native.nfc.formats[]: enum value \"tag-write\" removed",
+    "class": "breaking",
+    "operationId": "scan.deleteScanStaff",
+    "op": "DELETE /api/v1/scan/staff",
+    "change": "200.workspace.device.capabilities.native.nfc.formats[]: enum value \"tag-write\" removed",
+    "note": ""
   },
   {
     "key": "DELETE /api/v1/scan/staff 200.workspace.device.capabilities.nfcReader: field added",
@@ -479,6 +519,14 @@
     "op": "DELETE /api/v1/scan/staff",
     "change": "200.workspace.device.effectiveSurface: enum value null added",
     "note": "The surface is null for a device that has only a deviceRole."
+  },
+  {
+    "key": "DELETE /api/v1/scan/staff 200.workspace.device.input: field removed",
+    "class": "breaking",
+    "operationId": "scan.deleteScanStaff",
+    "op": "DELETE /api/v1/scan/staff",
+    "change": "200.workspace.device.input: field removed",
+    "note": ""
   },
   {
     "key": "DELETE /api/v1/scan/staff 200.workspace.device.nfcReader: field added",
@@ -649,6 +697,14 @@
     "note": "Roles can include developer: set by the Polaris ID developer group, implied for platform admins."
   },
   {
+    "key": "DELETE /api/v1/users/{id}/emails/{email} 200.lastRoles[]: enum value \"personal\" removed",
+    "class": "breaking",
+    "operationId": "users.deleteUsersByIdEmailsByEmail",
+    "op": "DELETE /api/v1/users/{id}/emails/{email}",
+    "change": "200.lastRoles[]: enum value \"personal\" removed",
+    "note": ""
+  },
+  {
     "key": "DELETE /api/v1/users/{id}/emails/{email} 200.passes[].title: field removed",
     "class": "breaking",
     "operationId": "users.deleteUsersByIdEmailsByEmail",
@@ -673,12 +729,28 @@
     "note": "Roles can include developer: set by the Polaris ID developer group, implied for platform admins."
   },
   {
+    "key": "DELETE /api/v1/users/{id}/emails/{email} 200.sessions[].roles[]: enum value \"personal\" removed",
+    "class": "breaking",
+    "operationId": "users.deleteUsersByIdEmailsByEmail",
+    "op": "DELETE /api/v1/users/{id}/emails/{email}",
+    "change": "200.sessions[].roles[]: enum value \"personal\" removed",
+    "note": ""
+  },
+  {
     "key": "DELETE /api/v1/users/{id}/holds/{role} new operation",
     "class": "additive",
     "operationId": "polaris-operations.deleteUsersByIdHoldsByRole",
     "op": "DELETE /api/v1/users/{id}/holds/{role}",
     "change": "new operation",
     "note": "A user's Polaris ID access: roles, restore, remove an external role and offboarding."
+  },
+  {
+    "key": "DELETE /api/v1/users/{id}/holds/{role} param path:role: enum value \"personal\" removed",
+    "class": "breaking",
+    "operationId": "polaris-operations.deleteUsersByIdHoldsByRole",
+    "op": "DELETE /api/v1/users/{id}/holds/{role}",
+    "change": "param path:role: enum value \"personal\" removed",
+    "note": ""
   },
   {
     "key": "DELETE /api/v1/workbench/token new operation",
@@ -1383,6 +1455,14 @@
     "note": "A webhook connection with no verified delivery yet reports health awaiting instead of unknown."
   },
   {
+    "key": "GET /api/v1/connections 200.items[].voidHold: field removed",
+    "class": "breaking",
+    "operationId": "connections.getConnections",
+    "op": "GET /api/v1/connections",
+    "change": "200.items[].voidHold: field removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/connections 200.items[].warning: field added",
     "class": "additive",
     "operationId": "connections.getConnections",
@@ -1461,6 +1541,14 @@
     "op": "GET /api/v1/connections/{id}",
     "change": "200.runs[].recordsFailed: field added",
     "note": "Connection runs report passesCreated, passesVoided and recordsFailed; null on runs from before they were kept."
+  },
+  {
+    "key": "GET /api/v1/connections/{id} 200.voidHold: field removed",
+    "class": "breaking",
+    "operationId": "connections.getConnectionsById",
+    "op": "GET /api/v1/connections/{id}",
+    "change": "200.voidHold: field removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/connections/{id} 200.warning: field added",
@@ -3098,12 +3186,52 @@
     "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
+    "key": "GET /api/v1/events/{id}/deliveries 200.items[].type: enum value \"help_request.escalated\" removed",
+    "class": "breaking",
+    "operationId": "events.getEventsByIdDeliveries",
+    "op": "GET /api/v1/events/{id}/deliveries",
+    "change": "200.items[].type: enum value \"help_request.escalated\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/events/{id}/deliveries 200.items[].type: enum value \"help_request.expired\" removed",
+    "class": "breaking",
+    "operationId": "events.getEventsByIdDeliveries",
+    "op": "GET /api/v1/events/{id}/deliveries",
+    "change": "200.items[].type: enum value \"help_request.expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/events/{id}/deliveries 200.items[].type: enum value \"help_request.opened\" removed",
+    "class": "breaking",
+    "operationId": "events.getEventsByIdDeliveries",
+    "op": "GET /api/v1/events/{id}/deliveries",
+    "change": "200.items[].type: enum value \"help_request.opened\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/events/{id}/deliveries 200.items[].type: enum value \"help_request.resolved\" removed",
+    "class": "breaking",
+    "operationId": "events.getEventsByIdDeliveries",
+    "op": "GET /api/v1/events/{id}/deliveries",
+    "change": "200.items[].type: enum value \"help_request.resolved\" removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/events/{id}/deliveries 200.items[].type: enum value \"pass.replaced\" added",
     "class": "notable",
     "operationId": "events.getEventsByIdDeliveries",
     "op": "GET /api/v1/events/{id}/deliveries",
     "change": "200.items[].type: enum value \"pass.replaced\" added",
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
+  },
+  {
+    "key": "GET /api/v1/events/{id}/deliveries 200.items[].type: enum value \"scanner.status_changed\" removed",
+    "class": "breaking",
+    "operationId": "events.getEventsByIdDeliveries",
+    "op": "GET /api/v1/events/{id}/deliveries",
+    "change": "200.items[].type: enum value \"scanner.status_changed\" removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/events/{id}/deliveries new operation",
@@ -3328,6 +3456,14 @@
     "op": "GET /api/v1/nfc/keysets",
     "change": "query orgId: now optional",
     "note": "An org-bound key may omit orgId and acts in its own organization; a session still names one."
+  },
+  {
+    "key": "GET /api/v1/nfc/passes/{passId}/enrollments/{id} 200.errorCode: enum value \"TAG_MISMATCH\" removed",
+    "class": "breaking",
+    "operationId": "nfc-tags.getNfcPassesByPassIdEnrollmentsById",
+    "op": "GET /api/v1/nfc/passes/{passId}/enrollments/{id}",
+    "change": "200.errorCode: enum value \"TAG_MISMATCH\" removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/nfc/passes/{passId}/tags callable by nfc:read key",
@@ -4868,6 +5004,14 @@
     "note": "Platform invitations name who made them: a person, or a Platform key. A key's invitations end with the key."
   },
   {
+    "key": "GET /api/v1/platform/invitations 200.items[].personal: field removed",
+    "class": "breaking",
+    "operationId": "platform-invitations.getPlatformInvitations",
+    "op": "GET /api/v1/platform/invitations",
+    "change": "200.items[].personal: field removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/platform/invitations new operation",
     "class": "additive",
     "operationId": "platform-invitations.getPlatformInvitations",
@@ -5269,12 +5413,92 @@
     "note": "List an agreement's versions, newest first."
   },
   {
+    "key": "GET /api/v1/scan-help 200.items[].comingName: field removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanHelp",
+    "op": "GET /api/v1/scan-help",
+    "change": "200.items[].comingName: field removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scan-help 200.items[].decidedLevel: field removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanHelp",
+    "op": "GET /api/v1/scan-help",
+    "change": "200.items[].decidedLevel: field removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scan-help 200.items[].extendedAt: field removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanHelp",
+    "op": "GET /api/v1/scan-help",
+    "change": "200.items[].extendedAt: field removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scan-help 200.items[].needsLevel: field removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanHelp",
+    "op": "GET /api/v1/scan-help",
+    "change": "200.items[].needsLevel: field removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scan-help 200.items[].resolvedBy: enum value \"on_device\" removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanHelp",
+    "op": "GET /api/v1/scan-help",
+    "change": "200.items[].resolvedBy: enum value \"on_device\" removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/scan-help new operation",
     "class": "additive",
     "operationId": "scanners.getScanHelp",
     "op": "GET /api/v1/scan-help",
     "change": "new operation",
     "note": "List help and approval requests for the org, filterable by session, scanner and state."
+  },
+  {
+    "key": "GET /api/v1/scan-help/{id} 200.comingName: field removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanHelpById",
+    "op": "GET /api/v1/scan-help/{id}",
+    "change": "200.comingName: field removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scan-help/{id} 200.decidedLevel: field removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanHelpById",
+    "op": "GET /api/v1/scan-help/{id}",
+    "change": "200.decidedLevel: field removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scan-help/{id} 200.extendedAt: field removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanHelpById",
+    "op": "GET /api/v1/scan-help/{id}",
+    "change": "200.extendedAt: field removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scan-help/{id} 200.needsLevel: field removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanHelpById",
+    "op": "GET /api/v1/scan-help/{id}",
+    "change": "200.needsLevel: field removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scan-help/{id} 200.resolvedBy: enum value \"on_device\" removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanHelpById",
+    "op": "GET /api/v1/scan-help/{id}",
+    "change": "200.resolvedBy: enum value \"on_device\" removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/scan-help/{id} new operation",
@@ -5285,12 +5509,36 @@
     "note": "Read one help or approval request."
   },
   {
+    "key": "GET /api/v1/scan-hosts new operation",
+    "class": "additive",
+    "operationId": "scan-hosts.getScanHosts",
+    "op": "GET /api/v1/scan-hosts",
+    "change": "new operation",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/scan-setups 200.items[].deviceRole: enum value \"kiosk\" added",
     "class": "notable",
     "operationId": "scanners.getScanSetups",
     "op": "GET /api/v1/scan-setups",
     "change": "200.items[].deviceRole: enum value \"kiosk\" added",
     "note": "Scanning devices may now be kiosk, monitor, customer or scan by deviceRole."
+  },
+  {
+    "key": "GET /api/v1/scan-setups 200.items[].ownership: field removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanSetups",
+    "op": "GET /api/v1/scan-setups",
+    "change": "200.items[].ownership: field removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scan-setups 200.items[].personalStaffId: field removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanSetups",
+    "op": "GET /api/v1/scan-setups",
+    "change": "200.items[].personalStaffId: field removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/scan-setups 200.items[].settings.appearance: field added",
@@ -5341,6 +5589,22 @@
     "note": "Scanning devices may now be kiosk, monitor, customer or scan by deviceRole."
   },
   {
+    "key": "GET /api/v1/scan-setups/{id} 200.ownership: field removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanSetupsById",
+    "op": "GET /api/v1/scan-setups/{id}",
+    "change": "200.ownership: field removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scan-setups/{id} 200.personalStaffId: field removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanSetupsById",
+    "op": "GET /api/v1/scan-setups/{id}",
+    "change": "200.personalStaffId: field removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/scan-setups/{id} 200.settings.appearance: field added",
     "class": "additive",
     "operationId": "scanners.getScanSetupsById",
@@ -5381,6 +5645,22 @@
     "note": "Not additive: these names are now string or null. A key gets ids, not names. Typed clients must accept null."
   },
   {
+    "key": "GET /api/v1/scan-staff 200.items[].badgePinSet: field removed",
+    "class": "breaking",
+    "operationId": "scan-staff.getScanStaff",
+    "op": "GET /api/v1/scan-staff",
+    "change": "200.items[].badgePinSet: field removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scan-staff 200.items[].badges: field removed",
+    "class": "breaking",
+    "operationId": "scan-staff.getScanStaff",
+    "op": "GET /api/v1/scan-staff",
+    "change": "200.items[].badges: field removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/scan-staff 200.items[].pinLockedToday: field added",
     "class": "additive",
     "operationId": "scan-staff.getScanStaff",
@@ -5419,6 +5699,46 @@
     "op": "GET /api/v1/scan-staff",
     "change": "query orgId: now optional",
     "note": "An org-bound key may omit orgId and acts in its own organization; a session still names one."
+  },
+  {
+    "key": "GET /api/v1/scan/activity 200.items[].reason: enum value \"code_expired\" removed",
+    "class": "breaking",
+    "operationId": "scan.getScanActivity",
+    "op": "GET /api/v1/scan/activity",
+    "change": "200.items[].reason: enum value \"code_expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scan/activity 200.items[].reason: enum value \"code_used\" removed",
+    "class": "breaking",
+    "operationId": "scan.getScanActivity",
+    "op": "GET /api/v1/scan/activity",
+    "change": "200.items[].reason: enum value \"code_used\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scan/activity 200.items[].reason: enum value \"level_too_low\" removed",
+    "class": "breaking",
+    "operationId": "scan.getScanActivity",
+    "op": "GET /api/v1/scan/activity",
+    "change": "200.items[].reason: enum value \"level_too_low\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scan/activity 200.items[].reason: enum value \"rolling_failed\" removed",
+    "class": "breaking",
+    "operationId": "scan.getScanActivity",
+    "op": "GET /api/v1/scan/activity",
+    "change": "200.items[].reason: enum value \"rolling_failed\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scan/approvers operation removed",
+    "class": "breaking",
+    "operationId": "scan.getScanApprovers",
+    "op": "GET /api/v1/scan/approvers",
+    "change": "operation removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/scan/devices 200.items[].coverage: field added",
@@ -5485,6 +5805,46 @@
     "note": "The desk and customer surface roles are replaced by deviceRole."
   },
   {
+    "key": "GET /api/v1/scan/help 200.items[].comingName: field removed",
+    "class": "breaking",
+    "operationId": "scan.getScanHelp",
+    "op": "GET /api/v1/scan/help",
+    "change": "200.items[].comingName: field removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scan/help 200.items[].decidedLevel: field removed",
+    "class": "breaking",
+    "operationId": "scan.getScanHelp",
+    "op": "GET /api/v1/scan/help",
+    "change": "200.items[].decidedLevel: field removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scan/help 200.items[].extendedAt: field removed",
+    "class": "breaking",
+    "operationId": "scan.getScanHelp",
+    "op": "GET /api/v1/scan/help",
+    "change": "200.items[].extendedAt: field removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scan/help 200.items[].needsLevel: field removed",
+    "class": "breaking",
+    "operationId": "scan.getScanHelp",
+    "op": "GET /api/v1/scan/help",
+    "change": "200.items[].needsLevel: field removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scan/help 200.items[].resolvedBy: enum value \"on_device\" removed",
+    "class": "breaking",
+    "operationId": "scan.getScanHelp",
+    "op": "GET /api/v1/scan/help",
+    "change": "200.items[].resolvedBy: enum value \"on_device\" removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/scan/help new operation",
     "class": "additive",
     "operationId": "scan.getScanHelp",
@@ -5493,12 +5853,60 @@
     "note": "Scanner devices list open help requests."
   },
   {
+    "key": "GET /api/v1/scan/help/{id} 200.request.comingName: field removed",
+    "class": "breaking",
+    "operationId": "scan.getScanHelpById",
+    "op": "GET /api/v1/scan/help/{id}",
+    "change": "200.request.comingName: field removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scan/help/{id} 200.request.decidedLevel: field removed",
+    "class": "breaking",
+    "operationId": "scan.getScanHelpById",
+    "op": "GET /api/v1/scan/help/{id}",
+    "change": "200.request.decidedLevel: field removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scan/help/{id} 200.request.extendedAt: field removed",
+    "class": "breaking",
+    "operationId": "scan.getScanHelpById",
+    "op": "GET /api/v1/scan/help/{id}",
+    "change": "200.request.extendedAt: field removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scan/help/{id} 200.request.needsLevel: field removed",
+    "class": "breaking",
+    "operationId": "scan.getScanHelpById",
+    "op": "GET /api/v1/scan/help/{id}",
+    "change": "200.request.needsLevel: field removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scan/help/{id} 200.request.resolvedBy: enum value \"on_device\" removed",
+    "class": "breaking",
+    "operationId": "scan.getScanHelpById",
+    "op": "GET /api/v1/scan/help/{id}",
+    "change": "200.request.resolvedBy: enum value \"on_device\" removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/scan/help/{id} new operation",
     "class": "additive",
     "operationId": "scan.getScanHelpById",
     "op": "GET /api/v1/scan/help/{id}",
     "change": "new operation",
     "note": "Scanner devices read one help request."
+  },
+  {
+    "key": "GET /api/v1/scan/kiosk/hosts new operation",
+    "class": "additive",
+    "operationId": "scan.getScanKioskHosts",
+    "op": "GET /api/v1/scan/kiosk/hosts",
+    "change": "new operation",
+    "note": ""
   },
   {
     "key": "GET /api/v1/scan/live 200.rows[].customer.figure: field added",
@@ -5517,6 +5925,38 @@
     "note": "A customer body's screen can be review."
   },
   {
+    "key": "GET /api/v1/scan/live 200.rows[].reason: enum value \"code_expired\" removed",
+    "class": "breaking",
+    "operationId": "scan.getScanLive",
+    "op": "GET /api/v1/scan/live",
+    "change": "200.rows[].reason: enum value \"code_expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scan/live 200.rows[].reason: enum value \"code_used\" removed",
+    "class": "breaking",
+    "operationId": "scan.getScanLive",
+    "op": "GET /api/v1/scan/live",
+    "change": "200.rows[].reason: enum value \"code_used\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scan/live 200.rows[].reason: enum value \"level_too_low\" removed",
+    "class": "breaking",
+    "operationId": "scan.getScanLive",
+    "op": "GET /api/v1/scan/live",
+    "change": "200.rows[].reason: enum value \"level_too_low\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scan/live 200.rows[].reason: enum value \"rolling_failed\" removed",
+    "class": "breaking",
+    "operationId": "scan.getScanLive",
+    "op": "GET /api/v1/scan/live",
+    "change": "200.rows[].reason: enum value \"rolling_failed\" removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/scan/live 200.rows[].reason: field added",
     "class": "additive",
     "operationId": "scan.getScanLive",
@@ -5533,6 +5973,38 @@
     "note": "Rows no longer carry reason; read the refusal from the outcome."
   },
   {
+    "key": "GET /api/v1/scan/passes/{passId}/history 200.items[].reason: enum value \"code_expired\" removed",
+    "class": "breaking",
+    "operationId": "scan.getScanPassesByPassIdHistory",
+    "op": "GET /api/v1/scan/passes/{passId}/history",
+    "change": "200.items[].reason: enum value \"code_expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scan/passes/{passId}/history 200.items[].reason: enum value \"code_used\" removed",
+    "class": "breaking",
+    "operationId": "scan.getScanPassesByPassIdHistory",
+    "op": "GET /api/v1/scan/passes/{passId}/history",
+    "change": "200.items[].reason: enum value \"code_used\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scan/passes/{passId}/history 200.items[].reason: enum value \"level_too_low\" removed",
+    "class": "breaking",
+    "operationId": "scan.getScanPassesByPassIdHistory",
+    "op": "GET /api/v1/scan/passes/{passId}/history",
+    "change": "200.items[].reason: enum value \"level_too_low\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scan/passes/{passId}/history 200.items[].reason: enum value \"rolling_failed\" removed",
+    "class": "breaking",
+    "operationId": "scan.getScanPassesByPassIdHistory",
+    "op": "GET /api/v1/scan/passes/{passId}/history",
+    "change": "200.items[].reason: enum value \"rolling_failed\" removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/scan/push new operation",
     "class": "additive",
     "operationId": "scan.getScanPush",
@@ -5547,6 +6019,54 @@
     "op": "GET /api/v1/scan/roster",
     "change": "200.entries[].g: field added",
     "note": "Roster entries of one pass share an opaque g; a door admits them as one."
+  },
+  {
+    "key": "GET /api/v1/scan/scans 200.items[].reason: enum value \"code_expired\" removed",
+    "class": "breaking",
+    "operationId": "scan.getScanScans",
+    "op": "GET /api/v1/scan/scans",
+    "change": "200.items[].reason: enum value \"code_expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scan/scans 200.items[].reason: enum value \"code_used\" removed",
+    "class": "breaking",
+    "operationId": "scan.getScanScans",
+    "op": "GET /api/v1/scan/scans",
+    "change": "200.items[].reason: enum value \"code_used\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scan/scans 200.items[].reason: enum value \"level_too_low\" removed",
+    "class": "breaking",
+    "operationId": "scan.getScanScans",
+    "op": "GET /api/v1/scan/scans",
+    "change": "200.items[].reason: enum value \"level_too_low\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scan/scans 200.items[].reason: enum value \"rolling_failed\" removed",
+    "class": "breaking",
+    "operationId": "scan.getScanScans",
+    "op": "GET /api/v1/scan/scans",
+    "change": "200.items[].reason: enum value \"rolling_failed\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scan/session 200.badges: field removed",
+    "class": "breaking",
+    "operationId": "scan.getScanSession",
+    "op": "GET /api/v1/scan/session",
+    "change": "200.badges: field removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scan/session 200.levels: field removed",
+    "class": "breaking",
+    "operationId": "scan.getScanSession",
+    "op": "GET /api/v1/scan/session",
+    "change": "200.levels: field removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/scan/session 200.pausedBy: field added",
@@ -5595,6 +6115,14 @@
     "op": "GET /api/v1/scan/session",
     "change": "200.scanner.settings.sound: field added",
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
+    "key": "GET /api/v1/scan/session 200.staff.assurance: field removed",
+    "class": "breaking",
+    "operationId": "scan.getScanSession",
+    "op": "GET /api/v1/scan/session",
+    "change": "200.staff.assurance: field removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/scan/session 200.staff.pinResetRequired: field added",
@@ -5651,6 +6179,14 @@
     "op": "GET /api/v1/scan/session",
     "change": "200.workspace.device.capabilities.hardware[].kind: enum value \"nfc-reader\" added",
     "note": "Devices report an external NFC reader as hardware kind nfc-reader."
+  },
+  {
+    "key": "GET /api/v1/scan/session 200.workspace.device.capabilities.native.nfc.formats[]: enum value \"tag-write\" removed",
+    "class": "breaking",
+    "operationId": "scan.getScanSession",
+    "op": "GET /api/v1/scan/session",
+    "change": "200.workspace.device.capabilities.native.nfc.formats[]: enum value \"tag-write\" removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/scan/session 200.workspace.device.capabilities.nfcReader: field added",
@@ -5739,6 +6275,14 @@
     "op": "GET /api/v1/scan/session",
     "change": "200.workspace.device.effectiveSurface: enum value null added",
     "note": "The surface is null for a device that has only a deviceRole."
+  },
+  {
+    "key": "GET /api/v1/scan/session 200.workspace.device.input: field removed",
+    "class": "breaking",
+    "operationId": "scan.getScanSession",
+    "op": "GET /api/v1/scan/session",
+    "change": "200.workspace.device.input: field removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/scan/session 200.workspace.device.nfcReader: field added",
@@ -5909,6 +6453,22 @@
     "note": "Scanning devices may now be kiosk, monitor, customer or scan by deviceRole."
   },
   {
+    "key": "GET /api/v1/scanners 200.items[].ownership: field removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanners",
+    "op": "GET /api/v1/scanners",
+    "change": "200.items[].ownership: field removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scanners 200.items[].personalStaffId: field removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanners",
+    "op": "GET /api/v1/scanners",
+    "change": "200.items[].personalStaffId: field removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/scanners 200.items[].settings.appearance: field added",
     "class": "additive",
     "operationId": "scanners.getScanners",
@@ -5955,6 +6515,22 @@
     "op": "GET /api/v1/scanners/{id}",
     "change": "200.deviceRole: enum value \"kiosk\" added",
     "note": "Scanning devices may now be kiosk, monitor, customer or scan by deviceRole."
+  },
+  {
+    "key": "GET /api/v1/scanners/{id} 200.ownership: field removed",
+    "class": "breaking",
+    "operationId": "scanners.getScannersById",
+    "op": "GET /api/v1/scanners/{id}",
+    "change": "200.ownership: field removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scanners/{id} 200.personalStaffId: field removed",
+    "class": "breaking",
+    "operationId": "scanners.getScannersById",
+    "op": "GET /api/v1/scanners/{id}",
+    "change": "200.personalStaffId: field removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/scanners/{id} 200.settings.appearance: field added",
@@ -6045,6 +6621,38 @@
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
+    "key": "GET /api/v1/scanning-sessions/{id} 200.activity[].reason: enum value \"code_expired\" removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanningSessionsById",
+    "op": "GET /api/v1/scanning-sessions/{id}",
+    "change": "200.activity[].reason: enum value \"code_expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scanning-sessions/{id} 200.activity[].reason: enum value \"code_used\" removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanningSessionsById",
+    "op": "GET /api/v1/scanning-sessions/{id}",
+    "change": "200.activity[].reason: enum value \"code_used\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scanning-sessions/{id} 200.activity[].reason: enum value \"level_too_low\" removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanningSessionsById",
+    "op": "GET /api/v1/scanning-sessions/{id}",
+    "change": "200.activity[].reason: enum value \"level_too_low\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scanning-sessions/{id} 200.activity[].reason: enum value \"rolling_failed\" removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanningSessionsById",
+    "op": "GET /api/v1/scanning-sessions/{id}",
+    "change": "200.activity[].reason: enum value \"rolling_failed\" removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].alerts: field added",
     "class": "additive",
     "operationId": "scanners.getScanningSessionsById",
@@ -6083,6 +6691,14 @@
     "op": "GET /api/v1/scanning-sessions/{id}",
     "change": "200.devices[].capabilities.hardware[].kind: enum value \"nfc-reader\" added",
     "note": "Devices report an external NFC reader as hardware kind nfc-reader."
+  },
+  {
+    "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].capabilities.native.nfc.formats[]: enum value \"tag-write\" removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanningSessionsById",
+    "op": "GET /api/v1/scanning-sessions/{id}",
+    "change": "200.devices[].capabilities.native.nfc.formats[]: enum value \"tag-write\" removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].capabilities.nfcReader: field added",
@@ -6171,6 +6787,14 @@
     "op": "GET /api/v1/scanning-sessions/{id}",
     "change": "200.devices[].effectiveSurface: enum value null added",
     "note": "The surface is null for a device that has only a deviceRole."
+  },
+  {
+    "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].input: field removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanningSessionsById",
+    "op": "GET /api/v1/scanning-sessions/{id}",
+    "change": "200.devices[].input: field removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].nfcReader: field added",
@@ -6333,6 +6957,102 @@
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
+    "key": "GET /api/v1/scans 200|0.items[].reason: enum value \"code_expired\" removed",
+    "class": "breaking",
+    "operationId": "scans.getScans",
+    "op": "GET /api/v1/scans",
+    "change": "200|0.items[].reason: enum value \"code_expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scans 200|0.items[].reason: enum value \"code_used\" removed",
+    "class": "breaking",
+    "operationId": "scans.getScans",
+    "op": "GET /api/v1/scans",
+    "change": "200|0.items[].reason: enum value \"code_used\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scans 200|0.items[].reason: enum value \"level_too_low\" removed",
+    "class": "breaking",
+    "operationId": "scans.getScans",
+    "op": "GET /api/v1/scans",
+    "change": "200|0.items[].reason: enum value \"level_too_low\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scans 200|0.items[].reason: enum value \"rolling_failed\" removed",
+    "class": "breaking",
+    "operationId": "scans.getScans",
+    "op": "GET /api/v1/scans",
+    "change": "200|0.items[].reason: enum value \"rolling_failed\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scans 200|1.items[].reason: enum value \"code_expired\" removed",
+    "class": "breaking",
+    "operationId": "scans.getScans",
+    "op": "GET /api/v1/scans",
+    "change": "200|1.items[].reason: enum value \"code_expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scans 200|1.items[].reason: enum value \"code_used\" removed",
+    "class": "breaking",
+    "operationId": "scans.getScans",
+    "op": "GET /api/v1/scans",
+    "change": "200|1.items[].reason: enum value \"code_used\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scans 200|1.items[].reason: enum value \"level_too_low\" removed",
+    "class": "breaking",
+    "operationId": "scans.getScans",
+    "op": "GET /api/v1/scans",
+    "change": "200|1.items[].reason: enum value \"level_too_low\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scans 200|1.items[].reason: enum value \"rolling_failed\" removed",
+    "class": "breaking",
+    "operationId": "scans.getScans",
+    "op": "GET /api/v1/scans",
+    "change": "200|1.items[].reason: enum value \"rolling_failed\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scans param query:reason: enum value \"code_expired\" removed",
+    "class": "breaking",
+    "operationId": "scans.getScans",
+    "op": "GET /api/v1/scans",
+    "change": "param query:reason: enum value \"code_expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scans param query:reason: enum value \"code_used\" removed",
+    "class": "breaking",
+    "operationId": "scans.getScans",
+    "op": "GET /api/v1/scans",
+    "change": "param query:reason: enum value \"code_used\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scans param query:reason: enum value \"level_too_low\" removed",
+    "class": "breaking",
+    "operationId": "scans.getScans",
+    "op": "GET /api/v1/scans",
+    "change": "param query:reason: enum value \"level_too_low\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scans param query:reason: enum value \"rolling_failed\" removed",
+    "class": "breaking",
+    "operationId": "scans.getScans",
+    "op": "GET /api/v1/scans",
+    "change": "param query:reason: enum value \"rolling_failed\" removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/scans/{id} 200.late: field added",
     "class": "additive",
     "operationId": "scans.getScansById",
@@ -6347,6 +7067,70 @@
     "op": "GET /api/v1/scans/{id}",
     "change": "200.passState: field added",
     "note": "Scans report passState (voided, expired or suspended) when a tap-out was recorded for a pass in that state."
+  },
+  {
+    "key": "GET /api/v1/scans/{id} 200.reason: enum value \"code_expired\" removed",
+    "class": "breaking",
+    "operationId": "scans.getScansById",
+    "op": "GET /api/v1/scans/{id}",
+    "change": "200.reason: enum value \"code_expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scans/{id} 200.reason: enum value \"code_used\" removed",
+    "class": "breaking",
+    "operationId": "scans.getScansById",
+    "op": "GET /api/v1/scans/{id}",
+    "change": "200.reason: enum value \"code_used\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scans/{id} 200.reason: enum value \"level_too_low\" removed",
+    "class": "breaking",
+    "operationId": "scans.getScansById",
+    "op": "GET /api/v1/scans/{id}",
+    "change": "200.reason: enum value \"level_too_low\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scans/{id} 200.reason: enum value \"rolling_failed\" removed",
+    "class": "breaking",
+    "operationId": "scans.getScansById",
+    "op": "GET /api/v1/scans/{id}",
+    "change": "200.reason: enum value \"rolling_failed\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scans/export param query:reason: enum value \"code_expired\" removed",
+    "class": "breaking",
+    "operationId": "scans.getScansExport",
+    "op": "GET /api/v1/scans/export",
+    "change": "param query:reason: enum value \"code_expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scans/export param query:reason: enum value \"code_used\" removed",
+    "class": "breaking",
+    "operationId": "scans.getScansExport",
+    "op": "GET /api/v1/scans/export",
+    "change": "param query:reason: enum value \"code_used\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scans/export param query:reason: enum value \"level_too_low\" removed",
+    "class": "breaking",
+    "operationId": "scans.getScansExport",
+    "op": "GET /api/v1/scans/export",
+    "change": "param query:reason: enum value \"level_too_low\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scans/export param query:reason: enum value \"rolling_failed\" removed",
+    "class": "breaking",
+    "operationId": "scans.getScansExport",
+    "op": "GET /api/v1/scans/export",
+    "change": "param query:reason: enum value \"rolling_failed\" removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/session 200|0.authTime: field added",
@@ -6387,6 +7171,14 @@
     "op": "GET /api/v1/session",
     "change": "200|0.roles[]: enum value \"developer\" added",
     "note": "Roles can include developer: set by the Polaris ID developer group, implied for platform admins."
+  },
+  {
+    "key": "GET /api/v1/session 200|0.roles[]: enum value \"personal\" removed",
+    "class": "breaking",
+    "operationId": "session.getSession",
+    "op": "GET /api/v1/session",
+    "change": "200|0.roles[]: enum value \"personal\" removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/settings 200.items.org.timeZone: default changed",
@@ -6725,6 +7517,14 @@
     "note": "Roles can include developer: set by the Polaris ID developer group, implied for platform admins."
   },
   {
+    "key": "GET /api/v1/users 200.items[].lastRoles[]: enum value \"personal\" removed",
+    "class": "breaking",
+    "operationId": "users.getUsers",
+    "op": "GET /api/v1/users",
+    "change": "200.items[].lastRoles[]: enum value \"personal\" removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/users/{id} 200.lastRoles[]: enum value \"console\" added",
     "class": "notable",
     "operationId": "users.getUsersById",
@@ -6739,6 +7539,14 @@
     "op": "GET /api/v1/users/{id}",
     "change": "200.lastRoles[]: enum value \"developer\" added",
     "note": "Roles can include developer: set by the Polaris ID developer group, implied for platform admins."
+  },
+  {
+    "key": "GET /api/v1/users/{id} 200.lastRoles[]: enum value \"personal\" removed",
+    "class": "breaking",
+    "operationId": "users.getUsersById",
+    "op": "GET /api/v1/users/{id}",
+    "change": "200.lastRoles[]: enum value \"personal\" removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/users/{id} 200.passes[].title: field removed",
@@ -6763,6 +7571,22 @@
     "op": "GET /api/v1/users/{id}",
     "change": "200.sessions[].roles[]: enum value \"developer\" added",
     "note": "Roles can include developer: set by the Polaris ID developer group, implied for platform admins."
+  },
+  {
+    "key": "GET /api/v1/users/{id} 200.sessions[].roles[]: enum value \"personal\" removed",
+    "class": "breaking",
+    "operationId": "users.getUsersById",
+    "op": "GET /api/v1/users/{id}",
+    "change": "200.sessions[].roles[]: enum value \"personal\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/users/{id}/access 200.roles[].role: enum value \"personal\" removed",
+    "class": "breaking",
+    "operationId": "polaris-access.getUsersByIdAccess",
+    "op": "GET /api/v1/users/{id}/access",
+    "change": "200.roles[].role: enum value \"personal\" removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/users/{id}/access new operation",
@@ -6853,12 +7677,52 @@
     "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
+    "key": "GET /api/v1/webhook-endpoints 200.items[].eventTypes[]: enum value \"help_request.escalated\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpoints",
+    "op": "GET /api/v1/webhook-endpoints",
+    "change": "200.items[].eventTypes[]: enum value \"help_request.escalated\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints 200.items[].eventTypes[]: enum value \"help_request.expired\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpoints",
+    "op": "GET /api/v1/webhook-endpoints",
+    "change": "200.items[].eventTypes[]: enum value \"help_request.expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints 200.items[].eventTypes[]: enum value \"help_request.opened\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpoints",
+    "op": "GET /api/v1/webhook-endpoints",
+    "change": "200.items[].eventTypes[]: enum value \"help_request.opened\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints 200.items[].eventTypes[]: enum value \"help_request.resolved\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpoints",
+    "op": "GET /api/v1/webhook-endpoints",
+    "change": "200.items[].eventTypes[]: enum value \"help_request.resolved\" removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/webhook-endpoints 200.items[].eventTypes[]: enum value \"pass.replaced\" added",
     "class": "notable",
     "operationId": "webhooks.getWebhookEndpoints",
     "op": "GET /api/v1/webhook-endpoints",
     "change": "200.items[].eventTypes[]: enum value \"pass.replaced\" added",
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints 200.items[].eventTypes[]: enum value \"scanner.status_changed\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpoints",
+    "op": "GET /api/v1/webhook-endpoints",
+    "change": "200.items[].eventTypes[]: enum value \"scanner.status_changed\" removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/webhook-endpoints/{id} 200.apiVersion: enum value \"2026-12-02\" added",
@@ -6901,12 +7765,52 @@
     "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
+    "key": "GET /api/v1/webhook-endpoints/{id} 200.eventTypes[]: enum value \"help_request.escalated\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpointsById",
+    "op": "GET /api/v1/webhook-endpoints/{id}",
+    "change": "200.eventTypes[]: enum value \"help_request.escalated\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id} 200.eventTypes[]: enum value \"help_request.expired\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpointsById",
+    "op": "GET /api/v1/webhook-endpoints/{id}",
+    "change": "200.eventTypes[]: enum value \"help_request.expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id} 200.eventTypes[]: enum value \"help_request.opened\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpointsById",
+    "op": "GET /api/v1/webhook-endpoints/{id}",
+    "change": "200.eventTypes[]: enum value \"help_request.opened\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id} 200.eventTypes[]: enum value \"help_request.resolved\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpointsById",
+    "op": "GET /api/v1/webhook-endpoints/{id}",
+    "change": "200.eventTypes[]: enum value \"help_request.resolved\" removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/webhook-endpoints/{id} 200.eventTypes[]: enum value \"pass.replaced\" added",
     "class": "notable",
     "operationId": "webhooks.getWebhookEndpointsById",
     "op": "GET /api/v1/webhook-endpoints/{id}",
     "change": "200.eventTypes[]: enum value \"pass.replaced\" added",
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id} 200.eventTypes[]: enum value \"scanner.status_changed\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpointsById",
+    "op": "GET /api/v1/webhook-endpoints/{id}",
+    "change": "200.eventTypes[]: enum value \"scanner.status_changed\" removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/webhook-endpoints/{id}/captures 200.items[].type: enum value \"connection.conflict\" added",
@@ -6941,12 +7845,52 @@
     "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
+    "key": "GET /api/v1/webhook-endpoints/{id}/captures 200.items[].type: enum value \"help_request.escalated\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpointsByIdCaptures",
+    "op": "GET /api/v1/webhook-endpoints/{id}/captures",
+    "change": "200.items[].type: enum value \"help_request.escalated\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/captures 200.items[].type: enum value \"help_request.expired\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpointsByIdCaptures",
+    "op": "GET /api/v1/webhook-endpoints/{id}/captures",
+    "change": "200.items[].type: enum value \"help_request.expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/captures 200.items[].type: enum value \"help_request.opened\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpointsByIdCaptures",
+    "op": "GET /api/v1/webhook-endpoints/{id}/captures",
+    "change": "200.items[].type: enum value \"help_request.opened\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/captures 200.items[].type: enum value \"help_request.resolved\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpointsByIdCaptures",
+    "op": "GET /api/v1/webhook-endpoints/{id}/captures",
+    "change": "200.items[].type: enum value \"help_request.resolved\" removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/webhook-endpoints/{id}/captures 200.items[].type: enum value \"pass.replaced\" added",
     "class": "notable",
     "operationId": "webhooks.getWebhookEndpointsByIdCaptures",
     "op": "GET /api/v1/webhook-endpoints/{id}/captures",
     "change": "200.items[].type: enum value \"pass.replaced\" added",
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/captures 200.items[].type: enum value \"scanner.status_changed\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpointsByIdCaptures",
+    "op": "GET /api/v1/webhook-endpoints/{id}/captures",
+    "change": "200.items[].type: enum value \"scanner.status_changed\" removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/webhook-endpoints/{id}/captures optional parameter query:passId added",
@@ -6997,12 +7941,52 @@
     "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
+    "key": "GET /api/v1/webhook-endpoints/{id}/captures param query:type: enum value \"help_request.escalated\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpointsByIdCaptures",
+    "op": "GET /api/v1/webhook-endpoints/{id}/captures",
+    "change": "param query:type: enum value \"help_request.escalated\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/captures param query:type: enum value \"help_request.expired\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpointsByIdCaptures",
+    "op": "GET /api/v1/webhook-endpoints/{id}/captures",
+    "change": "param query:type: enum value \"help_request.expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/captures param query:type: enum value \"help_request.opened\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpointsByIdCaptures",
+    "op": "GET /api/v1/webhook-endpoints/{id}/captures",
+    "change": "param query:type: enum value \"help_request.opened\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/captures param query:type: enum value \"help_request.resolved\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpointsByIdCaptures",
+    "op": "GET /api/v1/webhook-endpoints/{id}/captures",
+    "change": "param query:type: enum value \"help_request.resolved\" removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/webhook-endpoints/{id}/captures param query:type: enum value \"pass.replaced\" added",
     "class": "additive",
     "operationId": "webhooks.getWebhookEndpointsByIdCaptures",
     "op": "GET /api/v1/webhook-endpoints/{id}/captures",
     "change": "param query:type: enum value \"pass.replaced\" added",
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/captures param query:type: enum value \"scanner.status_changed\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpointsByIdCaptures",
+    "op": "GET /api/v1/webhook-endpoints/{id}/captures",
+    "change": "param query:type: enum value \"scanner.status_changed\" removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/webhook-endpoints/{id}/captures/{captureId} 200.type: enum value \"connection.conflict\" added",
@@ -7037,12 +8021,52 @@
     "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
+    "key": "GET /api/v1/webhook-endpoints/{id}/captures/{captureId} 200.type: enum value \"help_request.escalated\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpointsByIdCapturesByCaptureId",
+    "op": "GET /api/v1/webhook-endpoints/{id}/captures/{captureId}",
+    "change": "200.type: enum value \"help_request.escalated\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/captures/{captureId} 200.type: enum value \"help_request.expired\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpointsByIdCapturesByCaptureId",
+    "op": "GET /api/v1/webhook-endpoints/{id}/captures/{captureId}",
+    "change": "200.type: enum value \"help_request.expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/captures/{captureId} 200.type: enum value \"help_request.opened\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpointsByIdCapturesByCaptureId",
+    "op": "GET /api/v1/webhook-endpoints/{id}/captures/{captureId}",
+    "change": "200.type: enum value \"help_request.opened\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/captures/{captureId} 200.type: enum value \"help_request.resolved\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpointsByIdCapturesByCaptureId",
+    "op": "GET /api/v1/webhook-endpoints/{id}/captures/{captureId}",
+    "change": "200.type: enum value \"help_request.resolved\" removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/webhook-endpoints/{id}/captures/{captureId} 200.type: enum value \"pass.replaced\" added",
     "class": "notable",
     "operationId": "webhooks.getWebhookEndpointsByIdCapturesByCaptureId",
     "op": "GET /api/v1/webhook-endpoints/{id}/captures/{captureId}",
     "change": "200.type: enum value \"pass.replaced\" added",
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/captures/{captureId} 200.type: enum value \"scanner.status_changed\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpointsByIdCapturesByCaptureId",
+    "op": "GET /api/v1/webhook-endpoints/{id}/captures/{captureId}",
+    "change": "200.type: enum value \"scanner.status_changed\" removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/webhook-endpoints/{id}/deliveries 200.items[].type: enum value \"connection.conflict\" added",
@@ -7077,12 +8101,52 @@
     "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
+    "key": "GET /api/v1/webhook-endpoints/{id}/deliveries 200.items[].type: enum value \"help_request.escalated\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpointsByIdDeliveries",
+    "op": "GET /api/v1/webhook-endpoints/{id}/deliveries",
+    "change": "200.items[].type: enum value \"help_request.escalated\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/deliveries 200.items[].type: enum value \"help_request.expired\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpointsByIdDeliveries",
+    "op": "GET /api/v1/webhook-endpoints/{id}/deliveries",
+    "change": "200.items[].type: enum value \"help_request.expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/deliveries 200.items[].type: enum value \"help_request.opened\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpointsByIdDeliveries",
+    "op": "GET /api/v1/webhook-endpoints/{id}/deliveries",
+    "change": "200.items[].type: enum value \"help_request.opened\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/deliveries 200.items[].type: enum value \"help_request.resolved\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpointsByIdDeliveries",
+    "op": "GET /api/v1/webhook-endpoints/{id}/deliveries",
+    "change": "200.items[].type: enum value \"help_request.resolved\" removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/webhook-endpoints/{id}/deliveries 200.items[].type: enum value \"pass.replaced\" added",
     "class": "notable",
     "operationId": "webhooks.getWebhookEndpointsByIdDeliveries",
     "op": "GET /api/v1/webhook-endpoints/{id}/deliveries",
     "change": "200.items[].type: enum value \"pass.replaced\" added",
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/deliveries 200.items[].type: enum value \"scanner.status_changed\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpointsByIdDeliveries",
+    "op": "GET /api/v1/webhook-endpoints/{id}/deliveries",
+    "change": "200.items[].type: enum value \"scanner.status_changed\" removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/webhook-endpoints/{id}/deliveries optional parameter query:passId added",
@@ -7133,12 +8197,52 @@
     "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
+    "key": "GET /api/v1/webhook-endpoints/{id}/deliveries param query:type: enum value \"help_request.escalated\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpointsByIdDeliveries",
+    "op": "GET /api/v1/webhook-endpoints/{id}/deliveries",
+    "change": "param query:type: enum value \"help_request.escalated\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/deliveries param query:type: enum value \"help_request.expired\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpointsByIdDeliveries",
+    "op": "GET /api/v1/webhook-endpoints/{id}/deliveries",
+    "change": "param query:type: enum value \"help_request.expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/deliveries param query:type: enum value \"help_request.opened\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpointsByIdDeliveries",
+    "op": "GET /api/v1/webhook-endpoints/{id}/deliveries",
+    "change": "param query:type: enum value \"help_request.opened\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/deliveries param query:type: enum value \"help_request.resolved\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpointsByIdDeliveries",
+    "op": "GET /api/v1/webhook-endpoints/{id}/deliveries",
+    "change": "param query:type: enum value \"help_request.resolved\" removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/webhook-endpoints/{id}/deliveries param query:type: enum value \"pass.replaced\" added",
     "class": "additive",
     "operationId": "webhooks.getWebhookEndpointsByIdDeliveries",
     "op": "GET /api/v1/webhook-endpoints/{id}/deliveries",
     "change": "param query:type: enum value \"pass.replaced\" added",
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/deliveries param query:type: enum value \"scanner.status_changed\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpointsByIdDeliveries",
+    "op": "GET /api/v1/webhook-endpoints/{id}/deliveries",
+    "change": "param query:type: enum value \"scanner.status_changed\" removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId} 200.payload|0.requestId: field added",
@@ -7517,12 +8621,52 @@
     "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
+    "key": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId} 200.type: enum value \"help_request.escalated\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpointsByIdDeliveriesByEventId",
+    "op": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId}",
+    "change": "200.type: enum value \"help_request.escalated\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId} 200.type: enum value \"help_request.expired\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpointsByIdDeliveriesByEventId",
+    "op": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId}",
+    "change": "200.type: enum value \"help_request.expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId} 200.type: enum value \"help_request.opened\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpointsByIdDeliveriesByEventId",
+    "op": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId}",
+    "change": "200.type: enum value \"help_request.opened\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId} 200.type: enum value \"help_request.resolved\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpointsByIdDeliveriesByEventId",
+    "op": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId}",
+    "change": "200.type: enum value \"help_request.resolved\" removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId} 200.type: enum value \"pass.replaced\" added",
     "class": "notable",
     "operationId": "webhooks.getWebhookEndpointsByIdDeliveriesByEventId",
     "op": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId}",
     "change": "200.type: enum value \"pass.replaced\" added",
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId} 200.type: enum value \"scanner.status_changed\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpointsByIdDeliveriesByEventId",
+    "op": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId}",
+    "change": "200.type: enum value \"scanner.status_changed\" removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/webhook-endpoints/{id}/tests 200.items[].type: enum value \"connection.conflict\" added",
@@ -7557,12 +8701,52 @@
     "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
+    "key": "GET /api/v1/webhook-endpoints/{id}/tests 200.items[].type: enum value \"help_request.escalated\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpointsByIdTests",
+    "op": "GET /api/v1/webhook-endpoints/{id}/tests",
+    "change": "200.items[].type: enum value \"help_request.escalated\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/tests 200.items[].type: enum value \"help_request.expired\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpointsByIdTests",
+    "op": "GET /api/v1/webhook-endpoints/{id}/tests",
+    "change": "200.items[].type: enum value \"help_request.expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/tests 200.items[].type: enum value \"help_request.opened\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpointsByIdTests",
+    "op": "GET /api/v1/webhook-endpoints/{id}/tests",
+    "change": "200.items[].type: enum value \"help_request.opened\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/tests 200.items[].type: enum value \"help_request.resolved\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpointsByIdTests",
+    "op": "GET /api/v1/webhook-endpoints/{id}/tests",
+    "change": "200.items[].type: enum value \"help_request.resolved\" removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/webhook-endpoints/{id}/tests 200.items[].type: enum value \"pass.replaced\" added",
     "class": "notable",
     "operationId": "webhooks.getWebhookEndpointsByIdTests",
     "op": "GET /api/v1/webhook-endpoints/{id}/tests",
     "change": "200.items[].type: enum value \"pass.replaced\" added",
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/tests 200.items[].type: enum value \"scanner.status_changed\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.getWebhookEndpointsByIdTests",
+    "op": "GET /api/v1/webhook-endpoints/{id}/tests",
+    "change": "200.items[].type: enum value \"scanner.status_changed\" removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/webhook-endpoints/{id}/tests new operation",
@@ -7619,6 +8803,22 @@
     "op": "GET /api/v1/workbench/summary",
     "change": "new operation",
     "note": "Navigation counts for one Test context: errors, failed deliveries, emails, expiring keys, quickstart and sandbox quotas. Browser only."
+  },
+  {
+    "key": "GET /auth/native/return operation removed",
+    "class": "breaking",
+    "operationId": "auth.getAuthNativeReturn",
+    "op": "GET /auth/native/return",
+    "change": "operation removed",
+    "note": ""
+  },
+  {
+    "key": "GET /auth/native/start operation removed",
+    "class": "breaking",
+    "operationId": "auth.getAuthNativeStart",
+    "op": "GET /auth/native/start",
+    "change": "operation removed",
+    "note": ""
   },
   {
     "key": "GET /b/{token}/{passId} new operation",
@@ -8076,12 +9276,36 @@
     "note": "Edit a draft version; a published version cannot change."
   },
   {
+    "key": "PATCH /api/v1/scan-hosts/{id} new operation",
+    "class": "additive",
+    "operationId": "scan-hosts.patchScanHostsById",
+    "op": "PATCH /api/v1/scan-hosts/{id}",
+    "change": "new operation",
+    "note": ""
+  },
+  {
     "key": "PATCH /api/v1/scan-setups/{id} 200.deviceRole: enum value \"kiosk\" added",
     "class": "notable",
     "operationId": "scanners.patchScanSetupsById",
     "op": "PATCH /api/v1/scan-setups/{id}",
     "change": "200.deviceRole: enum value \"kiosk\" added",
     "note": "Scanning devices may now be kiosk, monitor, customer or scan by deviceRole."
+  },
+  {
+    "key": "PATCH /api/v1/scan-setups/{id} 200.ownership: field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanSetupsById",
+    "op": "PATCH /api/v1/scan-setups/{id}",
+    "change": "200.ownership: field removed",
+    "note": ""
+  },
+  {
+    "key": "PATCH /api/v1/scan-setups/{id} 200.personalStaffId: field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanSetupsById",
+    "op": "PATCH /api/v1/scan-setups/{id}",
+    "change": "200.personalStaffId: field removed",
+    "note": ""
   },
   {
     "key": "PATCH /api/v1/scan-setups/{id} 200.settings.appearance: field added",
@@ -8156,6 +9380,22 @@
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
+    "key": "PATCH /api/v1/scan-staff/{id} 200.badgePinSet: field removed",
+    "class": "breaking",
+    "operationId": "scan-staff.patchScanStaffById",
+    "op": "PATCH /api/v1/scan-staff/{id}",
+    "change": "200.badgePinSet: field removed",
+    "note": ""
+  },
+  {
+    "key": "PATCH /api/v1/scan-staff/{id} 200.badges: field removed",
+    "class": "breaking",
+    "operationId": "scan-staff.patchScanStaffById",
+    "op": "PATCH /api/v1/scan-staff/{id}",
+    "change": "200.badges: field removed",
+    "note": ""
+  },
+  {
     "key": "PATCH /api/v1/scan-staff/{id} 200.pinLockedToday: field added",
     "class": "additive",
     "operationId": "scan-staff.patchScanStaffById",
@@ -8194,6 +9434,22 @@
     "op": "PATCH /api/v1/scanners/{id}",
     "change": "200.deviceRole: enum value \"kiosk\" added",
     "note": "Scanning devices may now be kiosk, monitor, customer or scan by deviceRole."
+  },
+  {
+    "key": "PATCH /api/v1/scanners/{id} 200.ownership: field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScannersById",
+    "op": "PATCH /api/v1/scanners/{id}",
+    "change": "200.ownership: field removed",
+    "note": ""
+  },
+  {
+    "key": "PATCH /api/v1/scanners/{id} 200.personalStaffId: field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScannersById",
+    "op": "PATCH /api/v1/scanners/{id}",
+    "change": "200.personalStaffId: field removed",
+    "note": ""
   },
   {
     "key": "PATCH /api/v1/scanners/{id} 200.settings.appearance: field added",
@@ -8276,6 +9532,38 @@
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
+    "key": "PATCH /api/v1/scanning-sessions/{id} 200.activity[].reason: enum value \"code_expired\" removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanningSessionsById",
+    "op": "PATCH /api/v1/scanning-sessions/{id}",
+    "change": "200.activity[].reason: enum value \"code_expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "PATCH /api/v1/scanning-sessions/{id} 200.activity[].reason: enum value \"code_used\" removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanningSessionsById",
+    "op": "PATCH /api/v1/scanning-sessions/{id}",
+    "change": "200.activity[].reason: enum value \"code_used\" removed",
+    "note": ""
+  },
+  {
+    "key": "PATCH /api/v1/scanning-sessions/{id} 200.activity[].reason: enum value \"level_too_low\" removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanningSessionsById",
+    "op": "PATCH /api/v1/scanning-sessions/{id}",
+    "change": "200.activity[].reason: enum value \"level_too_low\" removed",
+    "note": ""
+  },
+  {
+    "key": "PATCH /api/v1/scanning-sessions/{id} 200.activity[].reason: enum value \"rolling_failed\" removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanningSessionsById",
+    "op": "PATCH /api/v1/scanning-sessions/{id}",
+    "change": "200.activity[].reason: enum value \"rolling_failed\" removed",
+    "note": ""
+  },
+  {
     "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].alerts: field added",
     "class": "additive",
     "operationId": "scanners.patchScanningSessionsById",
@@ -8314,6 +9602,14 @@
     "op": "PATCH /api/v1/scanning-sessions/{id}",
     "change": "200.devices[].capabilities.hardware[].kind: enum value \"nfc-reader\" added",
     "note": "Devices report an external NFC reader as hardware kind nfc-reader."
+  },
+  {
+    "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].capabilities.native.nfc.formats[]: enum value \"tag-write\" removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanningSessionsById",
+    "op": "PATCH /api/v1/scanning-sessions/{id}",
+    "change": "200.devices[].capabilities.native.nfc.formats[]: enum value \"tag-write\" removed",
+    "note": ""
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].capabilities.nfcReader: field added",
@@ -8402,6 +9698,14 @@
     "op": "PATCH /api/v1/scanning-sessions/{id}",
     "change": "200.devices[].effectiveSurface: enum value null added",
     "note": "The surface is null for a device that has only a deviceRole."
+  },
+  {
+    "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].input: field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanningSessionsById",
+    "op": "PATCH /api/v1/scanning-sessions/{id}",
+    "change": "200.devices[].input: field removed",
+    "note": ""
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].nfcReader: field added",
@@ -8660,6 +9964,14 @@
     "note": "Devices report an external NFC reader as hardware kind nfc-reader."
   },
   {
+    "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.capabilities.native.nfc.formats[]: enum value \"tag-write\" removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+    "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+    "change": "200.capabilities.native.nfc.formats[]: enum value \"tag-write\" removed",
+    "note": ""
+  },
+  {
     "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.capabilities.nfcReader: field added",
     "class": "additive",
     "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
@@ -8746,6 +10058,14 @@
     "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
     "change": "200.effectiveSurface: enum value null added",
     "note": "The surface is null for a device that has only a deviceRole."
+  },
+  {
+    "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.input: field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+    "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+    "change": "200.input: field removed",
+    "note": ""
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.nfcReader: field added",
@@ -8884,6 +10204,14 @@
     "note": "Optional input for the SD0 approval contract."
   },
   {
+    "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} body.input: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+    "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+    "change": "body.input: input field removed",
+    "note": ""
+  },
+  {
     "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} body.overrides.appearance: optional input field added",
     "class": "additive",
     "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
@@ -8996,6 +10324,14 @@
     "note": "Roles can include developer: set by the Polaris ID developer group, implied for platform admins."
   },
   {
+    "key": "PATCH /api/v1/users/{id} 200.lastRoles[]: enum value \"personal\" removed",
+    "class": "breaking",
+    "operationId": "users.patchUsersById",
+    "op": "PATCH /api/v1/users/{id}",
+    "change": "200.lastRoles[]: enum value \"personal\" removed",
+    "note": ""
+  },
+  {
     "key": "PATCH /api/v1/users/{id}/claims new operation",
     "class": "additive",
     "operationId": "polaris-claims.patchUsersByIdClaims",
@@ -9044,12 +10380,52 @@
     "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
+    "key": "PATCH /api/v1/webhook-endpoints/{id} 200.eventTypes[]: enum value \"help_request.escalated\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.patchWebhookEndpointsById",
+    "op": "PATCH /api/v1/webhook-endpoints/{id}",
+    "change": "200.eventTypes[]: enum value \"help_request.escalated\" removed",
+    "note": ""
+  },
+  {
+    "key": "PATCH /api/v1/webhook-endpoints/{id} 200.eventTypes[]: enum value \"help_request.expired\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.patchWebhookEndpointsById",
+    "op": "PATCH /api/v1/webhook-endpoints/{id}",
+    "change": "200.eventTypes[]: enum value \"help_request.expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "PATCH /api/v1/webhook-endpoints/{id} 200.eventTypes[]: enum value \"help_request.opened\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.patchWebhookEndpointsById",
+    "op": "PATCH /api/v1/webhook-endpoints/{id}",
+    "change": "200.eventTypes[]: enum value \"help_request.opened\" removed",
+    "note": ""
+  },
+  {
+    "key": "PATCH /api/v1/webhook-endpoints/{id} 200.eventTypes[]: enum value \"help_request.resolved\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.patchWebhookEndpointsById",
+    "op": "PATCH /api/v1/webhook-endpoints/{id}",
+    "change": "200.eventTypes[]: enum value \"help_request.resolved\" removed",
+    "note": ""
+  },
+  {
     "key": "PATCH /api/v1/webhook-endpoints/{id} 200.eventTypes[]: enum value \"pass.replaced\" added",
     "class": "notable",
     "operationId": "webhooks.patchWebhookEndpointsById",
     "op": "PATCH /api/v1/webhook-endpoints/{id}",
     "change": "200.eventTypes[]: enum value \"pass.replaced\" added",
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
+  },
+  {
+    "key": "PATCH /api/v1/webhook-endpoints/{id} 200.eventTypes[]: enum value \"scanner.status_changed\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.patchWebhookEndpointsById",
+    "op": "PATCH /api/v1/webhook-endpoints/{id}",
+    "change": "200.eventTypes[]: enum value \"scanner.status_changed\" removed",
+    "note": ""
   },
   {
     "key": "PATCH /api/v1/webhook-endpoints/{id} body.apiVersion: enum value \"2026-12-02\" added",
@@ -9092,12 +10468,52 @@
     "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
+    "key": "PATCH /api/v1/webhook-endpoints/{id} body.eventTypes[]: enum value \"help_request.escalated\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.patchWebhookEndpointsById",
+    "op": "PATCH /api/v1/webhook-endpoints/{id}",
+    "change": "body.eventTypes[]: enum value \"help_request.escalated\" removed",
+    "note": ""
+  },
+  {
+    "key": "PATCH /api/v1/webhook-endpoints/{id} body.eventTypes[]: enum value \"help_request.expired\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.patchWebhookEndpointsById",
+    "op": "PATCH /api/v1/webhook-endpoints/{id}",
+    "change": "body.eventTypes[]: enum value \"help_request.expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "PATCH /api/v1/webhook-endpoints/{id} body.eventTypes[]: enum value \"help_request.opened\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.patchWebhookEndpointsById",
+    "op": "PATCH /api/v1/webhook-endpoints/{id}",
+    "change": "body.eventTypes[]: enum value \"help_request.opened\" removed",
+    "note": ""
+  },
+  {
+    "key": "PATCH /api/v1/webhook-endpoints/{id} body.eventTypes[]: enum value \"help_request.resolved\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.patchWebhookEndpointsById",
+    "op": "PATCH /api/v1/webhook-endpoints/{id}",
+    "change": "body.eventTypes[]: enum value \"help_request.resolved\" removed",
+    "note": ""
+  },
+  {
     "key": "PATCH /api/v1/webhook-endpoints/{id} body.eventTypes[]: enum value \"pass.replaced\" added",
     "class": "additive",
     "operationId": "webhooks.patchWebhookEndpointsById",
     "op": "PATCH /api/v1/webhook-endpoints/{id}",
     "change": "body.eventTypes[]: enum value \"pass.replaced\" added",
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
+  },
+  {
+    "key": "PATCH /api/v1/webhook-endpoints/{id} body.eventTypes[]: enum value \"scanner.status_changed\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.patchWebhookEndpointsById",
+    "op": "PATCH /api/v1/webhook-endpoints/{id}",
+    "change": "body.eventTypes[]: enum value \"scanner.status_changed\" removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/api-keys 201.origin: field added",
@@ -11215,6 +12631,14 @@
     "note": "A connection of a suspended or deleted organization now answers 403 ORG_INACTIVE, not 409."
   },
   {
+    "key": "POST /api/v1/connections/{id}/void-hold operation removed",
+    "class": "breaking",
+    "operationId": "connections.postConnectionsByIdVoidHold",
+    "op": "POST /api/v1/connections/{id}/void-hold",
+    "change": "operation removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/connections/{id}/webhook-secret 200.firstVerifiedArrivalAt: field added",
     "class": "additive",
     "operationId": "connections.postConnectionsByIdWebhookSecret",
@@ -11826,6 +13250,14 @@
     "note": "Callable with a live, org-bound nfc:keys key; generated keys are in this answer only (null on an Idempotency-Key replay)."
   },
   {
+    "key": "POST /api/v1/nfc/passes/{passId}/enrollments 200.errorCode: enum value \"TAG_MISMATCH\" removed",
+    "class": "breaking",
+    "operationId": "nfc-tags.postNfcPassesByPassIdEnrollments",
+    "op": "POST /api/v1/nfc/passes/{passId}/enrollments",
+    "change": "200.errorCode: enum value \"TAG_MISMATCH\" removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/nfc/passes/{passId}/tags/assign 403: code TAG_KEY_LIMITED added",
     "class": "additive",
     "operationId": "nfc-tags.postNfcPassesByPassIdTagsAssign",
@@ -12306,6 +13738,14 @@
     "note": "Idempotency-Key cannot start with broadcast-create:, bulk-send: or rollout-tell: (422 IDEMPOTENCY_KEY_RESERVED)."
   },
   {
+    "key": "POST /api/v1/passes/{id}/guest-code new operation",
+    "class": "additive",
+    "operationId": "passes.postPassesByIdGuestCode",
+    "op": "POST /api/v1/passes/{id}/guest-code",
+    "change": "new operation",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/passes/{id}/print/drawn 200.claimedAt: field added",
     "class": "additive",
     "operationId": "passes.postPassesByIdPrintDrawn",
@@ -12770,6 +14210,14 @@
     "note": "Polaris ID groups: list, create, rename, delete, and manage their org rules and manual members."
   },
   {
+    "key": "POST /api/v1/platform/idp/groups/ensure body.role: enum value \"personal\" removed",
+    "class": "breaking",
+    "operationId": "polaris-groups.postPlatformIdpGroupsEnsure",
+    "op": "POST /api/v1/platform/idp/groups/ensure",
+    "change": "body.role: enum value \"personal\" removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/platform/idp/groups/ensure new operation",
     "class": "additive",
     "operationId": "polaris-groups.postPlatformIdpGroupsEnsure",
@@ -12818,6 +14266,22 @@
     "note": "Platform invitations name who made them: a person, or a Platform key. A key's invitations end with the key."
   },
   {
+    "key": "POST /api/v1/platform/invitations 201.personal: field removed",
+    "class": "breaking",
+    "operationId": "platform-invitations.postPlatformInvitations",
+    "op": "POST /api/v1/platform/invitations",
+    "change": "201.personal: field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/platform/invitations body.personal: input field removed",
+    "class": "breaking",
+    "operationId": "platform-invitations.postPlatformInvitations",
+    "op": "POST /api/v1/platform/invitations",
+    "change": "body.personal: input field removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/platform/invitations new operation",
     "class": "additive",
     "operationId": "platform-invitations.postPlatformInvitations",
@@ -12832,6 +14296,14 @@
     "op": "POST /api/v1/platform/invitations/{id}/resend",
     "change": "201.createdBy: field added",
     "note": "Platform invitations name who made them: a person, or a Platform key. A key's invitations end with the key."
+  },
+  {
+    "key": "POST /api/v1/platform/invitations/{id}/resend 201.personal: field removed",
+    "class": "breaking",
+    "operationId": "platform-invitations.postPlatformInvitationsByIdResend",
+    "op": "POST /api/v1/platform/invitations/{id}/resend",
+    "change": "201.personal: field removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/platform/invitations/{id}/resend new operation",
@@ -12938,12 +14410,60 @@
     "note": "Publish a draft version, which makes it current and immutable."
   },
   {
+    "key": "POST /api/v1/scan-help/{id}/resolve 200.comingName: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanHelpByIdResolve",
+    "op": "POST /api/v1/scan-help/{id}/resolve",
+    "change": "200.comingName: field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan-help/{id}/resolve 200.decidedLevel: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanHelpByIdResolve",
+    "op": "POST /api/v1/scan-help/{id}/resolve",
+    "change": "200.decidedLevel: field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan-help/{id}/resolve 200.extendedAt: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanHelpByIdResolve",
+    "op": "POST /api/v1/scan-help/{id}/resolve",
+    "change": "200.extendedAt: field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan-help/{id}/resolve 200.needsLevel: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanHelpByIdResolve",
+    "op": "POST /api/v1/scan-help/{id}/resolve",
+    "change": "200.needsLevel: field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan-help/{id}/resolve 200.resolvedBy: enum value \"on_device\" removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanHelpByIdResolve",
+    "op": "POST /api/v1/scan-help/{id}/resolve",
+    "change": "200.resolvedBy: enum value \"on_device\" removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/scan-help/{id}/resolve new operation",
     "class": "additive",
     "operationId": "scanners.postScanHelpByIdResolve",
     "op": "POST /api/v1/scan-help/{id}/resolve",
     "change": "new operation",
     "note": "Close a help request as handled or withdrawn. A signed-in admin only; an API key is refused."
+  },
+  {
+    "key": "POST /api/v1/scan-hosts new operation",
+    "class": "additive",
+    "operationId": "scan-hosts.postScanHosts",
+    "op": "POST /api/v1/scan-hosts",
+    "change": "new operation",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scan-setups 200.staff.name, adminUser.name: now nullable",
@@ -12960,6 +14480,22 @@
     "op": "POST /api/v1/scan-setups",
     "change": "201.deviceRole: enum value \"kiosk\" added",
     "note": "Scanning devices may now be kiosk, monitor, customer or scan by deviceRole."
+  },
+  {
+    "key": "POST /api/v1/scan-setups 201.ownership: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanSetups",
+    "op": "POST /api/v1/scan-setups",
+    "change": "201.ownership: field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan-setups 201.personalStaffId: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanSetups",
+    "op": "POST /api/v1/scan-setups",
+    "change": "201.personalStaffId: field removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scan-setups 201.settings.appearance: field added",
@@ -13034,6 +14570,22 @@
     "note": "Null only on an Idempotency-Key replay: secrets are shown once. Typed clients must accept null."
   },
   {
+    "key": "POST /api/v1/scan-staff 201.staff.badgePinSet: field removed",
+    "class": "breaking",
+    "operationId": "scan-staff.postScanStaff",
+    "op": "POST /api/v1/scan-staff",
+    "change": "201.staff.badgePinSet: field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan-staff 201.staff.badges: field removed",
+    "class": "breaking",
+    "operationId": "scan-staff.postScanStaff",
+    "op": "POST /api/v1/scan-staff",
+    "change": "201.staff.badges: field removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/scan-staff 201.staff.pinLockedToday: field added",
     "class": "additive",
     "operationId": "scan-staff.postScanStaff",
@@ -13082,6 +14634,22 @@
     "note": "An org-bound key may omit orgId and acts in its own organization; a session still names one."
   },
   {
+    "key": "POST /api/v1/scan-staff/{id}/unlock-pin 200.badgePinSet: field removed",
+    "class": "breaking",
+    "operationId": "scan-staff.postScanStaffByIdUnlockPin",
+    "op": "POST /api/v1/scan-staff/{id}/unlock-pin",
+    "change": "200.badgePinSet: field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan-staff/{id}/unlock-pin 200.badges: field removed",
+    "class": "breaking",
+    "operationId": "scan-staff.postScanStaffByIdUnlockPin",
+    "op": "POST /api/v1/scan-staff/{id}/unlock-pin",
+    "change": "200.badges: field removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/scan-staff/{id}/unlock-pin new operation",
     "class": "additive",
     "operationId": "scan-staff.postScanStaffByIdUnlockPin",
@@ -13098,12 +14666,84 @@
     "note": "Admins ask everyone whose PIN predates PIN tags for a new PIN with POST /scan-staff/reset-untagged."
   },
   {
+    "key": "POST /api/v1/scan/actions 200.card.actions[].reason: enum value \"code_expired\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanActions",
+    "op": "POST /api/v1/scan/actions",
+    "change": "200.card.actions[].reason: enum value \"code_expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/actions 200.card.actions[].reason: enum value \"code_used\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanActions",
+    "op": "POST /api/v1/scan/actions",
+    "change": "200.card.actions[].reason: enum value \"code_used\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/actions 200.card.actions[].reason: enum value \"level_too_low\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanActions",
+    "op": "POST /api/v1/scan/actions",
+    "change": "200.card.actions[].reason: enum value \"level_too_low\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/actions 200.card.actions[].reason: enum value \"rolling_failed\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanActions",
+    "op": "POST /api/v1/scan/actions",
+    "change": "200.card.actions[].reason: enum value \"rolling_failed\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/actions 200.credential: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanActions",
+    "op": "POST /api/v1/scan/actions",
+    "change": "200.credential: field removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/scan/actions 200.exitAllowed: field added",
     "class": "additive",
     "operationId": "scan.postScanActions",
     "op": "POST /api/v1/scan/actions",
     "change": "200.exitAllowed: field added",
     "note": "Scan outcomes carry exitAllowed: true on a refused voided or ended pass that is inside, on a scanner that can tap out. Send direction out to check it out."
+  },
+  {
+    "key": "POST /api/v1/scan/actions 200.reason: enum value \"code_expired\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanActions",
+    "op": "POST /api/v1/scan/actions",
+    "change": "200.reason: enum value \"code_expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/actions 200.reason: enum value \"code_used\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanActions",
+    "op": "POST /api/v1/scan/actions",
+    "change": "200.reason: enum value \"code_used\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/actions 200.reason: enum value \"level_too_low\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanActions",
+    "op": "POST /api/v1/scan/actions",
+    "change": "200.reason: enum value \"level_too_low\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/actions 200.reason: enum value \"rolling_failed\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanActions",
+    "op": "POST /api/v1/scan/actions",
+    "change": "200.reason: enum value \"rolling_failed\" removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scan/actions 200.requestHash: field added",
@@ -13138,6 +14778,38 @@
     "note": "Approval is carried by the approval grant, not by staffId, pin or alone."
   },
   {
+    "key": "POST /api/v1/scan/actions body.input|2.tag.capacity: input field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanActions",
+    "op": "POST /api/v1/scan/actions",
+    "change": "body.input|2.tag.capacity: input field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/actions body.input|2.tag.chip: input field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanActions",
+    "op": "POST /api/v1/scan/actions",
+    "change": "body.input|2.tag.chip: input field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/actions body.input|2.tag.locked: input field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanActions",
+    "op": "POST /api/v1/scan/actions",
+    "change": "body.input|2.tag.locked: input field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/actions body.input|2.tag.ndefWritable: input field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanActions",
+    "op": "POST /api/v1/scan/actions",
+    "change": "body.input|2.tag.ndefWritable: input field removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/scan/actions body.input|2.tag.source: enum value \"keyboard\" added",
     "class": "additive",
     "operationId": "scan.postScanActions",
@@ -13154,12 +14826,108 @@
     "note": "A tag read from an external NFC reader is sent with source reader."
   },
   {
+    "key": "POST /api/v1/scan/actions body.input|2.tag.tech: enum value \"f\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanActions",
+    "op": "POST /api/v1/scan/actions",
+    "change": "body.input|2.tag.tech: enum value \"f\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/actions body.input|2.tag.tech: enum value \"v\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanActions",
+    "op": "POST /api/v1/scan/actions",
+    "change": "body.input|2.tag.tech: enum value \"v\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/actions body.input|2.tag.type: input field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanActions",
+    "op": "POST /api/v1/scan/actions",
+    "change": "body.input|2.tag.type: input field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/batch 200.items[].outcome.card.actions[].reason: enum value \"code_expired\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanBatch",
+    "op": "POST /api/v1/scan/batch",
+    "change": "200.items[].outcome.card.actions[].reason: enum value \"code_expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/batch 200.items[].outcome.card.actions[].reason: enum value \"code_used\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanBatch",
+    "op": "POST /api/v1/scan/batch",
+    "change": "200.items[].outcome.card.actions[].reason: enum value \"code_used\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/batch 200.items[].outcome.card.actions[].reason: enum value \"level_too_low\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanBatch",
+    "op": "POST /api/v1/scan/batch",
+    "change": "200.items[].outcome.card.actions[].reason: enum value \"level_too_low\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/batch 200.items[].outcome.card.actions[].reason: enum value \"rolling_failed\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanBatch",
+    "op": "POST /api/v1/scan/batch",
+    "change": "200.items[].outcome.card.actions[].reason: enum value \"rolling_failed\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/batch 200.items[].outcome.credential: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanBatch",
+    "op": "POST /api/v1/scan/batch",
+    "change": "200.items[].outcome.credential: field removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/scan/batch 200.items[].outcome.exitAllowed: field added",
     "class": "additive",
     "operationId": "scan.postScanBatch",
     "op": "POST /api/v1/scan/batch",
     "change": "200.items[].outcome.exitAllowed: field added",
     "note": "Scan outcomes carry exitAllowed: true on a refused voided or ended pass that is inside, on a scanner that can tap out. Send direction out to check it out."
+  },
+  {
+    "key": "POST /api/v1/scan/batch 200.items[].outcome.reason: enum value \"code_expired\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanBatch",
+    "op": "POST /api/v1/scan/batch",
+    "change": "200.items[].outcome.reason: enum value \"code_expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/batch 200.items[].outcome.reason: enum value \"code_used\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanBatch",
+    "op": "POST /api/v1/scan/batch",
+    "change": "200.items[].outcome.reason: enum value \"code_used\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/batch 200.items[].outcome.reason: enum value \"level_too_low\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanBatch",
+    "op": "POST /api/v1/scan/batch",
+    "change": "200.items[].outcome.reason: enum value \"level_too_low\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/batch 200.items[].outcome.reason: enum value \"rolling_failed\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanBatch",
+    "op": "POST /api/v1/scan/batch",
+    "change": "200.items[].outcome.reason: enum value \"rolling_failed\" removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scan/batch 200.items[].outcome.requestHash: field added",
@@ -13208,6 +14976,14 @@
     "op": "POST /api/v1/scan/device",
     "change": "200.device.capabilities.hardware[].kind: enum value \"nfc-reader\" added",
     "note": "Devices report an external NFC reader as hardware kind nfc-reader."
+  },
+  {
+    "key": "POST /api/v1/scan/device 200.device.capabilities.native.nfc.formats[]: enum value \"tag-write\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanDevice",
+    "op": "POST /api/v1/scan/device",
+    "change": "200.device.capabilities.native.nfc.formats[]: enum value \"tag-write\" removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scan/device 200.device.capabilities.nfcReader: field added",
@@ -13296,6 +15072,14 @@
     "op": "POST /api/v1/scan/device",
     "change": "200.device.effectiveSurface: enum value null added",
     "note": "The surface is null for a device that has only a deviceRole."
+  },
+  {
+    "key": "POST /api/v1/scan/device 200.device.input: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanDevice",
+    "op": "POST /api/v1/scan/device",
+    "change": "200.device.input: field removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scan/device 200.device.nfcReader: field added",
@@ -13474,6 +15258,14 @@
     "note": "Devices report an external NFC reader as hardware kind nfc-reader."
   },
   {
+    "key": "POST /api/v1/scan/device body.capabilities.native.nfc.formats[]: enum value \"tag-write\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanDevice",
+    "op": "POST /api/v1/scan/device",
+    "change": "body.capabilities.native.nfc.formats[]: enum value \"tag-write\" removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/scan/device body.capabilities.nfcReader: optional input field added",
     "class": "additive",
     "operationId": "scan.postScanDevice",
@@ -13538,12 +15330,148 @@
     "note": "A manager's scanner device can sign out another device in its session; the target sees who ended it."
   },
   {
+    "key": "POST /api/v1/scan/help 200.request.comingName: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanHelp",
+    "op": "POST /api/v1/scan/help",
+    "change": "200.request.comingName: field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/help 200.request.decidedLevel: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanHelp",
+    "op": "POST /api/v1/scan/help",
+    "change": "200.request.decidedLevel: field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/help 200.request.extendedAt: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanHelp",
+    "op": "POST /api/v1/scan/help",
+    "change": "200.request.extendedAt: field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/help 200.request.needsLevel: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanHelp",
+    "op": "POST /api/v1/scan/help",
+    "change": "200.request.needsLevel: field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/help 200.request.resolvedBy: enum value \"on_device\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanHelp",
+    "op": "POST /api/v1/scan/help",
+    "change": "200.request.resolvedBy: enum value \"on_device\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/help body.act.input|2.tag.capacity: input field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanHelp",
+    "op": "POST /api/v1/scan/help",
+    "change": "body.act.input|2.tag.capacity: input field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/help body.act.input|2.tag.chip: input field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanHelp",
+    "op": "POST /api/v1/scan/help",
+    "change": "body.act.input|2.tag.chip: input field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/help body.act.input|2.tag.locked: input field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanHelp",
+    "op": "POST /api/v1/scan/help",
+    "change": "body.act.input|2.tag.locked: input field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/help body.act.input|2.tag.ndefWritable: input field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanHelp",
+    "op": "POST /api/v1/scan/help",
+    "change": "body.act.input|2.tag.ndefWritable: input field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/help body.act.input|2.tag.tech: enum value \"f\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanHelp",
+    "op": "POST /api/v1/scan/help",
+    "change": "body.act.input|2.tag.tech: enum value \"f\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/help body.act.input|2.tag.tech: enum value \"v\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanHelp",
+    "op": "POST /api/v1/scan/help",
+    "change": "body.act.input|2.tag.tech: enum value \"v\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/help body.act.input|2.tag.type: input field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanHelp",
+    "op": "POST /api/v1/scan/help",
+    "change": "body.act.input|2.tag.type: input field removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/scan/help new operation",
     "class": "additive",
     "operationId": "scan.postScanHelp",
     "op": "POST /api/v1/scan/help",
     "change": "new operation",
     "note": "Scanner devices raise a help request."
+  },
+  {
+    "key": "POST /api/v1/scan/help/{id}/cancel 200.comingName: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanHelpByIdCancel",
+    "op": "POST /api/v1/scan/help/{id}/cancel",
+    "change": "200.comingName: field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/help/{id}/cancel 200.decidedLevel: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanHelpByIdCancel",
+    "op": "POST /api/v1/scan/help/{id}/cancel",
+    "change": "200.decidedLevel: field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/help/{id}/cancel 200.extendedAt: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanHelpByIdCancel",
+    "op": "POST /api/v1/scan/help/{id}/cancel",
+    "change": "200.extendedAt: field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/help/{id}/cancel 200.needsLevel: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanHelpByIdCancel",
+    "op": "POST /api/v1/scan/help/{id}/cancel",
+    "change": "200.needsLevel: field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/help/{id}/cancel 200.resolvedBy: enum value \"on_device\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanHelpByIdCancel",
+    "op": "POST /api/v1/scan/help/{id}/cancel",
+    "change": "200.resolvedBy: enum value \"on_device\" removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scan/help/{id}/cancel new operation",
@@ -13554,12 +15482,92 @@
     "note": "Scanner devices cancel their help request."
   },
   {
+    "key": "POST /api/v1/scan/help/{id}/claim 200.comingName: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanHelpByIdClaim",
+    "op": "POST /api/v1/scan/help/{id}/claim",
+    "change": "200.comingName: field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/help/{id}/claim 200.decidedLevel: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanHelpByIdClaim",
+    "op": "POST /api/v1/scan/help/{id}/claim",
+    "change": "200.decidedLevel: field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/help/{id}/claim 200.extendedAt: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanHelpByIdClaim",
+    "op": "POST /api/v1/scan/help/{id}/claim",
+    "change": "200.extendedAt: field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/help/{id}/claim 200.needsLevel: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanHelpByIdClaim",
+    "op": "POST /api/v1/scan/help/{id}/claim",
+    "change": "200.needsLevel: field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/help/{id}/claim 200.resolvedBy: enum value \"on_device\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanHelpByIdClaim",
+    "op": "POST /api/v1/scan/help/{id}/claim",
+    "change": "200.resolvedBy: enum value \"on_device\" removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/scan/help/{id}/claim new operation",
     "class": "additive",
     "operationId": "scan.postScanHelpByIdClaim",
     "op": "POST /api/v1/scan/help/{id}/claim",
     "change": "new operation",
     "note": "Scanner devices accept a help request."
+  },
+  {
+    "key": "POST /api/v1/scan/help/{id}/release 200.comingName: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanHelpByIdRelease",
+    "op": "POST /api/v1/scan/help/{id}/release",
+    "change": "200.comingName: field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/help/{id}/release 200.decidedLevel: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanHelpByIdRelease",
+    "op": "POST /api/v1/scan/help/{id}/release",
+    "change": "200.decidedLevel: field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/help/{id}/release 200.extendedAt: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanHelpByIdRelease",
+    "op": "POST /api/v1/scan/help/{id}/release",
+    "change": "200.extendedAt: field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/help/{id}/release 200.needsLevel: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanHelpByIdRelease",
+    "op": "POST /api/v1/scan/help/{id}/release",
+    "change": "200.needsLevel: field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/help/{id}/release 200.resolvedBy: enum value \"on_device\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanHelpByIdRelease",
+    "op": "POST /api/v1/scan/help/{id}/release",
+    "change": "200.resolvedBy: enum value \"on_device\" removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scan/help/{id}/release new operation",
@@ -13570,12 +15578,108 @@
     "note": "Scanner devices release an accepted help request."
   },
   {
+    "key": "POST /api/v1/scan/help/{id}/resolve 200.comingName: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanHelpByIdResolve",
+    "op": "POST /api/v1/scan/help/{id}/resolve",
+    "change": "200.comingName: field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/help/{id}/resolve 200.decidedLevel: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanHelpByIdResolve",
+    "op": "POST /api/v1/scan/help/{id}/resolve",
+    "change": "200.decidedLevel: field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/help/{id}/resolve 200.extendedAt: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanHelpByIdResolve",
+    "op": "POST /api/v1/scan/help/{id}/resolve",
+    "change": "200.extendedAt: field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/help/{id}/resolve 200.needsLevel: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanHelpByIdResolve",
+    "op": "POST /api/v1/scan/help/{id}/resolve",
+    "change": "200.needsLevel: field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/help/{id}/resolve 200.resolvedBy: enum value \"on_device\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanHelpByIdResolve",
+    "op": "POST /api/v1/scan/help/{id}/resolve",
+    "change": "200.resolvedBy: enum value \"on_device\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/help/{id}/resolve body.outcome: enum value \"come_here\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanHelpByIdResolve",
+    "op": "POST /api/v1/scan/help/{id}/resolve",
+    "change": "body.outcome: enum value \"come_here\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/help/{id}/resolve body.stepUp: input field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanHelpByIdResolve",
+    "op": "POST /api/v1/scan/help/{id}/resolve",
+    "change": "body.stepUp: input field removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/scan/help/{id}/resolve new operation",
     "class": "additive",
     "operationId": "scan.postScanHelpByIdResolve",
     "op": "POST /api/v1/scan/help/{id}/resolve",
     "change": "new operation",
     "note": "Scanner devices resolve a help request."
+  },
+  {
+    "key": "POST /api/v1/scan/mark-out 200.card.actions[].reason: enum value \"code_expired\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanMarkOut",
+    "op": "POST /api/v1/scan/mark-out",
+    "change": "200.card.actions[].reason: enum value \"code_expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/mark-out 200.card.actions[].reason: enum value \"code_used\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanMarkOut",
+    "op": "POST /api/v1/scan/mark-out",
+    "change": "200.card.actions[].reason: enum value \"code_used\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/mark-out 200.card.actions[].reason: enum value \"level_too_low\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanMarkOut",
+    "op": "POST /api/v1/scan/mark-out",
+    "change": "200.card.actions[].reason: enum value \"level_too_low\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/mark-out 200.card.actions[].reason: enum value \"rolling_failed\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanMarkOut",
+    "op": "POST /api/v1/scan/mark-out",
+    "change": "200.card.actions[].reason: enum value \"rolling_failed\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/mark-out 200.credential: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanMarkOut",
+    "op": "POST /api/v1/scan/mark-out",
+    "change": "200.credential: field removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scan/mark-out 200.exitAllowed: field added",
@@ -13586,12 +15690,84 @@
     "note": "Scan outcomes carry exitAllowed: true on a refused voided or ended pass that is inside, on a scanner that can tap out. Send direction out to check it out."
   },
   {
+    "key": "POST /api/v1/scan/mark-out 200.reason: enum value \"code_expired\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanMarkOut",
+    "op": "POST /api/v1/scan/mark-out",
+    "change": "200.reason: enum value \"code_expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/mark-out 200.reason: enum value \"code_used\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanMarkOut",
+    "op": "POST /api/v1/scan/mark-out",
+    "change": "200.reason: enum value \"code_used\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/mark-out 200.reason: enum value \"level_too_low\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanMarkOut",
+    "op": "POST /api/v1/scan/mark-out",
+    "change": "200.reason: enum value \"level_too_low\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/mark-out 200.reason: enum value \"rolling_failed\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanMarkOut",
+    "op": "POST /api/v1/scan/mark-out",
+    "change": "200.reason: enum value \"rolling_failed\" removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/scan/mark-out 200.requestHash: field added",
     "class": "additive",
     "operationId": "scan.postScanMarkOut",
     "op": "POST /api/v1/scan/mark-out",
     "change": "200.requestHash: field added",
     "note": "Added by the SD0 scan help and Staff device contract."
+  },
+  {
+    "key": "POST /api/v1/scan/overrides 200.card.actions[].reason: enum value \"code_expired\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanOverrides",
+    "op": "POST /api/v1/scan/overrides",
+    "change": "200.card.actions[].reason: enum value \"code_expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/overrides 200.card.actions[].reason: enum value \"code_used\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanOverrides",
+    "op": "POST /api/v1/scan/overrides",
+    "change": "200.card.actions[].reason: enum value \"code_used\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/overrides 200.card.actions[].reason: enum value \"level_too_low\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanOverrides",
+    "op": "POST /api/v1/scan/overrides",
+    "change": "200.card.actions[].reason: enum value \"level_too_low\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/overrides 200.card.actions[].reason: enum value \"rolling_failed\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanOverrides",
+    "op": "POST /api/v1/scan/overrides",
+    "change": "200.card.actions[].reason: enum value \"rolling_failed\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/overrides 200.credential: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanOverrides",
+    "op": "POST /api/v1/scan/overrides",
+    "change": "200.credential: field removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scan/overrides 200.exitAllowed: field added",
@@ -13602,12 +15778,60 @@
     "note": "Scan outcomes carry exitAllowed: true on a refused voided or ended pass that is inside, on a scanner that can tap out. Send direction out to check it out."
   },
   {
+    "key": "POST /api/v1/scan/overrides 200.reason: enum value \"code_expired\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanOverrides",
+    "op": "POST /api/v1/scan/overrides",
+    "change": "200.reason: enum value \"code_expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/overrides 200.reason: enum value \"code_used\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanOverrides",
+    "op": "POST /api/v1/scan/overrides",
+    "change": "200.reason: enum value \"code_used\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/overrides 200.reason: enum value \"level_too_low\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanOverrides",
+    "op": "POST /api/v1/scan/overrides",
+    "change": "200.reason: enum value \"level_too_low\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/overrides 200.reason: enum value \"rolling_failed\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanOverrides",
+    "op": "POST /api/v1/scan/overrides",
+    "change": "200.reason: enum value \"rolling_failed\" removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/scan/overrides 200.requestHash: field added",
     "class": "additive",
     "operationId": "scan.postScanOverrides",
     "op": "POST /api/v1/scan/overrides",
     "change": "200.requestHash: field added",
     "note": "Added by the SD0 scan help and Staff device contract."
+  },
+  {
+    "key": "POST /api/v1/scan/pair 200.badges: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanPair",
+    "op": "POST /api/v1/scan/pair",
+    "change": "200.badges: field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/pair 200.levels: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanPair",
+    "op": "POST /api/v1/scan/pair",
+    "change": "200.levels: field removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scan/pair 200.pausedBy: field added",
@@ -13656,6 +15880,14 @@
     "op": "POST /api/v1/scan/pair",
     "change": "200.scanner.settings.sound: field added",
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
+    "key": "POST /api/v1/scan/pair 200.staff.assurance: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanPair",
+    "op": "POST /api/v1/scan/pair",
+    "change": "200.staff.assurance: field removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scan/pair 200.staff.pinResetRequired: field added",
@@ -13712,6 +15944,14 @@
     "op": "POST /api/v1/scan/pair",
     "change": "200.workspace.device.capabilities.hardware[].kind: enum value \"nfc-reader\" added",
     "note": "Devices report an external NFC reader as hardware kind nfc-reader."
+  },
+  {
+    "key": "POST /api/v1/scan/pair 200.workspace.device.capabilities.native.nfc.formats[]: enum value \"tag-write\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanPair",
+    "op": "POST /api/v1/scan/pair",
+    "change": "200.workspace.device.capabilities.native.nfc.formats[]: enum value \"tag-write\" removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scan/pair 200.workspace.device.capabilities.nfcReader: field added",
@@ -13800,6 +16040,14 @@
     "op": "POST /api/v1/scan/pair",
     "change": "200.workspace.device.effectiveSurface: enum value null added",
     "note": "The surface is null for a device that has only a deviceRole."
+  },
+  {
+    "key": "POST /api/v1/scan/pair 200.workspace.device.input: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanPair",
+    "op": "POST /api/v1/scan/pair",
+    "change": "200.workspace.device.input: field removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scan/pair 200.workspace.device.nfcReader: field added",
@@ -13970,6 +16218,46 @@
     "note": "An image over the size limit is now 413 ASSET_SIZE, not 422. An empty body is 422 ASSET_NOT_PNG."
   },
   {
+    "key": "POST /api/v1/scan/resolve 200.card.actions[].reason: enum value \"code_expired\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanResolve",
+    "op": "POST /api/v1/scan/resolve",
+    "change": "200.card.actions[].reason: enum value \"code_expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/resolve 200.card.actions[].reason: enum value \"code_used\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanResolve",
+    "op": "POST /api/v1/scan/resolve",
+    "change": "200.card.actions[].reason: enum value \"code_used\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/resolve 200.card.actions[].reason: enum value \"level_too_low\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanResolve",
+    "op": "POST /api/v1/scan/resolve",
+    "change": "200.card.actions[].reason: enum value \"level_too_low\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/resolve 200.card.actions[].reason: enum value \"rolling_failed\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanResolve",
+    "op": "POST /api/v1/scan/resolve",
+    "change": "200.card.actions[].reason: enum value \"rolling_failed\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/resolve 200.credential: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanResolve",
+    "op": "POST /api/v1/scan/resolve",
+    "change": "200.credential: field removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/scan/resolve 200.exitAllowed: field added",
     "class": "additive",
     "operationId": "scan.postScanResolve",
@@ -13978,12 +16266,76 @@
     "note": "Scan outcomes carry exitAllowed: true on a refused voided or ended pass that is inside, on a scanner that can tap out. Send direction out to check it out."
   },
   {
+    "key": "POST /api/v1/scan/resolve 200.reason: enum value \"code_expired\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanResolve",
+    "op": "POST /api/v1/scan/resolve",
+    "change": "200.reason: enum value \"code_expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/resolve 200.reason: enum value \"code_used\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanResolve",
+    "op": "POST /api/v1/scan/resolve",
+    "change": "200.reason: enum value \"code_used\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/resolve 200.reason: enum value \"level_too_low\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanResolve",
+    "op": "POST /api/v1/scan/resolve",
+    "change": "200.reason: enum value \"level_too_low\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/resolve 200.reason: enum value \"rolling_failed\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanResolve",
+    "op": "POST /api/v1/scan/resolve",
+    "change": "200.reason: enum value \"rolling_failed\" removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/scan/resolve 200.requestHash: field added",
     "class": "additive",
     "operationId": "scan.postScanResolve",
     "op": "POST /api/v1/scan/resolve",
     "change": "200.requestHash: field added",
     "note": "Added by the SD0 scan help and Staff device contract."
+  },
+  {
+    "key": "POST /api/v1/scan/resolve body.input|2.tag.capacity: input field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanResolve",
+    "op": "POST /api/v1/scan/resolve",
+    "change": "body.input|2.tag.capacity: input field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/resolve body.input|2.tag.chip: input field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanResolve",
+    "op": "POST /api/v1/scan/resolve",
+    "change": "body.input|2.tag.chip: input field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/resolve body.input|2.tag.locked: input field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanResolve",
+    "op": "POST /api/v1/scan/resolve",
+    "change": "body.input|2.tag.locked: input field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/resolve body.input|2.tag.ndefWritable: input field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanResolve",
+    "op": "POST /api/v1/scan/resolve",
+    "change": "body.input|2.tag.ndefWritable: input field removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scan/resolve body.input|2.tag.source: enum value \"keyboard\" added",
@@ -14000,6 +16352,46 @@
     "op": "POST /api/v1/scan/resolve",
     "change": "body.input|2.tag.source: enum value \"reader\" added",
     "note": "A tag read from an external NFC reader is sent with source reader."
+  },
+  {
+    "key": "POST /api/v1/scan/resolve body.input|2.tag.tech: enum value \"f\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanResolve",
+    "op": "POST /api/v1/scan/resolve",
+    "change": "body.input|2.tag.tech: enum value \"f\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/resolve body.input|2.tag.tech: enum value \"v\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanResolve",
+    "op": "POST /api/v1/scan/resolve",
+    "change": "body.input|2.tag.tech: enum value \"v\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/resolve body.input|2.tag.type: input field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanResolve",
+    "op": "POST /api/v1/scan/resolve",
+    "change": "body.input|2.tag.type: input field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/role 200.badges: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanRole",
+    "op": "POST /api/v1/scan/role",
+    "change": "200.badges: field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/role 200.levels: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanRole",
+    "op": "POST /api/v1/scan/role",
+    "change": "200.levels: field removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scan/role 200.pausedBy: field added",
@@ -14048,6 +16440,14 @@
     "op": "POST /api/v1/scan/role",
     "change": "200.scanner.settings.sound: field added",
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
+    "key": "POST /api/v1/scan/role 200.staff.assurance: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanRole",
+    "op": "POST /api/v1/scan/role",
+    "change": "200.staff.assurance: field removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scan/role 200.staff.pinResetRequired: field added",
@@ -14104,6 +16504,14 @@
     "op": "POST /api/v1/scan/role",
     "change": "200.workspace.device.capabilities.hardware[].kind: enum value \"nfc-reader\" added",
     "note": "Devices report an external NFC reader as hardware kind nfc-reader."
+  },
+  {
+    "key": "POST /api/v1/scan/role 200.workspace.device.capabilities.native.nfc.formats[]: enum value \"tag-write\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanRole",
+    "op": "POST /api/v1/scan/role",
+    "change": "200.workspace.device.capabilities.native.nfc.formats[]: enum value \"tag-write\" removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scan/role 200.workspace.device.capabilities.nfcReader: field added",
@@ -14192,6 +16600,14 @@
     "op": "POST /api/v1/scan/role",
     "change": "200.workspace.device.effectiveSurface: enum value null added",
     "note": "The surface is null for a device that has only a deviceRole."
+  },
+  {
+    "key": "POST /api/v1/scan/role 200.workspace.device.input: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanRole",
+    "op": "POST /api/v1/scan/role",
+    "change": "200.workspace.device.input: field removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scan/role 200.workspace.device.nfcReader: field added",
@@ -14346,12 +16762,84 @@
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
+    "key": "POST /api/v1/scan/scans/{scanId}/undo 200.card.actions[].reason: enum value \"code_expired\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanScansByScanIdUndo",
+    "op": "POST /api/v1/scan/scans/{scanId}/undo",
+    "change": "200.card.actions[].reason: enum value \"code_expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/scans/{scanId}/undo 200.card.actions[].reason: enum value \"code_used\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanScansByScanIdUndo",
+    "op": "POST /api/v1/scan/scans/{scanId}/undo",
+    "change": "200.card.actions[].reason: enum value \"code_used\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/scans/{scanId}/undo 200.card.actions[].reason: enum value \"level_too_low\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanScansByScanIdUndo",
+    "op": "POST /api/v1/scan/scans/{scanId}/undo",
+    "change": "200.card.actions[].reason: enum value \"level_too_low\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/scans/{scanId}/undo 200.card.actions[].reason: enum value \"rolling_failed\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanScansByScanIdUndo",
+    "op": "POST /api/v1/scan/scans/{scanId}/undo",
+    "change": "200.card.actions[].reason: enum value \"rolling_failed\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/scans/{scanId}/undo 200.credential: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanScansByScanIdUndo",
+    "op": "POST /api/v1/scan/scans/{scanId}/undo",
+    "change": "200.credential: field removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/scan/scans/{scanId}/undo 200.exitAllowed: field added",
     "class": "additive",
     "operationId": "scan.postScanScansByScanIdUndo",
     "op": "POST /api/v1/scan/scans/{scanId}/undo",
     "change": "200.exitAllowed: field added",
     "note": "Scan outcomes carry exitAllowed: true on a refused voided or ended pass that is inside, on a scanner that can tap out. Send direction out to check it out."
+  },
+  {
+    "key": "POST /api/v1/scan/scans/{scanId}/undo 200.reason: enum value \"code_expired\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanScansByScanIdUndo",
+    "op": "POST /api/v1/scan/scans/{scanId}/undo",
+    "change": "200.reason: enum value \"code_expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/scans/{scanId}/undo 200.reason: enum value \"code_used\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanScansByScanIdUndo",
+    "op": "POST /api/v1/scan/scans/{scanId}/undo",
+    "change": "200.reason: enum value \"code_used\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/scans/{scanId}/undo 200.reason: enum value \"level_too_low\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanScansByScanIdUndo",
+    "op": "POST /api/v1/scan/scans/{scanId}/undo",
+    "change": "200.reason: enum value \"level_too_low\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/scans/{scanId}/undo 200.reason: enum value \"rolling_failed\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanScansByScanIdUndo",
+    "op": "POST /api/v1/scan/scans/{scanId}/undo",
+    "change": "200.reason: enum value \"rolling_failed\" removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scan/scans/{scanId}/undo 200.requestHash: field added",
@@ -14402,6 +16890,38 @@
     "note": "Tap the lent tag instead of naming the pass (passId or read). tag defaults to none (pass) or returned (read). Not lent: 409 TAG_NOT_LENT."
   },
   {
+    "key": "POST /api/v1/scan/sign-out body.read.capacity: input field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanSignOut",
+    "op": "POST /api/v1/scan/sign-out",
+    "change": "body.read.capacity: input field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/sign-out body.read.chip: input field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanSignOut",
+    "op": "POST /api/v1/scan/sign-out",
+    "change": "body.read.chip: input field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/sign-out body.read.locked: input field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanSignOut",
+    "op": "POST /api/v1/scan/sign-out",
+    "change": "body.read.locked: input field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/sign-out body.read.ndefWritable: input field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanSignOut",
+    "op": "POST /api/v1/scan/sign-out",
+    "change": "body.read.ndefWritable: input field removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/scan/sign-out body.read.source: enum value \"keyboard\" added",
     "class": "additive",
     "operationId": "scan.postScanSignOut",
@@ -14418,12 +16938,52 @@
     "note": "A tag read from an external NFC reader is sent with source reader."
   },
   {
+    "key": "POST /api/v1/scan/sign-out body.read.tech: enum value \"f\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanSignOut",
+    "op": "POST /api/v1/scan/sign-out",
+    "change": "body.read.tech: enum value \"f\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/sign-out body.read.tech: enum value \"v\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanSignOut",
+    "op": "POST /api/v1/scan/sign-out",
+    "change": "body.read.tech: enum value \"v\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/sign-out body.read.type: input field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanSignOut",
+    "op": "POST /api/v1/scan/sign-out",
+    "change": "body.read.type: input field removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/scan/sign-out keys: accepted at a Desk terminal",
     "class": "additive",
     "operationId": "scan.postScanSignOut",
     "op": "POST /api/v1/scan/sign-out",
     "change": "keys: accepted at a Desk terminal",
     "note": "A scans:write key naming a Desk terminal in x-passbook-device may sign a person out, as for /scan/actions."
+  },
+  {
+    "key": "POST /api/v1/scan/staff 200.badges: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaff",
+    "op": "POST /api/v1/scan/staff",
+    "change": "200.badges: field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/staff 200.levels: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaff",
+    "op": "POST /api/v1/scan/staff",
+    "change": "200.levels: field removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scan/staff 200.pausedBy: field added",
@@ -14472,6 +17032,14 @@
     "op": "POST /api/v1/scan/staff",
     "change": "200.scanner.settings.sound: field added",
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
+    "key": "POST /api/v1/scan/staff 200.staff.assurance: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaff",
+    "op": "POST /api/v1/scan/staff",
+    "change": "200.staff.assurance: field removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scan/staff 200.staff.pinResetRequired: field added",
@@ -14528,6 +17096,14 @@
     "op": "POST /api/v1/scan/staff",
     "change": "200.workspace.device.capabilities.hardware[].kind: enum value \"nfc-reader\" added",
     "note": "Devices report an external NFC reader as hardware kind nfc-reader."
+  },
+  {
+    "key": "POST /api/v1/scan/staff 200.workspace.device.capabilities.native.nfc.formats[]: enum value \"tag-write\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaff",
+    "op": "POST /api/v1/scan/staff",
+    "change": "200.workspace.device.capabilities.native.nfc.formats[]: enum value \"tag-write\" removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scan/staff 200.workspace.device.capabilities.nfcReader: field added",
@@ -14616,6 +17192,14 @@
     "op": "POST /api/v1/scan/staff",
     "change": "200.workspace.device.effectiveSurface: enum value null added",
     "note": "The surface is null for a device that has only a deviceRole."
+  },
+  {
+    "key": "POST /api/v1/scan/staff 200.workspace.device.input: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaff",
+    "op": "POST /api/v1/scan/staff",
+    "change": "200.workspace.device.input: field removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scan/staff 200.workspace.device.nfcReader: field added",
@@ -14778,6 +17362,22 @@
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
+    "key": "POST /api/v1/scan/staff/extend 200.badges: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaffExtend",
+    "op": "POST /api/v1/scan/staff/extend",
+    "change": "200.badges: field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/staff/extend 200.levels: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaffExtend",
+    "op": "POST /api/v1/scan/staff/extend",
+    "change": "200.levels: field removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/scan/staff/extend 200.pausedBy: field added",
     "class": "additive",
     "operationId": "scan.postScanStaffExtend",
@@ -14794,6 +17394,14 @@
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
+    "key": "POST /api/v1/scan/staff/extend 200.staff.assurance: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaffExtend",
+    "op": "POST /api/v1/scan/staff/extend",
+    "change": "200.staff.assurance: field removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/scan/staff/extend 200.staffEnded: field added",
     "class": "additive",
     "operationId": "scan.postScanStaffExtend",
@@ -14808,6 +17416,22 @@
     "op": "POST /api/v1/scan/staff/extend",
     "change": "200.workspace.device.allowedSurfaces: field added",
     "note": "Devices report allowedSurfaces, the surfaces the device may run."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/extend 200.workspace.device.capabilities.native.nfc.formats[]: enum value \"tag-write\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaffExtend",
+    "op": "POST /api/v1/scan/staff/extend",
+    "change": "200.workspace.device.capabilities.native.nfc.formats[]: enum value \"tag-write\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/staff/extend 200.workspace.device.input: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaffExtend",
+    "op": "POST /api/v1/scan/staff/extend",
+    "change": "200.workspace.device.input: field removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scan/staff/extend 200.workspace.device.settings.sound: field added",
@@ -14840,6 +17464,22 @@
     "op": "POST /api/v1/scan/staff/extend",
     "change": "new operation",
     "note": "Scanner devices extend a staff sign-in."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/pin 200.session.badges: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaffPin",
+    "op": "POST /api/v1/scan/staff/pin",
+    "change": "200.session.badges: field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/staff/pin 200.session.levels: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaffPin",
+    "op": "POST /api/v1/scan/staff/pin",
+    "change": "200.session.levels: field removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scan/staff/pin 200.session.pausedBy: field added",
@@ -14890,6 +17530,14 @@
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
+    "key": "POST /api/v1/scan/staff/pin 200.session.staff.assurance: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaffPin",
+    "op": "POST /api/v1/scan/staff/pin",
+    "change": "200.session.staff.assurance: field removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/scan/staff/pin 200.session.staffEnded: field added",
     "class": "additive",
     "operationId": "scan.postScanStaffPin",
@@ -14928,6 +17576,14 @@
     "op": "POST /api/v1/scan/staff/pin",
     "change": "200.session.workspace.device.capabilities.hardware[].kind: enum value \"nfc-reader\" added",
     "note": "Devices report an external NFC reader as hardware kind nfc-reader."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.capabilities.native.nfc.formats[]: enum value \"tag-write\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaffPin",
+    "op": "POST /api/v1/scan/staff/pin",
+    "change": "200.session.workspace.device.capabilities.native.nfc.formats[]: enum value \"tag-write\" removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.capabilities.nfcReader: field added",
@@ -15016,6 +17672,14 @@
     "op": "POST /api/v1/scan/staff/pin",
     "change": "200.session.workspace.device.effectiveSurface: enum value null added",
     "note": "The surface is null for a device that has only a deviceRole."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.input: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaffPin",
+    "op": "POST /api/v1/scan/staff/pin",
+    "change": "200.session.workspace.device.input: field removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.nfcReader: field added",
@@ -15178,6 +17842,38 @@
     "note": "A flagged staff member gets a new random PIN, returned once with the session, from POST /scan/staff/pin. They never choose it."
   },
   {
+    "key": "POST /api/v1/scan/tag-enrollments/{id}/complete body.tag.capacity: input field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanTagEnrollmentsByIdComplete",
+    "op": "POST /api/v1/scan/tag-enrollments/{id}/complete",
+    "change": "body.tag.capacity: input field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/tag-enrollments/{id}/complete body.tag.chip: input field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanTagEnrollmentsByIdComplete",
+    "op": "POST /api/v1/scan/tag-enrollments/{id}/complete",
+    "change": "body.tag.chip: input field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/tag-enrollments/{id}/complete body.tag.locked: input field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanTagEnrollmentsByIdComplete",
+    "op": "POST /api/v1/scan/tag-enrollments/{id}/complete",
+    "change": "body.tag.locked: input field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/tag-enrollments/{id}/complete body.tag.ndefWritable: input field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanTagEnrollmentsByIdComplete",
+    "op": "POST /api/v1/scan/tag-enrollments/{id}/complete",
+    "change": "body.tag.ndefWritable: input field removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/scan/tag-enrollments/{id}/complete body.tag.source: enum value \"keyboard\" added",
     "class": "additive",
     "operationId": "scan.postScanTagEnrollmentsByIdComplete",
@@ -15192,6 +17888,30 @@
     "op": "POST /api/v1/scan/tag-enrollments/{id}/complete",
     "change": "body.tag.source: enum value \"reader\" added",
     "note": "A tag read from an external NFC reader is sent with source reader."
+  },
+  {
+    "key": "POST /api/v1/scan/tag-enrollments/{id}/complete body.tag.tech: enum value \"f\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanTagEnrollmentsByIdComplete",
+    "op": "POST /api/v1/scan/tag-enrollments/{id}/complete",
+    "change": "body.tag.tech: enum value \"f\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/tag-enrollments/{id}/complete body.tag.tech: enum value \"v\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanTagEnrollmentsByIdComplete",
+    "op": "POST /api/v1/scan/tag-enrollments/{id}/complete",
+    "change": "body.tag.tech: enum value \"v\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/tag-enrollments/{id}/complete body.tag.type: input field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanTagEnrollmentsByIdComplete",
+    "op": "POST /api/v1/scan/tag-enrollments/{id}/complete",
+    "change": "body.tag.type: input field removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scan/tags/bind 200.opensDefault: field added",
@@ -15210,6 +17930,38 @@
     "note": "Pinned to 2026-11-22, a reused key answers 422, not 409; the SDKs raise ValidationError, not ConflictError."
   },
   {
+    "key": "POST /api/v1/scan/tags/bind body.tag.capacity: input field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanTagsBind",
+    "op": "POST /api/v1/scan/tags/bind",
+    "change": "body.tag.capacity: input field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/tags/bind body.tag.chip: input field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanTagsBind",
+    "op": "POST /api/v1/scan/tags/bind",
+    "change": "body.tag.chip: input field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/tags/bind body.tag.locked: input field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanTagsBind",
+    "op": "POST /api/v1/scan/tags/bind",
+    "change": "body.tag.locked: input field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/tags/bind body.tag.ndefWritable: input field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanTagsBind",
+    "op": "POST /api/v1/scan/tags/bind",
+    "change": "body.tag.ndefWritable: input field removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/scan/tags/bind body.tag.source: enum value \"keyboard\" added",
     "class": "additive",
     "operationId": "scan.postScanTagsBind",
@@ -15226,12 +17978,68 @@
     "note": "A tag read from an external NFC reader is sent with source reader."
   },
   {
+    "key": "POST /api/v1/scan/tags/bind body.tag.tech: enum value \"f\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanTagsBind",
+    "op": "POST /api/v1/scan/tags/bind",
+    "change": "body.tag.tech: enum value \"f\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/tags/bind body.tag.tech: enum value \"v\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanTagsBind",
+    "op": "POST /api/v1/scan/tags/bind",
+    "change": "body.tag.tech: enum value \"v\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/tags/bind body.tag.type: input field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanTagsBind",
+    "op": "POST /api/v1/scan/tags/bind",
+    "change": "body.tag.type: input field removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/scan/tags/bindings/{bindingId}/undo TAG_HOLDER_CHANGED: new code",
     "class": "notable",
     "operationId": "scan.postScanTagsBindingsByBindingIdUndo",
     "op": "POST /api/v1/scan/tags/bindings/{bindingId}/undo",
     "change": "TAG_HOLDER_CHANGED: new code",
     "note": "An undo after the tag changed holder now answers 409 TAG_HOLDER_CHANGED, not TAG_NOT_FOUND."
+  },
+  {
+    "key": "POST /api/v1/scan/tags/inspect body.tag.capacity: input field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanTagsInspect",
+    "op": "POST /api/v1/scan/tags/inspect",
+    "change": "body.tag.capacity: input field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/tags/inspect body.tag.chip: input field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanTagsInspect",
+    "op": "POST /api/v1/scan/tags/inspect",
+    "change": "body.tag.chip: input field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/tags/inspect body.tag.locked: input field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanTagsInspect",
+    "op": "POST /api/v1/scan/tags/inspect",
+    "change": "body.tag.locked: input field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/tags/inspect body.tag.ndefWritable: input field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanTagsInspect",
+    "op": "POST /api/v1/scan/tags/inspect",
+    "change": "body.tag.ndefWritable: input field removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scan/tags/inspect body.tag.source: enum value \"keyboard\" added",
@@ -15250,6 +18058,30 @@
     "note": "A tag read from an external NFC reader is sent with source reader."
   },
   {
+    "key": "POST /api/v1/scan/tags/inspect body.tag.tech: enum value \"f\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanTagsInspect",
+    "op": "POST /api/v1/scan/tags/inspect",
+    "change": "body.tag.tech: enum value \"f\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/tags/inspect body.tag.tech: enum value \"v\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanTagsInspect",
+    "op": "POST /api/v1/scan/tags/inspect",
+    "change": "body.tag.tech: enum value \"v\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/tags/inspect body.tag.type: input field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanTagsInspect",
+    "op": "POST /api/v1/scan/tags/inspect",
+    "change": "body.tag.type: input field removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/scanners 200.staff.name: now nullable",
     "class": "notable",
     "operationId": "scanners.postScanners",
@@ -15264,6 +18096,22 @@
     "op": "POST /api/v1/scanners",
     "change": "201.deviceRole: enum value \"kiosk\" added",
     "note": "Scanning devices may now be kiosk, monitor, customer or scan by deviceRole."
+  },
+  {
+    "key": "POST /api/v1/scanners 201.ownership: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanners",
+    "op": "POST /api/v1/scanners",
+    "change": "201.ownership: field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scanners 201.personalStaffId: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanners",
+    "op": "POST /api/v1/scanners",
+    "change": "201.personalStaffId: field removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scanners 201.settings.appearance: field added",
@@ -15354,6 +18202,22 @@
     "note": "Scanning devices may now be kiosk, monitor, customer or scan by deviceRole."
   },
   {
+    "key": "POST /api/v1/scanners/{id}/mode 200.ownership: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScannersByIdMode",
+    "op": "POST /api/v1/scanners/{id}/mode",
+    "change": "200.ownership: field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scanners/{id}/mode 200.personalStaffId: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScannersByIdMode",
+    "op": "POST /api/v1/scanners/{id}/mode",
+    "change": "200.personalStaffId: field removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/scanners/{id}/mode 200.settings.appearance: field added",
     "class": "additive",
     "operationId": "scanners.postScannersByIdMode",
@@ -15400,6 +18264,22 @@
     "op": "POST /api/v1/scanners/{id}/pair-here",
     "change": "200.deviceRole: enum value \"kiosk\" added",
     "note": "Scanning devices may now be kiosk, monitor, customer or scan by deviceRole."
+  },
+  {
+    "key": "POST /api/v1/scanners/{id}/pair-here 200.ownership: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScannersByIdPairHere",
+    "op": "POST /api/v1/scanners/{id}/pair-here",
+    "change": "200.ownership: field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scanners/{id}/pair-here 200.personalStaffId: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScannersByIdPairHere",
+    "op": "POST /api/v1/scanners/{id}/pair-here",
+    "change": "200.personalStaffId: field removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scanners/{id}/pair-here 200.settings.appearance: field added",
@@ -15464,6 +18344,22 @@
     "op": "POST /api/v1/scanners/{id}/revoke",
     "change": "200.deviceRole: enum value \"kiosk\" added",
     "note": "Scanning devices may now be kiosk, monitor, customer or scan by deviceRole."
+  },
+  {
+    "key": "POST /api/v1/scanners/{id}/revoke 200.ownership: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScannersByIdRevoke",
+    "op": "POST /api/v1/scanners/{id}/revoke",
+    "change": "200.ownership: field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scanners/{id}/revoke 200.personalStaffId: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScannersByIdRevoke",
+    "op": "POST /api/v1/scanners/{id}/revoke",
+    "change": "200.personalStaffId: field removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scanners/{id}/revoke 200.settings.appearance: field added",
@@ -15538,6 +18434,38 @@
     "note": "Callable with a live, org-bound scanning:admin key; the secret is in this answer only."
   },
   {
+    "key": "POST /api/v1/scanning-sessions 201.activity[].reason: enum value \"code_expired\" removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessions",
+    "op": "POST /api/v1/scanning-sessions",
+    "change": "201.activity[].reason: enum value \"code_expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions 201.activity[].reason: enum value \"code_used\" removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessions",
+    "op": "POST /api/v1/scanning-sessions",
+    "change": "201.activity[].reason: enum value \"code_used\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions 201.activity[].reason: enum value \"level_too_low\" removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessions",
+    "op": "POST /api/v1/scanning-sessions",
+    "change": "201.activity[].reason: enum value \"level_too_low\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions 201.activity[].reason: enum value \"rolling_failed\" removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessions",
+    "op": "POST /api/v1/scanning-sessions",
+    "change": "201.activity[].reason: enum value \"rolling_failed\" removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/scanning-sessions 201.devices[].alerts: field added",
     "class": "additive",
     "operationId": "scanners.postScanningSessions",
@@ -15576,6 +18504,14 @@
     "op": "POST /api/v1/scanning-sessions",
     "change": "201.devices[].capabilities.hardware[].kind: enum value \"nfc-reader\" added",
     "note": "Devices report an external NFC reader as hardware kind nfc-reader."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions 201.devices[].capabilities.native.nfc.formats[]: enum value \"tag-write\" removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessions",
+    "op": "POST /api/v1/scanning-sessions",
+    "change": "201.devices[].capabilities.native.nfc.formats[]: enum value \"tag-write\" removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scanning-sessions 201.devices[].capabilities.nfcReader: field added",
@@ -15664,6 +18600,14 @@
     "op": "POST /api/v1/scanning-sessions",
     "change": "201.devices[].effectiveSurface: enum value null added",
     "note": "The surface is null for a device that has only a deviceRole."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions 201.devices[].input: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessions",
+    "op": "POST /api/v1/scanning-sessions",
+    "change": "201.devices[].input: field removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scanning-sessions 201.devices[].nfcReader: field added",
@@ -15906,6 +18850,14 @@
     "note": "Devices report an external NFC reader as hardware kind nfc-reader."
   },
   {
+    "key": "POST /api/v1/scanning-sessions/{id}/devices 201.capabilities.native.nfc.formats[]: enum value \"tag-write\" removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsByIdDevices",
+    "op": "POST /api/v1/scanning-sessions/{id}/devices",
+    "change": "201.capabilities.native.nfc.formats[]: enum value \"tag-write\" removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/scanning-sessions/{id}/devices 201.capabilities.nfcReader: field added",
     "class": "additive",
     "operationId": "scanners.postScanningSessionsByIdDevices",
@@ -15992,6 +18944,14 @@
     "op": "POST /api/v1/scanning-sessions/{id}/devices",
     "change": "201.effectiveSurface: enum value null added",
     "note": "The surface is null for a device that has only a deviceRole."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/{id}/devices 201.input: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsByIdDevices",
+    "op": "POST /api/v1/scanning-sessions/{id}/devices",
+    "change": "201.input: field removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/devices 201.nfcReader: field added",
@@ -16138,6 +19098,14 @@
     "note": "Optional input for the SD0 approval contract."
   },
   {
+    "key": "POST /api/v1/scanning-sessions/{id}/devices body.input: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsByIdDevices",
+    "op": "POST /api/v1/scanning-sessions/{id}/devices",
+    "change": "body.input: input field removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/scanning-sessions/{id}/devices body.overrides.appearance: optional input field added",
     "class": "additive",
     "operationId": "scanners.postScanningSessionsByIdDevices",
@@ -16210,6 +19178,38 @@
     "note": "Callable with a live scanning:admin key (the code, once) or a scanning:write key (pairing: null, either mode)."
   },
   {
+    "key": "POST /api/v1/scanning-sessions/{id}/hold 200.activity[].reason: enum value \"code_expired\" removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsByIdHold",
+    "op": "POST /api/v1/scanning-sessions/{id}/hold",
+    "change": "200.activity[].reason: enum value \"code_expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/{id}/hold 200.activity[].reason: enum value \"code_used\" removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsByIdHold",
+    "op": "POST /api/v1/scanning-sessions/{id}/hold",
+    "change": "200.activity[].reason: enum value \"code_used\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/{id}/hold 200.activity[].reason: enum value \"level_too_low\" removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsByIdHold",
+    "op": "POST /api/v1/scanning-sessions/{id}/hold",
+    "change": "200.activity[].reason: enum value \"level_too_low\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/{id}/hold 200.activity[].reason: enum value \"rolling_failed\" removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsByIdHold",
+    "op": "POST /api/v1/scanning-sessions/{id}/hold",
+    "change": "200.activity[].reason: enum value \"rolling_failed\" removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].alerts: field added",
     "class": "additive",
     "operationId": "scanners.postScanningSessionsByIdHold",
@@ -16248,6 +19248,14 @@
     "op": "POST /api/v1/scanning-sessions/{id}/hold",
     "change": "200.devices[].capabilities.hardware[].kind: enum value \"nfc-reader\" added",
     "note": "Devices report an external NFC reader as hardware kind nfc-reader."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].capabilities.native.nfc.formats[]: enum value \"tag-write\" removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsByIdHold",
+    "op": "POST /api/v1/scanning-sessions/{id}/hold",
+    "change": "200.devices[].capabilities.native.nfc.formats[]: enum value \"tag-write\" removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].capabilities.nfcReader: field added",
@@ -16336,6 +19344,14 @@
     "op": "POST /api/v1/scanning-sessions/{id}/hold",
     "change": "200.devices[].effectiveSurface: enum value null added",
     "note": "The surface is null for a device that has only a deviceRole."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].input: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsByIdHold",
+    "op": "POST /api/v1/scanning-sessions/{id}/hold",
+    "change": "200.devices[].input: field removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].nfcReader: field added",
@@ -16706,12 +19722,84 @@
     "note": "Set up scanning in one call: places, events, staff, sessions and devices."
   },
   {
+    "key": "POST /api/v1/scans/{id}/undo 200.card.actions[].reason: enum value \"code_expired\" removed",
+    "class": "breaking",
+    "operationId": "scans.postScansByIdUndo",
+    "op": "POST /api/v1/scans/{id}/undo",
+    "change": "200.card.actions[].reason: enum value \"code_expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scans/{id}/undo 200.card.actions[].reason: enum value \"code_used\" removed",
+    "class": "breaking",
+    "operationId": "scans.postScansByIdUndo",
+    "op": "POST /api/v1/scans/{id}/undo",
+    "change": "200.card.actions[].reason: enum value \"code_used\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scans/{id}/undo 200.card.actions[].reason: enum value \"level_too_low\" removed",
+    "class": "breaking",
+    "operationId": "scans.postScansByIdUndo",
+    "op": "POST /api/v1/scans/{id}/undo",
+    "change": "200.card.actions[].reason: enum value \"level_too_low\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scans/{id}/undo 200.card.actions[].reason: enum value \"rolling_failed\" removed",
+    "class": "breaking",
+    "operationId": "scans.postScansByIdUndo",
+    "op": "POST /api/v1/scans/{id}/undo",
+    "change": "200.card.actions[].reason: enum value \"rolling_failed\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scans/{id}/undo 200.credential: field removed",
+    "class": "breaking",
+    "operationId": "scans.postScansByIdUndo",
+    "op": "POST /api/v1/scans/{id}/undo",
+    "change": "200.credential: field removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/scans/{id}/undo 200.exitAllowed: field added",
     "class": "additive",
     "operationId": "scans.postScansByIdUndo",
     "op": "POST /api/v1/scans/{id}/undo",
     "change": "200.exitAllowed: field added",
     "note": "Scan outcomes carry exitAllowed: true on a refused voided or ended pass that is inside, on a scanner that can tap out. Send direction out to check it out."
+  },
+  {
+    "key": "POST /api/v1/scans/{id}/undo 200.reason: enum value \"code_expired\" removed",
+    "class": "breaking",
+    "operationId": "scans.postScansByIdUndo",
+    "op": "POST /api/v1/scans/{id}/undo",
+    "change": "200.reason: enum value \"code_expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scans/{id}/undo 200.reason: enum value \"code_used\" removed",
+    "class": "breaking",
+    "operationId": "scans.postScansByIdUndo",
+    "op": "POST /api/v1/scans/{id}/undo",
+    "change": "200.reason: enum value \"code_used\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scans/{id}/undo 200.reason: enum value \"level_too_low\" removed",
+    "class": "breaking",
+    "operationId": "scans.postScansByIdUndo",
+    "op": "POST /api/v1/scans/{id}/undo",
+    "change": "200.reason: enum value \"level_too_low\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scans/{id}/undo 200.reason: enum value \"rolling_failed\" removed",
+    "class": "breaking",
+    "operationId": "scans.postScansByIdUndo",
+    "op": "POST /api/v1/scans/{id}/undo",
+    "change": "200.reason: enum value \"rolling_failed\" removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scans/{id}/undo 200.requestHash: field added",
@@ -17154,6 +20242,14 @@
     "note": "Roles can include developer: set by the Polaris ID developer group, implied for platform admins."
   },
   {
+    "key": "POST /api/v1/users/{id}/emails 202.lastRoles[]: enum value \"personal\" removed",
+    "class": "breaking",
+    "operationId": "users.postUsersByIdEmails",
+    "op": "POST /api/v1/users/{id}/emails",
+    "change": "202.lastRoles[]: enum value \"personal\" removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/users/{id}/emails 202.passes[].title: field removed",
     "class": "breaking",
     "operationId": "users.postUsersByIdEmails",
@@ -17178,6 +20274,14 @@
     "note": "Roles can include developer: set by the Polaris ID developer group, implied for platform admins."
   },
   {
+    "key": "POST /api/v1/users/{id}/emails 202.sessions[].roles[]: enum value \"personal\" removed",
+    "class": "breaking",
+    "operationId": "users.postUsersByIdEmails",
+    "op": "POST /api/v1/users/{id}/emails",
+    "change": "202.sessions[].roles[]: enum value \"personal\" removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/users/{id}/emails/{email}/primary 200.lastRoles[]: enum value \"console\" added",
     "class": "notable",
     "operationId": "users.postUsersByIdEmailsByEmailPrimary",
@@ -17192,6 +20296,14 @@
     "op": "POST /api/v1/users/{id}/emails/{email}/primary",
     "change": "200.lastRoles[]: enum value \"developer\" added",
     "note": "Roles can include developer: set by the Polaris ID developer group, implied for platform admins."
+  },
+  {
+    "key": "POST /api/v1/users/{id}/emails/{email}/primary 200.lastRoles[]: enum value \"personal\" removed",
+    "class": "breaking",
+    "operationId": "users.postUsersByIdEmailsByEmailPrimary",
+    "op": "POST /api/v1/users/{id}/emails/{email}/primary",
+    "change": "200.lastRoles[]: enum value \"personal\" removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/users/{id}/emails/{email}/primary 200.passes[].title: field removed",
@@ -17218,12 +20330,60 @@
     "note": "Roles can include developer: set by the Polaris ID developer group, implied for platform admins."
   },
   {
+    "key": "POST /api/v1/users/{id}/emails/{email}/primary 200.sessions[].roles[]: enum value \"personal\" removed",
+    "class": "breaking",
+    "operationId": "users.postUsersByIdEmailsByEmailPrimary",
+    "op": "POST /api/v1/users/{id}/emails/{email}/primary",
+    "change": "200.sessions[].roles[]: enum value \"personal\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/users/{id}/offboard 202.plan.external[]: enum value \"personal\" removed",
+    "class": "breaking",
+    "operationId": "polaris-access.postUsersByIdOffboard",
+    "op": "POST /api/v1/users/{id}/offboard",
+    "change": "202.plan.external[]: enum value \"personal\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/users/{id}/offboard 202.plan.grants[]: enum value \"personal\" removed",
+    "class": "breaking",
+    "operationId": "polaris-access.postUsersByIdOffboard",
+    "op": "POST /api/v1/users/{id}/offboard",
+    "change": "202.plan.grants[]: enum value \"personal\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/users/{id}/offboard 202.plan.removes[]: enum value \"personal\" removed",
+    "class": "breaking",
+    "operationId": "polaris-access.postUsersByIdOffboard",
+    "op": "POST /api/v1/users/{id}/offboard",
+    "change": "202.plan.removes[]: enum value \"personal\" removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/users/{id}/offboard new operation",
     "class": "additive",
     "operationId": "polaris-access.postUsersByIdOffboard",
     "op": "POST /api/v1/users/{id}/offboard",
     "change": "new operation",
     "note": "A user's Polaris ID access: roles, restore, remove an external role and offboarding."
+  },
+  {
+    "key": "POST /api/v1/users/{id}/roles 200.roles[].role: enum value \"personal\" removed",
+    "class": "breaking",
+    "operationId": "polaris-access.postUsersByIdRoles",
+    "op": "POST /api/v1/users/{id}/roles",
+    "change": "200.roles[].role: enum value \"personal\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/users/{id}/roles body.role: enum value \"personal\" removed",
+    "class": "breaking",
+    "operationId": "polaris-access.postUsersByIdRoles",
+    "op": "POST /api/v1/users/{id}/roles",
+    "change": "body.role: enum value \"personal\" removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/users/{id}/roles new operation",
@@ -17234,12 +20394,28 @@
     "note": "A user's Polaris ID access: roles, restore, remove an external role and offboarding."
   },
   {
+    "key": "POST /api/v1/users/{id}/roles/{role}/remove-external 200.roles[].role: enum value \"personal\" removed",
+    "class": "breaking",
+    "operationId": "polaris-access.postUsersByIdRolesByRoleRemoveExternal",
+    "op": "POST /api/v1/users/{id}/roles/{role}/remove-external",
+    "change": "200.roles[].role: enum value \"personal\" removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/users/{id}/roles/{role}/remove-external new operation",
     "class": "additive",
     "operationId": "polaris-access.postUsersByIdRolesByRoleRemoveExternal",
     "op": "POST /api/v1/users/{id}/roles/{role}/remove-external",
     "change": "new operation",
     "note": "A user's Polaris ID access: roles, restore, remove an external role and offboarding."
+  },
+  {
+    "key": "POST /api/v1/users/{id}/roles/{role}/remove-external param path:role: enum value \"personal\" removed",
+    "class": "breaking",
+    "operationId": "polaris-access.postUsersByIdRolesByRoleRemoveExternal",
+    "op": "POST /api/v1/users/{id}/roles/{role}/remove-external",
+    "change": "param path:role: enum value \"personal\" removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/visitors operation removed",
@@ -17330,12 +20506,52 @@
     "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
+    "key": "POST /api/v1/webhook-endpoints 201.endpoint.eventTypes[]: enum value \"help_request.escalated\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.postWebhookEndpoints",
+    "op": "POST /api/v1/webhook-endpoints",
+    "change": "201.endpoint.eventTypes[]: enum value \"help_request.escalated\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints 201.endpoint.eventTypes[]: enum value \"help_request.expired\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.postWebhookEndpoints",
+    "op": "POST /api/v1/webhook-endpoints",
+    "change": "201.endpoint.eventTypes[]: enum value \"help_request.expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints 201.endpoint.eventTypes[]: enum value \"help_request.opened\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.postWebhookEndpoints",
+    "op": "POST /api/v1/webhook-endpoints",
+    "change": "201.endpoint.eventTypes[]: enum value \"help_request.opened\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints 201.endpoint.eventTypes[]: enum value \"help_request.resolved\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.postWebhookEndpoints",
+    "op": "POST /api/v1/webhook-endpoints",
+    "change": "201.endpoint.eventTypes[]: enum value \"help_request.resolved\" removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/webhook-endpoints 201.endpoint.eventTypes[]: enum value \"pass.replaced\" added",
     "class": "notable",
     "operationId": "webhooks.postWebhookEndpoints",
     "op": "POST /api/v1/webhook-endpoints",
     "change": "201.endpoint.eventTypes[]: enum value \"pass.replaced\" added",
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints 201.endpoint.eventTypes[]: enum value \"scanner.status_changed\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.postWebhookEndpoints",
+    "op": "POST /api/v1/webhook-endpoints",
+    "change": "201.endpoint.eventTypes[]: enum value \"scanner.status_changed\" removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/webhook-endpoints body.eventTypes[]: enum value \"connection.conflict\" added",
@@ -17370,12 +20586,52 @@
     "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
+    "key": "POST /api/v1/webhook-endpoints body.eventTypes[]: enum value \"help_request.escalated\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.postWebhookEndpoints",
+    "op": "POST /api/v1/webhook-endpoints",
+    "change": "body.eventTypes[]: enum value \"help_request.escalated\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints body.eventTypes[]: enum value \"help_request.expired\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.postWebhookEndpoints",
+    "op": "POST /api/v1/webhook-endpoints",
+    "change": "body.eventTypes[]: enum value \"help_request.expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints body.eventTypes[]: enum value \"help_request.opened\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.postWebhookEndpoints",
+    "op": "POST /api/v1/webhook-endpoints",
+    "change": "body.eventTypes[]: enum value \"help_request.opened\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints body.eventTypes[]: enum value \"help_request.resolved\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.postWebhookEndpoints",
+    "op": "POST /api/v1/webhook-endpoints",
+    "change": "body.eventTypes[]: enum value \"help_request.resolved\" removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/webhook-endpoints body.eventTypes[]: enum value \"pass.replaced\" added",
     "class": "additive",
     "operationId": "webhooks.postWebhookEndpoints",
     "op": "POST /api/v1/webhook-endpoints",
     "change": "body.eventTypes[]: enum value \"pass.replaced\" added",
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints body.eventTypes[]: enum value \"scanner.status_changed\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.postWebhookEndpoints",
+    "op": "POST /api/v1/webhook-endpoints",
+    "change": "body.eventTypes[]: enum value \"scanner.status_changed\" removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/webhook-endpoints/{id}/captures/{captureId}/replay 201.type: enum value \"connection.conflict\" added",
@@ -17410,12 +20666,52 @@
     "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
+    "key": "POST /api/v1/webhook-endpoints/{id}/captures/{captureId}/replay 201.type: enum value \"help_request.escalated\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.postWebhookEndpointsByIdCapturesByCaptureIdReplay",
+    "op": "POST /api/v1/webhook-endpoints/{id}/captures/{captureId}/replay",
+    "change": "201.type: enum value \"help_request.escalated\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/{id}/captures/{captureId}/replay 201.type: enum value \"help_request.expired\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.postWebhookEndpointsByIdCapturesByCaptureIdReplay",
+    "op": "POST /api/v1/webhook-endpoints/{id}/captures/{captureId}/replay",
+    "change": "201.type: enum value \"help_request.expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/{id}/captures/{captureId}/replay 201.type: enum value \"help_request.opened\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.postWebhookEndpointsByIdCapturesByCaptureIdReplay",
+    "op": "POST /api/v1/webhook-endpoints/{id}/captures/{captureId}/replay",
+    "change": "201.type: enum value \"help_request.opened\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/{id}/captures/{captureId}/replay 201.type: enum value \"help_request.resolved\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.postWebhookEndpointsByIdCapturesByCaptureIdReplay",
+    "op": "POST /api/v1/webhook-endpoints/{id}/captures/{captureId}/replay",
+    "change": "201.type: enum value \"help_request.resolved\" removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/webhook-endpoints/{id}/captures/{captureId}/replay 201.type: enum value \"pass.replaced\" added",
     "class": "notable",
     "operationId": "webhooks.postWebhookEndpointsByIdCapturesByCaptureIdReplay",
     "op": "POST /api/v1/webhook-endpoints/{id}/captures/{captureId}/replay",
     "change": "201.type: enum value \"pass.replaced\" added",
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/{id}/captures/{captureId}/replay 201.type: enum value \"scanner.status_changed\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.postWebhookEndpointsByIdCapturesByCaptureIdReplay",
+    "op": "POST /api/v1/webhook-endpoints/{id}/captures/{captureId}/replay",
+    "change": "201.type: enum value \"scanner.status_changed\" removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/webhook-endpoints/{id}/secret body.overlapHours: values 1 and 168 added",
@@ -17458,12 +20754,52 @@
     "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
+    "key": "POST /api/v1/webhook-endpoints/{id}/test body.type: enum value \"help_request.escalated\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.postWebhookEndpointsByIdTest",
+    "op": "POST /api/v1/webhook-endpoints/{id}/test",
+    "change": "body.type: enum value \"help_request.escalated\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/{id}/test body.type: enum value \"help_request.expired\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.postWebhookEndpointsByIdTest",
+    "op": "POST /api/v1/webhook-endpoints/{id}/test",
+    "change": "body.type: enum value \"help_request.expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/{id}/test body.type: enum value \"help_request.opened\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.postWebhookEndpointsByIdTest",
+    "op": "POST /api/v1/webhook-endpoints/{id}/test",
+    "change": "body.type: enum value \"help_request.opened\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/{id}/test body.type: enum value \"help_request.resolved\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.postWebhookEndpointsByIdTest",
+    "op": "POST /api/v1/webhook-endpoints/{id}/test",
+    "change": "body.type: enum value \"help_request.resolved\" removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/webhook-endpoints/{id}/test body.type: enum value \"pass.replaced\" added",
     "class": "additive",
     "operationId": "webhooks.postWebhookEndpointsByIdTest",
     "op": "POST /api/v1/webhook-endpoints/{id}/test",
     "change": "body.type: enum value \"pass.replaced\" added",
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/{id}/test body.type: enum value \"scanner.status_changed\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.postWebhookEndpointsByIdTest",
+    "op": "POST /api/v1/webhook-endpoints/{id}/test",
+    "change": "body.type: enum value \"scanner.status_changed\" removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/webhook-endpoints/capture 201.endpoint.apiVersion: enum value \"2026-12-02\" added",
@@ -17506,12 +20842,52 @@
     "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
+    "key": "POST /api/v1/webhook-endpoints/capture 201.endpoint.eventTypes[]: enum value \"help_request.escalated\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.postWebhookEndpointsCapture",
+    "op": "POST /api/v1/webhook-endpoints/capture",
+    "change": "201.endpoint.eventTypes[]: enum value \"help_request.escalated\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/capture 201.endpoint.eventTypes[]: enum value \"help_request.expired\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.postWebhookEndpointsCapture",
+    "op": "POST /api/v1/webhook-endpoints/capture",
+    "change": "201.endpoint.eventTypes[]: enum value \"help_request.expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/capture 201.endpoint.eventTypes[]: enum value \"help_request.opened\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.postWebhookEndpointsCapture",
+    "op": "POST /api/v1/webhook-endpoints/capture",
+    "change": "201.endpoint.eventTypes[]: enum value \"help_request.opened\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/capture 201.endpoint.eventTypes[]: enum value \"help_request.resolved\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.postWebhookEndpointsCapture",
+    "op": "POST /api/v1/webhook-endpoints/capture",
+    "change": "201.endpoint.eventTypes[]: enum value \"help_request.resolved\" removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/webhook-endpoints/capture 201.endpoint.eventTypes[]: enum value \"pass.replaced\" added",
     "class": "notable",
     "operationId": "webhooks.postWebhookEndpointsCapture",
     "op": "POST /api/v1/webhook-endpoints/capture",
     "change": "201.endpoint.eventTypes[]: enum value \"pass.replaced\" added",
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/capture 201.endpoint.eventTypes[]: enum value \"scanner.status_changed\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.postWebhookEndpointsCapture",
+    "op": "POST /api/v1/webhook-endpoints/capture",
+    "change": "201.endpoint.eventTypes[]: enum value \"scanner.status_changed\" removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/webhook-endpoints/capture body.eventTypes[]: enum value \"connection.conflict\" added",
@@ -17546,6 +20922,38 @@
     "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
+    "key": "POST /api/v1/webhook-endpoints/capture body.eventTypes[]: enum value \"help_request.escalated\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.postWebhookEndpointsCapture",
+    "op": "POST /api/v1/webhook-endpoints/capture",
+    "change": "body.eventTypes[]: enum value \"help_request.escalated\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/capture body.eventTypes[]: enum value \"help_request.expired\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.postWebhookEndpointsCapture",
+    "op": "POST /api/v1/webhook-endpoints/capture",
+    "change": "body.eventTypes[]: enum value \"help_request.expired\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/capture body.eventTypes[]: enum value \"help_request.opened\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.postWebhookEndpointsCapture",
+    "op": "POST /api/v1/webhook-endpoints/capture",
+    "change": "body.eventTypes[]: enum value \"help_request.opened\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/capture body.eventTypes[]: enum value \"help_request.resolved\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.postWebhookEndpointsCapture",
+    "op": "POST /api/v1/webhook-endpoints/capture",
+    "change": "body.eventTypes[]: enum value \"help_request.resolved\" removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/webhook-endpoints/capture body.eventTypes[]: enum value \"pass.replaced\" added",
     "class": "additive",
     "operationId": "webhooks.postWebhookEndpointsCapture",
@@ -17554,12 +20962,28 @@
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
   },
   {
+    "key": "POST /api/v1/webhook-endpoints/capture body.eventTypes[]: enum value \"scanner.status_changed\" removed",
+    "class": "breaking",
+    "operationId": "webhooks.postWebhookEndpointsCapture",
+    "op": "POST /api/v1/webhook-endpoints/capture",
+    "change": "body.eventTypes[]: enum value \"scanner.status_changed\" removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/workbench/token new operation",
     "class": "additive",
     "operationId": "workbench.postToken",
     "op": "POST /api/v1/workbench/token",
     "change": "new operation",
     "note": "A 15-minute Test-only token for one org, bound to your session: your sandbox key, or you on x-workbench: test operations. Live: 403 WORKBENCH_TEST_ONLY."
+  },
+  {
+    "key": "POST /auth/native/exchange operation removed",
+    "class": "breaking",
+    "operationId": "auth.postAuthNativeExchange",
+    "op": "POST /auth/native/exchange",
+    "change": "operation removed",
+    "note": ""
   },
   {
     "key": "Print designs: US paper sizes",

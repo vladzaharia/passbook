@@ -1511,6 +1511,10 @@
     "resource": "passes",
     "method": "rotateCode"
   },
+  "passes.postPassesByIdGuestCode": {
+    "resource": "passes",
+    "method": "rotateGuestCode"
+  },
   "passes.postPassesByIdPrintDrawn": {
     "resource": "passes.prints",
     "method": "markDrawn"
@@ -2108,6 +2112,18 @@
   "scan-zones.postScanZones": {
     "resource": "scanZones",
     "method": "create"
+  },
+  "scan-hosts.getScanHosts": {
+    "resource": "scanHosts",
+    "method": "list"
+  },
+  "scan-hosts.postScanHosts": {
+    "resource": "scanHosts",
+    "method": "create"
+  },
+  "scan-hosts.patchScanHostsById": {
+    "resource": "scanHosts",
+    "method": "update"
   },
   "scan-zones.postScanZonesByIdArchive": {
     "resource": "scanZones",
@@ -3236,5 +3252,11 @@
     "method": "resume",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.getScanKioskHosts": {
+    "resource": "terminal.kioskHosts",
+    "method": "list",
+    "sdk": false,
+    "reason": "Kiosk device protocol; needs a paired kiosk session."
   }
 }

@@ -89,6 +89,7 @@ const KEYED: [RegExp, RegExp, string][] = [
   [/^assistant$/, /^title$/, 'template'],
   [/^assistant$/, /^label$/, 'component'],
   [/^(nfc|keysets)$/, /^name$/, 'keyset'],
+  [/^(scan|scan-hosts)$/, /^displayName$/, 'person'],
 ];
 
 /** Segment word patterns, nearest ancestor first; the first that matches names the entity. */

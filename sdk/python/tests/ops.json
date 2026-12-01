@@ -9152,6 +9152,29 @@
   }
  },
  {
+  "id": "passes.postPassesByIdGuestCode",
+  "call": "passes.rotate_guest_code",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/passes/{id}/guest-code",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "code": "x",
+   "expiresAt": 0
+  }
+ },
+ {
   "id": "passes.getPassesByIdMemberPhoto",
   "call": "passes.member_photo.retrieve",
   "published": true,
@@ -13409,6 +13432,88 @@
    "grantExpiresAt": 0,
    "usedScanId": "x",
    "version": 0
+  }
+ },
+ {
+  "id": "scan-hosts.getScanHosts",
+  "call": "scan_hosts.list",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/scan-hosts",
+  "pathParams": [],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": "cursor",
+  "result": {
+   "items": [
+    {
+     "id": "x",
+     "mode": "live",
+     "displayName": "x",
+     "email": "x",
+     "notify": false,
+     "active": false,
+     "createdAt": 0
+    }
+   ],
+   "nextCursor": null
+  }
+ },
+ {
+  "id": "scan-hosts.postScanHosts",
+  "call": "scan_hosts.create",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/scan-hosts",
+  "pathParams": [],
+  "query": [],
+  "body": {
+   "displayName": "x",
+   "email": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "mode": "live",
+   "displayName": "x",
+   "email": "x",
+   "notify": false,
+   "active": false,
+   "createdAt": 0
+  }
+ },
+ {
+  "id": "scan-hosts.patchScanHostsById",
+  "call": "scan_hosts.update",
+  "published": true,
+  "http": "PATCH",
+  "path": "/api/v1/scan-hosts/{id}",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {},
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "mode": "live",
+   "displayName": "x",
+   "email": "x",
+   "notify": false,
+   "active": false,
+   "createdAt": 0
   }
  },
  {

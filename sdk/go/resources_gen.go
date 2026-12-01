@@ -3603,6 +3603,15 @@ func (r *PassesResource) RotateCode(ctx context.Context, id string, opts ...Requ
 	return &out, nil
 }
 
+// RotateGuestCode Mint a new guest code; the old code stops working `POST /api/v1/passes/{id}/guest-code`
+func (r *PassesResource) RotateGuestCode(ctx context.Context, id string, opts ...RequestOption) (*PassesRotateGuestCodeResult, error) {
+	var out PassesRotateGuestCodeResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/passes/" + pathEscape(id) + "/guest-code"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // RotateLink Rotate the download link `POST /api/v1/passes/{id}/rotate-link`
 func (r *PassesResource) RotateLink(ctx context.Context, id string, opts ...RequestOption) (*PassesRotateLinkResult, error) {
 	var out PassesRotateLinkResult
@@ -3996,6 +4005,39 @@ func (r *ScanHelpResource) List(ctx context.Context, query *ScanHelpListQuery, o
 func (r *ScanHelpResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*ScanHelpRetrieveResult, error) {
 	var out ScanHelpRetrieveResult
 	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/scan-help/" + pathEscape(id)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+type ScanHostsResource struct {
+	c *core
+}
+
+func newScanHostsResource(c *core) *ScanHostsResource {
+	return &ScanHostsResource{
+		c: c,
+	}
+}
+
+// Create Add a host `POST /api/v1/scan-hosts`
+func (r *ScanHostsResource) Create(ctx context.Context, body *ScanHostsCreateBody, opts ...RequestOption) (*ScanHostsCreateResult, error) {
+	var out ScanHostsCreateResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scan-hosts", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// List List hosts `GET /api/v1/scan-hosts`
+func (r *ScanHostsResource) List(ctx context.Context, query *ScanHostsListQuery, opts ...RequestOption) *Pager[ScanHostsListItem] {
+	return newPager[ScanHostsListItem](r.c, call{method: "GET", path: "/api/v1/scan-hosts", query: queryValues(query)}, "cursor", opts)
+}
+
+// Update Edit or deactivate a host `PATCH /api/v1/scan-hosts/{id}`
+func (r *ScanHostsResource) Update(ctx context.Context, id string, body *ScanHostsUpdateBody, opts ...RequestOption) (*ScanHostsUpdateResult, error) {
+	var out ScanHostsUpdateResult
+	if err := r.c.do(ctx, call{method: "PATCH", path: "/api/v1/scan-hosts/" + pathEscape(id), body: body}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -4942,6 +4984,7 @@ type Resources struct {
 	ScanAgreements       *ScanAgreementsResource
 	ScanEvents           *ScanEventsResource
 	ScanHelp             *ScanHelpResource
+	ScanHosts            *ScanHostsResource
 	ScanSetups           *ScanSetupsResource
 	ScanStaff            *ScanStaffResource
 	ScanZones            *ScanZonesResource
@@ -4995,6 +5038,7 @@ func newResources(c *core) Resources {
 		ScanAgreements:       newScanAgreementsResource(c),
 		ScanEvents:           newScanEventsResource(c),
 		ScanHelp:             newScanHelpResource(c),
+		ScanHosts:            newScanHostsResource(c),
 		ScanSetups:           newScanSetupsResource(c),
 		ScanStaff:            newScanStaffResource(c),
 		ScanZones:            newScanZonesResource(c),

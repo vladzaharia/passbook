@@ -49835,6 +49835,24 @@
           "updatedAt"
         ]
       },
+      "PassesRotateGuestCodeResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{6}$"
+          },
+          "expiresAt": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "code",
+          "expiresAt"
+        ],
+        "additionalProperties": false
+      },
       "PassesStampsApplyParams": {
         "oneOf": [
           {
@@ -84100,6 +84118,207 @@
         },
         "required": [
           "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "ScanHostsListResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "mode": {
+                  "type": "string",
+                  "enum": [
+                    "live",
+                    "test"
+                  ]
+                },
+                "displayName": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                },
+                "email": {
+                  "type": "string",
+                  "maxLength": 254
+                },
+                "notify": {
+                  "type": "boolean"
+                },
+                "active": {
+                  "type": "boolean"
+                },
+                "createdAt": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "id",
+                "mode",
+                "displayName",
+                "email",
+                "notify",
+                "active",
+                "createdAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "ScanHostsCreateParams": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254
+          },
+          "notify": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "displayName",
+          "email"
+        ],
+        "additionalProperties": false
+      },
+      "ScanHostsCreateResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ]
+          },
+          "displayName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254
+          },
+          "notify": {
+            "type": "boolean"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "mode",
+          "displayName",
+          "email",
+          "notify",
+          "active",
+          "createdAt"
+        ],
+        "additionalProperties": false
+      },
+      "ScanHostsUpdateParams": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254
+          },
+          "notify": {
+            "type": "boolean",
+            "default": true
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ScanHostsUpdateResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ]
+          },
+          "displayName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254
+          },
+          "notify": {
+            "type": "boolean"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "mode",
+          "displayName",
+          "email",
+          "notify",
+          "active",
+          "createdAt"
         ],
         "additionalProperties": false
       },
@@ -140939,22 +141158,11 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": {
-                      "type": "string",
-                      "pattern": "^[0-9A-HJKMNP-TV-Z]{6}$"
-                    },
-                    "expiresAt": {
-                      "type": "integer",
-                      "minimum": 0
-                    }
-                  },
-                  "required": [
-                    "code",
-                    "expiresAt"
-                  ],
-                  "additionalProperties": false
+                  "$ref": "#/components/schemas/PassesRotateGuestCodeResponse"
+                },
+                "example": {
+                  "code": "NW7K2Q",
+                  "expiresAt": 1798790399999
                 }
               }
             }
@@ -140971,6 +141179,11 @@
           }
         },
         "operationId": "passes.postPassesByIdGuestCode",
+        "x-sdk": {
+          "resource": "passes",
+          "method": "rotateGuestCode"
+        },
+        "description": "Replaces the pass's guest code. The new code is shown once; the old one stops working.",
         "x-sign-in": "idp",
         "x-codes": [
           "ACTOR_CHANGED",
@@ -186907,6 +187120,14 @@
                     "items"
                   ],
                   "additionalProperties": false
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-fdb1913fe152",
+                      "displayName": "Tomas Ortega"
+                    }
+                  ]
                 }
               }
             }
@@ -187006,68 +187227,21 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "items": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 64
-                          },
-                          "mode": {
-                            "type": "string",
-                            "enum": [
-                              "live",
-                              "test"
-                            ]
-                          },
-                          "displayName": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 60
-                          },
-                          "email": {
-                            "type": "string",
-                            "maxLength": 254
-                          },
-                          "notify": {
-                            "type": "boolean"
-                          },
-                          "active": {
-                            "type": "boolean"
-                          },
-                          "createdAt": {
-                            "type": "integer",
-                            "minimum": 0
-                          }
-                        },
-                        "required": [
-                          "id",
-                          "mode",
-                          "displayName",
-                          "email",
-                          "notify",
-                          "active",
-                          "createdAt"
-                        ],
-                        "additionalProperties": false
-                      }
-                    },
-                    "nextCursor": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
+                  "$ref": "#/components/schemas/ScanHostsListResponse"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-c83bb05fa631",
+                      "mode": "live",
+                      "displayName": "Priya Nair",
+                      "email": "ada@example.com",
+                      "notify": false,
+                      "active": true,
+                      "createdAt": 1794362400000
                     }
-                  },
-                  "required": [
-                    "items",
-                    "nextCursor"
-                  ]
+                  ],
+                  "nextCursor": "c1.4812"
                 }
               }
             }
@@ -187084,6 +187258,11 @@
           }
         },
         "operationId": "scan-hosts.getScanHosts",
+        "x-sdk": {
+          "resource": "scanHosts",
+          "method": "list"
+        },
+        "description": "Lists the people a kiosk guest can say they are visiting.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -187138,27 +187317,12 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "displayName": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 60
-                  },
-                  "email": {
-                    "type": "string",
-                    "maxLength": 254
-                  },
-                  "notify": {
-                    "type": "boolean",
-                    "default": true
-                  }
-                },
-                "required": [
-                  "displayName",
-                  "email"
-                ],
-                "additionalProperties": false
+                "$ref": "#/components/schemas/ScanHostsCreateParams"
+              },
+              "example": {
+                "displayName": "Sam Rivera",
+                "email": "ada@example.com",
+                "notify": false
               }
             }
           }
@@ -187169,50 +187333,16 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 64
-                    },
-                    "mode": {
-                      "type": "string",
-                      "enum": [
-                        "live",
-                        "test"
-                      ]
-                    },
-                    "displayName": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 60
-                    },
-                    "email": {
-                      "type": "string",
-                      "maxLength": 254
-                    },
-                    "notify": {
-                      "type": "boolean"
-                    },
-                    "active": {
-                      "type": "boolean"
-                    },
-                    "createdAt": {
-                      "type": "integer",
-                      "minimum": 0
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "mode",
-                    "displayName",
-                    "email",
-                    "notify",
-                    "active",
-                    "createdAt"
-                  ],
-                  "additionalProperties": false
+                  "$ref": "#/components/schemas/ScanHostsCreateResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-30a5c884ddd8",
+                  "mode": "live",
+                  "displayName": "Sam Rivera",
+                  "email": "ada@example.com",
+                  "notify": false,
+                  "active": true,
+                  "createdAt": 1794362400000
                 }
               }
             }
@@ -187229,6 +187359,11 @@
           }
         },
         "operationId": "scan-hosts.postScanHosts",
+        "x-sdk": {
+          "resource": "scanHosts",
+          "method": "create"
+        },
+        "description": "Adds a host.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -187284,26 +187419,12 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "displayName": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 60
-                  },
-                  "email": {
-                    "type": "string",
-                    "maxLength": 254
-                  },
-                  "notify": {
-                    "type": "boolean",
-                    "default": true
-                  },
-                  "active": {
-                    "type": "boolean"
-                  }
-                },
-                "additionalProperties": false
+                "$ref": "#/components/schemas/ScanHostsUpdateParams"
+              },
+              "example": {
+                "displayName": "Sam Rivera",
+                "email": "ada@example.com",
+                "notify": false
               }
             }
           }
@@ -187314,50 +187435,16 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 64
-                    },
-                    "mode": {
-                      "type": "string",
-                      "enum": [
-                        "live",
-                        "test"
-                      ]
-                    },
-                    "displayName": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 60
-                    },
-                    "email": {
-                      "type": "string",
-                      "maxLength": 254
-                    },
-                    "notify": {
-                      "type": "boolean"
-                    },
-                    "active": {
-                      "type": "boolean"
-                    },
-                    "createdAt": {
-                      "type": "integer",
-                      "minimum": 0
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "mode",
-                    "displayName",
-                    "email",
-                    "notify",
-                    "active",
-                    "createdAt"
-                  ],
-                  "additionalProperties": false
+                  "$ref": "#/components/schemas/ScanHostsUpdateResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-b54706cdd84b",
+                  "mode": "live",
+                  "displayName": "Sam Rivera",
+                  "email": "ada@example.com",
+                  "notify": false,
+                  "active": true,
+                  "createdAt": 1794362400000
                 }
               }
             }
@@ -187374,6 +187461,11 @@
           }
         },
         "operationId": "scan-hosts.patchScanHostsById",
+        "x-sdk": {
+          "resource": "scanHosts",
+          "method": "update"
+        },
+        "description": "Edits or deactivates a host.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",

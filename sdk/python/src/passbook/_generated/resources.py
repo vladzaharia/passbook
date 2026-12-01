@@ -3308,6 +3308,14 @@ class PassesResource:
         """Mint a new scan code; the old code stops working `POST /api/v1/passes/{id}/new-code`"""
         return self._core.request("POST", f"/api/v1/passes/{_p(id)}/new-code", result=m.PassesRotateCodeResult, **opts)
 
+    def rotate_guest_code(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PassesRotateGuestCodeResult:
+        """Mint a new guest code; the old code stops working `POST /api/v1/passes/{id}/guest-code`"""
+        return self._core.request("POST", f"/api/v1/passes/{_p(id)}/guest-code", result=m.PassesRotateGuestCodeResult, **opts)
+
     def rotate_link(
         self,
         id: str,
@@ -3700,6 +3708,39 @@ class ScanHelpResource:
     ) -> m.ScanHelpRetrieveResult:
         """Help request `GET /api/v1/scan-help/{id}`"""
         return self._core.request("GET", f"/api/v1/scan-help/{_p(id)}", result=m.ScanHelpRetrieveResult, **opts)
+
+
+class ScanHostsResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def create(
+        self,
+        body: m.ScanHostsCreateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanHostsCreateResult:
+        """Add a host `POST /api/v1/scan-hosts`"""
+        return self._core.request("POST", "/api/v1/scan-hosts", body=body, result=m.ScanHostsCreateResult, **opts)
+
+    def list(
+        self,
+        *,
+        cursor: str | None = None,
+        limit: int | None = None,
+        q: str | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> Page[m.ScanHostsListItem]:
+        """List hosts `GET /api/v1/scan-hosts`"""
+        return self._core.paginate("GET", "/api/v1/scan-hosts", query={"cursor": cursor, "limit": limit, "q": q}, result=m.ScanHostsListResult, cursor_param="cursor", **opts)
+
+    def update(
+        self,
+        id: str,
+        body: m.ScanHostsUpdateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanHostsUpdateResult:
+        """Edit or deactivate a host `PATCH /api/v1/scan-hosts/{id}`"""
+        return self._core.request("PATCH", f"/api/v1/scan-hosts/{_p(id)}", body=body, result=m.ScanHostsUpdateResult, **opts)
 
 
 class ScanSetupsResource:
@@ -4639,6 +4680,7 @@ class Resources:
         self.scan_agreements = ScanAgreementsResource(core)
         self.scan_events = ScanEventsResource(core)
         self.scan_help = ScanHelpResource(core)
+        self.scan_hosts = ScanHostsResource(core)
         self.scan_setups = ScanSetupsResource(core)
         self.scan_staff = ScanStaffResource(core)
         self.scan_zones = ScanZonesResource(core)

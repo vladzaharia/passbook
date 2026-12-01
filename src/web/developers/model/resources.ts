@@ -34,6 +34,7 @@ const GROUPS: Record<string, (typeof GROUP_ORDER)[number]> = {
   scanSetups: 'Scanning',
   scanHelp: 'Scanning',
   scanEvents: 'Scanning',
+  scanHosts: 'Scanning',
   scanZones: 'Scanning',
   scanAgreements: 'Scanning',
   scanners: 'Scanning',
