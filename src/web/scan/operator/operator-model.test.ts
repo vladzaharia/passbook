@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { fixtureCard, fixtureOutcome } from '../machine/fixture-data.test-support.ts';
 import {
+  checkInActionOf,
   INITIAL,
   idle,
   landingFocus,
@@ -80,5 +82,46 @@ describe('operator model', () => {
       expect(landingFocus(open, false)).toBe('stay');
       expect(landingFocus(typing, false)).toBe('stay');
     });
+  });
+});
+
+describe('checkInActionOf: the one-tap check-in', () => {
+  const checkIn = (over: object = {}) => ({
+    id: 'in',
+    label: 'Check in',
+    kind: 'check_in' as const,
+    available: true,
+    lock: null,
+    reason: null,
+    amount: null,
+    confirm: false,
+    confirmAbove: null,
+    cooldownRemainingMs: null,
+    armable: null,
+    rewardLabel: null,
+    ...over,
+  });
+  const outcome = (card: object = {}, action: object = {}) =>
+    fixtureOutcome('ready', 'choose', {
+      card: fixtureCard({ actions: [checkIn(action)] as never, ...card }),
+    });
+
+  it('runs a single pass whose check in is open', () => {
+    expect(checkInActionOf(outcome())).toBe('in');
+  });
+  it('opens when check in is locked or unavailable', () => {
+    expect(checkInActionOf(outcome({}, { lock: 'approval' }))).toBeNull();
+    expect(checkInActionOf(outcome({}, { available: false }))).toBeNull();
+  });
+  it('opens when they are already in', () => {
+    expect(checkInActionOf(outcome({ door: { state: 'in' } }))).toBeNull();
+  });
+  it('opens a family or bundle of more than one person', () => {
+    const bundle = { size: 3, checkedIn: 0, members: [] };
+    expect(checkInActionOf(outcome({ bundle: bundle as never }))).toBeNull();
+  });
+  it('opens when the pass is not active or the answer is not a card', () => {
+    expect(checkInActionOf(outcome({ status: 'voided' }))).toBeNull();
+    expect(checkInActionOf(fixtureOutcome('refused', 'not_found'))).toBeNull();
   });
 });

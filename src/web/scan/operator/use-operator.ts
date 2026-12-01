@@ -4,12 +4,14 @@ import { useNow } from '../../ui/rel-time.tsx';
 import type { ScanApi } from '../api/scan-api.ts';
 import { useLookup } from '../lookup/use-lookup.ts';
 import { useScanMachine } from '../machine/use-scan-machine.ts';
+import { scanId } from '../platform/id.ts';
 import type { ScanRuntime } from '../platform/runtime.ts';
 import type { Command, OperatorView } from './keys.ts';
 import { useProblemActions } from './lists/let-in.ts';
 import { problemsOf } from './lists/problems-model.ts';
 import { useSessionActivity } from './lists/use-session-activity.ts';
 import {
+  checkInActionOf,
   INITIAL,
   landingFocus,
   type RecordRef,
@@ -24,6 +26,7 @@ import {
   focusPanel,
   focusSearch,
   rowKeyOfFocus,
+  searchField,
   zoneOf,
 } from './workspace/focus.ts';
 import type { InputModeControl } from './workspace/input-mode.ts';
@@ -37,6 +40,14 @@ export const scanLive = (loop: { s: string }) =>
   loop.s === 'verdict';
 
 type From = Extract<RecordRef, { kind: 'pass' }>['from'];
+
+/** `primary-if-check-in`: run the pass's open check in at once; otherwise the record just opens. */
+export interface OpenOptions {
+  run?: 'primary-if-check-in';
+}
+
+/** A code a scan could have read: no spaces, a digit in it, four or more characters. */
+const codeLike = (q: string) => /^[^\s@]{4,}$/.test(q) && /\d/.test(q);
 
 /**
  * Everything the workspace decides: which list, what is typed, what is open, and what each key
@@ -73,6 +84,8 @@ export function useOperator({
   /** A roll call in progress: S, X and Enter are its marks, and it answers first. */
   const rollKeys = useRef<{ open: boolean; run: (command: Command) => boolean } | null>(null);
   const live = scanLive(state.loop);
+  // Touch: the keypad shows when asked for, and by default offline or when names cannot be searched.
+  const [padChoice, setPad] = useState<boolean | null>(null);
   const allowPeople = session.scanner?.settings.lookup ?? false;
   const lookup = useLookup(api, true, allowPeople, (code) => {
     setQuery('');
@@ -87,6 +100,7 @@ export function useOperator({
     },
     [change],
   );
+  const pad = touch && (padChoice ?? (!state.online || !allowPeople));
   const found = lookup.result;
   const results = found?.items ?? [];
   const actions = useProblemActions(
@@ -131,12 +145,32 @@ export function useOperator({
   const latest = useRef({ ui, results, undoId });
   latest.current = { ui, results, undoId };
 
-  const open = useCallback((passId: string, from: From) => {
-    // Touch has no field to go back to: the row that opened it, or the panel.
-    opener.current = from === 'search' && !touchRef.current ? 'search' : rowKeyOfFocus();
-    send({ t: 'open', ref: { kind: 'pass', passId, from } });
-    requestAnimationFrame(focusHeading);
-  }, []);
+  const open = useCallback(
+    (passId: string, from: From, opts?: OpenOptions) => {
+      // Touch has no field to go back to: the row that opened it, or the panel.
+      opener.current = from === 'search' && !touchRef.current ? 'search' : rowKeyOfFocus();
+      send({ t: 'open', ref: { kind: 'pass', passId, from } });
+      requestAnimationFrame(focusHeading);
+      if (opts?.run !== 'primary-if-check-in') return;
+      // The record's own read shows a failure here; this one only decides whether to act.
+      void api
+        .resolve({
+          idempotencyKey: scanId(),
+          input: { passId, method: 'manual' },
+          clientTs: Date.now(),
+        })
+        .then(
+          (outcome) => {
+            const actionId = checkInActionOf(outcome);
+            const at = latest.current.ui.record;
+            if (actionId && outcome.card && at?.kind === 'pass' && at.passId === passId)
+              runtime.checkIn(outcome.card, actionId);
+          },
+          () => undefined,
+        );
+    },
+    [api, runtime],
+  );
   useEffect(() => {
     if (!picked) return;
     const passId = picked.card?.passId;
@@ -193,7 +227,13 @@ export function useOperator({
           break;
         case 'open': {
           const row = found[u.highlight];
-          if (searching(u) && row) open(row.passId, 'search');
+          if (touchRef.current) {
+            const q = u.query.trim();
+            const only = found.length === 1 ? found[0] : undefined;
+            if (codeLike(q) || found.length === 0) submit();
+            else if (only) open(only.passId, 'search');
+            else searchField()?.blur();
+          } else if (searching(u) && row) open(row.passId, 'search');
           else submit();
           break;
         }
@@ -257,6 +297,8 @@ export function useOperator({
 
   return {
     state,
+    runtime,
+    machine,
     ui,
     send,
     lookup,
@@ -276,6 +318,8 @@ export function useOperator({
     live,
     allowPeople,
     touch,
+    pad,
+    setPad,
     recordKeys,
     rollKeys,
     undoable: undoId !== null,

@@ -14,6 +14,12 @@ export const OPERATOR_COPY = {
     offline: 'Scan or type a code',
     clear: 'Clear',
   },
+  input: {
+    camera: 'Camera',
+    closeCamera: 'Close',
+    checkInRow: 'Check in {name}',
+    checkIn: 'Check in',
+  },
   ready: {
     line: 'Ready to scan',
     offline: 'Name search needs a connection',

@@ -165,3 +165,131 @@
   background: var(--scan-refused);
   color: var(--scan-refused-on);
 }
+
+/* touch: the field, the keypad, the tab row's count and the dock */
+.op-app[data-input="touch"] .op-field {
+  height: 52px;
+  padding-inline-end: 4px;
+}
+.op-field-btn {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--op-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.op-field-btn[data-kind="mode"] {
+  color: var(--pk-accent);
+}
+.op-field-btn svg {
+  width: 18px;
+  height: 18px;
+}
+.op-tabs-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline-end: 16px;
+  border-bottom: 1px solid var(--op-line);
+}
+.op-tabs-row .op-tabs {
+  flex: 1;
+  min-width: 0;
+  border-bottom: 0;
+}
+.op-app[data-input="touch"] .op-tab {
+  height: 44px;
+}
+.op-tabs-status {
+  flex: none;
+  color: var(--op-muted);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.op-pad {
+  --sd-fill-gray: var(--op-chip);
+  --sd-strong: var(--pk-text-strong);
+  --sd-accent: var(--pk-accent);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  padding: 10px 14px 12px;
+  overflow-y: auto;
+}
+.op-pad .scan-tray-btn {
+  height: 52px;
+  flex: none;
+}
+.op-dock {
+  flex: none;
+  padding: 8px 14px 12px;
+  border-top: 1px solid var(--op-line);
+}
+.op-dock-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 52px;
+  border: 1.5px solid var(--pk-border-strong);
+  border-radius: 10px;
+  background: var(--op-raised);
+  color: var(--pk-text-strong);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.op-dock-btn svg {
+  width: 20px;
+  height: 20px;
+}
+.op-dock-btn[data-disabled] {
+  border-color: var(--op-line);
+  background: var(--op-chip);
+  color: var(--op-muted);
+  cursor: not-allowed;
+}
+.op-camera {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  overflow: hidden;
+  background: var(--scan-camera, #05070c);
+  color: #fff;
+}
+.op-camera-close {
+  position: absolute;
+  inset: 12px 12px auto auto;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 22px;
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.op-camera-close svg {
+  width: 18px;
+  height: 18px;
+}

@@ -1,5 +1,5 @@
 /** The operator workspace of the visual gallery (`?visual=1&surface=operator&case=idle|search|record|problems|empty|refusal`). */
-import { type ReactNode, useEffect, useMemo } from 'react';
+import { type ReactNode, useEffect, useMemo, useRef } from 'react';
 import type { ScanSession } from '../../shared/contracts/scan-session.ts';
 import type { ScanApi } from './api/scan-api.ts';
 import { sessionFixture } from './boot/session.test-support.ts';
@@ -29,6 +29,7 @@ export const OPERATOR_CASES = [
   'record',
   'problems',
   'empty',
+  'offline',
   'refusal',
   ...RECORD_CASES,
   ...FLOOR_CASES,
@@ -219,13 +220,21 @@ export function OperatorVisual({
     () =>
       createScanStore(
         fakeDeps(fakeClock(GALLERY_NOW)).deps,
-        recordState(scenario) ?? states.ready(),
+        recordState(scenario) ??
+          (scenario === 'offline' ? { ...states.ready(), online: false } : states.ready()),
       ),
     [scenario],
   );
   const fields = useMemo(() => new WedgeFields(), []);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const runtime = useMemo(
-    () => ({ emit: () => undefined, checkIn: () => undefined, fields }) as unknown as ScanRuntime,
+    () =>
+      ({
+        emit: () => undefined,
+        checkIn: () => undefined,
+        camera: { start: () => undefined, stop: () => undefined },
+        fields,
+      }) as unknown as ScanRuntime,
     [fields],
   );
   // The real wedge source, so a reader's burst is a scan here as it is on a device.
@@ -288,6 +297,7 @@ export function OperatorVisual({
           announcement={null}
           onTitle={() => undefined}
           live={false}
+          videoRef={videoRef}
         />
       </WedgeFieldsContext.Provider>
     </ScanStoreContext.Provider>
