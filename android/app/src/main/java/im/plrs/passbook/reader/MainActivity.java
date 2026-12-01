@@ -387,8 +387,11 @@ public final class MainActivity extends Activity implements WebSurface.Listener,
                 Vibrator buzz = getSystemService(Vibrator.class);
                 if (timings != null && buzz != null && buzz.hasVibrator()) buzz.vibrate(VibrationEffect.createWaveform(timings, -1));
                 break;
-            // iOS-only operations: nothing to do here, and nothing to tell the operator.
-            case "nfcRead": case "customerStatus": case "customerBranding": break;
+            // Not served here: customerDisplay.available is false, so the web should not send the customer ops, and
+            // nfcRead is the one-shot read that reader mode already covers. Nothing to tell the operator.
+            case "nfcRead": case "customerStatus": case "customerBranding":
+                Log.d("PassBook", "bridge.op_ignored op=" + json.optString("op"));
+                break;
             default: notice("Verifier requested an unsupported reader operation.");
         }
     }
