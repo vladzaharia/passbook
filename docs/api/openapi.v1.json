@@ -181256,6 +181256,12 @@
           }
         },
         "operationId": "scan.postScanTagPrograms",
+        "x-sdk": {
+          "resource": "terminal.tagPrograms",
+          "method": "start",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
         "security": [
           {
             "scanner": []
@@ -181657,6 +181663,12 @@
           }
         },
         "operationId": "scan.postScanTagProgramsByIdAuth",
+        "x-sdk": {
+          "resource": "terminal.tagPrograms",
+          "method": "auth",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
         "security": [
           {
             "scanner": []
@@ -182061,6 +182073,12 @@
           }
         },
         "operationId": "scan.postScanTagProgramsByIdProbe",
+        "x-sdk": {
+          "resource": "terminal.tagPrograms",
+          "method": "probe",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
         "security": [
           {
             "scanner": []
@@ -182388,6 +182406,12 @@
           }
         },
         "operationId": "scan.postScanTagProgramsByIdReauth",
+        "x-sdk": {
+          "resource": "terminal.tagPrograms",
+          "method": "reauth",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
         "security": [
           {
             "scanner": []
@@ -183016,6 +183040,12 @@
           }
         },
         "operationId": "scan.postScanTagProgramsByIdResult",
+        "x-sdk": {
+          "resource": "terminal.tagPrograms",
+          "method": "finish",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
         "security": [
           {
             "scanner": []
@@ -183351,6 +183381,12 @@
           }
         },
         "operationId": "scan.postScanTagProgramsByIdAbort",
+        "x-sdk": {
+          "resource": "terminal.tagPrograms",
+          "method": "abort",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
         "security": [
           {
             "scanner": []
