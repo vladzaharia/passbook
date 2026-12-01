@@ -298,6 +298,7 @@ describe('createScanApi', () => {
         'pair',
         'pairPreview',
         'recent',
+        'request',
         'resolve',
         'rollCall',
         'rollCallMarks',
