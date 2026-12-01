@@ -1,6 +1,5 @@
 import type { z } from 'zod';
 import type { KioskCodeSchema, KioskViewSchema } from '../../../shared/contracts/scan-kiosk.ts';
-import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from '../scan/guard.ts';
 import { type OrgCodeReservation, refundOrgCodeMiss, reserveOrgCodeMiss } from './code-caps.ts';
@@ -13,7 +12,7 @@ import {
 } from './device-lock.ts';
 import { guestCodeDigest } from './guest-code.ts';
 import { issueHandles } from './handles.ts';
-import { admissibleOrNot, greetName, serialTail } from './lookup.ts';
+import { admissibleOrNot, greetName, logCandidateFailure, serialTail } from './lookup.ts';
 import { withFloor } from './lookup-floor.ts';
 import { kioskSettingsOf, requireSelfCheckIn } from './lookup-gate.ts';
 import { passIdOfGuestCode } from './repo-guest-codes.ts';
@@ -36,10 +35,7 @@ async function passOfCode(ctx: ServiceContext, actor: ScanActor, code: string) {
     if (pass?.status !== 'active' || pass.removedAt !== null) return null;
     return (await admissibleOrNot(ctx, actor, pass.id, false)) ? pass : null;
   } catch (error) {
-    ctx.log.warn('kiosk.code.candidate_failed', {
-      orgId: actor.orgId,
-      code: error instanceof AppError ? error.code : 'KIOSK_CANDIDATE_ERROR',
-    });
+    logCandidateFailure(ctx, actor, 'kiosk.code.candidate_failed', error);
     return null;
   }
 }
