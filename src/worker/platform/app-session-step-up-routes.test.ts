@@ -27,8 +27,8 @@ const codeOf = async (res: Response) =>
 // handler runs. That the refused request would otherwise have changed a row is shown with real rows in
 // `app-session-step-up-effects.test.ts`.
 describe('the step-up guard on every step-up route (placeholder ids)', () => {
-  it('has the 20 routes the policy names', () => {
-    expect(ROUTES).toHaveLength(20);
+  it('has the 21 routes the policy names', () => {
+    expect(ROUTES).toHaveLength(21);
   });
 
   describe.each(ROUTES)('$route', ({ method, path }) => {

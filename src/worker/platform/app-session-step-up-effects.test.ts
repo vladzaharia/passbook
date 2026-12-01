@@ -94,9 +94,18 @@ describe('scanners: create and pairing', () => {
     expect(await count('scanners')).toBe(before + 1);
   });
 
-  it('refuses a pairing code on a stale sign-in and issues none', async () => {
+  const pairingOf = (id: string) =>
+    first<{ pair_code_hash: string | null; pair_expires_at: number | null; updated_at: number }>(
+      kit.env.DB,
+      'SELECT pair_code_hash, pair_expires_at, updated_at FROM scanners WHERE id = ?',
+      [id],
+    );
+
+  it('refuses a pairing code on a stale sign-in and leaves the scanner row as it was', async () => {
     const scanner = await makeScanner(kit.fx, { orgId: kit.org.id });
+    const before = await pairingOf(scanner.id);
     await refusedStale('POST', `/api/v1/scanners/${scanner.id}/pairing`, {});
+    expect(await pairingOf(scanner.id)).toEqual(before);
   });
 
   it('issues a pairing code on a fresh sign-in', async () => {
@@ -127,6 +136,46 @@ describe('scan-staff: create', () => {
     expect(res.status).toBe(201);
     expect(((await res.json()) as { pin: string | null }).pin).toMatch(/^\d{6}$/);
     expect(await count('scan_staff')).toBe(before + 1);
+  });
+});
+
+describe('scan-staff: reset PIN', () => {
+  const pinHashOf = async (id: string) =>
+    (
+      await first<{ pin_hash: string }>(
+        kit.env.DB,
+        'SELECT pin_hash FROM scan_staff WHERE id = ?',
+        [id],
+      )
+    )?.pin_hash;
+  async function staff() {
+    const res = await auth.callJson('POST', '/api/v1/scan-staff', await fresh(), {
+      orgId: kit.org.id,
+      name: `Reset ${kit.clock.now()}-${Math.random()}`,
+      role: 'door',
+    });
+    return ((await res.json()) as { staff: { id: string } }).staff.id;
+  }
+
+  it('is refused on a stale sign-in and keeps the PIN', async () => {
+    const id = await staff();
+    const before = await pinHashOf(id);
+    await refusedStale('POST', `/api/v1/scan-staff/${id}/reset-pin?orgId=${kit.org.id}`, {});
+    expect(await pinHashOf(id)).toBe(before);
+  });
+
+  it('replaces the PIN and shows it once on a fresh sign-in', async () => {
+    const id = await staff();
+    const before = await pinHashOf(id);
+    const res = await auth.callJson(
+      'POST',
+      `/api/v1/scan-staff/${id}/reset-pin?orgId=${kit.org.id}`,
+      await fresh(),
+      {},
+    );
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as { pin: string }).pin).toMatch(/^\d{6}$/);
+    expect(await pinHashOf(id)).not.toBe(before);
   });
 });
 

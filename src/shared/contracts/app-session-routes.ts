@@ -174,7 +174,6 @@ export const APP_ALLOWED_ROUTES: readonly string[] = [
   'POST /api/v1/scan-setups/admin-session',
   // scan-staff (6)
   'GET /api/v1/scan-staff',
-  'POST /api/v1/scan-staff/:id/reset-pin',
   'POST /api/v1/scan-staff/:id/unlock-pin',
   // scan-zones (8)
   'GET /api/v1/scan-zones',
@@ -231,6 +230,7 @@ export const APP_STEP_UP_ROUTES: readonly string[] = [
   'POST /api/v1/scan-setups',
   'POST /api/v1/scan-staff',
   'PATCH /api/v1/scan-staff/:id',
+  'POST /api/v1/scan-staff/:id/reset-pin',
   'POST /api/v1/scan-staff/reset-untagged',
   'POST /api/v1/scanners',
   'POST /api/v1/scanning-sessions/:id/devices',
