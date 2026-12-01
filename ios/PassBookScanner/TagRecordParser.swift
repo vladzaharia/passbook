@@ -19,6 +19,11 @@ enum TagRecordParser {
         [4, 7, 10].contains(uid.count) ? hex(uid) : nil
     }
 
+    /// ISO 15693 UIDs and FeliCa IDms are 8 bytes, outside the contract, so those tags report an NDEF record only.
+    static func identity(_ id: Data, tech: String) -> (uid: String?, uidRandom: Bool, tech: String) {
+        (uidHex(id), isRandomUID(id), tech)
+    }
+
     /// A 4 byte UID starting 0x08 is a random ID; the server refuses it.
     static func isRandomUID(_ uid: Data) -> Bool {
         uid.count == 4 && uid.first == 0x08

@@ -75,7 +75,8 @@ test('quickstart: a call from your terminal, the live TEST preview, hear back, d
   await expect(page.getByRole('status', { name: 'Quiet so far.' })).toContainText(
     'The key is not loaded.',
   );
-  const api = context.request;
+  // A key call carries no browser signals: the page's context would add its session cookie, and a key made from 2026-12-01 is refused with one.
+  const api = await playwrightRequest.newContext({ baseURL: new URL(page.url()).origin });
   const auth = { authorization: `Bearer ${secret}`, 'user-agent': 'curl/8.7.1' };
   const template = (await (
     await api.get(`/api/v1/templates/${templateId}`, { headers: auth })
@@ -181,6 +182,7 @@ test('quickstart: a call from your terminal, the live TEST preview, hear back, d
   await page.getByRole('alertdialog').getByRole('button', { name: 'Reset sandbox' }).click();
   await expect(page.getByText(/^pbp_test_\S{20,}$/)).toBeVisible({ timeout: 60_000 });
   expect((await api.get('/api/v1/passes', { headers: auth })).status()).toBe(401);
+  await api.dispose();
 
   // Admin does not list the sandbox; its own URL still opens it, Test only: no Test switch, and
   // the Overview points back here.

@@ -6633,14 +6633,15 @@ type OrgsEntitlementsRetrieveResponseItemsItem struct {
 type OrgsEntitlementsRetrieveResult = OrgsEntitlementsRetrieveResponse
 
 type OrgsPlanRetrieveResponse struct {
-	OrgID    string                                 `json:"orgId"`
-	Preset   *string                                `json:"preset"`
-	Label    *string                                `json:"label"`
-	Limits   []OrgsPlanRetrieveResponseLimitsItem   `json:"limits"`
-	Meters   []OrgsPlanRetrieveResponseMetersItem   `json:"meters"`
-	Features []OrgsPlanRetrieveResponseFeaturesItem `json:"features"`
-	Footer   string                                 `json:"footer"`
-	RateTier *string                                `json:"rateTier"`
+	OrgID        string                                 `json:"orgId"`
+	Preset       *string                                `json:"preset"`
+	Label        *string                                `json:"label"`
+	Limits       []OrgsPlanRetrieveResponseLimitsItem   `json:"limits"`
+	Meters       []OrgsPlanRetrieveResponseMetersItem   `json:"meters"`
+	Features     []OrgsPlanRetrieveResponseFeaturesItem `json:"features"`
+	Footer       string                                 `json:"footer"`
+	RateTier     *string                                `json:"rateTier"`
+	Subscription map[string]any                         `json:"subscription"`
 }
 
 type OrgsPlanRetrieveResponseFeaturesItem struct {
@@ -11848,6 +11849,40 @@ type PlatformOrgsPersonalLabelsListResponseItemsItem struct {
 	Label string `json:"label"`
 }
 
+type PlatformOrgsPlanRetrieveResponse struct {
+	OrgID        string                                         `json:"orgId"`
+	Preset       *string                                        `json:"preset"`
+	Label        *string                                        `json:"label"`
+	Limits       []PlatformOrgsPlanRetrieveResponseLimitsItem   `json:"limits"`
+	Meters       []PlatformOrgsPlanRetrieveResponseMetersItem   `json:"meters"`
+	Features     []PlatformOrgsPlanRetrieveResponseFeaturesItem `json:"features"`
+	Footer       string                                         `json:"footer"`
+	RateTier     *string                                        `json:"rateTier"`
+	Subscription map[string]any                                 `json:"subscription"`
+}
+
+type PlatformOrgsPlanRetrieveResponseFeaturesItem struct {
+	Key   string  `json:"key"`
+	Level *string `json:"level"`
+}
+
+type PlatformOrgsPlanRetrieveResponseLimitsItem struct {
+	Key   string `json:"key"`
+	Limit *int64 `json:"limit"`
+	Used  *int64 `json:"used"`
+}
+
+type PlatformOrgsPlanRetrieveResponseMetersItem struct {
+	Key      string `json:"key"`
+	Meter    string `json:"meter"`
+	Limit    *int64 `json:"limit"`
+	Used     int64  `json:"used"`
+	Period   string `json:"period"`
+	ResetsAt int64  `json:"resetsAt"`
+}
+
+type PlatformOrgsPlanRetrieveResult = PlatformOrgsPlanRetrieveResponse
+
 type PlatformOrgsRetentionReceiptsDownloadResponse struct {
 	Receipt PlatformOrgsRetentionReceiptsDownloadResponseReceipt `json:"receipt"`
 }
@@ -13423,6 +13458,104 @@ type PlatformWalletReleaseRetrieveResult = PlatformWalletReleaseRetrieveResponse
 type PrintDesignsDownloadCalibrationPdfQuery struct {
 	Size string `json:"size"`
 }
+
+type PrintDesignsDownloadPreviewPdfBody = PrintDesignsDownloadPreviewPdfParams
+
+type PrintDesignsDownloadPreviewPdfParams struct {
+	Design  string                                       `json:"design"`
+	Size    string                                       `json:"size"`
+	Faces   *string                                      `json:"faces,omitempty"`
+	Face    *string                                      `json:"face,omitempty"`
+	Options map[string]string                            `json:"options,omitempty"`
+	Palette *PrintDesignsDownloadPreviewPdfParamsPalette `json:"palette,omitempty"`
+	Mono    *bool                                        `json:"mono,omitempty"`
+}
+
+type PrintDesignsDownloadPreviewPdfParamsPalette struct {
+	Bg     string `json:"bg"`
+	Fg     string `json:"fg"`
+	Accent string `json:"accent"`
+}
+
+type PrintDesignsListQuery struct {
+	TemplateID *string `json:"templateId,omitempty"`
+	Kind       *string `json:"kind,omitempty"`
+	Size       *string `json:"size,omitempty"`
+	Blueprint  *string `json:"blueprint,omitempty"`
+	Has        *string `json:"has,omitempty"`
+}
+
+type PrintDesignsListResponse struct {
+	Designs []PrintDesignsListResponseDesignsItem `json:"designs"`
+	Total   int64                                 `json:"total"`
+}
+
+type PrintDesignsListResponseDesignsItem struct {
+	ID         string                                           `json:"id"`
+	Aliases    []string                                         `json:"aliases"`
+	Name       string                                           `json:"name"`
+	Signature  bool                                             `json:"signature"`
+	Kinds      []string                                         `json:"kinds"`
+	Blueprints []string                                         `json:"blueprints"`
+	Only       bool                                             `json:"only"`
+	Needs      []string                                         `json:"needs"`
+	Sizes      []string                                         `json:"sizes"`
+	Offers     []string                                         `json:"offers"`
+	Options    []PrintDesignsListResponseDesignsItemOptionsItem `json:"options"`
+	Mono       *string                                          `json:"mono"`
+	Rank       int64                                            `json:"rank"`
+}
+
+type PrintDesignsListResponseDesignsItemOptionsItem struct {
+	ID      string   `json:"id"`
+	Values  []string `json:"values"`
+	Default string   `json:"default"`
+}
+
+type PrintDesignsListResult = PrintDesignsListResponse
+
+type PrintDesignsRetrieveQuery struct {
+	Size *string `json:"size,omitempty"`
+}
+
+type PrintDesignsRetrieveResponse struct {
+	ID         string                                       `json:"id"`
+	Aliases    []string                                     `json:"aliases"`
+	Name       string                                       `json:"name"`
+	Signature  bool                                         `json:"signature"`
+	Kinds      []string                                     `json:"kinds"`
+	Blueprints []string                                     `json:"blueprints"`
+	Only       bool                                         `json:"only"`
+	Needs      []string                                     `json:"needs"`
+	Sizes      []string                                     `json:"sizes"`
+	Offers     []string                                     `json:"offers"`
+	Options    []PrintDesignsRetrieveResponseOptionsItem    `json:"options"`
+	Mono       *string                                      `json:"mono"`
+	Rank       int64                                        `json:"rank"`
+	DefaultFor []PrintDesignsRetrieveResponseDefaultForItem `json:"defaultFor"`
+	Slots      []PrintDesignsRetrieveResponseSlotsItem      `json:"slots"`
+}
+
+type PrintDesignsRetrieveResponseDefaultForItem struct {
+	Kind   string `json:"kind"`
+	Format string `json:"format"`
+}
+
+type PrintDesignsRetrieveResponseOptionsItem struct {
+	ID      string   `json:"id"`
+	Values  []string `json:"values"`
+	Default string   `json:"default"`
+}
+
+type PrintDesignsRetrieveResponseSlotsItem struct {
+	ID       string         `json:"id"`
+	Type     string         `json:"type"`
+	Face     string         `json:"face"`
+	Bind     map[string]any `json:"bind"`
+	Editable bool           `json:"editable"`
+}
+
+type PrintDesignsRetrieveResult = PrintDesignsRetrieveResponse
 
 type PrintJobsCreateBody = PrintJobsCreateParams
 

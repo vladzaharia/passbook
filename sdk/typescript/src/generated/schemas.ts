@@ -5581,6 +5581,20 @@ export type OrgsPlanRetrieveResponse = {
   }>;
   footer: "full" | "quiet" | "none";
   rateTier: "t60" | "t120" | "t600" | "t3000" | "t6000" | "t12000" | null;
+  subscription: {
+    planId: string;
+    interval: "month" | "year";
+    catalogVersion: number;
+    startsOn: string;
+    priceMinor: number | null;
+    meters: Record<string, {
+      kind: "hard" | "blocks" | "review" | "agreed";
+      included?: number;
+      blockSize?: number;
+      blockMinor?: number;
+      upTo?: number;
+    }> | null;
+  } | null;
 };
 
 export type OrgsReopenResponse = {
@@ -9832,6 +9846,45 @@ export type PlatformOrgsPersonalLabelsListResponse = {
   nextCursor: string | null;
 };
 
+export type PlatformOrgsPlanRetrieveResponse = {
+  orgId: string;
+  preset: string | null;
+  label: string | null;
+  limits: Array<{
+    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
+    limit: number | null;
+    used: number | null;
+  }>;
+  meters: Array<{
+    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
+    meter: "passes_issued" | "emails" | "ai_credits";
+    limit: number | null;
+    used: number;
+    period: string;
+    resetsAt: number;
+  }>;
+  features: Array<{
+    key: "apple" | "wallet.google" | "wallet.samsung" | "print" | "nfc" | "api" | "webhooks" | "templates.uploads" | "identity.managed";
+    level: string | null;
+  }>;
+  footer: "full" | "quiet" | "none";
+  rateTier: "t60" | "t120" | "t600" | "t3000" | "t6000" | "t12000" | null;
+  subscription: {
+    planId: string;
+    interval: "month" | "year";
+    catalogVersion: number;
+    startsOn: string;
+    priceMinor: number | null;
+    meters: Record<string, {
+      kind: "hard" | "blocks" | "review" | "agreed";
+      included?: number;
+      blockSize?: number;
+      blockMinor?: number;
+      upTo?: number;
+    }> | null;
+  } | null;
+};
+
 export type PlatformOrgsRetentionReceiptsDownloadResponse = {
   receipt: {
     id: string;
@@ -10998,6 +11051,74 @@ export type PlatformWalletReleaseRetrieveResponse = {
       open: number;
       retired: number;
     };
+  }>;
+};
+
+export type PrintDesignsDownloadPreviewPdfParams = {
+  design: string;
+  size: "a4" | "letter" | "half" | "cr80" | "cr80p" | "stub" | "atb" | "a6" | "dl" | "half-letter";
+  faces?: "both" | "front";
+  face?: "all" | "front" | "back";
+  options?: Record<string, string>;
+  palette?: {
+    bg: string;
+    fg: string;
+    accent: string;
+  };
+  mono?: boolean;
+};
+
+export type PrintDesignsListResponse = {
+  designs: Array<{
+    id: string;
+    aliases: Array<string>;
+    name: string;
+    signature: boolean;
+    kinds: Array<"admission" | "membership" | "permit" | "coupon" | "pickup" | "journey" | "booking" | "stay" | "badge" | "credential">;
+    blueprints: Array<string>;
+    only: boolean;
+    needs: Array<"photo" | "art" | "logo" | "seat" | "schedule" | "sessions" | "days" | "stops" | "mrz" | "stamps" | "balance" | "add">;
+    sizes: Array<"a4" | "letter" | "half" | "cr80" | "cr80p" | "stub" | "atb" | "a6" | "dl" | "half-letter">;
+    offers: Array<string>;
+    options: Array<{
+      id: string;
+      values: Array<string>;
+      default: string;
+    }>;
+    mono: "native" | "derived" | null;
+    rank: number;
+  }>;
+  total: number;
+};
+
+export type PrintDesignsRetrieveResponse = {
+  id: string;
+  aliases: Array<string>;
+  name: string;
+  signature: boolean;
+  kinds: Array<"admission" | "membership" | "permit" | "coupon" | "pickup" | "journey" | "booking" | "stay" | "badge" | "credential">;
+  blueprints: Array<string>;
+  only: boolean;
+  needs: Array<"photo" | "art" | "logo" | "seat" | "schedule" | "sessions" | "days" | "stops" | "mrz" | "stamps" | "balance" | "add">;
+  sizes: Array<"a4" | "letter" | "half" | "cr80" | "cr80p" | "stub" | "atb" | "a6" | "dl" | "half-letter">;
+  offers: Array<string>;
+  options: Array<{
+    id: string;
+    values: Array<string>;
+    default: string;
+  }>;
+  mono: "native" | "derived" | null;
+  rank: number;
+  defaultFor: Array<{
+    kind: "admission" | "membership" | "permit" | "coupon" | "pickup" | "journey" | "booking" | "stay" | "badge" | "credential";
+    format: string;
+  }>;
+  slots: Array<{
+    id: string;
+    type: string;
+    face: "front" | "back" | "solo";
+    bind: Record<string, unknown> | null;
+    editable: boolean;
   }>;
 };
 

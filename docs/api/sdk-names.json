@@ -681,6 +681,10 @@
     "resource": "platform.orgs.entitlements",
     "method": "retrieve"
   },
+  "entitlements.getPlatformOrgsByIdPlan": {
+    "resource": "platform.orgs.plan",
+    "method": "retrieve"
+  },
   "entitlements.putPlatformEntitlementPresets": {
     "resource": "platform.entitlementPresets",
     "method": "update"
@@ -1733,9 +1737,21 @@
     "resource": "platform.idp.setup",
     "method": "start"
   },
+  "print-designs.getOrgsByOrgIdPrintDesigns": {
+    "resource": "printDesigns",
+    "method": "list"
+  },
+  "print-designs.getOrgsByOrgIdPrintDesignsById": {
+    "resource": "printDesigns",
+    "method": "retrieve"
+  },
   "print-designs.getOrgsByOrgIdPrintDesignsCalibrationPdf": {
     "resource": "printDesigns",
     "method": "downloadCalibrationPdf"
+  },
+  "print-designs.postOrgsByOrgIdPrintDesignsPreview": {
+    "resource": "printDesigns",
+    "method": "downloadPreviewPdf"
   },
   "public.getBByToken": {
     "resource": "public.bundles",

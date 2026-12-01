@@ -1615,6 +1615,11 @@ __all__ = [
     "PlatformOrgsPersonalLabelsListResponse",
     "PlatformOrgsPersonalLabelsListResponseItemsItem",
     "PlatformOrgsPersonalLabelsListResult",
+    "PlatformOrgsPlanRetrieveResponse",
+    "PlatformOrgsPlanRetrieveResponseFeaturesItem",
+    "PlatformOrgsPlanRetrieveResponseLimitsItem",
+    "PlatformOrgsPlanRetrieveResponseMetersItem",
+    "PlatformOrgsPlanRetrieveResult",
     "PlatformOrgsRetentionReceiptsDownloadResponse",
     "PlatformOrgsRetentionReceiptsDownloadResponseReceipt",
     "PlatformOrgsRetentionReceiptsDownloadResult",
@@ -1851,6 +1856,18 @@ __all__ = [
     "PlatformWalletReleaseRetrieveResponseReleasesItemInstances",
     "PlatformWalletReleaseRetrieveResponseReleasesItemTemplates",
     "PlatformWalletReleaseRetrieveResult",
+    "PrintDesignsDownloadPreviewPdfBody",
+    "PrintDesignsDownloadPreviewPdfParams",
+    "PrintDesignsDownloadPreviewPdfParamsPalette",
+    "PrintDesignsListResponse",
+    "PrintDesignsListResponseDesignsItem",
+    "PrintDesignsListResponseDesignsItemOptionsItem",
+    "PrintDesignsListResult",
+    "PrintDesignsRetrieveResponse",
+    "PrintDesignsRetrieveResponseDefaultForItem",
+    "PrintDesignsRetrieveResponseOptionsItem",
+    "PrintDesignsRetrieveResponseSlotsItem",
+    "PrintDesignsRetrieveResult",
     "PrintJobsCreateBody",
     "PrintJobsCreateParams",
     "PrintJobsCreateResponse",
@@ -8072,6 +8089,7 @@ class OrgsPlanRetrieveResponse(_Model):
     features: _List[OrgsPlanRetrieveResponseFeaturesItem]
     footer: _Literal["full", "quiet", "none"] | str
     rateTier: _Literal["t60", "t120", "t600", "t3000", "t6000", "t12000", None] | str
+    subscription: _Dict[str, _Any] | None
 
 class OrgsPlanRetrieveResponseFeaturesItem(_Model):
     key: _Literal["apple", "wallet.google", "wallet.samsung", "print", "nfc", "api", "webhooks", "templates.uploads", "identity.managed"] | str
@@ -12276,6 +12294,34 @@ class PlatformOrgsPersonalLabelsListResponseItemsItem(_Model):
     orgId: str
     label: str
 
+class PlatformOrgsPlanRetrieveResponse(_Model):
+    orgId: str
+    preset: str | None
+    label: str | None
+    limits: _List[PlatformOrgsPlanRetrieveResponseLimitsItem]
+    meters: _List[PlatformOrgsPlanRetrieveResponseMetersItem]
+    features: _List[PlatformOrgsPlanRetrieveResponseFeaturesItem]
+    footer: _Literal["full", "quiet", "none"] | str
+    rateTier: _Literal["t60", "t120", "t600", "t3000", "t6000", "t12000", None] | str
+    subscription: _Dict[str, _Any] | None
+
+class PlatformOrgsPlanRetrieveResponseFeaturesItem(_Model):
+    key: _Literal["apple", "wallet.google", "wallet.samsung", "print", "nfc", "api", "webhooks", "templates.uploads", "identity.managed"] | str
+    level: str | None
+
+class PlatformOrgsPlanRetrieveResponseLimitsItem(_Model):
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
+    limit: int | None
+    used: int | None
+
+class PlatformOrgsPlanRetrieveResponseMetersItem(_Model):
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
+    meter: _Literal["passes_issued", "emails", "ai_credits"] | str
+    limit: int | None
+    used: int
+    period: str
+    resetsAt: int
+
 class PlatformOrgsRetentionReceiptsDownloadResponse(_Model):
     receipt: PlatformOrgsRetentionReceiptsDownloadResponseReceipt
 
@@ -13519,6 +13565,77 @@ class PlatformWalletReleaseRetrieveResponseReleasesItemTemplates(_Model):
     withOmissions: int
     awaitingReview: int
     none: int
+
+class PrintDesignsDownloadPreviewPdfParams(_Model):
+    design: str
+    size: _Literal["a4", "letter", "half", "cr80", "cr80p", "stub", "atb", "a6", "dl", "half-letter"] | str
+    faces: _Literal["both", "front"] | str | None = None
+    face: _Literal["all", "front", "back"] | str | None = None
+    options: _Dict[str, str] | None = None
+    palette: PrintDesignsDownloadPreviewPdfParamsPalette | None = None
+    mono: bool | None = None
+
+class PrintDesignsDownloadPreviewPdfParamsPalette(_Model):
+    bg: str
+    fg: str
+    accent: str
+
+class PrintDesignsListResponse(_Model):
+    designs: _List[PrintDesignsListResponseDesignsItem]
+    total: int
+
+class PrintDesignsListResponseDesignsItem(_Model):
+    id: str
+    aliases: _List[str]
+    name: str
+    signature: bool
+    kinds: _List[_Literal["admission", "membership", "permit", "coupon", "pickup", "journey", "booking", "stay", "badge", "credential"] | str]
+    blueprints: _List[str]
+    only: bool
+    needs: _List[_Literal["photo", "art", "logo", "seat", "schedule", "sessions", "days", "stops", "mrz", "stamps", "balance", "add"] | str]
+    sizes: _List[_Literal["a4", "letter", "half", "cr80", "cr80p", "stub", "atb", "a6", "dl", "half-letter"] | str]
+    offers: _List[str]
+    options: _List[PrintDesignsListResponseDesignsItemOptionsItem]
+    mono: _Literal["native", "derived", None] | str
+    rank: int
+
+class PrintDesignsListResponseDesignsItemOptionsItem(_Model):
+    id: str
+    values: _List[str]
+    default: str
+
+class PrintDesignsRetrieveResponse(_Model):
+    id: str
+    aliases: _List[str]
+    name: str
+    signature: bool
+    kinds: _List[_Literal["admission", "membership", "permit", "coupon", "pickup", "journey", "booking", "stay", "badge", "credential"] | str]
+    blueprints: _List[str]
+    only: bool
+    needs: _List[_Literal["photo", "art", "logo", "seat", "schedule", "sessions", "days", "stops", "mrz", "stamps", "balance", "add"] | str]
+    sizes: _List[_Literal["a4", "letter", "half", "cr80", "cr80p", "stub", "atb", "a6", "dl", "half-letter"] | str]
+    offers: _List[str]
+    options: _List[PrintDesignsRetrieveResponseOptionsItem]
+    mono: _Literal["native", "derived", None] | str
+    rank: int
+    defaultFor: _List[PrintDesignsRetrieveResponseDefaultForItem]
+    slots: _List[PrintDesignsRetrieveResponseSlotsItem]
+
+class PrintDesignsRetrieveResponseDefaultForItem(_Model):
+    kind: _Literal["admission", "membership", "permit", "coupon", "pickup", "journey", "booking", "stay", "badge", "credential"] | str
+    format: str
+
+class PrintDesignsRetrieveResponseOptionsItem(_Model):
+    id: str
+    values: _List[str]
+    default: str
+
+class PrintDesignsRetrieveResponseSlotsItem(_Model):
+    id: str
+    type: str
+    face: _Literal["front", "back", "solo"] | str
+    bind: _Dict[str, _Any] | None
+    editable: bool
 
 class PrintJobsCreateParams(_Model):
     ids: _List[str]
@@ -19233,6 +19350,8 @@ PlatformOrgsListResult = PlatformOrgsListResponse
 
 PlatformOrgsPersonalLabelsListResult = PlatformOrgsPersonalLabelsListResponse
 
+PlatformOrgsPlanRetrieveResult = PlatformOrgsPlanRetrieveResponse
+
 PlatformOrgsRetentionReceiptsDownloadResult = PlatformOrgsRetentionReceiptsDownloadResponse
 
 PlatformOrgsRetentionReceiptsListResult = PlatformOrgsRetentionReceiptsListResponse
@@ -19336,6 +19455,12 @@ PlatformWalletReleaseEnableReadyBody = PlatformWalletReleaseEnableReadyParams
 PlatformWalletReleaseEnableReadyResult = PlatformWalletReleaseEnableReadyResponse
 
 PlatformWalletReleaseRetrieveResult = PlatformWalletReleaseRetrieveResponse
+
+PrintDesignsDownloadPreviewPdfBody = PrintDesignsDownloadPreviewPdfParams
+
+PrintDesignsListResult = PrintDesignsListResponse
+
+PrintDesignsRetrieveResult = PrintDesignsRetrieveResponse
 
 PrintJobsCreateBody = PrintJobsCreateParams
 

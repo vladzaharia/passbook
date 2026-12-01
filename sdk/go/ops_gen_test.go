@@ -1306,7 +1306,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"orgs.plan.retrieve", "GET", "/api/v1/orgs/id1/plan", false,
-		"", `{"orgId":"x","preset":"x","label":"x","limits":[{"key":"templates","limit":0,"used":0}],"meters":[{"key":"templates","meter":"passes_issued","limit":0,"used":0,"period":"x","resetsAt":0}],"features":[{"key":"apple","level":"x"}],"footer":"full","rateTier":"t60"}`,
+		"", `{"orgId":"x","preset":"x","label":"x","limits":[{"key":"templates","limit":0,"used":0}],"meters":[{"key":"templates","meter":"passes_issued","limit":0,"used":0,"period":"x","resetsAt":0}],"features":[{"key":"apple","level":"x"}],"footer":"full","rateTier":"t60","subscription":{"planId":"x","interval":"month","catalogVersion":0,"startsOn":"x","priceMinor":0,"meters":{}}}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Orgs.Plan.Retrieve(ctx, "id1")
 		},
@@ -1366,10 +1366,35 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"printDesigns.list", "GET", "/api/v1/orgs/id1/print-designs", false,
+		"", `{"designs":[{"id":"x","aliases":["x"],"name":"x","signature":false,"kinds":["admission"],"blueprints":["x"],"only":false,"needs":["photo"],"sizes":["a4"],"offers":["x"],"options":[{"id":"x","values":["x"],"default":"x"}],"mono":"native","rank":0}],"total":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.PrintDesigns.List(ctx, "id1", nil)
+		},
+	},
+	{
 		"printDesigns.downloadCalibrationPdf", "GET", "/api/v1/orgs/id1/print-designs/calibration.pdf", false,
 		"", "",
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return downloaded(c.PrintDesigns.DownloadCalibrationPDF(ctx, "id1", nil))
+		},
+	},
+	{
+		"printDesigns.downloadPreviewPdf", "POST", "/api/v1/orgs/id1/print-designs/preview", false,
+		`{"design":"x","size":"a4"}`, "",
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b PrintDesignsDownloadPreviewPdfBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return nil, c.PrintDesigns.DownloadPreviewPDF(ctx, "id1", &b)
+		},
+	},
+	{
+		"printDesigns.retrieve", "GET", "/api/v1/orgs/id1/print-designs/id2", false,
+		"", `{"id":"x","aliases":["x"],"name":"x","signature":false,"kinds":["admission"],"blueprints":["x"],"only":false,"needs":["photo"],"sizes":["a4"],"offers":["x"],"options":[{"id":"x","values":["x"],"default":"x"}],"mono":"native","rank":0,"defaultFor":[{"kind":"admission","format":"x"}],"slots":[{"id":"x","type":"x","face":"front","bind":{},"editable":false}]}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.PrintDesigns.Retrieve(ctx, "id1", "id2", nil)
 		},
 	},
 	{
@@ -2228,6 +2253,13 @@ var generatedOps = []opCase{
 				return nil, err
 			}
 			return c.Platform.Orgs.Entitlements.Update(ctx, "id1", &b)
+		},
+	},
+	{
+		"platform.orgs.plan.retrieve", "GET", "/api/v1/platform/orgs/id1/plan", false,
+		"", `{"orgId":"x","preset":"x","label":"x","limits":[{"key":"templates","limit":0,"used":0}],"meters":[{"key":"templates","meter":"passes_issued","limit":0,"used":0,"period":"x","resetsAt":0}],"features":[{"key":"apple","level":"x"}],"footer":"full","rateTier":"t60","subscription":{"planId":"x","interval":"month","catalogVersion":0,"startsOn":"x","priceMinor":0,"meters":{}}}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Platform.Orgs.Plan.Retrieve(ctx, "id1")
 		},
 	},
 	{

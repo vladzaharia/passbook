@@ -1,0 +1,132 @@
+{
+  "pages": [
+    {
+      "wMm": 210,
+      "hMm": 148,
+      "face": "front",
+      "items": [
+        {
+          "type": "text",
+          "x": 2,
+          "baseline": 3.976,
+          "width": 9.616,
+          "size": 2.469,
+          "color": "#db3643",
+          "letterSpacing": 0.198,
+          "runs": [
+            {
+              "text": "DOORS",
+              "face": "Rubik-Bold"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 2,
+          "baseline": 8.092,
+          "width": 8.072,
+          "size": 3.528,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "7 pm",
+              "face": "Rubik-Medium"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 29.667,
+          "baseline": 3.976,
+          "width": 7.47,
+          "size": 2.469,
+          "color": "#db3643",
+          "letterSpacing": 0.198,
+          "runs": [
+            {
+              "text": "GATE",
+              "face": "Rubik-Bold"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 29.667,
+          "baseline": 8.092,
+          "width": 9.786,
+          "size": 3.528,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "North",
+              "face": "Rubik-Medium"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 57.333,
+          "baseline": 3.976,
+          "width": 5.717,
+          "size": 2.469,
+          "color": "#db3643",
+          "letterSpacing": 0.198,
+          "runs": [
+            {
+              "text": "AGE",
+              "face": "Rubik-Bold"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 57.333,
+          "baseline": 8.092,
+          "width": 6.114,
+          "size": 3.528,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "18+",
+              "face": "Rubik-Medium"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 2,
+          "baseline": 14.478,
+          "width": 5.877,
+          "size": 2.469,
+          "color": "#db3643",
+          "letterSpacing": 0.198,
+          "runs": [
+            {
+              "text": "BAG",
+              "face": "Rubik-Bold"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 2,
+          "baseline": 18.594,
+          "width": 17.388,
+          "size": 3.528,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Small only",
+              "face": "Rubik-Medium"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "lossy": false
+}
