@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -6,6 +6,121 @@ import type { ScanText } from '@/passkit/template/scan-display/schema.ts';
 import '../../../../lib/test-utils.tsx';
 import { manifest, passJson } from './scan-fields-test-fixtures.ts';
 import { ScanTextField } from './scan-text-fields.tsx';
+
+async function openAdvanced(user: ReturnType<typeof userEvent.setup>, label: string) {
+  await user.click(screen.getByRole('button', { name: `More for ${label}` }));
+  await user.click(screen.getByRole('menuitem', { name: 'Advanced expression' }));
+}
+
+function Harness({
+  initial,
+  onValue,
+}: {
+  initial: ScanText;
+  onValue?: (v: ScanText | undefined) => void;
+}) {
+  const [value, setValue] = useState<ScanText | undefined>(initial);
+  return (
+    <ScanTextField
+      label="Label"
+      value={value}
+      audienceRole="desk"
+      manifest={manifest}
+      mergeKey="scan:r:label"
+      onChange={(v) => {
+        onValue?.(v);
+        setValue(v);
+      }}
+    />
+  );
+}
+
+describe('one-field text editor', () => {
+  it('inserts at the caret, types after the chip and removes it with Backspace', async () => {
+    const user = userEvent.setup();
+    const seen = vi.fn();
+    render(<Harness initial="Seat " onValue={seen} />);
+    const input = screen.getByRole('textbox', { name: 'Label' }) as HTMLInputElement;
+    await user.click(input);
+    await user.keyboard('{Home}{ArrowRight}{ArrowRight}');
+    await user.click(screen.getByRole('combobox', { name: /Insert field into Label/ }));
+    await user.click(screen.getByRole('option', { name: /inputs tier/i }));
+    expect(seen).toHaveBeenLastCalledWith('Se{{inputs.tier}}at ');
+    await user.keyboard('X');
+    expect(seen).toHaveBeenLastCalledWith('Se{{inputs.tier}}Xat ');
+    await user.keyboard('{Backspace}{Backspace}');
+    expect(seen).toHaveBeenLastCalledWith('Seat ');
+    expect(screen.queryByRole('button', { name: 'Field Tier' })).not.toBeInTheDocument();
+  });
+
+  it('formats a chip in its popover and keeps the saved string', async () => {
+    const user = userEvent.setup();
+    const seen = vi.fn();
+    render(<Harness initial="{{inputs.quantity}} left" onValue={seen} />);
+    await user.click(screen.getByRole('button', { name: 'Field Quantity' }));
+    await user.click(screen.getByRole('combobox', { name: 'Format' }));
+    await user.click(screen.getByRole('option', { name: 'Count' }));
+    expect(seen).toHaveBeenLastCalledWith('{{inputs.quantity|count}} left');
+    expect(screen.getByRole('button', { name: 'Field Quantity' })).toHaveTextContent('Count');
+  });
+
+  it('shows the plural switch only with a number field', async () => {
+    const user = userEvent.setup();
+    const seen = vi.fn();
+    render(<Harness initial="{{inputs.tier}}" onValue={seen} />);
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+    cleanup();
+    render(<Harness initial="{{inputs.quantity}} left" onValue={seen} />);
+    await user.click(screen.getByRole('switch', { name: /Singular \/ plural/ }));
+    expect(seen).toHaveBeenLastCalledWith({
+      count: '',
+      one: '{{inputs.quantity}} left',
+      other: '{{inputs.quantity}} left',
+    });
+  });
+
+  it('shows a placeholder, never the raw path', () => {
+    render(<Harness initial="" />);
+    expect(screen.getByPlaceholderText('Text or + Field')).toBeInTheDocument();
+    cleanup();
+    render(<Harness initial="{{inputs.quantity}}" />);
+    expect(screen.queryByText(/inputs/)).not.toBeInTheDocument();
+  });
+
+  it('applies an advanced expression', async () => {
+    const user = userEvent.setup();
+    const seen = vi.fn();
+    render(<Harness initial="Hi" onValue={seen} />);
+    await openAdvanced(user, 'Label');
+    const box = screen.getByLabelText('Label expression');
+    await user.clear(box);
+    await user.type(box, 'Hi {{{{inputs.tier|upper}}');
+    await user.click(screen.getByRole('button', { name: 'Apply expression' }));
+    expect(seen).toHaveBeenLastCalledWith('Hi {{inputs.tier|upper}}');
+  });
+});
+
+describe('saved strings', () => {
+  it.each([
+    'Seat',
+    '{{inputs.quantity}}',
+    '{{inputs.quantity|count}} of {{inputs.quantity|money}}',
+    'Hi {{holder.name}}!',
+    '{{inputs.tier}}{{inputs.tier|upper}}',
+    '',
+  ])('shows %j as text and chips and saves it unchanged', async (saved) => {
+    const user = userEvent.setup();
+    const seen = vi.fn();
+    render(<Harness initial={saved} onValue={seen} />);
+    const chips = saved.split('{{').length - 1;
+    expect(screen.queryAllByRole('button', { name: /^Field / })).toHaveLength(chips);
+    expect(screen.queryByText(/\{\{|inputs\./)).not.toBeInTheDocument();
+    const last = screen.getAllByRole('textbox').at(-1) as HTMLElement;
+    await user.click(last);
+    await user.keyboard('!{Backspace}');
+    expect(seen).toHaveBeenLastCalledWith(saved);
+  });
+});
 
 describe('scan binding fields', () => {
   it('inserts tokens, disables private choices and removes a token with Backspace', async () => {
@@ -36,7 +151,7 @@ describe('scan binding fields', () => {
     );
     await user.click(screen.getByRole('option', { name: /inputs tier/i }));
     expect(changed).toHaveBeenLastCalledWith('Hello {{inputs.tier}}', undefined);
-    const token = screen.getByRole('button', { name: 'Field inputs tier' });
+    const token = screen.getByRole('button', { name: 'Field Tier' });
     token.focus();
     await user.keyboard('{Backspace}');
     expect(changed).toHaveBeenLastCalledWith('Hello ', undefined);
@@ -64,7 +179,7 @@ describe('scan binding fields', () => {
     }
     render(<Example />);
     const literal = screen.getByRole('textbox', { name: 'Greeting' }) as HTMLInputElement;
-    const tokens = screen.getAllByRole('button', { name: 'Field inputs quantity' });
+    const tokens = screen.getAllByRole('button', { name: 'Field Quantity' });
     expect(tokens).toHaveLength(2);
     const first = tokens[0] as HTMLElement;
     const later = tokens[1] as HTMLElement;
@@ -79,15 +194,14 @@ describe('scan binding fields', () => {
       'Hello again {{inputs.quantity}} and {{inputs.quantity}}!',
       'scan:r:greeting',
     );
-    const tokensAfterEdit = screen.getAllByRole('button', { name: 'Field inputs quantity' });
+    const tokensAfterEdit = screen.getAllByRole('button', { name: 'Field Quantity' });
     expect(tokensAfterEdit[0]).toBe(first);
     expect(tokensAfterEdit[1]).toBe(later);
 
-    await user.click(
-      screen.getAllByRole('button', { name: 'Remove inputs quantity' })[0] as HTMLElement,
-    );
+    await user.click(screen.getAllByRole('button', { name: 'Field Quantity' })[0] as HTMLElement);
+    await user.click(screen.getByRole('button', { name: 'Remove Quantity' }));
     expect(changed).toHaveBeenLastCalledWith('Hello again  and {{inputs.quantity}}!', undefined);
-    expect(screen.getByRole('button', { name: 'Field inputs quantity' })).toBe(later);
+    expect(screen.getByRole('button', { name: 'Field Quantity' })).toBe(later);
     expect(first).not.toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Greeting' })).toBe(literal);
   });
@@ -104,7 +218,7 @@ describe('scan binding fields', () => {
         onChange={vi.fn()}
       />,
     );
-    await user.click(screen.getByRole('button', { name: 'Advanced expression' }));
+    await openAdvanced(user, 'Title');
     expect(screen.getByLabelText('Title expression')).toHaveValue('{{inputs.tier}}');
     rerender(
       <ScanTextField
@@ -117,7 +231,7 @@ describe('scan binding fields', () => {
       />,
     );
     expect(screen.queryByLabelText('Title expression')).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Advanced expression' }));
+    await openAdvanced(user, 'Title');
     expect(screen.getByLabelText('Title expression')).toHaveValue('');
     expect(screen.getByRole('button', { name: 'Field Unavailable field' })).toBeInTheDocument();
   });
@@ -137,9 +251,9 @@ describe('scan binding fields', () => {
         />,
       );
       expect(screen.queryByDisplayValue(source)).not.toBeInTheDocument();
-      expect(screen.getByText(/Sensitive text hidden and preserved/)).toBeInTheDocument();
+      expect(screen.getByText(/Hidden text/)).toBeInTheDocument();
       expect(changed).not.toHaveBeenCalled();
-      await user.click(screen.getByRole('button', { name: 'Advanced expression' }));
+      await openAdvanced(user, 'Message');
       expect(screen.getByLabelText('Message expression')).toHaveValue('');
       await user.click(screen.getByRole('button', { name: 'Replace Message text' }));
       expect(changed).toHaveBeenCalledWith('', undefined);
@@ -165,7 +279,7 @@ describe('scan binding fields', () => {
         onChange={changed}
       />,
     );
-    fireEvent.change(screen.getByLabelText('Title singular'), { target: { value: '# entry' } });
+    fireEvent.change(screen.getByLabelText('Singular'), { target: { value: '# entry' } });
     expect(changed).toHaveBeenLastCalledWith({ ...value, one: '# entry' }, 'scan:title:one');
     expect(value.one).toBe('# visit');
     expect(screen.queryByRole('combobox', { name: /Format/ })).not.toBeInTheDocument();
@@ -194,6 +308,6 @@ describe('scan binding fields', () => {
       fireEvent.change(input, { target: { value: text } });
     expect(changed).toHaveBeenLastCalledWith('Open 30.11.2026', 'scan:note');
     fireEvent.change(input, { target: { value: 'Use {{x' } });
-    expect(screen.getByText('Add fields with Insert field.')).toBeVisible();
+    expect(screen.getByText('Add fields with + Field.')).toBeVisible();
   });
 });

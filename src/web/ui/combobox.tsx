@@ -27,6 +27,8 @@ export interface ComboboxProps {
   loading?: boolean;
   /** Below sm only the icon and chevron show; the name stays in the accessible name. */
   compact?: boolean;
+  /** Replaces the field-style trigger, e.g. a small "+ Field" button. Gets the combobox aria props. */
+  trigger?: ReactNode;
   'aria-label'?: string;
   'aria-describedby'?: string;
   'aria-invalid'?: boolean;
@@ -45,6 +47,7 @@ export function Combobox({
   onSearch,
   loading,
   compact,
+  trigger,
   'aria-label': label,
   ...aria
 }: ComboboxProps) {
@@ -54,6 +57,7 @@ export function Combobox({
   return (
     <PopoverPrimitive.Root open={open} onOpenChange={setOpen}>
       <PopoverPrimitive.Trigger
+        asChild={trigger !== undefined}
         id={id}
         role="combobox"
         aria-expanded={open}
@@ -61,24 +65,38 @@ export function Combobox({
         // The accessible name contains the visible value (WCAG 2.5.3).
         aria-label={label ? `${label}: ${shown}` : undefined}
         disabled={disabled}
-        className={cn(
-          CONTROL,
-          CONTROL_HEIGHT,
-          'flex items-center justify-between gap-2 text-left',
-          compact && 'max-sm:gap-1 max-sm:px-2',
-          className,
-        )}
+        className={
+          trigger !== undefined
+            ? className
+            : cn(
+                CONTROL,
+                CONTROL_HEIGHT,
+                'flex items-center justify-between gap-2 text-left',
+                compact && 'max-sm:gap-1 max-sm:px-2',
+                className,
+              )
+        }
         {...aria}
       >
-        <span className="flex min-w-0 items-center gap-2">
-          {selected?.icon}
-          <span
-            className={cn('truncate', !selected && 'text-fg-subtle', compact && 'max-sm:sr-only')}
-          >
-            {shown}
-          </span>
-        </span>
-        <ChevronDown aria-hidden className="size-4 shrink-0 text-fg-muted" />
+        {trigger !== undefined ? (
+          trigger
+        ) : (
+          <>
+            <span className="flex min-w-0 items-center gap-2">
+              {selected?.icon}
+              <span
+                className={cn(
+                  'truncate',
+                  !selected && 'text-fg-subtle',
+                  compact && 'max-sm:sr-only',
+                )}
+              >
+                {shown}
+              </span>
+            </span>
+            <ChevronDown aria-hidden className="size-4 shrink-0 text-fg-muted" />
+          </>
+        )}
       </PopoverPrimitive.Trigger>
       <PopoverPrimitive.Portal>
         <PopoverPrimitive.Content
