@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { KeyRound } from 'lucide-react';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { POLARIS_ID_COPY } from '@/shared/copy/auth-page.ts';
+import { QS_COPY } from '@/shared/copy/developers-quickstart.ts';
 import { STATE_COPY } from '@/shared/copy/states.ts';
 import { WB_SANDBOX_COPY } from '@/shared/copy/workbench-sandbox.ts';
 import { WB_STATES } from '@/shared/copy/workbench-states.ts';
@@ -9,10 +10,12 @@ import { PATHS } from '@/shared/developers.ts';
 import { Buddy } from '../../ui/art/index.ts';
 import { Button } from '../../ui/button.tsx';
 import { Callout } from '../../ui/callout.tsx';
+import { CopyButton } from '../../ui/copy-button.tsx';
 import { mintKey } from '../console/sandbox-actions.ts';
 import { hasFreshKey, onFreshKey, takeFreshKey } from '../host/fresh-key.ts';
 import { keyRefusal, keysChanged, onRefusal } from '../host/token.ts';
-import { KeyReveal } from '../sandbox/key-reveal.tsx';
+import { maskKey } from '../quickstart/model.ts';
+import { useRevealed } from '../sandbox/key-reveal.tsx';
 
 // Shell pieces only some sessions see, in their own chunk (WB_SHELL_BUDGET).
 
@@ -110,20 +113,7 @@ export function SandboxKeyBanner({ orgId, csrf }: { orgId: string; csrf: string 
       setState('failed');
     }
   };
-  if (secret)
-    return (
-      <div className="mb-4 flex flex-col gap-2">
-        <KeyReveal secret={secret} />
-        <Button
-          variant="outline"
-          size="sm"
-          className="self-start max-lg:min-h-11 pointer-coarse:min-h-11"
-          onClick={() => setMade(null)}
-        >
-          {C.done}
-        </Button>
-      </div>
-    );
+  if (secret) return <SecretBanner secret={secret} onDone={() => setMade(null)} />;
   return (
     <Callout
       tone="warning"
@@ -153,5 +143,39 @@ export function SandboxKeyBanner({ orgId, csrf }: { orgId: string; csrf: string 
         )
       }
     />
+  );
+}
+
+/** The new key, shown once: label over the key, "Shown once", Copy and Done beside it. */
+function SecretBanner({ secret, onDone }: { secret: string; onDone: () => void }) {
+  const C = WB_SANDBOX_COPY.keyBanner;
+  const shown = useRevealed();
+  return (
+    <Callout
+      tone="success"
+      title={C.newKey}
+      actionsAside
+      className="mb-4"
+      actions={
+        <>
+          {shown ? (
+            <span className="self-center text-xs text-warning">{QS_COPY.made.once}</span>
+          ) : null}
+          <CopyButton value={secret} label="Copy key" className="max-lg:size-11" />
+          <Button
+            variant="outline"
+            size="sm"
+            className="max-lg:min-h-11 pointer-coarse:min-h-11"
+            onClick={onDone}
+          >
+            {C.done}
+          </Button>
+        </>
+      }
+    >
+      <code className="break-all font-mono text-[0.8125rem] text-fg-strong">
+        {shown ? secret : maskKey(secret)}
+      </code>
+    </Callout>
   );
 }
