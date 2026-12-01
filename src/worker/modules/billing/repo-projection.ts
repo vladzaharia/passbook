@@ -51,8 +51,8 @@ export const dueOrgs = (db: D1Database, now: number, limit: number, after = '') 
     `SELECT DISTINCT d.org_id FROM (
        SELECT g.org_id FROM org_entitlement_grants g
        WHERE g.source = 'pack' AND ((g.expires_at IS NOT NULL AND g.expires_at <= ?)
-         OR NOT EXISTS (SELECT 1 FROM billing_purchases p WHERE p.id = g.source_id AND p.org_id = g.org_id
-              AND p.status = 'active' AND p.starts_at <= ?))
+         OR (g.source_id NOT LIKE 'event:%' AND NOT EXISTS (SELECT 1 FROM billing_purchases p WHERE p.id = g.source_id
+              AND p.org_id = g.org_id AND p.status = 'active' AND p.starts_at <= ?)))
        UNION
        SELECT g.org_id FROM org_entitlement_grants g
        WHERE g.source = 'catalog_notice' AND g.expires_at IS NOT NULL AND g.expires_at <= ?
@@ -66,10 +66,16 @@ export const dueOrgs = (db: D1Database, now: number, limit: number, after = '') 
        SELECT s.org_id FROM billing_subscriptions s
        JOIN org_entitlements e ON e.org_id = s.org_id
        WHERE s.status = 'active' AND s.plan_id <> e.preset AND s.starts_at >= e.preset_set_at
+       UNION
+       SELECT e.org_id FROM event_passes e
+       JOIN event_pass_bindings b ON b.event_pass_id = e.id AND b.kind = 'door_day'
+       JOIN usage_day_bounds d ON d.org_id = e.org_id AND d.local_day = b.ref AND d.start_ms <= ? AND d.end_ms > ?
+       WHERE e.status = 'active' AND NOT EXISTS (SELECT 1 FROM org_entitlement_grants g
+         WHERE g.org_id = e.org_id AND g.source = 'pack' AND g.source_id = 'event:' || e.id || ':' || b.ref)
      ) d JOIN orgs o ON o.id = d.org_id
      JOIN org_entitlements oe ON oe.org_id = d.org_id AND (oe.projection_failed_at IS NULL OR oe.projection_failed_at <= ?)
      WHERE o.status = 'active' AND d.org_id > ? ORDER BY d.org_id LIMIT ?`,
-    [now, now, now, now, now, now - BACKOFF_MS, after, limit],
+    [now, now, now, now, now, now, now, now - BACKOFF_MS, after, limit],
   );
 
 export interface PackRow {
