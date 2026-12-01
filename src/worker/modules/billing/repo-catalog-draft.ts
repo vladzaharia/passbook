@@ -200,15 +200,16 @@ export async function patchDraftRows(
   };
   for (const [id, fields] of Object.entries(patch.plans ?? {}))
     change('catalog_plans', PLAN_COLUMNS, fields, { id });
+  for (const [plan, keys] of Object.entries(patch.removeValues ?? {}))
+    for (const key of keys) g.delete('catalog_plan_values', { where: { version: v, plan, key } });
   for (const [plan, values] of Object.entries(patch.planValues ?? {}))
     for (const [key, value] of Object.entries(values)) {
       g.delete('catalog_plan_values', { where: { version: v, plan, key } });
-      if (value !== null)
-        g.insertSelect(
-          'catalog_plan_values',
-          ['version', 'plan', 'key', 'value'],
-          [v, plan, key, JSON.stringify(value)],
-        );
+      g.insertSelect(
+        'catalog_plan_values',
+        ['version', 'plan', 'key', 'value'],
+        [v, plan, key, JSON.stringify(value)],
+      );
     }
   for (const [plan, meters] of Object.entries(patch.meters ?? {}))
     for (const [meter, t] of Object.entries(meters)) {

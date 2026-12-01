@@ -14,7 +14,7 @@ export function identifier(name: string): string {
 
 /** A computed assignment: `column = <expr>`. */
 export class SetExpr {
-  readonly kind: 'max_now' | 'json_set' | 'coalesce';
+  readonly kind: 'max_now' | 'json_set' | 'coalesce' | 'staff_epoch';
   readonly value: SqlValue;
   readonly path: string | undefined;
   constructor(kind: SetExpr['kind'], value: SqlValue, path?: string) {
@@ -52,6 +52,8 @@ export const jsonSet = (path: string, value: SqlValue): SetExpr => {
 };
 /** `column = COALESCE(column, value)`: fill once. */
 export const coalesceTo = (value: SqlValue): SetExpr => new SetExpr('coalesce', value);
+/** `column = (SELECT auth_epoch FROM scan_staff WHERE id = ?)`: the epoch a statement earlier in the batch just moved. */
+export const staffAuthEpochOf = (staffId: string): SetExpr => new SetExpr('staff_epoch', staffId);
 export const inList = (values: SqlValue[]): Cond => {
   if (values.length === 0 || values.length > MAX_IN)
     throw new AuthorityError('GRANT_BAD_PURPOSE', `in() takes 1 to ${MAX_IN} values.`);
@@ -85,6 +87,9 @@ export function renderSet(column: string, value: SetValue, params: SqlValue[]): 
     case 'coalesce':
       params.push(value.value);
       return `${column} = COALESCE(${column}, ?)`;
+    case 'staff_epoch':
+      params.push(value.value);
+      return `${column} = (SELECT auth_epoch FROM scan_staff WHERE id = ?)`;
     case 'json_set':
       params.push(value.path ?? null, value.value);
       return `${column} = json_set(${column}, ?, ?)`;
