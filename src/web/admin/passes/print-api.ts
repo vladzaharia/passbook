@@ -71,3 +71,7 @@ export function usePrintActions(passId: string) {
 
 /** The pass's effective channels (the Channels card reads all six). */
 export const usePassChannels = usePassPaper;
+
+/** The calibration card PDF for a card size. */
+export const calibrationUrl = (orgId: string, size: string) =>
+  `/api/v1/orgs/${encodeURIComponent(orgId)}/print-designs/calibration.pdf?size=${encodeURIComponent(size)}`;

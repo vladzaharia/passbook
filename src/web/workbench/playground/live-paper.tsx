@@ -4,17 +4,35 @@ import { bestImage, imageSlots } from '@/passkit/template/paper-assets.ts';
 import { paperContent } from '@/passkit/template/paper-content.ts';
 import { withRegionSize } from '@/passkit/template/paper-region.ts';
 import type { PassJson, TemplateManifest } from '@/passkit/types.ts';
+import { specDesignOf, specScene } from '../../../worker/modules/prints/pdf-spec-scene.ts';
 import type { PreviewSource } from '../../channel-previews/types.ts';
 import { localZone } from '../../lib/timezones.ts';
 import { PAPER_CSS } from '../../paper/css.ts';
 import { drawPaperCode, type PaperDrawing } from '../../paper/drawing.ts';
+import { PRINT_FONT_CSS } from '../../paper/scene-fonts.ts';
+import { SceneSvg } from '../../paper/scene-svg.tsx';
 import { PaperTicket } from '../../paper/ticket.tsx';
 import { usePaperCss } from '../../paper/use-paper-css.ts';
+import { usePrintFonts } from '../../paper/use-print-fonts.ts';
 import { assetUrlMap } from '../../pass-card/assets.ts';
 import { loadBarcodeEngine } from '../../pass-card/barcode-engine.ts';
 import { Skel } from './skel.tsx';
 
-/** Signed in, the sheet draws in the browser from the edited pass: the same PaperTicket the print page uses. */
+const SAMPLE_CODE = 'PSAMPLEABCDEFGHIJKLMNOPQRST';
+const NO_SECRETS = {
+  scanCode: '',
+  serial: '',
+  authToken: '',
+  downloadToken: '',
+  webServiceUrl: '',
+};
+const PLACEHOLDER = { id: '', bytes: new Uint8Array(0) };
+
+/**
+ * Signed in, the sheet draws in the browser from the edited pass. A paper design of the print
+ * registry goes through the engine and the SVG pen, as on the print page; any other is the same
+ * PaperTicket the print page uses.
+ */
 export default function LivePaper({ source }: { source: PreviewSource }) {
   const inline = usePaperCss();
   const [drawing, setDrawing] = useState<PaperDrawing | undefined | null>(null);
@@ -54,16 +72,56 @@ export default function LivePaper({ source }: { source: PreviewSource }) {
       return null;
     }
   }, [source, manifest, design, zone]);
+  const fonts = usePrintFonts();
+  const spec = useMemo(() => {
+    const named = specDesignOf(design);
+    if (!named || !content) return null;
+    try {
+      const made = specScene(
+        NO_SECRETS,
+        {
+          design,
+          content,
+          code: SAMPLE_CODE,
+          mode: 'test',
+          mark: 'full',
+          images: {
+            ...(bestImage(source.assets, 'logo') ? { logo: PLACEHOLDER } : {}),
+            ...(content.art && bestImage(source.assets, content.art) ? { art: PLACEHOLDER } : {}),
+          },
+        },
+        named,
+        zone,
+      );
+      return 'scene' in made ? made.scene : null;
+    } catch {
+      // The engine cannot draw this one: the preview falls back to the ticket, as the PDF does.
+      return null;
+    }
+  }, [design, content, source.assets, zone]);
   if (!content)
     return (
       <p role="alert" className="pg-bad">
         This ticket cannot be previewed.
       </p>
     );
-  if (drawing === null) return <Skel ratio="210/297" />;
   const urls = assetUrlMap(source.assetBaseUrl, source.assetNames);
   const logo = bestImage(source.assets, 'logo');
   const art = content.art ? bestImage(source.assets, content.art) : undefined;
+  if (spec) {
+    const images: Record<string, string> = {};
+    if (logo && urls[logo]) images.logo = urls[logo];
+    if (art && urls[art]) images.art = urls[art];
+    return (
+      <div className="pg-paper" data-scene>
+        {fonts.inline ? <style>{PRINT_FONT_CSS}</style> : null}
+        {spec.pages.map((p, i) => (
+          <SceneSvg key={p.face} scene={spec} page={i} images={images} label="Ticket preview" />
+        ))}
+      </div>
+    );
+  }
+  if (drawing === null) return <Skel ratio="210/297" />;
   return (
     <div className="pg-paper">
       {inline ? <style>{PAPER_CSS}</style> : null}

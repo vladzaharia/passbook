@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { dropPrintPdfs } from './pdf-drop.ts';
-import { bulkKey, bulkMarkerKey, pdfKey, printPrefix } from './pdf-store.ts';
+import { bulkKey, bulkMarkerKey, bulkPartKey, pdfKey, printPrefix } from './pdf-store.ts';
 import { pdfKit } from './pdf-test-fixtures.ts';
 
 const put = (bucket: R2Bucket, key: string) => bucket.put(key, '%PDF-x');
@@ -18,7 +18,7 @@ describe('PDF key prefixes', () => {
     ])
       expect(key.startsWith(prefix)).toBe(true);
     expect(new Set([pdfKey('o', 'p', 'x'), pdfKey('o', 'p', 'x', 'staff', 'front')]).size).toBe(2);
-    expect(bulkKey('o', 'job', 'pdf').startsWith('prints/o/bulk/job/')).toBe(true);
+    expect(bulkPartKey('o', 'job', 1).startsWith('prints/o/bulk/job/')).toBe(true);
   });
 
   it('a void clears every face and turn of that print only', async () => {
@@ -43,13 +43,13 @@ describe('PDF key prefixes', () => {
     const o = kit.org.id;
     const job = 'job-0123456789abcdef';
     await put(bucket, bulkMarkerKey(o, 'p1', job));
-    await put(bucket, bulkKey(o, job, 'pdf'));
+    await put(bucket, bulkPartKey(o, job, 1));
     await put(bucket, `prints/${o}/bulk/${job}/tickets.back.pdf`);
-    await put(bucket, bulkKey(o, job, 'json'));
-    await put(bucket, bulkKey(o, 'other-0123456789abcdef', 'pdf'));
+    await put(bucket, bulkKey(o, job));
+    await put(bucket, bulkPartKey(o, 'other-0123456789abcdef', 1));
     await dropPrintPdfs(jobCtxOf(kit), { orgId: o, id: 'p1' }, 'a');
     expect(await keys(bucket, o)).toEqual(
-      [bulkKey(o, job, 'json'), bulkKey(o, 'other-0123456789abcdef', 'pdf')].sort(),
+      [bulkKey(o, job), bulkPartKey(o, 'other-0123456789abcdef', 1)].sort(),
     );
   });
 });

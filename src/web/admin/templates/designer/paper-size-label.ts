@@ -1,7 +1,17 @@
 import { PAPER_SPECS, type PaperSize } from '@/passkit/template/paper.ts';
 
 /** Sizes the print trade names in inches; the rest are metric. */
-const INCHES = new Set<PaperSize>(['letter', 'half-letter', 'stub', 'atb']);
+const INCHES = new Set<PaperSize>([
+  'letter',
+  'legal',
+  'tabloid',
+  'ledger',
+  'half-letter',
+  'third-letter',
+  'postcard',
+  'stub',
+  'atb',
+]);
 
 const trim = (n: number) => String(Math.round(n * 100) / 100);
 
