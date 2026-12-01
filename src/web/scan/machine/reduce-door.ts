@@ -11,6 +11,8 @@ type Of<T extends ScanEvent['type']> = Extract<ScanEvent, { type: T }>;
 
 /** Verdict over, no desk card to keep: back to ready, the card tucks. */
 export function toReady(s: MachineState, env: Env): Out {
+  const piped = leaveToPipe(s, env);
+  if (piped) return piped;
   const tuck = tuckCard(s, env.now);
   return out(
     {
@@ -84,7 +86,7 @@ export function override(s: MachineState, ev: Of<'override'>, env: Env): Out {
       {
         ...s,
         ignore: settleShown(s.ignore, env.now),
-        loop: { s: 'checking', input: l.input, key, since: env.now, slow: false, next: null },
+        loop: { s: 'checking', input: l.input, key, since: env.now, slow: false, next: l.next },
         lastActivity: env.now,
       },
       [{ c: 'offline.decide', key, input: l.input, unverified: true }],
@@ -126,7 +128,7 @@ function resend(
         key,
         since: now,
         slow: false,
-        next: null,
+        next: l.next,
       },
       lastActivity: now,
     },

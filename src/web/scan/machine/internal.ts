@@ -1,13 +1,15 @@
 /** Reducer plumbing shared by the reduce-*.ts files. Not part of the frozen contract. */
 import type { ScanInput } from '../input/types.ts';
 import type { AssignState, AssignStrip, PendingRequest } from './assign-state.ts';
-import type { Cmd, ScanEvent, ScanMachineDeps, ScanState } from './types.ts';
+import type { Cmd, Draft, ScanEvent, ScanMachineDeps, ScanState } from './types.ts';
 
 /** A pipelined request (speed C2): in flight beside the loop's own, answered or failed out of order. */
 export interface Pipe {
   input: ScanInput;
   key: string;
   since: number;
+  /** What went out with it: a later arm or disarm does not change what a needs_approval re-sends. */
+  draft: Draft | 'auto';
   /** The reply that landed before its turn to show. */
   reply: Extract<ScanEvent, { type: 'answer' | 'fail' }> | null;
 }
