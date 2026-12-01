@@ -83,7 +83,7 @@ export const ClaimsResultSchema = z.object({
 });
 export type ClaimsResult = z.infer<typeof ClaimsResultSchema>;
 
-/** A role (`console`, `developer`, `support`) or a custom or adopted group key. */
+/** A role (`console`, `developer`, `support`, `personal`) or a custom or adopted group key. */
 export const GroupKeyParamSchema = z.object({ key: z.string().regex(/^[a-z0-9_]{1,64}$/) });
 
 const OrgRefSchema = z.object({ id: IdSchema, name: z.string() });
@@ -100,7 +100,7 @@ export const RoleAccessSchema = z.object({
   held: z.boolean(),
   memberships: z.array(AccessOrgSchema),
   sponsorships: z.array(AccessOrgSchema),
-  /** The live platform grant (developer, support), if any. */
+  /** The live platform grant (developer, support, personal), if any. */
   grantedAt: TimestampSchema.nullable(),
   /** The last apply failed with this code. */
   error: z.string().nullable(),
@@ -125,7 +125,7 @@ export type AccessView = z.infer<typeof AccessViewSchema>;
 
 /** `grant: false` revokes. Console follows memberships and is never granted here. */
 export const GrantRoleSchema = z.strictObject({
-  role: z.enum(['developer', 'support']),
+  role: z.enum(['developer', 'support', 'personal']),
   grant: z.boolean(),
 });
 export type GrantRole = z.infer<typeof GrantRoleSchema>;
@@ -143,7 +143,7 @@ export const OffboardPlanSchema = z.object({
   /** Memberships left in place because their org is not active: nothing of theirs works while the user is disabled. */
   kept: z.array(PlanOrgSchema),
   sponsorships: z.array(PlanOrgSchema),
-  grants: z.array(z.enum(['developer', 'support'])),
+  grants: z.array(z.enum(['developer', 'support', 'personal'])),
   /** Personal keys of the revoked memberships stop with them; platform keys the user made are revoked. */
   personalKeys: z.number().int().min(0),
   platformKeys: z.array(IdSchema),
@@ -212,7 +212,14 @@ export const IdpCallListSchema = z.object({
 });
 
 /** Custom groups: `passbook_g_<key>` in Polaris ID. The key never changes and is never reused. */
-export const GROUP_RESERVED_KEYS = ['console', 'developer', 'support', 'platform_admin', 'users'];
+export const GROUP_RESERVED_KEYS = [
+  'console',
+  'developer',
+  'support',
+  'personal',
+  'platform_admin',
+  'users',
+];
 export const GroupNewKeySchema = z
   .string()
   .regex(
@@ -221,7 +228,7 @@ export const GroupNewKeySchema = z
   )
   .refine((key) => !GROUP_RESERVED_KEYS.includes(key), 'This key is reserved.');
 export const GroupFriendlyNameSchema = z.string().trim().min(2).max(50);
-export const WritableRoleSchema = z.enum(['console', 'developer', 'support']);
+export const WritableRoleSchema = z.enum(['console', 'developer', 'support', 'personal']);
 
 export const GroupKindSchema = z.enum(['role', 'custom', 'adopted']);
 export const GroupSchema = z.object({
