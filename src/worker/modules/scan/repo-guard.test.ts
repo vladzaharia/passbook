@@ -48,6 +48,10 @@ describe('guard batch (workerd D1)', () => {
     expect(reads?.scannerTemplates.map((t) => t.live_template_id)).toEqual([ids.templateId]);
   });
 
+  it('is one batch of 8 statements', () => {
+    expect(guardStatementsSql('id')).toHaveLength(8);
+  });
+
   it('is null for an unknown token prefix', async () => {
     expect(await readGuard(kit.env.DB, 'token_prefix', 'zzzzzzzz')).toBeNull();
   });
