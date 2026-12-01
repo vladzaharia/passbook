@@ -1,0 +1,137 @@
+import { render } from '@testing-library/react';
+import { useMemo } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { fakeClock } from '../../machine/store.test-support.ts';
+import { useOperatorKeys } from '../use-operator-keys.ts';
+import { actOnFocusedRow, focusedRowList } from './row-keys.ts';
+
+afterEach(() => {
+  document.body.replaceChildren();
+});
+
+function Rows({ onMark }: { onMark: (what: string) => void }) {
+  return (
+    <>
+      <ul>
+        {['a', 'b', 'c'].map((id) => (
+          <li key={`in-${id}`} className="op-row" data-row-list="inside" data-row-key={`in-${id}`}>
+            <button type="button" className="op-row-main" data-roving>
+              {id}
+            </button>
+            <button type="button" className="op-row-btn" onClick={() => onMark(`out-${id}`)}>
+              Mark out
+            </button>
+          </li>
+        ))}
+      </ul>
+      <ul>
+        {['x', 'y'].map((id) => (
+          <li key={`rc-${id}`} className="op-row" data-row-list="roll">
+            <button type="button" className="op-row-main" data-roving>
+              {id}
+            </button>
+            <button
+              type="button"
+              className="op-rc-btn"
+              data-kind="safe"
+              onClick={() => onMark(`safe-${id}`)}
+            >
+              Safe
+            </button>
+            <button
+              type="button"
+              className="op-rc-btn"
+              data-kind="out"
+              onClick={() => onMark(`gone-${id}`)}
+            >
+              Out
+            </button>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+const rowMain = (text: string) =>
+  [...document.querySelectorAll<HTMLElement>('.op-row-main')].find((b) => b.textContent === text);
+
+describe('actOnFocusedRow', () => {
+  it('presses the row button and moves focus to the next row', () => {
+    const marks: string[] = [];
+    render(<Rows onMark={(m) => marks.push(m)} />);
+    rowMain('x')?.focus();
+    expect(focusedRowList()).toBe('roll');
+    expect(actOnFocusedRow('safe')).toBe(true);
+    expect(marks).toEqual(['safe-x']);
+    expect(document.activeElement).toBe(rowMain('y'));
+    expect(actOnFocusedRow('gone')).toBe(true);
+    expect(marks).toEqual(['safe-x', 'gone-y']);
+  });
+
+  it('marks out a focused Who’s in row only, and falls back to the row before at the end', () => {
+    const marks: string[] = [];
+    render(<Rows onMark={(m) => marks.push(m)} />);
+    rowMain('c')?.focus();
+    expect(actOnFocusedRow('safe')).toBe(false);
+    expect(actOnFocusedRow('out')).toBe(true);
+    expect(marks).toEqual(['out-c']);
+    expect(document.activeElement).toBe(rowMain('b'));
+  });
+
+  it('does nothing without a focused row', () => {
+    render(<Rows onMark={() => {}} />);
+    expect(focusedRowList()).toBeNull();
+    expect(actOnFocusedRow('out')).toBe(false);
+  });
+});
+
+describe('a bare o on a focused Who’s in row', () => {
+  function setup() {
+    const clock = fakeClock();
+    const commands: string[] = [];
+    function Host() {
+      const options = useMemo(() => ({ clock, timeOf: () => clock.now() }), []);
+      useOperatorKeys(
+        () => ({
+          views: ['activity', 'problems', 'inside'],
+          fieldText: false,
+          record: focusedRowList() === 'inside',
+          rollCall: false,
+          walkIn: false,
+          undoable: false,
+        }),
+        (c) => commands.push(c.c),
+        options,
+      );
+      return <Rows onMark={vi.fn()} />;
+    }
+    render(<Host />);
+    const target = rowMain('a') as HTMLElement;
+    target.focus();
+    const key = (k: string) =>
+      target.dispatchEvent(
+        new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }),
+      );
+    return { clock, commands, key };
+  }
+
+  it('marks out when typed alone', () => {
+    const h = setup();
+    h.clock.advance(500);
+    h.key('o');
+    h.clock.advance(500);
+    expect(h.commands).toEqual(['out']);
+  });
+
+  it('is claimed by a barcode burst instead', () => {
+    const h = setup();
+    h.clock.advance(500);
+    for (const ch of 'o1234') {
+      h.key(ch);
+      h.clock.advance(10);
+    }
+    h.clock.advance(1000);
+    expect(h.commands).not.toContain('out');
+  });
+});
