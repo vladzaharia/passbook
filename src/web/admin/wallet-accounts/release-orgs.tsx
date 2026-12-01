@@ -59,7 +59,9 @@ export function ReleaseOrgs({ enrolments, label }: { enrolments: Enrolment[]; la
   }));
   const first = counts.find((c) => c.rows.length > 0)?.status ?? 'issuing';
   const [picked, setPicked] = useState<Group | null>(null);
-  const group = counts.find((c) => c.status === (picked ?? first)) ?? counts[0];
+  const active = picked ?? first;
+  const rows = enrolments.filter((e) => e.status === active);
+  const words = GROUPS.find(([status]) => status === active)?.[1] ?? '';
   if (enrolments.length === 0)
     return (
       <div className="flex gap-4 text-sm">
@@ -90,7 +92,7 @@ export function ReleaseOrgs({ enrolments, label }: { enrolments: Enrolment[]; la
         <SegmentedControl
           label={`${label} organizations`}
           block
-          value={group.status}
+          value={active}
           onValueChange={setPicked}
           options={counts.map((c) => ({
             value: c.status,
@@ -98,7 +100,7 @@ export function ReleaseOrgs({ enrolments, label }: { enrolments: Enrolment[]; la
             disabled: c.rows.length === 0,
           }))}
         />
-        <GroupList rows={group.rows} status={group.status} name={`${group.words} organizations`} />
+        <GroupList rows={rows} status={active} name={`${words} organizations`} />
       </div>
     </details>
   );
