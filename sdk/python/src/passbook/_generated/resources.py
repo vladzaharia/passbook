@@ -2555,6 +2555,64 @@ class NfcTagsResource:
         return self._core.request("GET", f"/api/v1/nfc/tags/{_p(id)}", result=m.NfcTagsRetrieveResult, **opts)
 
 
+class NfcTagProgramsResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def cancel(
+        self,
+        id: str,
+        body: m.NfcTagProgramsCancelBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.NfcTagProgramsCancelResult:
+        """Stop setting up a Secure tag `POST /api/v1/nfc/tag-programs/{id}/abort`"""
+        return self._core.request("POST", f"/api/v1/nfc/tag-programs/{_p(id)}/abort", body=body, result=m.NfcTagProgramsCancelResult, **opts)
+
+    def complete(
+        self,
+        id: str,
+        body: m.NfcTagProgramsCompleteBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.NfcTagProgramsCompleteResult:
+        """Finish setting up a Secure tag `POST /api/v1/nfc/tag-programs/{id}/result`"""
+        return self._core.request("POST", f"/api/v1/nfc/tag-programs/{_p(id)}/result", body=body, result=m.NfcTagProgramsCompleteResult, **opts)
+
+    def confirm(
+        self,
+        id: str,
+        body: m.NfcTagProgramsConfirmBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.NfcTagProgramsConfirmResult:
+        """Answer the second authentication `POST /api/v1/nfc/tag-programs/{id}/reauth`"""
+        return self._core.request("POST", f"/api/v1/nfc/tag-programs/{_p(id)}/reauth", body=body, result=m.NfcTagProgramsConfirmResult, **opts)
+
+    def probe(
+        self,
+        id: str,
+        body: m.NfcTagProgramsProbeBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.NfcTagProgramsProbeResult:
+        """Report the tag key versions `POST /api/v1/nfc/tag-programs/{id}/probe`"""
+        return self._core.request("POST", f"/api/v1/nfc/tag-programs/{_p(id)}/probe", body=body, result=m.NfcTagProgramsProbeResult, **opts)
+
+    def start(
+        self,
+        body: m.NfcTagProgramsStartBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.NfcTagProgramsStartResult:
+        """Start setting up a Secure tag `POST /api/v1/nfc/tag-programs`"""
+        return self._core.request("POST", "/api/v1/nfc/tag-programs", body=body, result=m.NfcTagProgramsStartResult, **opts)
+
+    def verify(
+        self,
+        id: str,
+        body: m.NfcTagProgramsVerifyBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.NfcTagProgramsVerifyResult:
+        """Answer auth part 2 `POST /api/v1/nfc/tag-programs/{id}/auth`"""
+        return self._core.request("POST", f"/api/v1/nfc/tag-programs/{_p(id)}/auth", body=body, result=m.NfcTagProgramsVerifyResult, **opts)
+
+
 class NfcTagTypesResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -2602,6 +2660,7 @@ class NfcResource:
         self.bindings = NfcBindingsResource(core)
         self.keysets = NfcKeysetsResource(core)
         self.tags = NfcTagsResource(core)
+        self.tag_programs = NfcTagProgramsResource(core)
         self.tag_types = NfcTagTypesResource(core)
 
 

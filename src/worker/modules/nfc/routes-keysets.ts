@@ -87,8 +87,9 @@ const orgMissing = () => new NotFoundError('Organization not found.', 'ORG_NOT_F
 
 /**
  * Secure tag keysets under /api/v1/nfc/keysets. Console sessions with scanning:read (list) or scanning:manage, or
- * a live `nfc:keys` key of the org. Keys are write-only: only the response that generates them carries them, and
- * an `Idempotency-Key` replay shows `keys: null`. A key's writes share 30 a day.
+ * a live `nfc:keys` key of the org. A keyset's keys appear only in the response that generates them (an
+ * `Idempotency-Key` replay shows `keys: null`), but a key that relays first keying through `/nfc/tag-programs`
+ * sees the keys of the tags it programs. A key's writes share 30 a day.
  */
 export function registerKeysetRoutes(nfcRoutes: OpenAPIHono<AppBindings>): void {
   register(

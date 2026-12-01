@@ -3391,6 +3391,66 @@
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
+  "nfc-programs.postNfcTagPrograms": {
+    "resource": "nfc.tagPrograms",
+    "method": "start"
+  },
+  "nfc-programs.postNfcTagProgramsByIdAuth": {
+    "resource": "nfc.tagPrograms",
+    "method": "verify"
+  },
+  "nfc-programs.postNfcTagProgramsByIdProbe": {
+    "resource": "nfc.tagPrograms",
+    "method": "probe"
+  },
+  "nfc-programs.postNfcTagProgramsByIdReauth": {
+    "resource": "nfc.tagPrograms",
+    "method": "confirm"
+  },
+  "nfc-programs.postNfcTagProgramsByIdResult": {
+    "resource": "nfc.tagPrograms",
+    "method": "complete"
+  },
+  "nfc-programs.postNfcTagProgramsByIdAbort": {
+    "resource": "nfc.tagPrograms",
+    "method": "cancel"
+  },
+  "scan.postScanTagPrograms": {
+    "resource": "terminal.tagPrograms",
+    "method": "start",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanTagProgramsByIdAuth": {
+    "resource": "terminal.tagPrograms",
+    "method": "verify",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanTagProgramsByIdProbe": {
+    "resource": "terminal.tagPrograms",
+    "method": "probe",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanTagProgramsByIdReauth": {
+    "resource": "terminal.tagPrograms",
+    "method": "confirm",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanTagProgramsByIdResult": {
+    "resource": "terminal.tagPrograms",
+    "method": "complete",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanTagProgramsByIdAbort": {
+    "resource": "terminal.tagPrograms",
+    "method": "cancel",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
   "billing.getOrgsByIdBillingOverageCap": {
     "resource": "billing.overageCap",
     "method": "retrieve"

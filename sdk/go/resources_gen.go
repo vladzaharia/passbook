@@ -2788,6 +2788,66 @@ func (r *NfcTagsResource) Retrieve(ctx context.Context, id string, opts ...Reque
 	return &out, nil
 }
 
+type NfcTagProgramsResource struct {
+	c *core
+}
+
+func newNfcTagProgramsResource(c *core) *NfcTagProgramsResource {
+	return &NfcTagProgramsResource{
+		c: c,
+	}
+}
+
+// Cancel Stop setting up a Secure tag `POST /api/v1/nfc/tag-programs/{id}/abort`
+func (r *NfcTagProgramsResource) Cancel(ctx context.Context, id string, body *NfcTagProgramsCancelBody, opts ...RequestOption) (*NfcTagProgramsCancelResult, error) {
+	var out NfcTagProgramsCancelResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/nfc/tag-programs/" + pathEscape(id) + "/abort", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Complete Finish setting up a Secure tag `POST /api/v1/nfc/tag-programs/{id}/result`
+func (r *NfcTagProgramsResource) Complete(ctx context.Context, id string, body *NfcTagProgramsCompleteBody, opts ...RequestOption) (*NfcTagProgramsCompleteResult, error) {
+	var out NfcTagProgramsCompleteResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/nfc/tag-programs/" + pathEscape(id) + "/result", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Confirm Answer the second authentication `POST /api/v1/nfc/tag-programs/{id}/reauth`
+func (r *NfcTagProgramsResource) Confirm(ctx context.Context, id string, body *NfcTagProgramsConfirmBody, opts ...RequestOption) (*NfcTagProgramsConfirmResult, error) {
+	var out NfcTagProgramsConfirmResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/nfc/tag-programs/" + pathEscape(id) + "/reauth", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Probe Report the tag key versions `POST /api/v1/nfc/tag-programs/{id}/probe`
+func (r *NfcTagProgramsResource) Probe(ctx context.Context, id string, body *NfcTagProgramsProbeBody, opts ...RequestOption) (NfcTagProgramsProbeResult, error) {
+	var out NfcTagProgramsProbeResult
+	err := r.c.do(ctx, call{method: "POST", path: "/api/v1/nfc/tag-programs/" + pathEscape(id) + "/probe", body: body}, &out, opts)
+	return out, err
+}
+
+// Start Start setting up a Secure tag `POST /api/v1/nfc/tag-programs`
+func (r *NfcTagProgramsResource) Start(ctx context.Context, body *NfcTagProgramsStartBody, opts ...RequestOption) (*NfcTagProgramsStartResult, error) {
+	var out NfcTagProgramsStartResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/nfc/tag-programs", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Verify Answer auth part 2 `POST /api/v1/nfc/tag-programs/{id}/auth`
+func (r *NfcTagProgramsResource) Verify(ctx context.Context, id string, body *NfcTagProgramsVerifyBody, opts ...RequestOption) (NfcTagProgramsVerifyResult, error) {
+	var out NfcTagProgramsVerifyResult
+	err := r.c.do(ctx, call{method: "POST", path: "/api/v1/nfc/tag-programs/" + pathEscape(id) + "/auth", body: body}, &out, opts)
+	return out, err
+}
+
 type NfcTagTypesResource struct {
 	c *core
 }
@@ -2831,20 +2891,22 @@ func (r *NfcTagTypesResource) Update(ctx context.Context, id string, body *NfcTa
 }
 
 type NfcResource struct {
-	c        *core
-	Bindings *NfcBindingsResource
-	Keysets  *NfcKeysetsResource
-	Tags     *NfcTagsResource
-	TagTypes *NfcTagTypesResource
+	c           *core
+	Bindings    *NfcBindingsResource
+	Keysets     *NfcKeysetsResource
+	Tags        *NfcTagsResource
+	TagPrograms *NfcTagProgramsResource
+	TagTypes    *NfcTagTypesResource
 }
 
 func newNfcResource(c *core) *NfcResource {
 	return &NfcResource{
-		c:        c,
-		Bindings: newNfcBindingsResource(c),
-		Keysets:  newNfcKeysetsResource(c),
-		Tags:     newNfcTagsResource(c),
-		TagTypes: newNfcTagTypesResource(c),
+		c:           c,
+		Bindings:    newNfcBindingsResource(c),
+		Keysets:     newNfcKeysetsResource(c),
+		Tags:        newNfcTagsResource(c),
+		TagPrograms: newNfcTagProgramsResource(c),
+		TagTypes:    newNfcTagTypesResource(c),
 	}
 }
 

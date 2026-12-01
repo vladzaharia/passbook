@@ -7,6 +7,7 @@ import type { Envelope } from '../../platform/crypto.ts';
 import { all, first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { type EnvelopeRaw, envelopeOf } from './keyset-seal.ts';
+import type { ProgramRelay } from './program-seal.ts';
 
 /** Who programs: a scanner (with the staff member signed in) or an API key's own reader. */
 export interface ProgramActor {
@@ -14,6 +15,8 @@ export interface ProgramActor {
   /** The scanner id or the API key id. */
   id: string;
   staffId: string | null;
+  /** The admin who acts through a managed device; audited, never a hold identity. */
+  userId?: string | null;
 }
 
 /**
@@ -27,6 +30,8 @@ export interface ProgramAuthority {
   principal: Principal;
   checks: Check[];
   actor: ProgramActor;
+  /** How the call is relayed; set by the routes, audited with every program event. */
+  relay?: ProgramRelay;
   /** May continue another actor's hold, and release keys another actor released: a signed-in Manager. */
   manager: boolean;
   /** What the actor may assign: to a pass, and to a person. The bind checks them. */
@@ -163,6 +168,23 @@ export async function unresolvedByRef(
     [orgId, mode, ref],
   );
   return r && rowOf(r);
+}
+
+/** Programs this actor has open (started or scripted) right now. */
+export async function openProgramCount(
+  db: D1Database,
+  orgId: string,
+  mode: Mode,
+  actor: ProgramActor,
+  now: number,
+): Promise<number> {
+  const r = await first<{ n: number }>(
+    db,
+    `SELECT COUNT(*) AS n FROM nfc_tag_programs
+      WHERE org_id = ? AND mode = ? AND actor_key = ? AND state IN ('started', 'scripted') AND expires_at > ?`,
+    [orgId, mode, `${actor.type}:${actor.id}`, now],
+  );
+  return r?.n ?? 0;
 }
 
 /** A start this actor already made with this key. */

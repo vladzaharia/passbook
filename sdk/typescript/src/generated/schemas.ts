@@ -5543,6 +5543,167 @@ export type NfcReaderStatus = {
   reportedAt: number;
 } | null;
 
+export type NfcTagProgramsCancelParams = {
+  scope?: {
+    setupId?: string;
+    orgId: string;
+    eventId?: string;
+    templateIds?: Array<string>;
+    timeZone: string;
+  };
+  responses: Array<string>;
+  why: "lost" | "cancelled" | "timeout";
+};
+
+export type NfcTagProgramsCancelResponse = {
+  state: "interrupted";
+};
+
+export type NfcTagProgramsCompleteParams = {
+  scope?: {
+    setupId?: string;
+    orgId: string;
+    eventId?: string;
+    templateIds?: Array<string>;
+    timeZone: string;
+  };
+  responses: Array<string>;
+  readback: {
+    uid?: string;
+    uidRandom?: boolean;
+    tech: "a" | "b" | "isodep" | "v" | "f" | "unknown";
+    type?: "type2" | "type3" | "type4" | "type5" | "classic" | "unknown";
+    chip?: string;
+    ndefWritable?: boolean;
+    capacity?: number;
+    locked?: boolean;
+    ndef?: {
+      type: "U" | "T";
+      value: string;
+    };
+    source: "native" | "webnfc" | "reader" | "keyboard";
+  };
+  bind?: {
+    passId: string;
+    scope: "pass" | "user";
+  };
+  enrollmentId?: string;
+};
+
+export type NfcTagProgramsCompleteResponse = {
+  state: "started" | "scripted" | "programmed" | "interrupted" | "failed" | "reset" | "abandoned";
+  tag: {
+    id: string;
+    hint: string;
+  } | null;
+  binding: {
+    id: string;
+    tagId: string;
+    scope: "pass" | "user";
+    passId: string;
+    passTitle: string | null;
+    userId: string | null;
+    holderName: string | null;
+    source: "scanner" | "remote" | "admin";
+    lent?: boolean;
+    boundAt: number;
+    boundByName: string | null;
+    scannerName: string | null;
+    expiresAt?: number | null;
+    endedAt: number | null;
+    endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
+  } | null;
+  refusal: "PASS_NOT_FOUND" | "TAG_ASSIGN_FORBIDDEN" | "TAG_NO_ACCOUNT" | "TAG_HOLDER_CHANGED" | "TAG_PASS_REMOVED" | "TAG_PASS_VOIDED" | "TAG_PASS_EXPIRED" | "TAG_ASSURANCE_LOW" | "TAG_TYPE_NOT_FOUND" | "TAG_TYPE_ARCHIVED" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_CHOOSE" | "TAG_TYPE_MISMATCH" | "TAG_USE_MISMATCH" | "TAG_TYPE_SCOPE" | "TAG_TYPE_LIMIT" | "TAG_BIND_REFUSED" | null;
+};
+
+export type NfcTagProgramsConfirmParams = {
+  scope?: {
+    setupId?: string;
+    orgId: string;
+    eventId?: string;
+    templateIds?: Array<string>;
+    timeZone: string;
+  };
+  responses: Array<string>;
+};
+
+export type NfcTagProgramsConfirmResponse = {
+  apdus: Array<string>;
+};
+
+export type NfcTagProgramsProbeParams = {
+  scope?: {
+    setupId?: string;
+    orgId: string;
+    eventId?: string;
+    templateIds?: Array<string>;
+    timeZone: string;
+  };
+  responses: Array<string>;
+};
+
+export type NfcTagProgramsProbeResponse = {
+  next: "probe";
+  apdus: Array<string>;
+  stopOn: "9100";
+} | {
+  next: "reauth";
+  apdus: Array<string>;
+} | {
+  next: "script";
+  apdus: Array<string>;
+  stopOn: "9100";
+};
+
+export type NfcTagProgramsStartParams = {
+  scope?: {
+    setupId?: string;
+    orgId: string;
+    eventId?: string;
+    templateIds?: Array<string>;
+    timeZone: string;
+  };
+  uid: string;
+  version: string;
+  sig: string;
+  auth1: string;
+  purpose: "blank" | "rekey";
+  transport?: string;
+  keysetId?: string;
+  idem: string;
+};
+
+export type NfcTagProgramsStartResponse = {
+  id: string;
+  resume: boolean;
+  apdus: Array<string>;
+  expiresAt: number;
+};
+
+export type NfcTagProgramsVerifyParams = {
+  scope?: {
+    setupId?: string;
+    orgId: string;
+    eventId?: string;
+    templateIds?: Array<string>;
+    timeZone: string;
+  };
+  responses: Array<string>;
+};
+
+export type NfcTagProgramsVerifyResponse = {
+  next: "probe";
+  apdus: Array<string>;
+  stopOn: "9100";
+} | {
+  next: "reauth";
+  apdus: Array<string>;
+} | {
+  next: "script";
+  apdus: Array<string>;
+  stopOn: "9100";
+};
+
 export type NfcTagTypesArchiveParams = {
   version: number;
 };

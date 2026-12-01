@@ -5474,6 +5474,205 @@
   }
  },
  {
+  "id": "nfc-programs.postNfcTagPrograms",
+  "call": "nfc.tag_programs.start",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/nfc/tag-programs",
+  "pathParams": [],
+  "query": [],
+  "body": {
+   "uid": "x",
+   "version": "x",
+   "sig": "x",
+   "auth1": "x",
+   "purpose": "blank",
+   "idem": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "resume": false,
+   "apdus": [
+    "x"
+   ],
+   "expiresAt": 0
+  }
+ },
+ {
+  "id": "nfc-programs.postNfcTagProgramsByIdAbort",
+  "call": "nfc.tag_programs.cancel",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/nfc/tag-programs/{id}/abort",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "responses": [
+    "x"
+   ],
+   "why": "lost"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "state": "interrupted"
+  }
+ },
+ {
+  "id": "nfc-programs.postNfcTagProgramsByIdAuth",
+  "call": "nfc.tag_programs.verify",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/nfc/tag-programs/{id}/auth",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "responses": [
+    "x"
+   ]
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "next": "probe",
+   "apdus": [
+    "x"
+   ],
+   "stopOn": "9100"
+  }
+ },
+ {
+  "id": "nfc-programs.postNfcTagProgramsByIdProbe",
+  "call": "nfc.tag_programs.probe",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/nfc/tag-programs/{id}/probe",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "responses": [
+    "x"
+   ]
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "next": "probe",
+   "apdus": [
+    "x"
+   ],
+   "stopOn": "9100"
+  }
+ },
+ {
+  "id": "nfc-programs.postNfcTagProgramsByIdReauth",
+  "call": "nfc.tag_programs.confirm",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/nfc/tag-programs/{id}/reauth",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "responses": [
+    "x"
+   ]
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "apdus": [
+    "x"
+   ]
+  }
+ },
+ {
+  "id": "nfc-programs.postNfcTagProgramsByIdResult",
+  "call": "nfc.tag_programs.complete",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/nfc/tag-programs/{id}/result",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "responses": [
+    "x"
+   ],
+   "readback": {
+    "tech": "a",
+    "source": "native"
+   }
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "state": "started",
+   "tag": {
+    "id": "x",
+    "hint": "x"
+   },
+   "binding": {
+    "id": "x",
+    "tagId": "x",
+    "scope": "pass",
+    "passId": "x",
+    "passTitle": "x",
+    "userId": "x",
+    "holderName": "x",
+    "source": "scanner",
+    "boundAt": 0,
+    "boundByName": "x",
+    "scannerName": "x",
+    "endedAt": 0,
+    "endCause": "admin"
+   },
+   "refusal": "PASS_NOT_FOUND"
+  }
+ },
+ {
   "id": "nfc-tags.getNfcTagTypes",
   "call": "nfc.tag_types.list",
   "published": true,
