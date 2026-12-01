@@ -131,8 +131,8 @@ describe('staff lookup', () => {
     const now = kit.clock.now();
     await run(
       kit.env.DB,
-      'UPDATE scanners SET staff_id = ?, staff_since = ?, staff_seen_at = ? WHERE id = ?',
-      [boss.id, now, now, staff.id],
+      'UPDATE scanners SET staff_id = ?, staff_since = ?, staff_auth_epoch = (SELECT auth_epoch FROM scan_staff WHERE id = ?), staff_seen_at = ? WHERE id = ?',
+      [boss.id, now, boss.id, now, staff.id],
     );
     const res = await post('/kiosk/staff/lookup', { q: 'Anna' }, staff.headers);
     expect(res.status).toBe(200);
