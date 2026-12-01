@@ -7,6 +7,7 @@ import { marketingRoutes } from './modules/marketing/routes.ts';
 import { marketingPageRoutes } from './modules/marketing/routes-pages.ts';
 import { tagPageRoutes } from './modules/nfc/tag-page.ts';
 import { brandAssetRoutes } from './modules/orgs/brand-assets.ts';
+import { printClaimPageRoutes, printClaimRoutes } from './modules/prints/routes-claims.ts';
 import { publicRoutes } from './modules/public/routes.ts';
 import { previewRoutes } from './modules/public/routes-preview.ts';
 import { scanShellSwRoutes } from './modules/scan/routes-shell-sw.ts';
@@ -38,6 +39,8 @@ export const publicMounts: readonly (readonly Mount[])[] = [
     ['/preview', previewRoutes],
     ['/b', bundlePublicRoutes],
     ['/j', joinPublicRoutes],
+    ['/a', printClaimPageRoutes],
+    ['/api/v1/public/print-claims', printClaimRoutes],
   ],
   [
     ['/developers', developerPortalRoutes],

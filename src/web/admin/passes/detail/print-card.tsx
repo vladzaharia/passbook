@@ -22,13 +22,8 @@ import {
   StatusPill,
   toast,
 } from '../../../ui/index.ts';
-import {
-  printPageUrl,
-  printPdfUrl,
-  usePassPaper,
-  usePassPrints,
-  usePrintActions,
-} from '../print-api.ts';
+import { printPageUrl, usePassPaper, usePassPrints, usePrintActions } from '../print-api.ts';
+import { CardFaces } from './print-card-faces.tsx';
 
 /**
  * The staff print page opens in its own tab. The tab opens first, in the click, so a browser does
@@ -106,7 +101,16 @@ export function PrintCard({
               <ListRow
                 leading={<Printer aria-hidden />}
                 title={PRINT_COPY.printed(active.generation)}
-                pills={<StatusPill status="active" />}
+                pills={
+                  <>
+                    <StatusPill status="active" />
+                    {active.claimedAt ? (
+                      <StatusPill status="claimed" tone="success">
+                        {PRINT_COPY.addedToPhone}
+                      </StatusPill>
+                    ) : null}
+                  </>
+                }
                 meta={formatDateTime(active.createdAt)}
               />
             </ListRows>
@@ -139,25 +143,9 @@ export function PrintCard({
               >
                 {PRINT_COPY.print}
               </Button>
-              {known(size) && stockOf(size) === 'card'
-                ? (['front', 'back'] as const).map((face) => (
-                    <Button
-                      key={face}
-                      variant="outline"
-                      iconStart={<Printer aria-hidden />}
-                      disabled={!canPrint}
-                      onClick={() =>
-                        window.open(
-                          printPdfUrl(pass.id, face, mode),
-                          '_blank',
-                          'noopener,noreferrer',
-                        )
-                      }
-                    >
-                      {face === 'front' ? PRINT_COPY.front : PRINT_COPY.backFace}
-                    </Button>
-                  ))
-                : null}
+              {known(size) && stockOf(size) === 'card' ? (
+                <CardFaces passId={pass.id} orgId={pass.orgId} size={size} disabled={!canPrint} />
+              ) : null}
               <Button
                 variant="outline"
                 iconStart={<RotateCcw aria-hidden />}

@@ -67,3 +67,35 @@ describe('the fixture designs', () => {
     expect(checkDesign(design, { motifs: new Set(['rosette']), parts: PARTS })).toEqual([]);
   });
 });
+
+describe('the gauge', () => {
+  const gauge = {
+    id: 'g',
+    type: 'gauge',
+    shape: 'bar',
+    from: 'start',
+    to: 'end',
+    role: 'accent',
+    box: { l: 4, t: 4, w: 40, h: 6 },
+  };
+  const withScale = { ...gauge, scale: 'month' };
+
+  it('passes with a scale', () => {
+    expect(
+      codes(solo({ lines: 2, size: 8, box: { r: 4, w: 36, b: 4, h: 12 } }, [withScale])),
+    ).toEqual([]);
+  });
+
+  it('is refused without a scale, and never reads the issue time', () => {
+    const typed = { lines: 2, size: 8, box: { r: 4, w: 36, b: 4, h: 12 } };
+    const bare = solo(typed, [withScale]);
+    const face = bare.formats['card-landscape']?.solo as unknown as { slots: { type: string }[] };
+    const slots = face.slots;
+    const g = slots.find((s) => s.type === 'gauge') as unknown as { scale?: string; from: string };
+    g.scale = undefined;
+    expect(codes(bare)).toContain('PRINT_GAUGE');
+    g.scale = 'month';
+    g.from = 'issued';
+    expect(codes(bare)).toContain('PRINT_GAUGE');
+  });
+});

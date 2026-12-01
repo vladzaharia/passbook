@@ -17,3 +17,15 @@ export const printLabelOf = (sizes: readonly PaperSize[]): string => {
   const [only] = [...stocks];
   return stocks.size === 1 && only ? STOCK_LABEL[only] : PRINT_ANY;
 };
+
+/** Words of the print customiser that no other copy file holds. */
+export const PRINT_STOCK_COPY = {
+  colour: 'Colour',
+  mono: 'Mono',
+  barcode: 'Barcode',
+  holders: 'Holders can print',
+  fields: 'Fields',
+  fieldsHint: 'seat, section',
+  terms: 'Terms',
+  sceneFailed: 'The preview could not be drawn.',
+} as const;

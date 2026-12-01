@@ -1,16 +1,22 @@
 /** The physical sizes a ticket prints at: spec table, Code 128 rule and the home sheets for cards. */
 
+/** US sizes first, then cards and strips, then the A sizes. The order is the order every list shows. */
 export const PAPER_SIZES = [
-  'a4',
   'letter',
-  'half',
+  'legal',
+  'tabloid',
+  'ledger',
+  'half-letter',
+  'third-letter',
+  'postcard',
   'cr80',
   'cr80p',
   'stub',
   'atb',
+  'a4',
+  'half',
   'a6',
   'dl',
-  'half-letter',
 ] as const;
 export type PaperSize = (typeof PAPER_SIZES)[number];
 
@@ -41,7 +47,7 @@ export const CODE128_MIN_MM = 83;
  * `atb` is the IATA ATB boarding-pass document, exactly 7.375 x 3.25 in (187.325 x 82.55 mm,
  * Resolution 722e section 6.6.1). It stays 7.375 in, not the 8 in thermal stock: on 8 in stock a
  * shorter page just advances to the next gap, a longer one would spill onto the next ticket. `dl` is
- * the one-third-A4 insert (99 x 210 mm). `barMm` is 0 where Code 128 does not fit at `CODE128_MIN_MM`.
+ * the one-third-A4 insert (99 x 210 mm); `third-letter` is its US counterpart (a #10 envelope insert) and `postcard` the US counterpart of A6. `barMm` is 0 where Code 128 does not fit at `CODE128_MIN_MM`.
  */
 export const PAPER_SPECS: Record<PaperSize, PaperSpec> = {
   a4: {
@@ -61,6 +67,51 @@ export const PAPER_SPECS: Record<PaperSize, PaperSpec> = {
     heightMm: 279.4,
     qrMm: 45,
     barMm: 100,
+  },
+  legal: {
+    label: 'Legal',
+    layout: 'page',
+    stock: 'paper',
+    widthMm: 215.9,
+    heightMm: 355.6,
+    qrMm: 45,
+    barMm: 100,
+  },
+  tabloid: {
+    label: 'Tabloid',
+    layout: 'page',
+    stock: 'paper',
+    widthMm: 279.4,
+    heightMm: 431.8,
+    qrMm: 45,
+    barMm: 100,
+  },
+  ledger: {
+    label: 'Ledger',
+    layout: 'page',
+    stock: 'paper',
+    widthMm: 431.8,
+    heightMm: 279.4,
+    qrMm: 45,
+    barMm: 100,
+  },
+  'third-letter': {
+    label: 'Letter slip',
+    layout: 'strip',
+    stock: 'paper',
+    widthMm: 215.9,
+    heightMm: 93.1,
+    qrMm: 36,
+    barMm: 88,
+  },
+  postcard: {
+    label: 'Postcard 4 x 6',
+    layout: 'strip',
+    stock: 'paper',
+    widthMm: 152.4,
+    heightMm: 101.6,
+    qrMm: 34,
+    barMm: 0,
   },
   half: {
     label: 'Half sheet',
@@ -141,12 +192,22 @@ export const supportsCode128 = (size: PaperSize): boolean =>
   PAPER_SPECS[size].barMm >= CODE128_MIN_MM;
 
 /** Cards and strips can print on a home sheet, with cut marks. */
-export const PAPER_SHEETS = ['a4', 'letter'] as const;
+export const PAPER_SHEETS = ['letter', 'legal', 'a4'] as const;
 export type PaperSheet = (typeof PAPER_SHEETS)[number];
 
 /** Card and strip sizes take a home sheet; pages and half sheets already print on one. */
 export const sheetApplies = (size: PaperSize): boolean =>
   PAPER_SPECS[size].layout === 'card' || PAPER_SPECS[size].layout === 'strip';
+
+/** The clear side margin a home sheet keeps for cut marks (mark gap 1.5 mm + mark 4 mm). */
+export const SHEET_MARGIN_MM = 5.5;
+
+/**
+ * The card or strip, with a cut-mark margin on both sides, fits the sheet's width: a Letter slip
+ * (215.9 mm) and a DL insert (210 mm) go on no home sheet and print at their own size.
+ */
+export const sheetFits = (size: PaperSize, sheet: PaperSheet): boolean =>
+  PAPER_SPECS[size].widthMm + 2 * SHEET_MARGIN_MM <= PAPER_SPECS[sheet].widthMm;
 
 /** The sheet a design prints on: its home sheet when it has one, else its own size. */
 export const pageSizeOf = (design: {
