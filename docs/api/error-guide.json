@@ -41,78 +41,6 @@
     "fix": "Send the request again.",
     "retryable": true
   },
-  "AI_CREDITS_EXHAUSTED": {
-    "title": "Assistant credits used up",
-    "when": "The organization has no credits left this month for another run.",
-    "fix": "Wait for the period to reset or change the plan.",
-    "retryable": false
-  },
-  "AI_DAILY_LIMIT": {
-    "title": "Assistant daily limit reached",
-    "when": "The organization reached its daily assistant ceiling.",
-    "fix": "Try again tomorrow.",
-    "retryable": true
-  },
-  "AI_IMAGE_NOT_FOUND": {
-    "title": "Image not found",
-    "when": "An imageAssetIds entry is not an image you added, or it was already used.",
-    "fix": "Upload the image again with POST /assistant/images and send the new id.",
-    "retryable": false
-  },
-  "AI_KEY_SCOPE_MISSING": {
-    "title": "Key cannot run the assistant",
-    "when": "The key lacks assistant:run or templates:write, or is not a Test key.",
-    "fix": "Create a Test key with both scopes.",
-    "retryable": false
-  },
-  "AI_NO_PROPOSAL": {
-    "title": "No proposal to apply",
-    "when": "The run has no saved proposal: it is still running or ended without one.",
-    "fix": "Apply a run whose status is proposal.",
-    "retryable": false
-  },
-  "AI_PRINCIPAL_REVOKED": {
-    "title": "Starter no longer allowed",
-    "when": "The member or key that started the run lost access to it.",
-    "fix": "Start a new run with a current session or key.",
-    "retryable": false
-  },
-  "AI_PRINCIPAL_UNSUPPORTED": {
-    "title": "Signed-in member required",
-    "when": "The route reads or changes a run, which belongs to a signed-in member; a key can only start one.",
-    "fix": "Use a signed-in session.",
-    "retryable": false
-  },
-  "AI_PROPOSAL_STALE": {
-    "title": "Proposal out of date",
-    "when": "The template changed after the run made its proposal.",
-    "fix": "Start a new run on the current version.",
-    "retryable": false
-  },
-  "AI_RUN_ACTIVE": {
-    "title": "A run is already open",
-    "when": "The organization already has an open assistant run.",
-    "fix": "Wait for it to finish or cancel it, then start again.",
-    "retryable": true
-  },
-  "AI_RUN_NOT_FOUND": {
-    "title": "Run not found",
-    "when": "The run does not exist or belongs to another member.",
-    "fix": "Check the run id.",
-    "retryable": false
-  },
-  "AI_THREAD_NOT_FOUND": {
-    "title": "Thread not found",
-    "when": "The thread does not exist, was deleted, or belongs to another member.",
-    "fix": "Check the thread id, or start a new run.",
-    "retryable": false
-  },
-  "API_KEY_CHANGED": {
-    "title": "Key changed",
-    "when": "The key was removed or moved while your request ran.",
-    "fix": "Look up the key again and send the request again.",
-    "retryable": false
-  },
   "API_KEY_CHILD_CANNOT_MINT": {
     "title": "Child key cannot mint keys",
     "when": "A key that was itself created by a key tried to create a key.",
@@ -123,12 +51,6 @@
     "title": "Child key wider than its parent",
     "when": "The new key asks for a scope, mode or restriction broader than its parent key has.",
     "fix": "Request only scopes the parent key already holds, or create the key with a broader parent.",
-    "retryable": false
-  },
-  "API_KEY_CREDENTIAL_LIVE_ORG": {
-    "title": "Credential scopes are live and one org",
-    "when": "A test-mode key or a platform key asked for a credential scope (scanning:admin, nfc:keys or members:write).",
-    "fix": "Mint the key in live mode, for that organization, with an expiry within 90 days.",
     "retryable": false
   },
   "API_KEY_EXPIRY_REQUIRED": {
@@ -153,6 +75,12 @@
     "title": "Key mode mismatch",
     "when": "You tried to rotate a key from the other mode (live or test).",
     "fix": "Call the rotate endpoint with a key in the same mode as the key you rotate.",
+    "retryable": false
+  },
+  "API_KEY_CHANGED": {
+    "title": "Key changed",
+    "when": "The key was removed or moved while your request ran.",
+    "fix": "Look up the key again and send the request again.",
     "retryable": false
   },
   "API_KEY_NOT_FOUND": {
@@ -185,36 +113,6 @@
     "fix": "Create the key with a key that is not retiring.",
     "retryable": false
   },
-  "API_KEY_PLATFORM_LIVE": {
-    "title": "Platform key is Live only",
-    "when": "A platform key was requested in Test mode.",
-    "fix": "Make the platform key in Live mode.",
-    "retryable": false
-  },
-  "API_KEY_PLATFORM_SCOPES_ALONE": {
-    "title": "Platform and organization scopes mixed",
-    "when": "A key was asked to hold platform scopes and organization scopes together.",
-    "fix": "Make two keys: one with platform scopes, one with organization scopes.",
-    "retryable": false
-  },
-  "API_KEY_PLATFORM_SCOPE_KIND": {
-    "title": "Platform scope on another kind of key",
-    "when": "A platform scope was requested for a key that is not a platform key.",
-    "fix": "Make a platform key (no organization) for platform scopes, or drop the platform scopes.",
-    "retryable": false
-  },
-  "API_KEY_RATE_ABOVE_PLAN": {
-    "title": "Rate tier above plan",
-    "when": "The key's rateTier is faster than the organization's plan allows.",
-    "fix": "Send a lower rateTier, or ask an admin to move the organization to a plan with a faster API.",
-    "retryable": false
-  },
-  "API_KEY_RATE_PLATFORM": {
-    "title": "A key with no org has no rate tier",
-    "when": "A rateTier was set on a key with no org, which has a fixed rate.",
-    "fix": "Send the request without rateTier.",
-    "retryable": false
-  },
   "API_KEY_REQUIRED": {
     "title": "API key needed",
     "when": "The route takes a key and got another credential.",
@@ -245,10 +143,28 @@
     "fix": "Call this route from a paired scanner or a signed-in session.",
     "retryable": false
   },
+  "API_KEY_CREDENTIAL_LIVE_ORG": {
+    "title": "Credential scopes are live and one org",
+    "when": "A test-mode key or a platform key asked for a credential scope (scanning:admin, nfc:keys or members:write).",
+    "fix": "Mint the key in live mode, for that organization, with an expiry within 90 days.",
+    "retryable": false
+  },
   "API_KEY_SCAN_ORG_REQUIRED": {
     "title": "Scan key needs an organization",
     "when": "A platform key was created with scan scopes.",
     "fix": "Create keys with scan scopes under an organization, not the platform.",
+    "retryable": false
+  },
+  "API_KEY_RATE_ABOVE_PLAN": {
+    "title": "Rate tier above plan",
+    "when": "The key's rateTier is faster than the organization's plan allows.",
+    "fix": "Send a lower rateTier, or ask an admin to move the organization to a plan with a faster API.",
+    "retryable": false
+  },
+  "API_KEY_RATE_PLATFORM": {
+    "title": "A key with no org has no rate tier",
+    "when": "A rateTier was set on a key with no org, which has a fixed rate.",
+    "fix": "Send the request without rateTier.",
     "retryable": false
   },
   "API_KEY_SCOPE_EXCEEDS_CREATOR": {
@@ -419,6 +335,12 @@
     "fix": "Use a key with the scope the operation lists, or ask an org admin.",
     "retryable": false
   },
+  "BILLING_CHANGED": {
+    "title": "Billing changed",
+    "when": "The org's plan or billing account changed between the request starting and its write.",
+    "fix": "Read the org's billing with GET /api/v1/orgs/{id}/billing, then send the request again.",
+    "retryable": true
+  },
   "BLOCK_NOT_FOUND": {
     "title": "Block not found",
     "when": "No block with this id exists for the holder.",
@@ -447,12 +369,6 @@
     "title": "Brand mark not on plan",
     "when": "The organization's plan does not include this branding setting.",
     "fix": "Remove the setting, or ask the platform owner to enable it for the organization.",
-    "retryable": false
-  },
-  "BREAK_GLASS_USER": {
-    "title": "Break-glass account",
-    "when": "The request tried to disable the break-glass account.",
-    "fix": "Leave this account enabled. To stop break-glass sign-in, turn the feature off.",
     "retryable": false
   },
   "BROADCAST_EMPTY": {
@@ -581,24 +497,6 @@
     "fix": "Wait for the running job to finish, then start the new one.",
     "retryable": false
   },
-  "BULK_RUN_ENDED": {
-    "title": "The run has ended",
-    "when": "The bulk run is done, stopped or failed.",
-    "fix": "Start a new run if passes are left.",
-    "retryable": false
-  },
-  "BULK_RUN_NOT_FOUND": {
-    "title": "Run not found",
-    "when": "No bulk run with this id exists in this organization and mode.",
-    "fix": "Check the id, organization and mode.",
-    "retryable": false
-  },
-  "BULK_RUN_START": {
-    "title": "The run did not start",
-    "when": "The background run could not be created.",
-    "fix": "Try again.",
-    "retryable": true
-  },
   "BUNDLE_DUPLICATE_PASS": {
     "title": "Duplicate pass in bundle",
     "when": "The same pass id appears twice in the bundle.",
@@ -664,6 +562,36 @@
     "when": "You tried to set the URL of a capture endpoint, which stores requests and has none.",
     "fix": "Leave the url out, or create a URL endpoint instead.",
     "retryable": false
+  },
+  "CATALOG_DRAFT_EXISTS": {
+    "title": "Draft already open",
+    "when": "A catalog draft is open; only one at a time.",
+    "fix": "Edit or publish the open draft, shown in the message.",
+    "retryable": false
+  },
+  "CATALOG_NOT_DRAFT": {
+    "title": "Version is published",
+    "when": "Published catalog versions are immutable.",
+    "fix": "Start a draft with POST /api/v1/platform/catalog/versions and edit that.",
+    "retryable": false
+  },
+  "CATALOG_NOT_FOUND": {
+    "title": "Catalog version not found",
+    "when": "No catalog version has that number, or none is published yet.",
+    "fix": "List the versions with GET /api/v1/platform/catalog/versions, then request one that exists.",
+    "retryable": false
+  },
+  "CATALOG_PATCH_UNKNOWN": {
+    "title": "Unknown plan, add-on, meter or row",
+    "when": "The edit names a plan, add-on, meter or row the draft does not have.",
+    "fix": "Read the draft, then name only what it holds.",
+    "retryable": false
+  },
+  "CATALOG_VERSION_CONFLICT": {
+    "title": "Draft changed",
+    "when": "The If-Match etag is not the draft's current one.",
+    "fix": "Read the draft again, merge your edit onto it and retry with the new etag.",
+    "retryable": true
   },
   "CERT_NOT_PENDING": {
     "title": "Certificate not pending",
@@ -791,102 +719,6 @@
     "fix": "Ask an administrator to add you to the developer group in Polaris ID, then sign in again.",
     "retryable": false
   },
-  "DEVELOPER_INVITE_CONFLICT": {
-    "title": "Developer invitation changed",
-    "when": "The invitation was already revoked or accepted.",
-    "fix": "List the invitations and check its state.",
-    "retryable": false
-  },
-  "DEVELOPER_INVITE_PENDING": {
-    "title": "Developer invitation already pending",
-    "when": "The address already has a pending developer invitation in this organization.",
-    "fix": "Revoke the pending invitation, then invite again.",
-    "retryable": false
-  },
-  "DEVELOPER_INVITE_ROLE_NEEDS_SESSION": {
-    "title": "Admin roles need the console",
-    "when": "A key invited a developer with, or removed one who holds, an org or integration admin role.",
-    "fix": "Do it from the console with a recent sign-in.",
-    "retryable": false
-  },
-  "DEVELOPER_LIMIT_REACHED": {
-    "title": "No developer seats left",
-    "when": "Accepting would put the organization over its developer limit.",
-    "fix": "Ask the organization to remove a developer or raise the limit, then accept again.",
-    "retryable": false
-  },
-  "DEVICE_KIND_FIXED": {
-    "title": "Device kind cannot change",
-    "when": "A layout was set on a screen. A device keeps the kind it was created as.",
-    "fix": "Create a new device of the other kind.",
-    "retryable": false
-  },
-  "DEVICE_PASS_BLOCKED": {
-    "title": "Device passes paused",
-    "when": "A device pass of yours was added to more than 3 phones, so new ones are paused for your account.",
-    "fix": "Ask a platform admin to clear the block, then make the device pass again.",
-    "retryable": false
-  },
-  "DEVICE_PASS_BUILD_INVALID": {
-    "title": "Device pass could not be built",
-    "when": "The device pass failed one of its own checks before signing, so nothing was made.",
-    "fix": "Send the request again. If it keeps failing, report it with the request id.",
-    "retryable": true
-  },
-  "DEVICE_PASS_CODE_LIMIT": {
-    "title": "No codes left",
-    "when": "The device pass has used its 5 one-time codes.",
-    "fix": "Void the device pass and make a new one.",
-    "retryable": false
-  },
-  "DEVICE_PASS_CODE_USED": {
-    "title": "Device pass already opened",
-    "when": "The device pass was opened on a phone, or is no longer pending, so it takes no new code.",
-    "fix": "Make a new device pass for the same Test pass.",
-    "retryable": false
-  },
-  "DEVICE_PASS_IDENTITY_NOT_READY": {
-    "title": "Device passes unavailable",
-    "when": "The device-test signing identity is not set up or its certificate is not usable.",
-    "fix": "Try again later. A platform admin sets the identity up.",
-    "retryable": true
-  },
-  "DEVICE_PASS_LIMIT": {
-    "title": "Too many device passes",
-    "when": "Your sandbox already holds 5 device passes that are pending or on a phone.",
-    "fix": "Void one with DELETE /api/v1/developer/device-passes/{id}, then send the request again.",
-    "retryable": false
-  },
-  "DEVICE_PASS_NOT_FOUND": {
-    "title": "Device pass not found",
-    "when": "No device pass of yours has that id.",
-    "fix": "List yours with GET /api/v1/developer/device-passes and use one of those ids.",
-    "retryable": false
-  },
-  "DEVICE_PASS_NOT_SANDBOX": {
-    "title": "Not a pass of your sandbox",
-    "when": "Device passes work for Test passes in your own sandbox only, and this pass is not one.",
-    "fix": "Send the id of a Test pass from your own sandbox.",
-    "retryable": false
-  },
-  "DEVICE_PASS_RATE_LIMITED": {
-    "title": "Too many device passes",
-    "when": "You made 10 device passes in the last hour.",
-    "fix": "Wait for the time in the Retry-After header, then send the request again.",
-    "retryable": true
-  },
-  "DEVICE_PASS_SOURCE_VOIDED": {
-    "title": "The pass is voided",
-    "when": "The Test pass is voided or removed, so it cannot go on a phone.",
-    "fix": "Make a new Test pass and use its id.",
-    "retryable": false
-  },
-  "DEVICE_PASS_STILL_OPEN": {
-    "title": "Device pass still open",
-    "when": "Add again works after a device pass expired or was voided, and this one is still open.",
-    "fix": "Void it first, or keep using it.",
-    "retryable": false
-  },
   "DEVICE_REQUIRED": {
     "title": "Terminal not named",
     "when": "A scan call from a key did not say which terminal scanned, or a key opened a device connection.",
@@ -995,6 +827,36 @@
     "fix": "Send a new externalId, or PATCH the existing pass.",
     "retryable": false
   },
+  "OAUTH_HOST_REFUSED": {
+    "title": "OAuth host refused",
+    "when": "The connector's authorize, token or revoke URL points at a host the connector does not list.",
+    "fix": "Check the connection's domain setting, then start the connection again.",
+    "retryable": false
+  },
+  "OAUTH_SECRETS_REFUSED": {
+    "title": "Secrets not accepted",
+    "when": "The connection signs in with OAuth, so its secrets cannot be set directly.",
+    "fix": "Disconnect the connection, then connect it again.",
+    "retryable": false
+  },
+  "IF_MATCH_REQUIRED": {
+    "title": "If-Match required",
+    "when": "A draft edit carries no If-Match header.",
+    "fix": "Send the etag from the draft or its last edit in If-Match.",
+    "retryable": false
+  },
+  "MONEY_SCOPE_REQUIRED": {
+    "title": "Money scope required",
+    "when": "The route moves money and the key lacks the scope for it: platform:billing.money on a Platform key, billing:write on an org key.",
+    "fix": "Mint a key that names the scope, then send the request again.",
+    "retryable": false
+  },
+  "OVERAGE_CAP_REACHED": {
+    "title": "Issuing paused",
+    "when": "The organization reached its overage cap for the month, so new Live passes are paused. Existing passes keep updating.",
+    "fix": "Raise the overage cap, or wait for the next billing month.",
+    "retryable": false
+  },
   "HELP_NOT_FOUND": {
     "title": "Request not found",
     "when": "No help or approval request with this id exists in this mode and organization.",
@@ -1011,162 +873,6 @@
     "title": "Not in your plan",
     "when": "The organization does not have the feature this call uses.",
     "fix": "Ask an org admin to enable the feature, then send the request again.",
-    "retryable": false
-  },
-  "FILE_ARCHIVE_LIMIT": {
-    "title": "Workbook too large",
-    "when": "The workbook inflates past its limits.",
-    "fix": "Remove sheets or data.",
-    "retryable": false
-  },
-  "FILE_BAD_POINTER": {
-    "title": "Records path invalid",
-    "when": "recordsPointer is not a JSON pointer into the file.",
-    "fix": "Use a path that starts with /.",
-    "retryable": false
-  },
-  "FILE_CELL_TOO_LONG": {
-    "title": "Value too long",
-    "when": "A value has more than 2,000 characters.",
-    "fix": "Shorten the value.",
-    "retryable": false
-  },
-  "FILE_DAMAGED": {
-    "title": "File could not be read",
-    "when": "The file is damaged or not valid.",
-    "fix": "Export it again and upload.",
-    "retryable": false
-  },
-  "FILE_EMPTY": {
-    "title": "File is empty",
-    "when": "The file has no data rows.",
-    "fix": "Add rows and upload again.",
-    "retryable": false
-  },
-  "FILE_ENCODING": {
-    "title": "Text encoding not supported",
-    "when": "The text is not UTF-8.",
-    "fix": "Save it as UTF-8.",
-    "retryable": false
-  },
-  "FILE_EXPIRED": {
-    "title": "Upload expired",
-    "when": "A draft or pending revision is older than 23 hours.",
-    "fix": "Upload the file again.",
-    "retryable": false
-  },
-  "FILE_FORMAT_UNSUPPORTED": {
-    "title": "File type not supported",
-    "when": "The file is not CSV, Excel (.xlsx) or JSON.",
-    "fix": "Save it as .xlsx or CSV.",
-    "retryable": false
-  },
-  "FILE_HEADER_DUPLICATE": {
-    "title": "Duplicate header",
-    "when": "Two columns share a header.",
-    "fix": "Rename one.",
-    "retryable": false
-  },
-  "FILE_HEADER_MISSING": {
-    "title": "Header missing",
-    "when": "A column has no header.",
-    "fix": "Name every column.",
-    "retryable": false
-  },
-  "FILE_HEADER_TOO_LONG": {
-    "title": "Header too long",
-    "when": "A header has more than 200 characters.",
-    "fix": "Shorten the header.",
-    "retryable": false
-  },
-  "FILE_ID_COLUMN_MISSING": {
-    "title": "ID column missing",
-    "when": "The file has no such column, or no row has a value in it.",
-    "fix": "Choose a column from idCandidates.",
-    "retryable": false
-  },
-  "FILE_JSON_TOO_DEEP": {
-    "title": "JSON nested too deep",
-    "when": "The JSON is nested more than 32 levels.",
-    "fix": "Flatten it.",
-    "retryable": false
-  },
-  "FILE_LINE_TOO_LONG": {
-    "title": "Line too long",
-    "when": "A line is longer than 64 KB.",
-    "fix": "Split the line into records.",
-    "retryable": false
-  },
-  "FILE_MACRO": {
-    "title": "Macros not allowed",
-    "when": "The workbook holds macros.",
-    "fix": "Save it as a plain .xlsx or CSV.",
-    "retryable": false
-  },
-  "FILE_NOT_FOUND": {
-    "title": "File not found",
-    "when": "No draft upload with this id exists in the organization.",
-    "fix": "Upload the file again.",
-    "retryable": false
-  },
-  "FILE_NOT_RECORDS": {
-    "title": "Not a list of records",
-    "when": "The file, or the records path, is not a list of objects.",
-    "fix": "Set recordsPointer to the list.",
-    "retryable": false
-  },
-  "FILE_RECORDS_NOT_FOUND": {
-    "title": "Records path not found",
-    "when": "recordsPointer points at nothing in the file.",
-    "fix": "Choose another path.",
-    "retryable": false
-  },
-  "FILE_ROW_SHAPE": {
-    "title": "Row has too many cells",
-    "when": "A row has more cells than the header.",
-    "fix": "Fix the row and upload again.",
-    "retryable": false
-  },
-  "FILE_SHEET_NOT_FOUND": {
-    "title": "Sheet not found",
-    "when": "The workbook has no sheet with this name.",
-    "fix": "Choose a name from sheets.",
-    "retryable": false
-  },
-  "FILE_STATE": {
-    "title": "File not in that state",
-    "when": "The revision is not pending, or another upload landed first.",
-    "fix": "Reload the revisions and retry.",
-    "retryable": false
-  },
-  "FILE_TOO_LARGE": {
-    "title": "File too large",
-    "when": "The file is over 5 MB.",
-    "fix": "Split the file or remove columns.",
-    "retryable": false
-  },
-  "FILE_TOO_MANY_CELLS": {
-    "title": "Too many cells",
-    "when": "The workbook has more cells than the limit.",
-    "fix": "Remove unused cells or sheets.",
-    "retryable": false
-  },
-  "FILE_TOO_MANY_COLUMNS": {
-    "title": "Too many columns",
-    "when": "The file has more than 100 columns.",
-    "fix": "Remove columns.",
-    "retryable": false
-  },
-  "FILE_TOO_MANY_ROWS": {
-    "title": "Too many rows",
-    "when": "The file has more than 10,000 rows.",
-    "fix": "Split the file.",
-    "retryable": false
-  },
-  "FILE_XML_UNSAFE": {
-    "title": "Workbook not accepted",
-    "when": "The workbook holds markup the platform refuses.",
-    "fix": "Save it as CSV.",
     "retryable": false
   },
   "FOOTER_REQUIRED": {
@@ -1215,12 +921,6 @@
     "title": "Check in all needs an entry scanner",
     "when": "Check in all was used on a scanner that is not an entry scanner.",
     "fix": "Use check in all only on an entry scanner.",
-    "retryable": false
-  },
-  "GROUP_NOT_FOUND": {
-    "title": "Group not found",
-    "when": "No live group has this key.",
-    "fix": "List the groups and use one of their keys.",
     "retryable": false
   },
   "HOLDER_CHANGED": {
@@ -1415,12 +1115,6 @@
     "fix": "Set rotation to manual, or upload a certificate.",
     "retryable": false
   },
-  "IDENTITY_PASS_TYPE_MISMATCH": {
-    "title": "Pass type mismatch",
-    "when": "Apple returned a pass type that is not the one reserved for this organization's handle.",
-    "fix": "Contact support; the run stopped before any certificate was ordered.",
-    "retryable": false
-  },
   "IDENTITY_PLATFORM_ENV_MISMATCH": {
     "title": "Platform identity mismatch",
     "when": "The platform identity row does not match the deployed signing identity.",
@@ -1457,6 +1151,12 @@
     "fix": "Start a new run.",
     "retryable": false
   },
+  "IDENTITY_PASS_TYPE_MISMATCH": {
+    "title": "Pass type mismatch",
+    "when": "Apple returned a pass type that is not the one reserved for this organization's handle.",
+    "fix": "Contact support; the run stopped before any certificate was ordered.",
+    "retryable": false
+  },
   "IDENTITY_RUN_INCOMPLETE": {
     "title": "Run incomplete",
     "when": "The run is missing data a step needs.",
@@ -1474,174 +1174,6 @@
     "when": "Only a failed or cancelled run can be retried.",
     "fix": "Wait for the run to end, or cancel it, then retry.",
     "retryable": false
-  },
-  "IDP_BUDGET": {
-    "title": "Too many Polaris ID setups today",
-    "when": "The platform used its daily allowance of Polaris ID changes.",
-    "fix": "Try again tomorrow.",
-    "retryable": true
-  },
-  "IDP_CLIENT": {
-    "title": "Polaris ID app needs a change",
-    "when": "PassBook's app in Polaris ID is missing, is not PassBook's, has callbacks that are not PassBook's, is still open to everyone, or would lock admins out of PassBook if restricted.",
-    "fix": "Open setup and follow the reason it shows, or ask the PassBook owner.",
-    "retryable": false
-  },
-  "IDP_CONFLICT": {
-    "title": "Polaris ID changed",
-    "when": "The Polaris ID account or group changed while the request ran.",
-    "fix": "Send the request again.",
-    "retryable": true
-  },
-  "IDP_DRY_RUN": {
-    "title": "Polaris ID changes are in dry run",
-    "when": "The binding to Polaris ID only records what it would change, so a platform invitation cannot be created or sent.",
-    "fix": "Ask the owner to turn dry run off, then try again.",
-    "retryable": false
-  },
-  "IDP_GROUP_LIMIT": {
-    "title": "Group limit reached",
-    "when": "PassBook manages at most 50 custom groups.",
-    "fix": "Delete a group you no longer use.",
-    "retryable": false
-  },
-  "IDP_IN_USE": {
-    "title": "Group still in use",
-    "when": "The Polaris ID group still has members or apps, so it cannot be deleted.",
-    "fix": "Remove its members and apps, then delete it.",
-    "retryable": false
-  },
-  "IDP_MEMBER_EXISTS": {
-    "title": "Already a member",
-    "when": "The account is already a member of the group.",
-    "fix": "Nothing to do.",
-    "retryable": false
-  },
-  "IDP_MULTIPLE_ACCOUNTS": {
-    "title": "Several Polaris ID accounts",
-    "when": "The user has more than one Polaris ID account.",
-    "fix": "Remove the extra account in Polaris ID, then retry.",
-    "retryable": false
-  },
-  "IDP_NOT_MANAGED": {
-    "title": "Account not managed by PassBook",
-    "when": "PassBook did not create this Polaris ID account, so it cannot change it.",
-    "fix": "Change it in Polaris ID.",
-    "retryable": false
-  },
-  "IDP_NO_ACCOUNT": {
-    "title": "No Polaris ID account",
-    "when": "The user is not in Polaris ID.",
-    "fix": "Invite the user to Polaris ID first.",
-    "retryable": false
-  },
-  "IDP_PLATFORM_ADMIN": {
-    "title": "Platform admin",
-    "when": "The user is a platform admin, or Polaris ID could not say. Disabling a platform admin is refused for everyone; a key never signs one out.",
-    "fix": "Remove them from the admin group in Polaris ID.",
-    "retryable": false
-  },
-  "IDP_REFUSED": {
-    "title": "Polaris ID refused the change",
-    "when": "The account is an administrator, is disabled or is not one PassBook may change in Polaris ID. Answers 409 when a role or adopted group is deleted, or an account cannot be added to a group here; 403 when Polaris ID itself refuses.",
-    "fix": "Ask the PassBook owner.",
-    "retryable": false
-  },
-  "IDP_RULE_EXISTS": {
-    "title": "Rule exists",
-    "when": "The org already has a rule on the group.",
-    "fix": "End the existing rule, or leave it.",
-    "retryable": false
-  },
-  "IDP_RULE_LIMIT": {
-    "title": "Rule limit reached",
-    "when": "A group takes at most 5 org rules.",
-    "fix": "End a rule you no longer need.",
-    "retryable": false
-  },
-  "IDP_RULE_ORG_REFUSED": {
-    "title": "Org cannot feed a group",
-    "when": "A personal org, sandbox or closed org cannot feed a group.",
-    "fix": "Pick a standard, active org.",
-    "retryable": false
-  },
-  "IDP_SCIM_FOREIGN": {
-    "title": "User sync points elsewhere",
-    "when": "The owner pointed Polaris ID's user sync at a different address, so PassBook will not change or push to it.",
-    "fix": "Ask the PassBook owner to point it back at PassBook.",
-    "retryable": false
-  },
-  "IDP_SCIM_MISSING": {
-    "title": "User sync not set up",
-    "when": "Polaris ID has no user sync connection for PassBook yet, so there is nothing to push or sync.",
-    "fix": "Run setup to create the connection, then try again.",
-    "retryable": false
-  },
-  "IDP_SETUP_AUTH": {
-    "title": "Polaris ID refused PassBook's key",
-    "when": "Polaris ID did not accept the key the connector uses.",
-    "fix": "Ask the PassBook owner to replace the key.",
-    "retryable": false
-  },
-  "IDP_SETUP_BINDING_ABSENT": {
-    "title": "Polaris ID connector not deployed",
-    "when": "PassBook's Polaris ID connector is not deployed, so setup has nothing to talk to.",
-    "fix": "Ask the PassBook owner to deploy it.",
-    "retryable": false
-  },
-  "IDP_SETUP_CLIENT_MISSING": {
-    "title": "PassBook app not in Polaris ID",
-    "when": "Polaris ID has not seen PassBook's app yet. It is created on the first sign-in.",
-    "fix": "Sign in to PassBook with Polaris ID once, then run setup again.",
-    "retryable": false
-  },
-  "IDP_SETUP_CLIENT_WRONG": {
-    "title": "PassBook app not set up as expected",
-    "when": "PassBook's app in Polaris ID is not the one PassBook registers, or its callbacks are not PassBook's.",
-    "fix": "Ask the PassBook owner.",
-    "retryable": false
-  },
-  "IDP_SETUP_GROUP_IN_USE": {
-    "title": "Role group used by another app",
-    "when": "A group PassBook needs for a role also belongs to another app or carries other claims.",
-    "fix": "Ask the PassBook owner to free it or choose another group.",
-    "retryable": false
-  },
-  "IDP_SETUP_GROUP_MISSING": {
-    "title": "Required group missing",
-    "when": "The platform admin or user group does not exist in Polaris ID.",
-    "fix": "Ask the PassBook owner to create it.",
-    "retryable": false
-  },
-  "IDP_SETUP_LAYOUT": {
-    "title": "Polaris ID layout looks wrong",
-    "when": "The connector reports a Polaris ID layout it does not recognise, so setup stops.",
-    "fix": "Ask the PassBook owner to check the connector's settings.",
-    "retryable": false
-  },
-  "IDP_SETUP_MIRROR_EMPTY": {
-    "title": "No users or groups arrived",
-    "when": "A sync arrived but carried no users or no groups.",
-    "fix": "Check the connection in Polaris ID, then retry.",
-    "retryable": true
-  },
-  "IDP_SETUP_SCIM_PUSH": {
-    "title": "No user sync arrived",
-    "when": "Ten minutes after setup asked for a sync, Polaris ID had not pushed to PassBook.",
-    "fix": "Check the connection in Polaris ID, then retry.",
-    "retryable": true
-  },
-  "IDP_SETUP_SETTINGS": {
-    "title": "Polaris ID settings need a change",
-    "when": "Polaris ID or connector settings are unsafe for setup.",
-    "fix": "Open setup, read the reason and ask the PassBook owner.",
-    "retryable": false
-  },
-  "IDP_SETUP_TOKEN": {
-    "title": "SCIM token not switched",
-    "when": "Polaris ID took the new SCIM token, but PassBook could not switch to it after two tries.",
-    "fix": "Retry.",
-    "retryable": true
   },
   "IDP_SIGN_IN_REQUIRED": {
     "title": "Polaris ID sign-in required",
@@ -1853,16 +1385,10 @@
     "fix": "Read the problem's issues for the setting and value, correct it, then send the request again.",
     "retryable": false
   },
-  "INVITATION_CLAIM_CAPPED": {
-    "title": "Too many accounts tried this invitation",
-    "when": "Three accounts already claimed this invitation.",
-    "fix": "Ask an organization admin to send a new invitation.",
-    "retryable": false
-  },
-  "INVITATION_CONFLICT": {
-    "title": "Invitation could not be accepted",
-    "when": "Part of the acceptance could not land, for example the person is already a member. Nothing was changed.",
-    "fix": "Check the person's memberships and developer access, then ask for a new invitation if needed.",
+  "INVITATION_INVALID": {
+    "title": "Invitation invalid",
+    "when": "The invitation token is wrong, used or expired.",
+    "fix": "Ask an organization admin to send a new invitation with POST /api/v1/orgs/{id}/invitations.",
     "retryable": false
   },
   "INVITATION_EMAIL_MISMATCH": {
@@ -1871,23 +1397,17 @@
     "fix": "Sign in with the invited address, or ask for an invitation to the address you use.",
     "retryable": false
   },
-  "INVITATION_EMAIL_UNVERIFIED": {
-    "title": "Email not confirmed",
-    "when": "The Polaris ID made from the invitation has not confirmed the invited address.",
-    "fix": "Confirm the email in Polaris ID, then try again.",
-    "retryable": true
-  },
-  "INVITATION_INVALID": {
-    "title": "Invitation invalid",
-    "when": "The invitation token is wrong, used or expired.",
-    "fix": "Ask an organization admin to send a new invitation with POST /api/v1/orgs/{id}/invitations.",
+  "INVITATION_CONFLICT": {
+    "title": "Invitation could not be accepted",
+    "when": "Part of the acceptance could not land, for example the person is already a member. Nothing was changed.",
+    "fix": "Check the person's memberships and developer access, then ask for a new invitation if needed.",
     "retryable": false
   },
-  "INVITATION_NOT_STARTED": {
-    "title": "No Polaris ID made yet",
-    "when": "Nobody has finished creating a Polaris ID from this invitation's link.",
-    "fix": "Create the Polaris ID from the invitation page, then confirm.",
-    "retryable": true
+  "INVITATION_SETUP_CAPPED": {
+    "title": "Too many Polaris ID links",
+    "when": "The invitation already made three Polaris ID signup links.",
+    "fix": "Ask an organization admin to send a new invitation.",
+    "retryable": false
   },
   "INVITATION_NO_ACCOUNT": {
     "title": "No Polaris ID for this address",
@@ -1895,16 +1415,22 @@
     "fix": "Create a Polaris ID from the invitation page.",
     "retryable": false
   },
+  "INVITATION_CLAIM_CAPPED": {
+    "title": "Too many accounts tried this invitation",
+    "when": "Three accounts already claimed this invitation.",
+    "fix": "Ask an organization admin to send a new invitation.",
+    "retryable": false
+  },
+  "DEVELOPER_LIMIT_REACHED": {
+    "title": "No developer seats left",
+    "when": "Accepting would put the organization over its developer limit.",
+    "fix": "Ask the organization to remove a developer or raise the limit, then accept again.",
+    "retryable": false
+  },
   "INVITATION_PENDING": {
     "title": "Invitation pending",
     "when": "This address already has a pending invitation.",
     "fix": "Revoke it to send a new one.",
-    "retryable": false
-  },
-  "INVITATION_SETUP_CAPPED": {
-    "title": "Too many Polaris ID links",
-    "when": "The invitation already made three Polaris ID signup links.",
-    "fix": "Ask an organization admin to send a new invitation.",
     "retryable": false
   },
   "JOIN_NOT_READY": {
@@ -1949,12 +1475,6 @@
     "fix": "Check the keyset id and the key's mode.",
     "retryable": false
   },
-  "KEY_CANNOT_ADMINISTER": {
-    "title": "Key cannot administer",
-    "when": "An API key tried to give, change or remove an organization admin role.",
-    "fix": "Give or remove admin roles in the console.",
-    "retryable": false
-  },
   "KEY_CREATOR_GONE": {
     "title": "Key creator deleted",
     "when": "The user who created this key no longer exists.",
@@ -1991,22 +1511,10 @@
     "fix": "Reload the template and send the request again.",
     "retryable": true
   },
-  "LINK_EXISTS": {
-    "title": "Link exists",
-    "when": "The upstream object or the pass is already linked on this connection for that object type.",
-    "fix": "List the links, remove the old one with DELETE, or link a different object.",
-    "retryable": false
-  },
   "LINK_NOT_FOUND": {
     "title": "Link not found",
     "when": "The link token is unknown, rotated or expired.",
     "fix": "Request a fresh link, for example with POST /api/v1/bundles/{id}/rotate-link.",
-    "retryable": false
-  },
-  "LINK_PRIMARY": {
-    "title": "Primary link",
-    "when": "The link mirrors the pass binding and cannot be removed here.",
-    "fix": "Change or remove the binding with PUT /api/v1/passes/{id}/connection.",
     "retryable": false
   },
   "MANIFEST_INVALID": {
@@ -2015,22 +1523,10 @@
     "fix": "Fix the manifest fields listed in issues and upload it again.",
     "retryable": false
   },
-  "MATCH_AMBIGUOUS_FIELD": {
-    "title": "Input has different types",
-    "when": "A match without a template names an input that your templates give different types.",
-    "fix": "Send templateId with the match.",
-    "retryable": false
-  },
   "MATCH_NEEDS_TEMPLATE": {
     "title": "Input filter needs a template",
     "when": "The pass list filters by input without naming an organization and template.",
     "fix": "Send orgId and templateId with the input filter.",
-    "retryable": false
-  },
-  "MATCH_TOO_BROAD": {
-    "title": "Too many passes match",
-    "when": "A selection by filter or import matches more than 20,000 passes. Change runs check this when previewed and when made.",
-    "fix": "Narrow the filter and send the request again.",
     "retryable": false
   },
   "MEMBERSHIP_CONFLICT": {
@@ -2043,12 +1539,6 @@
     "title": "Member not found",
     "when": "The membership is not an active member of this organization.",
     "fix": "List the members again and use the current membership id.",
-    "retryable": false
-  },
-  "MEMBER_NOT_FOUND": {
-    "title": "Member not found",
-    "when": "No live member has this id on the group.",
-    "fix": "List the group's members and use one of their ids.",
     "retryable": false
   },
   "MEMBER_PHOTO_CHANGED": {
@@ -2237,24 +1727,6 @@
     "fix": "Follow the operation named in operationId instead of starting another.",
     "retryable": false
   },
-  "OPS_FAILED": {
-    "title": "Op could not be applied",
-    "when": "An op does not fit the template it was applied to.",
-    "fix": "Check the op against the template and send it again.",
-    "retryable": false
-  },
-  "OPS_INVALID": {
-    "title": "Ops are invalid",
-    "when": "An op fails the designer op schema, or names a file the template does not have.",
-    "fix": "Fix the ops named in issues and send them again.",
-    "retryable": false
-  },
-  "OP_FAILED": {
-    "title": "Op could not be applied",
-    "when": "An op does not fit the template it was applied to.",
-    "fix": "Check the op against the template and send it again.",
-    "retryable": false
-  },
   "ORG_ACCESS_CHANGED": {
     "title": "Organization access changed",
     "when": "The caller's membership or key access changed while the request ran.",
@@ -2339,12 +1811,6 @@
     "fix": "Send the status change in its own request, then the other edits.",
     "retryable": false
   },
-  "OVERAGE_CAP_REACHED": {
-    "title": "Issuing paused",
-    "when": "The organization reached its overage cap for the month, so new Live passes are paused. Existing passes keep updating.",
-    "fix": "Raise the overage cap, or wait for the next billing month.",
-    "retryable": false
-  },
   "PAIRING_INVALID": {
     "title": "Pairing code invalid",
     "when": "The pairing code is wrong, used or expired.",
@@ -2355,12 +1821,6 @@
     "title": "Passkey required",
     "when": "A Polaris ID sign-in finished with an emailed login code instead of a passkey, twice.",
     "fix": "Sign in to Polaris ID with your passkey, not a code.",
-    "retryable": false
-  },
-  "PASS_CHANGED": {
-    "title": "Pass changed",
-    "when": "A pass moved since the bulk run's snapshot; the run skips it and counts it under PASS_CHANGED.",
-    "fix": "Start a new run for the passes that are left.",
     "retryable": false
   },
   "PASS_CONFLICT": {
@@ -2453,12 +1913,6 @@
     "fix": "Try again shortly.",
     "retryable": true
   },
-  "PERSON_REQUIRED": {
-    "title": "A person is required",
-    "when": "An API key called a platform route, or made a request, that only a person signed in with Polaris ID may make.",
-    "fix": "Do it in the console as a platform admin signed in with Polaris ID.",
-    "retryable": false
-  },
   "PHOTO_PASS_INACTIVE": {
     "title": "Pass not active",
     "when": "A photo cannot be added to an inactive pass.",
@@ -2469,12 +1923,6 @@
     "title": "Photo role not allowed",
     "when": "Only Desk staff can add photos.",
     "fix": "Sign in as Desk staff with the staff PIN.",
-    "retryable": false
-  },
-  "PIN_ALONE_NOT_SELF": {
-    "title": "Approve your own request",
-    "when": "An approval with alone: true named someone other than the signed-in staff member.",
-    "fix": "Send your own staff id, or drop alone and ask another approver.",
     "retryable": false
   },
   "PIN_GENERATION_FAILED": {
@@ -2489,28 +1937,22 @@
     "fix": "Enter the correct PIN; repeated misses lock the entry for a while.",
     "retryable": true
   },
+  "PIN_ALONE_NOT_SELF": {
+    "title": "Approve your own request",
+    "when": "An approval with alone: true named someone other than the signed-in staff member.",
+    "fix": "Send your own staff id, or drop alone and ask another approver.",
+    "retryable": false
+  },
   "PIN_MANAGER_REQUIRED": {
     "title": "Manager required",
     "when": "The action needs a manager and none was chosen.",
     "fix": "Name a manager in the request.",
     "retryable": false
   },
-  "PLATFORM_INVITE_CONFLICT": {
-    "title": "Invitation has ended",
-    "when": "The platform invitation was accepted or revoked already.",
-    "fix": "Send a new invitation if the person still needs access.",
-    "retryable": false
-  },
-  "PLATFORM_INVITE_PENDING": {
-    "title": "Invitation already pending",
-    "when": "This address already has an open platform invitation.",
-    "fix": "Revoke it or use Resend, then invite again.",
-    "retryable": false
-  },
-  "PLATFORM_KEY_REQUIRED": {
-    "title": "Platform key required",
-    "when": "A platform route was called with an API key that is not a platform key.",
-    "fix": "Call it with a platform key that holds the route's scope.",
+  "PLAN_NOT_FOUND": {
+    "title": "Plan not found",
+    "when": "The plan is not in the current catalog, or is not billable.",
+    "fix": "List plans with GET /api/v1/catalog and send one of their ids.",
     "retryable": false
   },
   "PRESET_MOVING": {
@@ -2542,6 +1984,30 @@
     "when": "The print job conflicts with one already queued.",
     "fix": "Wait for the current job to finish, then send the request again.",
     "retryable": true
+  },
+  "PRINT_DESIGN_FACE": {
+    "title": "Print has no back",
+    "when": "You asked for the back of a paper size, or of a card printed front only.",
+    "fix": "Ask for face front or all, or use a card size with faces both.",
+    "retryable": false
+  },
+  "PRINT_DESIGN_NOT_FOUND": {
+    "title": "Print design not found",
+    "when": "No print design has that id or retired alias.",
+    "fix": "List designs with GET /api/v1/orgs/{orgId}/print-designs, then use an id from that list.",
+    "retryable": false
+  },
+  "PRINT_DESIGN_SIZE": {
+    "title": "Design has no frame at this size",
+    "when": "The design draws nothing at the size you asked for.",
+    "fix": "Read the design's sizes from GET /api/v1/orgs/{orgId}/print-designs/{id}, then pick one of them.",
+    "retryable": false
+  },
+  "PRINT_QUERY": {
+    "title": "Kind and size missing",
+    "when": "The list names no template, and leaves out the kind or the size.",
+    "fix": "Pass templateId, or pass both kind and size.",
+    "retryable": false
   },
   "PRINT_JOB_NOT_FOUND": {
     "title": "Print job not found",
@@ -2613,12 +2079,6 @@
     "title": "Reply-to resend limited",
     "when": "A confirmation link was sent less than a minute ago.",
     "fix": "Wait a minute, then call POST /api/v1/settings/reply-to/resend again.",
-    "retryable": false
-  },
-  "REQUEST_LOG_NOT_FOUND": {
-    "title": "Request not found",
-    "when": "The log id or request id is not one of this organization's Test calls from the last 7 days.",
-    "fix": "List the calls with GET /request-logs and use an id from the list. Calls older than 7 days are gone.",
     "retryable": false
   },
   "RETENTION_CHANGED": {
@@ -2729,24 +2189,6 @@
     "fix": "Retry with backoff.",
     "retryable": true
   },
-  "SANDBOX_CLOSED": {
-    "title": "Sandbox is closed",
-    "when": "You asked to reset a closed developer sandbox.",
-    "fix": "Reopen the sandbox first, then reset it.",
-    "retryable": false
-  },
-  "SANDBOX_ENDPOINT_LIMIT": {
-    "title": "Sandbox endpoint limit",
-    "when": "The sandbox already holds 3 webhook endpoints, the capture endpoint included.",
-    "fix": "Delete one with DELETE /api/v1/webhook-endpoints/{id}, then retry.",
-    "retryable": false
-  },
-  "SANDBOX_NOT_CLOSED": {
-    "title": "Sandbox is already open",
-    "when": "You asked to reopen a sandbox that is open.",
-    "fix": "Nothing to do: the sandbox is open.",
-    "retryable": false
-  },
   "SANDBOX_PREVIEW_ONLY": {
     "title": "Preview only",
     "when": "A sandbox pass was asked to install in Wallet.",
@@ -2757,30 +2199,6 @@
     "title": "Sandbox quota reached",
     "when": "A developer sandbox hit its cap on passes, templates or webhook endpoints.",
     "fix": "Delete test objects you no longer need, or move to an organization with live access.",
-    "retryable": false
-  },
-  "SANDBOX_REOPEN_ADMIN": {
-    "title": "An administrator closed this sandbox",
-    "when": "Only the person or the idle sweep can reopen a sandbox they closed; an administrator's close stays closed.",
-    "fix": "Ask an administrator to reopen it.",
-    "retryable": false
-  },
-  "SANDBOX_REOPEN_WINDOW": {
-    "title": "The reopen window has passed",
-    "when": "A closed sandbox can be reopened for 30 days.",
-    "fix": "The sandbox cannot be reopened; it is not made again, as there is one per person.",
-    "retryable": false
-  },
-  "SANDBOX_RESET_LIMIT": {
-    "title": "Too many resets today",
-    "when": "A sandbox can be reset 3 times in a day.",
-    "fix": "Wait until the oldest reset of the day is 24 hours old, then reset again.",
-    "retryable": true
-  },
-  "SANDBOX_TEST_ONLY": {
-    "title": "Sandbox is Test only",
-    "when": "A request asked for Live in a developer sandbox, which never holds Live: a session or key that sent X-PassBook-Mode: live.",
-    "fix": "Send the request in Test mode, or use an organization with Live access.",
     "retryable": false
   },
   "SCANNER_ADMIN_ROLE": {
@@ -2921,16 +2339,16 @@
     "fix": "Fetch the device and send your change again.",
     "retryable": true
   },
-  "SCANNING_DEVICE_NOT_FOUND": {
-    "title": "Scanning device not found",
-    "when": "No device with this id exists in this mode and organization.",
-    "fix": "Check the device id.",
-    "retryable": false
-  },
   "SCANNING_FOLLOWS_INVALID": {
     "title": "Scanners to follow not allowed",
     "when": "A customer screen was given a scanner that is not a live scanner of its session, or its stored scanners no longer parse.",
     "fix": "Pick live scanners from the same session, after the session exists.",
+    "retryable": false
+  },
+  "SCANNING_DEVICE_NOT_FOUND": {
+    "title": "Scanning device not found",
+    "when": "No device with this id exists in this mode and organization.",
+    "fix": "Check the device id.",
     "retryable": false
   },
   "SCANNING_HOLD_RANGE": {
@@ -3125,12 +2543,6 @@
     "fix": "Check who is inside, then mark out someone who is.",
     "retryable": false
   },
-  "SCAN_MODE_LIVE_ONLY": {
-    "title": "Live key needed",
-    "when": "Moving a scanner between live and test changes its mode for everyone, so a test key cannot do it.",
-    "fix": "Use a live key.",
-    "retryable": false
-  },
   "SCAN_MODE_MISMATCH": {
     "title": "Scan mode mismatch",
     "when": "The scan, scanner or event is in a different mode (test or live).",
@@ -3245,6 +2657,12 @@
     "fix": "Use a new key for a different setup.",
     "retryable": false
   },
+  "SCAN_MODE_LIVE_ONLY": {
+    "title": "Live key needed",
+    "when": "Moving a scanner between live and test changes its mode for everyone, so a test key cannot do it.",
+    "fix": "Use a live key.",
+    "retryable": false
+  },
   "SCAN_SETUP_LIVE_ONLY": {
     "title": "Live key needed",
     "when": "Places and staff are shared with live mode, so a test key cannot make them.",
@@ -3279,6 +2697,18 @@
     "title": "Session totals need a manager",
     "when": "Only Managers can read session totals.",
     "fix": "Sign in with a manager PIN.",
+    "retryable": false
+  },
+  "STAFF_DEVICE_FIELDS_UNAVAILABLE": {
+    "title": "Staff device settings not available",
+    "when": "A device was sent an owner, sign-in ceiling, alerts or coverage, which are not built yet.",
+    "fix": "Leave those fields out.",
+    "retryable": false
+  },
+  "DEVICE_KIND_FIXED": {
+    "title": "Device kind cannot change",
+    "when": "A layout was set on a screen. A device keeps the kind it was created as.",
+    "fix": "Create a new device of the other kind.",
     "retryable": false
   },
   "SCAN_SURFACE_UNSUPPORTED": {
@@ -3341,18 +2771,6 @@
     "fix": "Check the new count, then send it as expectCount.",
     "retryable": false
   },
-  "SELECTION_USE_RUN": {
-    "title": "Use a bulk run",
-    "when": "POST /passes/bulk was given a filter that matches more than 100 passes.",
-    "fix": "Send the same selection to POST /passes/bulk-runs.",
-    "retryable": false
-  },
-  "SELF_DISABLE": {
-    "title": "Cannot disable yourself",
-    "when": "The account making the request is the one being disabled.",
-    "fix": "Ask another platform admin.",
-    "retryable": false
-  },
   "SERIAL_TAKEN": {
     "title": "Serial in use",
     "when": "Another pass already has this serial.",
@@ -3382,42 +2800,6 @@
     "when": "Another request changed the settings while yours ran.",
     "fix": "Fetch them with GET /api/v1/settings and send your change again.",
     "retryable": true
-  },
-  "SIMULATE_DEVICE_NOT_FOUND": {
-    "title": "Simulated device not found",
-    "when": "The deviceId is not a simulated device of this pass.",
-    "fix": "Use the deviceId returned by an installed event, or omit it for the newest device.",
-    "retryable": false
-  },
-  "SIMULATE_NO_DEVICE": {
-    "title": "No simulated device",
-    "when": "The event needs an installed simulated device and the pass has none, or the device is already removed.",
-    "fix": "Send an installed event first.",
-    "retryable": false
-  },
-  "SIMULATE_NO_EMAIL": {
-    "title": "No Test email",
-    "when": "The Test inbox holds no message for this pass.",
-    "fix": "Send the pass by email first, then simulate email_failed.",
-    "retryable": false
-  },
-  "SIMULATE_RATE_LIMITED": {
-    "title": "Too many simulated events",
-    "when": "The organization sent more than 60 simulated events in a minute.",
-    "fix": "Wait for the Retry-After seconds, then retry.",
-    "retryable": true
-  },
-  "SIMULATE_TEST_ONLY": {
-    "title": "Simulate is Test only",
-    "when": "The pass is a Live pass.",
-    "fix": "Simulate on a Test pass.",
-    "retryable": false
-  },
-  "STAFF_DEVICE_FIELDS_UNAVAILABLE": {
-    "title": "Staff device settings not available",
-    "when": "A device was sent an owner, sign-in ceiling, alerts or coverage, which are not built yet.",
-    "fix": "Leave those fields out.",
-    "retryable": false
   },
   "STAFF_NAME_REQUIRED": {
     "title": "Name required",
@@ -3815,12 +3197,6 @@
     "fix": "Clone it with POST /api/v1/templates/{id}/clone and change the clone.",
     "retryable": false
   },
-  "TEMPLATE_BASE_STALE": {
-    "title": "Template has a newer version",
-    "when": "The template got a newer version than the baseVersion the ops were written against.",
-    "fix": "Fetch the newest version, rewrite the ops against it and send them again.",
-    "retryable": false
-  },
   "TEMPLATE_BLUEPRINT_INACTIVE": {
     "title": "Template blueprint inactive",
     "when": "This blueprint is no longer offered.",
@@ -4109,6 +3485,12 @@
     "fix": "Send the request again after the Retry-After delay.",
     "retryable": true
   },
+  "USAGE_PERIOD_NOT_FOUND": {
+    "title": "No usage for that period",
+    "when": "The organization has no usage period with this key: it is before its first month or after the current one.",
+    "fix": "Read GET /api/v1/orgs/{id}/usage without period for the current one.",
+    "retryable": false
+  },
   "USER_NOT_FOUND": {
     "title": "User not found",
     "when": "No user with this id exists.",
@@ -4143,12 +3525,6 @@
     "title": "Version purged",
     "when": "This pass version is no longer stored.",
     "fix": "Request a newer version.",
-    "retryable": false
-  },
-  "VIEWS_CHANGED": {
-    "title": "Views changed",
-    "when": "The saved views changed since the revision you sent.",
-    "fix": "Read the views again and save with the new revision.",
     "retryable": false
   },
   "WALLET_ACCOUNT_CONFLICT": {
@@ -4271,6 +3647,12 @@
     "fix": "Fetch the candidate again and send your request.",
     "retryable": false
   },
+  "WALLET_PROJECTION_SCHEMA_RETIRED": {
+    "title": "Field mappings retired",
+    "when": "A Samsung candidate carried a hand-mapped (schema 1) projection.",
+    "fix": "Send a compiled projection: schema 2 with the omissions the report lists.",
+    "retryable": false
+  },
   "WALLET_PROJECTION_NOT_FOUND": {
     "title": "Wallet projection not found",
     "when": "No projection candidate with this id exists.",
@@ -4283,23 +3665,11 @@
     "fix": "Create a new candidate from the current release.",
     "retryable": false
   },
-  "WALLET_PROJECTION_SCHEMA_RETIRED": {
-    "title": "Field mappings retired",
-    "when": "A Samsung candidate carried a hand-mapped (schema 1) projection.",
-    "fix": "Send a compiled projection: schema 2 with the omissions the report lists.",
-    "retryable": false
-  },
   "WALLET_PROJECTION_UNSUPPORTED": {
     "title": "Template not supported by the provider",
     "when": "The template uses wallet features the provider's native format cannot show.",
     "fix": "Remove the unsupported features or release without this provider.",
     "retryable": false
-  },
-  "WALLET_RELEASE_READY_CHANGED": {
-    "title": "Ready list changed",
-    "when": "The ready enrollments changed since the dry run, or an earlier apply committed part of them.",
-    "fix": "Run the dry run again: it lists what is still Off. Then apply those orgs.",
-    "retryable": true
   },
   "WALLET_RUN_BUSY": {
     "title": "Run busy",
@@ -4457,12 +3827,6 @@
     "fix": "Retry with backoff.",
     "retryable": true
   },
-  "WORKBENCH_TEST_ONLY": {
-    "title": "Workbench is Test only",
-    "when": "A Workbench token asked for Live (a mode header, Live in modes, a Live key), or called an operation not marked x-workbench: test.",
-    "fix": "Stay in Test, or do it in admin or from your server with a key.",
-    "retryable": false
-  },
   "WORKFLOW_START": {
     "title": "Job did not start",
     "when": "The background job did not start.",
@@ -4509,6 +3873,756 @@
     "title": "Zone not found",
     "when": "No zone with this id exists in this mode and organization.",
     "fix": "Check the zone id.",
+    "retryable": false
+  },
+  "MATCH_AMBIGUOUS_FIELD": {
+    "title": "Input has different types",
+    "when": "A match without a template names an input that your templates give different types.",
+    "fix": "Send templateId with the match.",
+    "retryable": false
+  },
+  "MATCH_TOO_BROAD": {
+    "title": "Too many passes match",
+    "when": "A selection by filter or import matches more than 20,000 passes. Change runs check this when previewed and when made.",
+    "fix": "Narrow the filter and send the request again.",
+    "retryable": false
+  },
+  "SELECTION_USE_RUN": {
+    "title": "Use a bulk run",
+    "when": "POST /passes/bulk was given a filter that matches more than 100 passes.",
+    "fix": "Send the same selection to POST /passes/bulk-runs.",
+    "retryable": false
+  },
+  "BULK_RUN_ENDED": {
+    "title": "The run has ended",
+    "when": "The bulk run is done, stopped or failed.",
+    "fix": "Start a new run if passes are left.",
+    "retryable": false
+  },
+  "BULK_RUN_NOT_FOUND": {
+    "title": "Run not found",
+    "when": "No bulk run with this id exists in this organization and mode.",
+    "fix": "Check the id, organization and mode.",
+    "retryable": false
+  },
+  "BULK_RUN_START": {
+    "title": "The run did not start",
+    "when": "The background run could not be created.",
+    "fix": "Try again.",
+    "retryable": true
+  },
+  "VIEWS_CHANGED": {
+    "title": "Views changed",
+    "when": "The saved views changed since the revision you sent.",
+    "fix": "Read the views again and save with the new revision.",
+    "retryable": false
+  },
+  "PASS_CHANGED": {
+    "title": "Pass changed",
+    "when": "A pass moved since the bulk run's snapshot; the run skips it and counts it under PASS_CHANGED.",
+    "fix": "Start a new run for the passes that are left.",
+    "retryable": false
+  },
+  "SANDBOX_CLOSED": {
+    "title": "Sandbox is closed",
+    "when": "You asked to reset a closed developer sandbox.",
+    "fix": "Reopen the sandbox first, then reset it.",
+    "retryable": false
+  },
+  "SANDBOX_NOT_CLOSED": {
+    "title": "Sandbox is already open",
+    "when": "You asked to reopen a sandbox that is open.",
+    "fix": "Nothing to do: the sandbox is open.",
+    "retryable": false
+  },
+  "SANDBOX_REOPEN_ADMIN": {
+    "title": "An administrator closed this sandbox",
+    "when": "Only the person or the idle sweep can reopen a sandbox they closed; an administrator's close stays closed.",
+    "fix": "Ask an administrator to reopen it.",
+    "retryable": false
+  },
+  "SANDBOX_REOPEN_WINDOW": {
+    "title": "The reopen window has passed",
+    "when": "A closed sandbox can be reopened for 30 days.",
+    "fix": "The sandbox cannot be reopened; it is not made again, as there is one per person.",
+    "retryable": false
+  },
+  "SANDBOX_RESET_LIMIT": {
+    "title": "Too many resets today",
+    "when": "A sandbox can be reset 3 times in a day.",
+    "fix": "Wait until the oldest reset of the day is 24 hours old, then reset again.",
+    "retryable": true
+  },
+  "FILE_STATE": {
+    "title": "File not in that state",
+    "when": "The revision is not pending, or another upload landed first.",
+    "fix": "Reload the revisions and retry.",
+    "retryable": false
+  },
+  "FILE_EXPIRED": {
+    "title": "Upload expired",
+    "when": "A draft or pending revision is older than 23 hours.",
+    "fix": "Upload the file again.",
+    "retryable": false
+  },
+  "FILE_NOT_FOUND": {
+    "title": "File not found",
+    "when": "No draft upload with this id exists in the organization.",
+    "fix": "Upload the file again.",
+    "retryable": false
+  },
+  "FILE_ID_COLUMN_MISSING": {
+    "title": "ID column missing",
+    "when": "The file has no such column, or no row has a value in it.",
+    "fix": "Choose a column from idCandidates.",
+    "retryable": false
+  },
+  "FILE_TOO_LARGE": {
+    "title": "File too large",
+    "when": "The file is over 5 MB.",
+    "fix": "Split the file or remove columns.",
+    "retryable": false
+  },
+  "FILE_BAD_POINTER": {
+    "title": "Records path invalid",
+    "when": "recordsPointer is not a JSON pointer into the file.",
+    "fix": "Use a path that starts with /.",
+    "retryable": false
+  },
+  "FILE_SHEET_NOT_FOUND": {
+    "title": "Sheet not found",
+    "when": "The workbook has no sheet with this name.",
+    "fix": "Choose a name from sheets.",
+    "retryable": false
+  },
+  "FILE_FORMAT_UNSUPPORTED": {
+    "title": "File type not supported",
+    "when": "The file is not CSV, Excel (.xlsx) or JSON.",
+    "fix": "Save it as .xlsx or CSV.",
+    "retryable": false
+  },
+  "FILE_MACRO": {
+    "title": "Macros not allowed",
+    "when": "The workbook holds macros.",
+    "fix": "Save it as a plain .xlsx or CSV.",
+    "retryable": false
+  },
+  "FILE_ENCODING": {
+    "title": "Text encoding not supported",
+    "when": "The text is not UTF-8.",
+    "fix": "Save it as UTF-8.",
+    "retryable": false
+  },
+  "FILE_EMPTY": {
+    "title": "File is empty",
+    "when": "The file has no data rows.",
+    "fix": "Add rows and upload again.",
+    "retryable": false
+  },
+  "FILE_DAMAGED": {
+    "title": "File could not be read",
+    "when": "The file is damaged or not valid.",
+    "fix": "Export it again and upload.",
+    "retryable": false
+  },
+  "FILE_ARCHIVE_LIMIT": {
+    "title": "Workbook too large",
+    "when": "The workbook inflates past its limits.",
+    "fix": "Remove sheets or data.",
+    "retryable": false
+  },
+  "FILE_XML_UNSAFE": {
+    "title": "Workbook not accepted",
+    "when": "The workbook holds markup the platform refuses.",
+    "fix": "Save it as CSV.",
+    "retryable": false
+  },
+  "FILE_TOO_MANY_ROWS": {
+    "title": "Too many rows",
+    "when": "The file has more than 10,000 rows.",
+    "fix": "Split the file.",
+    "retryable": false
+  },
+  "FILE_TOO_MANY_COLUMNS": {
+    "title": "Too many columns",
+    "when": "The file has more than 100 columns.",
+    "fix": "Remove columns.",
+    "retryable": false
+  },
+  "FILE_TOO_MANY_CELLS": {
+    "title": "Too many cells",
+    "when": "The workbook has more cells than the limit.",
+    "fix": "Remove unused cells or sheets.",
+    "retryable": false
+  },
+  "FILE_CELL_TOO_LONG": {
+    "title": "Value too long",
+    "when": "A value has more than 2,000 characters.",
+    "fix": "Shorten the value.",
+    "retryable": false
+  },
+  "FILE_LINE_TOO_LONG": {
+    "title": "Line too long",
+    "when": "A line is longer than 64 KB.",
+    "fix": "Split the line into records.",
+    "retryable": false
+  },
+  "FILE_HEADER_MISSING": {
+    "title": "Header missing",
+    "when": "A column has no header.",
+    "fix": "Name every column.",
+    "retryable": false
+  },
+  "FILE_HEADER_TOO_LONG": {
+    "title": "Header too long",
+    "when": "A header has more than 200 characters.",
+    "fix": "Shorten the header.",
+    "retryable": false
+  },
+  "FILE_HEADER_DUPLICATE": {
+    "title": "Duplicate header",
+    "when": "Two columns share a header.",
+    "fix": "Rename one.",
+    "retryable": false
+  },
+  "FILE_ROW_SHAPE": {
+    "title": "Row has too many cells",
+    "when": "A row has more cells than the header.",
+    "fix": "Fix the row and upload again.",
+    "retryable": false
+  },
+  "FILE_JSON_TOO_DEEP": {
+    "title": "JSON nested too deep",
+    "when": "The JSON is nested more than 32 levels.",
+    "fix": "Flatten it.",
+    "retryable": false
+  },
+  "FILE_NOT_RECORDS": {
+    "title": "Not a list of records",
+    "when": "The file, or the records path, is not a list of objects.",
+    "fix": "Set recordsPointer to the list.",
+    "retryable": false
+  },
+  "FILE_RECORDS_NOT_FOUND": {
+    "title": "Records path not found",
+    "when": "recordsPointer points at nothing in the file.",
+    "fix": "Choose another path.",
+    "retryable": false
+  },
+  "DEVELOPER_INVITE_PENDING": {
+    "title": "Developer invitation already pending",
+    "when": "The address already has a pending developer invitation in this organization.",
+    "fix": "Revoke the pending invitation, then invite again.",
+    "retryable": false
+  },
+  "DEVELOPER_INVITE_CONFLICT": {
+    "title": "Developer invitation changed",
+    "when": "The invitation was already revoked or accepted.",
+    "fix": "List the invitations and check its state.",
+    "retryable": false
+  },
+  "IDP_BUDGET": {
+    "title": "Too many Polaris ID setups today",
+    "when": "The platform used its daily allowance of Polaris ID changes.",
+    "fix": "Try again tomorrow.",
+    "retryable": true
+  },
+  "IDP_REFUSED": {
+    "title": "Polaris ID refused the change",
+    "when": "The account is an administrator, is disabled or is not one PassBook may change in Polaris ID. Answers 409 when a role or adopted group is deleted, or an account cannot be added to a group here; 403 when Polaris ID itself refuses.",
+    "fix": "Ask the PassBook owner.",
+    "retryable": false
+  },
+  "IDP_CLIENT": {
+    "title": "Polaris ID app needs a change",
+    "when": "PassBook's app in Polaris ID is missing, is not PassBook's, has callbacks that are not PassBook's, is still open to everyone, or would lock admins out of PassBook if restricted.",
+    "fix": "Open setup and follow the reason it shows, or ask the PassBook owner.",
+    "retryable": false
+  },
+  "IDP_SCIM_FOREIGN": {
+    "title": "User sync points elsewhere",
+    "when": "The owner pointed Polaris ID's user sync at a different address, so PassBook will not change or push to it.",
+    "fix": "Ask the PassBook owner to point it back at PassBook.",
+    "retryable": false
+  },
+  "IDP_SETUP_BINDING_ABSENT": {
+    "title": "Polaris ID connector not deployed",
+    "when": "PassBook's Polaris ID connector is not deployed, so setup has nothing to talk to.",
+    "fix": "Ask the PassBook owner to deploy it.",
+    "retryable": false
+  },
+  "IDP_SETUP_AUTH": {
+    "title": "Polaris ID refused PassBook's key",
+    "when": "Polaris ID did not accept the key the connector uses.",
+    "fix": "Ask the PassBook owner to replace the key.",
+    "retryable": false
+  },
+  "IDP_SETUP_LAYOUT": {
+    "title": "Polaris ID layout looks wrong",
+    "when": "The connector reports a Polaris ID layout it does not recognise, so setup stops.",
+    "fix": "Ask the PassBook owner to check the connector's settings.",
+    "retryable": false
+  },
+  "IDP_SETUP_SETTINGS": {
+    "title": "Polaris ID settings need a change",
+    "when": "Polaris ID or connector settings are unsafe for setup.",
+    "fix": "Open setup, read the reason and ask the PassBook owner.",
+    "retryable": false
+  },
+  "IDP_SETUP_CLIENT_MISSING": {
+    "title": "PassBook app not in Polaris ID",
+    "when": "Polaris ID has not seen PassBook's app yet. It is created on the first sign-in.",
+    "fix": "Sign in to PassBook with Polaris ID once, then run setup again.",
+    "retryable": false
+  },
+  "IDP_SETUP_CLIENT_WRONG": {
+    "title": "PassBook app not set up as expected",
+    "when": "PassBook's app in Polaris ID is not the one PassBook registers, or its callbacks are not PassBook's.",
+    "fix": "Ask the PassBook owner.",
+    "retryable": false
+  },
+  "IDP_SETUP_GROUP_IN_USE": {
+    "title": "Role group used by another app",
+    "when": "A group PassBook needs for a role also belongs to another app or carries other claims.",
+    "fix": "Ask the PassBook owner to free it or choose another group.",
+    "retryable": false
+  },
+  "IDP_SETUP_GROUP_MISSING": {
+    "title": "Required group missing",
+    "when": "The platform admin or user group does not exist in Polaris ID.",
+    "fix": "Ask the PassBook owner to create it.",
+    "retryable": false
+  },
+  "IDP_SETUP_SCIM_PUSH": {
+    "title": "No user sync arrived",
+    "when": "Ten minutes after setup asked for a sync, Polaris ID had not pushed to PassBook.",
+    "fix": "Check the connection in Polaris ID, then retry.",
+    "retryable": true
+  },
+  "IDP_SETUP_MIRROR_EMPTY": {
+    "title": "No users or groups arrived",
+    "when": "A sync arrived but carried no users or no groups.",
+    "fix": "Check the connection in Polaris ID, then retry.",
+    "retryable": true
+  },
+  "IDP_SETUP_TOKEN": {
+    "title": "SCIM token not switched",
+    "when": "Polaris ID took the new SCIM token, but PassBook could not switch to it after two tries.",
+    "fix": "Retry.",
+    "retryable": true
+  },
+  "IDP_SCIM_MISSING": {
+    "title": "User sync not set up",
+    "when": "Polaris ID has no user sync connection for PassBook yet, so there is nothing to push or sync.",
+    "fix": "Run setup to create the connection, then try again.",
+    "retryable": false
+  },
+  "IDP_IN_USE": {
+    "title": "Group still in use",
+    "when": "The Polaris ID group still has members or apps, so it cannot be deleted.",
+    "fix": "Remove its members and apps, then delete it.",
+    "retryable": false
+  },
+  "IDP_NOT_MANAGED": {
+    "title": "Account not managed by PassBook",
+    "when": "PassBook did not create this Polaris ID account, so it cannot change it.",
+    "fix": "Change it in Polaris ID.",
+    "retryable": false
+  },
+  "IDP_CONFLICT": {
+    "title": "Polaris ID changed",
+    "when": "The Polaris ID account or group changed while the request ran.",
+    "fix": "Send the request again.",
+    "retryable": true
+  },
+  "DEVELOPER_INVITE_ROLE_NEEDS_SESSION": {
+    "title": "Admin roles need the console",
+    "when": "A key invited a developer with, or removed one who holds, an org or integration admin role.",
+    "fix": "Do it from the console with a recent sign-in.",
+    "retryable": false
+  },
+  "IDP_DRY_RUN": {
+    "title": "Polaris ID changes are in dry run",
+    "when": "The binding to Polaris ID only records what it would change, so a platform invitation cannot be created or sent.",
+    "fix": "Ask the owner to turn dry run off, then try again.",
+    "retryable": false
+  },
+  "INVITATION_EMAIL_UNVERIFIED": {
+    "title": "Email not confirmed",
+    "when": "The Polaris ID made from the invitation has not confirmed the invited address.",
+    "fix": "Confirm the email in Polaris ID, then try again.",
+    "retryable": true
+  },
+  "INVITATION_NOT_STARTED": {
+    "title": "No Polaris ID made yet",
+    "when": "Nobody has finished creating a Polaris ID from this invitation's link.",
+    "fix": "Create the Polaris ID from the invitation page, then confirm.",
+    "retryable": true
+  },
+  "PLATFORM_INVITE_CONFLICT": {
+    "title": "Invitation has ended",
+    "when": "The platform invitation was accepted or revoked already.",
+    "fix": "Send a new invitation if the person still needs access.",
+    "retryable": false
+  },
+  "PLATFORM_INVITE_PENDING": {
+    "title": "Invitation already pending",
+    "when": "This address already has an open platform invitation.",
+    "fix": "Revoke it or use Resend, then invite again.",
+    "retryable": false
+  },
+  "REQUEST_LOG_NOT_FOUND": {
+    "title": "Request not found",
+    "when": "The log id or request id is not one of this organization's Test calls from the last 7 days.",
+    "fix": "List the calls with GET /request-logs and use an id from the list. Calls older than 7 days are gone.",
+    "retryable": false
+  },
+  "SANDBOX_ENDPOINT_LIMIT": {
+    "title": "Sandbox endpoint limit",
+    "when": "The sandbox already holds 3 webhook endpoints, the capture endpoint included.",
+    "fix": "Delete one with DELETE /api/v1/webhook-endpoints/{id}, then retry.",
+    "retryable": false
+  },
+  "SANDBOX_TEST_ONLY": {
+    "title": "Sandbox is Test only",
+    "when": "A request asked for Live in a developer sandbox, which never holds Live: a session or key that sent X-PassBook-Mode: live.",
+    "fix": "Send the request in Test mode, or use an organization with Live access.",
+    "retryable": false
+  },
+  "WORKBENCH_TEST_ONLY": {
+    "title": "Workbench is Test only",
+    "when": "A Workbench token asked for Live (a mode header, Live in modes, a Live key), or called an operation not marked x-workbench: test.",
+    "fix": "Stay in Test, or do it in admin or from your server with a key.",
+    "retryable": false
+  },
+  "SIMULATE_DEVICE_NOT_FOUND": {
+    "title": "Simulated device not found",
+    "when": "The deviceId is not a simulated device of this pass.",
+    "fix": "Use the deviceId returned by an installed event, or omit it for the newest device.",
+    "retryable": false
+  },
+  "SIMULATE_NO_DEVICE": {
+    "title": "No simulated device",
+    "when": "The event needs an installed simulated device and the pass has none, or the device is already removed.",
+    "fix": "Send an installed event first.",
+    "retryable": false
+  },
+  "SIMULATE_NO_EMAIL": {
+    "title": "No Test email",
+    "when": "The Test inbox holds no message for this pass.",
+    "fix": "Send the pass by email first, then simulate email_failed.",
+    "retryable": false
+  },
+  "SIMULATE_RATE_LIMITED": {
+    "title": "Too many simulated events",
+    "when": "The organization sent more than 60 simulated events in a minute.",
+    "fix": "Wait for the Retry-After seconds, then retry.",
+    "retryable": true
+  },
+  "SIMULATE_TEST_ONLY": {
+    "title": "Simulate is Test only",
+    "when": "The pass is a Live pass.",
+    "fix": "Simulate on a Test pass.",
+    "retryable": false
+  },
+  "KEY_CANNOT_ADMINISTER": {
+    "title": "Key cannot administer",
+    "when": "An API key tried to give, change or remove an organization admin role.",
+    "fix": "Give or remove admin roles in the console.",
+    "retryable": false
+  },
+  "WALLET_RELEASE_READY_CHANGED": {
+    "title": "Ready list changed",
+    "when": "The ready enrollments changed since the dry run, or an earlier apply committed part of them.",
+    "fix": "Run the dry run again: it lists what is still Off. Then apply those orgs.",
+    "retryable": true
+  },
+  "API_KEY_PLATFORM_LIVE": {
+    "title": "Platform key is Live only",
+    "when": "A platform key was requested in Test mode.",
+    "fix": "Make the platform key in Live mode.",
+    "retryable": false
+  },
+  "API_KEY_PLATFORM_SCOPES_ALONE": {
+    "title": "Platform and organization scopes mixed",
+    "when": "A key was asked to hold platform scopes and organization scopes together.",
+    "fix": "Make two keys: one with platform scopes, one with organization scopes.",
+    "retryable": false
+  },
+  "API_KEY_PLATFORM_SCOPE_KIND": {
+    "title": "Platform scope on another kind of key",
+    "when": "A platform scope was requested for a key that is not a platform key.",
+    "fix": "Make a platform key (no organization) for platform scopes, or drop the platform scopes.",
+    "retryable": false
+  },
+  "PERSON_REQUIRED": {
+    "title": "A person is required",
+    "when": "An API key called a platform route, or made a request, that only a person signed in with Polaris ID may make.",
+    "fix": "Do it in the console as a platform admin signed in with Polaris ID.",
+    "retryable": false
+  },
+  "PLATFORM_KEY_REQUIRED": {
+    "title": "Platform key required",
+    "when": "A platform route was called with an API key that is not a platform key.",
+    "fix": "Call it with a platform key that holds the route's scope.",
+    "retryable": false
+  },
+  "IDP_GROUP_LIMIT": {
+    "title": "Group limit reached",
+    "when": "PassBook manages at most 50 custom groups.",
+    "fix": "Delete a group you no longer use.",
+    "retryable": false
+  },
+  "IDP_RULE_EXISTS": {
+    "title": "Rule exists",
+    "when": "The org already has a rule on the group.",
+    "fix": "End the existing rule, or leave it.",
+    "retryable": false
+  },
+  "IDP_RULE_LIMIT": {
+    "title": "Rule limit reached",
+    "when": "A group takes at most 5 org rules.",
+    "fix": "End a rule you no longer need.",
+    "retryable": false
+  },
+  "IDP_RULE_ORG_REFUSED": {
+    "title": "Org cannot feed a group",
+    "when": "A personal org, sandbox or closed org cannot feed a group.",
+    "fix": "Pick a standard, active org.",
+    "retryable": false
+  },
+  "GROUP_NOT_FOUND": {
+    "title": "Group not found",
+    "when": "No live group has this key.",
+    "fix": "List the groups and use one of their keys.",
+    "retryable": false
+  },
+  "IDP_MEMBER_EXISTS": {
+    "title": "Already a member",
+    "when": "The account is already a member of the group.",
+    "fix": "Nothing to do.",
+    "retryable": false
+  },
+  "IDP_MULTIPLE_ACCOUNTS": {
+    "title": "Several Polaris ID accounts",
+    "when": "The user has more than one Polaris ID account.",
+    "fix": "Remove the extra account in Polaris ID, then retry.",
+    "retryable": false
+  },
+  "IDP_NO_ACCOUNT": {
+    "title": "No Polaris ID account",
+    "when": "The user is not in Polaris ID.",
+    "fix": "Invite the user to Polaris ID first.",
+    "retryable": false
+  },
+  "MEMBER_NOT_FOUND": {
+    "title": "Member not found",
+    "when": "No live member has this id on the group.",
+    "fix": "List the group's members and use one of their ids.",
+    "retryable": false
+  },
+  "IDP_PLATFORM_ADMIN": {
+    "title": "Platform admin",
+    "when": "The user is a platform admin, or Polaris ID could not say. Disabling a platform admin is refused for everyone; a key never signs one out.",
+    "fix": "Remove them from the admin group in Polaris ID.",
+    "retryable": false
+  },
+  "SELF_DISABLE": {
+    "title": "Cannot disable yourself",
+    "when": "The account making the request is the one being disabled.",
+    "fix": "Ask another platform admin.",
+    "retryable": false
+  },
+  "DEVICE_PASS_BLOCKED": {
+    "title": "Device passes paused",
+    "when": "A device pass of yours was added to more than 3 phones, so new ones are paused for your account.",
+    "fix": "Ask a platform admin to clear the block, then make the device pass again.",
+    "retryable": false
+  },
+  "DEVICE_PASS_CODE_LIMIT": {
+    "title": "No codes left",
+    "when": "The device pass has used its 5 one-time codes.",
+    "fix": "Void the device pass and make a new one.",
+    "retryable": false
+  },
+  "DEVICE_PASS_CODE_USED": {
+    "title": "Device pass already opened",
+    "when": "The device pass was opened on a phone, or is no longer pending, so it takes no new code.",
+    "fix": "Make a new device pass for the same Test pass.",
+    "retryable": false
+  },
+  "DEVICE_PASS_IDENTITY_NOT_READY": {
+    "title": "Device passes unavailable",
+    "when": "The device-test signing identity is not set up or its certificate is not usable.",
+    "fix": "Try again later. A platform admin sets the identity up.",
+    "retryable": true
+  },
+  "DEVICE_PASS_LIMIT": {
+    "title": "Too many device passes",
+    "when": "Your sandbox already holds 5 device passes that are pending or on a phone.",
+    "fix": "Void one with DELETE /api/v1/developer/device-passes/{id}, then send the request again.",
+    "retryable": false
+  },
+  "DEVICE_PASS_NOT_FOUND": {
+    "title": "Device pass not found",
+    "when": "No device pass of yours has that id.",
+    "fix": "List yours with GET /api/v1/developer/device-passes and use one of those ids.",
+    "retryable": false
+  },
+  "DEVICE_PASS_NOT_SANDBOX": {
+    "title": "Not a pass of your sandbox",
+    "when": "Device passes work for Test passes in your own sandbox only, and this pass is not one.",
+    "fix": "Send the id of a Test pass from your own sandbox.",
+    "retryable": false
+  },
+  "DEVICE_PASS_RATE_LIMITED": {
+    "title": "Too many device passes",
+    "when": "You made 10 device passes in the last hour.",
+    "fix": "Wait for the time in the Retry-After header, then send the request again.",
+    "retryable": true
+  },
+  "DEVICE_PASS_SOURCE_VOIDED": {
+    "title": "The pass is voided",
+    "when": "The Test pass is voided or removed, so it cannot go on a phone.",
+    "fix": "Make a new Test pass and use its id.",
+    "retryable": false
+  },
+  "DEVICE_PASS_STILL_OPEN": {
+    "title": "Device pass still open",
+    "when": "Add again works after a device pass expired or was voided, and this one is still open.",
+    "fix": "Void it first, or keep using it.",
+    "retryable": false
+  },
+  "DEVICE_PASS_BUILD_INVALID": {
+    "title": "Device pass could not be built",
+    "when": "The device pass failed one of its own checks before signing, so nothing was made.",
+    "fix": "Send the request again. If it keeps failing, report it with the request id.",
+    "retryable": true
+  },
+  "CONNECTION_OP_DONE": {
+    "title": "Operation finished",
+    "when": "The outbound operation already went through, so there is nothing to retry.",
+    "fix": "List the dead operations with GET /api/v1/connections/{id}/ops?status=dead and retry one of those.",
+    "retryable": false
+  },
+  "CONNECTION_OP_NOT_FOUND": {
+    "title": "Operation not found",
+    "when": "No outbound operation with that id exists on this connection.",
+    "fix": "List the operations with GET /api/v1/connections/{id}/ops and use an id from the list.",
+    "retryable": false
+  },
+  "LINK_EXISTS": {
+    "title": "Link exists",
+    "when": "The upstream object or the pass is already linked on this connection for that object type.",
+    "fix": "List the links, remove the old one with DELETE, or link a different object.",
+    "retryable": false
+  },
+  "LINK_PRIMARY": {
+    "title": "Primary link",
+    "when": "The link mirrors the pass binding and cannot be removed here.",
+    "fix": "Change or remove the binding with PUT /api/v1/passes/{id}/connection.",
+    "retryable": false
+  },
+  "OPS_FAILED": {
+    "title": "Op could not be applied",
+    "when": "An op does not fit the template it was applied to.",
+    "fix": "Check the op against the template and send it again.",
+    "retryable": false
+  },
+  "OPS_INVALID": {
+    "title": "Ops are invalid",
+    "when": "An op fails the designer op schema, or names a file the template does not have.",
+    "fix": "Fix the ops named in issues and send them again.",
+    "retryable": false
+  },
+  "OP_FAILED": {
+    "title": "Op could not be applied",
+    "when": "An op does not fit the template it was applied to.",
+    "fix": "Check the op against the template and send it again.",
+    "retryable": false
+  },
+  "TEMPLATE_BASE_STALE": {
+    "title": "Template has a newer version",
+    "when": "The template got a newer version than the baseVersion the ops were written against.",
+    "fix": "Fetch the newest version, rewrite the ops against it and send them again.",
+    "retryable": false
+  },
+  "BREAK_GLASS_USER": {
+    "title": "Break-glass account",
+    "when": "The request tried to disable the break-glass account.",
+    "fix": "Leave this account enabled. To stop break-glass sign-in, turn the feature off.",
+    "retryable": false
+  },
+  "AI_CREDITS_EXHAUSTED": {
+    "title": "Assistant credits used up",
+    "when": "The organization has no credits left this month for another run.",
+    "fix": "Wait for the period to reset or change the plan.",
+    "retryable": false
+  },
+  "AI_DAILY_LIMIT": {
+    "title": "Assistant daily limit reached",
+    "when": "The organization reached its daily assistant ceiling.",
+    "fix": "Try again tomorrow.",
+    "retryable": true
+  },
+  "AI_IMAGE_NOT_FOUND": {
+    "title": "Image not found",
+    "when": "An imageAssetIds entry is not an image you added, or it was already used.",
+    "fix": "Upload the image again with POST /assistant/images and send the new id.",
+    "retryable": false
+  },
+  "AI_KEY_SCOPE_MISSING": {
+    "title": "Key cannot run the assistant",
+    "when": "The key lacks assistant:run or templates:write, or is not a Test key.",
+    "fix": "Create a Test key with both scopes.",
+    "retryable": false
+  },
+  "AI_NO_PROPOSAL": {
+    "title": "No proposal to apply",
+    "when": "The run has no saved proposal: it is still running or ended without one.",
+    "fix": "Apply a run whose status is proposal.",
+    "retryable": false
+  },
+  "AI_PRINCIPAL_REVOKED": {
+    "title": "Starter no longer allowed",
+    "when": "The member or key that started the run lost access to it.",
+    "fix": "Start a new run with a current session or key.",
+    "retryable": false
+  },
+  "AI_PRINCIPAL_UNSUPPORTED": {
+    "title": "Signed-in member required",
+    "when": "The route reads or changes a run, which belongs to a signed-in member; a key can only start one.",
+    "fix": "Use a signed-in session.",
+    "retryable": false
+  },
+  "AI_PROPOSAL_STALE": {
+    "title": "Proposal out of date",
+    "when": "The template changed after the run made its proposal.",
+    "fix": "Start a new run on the current version.",
+    "retryable": false
+  },
+  "AI_RUN_ACTIVE": {
+    "title": "A run is already open",
+    "when": "The organization already has an open assistant run.",
+    "fix": "Wait for it to finish or cancel it, then start again.",
+    "retryable": true
+  },
+  "AI_RUN_NOT_FOUND": {
+    "title": "Run not found",
+    "when": "The run does not exist or belongs to another member.",
+    "fix": "Check the run id.",
+    "retryable": false
+  },
+  "AI_THREAD_NOT_FOUND": {
+    "title": "Thread not found",
+    "when": "The thread does not exist, was deleted, or belongs to another member.",
+    "fix": "Check the thread id, or start a new run.",
+    "retryable": false
+  },
+  "AI_PASS_FORBIDDEN": {
+    "title": "Passes not allowed",
+    "when": "The member who started the run cannot change passes in this organization.",
+    "fix": "Ask an organization admin for the passes operate role, or run it as a member who has it.",
     "retryable": false
   }
 }

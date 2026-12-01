@@ -8,6 +8,7 @@ import { NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { fenceOf, type WebhookAccess } from './access.ts';
 import { decodeCursor, encodeCursor } from './cursor.ts';
+import { linksFor } from './links.ts';
 import { buildEnvelope } from './payload.ts';
 import { listEventDeliveries } from './repo-event-deliveries.ts';
 import { feedHead, getFeedEvent, listFeed } from './repo-feed.ts';
@@ -44,10 +45,11 @@ export async function page(ctx: ServiceContext, access: WebhookAccess, q: Query)
     requestId: q.requestId,
     limit: q.limit,
   });
+  const links = await linksFor(ctx.env.DB, fence.orgId, rows, version);
   // Newest first: the cursor is the newest row's, so a poller continues from the top of the page.
   const last = desc ? rows[0] : rows[rows.length - 1];
   return {
-    items: rows.map((row) => buildEnvelope(row, version)),
+    items: rows.map((row) => buildEnvelope(row, version, false, links.get(row.passId ?? ''))),
     nextCursor: await cursorOf(ctx, fence, last ? last.seq : after),
     hasMore,
   };
@@ -62,7 +64,9 @@ export async function one(
 ) {
   const row = await getFeedEvent(ctx.env.DB, fenceOf(access), id);
   if (!row) throw new NotFoundError('Event not found.', 'EVENT_NOT_FOUND');
-  return buildEnvelope(row, version ?? LATEST_WEBHOOK_API_VERSION);
+  const v = version ?? LATEST_WEBHOOK_API_VERSION;
+  const links = await linksFor(ctx.env.DB, row.orgId, [row], v);
+  return buildEnvelope(row, v, false, links.get(row.passId ?? ''));
 }
 
 /** The event's deliveries across endpoints; an event the caller cannot see is not found, never an empty list. */

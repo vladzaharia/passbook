@@ -1,5 +1,6 @@
 import type { ScanOutcome } from '../../../shared/contracts/scan.ts';
 import type { ScanLiveRow } from '../../../shared/contracts/scan-setups.ts';
+import { isCustomerRole, isMonitorRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { isStrongAmr } from '../../../shared/sign-in.ts';
 import { ForbiddenError, UnauthenticatedError } from '../../platform/errors.ts';
 import { sha256Hex } from '../../platform/ids.ts';
@@ -72,11 +73,11 @@ export function liveAttachment(
     throw new UnauthenticatedError('Pair this screen to continue.', 'SCANNER_UNAUTHENTICATED');
   let role: LiveAttachment['role'];
   if (as === 'device') {
-    if (row.deviceRole !== 'scan' || actor.principal !== 'scanner')
+    if (!isStaffDeviceRole(row.deviceRole) || actor.principal !== 'scanner')
       throw new ForbiddenError('Only a scanner opens a device connection.', 'DEVICE_REQUIRED');
     role = 'device';
   } else {
-    if (row.deviceRole !== 'customer' && row.deviceRole !== 'monitor')
+    if (!isCustomerRole(row.deviceRole) && !isMonitorRole(row.deviceRole))
       throw new ForbiddenError('Choose a screen view in Scanning.', 'SCREEN_REQUIRED');
     role = row.deviceRole;
   }

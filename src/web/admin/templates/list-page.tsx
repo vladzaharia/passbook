@@ -22,6 +22,7 @@ import {
   StatusPill,
 } from '../../ui/index.ts';
 import { QueryFailed } from '../../ui/query-failed.tsx';
+import { DescribeLink } from '../assistant/describe-link.tsx';
 import { useRecentUploads, useTemplatePages } from './api.ts';
 import { originLabel, TemplateGallery, TemplateStill } from './gallery.tsx';
 import { styleList } from './labels.ts';
@@ -210,6 +211,7 @@ export function TemplatesListPage({
           canAuthor && !truth ? (
             <>
               {upload('outline')}
+              <DescribeLink />
               {blueprints('New template')}
             </>
           ) : undefined
@@ -226,6 +228,7 @@ export function TemplatesListPage({
           action={
             canAuthor ? (
               <div className="flex flex-wrap justify-center gap-2 max-sm:flex-col max-sm:[&>*]:w-full">
+                <DescribeLink variant="primary" />
                 {blueprints('Browse blueprints')}
                 {upload('outline')}
               </div>

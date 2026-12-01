@@ -15,6 +15,8 @@ export interface PaperArrays {
   days?: PaperDay[];
   /** Two machine-readable lines of 44 characters. */
   mrz?: [string, string];
+  /** The week an access plan opens the door: 7 days, Monday first, 24 hours each. */
+  schedule?: boolean[][];
 }
 
 interface Dates {

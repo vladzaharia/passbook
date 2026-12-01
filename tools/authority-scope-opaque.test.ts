@@ -65,6 +65,7 @@ describe('authority-scope opaque deps', () => {
       [`${W}modules/templates/release-content.ts`]: 'reads release bytes; builds no SQL',
       [`${W}modules/scan/scan-retention-proof.ts`]: 'signs and verifies a proof; builds no SQL',
       [`${W}modules/scan/scan-retention-proof-data.ts`]: 'proof field layout; builds no SQL',
+      [`${W}connectors/types.ts`]: 'connector type contracts; builds no SQL',
     };
     const unnamed: string[] = [];
     for (const [rel, entry] of Object.entries(OPAQUE_ALLOWLIST)) {

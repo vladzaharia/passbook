@@ -46,6 +46,9 @@ function checkBinding(
     });
 }
 
+/** Bound roles that sit after the `back` slot (rank 0) on a card back, in the order they drop. */
+const ROLE_RANK: Readonly<Record<string, number>> = { contact: 1, terms: 2 };
+
 export function checkRefs(face: PlacedFace, ctx: CheckContext, issues: PrintIssue[]): void {
   const slots = face.placed.map((p) => p.slot);
   const byId = new Map<string, (typeof slots)[number]>();
@@ -85,7 +88,23 @@ export function checkRefs(face: PlacedFace, ctx: CheckContext, issues: PrintIssu
       case 'photo':
         if (typeof s.shape === 'object') option(s.shape.option);
         break;
-      case 'stack':
+      case 'stack': {
+        // A card back drops terms first, then contact, then the org blocks (02 1.6).
+        const ranked = s.items.flatMap((item) => {
+          const m = byId.get(item.slot);
+          const role = m?.type === 'text' && m.bind && 'role' in m.bind ? m.bind.role : undefined;
+          const rank = m?.type === 'back' ? 0 : (ROLE_RANK[role ?? ''] ?? -1);
+          return rank < 0 || item.drop === undefined ? [] : [{ rank, drop: item.drop }];
+        });
+        const orderOk = ranked.every((a) =>
+          ranked.every((b) => a.rank >= b.rank || a.drop < b.drop),
+        );
+        if (!orderOk)
+          issues.push({
+            code: 'PRINT_STACK',
+            at: where,
+            detail: 'drop order must be org blocks, then contact, then terms',
+          });
         for (const item of s.items) {
           const member = byId.get(item.slot);
           if (!member) ref(`stacks unknown slot ${item.slot}`);
@@ -98,6 +117,7 @@ export function checkRefs(face: PlacedFace, ctx: CheckContext, issues: PrintIssu
             });
         }
         break;
+      }
       case 'facts':
       case 'lines':
         checkBinding(s.bind, 'list', where, issues);

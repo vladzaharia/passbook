@@ -670,6 +670,7 @@ describe('organization memberships', () => {
         'scanning:read',
         'audit:read',
         'logs:read',
+        'billing:read',
       ],
     };
     await join(org.id, await makeUser(f), ['org_admin']);

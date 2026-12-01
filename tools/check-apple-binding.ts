@@ -68,6 +68,7 @@ const isEnvLike = (n: ts.Node): boolean =>
 const DYNAMIC_ENV_OK = new RegExp(
   `(\\.test\\.tsx?|test-fixtures\\.ts|test-kit\\.ts)$|^(${[
     'src/worker/jobs/query-counter',
+    'src/worker/modules/connections/oauth-tokens',
     'src/worker/modules/connections/webhook-key-context',
     'src/worker/modules/delivery/apns',
     'src/worker/modules/identities/db-resolver',

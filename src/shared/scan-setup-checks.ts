@@ -3,6 +3,7 @@ import type { ScanRole } from './contracts/scan.ts';
 import type { WeeklyHours } from './contracts/scan-access.ts';
 import type { ScanSetupCheck } from './contracts/scan-setup-intent.ts';
 import type { SessionHours } from './contracts/scanning-sessions.ts';
+import { isMonitorRole } from './scan-roles.ts';
 
 /**
  * One door (a session) as the checks see it. A plan maps into this (`planCheckFacts`), and so does a
@@ -77,7 +78,7 @@ function overlaps(a: readonly string[], b: readonly string[]): boolean {
 function doorChecks(door: DoorFacts, staff: SetupCheckFacts['staff']): ScanSetupCheck[] {
   const out: ScanSetupCheck[] = [];
   const at = { door: door.ref };
-  const devices = door.devices.filter((d) => !d.revoked && d.role !== 'monitor');
+  const devices = door.devices.filter((d) => !d.revoked && !isMonitorRole(d.role));
   const reentry = door.events.find((e) => e.reentry);
   const counted = door.place?.counted === true && door.place.exits;
   if ((counted || reentry) && !devices.some((d) => d.direction !== 'in')) {

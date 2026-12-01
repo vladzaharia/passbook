@@ -19,6 +19,10 @@ export const EVENT_LABEL: Record<WebhookEventType, string> = {
   'pass.replaced': 'Replaced',
   'push.failed': 'Push failed',
   'email.failed': 'Email failed',
+  'connection.run_failed': 'Sync run failed',
+  'connection.health_changed': 'Health changed',
+  'connection.conflict': 'Conflict',
+  'connection.op_failed': 'Update failed',
   'webhook.test': 'Test event',
 };
 
@@ -40,11 +44,15 @@ export const EVENT_GROUP: Record<WebhookEventType, string> = {
   'pass.replaced': 'Passes',
   'push.failed': 'Delivery',
   'email.failed': 'Delivery',
+  'connection.run_failed': 'Connections',
+  'connection.health_changed': 'Connections',
+  'connection.conflict': 'Connections',
+  'connection.op_failed': 'Connections',
   'webhook.test': 'Test',
 };
 
 /** The groups the endpoint form shows, in order. The test event is sent on request, never subscribed. */
-export const EVENT_GROUPS = ['Passes', 'Wallet', 'Scans', 'Delivery'] as const;
+export const EVENT_GROUPS = ['Passes', 'Wallet', 'Scans', 'Delivery', 'Connections'] as const;
 
 const ERROR_LABEL: Record<string, string> = {
   TIMEOUT: 'No answer in 10 s',

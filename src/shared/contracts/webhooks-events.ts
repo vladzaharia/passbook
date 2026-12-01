@@ -21,6 +21,10 @@ export const WEBHOOK_EVENT_TYPES = [
   'pass.print_voided',
   'push.failed',
   'email.failed',
+  'connection.run_failed',
+  'connection.health_changed',
+  'connection.conflict',
+  'connection.op_failed',
   'webhook.test',
 ] as const;
 export const WebhookEventTypeSchema = z.enum(WEBHOOK_EVENT_TYPES);
@@ -37,12 +41,23 @@ export const SubscribableEventTypeSchema = z.enum(
   ],
 );
 
+/** What a connector may send upstream: a connection event never loops back (a failed op would raise an event, which would raise an op). */
+export const OutboundEventTypeSchema = z.enum(
+  SUBSCRIBABLE_EVENT_TYPES.filter((t) => !t.startsWith('connection.')) as [
+    Exclude<WebhookEventType, 'webhook.test' | `connection.${string}`>,
+    ...Exclude<WebhookEventType, 'webhook.test' | `connection.${string}`>[],
+  ],
+);
+
 /** Additive changes need no new version; a rename, removal or change of meaning does. */
 /** Oldest first. `2026-12-01` was stamped before it matched a changelog date; endpoints that carry it keep it. */
-export const WEBHOOK_API_VERSIONS = ['2026-12-01', '2026-11-20'] as const;
+export const WEBHOOK_API_VERSIONS = ['2026-12-01', '2026-11-20', '2026-12-02'] as const;
 export const WebhookApiVersionSchema = z.enum(WEBHOOK_API_VERSIONS);
 export type WebhookApiVersion = z.infer<typeof WebhookApiVersionSchema>;
-export const LATEST_WEBHOOK_API_VERSION: WebhookApiVersion = '2026-11-20';
+export const LATEST_WEBHOOK_API_VERSION: WebhookApiVersion = '2026-12-02';
+/** Versions whose pass events carry `links[]`. An endpoint on an older version gets the same events without it. */
+export const WEBHOOK_LINKS_VERSIONS: readonly WebhookApiVersion[] = ['2026-12-02'];
+export const WEBHOOK_MAX_LINKS = 20;
 
 export const WEBHOOK_MAX_TEMPLATES = 20;
 export const WEBHOOK_MAX_BODY_BYTES = 8192;
@@ -135,6 +150,38 @@ export const WEBHOOK_DATA_SCHEMAS = {
     ...DevicePass,
   }),
   'email.failed': z.object({ code: Str.nullable().optional() }),
+  /** A sync run ended in error. Never the error detail, which can quote the other system. */
+  'connection.run_failed': z.object({
+    runId: Str,
+    trigger: Str,
+    errorCode: Str.nullable().optional(),
+    httpStatus: z.number().int().nullable().optional(),
+    recordsFailed: Version.nullable().optional(),
+    opsFailed: Version.nullable().optional(),
+    opsDead: Version.nullable().optional(),
+  }),
+  'connection.health_changed': z.object({
+    from: Str,
+    to: Str,
+    errorCode: Str.nullable().optional(),
+  }),
+  /** Both sides changed the same field. Emitted from X6; `winner` is the side the rule kept. */
+  'connection.conflict': z.object({
+    passId: Str,
+    object: Str,
+    field: Str,
+    winner: z.enum(['platform', 'external']),
+    rule: Str.optional(),
+  }),
+  /** An outbound op used up its retries and is dead. */
+  'connection.op_failed': z.object({
+    opId: Str,
+    object: Str,
+    kind: z.enum(['create', 'update', 'delete']),
+    attempts: Version,
+    code: Str.nullable().optional(),
+    passId: Str.nullable().optional(),
+  }),
   'webhook.test': z.object({}),
 } as const satisfies Record<WebhookEventType, z.ZodType>;
 
@@ -142,6 +189,16 @@ export const WebhookPassRefSchema = z.object({
   id: IdSchema,
   externalId: z.string().nullable(),
   templateId: IdSchema,
+});
+
+export const WebhookConnectionRefSchema = z.object({ id: IdSchema, connectorType: Str });
+
+/** A link of the pass to an object in a connected system, as active when the event was built. */
+export const WebhookLinkSchema = z.object({
+  connectionId: IdSchema,
+  objectType: Str,
+  externalId: Str,
+  role: z.enum(['primary', 'secondary']),
 });
 
 const envelope = <T extends WebhookEventType, P extends z.ZodType>(type: T, pass: P) =>
@@ -153,6 +210,10 @@ const envelope = <T extends WebhookEventType, P extends z.ZodType>(type: T, pass
     orgId: IdSchema,
     mode: ModeSchema,
     pass,
+    /** Pass events on version 2026-12-02 and later: the active links of the pass, at most 20. */
+    links: z.array(WebhookLinkSchema).max(WEBHOOK_MAX_LINKS).optional(),
+    /** Only on a `connection.*` event. */
+    connection: WebhookConnectionRefSchema.optional(),
     data: WEBHOOK_DATA_SCHEMAS[type],
     /** The id of the API request that caused the event (the `x-request-id` it answered with); absent when no request did. */
     requestId: z.string().optional(),
@@ -163,7 +224,7 @@ const envelope = <T extends WebhookEventType, P extends z.ZodType>(type: T, pass
   });
 
 const P = WebhookPassRefSchema;
-/** `pass` is null only for `webhook.test`. */
+/** `pass` is null for `webhook.test` and the `connection.*` events, which carry `connection` instead. */
 export const WebhookEventSchema = z.discriminatedUnion('type', [
   envelope('pass.issued', P),
   envelope('pass.updated', P),
@@ -182,6 +243,10 @@ export const WebhookEventSchema = z.discriminatedUnion('type', [
   envelope('pass.replaced', P),
   envelope('push.failed', P),
   envelope('email.failed', P),
+  envelope('connection.run_failed', z.null()),
+  envelope('connection.health_changed', z.null()),
+  envelope('connection.conflict', z.null()),
+  envelope('connection.op_failed', z.null()),
   envelope('webhook.test', z.null()),
 ]);
 export type WebhookEvent = z.infer<typeof WebhookEventSchema>;

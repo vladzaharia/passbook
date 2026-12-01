@@ -4,7 +4,7 @@ import {
   popGraphicsState,
   pushGraphicsState,
 } from 'pdf-lib';
-import type { Scene, SceneItem, ScenePage } from '../../../passkit/print/scene.ts';
+import type { Scene, SceneImage, SceneItem, ScenePage } from '../../../passkit/print/scene.ts';
 import type { PrintFace, PrintTurn } from '../../../shared/contracts/prints.ts';
 import { type AssetSource, embedFonts } from './pdf-fonts.ts';
 import { Pen, PT } from './pdf-kit.ts';
@@ -19,6 +19,8 @@ export interface SceneRenderOptions {
   assets: AssetSource;
   /** Embedded pictures by the scene's `ref`. */
   images?: Record<string, PdfPicture>;
+  /** Embeds pictures into the document being drawn (per item: fades, greyscale); wins over `images`. */
+  pictures?: (doc: PDFDocument) => (item: SceneImage) => PdfPicture | undefined;
   /** Card sizes: the faces to draw. A `solo` page counts as the front. Default `all`. */
   face?: PrintFace;
   /** 180 turns every back page half a turn about the page centre. */
@@ -57,6 +59,7 @@ export async function renderScene(
     pages.some((p) => usesNoto(p.items)),
   );
   const state = { lossy: scene.lossy };
+  const pictureOf = options.pictures?.(doc);
   for (const p of pages) {
     const page = doc.addPage([p.wMm * PT, p.hMm * PT]);
     const pen = new Pen(page, fonts, options.mono ?? false, state, p.hMm);
@@ -83,7 +86,7 @@ export async function renderScene(
           draw(inner, items as SceneItem<SceneDrawing>[]),
         );
       else {
-        const picture = options.images?.[item.ref];
+        const picture = pictureOf?.(item) ?? options.images?.[item.ref];
         if (picture) drawSceneImage(at, item, picture);
         else options.onMissingImage?.(item.ref);
       }
