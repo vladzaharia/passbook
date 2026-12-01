@@ -9690,7 +9690,6 @@ type PassesPrintsCreateResponse struct {
 	CreatedAt   int64   `json:"createdAt"`
 	VoidedAt    *int64  `json:"voidedAt"`
 	VoidCause   *string `json:"voidCause"`
-	ClaimedAt   *int64  `json:"claimedAt"`
 	Size        *string `json:"size,omitempty"`
 	Code        string  `json:"code"`
 }
@@ -9717,7 +9716,6 @@ type PassesPrintsListResponsePrintsItem struct {
 	CreatedAt   int64   `json:"createdAt"`
 	VoidedAt    *int64  `json:"voidedAt"`
 	VoidCause   *string `json:"voidCause"`
-	ClaimedAt   *int64  `json:"claimedAt"`
 	Size        *string `json:"size,omitempty"`
 }
 
@@ -9733,7 +9731,6 @@ type PassesPrintsMarkDrawnResponse struct {
 	CreatedAt   int64   `json:"createdAt"`
 	VoidedAt    *int64  `json:"voidedAt"`
 	VoidCause   *string `json:"voidCause"`
-	ClaimedAt   *int64  `json:"claimedAt"`
 	Size        *string `json:"size,omitempty"`
 }
 
@@ -9749,7 +9746,6 @@ type PassesPrintsVoidResponse struct {
 	CreatedAt   int64   `json:"createdAt"`
 	VoidedAt    *int64  `json:"voidedAt"`
 	VoidCause   *string `json:"voidCause"`
-	ClaimedAt   *int64  `json:"claimedAt"`
 	Size        *string `json:"size,omitempty"`
 }
 
@@ -13531,7 +13527,6 @@ type PrintJobsCreateBody = PrintJobsCreateParams
 type PrintJobsCreateParams struct {
 	Ids   []string `json:"ids"`
 	OrgID string   `json:"orgId"`
-	Face  *string  `json:"face,omitempty"`
 }
 
 type PrintJobsCreateResponse struct {
@@ -13549,27 +13544,12 @@ type PrintJobsCreateResponseSkippedItem struct {
 
 type PrintJobsCreateResult = PrintJobsCreateResponse
 
-type PrintJobsDownloadPdfQuery struct {
-	Part  *int64  `json:"part,omitempty"`
-	Order *string `json:"order,omitempty"`
-}
-
 type PrintJobsRetrieveResponse struct {
-	State   string                               `json:"state"`
-	Count   int64                                `json:"count"`
-	Skipped int64                                `json:"skipped"`
-	Engine  *string                              `json:"engine,omitempty"`
-	Lossy   bool                                 `json:"lossy"`
-	Parts   []PrintJobsRetrieveResponsePartsItem `json:"parts"`
-}
-
-type PrintJobsRetrieveResponsePartsItem struct {
-	Part  int64  `json:"part"`
-	Label string `json:"label"`
-	Size  string `json:"size"`
-	Face  string `json:"face"`
-	Count int64  `json:"count"`
-	Pages int64  `json:"pages"`
+	State   string  `json:"state"`
+	Count   int64   `json:"count"`
+	Skipped int64   `json:"skipped"`
+	Engine  *string `json:"engine,omitempty"`
+	Lossy   bool    `json:"lossy"`
 }
 
 type PrintJobsRetrieveResult = PrintJobsRetrieveResponse

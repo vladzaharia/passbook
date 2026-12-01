@@ -19,7 +19,7 @@ func main() {
 	var body passbook.PrintDesignsDownloadPreviewPdfBody
 	if err := json.Unmarshal([]byte(`{
   "design": "daypass-bold",
-  "size": "letter",
+  "size": "a4",
   "faces": "both",
   "face": "all",
   "options": {
