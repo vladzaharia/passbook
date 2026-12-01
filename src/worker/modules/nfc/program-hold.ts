@@ -90,15 +90,15 @@ export async function endHold(
 }
 
 /**
- * First keying hands key material to the relay: a scanner actor never begins or continues it, whoever calls
- * and whatever the routes checked. Only an API key relays `blank`.
+ * First keying hands key material to the relay: a device relay (the platform the authority names, anything but
+ * `api`) never begins or continues it, whatever the routes checked. Only an API key relays `blank`.
  */
 export function refuseScannerBlank(
   ctx: ServiceContext,
   a: ProgramAuthority,
   purpose: string,
 ): void {
-  if (purpose !== 'blank' || a.actor.type !== 'scanner') return;
+  if (purpose !== 'blank' || !a.relay || a.relay.platform === 'api') return;
   ctx.log.warn('nfc.program.relay_refused', {
     orgId: a.orgId,
     code: 'TAG_PROGRAM_RELAY',

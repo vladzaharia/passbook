@@ -66,8 +66,11 @@ describe('a Manager on the phone app', () => {
 });
 
 describe('the service itself', () => {
-  it('refuses a scanner actor first keying, starting or continuing, with no route in front', async () => {
-    const a = await h.f.authority({ scannerId: 'svc-scanner' });
+  it('refuses a device relay first keying, starting or continuing, with no route in front', async () => {
+    const a = {
+      ...(await h.f.authority({ scannerId: 'svc-scanner' })),
+      relay: { platform: 'ios' as const, transport: 'usb' },
+    };
     const before = await h.programCount();
     await expect(startProgram(h.f.kit.ctx, a, await h.hello(h.sim(), 'usb'))).rejects.toMatchObject(
       {
