@@ -1,4 +1,5 @@
 import { RecipeIdSchema } from '../../../shared/contracts/connections.ts';
+import { isNamedConnector } from '../../../shared/contracts/connections-mapping.ts';
 import type { ConnectionSetup } from '../../../shared/contracts/index.ts';
 import { SETUP_GUIDES } from '../../connectors/webhook-push/recipes/index.ts';
 import { NotFoundError } from '../../platform/errors.ts';
@@ -21,7 +22,7 @@ export async function connectionSetup(
 ): Promise<ConnectionSetup> {
   const conn = await requireConnection(sctx, id);
   await authorize(conn.orgId);
-  if (conn.connectorType !== WEBHOOK_PUSH) {
+  if (conn.connectorType !== WEBHOOK_PUSH && !isNamedConnector(conn.connectorType)) {
     throw new NotFoundError('This connection has no setup guide.', 'CONNECTOR_NOT_FOUND');
   }
   const recipe = RecipeIdSchema.catch('custom').parse(conn.config.recipe);

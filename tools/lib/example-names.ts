@@ -89,6 +89,7 @@ const KEYED: [RegExp, RegExp, string][] = [
   [/^assistant$/, /^title$/, 'template'],
   [/^assistant$/, /^label$/, 'component'],
   [/^(nfc|keysets)$/, /^name$/, 'keyset'],
+  [/^(scan|scan-hosts)$/, /^displayName$/, 'person'],
 ];
 
 /** Segment word patterns, nearest ancestor first; the first that matches names the entity. */
@@ -104,7 +105,7 @@ const RULES: [RegExp, string][] = [
   [/^(visitors?)$/, 'visitor'],
   [/^(personalization|sample|input|previews?|holders?|rows|members?|people)$/, 'holder'],
   [
-    /^(user|admin|owner|host|staff|stafflist|author|reviewer|createdby|startedby|endedby|requestedby|approvedby|undoneby|actor|placedby|releasedby|boundby|bound|placed|released|approvals?)$/,
+    /^(user|admin|owner|host|staff|stafflist|author|reviewer|createdby|startedby|endedby|requestedby|approvedby|undoneby|actor|placedby|releasedby|boundby|bound|placed|released|approvals?|coming)$/,
     'person',
   ],
   // A scanning session is named for a shift or a place, never for the person who runs it.

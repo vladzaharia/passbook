@@ -325,6 +325,15 @@ func (r *PlatformOrgsBillingResource) SetPlan(ctx context.Context, id string, bo
 	return &out, nil
 }
 
+// StartEventPass Start a pending event pass on terms `POST /api/v1/platform/orgs/{id}/billing/event-passes/{pid}/start`
+func (r *PlatformOrgsBillingResource) StartEventPass(ctx context.Context, id string, pid string, opts ...RequestOption) (*PlatformOrgsBillingStartEventPassResult, error) {
+	var out PlatformOrgsBillingStartEventPassResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/orgs/" + pathEscape(id) + "/billing/event-passes/" + pathEscape(pid) + "/start"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type PlatformOrgsEntitlementsResource struct {
 	c *core
 }
@@ -628,6 +637,33 @@ func (r *PlatformCatalogResource) ListVersions(ctx context.Context, query *Platf
 	return newPager[PlatformCatalogListVersionsItem](r.c, call{method: "GET", path: "/api/v1/platform/catalog/versions", query: queryValues(query)}, "cursor", opts)
 }
 
+// PublishStatus Progress of the latest publish or retire of a version `GET /api/v1/platform/catalog/versions/{id}/publish-status`
+func (r *PlatformCatalogResource) PublishStatus(ctx context.Context, id int64, opts ...RequestOption) (*PlatformCatalogPublishStatusResult, error) {
+	var out PlatformCatalogPublishStatusResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/platform/catalog/versions/" + pathEscape(id) + "/publish-status"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// PublishVersion Publish a draft and move the plans; send it again to resume a failed run `POST /api/v1/platform/catalog/versions/{id}/publish`
+func (r *PlatformCatalogResource) PublishVersion(ctx context.Context, id int64, body *PlatformCatalogPublishVersionBody, opts ...RequestOption) (*PlatformCatalogPublishVersionResult, error) {
+	var out PlatformCatalogPublishVersionResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/catalog/versions/" + pathEscape(id) + "/publish", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// RetireVersion Retire an older published version `POST /api/v1/platform/catalog/versions/{id}/retire`
+func (r *PlatformCatalogResource) RetireVersion(ctx context.Context, id int64, opts ...RequestOption) (*PlatformCatalogRetireVersionResult, error) {
+	var out PlatformCatalogRetireVersionResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/catalog/versions/" + pathEscape(id) + "/retire"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // RetrieveVersion One catalog version with every row and the per-plan entitlement values `GET /api/v1/platform/catalog/versions/{id}`
 func (r *PlatformCatalogResource) RetrieveVersion(ctx context.Context, id int64, opts ...RequestOption) (*PlatformCatalogRetrieveVersionResult, error) {
 	var out PlatformCatalogRetrieveVersionResult
@@ -637,7 +673,7 @@ func (r *PlatformCatalogResource) RetrieveVersion(ctx context.Context, id int64,
 	return &out, nil
 }
 
-// UpdateVersion Edit a draft; send its etag in If-Match `PATCH /api/v1/platform/catalog/versions/{id}`
+// UpdateVersion Edit a draft; send its etag in If-Match. planValues sets a value (null is No limit on a limit), removeValues drops one `PATCH /api/v1/platform/catalog/versions/{id}`
 func (r *PlatformCatalogResource) UpdateVersion(ctx context.Context, id int64, body *PlatformCatalogUpdateVersionBody, opts ...RequestOption) (*PlatformCatalogUpdateVersionResult, error) {
 	var out PlatformCatalogUpdateVersionResult
 	if err := r.c.do(ctx, call{method: "PATCH", path: "/api/v1/platform/catalog/versions/" + pathEscape(id), body: body}, &out, opts); err != nil {
@@ -1675,6 +1711,30 @@ func (r *ConnectionsUploadsResource) Update(ctx context.Context, fileId string, 
 	return &out, nil
 }
 
+type ConnectionsConflictsResource struct {
+	c *core
+}
+
+func newConnectionsConflictsResource(c *core) *ConnectionsConflictsResource {
+	return &ConnectionsConflictsResource{
+		c: c,
+	}
+}
+
+// List List the conflicts of a connection `GET /api/v1/connections/{id}/conflicts`
+func (r *ConnectionsConflictsResource) List(ctx context.Context, id string, query *ConnectionsConflictsListQuery, opts ...RequestOption) *Pager[ConnectionsConflictsListItem] {
+	return newPager[ConnectionsConflictsListItem](r.c, call{method: "GET", path: "/api/v1/connections/" + pathEscape(id) + "/conflicts", query: queryValues(query)}, "cursor", opts)
+}
+
+// Resolve Resolve a conflict by keeping one side `POST /api/v1/connections/{id}/conflicts/{cid}/resolve`
+func (r *ConnectionsConflictsResource) Resolve(ctx context.Context, id string, cid string, body *ConnectionsConflictsResolveBody, opts ...RequestOption) (*ConnectionsConflictsResolveResult, error) {
+	var out ConnectionsConflictsResolveResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/connections/" + pathEscape(id) + "/conflicts/" + pathEscape(cid) + "/resolve", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type ConnectionsFilesResource struct {
 	c *core
 }
@@ -1881,6 +1941,7 @@ func (r *ConnectionsWebhookFailuresResource) Resolve(ctx context.Context, id str
 type ConnectionsResource struct {
 	c               *core
 	Uploads         *ConnectionsUploadsResource
+	Conflicts       *ConnectionsConflictsResource
 	Files           *ConnectionsFilesResource
 	Links           *ConnectionsLinksResource
 	Ops             *ConnectionsOpsResource
@@ -1895,6 +1956,7 @@ func newConnectionsResource(c *core) *ConnectionsResource {
 	return &ConnectionsResource{
 		c:               c,
 		Uploads:         newConnectionsUploadsResource(c),
+		Conflicts:       newConnectionsConflictsResource(c),
 		Files:           newConnectionsFilesResource(c),
 		Links:           newConnectionsLinksResource(c),
 		Ops:             newConnectionsOpsResource(c),
@@ -1904,6 +1966,15 @@ func newConnectionsResource(c *core) *ConnectionsResource {
 		WebhookArrivals: newConnectionsWebhookArrivalsResource(c),
 		WebhookFailures: newConnectionsWebhookFailuresResource(c),
 	}
+}
+
+// Backfill Replay a window of the source through a run of its own `POST /api/v1/connections/{id}/backfill`
+func (r *ConnectionsResource) Backfill(ctx context.Context, id string, body *ConnectionsBackfillBody, opts ...RequestOption) (*ConnectionsBackfillResult, error) {
+	var out ConnectionsBackfillResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/connections/" + pathEscape(id) + "/backfill", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 // Create Create a connection `POST /api/v1/connections`
@@ -2005,6 +2076,15 @@ func (r *ConnectionsResource) RevokePreviousWebhookSecret(ctx context.Context, i
 func (r *ConnectionsResource) RotateWebhookSecret(ctx context.Context, id string, query *ConnectionsRotateWebhookSecretQuery, opts ...RequestOption) (*ConnectionsRotateWebhookSecretResult, error) {
 	var out ConnectionsRotateWebhookSecretResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/connections/" + pathEscape(id) + "/webhook-secret", query: queryValues(query)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// SetHooks Register or unregister the vendor's webhooks `POST /api/v1/connections/{id}/hooks/{action}`
+func (r *ConnectionsResource) SetHooks(ctx context.Context, id string, action string, opts ...RequestOption) (*ConnectionsSetHooksResult, error) {
+	var out ConnectionsSetHooksResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/connections/" + pathEscape(id) + "/hooks/" + pathEscape(action)}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -2317,6 +2397,130 @@ func (r *IdentitiesResource) Rotate(ctx context.Context, id string, body *Identi
 func (r *IdentitiesResource) Update(ctx context.Context, id string, body *IdentitiesUpdateBody, opts ...RequestOption) (*IdentitiesUpdateResult, error) {
 	var out IdentitiesUpdateResult
 	if err := r.c.do(ctx, call{method: "PATCH", path: "/api/v1/identities/" + pathEscape(id), body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+type ScanningSessionsDevicesResource struct {
+	c *core
+}
+
+func newScanningSessionsDevicesResource(c *core) *ScanningSessionsDevicesResource {
+	return &ScanningSessionsDevicesResource{
+		c: c,
+	}
+}
+
+// Create Add a device to a scanning session `POST /api/v1/scanning-sessions/{id}/devices`
+func (r *ScanningSessionsDevicesResource) Create(ctx context.Context, id string, body *ScanningSessionsDevicesCreateBody, opts ...RequestOption) (*ScanningSessionsDevicesCreateResult, error) {
+	var out ScanningSessionsDevicesCreateResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// KioskStatus A kiosk’s live state and today’s counts `GET /api/v1/scanning-sessions/{id}/devices/{deviceId}/kiosk-status`
+func (r *ScanningSessionsDevicesResource) KioskStatus(ctx context.Context, id string, deviceId string, opts ...RequestOption) (*ScanningSessionsDevicesKioskStatusResult, error) {
+	var out ScanningSessionsDevicesKioskStatusResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/" + pathEscape(deviceId) + "/kiosk-status"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Pause Pause a kiosk `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/pause`
+func (r *ScanningSessionsDevicesResource) Pause(ctx context.Context, id string, deviceId string, opts ...RequestOption) (*ScanningSessionsDevicesPauseResult, error) {
+	var out ScanningSessionsDevicesPauseResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/" + pathEscape(deviceId) + "/pause"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Reload Reload a kiosk `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/reload`
+func (r *ScanningSessionsDevicesResource) Reload(ctx context.Context, id string, deviceId string, opts ...RequestOption) (*ScanningSessionsDevicesReloadResult, error) {
+	var out ScanningSessionsDevicesReloadResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/" + pathEscape(deviceId) + "/reload"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Resume Resume a kiosk `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/resume`
+func (r *ScanningSessionsDevicesResource) Resume(ctx context.Context, id string, deviceId string, opts ...RequestOption) (*ScanningSessionsDevicesResumeResult, error) {
+	var out ScanningSessionsDevicesResumeResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/" + pathEscape(deviceId) + "/resume"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Update Configure one device `PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}`
+func (r *ScanningSessionsDevicesResource) Update(ctx context.Context, id string, deviceId string, body *ScanningSessionsDevicesUpdateBody, opts ...RequestOption) (*ScanningSessionsDevicesUpdateResult, error) {
+	var out ScanningSessionsDevicesUpdateResult
+	if err := r.c.do(ctx, call{method: "PATCH", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/" + pathEscape(deviceId), body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+type ScanningSessionsResource struct {
+	c       *core
+	Devices *ScanningSessionsDevicesResource
+}
+
+func newScanningSessionsResource(c *core) *ScanningSessionsResource {
+	return &ScanningSessionsResource{
+		c:       c,
+		Devices: newScanningSessionsDevicesResource(c),
+	}
+}
+
+// KioskPresets Kiosk presets `GET /api/v1/kiosk-presets`
+func (r *ScanningSessionsResource) KioskPresets(ctx context.Context, opts ...RequestOption) (*ScanningSessionsKioskPresetsResult, error) {
+	var out ScanningSessionsKioskPresetsResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/kiosk-presets"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// List Scanning sessions `GET /api/v1/scanning-sessions`
+func (r *ScanningSessionsResource) List(ctx context.Context, query *ScanningSessionsListQuery, opts ...RequestOption) *Pager[ScanningSession] {
+	return newPager[ScanningSession](r.c, call{method: "GET", path: "/api/v1/scanning-sessions", query: queryValues(query)}, "cursor", opts)
+}
+
+// OverrideHours Close now, open now or go back to the session hours `POST /api/v1/scanning-sessions/{id}/hold`
+func (r *ScanningSessionsResource) OverrideHours(ctx context.Context, id string, body *ScanningSessionsOverrideHoursBody, opts ...RequestOption) (*ScanningSessionsOverrideHoursResult, error) {
+	var out ScanningSessionsOverrideHoursResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/hold", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Retrieve Session rules and devices `GET /api/v1/scanning-sessions/{id}`
+func (r *ScanningSessionsResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*ScanningSessionsRetrieveResult, error) {
+	var out ScanningSessionsRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/scanning-sessions/" + pathEscape(id)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Setup Set up scanning in one call (Idempotency-Key supported) `POST /api/v1/scanning-sessions/setup`
+func (r *ScanningSessionsResource) Setup(ctx context.Context, body *ScanningSessionsSetupBody, query *ScanningSessionsSetupQuery, opts ...RequestOption) (ScanningSessionsSetupResult, error) {
+	var out ScanningSessionsSetupResult
+	err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/setup", query: queryValues(query), body: body, idempotent: true}, &out, opts)
+	return out, err
+}
+
+// Update Update shared session rules `PATCH /api/v1/scanning-sessions/{id}`
+func (r *ScanningSessionsResource) Update(ctx context.Context, id string, body *ScanningSessionsUpdateBody, opts ...RequestOption) (*ScanningSessionsUpdateResult, error) {
+	var out ScanningSessionsUpdateResult
+	if err := r.c.do(ctx, call{method: "PATCH", path: "/api/v1/scanning-sessions/" + pathEscape(id), body: body}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -2677,20 +2881,179 @@ func (r *OperationsResource) Retry(ctx context.Context, id string, opts ...Reque
 	return &out, nil
 }
 
-type BillingResource struct {
+type BillingOverageCapResource struct {
 	c *core
+}
+
+func newBillingOverageCapResource(c *core) *BillingOverageCapResource {
+	return &BillingOverageCapResource{
+		c: c,
+	}
+}
+
+// Retrieve Read the organization's overage cap and where the month stands against it `GET /api/v1/orgs/{id}/billing/overage-cap`
+func (r *BillingOverageCapResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*BillingOverageCapRetrieveResult, error) {
+	var out BillingOverageCapRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(id) + "/billing/overage-cap"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Update Set the organization's overage cap and alerts `PUT /api/v1/orgs/{id}/billing/overage-cap`
+func (r *BillingOverageCapResource) Update(ctx context.Context, id string, body *BillingOverageCapUpdateBody, opts ...RequestOption) (*BillingOverageCapUpdateResult, error) {
+	var out BillingOverageCapUpdateResult
+	if err := r.c.do(ctx, call{method: "PUT", path: "/api/v1/orgs/" + pathEscape(id) + "/billing/overage-cap", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+type BillingProjectionResource struct {
+	c *core
+}
+
+func newBillingProjectionResource(c *core) *BillingProjectionResource {
+	return &BillingProjectionResource{
+		c: c,
+	}
+}
+
+// Retrieve Read the month so far, rated on the organization's plan `GET /api/v1/orgs/{id}/billing/projection`
+func (r *BillingProjectionResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*BillingProjectionRetrieveResult, error) {
+	var out BillingProjectionRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(id) + "/billing/projection"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+type BillingResource struct {
+	c          *core
+	OverageCap *BillingOverageCapResource
+	Projection *BillingProjectionResource
 }
 
 func newBillingResource(c *core) *BillingResource {
 	return &BillingResource{
-		c: c,
+		c:          c,
+		OverageCap: newBillingOverageCapResource(c),
+		Projection: newBillingProjectionResource(c),
 	}
+}
+
+// CancelScheduledChange Remove the scheduled downgrade and the add-ons kept with it `DELETE /api/v1/orgs/{id}/billing/scheduled-change`
+func (r *BillingResource) CancelScheduledChange(ctx context.Context, id string, opts ...RequestOption) (*BillingCancelScheduledChangeResult, error) {
+	var out BillingCancelScheduledChangeResult
+	if err := r.c.do(ctx, call{method: "DELETE", path: "/api/v1/orgs/" + pathEscape(id) + "/billing/scheduled-change"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Close End the subscription and add-ons now and create the final statement `POST /api/v1/orgs/{id}/billing/close`
+func (r *BillingResource) Close(ctx context.Context, id string, opts ...RequestOption) (*BillingCloseResult, error) {
+	var out BillingCloseResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/orgs/" + pathEscape(id) + "/billing/close"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// CreateEventPass Buy an event pass: a size, its templates and up to 10 door days (Idempotency-Key) `POST /api/v1/orgs/{id}/billing/event-passes`
+func (r *BillingResource) CreateEventPass(ctx context.Context, id string, body *BillingCreateEventPassBody, opts ...RequestOption) (*BillingCreateEventPassResult, error) {
+	var out BillingCreateEventPassResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/orgs/" + pathEscape(id) + "/billing/event-passes", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// CreatePurchase Buy an add-on with the add-ons it needs (Idempotency-Key) `POST /api/v1/orgs/{id}/billing/purchases`
+func (r *BillingResource) CreatePurchase(ctx context.Context, id string, body *BillingCreatePurchaseBody, opts ...RequestOption) (*BillingCreatePurchaseResult, error) {
+	var out BillingCreatePurchaseResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/orgs/" + pathEscape(id) + "/billing/purchases", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListAddons Add-ons and packs sold on the plan, with what each needs `GET /api/v1/orgs/{id}/billing/addons`
+func (r *BillingResource) ListAddons(ctx context.Context, id string, opts ...RequestOption) (*BillingListAddonsResult, error) {
+	var out BillingListAddonsResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(id) + "/billing/addons"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListPurchases Add-ons the organization holds or has coming `GET /api/v1/orgs/{id}/billing/purchases`
+func (r *BillingResource) ListPurchases(ctx context.Context, id string, opts ...RequestOption) (*BillingListPurchasesResult, error) {
+	var out BillingListPurchasesResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(id) + "/billing/purchases"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// PreviewPlanChange Preview a plan change: what it costs, ends and keeps, as it would be applied `GET /api/v1/orgs/{id}/billing/plan-change/preview`
+func (r *BillingResource) PreviewPlanChange(ctx context.Context, id string, query *BillingPreviewPlanChangeQuery, opts ...RequestOption) (*BillingPreviewPlanChangeResult, error) {
+	var out BillingPreviewPlanChangeResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(id) + "/billing/plan-change/preview", query: queryValues(query)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// PreviewPurchase Price an add-on with the add-ons it needs, and say what the next plan would save `POST /api/v1/orgs/{id}/billing/purchases/preview`
+func (r *BillingResource) PreviewPurchase(ctx context.Context, id string, body *BillingPreviewPurchaseBody, opts ...RequestOption) (*BillingPreviewPurchaseResult, error) {
+	var out BillingPreviewPurchaseResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/orgs/" + pathEscape(id) + "/billing/purchases/preview", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// RemovePurchase Remove an add-on at the period's end `DELETE /api/v1/orgs/{id}/billing/purchases/{pid}`
+func (r *BillingResource) RemovePurchase(ctx context.Context, id string, pid string, query *BillingRemovePurchaseQuery, opts ...RequestOption) (*BillingRemovePurchaseResult, error) {
+	var out BillingRemovePurchaseResult
+	if err := r.c.do(ctx, call{method: "DELETE", path: "/api/v1/orgs/" + pathEscape(id) + "/billing/purchases/" + pathEscape(pid), query: queryValues(query)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 // Retrieve Read the organization's billing: account, plan and purchases `GET /api/v1/orgs/{id}/billing`
 func (r *BillingResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*BillingRetrieveResult, error) {
 	var out BillingRetrieveResult
 	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(id) + "/billing"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// RetrieveEventPass An event pass: its templates, door days and charge `GET /api/v1/orgs/{id}/billing/event-passes/{pid}`
+func (r *BillingResource) RetrieveEventPass(ctx context.Context, id string, pid string, opts ...RequestOption) (*BillingRetrieveEventPassResult, error) {
+	var out BillingRetrieveEventPassResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(id) + "/billing/event-passes/" + pathEscape(pid)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// SetPlan Change the plan: an upgrade now, a downgrade at the next period start `POST /api/v1/orgs/{id}/billing/plan-change`
+func (r *BillingResource) SetPlan(ctx context.Context, id string, body *BillingSetPlanBody, opts ...RequestOption) (*BillingSetPlanResult, error) {
+	var out BillingSetPlanResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/orgs/" + pathEscape(id) + "/billing/plan-change", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// UndoPlanChange Undo a chosen upgrade within seven days of the same period `POST /api/v1/orgs/{id}/billing/plan-change/undo`
+func (r *BillingResource) UndoPlanChange(ctx context.Context, id string, opts ...RequestOption) (*BillingUndoPlanChangeResult, error) {
+	var out BillingUndoPlanChangeResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/orgs/" + pathEscape(id) + "/billing/plan-change/undo"}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -3612,6 +3975,15 @@ func (r *PassesResource) RotateCode(ctx context.Context, id string, opts ...Requ
 	return &out, nil
 }
 
+// RotateGuestCode Mint a new guest code; the old code stops working `POST /api/v1/passes/{id}/guest-code`
+func (r *PassesResource) RotateGuestCode(ctx context.Context, id string, opts ...RequestOption) (*PassesRotateGuestCodeResult, error) {
+	var out PassesRotateGuestCodeResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/passes/" + pathEscape(id) + "/guest-code"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // RotateLink Rotate the download link `POST /api/v1/passes/{id}/rotate-link`
 func (r *PassesResource) RotateLink(ctx context.Context, id string, opts ...RequestOption) (*PassesRotateLinkResult, error) {
 	var out PassesRotateLinkResult
@@ -4010,6 +4382,39 @@ func (r *ScanHelpResource) Retrieve(ctx context.Context, id string, opts ...Requ
 	return &out, nil
 }
 
+type ScanHostsResource struct {
+	c *core
+}
+
+func newScanHostsResource(c *core) *ScanHostsResource {
+	return &ScanHostsResource{
+		c: c,
+	}
+}
+
+// Create Add a host `POST /api/v1/scan-hosts`
+func (r *ScanHostsResource) Create(ctx context.Context, body *ScanHostsCreateBody, opts ...RequestOption) (*ScanHostsCreateResult, error) {
+	var out ScanHostsCreateResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scan-hosts", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// List List hosts `GET /api/v1/scan-hosts`
+func (r *ScanHostsResource) List(ctx context.Context, query *ScanHostsListQuery, opts ...RequestOption) *Pager[ScanHostsListItem] {
+	return newPager[ScanHostsListItem](r.c, call{method: "GET", path: "/api/v1/scan-hosts", query: queryValues(query)}, "cursor", opts)
+}
+
+// Update Edit or deactivate a host `PATCH /api/v1/scan-hosts/{id}`
+func (r *ScanHostsResource) Update(ctx context.Context, id string, body *ScanHostsUpdateBody, opts ...RequestOption) (*ScanHostsUpdateResult, error) {
+	var out ScanHostsUpdateResult
+	if err := r.c.do(ctx, call{method: "PATCH", path: "/api/v1/scan-hosts/" + pathEscape(id), body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type ScanSetupsResource struct {
 	c *core
 }
@@ -4274,85 +4679,6 @@ func (r *ScannersResource) SetMode(ctx context.Context, id string, body *Scanner
 func (r *ScannersResource) Update(ctx context.Context, id string, body *ScannersUpdateBody, opts ...RequestOption) (*ScannersUpdateResult, error) {
 	var out ScannersUpdateResult
 	if err := r.c.do(ctx, call{method: "PATCH", path: "/api/v1/scanners/" + pathEscape(id), body: body}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-type ScanningSessionsDevicesResource struct {
-	c *core
-}
-
-func newScanningSessionsDevicesResource(c *core) *ScanningSessionsDevicesResource {
-	return &ScanningSessionsDevicesResource{
-		c: c,
-	}
-}
-
-// Create Add a device to a scanning session `POST /api/v1/scanning-sessions/{id}/devices`
-func (r *ScanningSessionsDevicesResource) Create(ctx context.Context, id string, body *ScanningSessionsDevicesCreateBody, opts ...RequestOption) (*ScanningSessionsDevicesCreateResult, error) {
-	var out ScanningSessionsDevicesCreateResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices", body: body}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// Update Configure one device `PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}`
-func (r *ScanningSessionsDevicesResource) Update(ctx context.Context, id string, deviceId string, body *ScanningSessionsDevicesUpdateBody, opts ...RequestOption) (*ScanningSessionsDevicesUpdateResult, error) {
-	var out ScanningSessionsDevicesUpdateResult
-	if err := r.c.do(ctx, call{method: "PATCH", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/" + pathEscape(deviceId), body: body}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-type ScanningSessionsResource struct {
-	c       *core
-	Devices *ScanningSessionsDevicesResource
-}
-
-func newScanningSessionsResource(c *core) *ScanningSessionsResource {
-	return &ScanningSessionsResource{
-		c:       c,
-		Devices: newScanningSessionsDevicesResource(c),
-	}
-}
-
-// List Scanning sessions `GET /api/v1/scanning-sessions`
-func (r *ScanningSessionsResource) List(ctx context.Context, query *ScanningSessionsListQuery, opts ...RequestOption) *Pager[ScanningSession] {
-	return newPager[ScanningSession](r.c, call{method: "GET", path: "/api/v1/scanning-sessions", query: queryValues(query)}, "cursor", opts)
-}
-
-// OverrideHours Close now, open now or go back to the session hours `POST /api/v1/scanning-sessions/{id}/hold`
-func (r *ScanningSessionsResource) OverrideHours(ctx context.Context, id string, body *ScanningSessionsOverrideHoursBody, opts ...RequestOption) (*ScanningSessionsOverrideHoursResult, error) {
-	var out ScanningSessionsOverrideHoursResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/hold", body: body}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// Retrieve Session rules and devices `GET /api/v1/scanning-sessions/{id}`
-func (r *ScanningSessionsResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*ScanningSessionsRetrieveResult, error) {
-	var out ScanningSessionsRetrieveResult
-	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/scanning-sessions/" + pathEscape(id)}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// Setup Set up scanning in one call (Idempotency-Key supported) `POST /api/v1/scanning-sessions/setup`
-func (r *ScanningSessionsResource) Setup(ctx context.Context, body *ScanningSessionsSetupBody, query *ScanningSessionsSetupQuery, opts ...RequestOption) (ScanningSessionsSetupResult, error) {
-	var out ScanningSessionsSetupResult
-	err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/setup", query: queryValues(query), body: body, idempotent: true}, &out, opts)
-	return out, err
-}
-
-// Update Update shared session rules `PATCH /api/v1/scanning-sessions/{id}`
-func (r *ScanningSessionsResource) Update(ctx context.Context, id string, body *ScanningSessionsUpdateBody, opts ...RequestOption) (*ScanningSessionsUpdateResult, error) {
-	var out ScanningSessionsUpdateResult
-	if err := r.c.do(ctx, call{method: "PATCH", path: "/api/v1/scanning-sessions/" + pathEscape(id), body: body}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -4929,6 +5255,7 @@ type Resources struct {
 	Events               *EventsResource
 	Holders              *HoldersResource
 	Identities           *IdentitiesResource
+	ScanningSessions     *ScanningSessionsResource
 	MessageRules         *MessageRulesResource
 	NFC                  *NfcResource
 	Operations           *OperationsResource
@@ -4951,12 +5278,12 @@ type Resources struct {
 	ScanAgreements       *ScanAgreementsResource
 	ScanEvents           *ScanEventsResource
 	ScanHelp             *ScanHelpResource
+	ScanHosts            *ScanHostsResource
 	ScanSetups           *ScanSetupsResource
 	ScanStaff            *ScanStaffResource
 	ScanZones            *ScanZonesResource
 	Terminal             *TerminalResource
 	Scanners             *ScannersResource
-	ScanningSessions     *ScanningSessionsResource
 	Scans                *ScansResource
 	Templates            *TemplatesResource
 	TemplateImports      *TemplateImportsResource
@@ -4982,6 +5309,7 @@ func newResources(c *core) Resources {
 		Events:               newEventsResource(c),
 		Holders:              newHoldersResource(c),
 		Identities:           newIdentitiesResource(c),
+		ScanningSessions:     newScanningSessionsResource(c),
 		MessageRules:         newMessageRulesResource(c),
 		NFC:                  newNfcResource(c),
 		Operations:           newOperationsResource(c),
@@ -5004,12 +5332,12 @@ func newResources(c *core) Resources {
 		ScanAgreements:       newScanAgreementsResource(c),
 		ScanEvents:           newScanEventsResource(c),
 		ScanHelp:             newScanHelpResource(c),
+		ScanHosts:            newScanHostsResource(c),
 		ScanSetups:           newScanSetupsResource(c),
 		ScanStaff:            newScanStaffResource(c),
 		ScanZones:            newScanZonesResource(c),
 		Terminal:             newTerminalResource(c),
 		Scanners:             newScannersResource(c),
-		ScanningSessions:     newScanningSessionsResource(c),
 		Scans:                newScansResource(c),
 		Templates:            newTemplatesResource(c),
 		TemplateImports:      newTemplateImportsResource(c),

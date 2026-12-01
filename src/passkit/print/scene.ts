@@ -1,5 +1,6 @@
 // The scene the print engine lays out and the pens draw (PDF and SVG). Pure data: no DOM, no pdf-lib.
 // Lengths are millimetres from the page's top-left corner; font sizes are millimetres too.
+import type { FitEvent } from './blocks/types.ts';
 
 /** A PDF font file name: a Rubik weight, JetBrains Mono, or the Noto Sans fallback. */
 export type SceneFace =
@@ -144,6 +145,8 @@ export interface Scene<D = unknown> {
   blanked?: string[];
   /** Slot types the design uses that have no drawer yet: the scene is missing them. */
   undrawn?: string[];
+  /** Blocks fitting changed or could not fit (03 3.6). */
+  fit?: FitEvent[];
 }
 
 /** A Code 128 drawing strokes its bars; a QR or Data Matrix fills square modules. */

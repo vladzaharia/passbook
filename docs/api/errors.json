@@ -29,6 +29,56 @@
       ]
     },
     {
+      "code": "ADDON_INCLUDED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "ADDON_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "ADDON_NOT_KEEPABLE",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "ADDON_NOT_SOLD",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "ADDON_REQUIRED",
+      "statuses": [
+        409,
+        422
+      ],
+      "primary": [
+        409,
+        422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "ADMITS_TOO_MANY",
       "statuses": [
         422
@@ -767,6 +817,42 @@
       ]
     },
     {
+      "code": "AUTOUP_INSTEAD",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "AUTOUP_UNAVAILABLE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "BACKFILL_UNSUPPORTED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "connections"
+      ]
+    },
+    {
+      "code": "BACKFILL_WINDOW",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "connections"
+      ]
+    },
+    {
       "code": "BAD_REQUEST",
       "statuses": [
         400
@@ -1192,9 +1278,27 @@
       ]
     },
     {
+      "code": "CATALOG_CURRENT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "CATALOG_DRAFT_EXISTS",
       "statuses": [
         409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "CATALOG_INVALID",
+      "statuses": [
+        422
       ],
       "modules": [
         "billing"
@@ -1219,9 +1323,54 @@
       ]
     },
     {
+      "code": "CATALOG_NOT_PUBLISHED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "CATALOG_PATCH_INVALID",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "CATALOG_PATCH_UNKNOWN",
       "statuses": [
         422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "CATALOG_PUBLISH_RUNNING",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "CATALOG_RETIRED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "CATALOG_RUN_NOT_FOUND",
+      "statuses": [
+        404
       ],
       "modules": [
         "billing"
@@ -1400,6 +1549,24 @@
     },
     {
       "code": "CONNECTION_CONFLICT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "connections"
+      ]
+    },
+    {
+      "code": "CONNECTION_CONFLICT_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "connections"
+      ]
+    },
+    {
+      "code": "CONNECTION_CONFLICT_RESOLVED",
       "statuses": [
         409
       ],
@@ -1894,6 +2061,7 @@
         409
       ],
       "modules": [
+        "billing",
         "orgs"
       ]
     },
@@ -1941,6 +2109,42 @@
       "modules": [
         "scan",
         "webhooks"
+      ]
+    },
+    {
+      "code": "EVENT_PASS_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "EVENT_PASS_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "EVENT_PASS_NOT_SOLD",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "EVENT_PASS_STARTED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
       ]
     },
     {
@@ -2342,6 +2546,24 @@
       ]
     },
     {
+      "code": "GUEST_CODE_EXHAUSTED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
+      "code": "GUEST_CODE_NOT_ENABLED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
       "code": "HELP_NOT_FOUND",
       "statuses": [
         404
@@ -2394,6 +2616,33 @@
       ],
       "modules": [
         "retention"
+      ]
+    },
+    {
+      "code": "HOOKS_NEEDS_WEBHOOK_MODE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "connections"
+      ]
+    },
+    {
+      "code": "HOOKS_UNSUPPORTED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "connections"
+      ]
+    },
+    {
+      "code": "HOST_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "kiosk"
       ]
     },
     {
@@ -2458,6 +2707,7 @@
         400
       ],
       "modules": [
+        "billing",
         "identities",
         "passes",
         "templates",
@@ -3832,6 +4082,60 @@
       ]
     },
     {
+      "code": "KIOSK_FIELDS_UNAVAILABLE",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
+      "code": "KIOSK_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
+      "code": "KIOSK_ONLY",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
+      "code": "KIOSK_SETTINGS_INVALID",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
+      "code": "KIOSK_SETTINGS_NOT_KIOSK",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
+      "code": "KIOSK_TOO_MANY_LOOKUPS",
+      "statuses": [
+        429
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
       "code": "LAST_EMAIL",
       "statuses": [
         409
@@ -4569,6 +4873,7 @@
         "broadcasts",
         "connections",
         "identities",
+        "kiosk",
         "message-rules",
         "metrics",
         "nfc",
@@ -4691,6 +4996,15 @@
       ]
     },
     {
+      "code": "OVER_NEW_LIMIT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "PAIRING_INVALID",
       "statuses": [
         400
@@ -4804,6 +5118,7 @@
         409
       ],
       "modules": [
+        "kiosk",
         "passes",
         "prints"
       ]
@@ -5024,9 +5339,54 @@
       ]
     },
     {
+      "code": "PLAN_HOLD",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "PLAN_NOT_AVAILABLE",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "PLAN_NOT_CHANGEABLE",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "PLAN_NOT_FOUND",
       "statuses": [
         422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "PLAN_ORG_KIND_MISMATCH",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "PLAN_UNCHANGED",
+      "statuses": [
+        409
       ],
       "modules": [
         "billing"
@@ -5060,6 +5420,15 @@
       ]
     },
     {
+      "code": "PRESET_MOVE_FAILED",
+      "statuses": [
+        500
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "PRESET_MOVING",
       "statuses": [
         409
@@ -5074,7 +5443,17 @@
         404
       ],
       "modules": [
+        "billing",
         "orgs"
+      ]
+    },
+    {
+      "code": "PREVIEW_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
       ]
     },
     {
@@ -5230,6 +5609,15 @@
       ],
       "modules": [
         "prints"
+      ]
+    },
+    {
+      "code": "PURCHASE_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "billing"
       ]
     },
     {
@@ -5973,6 +6361,7 @@
         409
       ],
       "modules": [
+        "kiosk",
         "scan"
       ]
     },
@@ -5982,6 +6371,7 @@
         404
       ],
       "modules": [
+        "kiosk",
         "scan"
       ]
     },
@@ -6068,6 +6458,7 @@
         404
       ],
       "modules": [
+        "kiosk",
         "scan"
       ]
     },
@@ -6908,9 +7299,15 @@
     {
       "code": "STAFF_SIGN_IN_REQUIRED",
       "statuses": [
+        403,
+        409
+      ],
+      "primary": [
+        403,
         409
       ],
       "modules": [
+        "kiosk",
         "scan"
       ]
     },
@@ -6995,6 +7392,15 @@
       ],
       "modules": [
         "platform"
+      ]
+    },
+    {
+      "code": "STUB_TOO_MANY_LIVE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
       ]
     },
     {
@@ -7585,6 +7991,7 @@
       ],
       "modules": [
         "assistant",
+        "billing",
         "broadcasts",
         "channels",
         "connections",
@@ -7925,6 +8332,15 @@
       ],
       "modules": [
         "platform"
+      ]
+    },
+    {
+      "code": "UNDO_NOT_ALLOWED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
       ]
     },
     {

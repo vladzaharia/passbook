@@ -262,7 +262,7 @@ test('Scan as Admin is optional and reuses this browser’s device in a shared s
     const asset = page.waitForResponse((r) =>
       r.url().includes(`/scan/passes/${member.id}/assets/`),
     );
-    await page.getByRole('button', { name: /Admin Action Guest/ }).click();
+    await page.locator('[data-lookup-result]', { hasText: 'Admin Action Guest' }).click();
     const loaded = await asset;
     expect(loaded.status()).toBe(200);
     expect(new URL(loaded.url()).searchParams.get('setupId')).toBe(first);

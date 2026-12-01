@@ -4,9 +4,12 @@ import { dailyAssistantRetention } from '../modules/assistant/retention.ts';
 import { minuteAudit } from '../modules/audit/jobs.ts';
 import { sweepBreakglassEpoch } from '../modules/auth/breakglass-live.ts';
 import { dailyAuth } from '../modules/auth/jobs.ts';
+import { overageTick } from '../modules/billing/overage.ts';
+import { projectDueOrgs } from '../modules/billing/projection.ts';
 import { failStuckBroadcasts, startDueBroadcasts } from '../modules/broadcasts/start.ts';
 import { dailyChannels, sweepChannelApply } from '../modules/channels/apply-start.ts';
 import { sweepEntitlementJournal } from '../modules/channels/entitlement-sweep.ts';
+import { renewDueHooks } from '../modules/connections/hooks.ts';
 import { dailyConnections, reconcileConnections } from '../modules/connections/jobs.ts';
 import { refreshOAuthTokens } from '../modules/connections/oauth-refresh-job.ts';
 import { dailyDelivery, sweepDelivery } from '../modules/delivery/jobs.ts';
@@ -21,6 +24,7 @@ import { dailyScimTokens } from '../modules/idp/scim-tokens.ts';
 import { dailyJoin } from '../modules/join/jobs.ts';
 import { resealEnvelopes } from '../modules/keys/reseal.ts';
 import { rewrapEnvelopes } from '../modules/keys/rewrap.ts';
+import { sweepGuestCodes } from '../modules/kiosk/guest-code-jobs.ts';
 import { dailyMessageRules } from '../modules/message-rules/jobs.ts';
 import { tickMessageRules } from '../modules/message-rules/tick.ts';
 import { expireBindings } from '../modules/nfc/expiry.ts';
@@ -92,6 +96,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'device_passes.sweep', run: cronDevicePasses },
     { name: 'connections.schedule', run: reconcileConnections },
     { name: 'connections.oauth_refresh', run: refreshOAuthTokens },
+    { name: 'connections.hooks_renew', run: renewDueHooks },
     { name: 'templates.sync', run: syncBakedOnDeploy },
     { name: 'templates.fork_updates', run: (ctx) => planForkUpdates(ctx) },
     { name: 'passes.stale_reissue', run: reissueStalePasses },
@@ -101,6 +106,8 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'channels.apply_sweep', run: sweepChannelApply },
     { name: 'entitlements.override_expiry', run: expireEntitlementOverrides },
     { name: 'entitlements.journal_sweep', run: sweepEntitlementJournal },
+    { name: 'billing.project_due', run: projectDueOrgs },
+    { name: 'billing.overage', run: overageTick },
     { name: 'message_rules.tick', run: tickMessageRules },
     { name: 'scan.reconcile', run: reconcileScans },
     { name: 'scan.backfill', run: backfillScanLookups },
@@ -174,6 +181,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'usage.close_spans', run: dailyCloseSpans },
     // Near the end: it spends what the other daily hooks left of the query budget.
     { name: 'retention.guest_passes', run: dailyGuestPasses },
+    { name: 'kiosk.guest_codes', run: sweepGuestCodes },
     // Last: a backlog of test data must never starve the checks above.
     { name: 'sandbox.purge', run: dailySandbox },
   ],

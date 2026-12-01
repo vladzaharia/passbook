@@ -496,8 +496,8 @@ describe('review fixes', () => {
     const bind = () =>
       run(
         fixture.kit.env.DB,
-        'UPDATE scanners SET staff_id = ?, staff_since = ?, staff_seen_at = ? WHERE id = ?',
-        [staff.id, now, now, scanner.id],
+        'UPDATE scanners SET staff_id = ?, staff_since = ?, staff_auth_epoch = (SELECT auth_epoch FROM scan_staff WHERE id = ?), staff_seen_at = ? WHERE id = ?',
+        [staff.id, now, staff.id, now, scanner.id],
       );
     await bind();
     const k = await keyOf(['scanning:write']);

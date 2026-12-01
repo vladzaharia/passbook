@@ -221,8 +221,7 @@ export interface AccessManifest {
 }
 
 export interface ScanManifest {
-  /** 1-6. */
-  actions: ScanAction[];
+  actions: ScanAction[]; // 1-6
   /** A typed member, card or ticket number. */
   lookup?: { input: string; public?: boolean };
   window?: { from?: string; until?: string; earlyMinutes?: number; lateMinutes?: number };
@@ -234,6 +233,7 @@ export interface ScanManifest {
   /** The weakest tag that may be bound to or admit on this pass (absent: `basic`), and the uses it takes (absent: any). */
   tags?: { min?: 'basic' | 'secure'; uses?: ('member' | 'staff' | 'visitor')[] };
   checkIn?: ScanCheckIn;
+  roles?: { guestCode?: string; hostEmail?: string };
 }
 
 /** A card that fills a strip with stamps; the compositor draws one strip pair per count at save. */
