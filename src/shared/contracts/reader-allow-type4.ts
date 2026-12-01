@@ -3,7 +3,7 @@
  * only after this exact sequence on the same card session, each step answered `9000`:
  * select the NDEF application (`00 A4 04 00 07 D2760000850101`), select the capability container (`E103`),
  * read it (`00 B0`), then select the NDEF file whose id the CC names. Any other select, or any non-`9000`
- * answer to a select or an update, clears the state. The CC must grant write access (`00`); an update must fit
+ * answer to a select, a read or an update, clears the state. The CC must grant write access (`00`); an update must fit
  * the file (`offset + Lc <= max NDEF size`) and the card's `MLc`.
  *
  * The native layer keeps one `Type4Gate` per card session and calls `type4Observe` after every exchange.
@@ -40,7 +40,8 @@ export function type4Observe(g: Type4Gate, apdu: string, resp: string): Type4Gat
   const [cla, ins, p1] = a as [number, number, number];
   if (cla !== 0x00 || (ins !== 0xa4 && ins !== 0xb0 && ins !== 0xd6)) return g;
   if (ins === 0xb0) {
-    if (ok && g.selected === 'cc' && r) return { ...g, cc: parseCc(r.slice(0, -2)) ?? g.cc };
+    if (!ok) return type4GateNew();
+    if (g.selected === 'cc' && r) return { ...g, cc: parseCc(r.slice(0, -2)) ?? g.cc };
     return g;
   }
   if (!ok || ins === 0xd6) return ok ? g : type4GateNew();

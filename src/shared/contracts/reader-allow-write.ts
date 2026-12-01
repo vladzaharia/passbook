@@ -12,8 +12,9 @@
  * and CFGLCK 0, AUTHLIM 0 (a bad-password counter would lock the tag out for good), CFG0 AUTH0 at least 4.
  * `lock` is a flag on the `write` intent, never a separate intent, so `read` and `program` messages are
  * unchanged. It adds the permanent steps: static lock bytes (page 2, bytes 2 and 3), page 3 byte 3 = `0F`,
- * the chip's dynamic lock page and CFGLCK. The native layer enables `lock` only after it fetched the hold from
- * the server with its own device credential, and never because the page asked.
+ * the chip's dynamic lock page (bytes 0 to 2 any value, byte 3 RFUI `00`) and CFGLCK. The page's `lock` flag is a
+ * request. The native layer honours it only after fetching the hold from the server with the device credential
+ * and seeing `lock` allowed there.
  * Ultralight C has no password lock and its counter, AUTH0/AUTH1 and 3DES key pages (`29` to `2F`) are never
  * writable. Page 0, 1 and the UID are never writable.
  */
@@ -81,7 +82,7 @@ export function type2PageOk(
   if (page >= 4 && page <= userLast) return true;
   if (!row) return false;
   const c: Type2ChipRow['cfg'] = row.cfg;
-  if (page === row.lock) return lock;
+  if (page === row.lock) return lock && (data[3] ?? 0) === 0;
   if (page === 2) return lock && data[0] === 0 && data[1] === 0;
   if (page === 3) return lock && data.join() === '0,0,0,15';
   if (c && page === c.cfg0) return (data[3] ?? 0) >= 4;

@@ -8,8 +8,8 @@ const utf8Bytes = (value: string): number => new TextEncoder().encode(value).len
 /**
  * A UID is 4, 7, 8 or 10 bytes, as hex. 8 bytes is an ISO 15693 UID or a FeliCa IDm. An ISO 15693 UID
  * (`tech` `v`) is MSB-first, so it starts with `E0`. Android `getId` and ACR `FF CA` answer LSB-first: shells
- * and readers normalise with `canonicalTagUid` before sending, and the contract refuses the other order, so
- * one tag never gives two refs.
+ * and readers convert with `canonicalTagUid(uid, tech, order)` before sending, and the contract refuses an
+ * ID that does not start with `E0`, so one tag never gives two refs.
  */
 export const TagUidSchema = z
   .string()
@@ -69,12 +69,17 @@ export const TagReadSchema = z
   );
 export type TagRead = z.infer<typeof TagReadSchema>;
 
-/** An ISO 15693 UID in the contract's order (MSB-first, `E0...`), upper case; other techs are only upper-cased. */
-export function canonicalTagUid(tech: string, uid: string): string {
+/**
+ * An ISO 15693 UID in the contract's order (MSB-first, `E0...`), upper case; other techs are only upper-cased.
+ * The source states the byte order it has, because `E0` at both ends makes the order impossible to guess.
+ * Android `Tag.getId()` for NfcV and the ACR `FF CA` answer for 15693 are `lsb`. iOS `NFCISO15693Tag.identifier`
+ * is to be confirmed on a device by package I3 and is not trusted until then. `TagRead` over the bridge always
+ * carries `msb`: shells convert before sending.
+ */
+export function canonicalTagUid(uid: string, tech: string, order: 'msb' | 'lsb'): string {
   const u = uid.toUpperCase();
-  if (tech !== 'v' || u.length !== 16 || u.startsWith('E0')) return u;
-  const reversed = (u.match(/../g) ?? []).reverse().join('');
-  return reversed.startsWith('E0') ? reversed : u;
+  if (tech !== 'v' || order === 'msb') return u;
+  return (u.match(/../g) ?? []).reverse().join('');
 }
 
 export const TagAssuranceSchema = z.enum(['basic', 'secure']);

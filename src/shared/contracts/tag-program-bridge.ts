@@ -48,7 +48,7 @@ export const TagProgramOpSchema = z.discriminatedUnion('op', [
       intent: TagSessionIntentSchema.default('read'),
       hold: Id.optional(),
       expiresAt: TimestampSchema.optional(),
-      /** `write` only: adds the permanent lock steps (`reader-allow-write.ts`). Same gate as `tagWrite.lock: 'permanent'`. */
+      /** `write` only: adds the permanent lock steps (`reader-allow-write.ts`). The page's `lock` flag is a request. The native layer honours it only after fetching the hold from the server with the device credential and seeing `lock` allowed there. */
       lock: z.boolean().optional(),
     })
     .refine(
@@ -73,7 +73,7 @@ export const TagProgramOpSchema = z.discriminatedUnion('op', [
       .array(z.strictObject({ type: z.enum(['U', 'T']), value: z.string().min(1).max(1024) }))
       .min(1)
       .max(4),
-    /** `permanent` is enabled only after the app fetched the hold with its own device credential, never because the page asked. */
+    /** The page's `lock` flag is a request. The native layer honours it only after fetching the hold from the server with the device credential and seeing `lock` allowed there. */
     lock: z.enum(['none', 'permanent']),
   }),
   z.object({

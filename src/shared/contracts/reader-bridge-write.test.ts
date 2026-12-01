@@ -39,7 +39,10 @@ describe('shared allow-list vectors', () => {
 describe('ISO 15693 IDs are MSB-first', () => {
   const base = { tech: 'v', type: 'type5', source: 'native' } as const;
   it('normalises both reader orders to one ID, and refuses the raw LSB-first one', () => {
-    expect(canonicalTagUid('v', 'D4C3B2A1000104E0')).toBe('E0040100A1B2C3D4');
+    expect(canonicalTagUid('D4C3B2A1000104E0', 'v', 'lsb')).toBe('E0040100A1B2C3D4');
+    expect(canonicalTagUid('E0040100A1B2C3D4', 'v', 'msb')).toBe('E0040100A1B2C3D4');
+    expect(canonicalTagUid('E00102030405E0E0', 'v', 'msb')).toBe('E00102030405E0E0');
+    expect(canonicalTagUid('E00102030405E0E0', 'v', 'lsb')).toBe('E0E00504030201E0');
     expect(TagReadSchema.safeParse({ ...base, uid: 'E0040100A1B2C3D4' }).success).toBe(true);
     expect(TagReadSchema.safeParse({ ...base, uid: 'D4C3B2A1000104E0' }).success).toBe(false);
   });

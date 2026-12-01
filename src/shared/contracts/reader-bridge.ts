@@ -122,7 +122,7 @@ export const ReaderOpSchema = z.discriminatedUnion('op', [
       /** The server's tag write id (`POST /scan/tags/writes`). The app cannot verify it: not a control. */
       hold: Id,
       expiresAt: TimestampSchema,
-      /** Adds the permanent steps (`reader-allow-write.ts`). The app sets it only after fetching the hold with its own device credential. */
+      /** Adds the permanent steps (`reader-allow-write.ts`). The page's `lock` flag is a request. The native layer honours it only after fetching the hold from the server with the device credential and seeing `lock` allowed there. */
       lock: z.boolean().optional(),
     }),
     z.object({

@@ -5,6 +5,7 @@ import { isApduAllowed, isType2FrameAllowed, type ReaderIntent } from './reader-
 
 /** `test/vectors/reader-allow-list.json`: the answers Swift, Java and this matcher must all give. */
 export interface ReaderVectors {
+  note?: string;
   apdu: {
     intent: ReaderIntent;
     apdu: string;
@@ -16,7 +17,7 @@ export interface ReaderVectors {
   }[];
   frames: { frame: string; chip: Type2Chip; allowed: boolean; lock?: boolean }[];
   chips: [string, Type2Chip][];
-  uids: [string, string, string][];
+  uids: [string, 'msb' | 'lsb', string, string][];
   type4: { name: string; steps: { apdu: string; resp: string; allowed: boolean }[] }[];
 }
 
@@ -38,8 +39,8 @@ export function readerVectorMismatches(v: ReaderVectors): string[] {
   }
   for (const [version, chip] of v.chips)
     if (type2ChipFromVersion(version) !== chip) bad.push(`chip ${version}`);
-  for (const [tech, uid, want] of v.uids)
-    if (canonicalTagUid(tech, uid) !== want) bad.push(`uid ${tech} ${uid}`);
+  for (const [tech, order, uid, want] of v.uids)
+    if (canonicalTagUid(uid, tech, order) !== want) bad.push(`uid ${tech} ${order} ${uid}`);
   for (const seq of v.type4) {
     let gate: Type4Gate = type4GateNew();
     seq.steps.forEach((s, i) => {
