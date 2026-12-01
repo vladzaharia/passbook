@@ -34,7 +34,7 @@ export const OPERATOR_COPY = {
     results: 'Search results',
   },
   nav: { back: 'Back' },
-  inside: { empty: 'No one is in.' },
+  inside: { empty: 'No one is in.', in: 'In {time}' },
   field: {
     code: 'Code',
     label: 'Name, email or code',
@@ -77,6 +77,10 @@ export const OPERATOR_COPY = {
     askManager: 'Ask a manager',
   },
   search: {
+    label: 'Search results',
+    people: 'People',
+    in: 'In',
+    out: 'Out',
     results: { one: '{n} result', other: '{n} results' },
     capped: 'Showing {n}. Type more to narrow.',
     showing: 'Showing {n}',

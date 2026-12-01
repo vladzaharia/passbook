@@ -3,7 +3,7 @@ import type { z } from 'zod';
 import type { ScanLookupResultSchema } from '../../../../shared/contracts/scan-session.ts';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
 import { sessionTime } from '../../ui/session-time.ts';
-import { detectPlatform } from '../keys.ts';
+import { spokenKeys } from '../keys.ts';
 import { useCurrentInputMode } from '../workspace/input-mode.ts';
 import { ListEmpty } from './list-empty.tsx';
 import { Matched } from './match-highlight.tsx';
@@ -29,8 +29,8 @@ export function statePill(row: Row, timeZone?: string): { text: string; tone: st
   if (!row.doorState) return null;
   const at = row.lastScanAt ? ` ${sessionTime(row.lastScanAt, timeZone)}` : '';
   return row.doorState === 'in'
-    ? { text: `In${at}`, tone: 'success' }
-    : { text: `Out${at}`, tone: 'neutral' };
+    ? { text: `${S.in}${at}`, tone: 'success' }
+    : { text: `${S.out}${at}`, tone: 'neutral' };
 }
 
 export const CHECK_HINT_ID = 'op-check-hint';
@@ -39,7 +39,7 @@ export const CHECK_HINT_ID = 'op-check-hint';
 const checkHint = () =>
   OPERATOR_COPY.keysFor
     .replace('{label}', OPERATOR_COPY.record.checkIn)
-    .replace('{keys}', detectPlatform() === 'mac' ? 'Command Enter' : 'Control Enter');
+    .replace('{keys}', spokenKeys('⌘↵'));
 
 export const resultsLine = (n: number) =>
   (n === 1 ? S.results.one : S.results.other).replace('{n}', String(n));
@@ -76,7 +76,7 @@ export function SearchResults({
   const items = result?.items ?? [];
   const touch = useCurrentInputMode() === 'touch';
   return (
-    <section className="op-list" aria-label="Search results" aria-busy={busy}>
+    <section className="op-list" aria-label={S.label} aria-busy={busy}>
       <p className="sr-only" role="status">
         {result && !busy ? `${resultsLine(items.length)}.` : ''}
       </p>
@@ -103,7 +103,7 @@ export function SearchResults({
         ) : null}
         {touch ? (
           // biome-ignore lint/a11y/noRedundantRoles: list-style none drops the list in Safari
-          <ul id={RESULT_LIST_ID} role="list" aria-label="People" className="op-rows">
+          <ul id={RESULT_LIST_ID} role="list" aria-label={S.people} className="op-rows">
             {items.map((row) => {
               const pill = statePill(row, timeZone);
               const name = row.title;
@@ -145,7 +145,7 @@ export function SearchResults({
             })}
           </ul>
         ) : (
-          <div id={RESULT_LIST_ID} role="listbox" aria-label="People" className="op-rows">
+          <div id={RESULT_LIST_ID} role="listbox" aria-label={S.people} className="op-rows">
             {items.map((row, index) => {
               const pill = statePill(row, timeZone);
               const name = row.title;

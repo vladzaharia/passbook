@@ -71,7 +71,7 @@ const headingEl = (): HTMLElement | null => {
 
 /** The roll-call strip's Next button: S and X leave focus here, so S then Enter walks the list. */
 export const rollNext = (): HTMLElement | null =>
-  document.querySelector<HTMLElement>('.op-rc-strip .op-rc-keys > button:last-of-type');
+  document.querySelector<HTMLElement>('[data-rc-next]');
 
 function tryFocus(el: HTMLElement | null): boolean {
   if (!el?.isConnected) return false;
@@ -137,11 +137,16 @@ export const rowKeyOfFocus = (): string | null =>
   document.activeElement?.closest('[data-row-key]')?.getAttribute('data-row-key') ?? null;
 
 /** The keycap for a command flashes for 160 ms when its key fires. */
+const flashTimers = new WeakMap<HTMLElement, number>();
 export function flashKey(id: string) {
   const el = document.querySelector<HTMLElement>(`[data-command="${id}"]`);
   if (!el) return;
+  window.clearTimeout(flashTimers.get(el));
   el.setAttribute('data-fired', '');
-  window.setTimeout(() => el.removeAttribute('data-fired'), 160);
+  flashTimers.set(
+    el,
+    window.setTimeout(() => el.removeAttribute('data-fired'), 160),
+  );
 }
 
 /** A fresh console in keys mode rests on the idle heading, else the field: never on <body>. */

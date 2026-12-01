@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { ScanCounts } from '../../../../shared/contracts/scan.ts';
 import type { ScanSession } from '../../../../shared/contracts/scan-session.ts';
+import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
 import type { MachineEvent } from '../../machine/access-events.ts';
 import type { ScanOutcome } from '../../machine/types.ts';
 import { deskOf } from '../../result/desk.ts';
@@ -68,7 +69,7 @@ export function RecordSlot({
       />
     ) : (
       <p className="op-checking" role="status">
-        Checking
+        {OPERATOR_COPY.record.checking}
       </p>
     );
   }

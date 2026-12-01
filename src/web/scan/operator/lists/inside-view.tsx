@@ -96,7 +96,7 @@ function Row({
         </span>
         {keys ? (
           <time className="op-row-time" dateTime={new Date(row.since).toISOString()}>
-            In {sessionTime(row.since, timeZone)}
+            {fill(OPERATOR_COPY.inside.in, { time: sessionTime(row.since, timeZone) })}
           </time>
         ) : null}
       </button>

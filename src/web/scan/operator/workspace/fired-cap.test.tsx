@@ -20,4 +20,17 @@ describe('flashKey', () => {
     vi.advanceTimersByTime(200);
     expect(button.hasAttribute('data-fired')).toBe(false);
   });
+
+  it('a second flash restarts the 160 ms window instead of being cut short by the first timer', () => {
+    vi.useFakeTimers();
+    const { container } = render(<button type="button" data-command="out" />);
+    const button = container.querySelector('[data-command="out"]') as HTMLElement;
+    flashKey('out');
+    vi.advanceTimersByTime(100);
+    flashKey('out');
+    vi.advanceTimersByTime(100);
+    expect(button.hasAttribute('data-fired')).toBe(true);
+    vi.advanceTimersByTime(60);
+    expect(button.hasAttribute('data-fired')).toBe(false);
+  });
 });

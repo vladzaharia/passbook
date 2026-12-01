@@ -1,6 +1,7 @@
 import { render } from '@testing-library/react';
 import { useMemo } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { WEDGE_SLOW, WEDGE_STANDARD } from '../input/wedge-detector.ts';
 import { WEDGE_SCAN_EVENT } from '../input/wedge-source.ts';
 import { fakeClock } from '../machine/store.test-support.ts';
 import { useOperatorKeys } from './use-operator-keys.ts';
@@ -158,13 +159,24 @@ describe('what never flips it', () => {
     },
   );
 
-  it('a person typing flips by the second key (#588)', () => {
+  it('a person typing two letters flips once the run goes quiet, not on the keys themselves (#588)', () => {
     const h = setup();
     h.clock.advance(500);
     h.key({ key: 'o' });
     h.clock.advance(100);
     h.key({ key: 'p' });
-    h.clock.advance(400);
+    expect(h.hardware).not.toHaveBeenCalled();
+    h.clock.advance(WEDGE_SLOW.idleAcceptMs + WEDGE_STANDARD.maxGapMs + 1);
+    expect(h.hardware).toHaveBeenCalledTimes(1);
+  });
+
+  it('a person typing flips on the first key after a pause longer than the slow gap', () => {
+    const h = setup();
+    h.clock.advance(500);
+    h.key({ key: 'o' });
+    h.clock.advance(200);
+    h.key({ key: 'p' });
+    h.clock.advance(WEDGE_SLOW.maxGapMs + 1);
     h.key({ key: 'm' });
     expect(h.hardware).toHaveBeenCalled();
   });

@@ -3,7 +3,6 @@ import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { useNow } from '../../ui/rel-time.tsx';
 import type { ScanApi } from '../api/scan-api.ts';
 import { useLookup } from '../lookup/use-lookup.ts';
-import type { ScanOutcome } from '../machine/types.ts';
 import { useScanMachine } from '../machine/use-scan-machine.ts';
 import type { ScanRuntime } from '../platform/runtime.ts';
 import type { Command, OperatorView } from './keys.ts';
@@ -13,47 +12,27 @@ import { actOnRowCommand, focusedRowList } from './lists/row-keys.ts';
 import { useSessionActivity } from './lists/use-session-activity.ts';
 import {
   canCheckInRow,
-  checkInActionOf,
   INITIAL,
   type RecordRef,
   reduceOperator,
   searching,
 } from './operator-model.ts';
+import { codeLike, type From, type OpenOptions, scanLive } from './operator-open.ts';
+import { useCheckInRun } from './use-check-in-run.ts';
 import { type KeyFacts, useOperatorKeys } from './use-operator-keys.ts';
 import { useScanFeed } from './use-scan-feed.ts';
+import { useUndoFocus } from './use-undo-focus.ts';
 import {
   flashKey,
   focusAfterClose,
   focusHeading,
-  focusLost,
-  focusPanel,
   focusSearch,
   restOnLoad,
-  rollNext,
   rowKeyOfFocus,
   searchField,
-  settleFocus,
   settleFocusSoon,
 } from './workspace/focus.ts';
 import type { InputModeControl } from './workspace/input-mode.ts';
-
-/** True while the machine is working a scan or showing its answer. */
-export const scanLive = (loop: { s: string }) =>
-  loop.s === 'checking' ||
-  loop.s === 'member' ||
-  loop.s === 'reviewing' ||
-  loop.s === 'applying' ||
-  loop.s === 'verdict';
-
-type From = Extract<RecordRef, { kind: 'pass' }>['from'];
-
-/** `primary-if-check-in`: run the pass's open check in at once; otherwise the record just opens. */
-export interface OpenOptions {
-  run?: 'primary-if-check-in';
-}
-
-/** A code a scan could have read: no spaces, a digit in it, four or more characters. */
-const codeLike = (q: string) => /^[^\s@]{4,}$/.test(q) && /\d/.test(q);
 
 /**
  * Everything the workspace decides: which list, what is typed, what is open, and what each key
@@ -98,13 +77,15 @@ export function useOperator({
     runtime.emit({ method: 'manual', code });
   });
   const { change, submit } = lookup;
+  const checkInRun = useCheckInRun(runtime, touchRef);
   const setQuery = useCallback(
     (q: string) => {
       change(q);
+      checkInRun.reset();
       setMissed(false);
       send({ t: 'query', q });
     },
-    [change],
+    [change, checkInRun.reset],
   );
   const pad = touch && (padChoice ?? (!state.online || !allowPeople));
   const found = lookup.result;
@@ -150,27 +131,25 @@ export function useOperator({
 
   useEffect(() => restOnLoad(touchRef.current), []);
 
-  const latest = useRef({ ui, results, undoId });
-  latest.current = { ui, results, undoId };
+  // A check in or an undo is under way: a second chord waits for it.
+  const busy = state.loop.s === 'checking' || state.loop.s === 'applying';
+  const latest = useRef({ ui, results, undoId, busy });
+  latest.current = { ui, results, undoId, busy };
 
-  const runOnRead = useRef<string | null>(null);
-  const open = useCallback((passId: string, from: From, opts?: OpenOptions) => {
-    // Touch has no field to go back to: the row that opened it, or the panel.
-    opener.current = from === 'search' && !touchRef.current ? 'search' : rowKeyOfFocus();
-    send({ t: 'open', ref: { kind: 'pass', passId, from } });
-    requestAnimationFrame(focusHeading);
-    runOnRead.current = opts?.run === 'primary-if-check-in' ? passId : null;
-  }, []);
-  // The record's own read decides whether the one tap acts: one /resolve, not two.
-  const resolved = useCallback(
-    (passId: string, outcome: ScanOutcome) => {
-      if (runOnRead.current !== passId) return;
-      runOnRead.current = null;
-      const actionId = checkInActionOf(outcome);
-      if (actionId && outcome.card) runtime.checkIn(outcome.card, actionId);
-      settleFocusSoon(() => null);
+  const { begin, cancel, pending, resolved } = checkInRun;
+  const open = useCallback(
+    (passId: string, from: From, opts?: OpenOptions) => {
+      const one = opts?.run === 'primary-if-check-in';
+      // The run is the same pass twice (a double click, a repeated chord): the first one stands.
+      if (one && !begin(passId, latest.current.busy)) return;
+      if (!one) cancel();
+      // Touch has no field to go back to: the row that opened it, or the panel.
+      opener.current = from === 'search' && !touchRef.current ? 'search' : rowKeyOfFocus();
+      send({ t: 'open', ref: { kind: 'pass', passId, from } });
+      // A one-tap run from the field keeps the operator there; its read settles focus.
+      if (!(one && !touchRef.current)) requestAnimationFrame(focusHeading);
     },
-    [runtime],
+    [begin, cancel],
   );
   useEffect(() => {
     if (!picked) return;
@@ -179,21 +158,14 @@ export function useOperator({
     if (passId) open(passId, 'search');
     else setMissed(true);
   }, [picked, back, open]);
+  const keepFocusAfterUndo = useUndoFocus(touchRef);
   const undo = useCallback(
     (scanId: string) => {
       machine({ type: 'undo', scanId });
-      // The Undo button leaves with the refresh, a few frames on: keep the operator where they were.
-      const hold = (left: number) =>
-        requestAnimationFrame(() => {
-          if (focusLost() && !focusHeading()) {
-            if (touchRef.current) focusPanel();
-            else settleFocus();
-          }
-          if (left > 1) hold(left - 1);
-        });
-      hold(40);
+      checkInRun.reset();
+      keepFocusAfterUndo();
     },
-    [machine],
+    [machine, checkInRun.reset, keepFocusAfterUndo],
   );
   const close = useCallback(() => {
     const from = opener.current;
@@ -208,7 +180,7 @@ export function useOperator({
       change('');
       send({ t: 'view', view });
       if (onRow && !touchRef.current)
-        settleFocusSoon(() => document.querySelector<HTMLElement>('.op-panel .op-row'));
+        settleFocusSoon(() => document.querySelector<HTMLElement>('.op-panel [data-roving]'));
     },
     [change],
   );
@@ -271,13 +243,13 @@ export function useOperator({
           break;
         default:
           if (actOnRowCommand(command.c)) break;
-          if (rollKeys.current?.run(command)) {
-            if (command.c === 'safe' || command.c === 'gone') settleFocusSoon(rollNext);
-          } else if (recordKeys.current?.(command) && !touchRef.current)
-            settleFocusSoon(() => null);
+          // The one tap is still working: a second primary would check the person in again.
+          if (command.c === 'primary' && (pending() || latest.current.busy)) break;
+          if (rollKeys.current?.run(command)) break;
+          if (recordKeys.current?.(command) && !touchRef.current) settleFocusSoon(() => null);
       }
     },
-    [close, open, undo, changeView, submit, setQuery],
+    [close, open, undo, changeView, submit, setQuery, pending],
   );
   const facts = (): KeyFacts => ({
     views,
