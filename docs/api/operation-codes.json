@@ -4693,6 +4693,7 @@
   ],
   "pass-imports post /{id}/email-rest": [
     "ACTOR_CHANGED",
+    "APP_SESSION_SCOPE",
     "AUTHORITY_DENIED",
     "CONSOLE_ACCESS_REQUIRED",
     "DELIVERY_STALE",
@@ -5405,6 +5406,7 @@
   ],
   "passes post /bulk": [
     "ACTOR_CHANGED",
+    "APP_SESSION_SCOPE",
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
@@ -5937,6 +5939,7 @@
   ],
   "passes post /{id}/resend-email": [
     "ACTOR_CHANGED",
+    "APP_SESSION_SCOPE",
     "AUTHORITY_DENIED",
     "CONSOLE_ACCESS_REQUIRED",
     "DELIVERY_STALE",
@@ -9701,6 +9704,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "scanners post /{id}/pair-here": [
+    "APP_SESSION_SCOPE",
     "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
@@ -9919,6 +9923,7 @@
   ],
   "session get /": [],
   "settings get /": [
+    "APP_SESSION_SCOPE",
     "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
