@@ -8,7 +8,7 @@ const BOX = { w: 176, h: 32 };
 /** The org's brand as an email draws it: the web logo by absolute URL at its band size, and the mark. */
 export function emailBrandOf(env: { PUBLIC_BASE_URL: string }, brand: OrgBrand): EmailBrand {
   const logo = brand.logo;
-  if (!logo) return { logo: null, mark: brand.mark };
+  if (!logo) return { logo: null, mark: brand.mark, base: baseUrl(env) };
   const scale = Math.min(1, BOX.h / logo.h, BOX.w / logo.w);
   return {
     logo: {
@@ -17,5 +17,6 @@ export function emailBrandOf(env: { PUBLIC_BASE_URL: string }, brand: OrgBrand):
       height: Math.max(1, Math.round(logo.h * scale)),
     },
     mark: brand.mark,
+    base: baseUrl(env),
   };
 }

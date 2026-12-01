@@ -5,6 +5,8 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import sharp from 'sharp';
 import { PLAN_ICONS, ROW_ICONS } from '../src/generated/plan-icons.ts';
+import { EMAIL_TOKENS } from '../src/generated/resolved-tokens.ts';
+import { EMAIL_MARK, EMAIL_SCHEMES, markPath } from '../src/shared/email-art.ts';
 
 const SHOWN = 32;
 const root = resolve(import.meta.dirname, '..');
@@ -26,4 +28,21 @@ for (const [kind, icons] of [
   const dir = resolve(root, 'public/email', kind);
   mkdirSync(dir, { recursive: true });
   for (const [id, icon] of Object.entries(icons)) await write(dir, id, icon.svg);
+}
+
+// The PassBook mark (src/web/ui/layout/brand-mark.tsx) in a scheme's muted ink and foil, for the mark-only footer.
+const markSvg = (t: Record<'muted' | 'foil1' | 'foil2' | 'foil3', string>) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="${t.muted}" stroke-width="2" stroke-linecap="round"><svg y="-3" width="20" height="10" viewBox="0 -3 20 10" overflow="hidden"><g transform="rotate(-18 6 10)"><rect x="3" y="1" width="6" height="9" rx="1.25" fill="${t.foil1}" stroke="none"/></g><g transform="rotate(18 14 10)"><rect x="11" y="1" width="6" height="9" rx="1.25" fill="${t.foil3}" stroke="none"/></g><rect x="7" width="6" height="9" rx="1.25" fill="${t.foil2}" stroke="none"/></svg><rect x="1" y="7" width="18" height="12" rx="3.5"/><circle cx="7" cy="12.5" r="1.5" fill="${t.muted}" stroke="none"/><circle cx="13" cy="12.5" r="1.5" fill="${t.muted}" stroke="none"/><path d="M8 15.25q2 1.5 4 0" stroke-width="1.5"/></svg>`;
+
+mkdirSync(resolve(root, 'public/email/mark'), { recursive: true });
+for (const scheme of EMAIL_SCHEMES) {
+  for (const density of [2, 3] as const) {
+    const png = await sharp(Buffer.from(markSvg(EMAIL_TOKENS[scheme])), {
+      density: 72 * density * 4,
+    })
+      .resize(EMAIL_MARK.size * density, EMAIL_MARK.size * density)
+      .png({ compressionLevel: 9 })
+      .toBuffer();
+    writeFileSync(resolve(root, `public${markPath(scheme, density)}`), png);
+  }
 }

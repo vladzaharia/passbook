@@ -55,7 +55,7 @@ describe('public/email buddy PNGs', () => {
 
   it('ships exactly these files, none named with @', () => {
     expect(new Set(readdirSync(resolve(root, 'public/email')))).toEqual(
-      new Set([...expected, 'plans', 'rows']),
+      new Set([...expected, 'plans', 'rows', 'mark']),
     );
   });
 });
