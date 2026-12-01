@@ -36,6 +36,19 @@ export function AgreementSettings({
   );
   const dirty = trimmed !== agreement.title || minors !== agreement.minors;
 
+  // Kiosks only ask for a published version: before one exists there is nothing live to change.
+  const live = agreement.current !== null;
+  async function apply() {
+    await patch.mutateAsync({ id: agreement.id, body: { title: trimmed, minors } });
+    toast.success('Settings saved');
+    onClose();
+  }
+  async function save() {
+    if (!dirty) return onClose();
+    if (live) setConfirming(true);
+    else await apply();
+  }
+
   return (
     <>
       <FormDialog
@@ -45,7 +58,7 @@ export function AgreementSettings({
         title={AGREEMENT_COPY.settings}
         dirty={dirty}
         check={check}
-        onSubmit={() => (dirty ? setConfirming(true) : onClose())}
+        onSubmit={save}
         submitLabel="Save"
       >
         <FormField label="Title" required error={check.errors.title}>
@@ -74,11 +87,7 @@ export function AgreementSettings({
           open
           onOpenChange={(open) => !open && setConfirming(false)}
           {...agreementSettingsConfirm(agreement.title)}
-          onConfirm={async () => {
-            await patch.mutateAsync({ id: agreement.id, body: { title: trimmed, minors } });
-            toast.success('Settings saved');
-            onClose();
-          }}
+          onConfirm={apply}
         />
       ) : null}
     </>

@@ -32,6 +32,7 @@ export function AgreementFields({
   errors,
   disabled,
   withMinors = true,
+  withTitle = true,
   withReaccept,
 }: {
   draft: AgreementDraft;
@@ -39,23 +40,26 @@ export function AgreementFields({
   errors: { title?: string | undefined; body?: string | undefined };
   disabled?: boolean;
   withMinors?: boolean;
+  withTitle?: boolean;
   withReaccept?: boolean;
 }) {
   const set = (patch: Partial<AgreementDraft>) => onChange({ ...draft, ...patch });
   return (
     <>
-      <FormField label="Title" required error={errors.title}>
-        {(props) => (
-          <Input
-            {...props}
-            data-autofocus
-            value={draft.title}
-            maxLength={80}
-            disabled={disabled}
-            onChange={(event) => set({ title: event.target.value })}
-          />
-        )}
-      </FormField>
+      {withTitle ? (
+        <FormField label="Title" required error={errors.title}>
+          {(props) => (
+            <Input
+              {...props}
+              data-autofocus
+              value={draft.title}
+              maxLength={80}
+              disabled={disabled}
+              onChange={(event) => set({ title: event.target.value })}
+            />
+          )}
+        </FormField>
+      ) : null}
       {withMinors ? (
         <div className="grid gap-2">
           <span className="text-sm font-medium text-fg-strong">Minors</span>
@@ -105,10 +109,6 @@ export function AgreementFields({
 export function AgreementReadOnly({ draft }: { draft: AgreementDraft }) {
   return (
     <dl className="grid gap-4">
-      <div className="grid gap-1">
-        <dt className="text-sm font-medium text-fg-strong">Title</dt>
-        <dd className="text-sm text-fg">{draft.title}</dd>
-      </div>
       <div className="grid gap-1">
         <dt className="text-sm font-medium text-fg-strong">{AGREEMENT_COPY.readOnlyText}</dt>
         <dd className="whitespace-pre-wrap text-sm text-fg">{draft.body}</dd>

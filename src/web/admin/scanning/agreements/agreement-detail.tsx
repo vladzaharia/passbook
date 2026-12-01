@@ -50,7 +50,11 @@ export function AgreementDetail({
   onPick: (version: number) => void;
 }) {
   const id = agreement.id;
-  const initial = draftOf(agreement.title, agreement.minors, version);
+  // Guests see the agreement's title; a version carries it as the title it was signed under.
+  const initial = {
+    ...draftOf(agreement.title, agreement.minors, version),
+    title: agreement.title,
+  };
   const [draft, setDraft] = useState(initial);
   const [failure, setFailure] = useState('');
   const [publishing, setPublishing] = useState(false);
@@ -186,6 +190,7 @@ export function AgreementDetail({
         <Card>
           <CardHeader
             title={published || !canManage ? `Version ${version?.version ?? ''}` : 'Edit'}
+            actions={version && !published ? <StatusPill status="draft" /> : undefined}
           />
           <CardBody className="grid gap-4">
             {failure ? <Callout tone="danger">{failure}</Callout> : null}
@@ -204,6 +209,7 @@ export function AgreementDetail({
                   errors={check.errors}
                   disabled={readOnly}
                   withMinors={false}
+                  withTitle={false}
                   withReaccept={(version?.version ?? 1) > 1}
                 />
               </>

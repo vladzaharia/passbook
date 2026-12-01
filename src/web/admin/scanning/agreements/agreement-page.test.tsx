@@ -26,7 +26,6 @@ describe('Agreement page', () => {
     await open(api.handlers);
     expect(await screen.findByRole('heading', { name: 'Guest waiver', level: 1 })).toBeVisible();
     expect(screen.getByLabelText(/Text/)).toBeDisabled();
-    expect(screen.getByLabelText(/Title/)).toBeDisabled();
     expect(screen.getByText(/Published versions cannot be changed/)).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Save draft' })).toBeNull();
     const list = screen.getByRole('list', { name: 'Versions' });
@@ -270,5 +269,58 @@ describe('Agreement page', () => {
     await screen.findByRole('heading', { name: 'Guest waiver', level: 1 });
     expect(error.mock.calls.flat().join(' ')).not.toMatch(/same key/);
     error.mockRestore();
+  });
+
+  it('has one title: the editor has none and saves under the agreement title', async () => {
+    const api = agreementsApi({
+      agreements: [waiver({ title: 'Renamed waiver', current: version(3) })],
+      versions: [version(4, { publishedAt: null }), version(3)],
+    });
+    await open(api.handlers);
+    const user = userEvent.setup();
+    await user.type(await screen.findByLabelText(/Text/), '!');
+    expect(screen.queryByLabelText(/Title/)).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Save draft' }));
+    await waitFor(() =>
+      expect(api.calls).toContainEqual({
+        path: '/api/v1/scan-agreements/a1/versions/4',
+        method: 'PATCH',
+        body: expect.objectContaining({ title: 'Renamed waiver' }),
+      }),
+    );
+  });
+
+  it('saves Settings with no confirm while no version is published', async () => {
+    const api = agreementsApi({
+      agreements: [waiver({ current: null })],
+      versions: [version(1, { publishedAt: null })],
+    });
+    await open(api.handlers);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Settings' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Settings' });
+    await user.click(within(dialog).getByRole('radio', { name: 'Guardian signs' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(api.calls).toEqual([
+        {
+          path: '/api/v1/scan-agreements/a1',
+          method: 'PATCH',
+          body: { title: 'Guest waiver', minors: 'guardian' },
+        },
+      ]),
+    );
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+  });
+
+  it('marks an unpublished version as Draft for a member too', async () => {
+    await renderApp('/admin/o/o1/scanning/agreements/a1', {
+      session: 'admin',
+      memberships: [membershipFixture('o1', { capabilities: ['org:read', 'scanning:read'] })],
+      selectedOrg: 'o1',
+      handlers: agreementsApi(draftState()).handlers,
+    });
+    const heading = await screen.findByRole('heading', { name: 'Version 4' });
+    expect(within(heading.parentElement as HTMLElement).getByText('Draft')).toBeVisible();
   });
 });
