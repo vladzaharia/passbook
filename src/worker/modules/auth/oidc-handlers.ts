@@ -20,6 +20,7 @@ import {
 import { landingFor } from './landing.ts';
 import { MAGIC_TTL_MS } from './magic-service.ts';
 import { finishNativeCallback } from './native-callback.ts';
+import { nativeErrorResponse } from './native-guard.ts';
 import { type NativeRefusal, nativeRefusalPage } from './native-pages.ts';
 import { safeNext } from './next.ts';
 import { OIDC_SCOPE, oidcRedirectUri, usesCimd } from './oidc-cimd.ts';
@@ -27,6 +28,7 @@ import {
   authorizationUrl,
   discover,
   issuerRelyingParty,
+  NATIVE_STATE_PREFIX,
   newFlowSecrets,
   OidcGrantRefusedError,
   OidcNetworkError,
@@ -98,7 +100,7 @@ export async function beginFlow(
   },
 ) {
   const ctx = serviceContext(c);
-  const secrets = await newFlowSecrets();
+  const secrets = await newFlowSecrets(Boolean(input.nativeId));
   const binding = ctx.ids.token(32);
   await saveOidcFlow(ctx, {
     stateHash: await sha256Hex(secrets.state),
@@ -150,24 +152,38 @@ export async function startOidc(c: Context<AppBindings>) {
 }
 
 export async function callbackOidc(c: Context<AppBindings>) {
+  try {
+    return await runCallback(c);
+  } catch (error) {
+    // A native flow's failure never reaches the generic error page, which links to web sign-in.
+    if (c.req.query('state')?.startsWith(NATIVE_STATE_PREFIX)) return nativeErrorResponse(c, error);
+    throw error;
+  }
+}
+
+async function runCallback(c: Context<AppBindings>) {
   await enforceRateLimit(c.env, 'RL_LOGIN', `oidc:${clientRatePrefix(c)}`);
   const ctx = serviceContext(c);
   const { code, state, iss, error } = c.req.query();
   const binding = readCookie(c, OIDC_COOKIE);
   clearCookie(c, OIDC_COOKIE);
-  if (!state || !binding) return errorPage(c, 'cancelled', 400, null);
-  const rp = oidcConfig(c.env);
-  if (!rp) throw new UnavailableError('Sign-in is not configured.', 'OIDC_UNCONFIGURED');
-
-  const flow = await takeOidcFlow(ctx, await sha256Hex(state), await sha256Hex(binding));
-  if (!flow) return errorPage(c, 'expired', 400, null);
-  const next = flow.redirect_path;
-  // A native flow never offers a web sign-in: the page only sends the person back to the app.
+  // A native sign-in never offers web sign-in, even when its flow is gone: the state alone says which it was.
+  const nativeState = state?.startsWith(NATIVE_STATE_PREFIX) === true;
   const nativeFail = (refusal: NativeRefusal = 'NATIVE_CODE_INVALID') => {
     c.header('Cache-Control', 'no-store');
     const page = nativeRefusalPage(c.var.nonce, refusal, requestTheme(c));
     return c.html(page.html, page.status);
   };
+  if (!state || !binding) return nativeState ? nativeFail() : errorPage(c, 'cancelled', 400, null);
+  const rp = oidcConfig(c.env);
+  if (!rp) throw new UnavailableError('Sign-in is not configured.', 'OIDC_UNCONFIGURED');
+
+  const flow = await takeOidcFlow(ctx, await sha256Hex(state), await sha256Hex(binding));
+  if (!flow) return nativeState ? nativeFail() : errorPage(c, 'expired', 400, null);
+  // The prefix and the stored kind must agree; the stored kind wins the page, the flow is spent either way.
+  if (nativeState !== Boolean(flow.native_id))
+    return flow.native_id ? nativeFail() : errorPage(c, 'expired', 400, null);
+  const next = flow.redirect_path;
   if (error || !code) return flow.native_id ? nativeFail() : errorPage(c, 'cancelled', 400, next);
 
   let claims: Record<string, unknown>;

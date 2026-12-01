@@ -5,7 +5,13 @@ import { checkAuthorizationIss, type DiscoveredIssuer, discover } from './oidc-d
 import { gatedJson, type OidcFetch, OidcVerifyError, type RelyingParty } from './oidc-http.ts';
 import { verifyIdToken } from './oidc-jwks.ts';
 
-export async function newFlowSecrets(): Promise<{
+/**
+ * A native flow's `state` starts with this; base64url never contains a dot, so a web state cannot.
+ * It only picks the error page when the flow cannot be loaded; the stored flow's kind decides the rest.
+ */
+export const NATIVE_STATE_PREFIX = 'n.';
+
+export async function newFlowSecrets(native = false): Promise<{
   state: string;
   nonce: string;
   verifier: string;
@@ -13,7 +19,7 @@ export async function newFlowSecrets(): Promise<{
 }> {
   const verifier = toBase64Url(randomBytes(32));
   return {
-    state: toBase64Url(randomBytes(24)),
+    state: (native ? NATIVE_STATE_PREFIX : '') + toBase64Url(randomBytes(24)),
     nonce: toBase64Url(randomBytes(24)),
     verifier,
     challenge: await sha256Base64Url(verifier),

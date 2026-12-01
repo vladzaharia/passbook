@@ -17554,6 +17554,14 @@
     "note": "A 15-minute Test-only token for one org, bound to your session: your sandbox key, or you on x-workbench: test operations. Live: 403 WORKBENCH_TEST_ONLY."
   },
   {
+    "key": "POST /auth/native/exchange new operation",
+    "class": "additive",
+    "operationId": "auth.postAuthNativeExchange",
+    "op": "POST /auth/native/exchange",
+    "change": "new operation",
+    "note": "Trades the app sign-in handoff for a session. Browser only."
+  },
+  {
     "key": "Print designs: US paper sizes",
     "class": "notable",
     "operationId": "",

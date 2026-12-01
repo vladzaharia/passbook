@@ -260,7 +260,10 @@ describe('native exchange: the account at exchange time', () => {
     ]);
     const { res } = await exchangeRun(h, r);
     expect(res.status).toBe(403);
-    expect(await res.text()).toContain('Account disabled');
+    const body = await res.text();
+    expect(body).not.toContain('Account disabled');
+    expect(body).not.toContain('/login');
+    expect(body).not.toContain('/auth/oidc/start');
     expect(setCookie(res, SID)).toBeUndefined();
     const live = await first<{ n: number }>(
       h.env.DB,
@@ -275,6 +278,9 @@ describe('native exchange: the account at exchange time', () => {
     const r = await ready(person(['strangers']));
     const { res } = await exchangeRun(h, r);
     expect(res.status).toBe(403);
+    const body = await res.text();
+    expect(body).not.toContain('/login');
+    expect(body).not.toContain('/auth/oidc/start');
     expect(setCookie(res, SID)).toBeUndefined();
     expect(await sessionRows(h)).toEqual([]);
   });
