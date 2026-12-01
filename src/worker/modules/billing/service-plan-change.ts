@@ -9,7 +9,7 @@ import { classifyD1Error } from '../../platform/db.ts';
 import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditActor } from '../audit/service.ts';
-import { guardPlanChange } from './linkage-guard.ts';
+import { guardPlanChange, isStubSlotAbort, stubSlotTaken } from './linkage-guard.ts';
 import {
   type ChangeContext,
   dayOf,
@@ -109,6 +109,7 @@ export async function applyPlanChange(
   } catch (error) {
     if (error instanceof ConflictError && error.code === 'BILLING_CHANGED') throw changed();
     if (classifyD1Error(error)?.kind === 'unique') throw changed();
+    if (isStubSlotAbort(error)) throw stubSlotTaken();
     throw error;
   }
   ctx.log.info('billing.plan_change', { orgId, kind: p.kind, plan: p.to });

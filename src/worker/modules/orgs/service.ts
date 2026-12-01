@@ -20,7 +20,7 @@ import {
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditActor, diffFields, recordAudit } from '../audit/service.ts';
-import { guardOrgCreate } from '../billing/linkage-guard.ts';
+import { guardOrgCreate, withStubSlot } from '../billing/linkage-guard.ts';
 import { closeOrg } from '../org-lifecycle/service.ts';
 import { markPassesStale } from './branding-stale.ts';
 import { toDto } from './org-dto.ts';
@@ -156,13 +156,15 @@ export async function createOrg(
   const me = addMe && admin.userId ? await getPersonalUser(ctx.env.DB, admin.userId) : null;
   await guardOrgCreate(ctx, preset, me?.status === 'active' ? me.id : null);
   if (me?.status === 'active')
-    await insertOrgWithCreator(ctx, row, admin, preset, {
-      userId: me.id,
-      email: me.primary_email,
-      invitationId: ctx.ids.id(),
-      membershipId: ctx.ids.id(),
-      tokenHash: await sha256Hex(ctx.ids.token(32)),
-    });
+    await withStubSlot(async () =>
+      insertOrgWithCreator(ctx, row, admin, preset, {
+        userId: me.id,
+        email: me.primary_email,
+        invitationId: ctx.ids.id(),
+        membershipId: ctx.ids.id(),
+        tokenHash: await sha256Hex(ctx.ids.token(32)),
+      }),
+    );
   else await insertOrgAsAdmin(ctx, row, admin, preset);
   await recordAudit(ctx, {
     ...auditActor(actor),

@@ -104,7 +104,7 @@ export const identityPairs = (db: D1Database) =>
      WHERE ${LIVE_ORG} AND o.default_identity_id IS NOT NULL`,
   );
 
-/** The org's published contact address (`privacy.email`): the one contact an org states. */
+/** The org's published contact address (`privacy.email`). No billing contact is stored, so this org setting is the contact signal. */
 export const contactPairs = (db: D1Database) =>
   all<Pair>(
     db,

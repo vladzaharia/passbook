@@ -4,7 +4,7 @@ import { hasDeveloperAccess } from '../../../../shared/spaces.ts';
 import type { SessionAuth } from '../../../platform/auth.ts';
 import { ConflictError, ForbiddenError, IdpSignInRequiredError } from '../../../platform/errors.ts';
 import type { ServiceContext } from '../../../platform/service-context.ts';
-import { guardMembershipGrant } from '../../billing/linkage-guard.ts';
+import { guardMembershipGrant, withStubSlot } from '../../billing/linkage-guard.ts';
 import { assertIdpReady, developerLimit } from '../../dev-access/availability.ts';
 import { pendingCount } from '../../dev-access/repo.ts';
 import { type GroupSource, liveSponsorCount } from '../../dev-access/repo-sponsors.ts';
@@ -78,13 +78,15 @@ async function acceptMemberInvite(
 ): Promise<InvitationAccept> {
   await guardMembershipGrant(ctx, invite.row.org_id, userId, invite.roles);
   const membershipId = ctx.ids.id();
-  const landed = await acceptMember(ctx, {
-    invitationId: invite.row.id,
-    orgId: invite.row.org_id,
-    userId,
-    membershipId,
-    now: ctx.clock.now(),
-  });
+  const landed = await withStubSlot(() =>
+    acceptMember(ctx, {
+      invitationId: invite.row.id,
+      orgId: invite.row.org_id,
+      userId,
+      membershipId,
+      now: ctx.clock.now(),
+    }),
+  );
   if (!landed) throw invalidInvitation();
   const membership = await getOrgAccess(ctx, userId, invite.row.org_id);
   if (!membership || membership.id !== membershipId) throw changed();
@@ -136,18 +138,21 @@ async function acceptDeveloperInvite(
         'DEVELOPER_LIMIT_REACHED',
       );
   }
+  if (row.member_id) await guardMembershipGrant(ctx, row.org_id, session.userId, invite.roles);
   const { source, subject } = await developerPath(ctx, invite, session, subjects, proven);
-  const landed = await acceptDeveloper(ctx, {
-    invitationId: row.id,
-    orgId: row.org_id,
-    userId: session.userId,
-    subject,
-    source,
-    memberInvitationId: row.member_id,
-    membershipId: ctx.ids.id(),
-    sponsorId: ctx.ids.id(),
-    now,
-  });
+  const landed = await withStubSlot(() =>
+    acceptDeveloper(ctx, {
+      invitationId: row.id,
+      orgId: row.org_id,
+      userId: session.userId,
+      subject,
+      source,
+      memberInvitationId: row.member_id,
+      membershipId: ctx.ids.id(),
+      sponsorId: ctx.ids.id(),
+      now,
+    }),
+  );
   if (!landed) throw changed();
   await settleAccepted(ctx, invite, proven.all);
   return outcomeOf(
