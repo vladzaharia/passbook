@@ -257,7 +257,11 @@ export const ownPersonalExempt = (
   session: SessionAuth,
   orgId: string,
   ownPersonal: string | null,
-): boolean => ownPersonal !== null && ownPersonal === orgId && session.roles.includes('personal');
+): boolean =>
+  ownPersonal !== null &&
+  ownPersonal === orgId &&
+  session.amr === 'oidc' &&
+  session.roles.includes('personal');
 
 /**
  * With `OIDC_CONSOLE_GROUP_REQUIRED` on, an org console needs the admin group (`console`) or platform

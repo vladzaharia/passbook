@@ -73,6 +73,8 @@ export function canUseSpace(space: Space, access: SpaceAccess): boolean {
       access.amr === 'oidc' &&
       (hasDeveloperAccess(access.roles) || (access.orgMember && consoleGroup))
     );
-  if (!consoleGroup) return false;
+  // A personal-group holder opens the console of their own personal org without the console group.
+  if (!consoleGroup)
+    return access.amr === 'oidc' && access.roles.includes('personal') && access.orgMember;
   return admin || access.orgMember;
 }

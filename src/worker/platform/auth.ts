@@ -13,7 +13,12 @@ import {
   verifiedScopes,
 } from './auth-capability.ts';
 import type { AuthContext, SessionAuth } from './auth-types.ts';
-import { admitTokenSession, assertWorkbenchOrg, resolveBearer } from './auth-workbench.ts';
+import {
+  admitTokenSession,
+  assertWorkbenchOrg,
+  ownPersonalOrgFor,
+  resolveBearer,
+} from './auth-workbench.ts';
 import { type KeyCaller, keyCallerOf } from './browser-signals.ts';
 import type { AppBindings } from './context.ts';
 import { csrfGuard } from './csrf.ts';
@@ -280,8 +285,12 @@ export function requireCaller(auth: RouteAuth): MiddlewareHandler<AppBindings> {
       throw new IdpSignInRequiredError(signInUrlFor(c));
     }
     if (developer) assertDeveloper(c, session);
-    const consoleAccess = !ownOnlyAdmitted || hasConsoleAccess(c, session);
-    if (sessionKind === 'tenant' && consoleAccess) assertConsoleGroup(c, session);
+    const orgId = c.req.param('orgId') ?? c.req.param('id') ?? c.req.query('orgId');
+    const ownPersonal =
+      sessionKind === 'tenant' ? await ownPersonalOrgFor(c, session, [orgId]) : null;
+    const consoleAccess = !ownOnlyAdmitted || ownPersonal !== null || hasConsoleAccess(c, session);
+    if (sessionKind === 'tenant' && consoleAccess)
+      assertConsoleGroup(c, session, { orgId: orgId ?? '', ownSandbox: null, ownPersonal });
     if (sessionKind === 'admin') requireAdminRole(c, session);
     // After the role check: a person who could not do this anyway is not sent through a passkey prompt.
     if (stepUp && (!stepUp.when || (await stepUp.when(c))))

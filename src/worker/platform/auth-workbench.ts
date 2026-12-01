@@ -7,6 +7,7 @@ import type { AppBindings } from './context.ts';
 import { NotFoundError } from './errors.ts';
 import { workbenchTestOnly } from './errors-denial.ts';
 import { enforceFeatures, type FeatureRule, trackFeatures } from './feature-guard.ts';
+import { ownPersonalOrgId } from './repo-own-personal.ts';
 import { ownSandboxOrgId } from './repo-own-sandbox.ts';
 import { isRead, type StepUp } from './route-auth-spec.ts';
 import { serviceContext } from './service-context.ts';
@@ -28,6 +29,21 @@ export const viaToken = (auth: AuthContext | undefined): boolean =>
 export function assertWorkbenchOrg(auth: AuthContext | undefined, orgId: string | null): void {
   const pin = workbenchPinOf(auth);
   if (pin && orgId !== pin.orgId) throw new NotFoundError();
+}
+
+/**
+ * The session user's own personal org when the request names it (a path id, or `orgId` in the query) and
+ * the session may open it without the console group (`personal` role, Polaris ID); else null. A request
+ * that names another org, or none, gets null. One lookup, only for such a session.
+ */
+export async function ownPersonalOrgFor(
+  c: Context<AppBindings>,
+  session: SessionAuth,
+  named: readonly (string | undefined)[],
+): Promise<string | null> {
+  if (session.amr !== 'oidc' || !session.roles.includes('personal')) return null;
+  const own = await ownPersonalOrgId(c.env.DB, session.userId);
+  return own !== null && named.includes(own) ? own : null;
 }
 
 interface Decl {
@@ -53,16 +69,22 @@ export async function admitTokenSession(
   if (decl.sessionKind === 'admin') throw workbenchTestOnly();
   // As `sessionOrThrow` does: a step-up's `when` may read the principal.
   c.set('auth', session);
+  const ownPersonal = await ownPersonalOrgFor(c, session, [session.workbench?.orgId]);
   const consoleAccess = decl.ownSandbox
     ? undefined
-    : !decl.ownOnlyAdmitted || hasConsoleAccess(c, session);
+    : !decl.ownOnlyAdmitted || ownPersonal !== null || hasConsoleAccess(c, session);
   if (decl.ownSandbox && session.workbench) {
     assertConsoleGroup(c, session, {
       orgId: session.workbench.orgId,
       ownSandbox: await ownSandboxOrgId(c.env.DB, session.userId),
     });
   } else if (decl.ownSandbox) throw workbenchTestOnly();
-  else if (decl.sessionKind === 'tenant' && consoleAccess) assertConsoleGroup(c, session);
+  else if (decl.sessionKind === 'tenant' && consoleAccess)
+    assertConsoleGroup(c, session, {
+      orgId: session.workbench?.orgId ?? '',
+      ownSandbox: null,
+      ownPersonal,
+    });
   if (decl.stepUp && (!decl.stepUp.when || (await decl.stepUp.when(c))))
     assertStepUp(c, session, decl.stepUp.maxAgeSec);
   const principal: SessionAuth = { ...session, mode: 'test', consoleAccess };
