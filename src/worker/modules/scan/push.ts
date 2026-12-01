@@ -103,6 +103,7 @@ export async function pushHelp(
       mode: at.mode,
       sessionId: at.sessionId,
       excludeScannerId: at.scannerId,
+      now: ctx.clock.now(),
     });
     const ring = await loadKekRing(ctx.env);
     const post = createSafeFetch({

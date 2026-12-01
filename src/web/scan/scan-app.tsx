@@ -7,6 +7,7 @@ import { isCustomerRole, isStaffDeviceRole } from '../../shared/scan-roles.ts';
 import { errorMessage } from '../lib/errors.ts';
 import { buttonVariants } from '../ui/button-variants.ts';
 import { createLazyScanApi } from './api/lazy-api.ts';
+import { isKioskDevice } from './boot/kiosk-select.ts';
 import { needsPinReset } from './boot/pin-reset-state.ts';
 import { useDeviceReport } from './boot/use-device-report.ts';
 import { usePlatformSession } from './boot/use-platform-session.ts';
@@ -28,6 +29,9 @@ const AdminStart = lazy(() =>
 );
 const RoleUnlock = lazy(() =>
   import('./role/unlock-sheet.tsx').then((m) => ({ default: m.RoleUnlock })),
+);
+const KioskBoot = lazy(() =>
+  import('./boot/kiosk-boot.tsx').then((m) => ({ default: m.KioskBoot })),
 );
 const LiveScreen = lazy(() =>
   import('./live/live-screen.tsx').then((m) => ({ default: m.LiveScreen })),
@@ -79,6 +83,8 @@ function ScanBoot() {
   const [machine, setMachine] = useState<ScanState | null>(null);
   const session = useScanSession(api, csrf, machine);
   refresh.current = session.refetch;
+  const { refetch } = session;
+  const exitKiosk = useCallback(() => void refetch(), [refetch]);
   useDeviceReport(api, session.session, session.refetch);
   useWindowEdge(session.session?.workspace?.session.window, session.refetch);
   const [preview, setPreview] = useState<{
@@ -151,6 +157,12 @@ function ScanBoot() {
             />
           }
         />
+      );
+    if (isKioskDevice(session.session))
+      return (
+        <Suspense fallback={null}>
+          <KioskBoot session={session.session} api={api} onExit={exitKiosk} />
+        </Suspense>
       );
     if (!isStaffDeviceRole(session.session.scanner?.deviceRole) && session.session.scanner !== null)
       return (

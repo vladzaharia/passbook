@@ -50,8 +50,8 @@ export async function makeHelpSession(
     const now = kit.clock.now();
     await run(
       kit.env.DB,
-      'UPDATE scanners SET staff_id = ?, staff_since = ?, staff_seen_at = ?, staff_confirmed_at = ? WHERE id = ?',
-      [s.id, now, now, now, d.id],
+      'UPDATE scanners SET staff_id = ?, staff_since = ?, staff_auth_epoch = (SELECT auth_epoch FROM scan_staff WHERE id = ?), staff_seen_at = ?, staff_confirmed_at = ? WHERE id = ?',
+      [s.id, now, s.id, now, now, d.id],
     );
     return s;
   };

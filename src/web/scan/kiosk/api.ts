@@ -1,0 +1,96 @@
+import type { z } from 'zod';
+import { KioskHostResultSchema } from '../../../shared/contracts/scan-hosts.ts';
+import {
+  type KioskCodeSchema,
+  KioskConfigSchema,
+  type KioskConfirmSchema,
+  KioskHeartbeatResultSchema,
+  type KioskHeartbeatSchema,
+  type KioskLookupSchema,
+  type KioskStaffAdmitSchema,
+  type KioskStaffExitSchema,
+  KioskViewSchema,
+  type KioskWalkInSchema,
+} from '../../../shared/contracts/scan-kiosk.ts';
+import {
+  type KioskBatchRequestSchema,
+  KioskBatchResultSchema,
+  type KioskHelpRaiseSchema,
+  KioskHelpViewSchema,
+  KioskLiveSnapshotSchema,
+  KioskRosterSchema,
+  type KioskScanSchema,
+  KioskStaffLookupResultSchema,
+  type KioskStaffLookupSchema,
+} from '../../../shared/contracts/scan-kiosk-api.ts';
+import type { ScanApi } from '../api/scan-api.ts';
+import { type Call, rosterQuery } from '../api/scan-api-support.ts';
+
+type Body<S extends z.ZodType> = z.input<S>;
+const seg = encodeURIComponent;
+
+/**
+ * The kiosk's device endpoints (`KIOSK_ALLOWED_ENDPOINTS`) over the scan client's own request
+ * function: same credential, CSRF, retries and typed answers. Paths are relative to `/api/v1/scan`.
+ */
+export function createKioskApi(
+  api: Pick<ScanApi, 'request' | 'staffSignIn' | 'staffSignOut' | 'staffNewPin'>,
+) {
+  const { request } = api;
+  return {
+    config: (call?: Call) => request('GET', '/kiosk/config', KioskConfigSchema, undefined, call),
+    heartbeat: (body: Body<typeof KioskHeartbeatSchema>, call?: Call) =>
+      request('POST', '/kiosk/heartbeat', KioskHeartbeatResultSchema, body, call),
+    scan: (body: Body<typeof KioskScanSchema>, call?: Call) =>
+      request('POST', '', KioskViewSchema, body, call),
+    lookup: (body: Body<typeof KioskLookupSchema>, call?: Call) =>
+      request('POST', '/kiosk/lookup', KioskViewSchema, body, call),
+    code: (body: Body<typeof KioskCodeSchema>, call?: Call) =>
+      request('POST', '/kiosk/code', KioskViewSchema, body, call),
+    confirm: (body: Body<typeof KioskConfirmSchema>, call?: Call) =>
+      request('POST', '/kiosk/confirm', KioskViewSchema, body, call),
+    hosts: (call?: Call) => request('GET', '/kiosk/hosts', KioskHostResultSchema, undefined, call),
+    walkIn: (body: Body<typeof KioskWalkInSchema>, call?: Call) =>
+      request('POST', '/kiosk/walk-in', KioskViewSchema, body, call),
+    revokeHandoff: (id: string, call?: Call) =>
+      request('POST', `/kiosk/handoff/${seg(id)}/revoke`, null, {}, call),
+    roster: (cursor?: string, since?: number, call?: Call) =>
+      request(
+        'GET',
+        `/kiosk/roster${rosterQuery(cursor, since)}`,
+        KioskRosterSchema,
+        undefined,
+        call,
+      ),
+    batch: (body: Body<typeof KioskBatchRequestSchema>, call?: Call) =>
+      request('POST', '/kiosk/batch', KioskBatchResultSchema, body, call),
+    live: (cursor?: string | null, call?: Call) =>
+      request(
+        'GET',
+        `/kiosk/live${cursor ? `?cursor=${seg(cursor)}` : ''}`,
+        KioskLiveSnapshotSchema,
+        undefined,
+        call,
+      ),
+    raiseHelp: (body: Body<typeof KioskHelpRaiseSchema>, call?: Call) =>
+      request('POST', '/help', KioskHelpViewSchema, body, call),
+    cancelHelp: (id: string, call?: Call) =>
+      request('POST', `/help/${seg(id)}/cancel`, KioskHelpViewSchema, {}, call),
+    help: (id: string, call?: Call) =>
+      request('GET', `/help/${seg(id)}`, KioskHelpViewSchema, undefined, call),
+    /** The shared staff PIN session: sign in, the new-PIN step, and the 20 s menu lock. */
+    staffSignIn: api.staffSignIn,
+    staffNewPin: api.staffNewPin,
+    staffSignOut: api.staffSignOut,
+    staffLookup: (body: Body<typeof KioskStaffLookupSchema>, call?: Call) =>
+      request('POST', '/kiosk/staff/lookup', KioskStaffLookupResultSchema, body, call),
+    staffAdmit: (body: Body<typeof KioskStaffAdmitSchema>, call?: Call) =>
+      request('POST', '/kiosk/staff/admit', KioskViewSchema, body, call),
+    staffPause: (call?: Call) => request('POST', '/kiosk/staff/pause', null, {}, call),
+    staffResume: (call?: Call) => request('POST', '/kiosk/staff/resume', null, {}, call),
+    staffExit: (body: Body<typeof KioskStaffExitSchema>, call?: Call) =>
+      request('POST', '/kiosk/staff/exit', null, body, call),
+  };
+}
+
+export type KioskApi = ReturnType<typeof createKioskApi>;
