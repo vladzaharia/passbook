@@ -1,0 +1,349 @@
+{
+  "parse": {
+    "accept": [
+      "PBR1GIVAZRUZR3ULGTJDS2TJP7UFLVM92878181",
+      "PBR1SIVAZRUZR3ULGTJDS2TJP7UFLVM48677683"
+    ],
+    "refuse": [
+      "PBR1GIVAZRUZR3ULGTJDS2TJP7UFLVM9287818",
+      "PBR1GIVAZRUZR3ULGTJDS2TJP7UFLVM928781810",
+      "pbr1GIVAZRUZR3ULGTJDS2TJP7UFLVM92878181",
+      "PBR1XIVAZRUZR3ULGTJDS2TJP7UFLVM92878181",
+      "PBR1GIVAZRUZR3ULGTJDS2TJP7UFLVM9287818a",
+      "PBR1GIVAZRaZR3ULGTJDS2TJP7UFLVM92878181",
+      "",
+      " BR1GIVAZRUZR3ULGTJDS2TJP7UFLVM92878181"
+    ]
+  },
+  "marks": [
+    {
+      "use": "access",
+      "step": 5,
+      "mark": 5,
+      "allows": true
+    },
+    {
+      "use": "access",
+      "step": 1,
+      "mark": 5,
+      "allows": true
+    },
+    {
+      "use": "credential",
+      "step": 5,
+      "mark": 5,
+      "allows": false
+    },
+    {
+      "use": "credential",
+      "step": 4,
+      "mark": 5,
+      "allows": false
+    },
+    {
+      "use": "credential",
+      "step": 6,
+      "mark": 5,
+      "allows": true
+    },
+    {
+      "use": "credential",
+      "step": 0,
+      "mark": null,
+      "allows": true
+    }
+  ],
+  "masterHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "passId": "0192f0a0-0000-7000-8000-000000000001",
+  "seed": "seed-one",
+  "handle": "IVAZRUZR3ULGTJDS2TJP7UFLVM",
+  "handleRef": "h1:90bafcb8793a4197a6dd302bbf7e452bd730f59b425255bdfb300b32941f66e2",
+  "rosterHash": "26680e9f2119dd988b70031f329a43b7",
+  "keys": {
+    "G": "b91d56bc299b9515fe1eaaacb067b63a43fa8b75",
+    "S": "378a77d345e6329908c8b3dea20196d8ccba96d0",
+    "A": "3ba89032b5fc264fa8be9504b642a9c1ebf84132",
+    "W": "751f5827268c1b68fefd3bf29aa1a09009371b0b"
+  },
+  "rfc6238": [
+    {
+      "timeS": 59,
+      "value": "94287082"
+    },
+    {
+      "timeS": 1111111109,
+      "value": "07081804"
+    },
+    {
+      "timeS": 1111111111,
+      "value": "14050471"
+    },
+    {
+      "timeS": 1234567890,
+      "value": "89005924"
+    },
+    {
+      "timeS": 2000000000,
+      "value": "69279037"
+    },
+    {
+      "timeS": 20000000000,
+      "value": "65353130"
+    }
+  ],
+  "messages": [
+    {
+      "channel": "G",
+      "nowMs": 1800000000000,
+      "intervalS": 300,
+      "step": 6000000,
+      "value": "92878181",
+      "message": "PBR1GIVAZRUZR3ULGTJDS2TJP7UFLVM92878181"
+    },
+    {
+      "channel": "G",
+      "nowMs": 1800000299999,
+      "intervalS": 300,
+      "step": 6000000,
+      "value": "92878181",
+      "message": "PBR1GIVAZRUZR3ULGTJDS2TJP7UFLVM92878181"
+    },
+    {
+      "channel": "G",
+      "nowMs": 1800000300000,
+      "intervalS": 300,
+      "step": 6000001,
+      "value": "03595495",
+      "message": "PBR1GIVAZRUZR3ULGTJDS2TJP7UFLVM03595495"
+    },
+    {
+      "channel": "G",
+      "nowMs": 1800000389999,
+      "intervalS": 300,
+      "step": 6000001,
+      "value": "03595495",
+      "message": "PBR1GIVAZRUZR3ULGTJDS2TJP7UFLVM03595495"
+    },
+    {
+      "channel": "G",
+      "nowMs": 1800000390000,
+      "intervalS": 300,
+      "step": 6000001,
+      "value": "03595495",
+      "message": "PBR1GIVAZRUZR3ULGTJDS2TJP7UFLVM03595495"
+    },
+    {
+      "channel": "S",
+      "nowMs": 1800000000000,
+      "intervalS": 300,
+      "step": 1000000,
+      "value": "48677683",
+      "message": "PBR1SIVAZRUZR3ULGTJDS2TJP7UFLVM48677683"
+    },
+    {
+      "channel": "S",
+      "nowMs": 1800000299999,
+      "intervalS": 300,
+      "step": 1000000,
+      "value": "48677683",
+      "message": "PBR1SIVAZRUZR3ULGTJDS2TJP7UFLVM48677683"
+    },
+    {
+      "channel": "S",
+      "nowMs": 1800000300000,
+      "intervalS": 300,
+      "step": 1000000,
+      "value": "48677683",
+      "message": "PBR1SIVAZRUZR3ULGTJDS2TJP7UFLVM48677683"
+    },
+    {
+      "channel": "S",
+      "nowMs": 1800000389999,
+      "intervalS": 300,
+      "step": 1000000,
+      "value": "48677683",
+      "message": "PBR1SIVAZRUZR3ULGTJDS2TJP7UFLVM48677683"
+    },
+    {
+      "channel": "S",
+      "nowMs": 1800000390000,
+      "intervalS": 300,
+      "step": 1000000,
+      "value": "48677683",
+      "message": "PBR1SIVAZRUZR3ULGTJDS2TJP7UFLVM48677683"
+    },
+    {
+      "channel": "A",
+      "nowMs": 1800000000000,
+      "intervalS": 300,
+      "step": 1000000,
+      "value": "26083496",
+      "message": "PBR1AIVAZRUZR3ULGTJDS2TJP7UFLVM26083496"
+    },
+    {
+      "channel": "A",
+      "nowMs": 1800000299999,
+      "intervalS": 300,
+      "step": 1000000,
+      "value": "26083496",
+      "message": "PBR1AIVAZRUZR3ULGTJDS2TJP7UFLVM26083496"
+    },
+    {
+      "channel": "A",
+      "nowMs": 1800000300000,
+      "intervalS": 300,
+      "step": 1000000,
+      "value": "26083496",
+      "message": "PBR1AIVAZRUZR3ULGTJDS2TJP7UFLVM26083496"
+    },
+    {
+      "channel": "A",
+      "nowMs": 1800000389999,
+      "intervalS": 300,
+      "step": 1000000,
+      "value": "26083496",
+      "message": "PBR1AIVAZRUZR3ULGTJDS2TJP7UFLVM26083496"
+    },
+    {
+      "channel": "A",
+      "nowMs": 1800000390000,
+      "intervalS": 300,
+      "step": 1000000,
+      "value": "26083496",
+      "message": "PBR1AIVAZRUZR3ULGTJDS2TJP7UFLVM26083496"
+    },
+    {
+      "channel": "W",
+      "nowMs": 1800000000000,
+      "intervalS": 300,
+      "step": 6000000,
+      "value": "20948116",
+      "message": "PBR1WIVAZRUZR3ULGTJDS2TJP7UFLVM20948116"
+    },
+    {
+      "channel": "W",
+      "nowMs": 1800000299999,
+      "intervalS": 300,
+      "step": 6000000,
+      "value": "20948116",
+      "message": "PBR1WIVAZRUZR3ULGTJDS2TJP7UFLVM20948116"
+    },
+    {
+      "channel": "W",
+      "nowMs": 1800000300000,
+      "intervalS": 300,
+      "step": 6000001,
+      "value": "97529364",
+      "message": "PBR1WIVAZRUZR3ULGTJDS2TJP7UFLVM97529364"
+    },
+    {
+      "channel": "W",
+      "nowMs": 1800000389999,
+      "intervalS": 300,
+      "step": 6000001,
+      "value": "97529364",
+      "message": "PBR1WIVAZRUZR3ULGTJDS2TJP7UFLVM97529364"
+    },
+    {
+      "channel": "W",
+      "nowMs": 1800000390000,
+      "intervalS": 300,
+      "step": 6000001,
+      "value": "97529364",
+      "message": "PBR1WIVAZRUZR3ULGTJDS2TJP7UFLVM97529364"
+    }
+  ],
+  "baseMs": 1800000000000,
+  "stepsAt": {
+    "G": [
+      {
+        "delta": -4,
+        "value": "01096291"
+      },
+      {
+        "delta": -3,
+        "value": "10988975"
+      },
+      {
+        "delta": -2,
+        "value": "61425713"
+      },
+      {
+        "delta": -1,
+        "value": "04475436"
+      },
+      {
+        "delta": 0,
+        "value": "92878181"
+      },
+      {
+        "delta": 1,
+        "value": "03595495"
+      },
+      {
+        "delta": 2,
+        "value": "76508064"
+      }
+    ],
+    "A": [
+      {
+        "delta": -4,
+        "value": "06500515"
+      },
+      {
+        "delta": -3,
+        "value": "28596671"
+      },
+      {
+        "delta": -2,
+        "value": "58911111"
+      },
+      {
+        "delta": -1,
+        "value": "04960469"
+      },
+      {
+        "delta": 0,
+        "value": "26083496"
+      },
+      {
+        "delta": 1,
+        "value": "93795468"
+      },
+      {
+        "delta": 2,
+        "value": "14823985"
+      }
+    ],
+    "W": [
+      {
+        "delta": -4,
+        "value": "29205905"
+      },
+      {
+        "delta": -3,
+        "value": "09301539"
+      },
+      {
+        "delta": -2,
+        "value": "86660717"
+      },
+      {
+        "delta": -1,
+        "value": "72831572"
+      },
+      {
+        "delta": 0,
+        "value": "20948116"
+      },
+      {
+        "delta": 1,
+        "value": "97529364"
+      },
+      {
+        "delta": 2,
+        "value": "23897123"
+      }
+    ]
+  }
+}
