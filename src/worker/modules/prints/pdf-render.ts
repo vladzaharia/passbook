@@ -86,7 +86,7 @@ function fitOf(sheet: PrintSheet, role: 'logo' | 'art' | 'photo'): PictureFit {
 function drawOnSheet(doc: PDFDocument, fonts: PdfFonts, sheet: Sheet, state: { lossy: boolean }) {
   const { design, content: c } = sheet;
   const spec = PAPER_SPECS[design.size];
-  const layout = sheetLayout(design.size, design.sheet ?? 'a4');
+  const layout = sheetLayout(design.size, design.sheet ?? 'letter');
   const { w, h } = layout.page;
   const mono = c.ink === 'mono';
   const page = doc.addPage([w * PT, h * PT]);

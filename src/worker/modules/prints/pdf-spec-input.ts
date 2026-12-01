@@ -11,10 +11,8 @@ import type { BrandMark } from '../../../shared/contracts/orgs.ts';
 import { passbookCredit } from '../../../shared/copy/passbook-credit.ts';
 import { toSvg } from '../../../shared/pass-view/barcode-svg.ts';
 import { drawPaperCode, type SlotCodeDrawing } from '../../../web/paper/drawing.ts';
-import type { Pass } from '../passes/repo-map.ts';
 import type { ImageSource } from './pdf-images-types.ts';
 import type { SceneDrawing } from './pdf-scene-code.ts';
-import type { DoorSecrets } from './pdf-spec-secrets.ts';
 
 /** The symbol alone: the engine places the quiet zone itself. */
 function symbolOnly(d: SlotCodeDrawing): {
@@ -41,7 +39,7 @@ const plain = (v: unknown): string | readonly string[] | undefined =>
  * literal or an expression an org bound to a slot is a field under its whole key (`text:Hello`), and
  * the org's back blocks are the `back` role, one block each.
  */
-function layoutContent(c: PaperContent): LayoutInput['content'] {
+function layoutContent(c: PaperContent, zone: string): LayoutInput['content'] {
   const roles: Record<string, string | readonly string[]> = {};
   const fields: Record<string, string | readonly string[]> = {};
   for (const [key, value] of Object.entries(c.bound ?? {})) {
@@ -55,7 +53,12 @@ function layoutContent(c: PaperContent): LayoutInput['content'] {
     b.title ? `${b.title}: ${b.lines.join(' ')}` : b.lines.join(' '),
   );
   if (blocks.length > 0) roles.back = blocks;
-  return { roles, fields, brand: c.brand };
+  const times: Record<string, number> = {};
+  for (const role of ['start', 'end', 'doors', 'validFrom', 'validUntil'] as const) {
+    const at = Date.parse(c[role] ?? '');
+    if (Number.isFinite(at)) times[role] = at;
+  }
+  return { roles, fields, brand: c.brand, times, zone };
 }
 
 /** The org's slot edits as the engine takes them: a literal or an expression binds as a field key. */
@@ -87,6 +90,21 @@ const MOTIFS: ReadonlyMap<string, PrintMotif> = new Map(
   PRINT_MOTIFS.flatMap((m) => [m.id, ...m.aliases].map((n) => [n, m as PrintMotif] as const)),
 );
 
+/** The pass fields the credential guard needs: the playground has no pass, only samples. */
+export interface SpecPass {
+  scanCode: string | null;
+  serial: string;
+  authToken: string;
+  downloadToken: string;
+  webServiceUrl: string;
+}
+
+/** What the door reads beyond the scan code: barcode messages and a non-public lookup (01 4.2). */
+export interface DoorSecrets {
+  barcodeMessages: string[];
+  lookup?: string;
+}
+
 export interface SpecSheet {
   design: PaperDesign;
   content: PaperContent;
@@ -100,6 +118,8 @@ export interface SpecSheet {
   orgSite?: string;
   /** The org's own pass colours, read when the design's palette is `brand`. */
   brand?: PassColours;
+  /** Set only when `paper.add` is on and the kind is holder-printable: the claim QR then carries this print's code. */
+  claimBase?: string;
   images: {
     logo?: ImageSource;
     art?: ImageSource;
@@ -122,7 +142,7 @@ export function imageRefs(sheet: SpecSheet): Map<string, ImageSource> {
 
 /** What the engine lays out for one print. Throws when the code cannot be drawn. */
 export function specInput(
-  pass: Pass,
+  pass: SpecPass,
   sheet: SpecSheet,
   spec: PrintDesign,
   zone: string,
@@ -136,7 +156,7 @@ export function specInput(
     design: spec,
     size: paper.size,
     ...(paper.faces ? { faces: paper.faces } : {}),
-    content: layoutContent(c),
+    content: layoutContent(c, zone),
     options: Object.fromEntries(paper.custom?.options ?? []),
     colours: {
       pass: brand ?? c.colors,
@@ -171,8 +191,14 @@ export function specInput(
       },
     },
     motifs: MOTIFS,
-    // No `claimBase`: a claim link stays undrawn (and the print falls back) until the claim page exists.
-    ...(sheet.orgSite ? { links: { orgSite: sheet.orgSite } } : {}),
+    ...(sheet.orgSite || sheet.claimBase
+      ? {
+          links: {
+            ...(sheet.orgSite ? { orgSite: sheet.orgSite } : {}),
+            ...(sheet.claimBase ? { claimBase: sheet.claimBase } : {}),
+          },
+        }
+      : {}),
     ...(sheet.issued?.at
       ? { issued: { n: sheet.issued.generation, at: sheet.issued.at, zone } }
       : {}),

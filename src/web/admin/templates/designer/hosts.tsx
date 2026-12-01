@@ -3,6 +3,7 @@ import { ReleaseResultSchema } from '@/shared/contracts/template-release-flow.ts
 import { TemplateReleaseListSchema } from '@/shared/contracts/template-releases.ts';
 import { RELEASE } from '../../../../worker/modules/wallet-providers/release.ts';
 import { ApiError } from '../../../lib/errors.ts';
+import { saveBlob } from '../../../lib/save-file.ts';
 import type { ToolApi } from '../../../lib/tool-api.tsx';
 import {
   adminHref,
@@ -12,6 +13,7 @@ import {
   fetchBytes,
   type IssueTestInput,
   noStep,
+  postBytes,
   sharedLoader,
   signedOutApi,
   useDesignerHost,
@@ -146,6 +148,13 @@ export function workbenchDesignerHost({
     useReleaseStep: useWorkbenchReleaseStep,
     release: (templateId, version, key) => releaseInTest(api, orgId, templateId, version, key),
     issueTest: (input) => issueTestPass(api, orgId, input),
+    saveBlob,
+    printSample: async (org, body, signal) =>
+      postBytes(`/api/v1/orgs/${org}/print-designs/preview`, body, {
+        headers: { authorization: `Bearer ${await client.token()}` },
+        credentials: 'same-origin',
+        ...(signal ? { signal } : {}),
+      }),
     ...(extras ? { extras } : {}),
   };
 }

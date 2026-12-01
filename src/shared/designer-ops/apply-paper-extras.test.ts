@@ -47,6 +47,24 @@ describe('paper op, print design keys', () => {
     expect(d.manifest.paper).not.toHaveProperty('custom');
   });
 
+  it('drops slot edits and options when the design changes, keeps them when it does not', () => {
+    let d = applyOp(doc(), {
+      op: 'paper',
+      patch: { design: 'ledger', options: { corner: 'round' } },
+    });
+    d = applyOp(d, { op: 'paper-slot', slot: 'venue', edit: { hide: true } });
+    const same = applyOp(d, { op: 'paper', patch: { design: 'ledger', barcode: 'code128' } });
+    expect(same.manifest.paper).toMatchObject({
+      custom: { slots: { venue: { hide: true } }, options: { corner: 'round' } },
+    });
+    const next = applyOp(d, { op: 'paper', patch: { design: 'other' } });
+    expect(next.manifest.paper).toMatchObject({ design: 'other' });
+    expect(next.manifest.paper).not.toHaveProperty('custom');
+    const kept = applyOp(d, { op: 'paper', patch: { design: 'other', options: { a: 'b' } } });
+    expect(kept.manifest.paper).toMatchObject({ custom: { options: { a: 'b' } } });
+    expect((kept.manifest.paper as { custom: object }).custom).not.toHaveProperty('slots');
+  });
+
   it('rejects a reserved option key and a bad design id', () => {
     const bad = (patch: unknown) => OpSchema.safeParse({ op: 'paper', patch }).success;
     expect(bad({ design: 'Not Kebab' })).toBe(false);

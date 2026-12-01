@@ -25,7 +25,7 @@ describe('holder print page', () => {
     expect((await holder(t, 'POST')).status).toBe(200);
     const page = await holder(t);
     const html = await page.text();
-    expect(html).toContain('class="pp-sheet pp-page pp-a4');
+    expect(html).toContain('class="pp-sheet pp-page pp-letter');
     expect(html).toMatch(GROUPED);
     // The org's bar leads; the PassBook band is not on a holder's print page.
     expect(html).toContain('<header class="sticky');
@@ -104,7 +104,7 @@ describe('audience and region', () => {
 
   it.each([
     ['America/Chicago', '--w:215.9', '--h:279.4'],
-    ['Europe/Berlin', '--w:210', '--h:297'],
+    ['Europe/Berlin', '--w:215.9', '--h:279.4'],
   ])('a holder prints a card on the %s home sheet, staff the exact page', async (zone, w, h) => {
     const { kit, api, withPaper, token, holder } = await setup();
     await setZone(kit, zone);

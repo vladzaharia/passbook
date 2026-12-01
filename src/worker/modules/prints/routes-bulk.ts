@@ -1,5 +1,6 @@
 import {
   BulkPrintParamSchema,
+  BulkPrintPdfQuerySchema,
   BulkPrintQuerySchema,
   BulkPrintSchema,
   BulkPrintStartedSchema,
@@ -36,7 +37,7 @@ export function registerBulkPrintRoutes(passesRoutes: Router): void {
     {
       method: 'post',
       path: '/bulk-print',
-      summary: 'Print up to 50 passes of one org into one PDF; a job renders it',
+      summary: 'Print up to 50 passes of one org into PDFs by size and face; a job renders them',
       body: BulkPrintSchema,
       status: 202,
       response: BulkPrintStartedSchema,
@@ -49,7 +50,7 @@ export function registerBulkPrintRoutes(passesRoutes: Router): void {
       const authority = await tenantAuthorityOf(ctx, auth, body.orgId, 'passes:operate');
       const scope = { ...passScopeOf(c), orgId: authority.orgId };
       const caller = { authority, userId: callerIdOf(auth), mode: scope.mode, actor: actorFor(c) };
-      return c.json(await startBulkPrint(ctx, caller, scope, body.ids), 202);
+      return c.json(await startBulkPrint(ctx, caller, scope, body.ids, body.face), 202);
     },
   );
 
@@ -87,17 +88,22 @@ export function registerBulkPrintRoutes(passesRoutes: Router): void {
     {
       method: 'get',
       path: '/bulk-print/{jobId}/pdf',
-      summary: 'The combined PDF of a finished bulk Print job',
+      summary:
+        'A finished bulk Print job as a PDF: one part, or every part when `part` is left out',
       auth: { scope: 'passes:write', capability: 'passes:operate' },
       params: BulkPrintParamSchema,
-      query: BulkPrintQuerySchema,
+      query: BulkPrintPdfQuerySchema,
     },
     async (c) => {
       const { jobId } = c.req.valid('param');
-      const who = await whoOf(c, c.req.valid('query').orgId);
-      const object = await bulkPrintPdf(svc(c), who, jobId);
-      return new Response(object.body, {
-        headers: { ...PDF_HEADERS, 'content-disposition': 'attachment; filename="tickets.pdf"' },
+      const { orgId, part, order } = c.req.valid('query');
+      const who = await whoOf(c, orgId);
+      const body = await bulkPrintPdf(svc(c), who, jobId, { part, order });
+      return new Response(body, {
+        headers: {
+          ...PDF_HEADERS,
+          'content-disposition': `attachment; filename="tickets${part ? `-${part}` : ''}.pdf"`,
+        },
       });
     },
   );
