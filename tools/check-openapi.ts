@@ -3,17 +3,15 @@
 // src/worker/platform/openapi-snapshot.test.ts still pins the snapshot to the live document.
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { hasNewVersion, sessionOnly, type Versions, versionedBreaks } from './lib/changelog.ts';
-import { readFragments } from './lib/changelog-files.ts';
+import { noticeFailures, pendingKey, sessionOnly } from './lib/changelog.ts';
+import { baseVersions, diffAgainstBase, noticeFiles, readVersions } from './lib/changelog-files.ts';
 import { exampleFailures } from './lib/example-lint.ts';
 import { showAt } from './lib/git-show.ts';
 import {
   type ApprovedRemoval,
   approvedRemovalFailures,
   backdatedDeprecations,
-  breakingChanges,
   type Doc,
-  withoutApprovedRemovals,
 } from './lib/openapi-diff.ts';
 import { coverage, FLAGS, ratchetFailures, type SdkNames } from './lib/openapi-ratchet.ts';
 
@@ -41,23 +39,18 @@ if (prev) {
     ...approvedRemovalFailures(prev, next, approved),
     ...backdatedDeprecations(prev, next),
   );
-  // A breaking change ships only with a new dated PassBook-Version (docs/api/versions.json) that carries a migration note.
-  // A breaking change a changelog fragment marks `unversioned` (a safety fix) needs no version; any other does.
-  const broken = versionedBreaks(
-    withoutApprovedRemovals(breakingChanges(prev, next), approved),
-    [...readFragments(root).values()].flatMap((f) => f.changes),
-    // A status that only a browser session ever received, before and after, may change unversioned.
-    (op) => sessionOnly(prev, op) && sessionOnly(next, op),
+  // A breaking change ships with a notice (docs/api/changelog): who it reaches, before, after and the steps. An opt-in one
+  // needs a PassBook-Version the base lacks; one for everyone needs a reason (tools/lib/changelog-notices.ts).
+  failures.push(
+    ...noticeFailures({
+      files: noticeFiles(root),
+      versions: readVersions(root).versions.map((v) => v.date),
+      baseVersions: baseVersions(root)?.versions.map((v) => v.date) ?? null,
+      diffKeys: new Set((diffAgainstBase(root) ?? []).map(pendingKey)),
+      // A status that only a browser session ever received, before and after, may change without a client acting.
+      sessionOnly: (op) => sessionOnly(prev, op) && sessionOnly(next, op),
+    }),
   );
-  const versions = read<Versions>('docs/api/versions.json');
-  if (
-    broken.length &&
-    hasNewVersion(versions, parse<Versions>(show(base, 'docs/api/versions.json')))
-  )
-    console.log(
-      `check-openapi: ${broken.length} breaking change(s) carried by a new PassBook-Version`,
-    );
-  else failures.push(...broken);
 } else
   console.log(
     `check-openapi: no ${SNAPSHOT} on ${base}; breaking-change and coverage checks skipped`,

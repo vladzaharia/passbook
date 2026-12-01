@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import type { DatedFile, Fragment, Pending, Versions } from './changelog.ts';
+import type { DatedFile, Fragment, NoticeFile, Pending, Versions } from './changelog.ts';
 import { branchSlug, coveredOps } from './changelog.ts';
 import { showAt } from './git-show.ts';
 import { type Change, changes, type Doc } from './openapi-diff.ts';
@@ -93,4 +93,27 @@ export function diffAgainstBase(root: string): Change[] | null {
   const next = JSON.parse(readFileSync(resolve(root, SNAPSHOT), 'utf8')) as Doc;
   const covered = coveredOps(readDated(root), datesAtBase(root));
   return changes(JSON.parse(prev) as Doc, next).filter((c) => !covered.has(c.operationId));
+}
+
+/** Every changelog file as the notice rules read it: the fragments, then the legacy dated files. */
+export function noticeFiles(root: string): NoticeFile[] {
+  const fragments = [...readFragments(root)].map(([file, f]) => ({
+    file,
+    date: f.date,
+    breaking: f.breaking,
+    changes: f.changes,
+  }));
+  const dated = readDated(root).map((f) => ({
+    file: `${f.date}.json`,
+    date: f.date,
+    breaking: f.breaking,
+    changes: f.entries.map((e) => ({
+      key: `${f.date}: ${e.text}`,
+      op: '',
+      change: '',
+      class: e.breaking ? ('breaking' as const) : ('additive' as const),
+      notice: e.notice,
+    })),
+  }));
+  return [...fragments, ...dated];
 }

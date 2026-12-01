@@ -4,13 +4,11 @@ import {
   changelogFailures,
   coveredOps,
   type Fragment,
-  hasNewVersion,
   laDate,
   ownFragmentFile,
   type Pending,
   planFragment,
   sessionOnly,
-  versionedBreaks,
   versionFailures,
 } from './changelog.ts';
 import { type Change, changes, type Doc } from './openapi-diff.ts';
@@ -115,15 +113,15 @@ describe('changelog notes', () => {
     expect(changelogFailures(bad, [change])[0]).toMatch(/one line/);
   });
 
-  it('self-heals: copies the note and unversioned of a leftover unreleased.json for keys in the diff only', () => {
+  it('self-heals: copies the note, never a notice, of a leftover unreleased.json for keys in the diff only', () => {
     const other: Change = { ...change, op: 'GET /b', operationId: 'b.getB' };
     const legacy: Pending[] = [
-      { ...fresh.changes[0]!, note: 'List a things.', unversioned: true },
+      { ...fresh.changes[0]!, note: 'List a things.', unversioned: true } as Pending,
       { ...fresh.changes[0]!, key: 'GET /z new operation', op: 'GET /z', note: 'Not mine.' },
     ];
     const healed = plan(null, [change, other], legacy) as Fragment;
-    expect(healed.changes.map((p) => [p.key, p.note, p.unversioned])).toEqual([
-      ['GET /a new operation', 'List a things.', true],
+    expect(healed.changes.map((p) => [p.key, p.note, p.notice])).toEqual([
+      ['GET /a new operation', 'List a things.', undefined],
       ['GET /b new operation', '', undefined],
     ]);
   });
@@ -240,107 +238,20 @@ describe('versions', () => {
       'versions.json: 2026-11-20 was removed',
     ]);
   });
-  it('a breaking change needs a version the base lacks', () => {
-    expect(hasNewVersion({ versions: [v('2026-11-20')] }, null)).toBe(true);
-    expect(hasNewVersion({ versions: [v('2026-11-20')] }, { versions: [v('2026-11-20')] })).toBe(
-      false,
-    );
-  });
-  it('an unversioned entry covers only a request-side tightening', () => {
-    const pending = [
-      {
-        key: 'POST /a body.t: unknown keys now refused',
-        change: 'body.t: unknown keys now refused',
-        unversioned: true,
+  it('sessionOnly: true only when a browser session alone reaches the operation', () => {
+    const d: Doc = {
+      paths: {
+        '/a': { post: { security: [{ session: [] }] } },
+        '/b': { post: { security: [{ apiKey: ['x'] }, { session: [] }] } },
+        '/c': { post: {} },
+        '/d': { post: { security: [{}] } },
       },
-      { key: 'POST /a body.u: field removed', change: 'body.u: field removed' },
-      { key: 'GET /b 200.x: field removed', change: '200.x: field removed', unversioned: true },
-    ] as Pending[];
-    expect(
-      versionedBreaks(
-        [
-          'POST /a body.t: unknown keys now refused',
-          'POST /a body.u: field removed',
-          'GET /b 200.x: field removed',
-        ],
-        pending,
-      ),
-    ).toEqual(['POST /a body.u: field removed', 'GET /b 200.x: field removed']);
-  });
-});
-
-describe('versionedBreaks for an unversioned enum value removal', () => {
-  it('lets an unversioned enum value removal through', () => {
-    const change = '200.items[].key: enum value "apps" removed';
-    const key = `GET /a ${change}`;
-    expect(
-      versionedBreaks([key], [{ key, op: 'GET /a', change, unversioned: true }] as Pending[]),
-    ).toEqual([]);
-    expect(versionedBreaks([key], [{ key, op: 'GET /a', change }] as Pending[])).toEqual([key]);
-  });
-});
-
-describe('versionedBreaks for a session-only status', () => {
-  const pending = [
-    {
-      key: 'POST /a response 201 removed',
-      op: 'POST /a',
-      change: 'response 201 removed',
-      unversioned: true,
-    },
-    { key: 'POST /b response 201 removed', op: 'POST /b', change: 'response 201 removed' },
-    {
-      key: 'POST /c response 201 removed',
-      op: 'POST /c',
-      change: 'response 201 removed',
-      unversioned: true,
-    },
-  ] as Pending[];
-  const broken = [
-    'POST /a: response 201 removed',
-    'POST /b: response 201 removed',
-    'POST /c: response 201 removed',
-  ];
-  const browserDoc = (security: object[][]): Doc => ({
-    paths: Object.fromEntries(
-      ['a', 'b', 'c'].map((p, i) => [`/${p}`, { post: { security: security[i] } }]),
-    ),
-  });
-
-  it('lets an unversioned status removal through only for an operation a browser session alone reaches', () => {
-    const doc = browserDoc([
-      [{ session: [] }],
-      [{ session: [] }],
-      [{ apiKey: ['x'] }, { session: [] }],
-    ]);
-    expect(versionedBreaks(broken, pending, (op) => sessionOnly(doc, op))).toEqual([
-      'POST /b: response 201 removed',
-      'POST /c: response 201 removed',
-    ]);
-  });
-
-  it('refuses it by default, and when the operation has no security at all', () => {
-    expect(versionedBreaks(broken, pending)).toEqual(broken);
-    expect(sessionOnly({ paths: { '/a': { post: {} } } }, 'POST /a')).toBe(false);
-    // An empty requirement is anonymous access, not the session.
-    expect(sessionOnly({ paths: { '/a': { post: { security: [{}] } } } }, 'POST /a')).toBe(false);
-  });
-});
-
-describe('versionedBreaks at a Sunset', () => {
-  it('lets a removal at the Sunset through without a version, and keeps the rest', () => {
-    expect(
-      versionedBreaks(
-        [
-          'GET /a: operation removed at its Sunset 2027-11-25',
-          'GET /b: operation removed before its Sunset 2027-11-25',
-          'GET /c: operation removed',
-        ],
-        [],
-      ),
-    ).toEqual([
-      'GET /b: operation removed before its Sunset 2027-11-25',
-      'GET /c: operation removed',
+    };
+    expect([...'abcd'].map((p) => sessionOnly(d, `POST /${p}`))).toEqual([
+      true,
+      false,
+      false,
+      false,
     ]);
   });
 });
