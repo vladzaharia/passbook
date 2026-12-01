@@ -100,6 +100,9 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'scan_agreements',
   'scan_agreement_versions',
   'scan_agreement_acceptances',
+  // Kiosk Find me (0304): a keyed pass index and single-use handles, written by the kiosk module.
+  'scan_kiosk_lookup_keys',
+  'scan_kiosk_handles',
   // Pass assistant (0310): written by the run reservation and the workflow, never by a grant.
   'ai_threads',
   'ai_runs',
@@ -147,6 +150,8 @@ export const MODE_BEARING_TABLES: ReadonlySet<string> = new Set([
   'scan_agreements',
   'scan_agreement_versions',
   'scan_agreement_acceptances',
+  'scan_kiosk_lookup_keys',
+  'scan_kiosk_handles',
 ]);
 
 export const PASS_BEARING_TABLES: ReadonlySet<string> = new Set([
@@ -182,4 +187,7 @@ export const PASS_BEARING_TABLES: ReadonlySet<string> = new Set([
   'pass_boundaries',
   // Acceptances follow their pass and go with it (K-D10).
   'scan_agreement_acceptances',
+  // Find me keys and handles follow their pass and go with it.
+  'scan_kiosk_lookup_keys',
+  'scan_kiosk_handles',
 ]);

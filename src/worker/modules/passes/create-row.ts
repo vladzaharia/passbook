@@ -9,6 +9,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { isPreviewOnlyOrg } from '../developer/fence.ts';
 import { ensurePlatformIdentity } from '../identities/repo.ts';
 import { PLATFORM_IDENTITY_ID } from '../identities/resolver.ts';
+import { indexKioskLookup } from '../kiosk/lookup-hook.ts';
 import type { TemplateRelease } from '../templates/releases.ts';
 import { assertAccessInput } from './access-input.ts';
 import { buildArtifact, resolveTemplate } from './builder.ts';
@@ -318,5 +319,6 @@ export async function createPassRowWithRelease(
     undefined,
     tenant?.additionalAuthority,
   );
+  await indexKioskLookup(ctx, pass);
   return pass;
 }
