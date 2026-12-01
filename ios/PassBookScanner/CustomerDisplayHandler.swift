@@ -7,6 +7,7 @@ final class CustomerDisplayHandler: BridgeHandler {
     let features: [String] = []
 
     private let model = CustomerDisplayModel()
+    var status: CustomerScanStatus { model.status }
     private var registration: AnyObject?
     private var expiry: Task<Void, Never>?
     private var generation = 0

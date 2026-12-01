@@ -24,7 +24,7 @@ final class CapabilitiesHandler: BridgeHandler {
 
     func handle(_ message: BridgeMessage, reply: BridgeEmitter) {}
 
-    func helloReceived(_ message: BridgeMessage) { refresh() }
+    func postHello(_ message: BridgeMessage) { refresh() }
     func pageLoaded() { refresh() }
 
     func refresh() {

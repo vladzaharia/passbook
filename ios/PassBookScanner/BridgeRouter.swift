@@ -1,4 +1,6 @@
 import Foundation
+import UIKit
+import WebKit
 
 /// How handlers send an event to the page. Tests capture output with a fake; the app uses `WebViewEmitter`.
 @MainActor
@@ -35,11 +37,24 @@ protocol BridgeHandler: AnyObject {
     /// Extra top-level capability keys, merged into the snapshot.
     func capabilityFields() -> [String: Any]
     func handle(_ message: BridgeMessage, reply: BridgeEmitter)
+    /// Handed over at registration: the view controller, web view and emitter.
+    func attach(_ context: BridgeContext)
     /// After the router applied a `hello`; every handler sees it, in registration order.
     func helloReceived(_ message: BridgeMessage)
-    /// A navigation started or the web content process ended: back to the state before hello.
+    /// After every handler has seen the hello. The capabilities snapshot goes out here, so registration
+    /// order never decides whether a handler's hello state is in `ready`.
+    func postHello(_ message: BridgeMessage)
+    /// A navigation started: back to the state before hello.
     func pageStarted()
     func pageLoaded()
+    /// A load failed (not a cancelled or policy-interrupted one). Nothing resets by default.
+    func pageFailed(_ error: Error)
+    /// The web content process ended. By default the same reset as a new navigation.
+    func webContentTerminated()
+    /// A verdict for a main-frame navigation, consulted before `NavigationPolicy`; nil means not mine.
+    func decidePolicy(for action: WKNavigationAction) -> BridgeNavigationDecision?
+    func sceneConnected(_ scene: UIScene)
+    func sceneDisconnected(_ scene: UIScene)
     func willResignActive()
     func didBecomeActive()
     /// The scene is gone: stop everything.
@@ -48,9 +63,16 @@ protocol BridgeHandler: AnyObject {
 
 extension BridgeHandler {
     func capabilityFields() -> [String: Any] { [:] }
+    func attach(_ context: BridgeContext) {}
     func helloReceived(_ message: BridgeMessage) {}
+    func postHello(_ message: BridgeMessage) {}
     func pageStarted() {}
     func pageLoaded() {}
+    func pageFailed(_ error: Error) {}
+    func webContentTerminated() { pageStarted() }
+    func decidePolicy(for action: WKNavigationAction) -> BridgeNavigationDecision? { nil }
+    func sceneConnected(_ scene: UIScene) {}
+    func sceneDisconnected(_ scene: UIScene) {}
     func willResignActive() {}
     func didBecomeActive() {}
     func teardown() {}
@@ -62,17 +84,23 @@ extension BridgeHandler {
 final class BridgeRouter {
     let state: BridgeState
     let emitter: BridgeEmitter
+    let context: BridgeContext
     private(set) var handlers: [BridgeHandler] = []
     private var byOp: [String: BridgeHandler] = [:]
 
-    init(state: BridgeState, emitter: BridgeEmitter) {
+    init(state: BridgeState, emitter: BridgeEmitter, context: BridgeContext? = nil) {
         self.state = state
         self.emitter = emitter
+        self.context = context ?? BridgeContext(emitter: emitter)
     }
 
     func register(_ handler: BridgeHandler) {
         handlers.append(handler)
-        for op in handler.ops where byOp[op] == nil { byOp[op] = handler }
+        for op in handler.ops {
+            assert(byOp[op] == nil, "op \(op) is claimed by two handlers")
+            if byOp[op] == nil { byOp[op] = handler }
+        }
+        handler.attach(context)
     }
 
     var features: [String] { handlers.flatMap(\.features) }
@@ -98,7 +126,10 @@ final class BridgeRouter {
         }
         let message = BridgeMessage(op: op, version: version, body: request, ready: state.handshake.ready,
                                     wireVersion: state.handshake.wireVersion, inForeground: state.inForeground())
-        if op == "hello" { handlers.forEach { $0.helloReceived(message) } }
+        if op == "hello" {
+            handlers.forEach { $0.helloReceived(message) }
+            handlers.forEach { $0.postHello(message) }
+        }
         byOp[op]?.handle(message, reply: emitter)
     }
 
@@ -107,6 +138,17 @@ final class BridgeRouter {
         handlers.forEach { $0.pageStarted() }
     }
     func pageLoaded() { handlers.forEach { $0.pageLoaded() } }
+    func pageFailed(_ error: Error) { handlers.forEach { $0.pageFailed(error) } }
+    func webContentTerminated() {
+        state.handshake.reset()
+        handlers.forEach { $0.webContentTerminated() }
+    }
+    func decideNavigation(_ action: WKNavigationAction) -> BridgeNavigationDecision? {
+        for handler in handlers { if let decision = handler.decidePolicy(for: action) { return decision } }
+        return nil
+    }
+    func sceneConnected(_ scene: UIScene) { handlers.forEach { $0.sceneConnected(scene) } }
+    func sceneDisconnected(_ scene: UIScene) { handlers.forEach { $0.sceneDisconnected(scene) } }
     func willResignActive() { handlers.forEach { $0.willResignActive() } }
     func didBecomeActive() { handlers.forEach { $0.didBecomeActive() } }
     func teardown() { handlers.forEach { $0.teardown() } }

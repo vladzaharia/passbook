@@ -13,10 +13,11 @@ final class ScannerViewController: UIViewController, WKNavigationDelegate, WKUID
     private var crashPolicy = CrashPolicy()
     private let state = BridgeState()
     private let emitter: WebViewEmitter
-    private let router: BridgeRouter
-    private let scan: ScanHandler
-    private let customerDisplay: CustomerDisplayHandler
-    private let capabilities: CapabilitiesHandler
+    private let kit: BridgeKit
+    private var router: BridgeRouter { kit.router }
+    private var scan: ScanHandler { kit.scan }
+    private var customerDisplay: CustomerDisplayHandler { kit.customerDisplay }
+    private var capabilities: CapabilitiesHandler { kit.capabilities }
     private var loadErrorView: UIView?
     private nonisolated(unsafe) var pathMonitor: NWPathMonitor?
     private nonisolated(unsafe) var activeObservers: [NSObjectProtocol] = []
@@ -29,27 +30,20 @@ final class ScannerViewController: UIViewController, WKNavigationDelegate, WKUID
     init() {
         let hardware = ScannerHardware()
         self.hardware = hardware
-        emitter = WebViewEmitter(state: state)
-        router = BridgeRouter(state: state, emitter: emitter)
-        scan = ScanHandler(hardware: hardware, state: state, emitter: emitter)
-        let scan = scan
-        customerDisplay = CustomerDisplayHandler(isArmed: { scan.armed })
-        capabilities = CapabilitiesHandler(hardware: hardware, state: state, emitter: emitter)
+        let emitter = WebViewEmitter(state: state)
+        self.emitter = emitter
+        kit = BridgeFactory.make(hardware: hardware, state: state, context: BridgeContext(emitter: emitter))
         super.init(nibName: nil, bundle: nil)
+        state.inForeground = { UIApplication.shared.applicationState != .background }
+        kit.router.context.viewController = self
         capabilities.layout = { [weak self] in self?.layoutCapabilities() ?? [:] }
         capabilities.pageIsTrusted = { [weak self] in
             self?.webView?.url?.host == NavigationPolicy.trustedHost && self?.webView?.url?.scheme == "https"
         }
-        state.inForeground = { UIApplication.shared.applicationState != .background }
-        scan.onPause = { [weak self] in self?.customerDisplay.setStatus(.ready) }
-        capabilities.router = router
-        router.register(scan)
-        router.register(TagReadHandler(hardware: hardware, scan: scan))
-        router.register(HapticHandler())
-        router.register(customerDisplay)
-        router.registerPlaceholders()
-        router.register(capabilities)
     }
+
+    func sceneConnected(_ scene: UIScene) { router.sceneConnected(scene) }
+    func sceneDisconnected(_ scene: UIScene) { router.sceneDisconnected(scene) }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 
@@ -72,6 +66,7 @@ final class ScannerViewController: UIViewController, WKNavigationDelegate, WKUID
 #endif
         view = webView
         emitter.webView = webView
+        router.context.webView = webView
         Self.primary = self
     }
 
@@ -180,9 +175,10 @@ final class ScannerViewController: UIViewController, WKNavigationDelegate, WKUID
 
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping @MainActor @Sendable (WKNavigationActionPolicy) -> Void) {
         let url = navigationAction.request.url
-        let decision = NavigationPolicy.decide(
+        let isMainFrame = navigationAction.targetFrame?.isMainFrame == true
+        let decision = (isMainFrame ? router.decideNavigation(navigationAction) : nil) ?? NavigationPolicy.decide(
             url: url,
-            isMainFrame: navigationAction.targetFrame?.isMainFrame == true,
+            isMainFrame: isMainFrame,
             isTargetFrameNil: navigationAction.targetFrame == nil,
             isLinkTap: navigationAction.navigationType == .linkActivated)
         switch decision {
@@ -214,7 +210,7 @@ final class ScannerViewController: UIViewController, WKNavigationDelegate, WKUID
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         Log.bridge.error("web.terminated")
-        resetBridge()
+        router.webContentTerminated()
         switch crashPolicy.record(now: ProcessInfo.processInfo.systemUptime) {
         case .reload: loadScanner()
         case .askOperator: showLoadError(message: "The scanner stopped. Reload to continue.")
@@ -232,12 +228,14 @@ final class ScannerViewController: UIViewController, WKNavigationDelegate, WKUID
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
         guard !isBenign(error) else { return }
         Log.bridge.error("load.failed")
+        router.pageFailed(error)
         showLoadError()
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
         guard !isBenign(error) else { return }
         Log.bridge.error("load.failed")
+        router.pageFailed(error)
         showLoadError()
     }
 

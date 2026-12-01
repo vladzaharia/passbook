@@ -3,8 +3,12 @@ import XCTest
 
 @MainActor
 final class RecordingEmitter: BridgeEmitter {
-    private(set) var events: [[String: Any]] = []
-    func emit(_ fields: [String: Any]) { events.append(fields) }
+    var events: [[String: Any]] = []
+    var onEmit: ((String?) -> Void)?
+    func emit(_ fields: [String: Any]) {
+        events.append(fields)
+        onEmit?(fields["event"] as? String)
+    }
 }
 
 @MainActor
@@ -15,6 +19,8 @@ final class RecordingHandler: BridgeHandler {
     private(set) var hellos = 0
     private(set) var started = 0
     private(set) var loaded = 0
+    private(set) var context: BridgeContext?
+    var onHello: (() -> Void)?
 
     init(ops: Set<String> = [], features: [String] = []) {
         self.ops = ops
@@ -25,7 +31,8 @@ final class RecordingHandler: BridgeHandler {
         handled.append(message)
         reply.emit(["event": "handled", "op": message.op])
     }
-    func helloReceived(_ message: BridgeMessage) { hellos += 1 }
+    func attach(_ context: BridgeContext) { self.context = context }
+    func helloReceived(_ message: BridgeMessage) { hellos += 1; onHello?() }
     func pageStarted() { started += 1 }
     func pageLoaded() { loaded += 1 }
 }
@@ -108,28 +115,49 @@ final class BridgeRouterTests: XCTestCase {
         XCTAssertEqual(router.features, ["a", "b", "c"])
     }
 
-    func testFirstRegisteredHandlerKeepsAContestedOp() {
-        let (router, _) = make()
-        let first = RecordingHandler(ops: ["ping"])
-        let second = RecordingHandler(ops: ["ping"])
-        router.register(first)
-        router.register(second)
-        hello(router)
-        router.dispatch(["version": 2, "op": "ping"])
-        XCTAssertEqual([first.handled.count, second.handled.count], [1, 0])
+    func testAppFeaturesAreExactlyScanAckAndScanSettle() {
+        let emitter = RecordingEmitter()
+        let kit = BridgeFactory.make(hardware: ScannerHardware(), state: BridgeState(), context: BridgeContext(emitter: emitter))
+        XCTAssertEqual(kit.router.features, ["scanAck", "scanSettle"])
+        XCTAssertEqual(kit.router.handlers.count, 14)
     }
 
-    func testAppFeaturesAreStillScanAckAndScanSettleOnly() {
+    func testRegisteringHandlersAttachesTheContext() {
         let (router, _) = make()
-        let hardware = ScannerHardware()
-        let scan = ScanHandler(hardware: hardware, state: router.state, emitter: router.emitter)
-        router.register(scan)
-        router.register(TagReadHandler(hardware: hardware, scan: scan))
-        router.register(HapticHandler())
-        router.register(CustomerDisplayHandler(isArmed: { false }))
-        router.registerPlaceholders()
-        XCTAssertEqual(router.features, ["scanAck", "scanSettle"])
-        XCTAssertEqual(router.handlers.count, 13)
+        let handler = RecordingHandler()
+        router.register(handler)
+        XCTAssertTrue(handler.context === router.context)
+    }
+
+    func testResultCarriesTheRequestId() {
+        let emitter = RecordingEmitter()
+        emitter.result(id: "r1", fields: ["event": "shellResult", "ok": true])
+        XCTAssertEqual(emitter.events.first?["id"] as? String, "r1")
+        XCTAssertEqual(emitter.events.first?["ok"] as? Bool, true)
+    }
+
+    func testWebContentTerminationResetsLikeANavigationByDefaultButPageFailureDoesNot() {
+        let (router, _) = make()
+        let handler = RecordingHandler()
+        router.register(handler)
+        hello(router)
+        router.pageFailed(NSError(domain: "x", code: 1))
+        XCTAssertEqual(handler.started, 0)
+        XCTAssertTrue(router.state.handshake.ready)
+        router.webContentTerminated()
+        XCTAssertEqual(handler.started, 1)
+        XCTAssertFalse(router.state.handshake.ready)
+    }
+
+    func testTaskBagCancelsItsTasks() {
+        let (router, _) = make()
+        let handler = RecordingHandler()
+        router.register(handler)
+        let bag = TaskBag()
+        let task = Task<Void, Never> { try? await Task.sleep(for: .seconds(30)) }
+        bag.add(task)
+        bag.cancelAll()
+        XCTAssertTrue(task.isCancelled)
     }
 
     func testPlaceholdersClaimNoOpAndAdvertiseNothing() {

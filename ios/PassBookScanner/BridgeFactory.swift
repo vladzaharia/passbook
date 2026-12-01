@@ -1,0 +1,27 @@
+/// The handlers the app registers, in order, and the ones other code reaches into.
+struct BridgeKit {
+    let router: BridgeRouter
+    let scan: ScanHandler
+    let customerDisplay: CustomerDisplayHandler
+    let capabilities: CapabilitiesHandler
+}
+
+/// One place that builds the handler list, for the view controller and for tests.
+enum BridgeFactory {
+    @MainActor
+    static func make(hardware: ScannerHardware, state: BridgeState, context: BridgeContext) -> BridgeKit {
+        let router = BridgeRouter(state: state, emitter: context.emitter, context: context)
+        let scan = ScanHandler(hardware: hardware, state: state, emitter: context.emitter)
+        let customerDisplay = CustomerDisplayHandler(isArmed: { [weak scan] in scan?.armed ?? false })
+        let capabilities = CapabilitiesHandler(hardware: hardware, state: state, emitter: context.emitter)
+        scan.onPause = { [weak customerDisplay] in customerDisplay?.setStatus(.ready) }
+        capabilities.router = router
+        router.register(scan)
+        router.register(TagReadHandler(hardware: hardware, scan: scan))
+        router.register(HapticHandler())
+        router.register(customerDisplay)
+        router.registerPlaceholders()
+        router.register(capabilities)
+        return BridgeKit(router: router, scan: scan, customerDisplay: customerDisplay, capabilities: capabilities)
+    }
+}
