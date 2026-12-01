@@ -41,7 +41,7 @@ export const catalogHandlers = () => {
         nextCursor: null,
       }),
     [`${BASE}/1`]: () =>
-      new Response(JSON.stringify(body), {
+      new Response(JSON.stringify({ ...body, etag: '"v1"' }), {
         status: 200,
         headers: { 'content-type': 'application/json', etag: '"v1"' },
       }),

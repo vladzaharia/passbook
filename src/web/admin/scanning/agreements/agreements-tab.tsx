@@ -12,8 +12,8 @@ import {
   Button,
   ConfirmDialog,
   DataTable,
-  EmptyState,
   RowActions,
+  StateView,
   StatusPill,
   toast,
 } from '@/web/ui/index.ts';
@@ -169,7 +169,7 @@ function OrgAgreements({
         getRowId={(a) => a.id}
         loading={list.isPending}
         empty={
-          <EmptyState
+          <StateView
             art="log"
             title={AGREEMENT_COPY.empty}
             action={
