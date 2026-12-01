@@ -119,7 +119,7 @@ export function createScanStore(deps: ScanDeps, initial: ScanState): ScanStore {
   function poll() {
     // Also the keep-warm request: it runs while the loop is paused or showing a verdict, so the
     // connection never idles out. Only a ready door takes its counts.
-    if (state.block !== null || !deps.api.stats) return;
+    if (!visible || state.block !== null || !deps.api.stats) return;
     const ac = new AbortController();
     const { dayStart } = deps.base();
     deps.api

@@ -1,8 +1,6 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { SCAN_TIMING } from '../timing.ts';
-
-const css = readFileSync(new URL('./motion.css', import.meta.url), 'utf8');
+import css from './motion.css?raw';
 
 describe('verdict motion never delays the verdict', () => {
   it('the card settles in at most 120 ms and no part of it waits', () => {
