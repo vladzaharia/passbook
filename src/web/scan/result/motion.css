@@ -1,15 +1,7 @@
 @media (prefers-reduced-motion: no-preference) {
+  /* The verdict is painted whole at t=0; the card only fades and settles for 120 ms (never a delay on text). */
   .scan-result[data-phase="rising"] {
-    animation: scan-result-rise 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  }
-  .scan-result[data-phase="rising"] .scan-result-band {
-    animation: scan-skin 60ms 150ms both;
-  }
-  .scan-result[data-phase="rising"] .scan-glyph-row {
-    animation: scan-glyph-pop 180ms 180ms both;
-  }
-  .scan-result[data-phase="rising"] .scan-verdict-text {
-    animation: scan-text-rise 160ms 210ms both;
+    animation: scan-result-rise 120ms ease-out both;
   }
   .scan-result[data-phase="tucking"] {
     animation: scan-result-tuck 180ms ease-in both;
@@ -20,32 +12,11 @@
   }
   @keyframes scan-result-rise {
     from {
-      transform: translate(var(--fx, 0), var(--fy, 100px)) scale(var(--sx, 0.14), var(--sy, 0.2));
-      opacity: 0.3;
-    }
-    56% {
-      transform: translateY(-8px) scale(1.015);
-      opacity: 1;
+      transform: scale(0.97);
+      opacity: 0.6;
     }
     to {
       transform: none;
-    }
-  }
-  @keyframes scan-skin {
-    from {
-      background: var(--sd-tone-violet);
-    }
-  }
-  @keyframes scan-glyph-pop {
-    from {
-      transform: scale(0.7);
-      opacity: 0;
-    }
-  }
-  @keyframes scan-text-rise {
-    from {
-      transform: translateY(8px);
-      opacity: 0;
     }
   }
   @keyframes scan-result-tuck {

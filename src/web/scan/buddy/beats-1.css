@@ -1,13 +1,13 @@
 /* Scanner beats (src/web/scan/buddy/beats.css), lazy with /scan; spec: scanner-design/buddy-motion.md.
    A result beat answers one scan: ScanBuddy sets data-beat and restarts data-run (runScene), the beat
-   waits --wl-beat-at (150 ms: colour and sound land first), plays 400 to 600 ms and ends at rest, so the
+   starts at --wl-beat-at (0: it plays alongside the verdict, never before), plays 400 to 600 ms and ends at rest, so the
    buddy is still by 750 ms after the verdict. A new scan restarts or unmounts it: that is the cut.
    Input beats (catch, glance, wake, rings) start at 0. Reused keyframes, never copied: wl-s-cheer-*
    (cheer.css), wl-s-sigh (common.css), wl-r-blink (rest.css), wl-w-droop and
    wl-w-glance (wallet-states.css), wl-shake (motion.css). Units are the art's (viewBox 96 x 72).
    Every red refusal plays shake (owner, 2026-11-04); slate ends in the sorry pose and never shakes. */
 .wl-buddy[data-scene="scan"] {
-  --wl-beat-at: 150ms;
+  --wl-beat-at: 0ms;
 }
 .wl-buddy[data-scene="scan"] :is([data-trunk], [data-look]) {
   transform-box: view-box;
