@@ -1,6 +1,7 @@
 package im.plrs.passbook.reader;
 
 import androidx.activity.ComponentActivity;
+import androidx.activity.EdgeToEdge;
 import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.os.Bundle;
@@ -9,117 +10,65 @@ import android.os.Looper;
 import android.os.SystemClock;
 import android.util.Log;
 import android.view.KeyEvent;
-import android.view.View;
 import android.view.WindowManager;
-import android.view.inputmethod.EditorInfo;
 import android.webkit.PermissionRequest;
-import android.widget.Button;
-import android.widget.EditText;
-import android.widget.LinearLayout;
-import android.widget.TextView;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import im.plrs.passbook.reader.protocol.VasReader;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** The reader's one screen: builds the views, forwards lifecycle to the {@link BridgeRouter}, owns the WebView surface. */
+/** The reader's one screen: a full-bleed WebView, forwarding lifecycle to the {@link BridgeRouter}. */
 public final class MainActivity extends ComponentActivity implements WebSurface.Listener, ReaderContext.Ui {
+    static final String ACTION_OPEN_SETTINGS = "im.plrs.passbook.reader.OPEN_SETTINGS";
     private ReaderContext ctx;
     private HandlerRegistry handlers;
     private BridgeRouter router;
     private WebSurface web;
-    private LinearLayout root;
+    private ShellViews views;
+    private boolean loadFailed;
     private int rendererLosses;
     private long firstRendererLoss;
-    private TextView status;
-    private TextView title;
-    private Button scan;
 
     @Override public void onCreate(Bundle state) {
+        EdgeToEdge.enable(this);
         super.onCreate(state);
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         ctx = new ReaderContext(this, new Handler(Looper.getMainLooper()), this);
-        ctx.config = ReaderConfig.load(this);
+        ctx.config = startConfig(ReaderConfig.load(this), getIntent());
+        ctx.keepAwake = on -> {
+            if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        };
         handlers = new HandlerRegistry(ctx);
         router = new BridgeRouter(handlers.all(), () -> ctx.foreground,
             op -> notice("Verifier requested an unsupported reader operation."));
         ctx.features = router::features;
         ctx.bindActivity(this);
         router.create(this);
-        buildUi();
-        web.load(ctx.config);
-    }
-
-    private void buildUi() {
-        root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(0xfff5f4ef);
-        int padding = dp(12);
-        root.setPadding(padding, 0, padding, 0);
-        ViewCompat.setOnApplyWindowInsetsListener(root, (view, windowInsets) -> {
-            Insets bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars()
-                | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
-            view.setPadding(padding + bars.left, bars.top, padding + bars.right, bars.bottom);
-            // Consume what the root padded, so the WebView adds no safe-area inset of its own on top.
-            return new WindowInsetsCompat.Builder(windowInsets).setInsets(WindowInsetsCompat.Type.systemBars(), Insets.NONE)
-                .setInsets(WindowInsetsCompat.Type.displayCutout(), Insets.NONE)
-                .setInsets(WindowInsetsCompat.Type.ime(), Insets.NONE).build();
-        });
-        LinearLayout header = new LinearLayout(this);
-        header.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        title = new TextView(this);
-        title.setText(R.string.app_name); title.setTextSize(20); title.setTextColor(0xff182136);
-        header.addView(title, new LinearLayout.LayoutParams(0, dp(56), 1));
-        Button settings = new Button(this);
-        settings.setText(R.string.settings); settings.setMinHeight(dp(48));
-        settings.setContentDescription("Settings. Press and hold to open.");
-        // Press and hold: a held-out device cannot repoint the verifier by accident or by a passer-by.
-        settings.setOnClickListener(view -> notice("Press and hold Settings to change them."));
-        settings.setOnLongClickListener(view -> { openSettings(); return true; });
-        header.addView(settings);
-        root.addView(header);
-        status = new TextView(this);
-        status.setTextSize(16); status.setMinHeight(dp(48)); status.setTextColor(0xff34415d);
-        status.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-        root.addView(status);
-        LinearLayout actions = new LinearLayout(this);
-        scan = new Button(this);
-        scan.setText(R.string.pause_nfc);
-        scan.setOnClickListener(view -> handlers.scan.toggleArmed());
-        actions.addView(scan, new LinearLayout.LayoutParams(0, dp(48), 1));
-        Button reload = new Button(this);
-        reload.setText(R.string.reload); reload.setOnClickListener(view -> { rendererLosses = 0; web.load(ctx.config); });
-        actions.addView(reload, new LinearLayout.LayoutParams(0, dp(48), 1));
-        root.addView(actions);
-        EditText barcode = new EditText(this);
-        barcode.setHint("Scan barcode here"); barcode.setContentDescription("Hardware barcode input");
-        barcode.setSingleLine(true); barcode.setShowSoftInputOnFocus(false);
-        barcode.setImeOptions(EditorInfo.IME_ACTION_GO);
-        barcode.setOnKeyListener((view, keyCode, event) -> {
-            if (keyCode != KeyEvent.KEYCODE_ENTER && keyCode != KeyEvent.KEYCODE_NUMPAD_ENTER) return false;
-            if (event.getAction() == KeyEvent.ACTION_UP) {
-                barcode(barcode.getText().toString()); barcode.setText("");
-            }
-            return true;
-        });
-        barcode.setOnEditorActionListener((input, action, event) -> {
-            if (action == EditorInfo.IME_ACTION_GO || action == EditorInfo.IME_ACTION_DONE) {
-                barcode(input.getText().toString()); input.setText("");
-                return true;
-            }
-            return false;
-        });
-        root.addView(barcode, new LinearLayout.LayoutParams(-1, dp(56)));
         attachWeb();
-        root.addView(web.view, new LinearLayout.LayoutParams(-1, 0, 1));
-        setContentView(root);
-        notice("Connecting reader…");
+        views = new ShellViews(this, web.view, this::reload, this::openSettings);
+        setContentView(views.root);
+        handlers.insets.attach(views.root);
+        web.load(ctx.config);
+        if (ACTION_OPEN_SETTINGS.equals(getIntent().getAction())) views.root.post(this::openSettings);
     }
 
-    private void attachWeb() { web = new WebSurface(this, this, ctx.webHooks); ctx.setWeb(web); }
+    /** A debug build can start on one local origin from an intent extra; release builds and bad values keep the saved one. */
+    static ReaderConfig startConfig(ReaderConfig saved, Intent intent) {
+        String url = NavigationPolicy.debugStartUrl(BuildConfig.DEBUG, intent == null ? null : intent.getStringExtra(NavigationPolicy.START_URL_EXTRA));
+        if (url == null) return saved;
+        try { return new ReaderConfig(url, saved.passTypeIds(), saved.barcodeAction(), saved.barcodeExtra(), saved.unverifiedScanners()); }
+        catch (IllegalArgumentException invalid) { return saved; }
+    }
+
+    private void attachWeb() {
+        web = new WebSurface(this, this, ctx.webHooks);
+        web.view.setBackgroundColor(getColor(R.color.surface));
+        ctx.setWeb(web);
+    }
+
+    /** Keystrokes from a keyboard-wedge scanner reach the page only while the WebView holds focus. */
+    private void focusWeb() { if (web != null) web.view.requestFocus(); }
+
+    private void reload() { rendererLosses = 0; loadFailed = false; views.showLaunch(); web.load(ctx.config); }
 
     private void openSettings() {
         web.send(ctx.message("cancelled"));
@@ -129,14 +78,16 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
             boolean moved = !next.origin().equals(ctx.config.origin());
             handlers.barcode.unregister(); ctx.config = next; handlers.barcode.register();
             if (moved) web.clearSiteData();
+            views.showLaunch(); loadFailed = false;
             web.load(next);
-        }, handlers.scan::settingsClosed);
+        }, () -> { handlers.scan.settingsClosed(); focusWeb(); });
     }
 
     @Override protected void onStart() { super.onStart(); router.start(); }
     @Override protected void onResume() {
         super.onResume(); ctx.foreground = true; web.view.onResume();
         router.resume();
+        focusWeb();
     }
     @Override protected void onPause() {
         web.send(ctx.message("cancelled"));
@@ -146,18 +97,23 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
     }
     @Override protected void onStop() { router.stop(); super.onStop(); }
     @Override protected void onSaveInstanceState(Bundle state) { super.onSaveInstanceState(state); router.saveInstanceState(state); }
-    @Override public void onWindowFocusChanged(boolean hasFocus) { super.onWindowFocusChanged(hasFocus); router.windowFocusChanged(hasFocus); }
+    @Override public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus); router.windowFocusChanged(hasFocus);
+        if (hasFocus) focusWeb();
+    }
     @SuppressLint("RestrictedApi")
     @Override public boolean dispatchKeyEvent(KeyEvent event) { return router.keyEvent(event) || super.dispatchKeyEvent(event); }
-    @Override protected void onNewIntent(Intent intent) { super.onNewIntent(intent); router.newIntent(intent); }
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent); router.newIntent(intent);
+        ReaderConfig next = startConfig(ctx.config, intent);
+        if (!next.equals(ctx.config)) { ctx.config = next; reload(); }
+        if (ACTION_OPEN_SETTINGS.equals(intent.getAction())) openSettings();
+    }
     @Override protected void onDestroy() {
         router.destroy(); ctx.handler.removeCallbacksAndMessages(null); web.destroy(); super.onDestroy();
     }
     @Override public void onConfigurationChanged(android.content.res.Configuration next) {
         super.onConfigurationChanged(next);
-        // fontScale is handled here, so sp sizes are re-applied against the new metrics.
-        if (title != null) title.setTextSize(20);
-        if (status != null) status.setTextSize(16);
         router.configurationChanged(next);
     }
     @Override public void onBackPressed() {
@@ -173,6 +129,10 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
     @Override public void reset() { if (router != null) router.reset(); }
     @Override public void command(JSONObject json) { router.dispatch(json, ctx); }
 
+    @Override public void loadStarted() { loadFailed = false; views.hideError(); }
+    @Override public void loadFinished() { if (!loadFailed) views.hideLaunch(); }
+    @Override public void loadFailed(String message) { loadFailed = true; views.showError(message); }
+
     /** A killed renderer would otherwise take the whole app with it. Rebuild the surface; after three in a minute, wait for Reload. */
     @Override public void rendererGone(boolean crashed) {
         Log.w("PassBook", "scan.webview_renderer_gone crashed=" + crashed);
@@ -180,15 +140,15 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
         long now = SystemClock.elapsedRealtime();
         if (rendererLosses == 0 || now - firstRendererLoss > 60000) { rendererLosses = 0; firstRendererLoss = now; }
         rendererLosses++;
-        int index = root.indexOfChild(web.view);
-        root.removeView(web.view);
-        web.destroy();
+        WebSurface old = web;
         attachWeb();
-        root.addView(web.view, Math.max(index, 0), new LinearLayout.LayoutParams(-1, 0, 1));
+        views.swapWeb(old.view, web.view);
+        old.destroy();
         if (ctx.foreground) web.view.onResume();
-        if (rendererLosses >= 3) { notice("Verifier keeps stopping. Press Reload."); return; }
+        focusWeb();
+        if (rendererLosses >= 3) { loadFailed("Verifier keeps stopping. Press Reload."); return; }
+        views.showLaunch(); loadFailed = false;
         web.load(ctx.config);
-        notice("Verifier restarted");
     }
 
     @Override public void external(android.net.Uri url) {
@@ -198,9 +158,10 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
     @Override public void camera(PermissionRequest request) { handlers.camera.request(request); }
     @Override public void cameraCancelled(PermissionRequest request) { handlers.camera.cancel(request); }
 
-    @Override public void notice(String text) { status.setTextColor(0xff34415d); status.setText(text); }
-    @Override public void noticeColor(int color) { status.setTextColor(color); }
-    @Override public void scanLabel(String text) { scan.setText(text); }
+    /** There is no status line any more: notices go to the log only. */
+    @Override public void notice(String text) { Log.d("PassBook", "notice " + text); }
+    @Override public void noticeColor(int color) { }
+    @Override public void scanLabel(String text) { }
 
     void barcode(String value) { handlers.barcode.barcode(value); }
     void read(VasReader.Read read) { handlers.nfc.read(read); }
@@ -215,5 +176,4 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
                                          boolean nfcSupported, boolean nfcAvailable, boolean nfcReading, boolean tags) {
         return HardwareHandler.capabilitySnapshot(version, cameraAvailable, cameraPermission, nfcSupported, nfcAvailable, nfcReading, tags);
     }
-    private int dp(int value) { return (int) (value * getResources().getDisplayMetrics().density); }
 }
