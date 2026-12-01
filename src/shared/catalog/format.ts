@@ -1,8 +1,6 @@
 import type { Catalog, CatalogPlan, Cell, PlanId } from './types.ts';
 
-/** Owner's wording (event-pass-copy.md), shown with the name everywhere. C8 moves it to src/shared/copy/billing.ts. */
-export const EVENT_PASS_DEFINITION =
-  'Event pass: a one-time boost for a single event. It adds attendees, scanners, door staff and emails on top of your plan, for up to 10 door days (the days your doors are open for it), then ends on its own.';
+export { EVENT_PASS_DEFINITION } from '../copy/billing.ts';
 
 export const OVERAGE_CAP_LABEL = 'Overage cap';
 

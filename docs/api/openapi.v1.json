@@ -11830,6 +11830,21 @@
                             "required": [
                               "kind"
                             ]
+                          },
+                          "direction": {
+                            "type": "string",
+                            "enum": [
+                              "in",
+                              "out",
+                              "both"
+                            ]
+                          },
+                          "master": {
+                            "type": "string",
+                            "enum": [
+                              "platform",
+                              "external"
+                            ]
                           }
                         },
                         "required": [
@@ -11871,6 +11886,21 @@
                           "required": [
                             "kind"
                           ]
+                        },
+                        "direction": {
+                          "type": "string",
+                          "enum": [
+                            "in",
+                            "out",
+                            "both"
+                          ]
+                        },
+                        "master": {
+                          "type": "string",
+                          "enum": [
+                            "platform",
+                            "external"
+                          ]
                         }
                       },
                       "required": [
@@ -11910,6 +11940,21 @@
                           },
                           "required": [
                             "kind"
+                          ]
+                        },
+                        "direction": {
+                          "type": "string",
+                          "enum": [
+                            "in",
+                            "out",
+                            "both"
+                          ]
+                        },
+                        "master": {
+                          "type": "string",
+                          "enum": [
+                            "platform",
+                            "external"
                           ]
                         }
                       },
@@ -28207,6 +28252,1582 @@
           "purchases"
         ]
       },
+      "BillingPreviewPlanChangeResponse": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "upgrade",
+              "downgrade",
+              "switch"
+            ]
+          },
+          "plan": {
+            "type": "string"
+          },
+          "interval": {
+            "type": "string",
+            "enum": [
+              "month",
+              "year"
+            ]
+          },
+          "effectiveAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "effectiveOn": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "plan",
+                    "addon",
+                    "extra",
+                    "proration",
+                    "auto_up",
+                    "addon_included",
+                    "addon_mapped",
+                    "over_cap",
+                    "event_pass",
+                    "event_pass_extra",
+                    "credit",
+                    "credit_carry"
+                  ]
+                },
+                "amountMinor": {
+                  "type": "integer"
+                },
+                "plan": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                },
+                "addonId": {
+                  "type": "string"
+                },
+                "meter": {
+                  "type": "string",
+                  "enum": [
+                    "live_passes",
+                    "passes_issued",
+                    "emails"
+                  ]
+                },
+                "quantity": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "kind",
+                "amountMinor"
+              ]
+            }
+          },
+          "totalMinor": {
+            "type": "integer"
+          },
+          "deltaMinor": {
+            "type": "integer"
+          },
+          "prorationMinor": {
+            "type": "integer"
+          },
+          "ends": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "addonId": {
+                  "type": "string"
+                },
+                "creditMinor": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "addonId",
+                "creditMinor"
+              ]
+            }
+          },
+          "keep": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "addonId": {
+                  "type": "string"
+                },
+                "inUse": {
+                  "type": "integer"
+                },
+                "priceMinor": {
+                  "type": "integer"
+                },
+                "requires": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "ticked": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "addonId",
+                "inUse",
+                "priceMinor",
+                "requires",
+                "ticked"
+              ]
+            }
+          },
+          "allowances": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "meter": {
+                  "type": "string",
+                  "enum": [
+                    "live_passes",
+                    "passes_issued",
+                    "emails"
+                  ]
+                },
+                "from": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "to": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "meter",
+                "from",
+                "to"
+              ]
+            }
+          },
+          "holdEnds": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "annualCreditMinor": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "plan",
+          "interval",
+          "effectiveAt",
+          "effectiveOn",
+          "timeZone",
+          "lines",
+          "totalMinor",
+          "deltaMinor",
+          "prorationMinor",
+          "ends",
+          "keep",
+          "allowances",
+          "holdEnds",
+          "annualCreditMinor"
+        ]
+      },
+      "BillingSetPlanParams": {
+        "type": "object",
+        "properties": {
+          "plan": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "interval": {
+            "type": "string",
+            "enum": [
+              "month",
+              "year"
+            ]
+          },
+          "keepAddonIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 64
+          }
+        },
+        "required": [
+          "plan",
+          "interval"
+        ],
+        "additionalProperties": false
+      },
+      "BillingSetPlanResponse": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "upgrade",
+              "downgrade",
+              "switch"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "applied",
+              "scheduled"
+            ]
+          },
+          "subscriptionId": {
+            "type": "string"
+          },
+          "effectiveAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "effectiveOn": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "preview": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "upgrade",
+                  "downgrade",
+                  "switch"
+                ]
+              },
+              "plan": {
+                "type": "string"
+              },
+              "interval": {
+                "type": "string",
+                "enum": [
+                  "month",
+                  "year"
+                ]
+              },
+              "effectiveAt": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "effectiveOn": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "timeZone": {
+                "type": "string"
+              },
+              "lines": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "plan",
+                        "addon",
+                        "extra",
+                        "proration",
+                        "auto_up",
+                        "addon_included",
+                        "addon_mapped",
+                        "over_cap",
+                        "event_pass",
+                        "event_pass_extra",
+                        "credit",
+                        "credit_carry"
+                      ]
+                    },
+                    "amountMinor": {
+                      "type": "integer"
+                    },
+                    "plan": {
+                      "type": "string"
+                    },
+                    "to": {
+                      "type": "string"
+                    },
+                    "addonId": {
+                      "type": "string"
+                    },
+                    "meter": {
+                      "type": "string",
+                      "enum": [
+                        "live_passes",
+                        "passes_issued",
+                        "emails"
+                      ]
+                    },
+                    "quantity": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "amountMinor"
+                  ]
+                }
+              },
+              "totalMinor": {
+                "type": "integer"
+              },
+              "deltaMinor": {
+                "type": "integer"
+              },
+              "prorationMinor": {
+                "type": "integer"
+              },
+              "ends": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "addonId": {
+                      "type": "string"
+                    },
+                    "creditMinor": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "addonId",
+                    "creditMinor"
+                  ]
+                }
+              },
+              "keep": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "addonId": {
+                      "type": "string"
+                    },
+                    "inUse": {
+                      "type": "integer"
+                    },
+                    "priceMinor": {
+                      "type": "integer"
+                    },
+                    "requires": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "ticked": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "addonId",
+                    "inUse",
+                    "priceMinor",
+                    "requires",
+                    "ticked"
+                  ]
+                }
+              },
+              "allowances": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "meter": {
+                      "type": "string",
+                      "enum": [
+                        "live_passes",
+                        "passes_issued",
+                        "emails"
+                      ]
+                    },
+                    "from": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "to": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "meter",
+                    "from",
+                    "to"
+                  ]
+                }
+              },
+              "holdEnds": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "annualCreditMinor": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "kind",
+              "plan",
+              "interval",
+              "effectiveAt",
+              "effectiveOn",
+              "timeZone",
+              "lines",
+              "totalMinor",
+              "deltaMinor",
+              "prorationMinor",
+              "ends",
+              "keep",
+              "allowances",
+              "holdEnds",
+              "annualCreditMinor"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "state",
+          "subscriptionId",
+          "effectiveAt",
+          "effectiveOn",
+          "preview"
+        ]
+      },
+      "BillingUndoPlanChangeResponse": {
+        "type": "object",
+        "properties": {
+          "subscriptionId": {
+            "type": "string"
+          },
+          "restoredAddonIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "subscriptionId",
+          "restoredAddonIds"
+        ]
+      },
+      "BillingCancelScheduledChangeResponse": {
+        "type": "object",
+        "properties": {
+          "removed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "removed"
+        ]
+      },
+      "BillingCloseResponse": {
+        "type": "object",
+        "properties": {
+          "closedAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "finalStatement": {
+            "type": "object",
+            "properties": {
+              "lines": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "plan",
+                        "addon",
+                        "extra",
+                        "proration",
+                        "auto_up",
+                        "addon_included",
+                        "addon_mapped",
+                        "over_cap",
+                        "event_pass",
+                        "event_pass_extra",
+                        "credit",
+                        "credit_carry"
+                      ]
+                    },
+                    "amountMinor": {
+                      "type": "integer"
+                    },
+                    "plan": {
+                      "type": "string"
+                    },
+                    "to": {
+                      "type": "string"
+                    },
+                    "addonId": {
+                      "type": "string"
+                    },
+                    "meter": {
+                      "type": "string",
+                      "enum": [
+                        "live_passes",
+                        "passes_issued",
+                        "emails"
+                      ]
+                    },
+                    "quantity": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "amountMinor"
+                  ]
+                }
+              },
+              "totalMinor": {
+                "type": "integer"
+              },
+              "period": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "lines",
+              "totalMinor",
+              "period"
+            ]
+          }
+        },
+        "required": [
+          "closedAt",
+          "finalStatement"
+        ]
+      },
+      "BillingListAddonsResponse": {
+        "type": "object",
+        "properties": {
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "planId": {
+            "type": "string"
+          },
+          "includedIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "addons": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "pack",
+                    "feature",
+                    "timeboxed",
+                    "one_off"
+                  ]
+                },
+                "iconKey": {
+                  "type": "string"
+                },
+                "priceMinor": {
+                  "type": "integer"
+                },
+                "perUnit": {
+                  "type": "boolean"
+                },
+                "needs": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "held": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "kind",
+                "iconKey",
+                "priceMinor",
+                "perUnit",
+                "needs",
+                "held"
+              ]
+            }
+          },
+          "eventPassDefinition": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "orgId",
+          "planId",
+          "includedIds",
+          "addons",
+          "eventPassDefinition"
+        ]
+      },
+      "BillingPreviewPurchaseParams": {
+        "type": "object",
+        "properties": {
+          "addonId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 1
+          }
+        },
+        "required": [
+          "addonId"
+        ],
+        "additionalProperties": false
+      },
+      "BillingPreviewPurchaseResponse": {
+        "type": "object",
+        "properties": {
+          "buys": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "addonId": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "integer"
+                },
+                "required": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "addonId",
+                "quantity",
+                "required"
+              ]
+            }
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "amountMinor": {
+                  "type": "integer"
+                },
+                "timing": {
+                  "type": "string",
+                  "enum": [
+                    "advance",
+                    "arrears"
+                  ]
+                },
+                "plan": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                },
+                "addonId": {
+                  "type": "string"
+                },
+                "meter": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "integer"
+                },
+                "creditId": {
+                  "type": "string"
+                },
+                "size": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "amountMinor",
+                "timing"
+              ]
+            }
+          },
+          "totalMinor": {
+            "type": "integer"
+          },
+          "deltaMinor": {
+            "type": "integer"
+          },
+          "nudge": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "plan": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "extras",
+                  "addons"
+                ]
+              },
+              "savesMinor": {
+                "type": "integer"
+              },
+              "actions": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "turn_on_autoup",
+                    "upgrade"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "plan",
+              "reason",
+              "savesMinor",
+              "actions"
+            ]
+          },
+          "autoUpInstead": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "plan": {
+                "type": "string"
+              },
+              "gapMinor": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "plan",
+              "gapMinor"
+            ]
+          }
+        },
+        "required": [
+          "buys",
+          "lines",
+          "totalMinor",
+          "deltaMinor",
+          "nudge",
+          "autoUpInstead"
+        ]
+      },
+      "BillingCreatePurchaseParams": {
+        "type": "object",
+        "properties": {
+          "addonId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 1
+          },
+          "acceptedTotalMinor": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "autoUp": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "addonId"
+        ],
+        "additionalProperties": false
+      },
+      "BillingCreatePurchaseResponse": {
+        "type": "object",
+        "properties": {
+          "purchases": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "addonId": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "integer"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "active",
+                    "scheduled",
+                    "ended",
+                    "refunded"
+                  ]
+                },
+                "renews": {
+                  "type": "boolean"
+                },
+                "requiredBy": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "acceptedTotalMinor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "startsAt": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "startsOn": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                "endsAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "endsOn": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                }
+              },
+              "required": [
+                "id",
+                "addonId",
+                "quantity",
+                "status",
+                "renews",
+                "requiredBy",
+                "acceptedTotalMinor",
+                "startsAt",
+                "startsOn",
+                "endsAt",
+                "endsOn"
+              ]
+            }
+          }
+        },
+        "required": [
+          "purchases"
+        ]
+      },
+      "BillingListPurchasesResponse": {
+        "type": "object",
+        "properties": {
+          "purchases": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "addonId": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "integer"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "active",
+                    "scheduled",
+                    "ended",
+                    "refunded"
+                  ]
+                },
+                "renews": {
+                  "type": "boolean"
+                },
+                "requiredBy": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "acceptedTotalMinor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "startsAt": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "startsOn": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                "endsAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "endsOn": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                }
+              },
+              "required": [
+                "id",
+                "addonId",
+                "quantity",
+                "status",
+                "renews",
+                "requiredBy",
+                "acceptedTotalMinor",
+                "startsAt",
+                "startsOn",
+                "endsAt",
+                "endsOn"
+              ]
+            }
+          }
+        },
+        "required": [
+          "purchases"
+        ]
+      },
+      "BillingRemovePurchaseResponse": {
+        "type": "object",
+        "properties": {
+          "purchases": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "addonId": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "integer"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "active",
+                    "scheduled",
+                    "ended",
+                    "refunded"
+                  ]
+                },
+                "renews": {
+                  "type": "boolean"
+                },
+                "requiredBy": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "acceptedTotalMinor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "startsAt": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "startsOn": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                "endsAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "endsOn": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                }
+              },
+              "required": [
+                "id",
+                "addonId",
+                "quantity",
+                "status",
+                "renews",
+                "requiredBy",
+                "acceptedTotalMinor",
+                "startsAt",
+                "startsOn",
+                "endsAt",
+                "endsOn"
+              ]
+            }
+          }
+        },
+        "required": [
+          "purchases"
+        ]
+      },
+      "BillingCreateEventPassParams": {
+        "type": "object",
+        "properties": {
+          "size": {
+            "type": "string",
+            "enum": [
+              "S",
+              "M",
+              "L",
+              "XL"
+            ]
+          },
+          "templateIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "minItems": 1,
+            "maxItems": 50
+          },
+          "onSaleFrom": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "doorDays": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "minItems": 1,
+            "maxItems": 10
+          },
+          "acceptedTotalMinor": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "size",
+          "templateIds",
+          "onSaleFrom",
+          "doorDays"
+        ],
+        "additionalProperties": false
+      },
+      "BillingCreateEventPassResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "size": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "active",
+              "ended"
+            ]
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "onSaleFrom": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "templateIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "doorDays": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          "releasedDoorDays": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          "feeMinor": {
+            "type": "integer"
+          },
+          "acceptedTotalMinor": {
+            "type": "integer"
+          },
+          "startsAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "endsAt": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "orgId",
+          "size",
+          "status",
+          "timeZone",
+          "onSaleFrom",
+          "templateIds",
+          "doorDays",
+          "releasedDoorDays",
+          "feeMinor",
+          "acceptedTotalMinor",
+          "startsAt",
+          "endsAt"
+        ]
+      },
+      "BillingRetrieveEventPassResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "size": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "active",
+              "ended"
+            ]
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "onSaleFrom": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "templateIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "doorDays": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          "releasedDoorDays": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          "feeMinor": {
+            "type": "integer"
+          },
+          "acceptedTotalMinor": {
+            "type": "integer"
+          },
+          "startsAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "endsAt": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "orgId",
+          "size",
+          "status",
+          "timeZone",
+          "onSaleFrom",
+          "templateIds",
+          "doorDays",
+          "releasedDoorDays",
+          "feeMinor",
+          "acceptedTotalMinor",
+          "startsAt",
+          "endsAt"
+        ]
+      },
+      "BillingProjectionRetrieveResponse": {
+        "type": "object",
+        "properties": {
+          "planId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "periodStart": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "periodEnd": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "amountMinor": {
+                  "type": "integer"
+                },
+                "meter": {
+                  "type": "string"
+                },
+                "addonId": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "kind",
+                "amountMinor"
+              ]
+            }
+          },
+          "totalMinor": {
+            "type": "integer"
+          },
+          "extrasMinor": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "capMinor": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "percent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "paused": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "planId",
+          "periodStart",
+          "periodEnd",
+          "lines",
+          "totalMinor",
+          "extrasMinor",
+          "capMinor",
+          "percent",
+          "paused"
+        ]
+      },
+      "BillingOverageCapRetrieveResponse": {
+        "type": "object",
+        "properties": {
+          "capMinor": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "effectiveCapMinor": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "alerts": {
+            "type": "boolean"
+          },
+          "extrasMinor": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "percent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "alertLevel": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "paused": {
+            "type": "boolean"
+          },
+          "planId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "periodStart": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "periodEnd": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        },
+        "required": [
+          "capMinor",
+          "effectiveCapMinor",
+          "alerts",
+          "extrasMinor",
+          "percent",
+          "alertLevel",
+          "paused",
+          "planId",
+          "periodStart",
+          "periodEnd"
+        ]
+      },
+      "BillingOverageCapUpdateParams": {
+        "type": "object",
+        "properties": {
+          "capMinor": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "alerts": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "capMinor",
+          "alerts"
+        ],
+        "additionalProperties": false
+      },
+      "BillingOverageCapUpdateResponse": {
+        "type": "object",
+        "properties": {
+          "capMinor": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "effectiveCapMinor": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "alerts": {
+            "type": "boolean"
+          },
+          "extrasMinor": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "percent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "alertLevel": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "paused": {
+            "type": "boolean"
+          },
+          "planId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "periodStart": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "periodEnd": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        },
+        "required": [
+          "capMinor",
+          "effectiveCapMinor",
+          "alerts",
+          "extrasMinor",
+          "percent",
+          "alertLevel",
+          "paused",
+          "planId",
+          "periodStart",
+          "periodEnd"
+        ]
+      },
       "WalletHealthListResponse": {
         "type": "object",
         "properties": {
@@ -34584,6 +36205,9 @@
               "discountClass",
               "hold"
             ]
+          },
+          "etag": {
+            "type": "string"
           }
         },
         "required": [
@@ -34598,7 +36222,8 @@
           "groups",
           "rows",
           "switches",
-          "terms"
+          "terms",
+          "etag"
         ]
       },
       "PlatformCatalogUpdateVersionParams": {
@@ -34654,6 +36279,15 @@
             "additionalProperties": {
               "type": "object",
               "additionalProperties": {}
+            }
+          },
+          "removeValues": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
             }
           },
           "meters": {
@@ -35364,6 +36998,282 @@
           "changes"
         ]
       },
+      "PlatformCatalogPublishVersionParams": {
+        "type": "object",
+        "properties": {
+          "movePrices": {
+            "type": "string",
+            "enum": [
+              "none",
+              "next_period"
+            ]
+          },
+          "noticeDays": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 365
+          }
+        },
+        "required": [
+          "movePrices",
+          "noticeDays"
+        ]
+      },
+      "PlatformCatalogPublishVersionResponse": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "publish",
+              "retire"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "done",
+              "failed"
+            ]
+          },
+          "movePrices": {
+            "type": "string",
+            "enum": [
+              "none",
+              "next_period"
+            ]
+          },
+          "noticeDays": {
+            "type": "integer"
+          },
+          "presetsTotal": {
+            "type": "integer"
+          },
+          "presetsDone": {
+            "type": "integer"
+          },
+          "current": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "orgsMoved": {
+            "type": "integer"
+          },
+          "notices": {
+            "type": "integer"
+          },
+          "errorCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "startedAt": {
+            "type": "integer"
+          },
+          "finishedAt": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "runId",
+          "version",
+          "kind",
+          "status",
+          "movePrices",
+          "noticeDays",
+          "presetsTotal",
+          "presetsDone",
+          "current",
+          "orgsMoved",
+          "notices",
+          "errorCode",
+          "startedAt",
+          "finishedAt"
+        ]
+      },
+      "PlatformCatalogRetireVersionResponse": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "publish",
+              "retire"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "done",
+              "failed"
+            ]
+          },
+          "movePrices": {
+            "type": "string",
+            "enum": [
+              "none",
+              "next_period"
+            ]
+          },
+          "noticeDays": {
+            "type": "integer"
+          },
+          "presetsTotal": {
+            "type": "integer"
+          },
+          "presetsDone": {
+            "type": "integer"
+          },
+          "current": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "orgsMoved": {
+            "type": "integer"
+          },
+          "notices": {
+            "type": "integer"
+          },
+          "errorCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "startedAt": {
+            "type": "integer"
+          },
+          "finishedAt": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "runId",
+          "version",
+          "kind",
+          "status",
+          "movePrices",
+          "noticeDays",
+          "presetsTotal",
+          "presetsDone",
+          "current",
+          "orgsMoved",
+          "notices",
+          "errorCode",
+          "startedAt",
+          "finishedAt"
+        ]
+      },
+      "PlatformCatalogPublishStatusResponse": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "publish",
+              "retire"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "done",
+              "failed"
+            ]
+          },
+          "movePrices": {
+            "type": "string",
+            "enum": [
+              "none",
+              "next_period"
+            ]
+          },
+          "noticeDays": {
+            "type": "integer"
+          },
+          "presetsTotal": {
+            "type": "integer"
+          },
+          "presetsDone": {
+            "type": "integer"
+          },
+          "current": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "orgsMoved": {
+            "type": "integer"
+          },
+          "notices": {
+            "type": "integer"
+          },
+          "errorCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "startedAt": {
+            "type": "integer"
+          },
+          "finishedAt": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "runId",
+          "version",
+          "kind",
+          "status",
+          "movePrices",
+          "noticeDays",
+          "presetsTotal",
+          "presetsDone",
+          "current",
+          "orgsMoved",
+          "notices",
+          "errorCode",
+          "startedAt",
+          "finishedAt"
+        ]
+      },
       "PlatformOrgsBillingSetPlanParams": {
         "type": "object",
         "properties": {
@@ -35559,6 +37469,89 @@
           "timeZone",
           "subscription",
           "purchases"
+        ]
+      },
+      "PlatformOrgsBillingStartEventPassResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "size": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "active",
+              "ended"
+            ]
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "onSaleFrom": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "templateIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "doorDays": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          "releasedDoorDays": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          "feeMinor": {
+            "type": "integer"
+          },
+          "acceptedTotalMinor": {
+            "type": "integer"
+          },
+          "startsAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "endsAt": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "orgId",
+          "size",
+          "status",
+          "timeZone",
+          "onSaleFrom",
+          "templateIds",
+          "doorDays",
+          "releasedDoorDays",
+          "feeMinor",
+          "acceptedTotalMinor",
+          "startsAt",
+          "endsAt"
         ]
       },
       "PlatformAssistantBudgetRetrieveResponse": {
@@ -54809,6 +56802,21 @@
                       "required": [
                         "kind"
                       ]
+                    },
+                    "direction": {
+                      "type": "string",
+                      "enum": [
+                        "in",
+                        "out",
+                        "both"
+                      ]
+                    },
+                    "master": {
+                      "type": "string",
+                      "enum": [
+                        "platform",
+                        "external"
+                      ]
                     }
                   },
                   "required": [
@@ -54850,6 +56858,21 @@
                     "required": [
                       "kind"
                     ]
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "in",
+                      "out",
+                      "both"
+                    ]
+                  },
+                  "master": {
+                    "type": "string",
+                    "enum": [
+                      "platform",
+                      "external"
+                    ]
                   }
                 },
                 "required": [
@@ -54889,6 +56912,21 @@
                     },
                     "required": [
                       "kind"
+                    ]
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "in",
+                      "out",
+                      "both"
+                    ]
+                  },
+                  "master": {
+                    "type": "string",
+                    "enum": [
+                      "platform",
+                      "external"
                     ]
                   }
                 },
@@ -55045,6 +57083,21 @@
                       "required": [
                         "kind"
                       ]
+                    },
+                    "direction": {
+                      "type": "string",
+                      "enum": [
+                        "in",
+                        "out",
+                        "both"
+                      ]
+                    },
+                    "master": {
+                      "type": "string",
+                      "enum": [
+                        "platform",
+                        "external"
+                      ]
                     }
                   },
                   "required": [
@@ -55086,6 +57139,21 @@
                     "required": [
                       "kind"
                     ]
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "in",
+                      "out",
+                      "both"
+                    ]
+                  },
+                  "master": {
+                    "type": "string",
+                    "enum": [
+                      "platform",
+                      "external"
+                    ]
                   }
                 },
                 "required": [
@@ -55125,6 +57193,21 @@
                     },
                     "required": [
                       "kind"
+                    ]
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "in",
+                      "out",
+                      "both"
+                    ]
+                  },
+                  "master": {
+                    "type": "string",
+                    "enum": [
+                      "platform",
+                      "external"
                     ]
                   }
                 },
@@ -55308,6 +57391,21 @@
                       "required": [
                         "kind"
                       ]
+                    },
+                    "direction": {
+                      "type": "string",
+                      "enum": [
+                        "in",
+                        "out",
+                        "both"
+                      ]
+                    },
+                    "master": {
+                      "type": "string",
+                      "enum": [
+                        "platform",
+                        "external"
+                      ]
                     }
                   },
                   "required": [
@@ -55349,6 +57447,21 @@
                     "required": [
                       "kind"
                     ]
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "in",
+                      "out",
+                      "both"
+                    ]
+                  },
+                  "master": {
+                    "type": "string",
+                    "enum": [
+                      "platform",
+                      "external"
+                    ]
                   }
                 },
                 "required": [
@@ -55388,6 +57501,21 @@
                     },
                     "required": [
                       "kind"
+                    ]
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "in",
+                      "out",
+                      "both"
+                    ]
+                  },
+                  "master": {
+                    "type": "string",
+                    "enum": [
+                      "platform",
+                      "external"
                     ]
                   }
                 },
@@ -55779,6 +57907,21 @@
                           "required": [
                             "kind"
                           ]
+                        },
+                        "direction": {
+                          "type": "string",
+                          "enum": [
+                            "in",
+                            "out",
+                            "both"
+                          ]
+                        },
+                        "master": {
+                          "type": "string",
+                          "enum": [
+                            "platform",
+                            "external"
+                          ]
                         }
                       },
                       "required": [
@@ -56095,6 +58238,21 @@
                             "required": [
                               "kind"
                             ]
+                          },
+                          "direction": {
+                            "type": "string",
+                            "enum": [
+                              "in",
+                              "out",
+                              "both"
+                            ]
+                          },
+                          "master": {
+                            "type": "string",
+                            "enum": [
+                              "platform",
+                              "external"
+                            ]
                           }
                         },
                         "required": [
@@ -56136,6 +58294,21 @@
                           "required": [
                             "kind"
                           ]
+                        },
+                        "direction": {
+                          "type": "string",
+                          "enum": [
+                            "in",
+                            "out",
+                            "both"
+                          ]
+                        },
+                        "master": {
+                          "type": "string",
+                          "enum": [
+                            "platform",
+                            "external"
+                          ]
                         }
                       },
                       "required": [
@@ -56175,6 +58348,21 @@
                           },
                           "required": [
                             "kind"
+                          ]
+                        },
+                        "direction": {
+                          "type": "string",
+                          "enum": [
+                            "in",
+                            "out",
+                            "both"
+                          ]
+                        },
+                        "master": {
+                          "type": "string",
+                          "enum": [
+                            "platform",
+                            "external"
                           ]
                         }
                       },
@@ -56566,6 +58754,21 @@
                                 "required": [
                                   "kind"
                                 ]
+                              },
+                              "direction": {
+                                "type": "string",
+                                "enum": [
+                                  "in",
+                                  "out",
+                                  "both"
+                                ]
+                              },
+                              "master": {
+                                "type": "string",
+                                "enum": [
+                                  "platform",
+                                  "external"
+                                ]
                               }
                             },
                             "required": [
@@ -56890,6 +59093,21 @@
                       "required": [
                         "kind"
                       ]
+                    },
+                    "direction": {
+                      "type": "string",
+                      "enum": [
+                        "in",
+                        "out",
+                        "both"
+                      ]
+                    },
+                    "master": {
+                      "type": "string",
+                      "enum": [
+                        "platform",
+                        "external"
+                      ]
                     }
                   },
                   "required": [
@@ -56931,6 +59149,21 @@
                     "required": [
                       "kind"
                     ]
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "in",
+                      "out",
+                      "both"
+                    ]
+                  },
+                  "master": {
+                    "type": "string",
+                    "enum": [
+                      "platform",
+                      "external"
+                    ]
                   }
                 },
                 "required": [
@@ -56970,6 +59203,21 @@
                     },
                     "required": [
                       "kind"
+                    ]
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "in",
+                      "out",
+                      "both"
+                    ]
+                  },
+                  "master": {
+                    "type": "string",
+                    "enum": [
+                      "platform",
+                      "external"
                     ]
                   }
                 },
@@ -57360,6 +59608,21 @@
                           },
                           "required": [
                             "kind"
+                          ]
+                        },
+                        "direction": {
+                          "type": "string",
+                          "enum": [
+                            "in",
+                            "out",
+                            "both"
+                          ]
+                        },
+                        "master": {
+                          "type": "string",
+                          "enum": [
+                            "platform",
+                            "external"
                           ]
                         }
                       },
@@ -57597,6 +59860,21 @@
                       "required": [
                         "kind"
                       ]
+                    },
+                    "direction": {
+                      "type": "string",
+                      "enum": [
+                        "in",
+                        "out",
+                        "both"
+                      ]
+                    },
+                    "master": {
+                      "type": "string",
+                      "enum": [
+                        "platform",
+                        "external"
+                      ]
                     }
                   },
                   "required": [
@@ -57638,6 +59916,21 @@
                     "required": [
                       "kind"
                     ]
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "in",
+                      "out",
+                      "both"
+                    ]
+                  },
+                  "master": {
+                    "type": "string",
+                    "enum": [
+                      "platform",
+                      "external"
+                    ]
                   }
                 },
                 "required": [
@@ -57677,6 +59970,21 @@
                     },
                     "required": [
                       "kind"
+                    ]
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "in",
+                      "out",
+                      "both"
+                    ]
+                  },
+                  "master": {
+                    "type": "string",
+                    "enum": [
+                      "platform",
+                      "external"
                     ]
                   }
                 },
@@ -57853,6 +60161,21 @@
                       "required": [
                         "kind"
                       ]
+                    },
+                    "direction": {
+                      "type": "string",
+                      "enum": [
+                        "in",
+                        "out",
+                        "both"
+                      ]
+                    },
+                    "master": {
+                      "type": "string",
+                      "enum": [
+                        "platform",
+                        "external"
+                      ]
                     }
                   },
                   "required": [
@@ -57894,6 +60217,21 @@
                     "required": [
                       "kind"
                     ]
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "in",
+                      "out",
+                      "both"
+                    ]
+                  },
+                  "master": {
+                    "type": "string",
+                    "enum": [
+                      "platform",
+                      "external"
+                    ]
                   }
                 },
                 "required": [
@@ -57933,6 +60271,21 @@
                     },
                     "required": [
                       "kind"
+                    ]
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "in",
+                      "out",
+                      "both"
+                    ]
+                  },
+                  "master": {
+                    "type": "string",
+                    "enum": [
+                      "platform",
+                      "external"
                     ]
                   }
                 },
@@ -58323,6 +60676,21 @@
                           },
                           "required": [
                             "kind"
+                          ]
+                        },
+                        "direction": {
+                          "type": "string",
+                          "enum": [
+                            "in",
+                            "out",
+                            "both"
+                          ]
+                        },
+                        "master": {
+                          "type": "string",
+                          "enum": [
+                            "platform",
+                            "external"
                           ]
                         }
                       },
@@ -58689,6 +61057,21 @@
                       "required": [
                         "kind"
                       ]
+                    },
+                    "direction": {
+                      "type": "string",
+                      "enum": [
+                        "in",
+                        "out",
+                        "both"
+                      ]
+                    },
+                    "master": {
+                      "type": "string",
+                      "enum": [
+                        "platform",
+                        "external"
+                      ]
                     }
                   },
                   "required": [
@@ -58730,6 +61113,21 @@
                     "required": [
                       "kind"
                     ]
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "in",
+                      "out",
+                      "both"
+                    ]
+                  },
+                  "master": {
+                    "type": "string",
+                    "enum": [
+                      "platform",
+                      "external"
+                    ]
                   }
                 },
                 "required": [
@@ -58769,6 +61167,21 @@
                     },
                     "required": [
                       "kind"
+                    ]
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "in",
+                      "out",
+                      "both"
+                    ]
+                  },
+                  "master": {
+                    "type": "string",
+                    "enum": [
+                      "platform",
+                      "external"
                     ]
                   }
                 },
@@ -59159,6 +61572,21 @@
                           },
                           "required": [
                             "kind"
+                          ]
+                        },
+                        "direction": {
+                          "type": "string",
+                          "enum": [
+                            "in",
+                            "out",
+                            "both"
+                          ]
+                        },
+                        "master": {
+                          "type": "string",
+                          "enum": [
+                            "platform",
+                            "external"
                           ]
                         }
                       },
@@ -65812,6 +68240,21 @@
                         "required": [
                           "kind"
                         ]
+                      },
+                      "direction": {
+                        "type": "string",
+                        "enum": [
+                          "in",
+                          "out",
+                          "both"
+                        ]
+                      },
+                      "master": {
+                        "type": "string",
+                        "enum": [
+                          "platform",
+                          "external"
+                        ]
                       }
                     },
                     "required": [
@@ -66171,6 +68614,21 @@
                   "required": [
                     "kind"
                   ]
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "in",
+                    "out",
+                    "both"
+                  ]
+                },
+                "master": {
+                  "type": "string",
+                  "enum": [
+                    "platform",
+                    "external"
+                  ]
                 }
               },
               "required": [
@@ -66349,6 +68807,21 @@
                   },
                   "required": [
                     "kind"
+                  ]
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "in",
+                    "out",
+                    "both"
+                  ]
+                },
+                "master": {
+                  "type": "string",
+                  "enum": [
+                    "platform",
+                    "external"
                   ]
                 }
               },
@@ -67133,6 +69606,60 @@
           "test",
           "troubleshooting",
           "values"
+        ]
+      },
+      "ConnectionsBackfillParams": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "to": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ]
+      },
+      "ConnectionsBackfillResponse": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string"
+          },
+          "operationId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "runId",
+          "operationId"
+        ]
+      },
+      "ConnectionsSetHooksResponse": {
+        "type": "object",
+        "properties": {
+          "registered": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expiresAt": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "registered",
+          "expiresAt"
         ]
       },
       "ConnectionsStartOauthResponse": {
@@ -68907,6 +71434,207 @@
           "ok"
         ]
       },
+      "ConnectionsConflictsListResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "passId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string"
+                },
+                "field": {
+                  "type": "string"
+                },
+                "platformValue": {},
+                "externalValue": {},
+                "winner": {
+                  "type": "string",
+                  "enum": [
+                    "platform",
+                    "external"
+                  ]
+                },
+                "rule": {
+                  "type": "string",
+                  "enum": [
+                    "master",
+                    "lock"
+                  ]
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "open",
+                    "resolved"
+                  ]
+                },
+                "kept": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "platform",
+                    "external",
+                    null
+                  ]
+                },
+                "createdAt": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "resolvedAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "id",
+                "connectionId",
+                "passId",
+                "objectType",
+                "field",
+                "winner",
+                "rule",
+                "state",
+                "kept",
+                "createdAt",
+                "resolvedAt"
+              ]
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "ConnectionsConflictsResolveParams": {
+        "type": "object",
+        "properties": {
+          "keep": {
+            "type": "string",
+            "enum": [
+              "platform",
+              "external"
+            ]
+          }
+        },
+        "required": [
+          "keep"
+        ]
+      },
+      "ConnectionsConflictsResolveResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "connectionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "passId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "objectType": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string"
+          },
+          "platformValue": {},
+          "externalValue": {},
+          "winner": {
+            "type": "string",
+            "enum": [
+              "platform",
+              "external"
+            ]
+          },
+          "rule": {
+            "type": "string",
+            "enum": [
+              "master",
+              "lock"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "open",
+              "resolved"
+            ]
+          },
+          "kept": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "platform",
+              "external",
+              null
+            ]
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "resolvedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "connectionId",
+          "passId",
+          "objectType",
+          "field",
+          "winner",
+          "rule",
+          "state",
+          "kept",
+          "createdAt",
+          "resolvedAt"
+        ]
+      },
       "ConnectionsProbeConfigParams": {
         "type": "object",
         "properties": {
@@ -70309,6 +73037,21 @@
                   "required": [
                     "kind"
                   ]
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "in",
+                    "out",
+                    "both"
+                  ]
+                },
+                "master": {
+                  "type": "string",
+                  "enum": [
+                    "platform",
+                    "external"
+                  ]
                 }
               },
               "required": [
@@ -70811,6 +73554,21 @@
                   "required": [
                     "kind"
                   ]
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "in",
+                    "out",
+                    "both"
+                  ]
+                },
+                "master": {
+                  "type": "string",
+                  "enum": [
+                    "platform",
+                    "external"
+                  ]
                 }
               },
               "required": [
@@ -71015,6 +73773,21 @@
                   },
                   "required": [
                     "kind"
+                  ]
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "in",
+                    "out",
+                    "both"
+                  ]
+                },
+                "master": {
+                  "type": "string",
+                  "enum": [
+                    "platform",
+                    "external"
                   ]
                 }
               },
@@ -71341,6 +74114,21 @@
                   },
                   "required": [
                     "kind"
+                  ]
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "in",
+                    "out",
+                    "both"
+                  ]
+                },
+                "master": {
+                  "type": "string",
+                  "enum": [
+                    "platform",
+                    "external"
                   ]
                 }
               },
@@ -71886,6 +74674,21 @@
                   "required": [
                     "kind"
                   ]
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "in",
+                    "out",
+                    "both"
+                  ]
+                },
+                "master": {
+                  "type": "string",
+                  "enum": [
+                    "platform",
+                    "external"
+                  ]
                 }
               },
               "required": [
@@ -72209,6 +75012,21 @@
                   },
                   "required": [
                     "kind"
+                  ]
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "in",
+                    "out",
+                    "both"
+                  ]
+                },
+                "master": {
+                  "type": "string",
+                  "enum": [
+                    "platform",
+                    "external"
                   ]
                 }
               },
@@ -72883,6 +75701,21 @@
                               "required": [
                                 "kind"
                               ]
+                            },
+                            "direction": {
+                              "type": "string",
+                              "enum": [
+                                "in",
+                                "out",
+                                "both"
+                              ]
+                            },
+                            "master": {
+                              "type": "string",
+                              "enum": [
+                                "platform",
+                                "external"
+                              ]
                             }
                           },
                           "required": [
@@ -73315,6 +76148,21 @@
                         },
                         "required": [
                           "kind"
+                        ]
+                      },
+                      "direction": {
+                        "type": "string",
+                        "enum": [
+                          "in",
+                          "out",
+                          "both"
+                        ]
+                      },
+                      "master": {
+                        "type": "string",
+                        "enum": [
+                          "platform",
+                          "external"
                         ]
                       }
                     },
@@ -114261,6 +117109,1744 @@
         ]
       }
     },
+    "/api/v1/orgs/{id}/billing/plan-change/preview": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "billing:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Preview a plan change: what it costs, ends and keeps, as it would be applied",
+        "tags": [
+          "billing"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "plan",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "month",
+                "year"
+              ]
+            },
+            "required": true,
+            "name": "interval",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 1000
+            },
+            "required": false,
+            "name": "keep",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingPreviewPlanChangeResponse"
+                },
+                "example": {
+                  "kind": "upgrade",
+                  "plan": "Day pass",
+                  "interval": "month",
+                  "effectiveAt": 1795570500000,
+                  "effectiveOn": "2026-12-01",
+                  "timeZone": "America/Los_Angeles",
+                  "lines": [
+                    {
+                      "kind": "plan",
+                      "amountMinor": 8,
+                      "plan": "Day pass",
+                      "to": "ada@example.com",
+                      "addonId": "0193a1b2-7c00-7000-8000-eb3e1fb3aa9f",
+                      "meter": "live_passes",
+                      "quantity": 13
+                    }
+                  ],
+                  "totalMinor": 128,
+                  "deltaMinor": 21,
+                  "prorationMinor": 5,
+                  "ends": [
+                    {
+                      "addonId": "0193a1b2-7c00-7000-8000-0f01d9b399fb",
+                      "creditMinor": 3
+                    }
+                  ],
+                  "keep": [
+                    {
+                      "addonId": "0193a1b2-7c00-7000-8000-e9f2db772499",
+                      "inUse": 30,
+                      "priceMinor": 30,
+                      "requires": [
+                        "require"
+                      ],
+                      "ticked": false
+                    }
+                  ],
+                  "allowances": [
+                    {
+                      "meter": "live_passes",
+                      "from": 1795485600000,
+                      "to": 1795572000000
+                    }
+                  ],
+                  "holdEnds": "2026-12-01",
+                  "annualCreditMinor": 2
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "billing.getOrgsByIdBillingPlanChangePreview",
+        "x-sdk": {
+          "resource": "billing",
+          "method": "previewPlanChange"
+        },
+        "description": "Returns what a plan change costs, which add-ons it ends and which it keeps, as it would be applied. Dates are in the organization time zone.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "ADDON_NOT_KEEPABLE",
+          "ADDON_REQUIRED",
+          "API_KEY_MISSING",
+          "CATALOG_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "OVER_NEW_LIMIT",
+          "PLAN_HOLD",
+          "PLAN_NOT_AVAILABLE",
+          "PLAN_NOT_CHANGEABLE",
+          "PLAN_UNCHANGED",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "STUB_TOO_MANY_LIVE",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/orgs/{id}/billing/plan-change": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "billing:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Change the plan: an upgrade now, a downgrade at the next period start",
+        "tags": [
+          "billing"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillingSetPlanParams"
+              },
+              "example": {
+                "plan": "Day pass",
+                "interval": "month",
+                "keepAddonIds": [
+                  "0193a1b2-7c00-7000-8000-4b9c8343121f"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingSetPlanResponse"
+                },
+                "example": {
+                  "kind": "upgrade",
+                  "state": "applied",
+                  "subscriptionId": "0193a1b2-7c00-7000-8000-74be93f80797",
+                  "effectiveAt": 1795570500000,
+                  "effectiveOn": "2026-12-01",
+                  "preview": {
+                    "kind": "upgrade",
+                    "plan": "Day pass",
+                    "interval": "month",
+                    "effectiveAt": 1795570500000,
+                    "effectiveOn": "2026-12-01",
+                    "timeZone": "America/Los_Angeles",
+                    "lines": [
+                      {
+                        "kind": "plan",
+                        "amountMinor": 8,
+                        "plan": "Day pass",
+                        "to": "ada@example.com",
+                        "addonId": "0193a1b2-7c00-7000-8000-ee0f0316cca9",
+                        "meter": "live_passes",
+                        "quantity": 13
+                      }
+                    ],
+                    "totalMinor": 128,
+                    "deltaMinor": 21,
+                    "prorationMinor": 5,
+                    "ends": [
+                      {
+                        "addonId": "0193a1b2-7c00-7000-8000-ffc529a50d0c",
+                        "creditMinor": 3
+                      }
+                    ],
+                    "keep": [
+                      {
+                        "addonId": "0193a1b2-7c00-7000-8000-3ffab075f60c",
+                        "inUse": 30,
+                        "priceMinor": 30,
+                        "requires": [
+                          "require"
+                        ],
+                        "ticked": false
+                      }
+                    ],
+                    "allowances": [
+                      {
+                        "meter": "live_passes",
+                        "from": 1795485600000,
+                        "to": 1795572000000
+                      }
+                    ],
+                    "holdEnds": "2026-12-01",
+                    "annualCreditMinor": 2
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "billing.postOrgsByIdBillingPlanChange",
+        "x-sdk": {
+          "resource": "billing",
+          "method": "setPlan"
+        },
+        "description": "Changes the plan: an upgrade starts now, a downgrade at the next period start. Needs billing:write on a key, or a fresh sign-in on a session. Returns the preview that was applied.",
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-money": {
+          "conditional": false
+        },
+        "x-codes": [
+          "ADDON_NOT_KEEPABLE",
+          "ADDON_REQUIRED",
+          "API_KEY_MISSING",
+          "BILLING_CHANGED",
+          "CATALOG_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "MONEY_SCOPE_REQUIRED",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "OVER_NEW_LIMIT",
+          "PLAN_HOLD",
+          "PLAN_NOT_AVAILABLE",
+          "PLAN_NOT_CHANGEABLE",
+          "PLAN_UNCHANGED",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "STEP_UP_REQUIRED",
+          "STUB_TOO_MANY_LIVE",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/orgs/{id}/billing/plan-change/undo": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "billing:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Undo a chosen upgrade within seven days of the same period",
+        "tags": [
+          "billing"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingUndoPlanChangeResponse"
+                },
+                "example": {
+                  "subscriptionId": "0193a1b2-7c00-7000-8000-edd3bbd42bb2",
+                  "restoredAddonIds": [
+                    "0193a1b2-7c00-7000-8000-791802c4a0c6"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "billing.postOrgsByIdBillingPlanChangeUndo",
+        "x-sdk": {
+          "resource": "billing",
+          "method": "undoPlanChange"
+        },
+        "description": "Undoes an upgrade chosen in the last 7 days of the same period. Restores the add-ons it ended and reverses their credit.",
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-money": {
+          "conditional": false
+        },
+        "x-codes": [
+          "API_KEY_MISSING",
+          "BILLING_CHANGED",
+          "CATALOG_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "MONEY_SCOPE_REQUIRED",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "UNDO_NOT_ALLOWED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/orgs/{id}/billing/scheduled-change": {
+      "delete": {
+        "security": [
+          {
+            "apiKey": [
+              "billing:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Remove the scheduled downgrade and the add-ons kept with it",
+        "tags": [
+          "billing"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingCancelScheduledChangeResponse"
+                },
+                "example": {
+                  "removed": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "billing.deleteOrgsByIdBillingScheduledChange",
+        "x-sdk": {
+          "resource": "billing",
+          "method": "cancelScheduledChange"
+        },
+        "description": "Drops the scheduled downgrade. Returns removed false when none was scheduled.",
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-money": {
+          "conditional": false
+        },
+        "x-codes": [
+          "API_KEY_MISSING",
+          "BILLING_CHANGED",
+          "CATALOG_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "MONEY_SCOPE_REQUIRED",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/orgs/{id}/billing/close": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "billing:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "End the subscription and add-ons now and create the final statement",
+        "tags": [
+          "billing"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingCloseResponse"
+                },
+                "example": {
+                  "closedAt": 1795570500000,
+                  "finalStatement": {
+                    "lines": [
+                      {
+                        "kind": "plan",
+                        "amountMinor": 8,
+                        "plan": "Day pass",
+                        "to": "ada@example.com",
+                        "addonId": "0193a1b2-7c00-7000-8000-e0d3b73aa6b9",
+                        "meter": "live_passes",
+                        "quantity": 13
+                      }
+                    ],
+                    "totalMinor": 128,
+                    "period": "2026-11"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "billing.postOrgsByIdBillingClose",
+        "x-sdk": {
+          "resource": "billing",
+          "method": "close"
+        },
+        "description": "Ends the subscription and its add-ons now and creates the final statement. Needs billing:write on a key, or a fresh sign-in on a session.",
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-money": {
+          "conditional": false
+        },
+        "x-codes": [
+          "API_KEY_MISSING",
+          "BILLING_CHANGED",
+          "CATALOG_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "MONEY_SCOPE_REQUIRED",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/orgs/{id}/billing/addons": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "billing:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Add-ons and packs sold on the plan, with what each needs",
+        "tags": [
+          "billing"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingListAddonsResponse"
+                },
+                "example": {
+                  "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                  "planId": "starter",
+                  "includedIds": [
+                    "webhooks"
+                  ],
+                  "addons": [
+                    {
+                      "id": "extra-scanners",
+                      "name": "Extra scanners",
+                      "kind": "pack",
+                      "iconKey": "scanner",
+                      "priceMinor": 1900,
+                      "perUnit": false,
+                      "needs": [],
+                      "held": 1
+                    }
+                  ],
+                  "eventPassDefinition": "event-pass"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "billing.getOrgsByIdBillingAddons",
+        "x-sdk": {
+          "resource": "billing",
+          "method": "listAddons"
+        },
+        "description": "Lists the add-ons and packs sold on the organization's plan, with the add-ons each one needs.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "ADDON_INCLUDED",
+          "ADDON_NOT_FOUND",
+          "ADDON_NOT_SOLD",
+          "API_KEY_MISSING",
+          "CATALOG_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "USAGE_PERIOD_NOT_FOUND",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/orgs/{id}/billing/purchases/preview": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "billing:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Price an add-on with the add-ons it needs, and say what the next plan would save",
+        "tags": [
+          "billing"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillingPreviewPurchaseParams"
+              },
+              "example": {
+                "addonId": "extra-scanners",
+                "quantity": 1
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingPreviewPurchaseResponse"
+                },
+                "example": {
+                  "buys": [
+                    {
+                      "addonId": "extra-scanners",
+                      "quantity": 1,
+                      "required": false
+                    }
+                  ],
+                  "lines": [
+                    {
+                      "kind": "addon",
+                      "amountMinor": 1900,
+                      "timing": "advance",
+                      "addonId": "extra-scanners",
+                      "quantity": 1
+                    }
+                  ],
+                  "totalMinor": 5800,
+                  "deltaMinor": 1900,
+                  "nudge": null,
+                  "autoUpInstead": null
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "billing.postOrgsByIdBillingPurchasesPreview",
+        "x-sdk": {
+          "resource": "billing",
+          "method": "previewPurchase"
+        },
+        "description": "Prices an add-on together with the add-ons it needs, and says what the next plan would save. Nothing is charged.",
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-money": {
+          "conditional": false
+        },
+        "x-codes": [
+          "ADDON_INCLUDED",
+          "ADDON_NOT_FOUND",
+          "ADDON_NOT_SOLD",
+          "API_KEY_MISSING",
+          "CATALOG_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "MONEY_SCOPE_REQUIRED",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "USAGE_PERIOD_NOT_FOUND",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/orgs/{id}/billing/purchases": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "billing:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Buy an add-on with the add-ons it needs (Idempotency-Key)",
+        "tags": [
+          "billing"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillingCreatePurchaseParams"
+              },
+              "example": {
+                "addonId": "extra-scanners",
+                "quantity": 1,
+                "acceptedTotalMinor": 5800
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingCreatePurchaseResponse"
+                },
+                "example": {
+                  "purchases": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-0000000000c1",
+                      "addonId": "extra-scanners",
+                      "quantity": 1,
+                      "status": "active",
+                      "renews": true,
+                      "requiredBy": null,
+                      "acceptedTotalMinor": 5800,
+                      "startsAt": 1796112000000,
+                      "startsOn": "2026-12-01",
+                      "endsAt": null,
+                      "endsOn": null
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "billing.postOrgsByIdBillingPurchases",
+        "x-sdk": {
+          "resource": "billing",
+          "method": "createPurchase"
+        },
+        "description": "Buys an add-on with the add-ons it needs. Send an Idempotency-Key; a changed preview is refused with PREVIEW_CHANGED.",
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-money": {
+          "conditional": false
+        },
+        "x-codes": [
+          "ADDON_INCLUDED",
+          "ADDON_NOT_FOUND",
+          "ADDON_NOT_SOLD",
+          "API_KEY_MISSING",
+          "AUTOUP_INSTEAD",
+          "AUTOUP_UNAVAILABLE",
+          "BILLING_CHANGED",
+          "CATALOG_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDEMPOTENCY_IN_PROGRESS",
+          "IDEMPOTENCY_KEY_INVALID",
+          "IDEMPOTENCY_KEY_REQUIRED",
+          "IDEMPOTENCY_KEY_REUSED",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "MONEY_SCOPE_REQUIRED",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "PREVIEW_CHANGED",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "USAGE_PERIOD_NOT_FOUND",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      },
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "billing:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Add-ons the organization holds or has coming",
+        "tags": [
+          "billing"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingListPurchasesResponse"
+                },
+                "example": {
+                  "purchases": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-0000000000c1",
+                      "addonId": "extra-scanners",
+                      "quantity": 1,
+                      "status": "active",
+                      "renews": true,
+                      "requiredBy": null,
+                      "acceptedTotalMinor": 5800,
+                      "startsAt": 1796112000000,
+                      "startsOn": "2026-12-01",
+                      "endsAt": null,
+                      "endsOn": null
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "billing.getOrgsByIdBillingPurchases",
+        "x-sdk": {
+          "resource": "billing",
+          "method": "listPurchases"
+        },
+        "description": "Lists the add-ons the organization holds or has coming.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CATALOG_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "USAGE_PERIOD_NOT_FOUND",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/orgs/{id}/billing/purchases/{pid}": {
+      "delete": {
+        "security": [
+          {
+            "apiKey": [
+              "billing:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Remove an add-on at the period's end",
+        "tags": [
+          "billing"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "pid",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ],
+              "default": "false",
+              "description": "Also remove the add-ons that need it."
+            },
+            "required": false,
+            "description": "Also remove the add-ons that need it.",
+            "name": "both",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingRemovePurchaseResponse"
+                },
+                "example": {
+                  "purchases": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-0000000000c1",
+                      "addonId": "extra-scanners",
+                      "quantity": 1,
+                      "status": "active",
+                      "renews": true,
+                      "requiredBy": null,
+                      "acceptedTotalMinor": 5800,
+                      "startsAt": 1796112000000,
+                      "startsOn": "2026-12-01",
+                      "endsAt": 1798790400000,
+                      "endsOn": "2026-12-31"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "billing.deleteOrgsByIdBillingPurchasesByPid",
+        "x-sdk": {
+          "resource": "billing",
+          "method": "removePurchase"
+        },
+        "description": "Removes an add-on at the end of the period. Pass both=true to remove the add-ons that need it as well.",
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-money": {
+          "conditional": false
+        },
+        "x-codes": [
+          "ADDON_REQUIRED",
+          "API_KEY_MISSING",
+          "BILLING_CHANGED",
+          "CATALOG_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "MONEY_SCOPE_REQUIRED",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "OVER_NEW_LIMIT",
+          "PLAN_HOLD",
+          "PURCHASE_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "STEP_UP_REQUIRED",
+          "STUB_TOO_MANY_LIVE",
+          "UNAUTHENTICATED",
+          "USAGE_PERIOD_NOT_FOUND",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/orgs/{id}/billing/event-passes": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "billing:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Buy an event pass: a size, its templates and up to 10 door days (Idempotency-Key)",
+        "tags": [
+          "billing"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillingCreateEventPassParams"
+              },
+              "example": {
+                "size": "M",
+                "templateIds": [
+                  "0193a1b2-7c00-7000-8000-0000000000b1"
+                ],
+                "onSaleFrom": "2026-12-01",
+                "doorDays": [
+                  "2026-12-12",
+                  "2026-12-13"
+                ],
+                "acceptedTotalMinor": 4900
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingCreateEventPassResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-0000000000c1",
+                  "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                  "size": "M",
+                  "status": "pending",
+                  "timeZone": "America/Los_Angeles",
+                  "onSaleFrom": "2026-12-01",
+                  "templateIds": [
+                    "0193a1b2-7c00-7000-8000-0000000000b1"
+                  ],
+                  "doorDays": [
+                    "2026-12-12",
+                    "2026-12-13"
+                  ],
+                  "releasedDoorDays": [],
+                  "feeMinor": 4900,
+                  "acceptedTotalMinor": 4900,
+                  "startsAt": null,
+                  "endsAt": 1797000000000
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "billing.postOrgsByIdBillingEventPasses",
+        "x-sdk": {
+          "resource": "billing",
+          "method": "createEventPass"
+        },
+        "description": "Buys an event pass: a size, its templates and up to 10 door days. Send an Idempotency-Key.",
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-money": {
+          "conditional": false
+        },
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CATALOG_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
+          "EVENT_PASS_NOT_FOUND",
+          "EVENT_PASS_NOT_SOLD",
+          "FORBIDDEN",
+          "IDEMPOTENCY_IN_PROGRESS",
+          "IDEMPOTENCY_KEY_INVALID",
+          "IDEMPOTENCY_KEY_REQUIRED",
+          "IDEMPOTENCY_KEY_REUSED",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "MONEY_SCOPE_REQUIRED",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "PREVIEW_CHANGED",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "STEP_UP_REQUIRED",
+          "TEMPLATE_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "USAGE_PERIOD_NOT_FOUND",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/orgs/{id}/billing/event-passes/{pid}": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "billing:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "An event pass: its templates, door days and charge",
+        "tags": [
+          "billing"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "pid",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingRetrieveEventPassResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-0000000000c1",
+                  "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                  "size": "M",
+                  "status": "pending",
+                  "timeZone": "America/Los_Angeles",
+                  "onSaleFrom": "2026-12-01",
+                  "templateIds": [
+                    "0193a1b2-7c00-7000-8000-0000000000b1"
+                  ],
+                  "doorDays": [
+                    "2026-12-12",
+                    "2026-12-13"
+                  ],
+                  "releasedDoorDays": [],
+                  "feeMinor": 4900,
+                  "acceptedTotalMinor": 4900,
+                  "startsAt": null,
+                  "endsAt": 1797000000000
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "billing.getOrgsByIdBillingEventPassesByPid",
+        "x-sdk": {
+          "resource": "billing",
+          "method": "retrieveEventPass"
+        },
+        "description": "Returns an event pass with its templates, door days and charge.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CATALOG_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
+          "EVENT_PASS_NOT_FOUND",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "USAGE_PERIOD_NOT_FOUND",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/orgs/{id}/billing/projection": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "billing:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Read the month so far, rated on the organization's plan",
+        "tags": [
+          "billing"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingProjectionRetrieveResponse"
+                },
+                "example": {
+                  "planId": "admit-one",
+                  "periodStart": 1764575400000,
+                  "periodEnd": 1767253800000,
+                  "lines": [
+                    {
+                      "kind": "plan",
+                      "amountMinor": 3900
+                    },
+                    {
+                      "kind": "extra",
+                      "amountMinor": 14000,
+                      "meter": "emails",
+                      "quantity": 70000
+                    }
+                  ],
+                  "totalMinor": 17900,
+                  "extrasMinor": 14000,
+                  "capMinor": 14900,
+                  "percent": 93,
+                  "paused": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "billing.getOrgsByIdBillingProjection",
+        "x-sdk": {
+          "resource": "billing.projection",
+          "method": "retrieve"
+        },
+        "description": "Returns the month so far rated on the organization's plan: each line, the total, the extras and the percent of the overage cap. Amounts are in minor units.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "USAGE_PERIOD_NOT_FOUND",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/orgs/{id}/billing/overage-cap": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "billing:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Read the organization's overage cap and where the month stands against it",
+        "tags": [
+          "billing"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingOverageCapRetrieveResponse"
+                },
+                "example": {
+                  "capMinor": 33,
+                  "effectiveCapMinor": 31,
+                  "alerts": false,
+                  "extrasMinor": 23,
+                  "percent": 4,
+                  "alertLevel": 22,
+                  "paused": false,
+                  "planId": "0193a1b2-7c00-7000-8000-73a89d9f0bd7",
+                  "periodStart": 7,
+                  "periodEnd": 2592000007
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "billing.getOrgsByIdBillingOverageCap",
+        "x-sdk": {
+          "resource": "billing.overageCap",
+          "method": "retrieve"
+        },
+        "description": "Returns the overage cap, the cap in force, the extras so far this month and whether new passes are paused.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "ENTITLEMENTS_CHANGED",
+          "FOOTER_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "USAGE_PERIOD_NOT_FOUND",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      },
+      "put": {
+        "security": [
+          {
+            "apiKey": [
+              "billing:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Set the organization's overage cap and alerts",
+        "tags": [
+          "billing"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillingOverageCapUpdateParams"
+              },
+              "example": {
+                "capMinor": 33,
+                "alerts": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingOverageCapUpdateResponse"
+                },
+                "example": {
+                  "capMinor": 33,
+                  "effectiveCapMinor": 31,
+                  "alerts": false,
+                  "extrasMinor": 23,
+                  "percent": 4,
+                  "alertLevel": 22,
+                  "paused": false,
+                  "planId": "0193a1b2-7c00-7000-8000-0ae6f142cdde",
+                  "periodStart": 7,
+                  "periodEnd": 2592000007
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "billing.putOrgsByIdBillingOverageCap",
+        "x-sdk": {
+          "resource": "billing.overageCap",
+          "method": "update"
+        },
+        "description": "Sets the overage cap and whether alerts are sent at 50, 80 and 100 percent. A null cap follows the plan's default. Raising the cap lifts the pause.",
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-money": {
+          "conditional": false
+        },
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "ENTITLEMENTS_CHANGED",
+          "FOOTER_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "MONEY_SCOPE_REQUIRED",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "USAGE_PERIOD_NOT_FOUND",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
     "/api/v1/orgs/{orgId}/wallet-health": {
       "get": {
         "security": [
@@ -119239,7 +123825,13 @@
           "method": "delete"
         },
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
         "x-codes": [
+          "BILLING_CHANGED",
+          "CATALOG_NOT_FOUND",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
@@ -119248,6 +123840,7 @@
           "ORG_NOT_FOUND",
           "ORG_PERSONAL",
           "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION"
         ]
@@ -122663,6 +127256,8 @@
           "conditional": false
         },
         "x-codes": [
+          "BILLING_CHANGED",
+          "CATALOG_NOT_FOUND",
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
@@ -123738,7 +128333,8 @@
                       "months": 15,
                       "undoDays": 8
                     }
-                  }
+                  },
+                  "etag": "\"9f3c1a7e52b84d60a1c3e7f0\""
                 }
               }
             }
@@ -123786,7 +128382,7 @@
           }
         ],
         "x-platform-scope": "platform:catalog",
-        "summary": "Edit a draft; send its etag in If-Match",
+        "summary": "Edit a draft; send its etag in If-Match. planValues sets a value (null is No limit on a limit), removeValues drops one",
         "tags": [
           "catalog"
         ],
@@ -123988,6 +128584,7 @@
           "API_KEY_MISSING",
           "CATALOG_NOT_DRAFT",
           "CATALOG_NOT_FOUND",
+          "CATALOG_PATCH_INVALID",
           "CATALOG_PATCH_UNKNOWN",
           "CATALOG_VERSION_CONFLICT",
           "FORBIDDEN",
@@ -124183,6 +128780,311 @@
         ]
       }
     },
+    "/api/v1/platform/catalog/versions/{id}/publish": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "platform:catalog"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-platform-scope": "platform:catalog",
+        "summary": "Publish a draft and move the plans; send it again to resume a failed run",
+        "tags": [
+          "catalog"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlatformCatalogPublishVersionParams"
+              },
+              "example": {
+                "movePrices": "none",
+                "noticeDays": 14
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformCatalogPublishVersionResponse"
+                },
+                "example": {
+                  "runId": "0193a1b2-7c00-7000-8000-0000000000e1",
+                  "version": 3,
+                  "kind": "publish",
+                  "status": "running",
+                  "movePrices": "none",
+                  "noticeDays": 14,
+                  "presetsTotal": 8,
+                  "presetsDone": 2,
+                  "current": "season",
+                  "orgsMoved": 41,
+                  "notices": 6,
+                  "errorCode": null,
+                  "startedAt": 1796090000000,
+                  "finishedAt": null
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "catalog.postPlatformCatalogVersionsByIdPublish",
+        "x-sdk": {
+          "resource": "platform.catalog",
+          "method": "publishVersion"
+        },
+        "description": "Publishes a draft and moves the plans in a background job, one plan and up to 50 organizations at a time. Raises apply now; reductions reach an organization at its next period start after the notice, or at term end for an annual plan. Send it again to resume a failed run.",
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-money": {
+          "conditional": false
+        },
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CATALOG_INVALID",
+          "CATALOG_NOT_DRAFT",
+          "CATALOG_NOT_FOUND",
+          "CATALOG_PUBLISH_RUNNING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "MONEY_SCOPE_REQUIRED",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/platform/catalog/versions/{id}/retire": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "platform:catalog"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-platform-scope": "platform:catalog",
+        "summary": "Retire an older published version",
+        "tags": [
+          "catalog"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformCatalogRetireVersionResponse"
+                },
+                "example": {
+                  "runId": "0193a1b2-7c00-7000-8000-0000000000e1",
+                  "version": 3,
+                  "kind": "retire",
+                  "status": "done",
+                  "movePrices": "none",
+                  "noticeDays": 14,
+                  "presetsTotal": 0,
+                  "presetsDone": 0,
+                  "current": null,
+                  "orgsMoved": 0,
+                  "notices": 0,
+                  "errorCode": null,
+                  "startedAt": 1796090000000,
+                  "finishedAt": 1796090001000
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "catalog.postPlatformCatalogVersionsByIdRetire",
+        "x-sdk": {
+          "resource": "platform.catalog",
+          "method": "retireVersion"
+        },
+        "description": "Retires an older published version that is not the newest.",
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-money": {
+          "conditional": false
+        },
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CATALOG_CURRENT",
+          "CATALOG_NOT_FOUND",
+          "CATALOG_NOT_PUBLISHED",
+          "CATALOG_PUBLISH_RUNNING",
+          "CATALOG_RETIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "MONEY_SCOPE_REQUIRED",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/platform/catalog/versions/{id}/publish-status": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "platform:catalog"
+            ]
+          },
+          {
+            "apiKey": [
+              "platform:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-platform-scope": "platform:catalog",
+        "summary": "Progress of the latest publish or retire of a version",
+        "tags": [
+          "catalog"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformCatalogPublishStatusResponse"
+                },
+                "example": {
+                  "runId": "0193a1b2-7c00-7000-8000-0000000000e1",
+                  "version": 3,
+                  "kind": "publish",
+                  "status": "running",
+                  "movePrices": "none",
+                  "noticeDays": 14,
+                  "presetsTotal": 8,
+                  "presetsDone": 2,
+                  "current": "season",
+                  "orgsMoved": 41,
+                  "notices": 6,
+                  "errorCode": null,
+                  "startedAt": 1796090000000,
+                  "finishedAt": null
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "catalog.getPlatformCatalogVersionsByIdPublishStatus",
+        "x-sdk": {
+          "resource": "platform.catalog",
+          "method": "publishStatus"
+        },
+        "description": "Progress of the latest publish or retire of a version.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CATALOG_RUN_NOT_FOUND",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
     "/api/v1/platform/orgs/{id}/billing/plan": {
       "post": {
         "security": [
@@ -124307,9 +129209,127 @@
           "ORG_NOT_FOUND",
           "ORG_PERSONAL",
           "PLAN_NOT_FOUND",
+          "PLAN_ORG_KIND_MISMATCH",
           "RATE_LIMITED",
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/platform/orgs/{id}/billing/event-passes/{pid}/start": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "platform:billing"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-platform-scope": "platform:billing",
+        "summary": "Start a pending event pass on terms",
+        "tags": [
+          "billing"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "pid",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformOrgsBillingStartEventPassResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-0000000000c1",
+                  "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                  "size": "M",
+                  "status": "active",
+                  "timeZone": "America/Los_Angeles",
+                  "onSaleFrom": "2026-12-01",
+                  "templateIds": [
+                    "0193a1b2-7c00-7000-8000-0000000000b1"
+                  ],
+                  "doorDays": [
+                    "2026-12-12",
+                    "2026-12-13"
+                  ],
+                  "releasedDoorDays": [],
+                  "feeMinor": 4900,
+                  "acceptedTotalMinor": 4900,
+                  "startsAt": 1796112000000,
+                  "endsAt": 1797000000000
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "billing.postPlatformOrgsByIdBillingEventPassesByPidStart",
+        "x-sdk": {
+          "resource": "platform.orgs.billing",
+          "method": "startEventPass"
+        },
+        "description": "Starts a pending event pass on terms. Platform billing only.",
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-money": {
+          "conditional": false
+        },
+        "x-codes": [
+          "API_KEY_MISSING",
+          "BILLING_CHANGED",
+          "CATALOG_NOT_FOUND",
+          "EVENT_PASS_CHANGED",
+          "EVENT_PASS_NOT_FOUND",
+          "EVENT_PASS_STARTED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "MONEY_SCOPE_REQUIRED",
+          "NOT_FOUND",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "USAGE_PERIOD_NOT_FOUND",
           "VALIDATION"
         ]
       }
@@ -157518,6 +162538,226 @@
         ]
       }
     },
+    "/api/v1/connections/{id}/backfill": {
+      "post": {
+        "summary": "Replay a window of the source through a run of its own",
+        "tags": [
+          "connections"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectionsBackfillParams"
+              },
+              "example": {
+                "from": 1795485600000,
+                "to": 1795572000000
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionsBackfillResponse"
+                },
+                "example": {
+                  "runId": "0193a1b2-7c00-7000-8000-000000000023",
+                  "operationId": "0193a1b2-7c00-7000-8000-e917429a1622"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "connections.postConnectionsByIdBackfill",
+        "x-sdk": {
+          "resource": "connections",
+          "method": "backfill"
+        },
+        "description": "Replays a window of the source (epoch milliseconds, at most a year, not in the future) as a sync run of its own. The run is chained at the sync engine's write limit and resumes like any other. Live connections whose connector lists records. Needs connections:write.",
+        "security": [
+          {
+            "apiKey": [
+              "connections:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "ACTOR_CHANGED",
+          "API_KEY_MISSING",
+          "AUTHORITY_DENIED",
+          "BACKFILL_UNSUPPORTED",
+          "BACKFILL_WINDOW",
+          "CONNECTION_CONFLICT",
+          "CONNECTION_DISABLED",
+          "CONNECTION_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FEATURE_LIMIT_REACHED",
+          "FEATURE_NOT_INCLUDED",
+          "FORBIDDEN",
+          "IDEMPOTENCY_KEY_REUSED",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "LINEAGE_CHANGED",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "OPERATION_RUNNING",
+          "ORG_ACCESS_CHANGED",
+          "ORG_FORBIDDEN",
+          "ORG_INACTIVE",
+          "RATE_LIMITED",
+          "RETENTION_CHANGED",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_REPAIR",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "STALE",
+          "TEMPLATE_RELEASE_CHANGED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/connections/{id}/hooks/{action}": {
+      "post": {
+        "summary": "Register or unregister the vendor's webhooks",
+        "tags": [
+          "connections"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "register",
+                "unregister"
+              ]
+            },
+            "required": true,
+            "name": "action",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionsSetHooksResponse"
+                },
+                "example": {
+                  "registered": 15,
+                  "expiresAt": 1798790399999
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "connections.postConnectionsByIdHooksByAction",
+        "x-sdk": {
+          "resource": "connections",
+          "method": "setHooks"
+        },
+        "description": "Registers or unregisters the vendor-side webhooks of a connector that manages them; `action` is `register` or `unregister`. Register replaces earlier registrations; a vendor refusal on unregister keeps them so the call can be repeated. The connection must be in webhook mode. Needs connections:write.",
+        "security": [
+          {
+            "apiKey": [
+              "connections:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "ACTOR_CHANGED",
+          "API_KEY_MISSING",
+          "AUTHORITY_DENIED",
+          "CONNECTION_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FEATURE_LIMIT_REACHED",
+          "FEATURE_NOT_INCLUDED",
+          "FILE_CELL_TOO_LONG",
+          "FILE_DAMAGED",
+          "FORBIDDEN",
+          "HOOKS_NEEDS_WEBHOOK_MODE",
+          "HOOKS_UNSUPPORTED",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "LINEAGE_CHANGED",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "RETENTION_CHANGED",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_REPAIR",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "STALE",
+          "TEMPLATE_RELEASE_CHANGED",
+          "UNAUTHENTICATED",
+          "UNSAFE_URL",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
     "/api/v1/connections/{id}/oauth/start": {
       "post": {
         "summary": "Start a connection's OAuth sign-in; the redirect URI is fixed by the server",
@@ -159594,6 +164834,248 @@
         ]
       }
     },
+    "/api/v1/connections/{id}/conflicts": {
+      "get": {
+        "summary": "List the conflicts of a connection",
+        "tags": [
+          "connections"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "open",
+                "resolved"
+              ]
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionsConflictsListResponse"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-8fa9905fb2be",
+                      "connectionId": "0193a1b2-7c00-7000-8000-000000000051",
+                      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                      "objectType": "invoice",
+                      "field": "tier",
+                      "platformValue": null,
+                      "externalValue": null,
+                      "winner": "platform",
+                      "rule": "master",
+                      "state": "open",
+                      "kept": "platform",
+                      "createdAt": 1794362400000,
+                      "resolvedAt": 1795570500000
+                    }
+                  ],
+                  "nextCursor": "c1.4812"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "connections.getConnectionsByIdConflicts",
+        "x-sdk": {
+          "resource": "connections.conflicts",
+          "method": "list"
+        },
+        "description": "Lists the field conflicts of a connection, newest first. A conflict is a field both sides changed, or one under a manual lock; the winner is applied and the other value is kept here. Filter with status: open or resolved. Needs connections:read.",
+        "security": [
+          {
+            "apiKey": [
+              "connections:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONNECTION_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/connections/{id}/conflicts/{cid}/resolve": {
+      "post": {
+        "summary": "Resolve a conflict by keeping one side",
+        "tags": [
+          "connections"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "cid",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectionsConflictsResolveParams"
+              },
+              "example": {
+                "keep": "platform"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionsConflictsResolveResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-4f21f8a41b68",
+                  "connectionId": "0193a1b2-7c00-7000-8000-000000000051",
+                  "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                  "objectType": "invoice",
+                  "field": "tier",
+                  "platformValue": null,
+                  "externalValue": null,
+                  "winner": "platform",
+                  "rule": "master",
+                  "state": "open",
+                  "kept": "platform",
+                  "createdAt": 1794362400000,
+                  "resolvedAt": 1795570500000
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "connections.postConnectionsByIdConflictsByCidResolve",
+        "x-sdk": {
+          "resource": "connections.conflicts",
+          "method": "resolve"
+        },
+        "description": "Resolves a conflict by naming the side to keep. platform locks the field on our side; external lifts any lock so the next sync applies the other value. A replay with the same side changes nothing; the other side is refused with 409. Needs connections:write.",
+        "security": [
+          {
+            "apiKey": [
+              "connections:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONNECTION_CONFLICT_NOT_FOUND",
+          "CONNECTION_CONFLICT_RESOLVED",
+          "CONNECTION_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
     "/api/v1/connections/probe": {
       "post": {
         "summary": "Probe an unsaved REST configuration",
@@ -160157,6 +165639,11 @@
                   "webhookUrl": null,
                   "createdAt": 1794362400000,
                   "updatedAt": 1795399200000,
+                  "voidHold": {
+                    "heldAt": 1795570500000,
+                    "planned": 30,
+                    "live": 8
+                  },
                   "runs": [
                     {
                       "id": "0193a1b2-7c00-7000-8000-000000000023",
@@ -160183,11 +165670,6 @@
                     "p95Ms": 2400,
                     "errorRate": 0,
                     "passCount": 3
-                  },
-                  "voidHold": {
-                    "heldAt": 1795570500000,
-                    "planned": 30,
-                    "live": 8
                   }
                 }
               }
@@ -173978,8 +179460,22 @@
                     "id": "0193a1b2-7c00-7000-8000-000000000022",
                     "name": "Sam Rivera",
                     "role": "door",
-                    "pinResetRequired": true
+                    "pinResetRequired": true,
+                    "assurance": {
+                      "level": "low",
+                      "via": {
+                        "factor": "static",
+                        "pin": "personal"
+                      },
+                      "stepLevel": "low"
+                    }
                   },
+                  "levels": {
+                    "signIn": "low",
+                    "approve": "low",
+                    "access": "low"
+                  },
+                  "badges": false,
                   "staffEnded": {
                     "by": "Sam Rivera",
                     "at": 1795570500000
@@ -174445,8 +179941,22 @@
                     "id": "0193a1b2-7c00-7000-8000-000000000022",
                     "name": "Sam Rivera",
                     "role": "door",
-                    "pinResetRequired": true
+                    "pinResetRequired": true,
+                    "assurance": {
+                      "level": "low",
+                      "via": {
+                        "factor": "static",
+                        "pin": "personal"
+                      },
+                      "stepLevel": "low"
+                    }
                   },
+                  "levels": {
+                    "signIn": "low",
+                    "approve": "low",
+                    "access": "low"
+                  },
+                  "badges": false,
                   "staffEnded": {
                     "by": "Sam Rivera",
                     "at": 1795570500000
@@ -174996,8 +180506,22 @@
                     "id": "0193a1b2-7c00-7000-8000-000000000022",
                     "name": "Sam Rivera",
                     "role": "door",
-                    "pinResetRequired": true
+                    "pinResetRequired": true,
+                    "assurance": {
+                      "level": "low",
+                      "via": {
+                        "factor": "static",
+                        "pin": "personal"
+                      },
+                      "stepLevel": "low"
+                    }
                   },
+                  "levels": {
+                    "signIn": "low",
+                    "approve": "low",
+                    "access": "low"
+                  },
+                  "badges": false,
                   "staffEnded": {
                     "by": "Sam Rivera",
                     "at": 1795570500000
@@ -175400,8 +180924,22 @@
                     "id": "0193a1b2-7c00-7000-8000-000000000022",
                     "name": "Sam Rivera",
                     "role": "door",
-                    "pinResetRequired": true
+                    "pinResetRequired": true,
+                    "assurance": {
+                      "level": "low",
+                      "via": {
+                        "factor": "static",
+                        "pin": "personal"
+                      },
+                      "stepLevel": "low"
+                    }
                   },
+                  "levels": {
+                    "signIn": "low",
+                    "approve": "low",
+                    "access": "low"
+                  },
+                  "badges": false,
                   "staffEnded": {
                     "by": "Sam Rivera",
                     "at": 1795570500000
@@ -175474,6 +181012,7 @@
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
           "IDENTITY_RETIRED",
+          "INVALID_API_KEY",
           "RATE_LIMITED",
           "SCANNER_REPAIR",
           "SCANNER_UNAUTHENTICATED",
@@ -175816,8 +181355,22 @@
                       "id": "0193a1b2-7c00-7000-8000-000000000022",
                       "name": "Sam Rivera",
                       "role": "door",
-                      "pinResetRequired": true
+                      "pinResetRequired": true,
+                      "assurance": {
+                        "level": "low",
+                        "via": {
+                          "factor": "static",
+                          "pin": "personal"
+                        },
+                        "stepLevel": "low"
+                      }
                     },
+                    "levels": {
+                      "signIn": "low",
+                      "approve": "low",
+                      "access": "low"
+                    },
+                    "badges": false,
                     "staffEnded": {
                       "by": "Sam Rivera",
                       "at": 1795570500000
@@ -175891,6 +181444,7 @@
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
           "IDENTITY_RETIRED",
+          "INVALID_API_KEY",
           "RATE_LIMITED",
           "SCANNER_REPAIR",
           "SCANNER_UNAUTHENTICATED",
@@ -176245,8 +181799,22 @@
                     "id": "0193a1b2-7c00-7000-8000-000000000022",
                     "name": "Sam Rivera",
                     "role": "door",
-                    "pinResetRequired": true
+                    "pinResetRequired": true,
+                    "assurance": {
+                      "level": "low",
+                      "via": {
+                        "factor": "static",
+                        "pin": "personal"
+                      },
+                      "stepLevel": "low"
+                    }
                   },
+                  "levels": {
+                    "signIn": "low",
+                    "approve": "low",
+                    "access": "low"
+                  },
+                  "badges": false,
                   "staffEnded": {
                     "by": "Sam Rivera",
                     "at": 1795570500000
@@ -176319,6 +181887,7 @@
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
           "IDENTITY_RETIRED",
+          "INVALID_API_KEY",
           "PIN_INVALID",
           "RATE_LIMITED",
           "SCANNER_REPAIR",
@@ -179706,8 +185275,22 @@
                     "id": "0193a1b2-7c00-7000-8000-000000000022",
                     "name": "Sam Rivera",
                     "role": "door",
-                    "pinResetRequired": true
+                    "pinResetRequired": true,
+                    "assurance": {
+                      "level": "low",
+                      "via": {
+                        "factor": "static",
+                        "pin": "personal"
+                      },
+                      "stepLevel": "low"
+                    }
                   },
+                  "levels": {
+                    "signIn": "low",
+                    "approve": "low",
+                    "access": "low"
+                  },
+                  "badges": false,
                   "staffEnded": {
                     "by": "Sam Rivera",
                     "at": 1795570500000
@@ -183921,6 +189504,10 @@
                     "max": 2,
                     "state": "open",
                     "level": "normal",
+                    "needsLevel": "low",
+                    "decidedLevel": "low",
+                    "comingName": "Sam",
+                    "extendedAt": 1795570500000,
                     "raisedAt": 1795570500000,
                     "expiresAt": 1798790399999,
                     "claimedByStaffId": "0193a1b2-7c00-7000-8000-000000000022",
@@ -184414,6 +190001,10 @@
                       "max": 2,
                       "state": "open",
                       "level": "normal",
+                      "needsLevel": "low",
+                      "decidedLevel": "low",
+                      "comingName": "Marcus",
+                      "extendedAt": 1795570500000,
                       "raisedAt": 1795570500000,
                       "expiresAt": 1798790399999,
                       "claimedByStaffId": "0193a1b2-7c00-7000-8000-000000000022",
@@ -184870,6 +190461,10 @@
                     "max": 2,
                     "state": "open",
                     "level": "normal",
+                    "needsLevel": "low",
+                    "decidedLevel": "low",
+                    "comingName": "Sam",
+                    "extendedAt": 1795570500000,
                     "raisedAt": 1795570500000,
                     "expiresAt": 1798790399999,
                     "claimedByStaffId": "0193a1b2-7c00-7000-8000-000000000022",
@@ -185315,6 +190910,10 @@
                   "max": 2,
                   "state": "open",
                   "level": "normal",
+                  "needsLevel": "low",
+                  "decidedLevel": "low",
+                  "comingName": "Sam",
+                  "extendedAt": 1795570500000,
                   "raisedAt": 1795570500000,
                   "expiresAt": 1798790399999,
                   "claimedByStaffId": "0193a1b2-7c00-7000-8000-000000000022",
@@ -185757,6 +191356,10 @@
                   "max": 2,
                   "state": "open",
                   "level": "normal",
+                  "needsLevel": "low",
+                  "decidedLevel": "low",
+                  "comingName": "Sam",
+                  "extendedAt": 1795570500000,
                   "raisedAt": 1795570500000,
                   "expiresAt": 1798790399999,
                   "claimedByStaffId": "0193a1b2-7c00-7000-8000-000000000022",
@@ -186046,6 +191649,9 @@
                 "outcome": "approved",
                 "denyReason": "not_eligible",
                 "pin": "722025",
+                "stepUp": {
+                  "pin": "633409"
+                },
                 "version": 3,
                 "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa"
               }
@@ -186400,6 +192006,10 @@
                   "max": 2,
                   "state": "open",
                   "level": "normal",
+                  "needsLevel": "low",
+                  "decidedLevel": "low",
+                  "comingName": "Sam",
+                  "extendedAt": 1795570500000,
                   "raisedAt": 1795570500000,
                   "expiresAt": 1798790399999,
                   "claimedByStaffId": "0193a1b2-7c00-7000-8000-000000000022",
@@ -186843,6 +192453,10 @@
                   "max": 2,
                   "state": "open",
                   "level": "normal",
+                  "needsLevel": "low",
+                  "decidedLevel": "low",
+                  "comingName": "Sam",
+                  "extendedAt": 1795570500000,
                   "raisedAt": 1795570500000,
                   "expiresAt": 1798790399999,
                   "claimedByStaffId": "0193a1b2-7c00-7000-8000-000000000022",
@@ -195899,6 +201513,10 @@
                       "max": 2,
                       "state": "open",
                       "level": "normal",
+                      "needsLevel": "low",
+                      "decidedLevel": "low",
+                      "comingName": "Lena",
+                      "extendedAt": 1795570500000,
                       "raisedAt": 1795570500000,
                       "expiresAt": 1798790399999,
                       "claimedByStaffId": "0193a1b2-7c00-7000-8000-000000000022",
