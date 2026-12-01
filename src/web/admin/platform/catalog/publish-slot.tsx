@@ -31,7 +31,7 @@ export function PublishSlot({
 export function ResumeSlot({ version, plans }: { version: number; plans: readonly MatrixPlan[] }) {
   const [open, setOpen] = useState(false);
   const { data: run } = usePublishStatus(version, true);
-  if (!run || run.kind !== 'publish' || run.status === 'done') return null;
+  if (run?.kind !== 'publish' || run.status === 'done') return null;
   return (
     <>
       <Button
