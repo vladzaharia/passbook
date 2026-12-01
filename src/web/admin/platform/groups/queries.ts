@@ -17,6 +17,8 @@ import {
 import { api } from '@/web/lib/api.ts';
 import { IDP_KEY } from '../../idp/status-queries.ts';
 
+/** The role groups PassBook can create in Polaris ID. */
+export type RoleKey = 'console' | 'developer' | 'support' | 'personal';
 export const GROUPS_PATH = '/api/v1/platform/idp/groups';
 const BASE = GROUPS_PATH;
 export const at = (key: string, rest = '') => `${BASE}/${encodeURIComponent(key)}${rest}`;
@@ -77,8 +79,7 @@ export function useGroupActions() {
       onSuccess: () => refresh(),
     }),
     ensure: useMutation({
-      mutationFn: (role: 'console' | 'developer' | 'support') =>
-        api.post(`${BASE}/ensure`, GroupResultSchema, { role }),
+      mutationFn: (role: RoleKey) => api.post(`${BASE}/ensure`, GroupResultSchema, { role }),
       onSuccess: () => refresh(),
     }),
     rename: useMutation({
