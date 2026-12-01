@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Basic Type 2 tag writes. frames: hex Type 2 commands in send order; responses: the tag answer to each (0A = ACK). readBack.reads answer 16 bytes; mismatch is the first page that differs, or null. Every frame passes isType2FrameAllowed for the chip (lock flag when lockFlag is true). uri is the NDEF URI record written; cc is page 3 as read; input is the lock plan input.",
+  "note": "Basic Type 2 tag writes. frames: hex Type 2 commands in send order; responses: the tag answer to each (0A = ACK). readBack.reads answer 16 bytes; mismatch is the first page that differs, or null; readBack.mask (page to 8 hex) limits the compare to the bytes it sets. answers maps a frame index to the answer it must give (PWD_AUTH returns PACK). blank is a factory-blank Ultralight: its format frame runs first, then the frames of the case. Every frame passes isType2FrameAllowed for the chip (lock flag when lockFlag is true). uri is the NDEF URI record written; cc is page 3 as read; input is the lock plan input.",
   "cases": [
     {
       "name": "ntag213 link only",
@@ -9,6 +9,7 @@
       "uri": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUv",
       "tag": "link",
       "frames": [
+        "A2040300FE00",
         "A20529550470",
         "A20661737362",
         "A2076F6F6B2E",
@@ -22,7 +23,7 @@
         "A20F745576FE",
         "A204032DD101"
       ],
-      "responses": ["0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A"],
+      "responses": ["0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A"],
       "readBack": {
         "reads": ["3004", "3008", "300C"],
         "expect": {
@@ -54,6 +55,7 @@
       "uri": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUvxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
       "tag": "exact",
       "frames": [
+        "A2040300FE00",
         "A20589550470",
         "A20661737362",
         "A2076F6F6B2E",
@@ -92,6 +94,7 @@
         "A204038DD101"
       ],
       "responses": [
+        "0A",
         "0A",
         "0A",
         "0A",
@@ -198,11 +201,12 @@
       "chip": "ntag213",
       "lock": "none",
       "input": {},
+      "tag": "lock-none",
       "frames": [],
       "responses": [],
+      "answers": {},
       "lockFlag": false,
-      "readBack": null,
-      "tag": "lock-none"
+      "readBack": null
     },
     {
       "name": "ntag213 lock password",
@@ -214,22 +218,25 @@
           "pack": "E5F6"
         },
         "cfg": {
-          "cfg0": [4, 0, 0, 255],
-          "cfg1": [195, 5, 0, 0]
+          "cfg0": [0, 0, 0, 255],
+          "cfg1": [0, 0, 0, 0]
         }
       },
-      "frames": ["A22BA1B2C3D4", "A22CE5F60000", "A22A00050000", "A22904000004"],
-      "responses": ["0A", "0A", "0A", "0A"],
+      "tag": "lock-password",
+      "frames": ["A22BA1B2C3D4", "A22CE5F60000", "1BA1B2C3D4", "A22A00000000", "A22900000004"],
+      "responses": ["0A", "0A", "E5F6", "0A", "0A"],
+      "answers": {
+        "2": "E5F6"
+      },
       "lockFlag": false,
       "readBack": {
         "reads": ["3029"],
         "expect": {
-          "41": "04000004",
-          "42": "00050000"
+          "41": "00000004",
+          "42": "00000000"
         },
-        "responses": ["04000004000500000000000000000000"]
-      },
-      "tag": "lock-password"
+        "responses": ["000000040000000000000000E5F60000"]
+      }
     },
     {
       "name": "ntag213 lock permanent",
@@ -237,30 +244,39 @@
       "lock": "permanent",
       "input": {
         "permanentAllowed": true,
+        "cc": [225, 16, 18, 0],
         "cfg": {
-          "cfg0": [4, 0, 0, 255],
-          "cfg1": [195, 5, 0, 0]
+          "cfg0": [0, 0, 0, 255],
+          "cfg1": [0, 0, 0, 0]
         }
       },
-      "frames": ["A228FFFFFF00", "A2020000FFFF", "A2030000000F", "A22A40050000"],
+      "tag": "lock-permanent",
+      "frames": ["A2030000000F", "A228FF0F3F00", "A2020000FFFF", "A22A40000000"],
       "responses": ["0A", "0A", "0A", "0A"],
+      "answers": {},
       "lockFlag": true,
       "readBack": {
-        "reads": ["3029"],
+        "reads": ["3002", "3027"],
         "expect": {
-          "42": "40050000"
+          "2": "0000FFFF",
+          "3": "E110120F",
+          "40": "FF0F3FBD",
+          "42": "40000000"
         },
-        "responses": ["EEEEEEEE400500000000000000000000"]
-      },
-      "tag": "lock-permanent"
+        "mask": {
+          "2": "0000FFFF",
+          "40": "FFFFFFFF"
+        },
+        "responses": ["0000FFFFE110120F0103A00C340300FE", "00000000FF0F3FBD000000FF40000000"]
+      }
     },
     {
       "name": "ntag213 lock permanent not granted",
       "chip": "ntag213",
       "lock": "permanent",
       "input": {},
-      "refused": "PERMANENT_NOT_ALLOWED",
-      "tag": "lock-permanent-refused"
+      "tag": "lock-permanent-refused",
+      "refused": "PERMANENT_NOT_ALLOWED"
     },
     {
       "name": "ntag213 read-back mismatch",
@@ -269,6 +285,7 @@
       "uri": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUvxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
       "tag": "mismatch",
       "frames": [
+        "A2040300FE00",
         "A20589550470",
         "A20661737362",
         "A2076F6F6B2E",
@@ -307,6 +324,7 @@
         "A204038DD101"
       ],
       "responses": [
+        "0A",
         "0A",
         "0A",
         "0A",
@@ -401,10 +419,11 @@
     {
       "name": "ntag215 link only",
       "chip": "ntag215",
-      "cc": "E1103F00",
+      "cc": "E1103E00",
       "uri": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUv",
       "tag": "link",
       "frames": [
+        "A2040300FE00",
         "A20529550470",
         "A20661737362",
         "A2076F6F6B2E",
@@ -418,7 +437,7 @@
         "A20F745576FE",
         "A204032DD101"
       ],
-      "responses": ["0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A"],
+      "responses": ["0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A"],
       "readBack": {
         "reads": ["3004", "3008", "300C"],
         "expect": {
@@ -446,12 +465,13 @@
     {
       "name": "ntag215 exact capacity",
       "chip": "ntag215",
-      "cc": "E1103F00",
-      "uri": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUvxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "cc": "E1103E00",
+      "uri": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUvxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
       "tag": "exact",
       "frames": [
+        "A2040300FE00",
         "A205C1010000",
-        "A20601EC5504",
+        "A20601E45504",
         "A20770617373",
         "A208626F6F6B",
         "A2092E6D6F62",
@@ -572,13 +592,10 @@
         "A27C78787878",
         "A27D78787878",
         "A27E78787878",
-        "A27F78787878",
-        "A28078787878",
-        "A281787878FE",
-        "A20403FF01F3"
+        "A27F787878FE",
+        "A20403FF01EB"
       ],
       "responses": [
-        "0A",
         "0A",
         "0A",
         "0A",
@@ -737,13 +754,12 @@
           "3070",
           "3074",
           "3078",
-          "307C",
-          "307E"
+          "307C"
         ],
         "expect": {
-          "4": "03FF01F3",
+          "4": "03FF01EB",
           "5": "C1010000",
-          "6": "01EC5504",
+          "6": "01E45504",
           "7": "70617373",
           "8": "626F6F6B",
           "9": "2E6D6F62",
@@ -864,16 +880,13 @@
           "124": "78787878",
           "125": "78787878",
           "126": "78787878",
-          "127": "78787878",
-          "128": "78787878",
-          "129": "787878FE"
+          "127": "787878FE"
         },
         "responses": [
-          "03FF01F3C101000001EC550470617373",
+          "03FF01EBC101000001E4550470617373",
           "626F6F6B2E6D6F62696C652F742F4162",
           "436445664768496A4B6C4D6E4F705172",
           "53745576787878787878787878787878",
-          "78787878787878787878787878787878",
           "78787878787878787878787878787878",
           "78787878787878787878787878787878",
           "78787878787878787878787878787878",
@@ -908,23 +921,24 @@
     {
       "name": "ntag215 one byte over",
       "chip": "ntag215",
-      "cc": "E1103F00",
-      "uri": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUvxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "cc": "E1103E00",
+      "uri": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUvxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
       "tag": "over",
       "refused": "TOO_LARGE",
-      "need": 505,
-      "have": 504
+      "need": 497,
+      "have": 496
     },
     {
       "name": "ntag215 lock none",
       "chip": "ntag215",
       "lock": "none",
       "input": {},
+      "tag": "lock-none",
       "frames": [],
       "responses": [],
+      "answers": {},
       "lockFlag": false,
-      "readBack": null,
-      "tag": "lock-none"
+      "readBack": null
     },
     {
       "name": "ntag215 lock password",
@@ -936,22 +950,25 @@
           "pack": "E5F6"
         },
         "cfg": {
-          "cfg0": [4, 0, 0, 255],
-          "cfg1": [195, 5, 0, 0]
+          "cfg0": [0, 0, 0, 255],
+          "cfg1": [0, 0, 0, 0]
         }
       },
-      "frames": ["A285A1B2C3D4", "A286E5F60000", "A28400050000", "A28304000004"],
-      "responses": ["0A", "0A", "0A", "0A"],
+      "tag": "lock-password",
+      "frames": ["A285A1B2C3D4", "A286E5F60000", "1BA1B2C3D4", "A28400000000", "A28300000004"],
+      "responses": ["0A", "0A", "E5F6", "0A", "0A"],
+      "answers": {
+        "2": "E5F6"
+      },
       "lockFlag": false,
       "readBack": {
         "reads": ["3083"],
         "expect": {
-          "131": "04000004",
-          "132": "00050000"
+          "131": "00000004",
+          "132": "00000000"
         },
-        "responses": ["04000004000500000000000000000000"]
-      },
-      "tag": "lock-password"
+        "responses": ["000000040000000000000000E5F60000"]
+      }
     },
     {
       "name": "ntag215 lock permanent",
@@ -959,40 +976,50 @@
       "lock": "permanent",
       "input": {
         "permanentAllowed": true,
+        "cc": [225, 16, 62, 0],
         "cfg": {
-          "cfg0": [4, 0, 0, 255],
-          "cfg1": [195, 5, 0, 0]
+          "cfg0": [0, 0, 0, 255],
+          "cfg1": [0, 0, 0, 0]
         }
       },
-      "frames": ["A282FFFFFF00", "A2020000FFFF", "A2030000000F", "A28440050000"],
+      "tag": "lock-permanent",
+      "frames": ["A2030000000F", "A282FF000F00", "A2020000FFFF", "A28440000000"],
       "responses": ["0A", "0A", "0A", "0A"],
+      "answers": {},
       "lockFlag": true,
       "readBack": {
-        "reads": ["3083"],
+        "reads": ["3002", "3081"],
         "expect": {
-          "132": "40050000"
+          "2": "0000FFFF",
+          "3": "E1103E0F",
+          "130": "FF000FBD",
+          "132": "40000000"
         },
-        "responses": ["EEEEEEEE400500000000000000000000"]
-      },
-      "tag": "lock-permanent"
+        "mask": {
+          "2": "0000FFFF",
+          "130": "FFFFFFFF"
+        },
+        "responses": ["0000FFFFE1103E0F0300FE0000000000", "00000000FF000FBD000000FF40000000"]
+      }
     },
     {
       "name": "ntag215 lock permanent not granted",
       "chip": "ntag215",
       "lock": "permanent",
       "input": {},
-      "refused": "PERMANENT_NOT_ALLOWED",
-      "tag": "lock-permanent-refused"
+      "tag": "lock-permanent-refused",
+      "refused": "PERMANENT_NOT_ALLOWED"
     },
     {
       "name": "ntag215 read-back mismatch",
       "chip": "ntag215",
-      "cc": "E1103F00",
-      "uri": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUvxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "cc": "E1103E00",
+      "uri": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUvxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
       "tag": "mismatch",
       "frames": [
+        "A2040300FE00",
         "A205C1010000",
-        "A20601EC5504",
+        "A20601E45504",
         "A20770617373",
         "A208626F6F6B",
         "A2092E6D6F62",
@@ -1113,13 +1140,10 @@
         "A27C78787878",
         "A27D78787878",
         "A27E78787878",
-        "A27F78787878",
-        "A28078787878",
-        "A281787878FE",
-        "A20403FF01F3"
+        "A27F787878FE",
+        "A20403FF01EB"
       ],
       "responses": [
-        "0A",
         "0A",
         "0A",
         "0A",
@@ -1278,13 +1302,12 @@
           "3070",
           "3074",
           "3078",
-          "307C",
-          "307E"
+          "307C"
         ],
         "expect": {
-          "4": "03FF01F3",
+          "4": "03FF01EB",
           "5": "C1010000",
-          "6": "01EC5504",
+          "6": "01E45504",
           "7": "70617373",
           "8": "626F6F6B",
           "9": "2E6D6F62",
@@ -1405,12 +1428,10 @@
           "124": "78787878",
           "125": "78787878",
           "126": "78787878",
-          "127": "78787878",
-          "128": "78787878",
-          "129": "787878FE"
+          "127": "787878FE"
         },
         "responses": [
-          "03FF01F3C101000001EC550470617373",
+          "03FF01EBC101000001E4550470617373",
           "626F6F6B2E6D6F62696C652F742F4162",
           "436445664768496A4B6C4D6E4F705172",
           "53745576787878787878787878787878",
@@ -1425,8 +1446,7 @@
           "78787878787878787878787878787878",
           "78787878787878787878787878787878",
           "78787878787878787878787878787878",
-          "78787878787878787878787868787878",
-          "78787878787878787878787878787878",
+          "78787878787878786878787878787878",
           "78787878787878787878787878787878",
           "78787878787878787878787878787878",
           "78787878787878787878787878787878",
@@ -1443,16 +1463,17 @@
           "78787878787878787878787878787878",
           "787878787878787878787878787878FE"
         ],
-        "mismatch": 67
+        "mismatch": 66
       }
     },
     {
       "name": "ntag216 link only",
       "chip": "ntag216",
-      "cc": "E1106F00",
+      "cc": "E1106D00",
       "uri": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUv",
       "tag": "link",
       "frames": [
+        "A2040300FE00",
         "A20529550470",
         "A20661737362",
         "A2076F6F6B2E",
@@ -1466,7 +1487,7 @@
         "A20F745576FE",
         "A204032DD101"
       ],
-      "responses": ["0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A"],
+      "responses": ["0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A"],
       "readBack": {
         "reads": ["3004", "3008", "300C"],
         "expect": {
@@ -1494,12 +1515,13 @@
     {
       "name": "ntag216 exact capacity",
       "chip": "ntag216",
-      "cc": "E1106F00",
-      "uri": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUvxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "cc": "E1106D00",
+      "uri": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUvxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
       "tag": "exact",
       "frames": [
+        "A2040300FE00",
         "A205C1010000",
-        "A206036C5504",
+        "A206035C5504",
         "A20770617373",
         "A208626F6F6B",
         "A2092E6D6F62",
@@ -1714,17 +1736,10 @@
         "A2DA78787878",
         "A2DB78787878",
         "A2DC78787878",
-        "A2DD78787878",
-        "A2DE78787878",
-        "A2DF78787878",
-        "A2E078787878",
-        "A2E1787878FE",
-        "A20403FF0373"
+        "A2DD787878FE",
+        "A20403FF0363"
       ],
       "responses": [
-        "0A",
-        "0A",
-        "0A",
         "0A",
         "0A",
         "0A",
@@ -2001,13 +2016,12 @@
           "30D0",
           "30D4",
           "30D8",
-          "30DC",
-          "30DE"
+          "30DA"
         ],
         "expect": {
-          "4": "03FF0373",
+          "4": "03FF0363",
           "5": "C1010000",
-          "6": "036C5504",
+          "6": "035C5504",
           "7": "70617373",
           "8": "626F6F6B",
           "9": "2E6D6F62",
@@ -2222,18 +2236,13 @@
           "218": "78787878",
           "219": "78787878",
           "220": "78787878",
-          "221": "78787878",
-          "222": "78787878",
-          "223": "78787878",
-          "224": "78787878",
-          "225": "787878FE"
+          "221": "787878FE"
         },
         "responses": [
-          "03FF0373C1010000036C550470617373",
+          "03FF0363C1010000035C550470617373",
           "626F6F6B2E6D6F62696C652F742F4162",
           "436445664768496A4B6C4D6E4F705172",
           "53745576787878787878787878787878",
-          "78787878787878787878787878787878",
           "78787878787878787878787878787878",
           "78787878787878787878787878787878",
           "78787878787878787878787878787878",
@@ -2292,23 +2301,24 @@
     {
       "name": "ntag216 one byte over",
       "chip": "ntag216",
-      "cc": "E1106F00",
-      "uri": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUvxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "cc": "E1106D00",
+      "uri": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUvxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
       "tag": "over",
       "refused": "TOO_LARGE",
-      "need": 889,
-      "have": 888
+      "need": 873,
+      "have": 872
     },
     {
       "name": "ntag216 lock none",
       "chip": "ntag216",
       "lock": "none",
       "input": {},
+      "tag": "lock-none",
       "frames": [],
       "responses": [],
+      "answers": {},
       "lockFlag": false,
-      "readBack": null,
-      "tag": "lock-none"
+      "readBack": null
     },
     {
       "name": "ntag216 lock password",
@@ -2320,22 +2330,25 @@
           "pack": "E5F6"
         },
         "cfg": {
-          "cfg0": [4, 0, 0, 255],
-          "cfg1": [195, 5, 0, 0]
+          "cfg0": [0, 0, 0, 255],
+          "cfg1": [0, 0, 0, 0]
         }
       },
-      "frames": ["A2E5A1B2C3D4", "A2E6E5F60000", "A2E400050000", "A2E304000004"],
-      "responses": ["0A", "0A", "0A", "0A"],
+      "tag": "lock-password",
+      "frames": ["A2E5A1B2C3D4", "A2E6E5F60000", "1BA1B2C3D4", "A2E400000000", "A2E300000004"],
+      "responses": ["0A", "0A", "E5F6", "0A", "0A"],
+      "answers": {
+        "2": "E5F6"
+      },
       "lockFlag": false,
       "readBack": {
         "reads": ["30E3"],
         "expect": {
-          "227": "04000004",
-          "228": "00050000"
+          "227": "00000004",
+          "228": "00000000"
         },
-        "responses": ["04000004000500000000000000000000"]
-      },
-      "tag": "lock-password"
+        "responses": ["000000040000000000000000E5F60000"]
+      }
     },
     {
       "name": "ntag216 lock permanent",
@@ -2343,40 +2356,50 @@
       "lock": "permanent",
       "input": {
         "permanentAllowed": true,
+        "cc": [225, 16, 109, 0],
         "cfg": {
-          "cfg0": [4, 0, 0, 255],
-          "cfg1": [195, 5, 0, 0]
+          "cfg0": [0, 0, 0, 255],
+          "cfg1": [0, 0, 0, 0]
         }
       },
-      "frames": ["A2E2FFFFFF00", "A2020000FFFF", "A2030000000F", "A2E440050000"],
+      "tag": "lock-permanent",
+      "frames": ["A2030000000F", "A2E2FF3F7F00", "A2020000FFFF", "A2E440000000"],
       "responses": ["0A", "0A", "0A", "0A"],
+      "answers": {},
       "lockFlag": true,
       "readBack": {
-        "reads": ["30E3"],
+        "reads": ["3002", "30E1"],
         "expect": {
-          "228": "40050000"
+          "2": "0000FFFF",
+          "3": "E1106D0F",
+          "226": "FF3F7FBD",
+          "228": "40000000"
         },
-        "responses": ["EEEEEEEE400500000000000000000000"]
-      },
-      "tag": "lock-permanent"
+        "mask": {
+          "2": "0000FFFF",
+          "226": "FFFFFFFF"
+        },
+        "responses": ["0000FFFFE1106D0F0300FE0000000000", "00000000FF3F7FBD000000FF40000000"]
+      }
     },
     {
       "name": "ntag216 lock permanent not granted",
       "chip": "ntag216",
       "lock": "permanent",
       "input": {},
-      "refused": "PERMANENT_NOT_ALLOWED",
-      "tag": "lock-permanent-refused"
+      "tag": "lock-permanent-refused",
+      "refused": "PERMANENT_NOT_ALLOWED"
     },
     {
       "name": "ntag216 read-back mismatch",
       "chip": "ntag216",
-      "cc": "E1106F00",
-      "uri": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUvxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "cc": "E1106D00",
+      "uri": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUvxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
       "tag": "mismatch",
       "frames": [
+        "A2040300FE00",
         "A205C1010000",
-        "A206036C5504",
+        "A206035C5504",
         "A20770617373",
         "A208626F6F6B",
         "A2092E6D6F62",
@@ -2591,17 +2614,10 @@
         "A2DA78787878",
         "A2DB78787878",
         "A2DC78787878",
-        "A2DD78787878",
-        "A2DE78787878",
-        "A2DF78787878",
-        "A2E078787878",
-        "A2E1787878FE",
-        "A20403FF0373"
+        "A2DD787878FE",
+        "A20403FF0363"
       ],
       "responses": [
-        "0A",
-        "0A",
-        "0A",
         "0A",
         "0A",
         "0A",
@@ -2878,13 +2894,12 @@
           "30D0",
           "30D4",
           "30D8",
-          "30DC",
-          "30DE"
+          "30DA"
         ],
         "expect": {
-          "4": "03FF0373",
+          "4": "03FF0363",
           "5": "C1010000",
-          "6": "036C5504",
+          "6": "035C5504",
           "7": "70617373",
           "8": "626F6F6B",
           "9": "2E6D6F62",
@@ -3099,14 +3114,10 @@
           "218": "78787878",
           "219": "78787878",
           "220": "78787878",
-          "221": "78787878",
-          "222": "78787878",
-          "223": "78787878",
-          "224": "78787878",
-          "225": "787878FE"
+          "221": "787878FE"
         },
         "responses": [
-          "03FF0373C1010000036C550470617373",
+          "03FF0363C1010000035C550470617373",
           "626F6F6B2E6D6F62696C652F742F4162",
           "436445664768496A4B6C4D6E4F705172",
           "53745576787878787878787878787878",
@@ -3133,8 +3144,7 @@
           "78787878787878787878787878787878",
           "78787878787878787878787878787878",
           "78787878787878787878787878787878",
-          "78787878787878787878787868787878",
-          "78787878787878787878787878787878",
+          "78787878687878787878787878787878",
           "78787878787878787878787878787878",
           "78787878787878787878787878787878",
           "78787878787878787878787878787878",
@@ -3163,7 +3173,7 @@
           "78787878787878787878787878787878",
           "787878787878787878787878787878FE"
         ],
-        "mismatch": 115
+        "mismatch": 113
       }
     },
     {
@@ -3173,6 +3183,7 @@
       "uri": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUv",
       "tag": "link",
       "frames": [
+        "A2040300FE00",
         "A20529550470",
         "A20661737362",
         "A2076F6F6B2E",
@@ -3186,7 +3197,7 @@
         "A20F745576FE",
         "A204032DD101"
       ],
-      "responses": ["0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A"],
+      "responses": ["0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A"],
       "readBack": {
         "reads": ["3004", "3008", "300C"],
         "expect": {
@@ -3218,6 +3229,7 @@
       "uri": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUv",
       "tag": "exact",
       "frames": [
+        "A2040300FE00",
         "A20529550470",
         "A20661737362",
         "A2076F6F6B2E",
@@ -3231,7 +3243,7 @@
         "A20F745576FE",
         "A204032DD101"
       ],
-      "responses": ["0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A"],
+      "responses": ["0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A"],
       "readBack": {
         "reads": ["3004", "3008", "300C"],
         "expect": {
@@ -3271,11 +3283,12 @@
       "chip": "mf0ul11",
       "lock": "none",
       "input": {},
+      "tag": "lock-none",
       "frames": [],
       "responses": [],
+      "answers": {},
       "lockFlag": false,
-      "readBack": null,
-      "tag": "lock-none"
+      "readBack": null
     },
     {
       "name": "mf0ul11 lock password",
@@ -3287,22 +3300,25 @@
           "pack": "E5F6"
         },
         "cfg": {
-          "cfg0": [4, 0, 0, 255],
-          "cfg1": [195, 5, 0, 0]
+          "cfg0": [0, 0, 0, 255],
+          "cfg1": [0, 5, 0, 0]
         }
       },
-      "frames": ["A212A1B2C3D4", "A213E5F60000", "A21100050000", "A21004000004"],
-      "responses": ["0A", "0A", "0A", "0A"],
+      "tag": "lock-password",
+      "frames": ["A212A1B2C3D4", "A213E5F60000", "1BA1B2C3D4", "A21100050000", "A21000000004"],
+      "responses": ["0A", "0A", "E5F6", "0A", "0A"],
+      "answers": {
+        "2": "E5F6"
+      },
       "lockFlag": false,
       "readBack": {
         "reads": ["3010"],
         "expect": {
-          "16": "04000004",
+          "16": "00000004",
           "17": "00050000"
         },
-        "responses": ["04000004000500000000000000000000"]
-      },
-      "tag": "lock-password"
+        "responses": ["000000040005000000000000E5F60000"]
+      }
     },
     {
       "name": "mf0ul11 lock permanent",
@@ -3310,30 +3326,37 @@
       "lock": "permanent",
       "input": {
         "permanentAllowed": true,
+        "cc": [225, 16, 6, 0],
         "cfg": {
-          "cfg0": [4, 0, 0, 255],
-          "cfg1": [195, 5, 0, 0]
+          "cfg0": [0, 0, 0, 255],
+          "cfg1": [0, 5, 0, 0]
         }
       },
-      "frames": ["A2020000FFFF", "A2030000000F", "A21140050000"],
+      "tag": "lock-permanent",
+      "frames": ["A2030000000F", "A2020000FFFF", "A21140050000"],
       "responses": ["0A", "0A", "0A"],
+      "answers": {},
       "lockFlag": true,
       "readBack": {
-        "reads": ["3010"],
+        "reads": ["3002", "300E"],
         "expect": {
+          "2": "0000FFFF",
+          "3": "E110060F",
           "17": "40050000"
         },
-        "responses": ["EEEEEEEE400500000000000000000000"]
-      },
-      "tag": "lock-permanent"
+        "mask": {
+          "2": "0000FFFF"
+        },
+        "responses": ["0000FFFFE110060F0000000000000000", "0000000000000000000000FF40050000"]
+      }
     },
     {
       "name": "mf0ul11 lock permanent not granted",
       "chip": "mf0ul11",
       "lock": "permanent",
       "input": {},
-      "refused": "PERMANENT_NOT_ALLOWED",
-      "tag": "lock-permanent-refused"
+      "tag": "lock-permanent-refused",
+      "refused": "PERMANENT_NOT_ALLOWED"
     },
     {
       "name": "mf0ul11 read-back mismatch",
@@ -3342,6 +3365,7 @@
       "uri": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUv",
       "tag": "mismatch",
       "frames": [
+        "A2040300FE00",
         "A20529550470",
         "A20661737362",
         "A2076F6F6B2E",
@@ -3355,7 +3379,7 @@
         "A20F745576FE",
         "A204032DD101"
       ],
-      "responses": ["0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A"],
+      "responses": ["0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A"],
       "readBack": {
         "reads": ["3004", "3008", "300C"],
         "expect": {
@@ -3381,12 +3405,13 @@
       }
     },
     {
-      "name": "mf0ul21 link only",
-      "chip": "mf0ul21",
-      "cc": "E1101000",
+      "name": "mf0ul11 format then link",
+      "chip": "mf0ul11",
+      "cc": "E1100600",
       "uri": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUv",
-      "tag": "link",
+      "tag": "format",
       "frames": [
+        "A2040300FE00",
         "A20529550470",
         "A20661737362",
         "A2076F6F6B2E",
@@ -3400,7 +3425,66 @@
         "A20F745576FE",
         "A204032DD101"
       ],
-      "responses": ["0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A"],
+      "responses": ["0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A"],
+      "readBack": {
+        "reads": ["3004", "3008", "300C"],
+        "expect": {
+          "4": "032DD101",
+          "5": "29550470",
+          "6": "61737362",
+          "7": "6F6F6B2E",
+          "8": "6D6F6269",
+          "9": "6C652F74",
+          "10": "2F416243",
+          "11": "64456647",
+          "12": "68496A4B",
+          "13": "6C4D6E4F",
+          "14": "70517253",
+          "15": "745576FE"
+        },
+        "responses": [
+          "032DD10129550470617373626F6F6B2E",
+          "6D6F62696C652F742F41624364456647",
+          "68496A4B6C4D6E4F70517253745576FE"
+        ],
+        "mismatch": null
+      },
+      "blank": {
+        "cc": "00000000",
+        "refused": "NEEDS_FORMAT",
+        "frame": "A203E1100600",
+        "response": "0A",
+        "readBack": {
+          "reads": ["3000"],
+          "expect": {
+            "3": "E1100600"
+          },
+          "responses": ["000000000000000000000000E1100600"]
+        }
+      }
+    },
+    {
+      "name": "mf0ul21 link only",
+      "chip": "mf0ul21",
+      "cc": "E1101000",
+      "uri": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUv",
+      "tag": "link",
+      "frames": [
+        "A2040300FE00",
+        "A20529550470",
+        "A20661737362",
+        "A2076F6F6B2E",
+        "A2086D6F6269",
+        "A2096C652F74",
+        "A20A2F416243",
+        "A20B64456647",
+        "A20C68496A4B",
+        "A20D6C4D6E4F",
+        "A20E70517253",
+        "A20F745576FE",
+        "A204032DD101"
+      ],
+      "responses": ["0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A"],
       "readBack": {
         "reads": ["3004", "3008", "300C"],
         "expect": {
@@ -3432,6 +3516,7 @@
       "uri": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUvxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
       "tag": "exact",
       "frames": [
+        "A2040300FE00",
         "A20579550470",
         "A20661737362",
         "A2076F6F6B2E",
@@ -3466,6 +3551,7 @@
         "A204037DD101"
       ],
       "responses": [
+        "0A",
         "0A",
         "0A",
         "0A",
@@ -3563,11 +3649,12 @@
       "chip": "mf0ul21",
       "lock": "none",
       "input": {},
+      "tag": "lock-none",
       "frames": [],
       "responses": [],
+      "answers": {},
       "lockFlag": false,
-      "readBack": null,
-      "tag": "lock-none"
+      "readBack": null
     },
     {
       "name": "mf0ul21 lock password",
@@ -3579,22 +3666,25 @@
           "pack": "E5F6"
         },
         "cfg": {
-          "cfg0": [4, 0, 0, 255],
-          "cfg1": [195, 5, 0, 0]
+          "cfg0": [0, 0, 0, 255],
+          "cfg1": [0, 5, 0, 0]
         }
       },
-      "frames": ["A227A1B2C3D4", "A228E5F60000", "A22600050000", "A22504000004"],
-      "responses": ["0A", "0A", "0A", "0A"],
+      "tag": "lock-password",
+      "frames": ["A227A1B2C3D4", "A228E5F60000", "1BA1B2C3D4", "A22600050000", "A22500000004"],
+      "responses": ["0A", "0A", "E5F6", "0A", "0A"],
+      "answers": {
+        "2": "E5F6"
+      },
       "lockFlag": false,
       "readBack": {
         "reads": ["3025"],
         "expect": {
-          "37": "04000004",
+          "37": "00000004",
           "38": "00050000"
         },
-        "responses": ["04000004000500000000000000000000"]
-      },
-      "tag": "lock-password"
+        "responses": ["000000040005000000000000E5F60000"]
+      }
     },
     {
       "name": "mf0ul21 lock permanent",
@@ -3602,30 +3692,39 @@
       "lock": "permanent",
       "input": {
         "permanentAllowed": true,
+        "cc": [225, 16, 16, 0],
         "cfg": {
-          "cfg0": [4, 0, 0, 255],
-          "cfg1": [195, 5, 0, 0]
+          "cfg0": [0, 0, 0, 255],
+          "cfg1": [0, 5, 0, 0]
         }
       },
-      "frames": ["A224FFFFFF00", "A2020000FFFF", "A2030000000F", "A22640050000"],
+      "tag": "lock-permanent",
+      "frames": ["A2030000000F", "A224FF031F00", "A2020000FFFF", "A22640050000"],
       "responses": ["0A", "0A", "0A", "0A"],
+      "answers": {},
       "lockFlag": true,
       "readBack": {
-        "reads": ["3025"],
+        "reads": ["3002", "3023"],
         "expect": {
+          "2": "0000FFFF",
+          "3": "E110100F",
+          "36": "FF031FBD",
           "38": "40050000"
         },
-        "responses": ["EEEEEEEE400500000000000000000000"]
-      },
-      "tag": "lock-permanent"
+        "mask": {
+          "2": "0000FFFF",
+          "36": "FFFFFFFF"
+        },
+        "responses": ["0000FFFFE110100F0000000000000000", "00000000FF031FBD000000FF40050000"]
+      }
     },
     {
       "name": "mf0ul21 lock permanent not granted",
       "chip": "mf0ul21",
       "lock": "permanent",
       "input": {},
-      "refused": "PERMANENT_NOT_ALLOWED",
-      "tag": "lock-permanent-refused"
+      "tag": "lock-permanent-refused",
+      "refused": "PERMANENT_NOT_ALLOWED"
     },
     {
       "name": "mf0ul21 read-back mismatch",
@@ -3634,6 +3733,7 @@
       "uri": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUvxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
       "tag": "mismatch",
       "frames": [
+        "A2040300FE00",
         "A20579550470",
         "A20661737362",
         "A2076F6F6B2E",
@@ -3668,6 +3768,7 @@
         "A204037DD101"
       ],
       "responses": [
+        "0A",
         "0A",
         "0A",
         "0A",
@@ -3751,12 +3852,13 @@
       }
     },
     {
-      "name": "mf0ulc link only",
-      "chip": "mf0ulc",
-      "cc": "E1101200",
+      "name": "mf0ul21 format then link",
+      "chip": "mf0ul21",
+      "cc": "E1101000",
       "uri": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUv",
-      "tag": "link",
+      "tag": "format",
       "frames": [
+        "A2040300FE00",
         "A20529550470",
         "A20661737362",
         "A2076F6F6B2E",
@@ -3770,7 +3872,66 @@
         "A20F745576FE",
         "A204032DD101"
       ],
-      "responses": ["0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A"],
+      "responses": ["0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A"],
+      "readBack": {
+        "reads": ["3004", "3008", "300C"],
+        "expect": {
+          "4": "032DD101",
+          "5": "29550470",
+          "6": "61737362",
+          "7": "6F6F6B2E",
+          "8": "6D6F6269",
+          "9": "6C652F74",
+          "10": "2F416243",
+          "11": "64456647",
+          "12": "68496A4B",
+          "13": "6C4D6E4F",
+          "14": "70517253",
+          "15": "745576FE"
+        },
+        "responses": [
+          "032DD10129550470617373626F6F6B2E",
+          "6D6F62696C652F742F41624364456647",
+          "68496A4B6C4D6E4F70517253745576FE"
+        ],
+        "mismatch": null
+      },
+      "blank": {
+        "cc": "00000000",
+        "refused": "NEEDS_FORMAT",
+        "frame": "A203E1101000",
+        "response": "0A",
+        "readBack": {
+          "reads": ["3000"],
+          "expect": {
+            "3": "E1101000"
+          },
+          "responses": ["000000000000000000000000E1101000"]
+        }
+      }
+    },
+    {
+      "name": "mf0ulc link only",
+      "chip": "mf0ulc",
+      "cc": "E1101200",
+      "uri": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUv",
+      "tag": "link",
+      "frames": [
+        "A2040300FE00",
+        "A20529550470",
+        "A20661737362",
+        "A2076F6F6B2E",
+        "A2086D6F6269",
+        "A2096C652F74",
+        "A20A2F416243",
+        "A20B64456647",
+        "A20C68496A4B",
+        "A20D6C4D6E4F",
+        "A20E70517253",
+        "A20F745576FE",
+        "A204032DD101"
+      ],
+      "responses": ["0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A"],
       "readBack": {
         "reads": ["3004", "3008", "300C"],
         "expect": {
@@ -3802,6 +3963,7 @@
       "uri": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUvxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
       "tag": "exact",
       "frames": [
+        "A2040300FE00",
         "A20589550470",
         "A20661737362",
         "A2076F6F6B2E",
@@ -3840,6 +4002,7 @@
         "A204038DD101"
       ],
       "responses": [
+        "0A",
         "0A",
         "0A",
         "0A",
@@ -3946,11 +4109,12 @@
       "chip": "mf0ulc",
       "lock": "none",
       "input": {},
+      "tag": "lock-none",
       "frames": [],
       "responses": [],
+      "answers": {},
       "lockFlag": false,
-      "readBack": null,
-      "tag": "lock-none"
+      "readBack": null
     },
     {
       "name": "mf0ulc lock password",
@@ -3962,29 +4126,43 @@
           "pack": "E5F6"
         }
       },
-      "refused": "NO_PASSWORD",
-      "tag": "lock-password"
+      "tag": "lock-password",
+      "refused": "NO_PASSWORD"
     },
     {
       "name": "mf0ulc lock permanent",
       "chip": "mf0ulc",
       "lock": "permanent",
       "input": {
-        "permanentAllowed": true
+        "permanentAllowed": true,
+        "cc": [225, 16, 18, 0]
       },
-      "frames": ["A228FFFF0000", "A2020000FFFF", "A2030000000F"],
+      "tag": "lock-permanent",
+      "frames": ["A2030000000F", "A228FFFF0000", "A2020000FFFF"],
       "responses": ["0A", "0A", "0A"],
+      "answers": {},
       "lockFlag": true,
-      "readBack": null,
-      "tag": "lock-permanent"
+      "readBack": {
+        "reads": ["3002", "3025"],
+        "expect": {
+          "2": "0000FFFF",
+          "3": "E110120F",
+          "40": "FFFF0000"
+        },
+        "mask": {
+          "2": "0000FFFF",
+          "40": "FFFF0000"
+        },
+        "responses": ["0000FFFFE110120F0000000000000000", "000000000000000000000000FFFF0000"]
+      }
     },
     {
       "name": "mf0ulc lock permanent not granted",
       "chip": "mf0ulc",
       "lock": "permanent",
       "input": {},
-      "refused": "PERMANENT_NOT_ALLOWED",
-      "tag": "lock-permanent-refused"
+      "tag": "lock-permanent-refused",
+      "refused": "PERMANENT_NOT_ALLOWED"
     },
     {
       "name": "mf0ulc read-back mismatch",
@@ -3993,6 +4171,7 @@
       "uri": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUvxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
       "tag": "mismatch",
       "frames": [
+        "A2040300FE00",
         "A20589550470",
         "A20661737362",
         "A2076F6F6B2E",
@@ -4031,6 +4210,7 @@
         "A204038DD101"
       ],
       "responses": [
+        "0A",
         "0A",
         "0A",
         "0A",
@@ -4120,6 +4300,65 @@
           "787878787878787878787878787878FE"
         ],
         "mismatch": 22
+      }
+    },
+    {
+      "name": "mf0ulc format then link",
+      "chip": "mf0ulc",
+      "cc": "E1101200",
+      "uri": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUv",
+      "tag": "format",
+      "frames": [
+        "A2040300FE00",
+        "A20529550470",
+        "A20661737362",
+        "A2076F6F6B2E",
+        "A2086D6F6269",
+        "A2096C652F74",
+        "A20A2F416243",
+        "A20B64456647",
+        "A20C68496A4B",
+        "A20D6C4D6E4F",
+        "A20E70517253",
+        "A20F745576FE",
+        "A204032DD101"
+      ],
+      "responses": ["0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A", "0A"],
+      "readBack": {
+        "reads": ["3004", "3008", "300C"],
+        "expect": {
+          "4": "032DD101",
+          "5": "29550470",
+          "6": "61737362",
+          "7": "6F6F6B2E",
+          "8": "6D6F6269",
+          "9": "6C652F74",
+          "10": "2F416243",
+          "11": "64456647",
+          "12": "68496A4B",
+          "13": "6C4D6E4F",
+          "14": "70517253",
+          "15": "745576FE"
+        },
+        "responses": [
+          "032DD10129550470617373626F6F6B2E",
+          "6D6F62696C652F742F41624364456647",
+          "68496A4B6C4D6E4F70517253745576FE"
+        ],
+        "mismatch": null
+      },
+      "blank": {
+        "cc": "00000000",
+        "refused": "NEEDS_FORMAT",
+        "frame": "A203E1101200",
+        "response": "0A",
+        "readBack": {
+          "reads": ["3000"],
+          "expect": {
+            "3": "E1101200"
+          },
+          "responses": ["000000000000000000000000E1101200"]
+        }
       }
     }
   ]

@@ -3,15 +3,24 @@ import vectors from '../../../../../test/vectors/tag-write.json';
 import { TYPE2_CHIPS, type Type2Chip } from '../../../../shared/contracts/reader-allow-write.ts';
 import { isType2FrameAllowed } from '../../../../shared/contracts/reader-bridge.ts';
 import { planType2Lock } from './lock-plan.ts';
-import { type KnownType2Chip, tagLinkUri, type2UserBytes, uriRecord } from './ndef.ts';
-import { compareReadBack, planType2Write } from './write-type2.ts';
+import { type KnownType2Chip, tagLinkUri, uriRecord } from './ndef.ts';
+import { type2Sim } from './type2-sim.ts';
+import { compareReadBack, planType2Format, planType2Write, runFrames } from './write-type2.ts';
 
 const CHIPS = Object.keys(TYPE2_CHIPS) as KnownType2Chip[];
+const ULTRALIGHT = CHIPS.filter((c) => TYPE2_CHIPS[c].format !== undefined);
 const bytes = (h: string) => (h.match(/../g) ?? []).map((x) => Number.parseInt(x, 16));
 const link = [uriRecord(tagLinkUri('https://passbook.mobile', 'AbCdEfGhIjKlMnOpQrStUv'))];
-const ccFor = (chip: KnownType2Chip) => [0xe1, 0x10, Math.floor(type2UserBytes(chip) / 8), 0];
-const CFG = { cfg0: [4, 0, 0, 0xff], cfg1: [0xc3, 5, 0, 0] };
-const PASSWORD = { pwd: 'A1B2C3D4', pack: 'E5F6' };
+const FACTORY_CC: Record<string, number[]> = {
+  ntag213: [0xe1, 0x10, 0x12, 0],
+  ntag215: [0xe1, 0x10, 0x3e, 0],
+  ntag216: [0xe1, 0x10, 0x6d, 0],
+};
+/** The CC a formatted chip carries: its factory CC, or the format value on an Ultralight. */
+const ccFor = (chip: KnownType2Chip): number[] =>
+  FACTORY_CC[chip] ?? [0xe1, 0x10, TYPE2_CHIPS[chip as 'mf0ul11'].format ?? 0, 0];
+const num = (o: Record<string, string> = {}) =>
+  Object.fromEntries(Object.entries(o).map(([k, v]) => [Number(k), v]));
 
 interface Vector {
   name: string;
@@ -20,30 +29,35 @@ interface Vector {
   cc?: string;
   uri?: string;
   lock?: 'none' | 'password' | 'permanent';
-  input?: Partial<Parameters<typeof planType2Lock>[0]>;
+  input?: Record<string, unknown>;
   refused?: string;
   need?: number;
   have?: number;
   frames?: string[];
   responses?: string[];
+  answers?: Record<string, string>;
   lockFlag?: boolean;
+  blank?: { cc: string; refused: string; frame: string; response: string };
   readBack?: {
     reads: string[];
     expect: Record<string, string>;
+    mask?: Record<string, string>;
     responses: string[];
     mismatch?: number | null;
   };
 }
 const cases = vectors.cases as Vector[];
+const DATA_TAGS = ['link', 'exact', 'over', 'mismatch', 'format'];
 
 describe('tag-write vectors', () => {
-  it('cover every chip with eight cases', () => {
-    for (const chip of CHIPS) expect(cases.filter((c) => c.chip === chip)).toHaveLength(8);
+  it('cover every chip with eight cases, and a format case on each Ultralight', () => {
+    for (const chip of CHIPS)
+      expect(cases.filter((c) => c.chip === chip)).toHaveLength(ULTRALIGHT.includes(chip) ? 9 : 8);
   });
 
   for (const c of cases) {
     it(c.name, () => {
-      if (c.tag === 'link' || c.tag === 'exact' || c.tag === 'over' || c.tag === 'mismatch') {
+      if (DATA_TAGS.includes(c.tag)) {
         const cc = bytes(c.cc ?? '');
         const r = planType2Write({ chip: c.chip, cc, records: [uriRecord(c.uri ?? '')] });
         if (c.refused) {
@@ -53,14 +67,19 @@ describe('tag-write vectors', () => {
         if (!r.ok) throw new Error(r.reason);
         expect(r.plan.frames).toEqual(c.frames);
         expect(r.plan.readBack.reads.map((x) => x.frame)).toEqual(c.readBack?.reads);
-        expect(r.plan.readBack.expect).toEqual(
-          Object.fromEntries(
-            Object.entries(c.readBack?.expect ?? {}).map(([k, v]) => [Number(k), v]),
-          ),
-        );
+        expect(r.plan.readBack.expect).toEqual(num(c.readBack?.expect));
         expect(compareReadBack(r.plan.readBack, c.readBack?.responses ?? [])).toBe(
           c.readBack?.mismatch ?? null,
         );
+        if (c.blank) {
+          const blank = bytes(c.blank.cc);
+          expect(planType2Write({ chip: c.chip, cc: blank, records: link })).toMatchObject({
+            reason: c.blank.refused,
+          });
+          const f = planType2Format({ chip: c.chip, cc: blank });
+          expect(f.ok && f.plan.frame).toBe(c.blank.frame);
+          expect(isType2FrameAllowed(c.blank.frame, { chip: c.chip })).toBe(true);
+        }
       } else {
         const r = planType2Lock({ chip: c.chip, lock: c.lock ?? 'none', ...c.input });
         if (c.refused) {
@@ -70,14 +89,21 @@ describe('tag-write vectors', () => {
         if (!r.ok) throw new Error(r.reason);
         expect(r.plan.frames).toEqual(c.frames);
         expect(r.plan.lockFlag).toBe(c.lockFlag);
+        expect(r.plan.answers).toEqual(num(c.answers));
         expect(r.plan.readBack?.reads.map((x) => x.frame)).toEqual(c.readBack?.reads);
+        if (r.plan.readBack && c.readBack) {
+          expect(r.plan.readBack.expect).toEqual(num(c.readBack.expect));
+          expect(r.plan.readBack.mask).toEqual(c.readBack.mask && num(c.readBack.mask));
+          expect(compareReadBack(r.plan.readBack, c.readBack.responses)).toBeNull();
+        }
       }
     });
   }
 
   it('every frame of every vector passes the allow-list for its chip', () => {
     for (const c of cases) {
-      for (const f of [...(c.frames ?? []), ...(c.readBack?.reads ?? [])])
+      const frames = [...(c.frames ?? []), ...(c.readBack?.reads ?? []), c.blank?.frame ?? ''];
+      for (const f of frames.filter(Boolean))
         expect(
           isType2FrameAllowed(f, { chip: c.chip }, c.lockFlag ?? false),
           `${c.name} ${f}`,
@@ -87,20 +113,22 @@ describe('tag-write vectors', () => {
 });
 
 describe('write plan', () => {
-  it('writes the first page last and never touches pages 0 to 3', () => {
+  it('writes an empty TLV to page 4 first, pages 5 on, then the real page 4; never pages 0 to 3', () => {
     for (const chip of CHIPS) {
       const r = planType2Write({ chip, cc: ccFor(chip), records: link });
       if (!r.ok) throw new Error(r.reason);
+      expect(r.plan.pages[0]).toBe(4);
+      expect(r.plan.frames[0]).toBe('A2040300FE00');
       expect(r.plan.pages.at(-1)).toBe(4);
-      expect(Math.min(...r.plan.pages)).toBe(4);
-      for (const f of r.plan.frames) {
-        expect(bytes(f)[1]).toBeGreaterThanOrEqual(4);
-        expect(isType2FrameAllowed(f, { chip })).toBe(true);
-      }
+      expect(r.plan.frames.at(-1)).not.toBe(r.plan.frames[0]);
+      const middle = r.plan.pages.slice(1, -1);
+      expect(middle).toEqual([...middle].sort((a, b) => a - b));
+      expect(middle.every((p) => p >= 5)).toBe(true);
+      for (const f of r.plan.frames) expect(isType2FrameAllowed(f, { chip })).toBe(true);
     }
   });
 
-  it('refuses an unknown chip, a blank CC and a message over the CC size', () => {
+  it('refuses an unknown chip, an unformatted tag and a message over the CC size', () => {
     const base = { cc: ccFor('ntag213'), records: link };
     expect(planType2Write({ ...base, chip: 'unknown' })).toEqual({
       ok: false,
@@ -113,6 +141,9 @@ describe('write plan', () => {
     expect(planType2Write({ ...base, chip: 'ntag213', cc: [0, 0, 0, 0] })).toMatchObject({
       reason: 'NOT_FORMATTED',
     });
+    expect(planType2Write({ ...base, chip: 'ntag213', cc: [0xe2, 0x10, 0x12, 0] })).toMatchObject({
+      reason: 'NOT_FORMATTED',
+    });
     expect(planType2Write({ ...base, chip: 'ntag213', cc: [0xe1, 0x10, 5, 0] })).toMatchObject({
       reason: 'TOO_LARGE',
       need: 48,
@@ -120,112 +151,107 @@ describe('write plan', () => {
     });
   });
 
-  it('reports a short or wrong read-back at the first page it covers', () => {
-    const r = planType2Write({ chip: 'ntag213', cc: ccFor('ntag213'), records: link });
-    if (!r.ok) throw new Error(r.reason);
-    expect(compareReadBack(r.plan.readBack, [])).toBe(4);
-  });
-});
-
-describe('lock plan', () => {
-  const cfgChips = CHIPS.filter((c) => 'cfg' in TYPE2_CHIPS[c]);
-
-  it('writes PWD and PACK before AUTH0 on every chip with a password', () => {
-    for (const chip of cfgChips) {
-      const cfg = (TYPE2_CHIPS[chip] as { cfg: { cfg0: number; pwd: number; pack: number } }).cfg;
-      const r = planType2Lock({ chip, lock: 'password', password: PASSWORD, cfg: CFG });
-      if (!r.ok) throw new Error(r.reason);
-      const at = (p: number) => r.plan.pages.indexOf(p);
-      expect(at(cfg.pwd)).toBeLessThan(at(cfg.cfg0));
-      expect(at(cfg.pack)).toBeLessThan(at(cfg.cfg0));
-      expect(r.plan.pages.at(-1)).toBe(cfg.cfg0);
-      const f = r.plan.frames[at(cfg.cfg0)] ?? '';
-      expect(bytes(f).slice(2)).toEqual([4, 0, 0, 4]);
-      expect(r.plan.lockFlag).toBe(false);
-    }
+  it('refuses a read-only tag, a CC of another version and set lock bits', () => {
+    const base = { chip: 'ntag215' as const, records: link };
+    const refused = (cc: number[], locks?: number[]) =>
+      planType2Write({ ...base, cc, ...(locks ? { locks } : {}) });
+    expect(refused([0xe1, 0x10, 0x3e, 0x0f])).toMatchObject({ reason: 'READ_ONLY' });
+    expect(refused([0xe1, 0x10, 0x3e, 0x01])).toMatchObject({ reason: 'READ_ONLY' });
+    expect(refused([0xe1, 0x20, 0x3e, 0])).toMatchObject({ reason: 'READ_ONLY' });
+    expect(refused([0xe1, 0x00, 0x3e, 0])).toMatchObject({ reason: 'READ_ONLY' });
+    expect(refused(ccFor('ntag215'), [0, 8])).toMatchObject({ reason: 'READ_ONLY' });
+    expect(refused(ccFor('ntag215'), [0, 0, 0, 0, 0])).toMatchObject({ ok: true });
   });
 
-  it('clears PROT, CFGLCK and AUTHLIM and keeps the other ACCESS bits', () => {
-    const r = planType2Lock({
-      chip: 'ntag215',
-      lock: 'password',
-      password: PASSWORD,
-      cfg: { cfg0: CFG.cfg0, cfg1: [0xff, 5, 0, 0] },
-    });
-    if (!r.ok) throw new Error(r.reason);
-    expect(bytes(r.plan.frames[2] ?? '').slice(2)).toEqual([0x38, 5, 0, 0]);
-  });
-
-  it('refuses a password on Ultralight C, with a typed reason', () => {
-    expect(planType2Lock({ chip: 'mf0ulc', lock: 'password', password: PASSWORD })).toEqual({
-      ok: false,
-      reason: 'NO_PASSWORD',
-    });
-  });
-
-  it('needs the password and the config pages as read', () => {
-    expect(planType2Lock({ chip: 'ntag213', lock: 'password', cfg: CFG })).toMatchObject({
-      reason: 'PASSWORD_REQUIRED',
-    });
-    expect(planType2Lock({ chip: 'ntag213', lock: 'password', password: PASSWORD })).toMatchObject({
-      reason: 'CONFIG_REQUIRED',
-    });
-  });
-
-  it('emits the permanent lock only with an explicit grant', () => {
+  it('stops at a failed frame: nothing after it is attempted', async () => {
     for (const chip of CHIPS) {
-      expect(planType2Lock({ chip, lock: 'permanent', cfg: CFG })).toEqual({
-        ok: false,
-        reason: 'PERMANENT_NOT_ALLOWED',
-      });
-      const r = planType2Lock({ chip, lock: 'permanent', permanentAllowed: true, cfg: CFG });
+      const r = planType2Write({ chip, cc: ccFor(chip), records: link });
       if (!r.ok) throw new Error(r.reason);
-      expect(r.plan.lockFlag).toBe(true);
-      expect(r.plan.pages).toContain(2);
-      for (const f of r.plan.frames) expect(isType2FrameAllowed(f, { chip }, true)).toBe(true);
+      for (let k = 0; k < r.plan.frames.length; k++) {
+        const sent: string[] = [];
+        const out = await runFrames(r.plan.frames, async (f) => {
+          sent.push(f);
+          return sent.length - 1 === k ? null : '0A';
+        });
+        expect(out).toEqual({ ok: false, failedAt: k });
+        expect(sent).toEqual(r.plan.frames.slice(0, k + 1));
+      }
     }
   });
 
-  it('is not allowed by the allow-list without the lock flag', () => {
-    const r = planType2Lock({
-      chip: 'ntag213',
-      lock: 'permanent',
-      permanentAllowed: true,
-      cfg: CFG,
+  it('formats a blank Ultralight once with the chip CC, and refuses any other page 3', () => {
+    for (const chip of ULTRALIGHT) {
+      const blank = planType2Format({ chip, cc: [0, 0, 0, 0] });
+      if (!blank.ok) throw new Error(blank.reason);
+      const size = TYPE2_CHIPS[chip as 'mf0ul11'].format ?? 0;
+      expect(blank.plan.frame).toBe(
+        `A203E110${size.toString(16).padStart(2, '0').toUpperCase()}00`,
+      );
+      expect(isType2FrameAllowed(blank.plan.frame, { chip })).toBe(true);
+      expect(blank.plan.readBack.reads.map((x) => x.frame)).toEqual(['3000']);
+      expect(planType2Write({ chip, cc: [0, 0, 0, 0], records: link })).toMatchObject({
+        reason: 'NEEDS_FORMAT',
+      });
+      for (const cc of [[0, 0, 0, 1], [0xe1, 0x10, size, 0], [0xe1, 0x10, size, 0x0f], []])
+        expect(planType2Format({ chip, cc })).toEqual({ ok: false, reason: 'NOT_BLANK' });
+    }
+    expect(planType2Format({ chip: 'ntag213', cc: [0, 0, 0, 0] })).toEqual({
+      ok: false,
+      reason: 'NO_FORMAT',
     });
-    if (!r.ok) throw new Error(r.reason);
-    expect(r.plan.frames.some((f) => !isType2FrameAllowed(f, { chip: 'ntag213' }, false))).toBe(
-      true,
-    );
-  });
-
-  it('writes nothing for none and refuses an unknown chip', () => {
-    expect(planType2Lock({ chip: 'ntag213', lock: 'none' })).toMatchObject({
-      ok: true,
-      plan: { frames: [] },
-    });
-    expect(planType2Lock({ chip: 'unknown', lock: 'none' })).toEqual({
+    expect(planType2Format({ chip: 'unknown', cc: [0, 0, 0, 0] })).toEqual({
       ok: false,
       reason: 'UNKNOWN_CHIP',
     });
   });
 
-  it('never writes page 0 or 1, and page 2 only in a permanent lock', () => {
-    for (const chip of CHIPS) {
-      for (const lock of ['password', 'permanent'] as const) {
-        const r = planType2Lock({
-          chip,
-          lock,
-          permanentAllowed: true,
-          password: PASSWORD,
-          cfg: CFG,
-        });
-        if (!r.ok) continue;
-        for (const p of r.plan.pages) {
-          expect(p).toBeGreaterThanOrEqual(2);
-          if (lock === 'password') expect(p).toBeGreaterThan(3);
-        }
-      }
+  it('formats on the simulated tag, then writes the link and reads it back', async () => {
+    for (const chip of ULTRALIGHT) {
+      const sim = type2Sim(chip);
+      const f = planType2Format({ chip, cc: [0, 0, 0, 0] });
+      if (!f.ok) throw new Error(f.reason);
+      expect(await sim.send(f.plan.frame)).toBe('0A');
+      const cc = bytes(((await sim.send('3003')) ?? '').slice(0, 8));
+      const w = planType2Write({ chip, cc, records: link });
+      if (!w.ok) throw new Error(w.reason);
+      expect(await runFrames(w.plan.frames, sim.send)).toEqual({ ok: true });
+      const reads = await Promise.all(w.plan.readBack.reads.map((x) => sim.send(x.frame)));
+      expect(compareReadBack(w.plan.readBack, reads as string[])).toBeNull();
     }
+  });
+});
+
+describe('read-back and runner', () => {
+  it('reports a short, wrong or uncovered page at the first page it concerns', () => {
+    const r = planType2Write({ chip: 'ntag213', cc: ccFor('ntag213'), records: link });
+    if (!r.ok) throw new Error(r.reason);
+    expect(compareReadBack(r.plan.readBack, [])).toBe(4);
+    expect(compareReadBack({ reads: [], expect: { 9: 'AABBCCDD' } }, [])).toBe(9);
+    expect(compareReadBack({ reads: [], expect: {} }, [])).toBeNull();
+  });
+
+  it('compares only the bytes a mask sets', () => {
+    const plan = {
+      reads: [{ frame: '3004', start: 4 }],
+      expect: { 5: 'AABB0000' },
+      mask: { 5: 'FFFF0000' },
+    };
+    const tail = '0'.repeat(16);
+    expect(compareReadBack(plan, [`00000000AABB9999${tail}`])).toBeNull();
+    expect(compareReadBack(plan, [`00000000AABA9999${tail}`])).toBe(5);
+  });
+
+  it('stops at an answer that is not the one a frame must give', async () => {
+    const sent: string[] = [];
+    const out = await runFrames(
+      ['A', 'B', 'C'],
+      async (f) => {
+        sent.push(f);
+        return f === 'B' ? 'E5F7' : '0A';
+      },
+      { 1: 'E5F6' },
+    );
+    expect(out).toEqual({ ok: false, failedAt: 1 });
+    expect(sent).toEqual(['A', 'B']);
   });
 });

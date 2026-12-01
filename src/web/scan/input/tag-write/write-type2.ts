@@ -1,19 +1,32 @@
-import { TYPE2_CHIPS, type Type2Chip } from '../../../../shared/contracts/reader-allow-write.ts';
+import {
+  TYPE2_CHIPS,
+  type Type2Chip,
+  type2Row,
+} from '../../../../shared/contracts/reader-allow-write.ts';
 import { buildNdefForChip, type KnownType2Chip, type NdefRecord } from './ndef.ts';
 
 /**
  * Basic tag writer for NFC Forum Type 2 (NTAG21x, Ultralight). Pure: it plans frames, the flow driver sends
  * them. Frames are hex Type 2 commands (`A2 page d0..d3` writes, `30 page` reads) and every one of them passes
- * `isType2FrameAllowed` for the chip. The NDEF TLV starts at page 4; the capability container (page 3) is never
- * written: the allow-list refuses it outside a permanent lock, so the tag must already carry a valid CC.
+ * `isType2FrameAllowed` for the chip. The NDEF TLV starts at page 4. The capability container (page 3) is written
+ * only to format a factory-blank Ultralight (`planType2Format`), once; NTAG21x ships with a CC.
  */
 
-export type PlanRefusal = 'UNKNOWN_CHIP' | 'NOT_FORMATTED' | 'TOO_LARGE';
+export type PlanRefusal =
+  | 'UNKNOWN_CHIP'
+  | 'NOT_FORMATTED'
+  | 'NEEDS_FORMAT'
+  | 'READ_ONLY'
+  | 'TOO_LARGE';
 
-/** Pages to read back after a write: each `frame` returns 16 bytes from `start`; `expect` is page to 8 hex. */
+/**
+ * Pages to read back after a write: each `frame` returns 16 bytes from `start`; `expect` is page to 8 hex.
+ * `mask` (page to 8 hex) limits the compare to the bytes it sets; a page without one compares whole.
+ */
 export interface ReadBackPlan {
   reads: { frame: string; start: number }[];
   expect: Record<number, string>;
+  mask?: Record<number, string>;
 }
 
 export interface Type2WritePlan {
@@ -41,30 +54,67 @@ export const readFrame = (page: number): string => `30${hex([page])}`;
 export const knownChip = (chip: Type2Chip): KnownType2Chip | undefined =>
   chip !== 'unknown' && Object.hasOwn(TYPE2_CHIPS, chip) ? chip : undefined;
 
-/** Read windows of four pages that cover `first` to `last`; the final window slides back inside the range. */
-export function readBackPlan(first: number, expect: Record<number, string>): ReadBackPlan {
-  const pages = Object.keys(expect).map(Number);
-  const last = Math.max(...pages);
+/**
+ * Read windows of four pages that cover the `expect` pages; none starts before `first`. The last window
+ * slides back so it ends on the last expected page and never runs past the end of memory.
+ */
+export function readBackPlan(
+  first: number,
+  expect: Record<number, string>,
+  mask?: Record<number, string>,
+): ReadBackPlan {
+  const pages = Object.keys(expect)
+    .map(Number)
+    .sort((a, b) => a - b);
+  const last = pages[pages.length - 1];
   const starts: number[] = [];
-  for (let s = first; s <= last; s += 4) starts.push(Math.max(first, Math.min(s, last - 3)));
-  const unique = [...new Set(starts)];
-  return { reads: unique.map((start) => ({ frame: readFrame(start), start })), expect };
+  let covered = -1;
+  for (const p of pages) {
+    if (p <= covered || last === undefined) continue;
+    const start = Math.max(first, Math.min(p, last - 3));
+    starts.push(start);
+    covered = start + 3;
+  }
+  return {
+    reads: starts.map((start) => ({ frame: readFrame(start), start })),
+    expect,
+    ...(mask ? { mask } : {}),
+  };
 }
 
+/** `03 00 FE 00`: an empty NDEF TLV and its terminator. */
+const EMPTY_TLV = [0x03, 0x00, 0xfe, 0x00];
+
 /**
- * Plans the NDEF write: data pages after the first first, page 4 (which carries the TLV header) last, so an
- * interrupted write never leaves a header over half a message. `cc` is page 3 as read from the tag.
+ * Plans the NDEF write: an empty TLV on page 4 first, so a reused tag never shows its old header over
+ * half-new data, then pages 5 on, then the real page 4 (the TLV header) last. `cc` is page 3 as read.
+ * `locks` are the static lock bytes (page 2, bytes 2 and 3) and the dynamic lock bytes as read: a tag with
+ * any set, or a CC that is not version 1 read/write, is `READ_ONLY`. An all-zero CC on an Ultralight is
+ * `NEEDS_FORMAT`: run `planType2Format` and plan again from the page 3 read after it. NTAG213 ships a Lock
+ * Control TLV on pages 4 and 5; the message overwrites it, which is harmless (readers assume that default).
  */
 export function planType2Write(input: {
   chip: Type2Chip;
   cc: number[];
   records: NdefRecord[];
+  locks?: number[];
 }): Type2WriteResult {
   const chip = knownChip(input.chip);
   if (!chip) return { ok: false, reason: 'UNKNOWN_CHIP' };
-  const [magic, , size] = input.cc;
+  const [magic, version, size, access] = input.cc;
+  if (input.cc.length === 4 && input.cc.every((b) => b === 0))
+    return {
+      ok: false,
+      reason: type2Row(chip).format === undefined ? 'NOT_FORMATTED' : 'NEEDS_FORMAT',
+    };
   if (input.cc.length !== 4 || magic !== 0xe1 || !size)
     return { ok: false, reason: 'NOT_FORMATTED' };
+  if (
+    (version ?? 0) >> 4 !== 1 ||
+    ((access ?? 0) & 0x0f) !== 0 ||
+    input.locks?.some((b) => b !== 0)
+  )
+    return { ok: false, reason: 'READ_ONLY' };
   const built = buildNdefForChip(chip, input.records, size * 8);
   if (!built.ok) return { ok: false, reason: 'TOO_LARGE', need: built.need, have: built.have };
   const padded = [...built.bytes];
@@ -72,30 +122,83 @@ export function planType2Write(input: {
   const data = new Map<number, number[]>();
   for (let i = 0; i < padded.length; i += 4) data.set(4 + i / 4, padded.slice(i, i + 4));
   const pages = [...data.keys()];
-  const order = [...pages.slice(1), 4];
+  const order = [4, ...pages.slice(1), 4];
   return {
     ok: true,
     plan: {
       chip,
       pages: order,
-      frames: order.map((p) => writeFrame(p, data.get(p) ?? [])),
+      frames: order.map((p, i) => writeFrame(p, i === 0 ? EMPTY_TLV : (data.get(p) ?? []))),
       readBack: readBackPlan(4, Object.fromEntries(pages.map((p) => [p, hex(data.get(p) ?? [])]))),
     },
   };
 }
 
-/** The first (lowest) page whose read-back differs from what was written; `null` when all match. */
+export type FormatResult =
+  | { ok: true; plan: { frame: string; readBack: ReadBackPlan } }
+  | { ok: false; reason: 'UNKNOWN_CHIP' | 'NOT_BLANK' | 'NO_FORMAT' };
+
+/**
+ * One-time format of a factory-blank Ultralight: `E1 10 <size> 00` to page 3, only when page 3 reads
+ * `00 00 00 00` (it is OTP: writes are ORed in and never cleared). Read page 3 back before any data write.
+ */
+export function planType2Format(input: { chip: Type2Chip; cc: number[] }): FormatResult {
+  const chip = knownChip(input.chip);
+  if (!chip) return { ok: false, reason: 'UNKNOWN_CHIP' };
+  const size = type2Row(chip).format;
+  if (size === undefined) return { ok: false, reason: 'NO_FORMAT' };
+  if (input.cc.length !== 4 || input.cc.some((b) => b !== 0))
+    return { ok: false, reason: 'NOT_BLANK' };
+  const cc = [0xe1, 0x10, size, 0];
+  return {
+    ok: true,
+    plan: { frame: writeFrame(3, cc), readBack: readBackPlan(0, { 3: hex(cc) }) },
+  };
+}
+
+/**
+ * The first (lowest) page whose read-back differs from what was written; `null` when all match. A page no
+ * read window covers counts as a difference.
+ */
 export function compareReadBack(plan: ReadBackPlan, responses: string[]): number | null {
   let bad: number | null = null;
-  plan.reads.forEach((r, i) => {
+  for (const [k, want] of Object.entries(plan.expect)) {
+    const page = Number(k);
+    const i = plan.reads.findIndex((r) => page >= r.start && page <= r.start + 3);
+    const r = plan.reads[i];
     const got = (responses[i] ?? '').toUpperCase();
-    for (const [k, want] of Object.entries(plan.expect)) {
-      const page = Number(k);
-      if (page < r.start || page > r.start + 3) continue;
+    let ok = false;
+    if (r && got.length === 32) {
       const at = (page - r.start) * 8;
-      if (got.length !== 32 || got.slice(at, at + 8) !== want)
-        bad = bad === null ? page : Math.min(bad, page);
+      const mask = plan.mask?.[page] ?? 'FFFFFFFF';
+      ok = [0, 2, 4, 6].every((o) => {
+        const m = Number.parseInt(mask.slice(o, o + 2), 16);
+        return (
+          (Number.parseInt(got.slice(at + o, at + o + 2), 16) & m) ===
+          (Number.parseInt(want.slice(o, o + 2), 16) & m)
+        );
+      });
     }
-  });
+    if (!ok) bad = bad === null ? page : Math.min(bad, page);
+  }
   return bad;
+}
+
+/**
+ * Sends frames in order and stops at the first that fails: `send` returns the tag's answer as hex, or `null`
+ * on a NAK or lost tag. `answers` maps a frame index to the answer it must give (a `1B` PWD_AUTH returns
+ * PACK). No frame after the failed one is attempted.
+ */
+export async function runFrames(
+  frames: string[],
+  send: (frame: string) => Promise<string | null>,
+  answers: Record<number, string> = {},
+): Promise<{ ok: true } | { ok: false; failedAt: number }> {
+  for (const [i, frame] of frames.entries()) {
+    const got = await send(frame);
+    const want = answers[i];
+    if (got === null || (want !== undefined && got.toUpperCase() !== want.toUpperCase()))
+      return { ok: false, failedAt: i };
+  }
+  return { ok: true };
 }
