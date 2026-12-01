@@ -9085,7 +9085,7 @@ export type PlatformGroupsDeleteResponse = {
 };
 
 export type PlatformGroupsEnsureParams = {
-  role: "console" | "developer" | "support";
+  role: "console" | "developer" | "support" | "personal";
 };
 
 export type PlatformGroupsEnsureResponse = {
@@ -9466,6 +9466,7 @@ export type PlatformInvitationsCreateParams = {
   email: string;
   groups?: Array<string>;
   developer?: boolean;
+  personal?: boolean;
 };
 
 export type PlatformInvitationsCreateResponse = {
@@ -9473,6 +9474,7 @@ export type PlatformInvitationsCreateResponse = {
   email: string;
   groups: Array<string>;
   developer: boolean;
+  personal: boolean;
   state: "pending" | "accepted" | "expired" | "revoked";
   createdAt: number;
   expiresAt: number;
@@ -9492,6 +9494,7 @@ export type PlatformInvitationsListResponse = {
     email: string;
     groups: Array<string>;
     developer: boolean;
+    personal: boolean;
     state: "pending" | "accepted" | "expired" | "revoked";
     createdAt: number;
     expiresAt: number;
@@ -9511,6 +9514,7 @@ export type PlatformInvitationsResendResponse = {
   email: string;
   groups: Array<string>;
   developer: boolean;
+  personal: boolean;
   state: "pending" | "accepted" | "expired" | "revoked";
   createdAt: number;
   expiresAt: number;
@@ -10154,7 +10158,7 @@ export type PlatformUsersAccessRetrieveResponse = {
     disabledInIdp: boolean | null;
   };
   roles: Array<{
-    role: "console" | "developer" | "support";
+    role: "console" | "developer" | "support" | "personal";
     wanted: boolean;
     present: boolean | null;
     presence: "none" | "passbook" | "external";
@@ -10448,13 +10452,13 @@ export type PlatformUsersOffboardResponse = {
         name: string;
       };
     }>;
-    grants: Array<"developer" | "support">;
+    grants: Array<"developer" | "support" | "personal">;
     personalKeys: number;
     platformKeys: Array<string>;
     sessions: number;
     sandboxOrgId: string | null;
-    removes: Array<"console" | "developer" | "support">;
-    external: Array<"console" | "developer" | "support">;
+    removes: Array<"console" | "developer" | "support" | "personal">;
+    external: Array<"console" | "developer" | "support" | "personal">;
     blockers: Array<{
       org: {
         id: string;
@@ -10594,7 +10598,7 @@ export type PlatformUsersRolesRemoveExternalResponse = {
     disabledInIdp: boolean | null;
   };
   roles: Array<{
-    role: "console" | "developer" | "support";
+    role: "console" | "developer" | "support" | "personal";
     wanted: boolean;
     present: boolean | null;
     presence: "none" | "passbook" | "external";
@@ -10632,7 +10636,7 @@ export type PlatformUsersRolesSetResponse = {
     disabledInIdp: boolean | null;
   };
   roles: Array<{
-    role: "console" | "developer" | "support";
+    role: "console" | "developer" | "support" | "personal";
     wanted: boolean;
     present: boolean | null;
     presence: "none" | "passbook" | "external";

@@ -34861,7 +34861,8 @@
             "enum": [
               "console",
               "developer",
-              "support"
+              "support",
+              "personal"
             ]
           }
         },
@@ -35242,6 +35243,10 @@
           "developer": {
             "type": "boolean",
             "default": false
+          },
+          "personal": {
+            "type": "boolean",
+            "default": false
           }
         },
         "required": [
@@ -35267,6 +35272,9 @@
             }
           },
           "developer": {
+            "type": "boolean"
+          },
+          "personal": {
             "type": "boolean"
           },
           "state": {
@@ -35337,6 +35345,7 @@
           "email",
           "groups",
           "developer",
+          "personal",
           "state",
           "createdAt",
           "expiresAt",
@@ -35368,6 +35377,9 @@
                   }
                 },
                 "developer": {
+                  "type": "boolean"
+                },
+                "personal": {
                   "type": "boolean"
                 },
                 "state": {
@@ -35435,6 +35447,7 @@
                 "email",
                 "groups",
                 "developer",
+                "personal",
                 "state",
                 "createdAt",
                 "expiresAt",
@@ -35488,6 +35501,9 @@
             }
           },
           "developer": {
+            "type": "boolean"
+          },
+          "personal": {
             "type": "boolean"
           },
           "state": {
@@ -35558,6 +35574,7 @@
           "email",
           "groups",
           "developer",
+          "personal",
           "state",
           "createdAt",
           "expiresAt",
@@ -76481,7 +76498,8 @@
                   "enum": [
                     "console",
                     "developer",
-                    "support"
+                    "support",
+                    "personal"
                   ]
                 },
                 "wanted": {
@@ -76675,7 +76693,8 @@
                   "enum": [
                     "console",
                     "developer",
-                    "support"
+                    "support",
+                    "personal"
                   ]
                 },
                 "wanted": {
@@ -76849,7 +76868,8 @@
                   "enum": [
                     "console",
                     "developer",
-                    "support"
+                    "support",
+                    "personal"
                   ]
                 },
                 "wanted": {
@@ -77083,7 +77103,8 @@
                   "type": "string",
                   "enum": [
                     "developer",
-                    "support"
+                    "support",
+                    "personal"
                   ]
                 }
               },
@@ -77118,7 +77139,8 @@
                   "enum": [
                     "console",
                     "developer",
-                    "support"
+                    "support",
+                    "personal"
                   ]
                 }
               },
@@ -77129,7 +77151,8 @@
                   "enum": [
                     "console",
                     "developer",
-                    "support"
+                    "support",
+                    "personal"
                   ]
                 }
               },
@@ -161849,7 +161872,8 @@
               "enum": [
                 "console",
                 "developer",
-                "support"
+                "support",
+                "personal"
               ]
             },
             "required": true,
@@ -162250,7 +162274,8 @@
               "enum": [
                 "console",
                 "developer",
-                "support"
+                "support",
+                "personal"
               ]
             },
             "required": true,
