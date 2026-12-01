@@ -34,11 +34,14 @@ export function MatrixEditor({
   draft,
   base,
   onBlocked,
+  onDirty,
 }: {
   draft: CatalogDraft;
   base: CatalogDraft | undefined;
   /** The stored draft has an error: a publish would be refused. */
   onBlocked?: (blocked: boolean) => void;
+  /** There are edits not yet saved. */
+  onDirty?: (dirty: boolean) => void;
 }) {
   const client = useQueryClient();
   const [locked, setLocked] = useState(false);
@@ -63,6 +66,8 @@ export function MatrixEditor({
   useEffect(() => onBlocked?.(blocked), [blocked, onBlocked]);
 
   const changes = editCount(edits);
+  const dirty = changes > 0 || typing;
+  useEffect(() => onDirty?.(dirty), [dirty, onDirty]);
   const guard = useUnsavedChangesGuard(!readOnly && (changes > 0 || typing));
   const forced = filter !== 'all' || query.trim() !== '';
   const initialOpen = open ?? new Set(full.areas.slice(0, 1).map((a) => a.title));
