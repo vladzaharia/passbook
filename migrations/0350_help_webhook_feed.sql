@@ -148,7 +148,8 @@ BEGIN
     AND EXISTS (SELECT 1 FROM json_each(e.event_types) t WHERE t.value = NEW.type);
 END;
 
--- Fan-out of a help or scanner row: no pass, so the endpoint's template filter does not apply (as a connection row).
+-- Fan-out of a help or scanner row: no pass, so the endpoint's template filter does not apply: every endpoint
+-- subscribed to the type gets it.
 CREATE TRIGGER event_feed_scan_fanout AFTER INSERT ON event_feed
 WHEN NEW.help_request_id IS NOT NULL OR NEW.scanner_id IS NOT NULL
 BEGIN
@@ -157,9 +158,10 @@ BEGIN
   FROM webhook_endpoints e
   WHERE e.org_id = NEW.org_id AND e.mode = NEW.mode
     AND e.status IN ('active', 'paused')
-    AND e.template_ids IS NULL
     AND EXISTS (SELECT 1 FROM json_each(e.event_types) t WHERE t.value = NEW.type);
 END;
+
+ALTER TABLE scan_help_requests ADD COLUMN escalated_at INTEGER;
 
 -- Emitters: written by trigger so the event commits with its request row. Ids only, never the holder, pass or reason.
 
@@ -170,10 +172,10 @@ BEGIN
   INSERT OR IGNORE INTO event_feed (event_id, org_id, mode, help_request_id, type, kind, actor_type, data, at)
   SELECT 'hev-opened-' || NEW.id, NEW.org_id, NEW.mode, NEW.id, 'help_request.opened', 'help_request.opened', NULL,
     json_object('requestId', NEW.id, 'sessionId', NEW.session_id, 'scannerId', NEW.requester_scanner_id,
-      'requesterClass', CASE WHEN EXISTS (SELECT 1 FROM scanners s WHERE s.id = NEW.requester_scanner_id AND s.device_role = 'kiosk') THEN 'kiosk' ELSE 'scan' END,
+      'requesterClass', CASE WHEN EXISTS (SELECT 1 FROM scanners s WHERE s.id = NEW.requester_scanner_id AND s.device_role = 'kiosk' AND s.org_id = NEW.org_id AND s.mode = NEW.mode) THEN 'kiosk' ELSE 'scan' END,
       'kind', NEW.kind, 'topic', NEW.topic, 'level', NEW.level, 'raisedAt', NEW.raised_at),
     NEW.raised_at
-  FROM orgs o WHERE o.id = NEW.org_id AND o.status = 'active' AND o.kind <> 'developer';
+  FROM orgs o WHERE o.id = NEW.org_id AND o.status = 'active' AND NOT (o.kind = 'developer' AND NEW.mode = 'live');
 END;
 
 CREATE TRIGGER scan_help_escalated_feed AFTER UPDATE OF level ON scan_help_requests
@@ -183,10 +185,10 @@ BEGIN
   INSERT OR IGNORE INTO event_feed (event_id, org_id, mode, help_request_id, type, kind, actor_type, data, at)
   SELECT 'hev-escalated-' || NEW.id, NEW.org_id, NEW.mode, NEW.id, 'help_request.escalated', 'help_request.escalated', NULL,
     json_object('requestId', NEW.id, 'sessionId', NEW.session_id, 'scannerId', NEW.requester_scanner_id,
-      'requesterClass', CASE WHEN EXISTS (SELECT 1 FROM scanners s WHERE s.id = NEW.requester_scanner_id AND s.device_role = 'kiosk') THEN 'kiosk' ELSE 'scan' END,
+      'requesterClass', CASE WHEN EXISTS (SELECT 1 FROM scanners s WHERE s.id = NEW.requester_scanner_id AND s.device_role = 'kiosk' AND s.org_id = NEW.org_id AND s.mode = NEW.mode) THEN 'kiosk' ELSE 'scan' END,
       'kind', NEW.kind, 'topic', NEW.topic, 'level', NEW.level, 'raisedAt', NEW.raised_at),
-    COALESCE(NEW.decided_at, NEW.raised_at)
-  FROM orgs o WHERE o.id = NEW.org_id AND o.status = 'active' AND o.kind <> 'developer';
+    COALESCE(NEW.escalated_at, NEW.raised_at)
+  FROM orgs o WHERE o.id = NEW.org_id AND o.status = 'active' AND NOT (o.kind = 'developer' AND NEW.mode = 'live');
 END;
 
 CREATE TRIGGER scan_help_resolved_feed AFTER UPDATE OF state ON scan_help_requests
@@ -196,11 +198,11 @@ BEGIN
   INSERT OR IGNORE INTO event_feed (event_id, org_id, mode, help_request_id, type, kind, actor_type, data, at)
   SELECT 'hev-resolved-' || NEW.id, NEW.org_id, NEW.mode, NEW.id, 'help_request.resolved', 'help_request.resolved', NULL,
     json_object('requestId', NEW.id, 'sessionId', NEW.session_id, 'scannerId', NEW.requester_scanner_id,
-      'requesterClass', CASE WHEN EXISTS (SELECT 1 FROM scanners s WHERE s.id = NEW.requester_scanner_id AND s.device_role = 'kiosk') THEN 'kiosk' ELSE 'scan' END,
+      'requesterClass', CASE WHEN EXISTS (SELECT 1 FROM scanners s WHERE s.id = NEW.requester_scanner_id AND s.device_role = 'kiosk' AND s.org_id = NEW.org_id AND s.mode = NEW.mode) THEN 'kiosk' ELSE 'scan' END,
       'kind', NEW.kind, 'topic', NEW.topic, 'level', NEW.level, 'raisedAt', NEW.raised_at,
       'outcome', NEW.state, 'resolvedBy', COALESCE(NEW.resolved_by, 'responder')),
     COALESCE(NEW.decided_at, NEW.raised_at)
-  FROM orgs o WHERE o.id = NEW.org_id AND o.status = 'active' AND o.kind <> 'developer';
+  FROM orgs o WHERE o.id = NEW.org_id AND o.status = 'active' AND NOT (o.kind = 'developer' AND NEW.mode = 'live');
 END;
 
 CREATE TRIGGER scan_help_expired_feed AFTER UPDATE OF state ON scan_help_requests
@@ -210,11 +212,11 @@ BEGIN
   INSERT OR IGNORE INTO event_feed (event_id, org_id, mode, help_request_id, type, kind, actor_type, data, at)
   SELECT 'hev-expired-' || NEW.id, NEW.org_id, NEW.mode, NEW.id, 'help_request.expired', 'help_request.expired', NULL,
     json_object('requestId', NEW.id, 'sessionId', NEW.session_id, 'scannerId', NEW.requester_scanner_id,
-      'requesterClass', CASE WHEN EXISTS (SELECT 1 FROM scanners s WHERE s.id = NEW.requester_scanner_id AND s.device_role = 'kiosk') THEN 'kiosk' ELSE 'scan' END,
+      'requesterClass', CASE WHEN EXISTS (SELECT 1 FROM scanners s WHERE s.id = NEW.requester_scanner_id AND s.device_role = 'kiosk' AND s.org_id = NEW.org_id AND s.mode = NEW.mode) THEN 'kiosk' ELSE 'scan' END,
       'kind', NEW.kind, 'topic', NEW.topic, 'level', NEW.level, 'raisedAt', NEW.raised_at,
       'stage', CASE WHEN OLD.state = 'approved' THEN 'grant' ELSE 'request' END),
     COALESCE(NEW.grant_expires_at, NEW.expires_at)
-  FROM orgs o WHERE o.id = NEW.org_id AND o.status = 'active' AND o.kind <> 'developer';
+  FROM orgs o WHERE o.id = NEW.org_id AND o.status = 'active' AND NOT (o.kind = 'developer' AND NEW.mode = 'live');
 END;
 
 -- A kiosk paused or resumed from a Staff device. The pausing person's name is not in the event.
@@ -228,7 +230,7 @@ BEGIN
     json_object('scannerId', NEW.id, 'sessionId', d.session_id, 'deviceRole', 'kiosk',
       'status', CASE WHEN NEW.paused_at IS NULL THEN 'resumed' ELSE 'paused' END),
     COALESCE(NEW.paused_at, NEW.updated_at)
-  FROM scanning_devices d JOIN orgs o ON o.id = NEW.org_id AND o.status = 'active' AND o.kind <> 'developer'
+  FROM scanning_devices d JOIN orgs o ON o.id = NEW.org_id AND o.status = 'active' AND NOT (o.kind = 'developer' AND NEW.mode = 'live')
   WHERE d.scanner_id = NEW.id AND d.org_id = NEW.org_id
   ORDER BY d.session_id LIMIT 1;
 END;

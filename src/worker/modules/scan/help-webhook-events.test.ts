@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { WebhookEventSchema } from '../../../shared/contracts/webhooks.ts';
-import { all } from '../../platform/db.ts';
+import { all, run } from '../../platform/db.ts';
 import { buildEnvelope } from '../webhooks/payload.ts';
 import { feedRowOf } from '../webhooks/repo-feed.ts';
 import { deliveriesOf, type FeedRowOut, seedEndpoint } from '../webhooks/webhooks-test-fixtures.ts';
@@ -176,5 +176,153 @@ describe('scanner.status_changed', () => {
     const env = envelope(rows[0] as FeedRowOut);
     expect(env.pass).toBeNull();
     expect(WebhookEventSchema.safeParse(env).success).toBe(true);
+  });
+});
+
+const sql = (q: string, ...a: unknown[]) => run(kit.env.DB, q, a);
+const types = async (id: string) =>
+  (await feed('help_request.opened', id)).length +
+  (await feed('help_request.escalated', id)).length +
+  (await feed('help_request.resolved', id)).length +
+  (await feed('help_request.expired', id)).length;
+
+describe('negative and isolation cases', () => {
+  it('a lost race emits one resolved event, not two', async () => {
+    const { s, answerer } = await world();
+    const r = await raised(s.first.headers);
+    expect((await resolve(answerer.headers, r.id, 'handled', r.version)).status).toBe(200);
+    await resolve(answerer.headers, r.id, 'handled', r.version);
+    expect(await feed('help_request.resolved', r.id)).toHaveLength(1);
+  });
+
+  it('approved then used emits resolved once and nothing for used', async () => {
+    const { s } = await world();
+    const r = await raised(s.first.headers);
+    await sql(
+      `UPDATE scan_help_requests SET state = 'approved', decided_at = ? WHERE id = ?`,
+      kit.clock.now(),
+      r.id,
+    );
+    await sql(`UPDATE scan_help_requests SET state = 'used' WHERE id = ?`, r.id);
+    expect(await feed('help_request.resolved', r.id)).toHaveLength(1);
+    expect(await feed('help_request.expired', r.id)).toHaveLength(0);
+  });
+
+  it('a grant that lapses emits one expired event with stage grant', async () => {
+    const { s } = await world();
+    const r = await raised(s.first.headers);
+    await sql(
+      `UPDATE scan_help_requests SET state = 'approved', decided_at = ?, grant_expires_at = ? WHERE id = ?`,
+      kit.clock.now(),
+      kit.clock.now() + 1000,
+      r.id,
+    );
+    kit.clock.set(kit.clock.now() + 5000);
+    await sweepHelp(kit.ctx);
+    await sweepHelp(kit.ctx);
+    const rows = await feed('help_request.expired', r.id);
+    expect(rows).toHaveLength(1);
+    expect(dataOf(rows[0] as FeedRowOut)).toMatchObject({ stage: 'grant' });
+  });
+
+  it('a same-value update emits nothing', async () => {
+    const { s } = await world();
+    const r = await raised(s.first.headers);
+    await sql(`UPDATE scan_help_requests SET state = state, level = level WHERE id = ?`, r.id);
+    expect(await types(r.id)).toBe(1);
+  });
+
+  it('escalated carries the time of escalation', async () => {
+    const { s } = await world();
+    const r = await raised(s.first.headers);
+    kit.clock.set(kit.clock.now() + 50_000);
+    await sweepHelp(kit.ctx);
+    const [esc] = await feed('help_request.escalated', r.id);
+    const [row] = await all<{ escalated_at: number }>(
+      kit.env.DB,
+      'SELECT escalated_at FROM scan_help_requests WHERE id = ?',
+      [r.id],
+    );
+    expect(esc?.at).toBe(row?.escalated_at);
+    expect(esc?.at).toBeGreaterThan(r.raisedAt as number);
+  });
+
+  it('events.feed off emits nothing', async () => {
+    const { s } = await world();
+    await sql(
+      `INSERT OR REPLACE INTO settings (scope, key, value, updated_at) VALUES ('platform', 'events.feed', '"off"', 1)`,
+    );
+    try {
+      const r = await raised(s.first.headers);
+      expect(await types(r.id)).toBe(0);
+    } finally {
+      await sql(`DELETE FROM settings WHERE scope = 'platform' AND key = 'events.feed'`);
+    }
+  });
+
+  it('an inactive org emits nothing', async () => {
+    const { s } = await world();
+    const r = await raised(s.first.headers);
+    await sql(`UPDATE orgs SET status = 'suspended' WHERE id = ?`, kit.org.id);
+    try {
+      await sql(`UPDATE scan_help_requests SET level = 'escalated' WHERE id = ?`, r.id);
+      expect(await feed('help_request.escalated', r.id)).toHaveLength(0);
+    } finally {
+      await sql(`UPDATE orgs SET status = 'active' WHERE id = ?`, kit.org.id);
+    }
+  });
+
+  it('a developer org emits in Test mode', async () => {
+    await sql(
+      `INSERT OR IGNORE INTO orgs (id, slug, name, status, kind, created_at, updated_at) VALUES ('org-dev-help', 'org-dev-help', 'D', 'active', 'developer', 1, 1)`,
+    );
+    const insert = (id: string, mode: string) =>
+      sql(
+        `INSERT INTO scan_help_requests (id, org_id, mode, session_id, requester_scanner_id, kind, topic, needs, raised_at, expires_at, idempotency_key)
+         VALUES (?, 'org-dev-help', ?, 'ses', 'sc', 'help', 'scanner_help', 'desk', 1, 2, ?)`,
+        id,
+        mode,
+        id,
+      );
+    await insert('dev-test', 'test');
+    const rows = await feed('help_request.opened', 'dev-test');
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ mode: 'test', org_id: 'org-dev-help' });
+  });
+
+  it('an endpoint filtered to templates still gets help events', async () => {
+    const filtered = await seedEndpoint(kit.env.DB, {
+      orgId: kit.org.id,
+      eventTypes: ['help_request.opened'],
+      templateIds: ['some-template'],
+    });
+    const { s } = await world();
+    const r = await raised(s.first.headers);
+    const [row] = await feed('help_request.opened', r.id);
+    expect((await deliveriesOf(kit.env.DB, filtered)).map((d) => d.event_seq)).toContain(row?.seq);
+  });
+
+  it('another org sees nothing, and the feed holds only this org', async () => {
+    const { s } = await world();
+    const r = await raised(s.first.headers);
+    const [row] = await feed('help_request.opened', r.id);
+    expect(row?.org_id).toBe(kit.org.id);
+    expect(
+      await all(kit.env.DB, 'SELECT 1 FROM event_feed WHERE help_request_id = ? AND org_id <> ?', [
+        r.id,
+        kit.org.id,
+      ]),
+    ).toEqual([]);
+  });
+
+  it('a kiosk un-pause emits once and a non-kiosk pause emits none', async () => {
+    const w = await world();
+    await w.s.bind(w.s.first, 'manager');
+    await kit.post(w.s.first.headers, `/devices/${w.kiosk.id}/pause`, {});
+    kit.clock.advance(1000);
+    await kit.post(w.s.first.headers, `/devices/${w.kiosk.id}/resume`, {});
+    expect(await feed('scanner.status_changed', w.kiosk.id)).toHaveLength(2);
+    await sql(`UPDATE scanners SET paused_at = ? WHERE id = ?`, kit.clock.now(), w.answerer.id);
+    expect(await feed('scanner.status_changed', w.answerer.id)).toHaveLength(0);
   });
 });

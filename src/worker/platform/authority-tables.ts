@@ -268,7 +268,8 @@ export const APPEND_ONLY_TABLES = ['audit_log'] as const;
  * table through the trigger, so parts refuse them. `request_log`: its insert trigger stamps the guarded
  * `developer_sandboxes` progress columns (0176). `cli_sessions`: ending a CLI token revokes its `api_keys` row
  * (0245). `connection_ops`: a dead op writes its `connection.op_failed` row to the guarded `event_feed` (0267).
- * A test derives the list from the migrated schema.
+ * `scan_help_requests`: its opened, escalated, resolved and expired triggers write help rows to the guarded
+ * `event_feed` (0350). A test derives the list from the migrated schema.
  */
 export const TRIGGER_WRITES_GUARDED: readonly string[] = [
   'cli_sessions',

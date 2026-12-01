@@ -57,7 +57,7 @@ export const EVENT_GROUP: Record<WebhookEventType, string> = {
   'help_request.escalated': 'Help',
   'help_request.resolved': 'Help',
   'help_request.expired': 'Help',
-  'scanner.status_changed': 'Help',
+  'scanner.status_changed': 'Devices',
   'webhook.test': 'Test',
 };
 
@@ -69,6 +69,7 @@ export const EVENT_GROUPS = [
   'Delivery',
   'Connections',
   'Help',
+  'Devices',
 ] as const;
 
 const ERROR_LABEL: Record<string, string> = {
