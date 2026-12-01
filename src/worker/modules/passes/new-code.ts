@@ -1,6 +1,7 @@
 import { bump, read } from '../../platform/counters.ts';
 import { ConflictError, RateLimitedError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { rotateIfClaimed } from '../prints/claim-rotate.ts';
 import { dropPrintPdfs } from '../prints/pdf-drop.ts';
 import type { TenantPassWrite } from './http.ts';
 import { getPassForWrite } from './pass-access.ts';
@@ -46,20 +47,22 @@ export async function newPassCode(
   const key = `passes:newcode:${pass.id}`;
   if ((await read(ctx.env.DB, key, window)) >= NEW_CODES_PER_HOUR)
     throw new RateLimitedError(Math.ceil((window + HOUR - now) / 1000));
-  await publishPass(ctx, {
-    passId,
-    orgScope: scope,
-    cause: causeOf(actor),
-    actor,
-    force: true,
-    rotateScanCode: true,
-    ...(authority ? { authority } : {}),
-    transferPendingError: () =>
-      new ConflictError(
-        'A holder transfer is pending. Try again after it finishes.',
-        'PASS_CONFLICT',
-      ),
-  });
+  // A claimed print put a copy on a phone: a new code alone would update it, so the whole credential rotates.
+  if (!(await rotateIfClaimed(ctx, pass, authority ? { authority, actor } : undefined)))
+    await publishPass(ctx, {
+      passId,
+      orgScope: scope,
+      cause: causeOf(actor),
+      actor,
+      force: true,
+      rotateScanCode: true,
+      ...(authority ? { authority } : {}),
+      transferPendingError: () =>
+        new ConflictError(
+          'A holder transfer is pending. Try again after it finishes.',
+          'PASS_CONFLICT',
+        ),
+    });
   await bump(ctx.env.DB, key, window);
   // The rotation ended the pass's prints; their PDFs go with them.
   await dropPrintPdfs(ctx, pass);

@@ -649,6 +649,14 @@
     "note": "Ends this session's Workbench tokens for the org; signing out ends them too."
   },
   {
+    "key": "GET /a new operation",
+    "class": "additive",
+    "operationId": "public.getA",
+    "op": "GET /a",
+    "change": "new operation",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/api-keys 200.items[].origin: field added",
     "class": "additive",
     "operationId": "api-keys.getApiKeys",
@@ -4332,12 +4340,28 @@
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
   },
   {
+    "key": "GET /api/v1/passes/{id}/events 200.items[].kind: enum value \"print.claimed\" added",
+    "class": "notable",
+    "operationId": "passes.getPassesByIdEvents",
+    "op": "GET /api/v1/passes/{id}/events",
+    "change": "200.items[].kind: enum value \"print.claimed\" added",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/passes/{id}/events 200.items[].kind: enum value \"wallet.messaged\" added",
     "class": "notable",
     "operationId": "passes.getPassesByIdEvents",
     "op": "GET /api/v1/passes/{id}/events",
     "change": "200.items[].kind: enum value \"wallet.messaged\" added",
     "note": "wallet.messaged records what a wallet did with a change message: notified, updated only (the card changed, no alert) or not accepted."
+  },
+  {
+    "key": "GET /api/v1/passes/{id}/print/art/{name} new operation",
+    "class": "additive",
+    "operationId": "passes.getPassesByIdPrintArtByName",
+    "op": "GET /api/v1/passes/{id}/print/art/{name}",
+    "change": "new operation",
+    "note": ""
   },
   {
     "key": "GET /api/v1/passes/{id}/print/pdf optional parameter query:face added",
@@ -4955,6 +4979,22 @@
     "op": "GET /api/v1/platform/wallet-release",
     "change": "new operation",
     "note": "Platform admins read the Google and Samsung release per mode: state, credentials, enrollments by readiness, templates and provider copies."
+  },
+  {
+    "key": "GET /api/v1/public/print-claims/{grant}/google new operation",
+    "class": "additive",
+    "operationId": "public.getPublicPrintClaimsByGrantGoogle",
+    "op": "GET /api/v1/public/print-claims/{grant}/google",
+    "change": "new operation",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/public/print-claims/{grant}/pass.pkpass new operation",
+    "class": "additive",
+    "operationId": "public.getPublicPrintClaimsByGrantPassPkpass",
+    "op": "GET /api/v1/public/print-claims/{grant}/pass.pkpass",
+    "change": "new operation",
+    "note": ""
   },
   {
     "key": "GET /api/v1/request-logs new operation",
@@ -7291,6 +7331,14 @@
     "op": "GET /hooks/oauth/{type}/callback",
     "change": "new operation",
     "note": "The vendor redirects the browser here after sign-in. A state that is unknown, used, expired or from another user, session or org answers 404."
+  },
+  {
+    "key": "GET /preview/{token}/art/{name} new operation",
+    "class": "additive",
+    "operationId": "public.getPreviewByTokenArtByName",
+    "op": "GET /preview/{token}/art/{name}",
+    "change": "new operation",
+    "note": ""
   },
   {
     "key": "Pass input: required issue path",
@@ -12386,6 +12434,14 @@
     "note": "Lists the Off enrollments that would turn On for a provider and mode; an apply names that list and turns exactly those On once released."
   },
   {
+    "key": "POST /api/v1/public/print-claims new operation",
+    "class": "additive",
+    "operationId": "public.postPublicPrintClaims",
+    "op": "POST /api/v1/public/print-claims",
+    "change": "new operation",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/scan-agreements new operation",
     "class": "additive",
     "operationId": "scan-agreements.postScanAgreements",
@@ -16666,6 +16722,14 @@
     "note": "A 15-minute Test-only token for one org, bound to your session: your sandbox key, or you on x-workbench: test operations. Live: 403 WORKBENCH_TEST_ONLY."
   },
   {
+    "key": "Print designs: US paper sizes",
+    "class": "notable",
+    "operationId": "",
+    "op": "Print designs",
+    "change": "size: legal, tabloid, ledger, third-letter, postcard added",
+    "note": "Print designs accept US paper sizes (letter, legal, tabloid, ledger, third-letter, postcard). Letter replaces A4 as the default size and home sheet; a4 stays selectable. A gauge slot now needs scale clock or month and reads its from and to times, never the issue time."
+  },
+  {
     "key": "PUT /api/v1/brand/web-logo 200.kind: field added",
     "class": "additive",
     "operationId": "brand.putBrandWebLogo",
@@ -17345,13 +17409,5 @@
     "op": "Workbench token",
     "change": "template file reads: own rate limit",
     "note": "A Workbench token's template file reads (GET .../assets/{name}) now have their own limit, 600 a minute per session."
-  },
-  {
-    "key": "Print designs: US paper sizes",
-    "class": "notable",
-    "operationId": "",
-    "op": "Print designs",
-    "change": "size: legal, tabloid, ledger, third-letter, postcard added",
-    "note": "Print designs accept US paper sizes (letter, legal, tabloid, ledger, third-letter, postcard). Letter replaces A4 as the default size and home sheet; a4 stays selectable. A gauge slot now needs scale clock or month and reads its from and to times, never the issue time."
   }
 ]

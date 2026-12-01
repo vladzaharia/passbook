@@ -60,6 +60,7 @@ export async function ticketPdf(
   const zone = known?.zone ?? '';
   const key = pdfKey(pass.orgId, pass.id, model.printId, audience, face, turn, named);
   const fingerprint = await pdfFingerprint({
+    claimBase: known?.claimBase,
     sheet: sheetOf(model),
     images: await imageIds(ctx, pass, model.files, audience, Boolean(spec)),
     brand: known?.brand,

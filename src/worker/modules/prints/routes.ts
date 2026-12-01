@@ -51,7 +51,12 @@ export function registerPassPrintRoutes(passesRoutes: Router): void {
       const ctx = svc(c);
       const { id } = c.req.valid('param');
       const { pass, authority } = await tenantPassForWrite(ctx, authOf(c), id, passScopeOf(c));
-      const caller = { writer: adminWriter(authority, actorFor(c)), limit: ADMIN_PRINTS_PER_HOUR };
+      const actor = actorFor(c);
+      const caller = {
+        writer: adminWriter(authority, actor),
+        limit: ADMIN_PRINTS_PER_HOUR,
+        rotation: { authority, actor },
+      };
       return c.json(await mintPrint(ctx, caller, pass, true));
     },
   );
@@ -87,7 +92,12 @@ export function registerPassPrintRoutes(passesRoutes: Router): void {
       const ctx = svc(c);
       const { id, printId } = c.req.valid('param');
       const { pass, authority } = await tenantPassForWrite(ctx, authOf(c), id, passScopeOf(c));
-      const caller = { writer: adminWriter(authority, actorFor(c)), limit: ADMIN_PRINTS_PER_HOUR };
+      const actor = actorFor(c);
+      const caller = {
+        writer: adminWriter(authority, actor),
+        limit: ADMIN_PRINTS_PER_HOUR,
+        rotation: { authority, actor },
+      };
       return c.json(await voidPrint(ctx, caller, pass, 'manual', printId));
     },
   );

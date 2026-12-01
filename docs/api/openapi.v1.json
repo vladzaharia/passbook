@@ -26321,6 +26321,482 @@
         ],
         "additionalProperties": false
       },
+      "PrintDesignsListResponse": {
+        "type": "object",
+        "properties": {
+          "designs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "aliases": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "name": {
+                  "type": "string"
+                },
+                "signature": {
+                  "type": "boolean"
+                },
+                "kinds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "admission",
+                      "membership",
+                      "permit",
+                      "coupon",
+                      "pickup",
+                      "journey",
+                      "booking",
+                      "stay",
+                      "badge",
+                      "credential"
+                    ]
+                  }
+                },
+                "blueprints": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "only": {
+                  "type": "boolean"
+                },
+                "needs": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "photo",
+                      "art",
+                      "logo",
+                      "seat",
+                      "schedule",
+                      "sessions",
+                      "days",
+                      "stops",
+                      "mrz",
+                      "stamps",
+                      "balance",
+                      "add"
+                    ]
+                  }
+                },
+                "sizes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "letter",
+                      "legal",
+                      "tabloid",
+                      "ledger",
+                      "half-letter",
+                      "third-letter",
+                      "postcard",
+                      "cr80",
+                      "cr80p",
+                      "stub",
+                      "atb",
+                      "a4",
+                      "half",
+                      "a6",
+                      "dl"
+                    ]
+                  },
+                  "description": "Sizes it has a frame for."
+                },
+                "offers": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "values": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "default": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "values",
+                      "default"
+                    ]
+                  }
+                },
+                "mono": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "native",
+                    "derived",
+                    null
+                  ]
+                },
+                "rank": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "aliases",
+                "name",
+                "signature",
+                "kinds",
+                "blueprints",
+                "only",
+                "needs",
+                "sizes",
+                "offers",
+                "options",
+                "mono",
+                "rank"
+              ]
+            }
+          },
+          "total": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "designs",
+          "total"
+        ]
+      },
+      "PrintDesignsDownloadPreviewPdfParams": {
+        "type": "object",
+        "properties": {
+          "design": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,63}$",
+            "description": "A design id or alias."
+          },
+          "size": {
+            "type": "string",
+            "enum": [
+              "letter",
+              "legal",
+              "tabloid",
+              "ledger",
+              "half-letter",
+              "third-letter",
+              "postcard",
+              "cr80",
+              "cr80p",
+              "stub",
+              "atb",
+              "a4",
+              "half",
+              "a6",
+              "dl"
+            ]
+          },
+          "faces": {
+            "type": "string",
+            "enum": [
+              "both",
+              "front"
+            ],
+            "description": "Card sizes: `front` uses the solo frame."
+          },
+          "face": {
+            "type": "string",
+            "enum": [
+              "all",
+              "front",
+              "back"
+            ],
+            "description": "The face to draw. Default all, which is front then back on a card."
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,31}$"
+            },
+            "description": "Design options by id."
+          },
+          "palette": {
+            "type": "object",
+            "properties": {
+              "bg": {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              },
+              "fg": {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              },
+              "accent": {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              }
+            },
+            "required": [
+              "bg",
+              "fg",
+              "accent"
+            ],
+            "additionalProperties": false,
+            "description": "Pass colors. Default a dark blue."
+          },
+          "mono": {
+            "type": "boolean",
+            "description": "One ink: the card printer K panel."
+          }
+        },
+        "required": [
+          "design",
+          "size"
+        ],
+        "additionalProperties": false
+      },
+      "PrintDesignsRetrieveResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "name": {
+            "type": "string"
+          },
+          "signature": {
+            "type": "boolean"
+          },
+          "kinds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "admission",
+                "membership",
+                "permit",
+                "coupon",
+                "pickup",
+                "journey",
+                "booking",
+                "stay",
+                "badge",
+                "credential"
+              ]
+            }
+          },
+          "blueprints": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "only": {
+            "type": "boolean"
+          },
+          "needs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "photo",
+                "art",
+                "logo",
+                "seat",
+                "schedule",
+                "sessions",
+                "days",
+                "stops",
+                "mrz",
+                "stamps",
+                "balance",
+                "add"
+              ]
+            }
+          },
+          "sizes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "letter",
+                "legal",
+                "tabloid",
+                "ledger",
+                "half-letter",
+                "third-letter",
+                "postcard",
+                "cr80",
+                "cr80p",
+                "stub",
+                "atb",
+                "a4",
+                "half",
+                "a6",
+                "dl"
+              ]
+            },
+            "description": "Sizes it has a frame for."
+          },
+          "offers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "values": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "default": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "values",
+                "default"
+              ]
+            }
+          },
+          "mono": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "native",
+              "derived",
+              null
+            ]
+          },
+          "rank": {
+            "type": "integer"
+          },
+          "defaultFor": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "admission",
+                    "membership",
+                    "permit",
+                    "coupon",
+                    "pickup",
+                    "journey",
+                    "booking",
+                    "stay",
+                    "badge",
+                    "credential"
+                  ]
+                },
+                "format": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "format"
+              ]
+            }
+          },
+          "slots": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "face": {
+                  "type": "string",
+                  "enum": [
+                    "front",
+                    "back",
+                    "solo"
+                  ]
+                },
+                "bind": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "additionalProperties": {}
+                },
+                "editable": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "face",
+                "bind",
+                "editable"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "aliases",
+          "name",
+          "signature",
+          "kinds",
+          "blueprints",
+          "only",
+          "needs",
+          "sizes",
+          "offers",
+          "options",
+          "mono",
+          "rank",
+          "defaultFor",
+          "slots"
+        ]
+      },
       "DeveloperInvitationsCreateParams": {
         "type": "object",
         "properties": {
@@ -50868,6 +51344,15 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 64
+          },
+          "face": {
+            "type": "string",
+            "enum": [
+              "front",
+              "back",
+              "all"
+            ],
+            "default": "all"
           }
         },
         "required": [
@@ -50946,13 +51431,54 @@
           },
           "lossy": {
             "type": "boolean"
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "part": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "label": {
+                  "type": "string"
+                },
+                "size": {
+                  "type": "string"
+                },
+                "face": {
+                  "type": "string",
+                  "enum": [
+                    "front",
+                    "back",
+                    "all"
+                  ]
+                },
+                "count": {
+                  "type": "integer"
+                },
+                "pages": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "part",
+                "label",
+                "size",
+                "face",
+                "count",
+                "pages"
+              ]
+            }
           }
         },
         "required": [
           "state",
           "count",
           "skipped",
-          "lossy"
+          "lossy",
+          "parts"
         ]
       },
       "PassesPrintsCreateResponse": {
@@ -51006,6 +51532,13 @@
               "string",
               "null"
             ]
+          },
+          "claimedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
           },
           "size": {
             "type": "string"
@@ -51084,6 +51617,13 @@
                     "null"
                   ]
                 },
+                "claimedAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
                 "size": {
                   "type": "string"
                 }
@@ -51161,6 +51701,13 @@
               "null"
             ]
           },
+          "claimedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
           "size": {
             "type": "string"
           }
@@ -51229,6 +51776,13 @@
               "null"
             ]
           },
+          "claimedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
           "size": {
             "type": "string"
           }
@@ -51283,6 +51837,7 @@
                     "pass.channels_changed",
                     "pass.printed",
                     "pass.print_voided",
+                    "print.claimed",
                     "pass.replaced",
                     "email.queued",
                     "email.sent",
@@ -110567,6 +111122,495 @@
         ]
       }
     },
+    "/api/v1/orgs/{orgId}/print-designs": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "templates:read"
+            ]
+          },
+          {
+            "apiKey": [
+              "templates:write"
+            ]
+          },
+          {
+            "apiKey": [
+              "passes:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "List the print designs that fit a template, best first",
+        "tags": [
+          "print-designs"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "orgId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "description": "One of the org's templates. The blueprint, kind, size and what it has come from it; `kind` and `size` override."
+            },
+            "required": false,
+            "description": "One of the org's templates. The blueprint, kind, size and what it has come from it; `kind` and `size` override.",
+            "name": "templateId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "admission",
+                "membership",
+                "permit",
+                "coupon",
+                "pickup",
+                "journey",
+                "booking",
+                "stay",
+                "badge",
+                "credential"
+              ],
+              "description": "The ticket class the template prints as. Required without `templateId`."
+            },
+            "required": false,
+            "description": "The ticket class the template prints as. Required without `templateId`.",
+            "name": "kind",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "letter",
+                "legal",
+                "tabloid",
+                "ledger",
+                "half-letter",
+                "third-letter",
+                "postcard",
+                "cr80",
+                "cr80p",
+                "stub",
+                "atb",
+                "a4",
+                "half",
+                "a6",
+                "dl"
+              ],
+              "description": "The paper or card size. Required without `templateId`."
+            },
+            "required": false,
+            "description": "The paper or card size. Required without `templateId`.",
+            "name": "size",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,63}$",
+              "description": "The full blueprint slug, `starter-` included, such as `starter-event-ticket`. Its signature design comes first."
+            },
+            "required": false,
+            "description": "The full blueprint slug, `starter-` included, such as `starter-event-ticket`. Its signature design comes first.",
+            "name": "blueprint",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "Comma list of what the template provides (photo, logo, seat, ...). A design that needs more is left out."
+            },
+            "required": false,
+            "description": "Comma list of what the template provides (photo, logo, seat, ...). A design that needs more is left out.",
+            "name": "has",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrintDesignsListResponse"
+                },
+                "example": {
+                  "designs": [
+                    {
+                      "id": "daypass-bold",
+                      "aliases": [
+                        "daypass"
+                      ],
+                      "name": "Day pass, bold",
+                      "signature": false,
+                      "kinds": [
+                        "admission"
+                      ],
+                      "blueprints": [
+                        "starter-day-pass"
+                      ],
+                      "only": false,
+                      "needs": [
+                        "photo"
+                      ],
+                      "sizes": [
+                        "letter"
+                      ],
+                      "offers": [
+                        "daypass-photo"
+                      ],
+                      "options": [
+                        {
+                          "id": "band",
+                          "values": [
+                            "wide"
+                          ],
+                          "default": "wide"
+                        }
+                      ],
+                      "mono": "native",
+                      "rank": 11
+                    }
+                  ],
+                  "total": 128
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "print-designs.getOrgsByOrgIdPrintDesigns",
+        "x-sdk": {
+          "resource": "printDesigns",
+          "method": "list"
+        },
+        "description": "The print designs that fit a ticket kind and size, in picker order: the blueprint's signature first, then what it offers, then the rest by rank. A design that needs more than `has` lists is left out.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "PRINT_QUERY",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "TEMPLATE_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/orgs/{orgId}/print-designs/preview": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "templates:write"
+            ]
+          },
+          {
+            "apiKey": [
+              "passes:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-feature": {
+          "key": "print",
+          "testWaived": true
+        },
+        "summary": "A sample print of a design as a PDF",
+        "tags": [
+          "print-designs"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "orgId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrintDesignsDownloadPreviewPdfParams"
+              },
+              "example": {
+                "design": "daypass-bold",
+                "size": "letter",
+                "faces": "both",
+                "face": "all",
+                "options": {
+                  "tier": "thin"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "print-designs.postOrgsByOrgIdPrintDesignsPreview",
+        "x-sdk": {
+          "resource": "printDesigns",
+          "method": "downloadPreviewPdf"
+        },
+        "description": "A sample print of a design as a PDF: made-up content and a made-up code, nothing from a pass. Card sizes give the front then the back unless `face` picks one.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "PRINTING_OFF",
+          "PRINT_DESIGN_FACE",
+          "PRINT_DESIGN_NOT_FOUND",
+          "PRINT_DESIGN_SIZE",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/orgs/{orgId}/print-designs/{id}": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "templates:read"
+            ]
+          },
+          {
+            "apiKey": [
+              "templates:write"
+            ]
+          },
+          {
+            "apiKey": [
+              "passes:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "One print design, with its slots at a size",
+        "tags": [
+          "print-designs"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "orgId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "description": "A design id or one of its retired aliases."
+            },
+            "required": true,
+            "description": "A design id or one of its retired aliases.",
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "letter",
+                "legal",
+                "tabloid",
+                "ledger",
+                "half-letter",
+                "third-letter",
+                "postcard",
+                "cr80",
+                "cr80p",
+                "stub",
+                "atb",
+                "a4",
+                "half",
+                "a6",
+                "dl"
+              ],
+              "description": "Adds the slots of each face at this size."
+            },
+            "required": false,
+            "description": "Adds the slots of each face at this size.",
+            "name": "size",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrintDesignsRetrieveResponse"
+                },
+                "example": {
+                  "id": "daypass-bold",
+                  "aliases": [
+                    "daypass"
+                  ],
+                  "name": "Day pass, bold",
+                  "signature": false,
+                  "kinds": [
+                    "admission"
+                  ],
+                  "blueprints": [
+                    "starter-day-pass"
+                  ],
+                  "only": false,
+                  "needs": [
+                    "photo"
+                  ],
+                  "sizes": [
+                    "letter"
+                  ],
+                  "offers": [
+                    "daypass-photo"
+                  ],
+                  "options": [
+                    {
+                      "id": "band",
+                      "values": [
+                        "wide"
+                      ],
+                      "default": "wide"
+                    }
+                  ],
+                  "mono": "native",
+                  "rank": 11,
+                  "defaultFor": [
+                    {
+                      "kind": "admission",
+                      "format": "card-landscape"
+                    }
+                  ],
+                  "slots": [
+                    {
+                      "id": "title",
+                      "type": "text",
+                      "face": "front",
+                      "bind": {
+                        "role": "title"
+                      },
+                      "editable": true
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+        "x-sdk": {
+          "resource": "printDesigns",
+          "method": "retrieve"
+        },
+        "description": "One print design by id or retired alias. With `size` it lists the slots each face draws there, the ids `paper-slot` edits.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "PRINT_DESIGN_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
     "/api/v1/orgs/{id}/developer-invitations": {
       "post": {
         "security": [
@@ -130089,6 +131133,8 @@
           "PASS_INPUT_INVALID",
           "PASS_INVALID",
           "PASS_NOT_FOUND",
+          "PASS_TRANSFER_NOT_FOUND",
+          "PRINT_CLAIMED",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
           "SANDBOX_TEST_ONLY",
@@ -130096,6 +131142,7 @@
           "SCAN_CONFIG_CHANGED",
           "SCAN_STAFF_CHANGED",
           "STALE",
+          "STAMPS_ABOVE_MAX",
           "TEMPLATE_CONTENT_CHANGED",
           "TEMPLATE_NOT_FOUND",
           "TEMPLATE_PROVIDER_UNSUPPORTED",
@@ -137762,6 +138809,8 @@
           "PASS_INVALID",
           "PASS_NOT_ACTIVE",
           "PASS_NOT_FOUND",
+          "PASS_TRANSFER_NOT_FOUND",
+          "PRINT_CLAIMED",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
           "SANDBOX_TEST_ONLY",
@@ -137769,6 +138818,7 @@
           "SCAN_CONFIG_CHANGED",
           "SCAN_STAFF_CHANGED",
           "STALE",
+          "STAMPS_ABOVE_MAX",
           "TEMPLATE_CONTENT_CHANGED",
           "TEMPLATE_NOT_FOUND",
           "TEMPLATE_PROVIDER_UNSUPPORTED",
@@ -139941,6 +140991,8 @@
           "PASS_INPUT_INVALID",
           "PASS_INVALID",
           "PASS_NOT_FOUND",
+          "PASS_TRANSFER_NOT_FOUND",
+          "PRINT_CLAIMED",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
           "SANDBOX_TEST_ONLY",
@@ -139948,6 +141000,7 @@
           "SCAN_CONFIG_CHANGED",
           "SCAN_STAFF_CHANGED",
           "STALE",
+          "STAMPS_ABOVE_MAX",
           "TEMPLATE_CONTENT_CHANGED",
           "TEMPLATE_NOT_FOUND",
           "TEMPLATE_PROVIDER_UNSUPPORTED",
@@ -140565,6 +141618,8 @@
           "PASS_INPUT_INVALID",
           "PASS_INVALID",
           "PASS_NOT_FOUND",
+          "PASS_TRANSFER_NOT_FOUND",
+          "PRINT_CLAIMED",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
           "SANDBOX_TEST_ONLY",
@@ -140572,6 +141627,7 @@
           "SCAN_CONFIG_CHANGED",
           "SCAN_STAFF_CHANGED",
           "STALE",
+          "STAMPS_ABOVE_MAX",
           "TEMPLATE_CONTENT_CHANGED",
           "TEMPLATE_NOT_FOUND",
           "TEMPLATE_PROVIDER_UNSUPPORTED",
@@ -140590,7 +141646,7 @@
     },
     "/api/v1/passes/bulk-print": {
       "post": {
-        "summary": "Print up to 50 passes of one org into one PDF; a job renders it",
+        "summary": "Print up to 50 passes of one org into PDFs by size and face; a job renders them",
         "tags": [
           "passes"
         ],
@@ -140605,7 +141661,8 @@
                 "ids": [
                   "0193a1b2-7c00-7000-8000-7df1a6663d89"
                 ],
-                "orgId": "0193a1b2-7c00-7000-8000-0000000000a1"
+                "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                "face": "front"
               }
             }
           }
@@ -140662,7 +141719,17 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "ACTOR_CHANGED",
           "API_KEY_MISSING",
+          "ASSET_NOT_FOUND",
+          "ASSET_SLOT",
+          "AUTHORITY_DENIED",
+          "DELIVERY_STALE",
+          "EMAIL_INVALID",
+          "EMAIL_OUTCOME_UNKNOWN",
+          "EMAIL_RATE_LIMITED",
+          "FEATURE_LIMIT_REACHED",
+          "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
           "IDEMPOTENCY_KEY_REUSED",
           "IDENTITY_EXPIRED",
@@ -140671,20 +141738,42 @@
           "IDENTITY_RETIRED",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
+          "INVALID_INPUT",
+          "LINEAGE_CHANGED",
           "MISSING_SCOPE",
+          "MODE_MISMATCH",
           "NOT_FOUND",
           "OPERATION_RUNNING",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "PASS_CONFLICT",
+          "PASS_INPUT_INVALID",
+          "PASS_INVALID",
           "PASS_NOT_ACTIVE",
           "PASS_NOT_FOUND",
+          "PASS_TRANSFER_NOT_FOUND",
           "PRINTING_OFF",
+          "PRINT_CLAIMED",
           "PRINT_CODE_UNAVAILABLE",
           "PRINT_CONFLICT",
           "RATE_LIMITED",
+          "RETENTION_CHANGED",
           "SANDBOX_TEST_ONLY",
+          "SCANNER_REPAIR",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "STALE",
+          "STAMPS_ABOVE_MAX",
+          "TEMPLATE_CONTENT_CHANGED",
           "TEMPLATE_NOT_FOUND",
+          "TEMPLATE_PROVIDER_UNSUPPORTED",
+          "TEMPLATE_RELEASE_CHANGED",
+          "TEMPLATE_RELEASE_REQUIRED",
+          "TEMPLATE_VERSION_CONTENT_CONFLICT",
+          "TOKEN_SEAL_MISMATCH",
           "UNAUTHENTICATED",
           "VALIDATION",
+          "WALLET_PROJECTION_UNSUPPORTED",
           "WORKBENCH_TEST_ONLY"
         ]
       }
@@ -140740,7 +141829,17 @@
                   "count": 12,
                   "skipped": 7,
                   "engine": "pdf-lib",
-                  "lossy": false
+                  "lossy": false,
+                  "parts": [
+                    {
+                      "part": 38,
+                      "label": "Day pass",
+                      "size": "cr80",
+                      "face": "front",
+                      "count": 12,
+                      "pages": 16
+                    }
+                  ]
                 }
               }
             }
@@ -140793,7 +141892,7 @@
             "session": []
           }
         ],
-        "summary": "The combined PDF of a finished bulk Print job",
+        "summary": "A finished bulk Print job as a PDF: one part, or every part when `part` is left out",
         "tags": [
           "passes"
         ],
@@ -140817,6 +141916,28 @@
             "name": "orgId",
             "in": "query",
             "x-platform-only": true
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": false,
+            "name": "part",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "same",
+                "reverse"
+              ],
+              "default": "same"
+            },
+            "required": false,
+            "name": "order",
+            "in": "query"
           }
         ],
         "responses": {
@@ -140933,7 +142054,17 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "ACTOR_CHANGED",
           "API_KEY_MISSING",
+          "ASSET_NOT_FOUND",
+          "ASSET_SLOT",
+          "AUTHORITY_DENIED",
+          "DELIVERY_STALE",
+          "EMAIL_INVALID",
+          "EMAIL_OUTCOME_UNKNOWN",
+          "EMAIL_RATE_LIMITED",
+          "FEATURE_LIMIT_REACHED",
+          "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -140941,20 +142072,41 @@
           "IDENTITY_RETIRED",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
+          "INVALID_INPUT",
+          "LINEAGE_CHANGED",
           "MISSING_SCOPE",
           "MODE_MISMATCH",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "PASS_CONFLICT",
+          "PASS_INPUT_INVALID",
+          "PASS_INVALID",
           "PASS_NOT_ACTIVE",
           "PASS_NOT_FOUND",
+          "PASS_TRANSFER_NOT_FOUND",
           "PRINTING_OFF",
+          "PRINT_CLAIMED",
           "PRINT_CODE_UNAVAILABLE",
           "PRINT_CONFLICT",
           "RATE_LIMITED",
+          "RETENTION_CHANGED",
           "SANDBOX_TEST_ONLY",
+          "SCANNER_REPAIR",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "STALE",
+          "STAMPS_ABOVE_MAX",
+          "TEMPLATE_CONTENT_CHANGED",
           "TEMPLATE_NOT_FOUND",
+          "TEMPLATE_PROVIDER_UNSUPPORTED",
+          "TEMPLATE_RELEASE_CHANGED",
+          "TEMPLATE_RELEASE_REQUIRED",
+          "TEMPLATE_VERSION_CONTENT_CONFLICT",
+          "TOKEN_SEAL_MISMATCH",
           "UNAUTHENTICATED",
           "VALIDATION",
+          "WALLET_PROJECTION_UNSUPPORTED",
           "WORKBENCH_TEST_ONLY"
         ]
       },
@@ -140995,10 +142147,11 @@
                       "createdAt": 1794362400000,
                       "voidedAt": null,
                       "voidCause": "refund",
-                      "size": "a4"
+                      "size": "letter",
+                      "claimedAt": 1795570500000
                     }
                   ],
-                  "size": "a4"
+                  "size": "letter"
                 }
               }
             }
@@ -141131,21 +142284,57 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "ACTOR_CHANGED",
           "API_KEY_MISSING",
+          "ASSET_NOT_FOUND",
+          "ASSET_SLOT",
+          "AUTHORITY_DENIED",
+          "DELIVERY_STALE",
+          "EMAIL_INVALID",
+          "EMAIL_OUTCOME_UNKNOWN",
+          "EMAIL_RATE_LIMITED",
+          "FEATURE_LIMIT_REACHED",
+          "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
+          "INVALID_INPUT",
+          "LINEAGE_CHANGED",
           "MISSING_SCOPE",
           "MODE_MISMATCH",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "PASS_CONFLICT",
+          "PASS_INPUT_INVALID",
+          "PASS_INVALID",
           "PASS_NOT_FOUND",
+          "PASS_TRANSFER_NOT_FOUND",
+          "PRINT_CLAIMED",
           "PRINT_NOT_ACTIVE",
           "PRINT_NOT_FOUND",
           "RATE_LIMITED",
+          "RETENTION_CHANGED",
           "SANDBOX_TEST_ONLY",
+          "SCANNER_REPAIR",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "STALE",
+          "STAMPS_ABOVE_MAX",
+          "TEMPLATE_CONTENT_CHANGED",
+          "TEMPLATE_NOT_FOUND",
+          "TEMPLATE_PROVIDER_UNSUPPORTED",
+          "TEMPLATE_RELEASE_CHANGED",
+          "TEMPLATE_RELEASE_REQUIRED",
+          "TEMPLATE_VERSION_CONTENT_CONFLICT",
+          "TOKEN_SEAL_MISMATCH",
           "UNAUTHENTICATED",
           "VALIDATION",
+          "WALLET_PROJECTION_UNSUPPORTED",
           "WORKBENCH_TEST_ONLY"
         ]
       }
@@ -141467,6 +142656,90 @@
           "method": "downloadAsset"
         },
         "description": "A template image used by the print page, for staff.",
+        "security": [
+          {
+            "apiKey": [
+              "passes:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "ASSET_NOT_FOUND",
+          "FORBIDDEN",
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "MODE_MISMATCH",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "PASS_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "TEMPLATE_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/passes/{id}/print/art/{name}": {
+      "get": {
+        "summary": "A print-art image of the print page, for staff",
+        "tags": [
+          "passes"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": true,
+            "name": "name",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "passes.getPassesByIdPrintArtByName",
+        "x-sdk": {
+          "resource": "passes.prints",
+          "method": "downloadArt",
+          "sdk": false,
+          "reason": "Image bytes for the staff print page; the page fetches them, integrations do not."
+        },
         "security": [
           {
             "apiKey": [
@@ -203347,6 +204620,70 @@
         ]
       }
     },
+    "/preview/{token}/art/{name}": {
+      "get": {
+        "summary": "Print art for the TEST preview page",
+        "tags": [
+          "public"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "required": true,
+            "name": "token",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": true,
+            "name": "name",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "public.getPreviewByTokenArtByName",
+        "x-sdk": {
+          "resource": "public.testPreviews",
+          "method": "downloadArt",
+          "sdk": false,
+          "reason": "Public page or capability link; the signed link in the URL is the credential."
+        },
+        "security": [],
+        "x-public": true,
+        "x-codes": [
+          "ASSET_NOT_FOUND",
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "TEMPLATE_NOT_FOUND",
+          "VALIDATION"
+        ]
+      }
+    },
     "/b/{token}": {
       "get": {
         "summary": "Bundle page (server-rendered HTML)",
@@ -204129,6 +205466,280 @@
           "TEMPLATE_PROVIDER_UNSUPPORTED",
           "TEMPLATE_VERSION_CONTENT_CONFLICT",
           "VALIDATION",
+          "WALLET_PROJECTION_UNSUPPORTED"
+        ]
+      }
+    },
+    "/a": {
+      "get": {
+        "summary": "Add to phone page for a printed ticket (HTML)",
+        "tags": [
+          "public"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "public.getA",
+        "x-sdk": {
+          "resource": "public.printClaims",
+          "method": "retrieveClaimPage",
+          "sdk": false,
+          "reason": "Public page or capability link; the printed code or the single-use grant is the credential."
+        },
+        "security": [],
+        "x-public": true,
+        "x-codes": [
+          "RATE_LIMITED"
+        ]
+      }
+    },
+    "/api/v1/public/print-claims": {
+      "post": {
+        "summary": "Claim a printed ticket for a phone",
+        "tags": [
+          "public"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "code"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "code": "NW7K2Q"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "buttons": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "provider": {
+                            "type": "string",
+                            "enum": [
+                              "apple",
+                              "google"
+                            ]
+                          },
+                          "href": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "provider",
+                          "href"
+                        ]
+                      },
+                      "minItems": 1
+                    },
+                    "expiresAt": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "buttons",
+                    "expiresAt"
+                  ]
+                },
+                "example": {
+                  "buttons": [
+                    {
+                      "provider": "apple",
+                      "href": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ"
+                    }
+                  ],
+                  "expiresAt": 1798790399999
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "public.postPublicPrintClaims",
+        "x-sdk": {
+          "resource": "public.printClaims",
+          "method": "createClaim",
+          "sdk": false,
+          "reason": "Public page or capability link; the printed code or the single-use grant is the credential."
+        },
+        "security": [],
+        "x-public": true,
+        "x-codes": [
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
+          "PASS_NOT_FOUND",
+          "PRINT_CLAIM_REFUSED",
+          "RATE_LIMITED",
+          "TEMPLATE_NOT_FOUND",
+          "TEMPLATE_VERSION_CONTENT_CONFLICT",
+          "TEMPLATE_VERSION_NOT_FOUND",
+          "TOKEN_SEAL_MISMATCH",
+          "VALIDATION",
+          "WALLET_ART_MISMATCH",
+          "WALLET_PROJECTION_UNSUPPORTED"
+        ]
+      }
+    },
+    "/api/v1/public/print-claims/{grant}/pass.pkpass": {
+      "get": {
+        "summary": "Download the pass for a claim",
+        "tags": [
+          "public"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16,128}$"
+            },
+            "required": true,
+            "name": "grant",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "public.getPublicPrintClaimsByGrantPassPkpass",
+        "x-sdk": {
+          "resource": "public.printClaims",
+          "method": "downloadPass",
+          "sdk": false,
+          "reason": "Public page or capability link; the printed code or the single-use grant is the credential."
+        },
+        "security": [],
+        "x-public": true,
+        "x-codes": [
+          "CHANNEL_OFF",
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
+          "NOT_FOUND",
+          "PASS_FILE_MISSING",
+          "PASS_NOT_FOUND",
+          "PRINT_CLAIM_REFUSED",
+          "RATE_LIMITED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/public/print-claims/{grant}/google": {
+      "get": {
+        "summary": "Save the pass for a claim to Google Wallet",
+        "tags": [
+          "public"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16,128}$"
+            },
+            "required": true,
+            "name": "grant",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "public.getPublicPrintClaimsByGrantGoogle",
+        "x-sdk": {
+          "resource": "public.printClaims",
+          "method": "saveToGoogle",
+          "sdk": false,
+          "reason": "Public page or capability link; the printed code or the single-use grant is the credential."
+        },
+        "security": [],
+        "x-public": true,
+        "x-codes": [
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
+          "LINK_NOT_FOUND",
+          "NOT_FOUND",
+          "PASS_NOT_FOUND",
+          "PRINT_CLAIM_REFUSED",
+          "RATE_LIMITED",
+          "TEMPLATE_NOT_FOUND",
+          "TEMPLATE_VERSION_CONTENT_CONFLICT",
+          "TEMPLATE_VERSION_NOT_FOUND",
+          "TOKEN_SEAL_MISMATCH",
+          "VALIDATION",
+          "WALLET_ART_MISMATCH",
+          "WALLET_OFFER_NOT_FOUND",
           "WALLET_PROJECTION_UNSUPPORTED"
         ]
       }

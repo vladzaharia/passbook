@@ -20,6 +20,7 @@ import { sheetOf } from './pdf-service.ts';
 import { scenePictures, specDesignOf, specPlan, specRefuser } from './pdf-spec.ts';
 import { brandColours } from './pdf-spec-brand.ts';
 import { doorSecrets } from './pdf-spec-secrets.ts';
+import { claimBaseFor } from './pdf-spec-sheet.ts';
 
 export type Ticket = {
   pass: Pass;
@@ -82,12 +83,14 @@ export async function renderPart(
       continue;
     }
     const brand = await brandColours(ctx, pass.orgId, model.design, model.content.colors);
+    const claimBase = await claimBaseFor(ctx, model.design, spec);
     const sheet = {
       ...sheetOf(model),
       mode: model.mode,
       images,
       secrets: await doorSecrets(ctx, pass),
       ...(brand ? { brand } : {}),
+      ...(claimBase ? { claimBase } : {}),
     };
     const laid = specPlan(ctx, pass, spec, sheet, zone);
     if ('refused' in laid) planned.push(null);

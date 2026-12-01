@@ -9690,8 +9690,8 @@ type PassesPrintsCreateResponse struct {
 	CreatedAt   int64   `json:"createdAt"`
 	VoidedAt    *int64  `json:"voidedAt"`
 	VoidCause   *string `json:"voidCause"`
-	Size        *string `json:"size,omitempty"`
 	ClaimedAt   *int64  `json:"claimedAt,omitempty"`
+	Size        *string `json:"size,omitempty"`
 	Code        string  `json:"code"`
 }
 
@@ -9717,8 +9717,8 @@ type PassesPrintsListResponsePrintsItem struct {
 	CreatedAt   int64   `json:"createdAt"`
 	VoidedAt    *int64  `json:"voidedAt"`
 	VoidCause   *string `json:"voidCause"`
-	Size        *string `json:"size,omitempty"`
 	ClaimedAt   *int64  `json:"claimedAt,omitempty"`
+	Size        *string `json:"size,omitempty"`
 }
 
 type PassesPrintsListResult = PassesPrintsListResponse
@@ -9733,8 +9733,8 @@ type PassesPrintsMarkDrawnResponse struct {
 	CreatedAt   int64   `json:"createdAt"`
 	VoidedAt    *int64  `json:"voidedAt"`
 	VoidCause   *string `json:"voidCause"`
-	Size        *string `json:"size,omitempty"`
 	ClaimedAt   *int64  `json:"claimedAt,omitempty"`
+	Size        *string `json:"size,omitempty"`
 }
 
 type PassesPrintsMarkDrawnResult = PassesPrintsMarkDrawnResponse
@@ -9749,8 +9749,8 @@ type PassesPrintsVoidResponse struct {
 	CreatedAt   int64   `json:"createdAt"`
 	VoidedAt    *int64  `json:"voidedAt"`
 	VoidCause   *string `json:"voidCause"`
-	Size        *string `json:"size,omitempty"`
 	ClaimedAt   *int64  `json:"claimedAt,omitempty"`
+	Size        *string `json:"size,omitempty"`
 }
 
 type PassesPrintsVoidResult = PassesPrintsVoidResponse
