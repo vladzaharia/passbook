@@ -274,7 +274,7 @@ if (import.meta.main) {
       forbidden: DEV_FORBIDDEN,
       stylesheets: true,
     },
-    ...['index', 'door', 'blueprints', 'build', 'access'].map((page) => ({
+    ...['index', 'door', 'blueprints', 'build', 'pricing', 'access'].map((page) => ({
       name: `marketing ${page}`,
       page: `marketing/${page}.html`,
       budget: MARKETING_BUDGET_BYTES,

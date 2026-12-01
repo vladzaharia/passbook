@@ -4,6 +4,7 @@ export const MARKETING_PATHS = {
   door: '/door',
   blueprints: '/blueprints',
   build: '/build',
+  pricing: '/pricing',
   access: '/access',
   accessSent: '/access/sent',
 } as const;
@@ -20,6 +21,7 @@ export const MARKETING_ASSETS = {
   [MARKETING_PATHS.door]: '/marketing/door',
   [MARKETING_PATHS.blueprints]: '/marketing/blueprints',
   [MARKETING_PATHS.build]: '/marketing/build',
+  [MARKETING_PATHS.pricing]: '/marketing/pricing',
   [MARKETING_PATHS.access]: '/marketing/access',
 } as const;
 
@@ -29,5 +31,6 @@ export const SITEMAP_PATHS = [
   MARKETING_PATHS.door,
   MARKETING_PATHS.blueprints,
   MARKETING_PATHS.build,
+  MARKETING_PATHS.pricing,
   MARKETING_PATHS.access,
 ] as const;

@@ -195,7 +195,7 @@ describe('sitemap', () => {
     const xml = await res.text();
     const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
     expect(locs).toEqual(
-      ['/', '/door', '/blueprints', '/build', '/access'].map((p) => `${ORIGIN}${p}`),
+      ['/', '/door', '/blueprints', '/build', '/pricing', '/access'].map((p) => `${ORIGIN}${p}`),
     );
   });
 });

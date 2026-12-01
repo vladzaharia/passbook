@@ -25,7 +25,7 @@ describe('marketing pages', () => {
   });
 
   it('inline no style or script and load one module entry each', () => {
-    for (const name of ['index', 'door', 'blueprints', 'build', 'access']) {
+    for (const name of ['index', 'door', 'blueprints', 'build', 'pricing', 'access']) {
       const html = page(name);
       expect(html, name).not.toMatch(/<style[\s>]/);
       expect(html, name).not.toMatch(/<script(?![^>]*\bsrc=)[^>]*>/);
@@ -37,7 +37,7 @@ describe('marketing pages', () => {
   });
 
   it('link only to the site paths', () => {
-    for (const name of ['index', 'door', 'blueprints', 'build', 'access']) {
+    for (const name of ['index', 'door', 'blueprints', 'build', 'pricing', 'access']) {
       expect(page(name), name).not.toMatch(/href="[a-z]+\.html/);
     }
   });
