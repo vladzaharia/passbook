@@ -69,7 +69,11 @@ export function setup(
       if (t) t.live = false;
     },
   };
-  const claims = createInputClaims({ origins, clock });
+  const claims = createInputClaims({
+    origins,
+    clock,
+    ids: { id: () => `salt-${timers.length}-${Math.random()}` },
+  });
   const steps: BadgeStep[] = [];
   const results: BadgeResult[] = [];
   const notices: BadgeNotice[] = [];

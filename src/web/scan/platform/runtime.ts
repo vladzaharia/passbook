@@ -135,7 +135,7 @@ export async function createRuntime(
   // The hardware panel's Test: every source's reads go nowhere while it is open.
   let held = false;
   // A sign-in, step-up or override sheet takes every read while it is open.
-  const claims = createInputClaims({ origins: [location.origin], clock });
+  const claims = createInputClaims({ origins: [location.origin], clock, ids: { id: scanId } });
   const sessionKey = (s: ScanSession) =>
     [
       s.scanner?.id,
@@ -298,7 +298,7 @@ export async function createRuntime(
       native?.start();
     },
     dispose() {
-      claims.reset();
+      claims.dispose();
       unsubscribe();
       offline?.dispose();
       stopWedge();

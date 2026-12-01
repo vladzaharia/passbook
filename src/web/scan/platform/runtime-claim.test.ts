@@ -113,4 +113,19 @@ describe('runtime input claims', () => {
     expect(r.claims.held()).toBe(false);
     expect(r.emit({ method: 'wedge', code: 'PBR1G-abc' })).not.toBeNull();
   });
+
+  it('a sign-in that changes the staff id keeps the quiet window: the repeat read is not a door scan', async () => {
+    const { runtime: r, session } = await start();
+    const { release } = claim(r);
+    r.emit({ method: 'wedge', code: 'PBR1G-abc' });
+    release?.();
+    const next: ScanSession = {
+      ...session,
+      staff: session.staff ? { ...session.staff, id: `${session.staff.id}-2` } : null,
+      principal: session.principal === 'admin' ? 'scanner' : 'admin',
+    };
+    r.update(next);
+    expect(r.emit({ method: 'wedge', code: 'PBR1G-abc' })).toBeNull();
+    expect(r.store.getSnapshot().state.loop.s).not.toBe('checking');
+  });
 });

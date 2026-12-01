@@ -64,27 +64,36 @@ function fingerprint(text: string): number {
 export function createInputClaims(deps: {
   origins: readonly string[];
   clock: Pick<ClockPort, 'setTimeout' | 'clearTimeout'>;
+  ids: { id(): string };
 }) {
   let holder: { intent: InputIntent; consumer: BadgeConsumer } | null = null;
-  let quiet: { timer: unknown; print: number } | null = null;
+  // The salt is per acquire and lives only with the claim and its quiet window.
+  let quiet: { timer: unknown; print: number; salt: string } | null = null;
   const endQuiet = () => {
     if (quiet) deps.clock.clearTimeout(quiet.timer);
     quiet = null;
   };
-  const printOf = (read: BadgeRead) => fingerprint(JSON.stringify(read));
+  const printOf = (read: BadgeRead, salt: string) => fingerprint(salt + JSON.stringify(read));
   let last: number | null = null;
+  const reset = (): void => {
+    const to = holder?.consumer;
+    holder = null;
+    last = null;
+    to?.reset?.();
+  };
   return {
     /** The release function, or null when another sheet already holds the input. */
     acquire(intent: InputIntent, consumer: BadgeConsumer): (() => void) | null {
       if (holder) return null;
       endQuiet();
       last = null;
+      const mySalt = deps.ids.id();
       const mine = { intent, consumer };
       holder = mine;
       const wrapped: BadgeConsumer = {
         ...consumer,
         read(read) {
-          last = printOf(read);
+          last = printOf(read, mySalt);
           consumer.read(read);
         },
       };
@@ -98,6 +107,7 @@ export function createInputClaims(deps: {
         endQuiet();
         quiet = {
           print,
+          salt: mySalt,
           timer: deps.clock.setTimeout(() => {
             quiet = null;
           }, BADGE_QUIET_MS),
@@ -105,12 +115,15 @@ export function createInputClaims(deps: {
       };
     },
     held: (): boolean => holder !== null,
-    /** Ends a held claim from outside and clears the quiet window. */
-    reset(): void {
-      const to = holder?.consumer;
-      to?.reset?.();
-      holder = null;
-      last = null;
+    /**
+     * Ends a held claim from outside. The quiet window stays: a sign-in that just succeeded and
+     * changed the staff id must not turn the repeat read into a door scan. A sheet reopened while
+     * the old consumer finishes keeps its new claim.
+     */
+    reset,
+    /** Ends everything, quiet window included. */
+    dispose(): void {
+      reset();
       endQuiet();
     },
     /** True when a sheet took the read, or the quiet window ate a repeat; the door must not see it. */
@@ -119,7 +132,7 @@ export function createInputClaims(deps: {
       if (!to) {
         if (!quiet) return false;
         const read = badgeReadOf(raw, deps.origins);
-        return read !== null && printOf(read) === quiet.print;
+        return read !== null && printOf(read, quiet.salt) === quiet.print;
       }
       const read = badgeReadOf(raw, deps.origins);
       if (read) to.read(read);

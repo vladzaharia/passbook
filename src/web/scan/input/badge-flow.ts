@@ -74,11 +74,13 @@ export interface BadgeFlow {
 }
 
 /** A screen callback may throw: it must never strand the claim or the flow. */
-function quietly(fn: () => void): void {
+function quietly(fn: () => void, at: string): void {
   try {
     fn();
   } catch {
-    // The flow's state does not depend on what the screen did with the call.
+    // Code only: the error may carry a screen's state.
+    // biome-ignore lint/suspicious/noConsole: the scanner has no client log; this is the one stable code
+    console.error('scan.badge_ui_failed', { at });
   }
 }
 
@@ -104,7 +106,7 @@ export function openBadgeFlow(deps: BadgeFlowDeps, purpose: BadgePurpose, ui: Ba
     timer = undefined;
     ctl.abort();
     release?.();
-    quietly(() => ui.result(result));
+    quietly(() => ui.result(result), 'result');
   };
   const failed = (e: unknown): BadgeResult =>
     e instanceof ScanApiError && e.code !== 'network'
@@ -121,7 +123,7 @@ export function openBadgeFlow(deps: BadgeFlowDeps, purpose: BadgePurpose, ui: Ba
   };
   const setStep = (next: BadgeStep, summary?: z.infer<typeof OverrideSummarySchema>) => {
     step = next;
-    quietly(() => ui.step(next, summary));
+    quietly(() => ui.step(next, summary), 'step');
   };
   const call = { signal: ctl.signal };
 
@@ -185,16 +187,16 @@ export function openBadgeFlow(deps: BadgeFlowDeps, purpose: BadgePurpose, ui: Ba
   release = deps.claims.acquire('badge', {
     read(next) {
       if (done) return;
-      if (step !== 'listening') return quietly(() => ui.notice?.('busy'));
+      if (step !== 'listening') return quietly(() => ui.notice?.('busy'), 'notice');
       read = next;
       void send(undefined);
     },
-    refused: () => quietly(() => ui.notice?.('not_badge')),
+    refused: () => quietly(() => ui.notice?.('not_badge'), 'notice'),
     reset: () => finish({ kind: 'cancelled' }),
   });
   if (!release) {
     done = true;
-    quietly(() => ui.result({ kind: 'refused', code: 'INPUT_BUSY', status: 0 }));
+    quietly(() => ui.result({ kind: 'refused', code: 'INPUT_BUSY', status: 0 }), 'result');
     return {
       submitPin: () => undefined,
       cancel: () => undefined,
