@@ -1,10 +1,11 @@
-import { type RefObject, useEffect } from 'react';
+import { type RefObject, useEffect, useRef } from 'react';
 import { createCamera } from '../../camera/controller.ts';
 import { normalizeRead } from '../../input/normalize.ts';
 import type { RawRead } from '../../input/types.ts';
 import { createWebNfcSource } from '../../input/web-nfc-source.ts';
 import { createWedgeSource, WedgeFields } from '../../input/wedge-source.ts';
-import type { CameraStatus } from '../../machine/types.ts';
+import { acceptedIgnore, addIgnore, findIgnore, pruneIgnore } from '../../machine/ignore.ts';
+import type { CameraStatus, Ignore } from '../../machine/types.ts';
 import { createWakeLock } from '../../platform/wake-lock.ts';
 import type { KioskController } from '../controller.ts';
 import type { KioskInputMethod } from '../types.ts';
@@ -36,13 +37,21 @@ export function useKioskInput(
   active: boolean,
   onCamera: (status: CameraStatus) => void,
 ) {
+  // The same-code window outlives the effect: a pass still held up does not send a second request.
+  const ignore = useRef<Ignore[]>([]);
   useEffect(() => {
     if (!active) return;
     const origins = [location.origin];
     const feed = (raw: RawRead) => {
       const code = codeOf(raw, origins);
       const method = METHOD[raw.method];
-      if (code && method) controller.read(code, method);
+      if (!code || !method) return;
+      const now = clock.now();
+      const sig = `c:${code}`;
+      ignore.current = pruneIgnore(ignore.current, now);
+      if (findIgnore(ignore.current, sig, now)) return;
+      ignore.current = addIgnore(ignore.current, acceptedIgnore(sig, now));
+      controller.read(code, method);
     };
     // A kiosk faces the guest: the front lens, unlike a staff device.
     const camera = createCamera(() => video.current, FORMATS, feed, onCamera, { facing: 'user' });

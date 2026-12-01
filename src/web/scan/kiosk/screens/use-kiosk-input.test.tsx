@@ -44,4 +44,19 @@ describe('kiosk input', () => {
     expect(cam.start).toHaveBeenCalled();
     expect(cam.options).toEqual({ facing: 'user' });
   });
+
+  it('a pass held up again for 5 s sends no second request, so a both-way door never checks it straight out', () => {
+    render(<Probe controller={{ read }} />);
+    const scan = (code: string) => cam.emit?.({ method: 'camera', code });
+    scan('PASS-1');
+    vi.advanceTimersByTime(2000);
+    scan('PASS-1');
+    expect(read).toHaveBeenCalledTimes(1);
+    scan('PASS-2');
+    expect(read).toHaveBeenCalledTimes(2);
+    vi.advanceTimersByTime(5000);
+    scan('PASS-1');
+    expect(read).toHaveBeenCalledTimes(3);
+    expect(read).toHaveBeenLastCalledWith('PASS-1', 'camera');
+  });
 });
