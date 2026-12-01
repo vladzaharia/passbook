@@ -1,0 +1,176 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it } from 'vitest';
+import { resetModeForTests, setMode } from '@/web/lib/mode.ts';
+import { json, problem, renderApp } from '@/web/lib/test-utils.tsx';
+import { agreementsApi, northwind, version, waiver } from './test-fixtures.ts';
+
+afterEach(() => resetModeForTests());
+
+const open = (handlers: Record<string, (url: URL, init?: RequestInit) => Response>, id = 'a1') =>
+  renderApp(`/admin/o/o1/scanning/agreements/${id}`, {
+    session: 'admin',
+    memberships: [northwind],
+    selectedOrg: 'o1',
+    handlers,
+  });
+
+const draftState = () => ({
+  agreements: [waiver({ current: version(3) })],
+  versions: [version(4, { publishedAt: null, body: 'New words' }), version(3), version(2)],
+});
+
+describe('Agreement page', () => {
+  it('opens a published version read-only with a way to start the next one', async () => {
+    const api = agreementsApi();
+    await open(api.handlers);
+    expect(await screen.findByRole('heading', { name: 'Guest waiver', level: 1 })).toBeVisible();
+    expect(screen.getByLabelText(/Text/)).toBeDisabled();
+    expect(screen.getByLabelText(/Title/)).toBeDisabled();
+    expect(screen.getByText(/Published versions cannot be changed/)).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Save draft' })).toBeNull();
+    const list = screen.getByRole('list', { name: 'Versions' });
+    expect(within(list).getByText('Version 3')).toBeVisible();
+    expect(within(list).getByText('Live')).toBeVisible();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'New version' }));
+    await waitFor(() =>
+      expect(api.calls).toContainEqual({
+        path: '/api/v1/scan-agreements/a1/versions',
+        method: 'POST',
+        body: { title: 'Guest waiver', body: 'Terms 3', requiresReaccept: false },
+      }),
+    );
+    expect(await screen.findByRole('button', { name: 'Publish version 4' })).toBeVisible();
+    expect(screen.getByLabelText(/Text/)).toBeEnabled();
+  });
+
+  it('edits the draft and saves it', async () => {
+    const api = agreementsApi(draftState());
+    await open(api.handlers);
+    const text = await screen.findByLabelText(/Text/);
+    expect(text).toHaveValue('New words');
+    const user = userEvent.setup();
+    await user.clear(text);
+    await user.type(text, 'Better words');
+    await user.click(screen.getByRole('radio', { name: 'Ask at next walk-in' }));
+    await user.click(screen.getByRole('button', { name: 'Save draft' }));
+    await waitFor(() =>
+      expect(api.calls).toContainEqual({
+        path: '/api/v1/scan-agreements/a1/versions/4',
+        method: 'PATCH',
+        body: { title: 'Guest waiver', body: 'Better words', requiresReaccept: true },
+      }),
+    );
+    expect(await screen.findByText('Draft saved')).toBeVisible();
+  });
+
+  it('confirms a publish with the immutability warning, then locks the version', async () => {
+    const api = agreementsApi(draftState());
+    await open(api.handlers);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Publish version 4' }));
+    const dialog = await screen.findByRole('alertdialog', {
+      name: 'Publish Guest waiver version 4?',
+    });
+    expect(dialog).toHaveTextContent('cannot be changed afterwards');
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    expect(api.calls).toEqual([]);
+    await user.click(screen.getByRole('button', { name: 'Publish version 4' }));
+    await user.click(await screen.findByRole('button', { name: 'Publish' }));
+    await waitFor(() =>
+      expect(api.calls).toContainEqual({
+        path: '/api/v1/scan-agreements/a1/versions/4/publish',
+        method: 'POST',
+      }),
+    );
+    await waitFor(() => expect(screen.getByLabelText(/Text/)).toBeDisabled());
+    expect(screen.queryByRole('button', { name: /Publish version/ })).toBeNull();
+    expect(screen.getByRole('button', { name: 'New version' })).toBeVisible();
+  });
+
+  it('saves edits before publishing', async () => {
+    const api = agreementsApi(draftState());
+    await open(api.handlers);
+    const user = userEvent.setup();
+    const text = await screen.findByLabelText(/Text/);
+    await user.type(text, '!');
+    await user.click(screen.getByRole('button', { name: 'Publish version 4' }));
+    await user.click(await screen.findByRole('button', { name: 'Publish' }));
+    await waitFor(() =>
+      expect(api.calls.map((c) => c.method + c.path.split('a1')[1])).toEqual([
+        'PATCH/versions/4',
+        'POST/versions/4/publish',
+      ]),
+    );
+  });
+
+  it('opens an earlier published version from the list', async () => {
+    const api = agreementsApi(draftState());
+    await open(api.handlers);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: /Version 2/ }));
+    expect(await screen.findByLabelText(/Text/)).toHaveValue('Terms 2');
+    expect(screen.getByLabelText(/Text/)).toBeDisabled();
+  });
+
+  it('refuses an empty title or text before sending', async () => {
+    const api = agreementsApi(draftState());
+    await open(api.handlers);
+    const user = userEvent.setup();
+    await user.clear(await screen.findByLabelText(/Text/));
+    await user.click(screen.getByRole('button', { name: 'Save draft' }));
+    expect(await screen.findByText('Enter the text.')).toBeVisible();
+    expect(api.calls).toEqual([]);
+  });
+
+  it('shows the server refusal on a save', async () => {
+    const api = agreementsApi(draftState());
+    api.handlers['/api/v1/scan-agreements/a1/versions/4'] = () =>
+      problem(409, 'AGREEMENT_VERSION_PUBLISHED', 'That version was published elsewhere.');
+    await open(api.handlers);
+    const user = userEvent.setup();
+    await user.type(await screen.findByLabelText(/Text/), '!');
+    await user.click(screen.getByRole('button', { name: 'Save draft' }));
+    expect(await screen.findByText('That version was published elsewhere.')).toBeVisible();
+  });
+
+  it('is read-only when archived and offers Restore', async () => {
+    const api = agreementsApi({ agreements: [waiver({ archivedAt: 5 })] });
+    await open(api.handlers);
+    expect(await screen.findByText(/Archived. Restore it to edit/)).toBeVisible();
+    expect(screen.getByLabelText(/Text/)).toBeDisabled();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Restore' }));
+    await waitFor(() =>
+      expect(api.calls).toContainEqual({
+        path: '/api/v1/scan-agreements/a1',
+        method: 'PATCH',
+        body: { archived: false },
+      }),
+    );
+  });
+
+  it('shows not found for an unknown agreement', async () => {
+    const api = agreementsApi();
+    api.handlers['/api/v1/scan-agreements/gone'] = () => problem(404, 'NOT_FOUND', 'No agreement.');
+    api.handlers['/api/v1/scan-agreements/gone/versions'] = () =>
+      problem(404, 'NOT_FOUND', 'No agreement.');
+    await open(api.handlers, 'gone');
+    expect(await screen.findByText(/Agreement not found|not found/i)).toBeVisible();
+  });
+
+  it('shows Included from Backstage when the plan lacks it, and works in Test mode', async () => {
+    const lacking = {
+      '/api/v1/orgs/o1/entitlements': () =>
+        json({ orgId: 'o1', preset: 'pro', label: 'Season Pass', items: [], usage: {} }),
+    };
+    const api = agreementsApi();
+    const first = await open({ ...api.handlers, ...lacking });
+    expect(await screen.findByText(/Included from Backstage/)).toBeVisible();
+    first.unmount();
+    setMode('test');
+    await open({ ...api.handlers, ...lacking });
+    expect(await screen.findByRole('heading', { name: 'Guest waiver', level: 1 })).toBeVisible();
+  });
+});

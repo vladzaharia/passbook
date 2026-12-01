@@ -8,6 +8,7 @@ import {
   DoorOpen,
   DraftingCompass,
   FileBadge,
+  FileSignature,
   FileSpreadsheet,
   FileUp,
   History,
@@ -82,6 +83,7 @@ export const ENTITY = {
   event: { label: 'Event', plural: 'events', icon: CalendarCheck, art: 'passes' },
   visitor: { label: 'Visitor', plural: 'visitors', icon: DoorOpen, art: 'people' },
   staff: { label: 'Staff', plural: 'staff', icon: IdCard, art: 'people' },
+  agreement: { label: 'Agreement', plural: 'agreements', icon: FileSignature, art: 'log' },
   search: { label: 'Result', plural: 'results', icon: SearchX, art: 'lens' },
 } as const satisfies Record<string, Entity>;
 

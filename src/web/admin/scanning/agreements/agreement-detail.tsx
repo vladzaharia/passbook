@@ -1,0 +1,213 @@
+import { useState } from 'react';
+import type { Agreement, AgreementVersion } from '@/shared/contracts/scan-agreements.ts';
+import { publishAgreementConfirm } from '@/web/lib/confirms-agreements.ts';
+import { errorMessage } from '@/web/lib/errors.ts';
+import { formatShortDateIn } from '@/web/lib/format.ts';
+import {
+  Badge,
+  Button,
+  Callout,
+  Card,
+  CardBody,
+  CardHeader,
+  ConfirmDialog,
+  PageHeader,
+  StatusPill,
+  TwoPane,
+  toast,
+  useFormErrors,
+} from '@/web/ui/index.ts';
+import { AgreementFields } from './agreement-fields.tsx';
+import { useAddVersion, useEditVersion, usePatchAgreement, usePublishVersion } from './api.ts';
+import { AGREEMENT_COPY } from './copy.ts';
+import { type AgreementDraft, draftErrors, draftOf, versionBody } from './draft.ts';
+import { VersionList } from './version-list.tsx';
+
+const same = (a: AgreementDraft, b: AgreementDraft) =>
+  a.title === b.title &&
+  a.minors === b.minors &&
+  a.body === b.body &&
+  a.requiresReaccept === b.requiresReaccept;
+
+/**
+ * One agreement: the draft is the only editable thing. A published version opens read-only, and
+ * a new version starts as a draft copy of it.
+ */
+export function AgreementDetail({
+  agreement,
+  versions,
+  version,
+  canManage,
+  zone,
+  onPick,
+}: {
+  agreement: Agreement;
+  versions: readonly AgreementVersion[];
+  version: AgreementVersion | undefined;
+  canManage: boolean;
+  zone: string;
+  onPick: (version: number) => void;
+}) {
+  const id = agreement.id;
+  const initial = draftOf(agreement.title, agreement.minors, version);
+  const [draft, setDraft] = useState(initial);
+  const [failure, setFailure] = useState('');
+  const [publishing, setPublishing] = useState(false);
+  const add = useAddVersion(id);
+  const edit = useEditVersion(id);
+  const patch = usePatchAgreement();
+  const publish = usePublishVersion(id);
+  const archived = agreement.archivedAt !== null;
+  const published = version?.publishedAt != null;
+  const readOnly = !canManage || archived || published;
+  const errors = draftErrors(draft);
+  const check = useFormErrors(errors);
+  const dirty = !same(draft, initial);
+  const hasDraft = versions.some((v) => v.publishedAt === null);
+  const busy = add.isPending || edit.isPending || patch.isPending || publish.isPending;
+  const next = (version?.version ?? 0) + (published ? 1 : 0);
+
+  /** Writes the agreement's title and minors, then the draft's text; returns its version number. */
+  async function save(): Promise<number> {
+    const title = draft.title.trim();
+    if (title !== agreement.title || draft.minors !== agreement.minors) {
+      await patch.mutateAsync({ id, body: { title, minors: draft.minors } });
+    }
+    const body = versionBody(draft);
+    if (version && !published) {
+      if (dirty) await edit.mutateAsync({ version: version.version, body });
+      return version.version;
+    }
+    return (await add.mutateAsync(body)).version;
+  }
+
+  async function saveDraft() {
+    setFailure('');
+    if (errors.title || errors.body) return check.form.onInvalid();
+    try {
+      onPick(await save());
+      toast.success('Draft saved');
+    } catch (cause) {
+      setFailure(errorMessage(cause));
+    }
+  }
+
+  async function startVersion() {
+    setFailure('');
+    try {
+      onPick((await add.mutateAsync(versionBody(draft))).version);
+    } catch (cause) {
+      setFailure(errorMessage(cause));
+    }
+  }
+
+  const title = agreement.title;
+  return (
+    <>
+      <PageHeader
+        title={title}
+        breadcrumbs={[
+          { label: 'Scanning', to: '/admin/scanning' },
+          { label: 'Agreements', to: '/admin/scanning', search: { tab: 'agreements' } },
+          { label: agreement.title },
+        ]}
+        meta={
+          <>
+            <Badge>{AGREEMENT_COPY.kind[agreement.kind]}</Badge>
+            <StatusPill status={archived ? 'archived' : agreement.current ? 'live' : 'draft'} />
+            {agreement.current?.publishedAt ? (
+              <span>
+                Version {agreement.current.version} ·{' '}
+                {formatShortDateIn(agreement.current.publishedAt, zone)}
+              </span>
+            ) : null}
+          </>
+        }
+        actions={
+          !canManage ? undefined : archived ? (
+            <Button
+              loading={patch.isPending}
+              onClick={() =>
+                void patch
+                  .mutateAsync({ id, body: { archived: false } })
+                  .then(() => toast.success(`${title} restored`))
+                  .catch((cause) => toast.error(cause, 'Could not restore'))
+              }
+            >
+              Restore
+            </Button>
+          ) : published ? (
+            hasDraft ? undefined : (
+              <Button loading={add.isPending} onClick={() => void startVersion()}>
+                {AGREEMENT_COPY.newVersion}
+              </Button>
+            )
+          ) : (
+            <>
+              <Button
+                variant="secondary"
+                loading={busy && !publishing}
+                onClick={() => void saveDraft()}
+              >
+                Save draft
+              </Button>
+              <Button
+                disabled={busy}
+                onClick={() =>
+                  errors.title || errors.body ? check.form.onInvalid() : setPublishing(true)
+                }
+              >
+                Publish version {next}
+              </Button>
+            </>
+          )
+        }
+      />
+      <TwoPane
+        aside={
+          versions.length ? (
+            <VersionList
+              agreement={agreement}
+              versions={versions}
+              shown={version?.version}
+              zone={zone}
+              onPick={onPick}
+            />
+          ) : undefined
+        }
+      >
+        <Card>
+          <CardHeader title={published ? `Version ${version?.version}` : 'Edit'} />
+          <CardBody className="grid gap-4">
+            {failure ? <Callout tone="danger">{failure}</Callout> : null}
+            {published || archived ? (
+              <p className="text-sm text-fg-muted">
+                {archived ? AGREEMENT_COPY.archived : AGREEMENT_COPY.published}
+              </p>
+            ) : null}
+            <AgreementFields
+              draft={draft}
+              onChange={setDraft}
+              errors={check.errors}
+              disabled={readOnly}
+              withReaccept
+            />
+          </CardBody>
+        </Card>
+      </TwoPane>
+      {publishing ? (
+        <ConfirmDialog
+          open
+          onOpenChange={(open) => !open && setPublishing(false)}
+          {...publishAgreementConfirm(title, next)}
+          onConfirm={async () => {
+            const n = await save();
+            await publish.mutateAsync(n);
+            onPick(n);
+            toast.success(`Version ${n} published`);
+          }}
+        />
+      ) : null}
+    </>
+  );
+}
