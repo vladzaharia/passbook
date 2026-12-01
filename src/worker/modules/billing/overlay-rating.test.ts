@@ -10,7 +10,6 @@ import { computeOverage } from './overage.ts';
 import { rateCurrentMonth } from './overage-rate.ts';
 import { loadChangeContext } from './plan-change-input.ts';
 import { loadPurchaseContext, previewAddonPurchase } from './service-addons.ts';
-import { previewPlanChange } from './service-plan-change.ts';
 
 const fake = fakeAuth();
 let rk: RetentionKit;
@@ -74,12 +73,32 @@ describe('an enterprise org rates on its overlay', () => {
     expect(rateMonth(purchase.input).total).toBe(400_000);
     const pass = rateMonth({ ...purchase.input, eventPasses: [{ size: 'S', attendees: 0 }] });
     expect(pass.total).toBeGreaterThanOrEqual(400_000);
-    // Enterprise changes through support: a refusal, never a RangeError from the rater.
-    await expect(
-      previewPlanChange(ctx, orgId, { plan: 'admit-one', interval: 'month' }),
-    ).rejects.toMatchObject({ code: expect.stringMatching(/^PLAN_/) });
     await expect(
       previewAddonPurchase(ctx, orgId, { addonId: 'no-such-addon', quantity: 1 }),
     ).rejects.not.toBeInstanceOf(RangeError);
+  });
+
+  it('a quoted contract refuses a plan change, preview and apply, with PLAN_NOT_CHANGEABLE', async () => {
+    const orgId = await enterpriseOrg();
+    const headers = fake.apiKey({ orgId, scopes: ['billing:write'] });
+    const base = `/api/v1/orgs/${orgId}/billing/plan-change`;
+    const pre = await app.request(
+      `${base}/preview?plan=starter&interval=month`,
+      { headers },
+      rk.kit.env,
+    );
+    expect(pre.status).toBe(422);
+    expect(((await pre.json()) as { code: string }).code).toBe('PLAN_NOT_CHANGEABLE');
+    const post = await app.request(
+      base,
+      {
+        method: 'POST',
+        headers: { ...headers, 'content-type': 'application/json' },
+        body: JSON.stringify({ plan: 'starter', interval: 'month' }),
+      },
+      rk.kit.env,
+    );
+    expect(post.status).toBe(422);
+    expect(((await post.json()) as { code: string }).code).toBe('PLAN_NOT_CHANGEABLE');
   });
 });

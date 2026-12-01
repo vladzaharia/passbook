@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { fakeAuth } from '../../../../test/helpers/index.ts';
 import { holdEnd } from '../../../shared/billing/preview/hold.ts';
 import { SIM_OVERLAY } from '../../../shared/billing/rate/fixtures/index.ts';
@@ -14,6 +14,20 @@ import { clearSettingsCache } from '../settings/service.ts';
 import { projectOrg } from './projection.ts';
 import { activeOverlay } from './repo-overlay.ts';
 import { overlayOf } from './service-overlay.ts';
+
+const hook = vi.hoisted(() => ({ fire: null as null | (() => Promise<void>) }));
+vi.mock('../settings/service.ts', async (orig) => {
+  const m = await orig<typeof import('../settings/service.ts')>();
+  return {
+    ...m,
+    getOrgSettings: async (...a: Parameters<typeof m.getOrgSettings>) => {
+      const fire = hook.fire;
+      hook.fire = null;
+      if (fire) await fire();
+      return m.getOrgSettings(...a);
+    },
+  };
+});
 
 const fake = fakeAuth();
 let rk: RetentionKit;
@@ -162,27 +176,24 @@ describe('enterprise overlay', () => {
     expect(await credits(orgId)).not.toBe(5000);
   });
 
-  it('two accepts racing leave one active subscription; the loser gets BILLING_CHANGED', async () => {
+  it('a change landing between the read and the write aborts the accept with BILLING_CHANGED', async () => {
     const { orgId } = await rk.org(['org_admin']);
-    // Keys are minted first: minting two at once races in the fake key store, not in the accept.
     const [k1, k2] = [key(), key()];
     await call('GET', orgId, k1);
     await call('GET', orgId, k2);
-    const [a, b] = await Promise.all([
-      call('POST', orgId, k1, { terms: { ...TERMS, priceMinor: 300_000 } }),
-      call('POST', orgId, k2, { terms: { ...TERMS, priceMinor: 310_000 } }),
-    ]);
-    for (const r of [a, b]) {
-      if (r.status !== 200) {
-        expect(r.status).toBe(409);
-        expect(((await r.json()) as { code: string }).code).toBe('BILLING_CHANGED');
-      }
-    }
-    expect([a.status, b.status]).toContain(200);
+    let rival: Response | undefined;
+    hook.fire = async () => {
+      rival = await call('POST', orgId, k2, { terms: { ...TERMS, priceMinor: 310_000 } });
+    };
+    const loser = await call('POST', orgId, k1, { terms: { ...TERMS, priceMinor: 300_000 } });
+    expect(rival?.status).toBe(200);
+    expect(loser.status).toBe(409);
+    expect(((await loser.json()) as { code: string }).code).toBe('BILLING_CHANGED');
     const all = await subs(orgId);
     expect(all.filter((x) => x.status === 'active')).toHaveLength(1);
     const overlays = await all_(orgId);
     expect(overlays.filter((o) => o.sub_status === 'active')).toHaveLength(1);
+    expect((await activeOverlay(db(), orgId))?.price_minor).toBe(310_000);
   });
 
   it('sets the term end from termMonths at local midnight in the org zone', async () => {
@@ -207,6 +218,49 @@ describe('enterprise overlay', () => {
     // Local midnight: one millisecond earlier is still the day before.
     expect(localDate(end - 1, zone)).not.toBe(localDate(end, zone));
     expect(end).toBe(startOfDay(localDate(end, zone), zone));
+  });
+
+  async function termEnd(zone: string, at: number, terms: Partial<OverlayTerms>) {
+    const { orgId } = await rk.org(['org_admin']);
+    await run(
+      db(),
+      `INSERT OR REPLACE INTO settings (scope, key, value, updated_by, updated_at) VALUES (?, 'org.timeZone', ?, NULL, 1)`,
+      [`org:${orgId}`, JSON.stringify(zone)],
+    );
+    clearSettingsCache(db());
+    const before = rk.kit.clock.now();
+    rk.kit.clock.set(at);
+    try {
+      const res = (await (
+        await accept(orgId, { terms: { ...TERMS, ...terms } })
+      ).json()) as OverlayDto;
+      const row = await first<{ term_ends_at: number }>(
+        db(),
+        'SELECT term_ends_at FROM billing_subscriptions WHERE id = ?',
+        [res.subscriptionId],
+      );
+      return row?.term_ends_at ?? 0;
+    } finally {
+      rk.kit.clock.set(before);
+    }
+  }
+
+  it('a monthly term ends at local midnight, clamped to the month end', async () => {
+    const zone = 'America/Los_Angeles';
+    const end = await termEnd(zone, Date.UTC(2026, 0, 31, 20), {
+      interval: 'month',
+      termMonths: 1,
+    });
+    expect(localDate(end, zone)).toBe('2026-02-28');
+    expect(end).toBe(startOfDay('2026-02-28', zone));
+  });
+
+  it('a term ending on a DST-change day ends at that local midnight', async () => {
+    const zone = 'America/Los_Angeles';
+    const end = await termEnd(zone, Date.UTC(2026, 8, 14, 20), { termMonths: 6 });
+    expect(localDate(end, zone)).toBe('2027-03-14');
+    // Clocks go forward that day: local midnight is still PST, 08:00 UTC.
+    expect(end).toBe(Date.UTC(2027, 2, 14, 8));
   });
 
   it('refuses below the floor without a note and accepts it with one, audited', async () => {

@@ -45,7 +45,11 @@ const dayDiff = (a: string, b: string): number =>
   Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
 
 /** The annual term as the rater wants it: local days from the term's start to its end, and what is left. */
-function annualTerm(sub: ChangeSubscription, period: Period, zone: string): AnnualTerm {
+export function annualTerm(
+  sub: Pick<ChangeSubscription, 'starts_at' | 'term_ends_at'>,
+  period: Pick<Period, 'startMs'>,
+  zone: string,
+): AnnualTerm {
   const start = isoDate(sub.starts_at, zone);
   const endMs = sub.term_ends_at ?? startOfDay(holdEnd(sub.starts_at, zone, 12), zone);
   const end = isoDate(endMs, zone);
