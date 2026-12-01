@@ -52,6 +52,8 @@ export interface ConnectionRow {
   autoEmail: boolean;
   onMissing: OnMissing;
   voidWhen: VoidRule[];
+  /** Object keys the connection syncs; null: every object the connector reads. */
+  objects: string[] | null;
   mode: Mode;
   intervalSeconds: number | null;
   maxConcurrency: number | null;
@@ -89,6 +91,7 @@ const COLUMNS = {
   autoEmail: 'auto_email',
   onMissing: 'on_missing',
   voidWhen: 'void_when',
+  objects: 'objects',
   mode: 'mode',
   intervalSeconds: 'interval_seconds',
   maxConcurrency: 'max_concurrency',
@@ -136,6 +139,7 @@ const INSERT_COLUMNS = [
   'auto_email',
   'on_missing',
   'void_when',
+  'objects',
   'mode',
   'interval_seconds',
   'max_concurrency',
@@ -168,6 +172,7 @@ function insertValues(row: ConnectionRow): SqlValue[] {
     row.autoEmail ? 1 : 0,
     row.onMissing,
     row.voidWhen.length > 0 ? JSON.stringify(row.voidWhen) : null,
+    row.objects ? JSON.stringify(row.objects) : null,
     row.mode,
     row.intervalSeconds,
     row.maxConcurrency,

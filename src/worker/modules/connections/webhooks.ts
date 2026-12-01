@@ -15,6 +15,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { isOrgActive } from '../orgs/active.ts';
 import { ensureCredentialRefKeyset } from '../passes/credential-keyset.ts';
 import { getDeps } from './deps.ts';
+import { objectSelected } from './objects.ts';
 import { captureConnectionRelease, logRecordsSkipped } from './records.ts';
 import { getConnection } from './repo.ts';
 import { classify, prepare } from './runtime.ts';
@@ -49,12 +50,14 @@ export async function receiveWebhook(
   let verified: WebhookDelivery;
   let rawRequest: Request;
   let boundsReplay = false;
+  let selected = true;
   try {
     rawRequest = req.clone();
     const prep = await prepare(sctx, conn);
     if (!prep.def.verifyWebhook) throw new NotFoundError('Not found.');
     verified = await prep.def.verifyWebhook(prep.cc, req);
     boundsReplay = (prep.def.recipes?.length ?? 0) > 0;
+    selected = objectSelected(prep.def, conn.config, conn.objects);
   } catch (error) {
     if (error instanceof NotFoundError) throw error;
     const { code } = classify(error);
@@ -80,17 +83,17 @@ export async function receiveWebhook(
     // At most once an hour per connection: the sender has not switched to the new secret yet.
     sctx.log.info('connection.webhook_prev_secret', { connectionId, code: 'WEBHOOK_PREV_SECRET' });
   }
-  if (verified.ignored) {
+  if (verified.ignored || !selected) {
     // Acknowledged so the sender does not retry or disable the endpoint; nothing is stored or applied.
     await recordArrival(sctx, conn, req, {
       outcome: 'ignored',
-      reason: verified.ignored,
+      reason: verified.ignored ?? 'unknown_type',
       usedPrevious: verified.usedPreviousSecret === true,
     });
     sctx.log.info('connection.webhook_ignored', {
       connectionId,
-      code: 'WEBHOOK_EVENT_IGNORED',
-      kind: verified.ignored,
+      code: verified.ignored ? 'WEBHOOK_EVENT_IGNORED' : 'CONNECTION_OBJECT_OFF',
+      kind: verified.ignored ?? 'object_off',
     });
     return;
   }

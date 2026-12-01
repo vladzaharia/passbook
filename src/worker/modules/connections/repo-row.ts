@@ -16,6 +16,7 @@ export interface ConnectionSql {
   webhook_secret_fp: string | null;
   webhook_prev_secret_fp: string | null;
   void_when: string | null;
+  objects: string | null;
   mapping: string | null;
   default_template_id: string | null;
   holder_email_field: string | null;
@@ -55,6 +56,7 @@ export function toRow(r: ConnectionSql): ConnectionRow {
     webhookPrevUntil: r.webhook_prev_until,
     webhookSecretFp: r.webhook_secret_fp,
     webhookPrevSecretFp: r.webhook_prev_secret_fp,
+    objects: r.objects ? (JSON.parse(r.objects) as string[]) : null,
     voidWhen: r.void_when ? (JSON.parse(r.void_when) as VoidRule[]) : [],
     mapping: r.mapping ? (JSON.parse(r.mapping) as Record<string, MappingEntry>) : null,
     defaultTemplateId: r.default_template_id,

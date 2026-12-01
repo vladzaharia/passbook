@@ -7,6 +7,7 @@ import { connectorItem, requireConnectorEntitled } from './entitlement.ts';
 import { schedules } from './health.ts';
 import { assertMayIssue, updateIssues } from './issuing.ts';
 import { validateMapping } from './mapping.ts';
+import { resolveObjects } from './objects.ts';
 import { type ConnectionPatch, type ConnectionRow, patchConnection } from './repo.ts';
 import {
   assertSecretFree,
@@ -201,6 +202,11 @@ export async function update(
     validateVoidWhen(input.voidWhen);
     if (!sameJson(input.voidWhen, conn.voidWhen)) relist();
     set('voidWhen', input.voidWhen);
+  }
+  if (input.objects !== undefined) {
+    const objects = resolveObjects(def, patch.config ?? conn.config, input.objects);
+    if (!sameJson(objects, conn.objects)) relist();
+    set('objects', objects);
   }
   for (const key of ['intervalSeconds', 'maxConcurrency', 'requestsPerMinute'] as const) {
     if (input[key] !== undefined) set(key, input[key]);

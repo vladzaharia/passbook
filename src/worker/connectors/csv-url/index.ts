@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { CSV_LIMITS, CsvError, parseCsv } from '../../../shared/csv/parse.ts';
 import { request } from '../lib/http.ts';
+import { RECORDS_OBJECT } from '../lib/objects.ts';
 import {
   type ConnectorContext,
   type ConnectorDefinition,
@@ -114,6 +115,7 @@ const definition: ConnectorDefinition<Config, unknown> = {
   displayName: 'CSV sheet link',
   description: 'Keep passes in sync with a published CSV, such as a Google Sheet.',
   category: 'files',
+  objects: RECORDS_OBJECT,
   order: 20,
   capabilities: declareCapabilities({ read: { fetch: true, list: true }, auth: 'none' }),
   webhookReferenceMode: 'refs-only',

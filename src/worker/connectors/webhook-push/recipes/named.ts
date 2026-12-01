@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { RecipeId } from '../../../../shared/contracts/connections.ts';
 import { type ConnectorDefinition, ConnectorError, declareCapabilities } from '../../types.ts';
 import { RECIPE_INFOS, RECIPES, verifyRecipe } from './index.ts';
+import { recipeObjectKey, recipeObjects } from './objects.ts';
 
 interface Named {
   type: string;
@@ -28,6 +29,8 @@ export function namedWebhookConnector(n: Named) {
     displayName: n.displayName,
     description: n.description,
     category: 'apis',
+    objects: recipeObjects(n.recipes),
+    objectOf: (c) => recipeObjectKey(c.recipe),
     order: n.order,
     capabilities: declareCapabilities({ inbound: { webhook: 'manual' }, auth: 'secret' }),
     egress: () => [],
