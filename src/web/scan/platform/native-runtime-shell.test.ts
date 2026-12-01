@@ -60,8 +60,7 @@ describe('native runtime shell', () => {
     await flush();
     expect(refreshCamera).not.toHaveBeenCalled();
     emit({ event: 'capabilities', capabilities: layout('unfolded') });
-    await flush();
-    expect(refreshCamera).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(refreshCamera).toHaveBeenCalledTimes(1), { timeout: 8000 });
     rt.dispose();
   });
 

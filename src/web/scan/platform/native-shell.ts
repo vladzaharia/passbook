@@ -4,14 +4,16 @@ import {
   type NativeShellFeature,
   NativeShellOpSchema,
 } from '../../../shared/contracts/native-shell.ts';
-import { applyNativeInsets, type NativeInsets } from './native-insets.ts';
+import { applyNativeInsets, clearNativeInsets, type NativeInsets } from './native-insets.ts';
 import { logNativeCode } from './native-shell-log.ts';
 
-/** Features this page implements; the hello lists them and the shell lists the ones it has. */
+/**
+ * Features this page lists in the hello. `insets` stays off until NX7a/NX8 add the CSS that reads
+ * `--native-inset-*`: listing it makes Android drop its own padding and keyboard lift.
+ */
 export const PAGE_SHELL_FEATURES: readonly NativeShellFeature[] = [
   'nativeSignIn',
   'shell',
-  'insets',
   'crashReports',
   'lockTask',
 ];
@@ -39,6 +41,7 @@ const EVENT_FEATURE: Record<string, NativeShellFeature> = {
   lockTask: 'lockTask',
 };
 const OP_TIMEOUT_MS = 15_000;
+const SIGN_IN_TIMEOUT_MS = 10 * 60_000;
 const UNSUPPORTED: ShellResult = { ok: false, code: 'UNSUPPORTED' };
 
 export interface NativeShellHooks {
@@ -51,6 +54,7 @@ export interface NativeShellHooks {
 export function createNativeShell(send: (message: object) => void, hooks: NativeShellHooks = {}) {
   let features = new Set<string>();
   let seq = 0;
+  let signingIn: Promise<SignInResult> | null = null;
   const pending = new Map<string, (event: Record<string, unknown> | null) => void>();
   const timer = hooks.setTimeout ?? ((fn, ms) => setTimeout(fn, ms));
 
@@ -60,7 +64,7 @@ export function createNativeShell(send: (message: object) => void, hooks: Native
     timeoutMs: number | null = OP_TIMEOUT_MS,
   ): Promise<T> =>
     new Promise((resolve) => {
-      const id = `shell-${++seq}`;
+      const id = `${message.op === 'signIn' ? 'signin' : 'shell'}-${++seq}`;
       const finish = (event: Record<string, unknown> | null) => {
         if (!pending.delete(id)) return;
         resolve(done(event));
@@ -91,29 +95,36 @@ export function createNativeShell(send: (message: object) => void, hooks: Native
     /** The app's `features` from `ready` or `capabilities`; anything unlisted stays off. */
     setFeatures(list: unknown) {
       features = new Set(Array.isArray(list) ? list.filter((f) => typeof f === 'string') : []);
+      if (!features.has('insets') && !hooks.insets) clearNativeInsets();
     },
     has: (feature: NativeShellFeature) => features.has(feature),
     /** Ends every op still waiting, as the app that took them is gone (new `ready`). */
     clear() {
       for (const finish of [...pending.values()]) finish(null);
+      if (!hooks.insets) clearNativeInsets();
     },
     signIn(next: string, options: { stepUp?: true; prompt?: 'login' } = {}): Promise<SignInResult> {
       const message = { op: 'signIn', next, ...options };
       const checked = gated('nativeSignIn', message);
       if (checked === null) return Promise.resolve({ ok: false, outcome: 'unsupported' });
       if (checked === false) return Promise.resolve({ ok: false, outcome: 'failed' });
-      return request(
+      if (signingIn) return signingIn;
+      const started = request(
         checked,
-        (event) =>
-          event === null
+        (event): SignInResult => {
+          signingIn = null;
+          return event === null
             ? { ok: false, outcome: 'failed' }
             : ({
                 ok: false,
                 outcome: event.outcome,
                 ...(event.code ? { code: event.code } : {}),
-              } as SignInResult),
-        null, // the person may take minutes in the system sheet
+              } as SignInResult);
+        },
+        SIGN_IN_TIMEOUT_MS, // the person may take minutes in the system sheet
       );
+      signingIn = started;
+      return started;
     },
     openSettings: (target: 'app' | 'shell' | 'camera' | 'bluetooth' | 'nfc') =>
       run('shell', { op: 'openSettings', target }),
@@ -140,7 +151,9 @@ export function createNativeShell(send: (message: object) => void, hooks: Native
       const event = parsed.data;
       if (event.event === 'insets') (hooks.insets ?? applyNativeInsets)(event);
       else if (event.event === 'crashReports') hooks.crashReports?.(event.reports);
-      else if (pending.has(event.id)) pending.get(event.id)?.(event);
+      // An id answers only with its own kind of event.
+      else if ((event.event === 'signInEnded') === event.id.startsWith('signin-'))
+        pending.get(event.id)?.(event);
       return true;
     },
   };

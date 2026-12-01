@@ -26,9 +26,9 @@ describe('native shell', () => {
   it('lists the shell features in hello', () => {
     const { sent } = setup();
     expect(sent[0]?.features).toEqual(
-      expect.arrayContaining(['nativeSignIn', 'shell', 'insets', 'crashReports', 'lockTask']),
+      expect.arrayContaining(['nativeSignIn', 'shell', 'crashReports', 'lockTask']),
     );
-    expect(sent[0]?.features).toHaveLength(7);
+    expect(sent[0]?.features).not.toContain('insets');
   });
 
   it('sends nothing and answers unsupported when the app did not advertise', async () => {
@@ -169,5 +169,59 @@ describe('native shell', () => {
     ready([]);
     emit({ event: 'insets', top: 99, right: 0, bottom: 0, left: 0, ime: 0 });
     expect(document.documentElement.style.getPropertyValue('--native-inset-top')).not.toBe('99px');
+  });
+
+  it('clears the inset variables when a new ready drops insets', () => {
+    const { ready, emit } = setup();
+    ready(['insets']);
+    emit({ event: 'insets', top: 24, right: 0, bottom: 34, left: 8, ime: 300 });
+    ready([]);
+    expect(document.documentElement.style.getPropertyValue('--native-inset-top')).toBe('');
+  });
+
+  it('keeps the shell features when capabilities omits features', async () => {
+    const { client, ready, emit, ops } = setup();
+    ready(['lockTask']);
+    emit({ event: 'capabilities', capabilities: {} });
+    void client.shell.lockTask(true);
+    expect(ops('lockTask')).toHaveLength(1);
+  });
+
+  it('signIn ignores another event type with its id, and a second start joins the first', async () => {
+    const { client, ready, emit, ops } = setup();
+    ready(['nativeSignIn', 'shell']);
+    const p = client.shell.signIn('/scan/staff');
+    expect(client.shell.signIn('/scan/staff')).toBe(p);
+    expect(ops('signIn')).toHaveLength(1);
+    const id = (ops('signIn')[0] as { id: string }).id;
+    emit({ event: 'shellResult', id, ok: true });
+    emit({ event: 'signInEnded', id, outcome: 'cancelled' });
+    expect(await p).toEqual({ ok: false, outcome: 'cancelled' });
+  });
+
+  it('signIn times out as failed', async () => {
+    const timers: (() => void)[] = [];
+    const { client, ready } = setup({ setTimeout: (fn) => timers.push(fn) });
+    ready(['nativeSignIn']);
+    const p = client.shell.signIn('/scan/staff');
+    for (const fire of timers.splice(0)) fire();
+    expect(await p).toEqual({ ok: false, outcome: 'failed' });
+  });
+
+  it('resends hello twice when no ready arrives, then stops; ready stops it', () => {
+    const timers: (() => void)[] = [];
+    const a = setup({ setTimeout: (fn) => timers.push(fn) });
+    expect(a.ops('hello')).toHaveLength(1);
+    timers.shift()?.();
+    expect(a.ops('hello')).toHaveLength(2);
+    timers.shift()?.();
+    expect(a.ops('hello')).toHaveLength(3);
+    timers.shift()?.();
+    expect(timers).toHaveLength(0);
+    expect(a.ops('hello')).toHaveLength(3);
+    const b = setup({ setTimeout: (fn) => timers.push(fn) });
+    b.ready([]);
+    timers.shift()?.();
+    expect(b.ops('hello')).toHaveLength(1);
   });
 });

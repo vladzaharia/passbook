@@ -5,6 +5,8 @@ import {
   type NativeShellHooks,
   PAGE_SHELL_FEATURES,
 } from '../platform/native-shell.ts';
+import { retryHello } from '../platform/native-shell-hello.ts';
+import { logNativeCode } from '../platform/native-shell-log.ts';
 import {
   createNativeSettle,
   type DropReason,
@@ -93,6 +95,7 @@ export function connectNativeReader(
   let version: 1 | 2 = 1;
   /** The app named `scanAck` in its `features`; until then it is never sent one. */
   let appAcks = false;
+  let readyHeard = false;
   /** The app named `scanSettle`: it plays no buzz of its own on `result`, so the page may send `haptic`. */
   let appSettles = false;
   let tagFormats = false;
@@ -139,6 +142,7 @@ export function connectNativeReader(
     try {
       message = JSON.parse(data);
     } catch {
+      logNativeCode('scan.native_shell_unparsed');
       return;
     }
     if (message?.version !== 1 && message?.version !== 2) return;
@@ -146,8 +150,12 @@ export function connectNativeReader(
     // A message newer than the handshake is not from the app we agreed a version with.
     if (message.version > version) return;
     if (message.event === 'ready' || message.event === 'capabilities') {
-      shell.setFeatures(version >= 2 ? message.features : []);
-      if (message.event === 'ready') shell.clear();
+      if (message.event === 'ready') {
+        readyHeard = true;
+        shell.clear();
+      }
+      if (message.event === 'ready' || Array.isArray(message.features))
+        shell.setFeatures(version >= 2 ? message.features : []);
       if (Array.isArray(message.features)) {
         appAcks = message.features.includes('scanAck');
         appSettles = message.features.includes('scanSettle');
@@ -180,7 +188,10 @@ export function connectNativeReader(
       return;
     }
     if (shell.handle(message)) return;
-    if (message.event !== 'scan') return;
+    if (message.event !== 'scan') {
+      logNativeCode('scan.native_shell_unknown_event');
+      return;
+    }
     const parsed = Scan.safeParse(message);
     if (!parsed.success) return;
     const scan = parsed.data;
@@ -211,13 +222,20 @@ export function connectNativeReader(
     answerRead(scan.id, options.read({ method: scan.method ?? 'wedge', code: scan.value }));
   };
   bridge.onmessage = onMessage;
-  bridge.postMessage(
-    JSON.stringify({
-      version: 2,
-      op: 'hello',
-      versions: [...BRIDGE_VERSIONS],
-      features: [...BRIDGE_FEATURES],
-    }),
+  const hello = () =>
+    bridge.postMessage(
+      JSON.stringify({
+        version: 2,
+        op: 'hello',
+        versions: [...BRIDGE_VERSIONS],
+        features: [...BRIDGE_FEATURES],
+      }),
+    );
+  hello();
+  retryHello(
+    hello,
+    () => readyHeard,
+    options.shell?.setTimeout ?? ((fn, ms) => setTimeout(fn, ms)),
   );
   send({ op: 'stop' });
   const formats = () => (version >= 2 && tagFormats ? { formats: ['wallet-vas', 'tag'] } : {});
@@ -292,6 +310,7 @@ export function connectNativeReader(
       shell.clear();
       cancel();
       send({ op: 'stop', ...formats() });
+      readyHeard = true; // ends the hello retry
       bridge.onmessage = null;
       lastCustomerStatus = { status: 'ready', inputId: null };
     },
