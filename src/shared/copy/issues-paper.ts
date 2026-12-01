@@ -21,6 +21,11 @@ export const PAPER_WORDS = {
     ['name'],
     (p) => `The design needs ${p.name}. It draws without it.`,
   ),
+  PAPER_BLOCK: named(
+    'A printed block cannot print.',
+    ['name'],
+    (p) => `Block ${p.name} cannot print. Check its text and size.`,
+  ),
   PAPER_SHEET: 'A home sheet applies to card and strip sizes only.',
   PAPER_INPUT: named(
     'A printed field names an input the template does not have.',

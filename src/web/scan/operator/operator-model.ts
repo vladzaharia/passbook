@@ -38,7 +38,8 @@ export type OperatorEvent =
   | { t: 'highlight'; index: number }
   | { t: 'move'; by: 1 | -1; count: number }
   | { t: 'open'; ref: RecordRef }
-  | { t: 'close' }
+  /** Keys keep the highlight, so the list holds its place; touch has no highlight to keep. */
+  | { t: 'close'; resetHighlight?: boolean }
   | { t: 'clear' }
   | { t: 'help'; open: boolean };
 
@@ -64,8 +65,7 @@ export function reduceOperator(s: OperatorState, e: OperatorEvent): OperatorStat
     case 'open':
       return { ...s, record: e.ref };
     case 'close':
-      // The highlighted result is no longer previewed: the record is closed until they move again.
-      return { ...s, record: null, highlight: -1 };
+      return { ...s, record: null, highlight: e.resetHighlight ? -1 : s.highlight };
     case 'clear':
       return { ...s, query: '', highlight: -1 };
     case 'help':
@@ -101,3 +101,7 @@ export function checkInActionOf(outcome: ScanOutcome): string | null {
   const act = card.actions.find((a) => a.kind === 'check_in' && a.available && !a.lock);
   return act?.id ?? null;
 }
+
+/** A search row the one-tap check in can act on: an active pass that is not already in. */
+export const canCheckInRow = (row: { status: string; doorState?: string | null }): boolean =>
+  row.status === 'active' && row.doorState !== 'in';

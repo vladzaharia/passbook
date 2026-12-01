@@ -28,6 +28,9 @@ import { userClaimsRoutes } from './modules/idp/routes-claims.ts';
 import { userHoldRoutes } from './modules/idp/routes-ops.ts';
 import { userAccessRoutes } from './modules/idp/routes-users.ts';
 import { joinLinksRoutes } from './modules/join/routes-admin.ts';
+import { kioskPresetsRoutes } from './modules/kiosk/routes-admin.ts';
+import { scanHostsRoutes } from './modules/kiosk/routes-hosts.ts';
+import { kioskHostRoutes } from './modules/kiosk/routes-hosts-picker.ts';
 import { meRoutes } from './modules/me/routes.ts';
 import { messageRulesRoutes } from './modules/message-rules/routes.ts';
 import { metricsRoutes } from './modules/metrics/routes.ts';
@@ -164,6 +167,8 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/metrics', metricsRoutes],
     ['/api/v1/scan', scanPairRoutes],
     ['/api/v1/scan', scanRoutes],
+    ['/api/v1/scan', kioskHostRoutes],
+    ['/api/v1/scan-hosts', scanHostsRoutes],
     ['/api/v1/scanners', scannersRoutes],
     ['/api/v1/scan-setups', scanSetupsRoutes],
     ['/api/v1/scanning-sessions', scanningSessionsRoutes],
@@ -173,6 +178,7 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/scan-staff', scanStaffRoutes],
     ['/api/v1/scan-zones', scanZonesRoutes],
     ['/api/v1/scan-agreements', scanAgreementsRoutes],
+    ['/api/v1/kiosk-presets', kioskPresetsRoutes],
     ['/api/v1/scans', scansRoutes],
     ['/api/v1/roll-calls', rollCallRoutes],
     ['/api/v1/scan-display', scanDisplayRoutes],

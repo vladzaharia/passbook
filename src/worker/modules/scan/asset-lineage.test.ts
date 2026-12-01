@@ -15,6 +15,7 @@ import { assetActorFor, genericAssetGrantFor, photoAssetGrantFor } from './asset
 import { candidateById } from './repo-lookup.ts';
 import { updateScannerStmt } from './repo-scanners-test-support.ts';
 import { updateStaffStmt } from './repo-staff-test-support.ts';
+import { expectBindingEnded, rebindStaff } from './staff-rebind-test-fixtures.ts';
 import { type ScanKit, setupScanKit } from './test-kit.ts';
 
 let kit: ScanKit;
@@ -231,6 +232,8 @@ describe('scanner asset lineage', () => {
       { role: 'manager' },
       kit.clock.now(),
     ).run();
+    await expectBindingEnded(() => fixture.image());
+    await rebindStaff(kit.env.DB, device.id, staff.id, kit.clock.now());
     await missing(await fixture.image());
     expect(
       (await fixture.image(await photoAssetGrantFor(kit, device, fixture.pass.id))).status,

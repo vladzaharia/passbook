@@ -76,6 +76,8 @@ export interface BuildRequest {
     inputs: BuildInputs;
     /** The sealed copy of `authToken`, read with them; used only while it still names `authToken`. */
     authSeal?: PrefetchedAuthSeal;
+    /** Resolved by the caller (org already checked); used only while it is this `templateId` at this `templateVersion`. */
+    template?: ResolvedTemplate;
   };
 }
 
@@ -195,7 +197,11 @@ async function brandedOverrides(
 /** Resolves, builds, signs and packages one pass. Does not touch R2 or D1 state. */
 export async function buildArtifact(ctx: ServiceContext, req: BuildRequest): Promise<Artifact> {
   const deps = depsOf(ctx.env);
-  const resolved = await resolveTemplate(ctx, req.orgId, req.templateId, req.templateVersion);
+  const held = req.prefetched?.template;
+  const resolved =
+    held && held.id === req.templateId && held.version === req.templateVersion
+      ? held
+      : await resolveTemplate(ctx, req.orgId, req.templateId, req.templateVersion);
   // A developer org's pass is never signed: its identity is a placeholder and no key is ever read.
   const row = req.prefetched?.identityRow;
   const identity =

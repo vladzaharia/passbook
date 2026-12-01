@@ -113,7 +113,7 @@ export interface MergeResult {
 
 export type Resolution = 'ours' | 'theirs' | { value: Json } | { file: FileRef };
 
-export const MERGE_ENGINE_REVISION = 1;
+export const MERGE_ENGINE_REVISION = 2;
 
 /** Merge state shared by every rule. */
 export interface Cx {

@@ -76,6 +76,7 @@ export const PaperManifestSchema = z.strictObject({
   add: z.unknown().optional(),
   custom: z.unknown().optional(),
   back: z.unknown().optional(),
+  blocks: z.unknown().optional(),
 });
 export type PaperManifest = z.infer<typeof PaperManifestSchema>;
 

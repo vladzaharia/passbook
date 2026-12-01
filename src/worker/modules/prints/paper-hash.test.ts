@@ -92,4 +92,29 @@ describe('paperHash with a design', () => {
     const derived = [{ title: 'Note', lines: ['Seat 12'], derived: true }];
     expect(await paperHash(ticket({ back: derived }))).not.toBe(base);
   });
+
+  describe('block lists', () => {
+    const withBlocks = (blocks: unknown[], over: Partial<PaperContent> = {}): PaperTicket => ({
+      ...ticket(over),
+      design: { ...resolvePaper(undefined), blocks: { regions: { info: { blocks } } } } as never,
+    });
+    const a = { id: 'a', kind: 'note', text: 'Bring a coat' };
+    const b = { id: 'b', kind: 'note', text: 'No re-entry' };
+
+    it('keeps the hash of a template without blocks', async () => {
+      const base = await paperHash(ticket());
+      expect(await paperHash(withBlocks([]))).toBe(base);
+      expect(await paperHash(withBlocks([a]))).not.toBe(base);
+    });
+    it('follows a reorder and a rewording', async () => {
+      const one = await paperHash(withBlocks([a, b]));
+      expect(await paperHash(withBlocks([b, a]))).not.toBe(one);
+      expect(await paperHash(withBlocks([{ ...a, text: 'Bring two coats' }, b]))).not.toBe(one);
+    });
+    it('follows a field value as before', async () => {
+      const f = { id: 'f', kind: 'note', text: '{{fields.section}}' };
+      const x = await paperHash(withBlocks([f], { bound: { 'field:section': 'A' } }));
+      expect(await paperHash(withBlocks([f], { bound: { 'field:section': 'B' } }))).not.toBe(x);
+    });
+  });
 });
