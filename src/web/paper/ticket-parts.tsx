@@ -170,18 +170,37 @@ export function BuddyCameo({ p }: { p: TicketProps }) {
   return pose ? <TicketBuddy pose={pose} mono={c.ink === 'mono'} /> : null;
 }
 
-/** "Issued with PassBook" or "Powered by PassBook" by the org's footer choice; nothing at `none`. */
+/** The PassBook mark in the ink of the line it ends: no tile, no colour, strokes in currentColor. */
+function PaperMark({ name }: { name: string }) {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      role="img"
+      aria-label={name}
+      width="1.6em"
+      height="1.6em"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      style={{ verticalAlign: '-0.3em' }}
+    >
+      <path d="M5.5 1.5V7M10 1.5V7M14.5 1.5V7" strokeWidth="1.4" />
+      <rect x="1" y="7" width="18" height="12" rx="3.5" />
+      <circle cx="7" cy="12.5" r="1.5" fill="currentColor" stroke="none" />
+      <circle cx="13" cy="12.5" r="1.5" fill="currentColor" stroke="none" />
+      <path d="M8 15.25q2 1.5 4 0" strokeWidth="1.5" />
+    </svg>
+  );
+}
+
+/** "Powered by PassBook" as a quiet line, or the mark alone, by the org's footer choice; nothing at `none`. */
 export function Credit({ mark }: { mark: BrandMark | undefined }) {
   const credit = passbookCredit(mark);
   return credit ? (
     <span className="pp-passbook">
-      {credit.lead}
-      {credit.name && (
-        <>
-          {' '}
-          <b>{credit.name}</b>
-        </>
-      )}
+      {credit.text}
+      {credit.mark && <PaperMark name={credit.name} />}
     </span>
   ) : null;
 }
