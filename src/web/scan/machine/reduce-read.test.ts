@@ -214,12 +214,12 @@ describe('read: verdict', () => {
     expect(done.cmds).toContainEqual({ c: 'camera', op: 'resume' });
   });
 
-  it('a different code at T0 + 349 is held as next; at T0 + 350 it checks', () => {
+  it('a different code at T0 + 149 is held as next; at T0 + 150 it checks', () => {
     const v = verdict();
-    const early = step(v.state, readOf('BBBB2222'), at(100 + 349));
+    const early = step(v.state, readOf('BBBB2222'), at(100 + 149));
     expect(early.state.loop).toMatchObject({ s: 'verdict', next: { sig: 'c:BBBB2222' } });
     expect(hasCmd(early.cmds, 'act')).toBe(false);
-    const late = step(v.state, readOf('BBBB2222'), at(100 + 350));
+    const late = step(v.state, readOf('BBBB2222'), at(100 + 150));
     expect(late.state.loop.s).toBe('checking');
     expect(late.cmds[0]).toEqual({ c: 'beat', beat: 'cut' });
     expect(hasCmd(late.cmds, 'act')).toBe(true);
