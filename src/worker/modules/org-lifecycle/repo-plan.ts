@@ -220,6 +220,7 @@ export const PURGE_NOT_TENANT: Readonly<Record<string, string>> = {
   wallet_provider_releases: 'platform release state of each provider and mode, no org',
   auth_identities: 'user sign-in',
   auth_native_flows: 'app sign-in handoffs, no org, swept in minutes',
+  key_reseal_marks: 'platform reseal scratch, no org, lives inside one batch',
   authority_grant_leaks: 'grant bookkeeping',
   counters: 'rate-limit windows',
   console_email_grace: 'users who keep the console by email until the cutover',

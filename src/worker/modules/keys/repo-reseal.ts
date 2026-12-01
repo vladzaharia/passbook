@@ -89,6 +89,8 @@ const CAS: Record<PlaceTable, string> = {
     WHERE id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING id AS pk`,
   pass_personalizations: `UPDATE pass_personalizations SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
     WHERE pass_id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING pass_id AS pk`,
+  auth_native_flows: `UPDATE auth_native_flows SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
+    WHERE id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING id AS pk`,
   apns_keys: `UPDATE apns_keys SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
     WHERE id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING id AS pk`,
   connection_oauth_history: `UPDATE connection_oauth_history SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
