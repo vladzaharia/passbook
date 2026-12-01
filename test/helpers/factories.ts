@@ -697,8 +697,8 @@ export async function makeScanner(
   await run(
     f.env.DB,
     `INSERT INTO scanners (id, org_id, mode, kind, device_role, name, event_id, settings, time_zone, token_prefix, token_hash,
-       csrf_secret, paired_at, expires_at, last_seen_at, contact_at, staff_id, staff_since, staff_seen_at, created_at, updated_at, revoked_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'UTC', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       csrf_secret, paired_at, expires_at, last_seen_at, contact_at, staff_id, staff_since, staff_auth_epoch, staff_seen_at, created_at, updated_at, revoked_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'UTC', ?, ?, ?, ?, ?, ?, ?, ?, ?, COALESCE((SELECT auth_epoch FROM scan_staff WHERE id = ?), 0), ?, ?, ?, ?)`,
     [
       id,
       options.orgId,
@@ -721,6 +721,7 @@ export async function makeScanner(
       options.lastSeenAt === undefined ? now : options.lastSeenAt,
       options.staffId ?? null,
       options.staffId ? (options.staffSince ?? now) : null,
+      options.staffId ?? null,
       options.staffId ? (options.staffSeenAt ?? now) : null,
       now,
       now,

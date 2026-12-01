@@ -40,6 +40,7 @@ const HANDLER_LEVEL_SESSION_ONLY = new Set([
 /** A request a key may make on a conditional route: its refusal rule needs the safe shape, not an empty body. */
 const PROBE_BODY: Record<string, string> = {
   'post /api/v1/users/{id}/offboard': '{"dryRun":true}',
+  'post /api/v1/users/{id}/roles': '{"role":"developer","grant":true}',
 };
 
 async function setup() {
