@@ -2714,6 +2714,7 @@ export type CreatedScanningDevice = {
   effectiveSurface: "phone" | "operator" | null;
   allowedSurfaces?: Array<"phone" | "operator">;
   input?: "auto" | "touch" | "keys" | null;
+  arrangement?: string | null;
   ownership?: "shared" | "personal";
   personalStaffId?: string | null;
   signInCeiling?: "door" | "desk" | "manager";
@@ -12536,6 +12537,16 @@ export type ScanDeviceCapabilities = {
     } | null;
     code: "READER_NOT_FOUND" | "READER_PERMISSION" | "READER_BT_OFF" | "READER_DISCONNECTED" | "READER_NOT_PAIRED" | "READER_AUTH_MODE" | "READER_LOCKED" | "READER_UNSUPPORTED" | "READER_UNENCRYPTED" | "READER_BUSY" | "APDU_REFUSED" | "CARD_LOST" | null;
   };
+  displays?: Array<{
+    id: "main" | "outer" | "external";
+    kind: "inner" | "cover" | "external" | "presentation" | "rearArea";
+    width: number;
+    height: number;
+  }>;
+  arrangement?: {
+    key: string;
+    source: "device" | "admin" | "setup" | "auto";
+  };
   draftFailures?: number;
   surfaces: Array<"phone" | "operator">;
   preferred: "phone" | "operator";
@@ -13384,6 +13395,9 @@ export type ScanSetupAnswer = {
       appearance?: "system" | "light" | "dark";
       monitorAudience?: "public" | "staff";
       sound?: boolean;
+      display?: {
+        arrangement?: string;
+      };
       customer?: {
         welcome?: string;
         refusedLine?: string;
@@ -13488,6 +13502,9 @@ export type ScanSetupsCreateParams = {
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
     sound?: boolean;
+    display?: {
+      arrangement?: string;
+    };
   };
   timeZone: string;
   watch?: {
@@ -13689,6 +13706,9 @@ export type ScanSetupsUpdateParams = {
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
     sound?: boolean;
+    display?: {
+      arrangement?: string;
+    };
   };
   watch?: {
     scannerIds?: Array<string>;
@@ -13869,6 +13889,7 @@ export type ScanWorkspace = {
     effectiveSurface: "phone" | "operator" | null;
     allowedSurfaces?: Array<"phone" | "operator">;
     input?: "auto" | "touch" | "keys" | null;
+    arrangement?: string | null;
     ownership?: "shared" | "personal";
     personalStaffId?: string | null;
     signInCeiling?: "door" | "desk" | "manager";
@@ -14185,6 +14206,9 @@ export type ScannerSettings = {
   appearance?: "system" | "light" | "dark";
   monitorAudience?: "public" | "staff";
   sound?: boolean;
+  display?: {
+    arrangement?: string;
+  };
 };
 
 export type ScannerStatusChangedEvent = {
@@ -14263,6 +14287,9 @@ export type ScannersCreateParams = {
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
     sound?: boolean;
+    display?: {
+      arrangement?: string;
+    };
   };
   timeZone: string;
 };
@@ -14353,6 +14380,9 @@ export type ScannersUpdateParams = {
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
     sound?: boolean;
+    display?: {
+      arrangement?: string;
+    };
   };
 };
 
@@ -14365,6 +14395,7 @@ export type ScanningDevice = {
   effectiveSurface: "phone" | "operator" | null;
   allowedSurfaces?: Array<"phone" | "operator">;
   input?: "auto" | "touch" | "keys" | null;
+  arrangement?: string | null;
   ownership?: "shared" | "personal";
   personalStaffId?: string | null;
   signInCeiling?: "door" | "desk" | "manager";
@@ -14445,6 +14476,9 @@ export type ScanningSession = {
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
     sound?: boolean;
+    display?: {
+      arrangement?: string;
+    };
     customer?: {
       welcome?: string;
       refusedLine?: string;
@@ -14534,6 +14568,9 @@ export type ScanningSessionDetail = {
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
     sound?: boolean;
+    display?: {
+      arrangement?: string;
+    };
     customer?: {
       welcome?: string;
       refusedLine?: string;
@@ -14637,6 +14674,9 @@ export type ScanningSessionsCreateParams = {
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
     sound?: boolean;
+    display?: {
+      arrangement?: string;
+    };
     customer?: {
       welcome?: string;
       refusedLine?: string;
@@ -14663,6 +14703,7 @@ export type ScanningSessionsDevicesCreateParams = {
   deviceRole?: "scan" | "customer" | "monitor";
   surface?: "auto" | "phone" | "operator";
   input?: "auto" | "touch" | "keys";
+  arrangement?: "auto" | "split" | "operator-customer" | "scanner-customer" | "inside" | "outside" | "main-external" | null;
   ownership?: "shared" | "personal";
   personalStaffId?: string | null;
   signInCeiling?: "door" | "desk" | "manager";
@@ -14684,6 +14725,7 @@ export type ScanningSessionsDevicesUpdateParams = {
   name?: string;
   surface?: "auto" | "phone" | "operator";
   input?: "auto" | "touch" | "keys";
+  arrangement?: "auto" | "split" | "operator-customer" | "scanner-customer" | "inside" | "outside" | "main-external" | null;
   ownership?: "shared" | "personal";
   personalStaffId?: string | null;
   signInCeiling?: "door" | "desk" | "manager";
@@ -14821,6 +14863,9 @@ export type ScanningSessionsSetupParams = {
       appearance?: "system" | "light" | "dark";
       monitorAudience?: "public" | "staff";
       sound?: boolean;
+      display?: {
+        arrangement?: string;
+      };
       customer?: {
         welcome?: string;
         refusedLine?: string;
@@ -14878,6 +14923,9 @@ export type ScanningSessionsUpdateParams = {
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
     sound?: boolean;
+    display?: {
+      arrangement?: string;
+    };
     customer?: {
       welcome?: string;
       refusedLine?: string;
