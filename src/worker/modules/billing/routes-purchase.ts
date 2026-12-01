@@ -12,6 +12,7 @@ import {
 import { BadRequestError } from '../../platform/errors.ts';
 import { idempotencyKeyHeader, idempotentJson, principalOf } from '../../platform/idempotency.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
+import { ownRoutesOnly } from '../../platform/router-scope.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { requestActor } from '../audit/http.ts';
 import { authOf, tenantAuthorityOf } from '../passes/http.ts';
@@ -36,10 +37,17 @@ const RemoveQuerySchema = z.strictObject({
 
 /** Mount at /api/v1/orgs. Add-ons and packs: list, preview, buy, and remove at the period's end. */
 export const orgPurchaseRoutes = createRouter();
-orgPurchaseRoutes.use('/:id/billing/*', async (c, next) => {
-  await next();
-  c.header('cache-control', 'no-store');
-});
+orgPurchaseRoutes.use(
+  '/:id/billing/*',
+  ownRoutesOnly(
+    orgPurchaseRoutes,
+    async (c, next) => {
+      await next();
+      c.header('cache-control', 'no-store');
+    },
+    '/:id/billing/*',
+  ),
+);
 
 register(
   orgPurchaseRoutes,

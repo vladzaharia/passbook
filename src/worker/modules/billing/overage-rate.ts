@@ -17,13 +17,14 @@ export interface RatedMonth {
 }
 
 /**
- * The org's month so far, rated on its own plan with the custom cap if it set one. After an AutoUp move the plan
+ * The org's month so far, rated on its own plan with the custom cap if it set one (`cap` stands in for the stored one while it is being saved). After an AutoUp move the plan
  * is the new one, so its extras are the whole month's and the `auto_up` line is not overage. Null when the org
  * has no billable subscription to rate.
  */
 export async function rateCurrentMonth(
   ctx: ServiceContext,
   orgId: string,
+  cap?: { capMinor: number | null },
 ): Promise<RatedMonth | null> {
   const db = ctx.env.DB;
   const [sub, account, settings] = await Promise.all([
@@ -52,7 +53,13 @@ export async function rateCurrentMonth(
       passes_issued: used('passes_issued'),
       emails: used('emails'),
     },
-    ...(settings?.cap_minor != null ? { capMinor: settings.cap_minor } : {}),
+    ...(cap
+      ? cap.capMinor !== null
+        ? { capMinor: cap.capMinor }
+        : {}
+      : settings?.cap_minor != null
+        ? { capMinor: settings.cap_minor }
+        : {}),
     addons: purchases
       .filter((p) => p.status === 'active')
       .map((p) => ({ id: p.addon_id, quantity: p.quantity })),

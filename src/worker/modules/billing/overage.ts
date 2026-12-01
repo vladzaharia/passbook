@@ -7,6 +7,7 @@ import { projectOrg } from './projection.ts';
 import {
   dueForOverage,
   markOverage,
+  type OverageFigures,
   type OverageRow,
   overageRow,
   writeFigures,
@@ -28,21 +29,47 @@ export const PRE_PAUSE_HOOKS: PrePauseHook[] = [];
 
 export const HOUR_MS = 3_600_000;
 
-async function ratedAfterHooks(ctx: ServiceContext, orgId: string): Promise<RatedMonth | null> {
-  let month = await rateCurrentMonth(ctx, orgId);
+async function ratedAfterHooks(
+  ctx: ServiceContext,
+  orgId: string,
+  cap?: { capMinor: number | null },
+): Promise<RatedMonth | null> {
+  let month = await rateCurrentMonth(ctx, orgId, cap);
   for (const hook of PRE_PAUSE_HOOKS) {
     if (!month) break;
     const { extrasMinor, capMinor } = month.result.evidence;
     if (!capReached(extrasMinor, capMinor) || capMinor === null) break;
     if (await hook(ctx, { orgId, extrasMinor, capMinor, periodStart: month.periodStart }))
-      month = await rateCurrentMonth(ctx, orgId);
+      month = await rateCurrentMonth(ctx, orgId, cap);
   }
   return month;
 }
 
+/** The figures a recompute stores, with the plan they were rated on. Reads only; the caller decides who writes them. */
+export async function rateOverage(
+  ctx: ServiceContext,
+  orgId: string,
+  cap?: { capMinor: number | null },
+): Promise<{ figures: OverageFigures; planId: string } | null> {
+  const month = await ratedAfterHooks(ctx, orgId, cap);
+  if (!month) return null;
+  const { extrasMinor, capMinor } = month.result.evidence;
+  return {
+    planId: month.planId,
+    figures: {
+      periodStart: month.periodStart,
+      periodEnd: month.periodEnd,
+      extrasMinor: Math.min(extrasMinor, capMinor ?? extrasMinor),
+      effectiveCapMinor: capMinor,
+      paused: capReached(extrasMinor, capMinor),
+    },
+  };
+}
+
 /**
- * Recomputes one org's overage from its rated month: stores the figures, writes or lifts the pause through the
- * projection, and sends the alerts it has newly crossed. Returns the stored row, or null when there is nothing to rate.
+ * The hourly job: recomputes one org's overage from its rated month, stores the figures, writes or lifts the pause
+ * through the projection, and sends the alerts it has newly crossed. Returns the stored row, or null when there is
+ * nothing to rate.
  */
 export async function computeOverage(
   ctx: ServiceContext,
@@ -50,28 +77,15 @@ export async function computeOverage(
 ): Promise<OverageRow | null> {
   const now = ctx.clock.now();
   const prev = await overageRow(ctx.env.DB, orgId);
-  const month = await ratedAfterHooks(ctx, orgId);
-  if (!month) {
-    await markOverage(ctx.env.DB, orgId, now);
+  const rated = await rateOverage(ctx, orgId);
+  if (!rated) {
+    await markOverage(ctx, orgId, now);
     return null;
   }
-  const { extrasMinor, capMinor } = month.result.evidence;
-  const paused = capReached(extrasMinor, capMinor);
-  await writeFigures(
-    ctx.env.DB,
-    orgId,
-    {
-      periodStart: month.periodStart,
-      periodEnd: month.periodEnd,
-      extrasMinor: Math.min(extrasMinor, capMinor ?? extrasMinor),
-      effectiveCapMinor: capMinor,
-      paused,
-    },
-    now,
-  );
-  if ((prev?.paused === 1) !== paused) await projectOrg(ctx, orgId);
+  await writeFigures(ctx, orgId, rated.figures, now);
+  if ((prev?.paused === 1) !== rated.figures.paused) await projectOrg(ctx, orgId);
   const row = await overageRow(ctx.env.DB, orgId);
-  if (row) await sendOverageAlerts(ctx, row, month.planId);
+  if (row) await sendOverageAlerts(ctx, row, rated.planId);
   return row;
 }
 
@@ -93,7 +107,7 @@ export async function overageTick(ctx: ServiceContext): Promise<void> {
       await computeOverage(counted, orgId);
     } catch (error) {
       ctx.log.error('billing.overage_failed', { orgId, code: 'BILLING_OVERAGE_FAILED', error });
-      await markOverage(ctx.env.DB, orgId, now).catch((e) =>
+      await markOverage(ctx, orgId, now).catch((e) =>
         ctx.log.error('billing.overage_failed', {
           orgId,
           code: 'BILLING_OVERAGE_FAILED',
