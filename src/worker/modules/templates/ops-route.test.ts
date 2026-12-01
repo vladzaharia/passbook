@@ -316,3 +316,28 @@ describe('parity with the designer save', () => {
     );
   });
 });
+
+describe('POST /templates/{id}/ops budget', () => {
+  it('charges the upload budget before validating the ops', async () => {
+    const made = await use('baked:starter-stamp-card', `Budget ${++seq}`);
+    const calls: string[] = [];
+    const env = kit.env as unknown as Record<string, unknown>;
+    const original = env.RL_TEMPLATE_UPLOAD;
+    env.RL_TEMPLATE_UPLOAD = {
+      limit: async ({ key }: { key: string }) => {
+        calls.push(key);
+        return { success: false };
+      },
+    };
+    try {
+      const res = await ops(made.id, {
+        baseVersion: made.activeVersion,
+        ops: [{ op: 'no-such-op' }],
+      });
+      expect(res.status).toBe(429);
+      expect(calls.length).toBeGreaterThan(0);
+    } finally {
+      env.RL_TEMPLATE_UPLOAD = original;
+    }
+  });
+});
