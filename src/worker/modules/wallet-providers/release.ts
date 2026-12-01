@@ -5,8 +5,8 @@ export type WalletReleaseState = 'dark' | 'draining' | 'released';
 
 /**
  * The platform release of Google and Samsung per mode: the only place it is decided (provider-policy.ts reads it).
- * `wallet_provider_releases` mirrors it for the database's issuance guards (migration 0229); release-mirror.test.ts
- * and tools/check-migrations.ts fail when the two differ. A flip changes one cell and adds one migration that
+ * `wallet_provider_releases` mirrors it for the database's issuance guards (migration 0229); tools/check-migrations.ts
+ * and the schema snapshot test (test/schema-snapshot.test.ts) fail when the two differ. A flip changes one cell and adds one migration that
  * updates the same row (docs/operations.md, "Wallet release").
  *
  * - `dark`: nothing issues, updates or calls out.

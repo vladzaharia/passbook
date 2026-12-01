@@ -74,6 +74,11 @@ describe('wallet release mirror', () => {
         `-- UPDATE wallet_provider_releases SET state = 'released'\nCREATE TRIGGER t BEFORE UPDATE OF state ON wallet_provider_releases BEGIN SELECT 1; END;`,
       ),
     ).toEqual({ writes: [], problem: null });
+    // A write inside a block comment never runs, so the fold must not count it.
+    expect(releaseWrites('x.sql', `/* ${flip('released')} */ SELECT 1;`)).toEqual({
+      writes: [],
+      problem: null,
+    });
   });
 
   it('lists what pending migrations change for the deploy log, and throws on an unreadable one', () => {
