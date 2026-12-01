@@ -57,7 +57,10 @@ async function settleMisses(ctx: ServiceContext, scannerId: string, now: number)
   if (window >= MISSES_PER_WINDOW && hidden === null) await bump(ctx.env.DB, k.hide, now);
 }
 
-/** A Find me or code miss. K4b calls this for a wrong guest code too: one count per device, both paths. */
+/**
+ * A Find me or code miss. K4b calls this for a wrong guest code too: one count per device, both paths.
+ * @public
+ */
 export async function recordKioskMiss(ctx: ServiceContext, actor: ScanActor): Promise<void> {
   const now = ctx.clock.now();
   const id = scannerIdOf(actor);
