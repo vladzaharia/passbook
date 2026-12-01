@@ -1,0 +1,97 @@
+import type { z } from 'zod';
+import type {
+  BillingProjection,
+  OverageCap,
+  SetOverageCapSchema,
+} from '../../../shared/contracts/billing-overage.ts';
+import type { Actor } from '../../platform/context.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import { auditActor, recordAudit } from '../audit/service.ts';
+import { computeOverage } from './overage.ts';
+import { percentOf } from './overage-percent.ts';
+import { rateCurrentMonth } from './overage-rate.ts';
+import { activeSubscription } from './repo-accounts.ts';
+import { overageRow, reachedThreshold, writeSettings } from './repo-overage.ts';
+
+/** The stored figures, recomputed first when the hourly hook has not reached the org yet. */
+export async function readOverageCap(ctx: ServiceContext, orgId: string): Promise<OverageCap> {
+  let row = await overageRow(ctx.env.DB, orgId);
+  if (!row || row.computed_at === 0) row = (await computeOverage(ctx, orgId)) ?? row;
+  const sub = await activeSubscription(ctx.env.DB, orgId);
+  const rated = row !== null && row.period_end > 0;
+  return {
+    capMinor: row?.cap_minor ?? null,
+    effectiveCapMinor: rated ? (row?.effective_cap_minor ?? null) : null,
+    alerts: row ? row.alerts === 1 : true,
+    extrasMinor: rated ? (row?.extras_minor ?? 0) : 0,
+    percent: rated ? percentOf(row?.extras_minor ?? 0, row?.effective_cap_minor ?? null) : 0,
+    alertLevel: rated && row ? await reachedThreshold(ctx.env.DB, orgId, row.period_start) : 0,
+    paused: rated && row?.paused === 1,
+    planId: sub?.plan_id ?? null,
+    periodStart: rated ? (row?.period_start ?? null) : null,
+    periodEnd: rated ? (row?.period_end ?? null) : null,
+  };
+}
+
+/** Sets the custom cap and the alert preference, then recomputes so a raise lifts the pause at once. */
+export async function setOverageCap(
+  ctx: ServiceContext,
+  actor: Actor,
+  orgId: string,
+  input: z.infer<typeof SetOverageCapSchema>,
+): Promise<OverageCap> {
+  const before = await overageRow(ctx.env.DB, orgId);
+  await writeSettings(ctx.env.DB, orgId, input, ctx.clock.now());
+  await recordAudit(ctx, {
+    ...auditActor(actor),
+    orgId,
+    action: 'org.billing_cap_set',
+    targetType: 'org',
+    targetId: orgId,
+    detail: {
+      capMinor: { from: before?.cap_minor ?? null, to: input.capMinor },
+      alerts: { from: before ? before.alerts === 1 : true, to: input.alerts },
+    },
+  });
+  await computeOverage(ctx, orgId);
+  return readOverageCap(ctx, orgId);
+}
+
+/** The month so far, rated on the org's plan. */
+export async function readBillingProjection(
+  ctx: ServiceContext,
+  orgId: string,
+): Promise<BillingProjection> {
+  const month = await rateCurrentMonth(ctx, orgId);
+  if (!month)
+    return {
+      planId: null,
+      periodStart: null,
+      periodEnd: null,
+      lines: [],
+      totalMinor: 0,
+      extrasMinor: 0,
+      capMinor: null,
+      percent: 0,
+      paused: false,
+    };
+  const { extrasMinor, capMinor } = month.result.evidence;
+  const row = await overageRow(ctx.env.DB, orgId);
+  return {
+    planId: month.planId,
+    periodStart: month.periodStart,
+    periodEnd: month.periodEnd,
+    lines: month.result.lines.map((l) => ({
+      kind: l.kind,
+      amountMinor: l.amountMinor,
+      ...(l.meter ? { meter: l.meter } : {}),
+      ...(l.addonId ? { addonId: l.addonId } : {}),
+      ...(l.quantity !== undefined ? { quantity: l.quantity } : {}),
+    })),
+    totalMinor: month.result.total,
+    extrasMinor: capMinor === null ? extrasMinor : Math.min(extrasMinor, capMinor),
+    capMinor,
+    percent: Math.min(100, percentOf(extrasMinor, capMinor)),
+    paused: row?.paused === 1,
+  };
+}

@@ -140,6 +140,7 @@ export const EXPORT_ENTITIES: readonly ExportEntity[] = [
   inOrg('member_photos', 'pass_id, include_in_pass, size, version, updated_at'),
   inOrg('org_entitlements', 'preset, trial_ends_at, revision, updated_at, updated_by'),
   inOrg('billing_accounts', 'payer_org_id, billable, revision, created_at, updated_at'),
+  inOrg('billing_overage', 'cap_minor, alerts, updated_at'),
   inOrg(
     'billing_subscriptions',
     'id, catalog_version, plan_id, interval, status, starts_at, ends_at, hold_until, term_ends_at, change_kind, previous_id, created_by',

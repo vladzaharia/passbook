@@ -9,6 +9,7 @@ import { catalogPublicRoutes } from './modules/billing/routes-catalog.ts';
 import { orgPlanChangeRoutes } from './modules/billing/routes-plan-change.ts';
 import { orgEventPassRoutes } from './modules/billing/routes-event-pass.ts';
 import { orgPurchaseRoutes } from './modules/billing/routes-purchase.ts';
+import { orgOverageRoutes } from './modules/billing/routes-overage.ts';
 import { broadcastsRoutes } from './modules/broadcasts/routes.ts';
 import { bundlesRoutes } from './modules/bundles/routes.ts';
 import { connectionsRoutes, connectorsRoutes } from './modules/connections/routes.ts';
@@ -102,6 +103,7 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/orgs', orgPlanChangeRoutes],
     ['/api/v1/orgs', orgPurchaseRoutes],
     ['/api/v1/orgs', orgEventPassRoutes],
+    ['/api/v1/orgs', orgOverageRoutes],
     ['/api/v1/orgs', walletHealthRoutes],
     ['/api/v1/orgs', usageRoutes],
     ['/api/v1/orgs', printDesignsRoutes],

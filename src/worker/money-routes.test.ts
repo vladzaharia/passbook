@@ -17,6 +17,7 @@ const MONEY_CLASS: Record<string, 'money' | 'none'> = {
   'POST /api/v1/orgs/:id/billing/plan-change/undo': 'money',
   'DELETE /api/v1/orgs/:id/billing/scheduled-change': 'money',
   'POST /api/v1/orgs/:id/billing/close': 'money',
+  'PUT /api/v1/orgs/:id/billing/overage-cap': 'money',
 };
 
 const AREA =
