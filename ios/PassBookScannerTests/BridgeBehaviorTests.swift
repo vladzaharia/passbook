@@ -41,7 +41,7 @@ final class BridgeBehaviorTests: XCTestCase {
         hello()
         XCTAssertEqual(names(), ["ready"])
         let ready = try XCTUnwrap(emitter.events.first)
-        XCTAssertEqual(ready["features"] as? [String], ["scanAck", "scanSettle"])
+        XCTAssertEqual(ready["features"] as? [String], ["scanAck", "scanSettle", "nativeSignIn"])
         XCTAssertEqual(ready["ecp"] as? Bool, false)
         XCTAssertEqual(ready["diagnostics"] as? Bool, false)
         XCTAssertNotNil(ready["nfc"] as? Bool)
@@ -230,7 +230,7 @@ final class BridgeBehaviorTests: XCTestCase {
 
     func testUnknownOpsAndSettleNoOpsGetNoReply() {
         arm()
-        for op in ["signIn", "openSettings", "lockTask", "revise", "dropped", "nope"] { send(op, ["id": "x"]) }
+        for op in ["openSettings", "lockTask", "revise", "dropped", "nope"] { send(op, ["id": "x"]) }
         XCTAssertTrue(emitter.events.isEmpty)
     }
 }

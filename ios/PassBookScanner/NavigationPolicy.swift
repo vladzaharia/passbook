@@ -31,9 +31,28 @@ enum NavigationPolicy {
         return url.user == nil && isBridgeOrigin(scheme: url.scheme, host: url.host, port: url.port)
     }
 
+    /// Polaris ID. Its web pages never load here and never reach Safari: sign-in is the native flow.
+    static let issuerHost = "id.plrs.im"
+
+    /// The issuer, with or without the root dot, in any case. Subdomains count.
+    static func isIssuer(_ url: URL?) -> Bool {
+        guard var host = url?.host?.lowercased() else { return false }
+        if host.hasSuffix(".") { host.removeLast() }
+        return host == issuerHost || host.hasSuffix("." + issuerHost)
+    }
+
+    /// An end-session navigation (it names `post_logout_redirect_uri`) lands on that address when it is a
+    /// PassBook page, else on `scan`. Any other issuer address has no target: it is refused.
+    static func logoutTarget(for issuerURL: URL, scan: URL, debugOrigin: WebOrigin? = DebugStartURL.origin) -> URL? {
+        guard let items = URLComponents(url: issuerURL, resolvingAgainstBaseURL: false)?.queryItems,
+              let raw = items.first(where: { $0.name == "post_logout_redirect_uri" })?.value else { return nil }
+        if let target = URL(string: raw), isInApp(target, debugOrigin: debugOrigin) { return target }
+        return scan
+    }
+
     static func decide(url: URL?, isMainFrame: Bool, isTargetFrameNil: Bool = false, isLinkTap: Bool = false,
                        debugOrigin: WebOrigin? = DebugStartURL.origin) -> Decision {
-        guard let url, let scheme = url.scheme?.lowercased() else { return .cancel }
+        guard let url, let scheme = url.scheme?.lowercased(), !isIssuer(url) else { return .cancel }
         if isMainFrame {
             if isInApp(url, debugOrigin: debugOrigin) { return .allow }
             if scheme == "http", let host = url.host?.lowercased(), isAppHost(host) { return .cancel }
@@ -66,6 +85,43 @@ enum NavigationPolicy {
         return parts.url
     }
 
+    /// What the web view does with one navigation, from every path that can start one: a main-frame load, a
+    /// frame load and a new window. `routed` is a handler's verdict, which runs first (`BridgeRouter`).
+    enum Plan: Equatable {
+        case allow
+        case cancel
+        /// Cancelled, with the load error shown when no scanner page is up.
+        case refuse
+        /// Cancelled, and this loads in the web view instead.
+        case load(URL)
+        case openExternally(URL)
+    }
+
+    static func plan(_ info: NavigationInfo, routed: Decision?, scan: URL, debugOrigin: WebOrigin? = DebugStartURL.origin) -> Plan {
+        if isIssuer(info.url), let url = info.url {
+            // A subframe is dropped; only a navigation of the page itself can be a logout.
+            if !info.isMainFrameTarget && !info.isTargetNil { return .cancel }
+            return logoutTarget(for: url, scan: scan, debugOrigin: debugOrigin).map(Plan.load) ?? .refuse
+        }
+        if routed == .cancel { return .cancel }
+        if routed == .allow { return .allow }
+        if info.isTargetNil {
+            switch decideNewWindow(url: info.url, isLinkTap: info.isLinkTap, debugOrigin: debugOrigin) {
+            case .allow: return info.url.map(Plan.load) ?? .cancel
+            case .cancel: return .cancel
+            case .openExternally: return info.url.map(Plan.openExternally) ?? .cancel
+            }
+        }
+        switch decide(url: info.url, isMainFrame: info.isMainFrameTarget, isTargetFrameNil: false,
+                      isLinkTap: info.isLinkTap, debugOrigin: debugOrigin) {
+        case .allow: return .allow
+        case .cancel:
+            if info.isMainFrameTarget, let secure = httpsUpgrade(of: info.url) { return .load(secure) }
+            return info.isMainFrameTarget ? .refuse : .cancel
+        case .openExternally: return info.url.map(Plan.openExternally) ?? .cancel
+        }
+    }
+
     private static func isInApp(_ url: URL, debugOrigin: WebOrigin?) -> Bool {
         if let debugOrigin, debugOrigin.matches(url) { return true }
         guard url.scheme?.lowercased() == "https", url.user == nil, url.password == nil,
@@ -79,6 +135,10 @@ enum NavigationPolicy {
 }
 
 /// A main-frame response that is not a success is shown as a load error, not as the server's error page.
+/// The native sign-in pages (`/auth/native/…`) are the exception: their refusal page is the message.
 enum ResponsePolicy {
-    static func isFailure(statusCode: Int) -> Bool { !(200...299).contains(statusCode) }
+    static func isFailure(statusCode: Int, path: String? = nil) -> Bool {
+        if path?.hasPrefix("/auth/native/") == true { return false }
+        return !(200...299).contains(statusCode)
+    }
 }
