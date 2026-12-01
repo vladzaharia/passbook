@@ -31,7 +31,7 @@ function hasScanCodeBarcode(manifest: TemplateManifest): boolean {
 
 /** The setting as a resolved template carries it, or undefined when the pass does not roll. */
 export function rollingOf(manifest: TemplateManifest): ScanRolling | undefined {
-  const rolling = (manifest.scan as { rolling?: unknown } | undefined)?.rolling;
+  const rolling: unknown = manifest.scan?.rolling;
   return isRecord(rolling) && allowedInterval(rolling.interval)
     ? { interval: rolling.interval }
     : undefined;

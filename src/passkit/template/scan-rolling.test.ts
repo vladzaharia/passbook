@@ -51,8 +51,10 @@ describe('scan.rolling', () => {
     expect(codes(rolling({ interval: 300 }, altText))).toEqual(['error:SCAN_ROLLING_BARCODE']);
   });
 
-  it('keeps the Apple floor: any allowed interval refreshes Apple no faster than 30 min', () => {
+  it('accepts every allowed interval, and Apple refreshes at max(interval, 1800) instead of refusing', () => {
     for (const interval of [60, 300, 600, 1800]) {
+      expect(codes(rolling({ interval }))).toEqual([]);
+      expect(periodFor('A', interval)).toBe(Math.max(interval, 1800));
       expect(periodFor('A', interval)).toBe(1800);
       expect(periodFor('G', interval)).toBe(interval);
     }
