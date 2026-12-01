@@ -8,7 +8,7 @@ pb.print_designs.download_preview_pdf(
     "0193a1b2-7c00-7000-8000-0000000000a1",
     {
         "design": "daypass-bold",
-        "size": "a4",
+        "size": "letter",
         "faces": "both",
         "face": "all",
         "options": {

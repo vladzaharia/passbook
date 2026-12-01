@@ -17,8 +17,8 @@ import { rowsOf, Timeline } from './timeline.tsx';
 import { useCaught } from './use-caught.ts';
 import type { Quickstart } from './use-quickstart.ts';
 
-/** The sample ticket prints on a page (the PaperPane draws 210 x 297). */
-const SAMPLE_SIZE = 'a4';
+/** The sample ticket prints on a page (the PaperPane draws a Letter page). */
+const SAMPLE_SIZE = 'letter';
 type Channel = 'apple' | 'google' | 'samsung' | 'paper';
 const CHANNELS: { value: Channel; label: string }[] = [
   { value: 'apple', label: 'Apple' },
