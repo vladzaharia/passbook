@@ -12,6 +12,7 @@ import {
 import { type AppBindings, requestContext } from './context.ts';
 import type { AppEnv } from './env.ts';
 import { handleError } from './error-handler.ts';
+import { ownPersonalExempt } from './sign-in-guard.ts';
 
 const ORIGIN = 'https://wallet.test';
 type Guard = MiddlewareHandler<AppBindings>;
@@ -80,5 +81,18 @@ describe('sign-in strength at the route guard', () => {
   it('answers an anonymous caller 401, whatever the level', async () => {
     for (const { guard } of Object.values(guards))
       expect((await call(guard, fakeAuth(ORIGIN), {})).status).toBe(401);
+  });
+});
+
+describe('ownPersonalExempt', () => {
+  const session = (roles: string[]) =>
+    ({ roles }) as unknown as Parameters<typeof ownPersonalExempt>[0];
+  it('admits a personal holder to their own personal org only', () => {
+    expect(ownPersonalExempt(session(['user', 'personal']), 'o1', 'o1')).toBe(true);
+    expect(ownPersonalExempt(session(['user', 'personal']), 'o2', 'o1')).toBe(false);
+    expect(ownPersonalExempt(session(['user', 'personal']), 'o1', null)).toBe(false);
+  });
+  it('needs the personal role', () => {
+    expect(ownPersonalExempt(session(['user', 'developer']), 'o1', 'o1')).toBe(false);
   });
 });
