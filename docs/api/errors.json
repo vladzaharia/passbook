@@ -164,6 +164,15 @@
       ]
     },
     {
+      "code": "AI_PASS_FORBIDDEN",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "assistant"
+      ]
+    },
+    {
       "code": "AI_PRINCIPAL_REVOKED",
       "statuses": [
         403
@@ -4823,6 +4832,7 @@
         404
       ],
       "modules": [
+        "assistant",
         "broadcasts",
         "bundles",
         "channels",
