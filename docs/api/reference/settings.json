@@ -28,7 +28,14 @@
       "released": {
         "google": false,
         "samsung": false
-      }
+      },
+      "warnings": [
+        {
+          "key": "tier",
+          "code": "BADGES_ON",
+          "message": "Apple passes sign with PassBook's shared ID."
+        }
+      ]
     }
   },
   "settings.putPlatformSettings": {
@@ -66,7 +73,14 @@
       "released": {
         "google": false,
         "samsung": false
-      }
+      },
+      "warnings": [
+        {
+          "key": "tier",
+          "code": "BADGES_ON",
+          "message": "Apple passes sign with PassBook's shared ID."
+        }
+      ]
     }
   },
   "settings.getSettings": {
@@ -156,6 +170,18 @@
     "response": {
       "address": "ada@example.com",
       "state": "confirmed"
+    }
+  },
+  "settings.getSettingsBadgePolicy": {
+    "response": {
+      "enabled": true,
+      "levels": {
+        "signIn": "low",
+        "approve": "low",
+        "access": "low"
+      },
+      "overrideFactor": "any",
+      "overrideBudgetPerHour": 15
     }
   }
 }
