@@ -100,6 +100,8 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   device_pass_blocks: 'a platform control on a developer, not org content',
   pass_simulated_devices: 'Test devices made by Simulate: no real device, no org content',
   pass_prints: 'print codes are hashed credentials',
+  print_claim_grants: 'hashed single-use claim codes, no org content',
+  key_reseal_marks: BOOKKEEPING,
   pass_token_seals: SEALED,
   pass_transfer_asset_candidates: BOOKKEEPING,
   pass_transfer_asset_recoveries: BOOKKEEPING,
