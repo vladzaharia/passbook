@@ -42,6 +42,7 @@ const noStore = async (
 export const platformEntitlementsRoutes = createRouter();
 // Only these paths: a sub-router's `*` would wrap every route under the mount, branding images included.
 platformEntitlementsRoutes.use('/orgs/:id/entitlements', noStore);
+platformEntitlementsRoutes.use('/orgs/:id/plan', noStore);
 platformEntitlementsRoutes.use('/entitlement-presets', noStore);
 
 // An edit that changes values moves every organization on the preset: a fresh sign-in, once it reaches any.
@@ -68,6 +69,23 @@ register(
     // A key is nobody's owner: a personal org's features are its owner's.
     await requireNotPersonalFor(c.env.DB, id, platformActorOf(c).userId ?? '');
     return c.json(await readOrgEntitlements(serviceContext(c), id));
+  },
+);
+
+register(
+  platformEntitlementsRoutes,
+  'entitlements',
+  {
+    method: 'get',
+    path: '/orgs/{id}/plan',
+    summary: "Read an organization's plan as its own admins see it, with the subscription's terms",
+    params: OrgPlanParamsSchema,
+    response: OrgPlanSchema,
+    auth: { platform: 'platform:orgs', key: true },
+  },
+  async (c) => {
+    const { id } = c.req.valid('param');
+    return c.json(await readOrgPlan(serviceContext(c), id, 'live'));
   },
 );
 

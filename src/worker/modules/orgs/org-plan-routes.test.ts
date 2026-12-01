@@ -183,6 +183,26 @@ describe('GET /orgs/{id}/plan', () => {
   });
 });
 
+describe('GET /platform/orgs/{id}/plan', () => {
+  const mirror = (orgId: string) => `/api/v1/platform/orgs/${orgId}/plan`;
+
+  it('serves the same read to a platform admin and a platform:orgs key', async () => {
+    const p = await setup();
+    const own = await plan(p);
+    const res = await call('GET', mirror(p.orgId), p.root);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('cache-control')).toBe('no-store');
+    expect(await res.json()).toEqual(own);
+    const key = fake.platformKey({ scopes: ['platform:orgs'] });
+    expect((await call('GET', mirror(p.orgId), key)).status).toBe(200);
+  });
+
+  it('refuses a tenant session', async () => {
+    const p = await setup();
+    expect([403, 404]).toContain((await call('GET', mirror(p.orgId), p.admin)).status);
+  });
+});
+
 describe('what the platform lets through', () => {
   it('lowers the daily caps to the platform maximums, and drops join when it is off', async () => {
     const p = await setup();

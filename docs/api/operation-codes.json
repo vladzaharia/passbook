@@ -2349,6 +2349,7 @@
     "ORG_PERSONAL",
     "UNAUTHENTICATED"
   ],
+  "entitlements get /orgs/{id}/plan": [],
   "entitlements get /{id}/entitlements": [
     "FORBIDDEN",
     "NOT_FOUND",

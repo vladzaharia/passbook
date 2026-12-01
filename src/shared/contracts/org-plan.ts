@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { API_KEY_RATE_TIERS } from './api-keys.ts';
+import { CatalogMeterSchema } from './catalog.ts';
 import { IdSchema } from './common.ts';
 import { EntitlementKeySchema } from './entitlements.ts';
 
@@ -55,5 +56,26 @@ export const OrgPlanSchema = z.object({
   footer: z.enum(['full', 'quiet', 'none']),
   /** The fastest tier a key may hold (`api.rateTier`); null when the plan sets none, which allows t600. */
   rateTier: z.enum(API_KEY_RATE_TIERS).nullable(),
+  /** The active subscription with the terms of the catalog version it was sold on; null when there is none. */
+  subscription: z
+    .object({
+      planId: z.string(),
+      interval: z.enum(['month', 'year']),
+      catalogVersion: z.number().int(),
+      startsOn: z
+        .string()
+        .regex(/^\d{4}-\d{2}-\d{2}$/)
+        .describe('The start day in the org zone.'),
+      priceMinor: z
+        .number()
+        .int()
+        .nullable()
+        .describe('Price for the interval in that version; null for an unpriced plan.'),
+      meters: z
+        .record(z.string(), CatalogMeterSchema)
+        .nullable()
+        .describe('Meter terms of the plan in that version; null for an unbilled plan.'),
+    })
+    .nullable(),
 });
 export type OrgPlanDto = z.infer<typeof OrgPlanSchema>;

@@ -71,7 +71,23 @@
         }
       ],
       "footer": "quiet",
-      "rateTier": "t60"
+      "rateTier": "t60",
+      "subscription": {
+        "planId": "0193a1b2-7c00-7000-8000-412814521205",
+        "interval": "month",
+        "catalogVersion": 3,
+        "startsOn": "2026-12-01",
+        "priceMinor": 30,
+        "meters": {
+          "tier": {
+            "kind": "hard",
+            "included": 36,
+            "blockSize": 24576,
+            "blockMinor": 11,
+            "upTo": 2
+          }
+        }
+      }
     }
   },
   "entitlements.getPlatformOrgsByIdEntitlements": {
@@ -181,6 +197,54 @@
         }
       },
       "moved": 37
+    }
+  },
+  "entitlements.getPlatformOrgsByIdPlan": {
+    "response": {
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "preset": "standard",
+      "label": "Scanner sessions",
+      "limits": [
+        {
+          "key": "templates",
+          "limit": 25,
+          "used": 128
+        }
+      ],
+      "meters": [
+        {
+          "key": "templates",
+          "meter": "passes_issued",
+          "limit": 25,
+          "used": 128,
+          "period": "2026-11",
+          "resetsAt": 1795570500000
+        }
+      ],
+      "features": [
+        {
+          "key": "apple",
+          "level": "level"
+        }
+      ],
+      "footer": "full",
+      "rateTier": "t60",
+      "subscription": {
+        "planId": "0193a1b2-7c00-7000-8000-e52fdc0c6a01",
+        "interval": "month",
+        "catalogVersion": 3,
+        "startsOn": "2026-12-01",
+        "priceMinor": 30,
+        "meters": {
+          "tier": {
+            "kind": "hard",
+            "included": 36,
+            "blockSize": 24576,
+            "blockMinor": 11,
+            "upTo": 2
+          }
+        }
+      }
     }
   }
 }
