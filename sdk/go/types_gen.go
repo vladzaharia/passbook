@@ -6002,6 +6002,202 @@ type NfcReaderSettings struct {
 
 type NfcReaderStatus = map[string]any
 
+type NfcTagProgramsAbortBody = NfcTagProgramsAbortParams
+
+type NfcTagProgramsAbortParams struct {
+	Scope     *NfcTagProgramsAbortParamsScope `json:"scope,omitempty"`
+	Responses []string                        `json:"responses"`
+	Why       string                          `json:"why"`
+}
+
+type NfcTagProgramsAbortParamsScope struct {
+	SetupID     *string  `json:"setupId,omitempty"`
+	OrgID       string   `json:"orgId"`
+	EventID     *string  `json:"eventId,omitempty"`
+	TemplateIds []string `json:"templateIds,omitempty"`
+	TimeZone    string   `json:"timeZone"`
+}
+
+type NfcTagProgramsAbortResponse struct {
+	State string `json:"state"`
+}
+
+type NfcTagProgramsAbortResult = NfcTagProgramsAbortResponse
+
+type NfcTagProgramsAuthBody = NfcTagProgramsAuthParams
+
+type NfcTagProgramsAuthParams struct {
+	Scope     *NfcTagProgramsAuthParamsScope `json:"scope,omitempty"`
+	Responses []string                       `json:"responses"`
+}
+
+type NfcTagProgramsAuthParamsScope struct {
+	SetupID     *string  `json:"setupId,omitempty"`
+	OrgID       string   `json:"orgId"`
+	EventID     *string  `json:"eventId,omitempty"`
+	TemplateIds []string `json:"templateIds,omitempty"`
+	TimeZone    string   `json:"timeZone"`
+}
+
+type NfcTagProgramsAuthResponse = any
+
+type NfcTagProgramsAuthResponse1 struct {
+	Next   string   `json:"next"`
+	Apdus  []string `json:"apdus"`
+	StopOn string   `json:"stopOn"`
+}
+
+type NfcTagProgramsAuthResponse2 struct {
+	Next  string   `json:"next"`
+	Apdus []string `json:"apdus"`
+}
+
+type NfcTagProgramsAuthResponse3 struct {
+	Next   string   `json:"next"`
+	Apdus  []string `json:"apdus"`
+	StopOn string   `json:"stopOn"`
+}
+
+type NfcTagProgramsAuthResult = NfcTagProgramsAuthResponse
+
+type NfcTagProgramsFinishBody = NfcTagProgramsFinishParams
+
+type NfcTagProgramsFinishParams struct {
+	Scope        *NfcTagProgramsFinishParamsScope   `json:"scope,omitempty"`
+	Responses    []string                           `json:"responses"`
+	Readback     NfcTagProgramsFinishParamsReadback `json:"readback"`
+	Bind         *NfcTagProgramsFinishParamsBind    `json:"bind,omitempty"`
+	EnrollmentID *string                            `json:"enrollmentId,omitempty"`
+}
+
+type NfcTagProgramsFinishParamsBind struct {
+	PassID string `json:"passId"`
+	Scope  string `json:"scope"`
+}
+
+type NfcTagProgramsFinishParamsReadback struct {
+	Uid          *string                                 `json:"uid,omitempty"`
+	UidRandom    *bool                                   `json:"uidRandom,omitempty"`
+	Tech         string                                  `json:"tech"`
+	Type         *string                                 `json:"type,omitempty"`
+	Chip         *string                                 `json:"chip,omitempty"`
+	NdefWritable *bool                                   `json:"ndefWritable,omitempty"`
+	Capacity     *int64                                  `json:"capacity,omitempty"`
+	Locked       *bool                                   `json:"locked,omitempty"`
+	Ndef         *NfcTagProgramsFinishParamsReadbackNdef `json:"ndef,omitempty"`
+	Source       string                                  `json:"source"`
+}
+
+type NfcTagProgramsFinishParamsReadbackNdef struct {
+	Type  string `json:"type"`
+	Value string `json:"value"`
+}
+
+type NfcTagProgramsFinishParamsScope struct {
+	SetupID     *string  `json:"setupId,omitempty"`
+	OrgID       string   `json:"orgId"`
+	EventID     *string  `json:"eventId,omitempty"`
+	TemplateIds []string `json:"templateIds,omitempty"`
+	TimeZone    string   `json:"timeZone"`
+}
+
+type NfcTagProgramsFinishResponse struct {
+	State   string         `json:"state"`
+	Tag     map[string]any `json:"tag"`
+	Binding map[string]any `json:"binding"`
+	Refusal *string        `json:"refusal"`
+}
+
+type NfcTagProgramsFinishResult = NfcTagProgramsFinishResponse
+
+type NfcTagProgramsProbeBody = NfcTagProgramsProbeParams
+
+type NfcTagProgramsProbeParams struct {
+	Scope     *NfcTagProgramsProbeParamsScope `json:"scope,omitempty"`
+	Responses []string                        `json:"responses"`
+}
+
+type NfcTagProgramsProbeParamsScope struct {
+	SetupID     *string  `json:"setupId,omitempty"`
+	OrgID       string   `json:"orgId"`
+	EventID     *string  `json:"eventId,omitempty"`
+	TemplateIds []string `json:"templateIds,omitempty"`
+	TimeZone    string   `json:"timeZone"`
+}
+
+type NfcTagProgramsProbeResponse = any
+
+type NfcTagProgramsProbeResponse1 struct {
+	Next   string   `json:"next"`
+	Apdus  []string `json:"apdus"`
+	StopOn string   `json:"stopOn"`
+}
+
+type NfcTagProgramsProbeResponse2 struct {
+	Next  string   `json:"next"`
+	Apdus []string `json:"apdus"`
+}
+
+type NfcTagProgramsProbeResponse3 struct {
+	Next   string   `json:"next"`
+	Apdus  []string `json:"apdus"`
+	StopOn string   `json:"stopOn"`
+}
+
+type NfcTagProgramsProbeResult = NfcTagProgramsProbeResponse
+
+type NfcTagProgramsReauthBody = NfcTagProgramsReauthParams
+
+type NfcTagProgramsReauthParams struct {
+	Scope     *NfcTagProgramsReauthParamsScope `json:"scope,omitempty"`
+	Responses []string                         `json:"responses"`
+}
+
+type NfcTagProgramsReauthParamsScope struct {
+	SetupID     *string  `json:"setupId,omitempty"`
+	OrgID       string   `json:"orgId"`
+	EventID     *string  `json:"eventId,omitempty"`
+	TemplateIds []string `json:"templateIds,omitempty"`
+	TimeZone    string   `json:"timeZone"`
+}
+
+type NfcTagProgramsReauthResponse struct {
+	Apdus []string `json:"apdus"`
+}
+
+type NfcTagProgramsReauthResult = NfcTagProgramsReauthResponse
+
+type NfcTagProgramsStartBody = NfcTagProgramsStartParams
+
+type NfcTagProgramsStartParams struct {
+	Scope     *NfcTagProgramsStartParamsScope `json:"scope,omitempty"`
+	Uid       string                          `json:"uid"`
+	Version   string                          `json:"version"`
+	Sig       string                          `json:"sig"`
+	Auth1     string                          `json:"auth1"`
+	Purpose   string                          `json:"purpose"`
+	Transport *string                         `json:"transport,omitempty"`
+	KeysetID  *string                         `json:"keysetId,omitempty"`
+	Idem      string                          `json:"idem"`
+}
+
+type NfcTagProgramsStartParamsScope struct {
+	SetupID     *string  `json:"setupId,omitempty"`
+	OrgID       string   `json:"orgId"`
+	EventID     *string  `json:"eventId,omitempty"`
+	TemplateIds []string `json:"templateIds,omitempty"`
+	TimeZone    string   `json:"timeZone"`
+}
+
+type NfcTagProgramsStartResponse struct {
+	ID        string   `json:"id"`
+	Resume    bool     `json:"resume"`
+	Apdus     []string `json:"apdus"`
+	ExpiresAt int64    `json:"expiresAt"`
+}
+
+type NfcTagProgramsStartResult = NfcTagProgramsStartResponse
+
 type NfcTagTypesArchiveBody = NfcTagTypesArchiveParams
 
 type NfcTagTypesArchiveParams struct {

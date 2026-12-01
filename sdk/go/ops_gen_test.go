@@ -1067,6 +1067,72 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"nfc.tagPrograms.start", "POST", "/api/v1/nfc/tag-programs", false,
+		`{"uid":"x","version":"x","sig":"x","auth1":"x","purpose":"blank","idem":"x"}`, `{"id":"x","resume":false,"apdus":["x"],"expiresAt":0}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b NfcTagProgramsStartBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.NFC.TagPrograms.Start(ctx, &b)
+		},
+	},
+	{
+		"nfc.tagPrograms.abort", "POST", "/api/v1/nfc/tag-programs/id1/abort", false,
+		`{"responses":["x"],"why":"lost"}`, `{"state":"interrupted"}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b NfcTagProgramsAbortBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.NFC.TagPrograms.Abort(ctx, "id1", &b)
+		},
+	},
+	{
+		"nfc.tagPrograms.auth", "POST", "/api/v1/nfc/tag-programs/id1/auth", false,
+		`{"responses":["x"]}`, `{"next":"probe","apdus":["x"],"stopOn":"9100"}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b NfcTagProgramsAuthBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.NFC.TagPrograms.Auth(ctx, "id1", &b)
+		},
+	},
+	{
+		"nfc.tagPrograms.probe", "POST", "/api/v1/nfc/tag-programs/id1/probe", false,
+		`{"responses":["x"]}`, `{"next":"probe","apdus":["x"],"stopOn":"9100"}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b NfcTagProgramsProbeBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.NFC.TagPrograms.Probe(ctx, "id1", &b)
+		},
+	},
+	{
+		"nfc.tagPrograms.reauth", "POST", "/api/v1/nfc/tag-programs/id1/reauth", false,
+		`{"responses":["x"]}`, `{"apdus":["x"]}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b NfcTagProgramsReauthBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.NFC.TagPrograms.Reauth(ctx, "id1", &b)
+		},
+	},
+	{
+		"nfc.tagPrograms.finish", "POST", "/api/v1/nfc/tag-programs/id1/result", false,
+		`{"responses":["x"],"readback":{"tech":"a","source":"native"}}`, `{"state":"started","tag":{"id":"x","hint":"x"},"binding":{"id":"x","tagId":"x","scope":"pass","passId":"x","passTitle":"x","userId":"x","holderName":"x","source":"scanner","boundAt":0,"boundByName":"x","scannerName":"x","endedAt":0,"endCause":"admin"},"refusal":"PASS_NOT_FOUND"}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b NfcTagProgramsFinishBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.NFC.TagPrograms.Finish(ctx, "id1", &b)
+		},
+	},
+	{
 		"nfc.tagTypes.list", "GET", "/api/v1/nfc/tag-types", false,
 		"", `{"items":[{"id":"x","system":"uid","name":"x","use":"member","version":0,"createdAt":0,"updatedAt":0,"archivedAt":0}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {

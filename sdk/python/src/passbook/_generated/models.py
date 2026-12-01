@@ -818,6 +818,45 @@ __all__ = [
     "NfcKeysetsRotateResult",
     "NfcReaderSettings",
     "NfcReaderStatus",
+    "NfcTagProgramsAbortBody",
+    "NfcTagProgramsAbortParams",
+    "NfcTagProgramsAbortParamsScope",
+    "NfcTagProgramsAbortResponse",
+    "NfcTagProgramsAbortResult",
+    "NfcTagProgramsAuthBody",
+    "NfcTagProgramsAuthParams",
+    "NfcTagProgramsAuthParamsScope",
+    "NfcTagProgramsAuthResponse",
+    "NfcTagProgramsAuthResponse1",
+    "NfcTagProgramsAuthResponse2",
+    "NfcTagProgramsAuthResponse3",
+    "NfcTagProgramsAuthResult",
+    "NfcTagProgramsFinishBody",
+    "NfcTagProgramsFinishParams",
+    "NfcTagProgramsFinishParamsBind",
+    "NfcTagProgramsFinishParamsReadback",
+    "NfcTagProgramsFinishParamsReadbackNdef",
+    "NfcTagProgramsFinishParamsScope",
+    "NfcTagProgramsFinishResponse",
+    "NfcTagProgramsFinishResult",
+    "NfcTagProgramsProbeBody",
+    "NfcTagProgramsProbeParams",
+    "NfcTagProgramsProbeParamsScope",
+    "NfcTagProgramsProbeResponse",
+    "NfcTagProgramsProbeResponse1",
+    "NfcTagProgramsProbeResponse2",
+    "NfcTagProgramsProbeResponse3",
+    "NfcTagProgramsProbeResult",
+    "NfcTagProgramsReauthBody",
+    "NfcTagProgramsReauthParams",
+    "NfcTagProgramsReauthParamsScope",
+    "NfcTagProgramsReauthResponse",
+    "NfcTagProgramsReauthResult",
+    "NfcTagProgramsStartBody",
+    "NfcTagProgramsStartParams",
+    "NfcTagProgramsStartParamsScope",
+    "NfcTagProgramsStartResponse",
+    "NfcTagProgramsStartResult",
     "NfcTagTypesArchiveBody",
     "NfcTagTypesArchiveParams",
     "NfcTagTypesArchiveResponse",
@@ -7601,6 +7640,149 @@ class NfcReaderSettings(_Model):
     use: bool
     model: _Literal["any", "acr1555u", "acr1552u"] | str
     connection: _Literal["auto", "usb", "bluetooth", "keyboard"] | str
+
+class NfcTagProgramsAbortParams(_Model):
+    scope: NfcTagProgramsAbortParamsScope | None = None
+    responses: _List[str]
+    why: _Literal["lost", "cancelled", "timeout"] | str
+
+class NfcTagProgramsAbortParamsScope(_Model):
+    setupId: str | None = None
+    orgId: str
+    eventId: str | None = None
+    templateIds: _List[str] | None = None
+    timeZone: str
+
+class NfcTagProgramsAbortResponse(_Model):
+    state: _Literal["interrupted"] | str
+
+class NfcTagProgramsAuthParams(_Model):
+    scope: NfcTagProgramsAuthParamsScope | None = None
+    responses: _List[str]
+
+class NfcTagProgramsAuthParamsScope(_Model):
+    setupId: str | None = None
+    orgId: str
+    eventId: str | None = None
+    templateIds: _List[str] | None = None
+    timeZone: str
+
+class NfcTagProgramsAuthResponse1(_Model):
+    next: _Literal["probe"] | str
+    apdus: _List[str]
+    stopOn: _Literal["9100"] | str
+
+class NfcTagProgramsAuthResponse2(_Model):
+    next: _Literal["reauth"] | str
+    apdus: _List[str]
+
+class NfcTagProgramsAuthResponse3(_Model):
+    next: _Literal["script"] | str
+    apdus: _List[str]
+    stopOn: _Literal["9100"] | str
+
+class NfcTagProgramsFinishParams(_Model):
+    scope: NfcTagProgramsFinishParamsScope | None = None
+    responses: _List[str]
+    readback: NfcTagProgramsFinishParamsReadback
+    bind: NfcTagProgramsFinishParamsBind | None = None
+    enrollmentId: str | None = None
+
+class NfcTagProgramsFinishParamsBind(_Model):
+    passId: str
+    scope: _Literal["pass", "user"] | str
+
+class NfcTagProgramsFinishParamsReadback(_Model):
+    uid: str | None = None
+    uidRandom: bool | None = None
+    tech: _Literal["a", "b", "isodep", "v", "f", "unknown"] | str
+    type: _Literal["type2", "type3", "type4", "type5", "classic", "unknown"] | str | None = None
+    chip: str | None = None
+    ndefWritable: bool | None = None
+    capacity: int | None = None
+    locked: bool | None = None
+    ndef: NfcTagProgramsFinishParamsReadbackNdef | None = None
+    source: _Literal["native", "webnfc", "reader", "keyboard"] | str
+
+class NfcTagProgramsFinishParamsReadbackNdef(_Model):
+    type: _Literal["U", "T"] | str
+    value: str
+
+class NfcTagProgramsFinishParamsScope(_Model):
+    setupId: str | None = None
+    orgId: str
+    eventId: str | None = None
+    templateIds: _List[str] | None = None
+    timeZone: str
+
+class NfcTagProgramsFinishResponse(_Model):
+    state: _Literal["started", "scripted", "programmed", "interrupted", "failed", "reset", "abandoned"] | str
+    tag: _Dict[str, _Any] | None
+    binding: _Dict[str, _Any] | None
+    refusal: _Literal["PASS_NOT_FOUND", "TAG_ASSIGN_FORBIDDEN", "TAG_NO_ACCOUNT", "TAG_HOLDER_CHANGED", "TAG_PASS_REMOVED", "TAG_PASS_VOIDED", "TAG_PASS_EXPIRED", "TAG_ASSURANCE_LOW", "TAG_TYPE_NOT_FOUND", "TAG_TYPE_ARCHIVED", "TAG_TYPE_SYSTEM", "TAG_TYPE_CHOOSE", "TAG_TYPE_MISMATCH", "TAG_USE_MISMATCH", "TAG_TYPE_SCOPE", "TAG_TYPE_LIMIT", "TAG_BIND_REFUSED", None] | str
+
+class NfcTagProgramsProbeParams(_Model):
+    scope: NfcTagProgramsProbeParamsScope | None = None
+    responses: _List[str]
+
+class NfcTagProgramsProbeParamsScope(_Model):
+    setupId: str | None = None
+    orgId: str
+    eventId: str | None = None
+    templateIds: _List[str] | None = None
+    timeZone: str
+
+class NfcTagProgramsProbeResponse1(_Model):
+    next: _Literal["probe"] | str
+    apdus: _List[str]
+    stopOn: _Literal["9100"] | str
+
+class NfcTagProgramsProbeResponse2(_Model):
+    next: _Literal["reauth"] | str
+    apdus: _List[str]
+
+class NfcTagProgramsProbeResponse3(_Model):
+    next: _Literal["script"] | str
+    apdus: _List[str]
+    stopOn: _Literal["9100"] | str
+
+class NfcTagProgramsReauthParams(_Model):
+    scope: NfcTagProgramsReauthParamsScope | None = None
+    responses: _List[str]
+
+class NfcTagProgramsReauthParamsScope(_Model):
+    setupId: str | None = None
+    orgId: str
+    eventId: str | None = None
+    templateIds: _List[str] | None = None
+    timeZone: str
+
+class NfcTagProgramsReauthResponse(_Model):
+    apdus: _List[str]
+
+class NfcTagProgramsStartParams(_Model):
+    scope: NfcTagProgramsStartParamsScope | None = None
+    uid: str
+    version: str
+    sig: str
+    auth1: str
+    purpose: _Literal["blank", "rekey"] | str
+    transport: str | None = None
+    keysetId: str | None = None
+    idem: str
+
+class NfcTagProgramsStartParamsScope(_Model):
+    setupId: str | None = None
+    orgId: str
+    eventId: str | None = None
+    templateIds: _List[str] | None = None
+    timeZone: str
+
+class NfcTagProgramsStartResponse(_Model):
+    id: str
+    resume: bool
+    apdus: _List[str]
+    expiresAt: int
 
 class NfcTagTypesArchiveParams(_Model):
     version: int
@@ -19464,6 +19646,34 @@ NfcKeysetsRotateBody = NfcKeysetsRotateParams
 NfcKeysetsRotateResult = NfcKeysetsRotateResponse
 
 NfcReaderStatus = _Dict[str, _Any] | None
+
+NfcTagProgramsAbortBody = NfcTagProgramsAbortParams
+
+NfcTagProgramsAbortResult = NfcTagProgramsAbortResponse
+
+NfcTagProgramsAuthBody = NfcTagProgramsAuthParams
+
+NfcTagProgramsAuthResponse = NfcTagProgramsAuthResponse1 | NfcTagProgramsAuthResponse2 | NfcTagProgramsAuthResponse3
+
+NfcTagProgramsAuthResult = NfcTagProgramsAuthResponse
+
+NfcTagProgramsFinishBody = NfcTagProgramsFinishParams
+
+NfcTagProgramsFinishResult = NfcTagProgramsFinishResponse
+
+NfcTagProgramsProbeBody = NfcTagProgramsProbeParams
+
+NfcTagProgramsProbeResponse = NfcTagProgramsProbeResponse1 | NfcTagProgramsProbeResponse2 | NfcTagProgramsProbeResponse3
+
+NfcTagProgramsProbeResult = NfcTagProgramsProbeResponse
+
+NfcTagProgramsReauthBody = NfcTagProgramsReauthParams
+
+NfcTagProgramsReauthResult = NfcTagProgramsReauthResponse
+
+NfcTagProgramsStartBody = NfcTagProgramsStartParams
+
+NfcTagProgramsStartResult = NfcTagProgramsStartResponse
 
 NfcTagTypesArchiveBody = NfcTagTypesArchiveParams
 

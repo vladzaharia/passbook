@@ -100968,6 +100968,951 @@
           "disabledAt",
           "versions"
         ]
+      },
+      "NfcTagProgramsStartParams": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "object",
+            "properties": {
+              "setupId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "orgId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "eventId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "templateIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "maxItems": 100
+              },
+              "timeZone": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "orgId",
+              "timeZone"
+            ]
+          },
+          "uid": {
+            "type": "string",
+            "pattern": "^(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{14}|[0-9a-fA-F]{16}|[0-9a-fA-F]{20})$"
+          },
+          "version": {
+            "type": "string",
+            "minLength": 56,
+            "maxLength": 56,
+            "pattern": "^(?:[0-9a-fA-F]{2})+$"
+          },
+          "sig": {
+            "type": "string",
+            "minLength": 112,
+            "maxLength": 112,
+            "pattern": "^(?:[0-9a-fA-F]{2})+$"
+          },
+          "auth1": {
+            "type": "string",
+            "minLength": 32,
+            "maxLength": 32,
+            "pattern": "^(?:[0-9a-fA-F]{2})+$"
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "blank",
+              "rekey"
+            ]
+          },
+          "transport": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "keysetId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "idem": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "uid",
+          "version",
+          "sig",
+          "auth1",
+          "purpose",
+          "idem"
+        ],
+        "additionalProperties": false
+      },
+      "NfcTagProgramsStartResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "resume": {
+            "type": "boolean"
+          },
+          "apdus": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 520,
+              "pattern": "^(?:[0-9a-fA-F]{2})+$"
+            },
+            "minItems": 1,
+            "maxItems": 1
+          },
+          "expiresAt": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "resume",
+          "apdus",
+          "expiresAt"
+        ]
+      },
+      "NfcTagProgramsAuthParams": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "object",
+            "properties": {
+              "setupId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "orgId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "eventId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "templateIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "maxItems": 100
+              },
+              "timeZone": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "orgId",
+              "timeZone"
+            ]
+          },
+          "responses": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 520,
+              "pattern": "^(?:[0-9a-fA-F]{2})+$"
+            }
+          }
+        },
+        "required": [
+          "responses"
+        ],
+        "additionalProperties": false
+      },
+      "NfcTagProgramsAuthResponse": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "next": {
+                "type": "string",
+                "enum": [
+                  "probe"
+                ]
+              },
+              "apdus": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 520,
+                  "pattern": "^(?:[0-9a-fA-F]{2})+$"
+                },
+                "minItems": 1,
+                "maxItems": 8
+              },
+              "stopOn": {
+                "type": "string",
+                "enum": [
+                  "9100"
+                ]
+              }
+            },
+            "required": [
+              "next",
+              "apdus",
+              "stopOn"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "next": {
+                "type": "string",
+                "enum": [
+                  "reauth"
+                ]
+              },
+              "apdus": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 520,
+                  "pattern": "^(?:[0-9a-fA-F]{2})+$"
+                }
+              }
+            },
+            "required": [
+              "next",
+              "apdus"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "next": {
+                "type": "string",
+                "enum": [
+                  "script"
+                ]
+              },
+              "apdus": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 520,
+                  "pattern": "^(?:[0-9a-fA-F]{2})+$"
+                },
+                "minItems": 1,
+                "maxItems": 32
+              },
+              "stopOn": {
+                "type": "string",
+                "enum": [
+                  "9100"
+                ]
+              }
+            },
+            "required": [
+              "next",
+              "apdus",
+              "stopOn"
+            ]
+          }
+        ]
+      },
+      "NfcTagProgramsProbeParams": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "object",
+            "properties": {
+              "setupId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "orgId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "eventId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "templateIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "maxItems": 100
+              },
+              "timeZone": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "orgId",
+              "timeZone"
+            ]
+          },
+          "responses": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 520,
+              "pattern": "^(?:[0-9a-fA-F]{2})+$"
+            },
+            "minItems": 1,
+            "maxItems": 8
+          }
+        },
+        "required": [
+          "responses"
+        ],
+        "additionalProperties": false
+      },
+      "NfcTagProgramsProbeResponse": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "next": {
+                "type": "string",
+                "enum": [
+                  "probe"
+                ]
+              },
+              "apdus": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 520,
+                  "pattern": "^(?:[0-9a-fA-F]{2})+$"
+                },
+                "minItems": 1,
+                "maxItems": 8
+              },
+              "stopOn": {
+                "type": "string",
+                "enum": [
+                  "9100"
+                ]
+              }
+            },
+            "required": [
+              "next",
+              "apdus",
+              "stopOn"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "next": {
+                "type": "string",
+                "enum": [
+                  "reauth"
+                ]
+              },
+              "apdus": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 520,
+                  "pattern": "^(?:[0-9a-fA-F]{2})+$"
+                }
+              }
+            },
+            "required": [
+              "next",
+              "apdus"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "next": {
+                "type": "string",
+                "enum": [
+                  "script"
+                ]
+              },
+              "apdus": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 520,
+                  "pattern": "^(?:[0-9a-fA-F]{2})+$"
+                },
+                "minItems": 1,
+                "maxItems": 32
+              },
+              "stopOn": {
+                "type": "string",
+                "enum": [
+                  "9100"
+                ]
+              }
+            },
+            "required": [
+              "next",
+              "apdus",
+              "stopOn"
+            ]
+          }
+        ]
+      },
+      "NfcTagProgramsReauthParams": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "object",
+            "properties": {
+              "setupId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "orgId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "eventId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "templateIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "maxItems": 100
+              },
+              "timeZone": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "orgId",
+              "timeZone"
+            ]
+          },
+          "responses": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 520,
+              "pattern": "^(?:[0-9a-fA-F]{2})+$"
+            }
+          }
+        },
+        "required": [
+          "responses"
+        ],
+        "additionalProperties": false
+      },
+      "NfcTagProgramsReauthResponse": {
+        "type": "object",
+        "properties": {
+          "apdus": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 520,
+              "pattern": "^(?:[0-9a-fA-F]{2})+$"
+            }
+          }
+        },
+        "required": [
+          "apdus"
+        ]
+      },
+      "NfcTagProgramsFinishParams": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "object",
+            "properties": {
+              "setupId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "orgId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "eventId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "templateIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "maxItems": 100
+              },
+              "timeZone": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "orgId",
+              "timeZone"
+            ]
+          },
+          "responses": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 520,
+              "pattern": "^(?:[0-9a-fA-F]{2})+$"
+            },
+            "minItems": 1,
+            "maxItems": 32
+          },
+          "readback": {
+            "type": "object",
+            "properties": {
+              "uid": {
+                "type": "string",
+                "pattern": "^(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{14}|[0-9a-fA-F]{16}|[0-9a-fA-F]{20})$"
+              },
+              "uidRandom": {
+                "type": "boolean"
+              },
+              "tech": {
+                "type": "string",
+                "enum": [
+                  "a",
+                  "b",
+                  "isodep",
+                  "v",
+                  "f",
+                  "unknown"
+                ]
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "type2",
+                  "type3",
+                  "type4",
+                  "type5",
+                  "classic",
+                  "unknown"
+                ]
+              },
+              "chip": {
+                "type": "string",
+                "maxLength": 40,
+                "pattern": "^[\\x20-\\x7E]*$"
+              },
+              "ndefWritable": {
+                "type": "boolean"
+              },
+              "capacity": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 65535
+              },
+              "locked": {
+                "type": "boolean"
+              },
+              "ndef": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "U",
+                      "T"
+                    ]
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "type",
+                  "value"
+                ],
+                "additionalProperties": false
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "native",
+                  "webnfc",
+                  "reader",
+                  "keyboard"
+                ]
+              }
+            },
+            "required": [
+              "tech",
+              "source"
+            ],
+            "additionalProperties": false
+          },
+          "bind": {
+            "type": "object",
+            "properties": {
+              "passId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "scope": {
+                "type": "string",
+                "enum": [
+                  "pass",
+                  "user"
+                ]
+              }
+            },
+            "required": [
+              "passId",
+              "scope"
+            ],
+            "additionalProperties": false
+          },
+          "enrollmentId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "responses",
+          "readback"
+        ],
+        "additionalProperties": false
+      },
+      "NfcTagProgramsFinishResponse": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "started",
+              "scripted",
+              "programmed",
+              "interrupted",
+              "failed",
+              "reset",
+              "abandoned"
+            ]
+          },
+          "tag": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "hint": {
+                "type": "string",
+                "pattern": "^[0-9A-F]{4}$"
+              }
+            },
+            "required": [
+              "id",
+              "hint"
+            ]
+          },
+          "binding": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "tagId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "scope": {
+                "type": "string",
+                "enum": [
+                  "pass",
+                  "user"
+                ]
+              },
+              "passId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "passTitle": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "userId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "holderName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "scanner",
+                  "remote",
+                  "admin"
+                ]
+              },
+              "lent": {
+                "type": "boolean",
+                "default": false
+              },
+              "boundAt": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "boundByName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "scannerName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "expiresAt": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "endedAt": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "endCause": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "admin",
+                  "staff",
+                  "undo",
+                  "lost",
+                  "replaced",
+                  "moved",
+                  "holder_changed",
+                  "pass_deleted",
+                  "no_passes",
+                  "offboard",
+                  "visitor_out",
+                  "pass_ended",
+                  "tag_retired",
+                  "channel_off",
+                  "expired",
+                  "type_changed",
+                  null
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "tagId",
+              "scope",
+              "passId",
+              "passTitle",
+              "userId",
+              "holderName",
+              "source",
+              "boundAt",
+              "boundByName",
+              "scannerName",
+              "endedAt",
+              "endCause"
+            ]
+          },
+          "refusal": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "PASS_NOT_FOUND",
+              "TAG_ASSIGN_FORBIDDEN",
+              "TAG_NO_ACCOUNT",
+              "TAG_HOLDER_CHANGED",
+              "TAG_PASS_REMOVED",
+              "TAG_PASS_VOIDED",
+              "TAG_PASS_EXPIRED",
+              "TAG_ASSURANCE_LOW",
+              "TAG_TYPE_NOT_FOUND",
+              "TAG_TYPE_ARCHIVED",
+              "TAG_TYPE_SYSTEM",
+              "TAG_TYPE_CHOOSE",
+              "TAG_TYPE_MISMATCH",
+              "TAG_USE_MISMATCH",
+              "TAG_TYPE_SCOPE",
+              "TAG_TYPE_LIMIT",
+              "TAG_BIND_REFUSED",
+              null
+            ]
+          }
+        },
+        "required": [
+          "state",
+          "tag",
+          "binding",
+          "refusal"
+        ]
+      },
+      "NfcTagProgramsAbortParams": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "object",
+            "properties": {
+              "setupId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "orgId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "eventId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "templateIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "maxItems": 100
+              },
+              "timeZone": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "orgId",
+              "timeZone"
+            ]
+          },
+          "responses": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 520,
+              "pattern": "^(?:[0-9a-fA-F]{2})+$"
+            },
+            "maxItems": 32
+          },
+          "why": {
+            "type": "string",
+            "enum": [
+              "lost",
+              "cancelled",
+              "timeout"
+            ]
+          }
+        },
+        "required": [
+          "responses",
+          "why"
+        ],
+        "additionalProperties": false
+      },
+      "NfcTagProgramsAbortResponse": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "interrupted"
+            ]
+          }
+        },
+        "required": [
+          "state"
+        ]
       }
     },
     "parameters": {
@@ -210160,100 +211105,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "scope": {
-                    "type": "object",
-                    "properties": {
-                      "setupId": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 64
-                      },
-                      "orgId": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 64
-                      },
-                      "eventId": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 64
-                      },
-                      "templateIds": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 64
-                        },
-                        "maxItems": 100
-                      },
-                      "timeZone": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 64
-                      }
-                    },
-                    "required": [
-                      "orgId",
-                      "timeZone"
-                    ]
-                  },
-                  "uid": {
-                    "type": "string",
-                    "pattern": "^(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{14}|[0-9a-fA-F]{16}|[0-9a-fA-F]{20})$"
-                  },
-                  "version": {
-                    "type": "string",
-                    "minLength": 56,
-                    "maxLength": 56,
-                    "pattern": "^(?:[0-9a-fA-F]{2})+$"
-                  },
-                  "sig": {
-                    "type": "string",
-                    "minLength": 112,
-                    "maxLength": 112,
-                    "pattern": "^(?:[0-9a-fA-F]{2})+$"
-                  },
-                  "auth1": {
-                    "type": "string",
-                    "minLength": 32,
-                    "maxLength": 32,
-                    "pattern": "^(?:[0-9a-fA-F]{2})+$"
-                  },
-                  "purpose": {
-                    "type": "string",
-                    "enum": [
-                      "blank",
-                      "rekey"
-                    ]
-                  },
-                  "transport": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 32
-                  },
-                  "keysetId": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 64
-                  },
-                  "idem": {
-                    "type": "string",
-                    "minLength": 8,
-                    "maxLength": 100
-                  }
-                },
-                "required": [
-                  "uid",
-                  "version",
-                  "sig",
-                  "auth1",
-                  "purpose",
-                  "idem"
-                ],
-                "additionalProperties": false
+                "$ref": "#/components/schemas/NfcTagProgramsStartParams"
               }
             }
           }
@@ -210264,37 +211116,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 64
-                    },
-                    "resume": {
-                      "type": "boolean"
-                    },
-                    "apdus": {
-                      "type": "array",
-                      "items": {
-                        "type": "string",
-                        "maxLength": 520,
-                        "pattern": "^(?:[0-9a-fA-F]{2})+$"
-                      },
-                      "minItems": 1,
-                      "maxItems": 1
-                    },
-                    "expiresAt": {
-                      "type": "integer",
-                      "minimum": 0
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "resume",
-                    "apdus",
-                    "expiresAt"
-                  ]
+                  "$ref": "#/components/schemas/NfcTagProgramsStartResponse"
                 }
               }
             }
@@ -210311,6 +211133,10 @@
           }
         },
         "operationId": "nfc-programs.postNfcTagPrograms",
+        "x-sdk": {
+          "resource": "nfc.tagPrograms",
+          "method": "start"
+        },
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -210357,59 +211183,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "scope": {
-                    "type": "object",
-                    "properties": {
-                      "setupId": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 64
-                      },
-                      "orgId": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 64
-                      },
-                      "eventId": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 64
-                      },
-                      "templateIds": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 64
-                        },
-                        "maxItems": 100
-                      },
-                      "timeZone": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 64
-                      }
-                    },
-                    "required": [
-                      "orgId",
-                      "timeZone"
-                    ]
-                  },
-                  "responses": {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "maxLength": 520,
-                      "pattern": "^(?:[0-9a-fA-F]{2})+$"
-                    }
-                  }
-                },
-                "required": [
-                  "responses"
-                ],
-                "additionalProperties": false
+                "$ref": "#/components/schemas/NfcTagProgramsAuthParams"
               }
             }
           }
@@ -210420,95 +211194,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "oneOf": [
-                    {
-                      "type": "object",
-                      "properties": {
-                        "next": {
-                          "type": "string",
-                          "enum": [
-                            "probe"
-                          ]
-                        },
-                        "apdus": {
-                          "type": "array",
-                          "items": {
-                            "type": "string",
-                            "maxLength": 520,
-                            "pattern": "^(?:[0-9a-fA-F]{2})+$"
-                          },
-                          "minItems": 1,
-                          "maxItems": 8
-                        },
-                        "stopOn": {
-                          "type": "string",
-                          "enum": [
-                            "9100"
-                          ]
-                        }
-                      },
-                      "required": [
-                        "next",
-                        "apdus",
-                        "stopOn"
-                      ]
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "next": {
-                          "type": "string",
-                          "enum": [
-                            "reauth"
-                          ]
-                        },
-                        "apdus": {
-                          "type": "array",
-                          "items": {
-                            "type": "string",
-                            "maxLength": 520,
-                            "pattern": "^(?:[0-9a-fA-F]{2})+$"
-                          }
-                        }
-                      },
-                      "required": [
-                        "next",
-                        "apdus"
-                      ]
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "next": {
-                          "type": "string",
-                          "enum": [
-                            "script"
-                          ]
-                        },
-                        "apdus": {
-                          "type": "array",
-                          "items": {
-                            "type": "string",
-                            "maxLength": 520,
-                            "pattern": "^(?:[0-9a-fA-F]{2})+$"
-                          },
-                          "minItems": 1,
-                          "maxItems": 32
-                        },
-                        "stopOn": {
-                          "type": "string",
-                          "enum": [
-                            "9100"
-                          ]
-                        }
-                      },
-                      "required": [
-                        "next",
-                        "apdus",
-                        "stopOn"
-                      ]
-                    }
-                  ]
+                  "$ref": "#/components/schemas/NfcTagProgramsAuthResponse"
                 }
               }
             }
@@ -210525,6 +211211,10 @@
           }
         },
         "operationId": "nfc-programs.postNfcTagProgramsByIdAuth",
+        "x-sdk": {
+          "resource": "nfc.tagPrograms",
+          "method": "auth"
+        },
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -210572,61 +211262,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "scope": {
-                    "type": "object",
-                    "properties": {
-                      "setupId": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 64
-                      },
-                      "orgId": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 64
-                      },
-                      "eventId": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 64
-                      },
-                      "templateIds": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 64
-                        },
-                        "maxItems": 100
-                      },
-                      "timeZone": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 64
-                      }
-                    },
-                    "required": [
-                      "orgId",
-                      "timeZone"
-                    ]
-                  },
-                  "responses": {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "maxLength": 520,
-                      "pattern": "^(?:[0-9a-fA-F]{2})+$"
-                    },
-                    "minItems": 1,
-                    "maxItems": 8
-                  }
-                },
-                "required": [
-                  "responses"
-                ],
-                "additionalProperties": false
+                "$ref": "#/components/schemas/NfcTagProgramsProbeParams"
               }
             }
           }
@@ -210637,95 +211273,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "oneOf": [
-                    {
-                      "type": "object",
-                      "properties": {
-                        "next": {
-                          "type": "string",
-                          "enum": [
-                            "probe"
-                          ]
-                        },
-                        "apdus": {
-                          "type": "array",
-                          "items": {
-                            "type": "string",
-                            "maxLength": 520,
-                            "pattern": "^(?:[0-9a-fA-F]{2})+$"
-                          },
-                          "minItems": 1,
-                          "maxItems": 8
-                        },
-                        "stopOn": {
-                          "type": "string",
-                          "enum": [
-                            "9100"
-                          ]
-                        }
-                      },
-                      "required": [
-                        "next",
-                        "apdus",
-                        "stopOn"
-                      ]
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "next": {
-                          "type": "string",
-                          "enum": [
-                            "reauth"
-                          ]
-                        },
-                        "apdus": {
-                          "type": "array",
-                          "items": {
-                            "type": "string",
-                            "maxLength": 520,
-                            "pattern": "^(?:[0-9a-fA-F]{2})+$"
-                          }
-                        }
-                      },
-                      "required": [
-                        "next",
-                        "apdus"
-                      ]
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "next": {
-                          "type": "string",
-                          "enum": [
-                            "script"
-                          ]
-                        },
-                        "apdus": {
-                          "type": "array",
-                          "items": {
-                            "type": "string",
-                            "maxLength": 520,
-                            "pattern": "^(?:[0-9a-fA-F]{2})+$"
-                          },
-                          "minItems": 1,
-                          "maxItems": 32
-                        },
-                        "stopOn": {
-                          "type": "string",
-                          "enum": [
-                            "9100"
-                          ]
-                        }
-                      },
-                      "required": [
-                        "next",
-                        "apdus",
-                        "stopOn"
-                      ]
-                    }
-                  ]
+                  "$ref": "#/components/schemas/NfcTagProgramsProbeResponse"
                 }
               }
             }
@@ -210742,6 +211290,10 @@
           }
         },
         "operationId": "nfc-programs.postNfcTagProgramsByIdProbe",
+        "x-sdk": {
+          "resource": "nfc.tagPrograms",
+          "method": "probe"
+        },
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -210789,59 +211341,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "scope": {
-                    "type": "object",
-                    "properties": {
-                      "setupId": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 64
-                      },
-                      "orgId": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 64
-                      },
-                      "eventId": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 64
-                      },
-                      "templateIds": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 64
-                        },
-                        "maxItems": 100
-                      },
-                      "timeZone": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 64
-                      }
-                    },
-                    "required": [
-                      "orgId",
-                      "timeZone"
-                    ]
-                  },
-                  "responses": {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "maxLength": 520,
-                      "pattern": "^(?:[0-9a-fA-F]{2})+$"
-                    }
-                  }
-                },
-                "required": [
-                  "responses"
-                ],
-                "additionalProperties": false
+                "$ref": "#/components/schemas/NfcTagProgramsReauthParams"
               }
             }
           }
@@ -210852,20 +211352,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "apdus": {
-                      "type": "array",
-                      "items": {
-                        "type": "string",
-                        "maxLength": 520,
-                        "pattern": "^(?:[0-9a-fA-F]{2})+$"
-                      }
-                    }
-                  },
-                  "required": [
-                    "apdus"
-                  ]
+                  "$ref": "#/components/schemas/NfcTagProgramsReauthResponse"
                 }
               }
             }
@@ -210882,6 +211369,10 @@
           }
         },
         "operationId": "nfc-programs.postNfcTagProgramsByIdReauth",
+        "x-sdk": {
+          "resource": "nfc.tagPrograms",
+          "method": "reauth"
+        },
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -210929,174 +211420,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "scope": {
-                    "type": "object",
-                    "properties": {
-                      "setupId": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 64
-                      },
-                      "orgId": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 64
-                      },
-                      "eventId": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 64
-                      },
-                      "templateIds": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 64
-                        },
-                        "maxItems": 100
-                      },
-                      "timeZone": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 64
-                      }
-                    },
-                    "required": [
-                      "orgId",
-                      "timeZone"
-                    ]
-                  },
-                  "responses": {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "maxLength": 520,
-                      "pattern": "^(?:[0-9a-fA-F]{2})+$"
-                    },
-                    "minItems": 1,
-                    "maxItems": 32
-                  },
-                  "readback": {
-                    "type": "object",
-                    "properties": {
-                      "uid": {
-                        "type": "string",
-                        "pattern": "^(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{14}|[0-9a-fA-F]{16}|[0-9a-fA-F]{20})$"
-                      },
-                      "uidRandom": {
-                        "type": "boolean"
-                      },
-                      "tech": {
-                        "type": "string",
-                        "enum": [
-                          "a",
-                          "b",
-                          "isodep",
-                          "v",
-                          "f",
-                          "unknown"
-                        ]
-                      },
-                      "type": {
-                        "type": "string",
-                        "enum": [
-                          "type2",
-                          "type3",
-                          "type4",
-                          "type5",
-                          "classic",
-                          "unknown"
-                        ]
-                      },
-                      "chip": {
-                        "type": "string",
-                        "maxLength": 40,
-                        "pattern": "^[\\x20-\\x7E]*$"
-                      },
-                      "ndefWritable": {
-                        "type": "boolean"
-                      },
-                      "capacity": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 65535
-                      },
-                      "locked": {
-                        "type": "boolean"
-                      },
-                      "ndef": {
-                        "type": "object",
-                        "properties": {
-                          "type": {
-                            "type": "string",
-                            "enum": [
-                              "U",
-                              "T"
-                            ]
-                          },
-                          "value": {
-                            "type": "string",
-                            "minLength": 1
-                          }
-                        },
-                        "required": [
-                          "type",
-                          "value"
-                        ],
-                        "additionalProperties": false
-                      },
-                      "source": {
-                        "type": "string",
-                        "enum": [
-                          "native",
-                          "webnfc",
-                          "reader",
-                          "keyboard"
-                        ]
-                      }
-                    },
-                    "required": [
-                      "tech",
-                      "source"
-                    ],
-                    "additionalProperties": false
-                  },
-                  "bind": {
-                    "type": "object",
-                    "properties": {
-                      "passId": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 64
-                      },
-                      "scope": {
-                        "type": "string",
-                        "enum": [
-                          "pass",
-                          "user"
-                        ]
-                      }
-                    },
-                    "required": [
-                      "passId",
-                      "scope"
-                    ],
-                    "additionalProperties": false
-                  },
-                  "enrollmentId": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 64
-                  }
-                },
-                "required": [
-                  "responses",
-                  "readback"
-                ],
-                "additionalProperties": false
+                "$ref": "#/components/schemas/NfcTagProgramsFinishParams"
               }
             }
           }
@@ -211107,206 +211431,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "state": {
-                      "type": "string",
-                      "enum": [
-                        "started",
-                        "scripted",
-                        "programmed",
-                        "interrupted",
-                        "failed",
-                        "reset",
-                        "abandoned"
-                      ]
-                    },
-                    "tag": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
-                      "properties": {
-                        "id": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 64
-                        },
-                        "hint": {
-                          "type": "string",
-                          "pattern": "^[0-9A-F]{4}$"
-                        }
-                      },
-                      "required": [
-                        "id",
-                        "hint"
-                      ]
-                    },
-                    "binding": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
-                      "properties": {
-                        "id": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 64
-                        },
-                        "tagId": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 64
-                        },
-                        "scope": {
-                          "type": "string",
-                          "enum": [
-                            "pass",
-                            "user"
-                          ]
-                        },
-                        "passId": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 64
-                        },
-                        "passTitle": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "userId": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
-                          "minLength": 1,
-                          "maxLength": 64
-                        },
-                        "holderName": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "source": {
-                          "type": "string",
-                          "enum": [
-                            "scanner",
-                            "remote",
-                            "admin"
-                          ]
-                        },
-                        "lent": {
-                          "type": "boolean",
-                          "default": false
-                        },
-                        "boundAt": {
-                          "type": "integer",
-                          "minimum": 0
-                        },
-                        "boundByName": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "scannerName": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "expiresAt": {
-                          "type": [
-                            "integer",
-                            "null"
-                          ],
-                          "minimum": 0
-                        },
-                        "endedAt": {
-                          "type": [
-                            "integer",
-                            "null"
-                          ],
-                          "minimum": 0
-                        },
-                        "endCause": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
-                          "enum": [
-                            "admin",
-                            "staff",
-                            "undo",
-                            "lost",
-                            "replaced",
-                            "moved",
-                            "holder_changed",
-                            "pass_deleted",
-                            "no_passes",
-                            "offboard",
-                            "visitor_out",
-                            "pass_ended",
-                            "tag_retired",
-                            "channel_off",
-                            "expired",
-                            "type_changed",
-                            null
-                          ]
-                        }
-                      },
-                      "required": [
-                        "id",
-                        "tagId",
-                        "scope",
-                        "passId",
-                        "passTitle",
-                        "userId",
-                        "holderName",
-                        "source",
-                        "boundAt",
-                        "boundByName",
-                        "scannerName",
-                        "endedAt",
-                        "endCause"
-                      ]
-                    },
-                    "refusal": {
-                      "type": [
-                        "string",
-                        "null"
-                      ],
-                      "enum": [
-                        "PASS_NOT_FOUND",
-                        "TAG_ASSIGN_FORBIDDEN",
-                        "TAG_NO_ACCOUNT",
-                        "TAG_HOLDER_CHANGED",
-                        "TAG_PASS_REMOVED",
-                        "TAG_PASS_VOIDED",
-                        "TAG_PASS_EXPIRED",
-                        "TAG_ASSURANCE_LOW",
-                        "TAG_TYPE_NOT_FOUND",
-                        "TAG_TYPE_ARCHIVED",
-                        "TAG_TYPE_SYSTEM",
-                        "TAG_TYPE_CHOOSE",
-                        "TAG_TYPE_MISMATCH",
-                        "TAG_USE_MISMATCH",
-                        "TAG_TYPE_SCOPE",
-                        "TAG_TYPE_LIMIT",
-                        "TAG_BIND_REFUSED",
-                        null
-                      ]
-                    }
-                  },
-                  "required": [
-                    "state",
-                    "tag",
-                    "binding",
-                    "refusal"
-                  ]
+                  "$ref": "#/components/schemas/NfcTagProgramsFinishResponse"
                 }
               }
             }
@@ -211323,6 +211448,10 @@
           }
         },
         "operationId": "nfc-programs.postNfcTagProgramsByIdResult",
+        "x-sdk": {
+          "resource": "nfc.tagPrograms",
+          "method": "finish"
+        },
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -211370,69 +211499,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "scope": {
-                    "type": "object",
-                    "properties": {
-                      "setupId": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 64
-                      },
-                      "orgId": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 64
-                      },
-                      "eventId": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 64
-                      },
-                      "templateIds": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 64
-                        },
-                        "maxItems": 100
-                      },
-                      "timeZone": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 64
-                      }
-                    },
-                    "required": [
-                      "orgId",
-                      "timeZone"
-                    ]
-                  },
-                  "responses": {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "maxLength": 520,
-                      "pattern": "^(?:[0-9a-fA-F]{2})+$"
-                    },
-                    "maxItems": 32
-                  },
-                  "why": {
-                    "type": "string",
-                    "enum": [
-                      "lost",
-                      "cancelled",
-                      "timeout"
-                    ]
-                  }
-                },
-                "required": [
-                  "responses",
-                  "why"
-                ],
-                "additionalProperties": false
+                "$ref": "#/components/schemas/NfcTagProgramsAbortParams"
               }
             }
           }
@@ -211443,18 +211510,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "state": {
-                      "type": "string",
-                      "enum": [
-                        "interrupted"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "state"
-                  ]
+                  "$ref": "#/components/schemas/NfcTagProgramsAbortResponse"
                 }
               }
             }
@@ -211471,6 +211527,10 @@
           }
         },
         "operationId": "nfc-programs.postNfcTagProgramsByIdAbort",
+        "x-sdk": {
+          "resource": "nfc.tagPrograms",
+          "method": "abort"
+        },
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
