@@ -39,6 +39,12 @@ export async function reserveOrgCodeMiss(
     await refundOrgCodeMiss(ctx, actor, { hourAt, dayAt });
     return { refused: true, hourAt, dayAt };
   }
+  if (hour === ORG_CODE_MISSES_PER_HOUR || day === ORG_CODE_MISSES_PER_DAY)
+    ctx.log.warn('kiosk.code.org_cap_reached', {
+      orgId: actor.orgId,
+      mode: actor.mode,
+      code: day === ORG_CODE_MISSES_PER_DAY ? 'KIOSK_CODE_ORG_CAP_DAY' : 'KIOSK_CODE_ORG_CAP_HOUR',
+    });
   return { refused: false, hourAt, dayAt };
 }
 

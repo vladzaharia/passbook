@@ -68,7 +68,7 @@ async function spendHourly(ctx: ServiceContext, actor: ScanActor): Promise<void>
 }
 
 /** An error on one candidate means it is not admissible: it never changes the answer's shape. */
-async function admissibleOrNot(
+export async function admissibleOrNot(
   ctx: ServiceContext,
   actor: ScanActor,
   passId: string,
