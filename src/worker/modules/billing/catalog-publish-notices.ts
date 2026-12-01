@@ -2,10 +2,10 @@ import type { EntitlementKey } from '../../../shared/contracts/entitlements.ts';
 import type { EntitlementValues } from '../../../shared/entitlement-impact.ts';
 import { jobGrant } from '../../platform/authority.ts';
 import { CATALOG_NOTICE_PURPOSE } from '../../platform/authority-restricted/billing-catalog.ts';
-import { first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { readOrgTimeZone } from '../scan/repo-org-clock.ts';
 import { followingPeriod, localDate, localMidnight, periodAt } from '../usage/periods.ts';
+import { activeSubscription } from './repo-catalog-publish-reads.ts';
 
 export interface Reduction {
   key: string;
@@ -63,11 +63,7 @@ export async function noticeEnd(
   const zone = await readOrgTimeZone(db, orgId);
   const { y, m, d } = localDate(now, zone);
   const until = Math.max(now, localMidnight(y, m, d + noticeDays, zone));
-  const sub = await first<{ interval: string; starts_at: number; term_ends_at: number | null }>(
-    db,
-    "SELECT interval, starts_at, term_ends_at FROM billing_subscriptions WHERE org_id = ? AND status = 'active'",
-    [orgId],
-  );
+  const sub = await activeSubscription(db, orgId);
   if (!sub) return until;
   if (sub.interval === 'year') {
     const at = (ms: number, years: number) => {

@@ -3,7 +3,7 @@ import type {
   PublishCatalog,
 } from '../../../shared/contracts/catalog-publish.ts';
 import type { Actor } from '../../platform/actor.ts';
-import { classifyD1Error, first } from '../../platform/db.ts';
+import { classifyD1Error } from '../../platform/db.ts';
 import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { AuditEntry } from '../audit/types.ts';
@@ -18,6 +18,7 @@ import {
   writeResume,
   writeRun,
 } from './repo-catalog-publish.ts';
+import { presetIds } from './repo-catalog-publish-reads.ts';
 import { validateVersion } from './service-catalog-draft.ts';
 
 const running = () =>
@@ -43,17 +44,6 @@ export function statusOf(r: RunRow): CatalogPublishStatus {
     startedAt: r.started_at,
     finishedAt: r.finished_at,
   };
-}
-
-/** Plans of the version that have a preset to move: the job's work list is this count. */
-async function presetCount(db: D1Database, version: number): Promise<number> {
-  const row = await first<{ n: number }>(
-    db,
-    `SELECT count(*) AS n FROM catalog_plans p
-     JOIN entitlement_preset_meta m ON m.preset = p.id WHERE p.version = ?`,
-    [version],
-  );
-  return row?.n ?? 0;
 }
 
 const send = (ctx: ServiceContext, runId: string) =>
@@ -104,7 +94,7 @@ export async function publishVersion(
     kind: 'publish',
     movePrices: input.movePrices,
     noticeDays: input.noticeDays,
-    presetsTotal: await presetCount(db, version),
+    presetsTotal: (await presetIds(db, version)).length,
     by: await byUserOf(db, admin),
     now: ctx.clock.now(),
   };

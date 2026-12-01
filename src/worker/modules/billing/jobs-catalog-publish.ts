@@ -2,7 +2,6 @@ import { presetOrder } from '../../../shared/contracts/entitlements/presets.ts';
 import type { EntitlementKey } from '../../../shared/contracts/entitlements.ts';
 import type { EntitlementValues } from '../../../shared/entitlement-impact.ts';
 import type { JobOf } from '../../jobs/types.ts';
-import { all } from '../../platform/db.ts';
 import { AppError, ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { parseStored, parseValuesJson } from '../orgs/preset-values.ts';
@@ -11,16 +10,12 @@ import { presetRows } from '../orgs/repo-entitlements.ts';
 import { pendingCount, pendingOrgs, type SystemCaller } from '../orgs/repo-presets.ts';
 import { noticeEnd, reductions, writeNotices } from './catalog-publish-notices.ts';
 import { type RunRow, runById, writeProgress } from './repo-catalog-publish.ts';
+import { planValueRows, presetIds } from './repo-catalog-publish-reads.ts';
 import { valueRanks } from './repo-projection.ts';
 
 /** The version's plans that have a preset, in ladder order: one preset per call walks this list. */
 async function workList(db: D1Database, version: number): Promise<string[]> {
-  const rows = await all<{ id: string }>(
-    db,
-    `SELECT p.id FROM catalog_plans p JOIN entitlement_preset_meta m ON m.preset = p.id WHERE p.version = ?`,
-    [version],
-  );
-  return rows.map((r) => r.id).sort(presetOrder);
+  return (await presetIds(db, version)).sort(presetOrder);
 }
 
 async function desiredValues(
@@ -28,11 +23,7 @@ async function desiredValues(
   version: number,
   preset: string,
 ): Promise<EntitlementValues> {
-  const rows = await all<{ key: string; value: string }>(
-    ctx.env.DB,
-    'SELECT key, value FROM catalog_plan_values WHERE version = ? AND plan = ?',
-    [version, preset],
-  );
+  const rows = await planValueRows(ctx.env.DB, version, preset);
   const out: EntitlementValues = {};
   for (const r of rows) {
     const value = parseStored(ctx, r.key, r.value);
