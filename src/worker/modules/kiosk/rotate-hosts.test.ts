@@ -9,6 +9,8 @@ import { ORIGIN, type ScanKit, setupScanKit } from '../scan/test-kit.ts';
 import { guestCodeDigest } from './guest-code.ts';
 
 let kit: ScanKit;
+let fake: ReturnType<typeof fakeAuth>;
+const admin = () => fake.session({ userId: 'admin-1', roles: ['user'] });
 let tpl: string;
 let send: (
   headers: Record<string, string>,
@@ -23,7 +25,7 @@ beforeAll(async () => {
     access: ACCESS,
     roles: { guestCode: 'memberNo' },
   });
-  const fake = fakeAuth(ORIGIN);
+  fake = fakeAuth(ORIGIN);
   fake.bindSessions(kit.env.DB, kit.clock);
   const app = createApp({
     stores: { ...fake.stores, scanners: createScannerStore(kit.env, kit.clock) },
@@ -56,7 +58,7 @@ describe('POST /passes/{id}/guest-code', () => {
   it('replaces the code: the old digest goes, the new one is stored, the field changes', async () => {
     const pass = await kit.scanPass(tpl, { plan: 'guest' });
     const old = String(pass.personalization.memberNo);
-    const res = await send(kit.admin('admin-1'), 'POST', `/passes/${pass.id}/guest-code`);
+    const res = await send(admin(), 'POST', `/passes/${pass.id}/guest-code`);
     expect(res.status).toBe(200);
     const body = (await res.json()) as { code: string };
     expect(body.code).not.toBe(old);
@@ -83,7 +85,7 @@ describe('POST /passes/{id}/guest-code', () => {
 
   it('refuses a pass with no guest code', async () => {
     const pass = await kit.scanPass(tpl, { plan: 'gold', memberNo: 'M-9' });
-    const res = await send(kit.admin('admin-1'), 'POST', `/passes/${pass.id}/guest-code`);
+    const res = await send(admin(), 'POST', `/passes/${pass.id}/guest-code`);
     expect(res.status).toBe(409);
     expect(((await res.json()) as { code: string }).code).toBe('GUEST_CODE_NOT_ENABLED');
   });
@@ -91,11 +93,12 @@ describe('POST /passes/{id}/guest-code', () => {
   it('is gated: refused in Live without the plan, waived in Test', async () => {
     const live = await kit.scanPass(tpl, { plan: 'guest' });
     const test = await kit.scanPass(tpl, { plan: 'guest' }, { mode: 'test' });
-    await setPreset('stub');
+    await setPreset('starter');
     try {
-      const refused = await send(kit.admin('admin-1'), 'POST', `/passes/${live.id}/guest-code`);
-      expect(refused.status).toBe(402);
-      const testHeaders = { ...kit.admin('admin-1'), 'x-passbook-mode': 'test' };
+      const refused = await send(admin(), 'POST', `/passes/${live.id}/guest-code`);
+      expect(refused.status).toBe(403);
+      expect(((await refused.json()) as { code: string }).code).toBe('FEATURE_NOT_INCLUDED');
+      const testHeaders = { ...admin(), 'x-passbook-mode': 'test' };
       const ok = await send(testHeaders, 'POST', `/passes/${test.id}/guest-code`);
       expect(ok.status).toBe(200);
     } finally {
@@ -106,15 +109,15 @@ describe('POST /passes/{id}/guest-code', () => {
 
 describe('scan hosts', () => {
   it('creates, lists and edits a host; the address is normalised and never audited', async () => {
-    const res = await create(kit.admin('admin-1'), 'Ada Lovelace', 'Ada@Example.COM ');
+    const res = await create(admin(), 'Ada Lovelace', 'Ada@Example.COM ');
     expect(res.status).toBe(201);
     const host = (await res.json()) as { id: string; email: string };
     expect(host.email).toBe('ada@example.com');
-    const list = await send(kit.admin('admin-1'), 'GET', `/scan-hosts?orgId=${kit.org.id}`);
+    const list = await send(admin(), 'GET', `/scan-hosts?orgId=${kit.org.id}`);
     expect(((await list.json()) as { items: { id: string }[] }).items.map((h) => h.id)).toContain(
       host.id,
     );
-    const patched = await send(kit.admin('admin-1'), 'PATCH', `/scan-hosts/${host.id}`, {
+    const patched = await send(admin(), 'PATCH', `/scan-hosts/${host.id}`, {
       active: false,
     });
     expect(patched.status).toBe(200);
@@ -129,19 +132,19 @@ describe('scan hosts', () => {
 
   it('keeps test and live hosts apart', async () => {
     const res = await create(
-      { ...kit.admin('admin-1'), 'x-passbook-mode': 'test' },
+      { ...admin(), 'x-passbook-mode': 'test' },
       'Test Host',
       'th@example.com',
     );
     const host = (await res.json()) as { id: string };
-    const liveEdit = await send(kit.admin('admin-1'), 'PATCH', `/scan-hosts/${host.id}`, {
+    const liveEdit = await send(admin(), 'PATCH', `/scan-hosts/${host.id}`, {
       active: false,
     });
     expect(liveEdit.status).toBe(404);
   });
 
   it('shows another org no host', async () => {
-    const res = await create(kit.admin('admin-1'), 'Grace Hopper', 'grace@example.com');
+    const res = await create(admin(), 'Grace Hopper', 'grace@example.com');
     const host = (await res.json()) as { id: string };
     const other = await first<{ id: string }>(
       kit.env.DB,
@@ -149,17 +152,18 @@ describe('scan hosts', () => {
       [kit.org.id],
     );
     if (other) {
-      const hidden = await send(kit.admin('admin-1'), 'GET', `/scan-hosts?orgId=${other.id}`);
+      const hidden = await send(admin(), 'GET', `/scan-hosts?orgId=${other.id}`);
       expect([403, 404]).toContain(hidden.status);
     }
     expect(host.id).toBeTruthy();
   });
 
   it('is gated on the plan in Live', async () => {
-    await setPreset('stub');
+    await setPreset('starter');
     try {
-      const res = await create(kit.admin('admin-1'), 'Nope', 'nope@example.com');
-      expect(res.status).toBe(402);
+      const res = await create(admin(), 'Nope', 'nope@example.com');
+      expect(res.status).toBe(403);
+      expect(((await res.json()) as { code: string }).code).toBe('FEATURE_NOT_INCLUDED');
     } finally {
       await setPreset('legacy');
     }
@@ -168,8 +172,7 @@ describe('scan hosts', () => {
 
 describe('GET /scan/kiosk/hosts', () => {
   it('returns id and name only, never an email, and caps at five', async () => {
-    for (let i = 0; i < 7; i++)
-      await create(kit.admin('admin-1'), `Pat Person ${i}`, `pat${i}@example.com`);
+    for (let i = 0; i < 7; i++) await create(admin(), `Pat Person ${i}`, `pat${i}@example.com`);
     const device = await kit.scanner({ deviceRole: 'kiosk' });
     const res = await kit.get(device.headers, '/kiosk/hosts?q=pat');
     expect(res.status).toBe(200);
@@ -188,7 +191,7 @@ describe('GET /scan/kiosk/hosts', () => {
   it('requires two letters', async () => {
     const device = await kit.scanner({ deviceRole: 'kiosk' });
     const res = await kit.get(device.headers, '/kiosk/hosts?q=p');
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(422);
   });
 });
 
