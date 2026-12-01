@@ -2,7 +2,7 @@
 
 Android app for NFC-enabled Apple Wallet passes and P400 hardware barcodes. Hosts an HTTPS web verifier and forwards scans through an origin-restricted bridge. NFC reads return encrypted VAS data; decrypt and decide acceptance on your backend.
 
-The app opens `https://passbook.mobile/scan`. Pair it in Admin → Scanning, tap Start, and scan barcodes through the same check-in and undo rules as the web scanner. Apple VAS cryptograms remain unverified; use the barcode. The bundled diagnostics never marks a pass accepted.
+The app opens `https://passbook.mobile/scan`. Pair it in Admin → Scanning and scan barcodes through the same check-in and undo rules as the web scanner. Apple VAS cryptograms remain unverified; use the barcode. The bundled diagnostics never marks a pass accepted.
 
 ## Install
 
@@ -20,13 +20,13 @@ Verify `dist/SHA256SUMS` and `dist/signature.txt` before distributing. Debug and
 1. Enable NFC in Android Settings.
 2. In Reader Settings, enter your Apple Pass Type ID. The default is `pass.im.plrs.wallet`; change it to match your pass. Up to eight IDs are supported.
 3. Leave the verifier URL empty to test diagnostics. Open and authenticate the NFC pass in Wallet, then hold the phone against the **back** of the P400.
-4. Set the verifier URL to your PassBook HTTPS origin followed by `/scan`. Pair this browser using the code from Admin → Scanning. Tap Start before scanning.
-5. For hardware barcodes, configure BCScan for keyboard output with Enter as its suffix, tap **Scan barcode here**, and use a scan button. If your firmware provides broadcast output, enter its documented action and text extra in Reader Settings instead.
+4. Set the verifier URL to your PassBook HTTPS origin followed by `/scan`. Pair this browser using the code from Admin → Scanning.
+5. For hardware barcodes, configure BCScan for keyboard output with Enter as its suffix, focus the page's scan input, and use a scan button. If your firmware provides broadcast output, enter its documented action and text extra in Reader Settings instead.
 
 The exact BCScan broadcast action is firmware-specific and is intentionally not guessed. Test barcodes from an iPhone display as well as printed ones. Codes retain leading zeroes. Camera fallback can run inside the web verifier after granting camera permission.
 
 Bluetooth scanners work in HID/keyboard mode: pair in Android Settings, choose a US keyboard
-layout and Enter suffix, then focus **Scan barcode here**. USB HID readers use the same field.
+layout and Enter suffix, then focus the page's scan input. USB HID readers use the same input; key events reach the page directly.
 Scanned codes and IDs follow the setup's automatic/review setting. Name and email searches
 in **Look up** require an explicit **Check in**. Serial/SPP or proprietary BLE output needs a
 model-specific integration. The app's keyboard path does not open a raw Bluetooth connection.

@@ -342,6 +342,19 @@ class PlatformOrgsEntitlementsResource:
         return self._core.request("PUT", f"/api/v1/platform/orgs/{_p(id)}/entitlements", body=body, result=m.PlatformOrgsEntitlementsUpdateResult, **opts)
 
 
+class PlatformOrgsPlanResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def retrieve(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformOrgsPlanRetrieveResult:
+        """Read an organization's plan as its own admins see it, with the subscription's terms `GET /api/v1/platform/orgs/{id}/plan`"""
+        return self._core.request("GET", f"/api/v1/platform/orgs/{_p(id)}/plan", result=m.PlatformOrgsPlanRetrieveResult, **opts)
+
+
 class PlatformOrgsUsageResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -436,6 +449,7 @@ class PlatformOrgsResource:
         self._core = core
         self.billing = PlatformOrgsBillingResource(core)
         self.entitlements = PlatformOrgsEntitlementsResource(core)
+        self.plan = PlatformOrgsPlanResource(core)
         self.usage = PlatformOrgsUsageResource(core)
         self.legal_holds = PlatformOrgsLegalHoldsResource(core)
         self.retention_receipts = PlatformOrgsRetentionReceiptsResource(core)

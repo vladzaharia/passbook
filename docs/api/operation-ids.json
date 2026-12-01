@@ -148,6 +148,7 @@
   "entitlements.getOrgsByIdPlan",
   "entitlements.getPlatformEntitlementPresets",
   "entitlements.getPlatformOrgsByIdEntitlements",
+  "entitlements.getPlatformOrgsByIdPlan",
   "entitlements.putPlatformEntitlementPresets",
   "entitlements.putPlatformOrgsByIdEntitlements",
   "events.getEvents",

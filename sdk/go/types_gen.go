@@ -3474,6 +3474,7 @@ type CreatedScanningDevice struct {
 	DeviceRole       string                         `json:"deviceRole"`
 	Surface          *string                        `json:"surface"`
 	EffectiveSurface *string                        `json:"effectiveSurface"`
+	AllowedSurfaces  []string                       `json:"allowedSurfaces,omitempty"`
 	Ownership        *string                        `json:"ownership,omitempty"`
 	PersonalStaffID  *string                        `json:"personalStaffId,omitempty"`
 	SignInCeiling    *string                        `json:"signInCeiling,omitempty"`
@@ -6633,14 +6634,15 @@ type OrgsEntitlementsRetrieveResponseItemsItem struct {
 type OrgsEntitlementsRetrieveResult = OrgsEntitlementsRetrieveResponse
 
 type OrgsPlanRetrieveResponse struct {
-	OrgID    string                                 `json:"orgId"`
-	Preset   *string                                `json:"preset"`
-	Label    *string                                `json:"label"`
-	Limits   []OrgsPlanRetrieveResponseLimitsItem   `json:"limits"`
-	Meters   []OrgsPlanRetrieveResponseMetersItem   `json:"meters"`
-	Features []OrgsPlanRetrieveResponseFeaturesItem `json:"features"`
-	Footer   string                                 `json:"footer"`
-	RateTier *string                                `json:"rateTier"`
+	OrgID        string                                 `json:"orgId"`
+	Preset       *string                                `json:"preset"`
+	Label        *string                                `json:"label"`
+	Limits       []OrgsPlanRetrieveResponseLimitsItem   `json:"limits"`
+	Meters       []OrgsPlanRetrieveResponseMetersItem   `json:"meters"`
+	Features     []OrgsPlanRetrieveResponseFeaturesItem `json:"features"`
+	Footer       string                                 `json:"footer"`
+	RateTier     *string                                `json:"rateTier"`
+	Subscription map[string]any                         `json:"subscription"`
 }
 
 type OrgsPlanRetrieveResponseFeaturesItem struct {
@@ -11852,6 +11854,40 @@ type PlatformOrgsPersonalLabelsListResponseItemsItem struct {
 	Label string `json:"label"`
 }
 
+type PlatformOrgsPlanRetrieveResponse struct {
+	OrgID        string                                         `json:"orgId"`
+	Preset       *string                                        `json:"preset"`
+	Label        *string                                        `json:"label"`
+	Limits       []PlatformOrgsPlanRetrieveResponseLimitsItem   `json:"limits"`
+	Meters       []PlatformOrgsPlanRetrieveResponseMetersItem   `json:"meters"`
+	Features     []PlatformOrgsPlanRetrieveResponseFeaturesItem `json:"features"`
+	Footer       string                                         `json:"footer"`
+	RateTier     *string                                        `json:"rateTier"`
+	Subscription map[string]any                                 `json:"subscription"`
+}
+
+type PlatformOrgsPlanRetrieveResponseFeaturesItem struct {
+	Key   string  `json:"key"`
+	Level *string `json:"level"`
+}
+
+type PlatformOrgsPlanRetrieveResponseLimitsItem struct {
+	Key   string `json:"key"`
+	Limit *int64 `json:"limit"`
+	Used  *int64 `json:"used"`
+}
+
+type PlatformOrgsPlanRetrieveResponseMetersItem struct {
+	Key      string `json:"key"`
+	Meter    string `json:"meter"`
+	Limit    *int64 `json:"limit"`
+	Used     int64  `json:"used"`
+	Period   string `json:"period"`
+	ResetsAt int64  `json:"resetsAt"`
+}
+
+type PlatformOrgsPlanRetrieveResult = PlatformOrgsPlanRetrieveResponse
+
 type PlatformOrgsRetentionReceiptsDownloadResponse struct {
 	Receipt PlatformOrgsRetentionReceiptsDownloadResponseReceipt `json:"receipt"`
 }
@@ -16211,6 +16247,7 @@ type ScanningDevice struct {
 	DeviceRole       string                  `json:"deviceRole"`
 	Surface          *string                 `json:"surface"`
 	EffectiveSurface *string                 `json:"effectiveSurface"`
+	AllowedSurfaces  []string                `json:"allowedSurfaces,omitempty"`
 	Ownership        *string                 `json:"ownership,omitempty"`
 	PersonalStaffID  *string                 `json:"personalStaffId,omitempty"`
 	SignInCeiling    *string                 `json:"signInCeiling,omitempty"`

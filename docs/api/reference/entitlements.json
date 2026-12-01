@@ -71,7 +71,22 @@
         }
       ],
       "footer": "quiet",
-      "rateTier": "t60"
+      "rateTier": "t60",
+      "subscription": {
+        "planId": "standard",
+        "interval": "month",
+        "catalogVersion": 1,
+        "startsOn": "2026-09-01",
+        "priceMinor": 14900,
+        "meters": {
+          "passes_issued": {
+            "kind": "blocks",
+            "included": 2000,
+            "blockSize": 1000,
+            "blockMinor": 1500
+          }
+        }
+      }
     }
   },
   "entitlements.getPlatformOrgsByIdEntitlements": {
@@ -181,6 +196,68 @@
         }
       },
       "moved": 37
+    }
+  },
+  "entitlements.getPlatformOrgsByIdPlan": {
+    "description": "An organization's plan as its own admins see it, with the subscription's terms: plan, interval, start day, and the price and meters of the catalog version it was sold on.",
+    "response": {
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "preset": "standard",
+      "label": null,
+      "limits": [
+        {
+          "key": "passes.live",
+          "limit": 5000,
+          "used": 3214
+        },
+        {
+          "key": "members",
+          "limit": 25,
+          "used": 2
+        },
+        {
+          "key": "email.perDay",
+          "limit": 500,
+          "used": null
+        }
+      ],
+      "meters": [
+        {
+          "key": "templates",
+          "meter": "passes_issued",
+          "limit": 25,
+          "used": 128,
+          "period": "2026-11",
+          "resetsAt": 1795570500000
+        }
+      ],
+      "features": [
+        {
+          "key": "apple",
+          "level": null
+        },
+        {
+          "key": "nfc",
+          "level": "basic"
+        }
+      ],
+      "footer": "quiet",
+      "rateTier": "t60",
+      "subscription": {
+        "planId": "standard",
+        "interval": "month",
+        "catalogVersion": 1,
+        "startsOn": "2026-09-01",
+        "priceMinor": 14900,
+        "meters": {
+          "passes_issued": {
+            "kind": "blocks",
+            "included": 2000,
+            "blockSize": 1000,
+            "blockMinor": 1500
+          }
+        }
+      }
     }
   }
 }
