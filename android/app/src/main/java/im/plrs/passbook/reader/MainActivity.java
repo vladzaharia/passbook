@@ -32,7 +32,8 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
         EdgeToEdge.enable(this);
         super.onCreate(state);
         ctx = new ReaderContext(this, new Handler(Looper.getMainLooper()), this);
-        ctx.config = startConfig(ReaderConfig.load(this), getIntent());
+        ManagedConfig managed = ManagedConfig.read(this);
+        ctx.config = startConfig(managed.apply(ReaderConfig.load(this)), getIntent());
         ctx.keepAwake = on -> {
             if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -47,7 +48,9 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
         views = new ShellViews(this, web.view, this::reload, this::openSettings);
         setContentView(views.root);
         handlers.insets.attach(views.root);
-        web.load(ctx.config);
+        boolean fresh = state == null;
+        web.load(ctx.config, handlers.links.coldStart(getIntent(), managed, fresh));
+        handlers.links.coldReturn(getIntent(), fresh);
         if (ACTION_OPEN_SETTINGS.equals(getIntent().getAction())) views.root.post(this::openSettings);
     }
 

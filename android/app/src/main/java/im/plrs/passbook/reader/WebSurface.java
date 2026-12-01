@@ -177,7 +177,10 @@ public final class WebSurface implements BridgeEmitter {
             NavigationPolicy.decide(url, config == null ? "" : config.origin()) != NavigationPolicy.Decision.IN_APP);
     }
 
-    public void load(ReaderConfig next) {
+    public void load(ReaderConfig next) { load(next, null); }
+
+    /** Loads {@code first} (an App Link on the configured origin) instead of the start URL when given. */
+    public void load(ReaderConfig next, String first) {
         invalidate();
         config = next;
         allowAutoplay(next.url());
@@ -204,7 +207,7 @@ public final class WebSurface implements BridgeEmitter {
                     listener.notice("Verifier sent an invalid reader message.");
                 }
             });
-            view.loadUrl(next.url());
+            view.loadUrl(first != null ? first : next.url());
         } else listener.loadFailed("Update Android System WebView to connect the reader.");
     }
 

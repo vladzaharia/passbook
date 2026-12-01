@@ -48,7 +48,7 @@ Native object: `window.PassBookNative`. Send JSON strings with `postMessage`; re
 | --- | --- |
 | `platform`, `appVersion` | `"android"` and the native application version (at most 32 characters). |
 | `camera.available`, `camera.permission` | A camera is currently enumerated (or a built-in camera is known when enumeration throws). Permission is `granted`, `denied`, `restricted`, `unavailable`, or `unknown` from the current OS state and observed permission results. Android cannot always distinguish a first request from permanent denial, so the app uses `unknown` rather than guessing. Reporting never requests permission. |
-| `keyboard.supported`, `keyboard.connected`, `keyboard.connectionObservable` | `true`, `null`, `false`: keyboard-wedge input uses the OS text-input path, but Android cannot reliably identify a connected barcode wedge. Focus must be in the intended native or web input field. |
+| `keyboard.supported`, `keyboard.connected`, `keyboard.connectionObservable` | `true`, `null`, `false`: keyboard-wedge input uses the OS text-input path, but Android cannot reliably identify a connected barcode wedge. |
 | `nfc.available`, `nfc.reading`, `nfc.formats` | `available` means NFC reader hardware is present and enabled; `reading` means native reader mode is active. Supported hardware reports `["wallet-vas"]`, including while NFC is disabled; no hardware reports `[]`. With bridge v2 it also reads third-party tags (`tag-uid`, `tag-sun`; see below). |
 | `vas.deviceSupported`, `vas.available`, `vas.reader`, `vas.reason` | Native NFC hardware support is distinct from verification. `available` is always `false`: no dedicated backend verifier is integrated. `reader` is `"android-native"` when supported, otherwise `"none"`; `reason` explains the limitation. |
 | `externalReader.mode`, `externalReader.connected` | `"keyboard"` and `null`; this does not claim a connected scanner or generic USB/Bluetooth serial support. |
@@ -61,7 +61,7 @@ Native object: `window.PassBookNative`. Send JSON strings with `postMessage`; re
 | Kind | Android | iOS |
 | --- | --- | --- |
 | `camera` | One per `CameraManager` camera, `facing` from `LENS_FACING` (`front`, `back`, `external`). `state`: `ready` when permission is granted, `needs-permission` otherwise, `unavailable` when restricted. | One per `AVCaptureDevice.DiscoverySession` video device, `facing` from `position`; `external` for external cameras. Same states from authorization. |
-| `barcode` | Built-in reader, `builtIn:true`. A non-external, non-virtual keyboard-source `InputDevice` whose name or descriptor matches a scanner word (scanner, barcode, scan, honeywell, zebra, symbol, datalogic, urovo, newland, sunmi, chainway), or an installed vendor scanner service (Zebra DataWedge, Sunmi, Honeywell, Urovo, Newland) with `state:'ready'`. Listed once. `trigger:'unknown'`. | Not reported. |
+| `barcode` | Built-in reader, `builtIn:true`: an installed vendor scanner service (Zebra DataWedge, Sunmi, Honeywell, Urovo, Newland) with `state:'ready'`. Listed once. `trigger:'unknown'`. A keyboard-source `InputDevice` is never reported as `barcode`, even when its name matches a scanner word; it reports `keyboard`. | Not reported. |
 | `nfc` | Present when the device has an adapter: `ready`, `active` while reading, or `off` with reason "NFC is off in Settings". | Present when `NFCReaderSession.readingAvailable`: `ready`, or `active` while reading. |
 | `keyboard` | External, non-virtual keyboard-source `InputDevice` (a wedge scanner looks like one), `connected:true`. Below API 34 a device with a vendor id counts as external. | `GCKeyboard.coalesced` when a hardware keyboard or wedge scanner is connected, `connected:true`. |
 | `usb` | `UsbManager` devices except hubs, `name` is the product name, `connected:true`. | Not reported. |
@@ -71,7 +71,7 @@ Native object: `window.PassBookNative`. Send JSON strings with `postMessage`; re
 
 Android re-sends `capabilities` on input-device changes, USB attach and detach, NFC adapter changes and resume (input-device, USB, Bluetooth bond and camera-availability changes are debounced 200 ms). iOS re-sends it on keyboard connect and disconnect, and on the other changes above.
 
-Vendor scan broadcasts: when a vendor scanner service is installed the app also listens for its scan intent and delivers reads as `{event:'scan', source:'barcode', value}`. A broadcast can come from any app, so a value only ever becomes a normal `barcode` scan: 1 to 2048 characters, no control characters, one read at a time and duplicates within two seconds dropped by `ScanGate`, exactly as for typed input. Receivers are registered `RECEIVER_EXPORTED`, which Android 13+ requires for broadcasts from other apps. The manual action and extra in Settings still work, and keyboard output keeps working through the input field.
+Vendor scan broadcasts: when a vendor scanner service is installed the app also listens for its scan intent and delivers reads as `{event:'scan', source:'barcode', value}`. A broadcast can come from any app, so a value only ever becomes a normal `barcode` scan: 1 to 2048 characters, no control characters, one read at a time and duplicates within two seconds dropped by `ScanGate`, exactly as for typed input. Receivers are registered `RECEIVER_EXPORTED`, which Android 13+ requires for broadcasts from other apps. The manual action and extra in Settings still work.
 
 | Vendor | Action and extra | Status |
 | --- | --- | --- |
@@ -203,11 +203,42 @@ Features are `nativeSignIn`, `shell`, `insets`, `crashReports` and `lockTask`. E
 
 | Feature | Message |
 |---------|---------|
-| `nativeSignIn` | Web to app `{op:'signIn', id, next, stepUp?:true, prompt?:'login'}`; app to web `{event:'signInEnded', id, outcome:'cancelled'|'failed'|'unavailable', code?:'NO_BROWSER'|'STATE_MISMATCH'|'LINK_UNVERIFIED'}`. Success navigates instead of sending an event. `next` is an in-app path. |
+| `nativeSignIn` | Web to app `{op:'signIn', id, next, stepUp?:true, prompt?:'login'}`; app to web `{event:'signInEnded', id, outcome:'cancelled'|'failed'|'unavailable', code?:'NO_BROWSER'|'STATE_MISMATCH'|'LINK_UNVERIFIED'}`. Success navigates instead of sending an event. `next` is an in-app path outside `/auth`. The app lists `nativeSignIn` in `ready` and `capabilities`; a page that did not list it gets no sign-in. |
 | `shell` | Web to app `{op:'openSettings', id, target:'app'|'shell'|'camera'|'bluetooth'|'nfc'}` (`shell` is the native reader settings) and `{op:'openWindow', id, kind:'admin'|'customer', path}`; app to web `{event:'shellResult', id, ok, code?}`. |
-| `insets` | App to web `{event:'insets', top, right, bottom, left, ime}` in CSS px, after `ready` and on change. Android only; without it the shell resizes the WebView for the keyboard. |
+| `insets` | App to web `{event:'insets', top, right, bottom, left, ime}` in CSS px, after `ready` and on change. Android only. The shell pads itself for the system bars and the keyboard only when the page does not list `insets`; when it does, the page owns the padding. |
 | `crashReports` | App to web `{event:'crashReports', reports:[{id, kind:'crash'|'hang'|'webContent'|'anr'|'oom'|'native', at, appVersion, os, detail}]}` after `ready`, at most 20, `detail` at most 200 characters, codes only. Web to app `{op:'crashReportsAck', ids}` once `POST /scan/device/diagnostics` succeeded; the app drops acknowledged reports. |
 | `lockTask` | Web to app `{op:'lockTask', id, on}`; app to web `{event:'lockTask', id, on, ok, code?:'NOT_PERMITTED'|'UNSUPPORTED'}`. |
+
+### Shell behaviour
+
+- User agent: the WebView user agent ends with `PassBookStaff/<version> (android)`.
+- No native chrome: the shell has no header, status line or buttons. Everything on screen is the web page, apart from the load-error view.
+- The screen stays on only while the page has started scanning, and not otherwise.
+- Navigation: the configured origin and PassBook hosts load in the app. Any other https link opens in the browser (a Custom Tabs package, named explicitly so it does not come back here). Non-https links are refused.
+
+### Sign-in (`nativeSignIn`)
+
+1. On `signIn` the shell makes a verifier `V`, a state `S` and a binding `B` (random, base64url), sets the cookie `__Host-wallet_native=B` (Secure, HttpOnly, Lax, 600 s) in the WebView, and opens `/auth/native/start?challenge&state&platform=android&bind&next` in an Auth Tab (redirect host and `/auth/native/return`). Without Auth Tab support it opens a Custom Tab.
+2. The browser returns `/auth/native/return?code&state`: through the Auth Tab result, or as a verified App Link to `onNewIntent` (this needs `launchMode="singleTask"`).
+3. The state is compared in constant time and used once. A mismatch ends the flow with `STATE_MISMATCH`.
+4. The shell posts `code` and `V` to `/auth/native/exchange` inside the WebView, which holds `B`. The server answers with the session cookie and the page navigates.
+5. Cancel, an unverified link, a timeout (10 minutes) or an error send `signInEnded`. A second `signIn` while one is pending is refused with `failed`.
+
+The code is never logged or stored. Pending state is in process memory, so a killed process loses the flow. Debug builds (`.debug` suffix) do not verify App Links; the Auth Tab result still works.
+
+### App Links
+
+The manifest claims `https://passbook.mobile/scan` (also `#pair=`) and `/auth/native/return` with `autoVerify`. A scanner link loads in the app, on a cold start or `onNewIntent`. A sign-in return goes to the sign-in handler and is ignored unless this process started one. Any other link that reaches the activity opens in the browser. Release fingerprints are published through `APP_LINK_ANDROID`.
+
+### Managed configuration
+
+`res/xml/app_restrictions.xml` declares three keys. Each value is checked against PassBook hosts (https, default port, no user info); an invalid value is dropped and the saved setting stays.
+
+| Key | Meaning |
+|-----|---------|
+| `startUrl` | Start URL, no fragment. Overrides the saved one on each launch without writing it. |
+| `pairUrl` | `https://<PassBook host>/scan#pair=<code>`. Opened once per distinct value. |
+| `dedicated` | Boolean, read for dedicated-device mode. |
 
 ## Backend obligations
 
