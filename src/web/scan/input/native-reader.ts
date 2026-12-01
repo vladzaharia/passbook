@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { TagTechSchema, TagUidSchema } from '../../../shared/contracts/nfc-tag-read.ts';
 import type { TagRead } from '../../../shared/contracts/nfc-tags.ts';
 import {
   createNativeSettle,
@@ -19,12 +20,9 @@ interface Bridge {
   onmessage: ((event: { data: string }) => void) | null;
 }
 const NativeTag = z.object({
-  uid: z
-    .string()
-    .regex(/^(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{14}|[0-9a-fA-F]{20})$/)
-    .optional(),
+  uid: TagUidSchema.optional(),
   uidRandom: z.boolean().optional(),
-  tech: z.enum(['a', 'b', 'isodep', 'unknown']),
+  tech: TagTechSchema,
   ndef: z.object({ type: z.enum(['U', 'T']), value: z.string().min(1).max(1024) }).optional(),
 });
 const Scan = z.discriminatedUnion('source', [
