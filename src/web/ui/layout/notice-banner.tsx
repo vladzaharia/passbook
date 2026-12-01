@@ -67,7 +67,7 @@ function OrgBanner({ orgId }: { orgId: string }) {
     <>
       <div
         className={cn(
-          'grid transition-[grid-template-rows,opacity] duration-150 ease-out motion-reduce:transition-none',
+          'grid transition-[grid-template-rows,opacity] duration-(--wl-dur-exit) ease-out motion-reduce:transition-none',
           closing ? 'grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr] opacity-100',
         )}
         onTransitionEnd={(e) => {
