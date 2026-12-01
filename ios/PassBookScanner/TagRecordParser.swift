@@ -14,14 +14,28 @@ enum TagRecordParser {
         data.map { String(format: "%02X", $0) }.joined()
     }
 
-    /// The contract accepts 4, 7 or 10 byte UIDs.
+    /// The contract accepts 4, 7, 8 and 10 byte IDs. 8 bytes is an ISO 15693 UID or a FeliCa IDm.
     static func uidHex(_ uid: Data) -> String? {
-        [4, 7, 10].contains(uid.count) ? hex(uid) : nil
+        [4, 7, 8, 10].contains(uid.count) ? hex(uid) : nil
     }
 
-    /// ISO 15693 UIDs and FeliCa IDms are 8 bytes, outside the contract, so those tags report an NDEF record only.
+    /// An ISO 15693 UID is MSB-first on the bridge (`E0...`). Whether Core NFC's `identifier` is MSB-first or
+    /// LSB-first is not confirmed on a device, so the order is read off the data: the candidate that starts
+    /// `E0` and has the IC manufacturer code second wins, the given order first. One matching neither is
+    /// refused, so a mis-ordered ID never reaches the server.
+    static func iso15693Uid(_ identifier: Data, manufacturer: UInt8) -> Data? {
+        guard identifier.count == 8 else { return nil }
+        let given = [UInt8](identifier)
+        for candidate in [given, Array(given.reversed())] where candidate[0] == 0xE0 && candidate[1] == manufacturer {
+            return Data(candidate)
+        }
+        return nil
+    }
+
+    /// ID, random flag and tech. A tag `v` ID must be in bridge order (`E0...`), else it carries none.
     static func identity(_ id: Data, tech: String) -> (uid: String?, uidRandom: Bool, tech: String) {
-        (uidHex(id), isRandomUID(id), tech)
+        let valid = tech != "v" || (id.count == 8 && id.first == 0xE0)
+        return (valid ? uidHex(id) : nil, isRandomUID(id), tech)
     }
 
     /// A 4 byte UID starting 0x08 is a random ID; the server refuses it.

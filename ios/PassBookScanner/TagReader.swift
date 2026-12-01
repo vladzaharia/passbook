@@ -6,10 +6,21 @@ struct TagReadResult: Sendable {
     let uidRandom: Bool
     let tech: String
     let ndef: TagRecordParser.Record?
+    var type: String?
+    var chip: String?
+    var ndefWritable: Bool?
+    var capacity: Int?
+    var locked: Bool?
 
+    /// A `TagRead` of `src/shared/contracts/nfc-tag-read.ts`.
     var wire: [String: Any] {
-        var tag: [String: Any] = ["uidRandom": uidRandom, "tech": tech]
+        var tag: [String: Any] = ["uidRandom": uidRandom, "tech": tech, "source": "native"]
         if let uid { tag["uid"] = uid }
+        if let type { tag["type"] = type }
+        if let chip { tag["chip"] = chip }
+        if let ndefWritable { tag["ndefWritable"] = ndefWritable }
+        if let capacity { tag["capacity"] = capacity }
+        if let locked { tag["locked"] = locked }
         if let ndef { tag["ndef"] = ["type": ndef.type, "value": ndef.value] }
         return tag
     }
@@ -85,37 +96,21 @@ final class TagReader: NSObject, NFCTagReaderSessionDelegate {
     }
 
     nonisolated func tagReaderSession(_ session: NFCTagReaderSession, didDetect tags: [NFCTag]) {
-        guard tags.count == 1, let tag = tags.first else {
+        guard tags.count == 1, let first = tags.first else {
             session.alertMessage = "Hold one tag."
             session.restartPolling()
             return
         }
-        nonisolated(unsafe) let identity: (uid: Data, tech: String, ndef: NFCNDEFTag)
-        switch tag {
-        case .miFare(let tag):
-            identity = (tag.identifier, tag.mifareFamily == .desfire ? "isodep" : "a", tag)
-        case .iso7816(let tag):
-            identity = (tag.identifier, "isodep", tag)
-        case .iso15693(let tag):
-            identity = (tag.identifier, "unknown", tag)
-        case .feliCa(let tag):
-            identity = (tag.currentIDm, "unknown", tag)
-        default:
-            session.invalidate(errorMessage: "This tag type is not supported.")
-            return
-        }
         // Core NFC calls back on its own queue and its types are not Sendable.
         nonisolated(unsafe) let session = session
+        nonisolated(unsafe) let tag = first
         session.connect(to: tag) { error in
             guard error == nil else { session.invalidate(errorMessage: "Could not read the tag."); return }
-            Self.readNDEF(identity.ndef) { record in
-                let id = TagRecordParser.identity(identity.uid, tech: identity.tech)
-                let uid = id.uid
-                guard uid != nil || record != nil else {
+            TagProbe.describe(tag) { result in
+                guard let result else {
                     session.invalidate(errorMessage: "This tag type is not supported.")
                     return
                 }
-                let result = TagReadResult(uid: uid, uidRandom: id.uidRandom, tech: id.tech, ndef: record)
                 Task { @MainActor in
                     guard Self.current === self else { return }
                     self.finish()
@@ -124,20 +119,6 @@ final class TagReader: NSObject, NFCTagReaderSessionDelegate {
                 }
                 session.alertMessage = "Tag read."
                 session.invalidate()
-            }
-        }
-    }
-
-    /// NDEF is optional: a UID-only tag has none, so a failed query or read yields nil.
-    private nonisolated static func readNDEF(_ tag: NFCNDEFTag, _ done: @escaping @Sendable (TagRecordParser.Record?) -> Void) {
-        nonisolated(unsafe) let tag = tag
-        tag.queryNDEFStatus { status, _, error in
-            guard error == nil, status != .notSupported else { done(nil); return }
-            tag.readNDEF { message, error in
-                let record = error == nil ? message?.records.lazy.compactMap {
-                    TagRecordParser.record(wellKnown: $0.typeNameFormat == .nfcWellKnown, type: $0.type, payload: $0.payload, maxBytes: TagRecordParser.maxTagNDEFBytes)
-                }.first : nil
-                done(record)
             }
         }
     }

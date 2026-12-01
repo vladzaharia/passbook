@@ -37,7 +37,8 @@ final class ScannerHardware {
     }
 
     private var cachedCameras: [HardwareMap.Camera]?
-    var tagReading: Bool { TagReader.isActive }
+    var tagSessionActive = false
+    var tagReading: Bool { TagReader.isActive || tagSessionActive }
 
     deinit { keyboardObservers.forEach { NotificationCenter.default.removeObserver($0) } }
 
