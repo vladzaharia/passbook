@@ -190,7 +190,7 @@ export interface OrgForPassRow {
 export function orgForPassStmt(db: D1Database, orgId: string) {
   return stmt(
     db,
-    'SELECT id, slug, name, status, default_identity_id, branding, personal_user_id IS NOT NULL AS personal, kind = \'developer\' AS preview_only FROM orgs WHERE id = ?',
+    "SELECT id, slug, name, status, default_identity_id, branding, personal_user_id IS NOT NULL AS personal, kind = 'developer' AS preview_only FROM orgs WHERE id = ?",
     [orgId],
   );
 }

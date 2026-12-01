@@ -198,11 +198,12 @@ export async function buildArtifact(ctx: ServiceContext, req: BuildRequest): Pro
   const resolved = await resolveTemplate(ctx, req.orgId, req.templateId, req.templateVersion);
   // A developer org's pass is never signed: its identity is a placeholder and no key is ever read.
   const row = req.prefetched?.identityRow;
-  const identity = (req.prefetched?.previewOnly ?? (await isPreviewOnlyOrg(ctx.env.DB, req.orgId)))
-    ? null
-    : row && row.id === req.identityId && deps.identities.byRow
-      ? await deps.identities.byRow(row)
-      : await deps.identities.byId(req.identityId);
+  const identity =
+    (req.prefetched?.previewOnly ?? (await isPreviewOnlyOrg(ctx.env.DB, req.orgId)))
+      ? null
+      : row && row.id === req.identityId && deps.identities.byRow
+        ? await deps.identities.byRow(row)
+        : await deps.identities.byId(req.identityId);
   const branding = appliedBranding(readBranding(req.branding), resolved.manifest);
   const [{ overrides: originalOverrides, photo, artHashes }, contacts, authToken] =
     await Promise.all([
