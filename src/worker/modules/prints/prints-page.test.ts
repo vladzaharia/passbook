@@ -48,7 +48,7 @@ describe('holder print page', () => {
     expect((await holder('x'.repeat(30))).status).toBe(404);
   });
 
-  it('honours a paper size and Code 128 (half sheet) from the template', async () => {
+  it('honours a paper size (half sheet) and falls back from Code 128 to QR from the template', async () => {
     const { withPaper, token, holder } = await setup();
     const pass = await withPaper({ schema: 1, size: 'half', barcode: 'code128' });
     const t = await token(pass);
@@ -56,7 +56,7 @@ describe('holder print page', () => {
     const html = await (await holder(t)).text();
     expect(html).toContain('pp-half');
     expect(html).toContain('@page{size:210mm 148mm;margin:0}');
-    expect(html).toContain('aria-label="Code 128 barcode. Ticket code');
+    expect(html).toContain('aria-label="QR code. Ticket code');
   });
 });
 

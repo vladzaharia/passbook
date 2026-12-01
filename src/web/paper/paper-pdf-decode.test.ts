@@ -33,7 +33,7 @@ const CASES: [PaperKind, PaperSize, string][] = [
   ['admission', 'half', 'QRCode'],
   ['permit', 'half', 'QRCode'],
   ['membership', 'cr80', 'QRCode'],
-  ['coupon', 'half', 'Code128'],
+  ['coupon', 'half', 'QRCode'],
 ];
 
 describe('the code in a rendered PDF', () => {

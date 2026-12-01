@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { PRINT_CODE_C128_MODULES } from '../../shared/print-code-layout.ts';
 import type { TemplateManifest } from '../types.ts';
 import {
   CODE128_MIN_MM,
@@ -79,7 +80,7 @@ describe('new sizes', () => {
       expect(spec.qrMm).toBeGreaterThanOrEqual(30);
       expect(supportsCode128(size)).toBe(spec.barMm >= CODE128_MIN_MM);
       if (spec.layout === 'strip' || spec.layout === 'card')
-        expect(spec.barMm === 0 || spec.barMm >= 83).toBe(true);
+        expect(spec.barMm === 0 || spec.barMm >= CODE128_MIN_MM).toBe(true);
     },
   );
 
@@ -110,11 +111,19 @@ describe('new sizes', () => {
       expect(paperBoxes(size, 'admission').typed).toBeDefined();
   });
 
-  it.each(['atb', 'dl'] as const)('%s fits Code 128 at 0.25 mm bars', (size) => {
-    const boxes = paperBoxes(size, 'admission', { barcode: 'code128' });
-    expect(boxes.code.w).toBeGreaterThan(83);
-    expect(inside(boxes.code, boxes.ticket ?? boxes.page)).toBe(true);
-    expect(boxes.face?.w).toBeGreaterThan(55);
+  it('Code 128 needs 0.254 mm modules for a 32 character code', () => {
+    const allowed = PAPER_SIZES.filter(supportsCode128);
+    expect(allowed.length).toBeGreaterThan(0);
+    for (const size of allowed)
+      expect(PAPER_SPECS[size].barMm / PRINT_CODE_C128_MODULES).toBeGreaterThanOrEqual(0.254);
+    for (const size of ['half', 'half-letter', 'third-letter', 'dl', 'atb'] as const) {
+      expect(supportsCode128(size)).toBe(false);
+      const paper = {
+        name: 'x',
+        paper: { schema: 1, size, barcode: 'code128' },
+      } as unknown as TemplateManifest;
+      expect(paperManifestIssues(paper).map((i) => i.code)).toContain('PAPER_BARCODE');
+    }
   });
 
   it('a portrait card has its code centred at the foot, a landscape one at the right', () => {
@@ -216,13 +225,25 @@ describe('schema', () => {
   });
 
   it('rejects Code 128 where it does not fit, and draws QR', () => {
-    for (const size of ['cr80', 'cr80p', 'stub', 'a6'] as const) {
+    for (const size of [
+      'cr80',
+      'cr80p',
+      'stub',
+      'a6',
+      'half',
+      'half-letter',
+      'third-letter',
+      'dl',
+      'atb',
+    ] as const) {
       const issues = paperManifestIssues(manifest({ schema: 1, size, barcode: 'code128' }));
       expect(issues.map((i) => i.code)).toContain('PAPER_BARCODE');
       expect(resolvePaper({ schema: 1, size, barcode: 'code128' }).barcode).toBe('qr');
     }
-    for (const size of ['atb', 'dl', 'half-letter'] as const)
+    for (const size of PAPER_SIZES.filter(supportsCode128)) {
+      expect(PAPER_SPECS[size].barMm / PRINT_CODE_C128_MODULES).toBeGreaterThanOrEqual(0.254);
       expect(resolvePaper({ schema: 1, size, barcode: 'code128' }).barcode).toBe('code128');
+    }
   });
 
   it('keeps sheet on cards and strips only', () => {

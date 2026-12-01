@@ -110,9 +110,9 @@ describe('paper ticket per class and size', () => {
   });
 
   it('draws Code 128 when asked', async () => {
-    const { html } = await sheet('coupon', 'half', { barcode: 'code128' });
+    const { html } = await sheet('admission', 'a4', { barcode: 'code128' });
     expect(html).toContain('Code 128 barcode');
-    expect(html).toContain('Coupon code');
+    expect(html).toContain('Ticket code');
   });
 
   it('labels the code by class', async () => {

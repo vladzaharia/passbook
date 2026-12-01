@@ -21,7 +21,7 @@ describe('paper block validation', () => {
   it('has no issues when absent or when valid', () => {
     expect(paperManifestIssues(EVENT_MANIFEST)).toEqual([]);
     expect(
-      codes({ schema: 1, size: 'half', barcode: 'code128', fields: ['level'], holder: false }),
+      codes({ schema: 1, size: 'a4', barcode: 'code128', fields: ['level'], holder: false }),
     ).toEqual([]);
     expect(codes({ schema: 1, size: 'a4', barcode: 'qr', terms: 'See {{terms}}' })).toEqual([]);
   });
@@ -145,8 +145,8 @@ describe('paper design', () => {
   it('derives when absent or invalid, fills defaults when present', () => {
     expect(resolvePaper(undefined)).toBe(DERIVED_PAPER);
     expect(resolvePaper({ nope: true })).toBe(DERIVED_PAPER);
-    expect(resolvePaper({ schema: 1, size: 'half', barcode: 'code128', holder: false })).toEqual({
-      size: 'half',
+    expect(resolvePaper({ schema: 1, size: 'a4', barcode: 'code128', holder: false })).toEqual({
+      size: 'a4',
       barcode: 'code128',
       fields: [],
       holder: false,

@@ -328,7 +328,7 @@
   "paper": {
     "schema": 1,
     "size": "half",
-    "barcode": "code128",
+    "barcode": "qr",
     "kind": "coupon"
   }
 }
