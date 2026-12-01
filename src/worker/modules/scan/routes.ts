@@ -64,7 +64,6 @@ import { sessionDevicesFor } from './session-devices.ts';
 import { statsFor } from './stats.ts';
 
 /** Device API: /api/v1/scan. */
-
 /** A tag read is never a presented credential: customer screens skip it and hub rows carry no tag. */
 const liveMethod = (input: ScanInput) => ('tag' in input ? 'manual' : input.method);
 
