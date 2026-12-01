@@ -2,6 +2,7 @@ import type { z } from 'zod';
 import type { Mode } from '../../../shared/contracts/common.ts';
 import type { ScanWatchSchema } from '../../../shared/contracts/scan-setups.ts';
 import type { DeviceRoleSchema } from '../../../shared/contracts/scanners.ts';
+import { isCustomerRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { watchedEvent, watchedScanners, watchedSessions, watchedZones } from './repo-setups.ts';
@@ -25,17 +26,17 @@ export async function checkWatch(
   watch: Watch,
   id?: string,
 ) {
-  if (role === 'scan') return;
+  if (isStaffDeviceRole(role)) return;
   const scannerIds = [...new Set(watch?.scannerIds ?? [])];
   const sessionIds = [...new Set(watch?.sessionIds ?? [])];
   const zoneIds = [...new Set(watch?.zoneIds ?? [])];
   const eventId = watch?.eventId;
   const none =
     !watch?.allOrg && !scannerIds.length && !sessionIds.length && !zoneIds.length && !eventId;
-  const customerOnly = role === 'customer' && (watch?.allOrg || eventId || zoneIds.length);
+  const customerOnly = isCustomerRole(role) && (watch?.allOrg || eventId || zoneIds.length);
   if (!watch || none || customerOnly || scannerIds.includes(id ?? ''))
     throw new ValidationError(
-      role === 'customer'
+      isCustomerRole(role)
         ? 'Choose the scanners or sessions this screen should follow.'
         : 'Choose what this screen should watch.',
       [],

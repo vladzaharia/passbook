@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isKioskRole, isStaffDeviceRole } from '../scan-roles.ts';
 import { TimestampSchema } from './common.ts';
 import {
   ReaderErrorCodeSchema,
@@ -39,7 +40,7 @@ export type NfcReaderRole = 'scan' | 'kiosk';
 
 /** Staff devices use a reader by default; kiosks, which nobody watches, do not. */
 export const defaultNfcReaderSettings = (role: NfcReaderRole): NfcReaderSettings => ({
-  use: role === 'scan',
+  use: isStaffDeviceRole(role),
   model: 'any',
   connection: 'auto',
 });
@@ -51,6 +52,6 @@ export function readerMayRead(args: {
   reader: Pick<ReaderState, 'pinned' | 'pinnedBy'>;
 }): boolean {
   if (!args.settings.use) return false;
-  if (args.role === 'kiosk') return args.reader.pinned && args.reader.pinnedBy === 'staffMenu';
+  if (isKioskRole(args.role)) return args.reader.pinned && args.reader.pinnedBy === 'staffMenu';
   return true;
 }

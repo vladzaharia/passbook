@@ -5,6 +5,7 @@ import {
   ScannerSettingsSchema,
   type UpdateScannerSchema,
 } from '../../../shared/contracts/index.ts';
+import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { ConflictError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { orgIsActive } from '../orgs/repo.ts';
@@ -250,6 +251,6 @@ export async function updateScanner(
   } catch (error) {
     nameTaken(error);
   }
-  if (row.deviceRole !== 'scan') await kickScreen(ctx, row.orgId, row.mode, id);
+  if (!isStaffDeviceRole(row.deviceRole)) await kickScreen(ctx, row.orgId, row.mode, id);
   return scannerView(ctx, id);
 }

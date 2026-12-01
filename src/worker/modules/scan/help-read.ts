@@ -3,6 +3,7 @@ import type {
   ScanHelpListQuerySchema,
   ScanHelpRequest,
 } from '../../../shared/contracts/scan-help.ts';
+import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { scopeSessionId } from './actor.ts';
 import type { ScanActor } from './guard.ts';
@@ -13,7 +14,8 @@ import { helpOf, listHelp } from './repo-help.ts';
 import { ROLE_RANK } from './rules.ts';
 
 type ListQuery = z.infer<typeof ScanHelpListQuerySchema>;
-const isScreen = (actor: ScanActor) => !!actor.scanner && actor.scanner.deviceRole !== 'scan';
+const isScreen = (actor: ScanActor) =>
+  !!actor.scanner && !isStaffDeviceRole(actor.scanner.deviceRole);
 const owns = (actor: ScanActor, requesterScannerId: string | null) =>
   !!actor.scanner && requesterScannerId === actor.scanner.id;
 

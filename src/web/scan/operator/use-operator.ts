@@ -21,10 +21,12 @@ import {
   focusAfterClose,
   focusHeading,
   focusLost,
+  focusPanel,
   focusSearch,
   rowKeyOfFocus,
   zoneOf,
 } from './workspace/focus.ts';
+import type { InputModeControl } from './workspace/input-mode.ts';
 
 /** True while the machine is working a scan or showing its answer. */
 export const scanLive = (loop: { s: string }) =>
@@ -46,6 +48,7 @@ export function useOperator({
   session,
   views,
   poll,
+  input,
 }: {
   api: ScanApi;
   runtime: ScanRuntime;
@@ -54,7 +57,12 @@ export function useOperator({
   views: readonly OperatorView[];
   /** Activity's read: the hub's pulse count, and whether the hub is up. */
   poll?: { kick: number; hubUp: boolean };
+  /** The input mode and the signal a hardware key sends it. */
+  input: Pick<InputModeControl, 'mode' | 'hardwareKey'>;
 }) {
+  const touch = input.mode === 'touch';
+  const touchRef = useRef(touch);
+  touchRef.current = touch;
   const { state, dispatch: machine } = useScanMachine();
   const [ui, send] = useReducer(reduceOperator, INITIAL);
   const activity = useSessionActivity(api, state.online, poll);
@@ -124,7 +132,8 @@ export function useOperator({
   latest.current = { ui, results, undoId };
 
   const open = useCallback((passId: string, from: From) => {
-    opener.current = from === 'search' ? 'search' : rowKeyOfFocus();
+    // Touch has no field to go back to: the row that opened it, or the panel.
+    opener.current = from === 'search' && !touchRef.current ? 'search' : rowKeyOfFocus();
     send({ t: 'open', ref: { kind: 'pass', passId, from } });
     requestAnimationFrame(focusHeading);
   }, []);
@@ -140,7 +149,10 @@ export function useOperator({
       machine({ type: 'undo', scanId });
       // The Undo button leaves with the refresh: keep the operator where they were.
       requestAnimationFrame(() => {
-        if (focusLost() && !focusHeading()) focusSearch(false);
+        if (focusLost() && !focusHeading()) {
+          if (touchRef.current) focusPanel();
+          else focusSearch(false);
+        }
       });
     },
     [machine],
@@ -150,7 +162,7 @@ export function useOperator({
     opener.current = null;
     send({ t: 'close' });
     machine({ type: 'dismiss' });
-    requestAnimationFrame(() => focusAfterClose(from));
+    requestAnimationFrame(() => focusAfterClose(from, touchRef.current));
   }, [machine]);
   const changeView = useCallback(
     (view: OperatorView) => {
@@ -212,7 +224,7 @@ export function useOperator({
     walkIn: false,
     undoable: latest.current.undoId !== null,
   });
-  useOperatorKeys(facts, run);
+  useOperatorKeys(facts, run, { onHardware: input.hardwareKey });
 
   // A scan lands wherever focus is. Focus moves only when nothing was open, and then to the heading.
   const wasLive = useRef(false);
@@ -263,6 +275,7 @@ export function useOperator({
     recordOpen,
     live,
     allowPeople,
+    touch,
     recordKeys,
     rollKeys,
     undoable: undoId !== null,
