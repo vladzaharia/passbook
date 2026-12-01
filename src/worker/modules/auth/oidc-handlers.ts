@@ -59,6 +59,11 @@ export function oidcConfig(env: AppBindings['Bindings']): RelyingParty | null {
   });
 }
 
+/** The `amr` a native flow must carry: `OIDC_NATIVE_REQUIRE_AMR`, else the web's `OIDC_REQUIRE_AMR`. */
+export function nativeRequiredAmr(env: AppBindings['Bindings']): string | undefined {
+  return envString(env, 'OIDC_NATIVE_REQUIRE_AMR') ?? envString(env, 'OIDC_REQUIRE_AMR');
+}
+
 /** A failed round trip: one line and a way back to sign-in that keeps next. */
 function errorPage(
   c: Context<AppBindings>,
@@ -186,7 +191,7 @@ export async function callbackOidc(c: Context<AppBindings>) {
 
   // A Polaris ID session made with an emailed login code (`otp`) is email strength in disguise. The
   // first time, ask again with prompt=login so the person can use their passkey; the second, refuse.
-  const needed = envString(c.env, 'OIDC_REQUIRE_AMR');
+  const needed = flow.native_id ? nativeRequiredAmr(c.env) : envString(c.env, 'OIDC_REQUIRE_AMR');
   const methods = Array.isArray(claims.amr) ? claims.amr : [];
   // No amr at all means the provider does not send it (Pocket ID before 2.19.3), not that the person used a code.
   if (needed && claims.amr === undefined)

@@ -684,7 +684,7 @@ Owner setup: [Play Console Setup](runbooks/play-console-setup.md) and [TestFligh
 
 - `vars.APP_LINK_IOS_APP_IDS` (comma list of `TEAMID.bundle.id`) feeds `/.well-known/apple-app-site-association`; empty or malformed answers 404.
 - `vars.APP_LINK_ANDROID` (comma list of SHA-256 signing fingerprints) feeds `/.well-known/assetlinks.json`; it ships empty, so the file 404s. The owner supplies the fingerprints (Play app signing key and the release key). `deploy:check` rejects malformed entries.
-- `/auth/native/*` answers 503 until `OIDC_REQUIRE_AMR` is set (see Day two).
+- `vars.OIDC_NATIVE_REQUIRE_AMR` (ships `phr`) is the `amr` a native sign-in must carry, falling back to `OIDC_REQUIRE_AMR`; `/auth/native/start` answers 503 only when both are empty. A token with no `amr` fails app sign-in with `PASSKEY_REQUIRED`.
 
 ## Runtime decisions
 

@@ -10,7 +10,6 @@ import {
 import { isSignInErrorCode } from '../../../shared/copy/sign-in.ts';
 import { SESSION_COOKIE } from '../../platform/auth.ts';
 import type { AppBindings } from '../../platform/context.ts';
-import { envString } from '../../platform/env.ts';
 import { AppError } from '../../platform/errors.ts';
 import { clientIp, clientRatePrefix, enforceRateLimit } from '../../platform/rate-limit.ts';
 import { serviceContext } from '../../platform/service-context.ts';
@@ -20,7 +19,7 @@ import { landingFor } from './landing.ts';
 import { isNativeRefusal, nativeRefusalPage, nativeReturnPage } from './native-pages.ts';
 import { exchangeNativeCode, startNativeFlow } from './native-service.ts';
 import { discover } from './oidc-client.ts';
-import { beginFlow, type Discovered, oidcConfig } from './oidc-handlers.ts';
+import { beginFlow, type Discovered, nativeRequiredAmr, oidcConfig } from './oidc-handlers.ts';
 import { signInErrorPage } from './pages.ts';
 
 type Ctx = Context<AppBindings>;
@@ -36,7 +35,7 @@ export async function startNative(c: Ctx) {
   await enforceRateLimit(c.env, 'RL_LOGIN', `native:${clientRatePrefix(c)}`);
   const ctx = serviceContext(c);
   // Without the passkey requirement an emailed login code would pass for a passkey (design §8, M2).
-  const rp = envString(c.env, 'OIDC_REQUIRE_AMR') ? oidcConfig(c.env) : null;
+  const rp = nativeRequiredAmr(c.env) ? oidcConfig(c.env) : null;
   if (!rp) {
     ctx.log.error('auth.native_unavailable', { code: 'NATIVE_UNAVAILABLE' });
     return refusalPage(c, 'NATIVE_UNAVAILABLE');
