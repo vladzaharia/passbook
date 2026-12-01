@@ -109,7 +109,7 @@ async function approvedProjection(
       version: scope.templateVersion,
       sourceReleaseId: scope.appleReleaseId,
       now: ctx.clock.now(),
-      superseded,
+      supersededAccountId: superseded ? (scope.accountId ?? null) : null,
     }))
   )
     return null;
@@ -124,6 +124,7 @@ async function ownAccountRelease(
   for (const older of await selectReleases(ctx.env.DB, releaseScope)) {
     if (
       older.source !== 'approved' ||
+      (older.action !== 'release' && older.action !== 'rollback') ||
       !older.candidateId ||
       !older.approvalId ||
       older.version !== scope.templateVersion

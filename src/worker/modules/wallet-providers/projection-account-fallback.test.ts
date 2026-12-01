@@ -5,6 +5,7 @@ import { first, run } from '../../platform/db.ts';
 import { setupWalletOfferKit } from './offers-test-fixtures.ts';
 import { getApprovedProjection } from './projection-service.ts';
 import { setWalletProvidersEnabledForTest } from './provider-policy.ts';
+import { projectionReleaseBindingValid } from './repo-projection.ts';
 import { dropInsertGuards, seedInstance } from './wallet-roundtrip-test-fixtures.ts';
 
 beforeAll(() => {
@@ -81,5 +82,23 @@ describe('getApprovedProjection with an account', () => {
     const w = await movedHead();
     const own = await getApprovedProjection(w.f.kit.ctx, { ...w.lookup, accountId: w.samsung.id });
     expect(own?.release.id).not.toBe(w.head.releaseId);
+  });
+
+  it('the database binds a superseded release to its own account, not only the TypeScript check', async () => {
+    const w = await movedHead();
+    const binding = (accountId: string) =>
+      projectionReleaseBindingValid(env.DB, {
+        releaseId: w.f.samsungRelease?.id ?? '',
+        orgId: w.lookup.orgId,
+        mode: w.lookup.mode,
+        provider: 'samsung',
+        templateId: w.lookup.templateId,
+        version: w.lookup.templateVersion,
+        sourceReleaseId: w.lookup.appleReleaseId,
+        now: Date.now(),
+        supersededAccountId: accountId,
+      });
+    expect(await binding(w.samsung.id)).toBe(true);
+    expect(await binding(w.other.id)).toBe(false);
   });
 });

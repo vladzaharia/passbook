@@ -26,8 +26,11 @@ export interface ProjectionReleaseScopeSql {
   credentialKeysetCommitmentSql: string;
   /** Trusted SQL timestamp expression. Omission is rejected. */
   nowSql?: string;
-  /** R9: an instance on an older account keeps its account's release, which is no longer the head. */
-  superseded?: boolean;
+  /**
+   * R9: an instance on an older account keeps its account's release, which is no longer the head. Trusted SQL
+   * naming that account; the candidate must be bound to it.
+   */
+  supersededAccountSql?: string;
 }
 
 /**
@@ -102,8 +105,8 @@ export function projectionReleaseBindingPredicateSql(scope: ProjectionReleaseSco
       'json_valid(pc.projection_json)',
       "json_type(pc.projection_json) = 'object'",
       'length(pc.provider_identity_hash) = 64',
-      scope.superseded
-        ? '1'
+      scope.supersededAccountSql
+        ? `pc.provider_account_id = (${scope.supersededAccountSql})`
         : 'EXISTS (SELECT 1 FROM template_release_heads head WHERE head.release_id = pr.id)',
     ])}
   INTERSECT
@@ -169,11 +172,12 @@ export async function projectionReleaseBindingValid(
     version: string;
     sourceReleaseId: string;
     now: number;
-    superseded?: boolean;
+    /** R9: the instance's own account, when its release is no longer the head. */
+    supersededAccountId?: string | null;
   },
 ): Promise<boolean> {
   const predicate = projectionReleaseBindingPredicateSql({
-    superseded: scope.superseded ?? false,
+    ...(scope.supersededAccountId ? { supersededAccountSql: 'requested.account_id' } : {}),
     releaseIdSql: 'requested.release_id',
     orgIdSql: 'requested.org_id',
     modeSql: 'requested.mode',
@@ -188,7 +192,8 @@ export async function projectionReleaseBindingValid(
     db,
     `SELECT 1 AS ok FROM
     (SELECT ? AS release_id, ? AS org_id, ? AS mode, ? AS provider, ? AS template_id, ? AS version,
-      ? AS source_id, ? AS now_ms, ${pinnedKeysetSql} AS credential_keyset_commitment) requested
+      ? AS source_id, ? AS now_ms, ? AS account_id,
+      ${pinnedKeysetSql} AS credential_keyset_commitment) requested
     WHERE ${predicate}`,
     [
       scope.releaseId,
@@ -199,6 +204,7 @@ export async function projectionReleaseBindingValid(
       scope.version,
       scope.sourceReleaseId,
       scope.now,
+      scope.supersededAccountId ?? null,
     ],
   );
   return row !== null;
