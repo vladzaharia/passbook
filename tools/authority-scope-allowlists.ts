@@ -297,8 +297,36 @@ export const RAW_WRITE_ALLOWLIST: Record<string, RawWriteEntry> = {
   },
   'src/worker/modules/keys/repo-rewrap-captures.ts': {
     reason:
-      'cron keys.rewrap replaces the packed envelope header of a captured test email in place (the body is never read), a compare-and-set on the header it read; platform job with no tenant principal (docs/design/authority-epochs.md, 7.2)',
-    writes: ['captured_emails:511fe05ea909'],
+      'cron keys.rewrap replaces the packed envelope header of a captured test email in place (the body is never read), a compare-and-set on the header it read; cron keys.reseal (D19b-03) replaces each sealed body with the same plaintext under a fresh DEK, a compare-and-set on both bodies it read and refused while a forward holds the row; platform jobs with no tenant principal (docs/design/authority-epochs.md, 7.2)',
+    writes: ['captured_emails:511fe05ea909', 'captured_emails:60431153c353'],
+  },
+  'src/worker/modules/keys/repo-reseal.ts': {
+    reason:
+      'cron keys.reseal (D19b-03) replaces a whole envelope (kek_version, iv, wrapped_dek, ciphertext) with the same plaintext sealed under a fresh DEK and AAD, a compare-and-set on the envelope it read, and marks it in key_reseal_marks for the immutability triggers (0351); it claims its own system settings cursor (keys.resealCursor) so overlapping runs record one start; platform job with no tenant principal, and no authority column changes (docs/design/authority-epochs.md, 7.2)',
+    writes: [
+      'connection_webhook_retention:9e64df609945',
+      'connection_webhook_retention:9e64df609945@use',
+      'connection_webhook_retention:9e64df609945@use',
+      'nfc_tag_admin_keys:72725d02d6b4',
+      'nfc_tag_admin_keys:72725d02d6b4@use',
+      'nfc_tag_admin_keys:72725d02d6b4@use',
+      'nfc_tag_keys:24ce92f2128f',
+      'nfc_tag_keys:24ce92f2128f@use',
+      'nfc_tag_keys:24ce92f2128f@use',
+      'nfc_tag_programs:fa3e6eae3817',
+      'nfc_tag_programs:fa3e6eae3817@use',
+      'nfc_tag_programs:fa3e6eae3817@use',
+      'nfc_tag_sun:94c4f30ed42e',
+      'nfc_tag_sun:94c4f30ed42e@use',
+      'nfc_tag_sun:94c4f30ed42e@use',
+      'settings:de6a9a186a21',
+      'wallet_credential_versions:2f7078d8e39f',
+      'wallet_credential_versions:2f7078d8e39f@use',
+      'wallet_credential_versions:2f7078d8e39f@use',
+      'webhook_endpoint_secrets:cce4cc3985d6',
+      'webhook_endpoint_secrets:cce4cc3985d6@use',
+      'webhook_endpoint_secrets:cce4cc3985d6@use',
+    ],
   },
   'src/worker/modules/keys/repo-rewrap.ts': {
     reason:
