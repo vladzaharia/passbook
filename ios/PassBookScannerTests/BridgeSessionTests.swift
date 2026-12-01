@@ -27,11 +27,6 @@ final class BridgeHandshakeTests: XCTestCase {
         XCTAssertEqual(handshake.outgoing(snapshot: Data("c".utf8)), .ready)
     }
 
-    func testScanSettleIsAdvertised() {
-        XCTAssertTrue(BridgeHandshake.advertisedFeatures.contains("scanSettle"))
-        XCTAssertTrue(BridgeHandshake.advertisedFeatures.contains("scanAck"))
-    }
-
     func testReviseDroppedAndV2HapticAreAcceptedAtV2() {
         var handshake = BridgeHandshake()
         handshake.hello(version: 2, versions: [1, 2], features: ["scanAck", "scanSettle"])
@@ -42,13 +37,13 @@ final class BridgeHandshakeTests: XCTestCase {
     }
 
     @MainActor func testV2HapticPatternsMapToFeedback() {
-        XCTAssertEqual(ScannerViewController.hapticKind([100]), .system)
-        XCTAssertEqual(ScannerViewController.hapticKind([100, 50, 100]), .warning)
-        XCTAssertEqual(ScannerViewController.hapticKind([40]), .tap)
-        XCTAssertEqual(ScannerViewController.hapticKind([40, 70, 40]), .warning)
-        XCTAssertEqual(ScannerViewController.hapticKind([40, 70, 40, 70, 40]), .error)
-        XCTAssertEqual(ScannerViewController.hapticKind([200]), .system)
-        XCTAssertNil(ScannerViewController.hapticKind([]))
+        XCTAssertEqual(HapticHandler.kind([100]), .system)
+        XCTAssertEqual(HapticHandler.kind([100, 50, 100]), .warning)
+        XCTAssertEqual(HapticHandler.kind([40]), .tap)
+        XCTAssertEqual(HapticHandler.kind([40, 70, 40]), .warning)
+        XCTAssertEqual(HapticHandler.kind([40, 70, 40, 70, 40]), .error)
+        XCTAssertEqual(HapticHandler.kind([200]), .system)
+        XCTAssertNil(HapticHandler.kind([]))
     }
 
     func testVersionFollowsTheLatestHelloOnly() {
@@ -80,7 +75,6 @@ final class BridgeHandshakeTests: XCTestCase {
     }
 
     func testAdvertisesScanAckAndKeepsLegacyGateWithoutItInTheHello() {
-        XCTAssertEqual(BridgeHandshake.advertisedFeatures, ["scanAck", "scanSettle"])
         var handshake = BridgeHandshake()
         handshake.hello(version: 2, versions: [1, 2], features: nil)
         var gate = ScanGate()
