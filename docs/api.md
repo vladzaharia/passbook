@@ -247,7 +247,9 @@ management check and must not be used as a general tenant capability grant.
 
 ## Changes for existing clients
 
-Dated changes are in the [changelog](/developers/changelog) (`docs/api/changelog/`, one file per release date). `/api/v1` changes additively unless a dated `PassBook-Version` carries the change (`docs/api/versions.json`). Send `PassBook-Version: 2026-11-22` to opt in to every dated change (`2026-11-20` for the first only); without it behaviour is unchanged, and an unlisted date answers `422 API_VERSION_UNKNOWN`. `info.version` in the reference is the newest version date. A fix that stops a request from reaching more than it asked (a refused filter, say) ships to every client without a version and is listed as breaking in the changelog. Before general availability, a removal may also ship unversioned and is listed in the changelog.
+Dated changes are in the [changelog](/developers/changelog) (`docs/api/changelog/`, one file per branch and day). `/api/v1` changes additively unless a dated `PassBook-Version` carries the change (`docs/api/versions.json`). Two dates gate behaviour: send `PassBook-Version: 2026-11-22` to adopt both now (`2026-11-20` for the first only); without it the earlier behaviour lasts until the version's sunset (2026-12-20 and 2026-12-22, end of day America/Los_Angeles), then every request gets the new one. The other dates are accepted but gate nothing. An unlisted date answers `422 API_VERSION_UNKNOWN`. `info.version` in the reference is the newest date. Some breaking changes apply to every client, pinned or not: a fix that stops a request from reaching more than it asked, a change to a console-only operation, and, before general availability, a removal. Each is marked in the changelog with its reason. Every breaking change has a notice with who is affected, before and after, and the steps to take.
+
+**Version lifecycle.** Pin a version with `PassBook-Version` to adopt a gated change early. The older behaviour ends on the version's `sunset` in `docs/api/versions.json`, the end of that day in America/Los_Angeles: 1 month after the date for versions released before launch, 12 months after for versions released since. Until then a request on an older version answers with `Deprecation`, `Sunset` and `Link` headers (the `Link` is the changelog entry of the version to adopt), and from the sunset on every request is served at that version or later, pinned or not.
 
 **Deprecation.** A deprecated operation has `deprecated: true` and `x-sunset` in the reference and answers with `Deprecation`, `Sunset` and `Link` headers. It works until its Sunset date, at least 12 months after the deprecation is listed in the changelog, and is then removed for every client, whatever `PassBook-Version` it sends. A deprecated write may answer `410` before its Sunset when the product no longer does what it did; the changelog says so on the day.
 
@@ -263,7 +265,7 @@ Dated changes are in the [changelog](/developers/changelog) (`docs/api/changelog
 
 - **Status**: creating a resource returns `201`; queuing a job returns `202` and names the job
   or resource to poll; an action on an existing resource returns `200`. `POST /roll-calls` answers
-  `201` under `PassBook-Version: 2026-11-20` and later, `200` without it. `POST /offboard` is an action and stays `200`. It handles up to 100 passes per call: while the answer says `more: true`, send the same request again.
+  `201` under `PassBook-Version: 2026-11-20` and later, and for every client after 2026-12-20; `200` until then without it. `POST /offboard` is an action and stays `200`. It handles up to 100 passes per call: while the answer says `more: true`, send the same request again.
 - **Lists**: return `pageOf(item)` (`{ items, nextCursor }`) and take `cursor` and `limit`. Use
   `after` only for an ordered stream.
 - **Time filters**: `createdAfter`, `createdBefore`, `updatedSince`, in ms.
@@ -368,7 +370,7 @@ cannot release). Test runs first, then Live. Each mode creates or reuses its can
 head newer than Live's previous version stays and answers `test: kept`. Without a usable approval the answer is 409
 `TEMPLATE_REVIEW_REQUIRED` with `plan`; what already ran stays, and the same call resumes. `modes` defaults to `["live","test"]`
 for a person and `["test"]` for a key or a developer org, which may not name Live. `Idempotency-Key` is required: the same key and
-body replays the first answer, the same key with another body is 422 `IDEMPOTENCY_KEY_REUSED` (`POST /scan/tags/bind` still answers 409 to clients that have not pinned `PassBook-Version: 2026-11-22`). `?dryRun=true` returns `{version,
+body replays the first answer, the same key with another body is 422 `IDEMPOTENCY_KEY_REUSED` (`POST /scan/tags/bind` answers 409 to clients that have not pinned `PassBook-Version: 2026-11-22` until the end of 2026-12-22, then 422 for every client). `?dryRun=true` returns `{version,
 modes, diff, fromVersion, state}` (steps, passes and devices reached per mode, a grouped diff) and writes nothing. `request: true`,
 or `POST /templates/{id}/review-requests` (`templates:write`), creates or reuses the candidates without approving.
 `GET /templates/{id}/releases/impact?orgId&mode&provider&version` returns what a publish or rollback to
