@@ -31,7 +31,7 @@ Success sends no event. The web view navigates to the landing page.
 1. The app makes verifier V, challenge C = b64url(SHA-256(V)), state S, binding B and `bind` = b64url(SHA-256(B)). None is stored; V, B and S live in memory for the flow.
 2. It sets `__Host-wallet_native=B` in the web view's cookie store, then opens `https://passbook.mobile/auth/native/start?challenge=C&state=S&bind=…&platform=ios&next=…` (plus `step_up=1`, `prompt=login`) in an ephemeral `ASWebAuthenticationSession` with `callback: .https(host: "passbook.mobile", path: "/auth/native/return")`.
 3. The session ends on `/auth/native/return?code=H&state=S`. The app checks S.
-4. The app loads `POST /auth/native/exchange` (`code=H&verifier=V`, form-encoded, no other headers) in the web view, which holds B. The server sets the session cookie and redirects to the landing page.
+4. The app loads `POST /auth/native/exchange` (`code=H&verifier=V`, form-encoded, no other headers) in the web view, which holds B. The server sets the session cookie and redirects to the landing page. WKWebView sends this POST with `Origin: null`, `Sec-Fetch-Site: none`, the `PassBookStaff/<v> (ios)` user agent and the binding cookie (observed in a DEBUG build), which is what the server's guards accept.
 5. Cancel, error, timeout, page change, web content crash: session cancelled, binding cookie removed, flow dropped.
 
 The code H is never logged or stored. A tapped `/auth/oidc/start` link in the page is intercepted and run as a flow (see below).
