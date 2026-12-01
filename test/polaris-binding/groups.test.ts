@@ -271,14 +271,32 @@ describe('personal role group', () => {
     ).resolves.toMatchObject({ removed: ['personal'] });
   });
 
-  it('apply add and remove in dry run write nothing', async () => {
+  it('apply add and remove in dry run write nothing and report the plan', async () => {
     const { api, pocket } = setup('v2', { GROUPS: PERSONAL });
     await api.ensureRoleGroup('personal', ctx());
     pocket.addUser('u1');
-    const before = pocket.writes().length;
-    await api.apply('u1', { add: ['personal'] }, ctx({ ref: 'd1', dryRun: true }));
-    await api.apply('u1', { remove: ['personal'] }, ctx({ ref: 'd2', dryRun: true }));
+    let before = pocket.writes().length;
+    await expect(
+      api.apply('u1', { add: ['personal'] }, ctx({ ref: 'd1', dryRun: true })),
+    ).resolves.toEqual({ added: ['personal'], removed: [], skipped: [], dryRun: true });
     expect(pocket.writes()).toHaveLength(before);
+    expect(await rows('idp_grants')).toEqual([]);
+    await api.apply('u1', { add: ['personal'] }, ctx({ ref: 'a1' }));
+    await env.DB.prepare('UPDATE idp_grants SET confirmed_at = ? WHERE subject = ?')
+      .bind(NOW, 'u1')
+      .run();
+    before = pocket.writes().length;
+    await expect(
+      api.apply('u1', { remove: ['personal'] }, ctx({ ref: 'd2', dryRun: true })),
+    ).resolves.toMatchObject({ removed: ['personal'], dryRun: true });
+    expect(pocket.writes()).toHaveLength(before);
+    expect(await rows('idp_grants')).toMatchObject([{ subject: 'u1', removed_at: null }]);
+    expect(
+      (await ledger()).filter((r) => r.phase === 'dry_run').map((r) => [r.method, r.delta]),
+    ).toEqual([
+      ['apply', '+personal'],
+      ['apply', '-personal'],
+    ]);
   });
 
   it('stays out of custom group keys and refuses unprefixed or admin names', async () => {
