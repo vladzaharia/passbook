@@ -98,11 +98,11 @@ test('developer portal islands: signed out is quiet, signed in the tester, playg
   // D12 and D6: ⌘K returns focus to the Search button; a pasted request id opens its own row.
   await page.goto('/developers');
   await page.keyboard.press('Control+k');
-  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.locator('[data-search-field]')).toHaveAttribute('data-open', 'true');
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('[data-search-field]')).toHaveAttribute('data-open', 'false');
   await expect
-    .poll(() => page.evaluate(() => document.activeElement?.hasAttribute('data-search')))
+    .poll(() => page.evaluate(() => document.activeElement?.hasAttribute('data-search-open')))
     .toBe(true);
   // A pasted request id finds its request and opens it in the Logs tool, selected.
   if (requestId) {

@@ -8,6 +8,7 @@ import {
 } from '../../platform/crypto.ts';
 import { all, batch, first, run } from '../../platform/db.ts';
 import type { PushKeys } from './push-webpush.ts';
+import { STAFF_IDLE_MS, STAFF_MAX_MS } from './staff-limits.ts';
 
 const KIND = 'scan_push';
 
@@ -117,11 +118,11 @@ export const deleteById = async (db: D1Database, orgId: string, id: string): Pro
 
 /**
  * The subscriptions that may be told: the scanner is still paired, in this session, signed in as the
- * subscribed person, who is enabled and can answer (desk or manager), and has not turned alerts off.
+ * subscribed person, whose binding has not ended (epoch, idle, lifetime), who is enabled and can answer (desk or manager), and has not turned alerts off.
  */
 export const responderSubscriptions = (
   db: D1Database,
-  at: { orgId: string; mode: Mode; sessionId: string; excludeScannerId: string },
+  at: { orgId: string; mode: Mode; sessionId: string; excludeScannerId: string; now: number },
 ): Promise<PushRow[]> =>
   all<PushRow>(
     db,
@@ -133,8 +134,18 @@ export const responderSubscriptions = (
       WHERE p.org_id = ?1 AND p.mode = ?2 AND d.session_id = ?3 AND p.scanner_id <> ?4
         AND s.revoked_at IS NULL AND s.token_hash IS NOT NULL AND s.staff_id = p.staff_id
         AND s.device_role = 'scan' AND (s.alerts IS NULL OR s.alerts <> 'off')
-        AND st.disabled_at IS NULL AND st.role IN ('desk', 'manager')`,
-    [at.orgId, at.mode, at.sessionId, at.excludeScannerId],
+        AND st.disabled_at IS NULL AND st.role IN ('desk', 'manager')
+        AND st.auth_epoch = s.staff_auth_epoch
+        AND s.staff_seen_at >= ?5 AND COALESCE(s.staff_until, s.staff_since + ?6) >= ?7`,
+    [
+      at.orgId,
+      at.mode,
+      at.sessionId,
+      at.excludeScannerId,
+      at.now - STAFF_IDLE_MS,
+      STAFF_MAX_MS,
+      at.now,
+    ],
   );
 
 export const markOk = async (db: D1Database, id: string, now: number): Promise<void> => {

@@ -92,6 +92,12 @@ describe('extend a shift', () => {
       since - 1,
       staff.id,
     ]);
+    // Moving the PIN time moved the epoch; the binding is the one made under the new epoch.
+    await run(
+      kit.env.DB,
+      'UPDATE scanners SET staff_auth_epoch = (SELECT auth_epoch FROM scan_staff WHERE id = ?) WHERE id = ?',
+      [staff.id, scanner.id],
+    );
     await session(await extend(scanner.headers, staff.pin), staff.pin);
     expect((await row(scanner.id))?.staff_until).toBe(since + 14 * HOUR);
     kit.clock.advance(55 * MIN);

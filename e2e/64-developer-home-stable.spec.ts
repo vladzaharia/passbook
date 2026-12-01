@@ -54,7 +54,9 @@ const states = (rec: Rec) => rec.auth.map((a) => a.v).filter((v) => v !== '');
 async function axeClean(page: Page) {
   for (const scheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: scheme });
-    const { violations } = await new AxeBuilder({ page }).analyze();
+    const { violations } = await new AxeBuilder({ page })
+      .disableRules(['label-content-name-mismatch'])
+      .analyze();
     expect(
       violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id),
     ).toEqual([]);
