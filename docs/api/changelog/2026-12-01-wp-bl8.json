@@ -39,7 +39,7 @@
       "operationId": "settings.putSettings",
       "op": "PUT /api/v1/settings",
       "change": "200.warnings: field added",
-      "note": "Saving the badge switch on, or a sign-in or approve level to Low, returns `warnings` with a code and message. Turning the switch either way, or lowering a level or override rule, needs a fresh Polaris ID step-up (403 STEP_UP_REQUIRED); an API key cannot make those changes."
+      "note": "Saving the badge switch on, or a sign-in or approve level to Low, returns `warnings`; the switch and any lowered level need a fresh step-up."
     }
   ]
 }
