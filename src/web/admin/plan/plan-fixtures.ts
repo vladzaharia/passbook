@@ -73,7 +73,7 @@ export const dailyFixture = (values: number[] = [10, 40, 25]): UsageDaily => ({
   startMs: 1793520000000,
   endMs: 1796025600000,
   timeZone: 'America/Los_Angeles',
-  days: values.map((value, i) => ({ day: `2026-11-0${i + 1}`, value })),
+  days: values.map((value, i) => ({ day: `2026-11-${String(i + 1).padStart(2, '0')}`, value })),
 });
 
 export const ownFixture = (

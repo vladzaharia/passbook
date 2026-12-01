@@ -100,7 +100,7 @@
 
 .sl-m[data-size="compact"] {
   --sl-row-h: 1.75rem;
-  grid-template-columns: minmax(5rem, 7rem) 5.25rem minmax(0, 1fr);
+  grid-template-columns: minmax(6rem, 9rem) 5.25rem minmax(0, 1fr);
 }
 .sl-m[data-size="compact"] .sl-pn {
   width: 5.25rem;

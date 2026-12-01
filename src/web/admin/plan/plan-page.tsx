@@ -53,34 +53,39 @@ export function PlanPage({ orgId, membership }: { orgId: string; membership: Org
   return (
     <>
       <PageHeader title={PLAN_COPY.title} breadcrumbs={crumbs} />
-      <div className="@container flex min-w-0 flex-col gap-8">
-        <div className="grid min-w-0 items-start gap-6 @5xl:grid-cols-[minmax(0,46rem)_minmax(0,1fr)]">
-          <div className="min-w-0">
+      <div className="@container min-w-0">
+        <div className="grid min-w-0 items-start gap-x-8 gap-y-8 @min-[70rem]:grid-cols-[46rem_minmax(0,1fr)]">
+          <div className="min-w-0 @min-[70rem]:col-start-1">
             <h2 id="plan-sleeve" className="sr-only">
               {COPY.plan}
             </h2>
             <Sleeve labelledBy="plan-sleeve" ticket={<PlanTicket plan={plan} usage={usageOf} />} />
           </div>
-          {plan ? (
-            <UsageSection plan={plan} usage={usageOf} daily={dailyOf} timeZone={timeZone} />
-          ) : (
-            <SkeletonRows label="Loading usage" rows={4} />
-          )}
-        </div>
-        {plan ? (
-          <section aria-labelledby="plan-included" className="flex min-w-0 flex-col gap-3">
-            <h2 id="plan-included" className="text-base font-semibold text-fg-strong">
-              {COPY.included}
-            </h2>
-            {own.isError ? (
-              <QueryFailed error={own.error} subject="Inclusions" onRetry={() => own.refetch()} />
-            ) : own.data ? (
-              <InclusionsByArea items={items} mode="customer" />
+          <div className="min-w-0 @min-[70rem]:col-start-2 @min-[70rem]:row-span-2 @min-[70rem]:row-start-1">
+            {plan ? (
+              <UsageSection plan={plan} usage={usageOf} daily={dailyOf} timeZone={timeZone} />
             ) : (
-              <SkeletonRows label="Loading inclusions" />
+              <SkeletonRows label="Loading usage" rows={4} />
             )}
-          </section>
-        ) : null}
+          </div>
+          {plan ? (
+            <section
+              aria-labelledby="plan-included"
+              className="flex min-w-0 flex-col gap-3 @min-[70rem]:col-start-1"
+            >
+              <h2 id="plan-included" className="text-base font-semibold text-fg-strong">
+                {COPY.included}
+              </h2>
+              {own.isError ? (
+                <QueryFailed error={own.error} subject="Inclusions" onRetry={() => own.refetch()} />
+              ) : own.data ? (
+                <InclusionsByArea items={items} mode="customer" />
+              ) : (
+                <SkeletonRows label="Loading inclusions" />
+              )}
+            </section>
+          ) : null}
+        </div>
       </div>
     </>
   );

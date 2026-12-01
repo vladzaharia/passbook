@@ -22,7 +22,7 @@ export interface TicketRow {
   hard: boolean;
   blocks: number;
   extraMinor: number;
-  /** "2 blocks · $6 so far"; undefined on a hard row. */
+  /** "$6.00 so far"; undefined on a hard row. */
   extra?: string;
 }
 
@@ -47,8 +47,6 @@ const LABEL: Record<BilledMeterId, string> = {
 const usedOf = (usage: Usage, meter: string): number =>
   usage.meters.find((m) => m.meter === meter)?.value ?? 0;
 
-const blocksText = (blocks: number): string => `${blocks} block${blocks === 1 ? '' : 's'}`;
-
 /** Rows from the subscription's own terms and the period's usage. */
 function billedRows(terms: Record<string, MeterTerms>, usage: Usage): TicketRow[] {
   const all = Object.fromEntries(
@@ -72,7 +70,7 @@ function billedRows(terms: Record<string, MeterTerms>, usage: Usage): TicketRow[
     if (r.included === null || (t.kind !== 'blocks' && t.kind !== 'hard')) return [];
     const extra =
       t.kind === 'blocks'
-        ? `${r.blocks > 0 ? `${blocksText(r.blocks)} · ` : ''}${formatMinor(r.extraMinor, { cents: r.extraMinor > 0 })} ${COPY.soFar}`
+        ? `${formatMinor(r.extraMinor, { cents: r.extraMinor > 0 })} ${COPY.soFar}`
         : undefined;
     return [
       {

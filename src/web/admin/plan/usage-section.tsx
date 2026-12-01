@@ -32,6 +32,7 @@ export function UsageSection({
 }: UsageSectionProps) {
   const rows = planTicketModel(plan, usage).rows;
   const billed = new Set<string>(rows.map((r) => r.id));
+  const live = rows.find((r) => r.id === 'live_passes');
   const view = viewOfOrgPlan(plan);
   const limits = [
     ...view.limits.filter((l) => !(l.key === 'passes.live' && billed.has('live_passes'))),
@@ -61,19 +62,7 @@ export function UsageSection({
         <SkeletonRows label="Loading usage" rows={4} />
       ) : (
         <div className="flex flex-col gap-3">
-          {rows.map((r) => (
-            <div key={r.id} className="flex flex-col gap-2">
-              <PunchMeter
-                size="stack"
-                label={r.id === 'live_passes' ? `${r.label} · ${COPY.busiestDay}` : r.label}
-                value={r.value}
-                limit={r.limit}
-                hard={r.hard}
-                extra={r.extra}
-              />
-              {r.id === 'live_passes' ? <UsageChart daily={daily} /> : null}
-            </div>
-          ))}
+          {live ? <UsageChart daily={daily} /> : null}
           {soft.length > 0 ? (
             <div className="flex flex-col gap-1">
               {soft.map((s) => (

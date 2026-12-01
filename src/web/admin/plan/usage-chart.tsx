@@ -16,7 +16,7 @@ export function UsageChart({ daily }: { daily: UsageDaily | null | undefined }) 
   return (
     <LineChart
       gauge
-      title={COPY.row.livePasses}
+      title={`${COPY.row.livePasses} · ${COPY.busiestDay}`}
       range="30d"
       points={daily ? pointsOf(daily) : []}
       unavailable={daily === null}

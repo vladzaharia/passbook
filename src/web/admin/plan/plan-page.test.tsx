@@ -51,7 +51,8 @@ describe('plan page', () => {
     await open(planFixture());
     const usage = within(await screen.findByRole('region', { name: /^Usage/ }));
     expect(await usage.findByText('Usage · Nov 2026')).toBeVisible();
-    expect(await usage.findByText(/\$30\.00 so far/)).toBeVisible();
+    const ticket = within(screen.getByRole('region', { name: 'Current plan' }));
+    expect(await ticket.findByText(/\$30\.00 so far/)).toBeVisible();
     expect(usage.getByRole('meter', { name: 'Assistant credits' })).toHaveAttribute(
       'aria-valuetext',
       '380 of 400, Near limit',

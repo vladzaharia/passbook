@@ -51,7 +51,7 @@ describe('planTicketModel', () => {
       ['passes_issued', 20200, 15000, false],
       ['emails', 9300, 15000, false],
     ]);
-    expect(m.rows[1]?.extra).toBe('2 blocks · $6.00 so far');
+    expect(m.rows[1]?.extra).toBe('$6.00 so far');
     expect(m.rows[2]?.extra).toBe('$0 so far');
   });
 
