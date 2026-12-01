@@ -2231,7 +2231,7 @@
   "scanners.getScanningSessionsByIdDevicesByDeviceIdKioskStatus": {
     "description": "What a kiosk last reported, with today’s counts by path in the session’s time zone. Empty values before its first report.",
     "response": {
-      "screen": "ok",
+      "screen": "welcome",
       "at": 1795570500000,
       "battery": {
         "pct": 17,
@@ -2278,7 +2278,7 @@
       "items": [
         {
           "id": "gym_front_door",
-          "label": "Cafe counter",
+          "label": "Gym front door",
           "settings": {
             "entries": {
               "pass": false,
@@ -2318,19 +2318,542 @@
               "resetS": 39
             },
             "help": {
-              "unstaffedText": "unstaffedText"
+              "unstaffedText": "Ask someone at the desk."
             },
             "kioskExitRole": "door",
             "kioskOverrideRole": "door",
             "network": {
-              "cidrs": ["cidr"]
+              "cidrs": ["203.0.113.0/24"]
             },
             "signatureRetentionDays": 28,
-            "nfcReader": {
-              "use": false,
-              "model": "any",
-              "connection": "auto"
+            "walkIn": {
+              "fields": [
+                {
+                  "key": "firstName",
+                  "required": false
+                },
+                {
+                  "key": "firstName",
+                  "required": false
+                }
+              ],
+              "emailHost": false,
+              "handoff": "qr"
+            }
+          }
+        },
+        {
+          "id": "office_lobby",
+          "label": "Office lobby",
+          "settings": {
+            "entries": {
+              "pass": false,
+              "findMe": false,
+              "code": false,
+              "walkIn": false,
+              "leaving": false
             },
+            "findMeKinds": ["name_phone"],
+            "direction": "in",
+            "hours": {
+              "mon": ["09:00-21:00"],
+              "tue": ["09:00-21:00"],
+              "wed": ["09:00-21:00"],
+              "thu": ["09:00-21:00"],
+              "fri": ["09:00-21:00"],
+              "sat": ["09:00-21:00"],
+              "sun": ["09:00-21:00"],
+              "dates": {
+                "2026-12-24": ["09:00-21:00"]
+              }
+            },
+            "staffedHours": {
+              "mon": ["09:00-21:00"],
+              "tue": ["09:00-21:00"],
+              "wed": ["09:00-21:00"],
+              "thu": ["09:00-21:00"],
+              "fri": ["09:00-21:00"],
+              "sat": ["09:00-21:00"],
+              "sun": ["09:00-21:00"],
+              "dates": {
+                "2026-12-24": ["09:00-21:00"]
+              }
+            },
+            "idle": {
+              "warnS": 20,
+              "resetS": 39
+            },
+            "help": {
+              "unstaffedText": "Ask someone at the desk."
+            },
+            "kioskExitRole": "door",
+            "kioskOverrideRole": "door",
+            "network": {
+              "cidrs": ["203.0.113.0/24"]
+            },
+            "signatureRetentionDays": 28,
+            "walkIn": {
+              "fields": [
+                {
+                  "key": "firstName",
+                  "required": false
+                },
+                {
+                  "key": "firstName",
+                  "required": false
+                }
+              ],
+              "emailHost": false,
+              "handoff": "qr"
+            }
+          }
+        },
+        {
+          "id": "event_entry",
+          "label": "Event entry",
+          "settings": {
+            "entries": {
+              "pass": false,
+              "findMe": false,
+              "code": false,
+              "walkIn": false,
+              "leaving": false
+            },
+            "findMeKinds": ["name_phone"],
+            "direction": "in",
+            "hours": {
+              "mon": ["09:00-21:00"],
+              "tue": ["09:00-21:00"],
+              "wed": ["09:00-21:00"],
+              "thu": ["09:00-21:00"],
+              "fri": ["09:00-21:00"],
+              "sat": ["09:00-21:00"],
+              "sun": ["09:00-21:00"],
+              "dates": {
+                "2026-12-24": ["09:00-21:00"]
+              }
+            },
+            "staffedHours": {
+              "mon": ["09:00-21:00"],
+              "tue": ["09:00-21:00"],
+              "wed": ["09:00-21:00"],
+              "thu": ["09:00-21:00"],
+              "fri": ["09:00-21:00"],
+              "sat": ["09:00-21:00"],
+              "sun": ["09:00-21:00"],
+              "dates": {
+                "2026-12-24": ["09:00-21:00"]
+              }
+            },
+            "idle": {
+              "warnS": 20,
+              "resetS": 39
+            },
+            "help": {
+              "unstaffedText": "Ask someone at the desk."
+            },
+            "kioskExitRole": "door",
+            "kioskOverrideRole": "door",
+            "network": {
+              "cidrs": ["203.0.113.0/24"]
+            },
+            "signatureRetentionDays": 28,
+            "walkIn": {
+              "fields": [
+                {
+                  "key": "firstName",
+                  "required": false
+                },
+                {
+                  "key": "firstName",
+                  "required": false
+                }
+              ],
+              "emailHost": false,
+              "handoff": "qr"
+            }
+          }
+        },
+        {
+          "id": "museum",
+          "label": "Museum",
+          "settings": {
+            "entries": {
+              "pass": false,
+              "findMe": false,
+              "code": false,
+              "walkIn": false,
+              "leaving": false
+            },
+            "findMeKinds": ["name_phone"],
+            "direction": "in",
+            "hours": {
+              "mon": ["09:00-21:00"],
+              "tue": ["09:00-21:00"],
+              "wed": ["09:00-21:00"],
+              "thu": ["09:00-21:00"],
+              "fri": ["09:00-21:00"],
+              "sat": ["09:00-21:00"],
+              "sun": ["09:00-21:00"],
+              "dates": {
+                "2026-12-24": ["09:00-21:00"]
+              }
+            },
+            "staffedHours": {
+              "mon": ["09:00-21:00"],
+              "tue": ["09:00-21:00"],
+              "wed": ["09:00-21:00"],
+              "thu": ["09:00-21:00"],
+              "fri": ["09:00-21:00"],
+              "sat": ["09:00-21:00"],
+              "sun": ["09:00-21:00"],
+              "dates": {
+                "2026-12-24": ["09:00-21:00"]
+              }
+            },
+            "idle": {
+              "warnS": 20,
+              "resetS": 39
+            },
+            "help": {
+              "unstaffedText": "Ask someone at the desk."
+            },
+            "kioskExitRole": "door",
+            "kioskOverrideRole": "door",
+            "network": {
+              "cidrs": ["203.0.113.0/24"]
+            },
+            "signatureRetentionDays": 28,
+            "walkIn": {
+              "fields": [
+                {
+                  "key": "firstName",
+                  "required": false
+                },
+                {
+                  "key": "firstName",
+                  "required": false
+                }
+              ],
+              "emailHost": false,
+              "handoff": "qr"
+            }
+          }
+        },
+        {
+          "id": "coworking",
+          "label": "Coworking",
+          "settings": {
+            "entries": {
+              "pass": false,
+              "findMe": false,
+              "code": false,
+              "walkIn": false,
+              "leaving": false
+            },
+            "findMeKinds": ["name_phone"],
+            "direction": "in",
+            "hours": {
+              "mon": ["09:00-21:00"],
+              "tue": ["09:00-21:00"],
+              "wed": ["09:00-21:00"],
+              "thu": ["09:00-21:00"],
+              "fri": ["09:00-21:00"],
+              "sat": ["09:00-21:00"],
+              "sun": ["09:00-21:00"],
+              "dates": {
+                "2026-12-24": ["09:00-21:00"]
+              }
+            },
+            "staffedHours": {
+              "mon": ["09:00-21:00"],
+              "tue": ["09:00-21:00"],
+              "wed": ["09:00-21:00"],
+              "thu": ["09:00-21:00"],
+              "fri": ["09:00-21:00"],
+              "sat": ["09:00-21:00"],
+              "sun": ["09:00-21:00"],
+              "dates": {
+                "2026-12-24": ["09:00-21:00"]
+              }
+            },
+            "idle": {
+              "warnS": 20,
+              "resetS": 39
+            },
+            "help": {
+              "unstaffedText": "Ask someone at the desk."
+            },
+            "kioskExitRole": "door",
+            "kioskOverrideRole": "door",
+            "network": {
+              "cidrs": ["203.0.113.0/24"]
+            },
+            "signatureRetentionDays": 28,
+            "walkIn": {
+              "fields": [
+                {
+                  "key": "firstName",
+                  "required": false
+                },
+                {
+                  "key": "firstName",
+                  "required": false
+                }
+              ],
+              "emailHost": false,
+              "handoff": "qr"
+            }
+          }
+        },
+        {
+          "id": "clinic",
+          "label": "Clinic",
+          "settings": {
+            "entries": {
+              "pass": false,
+              "findMe": false,
+              "code": false,
+              "walkIn": false,
+              "leaving": false
+            },
+            "findMeKinds": ["name_phone"],
+            "direction": "in",
+            "hours": {
+              "mon": ["09:00-21:00"],
+              "tue": ["09:00-21:00"],
+              "wed": ["09:00-21:00"],
+              "thu": ["09:00-21:00"],
+              "fri": ["09:00-21:00"],
+              "sat": ["09:00-21:00"],
+              "sun": ["09:00-21:00"],
+              "dates": {
+                "2026-12-24": ["09:00-21:00"]
+              }
+            },
+            "staffedHours": {
+              "mon": ["09:00-21:00"],
+              "tue": ["09:00-21:00"],
+              "wed": ["09:00-21:00"],
+              "thu": ["09:00-21:00"],
+              "fri": ["09:00-21:00"],
+              "sat": ["09:00-21:00"],
+              "sun": ["09:00-21:00"],
+              "dates": {
+                "2026-12-24": ["09:00-21:00"]
+              }
+            },
+            "idle": {
+              "warnS": 20,
+              "resetS": 39
+            },
+            "help": {
+              "unstaffedText": "Ask someone at the desk."
+            },
+            "kioskExitRole": "door",
+            "kioskOverrideRole": "door",
+            "network": {
+              "cidrs": ["203.0.113.0/24"]
+            },
+            "signatureRetentionDays": 28,
+            "walkIn": {
+              "fields": [
+                {
+                  "key": "firstName",
+                  "required": false
+                },
+                {
+                  "key": "firstName",
+                  "required": false
+                }
+              ],
+              "emailHost": false,
+              "handoff": "qr"
+            }
+          }
+        },
+        {
+          "id": "club",
+          "label": "Club",
+          "settings": {
+            "entries": {
+              "pass": false,
+              "findMe": false,
+              "code": false,
+              "walkIn": false,
+              "leaving": false
+            },
+            "findMeKinds": ["name_phone"],
+            "direction": "in",
+            "hours": {
+              "mon": ["09:00-21:00"],
+              "tue": ["09:00-21:00"],
+              "wed": ["09:00-21:00"],
+              "thu": ["09:00-21:00"],
+              "fri": ["09:00-21:00"],
+              "sat": ["09:00-21:00"],
+              "sun": ["09:00-21:00"],
+              "dates": {
+                "2026-12-24": ["09:00-21:00"]
+              }
+            },
+            "staffedHours": {
+              "mon": ["09:00-21:00"],
+              "tue": ["09:00-21:00"],
+              "wed": ["09:00-21:00"],
+              "thu": ["09:00-21:00"],
+              "fri": ["09:00-21:00"],
+              "sat": ["09:00-21:00"],
+              "sun": ["09:00-21:00"],
+              "dates": {
+                "2026-12-24": ["09:00-21:00"]
+              }
+            },
+            "idle": {
+              "warnS": 20,
+              "resetS": 39
+            },
+            "help": {
+              "unstaffedText": "Ask someone at the desk."
+            },
+            "kioskExitRole": "door",
+            "kioskOverrideRole": "door",
+            "network": {
+              "cidrs": ["203.0.113.0/24"]
+            },
+            "signatureRetentionDays": 28,
+            "walkIn": {
+              "fields": [
+                {
+                  "key": "firstName",
+                  "required": false
+                },
+                {
+                  "key": "firstName",
+                  "required": false
+                }
+              ],
+              "emailHost": false,
+              "handoff": "qr"
+            }
+          }
+        },
+        {
+          "id": "campus",
+          "label": "Campus",
+          "settings": {
+            "entries": {
+              "pass": false,
+              "findMe": false,
+              "code": false,
+              "walkIn": false,
+              "leaving": false
+            },
+            "findMeKinds": ["name_phone"],
+            "direction": "in",
+            "hours": {
+              "mon": ["09:00-21:00"],
+              "tue": ["09:00-21:00"],
+              "wed": ["09:00-21:00"],
+              "thu": ["09:00-21:00"],
+              "fri": ["09:00-21:00"],
+              "sat": ["09:00-21:00"],
+              "sun": ["09:00-21:00"],
+              "dates": {
+                "2026-12-24": ["09:00-21:00"]
+              }
+            },
+            "staffedHours": {
+              "mon": ["09:00-21:00"],
+              "tue": ["09:00-21:00"],
+              "wed": ["09:00-21:00"],
+              "thu": ["09:00-21:00"],
+              "fri": ["09:00-21:00"],
+              "sat": ["09:00-21:00"],
+              "sun": ["09:00-21:00"],
+              "dates": {
+                "2026-12-24": ["09:00-21:00"]
+              }
+            },
+            "idle": {
+              "warnS": 20,
+              "resetS": 39
+            },
+            "help": {
+              "unstaffedText": "Ask someone at the desk."
+            },
+            "kioskExitRole": "door",
+            "kioskOverrideRole": "door",
+            "network": {
+              "cidrs": ["203.0.113.0/24"]
+            },
+            "signatureRetentionDays": 28,
+            "walkIn": {
+              "fields": [
+                {
+                  "key": "firstName",
+                  "required": false
+                },
+                {
+                  "key": "firstName",
+                  "required": false
+                }
+              ],
+              "emailHost": false,
+              "handoff": "qr"
+            }
+          }
+        },
+        {
+          "id": "box_office",
+          "label": "Box office",
+          "settings": {
+            "entries": {
+              "pass": false,
+              "findMe": false,
+              "code": false,
+              "walkIn": false,
+              "leaving": false
+            },
+            "findMeKinds": ["name_phone"],
+            "direction": "in",
+            "hours": {
+              "mon": ["09:00-21:00"],
+              "tue": ["09:00-21:00"],
+              "wed": ["09:00-21:00"],
+              "thu": ["09:00-21:00"],
+              "fri": ["09:00-21:00"],
+              "sat": ["09:00-21:00"],
+              "sun": ["09:00-21:00"],
+              "dates": {
+                "2026-12-24": ["09:00-21:00"]
+              }
+            },
+            "staffedHours": {
+              "mon": ["09:00-21:00"],
+              "tue": ["09:00-21:00"],
+              "wed": ["09:00-21:00"],
+              "thu": ["09:00-21:00"],
+              "fri": ["09:00-21:00"],
+              "sat": ["09:00-21:00"],
+              "sun": ["09:00-21:00"],
+              "dates": {
+                "2026-12-24": ["09:00-21:00"]
+              }
+            },
+            "idle": {
+              "warnS": 20,
+              "resetS": 39
+            },
+            "help": {
+              "unstaffedText": "Ask someone at the desk."
+            },
+            "kioskExitRole": "door",
+            "kioskOverrideRole": "door",
+            "network": {
+              "cidrs": ["203.0.113.0/24"]
+            },
+            "signatureRetentionDays": 28,
             "walkIn": {
               "fields": [
                 {
