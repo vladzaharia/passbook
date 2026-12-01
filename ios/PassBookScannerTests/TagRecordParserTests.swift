@@ -66,4 +66,20 @@ final class TagRecordParserTests: XCTestCase {
         let le: [UInt8] = [0x82, 0x65, 0x6E, 0xFF, 0xFE, 0x68, 0x00, 0x69, 0x00]
         XCTAssertEqual(text(le), .init(type: "T", value: "hi"))
     }
+
+    func testIdentityKeepsAContractUid() {
+        let id = TagRecordParser.identity(Data([0x04, 1, 2, 3, 4, 5, 6]), tech: "a")
+        XCTAssertEqual(id.uid, "04010203040506")
+        XCTAssertFalse(id.uidRandom)
+        XCTAssertEqual(id.tech, "a")
+    }
+
+    func testIso15693AndFeliCaIdsAreEightBytesAndCarryNoUid() {
+        for first: UInt8 in [0xE0, 0x01] {
+            let id = TagRecordParser.identity(Data([first, 0x02, 3, 4, 5, 6, 7, 8]), tech: "unknown")
+            XCTAssertNil(id.uid)
+            XCTAssertFalse(id.uidRandom)
+            XCTAssertEqual(id.tech, "unknown")
+        }
+    }
 }
