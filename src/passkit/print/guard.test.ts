@@ -26,6 +26,8 @@ describe('guard', () => {
     expect(guard(claim, creds, 'text')).toBeUndefined();
     expect(guard(`https://x.example/${CODE}/a#${CODE}`, creds, 'claim')).toBeUndefined();
     expect(guard('https://x.example/p/abcdefghabcdefgh12', creds, 'claim')).toBeUndefined();
+    expect(guard(`https://x.example/a#${CODE.slice(0, 20)}`, creds, 'claim')).toBeUndefined();
+    expect(guard(`https://x.example/a#${CODE}K`, creds, 'claim')).toBeUndefined();
   });
 
   it('drops empty strings', () => {

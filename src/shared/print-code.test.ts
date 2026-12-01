@@ -60,6 +60,14 @@ describe('print code', () => {
       ['2', 'z'],
       ['8', 'B'],
       ['5', 's'],
+      ['6', 'G'],
+      ['6', 'g'],
+      ['M', 'N'],
+      ['M', 'n'],
+      ['V', 'U'],
+      ['V', 'u'],
+      ['V', 'Y'],
+      ['V', 'y'],
     ] as const) {
       const payload = digit.repeat(30);
       const code = payload + printCodeCheck(payload);
