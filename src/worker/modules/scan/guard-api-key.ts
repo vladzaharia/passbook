@@ -1,5 +1,6 @@
 import type { Context } from 'hono';
 import { SANDBOX_TERMINAL_ALIAS } from '../../../shared/copy/developer.ts';
+import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { API_KEY_LABEL } from '../../platform/api-key-token.ts';
 import { keyCaller, type ScannerAuth } from '../../platform/auth.ts';
 import type { AppBindings } from '../../platform/context.ts';
@@ -103,7 +104,7 @@ export async function keyTerminalOf(c: Context<AppBindings>, token: string): Pro
     reportDenied(c, 'FORBIDDEN', key);
     throw new NotFoundError('Terminal not found.', 'TERMINAL_NOT_FOUND');
   }
-  if (row.kind !== 'terminal' || row.deviceRole !== 'scan') {
+  if (row.kind !== 'terminal' || !isStaffDeviceRole(row.deviceRole)) {
     reportDenied(c, 'FORBIDDEN', key);
     throw new ForbiddenError('A key acts only as a terminal.', 'TERMINAL_ONLY');
   }

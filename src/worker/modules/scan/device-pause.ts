@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 import { ScannerStatusChangedDataSchema } from '../../../shared/contracts/scan-help-events.ts';
 import type { ScanDevicePauseSchema } from '../../../shared/contracts/scan-session.ts';
+import { isKioskRole } from '../../../shared/scan-roles.ts';
 import { grant } from '../../platform/authority.ts';
 import { exactlyOne } from '../../platform/authority-checks.ts';
 import { maxNow } from '../../platform/authority-expr.ts';
@@ -55,7 +56,7 @@ export async function setDevicePaused(
     throw new NotFoundError('Device not found.', 'SCANNER_NOT_FOUND');
   const sameSession = target.id !== device.id && (await inActorSession(ctx, actor, target.id));
   if (!sameSession) throw new NotFoundError('Device not found.', 'SCANNER_NOT_FOUND');
-  const targetKiosk = target.deviceRole === 'kiosk';
+  const targetKiosk = isKioskRole(target.deviceRole);
   if (!scanPolicy(policyActor(actor), { kind: 'kiosk_pause', sameSession, targetKiosk }).allow)
     throw new AppError(
       'REACH_FORBIDDEN',

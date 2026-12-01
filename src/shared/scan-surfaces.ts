@@ -6,6 +6,7 @@ import type {
   ScanSurfaceChoice,
 } from './contracts/scan-device.ts';
 import type { DeviceRoleSchema } from './contracts/scanners.ts';
+import { isCustomerRole, isMonitorRole } from './scan-roles.ts';
 
 type DeviceRole = z.infer<typeof DeviceRoleSchema>;
 const ALL_SURFACES: readonly ScanSurface[] = ['phone', 'operator'];
@@ -46,14 +47,21 @@ export function storedSurfaceFor(
   if (stored === 'operator') return 'operator';
   return stored === 'auto' ? surfaceFor('auto', capabilities) : 'phone';
 }
-export const roleOfStoredSurface = (surface: string): ScreenOrStaff =>
-  surface === 'customer' ? 'customer' : surface === 'desk' ? 'monitor' : 'scan';
+/** Fails closed: a layout this does not know, `auto` included, names no role. A device's role is its `device_role`. */
+export const roleOfStoredSurface = (surface: string): ScreenOrStaff | null =>
+  surface === 'customer'
+    ? 'customer'
+    : surface === 'desk'
+      ? 'monitor'
+      : surface === 'phone' || surface === 'operator'
+        ? 'scan'
+        : null;
 /** The stored layout for a new device of this kind. */
 export const storedSurfaceOf = (
   role: ScreenOrStaff,
   surface: ScanSurfaceChoice | undefined,
 ): StoredSurface =>
-  role === 'customer' ? 'customer' : role === 'monitor' ? 'desk' : (surface ?? 'auto');
+  isCustomerRole(role) ? 'customer' : isMonitorRole(role) ? 'desk' : (surface ?? 'auto');
 /** The wire layout of a stored device: null on a Screen. */
 export const wireSurface = <T extends string>(stored: T): Exclude<T, 'desk' | 'customer'> | null =>
   stored === 'desk' || stored === 'customer' ? null : (stored as Exclude<T, 'desk' | 'customer'>);

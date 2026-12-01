@@ -1,3 +1,4 @@
+import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { scopeSessionId } from './actor.ts';
 import { type PinDecision, requireDecisionPin } from './approval-pin.ts';
@@ -23,7 +24,7 @@ export async function inActorSession(
  */
 export const isRemoteUndo = (actor: ScanActor, target: Pick<ScanRow, 'scannerId'>): boolean =>
   !!actor.scanner &&
-  actor.scanner.deviceRole === 'scan' &&
+  isStaffDeviceRole(actor.scanner.deviceRole) &&
   target.scannerId !== null &&
   target.scannerId !== actor.scanner.id;
 

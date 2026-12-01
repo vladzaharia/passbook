@@ -1,6 +1,12 @@
 import type { Context, MiddlewareHandler } from 'hono';
 import { getCookie } from 'hono/cookie';
 import { createMiddleware } from 'hono/factory';
+import {
+  isCustomerRole,
+  isKioskRole,
+  isMonitorRole,
+  isStaffDeviceRole,
+} from '../../../shared/scan-roles.ts';
 import { canUseConsole } from '../../../shared/sign-in.ts';
 import {
   apiKeyMissing,
@@ -183,10 +189,10 @@ export function requireScanActor(options: GuardOptions = {}): MiddlewareHandler<
       );
       const screensMayPass =
         !!(options.screens || options.help) &&
-        (auth.deviceRole === 'monitor' ||
-          auth.deviceRole === 'customer' ||
-          (!!options.help && auth.deviceRole === 'kiosk'));
-      if (auth.deviceRole !== 'scan' && !screensMayPass) {
+        (isMonitorRole(auth.deviceRole) ||
+          isCustomerRole(auth.deviceRole) ||
+          (!!options.help && isKioskRole(auth.deviceRole)));
+      if (!isStaffDeviceRole(auth.deviceRole) && !screensMayPass) {
         reportDenied(c, 'FORBIDDEN', auth);
         throw new ForbiddenError('This device is a screen.', 'SCREEN_ONLY');
       }
@@ -269,7 +275,12 @@ export function requireScanActor(options: GuardOptions = {}): MiddlewareHandler<
         actor.actorKey,
         options.rateNamespace === 'draft' ? `d:${session.userId}` : undefined,
       );
-      if (actor.scanner && actor.scanner.deviceRole !== 'scan' && !options.screens && !options.help)
+      if (
+        actor.scanner &&
+        !isStaffDeviceRole(actor.scanner.deviceRole) &&
+        !options.screens &&
+        !options.help
+      )
         throw new ForbiddenError('This device is a screen.', 'SCREEN_ONLY');
       c.set('scanActor', actor);
     }

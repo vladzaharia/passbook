@@ -79,7 +79,7 @@ export async function readTextPositions(bytes: Uint8Array): Promise<TextPos[][]>
         `${num} ${num} (Td)\\b`,
         '/(\\S+) ([\\d.]+) Tf',
         `${num} Tc\\b`,
-        '<([0-9a-f]+)>\\s*Tj',
+        '<([0-9a-fA-F]+)>\\s*Tj',
       ].join('|'),
       'g',
     );
