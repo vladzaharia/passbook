@@ -1,5 +1,5 @@
 import { runOp } from '../../workbench/console/run-spec.ts';
-import { buildChangelog } from './changelog.ts';
+import { buildBreaking, buildChangelog } from './changelog.ts';
 import { errorStatuses, errorStatusLabels } from './error-status.ts';
 import { minimalExample } from './example.ts';
 import { GROUP_ORDER, groupOf, labelOf, slugOf } from './resources.ts';
@@ -283,6 +283,7 @@ export function buildSite(inputs: Inputs): Site {
     protocols,
     webhookEvents: webhookEvents(doc),
     changelog,
+    breaking: buildBreaking(inputs.changelog, areas, inputs.fragments),
     versions: [...inputs.versions].sort((a, b) => b.date.localeCompare(a.date)),
     errors: errorEntries(sorted, status, inputs),
     opCount,

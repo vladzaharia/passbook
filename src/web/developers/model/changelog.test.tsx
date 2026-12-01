@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { ChangelogView } from '../pages/changelog.tsx';
 import { Footer } from '../pages/layout.tsx';
-import { atomFeed, buildChangelog } from './changelog.ts';
+import { atomFeed, buildBreaking, buildChangelog } from './changelog.ts';
 import { loadInputs } from './load.ts';
 import { buildSite } from './site.ts';
 
@@ -88,6 +88,57 @@ describe('changelog model', () => {
     expect(site.version).toBe(latest);
   });
 
+  it('carries the notice of a change, and lists each notice once, newest first', () => {
+    const n = (id: string) => ({
+      id,
+      title: id,
+      reach: 'everyone' as const,
+      reason: 'pre-ga' as const,
+      affects: 'a',
+      before: 'b',
+      after: 'c',
+      action: ['d'],
+    });
+    const frag = (date: string, id: string, ops: string[]) => ({
+      date,
+      breaking: [n(id)],
+      changes: ops.map((operationId) => ({
+        class: 'breaking' as const,
+        operationId,
+        change: 'operation removed',
+        note: `Gone ${id}.`,
+        notice: id,
+      })),
+    });
+    const areas = new Map([
+      ['a.x', 'Passes'],
+      ['b.y', 'Templates'],
+    ]);
+    const fragments = [
+      frag('2026-11-24', 'older', ['b.y']),
+      frag('2026-11-25', 'newer', ['b.y', 'a.x']),
+    ];
+    expect(buildChangelog([], areas, fragments).map((e) => [e.text, e.notice])).toEqual([
+      ['Gone newer.', 'newer'],
+      ['Gone older.', 'older'],
+    ]);
+    expect(buildBreaking([], areas, fragments).map((b) => [b.id, b.date, b.ops, b.areas])).toEqual([
+      ['newer', '2026-11-25', ['a.x', 'b.y'], ['Passes', 'Templates']],
+      ['older', '2026-11-24', ['b.y'], ['Templates']],
+    ]);
+  });
+
+  it('exposes the real notices, and every real breaking entry names one', () => {
+    expect(site.breaking.length).toBeGreaterThan(10);
+    expect(site.breaking.map((b) => b.date)).toEqual(
+      [...site.breaking.map((b) => b.date)].sort().reverse(),
+    );
+    const ids = new Set(site.breaking.map((b) => b.id));
+    for (const e of site.changelog.filter((x) => x.breaking))
+      expect(ids.has(e.notice ?? '')).toBe(true);
+    expect(site.versions.find((v) => v.date === '2026-11-29')?.gate).toBe(false);
+  });
+
   it('badges the operation a changelog entry names', () => {
     const rollCalls = site.pages
       .flatMap((p) => p.ops)
@@ -139,6 +190,7 @@ describe('changelog page', () => {
       expect(html).toContain(`id="k-${k}"`);
     expect(html).toContain('data-area-filter');
     expect(html).toContain('PassBook-Version: 2026-11-20');
+    expect(html).not.toContain('PassBook-Version: 2026-11-29');
     expect(html).toContain('href="/developers/changelog.atom"');
     expect(html).toContain('data-breaking="1"');
   });

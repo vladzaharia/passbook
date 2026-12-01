@@ -24,20 +24,23 @@ export function ChangelogView({ site }: { site: Site }) {
         </a>
       </div>
       <p className="lede muted mt2 prose">
-        Send <code>PassBook-Version</code> to opt in to a dated version; without it nothing changes.
+        Send <code>PassBook-Version</code> to opt in to a gated version. Changes marked as applying
+        to everyone ship without it.
       </p>
-      {site.versions.map((v) => (
-        <div key={v.date} className="card cl-version mt4" id={`version-${v.date}`}>
-          <div className="row g3 wrap-row">
-            <span className="pill accent mono">PassBook-Version: {v.date}</span>
-            <span className="sm">{v.summary}</span>
+      {site.versions
+        .filter((v) => v.gate !== false)
+        .map((v) => (
+          <div key={v.date} className="card cl-version mt4" id={`version-${v.date}`}>
+            <div className="row g3 wrap-row">
+              <span className="pill accent mono">PassBook-Version: {v.date}</span>
+              <span className="sm">{v.summary}</span>
+            </div>
+            <details className="mt2">
+              <summary className="sm">Migration</summary>
+              <p className="sm muted mt2">{v.migration}</p>
+            </details>
           </div>
-          <details className="mt2">
-            <summary className="sm">Migration</summary>
-            <p className="sm muted mt2">{v.migration}</p>
-          </details>
-        </div>
-      ))}
+        ))}
       <div className="cl" data-changelog>
         <div className="cl-filters mt8" role="radiogroup" aria-label="Filter by kind">
           {KINDS.map((k) => (

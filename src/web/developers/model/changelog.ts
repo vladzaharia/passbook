@@ -1,6 +1,13 @@
 import { PATHS } from '../../../shared/developers.ts';
 import { escapeHtml } from '../../../shared/html.ts';
-import type { ChangeEntry, ChangeKind, RawChangeFile, RawFragment, Site } from './types.ts';
+import type {
+  ChangeEntry,
+  ChangeKind,
+  RawChangeFile,
+  RawFragment,
+  Site,
+  SiteNotice,
+} from './types.ts';
 
 interface Line {
   kind: ChangeKind;
@@ -8,6 +15,7 @@ interface Line {
   ops: string[];
   breaking: boolean;
   version?: string;
+  notice?: string;
 }
 
 const fragmentKind = (change: string): ChangeKind =>
@@ -23,6 +31,7 @@ function collapse(lines: Line[]): Line[] {
       have.ops.push(...l.ops);
       have.breaking ||= l.breaking;
       have.version ??= l.version;
+      have.notice ??= l.notice;
       if (have.kind !== l.kind) have.kind = 'Changed';
     }
   }
@@ -50,6 +59,7 @@ export function buildChangelog(
         ops: e.ops ?? [],
         breaking: e.breaking === true,
         version: e.version,
+        ...(e.notice ? { notice: e.notice } : {}),
       })),
     );
   for (const f of fragments)
@@ -60,6 +70,7 @@ export function buildChangelog(
         text: c.note.trim() || c.change,
         ops: c.operationId ? [c.operationId] : [],
         breaking: c.class === 'breaking',
+        ...(c.notice ? { notice: c.notice } : {}),
       })),
     );
   return [...days.entries()]
@@ -76,9 +87,36 @@ export function buildChangelog(
           area: areas.size === 1 ? [...areas][0] : 'General',
           breaking: e.breaking === true,
           version: e.version ?? null,
+          notice: e.notice ?? null,
         } as ChangeEntry;
       }),
     );
+}
+
+/** The breaking notices, newest first, each with the operations and resources of the changes that name it. */
+export function buildBreaking(
+  files: RawChangeFile[],
+  areaOf: Map<string, string>,
+  fragments: RawFragment[] = [],
+): SiteNotice[] {
+  const ops = new Map<string, Set<string>>();
+  const named = (id: string | undefined, list: string[]) => {
+    if (!id) return;
+    const have = ops.get(id) ?? new Set<string>();
+    for (const o of list) have.add(o);
+    ops.set(id, have);
+  };
+  for (const f of files) for (const e of f.entries) named(e.notice, e.ops ?? []);
+  for (const f of fragments)
+    for (const c of f.changes) named(c.notice, c.operationId ? [c.operationId] : []);
+  const out: SiteNotice[] = [];
+  for (const f of [...files, ...fragments])
+    for (const n of f.breaking ?? []) {
+      const list = [...(ops.get(n.id) ?? [])].sort();
+      const areas = [...new Set(list.map((id) => areaOf.get(id) ?? 'General'))].sort();
+      out.push({ ...n, date: f.date, ops: list, areas });
+    }
+  return out.sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
 }
 
 /** A short stable id part from the text, so a feed entry keeps its id when the file is reordered. */
