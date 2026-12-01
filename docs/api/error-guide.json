@@ -4624,5 +4624,47 @@
     "when": "The member who started the run cannot change passes in this organization.",
     "fix": "Ask an organization admin for the passes operate role, or run it as a member who has it.",
     "retryable": false
+  },
+  "BACKFILL_UNSUPPORTED": {
+    "title": "Backfill not supported",
+    "when": "The connection's provider cannot backfill past events.",
+    "fix": "Skip the backfill, or use a connection whose provider supports it.",
+    "retryable": false
+  },
+  "BACKFILL_WINDOW": {
+    "title": "Backfill window too long",
+    "when": "The requested window is longer than the provider allows.",
+    "fix": "Request a shorter window and send the request again.",
+    "retryable": false
+  },
+  "CONNECTION_CONFLICT_NOT_FOUND": {
+    "title": "Conflict not found",
+    "when": "No open conflict has this id on the connection.",
+    "fix": "List the connection's conflicts with GET /api/v1/connections/{id}/conflicts and use an id from the list.",
+    "retryable": false
+  },
+  "CONNECTION_CONFLICT_RESOLVED": {
+    "title": "Conflict already resolved",
+    "when": "The conflict was resolved before this request.",
+    "fix": "List the conflicts again; nothing more to do for this one.",
+    "retryable": false
+  },
+  "HOOKS_NEEDS_WEBHOOK_MODE": {
+    "title": "Webhook mode required",
+    "when": "The connection is not in webhook mode, so it has no hooks to run.",
+    "fix": "Switch the connection to webhook mode, then send the request again.",
+    "retryable": false
+  },
+  "HOOKS_UNSUPPORTED": {
+    "title": "Hooks not supported",
+    "when": "The connection's provider has no such hook action.",
+    "fix": "Pick an action the provider lists for the connection.",
+    "retryable": false
+  },
+  "PLAN_ORG_KIND_MISMATCH": {
+    "title": "Plan does not fit the organization",
+    "when": "The plan is not offered to this kind of organization.",
+    "fix": "Pick a plan from GET /api/v1/catalog that lists the organization's kind, then send the request again.",
+    "retryable": false
   }
 }

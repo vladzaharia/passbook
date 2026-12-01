@@ -38,7 +38,7 @@ const cap = {
 describe('overview plan notice', () => {
   it('shows the overage cap at 80% with the plan icon, and paused at the cap', async () => {
     await open(planFixture({ meters: [], limits: [] }), cap);
-    expect(await screen.findByText('80% of the $149.00 overage cap used.')).toBeVisible();
+    expect(await screen.findByText('80% of the $149 overage cap used.')).toBeVisible();
     expect(screen.getByRole('link', { name: 'Raise the cap' })).toBeVisible();
   });
 
