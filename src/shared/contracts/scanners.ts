@@ -37,10 +37,7 @@ const AdmitsListsSchema = z
   .refine((a) => a.templateIds.length + a.eventIds.length > 0, {
     message: 'Choose a pass type or an event.',
   });
-/**
- * What a session admits; null elsewhere admits any pass type. Also parses the older one-shape form.
- * Unknown keys are stripped, as before; a body naming both lists is always read as the mix.
- */
+/** What a session admits; null elsewhere admits any pass type. Parses the older one-shape form too; a body naming both lists is read as the mix. */
 export const AdmitsSchema = z.union([AdmitsListsSchema, ...ScannerAcceptsSchema.options]);
 export type AdmitsInput = z.infer<typeof AdmitsSchema>;
 /** Template entries and events' templates together name at most this many. */
@@ -274,6 +271,8 @@ export const ScanStaffSchema = z.object({
   disabledAt: TimestampSchema.nullable(),
   today: z.number().int(),
   lastScan: z.object({ at: TimestampSchema, scannerName: z.string() }).nullable(),
+  badges: z.number().int().optional(),
+  badgePinSet: z.boolean().optional(),
 });
 export const CreateScanStaffSchema = z.object({
   orgId: IdSchema,
