@@ -5,7 +5,7 @@ import { SegmentedControl, Select } from '../../../ui/index.ts';
 import type { Action } from './reducer.ts';
 import type { WalletName } from './wallets/roles-model.ts';
 
-export type DesignerMode = 'pass' | 'scan' | 'wallets';
+export type DesignerMode = 'pass' | 'scan' | 'wallets' | 'print';
 
 const PASS_MODE = { value: 'pass', label: 'Pass' } as const;
 const SCAN_MODE = { value: 'scan', label: 'Scan screen' } as const;
@@ -13,12 +13,19 @@ const WALLETS_MODE = { value: 'wallets', label: 'Wallets' } as const;
 
 /** The mode a selection belongs to: the scan screen, the Wallets tab, or the pass itself. */
 export const modeOfSection = (section: Selection['section']): DesignerMode =>
-  section === 'scan-display' ? 'scan' : section.startsWith('wallets-') ? 'wallets' : 'pass';
+  section === 'print-blocks'
+    ? 'print'
+    : section === 'scan-display'
+      ? 'scan'
+      : section.startsWith('wallets-')
+        ? 'wallets'
+        : 'pass';
 
 const DEFAULT_SELECT: Record<DesignerMode, Selection> = {
   pass: { section: 'style' },
   scan: { section: 'scan-display' },
   wallets: { section: 'none' },
+  print: { section: 'print-blocks' },
 };
 
 /**
@@ -32,7 +39,10 @@ export function useDesignerModes({
   wallets,
   initial,
   onView,
+  print = null,
 }: {
+  /** The label of the Card or Paper mode: null where the template has no print design. */
+  print?: 'Card' | 'Paper' | null | undefined;
   select: Selection;
   dispatch: (action: Action) => void;
   root: RefObject<HTMLElement | null>;
@@ -45,7 +55,7 @@ export function useDesignerModes({
   const [picked, setPicked] = useState<WalletName | undefined>(initial.wallet);
   const selections = useRef<Record<DesignerMode, Selection>>({ ...DEFAULT_SELECT, pass: select });
   const usable = wallets === null || wallets.length > 0;
-  const mode = asked === 'wallets' && !usable ? 'pass' : asked;
+  const mode = (asked === 'wallets' && !usable) || (asked === 'print' && !print) ? 'pass' : asked;
   selections.current[mode] = select;
   const wallet = picked && wallets?.includes(picked) ? picked : wallets?.[0];
 
@@ -83,8 +93,13 @@ export function useDesignerModes({
     setAsked('wallets');
   }, []);
   const options = useMemo(
-    () => [PASS_MODE, SCAN_MODE, ...(usable ? [WALLETS_MODE] : [])],
-    [usable],
+    () => [
+      PASS_MODE,
+      ...(print ? [{ value: 'print', label: print } as const] : []),
+      SCAN_MODE,
+      ...(usable ? [WALLETS_MODE] : []),
+    ],
+    [usable, print],
   );
   return {
     mode,
@@ -132,4 +147,11 @@ export function ModeSwitch({
       />
     </div>
   );
+}
+
+/** Card or Paper by the template's stock, once it has a print design to edit. */
+export function printMode(paper: unknown): 'Card' | 'Paper' | null {
+  const p = (paper ?? {}) as { design?: unknown; size?: unknown };
+  if (typeof p.design !== 'string') return null;
+  return typeof p.size === 'string' && p.size.startsWith('cr80') ? 'Card' : 'Paper';
 }

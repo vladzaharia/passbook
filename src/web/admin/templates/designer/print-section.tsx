@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { PaperDesign, PaperKind } from '@/passkit/template/paper.ts';
-import type { BackBlock, SlotEdit } from '@/passkit/template/paper-extras.ts';
+import type { SlotEdit } from '@/passkit/template/paper-extras.ts';
 import { PAPER_SIZES, type PaperSize, stockOf } from '@/passkit/template/paper-sizes.ts';
 import { PRINT_COPY } from '@/shared/copy/print.ts';
 import { PRINT_DESIGNER_COPY as COPY } from '@/shared/copy/print-designer.ts';
@@ -108,7 +108,6 @@ export function PrintSection({
           onSlot={(slot, edit: SlotEdit | null) =>
             designer?.edit({ op: 'paper-slot', slot, edit }, 'paper')
           }
-          onBack={(blocks: BackBlock[]) => designer?.edit({ op: 'paper-back', blocks }, 'paper')}
         />
       ) : null}
     </div>

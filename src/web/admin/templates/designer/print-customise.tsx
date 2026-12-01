@@ -1,11 +1,10 @@
 import type { PaperDesign, PaperKind } from '@/passkit/template/paper.ts';
-import type { BackBlock, SlotEdit } from '@/passkit/template/paper-extras.ts';
+import type { SlotEdit } from '@/passkit/template/paper-extras.ts';
 import type { PaperSize } from '@/passkit/template/paper-sizes.ts';
 import { PRINT_DESIGNER_COPY as COPY } from '@/shared/copy/print-designer.ts';
 import type { PaperPatch } from '@/shared/designer-ops/apply-paper.ts';
 import { useWizard, WizardDialog } from '../../../ui/index.ts';
 import { useDesignerMaybe } from './context.tsx';
-import { PrintBack } from './print-back.tsx';
 import { PrintColours } from './print-colours.tsx';
 import { usePrintDesign } from './print-design-api.ts';
 import { PrintDesignPicker } from './print-designs.tsx';
@@ -19,7 +18,7 @@ import { PrintArtSection } from './section-print-art.tsx';
 
 type Dict = Record<string, unknown>;
 
-const STEPS = (['design', 'options', 'slots', 'colours', 'back', 'review'] as const).map((id) => ({
+const STEPS = (['design', 'options', 'slots', 'colours', 'review'] as const).map((id) => ({
   id,
   title: COPY.step[id],
   heading: COPY.heading[id],
@@ -75,7 +74,6 @@ export function PrintCustomise({
   hasBrand,
   onEdit,
   onSlot,
-  onBack,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -92,7 +90,6 @@ export function PrintCustomise({
   hasBrand: boolean;
   onEdit: (patch: PaperPatch) => void;
   onSlot: (slot: string, edit: SlotEdit | null) => void;
-  onBack: (blocks: BackBlock[]) => void;
 }) {
   const designId = typeof paper.design === 'string' ? paper.design : undefined;
   const detail = usePrintDesign(orgId, designId, size).data;
@@ -108,7 +105,6 @@ export function PrintCustomise({
   // Edits for slots this design does not draw are left out: they do not count and do not show.
   const offered = new Set((detail?.slots ?? []).map((x) => x.id));
   const slots = Object.fromEntries(Object.entries(allEdits).filter(([id]) => offered.has(id)));
-  const blocks = (Array.isArray(paper.back) ? paper.back : []) as BackBlock[];
   const inDialog = Boolean(useDesignerMaybe());
   const body = {
     design: (
@@ -144,7 +140,6 @@ export function PrintCustomise({
         {inDialog ? <PrintArtSection /> : null}
       </div>
     ),
-    back: <PrintBack blocks={blocks} onChange={onBack} />,
     review: (
       <PrintReview
         orgId={orgId}

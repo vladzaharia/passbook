@@ -111,7 +111,7 @@ describe('print section', () => {
 });
 
 describe('customise wizard', () => {
-  it('walks design, options, content, colours and back to a review', async () => {
+  it('walks design, options, content and colours to a review', async () => {
     const user = userEvent.setup();
     const p = printLook({}, null, null);
     renderTags(
@@ -131,7 +131,6 @@ describe('customise wizard', () => {
         hasBrand={false}
         onEdit={vi.fn()}
         onSlot={vi.fn()}
-        onBack={vi.fn()}
       />,
       { '/api/v1/orgs/o1/print-designs': () => json({ designs: [], total: 0 }) },
     );
@@ -140,7 +139,6 @@ describe('customise wizard', () => {
       ['Options', 'Set options'],
       ['Content', 'Edit content'],
       ['Colours', 'Colours and art'],
-      ['Back', 'Back blocks'],
       ['Review', 'Review'],
     ] as const;
     for (const [step, heading] of steps) {

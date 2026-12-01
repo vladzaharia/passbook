@@ -1,5 +1,7 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { PRINT_DESIGNS, PRINT_MOTIFS } from '@/generated/print-designs.ts';
+import type { BlockLists } from '@/passkit/print/blocks/schema.ts';
+import type { FitEvent } from '@/passkit/print/blocks/types.ts';
 import { layoutScene } from '@/passkit/print/layout.ts';
 import { printContext, resolveId } from '@/passkit/print/registry.ts';
 import type { PrintMotif } from '@/passkit/print/schema.ts';
@@ -26,6 +28,8 @@ export function PrintScene({
   look,
   face = 0,
   label,
+  blocks,
+  onFit,
 }: {
   designId: string;
   size: PaperSize;
@@ -33,6 +37,10 @@ export function PrintScene({
   /** Which page of the scene: 0 is the front. */
   face?: number;
   label: string;
+  /** The org's block lists; a region left out draws the design's own. */
+  blocks?: BlockLists;
+  /** Called with what fitting did to the blocks, after each draw. */
+  onFit?: (events: FitEvent[]) => void;
 }) {
   const scene = useMemo(() => {
     const id = resolveId(designId, PRINT_DESIGNS);
@@ -58,6 +66,7 @@ export function PrintScene({
           },
         },
         edits: look.edits,
+        ...(blocks ? { blocks } : {}),
         motifs: MOTIFS,
         issued: { n: 1, at: '2026-01-01T12:00:00Z', zone: 'America/Los_Angeles' },
         credentials: { printCode: SAMPLE_CODE },
@@ -66,7 +75,9 @@ export function PrintScene({
     } catch (e) {
       return e instanceof Error ? e : new Error(String(e));
     }
-  }, [designId, size, look]);
+  }, [designId, size, look, blocks]);
+  const fit = scene instanceof Error ? undefined : scene?.fit;
+  useEffect(() => onFit?.(fit ?? []), [fit, onFit]);
   if (scene instanceof Error)
     return (
       <p role="alert" className="text-sm text-fg-muted" data-testid="print-scene-failed">

@@ -13,7 +13,7 @@ import { type CreateDesign, useCreateFlow } from './create-flow.ts';
 import { DesignerModeView, RestoredNotice } from './designer-body.tsx';
 import { undoKeys, useFocusOnAdd } from './designer-effects.ts';
 import { DesignerHeader } from './designer-header.tsx';
-import { type DesignerMode, ModeSwitch, useDesignerModes } from './designer-modes.tsx';
+import { type DesignerMode, ModeSwitch, printMode, useDesignerModes } from './designer-modes.tsx';
 import { clearDraft } from './drafts.ts';
 import { useGoalFlow } from './goal-flow.tsx';
 import { useDesignerHost } from './host.tsx';
@@ -126,6 +126,7 @@ export function Designer({
     wallets: wallets.listed,
     initial: view ?? {},
     onView,
+    print: printMode(state.doc.manifest.paper),
   });
   const { mode, setMode, focusTarget, openWallets } = modes;
   const modeSwitch = (
