@@ -19,6 +19,7 @@ import { dailyRotationPlan } from '../modules/identities/rotation-plan.ts';
 import { drainIdp, reconcileIdp } from '../modules/idp/jobs.ts';
 import { dailyScimTokens } from '../modules/idp/scim-tokens.ts';
 import { dailyJoin } from '../modules/join/jobs.ts';
+import { resealEnvelopes } from '../modules/keys/reseal.ts';
 import { rewrapEnvelopes } from '../modules/keys/rewrap.ts';
 import { dailyMessageRules } from '../modules/message-rules/jobs.ts';
 import { tickMessageRules } from '../modules/message-rules/tick.ts';
@@ -39,6 +40,7 @@ import { sweepPassObjects } from '../modules/passes/orphan-gc.ts';
 import { reissueStalePasses } from '../modules/passes/stale-reissue.ts';
 import { remacCapabilityTokens } from '../modules/passes/token-remac.ts';
 import { sweepTransferAssetGc } from '../modules/passes/transfer-asset-gc.ts';
+import { purgeClaimGrants } from '../modules/prints/claims.ts';
 import { sweepPrintPdfs } from '../modules/prints/pdf-sweep.ts';
 import { dailyGuestPasses } from '../modules/retention/guest-passes.ts';
 import { dailyPhotos, dailyReceipts } from '../modules/retention/jobs.ts';
@@ -63,6 +65,7 @@ import { dailyCloseSpans } from '../modules/usage/jobs-spans.ts';
 import { usageTick } from '../modules/usage/jobs-tick.ts';
 import { enqueueCredentialChecks } from '../modules/wallet-providers/account-check.ts';
 import { syncGoogleClassReviews } from '../modules/wallet-providers/google-review-sync.ts';
+import { sweepStrandedRevokes } from '../modules/wallet-providers/revoke-retry.ts';
 import { dailyGoogleKeys } from '../modules/wallet-providers/sa-key-inventory.ts';
 import { drainWalletProviderSync } from '../modules/wallet-providers/sync.ts';
 import { dailyWebhooks, sweepWebhooks } from '../modules/webhooks/jobs.ts';
@@ -108,8 +111,10 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'audit.retention', run: minuteAudit },
     { name: 'tokens.remac', run: remacCapabilityTokens },
     { name: 'keys.rewrap', run: rewrapEnvelopes },
+    { name: 'keys.reseal', run: resealEnvelopes },
     { name: 'wallet.sync', run: drainWalletProviderSync },
     { name: 'wallet.google_review', run: syncGoogleClassReviews },
+    { name: 'wallet.revoke_retry', run: sweepStrandedRevokes },
     {
       name: 'passes.credential_transfers',
       run: async (ctx) => {
@@ -140,6 +145,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'idempotency.sweep', run: sweepIdempotency },
     { name: 'operations.sweep', run: sweepOperations },
     { name: 'prints.pdf_sweep', run: sweepPrintPdfs },
+    { name: 'prints.claim_grants', run: purgeClaimGrants },
     { name: 'passes.import_retention', run: dailyImports },
     { name: 'connections.retention', run: dailyConnections },
     { name: 'delivery.retention', run: dailyDelivery },

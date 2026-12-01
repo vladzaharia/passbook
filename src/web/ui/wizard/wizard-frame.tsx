@@ -11,7 +11,7 @@ import { WizardResultTitle } from './wizard-result.tsx';
 import { WizardReview, type WizardReviewSection } from './wizard-review.tsx';
 import { WizardStep } from './wizard-step.tsx';
 import { WizardStepper } from './wizard-stepper.tsx';
-import type { WizardModel } from './wizard-types.ts';
+import type { WizardModel, WizardStaged } from './wizard-types.ts';
 
 export interface WizardFrameReview<Id extends string> {
   /** The step that shows the review in place of the children. */
@@ -22,12 +22,9 @@ export interface WizardFrameReview<Id extends string> {
   note?: string;
 }
 
-export interface WizardPageProps<Id extends string> {
+interface WizardPageBase<Id extends string> {
   /** Constant: it names the job, and the page's h1, on every step. */
   title: string;
-  wizard: WizardModel<Id>;
-  /** A verb and a noun: "Create key". */
-  finishLabel: string;
   finishTone?: 'danger';
   busy?: boolean;
   notice?: ReactNode;
@@ -45,6 +42,23 @@ export interface WizardPageProps<Id extends string> {
   children: ReactNode;
 }
 
+export type WizardPageProps<Id extends string> = WizardPageBase<Id> &
+  (
+    | {
+        wizard: WizardModel<Id>;
+        /** A verb and a noun: "Create key". */
+        finishLabel: string;
+        /** The page's own actions in place of Cancel, Back and Next (a run's Stop, a result's choices). */
+        bar?: ReactNode;
+      }
+    | {
+        /** A staged page has no form to submit: it brings its own `bar`. */
+        wizard: WizardStaged<Id>;
+        finishLabel?: undefined;
+        bar: ReactNode;
+      }
+  );
+
 /**
  * The wizard dialog's frame in a page body: the rail from 43.5rem of frame width, the step under
  * the page's h1, Cancel, Back and Next in a row below, `WizardReview` on the review step, and a
@@ -54,6 +68,7 @@ export function WizardFrame<Id extends string>({
   title,
   wizard,
   finishLabel,
+  bar,
   finishTone,
   busy,
   notice,
@@ -74,6 +89,7 @@ export function WizardFrame<Id extends string>({
   useEffect(() => {
     if (showing) heading.current?.focus({ preventScroll: true });
   }, [showing]);
+  const full = 'form' in wizard ? wizard : null;
   const working = Boolean(busy) || wizard.finishing || beat.holding;
   if (beat.result) {
     const r = beat.result;
@@ -104,6 +120,19 @@ export function WizardFrame<Id extends string>({
     ) : (
       children
     );
+  const step = (
+    <WizardStep wizard={wizard} level={2} notice={notice}>
+      {body}
+    </WizardStep>
+  );
+  const stepClass = '@container min-w-0 flex-1 @[43.5rem]:min-h-[24rem]';
+  const stepBody = full ? (
+    <Form {...full.form} className={stepClass}>
+      {step}
+    </Form>
+  ) : (
+    <div className={stepClass}>{step}</div>
+  );
   return (
     <div
       data-staged={staged || undefined}
@@ -115,23 +144,22 @@ export function WizardFrame<Id extends string>({
           <div className="@[43.5rem]:sticky @[43.5rem]:top-[calc(4.5rem+env(safe-area-inset-top))] @[43.5rem]:self-start">
             <WizardStepper wizard={wizard} finished={beat.holding} />
           </div>
-          <Form {...wizard.form} className="@container min-w-0 flex-1 @[43.5rem]:min-h-[24rem]">
-            <WizardStep wizard={wizard} level={2} notice={notice}>
-              {body}
-            </WizardStep>
-          </Form>
+          {stepBody}
         </div>
       </div>
       <div className={`${DIALOG_ACTIONS} border-t border-border pt-3`}>
-        <WizardActions
-          wizard={wizard}
-          finishLabel={finishLabel}
-          {...(finishTone ? { finishTone } : {})}
-          busy={working}
-          keepCancel
-          menu={barMenu}
-          onCancel={onCancel}
-        />
+        {bar ??
+          (full ? (
+            <WizardActions
+              wizard={full}
+              finishLabel={finishLabel ?? ''}
+              {...(finishTone ? { finishTone } : {})}
+              busy={working}
+              keepCancel
+              menu={barMenu}
+              onCancel={onCancel}
+            />
+          ) : null)}
       </div>
       {staged ? (
         <WizardStage label={asideLabel} quiet={asideQuiet}>

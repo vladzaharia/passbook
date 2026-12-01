@@ -86,7 +86,7 @@ const banned = () =>
   ]);
 
 // The markers read the grant row of `main`, so a CTE or alias in caller text cannot stand in for it.
-const MARKERS = {
+export const MARKERS = {
   grant: 'EXISTS (SELECT 1 FROM main.authority_grants ag WHERE ag.id = ?)',
   org: '(SELECT ag.org_id FROM main.authority_grants ag WHERE ag.id = ?)',
   mode: '(SELECT ag.mode FROM main.authority_grants ag WHERE ag.id = ?)',

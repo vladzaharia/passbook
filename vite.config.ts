@@ -332,40 +332,48 @@ export default defineConfig(({ command }) => ({
           }
         : {}),
       // Merged into wrangler.jsonc (arrays append). The build keeps the file's config as is.
-      config: (c: { vars?: Record<string, unknown>; ratelimits?: RateLimitConfig[] }) => ({
-        // Local runs only see the .dev.vars secrets that `secrets.required` names (tools/lib/dev-secrets.ts).
-        ...(command === 'serve' || e2e ? localSecrets(e2e) : {}),
-        ...(command === 'serve' ? { assets: { run_worker_first: VITE_DEV_PATHS } } : {}),
-        // Opt-in: WALLET_MOCKS=1 npm run dev (docs/operations.md, Fake Google and Samsung wallets).
-        ...(command === 'serve' && process.env.WALLET_MOCKS === '1'
-          ? { vars: { ...c.vars, WALLET_MOCK_PROVIDERS_URL: DEV_MOCK_WALLETS_URL } }
-          : {}),
-        ...(e2e
-          ? {
-              // Appends to the file's services: the main Worker's IDP binding, to the aux Worker above (the plugin names it for the environment).
-              services: [
-                {
-                  binding: 'IDP',
-                  // The aux config's name (test/idp-e2e/wrangler.jsonc) plus the `-e2e` the plugin adds for the environment.
-                  service: 'polaris-binding-e2e-e2e',
-                  entrypoint: 'PolarisBinding',
+      config: (c: {
+        vars?: Record<string, unknown>;
+        ratelimits?: RateLimitConfig[];
+        services?: { binding: string }[];
+      }) => {
+        // Arrays append, so the file's own IDP (the production polaris-binding) would follow ours and win. e2e drops it first; the build never takes this branch.
+        if (e2e && c.services) c.services = c.services.filter((s) => s.binding !== 'IDP');
+        return {
+          // Local runs only see the .dev.vars secrets that `secrets.required` names (tools/lib/dev-secrets.ts).
+          ...(command === 'serve' || e2e ? localSecrets(e2e) : {}),
+          ...(command === 'serve' ? { assets: { run_worker_first: VITE_DEV_PATHS } } : {}),
+          // Opt-in: WALLET_MOCKS=1 npm run dev (docs/operations.md, Fake Google and Samsung wallets).
+          ...(command === 'serve' && process.env.WALLET_MOCKS === '1'
+            ? { vars: { ...c.vars, WALLET_MOCK_PROVIDERS_URL: DEV_MOCK_WALLETS_URL } }
+            : {}),
+          ...(e2e
+            ? {
+                // Appends to the file's services: the main Worker's IDP binding, to the aux Worker above (the plugin names it for the environment).
+                services: [
+                  {
+                    binding: 'IDP',
+                    // The aux config's name (test/idp-e2e/wrangler.jsonc) plus the `-e2e` the plugin adds for the environment.
+                    service: 'polaris-binding-e2e-e2e',
+                    entrypoint: 'PolarisBinding',
+                  },
+                ],
+                vars: {
+                  ...c.vars,
+                  // Declared so the e2e vars file can set it: Polaris ID's SCIM push (test/mock-oidc/scim-push.ts).
+                  SCIM_BEARER_TOKEN: '',
+                  SIGNER_PLATFORM_INTERMEDIATE: '',
+                  ADMIN_SYNC_BUCKET_MS: '',
+                  // Declared so the e2e vars file can set it (resolver-memo.ts); empty everywhere else.
+                  WEBHOOK_TEST_DNS: '',
+                  // The e2e release and the mock wallets it calls (e2e-release.ts, mock-endpoint.ts).
+                  ...(e2eRelease ? { WALLET_E2E_RELEASE: '', WALLET_MOCK_PROVIDERS_URL: '' } : {}),
                 },
-              ],
-              vars: {
-                ...c.vars,
-                // Declared so the e2e vars file can set it: Polaris ID's SCIM push (test/mock-oidc/scim-push.ts).
-                SCIM_BEARER_TOKEN: '',
-                SIGNER_PLATFORM_INTERMEDIATE: '',
-                ADMIN_SYNC_BUCKET_MS: '',
-                // Declared so the e2e vars file can set it (resolver-memo.ts); empty everywhere else.
-                WEBHOOK_TEST_DNS: '',
-                // The e2e release and the mock wallets it calls (e2e-release.ts, mock-endpoint.ts).
-                ...(e2eRelease ? { WALLET_E2E_RELEASE: '', WALLET_MOCK_PROVIDERS_URL: '' } : {}),
-              },
-              env: { e2e: { ratelimits: e2eRatelimits(c.ratelimits) } },
-            }
-          : {}),
-      }),
+                env: { e2e: { ratelimits: e2eRatelimits(c.ratelimits) } },
+              }
+            : {}),
+        };
+      },
     }),
   ],
 }));

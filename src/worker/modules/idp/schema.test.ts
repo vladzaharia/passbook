@@ -34,6 +34,8 @@ describe('platform_role_grants', () => {
     expect(await grant(p.id)).toBeNull();
     expect(await grant(p.id)).toMatch(/UNIQUE/);
     expect(await grant(p.id, { role: 'support' })).toBeNull();
+    expect(await grant(p.id, { role: 'personal' })).toBeNull();
+    expect(await grant(p.id, { role: 'personal' })).toMatch(/UNIQUE/);
     expect(await grant(p.id, { revoked_at: now })).toMatch(/CHECK/);
   });
 
@@ -86,6 +88,7 @@ describe('idp_groups', () => {
       'ab-c',
       '1ab',
       'console',
+      'personal',
       'platform_admin',
       'users',
       'x'.repeat(41),
@@ -234,7 +237,7 @@ describe('platform_invitations', () => {
   it('takes only live groups, at most five, and developer or a group', async () => {
     const p = await person(f);
     await group(f, 'g_pi');
-    const make = (groups: string, developer = 0) =>
+    const make = (groups: string, developer = 0, personal = 0) =>
       insert(
         'platform_invitations',
         row({
@@ -242,6 +245,7 @@ describe('platform_invitations', () => {
           token_hash: f.ids.token(),
           groups,
           developer,
+          personal,
           created_by_user: p.id,
           created_at: now,
           expires_at: now + 10,
@@ -254,6 +258,8 @@ describe('platform_invitations', () => {
     expect(await make('[]')).toMatch(/CHECK/);
     expect(await make('["g_pi"]')).toBeNull();
     expect(await make('[]', 1)).toBeNull();
+    expect(await make('[]', 1, 1)).toBeNull();
+    expect(await make('[]', 0, 1)).toMatch(/CHECK/);
     expect(await make('["a","b","c","d","e","f"]')).toMatch(
       /CHECK|invalid platform invitation groups/,
     );
@@ -286,6 +292,14 @@ describe('platform_invitations', () => {
       await update('platform_invitations', 'accepted_subject = ?', 'id = ?', ['other', id]),
     ).toMatch(/immutable/);
     expect(await refused('DELETE FROM platform_invitations WHERE id = ?', [id])).toMatch(
+      /immutable/,
+    );
+  });
+
+  it('personal is fixed at creation', async () => {
+    const p = await person(f);
+    const id = await platformInvitation(f, p.id, { developer: true });
+    expect(await update('platform_invitations', 'personal = 1', 'id = ?', [id])).toMatch(
       /immutable/,
     );
   });
@@ -493,6 +507,7 @@ describe('idp_drift and idp_target_state', () => {
         }),
       );
     expect(await drift({ kind: 'bogus' })).toMatch(/CHECK/);
+    expect(await drift({ target: 'personal' })).toBeNull();
     for (const target of ['admin', 'g:', 'g:A', 'g:a', 'g:ab-c', `g:${'a'.repeat(41)}`])
       expect(await drift({ target }), target).toMatch(/CHECK/);
     expect(await drift({ resolved_at: now })).toMatch(/CHECK/);
@@ -520,6 +535,7 @@ describe('idp_drift and idp_target_state', () => {
     expect(await state('platform_admin')).toMatch(/CHECK/);
     expect(await state('console')).toBeNull();
     expect(await state('console')).toMatch(/UNIQUE/);
+    expect(await state('personal')).toBeNull();
     expect(await state('g:ok_group')).toBeNull();
     expect(
       await insert('idp_target_state', { subject: 'st', target: 'support', presence: 'owner' }),

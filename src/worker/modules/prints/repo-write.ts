@@ -84,6 +84,8 @@ const newGrant = (ctx: ServiceContext, w: PrintWriter, passId: string, extra: Ch
 export interface NewPrint {
   id: string;
   codeHash: string;
+  /** The code's global reference, which the add-to-phone claim finds the print by. */
+  globalRef: string;
   rosterHash: string;
   generation: number;
   /** The pass version the print is made from. */
@@ -118,6 +120,7 @@ export async function writeMint(
       'id',
       'pass_id',
       'print_code_hash',
+      'print_code_global',
       'roster_hash',
       'generation',
       'pass_version',
@@ -130,6 +133,7 @@ export async function writeMint(
       print.id,
       passId,
       print.codeHash,
+      print.globalRef,
       print.rosterHash,
       print.generation,
       print.passVersion,

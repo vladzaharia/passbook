@@ -13,7 +13,7 @@ import type { ScanOutcome } from '../../machine/types.ts';
 import { verdictLine } from '../../machine/verdict-lines.ts';
 import { canAddPhoto } from '../../result/add-photo.tsx';
 import { sessionTime } from '../../ui/session-time.ts';
-import { canNote, nextStepOf } from './record-facts.ts';
+import { barOthers, canNote, nextStepOf } from './record-facts.ts';
 
 const R = OPERATOR_COPY.record;
 
@@ -314,14 +314,14 @@ export function actionsOf(o: ScanOutcome, f: ActionFacts): Actions {
     });
     reason ??= nextStepOf(o);
   }
-  if (f.markOut && f.rights.markOut)
-    acts.push({ id: 'out', label: R.markOut, icon: 'out', key: 'O', run: { t: 'mark-out' } });
   if (f.passId && f.rights.note)
     acts.push({ id: 'note', label: R.note, icon: 'note', key: 'N', run: { t: 'note' } });
   if (f.addPhoto)
     acts.push({ id: 'photo', label: R.photo, icon: 'photo', key: 'P', run: { t: 'photo' } });
+  if (f.markOut && f.rights.markOut)
+    acts.push({ id: 'out', label: R.markOut, icon: 'out', key: 'O', run: { t: 'mark-out' } });
   if (primary) primary = { ...primary, key: 'Enter' };
-  return { primary, others: acts.slice(0, 3), reason, viewOnly: false };
+  return { primary, others: barOthers(acts), reason, viewOnly: false };
 }
 
 /** Every action is locked by role: the server has made this card for reading. */

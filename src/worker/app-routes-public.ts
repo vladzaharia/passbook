@@ -1,4 +1,5 @@
 import type { Hono } from 'hono';
+import { appLinkRoutes } from './modules/app-links/routes.ts';
 import { appleRoutes } from './modules/apple/routes.ts';
 import { bundlePublicRoutes } from './modules/bundles/public-routes.ts';
 import { developerPortalRoutes } from './modules/developer/portal.ts';
@@ -7,6 +8,7 @@ import { marketingRoutes } from './modules/marketing/routes.ts';
 import { marketingPageRoutes } from './modules/marketing/routes-pages.ts';
 import { tagPageRoutes } from './modules/nfc/tag-page.ts';
 import { brandAssetRoutes } from './modules/orgs/brand-assets.ts';
+import { printClaimPageRoutes, printClaimRoutes } from './modules/prints/routes-claims.ts';
 import { publicRoutes } from './modules/public/routes.ts';
 import { previewRoutes } from './modules/public/routes-preview.ts';
 import { scanShellSwRoutes } from './modules/scan/routes-shell-sw.ts';
@@ -26,6 +28,7 @@ type Mount = readonly [path: string, routes: Hono<AppBindings>];
 export const publicMounts: readonly (readonly Mount[])[] = [
   [
     ['/t', tagPageRoutes],
+    ['/.well-known', appLinkRoutes],
     ['/wallet/v1/google', googleCallbackRoutes],
     ['/wallet/v1/samsung', samsungCallbackRoutes],
     ['/wallet/v1', appleRoutes],
@@ -38,6 +41,8 @@ export const publicMounts: readonly (readonly Mount[])[] = [
     ['/preview', previewRoutes],
     ['/b', bundlePublicRoutes],
     ['/j', joinPublicRoutes],
+    ['/a', printClaimPageRoutes],
+    ['/api/v1/public/print-claims', printClaimRoutes],
   ],
   [
     ['/developers', developerPortalRoutes],

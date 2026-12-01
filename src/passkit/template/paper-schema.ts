@@ -8,6 +8,7 @@ import {
   type PaperSheet,
   type PaperSize,
   sheetApplies,
+  sheetFits,
   supportsCode128,
 } from './paper-sizes.ts';
 
@@ -101,7 +102,7 @@ export interface PaperDesign extends PaperExtras {
 }
 
 export const DERIVED_PAPER: PaperDesign = {
-  size: 'a4',
+  size: 'letter',
   barcode: 'qr',
   fields: [],
   holder: true,
@@ -140,7 +141,7 @@ export function resolvePaper(raw: unknown): PaperDesign {
   return {
     ...parseExtras(parsed.data).value,
     size,
-    ...(sheet && sheetApplies(size) ? { sheet } : {}),
+    ...(sheet && sheetApplies(size) && sheetFits(size, sheet) ? { sheet } : {}),
     // A card or a small strip has no room for Code 128 (a validation error); it draws QR.
     barcode: supportsCode128(size) ? barcode : 'qr',
     fields: fields ?? [],

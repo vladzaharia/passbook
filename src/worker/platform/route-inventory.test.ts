@@ -44,6 +44,7 @@ const PUBLIC = [
   'POST /developers/search-miss',
   'GET /preview/:token',
   'GET /preview/:token/assets/:name',
+  'GET /preview/:token/art/:name',
   'GET /brand/:orgId/:file',
   'GET /scan/sw.js',
   'GET /auth/breakglass',
@@ -64,6 +65,9 @@ const PUBLIC = [
   'GET /b/:token/passes.pkpasses',
   // The bundle's one Google save link: the capability token is the credential, rate limited (RL_PUBLIC), private no-store 302.
   'GET /b/:token/wallet/google',
+  // App association files: public by design, canonical host only, 404 while unconfigured.
+  'GET /.well-known/apple-app-site-association',
+  'GET /.well-known/assetlinks.json',
   'GET /health',
   'GET /j/:token',
   'GET /j/:token/card/:name',
@@ -74,6 +78,7 @@ const PUBLIC = [
   'GET /p/:token/pass.pkpass',
   'GET /p/:token/print',
   'GET /p/:token/print/pdf',
+  'GET /p/:token/print/art/:name',
   'GET /p/:token/wallet/:provider',
   'GET /p/save.js',
   'GET /p/sw.js',
@@ -123,6 +128,7 @@ const SCANNER = [
   'DELETE /api/v1/scan/push',
   'DELETE /api/v1/scan/staff',
   'GET /api/v1/scan/activity',
+  'GET /api/v1/scan/approvers',
   'GET /api/v1/scan/branding/logo',
   'GET /api/v1/scan/devices',
   'GET /api/v1/scan/help',
@@ -407,6 +413,7 @@ const PLATFORM_KEY_ROUTES: string[] = [
   'GET /api/v1/platform/idp/setup',
   'GET /api/v1/platform/invitations',
   'GET /api/v1/platform/orgs/:id/entitlements',
+  'GET /api/v1/platform/orgs/:id/plan',
   'GET /api/v1/platform/orgs/:id/usage',
   'GET /api/v1/platform/orgs/:id/usage/daily',
   'GET /api/v1/platform/orgs/:orgId/retention/holds',
@@ -456,7 +463,6 @@ const PLATFORM_KEY_ROUTES: string[] = [
   'POST /api/v1/platform/wallet-credentials/migrate',
   'POST /api/v1/status/incidents',
   'POST /api/v1/status/incidents/:id/resolve',
-  'POST /api/v1/users/:id/roles',
   'POST /api/v1/users/:id/sessions/revoke',
   'PUT /api/v1/identities/:id/push-key',
   'PUT /api/v1/platform/entitlement-presets',
@@ -473,6 +479,8 @@ const PLATFORM_KEY_CONDITIONAL: string[] = [
   'POST /api/v1/platform/wallet-release/:provider/:mode/enable-ready',
   // Refused to a key unless it is a dry run (P3: ends memberships, sponsorships, keys and sessions; a loop is a mass lockout).
   'POST /api/v1/users/:id/offboard',
+  // Refused to a key unless it grants developer or support (the personal role entitles a non-admin to an org; a person grants it).
+  'POST /api/v1/users/:id/roles',
   // Refused to a key when it names an auth.* or oidc.* setting (P4: it decides who gets in).
   'PUT /api/v1/platform/settings',
 ];

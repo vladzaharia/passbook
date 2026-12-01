@@ -1,5 +1,10 @@
 import { lazy, Suspense, useState } from 'react';
-import { type ContextSwitcherProps, SWITCHER_TRIGGER, SwitcherFace } from './switcher-face.tsx';
+import {
+  type ContextSwitcherProps,
+  SWITCH_LABEL,
+  SWITCHER_TRIGGER,
+  SwitcherFace,
+} from './switcher-face.tsx';
 
 // The menu's Radix chunks load after the shell paints (WB_SHELL_BUDGET); a click before they
 // arrive opens the menu on load.
@@ -17,7 +22,10 @@ export function ContextSwitcher(props: ContextSwitcherProps) {
       fallback={
         <button
           type="button"
-          aria-haspopup="menu"
+          role="combobox"
+          aria-expanded={false}
+          aria-haspopup="listbox"
+          aria-label={`${SWITCH_LABEL}: ${props.context.name}`}
           className={SWITCHER_TRIGGER}
           onClick={() => setAsked(true)}
         >

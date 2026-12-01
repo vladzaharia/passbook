@@ -164,12 +164,19 @@ export async function finishOperation(
   const committed = await commitWalletGrant(g);
   if (!('results' in committed)) return null;
   if (committed.results[(p.raw ? 1 : 0) + (confirms ? 1 : 0)]?.results.length !== 1) return null;
-  const stored = await first<{ state: WalletOperationState }>(
+  const stored = await first<{ state: WalletOperationState; kind: string }>(
     db,
-    `SELECT op.state FROM wallet_provider_instance_operations op
+    `SELECT op.state, op.kind FROM wallet_provider_instance_operations op
     JOIN wallet_provider_instances i ON i.id = op.instance_id WHERE ${SCOPE}
       AND op.id = ? AND op.version = ? AND op.attempts = ? AND op.claim_hash = ?`,
     [...scope(p), p.operationId, p.version, p.attempt, p.hash],
   );
+  if (stored?.state === 'failed' && stored.kind === 'revoke')
+    ctx.log.error('wallet.revoke_failed', {
+      code: 'WALLET_REVOKE_STRANDED',
+      orgId: p.orgId,
+      provider: p.provider,
+      reason,
+    });
   return stored?.state ?? null;
 }

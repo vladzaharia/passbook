@@ -11,7 +11,13 @@ import { MAX_PAPER_BYTES, parseExtras } from './paper-extras.ts';
 import { paperInk } from './paper-ink.ts';
 import { kindOf } from './paper-kinds.ts';
 import { MAX_PAPER_FIELDS, PAPER_KINDS, PaperManifestSchema } from './paper-schema.ts';
-import { PAPER_SHEETS, PAPER_SIZES, sheetApplies, supportsCode128 } from './paper-sizes.ts';
+import {
+  PAPER_SHEETS,
+  PAPER_SIZES,
+  sheetApplies,
+  sheetFits,
+  supportsCode128,
+} from './paper-sizes.ts';
 
 const dotted = (path: readonly PropertyKey[]) => ['paper', ...path.map(String)].join('.');
 
@@ -203,6 +209,8 @@ export function paperManifestIssues(
     warn('PAPER_FIELD_UNDRAWN', 'Extra fields are not printed on this layout.', 'paper.fields');
   if (paper.barcode === 'code128' && !supportsCode128(paper.size))
     error('PAPER_BARCODE', 'Code 128 does not fit this size. Use QR.', 'paper.barcode');
+  if (paper.sheet && sheetApplies(paper.size) && !sheetFits(paper.size, paper.sheet))
+    warn('PAPER_SHEET', 'This size is wider than that sheet; it prints on Letter.', 'paper.sheet');
   if (paper.sheet && !sheetApplies(paper.size))
     warn('PAPER_SHEET', 'sheet applies to card and strip sizes only.', 'paper.sheet');
   if (paper.ink !== 'mono' && options.passJson && !paperInk(options.passJson as PassJson).colour)

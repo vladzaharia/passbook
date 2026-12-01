@@ -99,8 +99,8 @@ describe('guides', () => {
     doc: parseGuide(expandSetupDirective(text), path),
   }));
 
-  it('has the sixteen guides', () => {
-    expect(files.length).toBe(16);
+  it('has the seventeen guides', () => {
+    expect(files.length).toBe(17);
   });
 
   for (const { path, doc } of files) {

@@ -28,6 +28,11 @@ export const SCAN_REFUSED_REASONS = [
   'channel_off',
   'print_replaced',
   'print_voided',
+  /** Badge sign-in (`scan-badges.ts`): a rolling code outside its window, a step already read, a level below the minimum, a queued rolling read that failed at sync. */
+  'code_expired',
+  'code_used',
+  'level_too_low',
+  'rolling_failed',
 ] as const;
 export const SCAN_HEADS_UP_REASONS = [
   'already_done',

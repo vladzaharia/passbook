@@ -1760,6 +1760,15 @@ class ConnectionsResource:
         """Probe an unsaved REST configuration `POST /api/v1/connections/probe`"""
         return self._core.request("POST", "/api/v1/connections/probe", body=body, result=m.ConnectionsProbeConfigResult, **opts)
 
+    def resolve_void_hold(
+        self,
+        id: str,
+        body: m.ConnectionsResolveVoidHoldBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ConnectionsResolveVoidHoldResult:
+        """Confirm or discard a sync held for voiding too many passes `POST /api/v1/connections/{id}/void-hold`"""
+        return self._core.request("POST", f"/api/v1/connections/{_p(id)}/void-hold", body=body, result=m.ConnectionsResolveVoidHoldResult, **opts)
+
     def retrieve(
         self,
         id: str,
@@ -2690,7 +2699,7 @@ class PrintDesignsResource:
         *,
         template_id: str | None = None,
         kind: _Literal["admission", "membership", "permit", "coupon", "pickup", "journey", "booking", "stay", "badge", "credential"] | None = None,
-        size: _Literal["a4", "letter", "half", "cr80", "cr80p", "stub", "atb", "a6", "dl", "half-letter"] | None = None,
+        size: _Literal["letter", "legal", "tabloid", "ledger", "half-letter", "third-letter", "postcard", "cr80", "cr80p", "stub", "atb", "a4", "half", "a6", "dl"] | None = None,
         blueprint: str | None = None,
         has: str | None = None,
         **opts: _Unpack[RequestOptions],
@@ -2703,7 +2712,7 @@ class PrintDesignsResource:
         org_id: str,
         id: str,
         *,
-        size: _Literal["a4", "letter", "half", "cr80", "cr80p", "stub", "atb", "a6", "dl", "half-letter"] | None = None,
+        size: _Literal["letter", "legal", "tabloid", "ledger", "half-letter", "third-letter", "postcard", "cr80", "cr80p", "stub", "atb", "a4", "half", "a6", "dl"] | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> m.PrintDesignsRetrieveResult:
         """One print design, with its slots at a size `GET /api/v1/orgs/{orgId}/print-designs/{id}`"""
@@ -3080,6 +3089,15 @@ class PassesPrintsResource:
         """Print a ticket; an earlier print of the pass is voided `POST /api/v1/passes/{id}/prints`"""
         return self._core.request("POST", f"/api/v1/passes/{_p(id)}/prints", result=m.PassesPrintsCreateResult, **opts)
 
+    def download_art(
+        self,
+        id: str,
+        name: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> httpx.Response:
+        """A print-art image of the print page, for staff `GET /api/v1/passes/{id}/print/art/{name}`"""
+        return self._core.request("GET", f"/api/v1/passes/{_p(id)}/print/art/{_p(name)}", raw=True, **opts)
+
     def download_asset(
         self,
         id: str,
@@ -3360,16 +3378,19 @@ class PrintJobsResource:
         body: m.PrintJobsCreateBody | _Dict[str, _Any],
         **opts: _Unpack[RequestOptions],
     ) -> m.PrintJobsCreateResult:
-        """Print up to 50 passes of one org into one PDF; a job renders it `POST /api/v1/passes/bulk-print`"""
+        """Print up to 50 passes of one org into PDFs by size and face; a job renders them `POST /api/v1/passes/bulk-print`"""
         return self._core.request("POST", "/api/v1/passes/bulk-print", body=body, result=m.PrintJobsCreateResult, **opts)
 
     def download_pdf(
         self,
         job_id: str,
+        *,
+        part: int | None = None,
+        order: _Literal["same", "reverse"] | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> httpx.Response:
-        """The combined PDF of a finished bulk Print job `GET /api/v1/passes/bulk-print/{jobId}/pdf`"""
-        return self._core.request("GET", f"/api/v1/passes/bulk-print/{_p(job_id)}/pdf", raw=True, **opts)
+        """A finished bulk Print job as a PDF: one part, or every part when `part` is left out `GET /api/v1/passes/bulk-print/{jobId}/pdf`"""
+        return self._core.request("GET", f"/api/v1/passes/bulk-print/{_p(job_id)}/pdf", query={"part": part, "order": order}, raw=True, **opts)
 
     def retrieve(
         self,
@@ -4023,7 +4044,7 @@ class ScansResource:
         template_id: str | None = None,
         pass_id: str | None = None,
         outcome: _Literal["ok", "heads_up", "refused", "undone"] | None = None,
-        reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose"] | None = None,
+        reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose"] | None = None,
         from_: int | None | None = None,
         to: int | None | None = None,
         created_after: int | None | None = None,
@@ -4412,7 +4433,7 @@ class WebhookEndpointsCapturesResource:
         *,
         cursor: str | None = None,
         limit: int | None = None,
-        type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "webhook.test"] | None = None,
+        type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "webhook.test"] | None = None,
         request_id: str | None = None,
         pass_id: str | None = None,
         **opts: _Unpack[RequestOptions],
@@ -4467,7 +4488,7 @@ class WebhookEndpointsDeliveriesResource:
         cursor: str | None = None,
         limit: int | None = None,
         state: _Literal["pending", "delivered", "failed", "cancelled"] | None = None,
-        type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "webhook.test"] | None = None,
+        type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "webhook.test"] | None = None,
         request_id: str | None = None,
         pass_id: str | None = None,
         **opts: _Unpack[RequestOptions],

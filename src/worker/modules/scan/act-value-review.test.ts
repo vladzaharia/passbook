@@ -85,7 +85,7 @@ describe('undo of a void or a set that something else touched since', () => {
     expect((await passRow(pass.id)).balance).toBe(1);
   });
 
-  it('puts a take back within the schema maximum', async () => {
+  it('refuses to put a take back past the schema maximum', async () => {
     const t = await kit.scanTemplate('Undo clamp', {
       actions: [
         { id: 'take', label: 'Take', kind: 'take', input: 'balance', amount: 5, repeat: 'always' },
@@ -101,8 +101,9 @@ describe('undo of a void or a set that something else touched since', () => {
       [pass.id],
     );
     const res = await undo(s.headers, o.scanId);
-    expect(res.status, await res.clone().text()).toBe(200);
-    expect((await passRow(pass.id)).balance).toBe(10);
+    expect(res.status, await res.clone().text()).toBe(409);
+    expect(((await res.json()) as { code: string }).code).toBe('SCAN_UNDO_SPENT');
+    expect((await passRow(pass.id)).balance).toBe(9);
   });
 });
 

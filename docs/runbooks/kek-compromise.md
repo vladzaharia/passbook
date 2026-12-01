@@ -1,0 +1,75 @@
+---
+tags: runbook, keys, kek, compromise, production
+confirm: true
+profile: passbook-keys
+---
+# KEK Compromise
+
+Owner only. Agents never deploy or use `--remote` (AGENTS.md).
+
+Use when `KEK_V1` may have leaked. A rewrap ([[KEK Rotation]]) keeps every data key, so a database copy plus V1 still opens every value in that copy. This note adds `KEK_V2` and starts the reseal with it. The minute cron `keys.reseal` opens every envelope in the 25 places of `rewrap-tables.ts` (24 tables plus captured test emails). It seals each value again under a fresh data key and V2, with the same AAD. A row written while it runs is read again, never overwritten.
+
+The reseal covers rows under V1 itself, so it does not wait for the rewrap. The rewrap still starts with V2 and is then redundant; the two may run side by side.
+
+## Prerequisites
+
+Profile `passbook-keys` defines `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `KEK_V1` and a new `KEK_V2` (`openssl rand -base64 32`, backed up outside Cloudflare).
+
+## 1. Ask for the reseal
+
+Sets `KEK_RESEAL=2`. Until V2 is deployed, Status, Key rotation, shows Reseal waiting and nothing runs.
+
+```sh name=put-kek-reseal confirm="Set KEK_RESEAL=2 on the production Worker? Every envelope is sealed again once KEK_V2 is set."
+printf %s 2 | npx wrangler secret put KEK_RESEAL
+```
+
+## 2. Set KEK_V2
+
+New envelopes use V2 at once and the reseal starts within a minute: audit `keys.reseal_started`, log `KEK_RESEAL_STARTED`.
+
+```sh name=put-kek-v2 confirm="Set KEK_V2 on the production Worker? New envelopes use it and the reseal starts."
+: "${KEK_V2:?add it to the profile}" && printf %s "$KEK_V2" | npx wrangler secret put KEK_V2
+```
+
+## 3. Verify it finished
+
+Status, Key rotation, shows Reseal done, with Reseal failed 0, Reseal remaining 0 and Resealed under KEK 2. The same record is in setting `keys.resealDone`, audit `keys.reseal_completed` and log `KEK_RESEAL_DONE`.
+
+- **Unreadable rows.** A row that does not open is left as it was, logged by table and id in `KEK_RESEAL_UNREADABLE`, and Status is degraded. Delete or restore it through its module.
+- **Refused writes.** A row whose write keeps failing is skipped and logged in `KEK_RESEAL_WRITE_FAILED`.
+- **Failing runs.** Two failed runs in a row (`KEK_RESEAL_FAILED`) degrade Status.
+
+Remaining counts only rows under an older KEK. A row that a Worker still running V1 wrote under V1 shows there. A row sealed under V2 with a data key made before the reseal does not show.
+
+## 4. Sweep again
+
+After every Worker version runs V2 and the problem rows are fixed, ask for a second sweep under the same KEK. A request is `<version>` or `<version>:<tag>`, where the tag is lowercase letters or digits, up to 16. Anything else is refused: Status shows Reseal invalid and nothing runs. Check step 3 again for `2:b`.
+
+```sh name=put-kek-reseal-again confirm="Set KEK_RESEAL=2:b on the production Worker? Every envelope is sealed again."
+printf %s 2:b | npx wrangler secret put KEK_RESEAL
+```
+
+## 5. Rotate what the reseal cannot
+
+- **Already-read secrets.** The reseal cannot protect a secret the attacker already read. Rotate it at the source:
+  - links (`rotate-link`)
+  - API keys
+  - the APNs push key and signing certificates
+  - Google and Samsung service-account keys
+  - connector and webhook secrets
+  - NFC tag keys
+
+  Also run credential transfers.
+- **MAC lookups.** The reseal does not re-key token MACs, staff PINs or evidence MACs. Run [[MAC Key Rotation]]:
+  1. Set `MAC_KEY_VERSION=2` and `MAC_KEY_VERSION_PREVIOUS=1`.
+  2. Wait for `TOKEN_REMAC_DONE`.
+  3. Reset the staff PINs on root 1.
+
+  Evidence made under root 1 stays open to offline guessing of its inputs. Rekeying it is deferred (`docs/design/authority-epochs.md`, 7.2).
+- **Tokens outside the database.** The reseal skips console cursors (`sc1.`) and live attachments, which are sealed with the KEK and never stored. Ones sealed with V1 stay valid and forgeable until V1 is removed.
+- **NFC programming sessions.** It skips the session envelopes (`nfc_tag_programs.sess_*`), which expire within minutes.
+- **Copies outside the database.** It does not touch backups, exports or logs taken before it finished.
+
+## 6. Remove V1
+
+Run steps 3 to 5 of [[KEK Rotation]] (escrow `MAC_ROOT_V1`, check it, dry-run), then [[KEK Retire]]. Do this as soon as step 3 reports failed 0.

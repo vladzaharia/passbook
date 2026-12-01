@@ -98,12 +98,13 @@ export function connectNativeReader(
     inputId: string | null;
   } = { status: 'ready', inputId: null };
   let customerBranding: z.infer<typeof CustomerBranding> | null = null;
+  let customerSound = false;
   let sentBranding: string | null = null;
   const syncCustomerBranding = () => {
     if (!customerDisplayAvailable || !customerBranding) return false;
-    const serialized = JSON.stringify(customerBranding);
+    const serialized = JSON.stringify([customerBranding, customerSound]);
     if (serialized === sentBranding) return false;
-    send({ op: 'customerBranding', branding: customerBranding });
+    send({ op: 'customerBranding', branding: customerBranding, sound: customerSound });
     sentBranding = serialized;
     return true;
   };
@@ -257,10 +258,12 @@ export function connectNativeReader(
       send({ op: 'customerStatus', status });
       return true;
     },
-    customerBranding(value: unknown) {
+    /** `sound` is the Screen's Sound setting; always sent as a boolean, since the display keeps the last value it was given. */
+    customerBranding(value: unknown, sound = false) {
       const parsed = CustomerBranding.safeParse(value);
       if (!parsed.success) return false;
       customerBranding = parsed.data;
+      customerSound = sound;
       return syncCustomerBranding();
     },
     readNfc: () => send({ op: 'nfcRead' }),

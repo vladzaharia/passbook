@@ -11,7 +11,7 @@ import { handlePrintsBulk } from './jobs.ts';
 import { operationRunners } from './operations.ts';
 import { dropPrintPdfs } from './pdf-drop.ts';
 import { readPdf } from './pdf-read.ts';
-import { bulkKey } from './pdf-store.ts';
+import { bulkKey, bulkPartKey } from './pdf-store.ts';
 import { FORBIDDEN, pdfKit, pdfText } from './pdf-test-fixtures.ts';
 
 type Started = {
@@ -59,7 +59,13 @@ describe('bulk print', () => {
 
     const status = () =>
       api('GET', `/passes/bulk-print/${started.jobId}?orgId=${kit.org.id}`).then((r) => r.json());
-    expect(await status()).toEqual({ state: 'pending', count: 2, skipped: 0, lossy: false });
+    expect(await status()).toEqual({
+      state: 'pending',
+      count: 2,
+      skipped: 0,
+      lossy: false,
+      parts: [],
+    });
     expect(
       (await api('GET', `/passes/bulk-print/${started.jobId}/pdf?orgId=${kit.org.id}`)).status,
     ).toBe(404);
@@ -71,6 +77,16 @@ describe('bulk print', () => {
       skipped: 0,
       lossy: false,
       engine: 'pdf-lib',
+      parts: [
+        {
+          part: 1,
+          label: expect.any(String),
+          size: expect.any(String),
+          face: expect.any(String),
+          count: 2,
+          pages: 2,
+        },
+      ],
     });
     const pdf = await api('GET', `/passes/bulk-print/${started.jobId}/pdf?orgId=${kit.org.id}`);
     expect(pdf.headers.get('content-type')).toBe('application/pdf');
@@ -83,7 +99,7 @@ describe('bulk print', () => {
     expect(text).not.toContain(FORBIDDEN);
     // Running the job again changes nothing.
     await handlePrintsBulk(job as never, jobCtxOf(kit));
-    expect(await kit.env.BUCKET.head(bulkKey(kit.org.id, started.jobId, 'pdf'))).not.toBeNull();
+    expect(await kit.env.BUCKET.head(bulkPartKey(kit.org.id, started.jobId, 1))).not.toBeNull();
   });
 
   it('caps the selection and says so', async () => {
@@ -165,7 +181,7 @@ describe('bulk PDF access and deletion', () => {
       'x-passbook-mode': 'test',
     });
     expect(testMode.status).toBe(404);
-    const key = bulkKey(kit.org.id, started.jobId, 'json');
+    const key = bulkKey(kit.org.id, started.jobId);
     const stored = (await (await kit.env.BUCKET.get(key))?.json()) as Record<string, unknown>;
     await kit.env.BUCKET.put(key, JSON.stringify({ ...stored, userId: 'someone-else' }));
     expect((await api('GET', path)).status).toBe(404);
@@ -185,7 +201,7 @@ describe('bulk PDF access and deletion', () => {
     );
     expect((await api('POST', `/passes/${pass.id}/prints/${print?.id}/void`)).status).toBe(200);
     expect((await api('GET', path)).status).toBe(404);
-    expect(await kit.env.BUCKET.head(bulkKey(kit.org.id, started.jobId, 'pdf'))).toBeNull();
+    expect(await kit.env.BUCKET.head(bulkPartKey(kit.org.id, started.jobId, 1))).toBeNull();
   });
 
   it('is gone once the pass is voided', async () => {
@@ -261,7 +277,7 @@ describe('bulk job race', () => {
       },
     } as unknown as R2Bucket;
     await handlePrintsBulk(jobs()[0] as never, { ...base, env: { ...base.env, BUCKET: racing } });
-    expect(await bucket.head(bulkKey(kit.org.id, started.jobId, 'pdf'))).toBeNull();
+    expect(await bucket.head(bulkPartKey(kit.org.id, started.jobId, 1))).toBeNull();
     const status = await (
       await api('GET', `/passes/bulk-print/${started.jobId}?orgId=${kit.org.id}`)
     ).json();
@@ -291,7 +307,7 @@ describe('bulk print as an operation', () => {
     expect(done.steps.map((s) => s.state)).toEqual(['done', 'done', 'done']);
     expect(done.result).toEqual({
       href: null,
-      ids: { jobId: started.jobId, count: '2', skipped: '0', lossy: '0' },
+      ids: { jobId: started.jobId, count: '2', skipped: '0', lossy: '0', parts: '1' },
     });
   });
 

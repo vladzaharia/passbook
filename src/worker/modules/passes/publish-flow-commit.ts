@@ -74,6 +74,7 @@ export async function commitPublishArtifact(
       ...(options.closedOk ? { closedOk: true as const } : {}),
       commit: options.commit,
       extraChecks: options.extraChecks,
+      alsoCommit: options.alsoCommit,
       clock: ctx.clock,
     });
   } catch (error) {

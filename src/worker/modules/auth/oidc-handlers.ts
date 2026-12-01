@@ -19,12 +19,16 @@ import {
 } from './cookies.ts';
 import { landingFor } from './landing.ts';
 import { MAGIC_TTL_MS } from './magic-service.ts';
+import { finishNativeCallback } from './native-callback.ts';
+import { nativeErrorResponse } from './native-guard.ts';
+import { type NativeRefusal, nativeRefusalPage } from './native-pages.ts';
 import { safeNext } from './next.ts';
 import { OIDC_SCOPE, oidcRedirectUri, usesCimd } from './oidc-cimd.ts';
 import {
   authorizationUrl,
   discover,
   issuerRelyingParty,
+  NATIVE_STATE_PREFIX,
   newFlowSecrets,
   OidcGrantRefusedError,
   OidcNetworkError,
@@ -58,6 +62,11 @@ export function oidcConfig(env: AppBindings['Bindings']): RelyingParty | null {
   });
 }
 
+/** The `amr` a native flow must carry: `OIDC_NATIVE_REQUIRE_AMR`, else the web's `OIDC_REQUIRE_AMR`. */
+export function nativeRequiredAmr(env: AppBindings['Bindings']): string | undefined {
+  return envString(env, 'OIDC_NATIVE_REQUIRE_AMR') ?? envString(env, 'OIDC_REQUIRE_AMR');
+}
+
 /** A failed round trip: one line and a way back to sign-in that keeps next. */
 function errorPage(
   c: Context<AppBindings>,
@@ -73,10 +82,10 @@ export function noAccess(c: Context<AppBindings>) {
   return c.html(noAccessPage(c.var.nonce, safeNext(c.req.query('next')), requestTheme(c)));
 }
 
-type Discovered = Awaited<ReturnType<typeof discover>>;
+export type Discovered = Awaited<ReturnType<typeof discover>>;
 
 /** Saves a flow and sends the browser to the provider. `retried` marks the one restart for a missing passkey. */
-async function beginFlow(
+export async function beginFlow(
   c: Context<AppBindings>,
   rp: RelyingParty,
   discovered: Discovered,
@@ -86,10 +95,12 @@ async function beginFlow(
     maxAge?: 0;
     retried?: boolean;
     stepUpStartedAt?: number;
+    /** The native app flow this round trip belongs to (kept across the passkey retry). */
+    nativeId?: string;
   },
 ) {
   const ctx = serviceContext(c);
-  const secrets = await newFlowSecrets();
+  const secrets = await newFlowSecrets(Boolean(input.nativeId));
   const binding = ctx.ids.token(32);
   await saveOidcFlow(ctx, {
     stateHash: await sha256Hex(secrets.state),
@@ -100,6 +111,7 @@ async function beginFlow(
     expiresAt: ctx.clock.now() + FLOW_TTL_MS,
     ...(input.retried ? { retried: true } : {}),
     ...(input.stepUpStartedAt === undefined ? {} : { stepUpStartedAt: input.stepUpStartedAt }),
+    ...(input.nativeId ? { nativeId: input.nativeId } : {}),
   });
   setBindingCookie(c, OIDC_COOKIE, binding, FLOW_TTL_MS / 1000);
   return c.redirect(
@@ -140,19 +152,39 @@ export async function startOidc(c: Context<AppBindings>) {
 }
 
 export async function callbackOidc(c: Context<AppBindings>) {
+  try {
+    return await runCallback(c);
+  } catch (error) {
+    // A native flow's failure never reaches the generic error page, which links to web sign-in.
+    if (c.req.query('state')?.startsWith(NATIVE_STATE_PREFIX)) return nativeErrorResponse(c, error);
+    throw error;
+  }
+}
+
+async function runCallback(c: Context<AppBindings>) {
   await enforceRateLimit(c.env, 'RL_LOGIN', `oidc:${clientRatePrefix(c)}`);
   const ctx = serviceContext(c);
   const { code, state, iss, error } = c.req.query();
   const binding = readCookie(c, OIDC_COOKIE);
   clearCookie(c, OIDC_COOKIE);
-  if (!state || !binding) return errorPage(c, 'cancelled', 400, null);
+  // A native sign-in never offers web sign-in, even when its flow is gone: the state alone says which it was.
+  const nativeState = state?.startsWith(NATIVE_STATE_PREFIX) === true;
+  const nativeFail = (refusal: NativeRefusal = 'NATIVE_CODE_INVALID') => {
+    c.header('Cache-Control', 'no-store');
+    const page = nativeRefusalPage(c.var.nonce, refusal, requestTheme(c));
+    return c.html(page.html, page.status);
+  };
+  if (!state || !binding) return nativeState ? nativeFail() : errorPage(c, 'cancelled', 400, null);
   const rp = oidcConfig(c.env);
   if (!rp) throw new UnavailableError('Sign-in is not configured.', 'OIDC_UNCONFIGURED');
 
   const flow = await takeOidcFlow(ctx, await sha256Hex(state), await sha256Hex(binding));
-  if (!flow) return errorPage(c, 'expired', 400, null);
+  if (!flow) return nativeState ? nativeFail() : errorPage(c, 'expired', 400, null);
+  // The prefix and the stored kind must agree; the stored kind wins the page, the flow is spent either way.
+  if (nativeState !== Boolean(flow.native_id))
+    return flow.native_id ? nativeFail() : errorPage(c, 'expired', 400, null);
   const next = flow.redirect_path;
-  if (error || !code) return errorPage(c, 'cancelled', 400, next);
+  if (error || !code) return flow.native_id ? nativeFail() : errorPage(c, 'cancelled', 400, next);
 
   let claims: Record<string, unknown>;
   let discovered: Discovered;
@@ -171,18 +203,20 @@ export async function callbackOidc(c: Context<AppBindings>) {
   } catch (cause) {
     if (cause instanceof OidcNetworkError) {
       ctx.log.error('auth.oidc_network', { error: cause });
-      return errorPage(c, 'unavailable', 502, next);
+      return flow.native_id
+        ? nativeFail('NATIVE_UNAVAILABLE')
+        : errorPage(c, 'unavailable', 502, next);
     }
     if (cause instanceof OidcVerifyError || cause instanceof OidcGrantRefusedError) {
       ctx.log.warn('auth.oidc_rejected', { code: 'OIDC_REJECTED', error: cause });
-      return errorPage(c, 'unverified', 400, next);
+      return flow.native_id ? nativeFail() : errorPage(c, 'unverified', 400, next);
     }
     throw cause;
   }
 
   // A Polaris ID session made with an emailed login code (`otp`) is email strength in disguise. The
   // first time, ask again with prompt=login so the person can use their passkey; the second, refuse.
-  const needed = envString(c.env, 'OIDC_REQUIRE_AMR');
+  const needed = flow.native_id ? nativeRequiredAmr(c.env) : envString(c.env, 'OIDC_REQUIRE_AMR');
   const methods = Array.isArray(claims.amr) ? claims.amr : [];
   // No amr at all means the provider does not send it (Pocket ID before 2.19.3), not that the person used a code.
   if (needed && claims.amr === undefined)
@@ -197,10 +231,12 @@ export async function callbackOidc(c: Context<AppBindings>) {
         next,
         prompt: 'login',
         retried: true,
+        ...(flow.native_id ? { nativeId: flow.native_id } : {}),
         ...(flow.step_up_started_at === null
           ? {}
           : { maxAge: 0 as const, stepUpStartedAt: ctx.clock.now() }),
       });
+    if (flow.native_id) return nativeFail();
     const page = signInErrorPage(c.var.nonce, 'PASSKEY_REQUIRED', { next }, requestTheme(c));
     return c.html(page.html, page.status);
   }
@@ -214,11 +250,22 @@ export async function callbackOidc(c: Context<AppBindings>) {
     )
   ) {
     ctx.log.warn('auth.step_up_not_fresh', { code: 'STEP_UP_NOT_FRESH' });
+    if (flow.native_id) return nativeFail();
     return c.html(stepUpNotFreshPage(c.var.nonce, next, requestTheme(c)), 403);
   }
   const groups = Array.isArray(claims.groups)
     ? claims.groups.filter((g): g is string => typeof g === 'string')
     : [];
+  if (flow.native_id) {
+    return finishNativeCallback(c, ctx, flow.native_id, Boolean(needed), {
+      sub: String(claims.sub),
+      email: typeof claims.email === 'string' ? claims.email : undefined,
+      name: typeof claims.name === 'string' ? claims.name : undefined,
+      emailVerified: claims.email_verified === true,
+      groups,
+      ...(typeof claims.auth_time === 'number' ? { authTime: claims.auth_time * 1000 } : {}),
+    });
+  }
   const proofBinding = ctx.ids.token(32);
   try {
     const result = await signInOidc(

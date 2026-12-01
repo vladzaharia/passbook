@@ -20,3 +20,19 @@ export function frozenFailures({ base, read }: FrozenInput): string[] {
   }
   return out.sort();
 }
+
+/**
+ * Migration files of every folder on the base ref. Only a worker folder that is not there yet (new on this
+ * branch) holds none; the root `migrations` folder failing to list throws, so the check never passes silently.
+ */
+export function baseMigrationFiles(
+  dirs: string[],
+  list: (dir: string) => string[] | null,
+): string[] {
+  return dirs.flatMap((dir) => {
+    const files = list(dir);
+    if (files === null && dir === 'migrations')
+      throw new Error('cannot list migrations on the base ref');
+    return files ?? [];
+  });
+}

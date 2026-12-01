@@ -31,7 +31,7 @@ import {
   needsCreate,
   setBy,
 } from './group-ui.tsx';
-import { useGroup, useGroupActions } from './queries.ts';
+import { type RoleKey, useGroup, useGroupActions } from './queries.ts';
 
 /** One group: where its members come from, org rules, manual members and claims. */
 export function GroupDetailPage({ groupKey }: { groupKey: string }) {
@@ -106,9 +106,7 @@ function Detail({ groupKey }: { groupKey: string }) {
               iconStart={<Cloud aria-hidden />}
               onClick={async () => {
                 try {
-                  const sent = await ensure.mutateAsync(
-                    group.key as 'console' | 'developer' | 'support',
-                  );
+                  const sent = await ensure.mutateAsync(group.key as RoleKey);
                   toast.success(sent.dryRun ? IDP_COPY.dryRun : 'Group created in Polaris ID');
                 } catch (cause) {
                   toast.error(cause, 'Could not create the group');

@@ -55,7 +55,7 @@ function slotsOf(design: PrintDesign): Map<string, string> {
   return out;
 }
 
-const hasClaimCode = (design: PrintDesign): boolean => {
+export const hasClaimCode = (design: PrintDesign): boolean => {
   const { parts } = printContext();
   return facesOf(design).some(({ frame }) =>
     [

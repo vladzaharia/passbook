@@ -82,9 +82,9 @@ export type PrintFormat = (typeof FORMATS)[number];
 export const Format = z.enum(FORMATS);
 
 export const FORMAT_SIZES = {
-  page: ['a4', 'letter'],
-  half: ['half', 'half-letter'],
-  strip: ['stub', 'atb', 'a6', 'dl'],
+  page: ['letter', 'legal', 'tabloid', 'ledger', 'a4'],
+  half: ['half-letter', 'half'],
+  strip: ['third-letter', 'postcard', 'stub', 'atb', 'a6', 'dl'],
   'card-portrait': ['cr80p'],
   'card-landscape': ['cr80'],
 } as const satisfies Record<PrintFormat, readonly PaperSize[]>;

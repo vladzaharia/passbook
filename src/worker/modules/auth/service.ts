@@ -15,6 +15,7 @@ import {
   releaseClaimOtherThan,
 } from './account-claims.ts';
 import * as repo from './repo.ts';
+import * as flows from './repo-flows.ts';
 import { createSession, hashSessionCookie, type NewSession, revokeOne } from './sessions.ts';
 
 export const OIDC_PROVIDER = 'pocketid';
@@ -43,6 +44,8 @@ export interface SignInContext {
   next?: string | null;
   /** The provider's authentication time (ms), kept on the session. */
   authTime?: number;
+  /** `app`: the native staff app's WebView (short lifetimes; no email proof). */
+  client?: 'web' | 'app';
 }
 
 /** A Pocket ID identity waiting for email proof before it is linked to an existing account. */
@@ -79,6 +82,7 @@ export const configuredNames = (env: object, variable: string) => csv(envString(
 const GROUP_VARIABLES = [
   'OIDC_USER_GROUP',
   'OIDC_DEVELOPER_GROUP',
+  'OIDC_PERSONAL_GROUP',
   'OIDC_ADMIN_GROUP',
   'OIDC_PLATFORM_ADMIN_GROUP',
 ] as const;
@@ -90,6 +94,7 @@ const GROUP_VARIABLES = [
  * role among them and logs `GROUP_CONFIGURED_TWICE`. If Polaris ID normalises a group's name in the
  * claim (`passbook_developers`), set the variable to that name. Unset variables grant nothing.
  *
+ * The personal group adds `personal` only beside console, developer or user; alone it grants nothing.
  * Platform admins get everything. The admin group carries `console` (it opens the console where
  * `OIDC_CONSOLE_GROUP_REQUIRED` is on; which orgs is in-app membership). While
  * `OIDC_PLATFORM_ADMIN_SUBJECTS` is not empty, platform admin also needs `subject` on that list;
@@ -142,6 +147,7 @@ export function rolesFromGroups(
   roles.push('user');
   if (developer) roles.push('developer');
   if (console) roles.push('console');
+  if (has('OIDC_PERSONAL_GROUP')) roles.push('personal');
   return roles;
 }
 
@@ -160,6 +166,7 @@ export async function startSession(
     amr,
     ipPrefix: sign.ipPrefix,
     userAgent: sign.userAgent,
+    ...(sign.client ? { client: sign.client } : {}),
     ...(sign.authTime === undefined ? {} : { authTime: sign.authTime }),
   });
   await repo.recordLogin(ctx.env.DB, userId, roles, name, ctx.clock.now());
@@ -171,7 +178,7 @@ export async function startSession(
     targetType: 'user',
     targetId: userId,
     ipPrefix: sign.ipPrefix,
-    detail: { amr, roles },
+    detail: { amr, roles, ...(sign.client ? { client: sign.client } : {}) },
   });
   return { userId, roles, session };
 }
@@ -274,14 +281,14 @@ export async function verifyEmailForUser(
   await attachWaitingPassesForEmail(ctx, userId, email);
 }
 
-export type NewOidcFlow = Parameters<typeof repo.insertFlow>[1];
+export type NewOidcFlow = Parameters<typeof flows.insertFlow>[1];
 
 /** Stores the secrets of one sign-in attempt until its callback arrives. */
 export const saveOidcFlow = (ctx: ServiceContext, flow: NewOidcFlow) =>
-  repo.insertFlow(ctx.env.DB, flow);
+  flows.insertFlow(ctx.env.DB, flow);
 
 /** One-shot: a flow can be consumed once, from the browser that started it, before it expires. */
 export const takeOidcFlow = (ctx: ServiceContext, stateHash: string, bindingHash: string) =>
-  repo.consumeFlow(ctx.env.DB, stateHash, bindingHash, ctx.clock.now());
+  flows.consumeFlow(ctx.env.DB, stateHash, bindingHash, ctx.clock.now());
 
 export const findUser = (ctx: ServiceContext, userId: string) => repo.getUser(ctx.env.DB, userId);

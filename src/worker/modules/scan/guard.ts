@@ -145,8 +145,12 @@ async function admit(
   if (!(await isOrgActive(serviceContext(c), orgId)))
     throw new ForbiddenError('This organization is suspended.', 'ORG_INACTIVE');
   if (draftKey) return enforceRateLimit(c.env, 'RL_SCAN_DRAFT', draftKey);
-  await enforceRateLimit(c.env, 'RL_SCAN_ORG', `org:${orgId}`);
-  await enforceRateLimit(c.env, 'RL_SCAN', actorKey);
+  // Both bindings are called at once; the org's refusal wins when both refuse, as in sequence.
+  const [orgLimit, actorLimit] = await Promise.allSettled([
+    enforceRateLimit(c.env, 'RL_SCAN_ORG', `org:${orgId}`),
+    enforceRateLimit(c.env, 'RL_SCAN', actorKey),
+  ]);
+  for (const r of [orgLimit, actorLimit]) if (r.status === 'rejected') throw r.reason;
 }
 
 /**
@@ -266,6 +270,7 @@ export function requireScanActor(options: GuardOptions = {}): MiddlewareHandler<
       }
       c.set('auth', sessionAuth);
       actor.platformSessionId = session.sessionId;
+      actor.authTime = session.authTime ?? null;
       actor.role = role;
       actor.tenantAuthority = await captureScanTenantAuthority(ctx, session, authority);
       await admit(

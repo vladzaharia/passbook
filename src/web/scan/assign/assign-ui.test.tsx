@@ -301,6 +301,7 @@ const NOT_YET = new Set([
   'tier.secure',
   'lendingTo',
   'door.basicTag',
+  'tier.secure',
   'ok.lent',
   'ok.lentSub',
   'tag.cancelled',

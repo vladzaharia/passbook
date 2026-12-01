@@ -221,14 +221,17 @@ __all__ = [
     "ConnectionConflictEvent",
     "ConnectionConflictEventConnection",
     "ConnectionConflictEventData",
+    "ConnectionConflictEventHelpRequest",
     "ConnectionConflictEventLinksItem",
     "ConnectionHealthChangedEvent",
     "ConnectionHealthChangedEventConnection",
     "ConnectionHealthChangedEventData",
+    "ConnectionHealthChangedEventHelpRequest",
     "ConnectionHealthChangedEventLinksItem",
     "ConnectionOpFailedEvent",
     "ConnectionOpFailedEventConnection",
     "ConnectionOpFailedEventData",
+    "ConnectionOpFailedEventHelpRequest",
     "ConnectionOpFailedEventLinksItem",
     "ConnectionPreview",
     "ConnectionPreviewColumnsItem",
@@ -239,6 +242,7 @@ __all__ = [
     "ConnectionRunFailedEvent",
     "ConnectionRunFailedEventConnection",
     "ConnectionRunFailedEventData",
+    "ConnectionRunFailedEventHelpRequest",
     "ConnectionRunFailedEventLinksItem",
     "ConnectionsCreateBody",
     "ConnectionsCreateParams",
@@ -316,6 +320,10 @@ __all__ = [
     "ConnectionsProbeParams",
     "ConnectionsProbeResponse",
     "ConnectionsProbeResult",
+    "ConnectionsResolveVoidHoldBody",
+    "ConnectionsResolveVoidHoldParams",
+    "ConnectionsResolveVoidHoldResponse",
+    "ConnectionsResolveVoidHoldResult",
     "ConnectionsRetrieveResponse",
     "ConnectionsRetrieveResponseMappingValue",
     "ConnectionsRetrieveResponseMappingValueTransform",
@@ -506,6 +514,7 @@ __all__ = [
     "EmailFailedEvent",
     "EmailFailedEventConnection",
     "EmailFailedEventData",
+    "EmailFailedEventHelpRequest",
     "EmailFailedEventLinksItem",
     "EventPage",
     "EventsListDeliveriesResponse",
@@ -513,6 +522,26 @@ __all__ = [
     "EventsListDeliveriesResult",
     "EventsListResult",
     "EventsRetrieveResult",
+    "HelpRequestEscalatedEvent",
+    "HelpRequestEscalatedEventConnection",
+    "HelpRequestEscalatedEventData",
+    "HelpRequestEscalatedEventHelpRequest",
+    "HelpRequestEscalatedEventLinksItem",
+    "HelpRequestExpiredEvent",
+    "HelpRequestExpiredEventConnection",
+    "HelpRequestExpiredEventData",
+    "HelpRequestExpiredEventHelpRequest",
+    "HelpRequestExpiredEventLinksItem",
+    "HelpRequestOpenedEvent",
+    "HelpRequestOpenedEventConnection",
+    "HelpRequestOpenedEventData",
+    "HelpRequestOpenedEventHelpRequest",
+    "HelpRequestOpenedEventLinksItem",
+    "HelpRequestResolvedEvent",
+    "HelpRequestResolvedEventConnection",
+    "HelpRequestResolvedEventData",
+    "HelpRequestResolvedEventHelpRequest",
+    "HelpRequestResolvedEventLinksItem",
     "HoldersAssignBody",
     "HoldersAssignParams",
     "HoldersAssignResponse",
@@ -896,6 +925,7 @@ __all__ = [
     "PassChannelsChangedEvent",
     "PassChannelsChangedEventConnection",
     "PassChannelsChangedEventData",
+    "PassChannelsChangedEventHelpRequest",
     "PassChannelsChangedEventLinksItem",
     "PassDetail",
     "PassDetailBlockedUsersItem",
@@ -1040,43 +1070,53 @@ __all__ = [
     "PassInstalledEvent",
     "PassInstalledEventConnection",
     "PassInstalledEventData",
+    "PassInstalledEventHelpRequest",
     "PassInstalledEventLinksItem",
     "PassIssuedEvent",
     "PassIssuedEventConnection",
     "PassIssuedEventData",
+    "PassIssuedEventHelpRequest",
     "PassIssuedEventLinksItem",
     "PassPage",
     "PassPrintVoidedEvent",
     "PassPrintVoidedEventConnection",
     "PassPrintVoidedEventData",
+    "PassPrintVoidedEventHelpRequest",
     "PassPrintVoidedEventLinksItem",
     "PassPrintedEvent",
     "PassPrintedEventConnection",
     "PassPrintedEventData",
+    "PassPrintedEventHelpRequest",
     "PassPrintedEventLinksItem",
     "PassRemovedEvent",
     "PassRemovedEventConnection",
     "PassRemovedEventData",
+    "PassRemovedEventHelpRequest",
     "PassRemovedEventLinksItem",
     "PassReplacedEvent",
     "PassReplacedEventConnection",
     "PassReplacedEventData",
+    "PassReplacedEventHelpRequest",
     "PassReplacedEventLinksItem",
     "PassRestoredEvent",
     "PassRestoredEventConnection",
     "PassRestoredEventData",
+    "PassRestoredEventHelpRequest",
     "PassRestoredEventLinksItem",
     "PassScanRefusedEvent",
     "PassScanRefusedEventConnection",
     "PassScanRefusedEventData",
+    "PassScanRefusedEventHelpRequest",
     "PassScanRefusedEventLinksItem",
     "PassScanUndoneEvent",
     "PassScanUndoneEventConnection",
     "PassScanUndoneEventData",
+    "PassScanUndoneEventHelpRequest",
     "PassScanUndoneEventLinksItem",
     "PassScannedEvent",
     "PassScannedEventConnection",
     "PassScannedEventData",
+    "PassScannedEventHelpRequest",
     "PassScannedEventLinksItem",
     "PassSetup",
     "PassSetupApple",
@@ -1156,14 +1196,17 @@ __all__ = [
     "PassUninstalledEvent",
     "PassUninstalledEventConnection",
     "PassUninstalledEventData",
+    "PassUninstalledEventHelpRequest",
     "PassUninstalledEventLinksItem",
     "PassUnvoidedEvent",
     "PassUnvoidedEventConnection",
     "PassUnvoidedEventData",
+    "PassUnvoidedEventHelpRequest",
     "PassUnvoidedEventLinksItem",
     "PassUpdatedEvent",
     "PassUpdatedEventConnection",
     "PassUpdatedEventData",
+    "PassUpdatedEventHelpRequest",
     "PassUpdatedEventLinksItem",
     "PassVersion",
     "PassViews",
@@ -1176,6 +1219,7 @@ __all__ = [
     "PassVoidedEvent",
     "PassVoidedEventConnection",
     "PassVoidedEventData",
+    "PassVoidedEventHelpRequest",
     "PassVoidedEventLinksItem",
     "PassesActivityListItem",
     "PassesActivityListResponse",
@@ -1858,6 +1902,9 @@ __all__ = [
     "PlatformWalletReleaseRetrieveResult",
     "PrintDesignsDownloadPreviewPdfBody",
     "PrintDesignsDownloadPreviewPdfParams",
+    "PrintDesignsDownloadPreviewPdfParamsEditsValue",
+    "PrintDesignsDownloadPreviewPdfParamsEditsValueBind1",
+    "PrintDesignsDownloadPreviewPdfParamsEditsValueBind2",
     "PrintDesignsDownloadPreviewPdfParamsPalette",
     "PrintDesignsListResponse",
     "PrintDesignsListResponseDesignsItem",
@@ -1874,12 +1921,14 @@ __all__ = [
     "PrintJobsCreateResponseSkippedItem",
     "PrintJobsCreateResult",
     "PrintJobsRetrieveResponse",
+    "PrintJobsRetrieveResponsePartsItem",
     "PrintJobsRetrieveResult",
     "Problem",
     "ProblemIssuesItem",
     "PushFailedEvent",
     "PushFailedEventConnection",
     "PushFailedEventData",
+    "PushFailedEventHelpRequest",
     "PushFailedEventLinksItem",
     "ReleaseResponse",
     "ReleaseResponse1",
@@ -2031,6 +2080,7 @@ __all__ = [
     "ScanRoster",
     "ScanRosterEntriesItem",
     "ScanSession",
+    "ScanSessionLevels",
     "ScanSessionStaffListItem",
     "ScanSessionTemplatesItem",
     "ScanSessionTemplatesItemActionsItem",
@@ -2172,6 +2222,11 @@ __all__ = [
     "ScannerSettings",
     "ScannerSettingsCheckIn",
     "ScannerSettingsTags",
+    "ScannerStatusChangedEvent",
+    "ScannerStatusChangedEventConnection",
+    "ScannerStatusChangedEventData",
+    "ScannerStatusChangedEventHelpRequest",
+    "ScannerStatusChangedEventLinksItem",
     "ScannersCreateBody",
     "ScannersCreateParams",
     "ScannersCreateParamsAccepts1",
@@ -2684,6 +2739,7 @@ __all__ = [
     "WebhookTestEvent",
     "WebhookTestEventConnection",
     "WebhookTestEventData",
+    "WebhookTestEventHelpRequest",
     "WebhookTestEventLinksItem",
     "WebhookTestResult",
 ]
@@ -3798,6 +3854,7 @@ class ConnectionConflictEvent(_Model):
     pass_: None = _Field(alias="pass")
     links: _List[ConnectionConflictEventLinksItem] | None = None
     connection: ConnectionConflictEventConnection | None = None
+    helpRequest: ConnectionConflictEventHelpRequest | None = None
     data: ConnectionConflictEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
@@ -3813,6 +3870,9 @@ class ConnectionConflictEventData(_Model):
     field: str
     winner: _Literal["platform", "external"] | str
     rule: str | None = None
+
+class ConnectionConflictEventHelpRequest(_Model):
+    id: str
 
 class ConnectionConflictEventLinksItem(_Model):
     connectionId: str
@@ -3830,6 +3890,7 @@ class ConnectionHealthChangedEvent(_Model):
     pass_: None = _Field(alias="pass")
     links: _List[ConnectionHealthChangedEventLinksItem] | None = None
     connection: ConnectionHealthChangedEventConnection | None = None
+    helpRequest: ConnectionHealthChangedEventHelpRequest | None = None
     data: ConnectionHealthChangedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
@@ -3843,6 +3904,9 @@ class ConnectionHealthChangedEventData(_Model):
     from_: str = _Field(alias="from")
     to: str
     errorCode: str | None = None
+
+class ConnectionHealthChangedEventHelpRequest(_Model):
+    id: str
 
 class ConnectionHealthChangedEventLinksItem(_Model):
     connectionId: str
@@ -3860,6 +3924,7 @@ class ConnectionOpFailedEvent(_Model):
     pass_: None = _Field(alias="pass")
     links: _List[ConnectionOpFailedEventLinksItem] | None = None
     connection: ConnectionOpFailedEventConnection | None = None
+    helpRequest: ConnectionOpFailedEventHelpRequest | None = None
     data: ConnectionOpFailedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
@@ -3876,6 +3941,9 @@ class ConnectionOpFailedEventData(_Model):
     attempts: int
     code: str | None = None
     passId: str | None = None
+
+class ConnectionOpFailedEventHelpRequest(_Model):
+    id: str
 
 class ConnectionOpFailedEventLinksItem(_Model):
     connectionId: str
@@ -3934,6 +4002,7 @@ class ConnectionRunFailedEvent(_Model):
     pass_: None = _Field(alias="pass")
     links: _List[ConnectionRunFailedEventLinksItem] | None = None
     connection: ConnectionRunFailedEventConnection | None = None
+    helpRequest: ConnectionRunFailedEventHelpRequest | None = None
     data: ConnectionRunFailedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
@@ -3951,6 +4020,9 @@ class ConnectionRunFailedEventData(_Model):
     recordsFailed: int | None = None
     opsFailed: int | None = None
     opsDead: int | None = None
+
+class ConnectionRunFailedEventHelpRequest(_Model):
+    id: str
 
 class ConnectionRunFailedEventLinksItem(_Model):
     connectionId: str
@@ -4267,6 +4339,7 @@ class ConnectionsListItem(_Model):
     createdAt: int
     updatedAt: int
     passCount: int | None = None
+    voidHold: _Dict[str, _Any] | None
 
 class ConnectionsListItemMappingValue(_Model):
     from_: str = _Field(alias="from")
@@ -4321,6 +4394,7 @@ class ConnectionsListResponseItemsItem(_Model):
     createdAt: int
     updatedAt: int
     passCount: int | None = None
+    voidHold: _Dict[str, _Any] | None
 
 class ConnectionsListResponseItemsItemMappingValue(_Model):
     from_: str = _Field(alias="from")
@@ -4432,6 +4506,12 @@ class ConnectionsProbeResponse(_Model):
     detections: _Dict[str, _Any] | None
     page: _Dict[str, _Any] | None
 
+class ConnectionsResolveVoidHoldParams(_Model):
+    action: _Literal["confirm", "discard"] | str
+
+class ConnectionsResolveVoidHoldResponse(_Model):
+    ok: _Literal[True]
+
 class ConnectionsRetrieveResponse(_Model):
     id: str
     orgId: str
@@ -4467,6 +4547,7 @@ class ConnectionsRetrieveResponse(_Model):
     webhookUrl: str | None
     createdAt: int
     updatedAt: int
+    voidHold: _Dict[str, _Any] | None
     runs: _List[ConnectionsRetrieveResponseRunsItem]
     metrics: ConnectionsRetrieveResponseMetrics
 
@@ -5438,6 +5519,8 @@ class CreatedScanner(_Model):
     mode: _Literal["live", "test"] | str
     kind: _Literal["device", "terminal", "display"] | str
     deviceRole: _Literal["scan", "customer", "monitor", "kiosk"] | str
+    ownership: _Literal["shared", "personal"] | str | None = None
+    personalStaffId: str | None = None
     name: str
     accepts: CreatedScannerAccepts1 | CreatedScannerAccepts2 | CreatedScannerAccepts3 | None
     settings: ScannerSettings
@@ -5471,6 +5554,7 @@ class CreatedScanningDevice(_Model):
     surface: _Literal["auto", "phone", "operator", None] | str
     effectiveSurface: _Literal["phone", "operator", None] | str
     allowedSurfaces: _List[_Literal["phone", "operator"] | str] | None = None
+    input: _Literal["auto", "touch", "keys", None] | str = None
     ownership: _Literal["shared", "personal"] | str | None = None
     personalStaffId: str | None = None
     signInCeiling: _Literal["door", "desk", "manager"] | str | None = None
@@ -5591,6 +5675,7 @@ class EmailFailedEvent(_Model):
     pass_: WebhookPassRef = _Field(alias="pass")
     links: _List[EmailFailedEventLinksItem] | None = None
     connection: EmailFailedEventConnection | None = None
+    helpRequest: EmailFailedEventHelpRequest | None = None
     data: EmailFailedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
@@ -5602,6 +5687,9 @@ class EmailFailedEventConnection(_Model):
 
 class EmailFailedEventData(_Model):
     code: str | None = None
+
+class EmailFailedEventHelpRequest(_Model):
+    id: str
 
 class EmailFailedEventLinksItem(_Model):
     connectionId: str
@@ -5619,7 +5707,7 @@ class EventsListDeliveriesResponse(_Model):
 
 class EventsListDeliveriesResponseItemsItem(_Model):
     eventId: str
-    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "webhook.test"] | str
+    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "webhook.test"] | str
     passId: str
     externalId: str | None
     state: _Literal["pending", "delivered", "failed", "cancelled"] | str
@@ -5632,6 +5720,165 @@ class EventsListDeliveriesResponseItemsItem(_Model):
     replays: int
     endpointId: str
     target: _Literal["url", "capture"] | str
+
+class HelpRequestEscalatedEvent(_Model):
+    id: str
+    type: _Literal["help_request.escalated"]
+    apiVersion: _Literal["2026-12-01", "2026-11-20", "2026-12-02"] | str
+    createdAt: int
+    orgId: str
+    mode: _Literal["live", "test"] | str
+    pass_: None = _Field(alias="pass")
+    links: _List[HelpRequestEscalatedEventLinksItem] | None = None
+    connection: HelpRequestEscalatedEventConnection | None = None
+    helpRequest: HelpRequestEscalatedEventHelpRequest | None = None
+    data: HelpRequestEscalatedEventData
+    requestId: str | None = None
+    sample: _Literal[True] | None = None
+    simulated: _Literal[True] | None = None
+
+class HelpRequestEscalatedEventConnection(_Model):
+    id: str
+    connectorType: str
+
+class HelpRequestEscalatedEventData(_Model):
+    requestId: str
+    sessionId: str
+    scannerId: str
+    requesterClass: _Literal["scan", "kiosk"] | str
+    kind: _Literal["approval", "help"] | str
+    topic: _Literal["act", "let_in_again", "cooldown", "capacity", "access", "tag_confirm", "undo", "kiosk_admit", "kiosk_help", "scanner_help", "approve_as_review"] | str
+    level: _Literal["escalated"] | str
+    raisedAt: int
+
+class HelpRequestEscalatedEventHelpRequest(_Model):
+    id: str
+
+class HelpRequestEscalatedEventLinksItem(_Model):
+    connectionId: str
+    objectType: str
+    externalId: str
+    role: _Literal["primary", "secondary"] | str
+
+class HelpRequestExpiredEvent(_Model):
+    id: str
+    type: _Literal["help_request.expired"]
+    apiVersion: _Literal["2026-12-01", "2026-11-20", "2026-12-02"] | str
+    createdAt: int
+    orgId: str
+    mode: _Literal["live", "test"] | str
+    pass_: None = _Field(alias="pass")
+    links: _List[HelpRequestExpiredEventLinksItem] | None = None
+    connection: HelpRequestExpiredEventConnection | None = None
+    helpRequest: HelpRequestExpiredEventHelpRequest | None = None
+    data: HelpRequestExpiredEventData
+    requestId: str | None = None
+    sample: _Literal[True] | None = None
+    simulated: _Literal[True] | None = None
+
+class HelpRequestExpiredEventConnection(_Model):
+    id: str
+    connectorType: str
+
+class HelpRequestExpiredEventData(_Model):
+    requestId: str
+    sessionId: str
+    scannerId: str
+    requesterClass: _Literal["scan", "kiosk"] | str
+    kind: _Literal["approval", "help"] | str
+    topic: _Literal["act", "let_in_again", "cooldown", "capacity", "access", "tag_confirm", "undo", "kiosk_admit", "kiosk_help", "scanner_help", "approve_as_review"] | str
+    level: _Literal["normal", "escalated"] | str
+    raisedAt: int
+    stage: _Literal["request", "grant"] | str
+
+class HelpRequestExpiredEventHelpRequest(_Model):
+    id: str
+
+class HelpRequestExpiredEventLinksItem(_Model):
+    connectionId: str
+    objectType: str
+    externalId: str
+    role: _Literal["primary", "secondary"] | str
+
+class HelpRequestOpenedEvent(_Model):
+    id: str
+    type: _Literal["help_request.opened"]
+    apiVersion: _Literal["2026-12-01", "2026-11-20", "2026-12-02"] | str
+    createdAt: int
+    orgId: str
+    mode: _Literal["live", "test"] | str
+    pass_: None = _Field(alias="pass")
+    links: _List[HelpRequestOpenedEventLinksItem] | None = None
+    connection: HelpRequestOpenedEventConnection | None = None
+    helpRequest: HelpRequestOpenedEventHelpRequest | None = None
+    data: HelpRequestOpenedEventData
+    requestId: str | None = None
+    sample: _Literal[True] | None = None
+    simulated: _Literal[True] | None = None
+
+class HelpRequestOpenedEventConnection(_Model):
+    id: str
+    connectorType: str
+
+class HelpRequestOpenedEventData(_Model):
+    requestId: str
+    sessionId: str
+    scannerId: str
+    requesterClass: _Literal["scan", "kiosk"] | str
+    kind: _Literal["approval", "help"] | str
+    topic: _Literal["act", "let_in_again", "cooldown", "capacity", "access", "tag_confirm", "undo", "kiosk_admit", "kiosk_help", "scanner_help", "approve_as_review"] | str
+    level: _Literal["normal", "escalated"] | str
+    raisedAt: int
+
+class HelpRequestOpenedEventHelpRequest(_Model):
+    id: str
+
+class HelpRequestOpenedEventLinksItem(_Model):
+    connectionId: str
+    objectType: str
+    externalId: str
+    role: _Literal["primary", "secondary"] | str
+
+class HelpRequestResolvedEvent(_Model):
+    id: str
+    type: _Literal["help_request.resolved"]
+    apiVersion: _Literal["2026-12-01", "2026-11-20", "2026-12-02"] | str
+    createdAt: int
+    orgId: str
+    mode: _Literal["live", "test"] | str
+    pass_: None = _Field(alias="pass")
+    links: _List[HelpRequestResolvedEventLinksItem] | None = None
+    connection: HelpRequestResolvedEventConnection | None = None
+    helpRequest: HelpRequestResolvedEventHelpRequest | None = None
+    data: HelpRequestResolvedEventData
+    requestId: str | None = None
+    sample: _Literal[True] | None = None
+    simulated: _Literal[True] | None = None
+
+class HelpRequestResolvedEventConnection(_Model):
+    id: str
+    connectorType: str
+
+class HelpRequestResolvedEventData(_Model):
+    requestId: str
+    sessionId: str
+    scannerId: str
+    requesterClass: _Literal["scan", "kiosk"] | str
+    kind: _Literal["approval", "help"] | str
+    topic: _Literal["act", "let_in_again", "cooldown", "capacity", "access", "tag_confirm", "undo", "kiosk_admit", "kiosk_help", "scanner_help", "approve_as_review"] | str
+    level: _Literal["normal", "escalated"] | str
+    raisedAt: int
+    outcome: _Literal["approved", "denied", "handled", "cancelled"] | str
+    resolvedBy: _Literal["responder", "pin", "auto", "admin", "requester", "on_device"] | str
+
+class HelpRequestResolvedEventHelpRequest(_Model):
+    id: str
+
+class HelpRequestResolvedEventLinksItem(_Model):
+    connectionId: str
+    objectType: str
+    externalId: str
+    role: _Literal["primary", "secondary"] | str
 
 class HoldersAssignParams(_Model):
     passId: str
@@ -8186,6 +8433,7 @@ class PassChannelsChangedEvent(_Model):
     pass_: WebhookPassRef = _Field(alias="pass")
     links: _List[PassChannelsChangedEventLinksItem] | None = None
     connection: PassChannelsChangedEventConnection | None = None
+    helpRequest: PassChannelsChangedEventHelpRequest | None = None
     data: PassChannelsChangedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
@@ -8200,6 +8448,9 @@ class PassChannelsChangedEventData(_Model):
     from_: _Literal["on", "off"] | str = _Field(alias="from")
     to: _Literal["on", "off"] | str
     source: _Literal["pass", "template", "org", "platform"] | str
+
+class PassChannelsChangedEventHelpRequest(_Model):
+    id: str
 
 class PassChannelsChangedEventLinksItem(_Model):
     connectionId: str
@@ -9122,6 +9373,7 @@ class PassInstalledEvent(_Model):
     pass_: WebhookPassRef = _Field(alias="pass")
     links: _List[PassInstalledEventLinksItem] | None = None
     connection: PassInstalledEventConnection | None = None
+    helpRequest: PassInstalledEventHelpRequest | None = None
     data: PassInstalledEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
@@ -9139,6 +9391,9 @@ class PassInstalledEventData(_Model):
     devicePass: bool | None = None
     devicePassId: str | None = None
 
+class PassInstalledEventHelpRequest(_Model):
+    id: str
+
 class PassInstalledEventLinksItem(_Model):
     connectionId: str
     objectType: str
@@ -9155,6 +9410,7 @@ class PassIssuedEvent(_Model):
     pass_: WebhookPassRef = _Field(alias="pass")
     links: _List[PassIssuedEventLinksItem] | None = None
     connection: PassIssuedEventConnection | None = None
+    helpRequest: PassIssuedEventHelpRequest | None = None
     data: PassIssuedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
@@ -9167,6 +9423,9 @@ class PassIssuedEventConnection(_Model):
 class PassIssuedEventData(_Model):
     version: int | None = None
     source: str | None = None
+
+class PassIssuedEventHelpRequest(_Model):
+    id: str
 
 class PassIssuedEventLinksItem(_Model):
     connectionId: str
@@ -9189,6 +9448,7 @@ class PassPrintVoidedEvent(_Model):
     pass_: WebhookPassRef = _Field(alias="pass")
     links: _List[PassPrintVoidedEventLinksItem] | None = None
     connection: PassPrintVoidedEventConnection | None = None
+    helpRequest: PassPrintVoidedEventHelpRequest | None = None
     data: PassPrintVoidedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
@@ -9201,6 +9461,9 @@ class PassPrintVoidedEventConnection(_Model):
 class PassPrintVoidedEventData(_Model):
     printId: str
     cause: str | None = None
+
+class PassPrintVoidedEventHelpRequest(_Model):
+    id: str
 
 class PassPrintVoidedEventLinksItem(_Model):
     connectionId: str
@@ -9218,6 +9481,7 @@ class PassPrintedEvent(_Model):
     pass_: WebhookPassRef = _Field(alias="pass")
     links: _List[PassPrintedEventLinksItem] | None = None
     connection: PassPrintedEventConnection | None = None
+    helpRequest: PassPrintedEventHelpRequest | None = None
     data: PassPrintedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
@@ -9231,6 +9495,9 @@ class PassPrintedEventData(_Model):
     printId: str
     generation: int
     voided: int | None = None
+
+class PassPrintedEventHelpRequest(_Model):
+    id: str
 
 class PassPrintedEventLinksItem(_Model):
     connectionId: str
@@ -9248,6 +9515,7 @@ class PassRemovedEvent(_Model):
     pass_: WebhookPassRef = _Field(alias="pass")
     links: _List[PassRemovedEventLinksItem] | None = None
     connection: PassRemovedEventConnection | None = None
+    helpRequest: PassRemovedEventHelpRequest | None = None
     data: PassRemovedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
@@ -9261,6 +9529,9 @@ class PassRemovedEventData(_Model):
     version: int | None = None
     message: bool | None = None
     runId: str | None = None
+
+class PassRemovedEventHelpRequest(_Model):
+    id: str
 
 class PassRemovedEventLinksItem(_Model):
     connectionId: str
@@ -9278,6 +9549,7 @@ class PassReplacedEvent(_Model):
     pass_: WebhookPassRef = _Field(alias="pass")
     links: _List[PassReplacedEventLinksItem] | None = None
     connection: PassReplacedEventConnection | None = None
+    helpRequest: PassReplacedEventHelpRequest | None = None
     data: PassReplacedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
@@ -9289,6 +9561,9 @@ class PassReplacedEventConnection(_Model):
 
 class PassReplacedEventData(_Model):
     replacedBy: str
+
+class PassReplacedEventHelpRequest(_Model):
+    id: str
 
 class PassReplacedEventLinksItem(_Model):
     connectionId: str
@@ -9306,6 +9581,7 @@ class PassRestoredEvent(_Model):
     pass_: WebhookPassRef = _Field(alias="pass")
     links: _List[PassRestoredEventLinksItem] | None = None
     connection: PassRestoredEventConnection | None = None
+    helpRequest: PassRestoredEventHelpRequest | None = None
     data: PassRestoredEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
@@ -9317,6 +9593,9 @@ class PassRestoredEventConnection(_Model):
 
 class PassRestoredEventData(_Model):
     version: int | None = None
+
+class PassRestoredEventHelpRequest(_Model):
+    id: str
 
 class PassRestoredEventLinksItem(_Model):
     connectionId: str
@@ -9334,6 +9613,7 @@ class PassScanRefusedEvent(_Model):
     pass_: WebhookPassRef = _Field(alias="pass")
     links: _List[PassScanRefusedEventLinksItem] | None = None
     connection: PassScanRefusedEventConnection | None = None
+    helpRequest: PassScanRefusedEventHelpRequest | None = None
     data: PassScanRefusedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
@@ -9351,6 +9631,9 @@ class PassScanRefusedEventData(_Model):
     staffId: str | None = None
     eventId: str | None = None
 
+class PassScanRefusedEventHelpRequest(_Model):
+    id: str
+
 class PassScanRefusedEventLinksItem(_Model):
     connectionId: str
     objectType: str
@@ -9367,6 +9650,7 @@ class PassScanUndoneEvent(_Model):
     pass_: WebhookPassRef = _Field(alias="pass")
     links: _List[PassScanUndoneEventLinksItem] | None = None
     connection: PassScanUndoneEventConnection | None = None
+    helpRequest: PassScanUndoneEventHelpRequest | None = None
     data: PassScanUndoneEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
@@ -9380,6 +9664,9 @@ class PassScanUndoneEventData(_Model):
     scanId: str | None = None
     scannerId: str | None = None
     staffId: str | None = None
+
+class PassScanUndoneEventHelpRequest(_Model):
+    id: str
 
 class PassScanUndoneEventLinksItem(_Model):
     connectionId: str
@@ -9397,6 +9684,7 @@ class PassScannedEvent(_Model):
     pass_: WebhookPassRef = _Field(alias="pass")
     links: _List[PassScannedEventLinksItem] | None = None
     connection: PassScannedEventConnection | None = None
+    helpRequest: PassScannedEventHelpRequest | None = None
     data: PassScannedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
@@ -9420,6 +9708,9 @@ class PassScannedEventData(_Model):
     override: bool | None = None
     offline: bool | None = None
     amount: float | None = None
+
+class PassScannedEventHelpRequest(_Model):
+    id: str
 
 class PassScannedEventLinksItem(_Model):
     connectionId: str
@@ -9908,6 +10199,7 @@ class PassUninstalledEvent(_Model):
     pass_: WebhookPassRef = _Field(alias="pass")
     links: _List[PassUninstalledEventLinksItem] | None = None
     connection: PassUninstalledEventConnection | None = None
+    helpRequest: PassUninstalledEventHelpRequest | None = None
     data: PassUninstalledEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
@@ -9926,6 +10218,9 @@ class PassUninstalledEventData(_Model):
     devicePass: bool | None = None
     devicePassId: str | None = None
 
+class PassUninstalledEventHelpRequest(_Model):
+    id: str
+
 class PassUninstalledEventLinksItem(_Model):
     connectionId: str
     objectType: str
@@ -9942,6 +10237,7 @@ class PassUnvoidedEvent(_Model):
     pass_: WebhookPassRef = _Field(alias="pass")
     links: _List[PassUnvoidedEventLinksItem] | None = None
     connection: PassUnvoidedEventConnection | None = None
+    helpRequest: PassUnvoidedEventHelpRequest | None = None
     data: PassUnvoidedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
@@ -9953,6 +10249,9 @@ class PassUnvoidedEventConnection(_Model):
 
 class PassUnvoidedEventData(_Model):
     actorType: str | None = None
+
+class PassUnvoidedEventHelpRequest(_Model):
+    id: str
 
 class PassUnvoidedEventLinksItem(_Model):
     connectionId: str
@@ -9970,6 +10269,7 @@ class PassUpdatedEvent(_Model):
     pass_: WebhookPassRef = _Field(alias="pass")
     links: _List[PassUpdatedEventLinksItem] | None = None
     connection: PassUpdatedEventConnection | None = None
+    helpRequest: PassUpdatedEventHelpRequest | None = None
     data: PassUpdatedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
@@ -9984,6 +10284,9 @@ class PassUpdatedEventData(_Model):
     cause: str | None = None
     source: str | None = None
     notified: bool | None = None
+
+class PassUpdatedEventHelpRequest(_Model):
+    id: str
 
 class PassUpdatedEventLinksItem(_Model):
     connectionId: str
@@ -10030,6 +10333,7 @@ class PassVoidedEvent(_Model):
     pass_: WebhookPassRef = _Field(alias="pass")
     links: _List[PassVoidedEventLinksItem] | None = None
     connection: PassVoidedEventConnection | None = None
+    helpRequest: PassVoidedEventHelpRequest | None = None
     data: PassVoidedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
@@ -10043,6 +10347,9 @@ class PassVoidedEventData(_Model):
     actorType: str | None = None
     runId: str | None = None
 
+class PassVoidedEventHelpRequest(_Model):
+    id: str
+
 class PassVoidedEventLinksItem(_Model):
     connectionId: str
     objectType: str
@@ -10053,7 +10360,7 @@ class PassesActivityListItem(_Model):
     id: str
     passId: str
     mode: _Literal["live", "test"] | str
-    kind: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.link_rotated", "pass.channels_changed", "pass.printed", "pass.print_voided", "pass.replaced", "email.queued", "email.sent", "email.failed", "email.captured", "page.opened", "pass.downloaded", "bundle.opened", "bundle.downloaded", "device.registered", "device.unregistered", "device.fetched", "device.log", "wallet.saved", "wallet.removed", "wallet.messaged", "push.queued", "push.sent", "push.failed", "scan.checked_in", "scan.redeemed", "scan.adjusted", "scan.rejected", "scan.checked_out", "scan.heads_up", "scan.undone", "message.applied", "schedule.applied"] | str
+    kind: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.link_rotated", "pass.channels_changed", "pass.printed", "pass.print_voided", "print.claimed", "pass.replaced", "email.queued", "email.sent", "email.failed", "email.captured", "page.opened", "pass.downloaded", "bundle.opened", "bundle.downloaded", "device.registered", "device.unregistered", "device.fetched", "device.log", "wallet.saved", "wallet.removed", "wallet.messaged", "push.queued", "push.sent", "push.failed", "scan.checked_in", "scan.redeemed", "scan.adjusted", "scan.rejected", "scan.checked_out", "scan.heads_up", "scan.undone", "message.applied", "schedule.applied"] | str
     device: str | None
     actorType: _Literal["user", "api_key", "system", "connection", "device", "holder", "scanner", None] | str
     actorId: str | None
@@ -10068,7 +10375,7 @@ class PassesActivityListResponseItemsItem(_Model):
     id: str
     passId: str
     mode: _Literal["live", "test"] | str
-    kind: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.link_rotated", "pass.channels_changed", "pass.printed", "pass.print_voided", "pass.replaced", "email.queued", "email.sent", "email.failed", "email.captured", "page.opened", "pass.downloaded", "bundle.opened", "bundle.downloaded", "device.registered", "device.unregistered", "device.fetched", "device.log", "wallet.saved", "wallet.removed", "wallet.messaged", "push.queued", "push.sent", "push.failed", "scan.checked_in", "scan.redeemed", "scan.adjusted", "scan.rejected", "scan.checked_out", "scan.heads_up", "scan.undone", "message.applied", "schedule.applied"] | str
+    kind: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.link_rotated", "pass.channels_changed", "pass.printed", "pass.print_voided", "print.claimed", "pass.replaced", "email.queued", "email.sent", "email.failed", "email.captured", "page.opened", "pass.downloaded", "bundle.opened", "bundle.downloaded", "device.registered", "device.unregistered", "device.fetched", "device.log", "wallet.saved", "wallet.removed", "wallet.messaged", "push.queued", "push.sent", "push.failed", "scan.checked_in", "scan.redeemed", "scan.adjusted", "scan.rejected", "scan.checked_out", "scan.heads_up", "scan.undone", "message.applied", "schedule.applied"] | str
     device: str | None
     actorType: _Literal["user", "api_key", "system", "connection", "device", "holder", "scanner", None] | str
     actorId: str | None
@@ -10625,6 +10932,7 @@ class PassesPrintsCreateResponse(_Model):
     createdAt: int
     voidedAt: int | None
     voidCause: str | None
+    claimedAt: int | None
     size: str | None = None
     code: str
 
@@ -10642,6 +10950,7 @@ class PassesPrintsListResponsePrintsItem(_Model):
     createdAt: int
     voidedAt: int | None
     voidCause: str | None
+    claimedAt: int | None
     size: str | None = None
 
 class PassesPrintsMarkDrawnResponse(_Model):
@@ -10654,6 +10963,7 @@ class PassesPrintsMarkDrawnResponse(_Model):
     createdAt: int
     voidedAt: int | None
     voidCause: str | None
+    claimedAt: int | None
     size: str | None = None
 
 class PassesPrintsVoidResponse(_Model):
@@ -10666,6 +10976,7 @@ class PassesPrintsVoidResponse(_Model):
     createdAt: int
     voidedAt: int | None
     voidCause: str | None
+    claimedAt: int | None
     size: str | None = None
 
 class PassesRefreshResponse(_Model):
@@ -11505,7 +11816,7 @@ class PlatformGroupsDeleteResponse(_Model):
     dryRun: bool
 
 class PlatformGroupsEnsureParams(_Model):
-    role: _Literal["console", "developer", "support"] | str
+    role: _Literal["console", "developer", "support", "personal"] | str
 
 class PlatformGroupsEnsureResponse(_Model):
     key: str
@@ -11872,12 +12183,14 @@ class PlatformInvitationsCreateParams(_Model):
     email: str
     groups: _List[str] | None = None
     developer: bool | None = None
+    personal: bool | None = None
 
 class PlatformInvitationsCreateResponse(_Model):
     id: str
     email: str
     groups: _List[str]
     developer: bool
+    personal: bool
     state: _Literal["pending", "accepted", "expired", "revoked"] | str
     createdAt: int
     expiresAt: int
@@ -11896,6 +12209,7 @@ class PlatformInvitationsListItem(_Model):
     email: str
     groups: _List[str]
     developer: bool
+    personal: bool
     state: _Literal["pending", "accepted", "expired", "revoked"] | str
     createdAt: int
     expiresAt: int
@@ -11917,6 +12231,7 @@ class PlatformInvitationsListResponseItemsItem(_Model):
     email: str
     groups: _List[str]
     developer: bool
+    personal: bool
     state: _Literal["pending", "accepted", "expired", "revoked"] | str
     createdAt: int
     expiresAt: int
@@ -11934,6 +12249,7 @@ class PlatformInvitationsResendResponse(_Model):
     email: str
     groups: _List[str]
     developer: bool
+    personal: bool
     state: _Literal["pending", "accepted", "expired", "revoked"] | str
     createdAt: int
     expiresAt: int
@@ -12671,7 +12987,7 @@ class PlatformUsersAccessRetrieveResponseAccount(_Model):
     disabledInIdp: bool | None
 
 class PlatformUsersAccessRetrieveResponseRolesItem(_Model):
-    role: _Literal["console", "developer", "support"] | str
+    role: _Literal["console", "developer", "support", "personal"] | str
     wanted: bool
     present: bool | None
     presence: _Literal["none", "passbook", "external"] | str
@@ -12719,7 +13035,7 @@ class PlatformUsersEmailsCreateResponse(_Model):
     name: str | None
     primaryEmail: str | None
     status: _Literal["active", "disabled"] | str
-    lastRoles: _List[_Literal["admin", "user", "developer", "console"] | str]
+    lastRoles: _List[_Literal["admin", "user", "developer", "console", "personal"] | str]
     createdAt: int
     lastLoginAt: int | None
     signInMethods: _List[_Literal["oidc", "magic_link", "breakglass"] | str]
@@ -12760,7 +13076,7 @@ class PlatformUsersEmailsCreateResponseRecentAuditItem(_Model):
 class PlatformUsersEmailsCreateResponseSessionsItem(_Model):
     id: str
     amr: _Literal["oidc", "magic_link", "breakglass"] | str
-    roles: _List[_Literal["admin", "user", "developer", "console"] | str]
+    roles: _List[_Literal["admin", "user", "developer", "console", "personal"] | str]
     createdAt: int
     lastSeenAt: int
     expiresAt: int
@@ -12774,7 +13090,7 @@ class PlatformUsersEmailsDeleteResponse(_Model):
     name: str | None
     primaryEmail: str | None
     status: _Literal["active", "disabled"] | str
-    lastRoles: _List[_Literal["admin", "user", "developer", "console"] | str]
+    lastRoles: _List[_Literal["admin", "user", "developer", "console", "personal"] | str]
     createdAt: int
     lastLoginAt: int | None
     signInMethods: _List[_Literal["oidc", "magic_link", "breakglass"] | str]
@@ -12815,7 +13131,7 @@ class PlatformUsersEmailsDeleteResponseRecentAuditItem(_Model):
 class PlatformUsersEmailsDeleteResponseSessionsItem(_Model):
     id: str
     amr: _Literal["oidc", "magic_link", "breakglass"] | str
-    roles: _List[_Literal["admin", "user", "developer", "console"] | str]
+    roles: _List[_Literal["admin", "user", "developer", "console", "personal"] | str]
     createdAt: int
     lastSeenAt: int
     expiresAt: int
@@ -12829,7 +13145,7 @@ class PlatformUsersEmailsMakePrimaryResponse(_Model):
     name: str | None
     primaryEmail: str | None
     status: _Literal["active", "disabled"] | str
-    lastRoles: _List[_Literal["admin", "user", "developer", "console"] | str]
+    lastRoles: _List[_Literal["admin", "user", "developer", "console", "personal"] | str]
     createdAt: int
     lastLoginAt: int | None
     signInMethods: _List[_Literal["oidc", "magic_link", "breakglass"] | str]
@@ -12870,7 +13186,7 @@ class PlatformUsersEmailsMakePrimaryResponseRecentAuditItem(_Model):
 class PlatformUsersEmailsMakePrimaryResponseSessionsItem(_Model):
     id: str
     amr: _Literal["oidc", "magic_link", "breakglass"] | str
-    roles: _List[_Literal["admin", "user", "developer", "console"] | str]
+    roles: _List[_Literal["admin", "user", "developer", "console", "personal"] | str]
     createdAt: int
     lastSeenAt: int
     expiresAt: int
@@ -12928,7 +13244,7 @@ class PlatformUsersListItem(_Model):
     name: str | None
     primaryEmail: str | None
     status: _Literal["active", "disabled"] | str
-    lastRoles: _List[_Literal["admin", "user", "developer", "console"] | str]
+    lastRoles: _List[_Literal["admin", "user", "developer", "console", "personal"] | str]
     createdAt: int
     lastLoginAt: int | None
     passCount: int | None = None
@@ -12943,7 +13259,7 @@ class PlatformUsersListResponseItemsItem(_Model):
     name: str | None
     primaryEmail: str | None
     status: _Literal["active", "disabled"] | str
-    lastRoles: _List[_Literal["admin", "user", "developer", "console"] | str]
+    lastRoles: _List[_Literal["admin", "user", "developer", "console", "personal"] | str]
     createdAt: int
     lastLoginAt: int | None
     passCount: int | None = None
@@ -12961,13 +13277,13 @@ class PlatformUsersOffboardResponsePlan(_Model):
     memberships: _List[PlatformUsersOffboardResponsePlanMembershipsItem]
     kept: _List[PlatformUsersOffboardResponsePlanKeptItem]
     sponsorships: _List[PlatformUsersOffboardResponsePlanSponsorshipsItem]
-    grants: _List[_Literal["developer", "support"] | str]
+    grants: _List[_Literal["developer", "support", "personal"] | str]
     personalKeys: int
     platformKeys: _List[str]
     sessions: int
     sandboxOrgId: str | None
-    removes: _List[_Literal["console", "developer", "support"] | str]
-    external: _List[_Literal["console", "developer", "support"] | str]
+    removes: _List[_Literal["console", "developer", "support", "personal"] | str]
+    external: _List[_Literal["console", "developer", "support", "personal"] | str]
     blockers: _List[PlatformUsersOffboardResponsePlanBlockersItem]
 
 class PlatformUsersOffboardResponsePlanBlockersItem(_Model):
@@ -13035,7 +13351,7 @@ class PlatformUsersRetrieveResponse(_Model):
     name: str | None
     primaryEmail: str | None
     status: _Literal["active", "disabled"] | str
-    lastRoles: _List[_Literal["admin", "user", "developer", "console"] | str]
+    lastRoles: _List[_Literal["admin", "user", "developer", "console", "personal"] | str]
     createdAt: int
     lastLoginAt: int | None
     signInMethods: _List[_Literal["oidc", "magic_link", "breakglass"] | str]
@@ -13076,7 +13392,7 @@ class PlatformUsersRetrieveResponseRecentAuditItem(_Model):
 class PlatformUsersRetrieveResponseSessionsItem(_Model):
     id: str
     amr: _Literal["oidc", "magic_link", "breakglass"] | str
-    roles: _List[_Literal["admin", "user", "developer", "console"] | str]
+    roles: _List[_Literal["admin", "user", "developer", "console", "personal"] | str]
     createdAt: int
     lastSeenAt: int
     expiresAt: int
@@ -13099,7 +13415,7 @@ class PlatformUsersRolesRemoveExternalResponseAccount(_Model):
     disabledInIdp: bool | None
 
 class PlatformUsersRolesRemoveExternalResponseRolesItem(_Model):
-    role: _Literal["console", "developer", "support"] | str
+    role: _Literal["console", "developer", "support", "personal"] | str
     wanted: bool
     present: bool | None
     presence: _Literal["none", "passbook", "external"] | str
@@ -13124,7 +13440,7 @@ class PlatformUsersRolesRemoveExternalResponseRolesItemSponsorshipsItemOrg(_Mode
     name: str
 
 class PlatformUsersRolesSetParams(_Model):
-    role: _Literal["developer", "support"] | str
+    role: _Literal["developer", "support", "personal"] | str
     grant: bool
 
 class PlatformUsersRolesSetResponse(_Model):
@@ -13141,7 +13457,7 @@ class PlatformUsersRolesSetResponseAccount(_Model):
     disabledInIdp: bool | None
 
 class PlatformUsersRolesSetResponseRolesItem(_Model):
-    role: _Literal["console", "developer", "support"] | str
+    role: _Literal["console", "developer", "support", "personal"] | str
     wanted: bool
     present: bool | None
     presence: _Literal["none", "passbook", "external"] | str
@@ -13179,7 +13495,7 @@ class PlatformUsersUpdateResponse(_Model):
     name: str | None
     primaryEmail: str | None
     status: _Literal["active", "disabled"] | str
-    lastRoles: _List[_Literal["admin", "user", "developer", "console"] | str]
+    lastRoles: _List[_Literal["admin", "user", "developer", "console", "personal"] | str]
     createdAt: int
     lastLoginAt: int | None
 
@@ -13569,12 +13885,26 @@ class PlatformWalletReleaseRetrieveResponseReleasesItemTemplates(_Model):
 
 class PrintDesignsDownloadPreviewPdfParams(_Model):
     design: str
-    size: _Literal["a4", "letter", "half", "cr80", "cr80p", "stub", "atb", "a6", "dl", "half-letter"] | str
+    size: _Literal["letter", "legal", "tabloid", "ledger", "half-letter", "third-letter", "postcard", "cr80", "cr80p", "stub", "atb", "a4", "half", "a6", "dl"] | str
     faces: _Literal["both", "front"] | str | None = None
     face: _Literal["all", "front", "back"] | str | None = None
     options: _Dict[str, str] | None = None
     palette: PrintDesignsDownloadPreviewPdfParamsPalette | None = None
     mono: bool | None = None
+    edits: _Dict[str, PrintDesignsDownloadPreviewPdfParamsEditsValue] | None = None
+    fields: _Dict[str, str | _List[str]] | None = None
+    back: _List[str] | None = None
+
+class PrintDesignsDownloadPreviewPdfParamsEditsValue(_Model):
+    hide: _Literal[True] | None = None
+    bind: PrintDesignsDownloadPreviewPdfParamsEditsValueBind1 | PrintDesignsDownloadPreviewPdfParamsEditsValueBind2 | None = None
+    label: str | None = None
+
+class PrintDesignsDownloadPreviewPdfParamsEditsValueBind1(_Model):
+    role: str
+
+class PrintDesignsDownloadPreviewPdfParamsEditsValueBind2(_Model):
+    field: str
 
 class PrintDesignsDownloadPreviewPdfParamsPalette(_Model):
     bg: str
@@ -13594,7 +13924,7 @@ class PrintDesignsListResponseDesignsItem(_Model):
     blueprints: _List[str]
     only: bool
     needs: _List[_Literal["photo", "art", "logo", "seat", "schedule", "sessions", "days", "stops", "mrz", "stamps", "balance", "add"] | str]
-    sizes: _List[_Literal["a4", "letter", "half", "cr80", "cr80p", "stub", "atb", "a6", "dl", "half-letter"] | str]
+    sizes: _List[_Literal["letter", "legal", "tabloid", "ledger", "half-letter", "third-letter", "postcard", "cr80", "cr80p", "stub", "atb", "a4", "half", "a6", "dl"] | str]
     offers: _List[str]
     options: _List[PrintDesignsListResponseDesignsItemOptionsItem]
     mono: _Literal["native", "derived", None] | str
@@ -13614,7 +13944,7 @@ class PrintDesignsRetrieveResponse(_Model):
     blueprints: _List[str]
     only: bool
     needs: _List[_Literal["photo", "art", "logo", "seat", "schedule", "sessions", "days", "stops", "mrz", "stamps", "balance", "add"] | str]
-    sizes: _List[_Literal["a4", "letter", "half", "cr80", "cr80p", "stub", "atb", "a6", "dl", "half-letter"] | str]
+    sizes: _List[_Literal["letter", "legal", "tabloid", "ledger", "half-letter", "third-letter", "postcard", "cr80", "cr80p", "stub", "atb", "a4", "half", "a6", "dl"] | str]
     offers: _List[str]
     options: _List[PrintDesignsRetrieveResponseOptionsItem]
     mono: _Literal["native", "derived", None] | str
@@ -13641,6 +13971,7 @@ class PrintDesignsRetrieveResponseSlotsItem(_Model):
 class PrintJobsCreateParams(_Model):
     ids: _List[str]
     orgId: str
+    face: _Literal["front", "back", "all"] | str | None = None
 
 class PrintJobsCreateResponse(_Model):
     jobId: str
@@ -13659,6 +13990,15 @@ class PrintJobsRetrieveResponse(_Model):
     skipped: int
     engine: _Literal["pdf-lib"] | str | None = None
     lossy: bool
+    parts: _List[PrintJobsRetrieveResponsePartsItem]
+
+class PrintJobsRetrieveResponsePartsItem(_Model):
+    part: int
+    label: str
+    size: str
+    face: _Literal["front", "back", "all"] | str
+    count: int
+    pages: int
 
 class Problem(_Model):
     type: str
@@ -13690,6 +14030,7 @@ class PushFailedEvent(_Model):
     pass_: WebhookPassRef = _Field(alias="pass")
     links: _List[PushFailedEventLinksItem] | None = None
     connection: PushFailedEventConnection | None = None
+    helpRequest: PushFailedEventHelpRequest | None = None
     data: PushFailedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
@@ -13706,6 +14047,9 @@ class PushFailedEventData(_Model):
     code: str | None = None
     devicePass: bool | None = None
     devicePassId: str | None = None
+
+class PushFailedEventHelpRequest(_Model):
+    id: str
 
 class PushFailedEventLinksItem(_Model):
     connectionId: str
@@ -14320,7 +14664,7 @@ class ScanCardAction(_Model):
     kind: _Literal["check_in", "add", "take", "set", "use_up"] | str
     available: bool
     lock: _Literal["role", "approval", "max", None] | str
-    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
     amount: ScanCardActionAmount1 | ScanCardActionAmount2 | None
     confirm: bool
     confirmAbove: float | None
@@ -14457,7 +14801,7 @@ class ScanFeedRow(_Model):
     actionId: str | None
     kind: _Literal["check_in", "add", "take", "set", "use_up", "undo", None] | str
     outcome: _Literal["ok", "heads_up", "refused"] | str
-    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
     amount: float | None
     before: _Any | None = None
     after: _Any | None = None
@@ -14486,6 +14830,10 @@ class ScanHelpListItem(_Model):
     max: float | None
     state: _Literal["open", "claimed", "approved", "used", "denied", "handled", "cancelled", "expired"] | str
     level: _Literal["normal", "escalated"] | str
+    needsLevel: _Literal["low", "medium", "high", "top"] | str | None = None
+    decidedLevel: _Literal["low", "medium", "high", "top", None] | str = None
+    comingName: str | None = None
+    extendedAt: int | None = None
     raisedAt: int
     expiresAt: int
     claimedByStaffId: str | None
@@ -14495,7 +14843,7 @@ class ScanHelpListItem(_Model):
     decidedByScannerId: str | None
     decidedAt: int | None
     denyReason: _Literal["not_eligible", "see_desk", "already_used", "other", None] | str
-    resolvedBy: _Literal["responder", "pin", "auto", "admin", "requester", None] | str
+    resolvedBy: _Literal["responder", "pin", "auto", "admin", "requester", "on_device", None] | str
     grantExpiresAt: int | None
     usedScanId: str | None
     version: int
@@ -14524,6 +14872,10 @@ class ScanHelpListResponseItemsItem(_Model):
     max: float | None
     state: _Literal["open", "claimed", "approved", "used", "denied", "handled", "cancelled", "expired"] | str
     level: _Literal["normal", "escalated"] | str
+    needsLevel: _Literal["low", "medium", "high", "top"] | str | None = None
+    decidedLevel: _Literal["low", "medium", "high", "top", None] | str = None
+    comingName: str | None = None
+    extendedAt: int | None = None
     raisedAt: int
     expiresAt: int
     claimedByStaffId: str | None
@@ -14533,7 +14885,7 @@ class ScanHelpListResponseItemsItem(_Model):
     decidedByScannerId: str | None
     decidedAt: int | None
     denyReason: _Literal["not_eligible", "see_desk", "already_used", "other", None] | str
-    resolvedBy: _Literal["responder", "pin", "auto", "admin", "requester", None] | str
+    resolvedBy: _Literal["responder", "pin", "auto", "admin", "requester", "on_device", None] | str
     grantExpiresAt: int | None
     usedScanId: str | None
     version: int
@@ -14558,6 +14910,10 @@ class ScanHelpRetrieveResponse(_Model):
     max: float | None
     state: _Literal["open", "claimed", "approved", "used", "denied", "handled", "cancelled", "expired"] | str
     level: _Literal["normal", "escalated"] | str
+    needsLevel: _Literal["low", "medium", "high", "top"] | str | None = None
+    decidedLevel: _Literal["low", "medium", "high", "top", None] | str = None
+    comingName: str | None = None
+    extendedAt: int | None = None
     raisedAt: int
     expiresAt: int
     claimedByStaffId: str | None
@@ -14567,7 +14923,7 @@ class ScanHelpRetrieveResponse(_Model):
     decidedByScannerId: str | None
     decidedAt: int | None
     denyReason: _Literal["not_eligible", "see_desk", "already_used", "other", None] | str
-    resolvedBy: _Literal["responder", "pin", "auto", "admin", "requester", None] | str
+    resolvedBy: _Literal["responder", "pin", "auto", "admin", "requester", "on_device", None] | str
     grantExpiresAt: int | None
     usedScanId: str | None
     version: int
@@ -14588,12 +14944,13 @@ class ScanOutcome(_Model):
     checkIn: ScanOutcomeCheckIn | None = None
     scanId: str | None
     kind: _Literal["ok", "heads_up", "refused", "ready"] | str
-    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
     replay: bool
     action: _Dict[str, _Any] | None
     card: ScanCard
     previous: ScanPrevious
     event: _Dict[str, _Any] | None = None
+    credential: _Dict[str, _Any] | None = None
     template: ScanTemplateRef
     at: int | None
     cooldownRemainingMs: int | None
@@ -14632,7 +14989,7 @@ class ScanRecentItemsItem(_Model):
     scanId: str
     at: int
     outcome: _Literal["ok", "heads_up", "refused"] | str
-    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
     actionLabel: str
     title: str | None
     value: _Dict[str, _Any] | None
@@ -14642,7 +14999,7 @@ class ScanRecord(_Model):
     id: str
     at: int
     outcome: _Literal["ok", "heads_up", "refused"] | str
-    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
     kind: _Literal["check_in", "add", "take", "set", "use_up", "undo", None] | str
     actionId: str | None
     actionLabel: str | None
@@ -14704,6 +15061,8 @@ class ScanSession(_Model):
     templates: _List[ScanSessionTemplatesItem]
     formats: _List[_Literal["qr", "pdf417", "aztec", "code128", "code39", "codabar", "ean13", "itf"] | str]
     staff: _Dict[str, _Any] | None
+    levels: ScanSessionLevels | None = None
+    badges: bool | None = None
     staffEnded: _Dict[str, _Any] | None = None
     staffList: _List[ScanSessionStaffListItem] | None
     staffTruncated: bool | None = None
@@ -14711,6 +15070,11 @@ class ScanSession(_Model):
     csrfToken: str | None
     undoWindowMinutes: int
     counts: ScanCounts
+
+class ScanSessionLevels(_Model):
+    signIn: _Literal["low", "medium", "high", "top"] | str
+    approve: _Literal["low", "medium", "high", "top"] | str
+    access: _Literal["low", "medium"] | str
 
 class ScanSessionStaffListItem(_Model):
     id: str
@@ -15030,6 +15394,8 @@ class ScanSetupsCreateResponse(_Model):
     mode: _Literal["live", "test"] | str
     kind: _Literal["device", "terminal", "display"] | str
     deviceRole: _Literal["scan", "customer", "monitor", "kiosk"] | str
+    ownership: _Literal["shared", "personal"] | str | None = None
+    personalStaffId: str | None = None
     name: str
     accepts: ScanSetupsCreateResponseAccepts1 | ScanSetupsCreateResponseAccepts2 | ScanSetupsCreateResponseAccepts3 | None
     settings: ScannerSettings
@@ -15065,6 +15431,8 @@ class ScanSetupsListItem(_Model):
     mode: _Literal["live", "test"] | str
     kind: _Literal["device", "terminal", "display"] | str
     deviceRole: _Literal["scan", "customer", "monitor", "kiosk"] | str
+    ownership: _Literal["shared", "personal"] | str | None = None
+    personalStaffId: str | None = None
     name: str
     accepts: ScanSetupsListItemAccepts1 | ScanSetupsListItemAccepts2 | ScanSetupsListItemAccepts3 | None
     settings: ScannerSettings
@@ -15103,6 +15471,8 @@ class ScanSetupsListResponseItemsItem(_Model):
     mode: _Literal["live", "test"] | str
     kind: _Literal["device", "terminal", "display"] | str
     deviceRole: _Literal["scan", "customer", "monitor", "kiosk"] | str
+    ownership: _Literal["shared", "personal"] | str | None = None
+    personalStaffId: str | None = None
     name: str
     accepts: ScanSetupsListResponseItemsItemAccepts1 | ScanSetupsListResponseItemsItemAccepts2 | ScanSetupsListResponseItemsItemAccepts3 | None
     settings: ScannerSettings
@@ -15137,6 +15507,8 @@ class ScanSetupsRetrieveResponse(_Model):
     mode: _Literal["live", "test"] | str
     kind: _Literal["device", "terminal", "display"] | str
     deviceRole: _Literal["scan", "customer", "monitor", "kiosk"] | str
+    ownership: _Literal["shared", "personal"] | str | None = None
+    personalStaffId: str | None = None
     name: str
     accepts: ScanSetupsRetrieveResponseAccepts1 | ScanSetupsRetrieveResponseAccepts2 | ScanSetupsRetrieveResponseAccepts3 | None
     settings: ScannerSettings
@@ -15222,6 +15594,8 @@ class ScanSetupsUpdateResponse(_Model):
     mode: _Literal["live", "test"] | str
     kind: _Literal["device", "terminal", "display"] | str
     deviceRole: _Literal["scan", "customer", "monitor", "kiosk"] | str
+    ownership: _Literal["shared", "personal"] | str | None = None
+    personalStaffId: str | None = None
     name: str
     accepts: ScanSetupsUpdateResponseAccepts1 | ScanSetupsUpdateResponseAccepts2 | ScanSetupsUpdateResponseAccepts3 | None
     settings: ScannerSettings
@@ -15262,6 +15636,8 @@ class ScanStaff(_Model):
     disabledAt: int | None
     today: int
     lastScan: _Dict[str, _Any] | None
+    badges: int | None = None
+    badgePinSet: bool | None = None
 
 class ScanStaffCreateParams(_Model):
     orgId: str
@@ -15611,6 +15987,8 @@ class Scanner(_Model):
     mode: _Literal["live", "test"] | str
     kind: _Literal["device", "terminal", "display"] | str
     deviceRole: _Literal["scan", "customer", "monitor", "kiosk"] | str
+    ownership: _Literal["shared", "personal"] | str | None = None
+    personalStaffId: str | None = None
     name: str
     accepts: ScannerAccepts1 | ScannerAccepts2 | ScannerAccepts3 | None
     settings: ScannerSettings
@@ -15672,6 +16050,41 @@ class ScannerSettingsTags(_Model):
     level: _Literal["off", "basic", "secure"] | str | None = None
     types: _List[str | _Literal["standard"] | str] | None = None
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
+
+class ScannerStatusChangedEvent(_Model):
+    id: str
+    type: _Literal["scanner.status_changed"]
+    apiVersion: _Literal["2026-12-01", "2026-11-20", "2026-12-02"] | str
+    createdAt: int
+    orgId: str
+    mode: _Literal["live", "test"] | str
+    pass_: None = _Field(alias="pass")
+    links: _List[ScannerStatusChangedEventLinksItem] | None = None
+    connection: ScannerStatusChangedEventConnection | None = None
+    helpRequest: ScannerStatusChangedEventHelpRequest | None = None
+    data: ScannerStatusChangedEventData
+    requestId: str | None = None
+    sample: _Literal[True] | None = None
+    simulated: _Literal[True] | None = None
+
+class ScannerStatusChangedEventConnection(_Model):
+    id: str
+    connectorType: str
+
+class ScannerStatusChangedEventData(_Model):
+    scannerId: str
+    sessionId: str
+    deviceRole: _Literal["scan", "customer", "monitor", "kiosk"] | str
+    status: _Literal["offline", "online", "paused", "resumed", "lookup_locked", "network_refused"] | str
+
+class ScannerStatusChangedEventHelpRequest(_Model):
+    id: str
+
+class ScannerStatusChangedEventLinksItem(_Model):
+    connectionId: str
+    objectType: str
+    externalId: str
+    role: _Literal["primary", "secondary"] | str
 
 class ScannersCreateParams(_Model):
     orgId: str
@@ -15815,6 +16228,7 @@ class ScanningDevice(_Model):
     surface: _Literal["auto", "phone", "operator", None] | str
     effectiveSurface: _Literal["phone", "operator", None] | str
     allowedSurfaces: _List[_Literal["phone", "operator"] | str] | None = None
+    input: _Literal["auto", "touch", "keys", None] | str = None
     ownership: _Literal["shared", "personal"] | str | None = None
     personalStaffId: str | None = None
     signInCeiling: _Literal["door", "desk", "manager"] | str | None = None
@@ -15921,7 +16335,7 @@ class ScanningSessionDetailActivityItem(_Model):
     outcome: _Literal["ok", "heads_up", "refused", "undone"] | str
     direction: _Literal["in", "out", None] | str
     scanId: str | None = None
-    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str = None
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str = None
     staff: str | None = None
     method: _Literal["camera", "wedge", "nfc", "manual", "auto", None] | str = None
     undoable: bool | None = None
@@ -16100,6 +16514,7 @@ class ScanningSessionsDevicesCreateParams(_Model):
     name: str | None = None
     deviceRole: _Literal["scan", "customer", "monitor"] | str | None = None
     surface: _Literal["auto", "phone", "operator"] | str | None = None
+    input: _Literal["auto", "touch", "keys"] | str | None = None
     ownership: _Literal["shared", "personal"] | str | None = None
     personalStaffId: str | None = None
     signInCeiling: _Literal["door", "desk", "manager"] | str | None = None
@@ -16120,6 +16535,7 @@ class ScanningSessionsDevicesCreateParamsOverrides(_Model):
 class ScanningSessionsDevicesUpdateParams(_Model):
     name: str | None = None
     surface: _Literal["auto", "phone", "operator"] | str | None = None
+    input: _Literal["auto", "touch", "keys"] | str | None = None
     ownership: _Literal["shared", "personal"] | str | None = None
     personalStaffId: str | None = None
     signInCeiling: _Literal["door", "desk", "manager"] | str | None = None
@@ -16376,7 +16792,7 @@ class SessionActivityItemsItem(_Model):
     outcome: _Literal["ok", "heads_up", "refused", "undone"] | str
     direction: _Literal["in", "out", None] | str
     scanId: str | None = None
-    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str = None
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str = None
     staff: str | None = None
     method: _Literal["camera", "wedge", "nfc", "manual", "auto", None] | str = None
     undoable: bool | None = None
@@ -18376,7 +18792,7 @@ class WebhookCapture(_Model):
     id: str
     endpointId: str
     eventId: str
-    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "webhook.test"] | str
+    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "webhook.test"] | str
     trigger: _Literal["event", "replay", "test"] | str
     status: int
     durationMs: int
@@ -18390,7 +18806,7 @@ class WebhookCapturePage(_Model):
 
 class WebhookDeliveryDetail(_Model):
     eventId: str
-    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "webhook.test"] | str
+    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "webhook.test"] | str
     passId: str
     externalId: str | None
     state: _Literal["pending", "delivered", "failed", "cancelled"] | str
@@ -18418,7 +18834,7 @@ class WebhookDeliveryPage(_Model):
 
 class WebhookDeliveryPageItemsItem(_Model):
     eventId: str
-    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "webhook.test"] | str
+    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "webhook.test"] | str
     passId: str
     externalId: str | None
     state: _Literal["pending", "delivered", "failed", "cancelled"] | str
@@ -18437,7 +18853,7 @@ class WebhookEndpoint(_Model):
     url: str | None
     urlMasked: str
     description: str
-    eventTypes: _List[_Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed"] | str]
+    eventTypes: _List[_Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed"] | str]
     templateIds: _List[str] | None
     apiVersion: _Literal["2026-12-01", "2026-11-20", "2026-12-02"] | str
     status: _Literal["active", "paused", "disabled"] | str
@@ -18463,7 +18879,7 @@ class WebhookEndpointsCreateParams(_Model):
     orgId: str | None = None
     url: str
     description: str | None = None
-    eventTypes: _List[_Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed"] | str]
+    eventTypes: _List[_Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed"] | str]
     templateIds: _List[str] | None = None
 
 class WebhookEndpointsDeleteResponse(_Model):
@@ -18481,7 +18897,7 @@ class WebhookEndpointsDeliveriesBulkReplayResponse(_Model):
 
 class WebhookEndpointsDeliveriesListItem(_Model):
     eventId: str
-    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "webhook.test"] | str
+    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "webhook.test"] | str
     passId: str
     externalId: str | None
     state: _Literal["pending", "delivered", "failed", "cancelled"] | str
@@ -18498,7 +18914,7 @@ class WebhookEndpointsDeliveriesReplayResponse(_Model):
 
 class WebhookEndpointsEnsureCaptureParams(_Model):
     orgId: str | None = None
-    eventTypes: _List[_Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed"] | str] | None = None
+    eventTypes: _List[_Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed"] | str] | None = None
 
 class WebhookEndpointsRotateSecretParams(_Model):
     overlapHours: _Literal[0] | _Literal[1] | _Literal[24] | _Literal[72] | _Literal[168] | None = None
@@ -18507,7 +18923,7 @@ class WebhookEndpointsRotateSecretResponse(_Model):
     secret: str
 
 class WebhookEndpointsSendTestParams(_Model):
-    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "webhook.test"] | str | None = None
+    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "webhook.test"] | str | None = None
 
 class WebhookEndpointsSetupRetrieveResponse(_Model):
     direction: _Literal["inbound", "outbound"] | str
@@ -18594,7 +19010,7 @@ class WebhookEndpointsSetupRetrieveResponseTest(_Model):
 class WebhookEndpointsUpdateParams(_Model):
     url: str | None = None
     description: _Literal[""] | str | str | None = None
-    eventTypes: _List[_Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed"] | str] | None = None
+    eventTypes: _List[_Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed"] | str] | None = None
     templateIds: _List[str] | None = None
     status: _Literal["active", "paused"] | str | None = None
     apiVersion: _Literal["2026-12-01", "2026-11-20", "2026-12-02"] | str | None = None
@@ -18609,7 +19025,7 @@ class WebhookTestAttemptPage(_Model):
 
 class WebhookTestAttemptPageItemsItem(_Model):
     id: str
-    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "webhook.test"] | str
+    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "webhook.test"] | str
     ok: bool
     status: int | None
     errorCode: str | None
@@ -18626,6 +19042,7 @@ class WebhookTestEvent(_Model):
     pass_: None = _Field(alias="pass")
     links: _List[WebhookTestEventLinksItem] | None = None
     connection: WebhookTestEventConnection | None = None
+    helpRequest: WebhookTestEventHelpRequest | None = None
     data: WebhookTestEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
@@ -18637,6 +19054,9 @@ class WebhookTestEventConnection(_Model):
 
 class WebhookTestEventData(_Model):
     pass
+
+class WebhookTestEventHelpRequest(_Model):
+    id: str
 
 class WebhookTestEventLinksItem(_Model):
     connectionId: str
@@ -18838,6 +19258,10 @@ ConnectionsProbeConfigResult = ConnectionsProbeConfigResponse
 
 ConnectionsProbeResult = ConnectionsProbeResponse
 
+ConnectionsResolveVoidHoldBody = ConnectionsResolveVoidHoldParams
+
+ConnectionsResolveVoidHoldResult = ConnectionsResolveVoidHoldResponse
+
 ConnectionsRetrieveResult = ConnectionsRetrieveResponse
 
 ConnectionsRetrieveSummaryResult = ConnectionsRetrieveSummaryResponse
@@ -18910,7 +19334,7 @@ EventsListDeliveriesResult = EventsListDeliveriesResponse
 
 EventsListResult = EventPage
 
-WebhookEvent = _Annotated[PassIssuedEvent | PassUpdatedEvent | PassVoidedEvent | PassUnvoidedEvent | PassRemovedEvent | PassRestoredEvent | PassInstalledEvent | PassUninstalledEvent | PassScannedEvent | PassScanRefusedEvent | PassScanUndoneEvent | PassChannelsChangedEvent | PassPrintedEvent | PassPrintVoidedEvent | PassReplacedEvent | PushFailedEvent | EmailFailedEvent | ConnectionRunFailedEvent | ConnectionHealthChangedEvent | ConnectionConflictEvent | ConnectionOpFailedEvent | WebhookTestEvent | UnknownWebhookEvent, _Field(union_mode="left_to_right")]
+WebhookEvent = _Annotated[PassIssuedEvent | PassUpdatedEvent | PassVoidedEvent | PassUnvoidedEvent | PassRemovedEvent | PassRestoredEvent | PassInstalledEvent | PassUninstalledEvent | PassScannedEvent | PassScanRefusedEvent | PassScanUndoneEvent | PassChannelsChangedEvent | PassPrintedEvent | PassPrintVoidedEvent | PassReplacedEvent | PushFailedEvent | EmailFailedEvent | ConnectionRunFailedEvent | ConnectionHealthChangedEvent | ConnectionConflictEvent | ConnectionOpFailedEvent | HelpRequestOpenedEvent | HelpRequestEscalatedEvent | HelpRequestResolvedEvent | HelpRequestExpiredEvent | ScannerStatusChangedEvent | WebhookTestEvent | UnknownWebhookEvent, _Field(union_mode="left_to_right")]
 
 EventsRetrieveResult = WebhookEvent
 

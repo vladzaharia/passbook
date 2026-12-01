@@ -16,8 +16,6 @@
   }
   .dz-stage {
     grid-area: stage;
-    position: sticky;
-    top: calc(5rem + env(safe-area-inset-top));
   }
   .dz-issues {
     grid-area: issues;
@@ -29,6 +27,7 @@
     grid-template-areas: "structure stage issues";
     grid-template-rows: auto;
   }
+  .dz-stage,
   .dz-issues {
     position: sticky;
     top: calc(5rem + env(safe-area-inset-top));

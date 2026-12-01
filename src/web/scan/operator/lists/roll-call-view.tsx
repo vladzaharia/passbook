@@ -12,6 +12,7 @@ import { sessionTime } from '../../ui/session-time.ts';
 import { type RollFilter, rollCount, rollRows } from '../floor/floor-model.ts';
 import { PersonAvatar } from './person-avatar.tsx';
 import { useRoving } from './use-roving.ts';
+import '../floor/roll-call-strip.css';
 import './lists.css';
 import './views.css';
 

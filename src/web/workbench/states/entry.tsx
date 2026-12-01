@@ -8,7 +8,7 @@ import { useDocumentTitle } from '../../lib/route-focus.tsx';
 import { useSession } from '../../lib/session.ts';
 import { CARD_SURFACE } from '../../ui/card-base.tsx';
 import { keepTool, useWorkbenchContexts, type WbContext } from '../host/contexts.ts';
-import { Monogram, TestLine } from '../shell/switcher-face.tsx';
+import { contextMark, contextMeta } from '../shell/switcher-face.tsx';
 import { NoSandboxState, NoWorkbenchAccess } from './states.tsx';
 
 // Its own chunk: only a developer with no sandbox reads the Console beside the state.
@@ -55,12 +55,12 @@ function ContextChooser({
               }}
               className="flex min-h-14 items-center gap-3 px-4 py-2.5 wl-colors hover:bg-state-hover-tint"
             >
-              <Monogram name={c.name} className="size-8 text-sm" />
+              {contextMark(c)}
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold text-fg-strong">
                   {c.name}
                 </span>
-                <TestLine context={c} />
+                {contextMeta(c)}
               </span>
               <ChevronRight aria-hidden className="size-4 text-fg-muted" />
             </a>

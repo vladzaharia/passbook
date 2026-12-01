@@ -118,15 +118,10 @@ test('one field supports hidden IDs, independent QR data, people review and HID 
     await expect(page.getByTestId('scan-result')).toContainText('QR Payload Guest');
     expect(await ledger(5)).toHaveLength(1);
     await page.getByRole('button', { name: 'Done', exact: true }).click();
-    // Enter on an email only resolves the person; one explicit Check in records attendance.
+    // Enter on an email with one match checks that person in.
     field = await open();
     await field.fill('review@example.test');
     await field.press('Enter');
-    await expect(
-      page.getByRole('heading', { name: 'Lookup Review Guest', exact: true }),
-    ).toBeVisible();
-    expect(await ledger(3)).toHaveLength(0);
-    await page.getByRole('button', { name: 'Check in', exact: true }).click();
     await expect(page.getByTestId('scan-result')).toContainText('Checked in');
     expect(await ledger(3)).toHaveLength(1);
     await page.getByRole('button', { name: 'Done', exact: true }).click();

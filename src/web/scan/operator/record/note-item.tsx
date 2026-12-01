@@ -31,7 +31,7 @@ export function NoteItem({
       </li>
     );
   return (
-    <li className="op-staff-note" data-testid="op-staff-note">
+    <li className="op-staff-note" data-testid="op-staff-note" tabIndex={-1}>
       <p>{note.body}</p>
       <span className="op-staff-note-by">
         {scanLine(N.by, { name: note.by, when: formatShortDate(note.at) })}
