@@ -93,7 +93,7 @@ describe('the workspace', () => {
     field().focus();
     act(() => store.dispatch({ type: 'read', input: fixtureInput() }));
     await act(async () => {
-      await new Promise((r) => requestAnimationFrame(r));
+      for (let i = 0; i < 4; i += 1) await new Promise((r) => requestAnimationFrame(r));
     });
     expect(document.activeElement).toBe(field());
   });

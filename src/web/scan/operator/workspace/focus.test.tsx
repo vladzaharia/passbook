@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { dialogOpen, focusAfterClose, settleFocus, settleFocusSoon } from './focus.ts';
+import { dialogOpen, focusAfterClose, restOnLoad, settleFocus, settleFocusSoon } from './focus.ts';
 
 describe('dialogOpen', () => {
   it.each([
@@ -78,6 +78,27 @@ describe('settleFocus', () => {
     frames.shift()?.(0);
     expect(document.activeElement).toBe(late);
     settleFocusSoon(() => null, 2);
+    frames.shift()?.(0);
+    frames.shift()?.(0);
+    expect(document.activeElement).toBe(getByLabelText('Field'));
+    raf.mockRestore();
+  });
+
+  it('a rest on load does not take focus the operator placed in the meantime', () => {
+    const frames: FrameRequestCallback[] = [];
+    const raf = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+      frames.push(cb);
+      return frames.length;
+    });
+    const { getByLabelText } = render(
+      <div>
+        <input aria-label="Field" data-operator-search defaultValue="mar" />
+        <h2 data-operator-record>Idle</h2>
+      </div>,
+    );
+    (document.activeElement as HTMLElement | null)?.blur();
+    restOnLoad(false);
+    (getByLabelText('Field') as HTMLInputElement).focus();
     frames.shift()?.(0);
     frames.shift()?.(0);
     expect(document.activeElement).toBe(getByLabelText('Field'));

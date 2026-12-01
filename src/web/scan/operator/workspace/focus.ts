@@ -94,10 +94,18 @@ export function settleFocus(target?: HTMLElement | null): boolean {
   return tryFocus(target ?? null) || tryFocus(headingEl()) || tryFocus(searchField());
 }
 
-/** Like `settleFocus`, but the target may not have mounted yet: look again for `frames` frames. */
-export function settleFocusSoon(find: () => HTMLElement | null, frames = 2): void {
+/**
+ * Like `settleFocus`, but the target may not have mounted yet: look again for `frames` frames.
+ * `needed` is asked each frame, so focus the operator placed meanwhile is not taken back.
+ */
+export function settleFocusSoon(
+  find: () => HTMLElement | null,
+  frames = 2,
+  needed: () => boolean = () => true,
+): void {
   const step = (left: number) =>
     requestAnimationFrame(() => {
+      if (!needed()) return;
       const el = find();
       if (el?.isConnected || left <= 1) settleFocus(el);
       else step(left - 1);
@@ -151,5 +159,5 @@ export function flashKey(id: string) {
 
 /** A fresh console in keys mode rests on the idle heading, else the field: never on <body>. */
 export function restOnLoad(touch: boolean): void {
-  if (!touch && focusLost()) settleFocusSoon(() => null);
+  if (!touch && focusLost()) settleFocusSoon(() => null, 2, focusLost);
 }
