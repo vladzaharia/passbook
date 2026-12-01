@@ -1,6 +1,7 @@
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { SCAN_TAG_COPY } from '../../../shared/copy/scan-tags.ts';
+import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { formatTime } from '../../lib/format.ts';
 import type { ScanApi } from '../api/scan-api.ts';
 import { canReadEnrollments } from '../enroll/can-enroll.ts';
@@ -99,7 +100,7 @@ export function useTagUi({
   );
   const role = roleOf(session);
   const setting = scanner?.settings.tags?.assign ?? 'desk';
-  const device = scanner?.deviceRole === 'scan' && session.principal !== 'admin';
+  const device = isStaffDeviceRole(scanner?.deviceRole) && session.principal !== 'admin';
   const canAssign =
     device &&
     reader.kind !== 'none' &&

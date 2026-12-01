@@ -1,3 +1,4 @@
+import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import type { Grant } from '../../platform/authority.ts';
 import { AppError, ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -68,7 +69,7 @@ export async function revokeScanner(
       return scannerView(ctx, id);
     throw error;
   }
-  if (row.deviceRole !== 'scan') await kickScreen(ctx, row.orgId, row.mode, id);
+  if (!isStaffDeviceRole(row.deviceRole)) await kickScreen(ctx, row.orgId, row.mode, id);
   return scannerView(ctx, id);
 }
 
