@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createKioskController } from './controller.ts';
-import { CONFIG } from './fixtures.ts';
+import { CONFIG } from './fixtures.test-support.ts';
 import { fakeClock, fakeKioskServer } from './test-kit.ts';
 
 const PII = 'Zelda Quimby zq@example.test';

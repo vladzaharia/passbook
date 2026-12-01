@@ -1,7 +1,7 @@
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { KIOSK_CASES } from '../../visual-kiosk.tsx';
-import { CONFIG, fresh, T0 } from '../fixtures.ts';
+import { CONFIG, fresh, T0 } from '../fixtures.test-support.ts';
 import type { KioskScreen, KioskState } from '../types.ts';
 import { KioskStage } from './kiosk-stage.tsx';
 

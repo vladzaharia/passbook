@@ -1,6 +1,6 @@
 import { defaultNfcReaderSettings } from '../../shared/contracts/nfc-reader.ts';
 import type { KioskView } from '../../shared/contracts/scan-kiosk.ts';
-import { CONFIG, fresh, T0 } from './kiosk/fixtures.ts';
+import { CONFIG, fresh, T0 } from './kiosk/fixtures.test-support.ts';
 import { KioskStage } from './kiosk/screens/kiosk-stage.tsx';
 import type { KioskState } from './kiosk/types.ts';
 

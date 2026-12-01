@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { KIOSK_CASES } from '../../visual-kiosk.tsx';
-import { CONFIG, fresh } from '../fixtures.ts';
+import { CONFIG, fresh } from '../fixtures.test-support.ts';
 import type { KioskState } from '../types.ts';
 import { dimmed, KioskStage } from './kiosk-stage.tsx';
 import type { KioskPanels } from './panels.ts';

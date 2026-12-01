@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { KIOSK_ALLOWED_ENDPOINTS } from '../../../shared/contracts/scan-kiosk-api.ts';
 import { scanId } from '../platform/id.ts';
-import { CONFIG } from './fixtures.ts';
+import { CONFIG } from './fixtures.test-support.ts';
 import { fakeKioskServer } from './test-kit.ts';
 
 const view = () => ({ screen: 'welcome' });

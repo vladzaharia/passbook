@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { ScanApiError } from '../api/scan-api.ts';
 import { rosterHash } from '../offline/hash.ts';
 import { createKioskController } from './controller.ts';
-import { CONFIG } from './fixtures.ts';
+import { CONFIG } from './fixtures.test-support.ts';
 import { fakeClock, fakeKioskServer } from './test-kit.ts';
 
 const T0 = 5_000_000;

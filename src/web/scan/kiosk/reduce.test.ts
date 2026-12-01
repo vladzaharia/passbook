@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CONFIG, fresh, run, seeDesk, T0, welcome } from './fixtures.ts';
+import { CONFIG, fresh, run, seeDesk, T0, welcome } from './fixtures.test-support.ts';
 import { entriesOf, heartbeatScreen, nextDeadline, offlineDesk } from './reduce.ts';
 import { KIOSK_TIMING as T } from './timing.ts';
 
