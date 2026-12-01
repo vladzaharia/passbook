@@ -1,34 +1,30 @@
 import { type CSSProperties, type KeyboardEvent, useId, useRef, useState } from 'react';
 import { ENTITY } from '../../lib/entities.ts';
-import { FormField, Input, OptionTile, Select, SkeletonRows, StateView } from '../../ui/index.ts';
 import {
-  type ConnectorTile,
-  GROUPS,
-  GROUPS_AT,
-  matchTiles,
-  SEARCH_AT,
-  tileKey,
-} from './connector-tiles.ts';
+  Badge,
+  FormField,
+  Input,
+  OptionTile,
+  Select,
+  SkeletonRows,
+  StateView,
+} from '../../ui/index.ts';
+import { type ConnectorTile, categoryLabel, matchTiles, tileKey } from './connector-tiles.ts';
 import './connections.css';
 
-function TileGrid({
+function TileList({
   tiles,
-  label,
   selected,
   onPick,
   onCommit,
-  offset,
 }: {
   tiles: readonly ConnectorTile[];
-  label: string;
   selected: string;
   onPick: (tile: ConnectorTile) => void;
   onCommit: (tile: ConnectorTile) => void;
-  /** Index of the first tile in the flat order, for the entrance stagger. */
-  offset: number;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+    <div role="radiogroup" aria-label="Connector" className="grid grid-cols-1 gap-2 md:grid-cols-2">
       {tiles.map((t, i) => {
         const picked = t.key === selected;
         const Icon = t.icon;
@@ -36,7 +32,7 @@ function TileGrid({
           <div
             key={t.key}
             className="wl-tile-in"
-            style={{ '--wl-i': Math.min(offset + i, 12) } as CSSProperties}
+            style={{ '--wl-i': Math.min(i, 12) } as CSSProperties}
           >
             <OptionTile
               name="connector"
@@ -49,6 +45,19 @@ function TileGrid({
                 onPick(t);
                 onCommit(t);
               }}
+              description={
+                <span className="flex flex-col gap-1.5">
+                  <span>{t.line}</span>
+                  <span className="flex flex-wrap gap-1">
+                    <Badge>{categoryLabel(t.category)}</Badge>
+                    {t.badges.map((b) => (
+                      <Badge key={b} tone="accent">
+                        {b}
+                      </Badge>
+                    ))}
+                  </span>
+                </span>
+              }
               media={
                 <span
                   aria-hidden
@@ -68,7 +77,7 @@ function TileGrid({
   );
 }
 
-/** Tiles in groups above 8, with search above 10. Arrow keys move through the flat tile order. */
+/** Search and one list: each connector carries its category and capability badges. No filters. */
 export function ConnectorPicker({
   tiles,
   type,
@@ -88,9 +97,7 @@ export function ConnectorPicker({
   const [query, setQuery] = useState('');
   const root = useRef<HTMLFieldSetElement>(null);
   const id = useId();
-  const searchable = tiles.length > SEARCH_AT;
-  const grouped = tiles.length > GROUPS_AT;
-  const shown = searchable ? matchTiles(tiles, query) : tiles;
+  const shown = matchTiles(tiles, query);
   const selected = tileKey(type, recipe);
 
   const fromSearch = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -105,12 +112,6 @@ export function ConnectorPicker({
     }
   };
 
-  let seen = 0;
-  const sections = grouped
-    ? GROUPS.map((g) => ({ ...g, tiles: shown.filter((t) => t.category === g.id) })).filter(
-        (g) => g.tiles.length > 0,
-      )
-    : [{ id: 'all', label: 'Connector', tiles: shown }];
   return (
     <fieldset
       ref={root}
@@ -119,42 +120,22 @@ export function ConnectorPicker({
       aria-describedby={invalid ? 'connector-error' : undefined}
     >
       <legend className="mb-2 text-sm font-medium text-fg">Connector</legend>
-      {searchable ? (
-        <div className="mb-4 sm:max-w-sm">
-          <Input
-            type="search"
-            aria-label="Search connectors"
-            aria-controls={id}
-            placeholder="Search connectors"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={fromSearch}
-          />
-          <p role="status" className="sr-only">
-            {query ? `${shown.length} connectors` : ''}
-          </p>
-        </div>
-      ) : null}
-      <div id={id} className="flex flex-col gap-5">
-        {sections.map((g) => {
-          const offset = seen;
-          seen += g.tiles.length;
-          return (
-            <section key={g.id} aria-label={grouped ? g.label : undefined} className="min-w-0">
-              {grouped ? (
-                <h3 className="mb-2 text-xs font-medium text-fg-muted">{g.label}</h3>
-              ) : null}
-              <TileGrid
-                tiles={g.tiles}
-                label={g.label}
-                selected={selected}
-                onPick={onPick}
-                onCommit={onCommit}
-                offset={offset}
-              />
-            </section>
-          );
-        })}
+      <div className="mb-4 sm:max-w-sm">
+        <Input
+          type="search"
+          aria-label="Search connectors"
+          aria-controls={id}
+          placeholder="Search connectors"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={fromSearch}
+        />
+        <p role="status" className="sr-only">
+          {query ? `${shown.length} connectors` : ''}
+        </p>
+      </div>
+      <div id={id}>
+        <TileList tiles={shown} selected={selected} onPick={onPick} onCommit={onCommit} />
         {shown.length === 0 ? (
           <StateView
             size="inline"
