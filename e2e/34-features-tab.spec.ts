@@ -59,7 +59,9 @@ test.describe('org plan tab', () => {
     };
     try {
       await page.goto(url);
-      await expect(page.getByRole('heading', { name: 'Plan', level: 2 })).toBeVisible();
+      await expect(
+        page.getByRole('heading', { name: 'Plan', level: 2, exact: true }),
+      ).toBeVisible();
       await page.getByRole('button', { name: 'Change plan' }).click();
       await expect(page.getByRole('radio', { name: 'Unlimited' })).toBeChecked();
       await page.keyboard.press('Escape');
