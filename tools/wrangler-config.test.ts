@@ -10,6 +10,8 @@ interface Wrangler {
   analytics?: { binding: string };
   analytics_engine_datasets?: { binding: string; dataset: string }[];
   assets?: { run_worker_first?: string[] };
+  placement?: { mode?: string };
+  observability?: { logs?: { invocation_logs?: boolean } };
 }
 
 const wrangler = readJsonc<Wrangler>(new URL('../wrangler.jsonc', import.meta.url).pathname);
@@ -18,6 +20,11 @@ const constant = (name: string) =>
   new RegExp(`export const ${name} = '([^']+)'`).exec(cronSource)?.[1];
 
 describe('wrangler.jsonc', () => {
+  it('places the Worker near D1 and keeps invocation logs off (they record /p/:token URLs)', () => {
+    expect(wrangler.placement?.mode).toBe('smart');
+    expect(wrangler.observability?.logs?.invocation_logs).toBe(false);
+  });
+
   it('holds Pocket ID claim values for the groups: lowercase letters, digits and underscores', () => {
     const names = [
       'OIDC_PLATFORM_ADMIN_GROUP',
