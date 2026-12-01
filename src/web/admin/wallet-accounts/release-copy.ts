@@ -50,12 +50,11 @@ export const blockedWords = (e: WalletReleaseEnrolment) =>
 export const RELEASE_COPY = {
   title: 'Release',
   noCredentials: 'No credentials',
-  noEnrolments: 'No organizations enrolled',
+  none: 'None',
   nothingReady: 'Nothing is ready to turn on',
   dryRun: 'Run dry run',
   apply: 'Apply',
   runAgain: 'Run the dry run again',
-  dryRunNote: 'Needs a recent sign-in.',
   wouldOnceReleased: 'These turn on once it is released.',
   changed:
     'The ready list changed since the dry run, or part of it was already applied. Run the dry run again.',

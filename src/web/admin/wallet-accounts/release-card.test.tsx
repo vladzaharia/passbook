@@ -60,9 +60,12 @@ describe('release card', () => {
       ),
     ).toBeInTheDocument();
     expect(within(live).getByText(/^Checked /)).toBeInTheDocument();
+    const orgs = within(live).getByText('Issuing').closest('summary');
+    expect(orgs).toHaveTextContent(/1 Issuing\s*2 Ready\s*1 Blocked/);
+    await user.click(orgs as HTMLElement);
     expect(within(live).getByText('Issuing (1)')).toBeInTheDocument();
     expect(within(live).getByText('Ready (2)')).toBeInTheDocument();
-    await user.click(within(live).getByText('Blocked (1)'));
+    expect(within(live).getByText('Blocked (1)')).toBeInTheDocument();
     expect(within(live).getByText('Check has not passed, Held by PassBook')).toBeInTheDocument();
     expect(within(live).getByText('Awaiting review')).toBeInTheDocument();
     expect(within(live).getByText('Retired')).toBeInTheDocument();
@@ -178,6 +181,16 @@ describe('release card', () => {
     await user.click(within(live).getByRole('button', { name: 'Run dry run' }));
     expect(await screen.findByText(STEP_UP_COPY.title)).toBeInTheDocument();
     expect(within(live).queryByRole('alert')).toBeNull();
+  });
+
+  it('says None, not an illustration, when no organization is enrolled and no credential is set', async () => {
+    const { live } = await open(
+      releaseReport('google', 'released', { enrolments: [], credentials: [] }),
+    );
+    expect(within(live).getByText('No credentials')).toBeInTheDocument();
+    expect(within(live).getAllByText('None')).toHaveLength(2);
+    expect(within(live).queryByRole('group')).toBeNull();
+    expect(live.querySelector('details')).toBeNull();
   });
 
   it('shows only the tab provider', async () => {
