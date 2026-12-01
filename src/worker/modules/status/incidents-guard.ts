@@ -6,7 +6,7 @@ export interface GuardedText {
   text: string;
 }
 
-const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
  * A note is public or reaches many orgs, so it must not name one: a personal org carries a person's name. Refuses,
@@ -24,7 +24,7 @@ export async function assertNoOrgNames(
   for (const org of await orgNames(db)) {
     if (org.id === allowedOrgId) continue;
     const name = org.name.trim();
-    const word = new RegExp(`(?<![\\p{L}\\p{N}])${escape(name)}(?![\\p{L}\\p{N}])`, 'iu');
+    const word = new RegExp(`(?<![\\p{L}\\p{N}])${escapeRe(name)}(?![\\p{L}\\p{N}])`, 'iu');
     for (const t of present)
       if (word.test(t.text))
         issues.push({

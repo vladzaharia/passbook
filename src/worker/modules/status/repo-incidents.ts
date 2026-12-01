@@ -1,4 +1,4 @@
-import { all, first, stmt } from '../../platform/db.ts';
+import { first, stmt } from '../../platform/db.ts';
 
 export type IncidentComponent =
   | 'api'
@@ -126,15 +126,6 @@ export const getIncident = (db: D1Database, id: string) =>
     id,
   ]);
 
-export const updateCount = async (db: D1Database, id: string): Promise<number> =>
-  (
-    await first<{ n: number }>(
-      db,
-      'SELECT count(*) AS n FROM status_incident_updates WHERE incident_id = ?',
-      [id],
-    )
-  )?.n ?? 0;
-
 export const insertIncidentStmt = (
   db: D1Database,
   row: {
@@ -187,11 +178,3 @@ export const withdrawStmt = (db: D1Database, id: string, at: number) =>
 export const WITHDRAWN_CONDITION = `EXISTS (SELECT 1 FROM status_incidents WHERE id = ? AND withdrawn_at = ?)
    AND NOT EXISTS (SELECT 1 FROM audit_log WHERE target_type = 'status_incident' AND target_id = ?
      AND action = 'status.incident.withdraw')`;
-
-export const noteTexts = (db: D1Database, id: string) =>
-  all<{ text: string }>(
-    db,
-    `SELECT title AS text FROM status_incidents WHERE id = ?
-     UNION ALL SELECT body FROM status_incident_updates WHERE incident_id = ?`,
-    [id, id],
-  );

@@ -1,13 +1,13 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { makeOrg } from '../../../../test/helpers/index.ts';
 import { fakeAuth } from '../../../../test/helpers/fake-auth.ts';
+import { makeOrg } from '../../../../test/helpers/index.ts';
 import { STATUS_SLOT } from '../../../web/developers/pages/status.tsx';
 import { createApp } from '../../app.ts';
 import { run } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';
+import { type RetentionKit, retentionKit } from '../retention/retention-test-fixtures.ts';
 import { seedNote } from './incident-test-fixtures.ts';
 import { clearPublicStatusMemo } from './public.ts';
-import { type RetentionKit, retentionKit } from '../retention/retention-test-fixtures.ts';
 
 const ORIGIN = 'https://passbook.mobile';
 const MANIFEST = {

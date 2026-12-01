@@ -8,9 +8,9 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { latestChecks } from '../wallet-providers/repo-credential-checks.ts';
 import type { State } from './checks.ts';
 import { rowOf } from './checks-wallet.ts';
+import { toPublic } from './incidents-view.ts';
 import { publicIncidents } from './repo-incidents.ts';
 import { getStatus } from './service.ts';
-import { toPublic } from './incidents-view.ts';
 
 type PublicState = z.infer<typeof PublicStateSchema>;
 type ComponentId = z.infer<typeof PublicComponentIdSchema>;

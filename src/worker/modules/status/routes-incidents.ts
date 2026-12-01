@@ -15,9 +15,9 @@ import type { AppBindings } from '../../platform/context.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { requestActor } from '../audit/http.ts';
+import { listIncidents, openIncident, resolveIncident, withdrawIncident } from './incidents.ts';
 import { editIncident, editUpdate } from './incidents-edit.ts';
 import { postUpdate } from './incidents-update.ts';
-import { listIncidents, openIncident, resolveIncident, withdrawIncident } from './incidents.ts';
 import { purgePublicStatus } from './public-cache.ts';
 
 export const statusIncidentRoutes = createRouter();

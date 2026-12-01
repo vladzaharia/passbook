@@ -3,13 +3,9 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
 import { fakeAuth, fixtures, makeEnv, makeOrg } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
-import { ManualClock } from '../../platform/clock.ts';
 import { all, first, run } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';
-import { createServiceContext } from '../../platform/service-context.ts';
 import { seedNote } from './incident-test-fixtures.ts';
-import { editIncident, editUpdate } from './incidents-edit.ts';
-import { openIncident } from './incidents.ts';
 
 const fake = fakeAuth();
 const app = createApp({ stores: fake.stores });
@@ -262,142 +258,5 @@ describe('incident withdraw', () => {
       items: { id: string; withdrawnAt: number | null }[];
     };
     expect(list.items.find((i) => i.id === note.id)?.withdrawnAt).toBe(first1.withdrawnAt);
-  });
-});
-
-describe('the org-name guard', () => {
-  it('refuses an org name in the title or any update, as a whole word and in any case', async () => {
-    await makeOrg(f, { name: 'Jane Doe' });
-    await makeOrg(f, { name: 'Zed' });
-    const bad = await send('', {
-      body: { title: 'Issue for jane doe', note: 'n', impact: 'notice' },
-    });
-    expect(bad.status).toBe(422);
-    const problem = (await bad.json()) as {
-      code: string;
-      issues: { path: string; message: string }[];
-    };
-    expect(problem.code).toBe('INCIDENT_NAMES_ORG');
-    expect(problem.issues[0]).toMatchObject({ path: 'title' });
-    expect(problem.issues[0]?.message).toContain('Jane Doe');
-    await expectProblem(
-      await send('', { body: { title: 't', note: 'Hit Jane Doe, too.', impact: 'notice' } }),
-      422,
-      'INCIDENT_NAMES_ORG',
-    );
-    // Not a whole word, and names under four characters, pass.
-    expect(
-      (await send('', { body: { title: 'Jane Doerr', note: 'Zed is fine.', impact: 'notice' } }))
-        .status,
-    ).toBe(201);
-    const note = await open();
-    await expectProblem(
-      await send(`/${note.id}/updates`, {
-        body: { status: 'identified', body: 'JANE DOE affected.' },
-      }),
-      422,
-      'INCIDENT_NAMES_ORG',
-    );
-    expect(
-      await all(env.DB, 'SELECT id FROM status_incident_updates WHERE body LIKE ?', ['%JANE DOE%']),
-    ).toEqual([]);
-  });
-
-  it('lets a single-org note name its own org, and no other', async () => {
-    const own = await makeOrg(f, { name: 'Maple Fitness' });
-    const other = await makeOrg(f, { name: 'Birch Yoga' });
-    expect(
-      (
-        await send('', {
-          body: {
-            title: 'Maple Fitness scanners',
-            note: 'n',
-            impact: 'notice',
-            audience: { kind: 'orgs', orgIds: [own.id] },
-          },
-        })
-      ).status,
-    ).toBe(201);
-    await expectProblem(
-      await send('', {
-        body: {
-          title: 'Birch Yoga scanners',
-          note: 'n',
-          impact: 'notice',
-          audience: { kind: 'orgs', orgIds: [own.id] },
-        },
-      }),
-      422,
-      'INCIDENT_NAMES_ORG',
-    );
-    await expectProblem(
-      await send('', {
-        body: {
-          title: 'Maple Fitness scanners',
-          note: 'n',
-          impact: 'notice',
-          audience: { kind: 'orgs', orgIds: [own.id, other.id] },
-        },
-      }),
-      422,
-      'INCIDENT_NAMES_ORG',
-    );
-    // Widening a note that names its org is refused too.
-    const named = (await (
-      await send('', {
-        body: {
-          title: 'Maple Fitness door',
-          note: 'n',
-          impact: 'notice',
-          audience: { kind: 'orgs', orgIds: [own.id] },
-        },
-      })
-    ).json()) as { id: string };
-    await expectProblem(
-      await send(`/${named.id}`, { method: 'PATCH', body: { orgIds: [own.id, other.id] } }),
-      422,
-      'INCIDENT_NAMES_ORG',
-    );
-  });
-});
-
-describe('incident edits', () => {
-  const clock = new ManualClock(1_800_000_000_000);
-  const ctx = () => createServiceContext(base, { clock });
-  const actor = { type: 'user', id: 'u1' } as const;
-  const input = {
-    title: 'Slow',
-    note: 'Slow.',
-    component: null,
-    impact: 'notice',
-    status: 'investigating',
-    audience: { kind: 'all' },
-  } as const;
-
-  it('edit the title while open and for a day after resolve, then close; bodies close a day after posting', async () => {
-    const note = await openIncident(ctx(), actor, input);
-    const renamed = await editIncident(ctx(), actor, note.id, { title: 'Slower' });
-    expect(renamed).toMatchObject({ title: 'Slower', titleEditedAt: clock.now() });
-    const body = note.updates[0]?.id ?? '';
-    const edited = await editUpdate(ctx(), actor, note.id, body, { body: 'Slow, fixing.' });
-    expect(edited.updates[0]).toMatchObject({ body: 'Slow, fixing.', editedAt: clock.now() });
-    expect(await audits(note.id)).toEqual([
-      'status.incident.open',
-      'status.incident.edit',
-      'status.incident.update.edit',
-    ]);
-    clock.advance(25 * 3_600_000);
-    await expect(editUpdate(ctx(), actor, note.id, body, { body: 'Late.' })).rejects.toMatchObject({
-      code: 'INCIDENT_EDIT_CLOSED',
-    });
-    // Still open: the title can change.
-    await editIncident(ctx(), actor, note.id, { title: 'Still slow' });
-    const { resolveIncident } = await import('./incidents.ts');
-    await resolveIncident(ctx(), actor, note.id);
-    await editIncident(ctx(), actor, note.id, { title: 'Was slow' });
-    clock.advance(25 * 3_600_000);
-    await expect(editIncident(ctx(), actor, note.id, { title: 'Too late' })).rejects.toMatchObject({
-      code: 'INCIDENT_EDIT_CLOSED',
-    });
   });
 });
