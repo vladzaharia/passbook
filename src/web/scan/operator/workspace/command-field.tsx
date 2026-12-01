@@ -1,4 +1,4 @@
-import { Search, X } from 'lucide-react';
+import { Camera, Search, X } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
@@ -9,6 +9,7 @@ import { ariaKeys, detectPlatform } from '../keys.ts';
 import { RESULT_LIST_ID, resultId } from '../lists/search-results.tsx';
 import { searching } from '../operator-model.ts';
 import type { useOperator } from '../use-operator.ts';
+import type { CameraControl } from './camera-dock.tsx';
 import { searchField } from './focus.ts';
 import { useCurrentInputMode } from './input-mode.ts';
 
@@ -49,6 +50,7 @@ export function CommandField({
   activeId,
   pad = false,
   onPad,
+  camera = null,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -59,6 +61,8 @@ export function CommandField({
   /** Touch: the keypad is showing instead of the soft keyboard. */
   pad?: boolean;
   onPad?: (next: boolean) => void;
+  /** Compact tier: the camera opens from the field, not from a dock. */
+  camera?: CameraControl | null;
 }) {
   const touch = useCurrentInputMode() === 'touch';
   useDismissOutside(touch);
@@ -128,6 +132,18 @@ export function CommandField({
                 <X aria-hidden />
               </button>
             ) : null}
+            {camera?.available ? (
+              <button
+                type="button"
+                className="op-field-btn"
+                aria-label={C.input.camera}
+                aria-pressed={camera.open}
+                aria-disabled={camera.paused || undefined}
+                onClick={camera.open ? camera.close : camera.start}
+              >
+                <Camera aria-hidden />
+              </button>
+            ) : null}
             <button
               type="button"
               className="op-field-btn"
@@ -159,9 +175,11 @@ export function CommandField({
 export function OperatorField({
   op,
   readiness,
+  camera = null,
 }: {
   op: ReturnType<typeof useOperator>;
   readiness: Readiness;
+  camera?: CameraControl | null;
 }) {
   const { ui, results } = op;
   const open = searching(ui);
@@ -177,6 +195,7 @@ export function OperatorField({
       }
       pad={op.pad}
       onPad={op.setPad}
+      camera={camera}
     />
   );
 }

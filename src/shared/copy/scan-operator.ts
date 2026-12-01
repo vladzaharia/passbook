@@ -111,6 +111,7 @@ export const OPERATOR_COPY = {
   },
   top: {
     open: 'Open until {time}',
+    openShort: 'Open',
     closed: 'Closed',
     admits: 'Admits',
     inNow: 'In now',

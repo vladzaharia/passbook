@@ -161,7 +161,7 @@
 }
 
 /* Phone width: the time and Undo take their own row, so the verdict text has the same width before and after they mount. */
-@media (max-width: 599px) {
+@container op-app (max-width: 599px) {
   .op-band {
     flex-wrap: wrap;
   }

@@ -10,7 +10,7 @@ import { RollCallView } from '../lists/roll-call-view.tsx';
 import { resultsLine, SearchResults } from '../lists/search-results.tsx';
 import { searching } from '../operator-model.ts';
 import type { useOperator } from '../use-operator.ts';
-import { CameraDock } from './camera-dock.tsx';
+import { type CameraControl, CameraDock } from './camera-dock.tsx';
 import { searchField } from './focus.ts';
 import { TouchPad } from './touch-pad.tsx';
 
@@ -48,7 +48,8 @@ function Body({
   tracks: boolean;
   online: boolean;
   timeZone: string | undefined;
-  videoRef?: { current: HTMLVideoElement | null } | undefined;
+  camera: CameraControl;
+  compact: boolean;
 }) {
   const { ui } = op;
   const view = ui.view;
@@ -136,18 +137,12 @@ function Body({
 
 /** The list body, and in touch the dock under it. */
 export function ListBody(props: Parameters<typeof Body>[0]) {
-  const { op, videoRef } = props;
+  const { op, camera, compact } = props;
   if (!op.touch) return <Body {...props} />;
   return (
     <>
       <Body {...props} />
-      {videoRef ? (
-        <CameraDock
-          op={op}
-          videoRef={videoRef}
-          paused={!op.state.focused || op.state.loop.s === 'paused'}
-        />
-      ) : null}
+      <CameraDock op={op} camera={camera} button={!compact} />
     </>
   );
 }

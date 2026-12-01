@@ -3,7 +3,6 @@ import { type ReactNode, useMemo, useRef } from 'react';
 import type { ScanCounts } from '../../../../shared/contracts/scan.ts';
 import type { ScanBranding, ScanSession } from '../../../../shared/contracts/scan-session.ts';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
-import { useMediaQuery } from '../../../lib/media.ts';
 import { Toaster } from '../../../ui/toaster.tsx';
 import type { ScanApi } from '../../api/scan-api.ts';
 import { useScanMachine } from '../../machine/use-scan-machine.ts';
@@ -22,7 +21,9 @@ import { useRollMarks } from '../floor/use-roll-marks.ts';
 import { RESULT_LIST_ID } from '../lists/search-results.tsx';
 import { canCheckInRow, searching } from '../operator-model.ts';
 import { useOperator } from '../use-operator.ts';
+import { useCamera } from './camera-dock.tsx';
 import { Kbd, OperatorField } from './command-field.tsx';
+import { useConsoleTier } from './console-tier.ts';
 import { HelpSheet, shortcutsFor } from './help-sheet.tsx';
 import { InputModeContext } from './input-mode.ts';
 import { ListBody, searchLine } from './list-body.tsx';
@@ -38,6 +39,7 @@ import './top-bar.css';
 import './command.css';
 import './record-pane.css';
 import './workspace.css';
+import './compact.css';
 import '../../ui/scan.css';
 
 export interface WorkspaceProps {
@@ -87,7 +89,9 @@ export function OperatorWorkspace(props: WorkspaceProps) {
   const { dispatch: machine, now, view: scanView } = useScanMachine();
   const { state, ui } = op;
   const view = ui.view;
-  const wide = useMediaQuery('(min-width: 1280px)');
+  const tier = useConsoleTier(appRef);
+  const wide = tier === 'wide';
+  const compact = tier === 'compact';
   const floor = useFloor({
     api,
     runtime,
@@ -105,9 +109,13 @@ export function OperatorWorkspace(props: WorkspaceProps) {
   const timeZone = session.workspace?.session.timeZone ?? session.scanner?.timeZone;
   const chip = sessionChip(session);
   const { readiness, hideCard, refocus } = useWedgeReadiness(state, runtime);
+  const camera = useCamera(op, props.videoRef, !state.focused || state.loop.s === 'paused');
   const scanCard = hideCard ? null : props.scanCard;
   // A boot or blocked card is a record too: on one column it must show over the list.
   const recordOpen = op.recordOpen || Boolean(scanCard);
+  // One pane at a time: the camera is hosted by the record pane, so it comes to the front.
+  const front = recordOpen || (compact && camera.open);
+  const covered = compact && front;
   // One polite region (design 12): a refusal must not interrupt a busy desk. The verdict word comes first.
   const polite = useMemo(
     () => (props.announcement ? { ...props.announcement, polite: true } : null),
@@ -129,7 +137,8 @@ export function OperatorWorkspace(props: WorkspaceProps) {
       tracks={tracks}
       online={state.online}
       timeZone={timeZone}
-      videoRef={props.videoRef}
+      camera={camera}
+      compact={compact}
     />
   );
   const result = resultOf(state.loop, counts);
@@ -167,7 +176,8 @@ export function OperatorWorkspace(props: WorkspaceProps) {
         data-input={input.mode}
         data-testid="operator-workspace"
         data-surface="operator"
-        data-record={recordOpen ? 'open' : 'closed'}
+        data-tier={tier}
+        data-record={front ? 'open' : 'closed'}
         style={scanBrandStyle(props.branding)}
         onPointerDown={(e) => refocus(e.target)}
       >
@@ -188,7 +198,7 @@ export function OperatorWorkspace(props: WorkspaceProps) {
         />
         <div className="op-body" data-floor>
           <section className="op-list-pane" aria-label={OPERATOR_COPY.landmark.lists}>
-            <OperatorField op={op} readiness={readiness} />
+            <OperatorField op={op} readiness={readiness} camera={compact ? camera : null} />
             {call ? null : (
               <ViewTabs
                 views={views}
@@ -199,6 +209,7 @@ export function OperatorWorkspace(props: WorkspaceProps) {
                 }}
                 onChange={op.changeView}
                 status={searchLine(op)}
+                inert={covered}
               />
             )}
             <div
@@ -209,6 +220,7 @@ export function OperatorWorkspace(props: WorkspaceProps) {
                 isSearching ? 'Search results' : call ? OPERATOR_COPY.views.rollTitle : undefined
               }
               className="op-panel"
+              inert={covered}
               data-results={isSearching ? RESULT_LIST_ID : undefined}
             >
               {list}
@@ -218,6 +230,7 @@ export function OperatorWorkspace(props: WorkspaceProps) {
             className="op-record-pane"
             data-operator-record
             aria-label={OPERATOR_COPY.landmark.record}
+            inert={compact && !front}
           >
             {recordOpen && !scanCard ? (
               <>
