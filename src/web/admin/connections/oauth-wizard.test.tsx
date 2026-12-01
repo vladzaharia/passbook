@@ -73,11 +73,10 @@ describe('oauth connection', () => {
     expect(posts[0]?.body).toMatchObject({ connectorType: 'oauth-mock', name: 'Vendor orders' });
   });
 
-  it('offers Connect on a connection with no token and says when sign-in failed', async () => {
+  it('says when sign-in failed, from the callback redirect through the legacy route', async () => {
     const user = userEvent.setup();
     const posts: { path: string; body?: unknown }[] = [];
-    window.history.replaceState(null, '', '/?oauth=failed');
-    await renderApp('/admin/connections/c9', {
+    await renderApp('/admin/connections/c9?oauth=failed', {
       session: 'admin',
       memberships: [membership],
       selectedOrg: ORG.id,
@@ -86,6 +85,31 @@ describe('oauth connection', () => {
     expect(await screen.findByText('Sign-in did not finish')).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Try again' }));
     await waitFor(() => expect(leave).toHaveBeenCalled());
-    window.history.replaceState(null, '', '/');
+  });
+
+  it('offers Connect while no token is held', async () => {
+    await renderApp('/admin/connections/c9', {
+      session: 'admin',
+      memberships: [membership],
+      selectedOrg: ORG.id,
+      handlers: { ...handlers([]), '/api/v1/connections/c9/health': () => json({}) },
+    });
+    expect(await screen.findByText('Not connected')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Connect' })).toBeVisible();
+  });
+
+  it('confirms a finished sign-in and ignores an unknown result', async () => {
+    const opts = {
+      session: 'admin' as const,
+      memberships: [membership],
+      selectedOrg: ORG.id,
+      handlers: { ...handlers([], true), '/api/v1/connections/c9/health': () => json({}) },
+    };
+    const first = await renderApp('/admin/connections/c9?oauth=connected', opts);
+    expect(await screen.findByText('Connected')).toBeVisible();
+    first.unmount();
+    await renderApp('/admin/connections/c9?oauth=bogus', opts);
+    await screen.findByText(/Mock vendor|c9/);
+    expect(screen.queryByText('Connected')).toBeNull();
   });
 });

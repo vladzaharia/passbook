@@ -112,8 +112,11 @@ export function buildTiles(connectors: readonly Connector[]): ConnectorTile[] {
   const out: (ConnectorTile & { order: number })[] = [];
   // A vendor's own connector (Shopify) lists the recipes Custom webhook lists: the guided sender
   // tiles cover them, so the vendor connector adds no second row for the same events.
+  const generic = connectors.find((c) => c.type === 'webhook-push');
   const guided = new Set(
-    connectors.find((c) => c.type === 'webhook-push')?.recipes.map((r) => r.id) ?? [],
+    generic?.entitled === false
+      ? []
+      : (generic?.recipes.filter((r) => r.entitled !== false).map((r) => r.id) ?? []),
   );
   for (const c of connectors) {
     if (

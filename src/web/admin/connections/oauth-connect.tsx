@@ -1,17 +1,15 @@
 import { useMutation } from '@tanstack/react-query';
-import { z } from 'zod';
 import { OAuthStartSchema } from '@/shared/contracts/connections-oauth.ts';
 import { api } from '../../lib/api.ts';
 import { Button, Callout, toast } from '../../ui/index.ts';
 import { useConnector } from './api.ts';
 import { leaveFor } from './oauth-leave.ts';
+import type { ConnectionDetailSearch } from './search.ts';
 
 export async function startOAuth(id: string): Promise<void> {
   const { url } = await api.post(`/api/v1/connections/${id}/oauth/start`, OAuthStartSchema);
   leaveFor(url);
 }
-
-const ReturnSchema = z.enum(['connected', 'failed']).catch('connected');
 
 /** The wizard's Setup step for a connector that signs in with OAuth: the sign-in follows Create. */
 export function OAuthNote({ name }: { name: string }) {
@@ -27,9 +25,11 @@ export function OAuthNote({ name }: { name: string }) {
 export function OAuthStatus({
   connection: { id, orgId, connectorType: type, hasCredential },
   canManage,
+  result,
 }: {
   connection: { id: string; orgId: string; connectorType: string; hasCredential: boolean };
   canManage: boolean;
+  result: ConnectionDetailSearch['oauth'];
 }) {
   const connector = useConnector(type, orgId);
   const start = useMutation({
@@ -37,8 +37,6 @@ export function OAuthStatus({
     onError: (error) => toast.error(error, 'Could not start the sign-in'),
   });
   if (connector.data?.capabilities.auth !== 'oauth2') return null;
-  const returned = new URLSearchParams(window.location.search).get('oauth');
-  const result = returned ? ReturnSchema.parse(returned) : undefined;
   if (result === 'failed' || !hasCredential) {
     return (
       <Callout

@@ -167,7 +167,7 @@ export function ConnectionDetail({
         }
       />
       <SyncOperation orgId={c.orgId} startedId={syncing} onClear={() => setSyncing(null)} />
-      <OAuthStatus connection={c} canManage={canManage} />
+      <OAuthStatus connection={c} canManage={canManage} result={search.oauth} />
       {created.shown && canManage ? (
         <div className="mb-6">
           <CreatedCallout

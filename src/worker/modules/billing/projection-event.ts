@@ -4,8 +4,8 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { getOrgSettings } from '../settings/service.ts';
 import { validZone } from '../usage/periods.ts';
 import {
-  type ProjectedGrant,
   effectGrants,
+  type ProjectedGrant,
   parseEffects,
   parseRequires,
 } from './projection-packs.ts';

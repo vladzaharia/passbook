@@ -104,6 +104,16 @@ describe('connector tiles', () => {
     expect(keys.filter((k) => k === 'shopify-orders')).toHaveLength(1);
   });
 
+  it('keeps a vendor connector while the sender tiles that cover it are not allowed', () => {
+    const shopify = info('shopify', 'Shopify', 'apis', 21, { recipes: SENDERS.slice(0, 2) });
+    const off = info('webhook-push', 'Webhook push', 'apis', 20, {
+      entitled: false,
+      recipes: SENDERS,
+    });
+    const keys = buildTiles([shopify, off] as never[]).map((t) => t.key);
+    expect(keys).toContain('shopify');
+  });
+
   it('offers sending events out as its own tile, not a stored connection', () => {
     const out = buildTiles(ALL).find((t) => t.key === 'outbound');
     expect(out).toMatchObject({ label: 'Send to your server', category: 'outbound' });

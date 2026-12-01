@@ -184,8 +184,10 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
   useEffect(() => {
     if (!created) return;
     if (created.secret) holdSecret(created.id, created.secret);
-    if (info?.capabilities.auth === 'oauth2') {
+    if (info?.capabilities.auth === 'oauth2' && !created.secret && !isPush) {
       // The vendor's sign-in follows; the connection's page offers Connect if it cannot start.
+      // A connector that also has a webhook shows its secret and two-sided setup first: leaving for the
+      // vendor would wipe the held secret.
       void startOAuth(created.id).catch(() =>
         navigate({
           to: '/admin/connections/$connectionId',
