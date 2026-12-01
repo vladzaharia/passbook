@@ -75,12 +75,16 @@ function capabilityOption(
   if (type === 'operator') {
     if (capabilities && capabilities.width < CONSOLE_MIN_WIDTH)
       return { type, allowed: true, fallback: 'scanner', reason: 'operator-too-small' };
-    return capabilities ? { type, allowed: true } : { type, allowed: true, reason: 'capability-unknown' };
+    return capabilities
+      ? { type, allowed: true }
+      : { type, allowed: true, reason: 'capability-unknown' };
   }
   if (type !== 'scanner' && type !== 'kiosk') return { type, allowed: true };
   const input = capabilities ? hasInput(capabilities) : null;
   if (input === false) return { type, allowed: false, reason: 'no-input' };
-  return input === null ? { type, allowed: true, reason: 'capability-unknown' } : { type, allowed: true };
+  return input === null
+    ? { type, allowed: true, reason: 'capability-unknown' }
+    : { type, allowed: true };
 }
 
 /**
