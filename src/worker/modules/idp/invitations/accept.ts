@@ -4,6 +4,7 @@ import { hasDeveloperAccess } from '../../../../shared/spaces.ts';
 import type { SessionAuth } from '../../../platform/auth.ts';
 import { ConflictError, ForbiddenError, IdpSignInRequiredError } from '../../../platform/errors.ts';
 import type { ServiceContext } from '../../../platform/service-context.ts';
+import { guardMembershipGrant } from '../../billing/linkage-guard.ts';
 import { assertIdpReady, developerLimit } from '../../dev-access/availability.ts';
 import { pendingCount } from '../../dev-access/repo.ts';
 import { type GroupSource, liveSponsorCount } from '../../dev-access/repo-sponsors.ts';
@@ -75,6 +76,7 @@ async function acceptMemberInvite(
   userId: string,
   proven: readonly string[],
 ): Promise<InvitationAccept> {
+  await guardMembershipGrant(ctx, invite.row.org_id, userId, invite.roles);
   const membershipId = ctx.ids.id();
   const landed = await acceptMember(ctx, {
     invitationId: invite.row.id,

@@ -11084,6 +11084,77 @@ type PlatformAuditEntriesListResponseItemsItem struct {
 	Detail      any     `json:"detail,omitempty"`
 }
 
+type PlatformBillingLinkageListQuery struct {
+	Status *string `json:"status,omitempty"`
+}
+
+type PlatformBillingLinkageListResponse struct {
+	Items []PlatformBillingLinkageListResponseItemsItem `json:"items"`
+}
+
+type PlatformBillingLinkageListResponseItemsItem struct {
+	ID          string                                                `json:"id"`
+	Signal      string                                                `json:"signal"`
+	Key         string                                                `json:"key"`
+	Status      string                                                `json:"status"`
+	Orgs        []PlatformBillingLinkageListResponseItemsItemOrgsItem `json:"orgs"`
+	PayerOrgID  *string                                               `json:"payerOrgId"`
+	FirstSeenAt int64                                                 `json:"firstSeenAt"`
+	DecidedAt   *int64                                                `json:"decidedAt"`
+}
+
+type PlatformBillingLinkageListResponseItemsItemOrgsItem struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	Slug string `json:"slug"`
+}
+
+type PlatformBillingLinkageListResult = PlatformBillingLinkageListResponse
+
+type PlatformBillingLinkageResolveCombineBody = PlatformBillingLinkageResolveCombineParams
+
+type PlatformBillingLinkageResolveCombineParams struct {
+	PayerOrgID string `json:"payerOrgId"`
+}
+
+type PlatformBillingLinkageResolveCombineResponse struct {
+	ID          string                                                 `json:"id"`
+	Signal      string                                                 `json:"signal"`
+	Key         string                                                 `json:"key"`
+	Status      string                                                 `json:"status"`
+	Orgs        []PlatformBillingLinkageResolveCombineResponseOrgsItem `json:"orgs"`
+	PayerOrgID  *string                                                `json:"payerOrgId"`
+	FirstSeenAt int64                                                  `json:"firstSeenAt"`
+	DecidedAt   *int64                                                 `json:"decidedAt"`
+}
+
+type PlatformBillingLinkageResolveCombineResponseOrgsItem struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	Slug string `json:"slug"`
+}
+
+type PlatformBillingLinkageResolveCombineResult = PlatformBillingLinkageResolveCombineResponse
+
+type PlatformBillingLinkageResolveDismissResponse struct {
+	ID          string                                                 `json:"id"`
+	Signal      string                                                 `json:"signal"`
+	Key         string                                                 `json:"key"`
+	Status      string                                                 `json:"status"`
+	Orgs        []PlatformBillingLinkageResolveDismissResponseOrgsItem `json:"orgs"`
+	PayerOrgID  *string                                                `json:"payerOrgId"`
+	FirstSeenAt int64                                                  `json:"firstSeenAt"`
+	DecidedAt   *int64                                                 `json:"decidedAt"`
+}
+
+type PlatformBillingLinkageResolveDismissResponseOrgsItem struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	Slug string `json:"slug"`
+}
+
+type PlatformBillingLinkageResolveDismissResult = PlatformBillingLinkageResolveDismissResponse
+
 type PlatformCatalogCheckVersionResponse struct {
 	Version    int64                                               `json:"version"`
 	Valid      bool                                                `json:"valid"`

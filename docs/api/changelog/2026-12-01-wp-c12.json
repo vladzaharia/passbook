@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-01",
+  "changes": [
+    {
+      "key": "GET /api/v1/platform/billing/linkage new operation",
+      "class": "additive",
+      "operationId": "billing.getPlatformBillingLinkage",
+      "op": "GET /api/v1/platform/billing/linkage",
+      "change": "new operation",
+      "note": "Lists orgs that share an admin, identity, contact or domain, for platform billing."
+    },
+    {
+      "key": "POST /api/v1/platform/billing/linkage/{id}/combine new operation",
+      "class": "additive",
+      "operationId": "billing.postPlatformBillingLinkageByIdCombine",
+      "op": "POST /api/v1/platform/billing/linkage/{id}/combine",
+      "change": "new operation",
+      "note": "Combines a linkage finding under one paying org."
+    },
+    {
+      "key": "POST /api/v1/platform/billing/linkage/{id}/dismiss new operation",
+      "class": "additive",
+      "operationId": "billing.postPlatformBillingLinkageByIdDismiss",
+      "op": "POST /api/v1/platform/billing/linkage/{id}/dismiss",
+      "change": "new operation",
+      "note": "Dismisses a linkage finding for good."
+    }
+  ]
+}

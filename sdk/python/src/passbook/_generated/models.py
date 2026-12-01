@@ -1495,6 +1495,18 @@ __all__ = [
     "PlatformAuditEntriesListResponse",
     "PlatformAuditEntriesListResponseItemsItem",
     "PlatformAuditEntriesListResult",
+    "PlatformBillingLinkageListResponse",
+    "PlatformBillingLinkageListResponseItemsItem",
+    "PlatformBillingLinkageListResponseItemsItemOrgsItem",
+    "PlatformBillingLinkageListResult",
+    "PlatformBillingLinkageResolveCombineBody",
+    "PlatformBillingLinkageResolveCombineParams",
+    "PlatformBillingLinkageResolveCombineResponse",
+    "PlatformBillingLinkageResolveCombineResponseOrgsItem",
+    "PlatformBillingLinkageResolveCombineResult",
+    "PlatformBillingLinkageResolveDismissResponse",
+    "PlatformBillingLinkageResolveDismissResponseOrgsItem",
+    "PlatformBillingLinkageResolveDismissResult",
     "PlatformCatalogCheckVersionResponse",
     "PlatformCatalogCheckVersionResponseViolationsItem",
     "PlatformCatalogCheckVersionResult",
@@ -11828,6 +11840,57 @@ class PlatformAuditEntriesListResponseItemsItem(_Model):
     requestId: str | None
     detail: _Any | None = None
 
+class PlatformBillingLinkageListResponse(_Model):
+    items: _List[PlatformBillingLinkageListResponseItemsItem]
+
+class PlatformBillingLinkageListResponseItemsItem(_Model):
+    id: str
+    signal: _Literal["admin", "contact", "identity", "domain"] | str
+    key: str
+    status: _Literal["open", "combined", "dismissed"] | str
+    orgs: _List[PlatformBillingLinkageListResponseItemsItemOrgsItem]
+    payerOrgId: str | None
+    firstSeenAt: int
+    decidedAt: int | None
+
+class PlatformBillingLinkageListResponseItemsItemOrgsItem(_Model):
+    id: str
+    name: str
+    slug: str
+
+class PlatformBillingLinkageResolveCombineParams(_Model):
+    payerOrgId: str
+
+class PlatformBillingLinkageResolveCombineResponse(_Model):
+    id: str
+    signal: _Literal["admin", "contact", "identity", "domain"] | str
+    key: str
+    status: _Literal["open", "combined", "dismissed"] | str
+    orgs: _List[PlatformBillingLinkageResolveCombineResponseOrgsItem]
+    payerOrgId: str | None
+    firstSeenAt: int
+    decidedAt: int | None
+
+class PlatformBillingLinkageResolveCombineResponseOrgsItem(_Model):
+    id: str
+    name: str
+    slug: str
+
+class PlatformBillingLinkageResolveDismissResponse(_Model):
+    id: str
+    signal: _Literal["admin", "contact", "identity", "domain"] | str
+    key: str
+    status: _Literal["open", "combined", "dismissed"] | str
+    orgs: _List[PlatformBillingLinkageResolveDismissResponseOrgsItem]
+    payerOrgId: str | None
+    firstSeenAt: int
+    decidedAt: int | None
+
+class PlatformBillingLinkageResolveDismissResponseOrgsItem(_Model):
+    id: str
+    name: str
+    slug: str
+
 class PlatformCatalogCheckVersionResponse(_Model):
     version: int
     valid: bool
@@ -20296,6 +20359,14 @@ PlatformAppleIdentityMovesListResult = PlatformAppleIdentityMovesListResponse
 PlatformAppleIdentityMovesPreviewResult = PlatformAppleIdentityMovesPreviewResponse
 
 PlatformAuditEntriesListResult = PlatformAuditEntriesListResponse
+
+PlatformBillingLinkageListResult = PlatformBillingLinkageListResponse
+
+PlatformBillingLinkageResolveCombineBody = PlatformBillingLinkageResolveCombineParams
+
+PlatformBillingLinkageResolveCombineResult = PlatformBillingLinkageResolveCombineResponse
+
+PlatformBillingLinkageResolveDismissResult = PlatformBillingLinkageResolveDismissResponse
 
 PlatformCatalogCheckVersionResult = PlatformCatalogCheckVersionResponse
 

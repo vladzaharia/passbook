@@ -37158,6 +37158,280 @@
           "endsAt"
         ]
       },
+      "PlatformBillingLinkageListResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "signal": {
+                  "type": "string",
+                  "enum": [
+                    "admin",
+                    "contact",
+                    "identity",
+                    "domain"
+                  ]
+                },
+                "key": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "open",
+                    "combined",
+                    "dismissed"
+                  ]
+                },
+                "orgs": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "slug": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "slug"
+                    ]
+                  }
+                },
+                "payerOrgId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "firstSeenAt": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "decidedAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "id",
+                "signal",
+                "key",
+                "status",
+                "orgs",
+                "payerOrgId",
+                "firstSeenAt",
+                "decidedAt"
+              ]
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "PlatformBillingLinkageResolveCombineParams": {
+        "type": "object",
+        "properties": {
+          "payerOrgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "payerOrgId"
+        ],
+        "additionalProperties": false
+      },
+      "PlatformBillingLinkageResolveCombineResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "signal": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "contact",
+              "identity",
+              "domain"
+            ]
+          },
+          "key": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "combined",
+              "dismissed"
+            ]
+          },
+          "orgs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "name": {
+                  "type": "string"
+                },
+                "slug": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "slug"
+              ]
+            }
+          },
+          "payerOrgId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "firstSeenAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "decidedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "signal",
+          "key",
+          "status",
+          "orgs",
+          "payerOrgId",
+          "firstSeenAt",
+          "decidedAt"
+        ]
+      },
+      "PlatformBillingLinkageResolveDismissResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "signal": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "contact",
+              "identity",
+              "domain"
+            ]
+          },
+          "key": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "combined",
+              "dismissed"
+            ]
+          },
+          "orgs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "name": {
+                  "type": "string"
+                },
+                "slug": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "slug"
+              ]
+            }
+          },
+          "payerOrgId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "firstSeenAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "decidedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "signal",
+          "key",
+          "status",
+          "orgs",
+          "payerOrgId",
+          "firstSeenAt",
+          "decidedAt"
+        ]
+      },
       "PlatformAssistantBudgetRetrieveResponse": {
         "type": "object",
         "properties": {
@@ -116605,6 +116879,7 @@
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
           "STEP_UP_REQUIRED",
+          "STUB_ONE_PER_ADMIN",
           "STUB_TOO_MANY_LIVE",
           "UNAUTHENTICATED",
           "VALIDATION",
@@ -120117,6 +120392,7 @@
           "INVITATION_EMAIL_MISMATCH",
           "INVITATION_INVALID",
           "RATE_LIMITED",
+          "STUB_ONE_PER_ADMIN",
           "UNAUTHENTICATED",
           "VALIDATION"
         ]
@@ -121575,6 +121851,7 @@
           "INVITATION_EMAIL_MISMATCH",
           "INVITATION_INVALID",
           "RATE_LIMITED",
+          "STUB_ONE_PER_ADMIN",
           "UNAUTHENTICATED",
           "VALIDATION"
         ]
@@ -122846,6 +123123,7 @@
           "ORG_SLUG_RESERVED",
           "ORG_SLUG_TAKEN",
           "RATE_LIMITED",
+          "STUB_ONE_PER_ADMIN",
           "UNAUTHENTICATED",
           "VALIDATION"
         ]
@@ -128386,6 +128664,7 @@
           "PLAN_ORG_KIND_MISMATCH",
           "RATE_LIMITED",
           "STEP_UP_REQUIRED",
+          "STUB_ONE_PER_ADMIN",
           "UNAUTHENTICATED",
           "VALIDATION"
         ]
@@ -128504,6 +128783,324 @@
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "USAGE_PERIOD_NOT_FOUND",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/platform/billing/linkage": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "platform:billing"
+            ]
+          },
+          {
+            "apiKey": [
+              "platform:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-platform-scope": "platform:billing",
+        "summary": "List organizations that look like one customer",
+        "tags": [
+          "billing"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "open",
+                "combined",
+                "dismissed"
+              ]
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformBillingLinkageListResponse"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-6a3cee26d8f2",
+                      "signal": "admin",
+                      "key": "tier",
+                      "status": "open",
+                      "orgs": [
+                        {
+                          "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+                          "name": "Northwind Climbing",
+                          "slug": "northwind-climbing"
+                        }
+                      ],
+                      "payerOrgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                      "firstSeenAt": 1794362400000,
+                      "decidedAt": 1795570500000
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "billing.getPlatformBillingLinkage",
+        "x-sdk": {
+          "resource": "platform.billing.linkage",
+          "method": "list"
+        },
+        "description": "Lists findings where organizations share an admin, signing identity, billing contact or non-free email domain. Filter by status; the default is open.",
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-money": {
+          "conditional": false
+        },
+        "x-codes": [
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "MONEY_SCOPE_REQUIRED",
+          "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/platform/billing/linkage/{id}/combine": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "platform:billing"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-platform-scope": "platform:billing",
+        "summary": "Combine the finding’s organizations on one bill",
+        "tags": [
+          "billing"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlatformBillingLinkageResolveCombineParams"
+              },
+              "example": {
+                "payerOrgId": "0193a1b2-7c00-7000-8000-0000000000a1"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformBillingLinkageResolveCombineResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-266d9c2497df",
+                  "signal": "admin",
+                  "key": "tier",
+                  "status": "open",
+                  "orgs": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+                      "name": "Northwind Climbing",
+                      "slug": "northwind-climbing"
+                    }
+                  ],
+                  "payerOrgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                  "firstSeenAt": 1794362400000,
+                  "decidedAt": 1795570500000
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "billing.postPlatformBillingLinkageByIdCombine",
+        "x-sdk": {
+          "resource": "platform.billing.linkage",
+          "method": "resolveCombine"
+        },
+        "description": "Records that the finding is one customer and names the organization that pays. The payer must be one of the finding organizations. Audited.",
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-money": {
+          "conditional": false
+        },
+        "x-codes": [
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "LINKAGE_ALREADY_DECIDED",
+          "LINKAGE_NOT_FOUND",
+          "LINKAGE_PAYER_NOT_IN_FINDING",
+          "MISSING_SCOPE",
+          "MONEY_SCOPE_REQUIRED",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/platform/billing/linkage/{id}/dismiss": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "platform:billing"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-platform-scope": "platform:billing",
+        "summary": "Dismiss the finding: these organizations are separate customers",
+        "tags": [
+          "billing"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformBillingLinkageResolveDismissResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-28bb0e7ffa4e",
+                  "signal": "admin",
+                  "key": "tier",
+                  "status": "open",
+                  "orgs": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+                      "name": "Northwind Climbing",
+                      "slug": "northwind-climbing"
+                    }
+                  ],
+                  "payerOrgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                  "firstSeenAt": 1794362400000,
+                  "decidedAt": 1795570500000
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "billing.postPlatformBillingLinkageByIdDismiss",
+        "x-sdk": {
+          "resource": "platform.billing.linkage",
+          "method": "resolveDismiss"
+        },
+        "description": "Records that the finding organizations are separate customers. A dismissed finding stays dismissed when detection runs again. Audited.",
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-money": {
+          "conditional": false
+        },
+        "x-codes": [
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "LINKAGE_ALREADY_DECIDED",
+          "LINKAGE_NOT_FOUND",
+          "LINKAGE_PAYER_NOT_IN_FINDING",
+          "MISSING_SCOPE",
+          "MONEY_SCOPE_REQUIRED",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
           "VALIDATION"
         ]
       }

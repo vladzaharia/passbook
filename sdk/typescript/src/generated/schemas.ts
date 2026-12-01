@@ -9345,6 +9345,57 @@ export type PlatformAuditEntriesListResponse = {
   nextCursor: string | null;
 };
 
+export type PlatformBillingLinkageListResponse = {
+  items: Array<{
+    id: string;
+    signal: "admin" | "contact" | "identity" | "domain";
+    key: string;
+    status: "open" | "combined" | "dismissed";
+    orgs: Array<{
+      id: string;
+      name: string;
+      slug: string;
+    }>;
+    payerOrgId: string | null;
+    firstSeenAt: number;
+    decidedAt: number | null;
+  }>;
+};
+
+export type PlatformBillingLinkageResolveCombineParams = {
+  payerOrgId: string;
+};
+
+export type PlatformBillingLinkageResolveCombineResponse = {
+  id: string;
+  signal: "admin" | "contact" | "identity" | "domain";
+  key: string;
+  status: "open" | "combined" | "dismissed";
+  orgs: Array<{
+    id: string;
+    name: string;
+    slug: string;
+  }>;
+  payerOrgId: string | null;
+  firstSeenAt: number;
+  decidedAt: number | null;
+};
+
+export type PlatformBillingLinkageResolveDismissResponse = {
+  id: string;
+  signal: "admin" | "contact" | "identity" | "domain";
+  key: string;
+  status: "open" | "combined" | "dismissed";
+  orgs: Array<{
+    id: string;
+    name: string;
+    slug: string;
+  }>;
+  payerOrgId: string | null;
+  firstSeenAt: number;
+  decidedAt: number | null;
+};
+
 export type PlatformCatalogCheckVersionResponse = {
   version: number;
   valid: boolean;

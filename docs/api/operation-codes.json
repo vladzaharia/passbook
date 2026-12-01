@@ -632,6 +632,7 @@
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
+  "billing get /billing/linkage": [],
   "billing get /{id}/billing": [
     "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
@@ -726,6 +727,22 @@
     "USAGE_PERIOD_NOT_FOUND",
     "WORKBENCH_TEST_ONLY"
   ],
+  "billing post /billing/linkage/{id}/combine": [
+    "FORBIDDEN",
+    "LINKAGE_ALREADY_DECIDED",
+    "LINKAGE_NOT_FOUND",
+    "LINKAGE_PAYER_NOT_IN_FINDING",
+    "MISSING_SCOPE",
+    "UNAUTHENTICATED"
+  ],
+  "billing post /billing/linkage/{id}/dismiss": [
+    "FORBIDDEN",
+    "LINKAGE_ALREADY_DECIDED",
+    "LINKAGE_NOT_FOUND",
+    "LINKAGE_PAYER_NOT_IN_FINDING",
+    "MISSING_SCOPE",
+    "UNAUTHENTICATED"
+  ],
   "billing post /orgs/{id}/billing/event-passes/{pid}/start": [
     "BILLING_CHANGED",
     "CATALOG_NOT_FOUND",
@@ -747,6 +764,7 @@
     "ORG_PERSONAL",
     "PLAN_NOT_FOUND",
     "PLAN_ORG_KIND_MISMATCH",
+    "STUB_ONE_PER_ADMIN",
     "UNAUTHENTICATED"
   ],
   "billing post /{id}/billing/close": [
@@ -798,6 +816,7 @@
     "PLAN_NOT_CHANGEABLE",
     "PLAN_UNCHANGED",
     "SANDBOX_TEST_ONLY",
+    "STUB_ONE_PER_ADMIN",
     "STUB_TOO_MANY_LIVE",
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
@@ -3352,6 +3371,7 @@
     "INVITATION_CONFLICT",
     "INVITATION_EMAIL_MISMATCH",
     "INVITATION_INVALID",
+    "STUB_ONE_PER_ADMIN",
     "UNAUTHENTICATED"
   ],
   "invitations post /claim-existing": [
@@ -4640,6 +4660,7 @@
     "INVITATION_CONFLICT",
     "INVITATION_EMAIL_MISMATCH",
     "INVITATION_INVALID",
+    "STUB_ONE_PER_ADMIN",
     "UNAUTHENTICATED"
   ],
   "organization memberships post /invitations/preview": [
@@ -4766,6 +4787,7 @@
     "ORG_ADD_ME_NEEDS_PERSON",
     "ORG_SLUG_RESERVED",
     "ORG_SLUG_TAKEN",
+    "STUB_ONE_PER_ADMIN",
     "UNAUTHENTICATED"
   ],
   "orgs post /{id}/status": [

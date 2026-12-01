@@ -9,6 +9,7 @@ import { classifyD1Error } from '../../platform/db.ts';
 import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditActor } from '../audit/service.ts';
+import { guardPlanChange } from './linkage-guard.ts';
 import {
   type ChangeContext,
   dayOf,
@@ -46,6 +47,7 @@ export async function applyPlanChange(
 ): Promise<PlanChangeResultDto> {
   const c = await loadChangeContext(ctx, orgId);
   const p = await planFor(ctx, c, want);
+  await guardPlanChange(ctx, orgId, p.to);
   const [old, oldPurchases] = await Promise.all([
     scheduledSubscription(ctx.env.DB, orgId),
     scheduledPurchases(ctx.env.DB, orgId),

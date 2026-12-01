@@ -20,6 +20,7 @@ import {
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditActor, diffFields, recordAudit } from '../audit/service.ts';
+import { guardOrgCreate } from '../billing/linkage-guard.ts';
 import { closeOrg } from '../org-lifecycle/service.ts';
 import { markPassesStale } from './branding-stale.ts';
 import { toDto } from './org-dto.ts';
@@ -153,6 +154,7 @@ export async function createOrg(
   const preset = input.preset ?? 'standard';
   const addMe = input.addMe ?? admin.userId !== null;
   const me = addMe && admin.userId ? await getPersonalUser(ctx.env.DB, admin.userId) : null;
+  await guardOrgCreate(ctx, preset, me?.status === 'active' ? me.id : null);
   if (me?.status === 'active')
     await insertOrgWithCreator(ctx, row, admin, preset, {
       userId: me.id,

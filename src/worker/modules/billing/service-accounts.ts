@@ -13,6 +13,7 @@ import { byUserOfCaller } from '../idp/actor.ts';
 import { orgIsDeveloper } from '../orgs/repo-entitlements.ts';
 import { getOrgSettings } from '../settings/service.ts';
 import { localDate } from '../usage/periods.ts';
+import { guardPlanChange } from './linkage-guard.ts';
 import {
   accountRow,
   activeSubscription,
@@ -109,6 +110,7 @@ export async function setOrgPlan(
   )
     return readOrgBilling(ctx, orgId);
 
+  await guardPlanChange(ctx, orgId, input.plan);
   const now = ctx.clock.now();
   const by = await byUserOfCaller(db, admin);
   try {
