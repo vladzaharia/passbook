@@ -323,7 +323,8 @@ describe('kiosk-status', () => {
       {},
       fx.userHeaders,
     );
-    expect([401, 403]).toContain(user.status);
+    // A non-member gets the same 404 as a missing session (target-authority.ts).
+    expect(user.status).toBe(404);
   });
 });
 
