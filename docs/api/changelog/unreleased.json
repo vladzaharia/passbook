@@ -4148,6 +4148,22 @@
     "note": "Read an organization's brand, channels and accounts in one call, with the chain of levels that stops each channel. Needs org:read or brand:manage."
   },
   {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs operation removed",
+    "class": "breaking",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesigns",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs",
+    "change": "operation removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} operation removed",
+    "class": "breaking",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+    "change": "operation removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/orgs/{orgId}/print-designs/calibration.pdf new operation",
     "class": "additive",
     "operationId": "print-designs.getOrgsByOrgIdPrintDesignsCalibrationPdf",
@@ -11912,6 +11928,14 @@
     "op": "POST /api/v1/orgs/{orgId}/identities/apple",
     "change": "new operation",
     "note": "Starts provisioning a managed Apple identity."
+  },
+  {
+    "key": "POST /api/v1/orgs/{orgId}/print-designs/preview operation removed",
+    "class": "breaking",
+    "operationId": "print-designs.postOrgsByOrgIdPrintDesignsPreview",
+    "op": "POST /api/v1/orgs/{orgId}/print-designs/preview",
+    "change": "operation removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/orgs/{orgId}/wallet-accounts/google/managed new operation",
