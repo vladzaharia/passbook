@@ -66,8 +66,8 @@ describe('URL-like keys', () => {
     ).toEqual(['action']);
   });
   it('keeps a lookalike suffix apart from the literal host', () => {
-    expect(actionableValues({ directionsInformationURL: 'https://acme.example.evil.com/m' })).not.toEqual(
-      actionableValues({ directionsInformationURL: 'https://acme.example/m' }),
-    );
+    expect(
+      actionableValues({ directionsInformationURL: 'https://acme.example.evil.com/m' }),
+    ).not.toEqual(actionableValues({ directionsInformationURL: 'https://acme.example/m' }));
   });
 });

@@ -105,6 +105,8 @@ describe('model client', () => {
   });
 
   it('refuses to build without a key', () => {
-    expect(() => createModelClient({})).toThrowError(expect.objectContaining({ code: 'AI_UNAVAILABLE' }));
+    expect(() => createModelClient({})).toThrowError(
+      expect.objectContaining({ code: 'AI_UNAVAILABLE' }),
+    );
   });
 });

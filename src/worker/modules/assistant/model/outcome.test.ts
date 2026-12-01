@@ -75,7 +75,9 @@ describe('classify', () => {
 
   it('does not turn another stop or an empty end_turn into a question', () => {
     const text = [{ type: 'text', text: 'half' }] as never;
-    expect(classify(message({ stop_reason: 'pause_turn', content: text }), { continued: false })).toEqual({
+    expect(
+      classify(message({ stop_reason: 'pause_turn', content: text }), { continued: false }),
+    ).toEqual({
       kind: 'stopped',
       reason: 'pause_turn',
     });
