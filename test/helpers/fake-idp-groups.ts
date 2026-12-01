@@ -51,7 +51,7 @@ export const RESERVED_CLAIMS = new Set(
 export const GROUP_KEY = /^[a-z][a-z0-9_]{1,39}$/;
 export const CUSTOM_PREFIX = 'passbook_g_';
 const CLAIM_KEY = /^passbook_[a-z0-9_]{1,48}$/;
-const ROLES = ['console', 'developer', 'support'];
+const ROLES = ['console', 'developer', 'support', 'personal'];
 
 export interface GroupEnv {
   accounts: Map<string, FakeAccount>;

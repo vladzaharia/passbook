@@ -12,11 +12,11 @@ export interface Who {
   userId: string | null;
 }
 
-type SessionRole = 'admin' | 'user' | 'console' | 'developer';
+type SessionRole = 'admin' | 'user' | 'console' | 'developer' | 'personal';
 
 /** The session role that a target gives, if any. Custom groups and support give none. */
 export const sessionRoleOf = (target: Target): SessionRole | null =>
-  target === 'console' || target === 'developer' ? target : null;
+  target === 'console' || target === 'developer' || target === 'personal' ? target : null;
 
 /** Every effect leaves an audit row (platform scope, system actor). Only ids and target names go in. */
 export function auditEffect(
@@ -101,7 +101,7 @@ export async function addedTarget(ctx: ServiceContext, who: Who, target: Target)
 }
 
 /**
- * PassBook removed a target (or the binding ended the grant of a role already gone). A developer removal ends
+ * PassBook removed a target (or the binding ended the grant of a role already gone). A developer or personal removal ends
  * developer sessions; a removal never touches email-link sessions.
  */
 export async function removedTarget(
@@ -118,7 +118,7 @@ export async function removedTarget(
     now: ctx.clock.now(),
   });
   await auditEffect(ctx, 'idp.access_removed', who, { target, reason: why });
-  if (target === 'developer') await endSessions(ctx, who, 'developer', why);
+  if (target === 'developer' || target === 'personal') await endSessions(ctx, who, target, why);
 }
 
 /** What the last read showed; only written when it differs from the record, so a repeat run writes nothing. */
