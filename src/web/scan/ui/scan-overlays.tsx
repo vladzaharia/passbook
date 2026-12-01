@@ -92,6 +92,14 @@ export function ScanOverlays({
               open(false);
               runtime.emit({ method: 'manual', code });
             }}
+            {...(state.posture === 'door'
+              ? {
+                  onGo: (passId: string) => {
+                    open(false);
+                    runtime.emit({ method: 'manual', passId });
+                  },
+                }
+              : {})}
           />
         ) : null}
         {pass ? (

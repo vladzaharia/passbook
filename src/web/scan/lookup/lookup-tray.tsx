@@ -20,6 +20,7 @@ export function LookupTray({
   api,
   onCheckIn,
   onCode,
+  onGo,
   onPass,
   allowPeople = true,
   reentry = false,
@@ -27,7 +28,7 @@ export function LookupTray({
   timeZone,
   onClose,
 }: LookupPanelProps & { onClose: () => void }) {
-  const lookup = useLookup(api, open, allowPeople, onCode, onPass, onCheckIn);
+  const lookup = useLookup(api, open, allowPeople, onCode, onPass, onCheckIn, onGo);
   const { q, picked, busy, seconds, error, result } = lookup;
   const [letters, setLetters] = useState(false);
   const field = useRef<HTMLInputElement>(null);

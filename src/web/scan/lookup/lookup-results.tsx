@@ -78,6 +78,7 @@ export function LookupResults({
             {onCheckIn && verb ? (
               <Button
                 className="scan-lookup-go"
+                aria-label={`${verb} ${row.title}`}
                 size="lg"
                 loading={pending === row.passId}
                 disabled={pending !== null}

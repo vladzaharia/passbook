@@ -21,6 +21,8 @@ export function useLookup(
   onPass?: (passId: string) => void,
   /** Handheld: a result checks in on one tap, with no confirm view. */
   onCheckIn?: (card: ScanCard, actionId: string) => void,
+  /** At the door: a result goes to the scan path by pass id, one request, no resolve. */
+  onGo?: (passId: string) => void,
 ) {
   const [q, setQ] = useState('');
   const [result, setResult] = useState<Results | null>(null);
@@ -107,6 +109,10 @@ export function useLookup(
     );
   /** Resolve a pass and check it in at once; anything that cannot be checked in opens the confirm view. */
   const resolveAndGo = async (passId: string, signal: AbortSignal) => {
+    if (onGo && !onPass) {
+      onGo(passId);
+      return;
+    }
     const selected = await resolve({ passId }, signal);
     if (signal.aborted) return;
     const action =
@@ -169,7 +175,7 @@ export function useLookup(
       setSelecting(false);
     },
     checkIn(passId: string) {
-      if (retryAt || selecting || !onCheckIn || onPass) return;
+      if (retryAt || selecting || !(onCheckIn || onGo) || onPass) return;
       setTarget(passId);
       void run((signal) => resolveAndGo(passId, signal), true);
     },

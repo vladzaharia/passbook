@@ -15,6 +15,8 @@ export interface LookupPanelProps {
   api: ScanApi;
   onCheckIn: (card: ScanCard, actionId: string) => void;
   onCode: (code: string) => void;
+  /** Door posture: check in a pass by id through the scan path, with no resolve. */
+  onGo?: (passId: string) => void;
   /** Assign mode: a picked person goes to the tag card, and Check in is not offered. */
   onPass?: (passId: string) => void;
   allowPeople?: boolean;
@@ -30,6 +32,7 @@ export function LookupPanel({
   api,
   onCheckIn,
   onCode,
+  onGo,
   onPass,
   allowPeople = true,
   reentry = false,
@@ -38,7 +41,15 @@ export function LookupPanel({
   inline = false,
   onEditing,
 }: LookupPanelProps) {
-  const lookup = useLookup(api, open, allowPeople, onCode, onPass, inline ? undefined : onCheckIn);
+  const lookup = useLookup(
+    api,
+    open,
+    allowPeople,
+    onCode,
+    onPass,
+    inline ? undefined : onCheckIn,
+    inline ? undefined : onGo,
+  );
   const { q, picked, busy, seconds, error, result } = lookup;
   const field = useRef<HTMLInputElement>(null);
   useEffect(() => {

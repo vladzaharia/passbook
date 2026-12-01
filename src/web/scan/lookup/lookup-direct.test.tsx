@@ -57,7 +57,7 @@ describe('one-tap check-in from lookup results', () => {
   it('checks in from the row button without a confirm view', async () => {
     const { user, onCheckIn, resolve } = setup([row('Anna'), row('Ben')]);
     await type(user, 'Ann');
-    const buttons = await screen.findAllByRole('button', { name: 'Check in' });
+    const buttons = await screen.findAllByRole('button', { name: /^Check in / });
     expect(buttons).toHaveLength(2);
     await user.click(buttons[0] as HTMLElement);
     await waitFor(() => expect(onCheckIn).toHaveBeenCalledExactlyOnceWith(card, 'check_in'));
@@ -68,11 +68,21 @@ describe('one-tap check-in from lookup results', () => {
     expect(screen.queryByRole('heading', { name: 'Anna' })).toBeNull();
   });
 
+  it('checks in by pass id with no resolve at the door', async () => {
+    const onGo = vi.fn();
+    const { user, resolve, onCheckIn } = setup([row('Anna'), row('Ben')], { onGo });
+    await type(user, 'Ann');
+    await user.click(await screen.findByRole('button', { name: 'Check in Anna' }));
+    await waitFor(() => expect(onGo).toHaveBeenCalledExactlyOnceWith(`${card.passId}-Anna`));
+    expect(resolve).not.toHaveBeenCalled();
+    expect(onCheckIn).not.toHaveBeenCalled();
+  });
+
   it('disables the other buttons while one check-in is in flight', async () => {
     const { user, resolve } = setup([row('Anna'), row('Ben')]);
     resolve.mockImplementation(() => new Promise(() => undefined));
     await type(user, 'Ann');
-    const buttons = await screen.findAllByRole('button', { name: 'Check in' });
+    const buttons = await screen.findAllByRole('button', { name: /^Check in / });
     await user.click(buttons[0] as HTMLElement);
     await waitFor(() => expect(buttons[1]).toBeDisabled());
     expect(resolve).toHaveBeenCalledOnce();
@@ -89,7 +99,7 @@ describe('one-tap check-in from lookup results', () => {
   it('offers Check out for a guest who is in when the event allows re-entry', async () => {
     const { user } = setup([row('Inside', { doorState: 'in' })], { reentry: true });
     await type(user, 'Ins');
-    expect(await screen.findByRole('button', { name: 'Check out' })).toBeVisible();
+    expect(await screen.findByRole('button', { name: /^Check out / })).toBeVisible();
   });
 
   it('a single name match on Enter checks in at once', async () => {
@@ -107,13 +117,13 @@ describe('one-tap check-in from lookup results', () => {
     const { user } = setup([row('Anna')], { onPass: vi.fn() });
     await type(user, 'Ann');
     await screen.findByRole('button', { name: /Anna/ });
-    expect(screen.queryByRole('button', { name: 'Check in' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Check in / })).toBeNull();
   });
 
   it('the operator panel keeps rows without a button', async () => {
     const { user } = setup([row('Anna')], {}, true);
     await type(user, 'Ann');
     await screen.findByRole('button', { name: /Anna/ });
-    expect(screen.queryByRole('button', { name: 'Check in' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Check in / })).toBeNull();
   });
 });
