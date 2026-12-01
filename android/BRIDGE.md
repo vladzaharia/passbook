@@ -214,31 +214,33 @@ Features are `nativeSignIn`, `shell`, `insets`, `crashReports` and `lockTask`. E
 - User agent: the WebView user agent ends with `PassBookStaff/<version> (android)`.
 - No native chrome: the shell has no header, status line or buttons. Everything on screen is the web page, apart from the load-error view.
 - The screen stays on only while the page has started scanning, and not otherwise.
-- Navigation: the configured origin and PassBook hosts load in the app. Any other https link opens in the browser (a Custom Tabs package, named explicitly so it does not come back here). Non-https links are refused.
+- Navigation: the configured origin and PassBook hosts load in the app. Any other https link opens in the browser (the Custom Tabs package, set with `setPackage` so the link does not come back here). Non-https links are refused. One routing rule covers main-frame loads, server redirects, POST requests and new windows.
+- Web login: `/auth/oidc/start` is cancelled and starts native sign-in (`next`, `max_age=0` as `stepUp`, `prompt=login` kept). Any navigation to the issuer host (`id.plrs.im`) is cancelled; the issuer never loads in the app or the browser. A logout that redirects to the issuer loads its `post_logout_redirect_uri` instead when that is an in-app URL without a fragment, else `/scan`.
+- A `hello` or op without `version` is read as version 1 on a `hello` and as the negotiated version otherwise. The contract has no error event, so nothing is sent back.
+- `nativeSignIn` is listed only while the configured origin is `https://passbook.mobile` or, in debug builds, the debug dev origin. `wallet.plrs.im` has no App Link or Auth Tab, so it gets no sign-in. A page must list `nativeSignIn` in its `hello` (iOS only checks `ready`; the contract follows Android).
 
 ### Sign-in (`nativeSignIn`)
 
-1. On `signIn` the shell makes a verifier `V`, a state `S` and a binding `B` (random, base64url), sets the cookie `__Host-wallet_native=B` (Secure, HttpOnly, Lax, 600 s) in the WebView, and opens `/auth/native/start?challenge&state&platform=android&bind&next` in an Auth Tab (redirect host and `/auth/native/return`). Without Auth Tab support it opens a Custom Tab.
+1. On `signIn` the shell makes a verifier `V`, a state `S` and a binding `B` (random, base64url), sets the cookie `__Host-wallet_native=B` (Secure, HttpOnly, Lax, no Domain, `Max-Age` 600 s, not flushed to disk) in the WebView, and opens `/auth/native/start?challenge&state&platform=android&bind&next` on the active trusted origin in an Auth Tab (redirect host and `/auth/native/return`). Without Auth Tab support, or on the debug dev origin, it opens a Custom Tab. With no browser it ends `unavailable` with `NO_BROWSER`.
 2. The browser returns `/auth/native/return?code&state`: through the Auth Tab result, or as a verified App Link to `onNewIntent` (this needs `launchMode="singleTask"`).
-3. The state is compared in constant time and used once. A mismatch ends the flow with `STATE_MISMATCH`.
-4. The shell posts `code` and `V` to `/auth/native/exchange` inside the WebView, which holds `B`. The server answers with the session cookie and the page navigates.
-5. Cancel, an unverified link, a timeout (10 minutes) or an error send `signInEnded`. A second `signIn` while one is pending is refused with `failed`.
+3. The state is compared in constant time and used once. A return whose state does not match, whose `code` is malformed, or that repeats `code` or `state` is ignored and logged by code; it does not end the pending flow. Only a state match consumes it.
+4. The shell posts `code` and `V` to `/auth/native/exchange` inside the WebView, which holds `B`. The server answers with the session cookie and the page navigates. The binding cookie is cleared when the exchange page ends, or after 30 s, and on failure. If there is no WebView the flow ends `failed`.
+5. Cancel, a timeout (10 minutes) or an error send `signInEnded`. A Custom Tab that closes without a return ends `cancelled` after a 1.5 s grace for the App Link to arrive, so a new `signIn` works at once. A second `signIn` while one is pending is refused with `failed`.
 
-The code is never logged or stored. Pending state is in process memory, so a killed process loses the flow. Debug builds (`.debug` suffix) do not verify App Links; the Auth Tab result still works.
+The code is never logged or stored. Pending state is in process memory, so a killed process loses the flow. Debug builds (`.debug` suffix) do not verify App Links, so the dev origin signs in through a Custom Tab and the unverified debug App Link.
 
 ### App Links
 
-The manifest claims `https://passbook.mobile/scan` (also `#pair=`) and `/auth/native/return` with `autoVerify`. A scanner link loads in the app, on a cold start or `onNewIntent`. A sign-in return goes to the sign-in handler and is ignored unless this process started one. Any other link that reaches the activity opens in the browser. Release fingerprints are published through `APP_LINK_ANDROID`.
+The manifest claims `https://passbook.mobile/scan`, `/scan/…` (also `#pair=`; `/scanner` does not match) and `/auth/native/return` with `autoVerify`. Debug builds add the dev origin without verification. A scanner link loads in the app, on a cold start or `onNewIntent`. A pairing link only fills the Pair view: the web posts the code when the operator taps Pair, so a link cannot re-pair a paired device by itself. A sign-in return goes to the sign-in handler and is ignored unless this process started one. Any other link that reaches the activity opens in the browser. Release fingerprints are published through `APP_LINK_ANDROID`.
 
 ### Managed configuration
 
-`res/xml/app_restrictions.xml` declares three keys. Each value is checked against PassBook hosts (https, default port, no user info); an invalid value is dropped and the saved setting stays.
+`res/xml/app_restrictions.xml` declares two keys. Each value is checked against PassBook hosts (https, default port, no user info); an invalid value is dropped and the saved setting stays.
 
 | Key | Meaning |
 |-----|---------|
 | `startUrl` | Start URL, no fragment. Overrides the saved one on each launch without writing it. |
 | `pairUrl` | `https://<PassBook host>/scan#pair=<code>`. Opened once per distinct value. |
-| `dedicated` | Boolean, read for dedicated-device mode. |
 
 ## Backend obligations
 
@@ -246,6 +248,6 @@ For Apple VAS, use the matching pass encryption private key to decrypt the crypt
 
 Authenticate the operator/device and enforce its tenant, venue and operation permissions on the server. Pass identifiers and cryptograms must not enter access logs or analytics. Do not send download links, Apple web-service tokens or pass-signing keys as scan credentials. The web verifier's own authentication and authorization remain required.
 
-Only the configured exact HTTPS origin and main frame can use the bridge. In-app navigation is limited to that origin and PassBook hosts (`passbook.mobile`, `wallet.plrs.im` and their subdomains); any other link opens in the browser, so identity-provider sign-in that leaves those hosts runs in the browser, not the reader. Settings open on press and hold; saving a different origin asks for confirmation naming it, clears cookies, storage and cache, and rebinds the bridge to the new origin. NFC stops and pending results are invalidated on navigation. Other origins never receive the bridge. Test your actual OIDC/passkey flow on the P400; WebView identity-provider support varies. Bridge origin checks do not protect against an XSS in the trusted verifier itself.
+Only the configured exact HTTPS origin and main frame can use the bridge. In-app navigation is limited to that origin and PassBook hosts (`passbook.mobile`, `wallet.plrs.im` and their subdomains); any other link opens in the browser. Every subdomain of those hosts is trusted, so none may serve user-controlled content. The identity provider never loads in the reader: sign-in runs through the native flow. Settings open on press and hold; saving a different origin asks for confirmation naming it, clears cookies, storage and cache, and rebinds the bridge to the new origin. NFC stops and pending results are invalidated on navigation. Other origins never receive the bridge. Test your actual OIDC/passkey flow on the P400; WebView identity-provider support varies. Bridge origin checks do not protect against an XSS in the trusted verifier itself.
 
 Scanner broadcasts are untrusted input from local apps, just like keyboard entry. They grant no extra authority. Install only trusted apps on managed readers.
