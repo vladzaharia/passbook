@@ -100518,6 +100518,7 @@
           "INVALID_INPUT",
           "LINEAGE_CHANGED",
           "MODE_MISMATCH",
+          "NATIVE_LINK_FIRST",
           "NOT_FOUND",
           "NO_ACCESS",
           "NO_EMAIL",
@@ -100579,6 +100580,216 @@
         "x-public": true,
         "x-codes": [
           "NOT_FOUND",
+          "RATE_LIMITED"
+        ]
+      }
+    },
+    "/auth/native/start": {
+      "get": {
+        "summary": "Start Polaris ID sign-in for the native staff app",
+        "tags": [
+          "auth"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 43,
+              "maxLength": 43,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "required": true,
+            "name": "challenge",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 22,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "required": true,
+            "name": "state",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ios",
+                "android"
+              ]
+            },
+            "required": true,
+            "name": "platform",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 43,
+              "maxLength": 43,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "required": true,
+            "name": "bind",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "required": false,
+            "name": "next",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "required": false,
+            "name": "step_up",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "login"
+              ]
+            },
+            "required": false,
+            "name": "prompt",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "auth.getAuthNativeStart",
+        "x-sdk": {
+          "resource": "auth.native",
+          "method": "start",
+          "sdk": false,
+          "reason": "Browser sign-in flow."
+        },
+        "security": [],
+        "x-public": true,
+        "x-codes": [
+          "RATE_LIMITED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/auth/native/return": {
+      "get": {
+        "summary": "Hand the sign-in code to the native staff app (HTML)",
+        "tags": [
+          "auth"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 43,
+              "maxLength": 43,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "required": true,
+            "name": "code",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 22,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "required": true,
+            "name": "state",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "auth.getAuthNativeReturn",
+        "x-sdk": {
+          "resource": "auth.native",
+          "method": "callback",
+          "sdk": false,
+          "reason": "Browser sign-in flow."
+        },
+        "security": [],
+        "x-public": true,
+        "x-codes": [
+          "RATE_LIMITED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/auth/native/exchange": {
+      "post": {
+        "summary": "Trade a native sign-in code for a session",
+        "tags": [
+          "auth"
+        ],
+        "responses": {
+          "303": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "auth.postAuthNativeExchange",
+        "x-sdk": {
+          "resource": "auth.native",
+          "method": "create",
+          "sdk": false,
+          "reason": "Browser sign-in flow."
+        },
+        "security": [],
+        "x-public": true,
+        "x-codes": [
+          "NATIVE_CODE_INVALID",
           "RATE_LIMITED"
         ]
       }

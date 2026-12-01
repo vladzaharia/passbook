@@ -36,6 +36,9 @@ async function sendIdentityProof(
   sign: SignInContext,
   probedOwnerId?: string,
 ): Promise<never> {
+  // The app has no browser to prove the address in: refuse before any mail goes out.
+  if (sign.client === 'app')
+    throw new ForbiddenError('Link your account in a browser first.', 'NATIVE_LINK_FIRST');
   const conflict = () => new ForbiddenError('Email conflict.', 'EMAIL_CONFLICT');
   if (!sign.bindingHash) throw conflict();
   // Any group member can trigger this mail to any address: cap it per network, per subject and per

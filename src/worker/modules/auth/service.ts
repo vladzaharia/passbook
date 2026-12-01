@@ -15,6 +15,7 @@ import {
   releaseClaimOtherThan,
 } from './account-claims.ts';
 import * as repo from './repo.ts';
+import * as flows from './repo-flows.ts';
 import { createSession, hashSessionCookie, type NewSession, revokeOne } from './sessions.ts';
 
 export const OIDC_PROVIDER = 'pocketid';
@@ -43,6 +44,8 @@ export interface SignInContext {
   next?: string | null;
   /** The provider's authentication time (ms), kept on the session. */
   authTime?: number;
+  /** `app`: the native staff app's WebView (short lifetimes; no email proof). */
+  client?: 'web' | 'app';
 }
 
 /** A Pocket ID identity waiting for email proof before it is linked to an existing account. */
@@ -160,6 +163,7 @@ export async function startSession(
     amr,
     ipPrefix: sign.ipPrefix,
     userAgent: sign.userAgent,
+    ...(sign.client ? { client: sign.client } : {}),
     ...(sign.authTime === undefined ? {} : { authTime: sign.authTime }),
   });
   await repo.recordLogin(ctx.env.DB, userId, roles, name, ctx.clock.now());
@@ -171,7 +175,7 @@ export async function startSession(
     targetType: 'user',
     targetId: userId,
     ipPrefix: sign.ipPrefix,
-    detail: { amr, roles },
+    detail: { amr, roles, ...(sign.client ? { client: sign.client } : {}) },
   });
   return { userId, roles, session };
 }
@@ -274,14 +278,14 @@ export async function verifyEmailForUser(
   await attachWaitingPassesForEmail(ctx, userId, email);
 }
 
-export type NewOidcFlow = Parameters<typeof repo.insertFlow>[1];
+export type NewOidcFlow = Parameters<typeof flows.insertFlow>[1];
 
 /** Stores the secrets of one sign-in attempt until its callback arrives. */
 export const saveOidcFlow = (ctx: ServiceContext, flow: NewOidcFlow) =>
-  repo.insertFlow(ctx.env.DB, flow);
+  flows.insertFlow(ctx.env.DB, flow);
 
 /** One-shot: a flow can be consumed once, from the browser that started it, before it expires. */
 export const takeOidcFlow = (ctx: ServiceContext, stateHash: string, bindingHash: string) =>
-  repo.consumeFlow(ctx.env.DB, stateHash, bindingHash, ctx.clock.now());
+  flows.consumeFlow(ctx.env.DB, stateHash, bindingHash, ctx.clock.now());
 
 export const findUser = (ctx: ServiceContext, userId: string) => repo.getUser(ctx.env.DB, userId);

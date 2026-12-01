@@ -35,7 +35,7 @@ export const RAW_WRITE_ALLOWLIST: Record<string, RawWriteEntry> = {
     writes: [
       'sessions:52e6852de8c6',
       'sessions:b0a06a56c10d',
-      'sessions:2c6fe2b1d5d5',
+      'sessions:70917955b048',
       'sessions:d0c2564ed9b5',
       'sessions:d1f3be895ab6',
       'sessions:f8c38e610d22',

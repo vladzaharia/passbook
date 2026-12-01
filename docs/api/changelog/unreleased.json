@@ -7893,6 +7893,22 @@
     "note": "Navigation counts for one Test context: errors, failed deliveries, emails, expiring keys, quickstart and sandbox quotas. Browser only."
   },
   {
+    "key": "GET /auth/native/return new operation",
+    "class": "additive",
+    "operationId": "auth.getAuthNativeReturn",
+    "op": "GET /auth/native/return",
+    "change": "new operation",
+    "note": "Where the staff app returns from Polaris ID sign-in. Browser only."
+  },
+  {
+    "key": "GET /auth/native/start new operation",
+    "class": "additive",
+    "operationId": "auth.getAuthNativeStart",
+    "op": "GET /auth/native/start",
+    "change": "new operation",
+    "note": "Starts a Polaris ID sign-in for the staff app. Browser only."
+  },
+  {
     "key": "GET /b/{token}/{passId} new operation",
     "class": "additive",
     "operationId": "public.getBByTokenByPassId",
@@ -18640,6 +18656,14 @@
     "op": "POST /api/v1/workbench/token",
     "change": "new operation",
     "note": "A 15-minute Test-only token for one org, bound to your session: your sandbox key, or you on x-workbench: test operations. Live: 403 WORKBENCH_TEST_ONLY."
+  },
+  {
+    "key": "POST /auth/native/exchange new operation",
+    "class": "additive",
+    "operationId": "auth.postAuthNativeExchange",
+    "op": "POST /auth/native/exchange",
+    "change": "new operation",
+    "note": "Trades the app sign-in handoff for a session. Browser only."
   },
   {
     "key": "PUT /api/v1/brand/web-logo 200.kind: field added",
