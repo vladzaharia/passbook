@@ -157,4 +157,51 @@ describe('planTicketModel', () => {
     expect(planTicketModel(stub(null), usage({ live_passes: 40 })).price).toBeNull();
     expect(planTicketModel(stub(0, 'standard'), usage({ live_passes: 40 })).price).toBeNull();
   });
+
+  it('drift: rows come from the preset limits, not the subscription terms', () => {
+    const p = paid();
+    p.preset = 'trial';
+    p.label = 'Admit One';
+    const m = planTicketModel(p, usage({ live_passes: 10, passes_issued: 20 }));
+    expect(m.price).toBeNull();
+    expect(m.pending).toBe(false);
+    expect(m.rows.map((r) => [r.id, r.value, r.limit, r.hard])).toEqual([
+      ['live_passes', 10, 5000, true],
+      ['passes_issued', 20, 2000, true],
+    ]);
+    expect(m.rows.every((r) => r.extra === undefined)).toBe(true);
+    expect(planTicketModel(p, undefined).rows[0]?.limit).toBe(5000);
+  });
+
+  it('an unbilled plan shows an override cap as the limit', () => {
+    const p = planFixture({
+      preset: 'legacy',
+      label: 'Unlimited',
+      limits: [{ key: 'passes.live', limit: 300, used: 9 }],
+      meters: [
+        {
+          key: 'passes.issuedPerMonth',
+          meter: 'passes_issued',
+          limit: 800,
+          used: 1,
+          period: '2026-11',
+          resetsAt: 1796025600000,
+        },
+      ],
+      subscription: {
+        planId: 'legacy',
+        interval: 'month',
+        catalogVersion: 1,
+        startsOn: '2026-01-01',
+        priceMinor: null,
+        meters: null,
+      },
+    });
+    const m = planTicketModel(p, usage({ live_passes: 9 }));
+    expect(m.rows.map((r) => [r.id, r.limit])).toEqual([
+      ['live_passes', 300],
+      ['passes_issued', 800],
+      ['emails', null],
+    ]);
+  });
 });

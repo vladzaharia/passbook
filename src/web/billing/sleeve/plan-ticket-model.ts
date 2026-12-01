@@ -87,29 +87,35 @@ function billedRows(terms: Record<string, MeterTerms>, usage: Usage): TicketRow[
   });
 }
 
-/** An unbilled plan (Unlimited): the use, against no limit. */
-const openRows = (usage: Usage): TicketRow[] =>
-  BILLED_METERS.map((id) => ({
-    id,
-    label: LABEL[id],
-    value: usedOf(usage, id),
-    limit: null,
-    hard: false,
-    blocks: 0,
-    extraMinor: 0,
-  }));
-
-/** With no subscription terms: what the plan read itself reports. Limits only, so hard. */
-function planRows(plan: OrgPlanDto, usage: Usage | null | undefined): TicketRow[] {
+/** The caps and counts the plan read itself reports, per billed meter. */
+function planSources(
+  plan: OrgPlanDto,
+): { id: BilledMeterId; limit: number | null; used: number | null }[] {
   const live = plan.limits.find((l) => l.key === 'passes.live');
-  const sources: { id: BilledMeterId; limit: number | null; used: number | null }[] = [
+  return [
     { id: 'live_passes', limit: live?.limit ?? null, used: live?.used ?? null },
     ...BILLED_METERS.filter((m) => m !== 'live_passes').map((id) => {
       const m = plan.meters.find((x) => x.meter === id);
       return { id, limit: m?.limit ?? null, used: m?.used ?? null };
     }),
   ];
-  return sources.flatMap((s) =>
+}
+
+/** An unbilled plan (Unlimited): the use, against the caps the plan read reports (none: no limit). */
+const openRows = (plan: OrgPlanDto, usage: Usage): TicketRow[] =>
+  planSources(plan).map((s) => ({
+    id: s.id,
+    label: LABEL[s.id],
+    value: usedOf(usage, s.id),
+    limit: s.limit,
+    hard: false,
+    blocks: 0,
+    extraMinor: 0,
+  }));
+
+/** Without usable subscription terms: what the plan read itself reports. Limits only, so hard. */
+function planRows(plan: OrgPlanDto, usage: Usage | null | undefined): TicketRow[] {
+  return planSources(plan).flatMap((s) =>
     s.limit === null || s.used === null
       ? []
       : [
@@ -136,15 +142,16 @@ export function planTicketModel(
 ): PlanTicketModel {
   const sub = plan.subscription;
   const terms = sub?.meters ?? null;
-  const pending = sub !== null && usage === undefined;
-  const rows = !sub
+  const drift = sub !== null && sub.planId !== plan.preset;
+  const pending = sub !== null && !drift && usage === undefined;
+  const rows = !sub || drift
     ? planRows(plan, usage)
     : usage
       ? terms
         ? billedRows(terms as Record<string, MeterTerms>, usage)
-        : openRows(usage)
+        : openRows(plan, usage)
       : [];
-  const priced = sub !== null && sub.planId === plan.preset && sub.priceMinor !== null;
+  const priced = sub !== null && !drift && sub.priceMinor !== null;
   const full = rows.some((r) => r.hard && meterState(r.value, r.limit) === 'full');
   return {
     plan: plan.preset ?? '',
