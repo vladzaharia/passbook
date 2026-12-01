@@ -183,12 +183,14 @@ export interface OrgForPassRow {
   branding: string | null;
   /** 1 for a personal org: read here, from the row, never from a template or request. */
   personal: number;
+  /** 1 for a developer org: its passes are built as unsigned previews. */
+  preview_only: number;
 }
 
 export function orgForPassStmt(db: D1Database, orgId: string) {
   return stmt(
     db,
-    'SELECT id, slug, name, status, default_identity_id, branding, personal_user_id IS NOT NULL AS personal FROM orgs WHERE id = ?',
+    'SELECT id, slug, name, status, default_identity_id, branding, personal_user_id IS NOT NULL AS personal, kind = \'developer\' AS preview_only FROM orgs WHERE id = ?',
     [orgId],
   );
 }
