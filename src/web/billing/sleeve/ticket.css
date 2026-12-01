@@ -128,7 +128,7 @@
   display: block;
 }
 .sl-stub-skel {
-  height: calc(2 * var(--sl-stub-row) + var(--sl-gap));
+  height: var(--sl-stub-row);
 }
 .sl-rows {
   margin: 0;
