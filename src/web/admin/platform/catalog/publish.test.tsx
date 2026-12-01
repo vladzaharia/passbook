@@ -398,6 +398,32 @@ describe('resume publish', () => {
     expect((await screen.findAllByText('Moving Admit One')).length).toBeGreaterThan(0);
   });
 
+  it("retries from the resume path with the failed run's own options", async () => {
+    const bodies: unknown[] = [];
+    const user = await open(
+      {
+        [`${BASE}/1/publish-status`]: () =>
+          json(
+            run({
+              version: 1,
+              status: 'failed',
+              errorCode: 'X',
+              movePrices: 'next_period',
+              noticeDays: 45,
+            }),
+          ),
+        [`${BASE}/1/publish`]: (_u, init) => {
+          bodies.push(JSON.parse(String(init?.body)));
+          return json(run({ version: 1, status: 'done', finishedAt: 2 }), 202);
+        },
+      },
+      '/admin/platform/catalog/1',
+    );
+    await user.click(await screen.findByRole('button', { name: 'Resume publish' }));
+    await user.click(await screen.findByRole('button', { name: 'Retry' }));
+    await waitFor(() => expect(bodies).toEqual([{ movePrices: 'next_period', noticeDays: 45 }]));
+  });
+
   it('shows nothing when the run is done or there was none', async () => {
     await open(published('done'), '/admin/platform/catalog/1');
     expect(screen.queryByRole('button', { name: /publish/i })).toBeNull();
@@ -432,5 +458,37 @@ describe('publish progress read', () => {
     await user.click(retry);
     await waitFor(() => expect(screen.queryByRole('button', { name: /try again/i })).toBeNull());
   }, 15000);
+});
+
+describe('closing the dialog', () => {
+  it('starts clean when it opens again', async () => {
+    const user = await open();
+    await openDialog(user);
+    await next(user);
+    await user.click(screen.getByRole('radio', { name: 'Move at next period' }));
+    const field = screen.getByRole('spinbutton');
+    await user.clear(field);
+    await user.type(field, '90');
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await openDialog(user);
+    expect(screen.getByText('Check the changes')).toBeInTheDocument();
+    await next(user);
+    expect(screen.getByRole('radio', { name: 'Keep current prices' })).toBeChecked();
+    expect(screen.getByRole('spinbutton')).toHaveValue(30);
+  });
+
+  it('forgets a draft that changed elsewhere', async () => {
+    const user = await open({
+      [`${BASE}/2/publish`]: () => problem(409, 'CATALOG_NOT_DRAFT', 'Published.'),
+    });
+    await toReview(user);
+    await user.click(publishBtn());
+    await screen.findByText(/changed elsewhere/);
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await openDialog(user);
+    expect(screen.queryByText(/changed elsewhere/)).toBeNull();
+  });
 });
 

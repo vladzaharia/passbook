@@ -156,6 +156,10 @@ export function PublishDialog({
   const close = () => {
     if (run?.status === 'done') settle();
     setStarted(resume);
+    setStale(false);
+    setChanged(false);
+    setRefresh('idle');
+    setOptions({ movePrices: 'none', noticeDays: 30 });
     onOpenChange(false);
   };
   const reload = () => {
