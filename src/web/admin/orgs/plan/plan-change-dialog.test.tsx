@@ -301,4 +301,30 @@ describe('Change plan', () => {
     open({ plan: new Promise<OrgPlanDto>(() => {}) });
     expect(await screen.findByRole('button', { name: 'Change plan' })).toBeDisabled();
   });
+
+  it('posts again after a closed dialog when the feature write had failed', async () => {
+    const user = userEvent.setup();
+    let fail = true;
+    const calls = open({
+      put: () => {
+        if (!fail) return undefined;
+        fail = false;
+        return problem(422, 'VALIDATION_FAILED', 'That value is not allowed.');
+      },
+    });
+    const confirm = await apply(user, /Season Pass/, 'Apply Season Pass');
+    await user.click(confirm.getByRole('button', { name: 'Apply' }));
+    await confirm.findByRole('alert');
+    await user.click(confirm.getByRole('button', { name: 'Cancel' }));
+    await user.click(
+      within(screen.getByRole('dialog', { name: 'Change plan' })).getByRole('button', {
+        name: 'Cancel',
+      }),
+    );
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Change plan' })).toBeNull());
+    const again = await apply(user, /Season Pass/, 'Apply Season Pass');
+    await user.click(again.getByRole('button', { name: 'Apply' }));
+    await waitFor(() => expect(calls.puts).toHaveLength(2));
+    expect(calls.posts).toHaveLength(2);
+  });
 });

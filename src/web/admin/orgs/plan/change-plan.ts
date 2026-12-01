@@ -40,7 +40,7 @@ export function useChangePlan(
     for (const area of ['plan', 'usage', 'entitlements', 'detail'])
       void client.invalidateQueries({ queryKey: ['orgs', area, orgId] });
   };
-  return useMutation({
+  const mutation = useMutation({
     mutationFn: async (change: PlanChange): Promise<string> => {
       if (!plan) throw new UserMessageError('The plan is still loading. Try again in a moment.');
       const target = state.presets.find((p) => p.preset === change.preset);
@@ -89,4 +89,10 @@ export function useChangePlan(
       return label;
     },
   });
+  /** Forgets a subscription move once the dialog closes, so a reopened dialog posts again. */
+  const reset = () => {
+    moved.current = null;
+    mutation.reset();
+  };
+  return { mutateAsync: mutation.mutateAsync, reset };
 }

@@ -204,7 +204,10 @@ function PlanBody({
           overrides={overrides}
           plan={plan.data}
           catalog={catalog}
-          onClose={() => setChanging(false)}
+          onClose={() => {
+            change.reset();
+            setChanging(false);
+          }}
           onApply={async (next) => {
             const label = await change.mutateAsync({ preset: next, overrides: live() });
             toast.success(`${label} applied`);
