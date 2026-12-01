@@ -14,12 +14,20 @@ function align(f: number | undefined): 'Min' | 'Mid' | 'Max' {
   return f < 1 / 3 ? 'Min' : f > 2 / 3 ? 'Max' : 'Mid';
 }
 
+/** The part of the browser's `Image` this file uses; the worker typechecks it without the DOM lib. */
+interface Loader {
+  onload: (() => void) | null;
+  naturalWidth: number;
+  naturalHeight: number;
+  src: string;
+}
+
 function useNaturalSize(src: string, wanted: boolean): { w: number; h: number } | undefined {
   const [size, setSize] = useState<{ w: number; h: number }>();
   useEffect(() => {
     if (!wanted) return;
     let live = true;
-    const img = new Image();
+    const img = new (globalThis as unknown as { Image: new () => Loader }).Image();
     img.onload = () => {
       if (live && img.naturalWidth > 0) setSize({ w: img.naturalWidth, h: img.naturalHeight });
     };
