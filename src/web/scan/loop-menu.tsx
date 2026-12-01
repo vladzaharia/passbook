@@ -1,5 +1,7 @@
 import type { ScanSession } from '../../shared/contracts/scan-session.ts';
+import { sessionCsrfToken } from '../lib/api.ts';
 import { errorMessage } from '../lib/errors.ts';
+import { endSession, leaveSignedOut } from '../lib/session.ts';
 import type { ScanApi } from './api/scan-api.ts';
 import type { useTagUi } from './assign/use-tag-ui.tsx';
 import { ScanHardware } from './hardware/hardware-control.tsx';
@@ -10,6 +12,7 @@ import { canBuzz } from './platform/haptics.ts';
 import type { ScanRuntime } from './platform/runtime.ts';
 import { usePush } from './push/use-push.ts';
 import { dropPush } from './push/web-push.ts';
+import { MANAGE_HREF, menuAccess } from './ui/menu-access.ts';
 import { type CameraChoice, ScanMenu } from './ui/scan-menu.tsx';
 import type { ScanPanel } from './ui/scan-overlays.tsx';
 
@@ -37,6 +40,7 @@ export function LoopMenu(p: {
     dispatch({ type: 'prefs', prefs: { [key]: value } });
   };
   const push = usePush(api, session.principal === 'scanner' && Boolean(session.staff));
+  const access = menuAccess({ principal: session.principal, staffRole: session.staff?.role });
   const menu = (
     <ScanMenu
       sound={s.prefs.sound}
@@ -76,6 +80,18 @@ export function LoopMenu(p: {
       onReaderTips={() => p.showPanel('tips')}
       onShift={() => p.showPanel('shift')}
       onEndShift={() => p.showPanel('end')}
+      onManage={access.manage ? () => window.location.assign(MANAGE_HREF) : undefined}
+      onPolarisSignOut={
+        access.polarisSignOut
+          ? () =>
+              void sessionCsrfToken()
+                .then((token) => endSession(token, { next: '/scan' }))
+                .then(
+                  (target) => leaveSignedOut(target, '/scan'),
+                  (error) => p.setCameraError(errorMessage(error)),
+                )
+          : undefined
+      }
       leave={session.principal === 'admin' ? 'stop-admin' : 'unpair'}
       onLeave={p.leave}
     />

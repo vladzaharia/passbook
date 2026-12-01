@@ -32,4 +32,18 @@ describe('PairView', () => {
     expect(input).toHaveAttribute('autocomplete', 'one-time-code');
     expect((input as HTMLInputElement).value).toBe('ABCDE12345');
   });
+
+  it('offers Scan QR and Manager sign-in', () => {
+    render(<PairView onPair={vi.fn()} />);
+    expect(screen.getByRole('button', { name: 'Scan QR' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Manager sign-in' })).toHaveAttribute(
+      'href',
+      '/auth/oidc/start?next=/scan',
+    );
+  });
+
+  it('drops Manager sign-in when an admin session can scan as admin', () => {
+    render(<PairView onPair={vi.fn()} onAdmin={vi.fn()} />);
+    expect(screen.queryByRole('link', { name: 'Manager sign-in' })).toBeNull();
+  });
 });
