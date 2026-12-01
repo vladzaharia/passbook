@@ -170,23 +170,24 @@ export async function unresolvedByRef(
   return r && rowOf(r);
 }
 
-/** A start this actor already made with this key. */
 /** Programs this actor has open (started or scripted) right now. */
 export async function openProgramCount(
   db: D1Database,
   orgId: string,
   mode: Mode,
   actor: ProgramActor,
+  now: number,
 ): Promise<number> {
   const r = await first<{ n: number }>(
     db,
     `SELECT COUNT(*) AS n FROM nfc_tag_programs
-      WHERE org_id = ? AND mode = ? AND actor_key = ? AND state IN ('started', 'scripted')`,
-    [orgId, mode, `${actor.type}:${actor.id}`],
+      WHERE org_id = ? AND mode = ? AND actor_key = ? AND state IN ('started', 'scripted') AND expires_at > ?`,
+    [orgId, mode, `${actor.type}:${actor.id}`, now],
   );
   return r?.n ?? 0;
 }
 
+/** A start this actor already made with this key. */
 export async function programByIdem(
   db: D1Database,
   orgId: string,

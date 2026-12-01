@@ -1,4 +1,5 @@
-import { expect } from 'vitest';
+import { expect, vi } from 'vitest';
+import { makeApiKey } from '../../../../test/helpers/index.ts';
 import { TagProgramStartSchema } from '../../../shared/contracts/nfc-tag-programs.ts';
 import { createApp } from '../../app.ts';
 import { all, run } from '../../platform/db.ts';
@@ -9,6 +10,7 @@ import { INS, native, selectNdefApp, splitResponse } from './ntag424/apdu.ts';
 import { authFirstApdu } from './ntag424/ev2.ts';
 import { countingRandom } from './ntag424/sim/fixtures.ts';
 import { Ntag424Sim } from './ntag424/sim/tag.ts';
+import { scannerProgramAuthority } from './program-relay.ts';
 import { programFixture } from './program-test-fixtures.ts';
 import { bytesToHex } from './sun.ts';
 
@@ -36,11 +38,14 @@ const CHECK_IN = { id: 'check_in', label: 'Check in', kind: 'check_in' } as cons
 export type Staff = 'manager' | 'desk' | null;
 export type Platform = 'ios' | 'android' | 'browser' | null;
 
-/** The program fixture with the device relay switched on, and the helpers the relay tests share. */
+/**
+ * The program fixture and the helpers the relay tests share. The test file must mock `./program-relay.ts` so
+ * that `scannerProgramAuthority` is a spy (see `granted`).
+ */
 export async function relayHarness() {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
   const f = await programFixture();
   const tpl = await f.kit.scanTemplate('Relay card', { actions: [CHECK_IN] });
-  f.kit.env.DEVICE_PROGRAM_RELAY_ENABLED = '1';
   const scope = { orgId: f.kit.org.id, timeZone: 'UTC' };
   const app = createApp({
     stores: (env) => createAuthStores(env, f.kit.clock),
@@ -130,17 +135,53 @@ export async function relayHarness() {
     );
   const relayOf = async () => JSON.parse((await programAudit())[0]?.detail ?? '{}').relay;
 
-  async function refuses(r: Response) {
+  /** Every relay refusal line logged so far, oldest first. */
+  const refusalLines = () =>
+    warn.mock.calls.map((c) => String(c[0])).filter((l) => l.includes('nfc.program.relay_refused'));
+  const reasons = () => refusalLines().map((l) => /"reason":"([a-z_]+)"/.exec(l)?.[1]);
+
+  /** A 403 `TAG_PROGRAM_RELAY` whose latest log line carries `reason`. */
+  async function refuses(r: Response, reason: string) {
     expect(r.status, await r.clone().text()).toBe(403);
     expect((await problem(r)).code).toBe('TAG_PROGRAM_RELAY');
+    expect(reasons().at(-1)).toBe(reason);
   }
 
-  /** Starts a program on `d` and returns its id. */
-  async function started(d: { scanner: { headers: Record<string, string> } }, transport = 'usb') {
-    const r = await start(d.scanner.headers, await hello(sim(), transport));
+  /** What the last device call was granted, before the route's own rules; undefined when it was refused. */
+  async function granted() {
+    const last = vi.mocked(scannerProgramAuthority).mock.results.at(-1);
+    return last?.type === 'return' ? await last.value.catch(() => undefined) : undefined;
+  }
+
+  const key = (scopes = ['nfc:keys'], over: Parameters<typeof makeApiKey>[1] = {}) =>
+    makeApiKey(f.kit.fx, {
+      orgId: f.kit.org.id,
+      scopes,
+      mode: 'live',
+      expiresAt: f.kit.clock.now() + 30 * 86_400_000,
+      ...over,
+    });
+  const call = (headers: Record<string, string>, path: string, body: unknown) =>
+    Promise.resolve(
+      app.request(
+        `https://wallet.test/api/v1/nfc${path}`,
+        {
+          method: 'POST',
+          headers: { ...headers, 'content-type': 'application/json' },
+          body: JSON.stringify(body),
+        },
+        f.kit.env,
+      ),
+    );
+
+  /** Starts a program through an `nfc:keys` key (the only path that may run `blank`) and returns its id. */
+  async function started(transport = 'usb') {
+    const r = await call((await key()).headers, '/tag-programs', await hello(sim(), transport));
     expect(r.status, await r.clone().text()).toBe(200);
     return ((await r.json()) as { id: string }).id;
   }
+
+  const programCount = async () => (await all(db(), 'SELECT id FROM nfc_tag_programs')).length;
 
   return {
     f,
@@ -156,8 +197,14 @@ export async function relayHarness() {
     problem,
     programAudit,
     relayOf,
+    refusalLines,
+    reasons,
     refuses,
+    granted,
+    key,
+    call,
     started,
+    programCount,
   };
 }
 

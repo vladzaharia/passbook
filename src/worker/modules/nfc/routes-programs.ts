@@ -22,16 +22,28 @@ import { requireScanActor, scanActorOf } from '../scan/guard.ts';
 import { startProgram } from './program.ts';
 import { authProgram } from './program-auth.ts';
 import { resultProgram } from './program-commit.ts';
-import { keyProgramAuthority, scannerProgramAuthority } from './program-relay.ts';
+import { keyProgramAuthority, refuseRelay, scannerProgramAuthority } from './program-relay.ts';
 import { abortProgram, probeProgram, reauthProgram } from './program-resume.ts';
+import { programPurpose } from './repo-program-device.ts';
 import type { ProgramAuthority } from './repo-programs.ts';
 
 /** The authority of one call. `transport` is null on a continuation: the hold carries the one it started with. */
-type AuthorityOf = (c: C, transport: string | null) => Promise<ProgramAuthority>;
+type AuthorityOf = (
+  c: C,
+  transport: string | null,
+  hold: { purpose: string } | { id: string },
+) => Promise<ProgramAuthority>;
 
 /** A staff device in the iOS or Android app: `/api/v1/scan/tag-programs`. */
-const scannerAuthority: AuthorityOf = (c, transport) =>
-  scannerProgramAuthority(serviceContext(c), scanActorOf(c), transport);
+const scannerAuthority: AuthorityOf = async (c, transport, hold) => {
+  const ctx = serviceContext(c);
+  const a = await scannerProgramAuthority(ctx, scanActorOf(c), transport);
+  const purpose =
+    'purpose' in hold ? hold.purpose : await programPurpose(ctx.env.DB, a.orgId, a.mode, hold.id);
+  // First keying hands key material to the relay: only an API key may relay it, whatever the flag says.
+  if (purpose === 'blank') throw refuseRelay(ctx, a.orgId, 'blank');
+  return a;
+};
 
 /** An `nfc:keys` key of the org: `/api/v1/nfc/tag-programs`. */
 const keyAuthority: AuthorityOf = (c, transport) =>
@@ -63,7 +75,7 @@ function registerProgramRoutes(
     },
     async (c) => {
       const body = c.req.valid('json');
-      const a = await authorityOf(c, body.transport ?? '');
+      const a = await authorityOf(c, body.transport ?? '', { purpose: body.purpose });
       return c.json(await startProgram(serviceContext(c), a, body));
     },
   );
@@ -80,7 +92,7 @@ function registerProgramRoutes(
       response: TagProgramStepSchema,
     },
     async (c) => {
-      const a = await authorityOf(c, null);
+      const a = await authorityOf(c, null, { id: c.req.valid('param').id });
       return c.json(
         await authProgram(serviceContext(c), a, c.req.valid('param').id, c.req.valid('json')),
       );
@@ -99,7 +111,7 @@ function registerProgramRoutes(
       response: TagProgramStepSchema,
     },
     async (c) => {
-      const a = await authorityOf(c, null);
+      const a = await authorityOf(c, null, { id: c.req.valid('param').id });
       return c.json(
         await probeProgram(serviceContext(c), a, c.req.valid('param').id, c.req.valid('json')),
       );
@@ -118,7 +130,7 @@ function registerProgramRoutes(
       response: TagProgramReauthedSchema,
     },
     async (c) => {
-      const a = await authorityOf(c, null);
+      const a = await authorityOf(c, null, { id: c.req.valid('param').id });
       return c.json(
         await reauthProgram(serviceContext(c), a, c.req.valid('param').id, c.req.valid('json')),
       );
@@ -137,7 +149,7 @@ function registerProgramRoutes(
       response: TagProgramDoneSchema,
     },
     async (c) => {
-      const a = await authorityOf(c, null);
+      const a = await authorityOf(c, null, { id: c.req.valid('param').id });
       return c.json(
         await resultProgram(serviceContext(c), a, c.req.valid('param').id, c.req.valid('json')),
       );
@@ -156,7 +168,7 @@ function registerProgramRoutes(
       response: TagProgramAbortedSchema,
     },
     async (c) => {
-      const a = await authorityOf(c, null);
+      const a = await authorityOf(c, null, { id: c.req.valid('param').id });
       return c.json(
         await abortProgram(serviceContext(c), a, c.req.valid('param').id, c.req.valid('json')),
       );

@@ -94,9 +94,8 @@
     // "1" turns on Workbench device passes (a developer's sandbox pass on their phone). Off until the owner has
     // provisioned the device-test identity and the security review is signed off. Off is also the kill switch.
     "DEVICE_PASS_ENABLED": "0",
-    // "1" lets a paired Staff device relay Secure tag programming. Off until the attested relay can prove the
-    // app is native; the API-key path and the desk path do not read it.
-    "DEVICE_PROGRAM_RELAY_ENABLED": "0"
+    // "0" is the kill switch for device-relayed Secure tag programs; the API-key path does not read it.
+    "DEVICE_PROGRAM_RELAY_ENABLED": "1"
   },
 
   "secrets": {
