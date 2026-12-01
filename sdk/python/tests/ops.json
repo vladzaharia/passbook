@@ -6171,7 +6171,7 @@
  },
  {
   "id": "billing.postOrgsByIdBillingPlanChange",
-  "call": "billing.change_plan",
+  "call": "billing.set_plan",
   "published": true,
   "http": "POST",
   "path": "/api/v1/orgs/{id}/billing/plan-change",

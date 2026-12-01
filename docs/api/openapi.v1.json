@@ -26354,7 +26354,7 @@
           "annualCreditMinor"
         ]
       },
-      "BillingChangePlanParams": {
+      "BillingSetPlanParams": {
         "type": "object",
         "properties": {
           "plan": {
@@ -26385,7 +26385,7 @@
         ],
         "additionalProperties": false
       },
-      "BillingChangePlanResponse": {
+      "BillingSetPlanResponse": {
         "type": "object",
         "properties": {
           "kind": {
@@ -112268,7 +112268,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/BillingChangePlanParams"
+                "$ref": "#/components/schemas/BillingSetPlanParams"
               },
               "example": {
                 "plan": "Day pass",
@@ -112286,7 +112286,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BillingChangePlanResponse"
+                  "$ref": "#/components/schemas/BillingSetPlanResponse"
                 },
                 "example": {
                   "kind": "upgrade",
@@ -112360,7 +112360,7 @@
         "operationId": "billing.postOrgsByIdBillingPlanChange",
         "x-sdk": {
           "resource": "billing",
-          "method": "changePlan"
+          "method": "setPlan"
         },
         "description": "Changes the plan: an upgrade starts now, a downgrade at the next period start. Needs billing:write on a key, or a fresh sign-in on a session. Returns the preview that was applied.",
         "x-sign-in": "idp",

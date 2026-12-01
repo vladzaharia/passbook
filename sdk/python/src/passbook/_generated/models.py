@@ -82,15 +82,6 @@ __all__ = [
     "AuditEntriesListResult",
     "BillingCancelScheduledChangeResponse",
     "BillingCancelScheduledChangeResult",
-    "BillingChangePlanBody",
-    "BillingChangePlanParams",
-    "BillingChangePlanResponse",
-    "BillingChangePlanResponsePreview",
-    "BillingChangePlanResponsePreviewAllowancesItem",
-    "BillingChangePlanResponsePreviewEndsItem",
-    "BillingChangePlanResponsePreviewKeepItem",
-    "BillingChangePlanResponsePreviewLinesItem",
-    "BillingChangePlanResult",
     "BillingCloseResponse",
     "BillingCloseResponseFinalStatement",
     "BillingCloseResponseFinalStatementLinesItem",
@@ -104,6 +95,15 @@ __all__ = [
     "BillingRetrieveResponse",
     "BillingRetrieveResponsePurchasesItem",
     "BillingRetrieveResult",
+    "BillingSetPlanBody",
+    "BillingSetPlanParams",
+    "BillingSetPlanResponse",
+    "BillingSetPlanResponsePreview",
+    "BillingSetPlanResponsePreviewAllowancesItem",
+    "BillingSetPlanResponsePreviewEndsItem",
+    "BillingSetPlanResponsePreviewKeepItem",
+    "BillingSetPlanResponsePreviewLinesItem",
+    "BillingSetPlanResult",
     "BillingUndoPlanChangeResponse",
     "BillingUndoPlanChangeResult",
     "BlueprintsCheckUseParams",
@@ -3160,61 +3160,6 @@ class AuditEntriesListResponseItemsItem(_Model):
 class BillingCancelScheduledChangeResponse(_Model):
     removed: bool
 
-class BillingChangePlanParams(_Model):
-    plan: str
-    interval: _Literal["month", "year"] | str
-    keepAddonIds: _List[str] | None = None
-
-class BillingChangePlanResponse(_Model):
-    kind: _Literal["upgrade", "downgrade", "switch"] | str
-    state: _Literal["applied", "scheduled"] | str
-    subscriptionId: str
-    effectiveAt: int
-    effectiveOn: str
-    preview: BillingChangePlanResponsePreview
-
-class BillingChangePlanResponsePreview(_Model):
-    kind: _Literal["upgrade", "downgrade", "switch"] | str
-    plan: str
-    interval: _Literal["month", "year"] | str
-    effectiveAt: int
-    effectiveOn: str
-    timeZone: str
-    lines: _List[BillingChangePlanResponsePreviewLinesItem]
-    totalMinor: int
-    deltaMinor: int
-    prorationMinor: int
-    ends: _List[BillingChangePlanResponsePreviewEndsItem]
-    keep: _List[BillingChangePlanResponsePreviewKeepItem]
-    allowances: _List[BillingChangePlanResponsePreviewAllowancesItem]
-    holdEnds: str | None
-    annualCreditMinor: int
-
-class BillingChangePlanResponsePreviewAllowancesItem(_Model):
-    meter: _Literal["live_passes", "passes_issued", "emails"] | str
-    from_: int | None = _Field(alias="from")
-    to: int | None
-
-class BillingChangePlanResponsePreviewEndsItem(_Model):
-    addonId: str
-    creditMinor: int
-
-class BillingChangePlanResponsePreviewKeepItem(_Model):
-    addonId: str
-    inUse: int
-    priceMinor: int
-    requires: _List[str]
-    ticked: bool
-
-class BillingChangePlanResponsePreviewLinesItem(_Model):
-    kind: _Literal["plan", "addon", "extra", "proration", "auto_up", "addon_included", "addon_mapped", "over_cap", "event_pass", "event_pass_extra", "credit", "credit_carry"] | str
-    amountMinor: int
-    plan: str | None = None
-    to: str | None = None
-    addonId: str | None = None
-    meter: _Literal["live_passes", "passes_issued", "emails"] | str | None = None
-    quantity: int | None = None
-
 class BillingCloseResponse(_Model):
     closedAt: int
     finalStatement: BillingCloseResponseFinalStatement
@@ -3293,6 +3238,61 @@ class BillingRetrieveResponsePurchasesItem(_Model):
     startsOn: str
     endsAt: int | None
     endsOn: str | None
+
+class BillingSetPlanParams(_Model):
+    plan: str
+    interval: _Literal["month", "year"] | str
+    keepAddonIds: _List[str] | None = None
+
+class BillingSetPlanResponse(_Model):
+    kind: _Literal["upgrade", "downgrade", "switch"] | str
+    state: _Literal["applied", "scheduled"] | str
+    subscriptionId: str
+    effectiveAt: int
+    effectiveOn: str
+    preview: BillingSetPlanResponsePreview
+
+class BillingSetPlanResponsePreview(_Model):
+    kind: _Literal["upgrade", "downgrade", "switch"] | str
+    plan: str
+    interval: _Literal["month", "year"] | str
+    effectiveAt: int
+    effectiveOn: str
+    timeZone: str
+    lines: _List[BillingSetPlanResponsePreviewLinesItem]
+    totalMinor: int
+    deltaMinor: int
+    prorationMinor: int
+    ends: _List[BillingSetPlanResponsePreviewEndsItem]
+    keep: _List[BillingSetPlanResponsePreviewKeepItem]
+    allowances: _List[BillingSetPlanResponsePreviewAllowancesItem]
+    holdEnds: str | None
+    annualCreditMinor: int
+
+class BillingSetPlanResponsePreviewAllowancesItem(_Model):
+    meter: _Literal["live_passes", "passes_issued", "emails"] | str
+    from_: int | None = _Field(alias="from")
+    to: int | None
+
+class BillingSetPlanResponsePreviewEndsItem(_Model):
+    addonId: str
+    creditMinor: int
+
+class BillingSetPlanResponsePreviewKeepItem(_Model):
+    addonId: str
+    inUse: int
+    priceMinor: int
+    requires: _List[str]
+    ticked: bool
+
+class BillingSetPlanResponsePreviewLinesItem(_Model):
+    kind: _Literal["plan", "addon", "extra", "proration", "auto_up", "addon_included", "addon_mapped", "over_cap", "event_pass", "event_pass_extra", "credit", "credit_carry"] | str
+    amountMinor: int
+    plan: str | None = None
+    to: str | None = None
+    addonId: str | None = None
+    meter: _Literal["live_passes", "passes_issued", "emails"] | str | None = None
+    quantity: int | None = None
 
 class BillingUndoPlanChangeResponse(_Model):
     subscriptionId: str
@@ -18919,15 +18919,15 @@ AuditEntriesListResult = AuditEntriesListResponse
 
 BillingCancelScheduledChangeResult = BillingCancelScheduledChangeResponse
 
-BillingChangePlanBody = BillingChangePlanParams
-
-BillingChangePlanResult = BillingChangePlanResponse
-
 BillingCloseResult = BillingCloseResponse
 
 BillingPreviewPlanChangeResult = BillingPreviewPlanChangeResponse
 
 BillingRetrieveResult = BillingRetrieveResponse
+
+BillingSetPlanBody = BillingSetPlanParams
+
+BillingSetPlanResult = BillingSetPlanResponse
 
 BillingUndoPlanChangeResult = BillingUndoPlanChangeResponse
 

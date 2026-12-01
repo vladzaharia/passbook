@@ -447,58 +447,6 @@ export type BillingCancelScheduledChangeResponse = {
   removed: boolean;
 };
 
-export type BillingChangePlanParams = {
-  plan: string;
-  interval: "month" | "year";
-  keepAddonIds?: Array<string>;
-};
-
-export type BillingChangePlanResponse = {
-  kind: "upgrade" | "downgrade" | "switch";
-  state: "applied" | "scheduled";
-  subscriptionId: string;
-  effectiveAt: number;
-  effectiveOn: string;
-  preview: {
-    kind: "upgrade" | "downgrade" | "switch";
-    plan: string;
-    interval: "month" | "year";
-    effectiveAt: number;
-    effectiveOn: string;
-    timeZone: string;
-    lines: Array<{
-      kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry";
-      amountMinor: number;
-      plan?: string;
-      to?: string;
-      addonId?: string;
-      meter?: "live_passes" | "passes_issued" | "emails";
-      quantity?: number;
-    }>;
-    totalMinor: number;
-    deltaMinor: number;
-    prorationMinor: number;
-    ends: Array<{
-      addonId: string;
-      creditMinor: number;
-    }>;
-    keep: Array<{
-      addonId: string;
-      inUse: number;
-      priceMinor: number;
-      requires: Array<string>;
-      ticked: boolean;
-    }>;
-    allowances: Array<{
-      meter: "live_passes" | "passes_issued" | "emails";
-      from: number | null;
-      to: number | null;
-    }>;
-    holdEnds: string | null;
-    annualCreditMinor: number;
-  };
-};
-
 export type BillingCloseResponse = {
   closedAt: number;
   finalStatement: {
@@ -583,6 +531,58 @@ export type BillingRetrieveResponse = {
     endsAt: number | null;
     endsOn: string | null;
   }>;
+};
+
+export type BillingSetPlanParams = {
+  plan: string;
+  interval: "month" | "year";
+  keepAddonIds?: Array<string>;
+};
+
+export type BillingSetPlanResponse = {
+  kind: "upgrade" | "downgrade" | "switch";
+  state: "applied" | "scheduled";
+  subscriptionId: string;
+  effectiveAt: number;
+  effectiveOn: string;
+  preview: {
+    kind: "upgrade" | "downgrade" | "switch";
+    plan: string;
+    interval: "month" | "year";
+    effectiveAt: number;
+    effectiveOn: string;
+    timeZone: string;
+    lines: Array<{
+      kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry";
+      amountMinor: number;
+      plan?: string;
+      to?: string;
+      addonId?: string;
+      meter?: "live_passes" | "passes_issued" | "emails";
+      quantity?: number;
+    }>;
+    totalMinor: number;
+    deltaMinor: number;
+    prorationMinor: number;
+    ends: Array<{
+      addonId: string;
+      creditMinor: number;
+    }>;
+    keep: Array<{
+      addonId: string;
+      inUse: number;
+      priceMinor: number;
+      requires: Array<string>;
+      ticked: boolean;
+    }>;
+    allowances: Array<{
+      meter: "live_passes" | "passes_issued" | "emails";
+      from: number | null;
+      to: number | null;
+    }>;
+    holdEnds: string | null;
+    annualCreditMinor: number;
+  };
 };
 
 export type BillingUndoPlanChangeResponse = {

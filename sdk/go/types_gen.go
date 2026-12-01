@@ -575,72 +575,6 @@ type BillingCancelScheduledChangeResponse struct {
 
 type BillingCancelScheduledChangeResult = BillingCancelScheduledChangeResponse
 
-type BillingChangePlanBody = BillingChangePlanParams
-
-type BillingChangePlanParams struct {
-	Plan         string   `json:"plan"`
-	Interval     string   `json:"interval"`
-	KeepAddonIds []string `json:"keepAddonIds,omitempty"`
-}
-
-type BillingChangePlanResponse struct {
-	Kind           string                           `json:"kind"`
-	State          string                           `json:"state"`
-	SubscriptionID string                           `json:"subscriptionId"`
-	EffectiveAt    int64                            `json:"effectiveAt"`
-	EffectiveOn    string                           `json:"effectiveOn"`
-	Preview        BillingChangePlanResponsePreview `json:"preview"`
-}
-
-type BillingChangePlanResponsePreview struct {
-	Kind              string                                           `json:"kind"`
-	Plan              string                                           `json:"plan"`
-	Interval          string                                           `json:"interval"`
-	EffectiveAt       int64                                            `json:"effectiveAt"`
-	EffectiveOn       string                                           `json:"effectiveOn"`
-	TimeZone          string                                           `json:"timeZone"`
-	Lines             []BillingChangePlanResponsePreviewLinesItem      `json:"lines"`
-	TotalMinor        int64                                            `json:"totalMinor"`
-	DeltaMinor        int64                                            `json:"deltaMinor"`
-	ProrationMinor    int64                                            `json:"prorationMinor"`
-	Ends              []BillingChangePlanResponsePreviewEndsItem       `json:"ends"`
-	Keep              []BillingChangePlanResponsePreviewKeepItem       `json:"keep"`
-	Allowances        []BillingChangePlanResponsePreviewAllowancesItem `json:"allowances"`
-	HoldEnds          *string                                          `json:"holdEnds"`
-	AnnualCreditMinor int64                                            `json:"annualCreditMinor"`
-}
-
-type BillingChangePlanResponsePreviewAllowancesItem struct {
-	Meter string `json:"meter"`
-	From  *int64 `json:"from"`
-	To    *int64 `json:"to"`
-}
-
-type BillingChangePlanResponsePreviewEndsItem struct {
-	AddonID     string `json:"addonId"`
-	CreditMinor int64  `json:"creditMinor"`
-}
-
-type BillingChangePlanResponsePreviewKeepItem struct {
-	AddonID    string   `json:"addonId"`
-	InUse      int64    `json:"inUse"`
-	PriceMinor int64    `json:"priceMinor"`
-	Requires   []string `json:"requires"`
-	Ticked     bool     `json:"ticked"`
-}
-
-type BillingChangePlanResponsePreviewLinesItem struct {
-	Kind        string  `json:"kind"`
-	AmountMinor int64   `json:"amountMinor"`
-	Plan        *string `json:"plan,omitempty"`
-	To          *string `json:"to,omitempty"`
-	AddonID     *string `json:"addonId,omitempty"`
-	Meter       *string `json:"meter,omitempty"`
-	Quantity    *int64  `json:"quantity,omitempty"`
-}
-
-type BillingChangePlanResult = BillingChangePlanResponse
-
 type BillingCloseResponse struct {
 	ClosedAt       int64                              `json:"closedAt"`
 	FinalStatement BillingCloseResponseFinalStatement `json:"finalStatement"`
@@ -741,6 +675,72 @@ type BillingRetrieveResponsePurchasesItem struct {
 }
 
 type BillingRetrieveResult = BillingRetrieveResponse
+
+type BillingSetPlanBody = BillingSetPlanParams
+
+type BillingSetPlanParams struct {
+	Plan         string   `json:"plan"`
+	Interval     string   `json:"interval"`
+	KeepAddonIds []string `json:"keepAddonIds,omitempty"`
+}
+
+type BillingSetPlanResponse struct {
+	Kind           string                        `json:"kind"`
+	State          string                        `json:"state"`
+	SubscriptionID string                        `json:"subscriptionId"`
+	EffectiveAt    int64                         `json:"effectiveAt"`
+	EffectiveOn    string                        `json:"effectiveOn"`
+	Preview        BillingSetPlanResponsePreview `json:"preview"`
+}
+
+type BillingSetPlanResponsePreview struct {
+	Kind              string                                        `json:"kind"`
+	Plan              string                                        `json:"plan"`
+	Interval          string                                        `json:"interval"`
+	EffectiveAt       int64                                         `json:"effectiveAt"`
+	EffectiveOn       string                                        `json:"effectiveOn"`
+	TimeZone          string                                        `json:"timeZone"`
+	Lines             []BillingSetPlanResponsePreviewLinesItem      `json:"lines"`
+	TotalMinor        int64                                         `json:"totalMinor"`
+	DeltaMinor        int64                                         `json:"deltaMinor"`
+	ProrationMinor    int64                                         `json:"prorationMinor"`
+	Ends              []BillingSetPlanResponsePreviewEndsItem       `json:"ends"`
+	Keep              []BillingSetPlanResponsePreviewKeepItem       `json:"keep"`
+	Allowances        []BillingSetPlanResponsePreviewAllowancesItem `json:"allowances"`
+	HoldEnds          *string                                       `json:"holdEnds"`
+	AnnualCreditMinor int64                                         `json:"annualCreditMinor"`
+}
+
+type BillingSetPlanResponsePreviewAllowancesItem struct {
+	Meter string `json:"meter"`
+	From  *int64 `json:"from"`
+	To    *int64 `json:"to"`
+}
+
+type BillingSetPlanResponsePreviewEndsItem struct {
+	AddonID     string `json:"addonId"`
+	CreditMinor int64  `json:"creditMinor"`
+}
+
+type BillingSetPlanResponsePreviewKeepItem struct {
+	AddonID    string   `json:"addonId"`
+	InUse      int64    `json:"inUse"`
+	PriceMinor int64    `json:"priceMinor"`
+	Requires   []string `json:"requires"`
+	Ticked     bool     `json:"ticked"`
+}
+
+type BillingSetPlanResponsePreviewLinesItem struct {
+	Kind        string  `json:"kind"`
+	AmountMinor int64   `json:"amountMinor"`
+	Plan        *string `json:"plan,omitempty"`
+	To          *string `json:"to,omitempty"`
+	AddonID     *string `json:"addonId,omitempty"`
+	Meter       *string `json:"meter,omitempty"`
+	Quantity    *int64  `json:"quantity,omitempty"`
+}
+
+type BillingSetPlanResult = BillingSetPlanResponse
 
 type BillingUndoPlanChangeResponse struct {
 	SubscriptionID   string   `json:"subscriptionId"`

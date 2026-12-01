@@ -207,7 +207,7 @@
   },
   "billing.postOrgsByIdBillingPlanChange": {
     "resource": "billing",
-    "method": "changePlan"
+    "method": "setPlan"
   },
   "billing.postOrgsByIdBillingPlanChangeUndo": {
     "resource": "billing",

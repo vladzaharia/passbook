@@ -16,7 +16,7 @@ func main() {
 		panic(err)
 	}
 
-	var body passbook.BillingChangePlanBody
+	var body passbook.BillingSetPlanBody
 	if err := json.Unmarshal([]byte(`{
   "plan": "Day pass",
   "interval": "month",
@@ -27,7 +27,7 @@ func main() {
 		panic(err)
 	}
 
-	result, err := pb.Billing.ChangePlan(ctx, "0193a1b2-7c00-7000-8000-0000000000a1", &body)
+	result, err := pb.Billing.SetPlan(ctx, "0193a1b2-7c00-7000-8000-0000000000a1", &body)
 	if err != nil {
 		panic(err)
 	}

@@ -2472,15 +2472,6 @@ class BillingResource:
         """Remove the scheduled downgrade and the add-ons kept with it `DELETE /api/v1/orgs/{id}/billing/scheduled-change`"""
         return self._core.request("DELETE", f"/api/v1/orgs/{_p(id)}/billing/scheduled-change", result=m.BillingCancelScheduledChangeResult, **opts)
 
-    def change_plan(
-        self,
-        id: str,
-        body: m.BillingChangePlanBody | _Dict[str, _Any],
-        **opts: _Unpack[RequestOptions],
-    ) -> m.BillingChangePlanResult:
-        """Change the plan: an upgrade now, a downgrade at the next period start `POST /api/v1/orgs/{id}/billing/plan-change`"""
-        return self._core.request("POST", f"/api/v1/orgs/{_p(id)}/billing/plan-change", body=body, result=m.BillingChangePlanResult, **opts)
-
     def close(
         self,
         id: str,
@@ -2508,6 +2499,15 @@ class BillingResource:
     ) -> m.BillingRetrieveResult:
         """Read the organization's billing: account, plan and purchases `GET /api/v1/orgs/{id}/billing`"""
         return self._core.request("GET", f"/api/v1/orgs/{_p(id)}/billing", result=m.BillingRetrieveResult, **opts)
+
+    def set_plan(
+        self,
+        id: str,
+        body: m.BillingSetPlanBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BillingSetPlanResult:
+        """Change the plan: an upgrade now, a downgrade at the next period start `POST /api/v1/orgs/{id}/billing/plan-change`"""
+        return self._core.request("POST", f"/api/v1/orgs/{_p(id)}/billing/plan-change", body=body, result=m.BillingSetPlanResult, **opts)
 
     def undo_plan_change(
         self,
