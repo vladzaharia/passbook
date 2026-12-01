@@ -1420,10 +1420,12 @@
   "connections.putConnectionsByIdOutbound": {
     "description": "Turns outbound sync on or off. Turning it on starts at the newest event; nothing earlier is sent. Returns the backlog: pending and dead operations. Needs connections:write.",
     "request": {
-      "enabled": true
+      "enabled": true,
+      "deleteOnVoid": false
     },
     "response": {
       "enabled": true,
+      "deleteOnVoid": false,
       "pending": 7,
       "dead": 13
     }

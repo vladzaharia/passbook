@@ -2815,6 +2815,7 @@
   "cursor": null,
   "result": {
    "enabled": false,
+   "deleteOnVoid": false,
    "pending": 0,
    "dead": 0
   }

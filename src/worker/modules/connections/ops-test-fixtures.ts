@@ -88,7 +88,7 @@ export async function outboundConnection(kit: Kit, passes = 1, overrides = {}) {
     "UPDATE connection_links SET object_type = 'member' WHERE connection_id = ?",
     [conn.id],
   );
-  await setOutbound(kit.env.DB, kit.org.id, conn.id, true, kit.clock.now());
+  await setOutbound(kit.env.DB, kit.org.id, conn.id, true, kit.clock.now(), true);
   return { id: conn.id, passIds: ids };
 }
 

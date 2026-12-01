@@ -133,7 +133,7 @@ describe('ops api', () => {
     const { id, passIds } = await outboundConnection(kit);
     await killOp(passIds[0] as string);
     const off = await call('PUT', `/connections/${id}/outbound`, { enabled: false });
-    expect(await off.json()).toEqual({ enabled: false, pending: 0, dead: 1 });
+    expect(await off.json()).toEqual({ enabled: false, deleteOnVoid: true, pending: 0, dead: 1 });
     const row = await first<{ enabled: number }>(
       kit.env.DB,
       'SELECT enabled FROM connection_outbound WHERE connection_id = ?',

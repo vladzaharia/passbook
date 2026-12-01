@@ -68326,6 +68326,12 @@
             },
             "maxItems": 50
           },
+          "outbound": {
+            "type": "boolean"
+          },
+          "deleteOnVoid": {
+            "type": "boolean"
+          },
           "mode": {
             "type": "string",
             "enum": [
@@ -68669,6 +68675,21 @@
           "updatedAt": {
             "type": "integer",
             "minimum": 0
+          },
+          "outbound": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "deleteOnVoid": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "enabled",
+              "deleteOnVoid"
+            ]
           },
           "webhookSecret": {
             "type": "string"
@@ -71013,6 +71034,9 @@
         "properties": {
           "enabled": {
             "type": "boolean"
+          },
+          "deleteOnVoid": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -71025,6 +71049,9 @@
           "enabled": {
             "type": "boolean"
           },
+          "deleteOnVoid": {
+            "type": "boolean"
+          },
           "pending": {
             "type": "integer"
           },
@@ -71034,6 +71061,7 @@
         },
         "required": [
           "enabled",
+          "deleteOnVoid",
           "pending",
           "dead"
         ]
@@ -73665,6 +73693,21 @@
             "type": "integer",
             "minimum": 0
           },
+          "outbound": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "deleteOnVoid": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "enabled",
+              "deleteOnVoid"
+            ]
+          },
           "webhookSecret": {
             "type": "string"
           }
@@ -74575,6 +74618,21 @@
             "type": "integer",
             "minimum": 0
           },
+          "outbound": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "deleteOnVoid": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "enabled",
+              "deleteOnVoid"
+            ]
+          },
           "webhookSecret": {
             "type": "string"
           }
@@ -75276,6 +75334,13 @@
                     "timeoutMs"
                   ]
                 },
+                "oauthScopes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "default": []
+                },
                 "recipes": {
                   "type": "array",
                   "items": {
@@ -75723,6 +75788,13 @@
               "requestsPerMinute",
               "timeoutMs"
             ]
+          },
+          "oauthScopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
           },
           "recipes": {
             "type": "array",

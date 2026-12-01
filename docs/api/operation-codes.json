@@ -2280,6 +2280,7 @@
     "ORG_FORBIDDEN",
     "SANDBOX_TEST_ONLY",
     "UNAUTHENTICATED",
+    "VALIDATION",
     "WORKBENCH_TEST_ONLY"
   ],
   "connectors get /": [

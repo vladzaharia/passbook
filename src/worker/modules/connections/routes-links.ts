@@ -166,9 +166,15 @@ export function registerConnectionOpRoutes(router: OpenAPIHono<AppBindings>): vo
       assertLive(c);
       const id = c.req.valid('param').id;
       await authorizeById(c, id, 'integrations:manage');
-      const { enabled } = c.req.valid('json');
+      const { enabled, deleteOnVoid } = c.req.valid('json');
       return c.json(
-        await setConnectionOutbound(serviceContext(c), actorOf(c.var.auth), id, enabled),
+        await setConnectionOutbound(
+          serviceContext(c),
+          actorOf(c.var.auth),
+          id,
+          enabled,
+          deleteOnVoid,
+        ),
       );
     },
   );

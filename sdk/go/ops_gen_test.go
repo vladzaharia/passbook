@@ -603,7 +603,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"connections.outbound.set", "PUT", "/api/v1/connections/id1/outbound", false,
-		`{"enabled":false}`, `{"enabled":false,"pending":0,"dead":0}`,
+		`{"enabled":false}`, `{"enabled":false,"deleteOnVoid":false,"pending":0,"dead":0}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
 			var b ConnectionsOutboundSetBody
 			if err := json.Unmarshal(body, &b); err != nil {

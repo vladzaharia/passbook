@@ -1632,6 +1632,8 @@ export type ConnectionsCreateParams = {
     values?: Array<string | number | boolean>;
   }>;
   objects?: Array<string>;
+  outbound?: boolean;
+  deleteOnVoid?: boolean;
   mode?: "poll" | "webhook" | "hybrid" | "manual" | "snapshot";
   intervalSeconds?: number;
   maxConcurrency?: number;
@@ -1690,6 +1692,10 @@ export type ConnectionsCreateResponse = {
   webhookUrl: string | null;
   createdAt: number;
   updatedAt: number;
+  outbound?: {
+    enabled: boolean;
+    deleteOnVoid: boolean;
+  };
   webhookSecret?: string;
 };
 
@@ -1965,10 +1971,12 @@ export type ConnectionsOpsRetryResponse = {
 
 export type ConnectionsOutboundSetParams = {
   enabled: boolean;
+  deleteOnVoid?: boolean;
 };
 
 export type ConnectionsOutboundSetResponse = {
   enabled: boolean;
+  deleteOnVoid: boolean;
   pending: number;
   dead: number;
 };
@@ -2419,6 +2427,10 @@ export type ConnectionsRotateWebhookSecretResponse = {
   webhookUrl: string | null;
   createdAt: number;
   updatedAt: number;
+  outbound?: {
+    enabled: boolean;
+    deleteOnVoid: boolean;
+  };
   webhookSecret?: string;
 };
 
@@ -2696,6 +2708,10 @@ export type ConnectionsUpdateResponse = {
   webhookUrl: string | null;
   createdAt: number;
   updatedAt: number;
+  outbound?: {
+    enabled: boolean;
+    deleteOnVoid: boolean;
+  };
   webhookSecret?: string;
 };
 
@@ -2887,6 +2903,7 @@ export type ConnectorsListResponse = {
       requestsPerMinute: number;
       timeoutMs: number;
     };
+    oauthScopes?: Array<string>;
     recipes?: Array<{
       id: "custom" | "shopify-orders" | "shopify-customers" | "stripe-subscriptions" | "stripe-payments" | "calcom-bookings" | "woocommerce-orders" | "tickettailor-tickets";
       label: string;
@@ -3043,6 +3060,7 @@ export type ConnectorsRetrieveResponse = {
     requestsPerMinute: number;
     timeoutMs: number;
   };
+  oauthScopes?: Array<string>;
   recipes?: Array<{
     id: "custom" | "shopify-orders" | "shopify-customers" | "stripe-subscriptions" | "stripe-payments" | "calcom-bookings" | "woocommerce-orders" | "tickettailor-tickets";
     label: string;
