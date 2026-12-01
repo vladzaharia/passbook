@@ -4654,5 +4654,23 @@
     "when": "The member who started the run cannot change passes in this organization.",
     "fix": "Ask an organization admin for the passes operate role, or run it as a member who has it.",
     "retryable": false
+  },
+  "GUEST_CODE_EXHAUSTED": {
+    "title": "No free guest code",
+    "when": "Eight random codes in a row were already taken.",
+    "fix": "Retry the request.",
+    "retryable": true
+  },
+  "GUEST_CODE_NOT_ENABLED": {
+    "title": "No guest code on this pass",
+    "when": "The pass is not on a guest plan, or its template has no guest code field.",
+    "fix": "Use a pass on a guest plan whose template names a guest code field.",
+    "retryable": false
+  },
+  "HOST_NOT_FOUND": {
+    "title": "Host not found",
+    "when": "No host with this id exists in this org and mode.",
+    "fix": "List the hosts and use one of their ids.",
+    "retryable": false
   }
 }
