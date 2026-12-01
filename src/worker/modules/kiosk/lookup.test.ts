@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { first, run } from '../../platform/db.ts';
 import { type ScanKit, setupScanKit } from '../scan/test-kit.ts';
+import { clearSettingsCache } from '../settings/service.ts';
 import { LOCK_MS, LOOKUPS_PER_WINDOW } from './device-lock.ts';
 import { HANDLE_TTL_MS } from './handles.ts';
 
@@ -16,7 +17,7 @@ const byEmail = (value: string, extra: object = {}) => ({ kind: 'email', value, 
 const miss = () => lookup(byEmail('nobody@example.com'));
 
 async function newKiosk(options: Parameters<ScanKit['scanner']>[0] = {}) {
-  const k = await kit.scanner({ deviceRole: 'kiosk', ...options });
+  const k = await kit.scanner({ deviceRole: 'kiosk', templateIds: [templateId], ...options });
   return k;
 }
 
@@ -73,12 +74,9 @@ describe('find me', () => {
 
   it('does not find a pass of another org or mode', async () => {
     await guest({});
-    const other = await kit.scanner({ mode: 'test', deviceRole: 'kiosk' });
+    const other = await newKiosk({ mode: 'test' });
     const view = await (await lookup(byEmail('anna@example.com'), other.headers)).json();
     expect(view).toEqual({ screen: 'see_desk' });
-    await run(kit.env.DB, "UPDATE scan_kiosk_lookup_keys SET org_id = 'someone-else'", []).catch(
-      () => undefined,
-    );
   });
 });
 
@@ -123,7 +121,7 @@ describe('handles', () => {
   it('does not take a handle another mode issued', async () => {
     await guest({});
     const handle = await chooseHandle();
-    const test = await kit.scanner({ mode: 'test', deviceRole: 'kiosk' });
+    const test = await newKiosk({ mode: 'test' });
     expect(await (await confirm([handle], test.headers)).json()).toEqual({ screen: 'see_desk' });
   });
 
@@ -154,11 +152,12 @@ describe('limits', () => {
     await guest({});
     await run(
       kit.env.DB,
-      `INSERT INTO settings (org_id, key, value, updated_at) VALUES (?, 'scan.lookupsPerHour', '2', 0)`,
-      [kit.org.id],
-    ).catch(() => undefined);
+      `INSERT OR REPLACE INTO settings (scope, key, value, updated_at) VALUES ('platform', 'scan.lookupsPerHour', '20', 0)`,
+      [],
+    );
+    clearSettingsCache(kit.env.DB);
     const statuses: number[] = [];
-    for (let i = 0; i < 4; i++) statuses.push((await lookup(byEmail('anna@example.com'))).status);
+    for (let i = 0; i < 21; i++) statuses.push((await lookup(byEmail('anna@example.com'))).status);
     expect(statuses.at(-1)).toBe(429);
   });
 });
