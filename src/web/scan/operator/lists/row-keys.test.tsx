@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
 import { useMemo } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { fakeClock } from '../../machine/store.test-support.ts';
 import { useOperatorKeys } from '../use-operator-keys.ts';
 import { actOnFocusedRow, focusedRowList } from './row-keys.ts';
@@ -86,52 +86,76 @@ describe('actOnFocusedRow', () => {
   });
 });
 
-describe('a bare o on a focused Who’s in row', () => {
-  function setup() {
+describe('bare o, s and x on a focused row', () => {
+  function setup(start: string) {
     const clock = fakeClock();
-    const commands: string[] = [];
+    const marks: string[] = [];
     function Host() {
       const options = useMemo(() => ({ clock, timeOf: () => clock.now() }), []);
       useOperatorKeys(
         () => ({
           views: ['activity', 'problems', 'inside'],
           fieldText: false,
-          record: focusedRowList() === 'inside',
+          record: false,
           rollCall: false,
           walkIn: false,
+          rowList: focusedRowList(),
           undoable: false,
         }),
-        (c) => commands.push(c.c),
+        (c) => {
+          if (c.c === 'out' || c.c === 'safe' || c.c === 'gone') actOnFocusedRow(c.c);
+        },
         options,
       );
-      return <Rows onMark={vi.fn()} />;
+      return <Rows onMark={(m) => marks.push(m)} />;
     }
     render(<Host />);
-    const target = rowMain('a') as HTMLElement;
+    const target = rowMain(start) as HTMLElement;
     target.focus();
     const key = (k: string) =>
       target.dispatchEvent(
         new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }),
       );
-    return { clock, commands, key };
+    return { clock, marks, key };
   }
 
-  it('marks out when typed alone', () => {
-    const h = setup();
+  it('O marks out the focused Who’s in row when typed alone', () => {
+    const h = setup('a');
     h.clock.advance(500);
     h.key('o');
     h.clock.advance(500);
-    expect(h.commands).toEqual(['out']);
+    expect(h.marks).toEqual(['out-a']);
   });
 
-  it('is claimed by a barcode burst instead', () => {
-    const h = setup();
+  it('S and X mark the focused roll-call row, and O does nothing there', () => {
+    const h = setup('x');
     h.clock.advance(500);
-    for (const ch of 'o1234') {
+    h.key('o');
+    h.clock.advance(500);
+    h.key('s');
+    h.clock.advance(500);
+    expect(h.marks).toEqual(['safe-x']);
+  });
+
+  it.each(['o1234', 's5o9x', 'x2s0o'])('a barcode burst %s scans and acts on no row', (code) => {
+    const h = setup('a');
+    h.clock.advance(500);
+    for (const ch of code) {
       h.key(ch);
       h.clock.advance(10);
     }
     h.clock.advance(1000);
-    expect(h.commands).not.toContain('out');
+    expect(h.marks).toEqual([]);
+  });
+
+  it('a burst on a roll-call row marks no one either', () => {
+    const h = setup('x');
+    h.clock.advance(500);
+    for (const ch of 'x7s3') {
+      h.key(ch);
+      h.clock.advance(10);
+    }
+    h.clock.advance(1000);
+    expect(h.marks).toEqual([]);
   });
 });

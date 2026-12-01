@@ -4,6 +4,8 @@
  * sheet is drawn from the same table.
  */
 
+import type { RowList } from './lists/row-keys.ts';
+
 export type OperatorView = 'activity' | 'problems' | 'inside';
 
 /** Where focus is: the command field, another text control (a note), or anywhere else. */
@@ -123,6 +125,8 @@ export interface KeyContext {
   record: boolean;
   rollCall: boolean;
   walkIn: boolean;
+  /** The list whose row holds focus: O acts on a Who's in row, S and X on a roll-call row, with no record open. */
+  rowList?: RowList | null;
   /** This device has a scan it may undo now. */
   undoable: boolean;
 }
@@ -195,6 +199,11 @@ function inRecord(k: KeyInput, c: KeyContext): Resolved | null {
   const letter = k.key.toLowerCase();
   if (k.key === '/') return later({ c: 'focus-search' });
   if (k.key === '?') return later({ c: 'help' });
+  if (c.rowList && !k.shift) {
+    if (c.rowList === 'inside' && letter === 'o') return later({ c: 'out' }, false);
+    if (c.rowList === 'roll' && letter === 's') return later({ c: 'safe' }, false);
+    if (c.rowList === 'roll' && letter === 'x') return later({ c: 'gone' }, false);
+  }
   if (c.record && !k.shift) {
     if (letter === 'o') return later({ c: 'out' }, false);
     if (letter === 'n') return later({ c: 'note' });

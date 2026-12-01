@@ -20,6 +20,14 @@ import { Kbd } from '../workspace/command-field.tsx';
 import { useCurrentInputMode } from '../workspace/input-mode.ts';
 import type { Act, Actions } from './record-model.ts';
 
+/** The key command an action's cap stands for: `flashKey` finds the cap by it. */
+const COMMAND: Record<NonNullable<Act['key']>, string> = {
+  Enter: 'primary',
+  N: 'note',
+  P: 'photo',
+  O: 'out',
+};
+
 const ICON: Record<Act['icon'], ReactNode> = {
   check: <Check aria-hidden />,
   family: <Users aria-hidden />,
@@ -55,6 +63,7 @@ function ActButton({
       variant={primary ? 'primary' : 'outline'}
       data-testid={`scan-action-${act.id}`}
       data-primary={primary || undefined}
+      data-command={act.key ? COMMAND[act.key] : undefined}
       iconStart={locked ? <Lock aria-hidden /> : ICON[act.icon]}
       aria-disabled={locked || busy || undefined}
       aria-keyshortcuts={act.key === 'Enter' ? 'Enter' : act.key}

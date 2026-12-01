@@ -9,6 +9,7 @@ import type { ScanRuntime } from '../platform/runtime.ts';
 import type { Command, OperatorView } from './keys.ts';
 import { useProblemActions } from './lists/let-in.ts';
 import { problemsOf } from './lists/problems-model.ts';
+import { actOnFocusedRow, focusedRowList } from './lists/row-keys.ts';
 import { useSessionActivity } from './lists/use-session-activity.ts';
 import {
   canCheckInRow,
@@ -146,6 +147,11 @@ export function useOperator({
   // it opens the hit, or says there was none, and clears it so search keeps working.
   const { picked, back } = lookup;
 
+  // A fresh console in keys mode rests on the idle heading, else the field: never on <body>.
+  useEffect(() => {
+    if (!touchRef.current && focusLost()) settleFocusSoon(() => null);
+  }, []);
+
   const latest = useRef({ ui, results, undoId });
   latest.current = { ui, results, undoId };
 
@@ -266,6 +272,11 @@ export function useOperator({
           setQuery(u.query + command.ch);
           break;
         default:
+          if (
+            (command.c === 'out' || command.c === 'safe' || command.c === 'gone') &&
+            actOnFocusedRow(command.c)
+          )
+            break;
           if (rollKeys.current?.run(command)) {
             if (command.c === 'safe' || command.c === 'gone') settleFocusSoon(rollNext);
           } else if (recordKeys.current?.(command) && !touchRef.current)
@@ -280,6 +291,7 @@ export function useOperator({
     record: recordOpen,
     rollCall: rollKeys.current?.open ?? false,
     walkIn: false,
+    rowList: focusedRowList(),
     undoable: latest.current.undoId !== null,
   });
   useOperatorKeys(facts, run, { onHardware: input.hardwareKey });

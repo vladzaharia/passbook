@@ -61,6 +61,7 @@ export function RecordPreview({
             <Button
               variant="primary"
               data-primary
+              data-command="check-in-row"
               iconStart={<Check aria-hidden />}
               aria-keyshortcuts="Meta+Enter Control+Enter"
               onClick={onCheckIn}
@@ -71,7 +72,7 @@ export function RecordPreview({
               </span>
             </Button>
           ) : null}
-          <Button variant="outline" aria-keyshortcuts="Enter" onClick={onOpen}>
+          <Button variant="outline" data-command="open" aria-keyshortcuts="Enter" onClick={onOpen}>
             {OPERATOR_COPY.idle.open}
             <span className="op-keycap" aria-hidden>
               <Kbd>↵</Kbd>
