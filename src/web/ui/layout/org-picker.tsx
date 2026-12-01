@@ -40,6 +40,7 @@ function Option({ option, close }: { option: PickerOption; close: () => void }) 
         close();
         option.onSelect();
       }}
+      aria-current={option.current ? 'true' : undefined}
       className={ITEM}
     >
       {option.icon}
@@ -114,7 +115,7 @@ export function OrgPicker({ icon, name, meta, hint, label, groups, defaultOpen }
           align="start"
           sideOffset={4}
           collisionPadding={16}
-          aria-label={label}
+          aria-label="Organizations"
           className="wl-pop origin-(--radix-popover-content-transform-origin) z-50 w-(--radix-popover-trigger-width) min-w-60 rounded-md border border-border bg-surface-overlay shadow-elevation-2"
         >
           <Command>

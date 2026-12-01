@@ -38,6 +38,8 @@ describe('OrgPicker', () => {
     renderPicker([{ key: 'a', options: options(2, pick) }]);
     await user.click(screen.getByRole('combobox', { name: 'Scope: Org 0' }));
     const rows = screen.getAllByRole('option');
+    expect(rows[0]).toHaveAttribute('aria-current', 'true');
+    expect(rows[1]).not.toHaveAttribute('aria-current');
     expect(rows[0]?.querySelector('svg.opacity-100')).not.toBeNull();
     expect(rows[1]?.querySelector('svg.opacity-100')).toBeNull();
     expect(within(rows[1] as HTMLElement).getByText('Test')).toBeInTheDocument();
