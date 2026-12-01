@@ -34,7 +34,11 @@ export async function principalLive(
   if (!principal) return false;
   let live = false;
   try {
-    live = await holdsCapability(ctx, orgId, runAuthorityOf(principal));
+    live = await holdsCapability(
+      ctx,
+      orgId,
+      runAuthorityOf(principal, run.targetKind === 'pass' ? 'pass' : 'template'),
+    );
   } catch (error) {
     if (!(error instanceof AppError && error.status < 500)) throw error;
     ctx.log.warn('ai.run.principal_refused', { orgId, runId, code: error.code });
@@ -60,8 +64,9 @@ export function scopeOf(
   return {
     runId,
     orgId,
-    authority: runAuthorityOf(principal),
+    authority: runAuthorityOf(principal, run.targetKind === 'pass' ? 'pass' : 'template'),
     kind: run.kind,
     templateId: run.targetKind === 'template' ? run.targetId : null,
+    passId: run.targetKind === 'pass' ? run.targetId : null,
   };
 }
