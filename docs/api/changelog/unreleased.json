@@ -7661,6 +7661,14 @@
     "note": "A print-art image of a preview page, for the holder link."
   },
   {
+    "key": "Guest codes and scan hosts",
+    "class": "additive",
+    "operationId": "passes.postPassesByIdGuestCode",
+    "op": "POST /api/v1/passes/{id}/guest-code",
+    "change": "new operation",
+    "note": "POST /passes/{id}/guest-code replaces a pass's guest code. GET and POST /scan-hosts and PATCH /scan-hosts/{id} manage the people a kiosk guest can visit; GET /scan/kiosk/hosts is the kiosk's name search."
+  },
+  {
     "key": "Pass input: required issue path",
     "class": "notable",
     "operationId": "",

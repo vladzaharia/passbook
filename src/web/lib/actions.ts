@@ -39,6 +39,7 @@ import { CONNECTION_LINK_ACTIONS } from './actions-connection-links.ts';
 import { DEVELOPER_ACTIONS } from './actions-developer.ts';
 import { IDENTITY_RUN_ACTIONS } from './actions-identity.ts';
 import { IMPORT_UNDO_ACTIONS } from './actions-import.ts';
+import { KIOSK_HOST_ACTIONS } from './actions-kiosk-hosts.ts';
 import { MEMBER_ACTIONS } from './actions-members.ts';
 import { SCAN_PIN_ACTIONS } from './actions-scan-pin.ts';
 import { TAG_KEY_ACTIONS } from './actions-tag-keys.ts';
@@ -270,6 +271,7 @@ export const ACTIONS: Record<string, ActionEntry> = {
   ...CONNECTION_FILE_ACTIONS,
   ...CONNECTION_LINK_ACTIONS,
   ...SCAN_PIN_ACTIONS,
+  ...KIOSK_HOST_ACTIONS,
   ...TAG_KEY_ACTIONS,
   ...BROADCAST_RUN_ACTIONS,
   ...DEVELOPER_ACTIONS,

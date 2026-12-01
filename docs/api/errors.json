@@ -2342,6 +2342,24 @@
       ]
     },
     {
+      "code": "GUEST_CODE_EXHAUSTED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
+      "code": "GUEST_CODE_NOT_ENABLED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
       "code": "HELP_NOT_FOUND",
       "statuses": [
         404
@@ -2394,6 +2412,15 @@
       ],
       "modules": [
         "retention"
+      ]
+    },
+    {
+      "code": "HOST_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "kiosk"
       ]
     },
     {
@@ -3832,6 +3859,15 @@
       ]
     },
     {
+      "code": "KIOSK_ONLY",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
       "code": "LAST_EMAIL",
       "statuses": [
         409
@@ -4542,6 +4578,7 @@
         "broadcasts",
         "connections",
         "identities",
+        "kiosk",
         "message-rules",
         "metrics",
         "nfc",
@@ -4777,6 +4814,7 @@
         409
       ],
       "modules": [
+        "kiosk",
         "passes",
         "prints"
       ]
