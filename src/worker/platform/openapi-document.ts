@@ -1,7 +1,7 @@
 import type { OpenAPIHono } from '@hono/zod-openapi';
 import { CLI_LOGOUT_ROUTE, CLI_ROUTES } from '../../shared/contracts/cli.ts';
 import { WORKBENCH_ROUTES } from '../../shared/contracts/workbench.ts';
-import { API_VERSIONS } from './api-version.ts';
+import { NEWEST_VERSION } from './api-version.ts';
 import type { AppBindings } from './context.ts';
 import { sunsetLabel } from './deprecation.ts';
 import { withErrorCodes } from './openapi-codes.ts';
@@ -129,7 +129,7 @@ export function buildOpenApiDocument(app: OpenAPIHono<AppBindings>): Doc {
   registerWebhookEvents(app);
   const doc = app.getOpenAPI31Document({
     openapi: '3.1.0',
-    info: { title: 'PassBook API', version: API_VERSIONS.at(-1) ?? '1.0.0' },
+    info: { title: 'PassBook API', version: NEWEST_VERSION },
     servers: [{ url: PUBLIC_BASE_URL }],
   }) as unknown as Doc;
   const secured = withSecurity(

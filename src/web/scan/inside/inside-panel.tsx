@@ -43,7 +43,7 @@ export function InsidePanel({
   active: boolean;
   inside: Inside;
   online: boolean;
-  onOpenRow: (row: InsideRow) => void;
+  onOpenRow?: (row: InsideRow) => void;
   trailing?: (row: InsideRow) => ReactNode;
   header?: ReactNode;
   footer?: ReactNode;

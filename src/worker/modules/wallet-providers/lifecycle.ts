@@ -39,6 +39,8 @@ export async function reconcileWalletInstance(
   forceRetirement = false,
   /** A wallet reissue: its id keys the update, so the same pass state is sent again under a new operation. */
   reissueId?: string,
+  /** A re-request of a failed revoke: its number keys the revoke, so each round writes a new operation. */
+  revokeRetry?: number,
 ): Promise<ScheduleResult | 'stale'> {
   ctx = snapshotWalletCredentialContext(ctx);
   instance = { ...instance };
@@ -132,7 +134,7 @@ export async function reconcileWalletInstance(
     pass.quarantined !== 0
       ? 'revoke'
       : 'upsert';
-  return scheduleInstance(ctx, instance, pass, kind, reissueId);
+  return scheduleInstance(ctx, instance, pass, kind, reissueId, revokeRetry);
 }
 
 async function schedulePass(

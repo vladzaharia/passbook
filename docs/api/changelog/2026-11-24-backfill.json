@@ -1,0 +1,357 @@
+{
+  "date": "2026-11-24",
+  "changes": [
+    {
+      "key": "DELETE /api/v1/scan/draft new operation",
+      "class": "additive",
+      "operationId": "scan.deleteScanDraft",
+      "op": "DELETE /api/v1/scan/draft",
+      "change": "new operation",
+      "note": "New: clears the customer screen's draft and ready card for a read. Paired scanner devices only."
+    },
+    {
+      "key": "GET /api/v1/audit 422: codes AUDIT_WINDOW_REQUIRED, AUDIT_WINDOW_TOO_WIDE, AUDIT_LIMIT_TOO_HIGH added",
+      "class": "additive",
+      "operationId": "audit.getAudit",
+      "op": "GET /api/v1/audit",
+      "change": "422: codes AUDIT_WINDOW_REQUIRED, AUDIT_WINDOW_TOO_WIDE, AUDIT_LIMIT_TOO_HIGH added",
+      "note": "A key must send from, at most 90 days before to, and a limit of at most 100; a session is unchanged."
+    },
+    {
+      "key": "GET /api/v1/audit keys: accepted with audit:read",
+      "class": "additive",
+      "operationId": "audit.getAudit",
+      "op": "GET /api/v1/audit",
+      "change": "keys: accepted with audit:read",
+      "note": "A key holding audit:read reads its own organization's audit log, redacted as for a member. Live keys only, named on the key, never from a role."
+    },
+    {
+      "key": "GET /api/v1/audit/export 422: codes AUDIT_WINDOW_REQUIRED, AUDIT_WINDOW_TOO_WIDE added",
+      "class": "additive",
+      "operationId": "audit.getAuditExport",
+      "op": "GET /api/v1/audit/export",
+      "change": "422: codes AUDIT_WINDOW_REQUIRED, AUDIT_WINDOW_TOO_WIDE added",
+      "note": "A key's export needs from, at most 90 days before to."
+    },
+    {
+      "key": "GET /api/v1/audit/export keys: accepted with audit:read",
+      "class": "additive",
+      "operationId": "audit.getAuditExport",
+      "op": "GET /api/v1/audit/export",
+      "change": "keys: accepted with audit:read",
+      "note": "A key holding audit:read exports its own organization's log as CSV: 2 an hour per key, 6 across the organization's keys, each recorded as audit.export."
+    },
+    {
+      "key": "GET /api/v1/orgs 200.items[].plan: field added",
+      "class": "additive",
+      "operationId": "orgs.getOrgs",
+      "op": "GET /api/v1/orgs",
+      "change": "200.items[].plan: field added",
+      "note": "plan names the organization's plan (preset and label); platform directory responses only, null when it has no features row."
+    },
+    {
+      "key": "GET /api/v1/orgs/{id} 200.plan: field added",
+      "class": "additive",
+      "operationId": "orgs.getOrgsById",
+      "op": "GET /api/v1/orgs/{id}",
+      "change": "200.plan: field added",
+      "note": "plan names the organization's plan (preset and label); platform directory responses only, null when it has no features row."
+    },
+    {
+      "key": "GET /api/v1/orgs/{id}/entitlements 200.usage: field added",
+      "class": "additive",
+      "operationId": "entitlements.getOrgsByIdEntitlements",
+      "op": "GET /api/v1/orgs/{id}/entitlements",
+      "change": "200.usage: field added",
+      "note": "usage holds what the organization has used of each limit: live and test passes, templates, scanners, members, API keys, webhook endpoints and connections."
+    },
+    {
+      "key": "GET /api/v1/platform/entitlement-presets new operation",
+      "class": "additive",
+      "operationId": "entitlements.getPlatformEntitlementPresets",
+      "op": "GET /api/v1/platform/entitlement-presets",
+      "change": "new operation",
+      "note": "Platform admins list every preset with its values, revision, organization count and pendingOrgs."
+    },
+    {
+      "key": "GET /api/v1/scan/live 200.rows[].customer.figure: field added",
+      "class": "additive",
+      "operationId": "scan.getScanLive",
+      "op": "GET /api/v1/scan/live",
+      "change": "200.rows[].customer.figure: field added",
+      "note": "A customer body can carry figure, the amount of a review. The session's showDraft also governs a receipt's balance line."
+    },
+    {
+      "key": "GET /api/v1/scan/live 200.rows[].customer.screen: enum value \"review\" added",
+      "class": "notable",
+      "operationId": "scan.getScanLive",
+      "op": "GET /api/v1/scan/live",
+      "change": "200.rows[].customer.screen: enum value \"review\" added",
+      "note": "A customer body's screen can be review."
+    },
+    {
+      "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].overrides.follows: field added",
+      "class": "additive",
+      "operationId": "scanners.getScanningSessionsById",
+      "op": "GET /api/v1/scanning-sessions/{id}",
+      "change": "200.devices[].overrides.follows: field added",
+      "note": "Overrides may carry follows: up to 64 scanner ids a customer screen shows (default all); kept inert on scanner surfaces."
+    },
+    {
+      "key": "GET /api/v1/scans/{id} 200.passState: field added",
+      "class": "additive",
+      "operationId": "scans.getScansById",
+      "op": "GET /api/v1/scans/{id}",
+      "change": "200.passState: field added",
+      "note": "Scans report passState (voided, expired or suspended) when a tap-out was recorded for a pass in that state."
+    },
+    {
+      "key": "PATCH /api/v1/brand request.mark: refusal",
+      "class": "additive",
+      "operationId": "brand.patchBrand",
+      "op": "PATCH /api/v1/brand",
+      "change": "request.mark: refusal",
+      "note": "small and none are refused with BRAND_MARK_NOT_ALLOWED (403) when the plan does not allow them. markAllowed follows the plan."
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].overrides.follows: field added",
+      "class": "additive",
+      "operationId": "scanners.patchScanningSessionsById",
+      "op": "PATCH /api/v1/scanning-sessions/{id}",
+      "change": "200.devices[].overrides.follows: field added",
+      "note": "Overrides may carry follows: up to 64 scanner ids a customer screen shows (default all); kept inert on scanner surfaces."
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.overrides.follows: field added",
+      "class": "additive",
+      "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+      "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+      "change": "200.overrides.follows: field added",
+      "note": "Overrides may carry follows: up to 64 scanner ids a customer screen shows (default all); kept inert on scanner surfaces."
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} body.overrides.follows: optional input field added",
+      "class": "additive",
+      "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+      "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+      "change": "body.overrides.follows: optional input field added",
+      "note": "Overrides may carry follows: up to 64 scanner ids a customer screen shows (default all); kept inert on scanner surfaces."
+    },
+    {
+      "key": "POST /api/v1/api-keys 422: code API_KEY_SCOPE_LIVE_ONLY added",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeys",
+      "op": "POST /api/v1/api-keys",
+      "change": "422: code API_KEY_SCOPE_LIVE_ONLY added",
+      "note": "A Test key is refused audit:read, because the audit log has no mode; Live keys and developer sandbox keys may hold it."
+    },
+    {
+      "key": "POST /api/v1/api-keys 422: code API_KEY_SCOPE_TEST_ONLY added",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeys",
+      "op": "POST /api/v1/api-keys",
+      "change": "422: code API_KEY_SCOPE_TEST_ONLY added",
+      "note": "A Live key is refused templates:review and templates:publish, named or through a role; they work with Test keys only, and a Live role key leaves them out."
+    },
+    {
+      "key": "POST /api/v1/api-keys templateIds, passStyles: not allowed with templates:write, templates:review, templates:publish",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeys",
+      "op": "POST /api/v1/api-keys",
+      "change": "templateIds, passStyles: not allowed with templates:write, templates:review, templates:publish",
+      "note": "A template or style restriction narrows templates:read but no longer pairs with the template write, review and publish scopes, whose routes do not honor it."
+    },
+    {
+      "key": "POST /api/v1/orgs body.preset: enum value \"premium\" added",
+      "class": "additive",
+      "operationId": "orgs.postOrgs",
+      "op": "POST /api/v1/orgs",
+      "change": "body.preset: enum value \"premium\" added",
+      "note": "Presets starter and premium added. legacy is labelled Unlimited: label and presetLabel read \"Unlimited\"; its id is unchanged."
+    },
+    {
+      "key": "POST /api/v1/orgs body.preset: enum value \"starter\" added",
+      "class": "additive",
+      "operationId": "orgs.postOrgs",
+      "op": "POST /api/v1/orgs",
+      "change": "body.preset: enum value \"starter\" added",
+      "note": "Presets starter and premium added. legacy is labelled Unlimited: label and presetLabel read \"Unlimited\"; its id is unchanged."
+    },
+    {
+      "key": "POST /api/v1/orgs/{id}/status 200.plan: field added",
+      "class": "additive",
+      "operationId": "orgs.postOrgsByIdStatus",
+      "op": "POST /api/v1/orgs/{id}/status",
+      "change": "200.plan: field added",
+      "note": "plan names the organization's plan (preset and label); platform directory responses only, null when it has no features row."
+    },
+    {
+      "key": "POST /api/v1/orgs/{orgId}/wallet-accounts/google/shared 200.credential.cardTypes: field added",
+      "class": "additive",
+      "operationId": "wallet-credentials.postOrgsByOrgIdWalletAccountsGoogleShared",
+      "op": "POST /api/v1/orgs/{orgId}/wallet-accounts/google/shared",
+      "change": "200.credential.cardTypes: field added",
+      "note": "Wallet credentials report cardTypes: the Samsung card types that have a card. Empty for Google."
+    },
+    {
+      "key": "POST /api/v1/orgs/{orgId}/wallet-credentials/{id}/revoke 200.cardTypes: field added",
+      "class": "additive",
+      "operationId": "wallet-credentials.postOrgsByOrgIdWalletCredentialsByIdRevoke",
+      "op": "POST /api/v1/orgs/{orgId}/wallet-credentials/{id}/revoke",
+      "change": "200.cardTypes: field added",
+      "note": "Wallet credentials report cardTypes: the Samsung card types that have a card. Empty for Google."
+    },
+    {
+      "key": "POST /api/v1/platform/wallet-credentials/{id}/revoke 200.cardTypes: field added",
+      "class": "additive",
+      "operationId": "wallet-platform.postPlatformWalletCredentialsByIdRevoke",
+      "op": "POST /api/v1/platform/wallet-credentials/{id}/revoke",
+      "change": "200.cardTypes: field added",
+      "note": "Wallet credentials report cardTypes: the Samsung card types that have a card. Empty for Google."
+    },
+    {
+      "key": "POST /api/v1/scan/actions 200.exitAllowed: field added",
+      "class": "additive",
+      "operationId": "scan.postScanActions",
+      "op": "POST /api/v1/scan/actions",
+      "change": "200.exitAllowed: field added",
+      "note": "Scan outcomes carry exitAllowed: true on a refused voided or ended pass that is inside, on a scanner that can tap out. Send direction out to check it out."
+    },
+    {
+      "key": "POST /api/v1/scan/batch 200.items[].outcome.exitAllowed: field added",
+      "class": "additive",
+      "operationId": "scan.postScanBatch",
+      "op": "POST /api/v1/scan/batch",
+      "change": "200.items[].outcome.exitAllowed: field added",
+      "note": "Scan outcomes carry exitAllowed: true on a refused voided or ended pass that is inside, on a scanner that can tap out. Send direction out to check it out."
+    },
+    {
+      "key": "POST /api/v1/scan/mark-out 200.exitAllowed: field added",
+      "class": "additive",
+      "operationId": "scan.postScanMarkOut",
+      "op": "POST /api/v1/scan/mark-out",
+      "change": "200.exitAllowed: field added",
+      "note": "Scan outcomes carry exitAllowed: true on a refused voided or ended pass that is inside, on a scanner that can tap out. Send direction out to check it out."
+    },
+    {
+      "key": "POST /api/v1/scan/overrides 200.exitAllowed: field added",
+      "class": "additive",
+      "operationId": "scan.postScanOverrides",
+      "op": "POST /api/v1/scan/overrides",
+      "change": "200.exitAllowed: field added",
+      "note": "Scan outcomes carry exitAllowed: true on a refused voided or ended pass that is inside, on a scanner that can tap out. Send direction out to check it out."
+    },
+    {
+      "key": "POST /api/v1/scan/resolve 200.exitAllowed: field added",
+      "class": "additive",
+      "operationId": "scan.postScanResolve",
+      "op": "POST /api/v1/scan/resolve",
+      "change": "200.exitAllowed: field added",
+      "note": "Scan outcomes carry exitAllowed: true on a refused voided or ended pass that is inside, on a scanner that can tap out. Send direction out to check it out."
+    },
+    {
+      "key": "POST /api/v1/scan/scans/{scanId}/undo 200.exitAllowed: field added",
+      "class": "additive",
+      "operationId": "scan.postScanScansByScanIdUndo",
+      "op": "POST /api/v1/scan/scans/{scanId}/undo",
+      "change": "200.exitAllowed: field added",
+      "note": "Scan outcomes carry exitAllowed: true on a refused voided or ended pass that is inside, on a scanner that can tap out. Send direction out to check it out."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions 201.devices[].overrides.follows: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessions",
+      "op": "POST /api/v1/scanning-sessions",
+      "change": "201.devices[].overrides.follows: field added",
+      "note": "Overrides may carry follows: up to 64 scanner ids a customer screen shows (default all); kept inert on scanner surfaces."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/devices 201.overrides.follows: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdDevices",
+      "op": "POST /api/v1/scanning-sessions/{id}/devices",
+      "change": "201.overrides.follows: field added",
+      "note": "Overrides may carry follows: up to 64 scanner ids a customer screen shows (default all); kept inert on scanner surfaces."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/devices body.overrides.follows: optional input field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdDevices",
+      "op": "POST /api/v1/scanning-sessions/{id}/devices",
+      "change": "body.overrides.follows: optional input field added",
+      "note": "Overrides may carry follows: up to 64 scanner ids a customer screen shows (default all); kept inert on scanner surfaces."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].overrides.follows: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdHold",
+      "op": "POST /api/v1/scanning-sessions/{id}/hold",
+      "change": "200.devices[].overrides.follows: field added",
+      "note": "Overrides may carry follows: up to 64 scanner ids a customer screen shows (default all); kept inert on scanner surfaces."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].devices[].overrides.follows: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsSetup",
+      "op": "POST /api/v1/scanning-sessions/setup",
+      "change": "200|1.sessions[].devices[].overrides.follows: field added",
+      "note": "Overrides may carry follows: up to 64 scanner ids a customer screen shows (default all); kept inert on scanner surfaces."
+    },
+    {
+      "key": "POST /api/v1/scans/{id}/undo 200.exitAllowed: field added",
+      "class": "additive",
+      "operationId": "scans.postScansByIdUndo",
+      "op": "POST /api/v1/scans/{id}/undo",
+      "change": "200.exitAllowed: field added",
+      "note": "Scan outcomes carry exitAllowed: true on a refused voided or ended pass that is inside, on a scanner that can tap out. Send direction out to check it out."
+    },
+    {
+      "key": "POST /api/v1/wallet-providers/reissue new operation",
+      "class": "additive",
+      "operationId": "wallet-providers.postWalletProvidersReissue",
+      "op": "POST /api/v1/wallet-providers/reissue",
+      "change": "new operation",
+      "note": "POST /wallet-providers/reissue sends every active Google or Samsung copy of an org's passes again. A key needs passes:write."
+    },
+    {
+      "key": "PUT /api/v1/orgs/{orgId}/wallet-credentials 200.cardTypes: field added",
+      "class": "additive",
+      "operationId": "wallet-credentials.putOrgsByOrgIdWalletCredentials",
+      "op": "PUT /api/v1/orgs/{orgId}/wallet-credentials",
+      "change": "200.cardTypes: field added",
+      "note": "Wallet credentials report cardTypes: the Samsung card types that have a card. Empty for Google."
+    },
+    {
+      "key": "PUT /api/v1/platform/entitlement-presets new operation",
+      "class": "additive",
+      "operationId": "entitlements.putPlatformEntitlementPresets",
+      "op": "PUT /api/v1/platform/entitlement-presets",
+      "change": "new operation",
+      "note": "Platform admins change a preset; its organizations move 50 per call (repeat with no values to continue)."
+    },
+    {
+      "key": "PUT /api/v1/platform/wallet-credentials 200.cardTypes: field added",
+      "class": "additive",
+      "operationId": "wallet-platform.putPlatformWalletCredentials",
+      "op": "PUT /api/v1/platform/wallet-credentials",
+      "change": "200.cardTypes: field added",
+      "note": "Wallet credentials report cardTypes: the Samsung card types that have a card. Empty for Google."
+    },
+    {
+      "key": "PUT /api/v1/platform/wallet-credentials/{id}/cards new operation",
+      "class": "additive",
+      "operationId": "wallet-platform.putPlatformWalletCredentialsByIdCards",
+      "op": "PUT /api/v1/platform/wallet-credentials/{id}/cards",
+      "change": "new operation",
+      "note": "PUT /platform/wallet-credentials/{id}/cards names the Samsung card of one more type on a platform credential, without sending the partner secrets again."
+    },
+    {
+      "key": "PUT /api/v1/scan/draft new operation",
+      "class": "additive",
+      "operationId": "scan.putScanDraft",
+      "op": "PUT /api/v1/scan/draft",
+      "change": "new operation",
+      "note": "New: shows a money take or add under review on the customer screens that follow the scanner. Paired scanner devices only."
+    }
+  ]
+}

@@ -68,10 +68,12 @@ function SessionWizard({
     open: true,
     mode: edit ? 'edit' : 'create',
     dirty,
-    steps: SESSION_STEPS.filter((s) => !edit || s.id !== 'review').map((s) => ({
-      ...s,
-      summary: summary[s.id as keyof typeof summary],
-    })),
+    steps: SESSION_STEPS.filter((s) => (edit ? s.id !== 'review' : s.id !== 'requests')).map(
+      (s) => ({
+        ...s,
+        summary: summary[s.id as keyof typeof summary],
+      }),
+    ),
     errors: sessionErrors(draft, blocked),
     hints: SESSION_HINTS,
     fieldStep: SESSION_FIELD_STEP,
@@ -267,7 +269,7 @@ export function SessionRulesDialog({
         if (changed) throw new Error('Reload settings first.');
         const { orgId: _org, ...body } = sessionBody(draft);
         try {
-          await save.mutateAsync({ ...body, revision });
+          await save.mutateAsync({ ...body, remoteApprovals: draft.remoteApprovals, revision });
         } catch (cause) {
           if (isApiError(cause) && cause.code === 'SCANNING_SESSION_CHANGED') setConflict(true);
           throw cause;

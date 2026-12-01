@@ -100,7 +100,7 @@ const RULES: [RegExp, string][] = [
   [/^(sandbox)$/, 'sandbox'],
   [/^(tagtype|types?)$/, 'tagType'],
   [/^(tags?)$/, 'tag'],
-  [/^(first)$/, 'firstName'],
+  [/^(first|coming)$/, 'firstName'],
   [/^(visitors?)$/, 'visitor'],
   [/^(personalization|sample|input|previews?|holders?|rows|members?|people)$/, 'holder'],
   [

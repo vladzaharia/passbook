@@ -9,6 +9,7 @@ import { deferTermClear } from './act-term-stamp.ts';
 import { adminActor, captureScanTenantAuthority, type ScanActor, tenantScanRole } from './actor.ts';
 import { narrowToRecorded } from './admits.ts';
 import { verifyApproval } from './approval.ts';
+import type { PinDecision } from './approval-pin.ts';
 import { captureScanEpochs } from './authority-checks.ts';
 import { localDay } from './counts.ts';
 import { policyActor } from './dto.ts';
@@ -20,7 +21,7 @@ import {
   inActorSession,
   isRemoteUndo,
   remoteUndoAudit,
-  requireFreshRemoteUndo,
+  requireRemoteUndoPin,
 } from './remote-undo.ts';
 import { audited } from './repo-admin-grant.ts';
 import { readOrgTimeZone } from './repo-org-clock.ts';
@@ -121,6 +122,7 @@ async function run(
           },
         });
   let remote = false;
+  let remoteDecision: PinDecision | null = null;
   if (!verdict.allow && isRemoteUndo(actor, target) && actor.role === 'manager') {
     const remoteVerdict = scanPolicy(policyActor(actor), {
       kind: 'remote_undo',
@@ -136,7 +138,7 @@ async function run(
       },
     });
     if (remoteVerdict.allow) {
-      requireFreshRemoteUndo(ctx, actor);
+      remoteDecision = await requireRemoteUndoPin(ctx, actor, req.approval);
       verdict = remoteVerdict;
       remote = true;
     }
@@ -221,7 +223,7 @@ async function run(
       key: req.idempotencyKey,
       reads: answer.reads,
       extra: (g: Grant) => {
-        if (remote) g.add(audited(g, ctx, remoteUndoAudit(actor, target, id)));
+        if (remote) g.add(audited(g, ctx, remoteUndoAudit(actor, target, id, remoteDecision)));
         extra?.(g);
       },
     };

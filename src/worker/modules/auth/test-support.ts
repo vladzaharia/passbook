@@ -53,7 +53,10 @@ export interface TestHarness {
   clock: ManualClock;
   turnstileOk: { value: boolean };
   /** Sends a request through the real app and settles any waitUntil work before returning. */
-  call(path: string, init?: RequestInit & { cookies?: Jar; json?: unknown }): Promise<Response>;
+  call(
+    path: string,
+    init?: RequestInit & { cookies?: Jar; json?: unknown; bare?: boolean },
+  ): Promise<Response>;
   restore(): void;
 }
 
@@ -96,6 +99,7 @@ export async function harness(
     OIDC_PLATFORM_ADMIN_GROUP: 'wallet_admins',
     OIDC_ADMIN_GROUP: 'wallet_org_admins',
     OIDC_DEVELOPER_GROUP: 'passbook_developers',
+    OIDC_PERSONAL_GROUP: 'passbook_personal',
     OIDC_USER_GROUP: 'wallet_users',
     EMAIL: {
       send: async (m: { to: string; subject: string; html: string; text: string }) => {
@@ -139,7 +143,7 @@ export async function harness(
     turnstileOk,
     restore: () => installed.restore(),
     async call(path, init = {}) {
-      const { cookies, json, ...rest } = init;
+      const { cookies, json, bare, ...rest } = init;
       const headers = new Headers(rest.headers);
       if (cookies && cookies.size > 0) headers.set('cookie', jarHeader(cookies));
       if (json !== undefined) {
@@ -148,7 +152,13 @@ export async function harness(
       }
       // A browser's same-origin hint, for cookie calls only: a key call comes from a server (KEY_IN_BROWSER).
       const keyCall = /^Bearer\s+(?:wlt|pb|pbp|pbo)_/i.test(headers.get('authorization') ?? '');
-      if (rest.method && rest.method !== 'GET' && !headers.has('sec-fetch-site') && !keyCall) {
+      if (
+        rest.method &&
+        rest.method !== 'GET' &&
+        !headers.has('sec-fetch-site') &&
+        !keyCall &&
+        !bare
+      ) {
         headers.set('sec-fetch-site', 'same-origin');
       }
       const pending: Promise<unknown>[] = [];

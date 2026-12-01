@@ -18,7 +18,7 @@ import {
 import { usesCustomScreen } from './repo-custom-screens.ts';
 import { assertAdminConfigurationAuthority } from './repo-scanner-configuration-authority.ts';
 import { addScannerPatchSessionSync } from './repo-scanner-configuration-sync.ts';
-import { addScannerMode } from './repo-scanners.ts';
+import { addScannerMode } from './repo-scanner-state.ts';
 import { addDeviceModeSync, scanningDeviceRow } from './repo-scanning-devices.ts';
 import { scanningSessionForDevice } from './repo-scanning-sessions.ts';
 import {

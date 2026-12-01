@@ -35,6 +35,17 @@ export const EVENT_SETS: readonly {
       'connection.op_failed',
     ],
   },
+  {
+    id: 'help',
+    label: 'Help requests',
+    types: [
+      'help_request.opened',
+      'help_request.escalated',
+      'help_request.resolved',
+      'help_request.expired',
+    ],
+  },
+  { id: 'devices', label: 'Device status', types: ['scanner.status_changed'] },
   { id: 'printing', label: 'Printing', types: ['pass.printed', 'pass.print_voided'] },
 ];
 

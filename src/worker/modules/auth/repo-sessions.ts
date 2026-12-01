@@ -17,6 +17,8 @@ export interface SessionRow {
   revoked_at: number | null;
   ip_prefix: string | null;
   user_agent: string | null;
+  /** `web` or `app`: where the session was made (`lifetimeFor`). */
+  client: 'web' | 'app';
   user_status: 'active' | 'disabled';
   /** `auth.consoleEmailUntil` for an email session of a user in `console_email_grace`; null otherwise. */
   console_until: number | null;
@@ -48,13 +50,14 @@ export async function insertSession(
     expiresAt: number;
     ipPrefix: string | null;
     userAgent: string | null;
+    client?: 'web' | 'app';
   },
 ): Promise<void> {
   await run(
     db,
     `INSERT INTO sessions (id_hash, user_id, amr, auth_time, roles, csrf_secret, created_at, last_seen_at,
-       idle_expires_at, expires_at, ip_prefix, user_agent)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       idle_expires_at, expires_at, ip_prefix, user_agent, client)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       s.idHash,
       s.userId,
@@ -68,6 +71,7 @@ export async function insertSession(
       s.expiresAt,
       s.ipPrefix,
       s.userAgent,
+      s.client ?? 'web',
     ],
   );
 }

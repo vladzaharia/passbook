@@ -1,4 +1,5 @@
 import type { ResolvedScanAction } from '../../../shared/scan-defaults.ts';
+import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { answerWithoutRow } from './act-answer.ts';
 import { commitCheckIn } from './act-check-in.ts';
@@ -13,10 +14,13 @@ import type { ActionHistoryPreflight, ActionPreflight } from './act-preflight.ts
 import { loadRedeem } from './act-redeem.ts';
 import type { StopContext } from './act-stop.ts';
 import { finishEffectStop, valueRefusal } from './act-value-guard.ts';
+import { pinDecision } from './approval-pin.ts';
+import { approveAsDecision, loadApproveAs, ringApprovedInName } from './approve-as.ts';
 import type { CredentialTombstoneSnapshot } from './credential-input.ts';
 import { policyActor } from './dto.ts';
 import { amountOf, ScanEffectStop } from './effects-value.ts';
 import type { ScanActor } from './guard.ts';
+import { needsOf } from './help-raise-facts.ts';
 import type { PreparedPhotoGrant } from './member-photo.ts';
 import { hardLimited } from './occupancy/place.ts';
 import { approvalReservationPredicate } from './repo-act-approval.ts';
@@ -25,7 +29,7 @@ import { passAnswerFence, underAuthorityCtes } from './repo-read-fences.ts';
 import { ObservedScanAmbiguity } from './repo-scan-effect.ts';
 import { pristineClaimFence, releaseClaimStmt } from './repo-scans.ts';
 import type { Found } from './resolve.ts';
-import { deskMayApprove, overridePolicyKind, scanPolicy } from './rules.ts';
+import { overridePolicyKind, scanPolicy } from './rules.ts';
 import type { ScanEvaluation } from './scan-evaluation.ts';
 import { ANY_MANAGER, type PinStaffSnapshot, preparePinReservation } from './staff-pin.ts';
 
@@ -89,14 +93,14 @@ export async function executeApprovedAction(input: ActionApprovalInput): Promise
     );
   const sized = action.kind === 'add' || action.kind === 'take';
   const max = typeof action.amount === 'object' ? action.amount.max : null;
-  // A type that asks for a Manager is never satisfied by a Desk PIN, whatever the session allows for actions.
+  // A type that asks for a Manager, or an override that only a Manager may grant, is never satisfied by a Desk PIN or Approve as.
   const deskOk =
-    actor.tag?.confirm !== 'manager' &&
-    deskMayApprove(
-      pa.settings,
+    needsOf(
+      override ? overridePolicyKind(override.reason, override.scan.outcome) : 'act',
+      actor,
       action,
       sized && max !== null && amountOf(action, req.amount) > max,
-    );
+    ) === 'desk';
   const checks = [
     scanPolicy(pa, {
       kind: 'act',
@@ -132,7 +136,7 @@ export async function executeApprovedAction(input: ActionApprovalInput): Promise
   if (
     checks.some((check) => !check.allow) &&
     (!checks.every((check) => check.allow || check.why === 'needs_approval') ||
-      (!req.approval && !req.redeem))
+      (!req.approval && !req.redeem && !req.approveAs))
   ) {
     return {
       outcome: await answerWithoutRow(stopFor(action), approvalStop(found), {
@@ -159,6 +163,11 @@ export async function executeApprovedAction(input: ActionApprovalInput): Promise
   const redeemed =
     needsApproval && !approval && req.redeem
       ? await loadRedeem(ctx, actor, req.redeem, requestHash, found.pass.id, deskOk)
+      : null;
+  // Approve as (D29): read and refused here, before anything is reserved; the grant re-fences the named person.
+  const approvedAs =
+    needsApproval && !approval && !redeemed && req.approveAs
+      ? await loadApproveAs(ctx, authorityActor, req.approveAs, deskOk)
       : null;
   const now = ctx.clock.now();
   if (!found.liveCandidate) throw new StaleScanAuthority();
@@ -223,6 +232,11 @@ export async function executeApprovedAction(input: ActionApprovalInput): Promise
             : reservation.verifyAny(results, pool, approval.pin, failure, false, deskOk))
         : null;
     if (reservation && !verified) throw new StaleScanAuthority();
+    const decided = approvedAs
+      ? approveAsDecision(approvedAs)
+      : verified
+        ? await pinDecision(ctx, authorityActor, verified.id)
+        : null;
     const commit = () =>
       commitCheckIn({
         ctx,
@@ -235,9 +249,19 @@ export async function executeApprovedAction(input: ActionApprovalInput): Promise
         found,
         action,
         override,
-        approvedBy: verified?.id ?? redeemed?.approver.id ?? null,
+        approvedBy: approvedAs?.tapperId ?? verified?.id ?? redeemed?.approver.id ?? null,
         approvedRole: verified?.role ?? redeemed?.approver.role ?? null,
         approvedAuthEpoch: verified?.authEpoch ?? redeemed?.approver.authEpoch ?? null,
+        ...(approvedAs
+          ? {
+              approvedAs: {
+                staffId: approvedAs.named.id,
+                role: approvedAs.named.role === 'manager' ? 'manager' : 'desk',
+                authEpoch: approvedAs.named.authEpoch,
+              },
+            }
+          : {}),
+        ...(decided ? { decided } : {}),
         ...(redeemed ? { approvedRedeem: redeemed.redeem } : {}),
         approvedSole: alone,
         reservation,
@@ -254,12 +278,17 @@ export async function executeApprovedAction(input: ActionApprovalInput): Promise
       if (error instanceof ScanEffectStop) return settleEffectStop(error);
       throw error;
     });
+    if (approvedAs && outcome.kind === 'ok' && !outcome.replay)
+      await ringApprovedInName(ctx, authorityActor, approvedAs, scanId);
     return {
       outcome,
       evaluatedSnapshot: found.liveCandidate ?? null,
       credentialContext: credentials,
     };
   } catch (error) {
+    // A fence refusal says SCAN_STAFF_CHANGED; if the cap or the named person is the cause, answer as that instead.
+    if (approvedAs && error instanceof AppError && error.code === 'SCAN_STAFF_CHANGED')
+      await loadApproveAs(ctx, authorityActor, approvedAs.named.id, deskOk);
     if (reservation && !failureCommitted && !(error instanceof CommittedScanUnconfirmed))
       await reservation.refund({
         failureStatements: [

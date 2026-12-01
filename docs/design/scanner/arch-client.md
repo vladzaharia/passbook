@@ -580,7 +580,7 @@ export const SCAN_TIMING = {
   FLOOD_SETTLE: 280, CARD_IDLE_CLEAR: 60000,
   UNDO_WINDOW: 600000, UNSURE_RETRY_EVERY: 10000, UNSURE_RETRY_WINDOW: 120000,
   READER_NO_READ_HINT: 8000, SEARCH_DEBOUNCE: 250,
-  BEAT_DELAY: 150, BEAT_MAX: 700, COUNTS_POLL: 15000,
+  BEAT_DELAY: 0, BEAT_MAX: 700, COUNTS_POLL: 15000,
 } as const;
 ```
 
@@ -635,7 +635,7 @@ and enters `verdict` directly (2.2).
 
 - `ready` (the desk card): enter `member` with `card`; cmd `beat look`; announce the title politely.
 - Any other kind: enter `verdict`, with `closeAt`, `settleAt` and `openFrom` from the `Presentation`. The commands are
-  the tone, then `beat` after `BEAT_DELAY`, then the announcement and focus. A `milestone` adds `celebrate`. Then:
+  the tone, then `beat` at once (`BEAT_DELAY` 0), then the announcement and focus. A `milestone` adds `celebrate`. Then:
   - `ok`: add `{ sig, until: now + SAME_CODE_ACCEPTED_IGNORE }`, push to `recent`, take `counts`, and disarm a one-shot
     ready action;
   - `refused`: add `{ sig, until: now + SAME_CODE_REFUSED_IGNORE, headline }` (R§2.1, Admittee's 30 s);
@@ -761,7 +761,7 @@ export const readerChip = (s: ScanState) =>
 ### 4.1 Order of a verdict
 
 This follows UD§3.4 and UK§5.1. In the frame of the `answer`: wash, icon, headline and the tone. The buddy beat starts
-`BEAT_DELAY` (150 ms) later, Scandit's 150 ms (R§5.4). The announcement is set right after the DOM commit. Nothing waits
+in the same tick (`BEAT_DELAY` 0); the card fade (`CARD_RISE` 120 ms) never gates text. The announcement is set right after the DOM commit. Nothing waits
 for motion. A new scan cuts the beat: `beat cut` removes `data-run`, so the buddy is at its rest pose at once.
 
 ### 4.2 Verdict and flood

@@ -48,7 +48,7 @@ File paths are relative to `scratchpad/next` unless they say otherwise.
 | # | Decision | Why |
 | --- | --- | --- |
 | M1 | **One beat vocabulary for door and desk** (section 6). It replaces the two lists in UXD §6 and UXK §5.3, which disagree on names, timings, moods and budgets (section 13). | One implementation per shared concept (owner direction). |
-| M2 | **A result beat starts 150 ms after the verdict and lasts 550 ms, so the buddy is still by T0 + 700 ms.** `BEAT_DELAY` 150, `BEAT_MAX` 550. | n8b "Speed" (≤ 700 ms) read strictly, from the verdict. Colour and tone land first (R §5.4, Scandit's 150 ms). A different code is accepted from T0 + 350 (`NEXT_SCAN_AFTER_VERDICT`, SA §7.5), so the earliest cut lands at 36 % of a beat; §7.5 bounds the snap, and the head shake stays inside it at every frame. |
+| M2 | **A result beat starts with the verdict (T0) and lasts 550 ms, so the buddy is still by T0 + 550 ms.** `BEAT_DELAY` 0, `BEAT_MAX` 550. Motion never delays the verdict: text, colour and tone are painted at T0 and the card fade is at most 120 ms (`CARD_RISE`). | n8b "Speed" (≤ 700 ms) read strictly, from the verdict. Colour and tone land first (R §5.4, Scandit's 150 ms). A different code is accepted from T0 + 350 (`NEXT_SCAN_AFTER_VERDICT`, SA §7.5), so the earliest cut lands at 36 % of a beat; §7.5 bounds the snap, and the head shake stays inside it at every frame. |
 | M3 | **The cut is a restart in one frame, or an unmount.** No JS timers per beat, no `animationend`, no queued motion (section 7). | n8b "a new scan cuts the current beat off cleanly". |
 | M4 | **Mood follows the verdict colour, and happy needs the server.** Green confirmed: happy. Amber: curious. Red and slate: sad. Saved offline: neutral. Undone: flat. | BG "Expressions" and "A buddy's expression must never imply a successful operation before it is confirmed". UXD gave the offline check-in a cheer; that changes to `stash`, neutral. |
 | M5 | **Beats, props and chirps live in the scan chunk** (`src/web/scan/buddy/`). Only a small, generic beat API goes into `ui/art`. | The registry scenes have 12 B of headroom (8,948 / 8,960 B gzip, measured on `next/integration` 6687b4d; PM §8). The scanner owns `src/web/scan/**` (next-wave.md n8). |
@@ -192,7 +192,7 @@ The **pair** pose uses the violet (front) pass, not the teal one UXD §4.2 names
 
 ## 6. Result and input beats
 
-All result beats start at `--wl-beat-at` (150 ms) and last 550 ms; every time below is **ms from the verdict (T0)**. Input beats start at their trigger (0). "Snap at cut" is the largest jump a cut at T0 + 600 or later shows; a cut between T0 + 350 (the earliest) and T0 + 600 stays inside §7.5's bound. 1 unit = 0.67 px at S, 1 px at M.
+All result beats start at `--wl-beat-at` (0 ms, with the verdict) and last 550 ms; every time below is **ms from the verdict (T0)**. Input beats start at their trigger (0). "Snap at cut" is the largest jump a cut at T0 + 600 or later shows; a cut between T0 + 350 (the earliest) and T0 + 600 stays inside §7.5's bound. 1 unit = 0.67 px at S, 1 px at M.
 
 ### 6.1 Green
 

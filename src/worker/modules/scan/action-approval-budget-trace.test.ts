@@ -146,8 +146,9 @@ describe('approval action D1 budget and original scalar authority', () => {
         `/passes/${pass.id}/assets/member.png?g=`,
       );
       expect(JSON.stringify(result.display)).toContain('Check in');
-      // Five for the scan: the photo capability is stateless and the PIN refund rides in the commit grant.
-      expect(counted.count() - guard).toBeLessThanOrEqual(5);
+      // Six for the scan: the photo capability is stateless and the PIN refund rides in the commit grant;
+      // the sixth is the approval PIN mode, read live (not cached) so a stricter mode holds at once (D29).
+      expect(counted.count() - guard).toBeLessThanOrEqual(6);
 
       for (const { values } of trace.batches.flat()) expect(values).not.toContain(manager.pin);
       expect(JSON.stringify(result)).not.toContain(hashRow.pin_hash);

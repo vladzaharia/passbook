@@ -34,6 +34,13 @@ const GROUPS = [
     members: null,
     flags: ['group_not_found'],
   }),
+  group({
+    key: 'personal',
+    kind: 'role',
+    name: 'passbook_personal',
+    friendlyName: null,
+    members: 1,
+  }),
   group({}),
   group({
     key: 'staffers',
@@ -80,7 +87,8 @@ describe('Groups page', () => {
     expect(await screen.findByRole('link', { name: 'Partner apps' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Groups' })).toBeInTheDocument();
     expect(screen.getByText('passbook_g_partners')).toBeInTheDocument();
-    expect(screen.getAllByText('Memberships and grants')).toHaveLength(2);
+    expect(screen.getAllByText('Memberships and grants')).toHaveLength(3);
+    expect(screen.getByRole('link', { name: 'Personal org' })).toBeInTheDocument();
     expect(screen.getByText('3 manual')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Create in Polaris ID' })).toBeInTheDocument();
     expect((await axe(container)).violations).toEqual([]);

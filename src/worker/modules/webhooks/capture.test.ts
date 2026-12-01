@@ -332,7 +332,12 @@ describe('send test event', () => {
       if (type !== 'webhook.test')
         expect(JSON.parse(stored.body)).toMatchObject({
           sample: true,
-          pass: type.startsWith('connection.') ? null : { externalId: 'sample_order_1042' },
+          pass:
+            type.startsWith('connection.') ||
+            type.startsWith('help_request.') ||
+            type === 'scanner.status_changed'
+              ? null
+              : { externalId: 'sample_order_1042' },
         });
       expect(stored.trigger).toBe('test');
       seen.add(type);

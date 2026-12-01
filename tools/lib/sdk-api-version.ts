@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-/** The newest date in docs/api/versions.json: the `PassBook-Version` the SDKs send by default. */
+/** The newest version in docs/api/versions.json (aliases do not count): the `PassBook-Version` the SDKs send by default. */
 export function newestApiVersion(): string {
   const file = resolve(import.meta.dirname, '../../docs/api/versions.json');
   const { versions } = JSON.parse(readFileSync(file, 'utf8')) as { versions: { date: string }[] };

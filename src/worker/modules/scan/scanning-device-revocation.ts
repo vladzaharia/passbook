@@ -6,7 +6,8 @@ import type { TenantPassWrite } from '../passes/http.ts';
 import { kickScreen } from './live.ts';
 import { adminActorOf, adminGrant, audited } from './repo-admin-grant.ts';
 import { assertAdminConfigurationAuthority } from './repo-scanner-configuration-authority.ts';
-import { addScannerRevoke, getConsoleScanner } from './repo-scanners.ts';
+import { addScannerRevoke } from './repo-scanner-state.ts';
+import { getConsoleScanner } from './repo-scanners.ts';
 import { addAdminDeviceRelease } from './repo-scanning-devices.ts';
 import { loadScanner, scannerView } from './scanner-views.ts';
 

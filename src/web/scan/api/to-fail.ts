@@ -35,7 +35,8 @@ export function toFail(error: unknown, principal: 'scanner' | 'admin' = 'scanner
       return { error: 'pin_invalid', triesLeft: Number.isFinite(left) ? left : 0 };
     }
     case 422:
-      return { error: 'forbidden' };
+      // A reused key answered 409 before 2026-11-22 and answers 422 after; both are the same failure.
+      return error.code === 'IDEMPOTENCY_KEY_REUSED' ? { error: 'server' } : { error: 'forbidden' };
     case 429: {
       if (error.fields.pin === 'locked')
         return error instanceof ScanApiError && error.retryAfterMs !== undefined

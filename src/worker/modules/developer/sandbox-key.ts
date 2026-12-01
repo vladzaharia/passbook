@@ -22,7 +22,15 @@ export async function mintSandboxKeyOnce(
   if (!row) throw new NotFoundError('Sandbox not found.', 'SANDBOX_NOT_FOUND');
   if (row.closed_at !== null)
     throw new ConflictError('The sandbox is closed. Reopen it first.', 'SANDBOX_CLOSED');
-  if (await liveSandboxKeyOf(ctx.env.DB, row.org_id, session.userId, SANDBOX_KEY_NAME))
+  if (
+    await liveSandboxKeyOf(
+      ctx.env.DB,
+      row.org_id,
+      session.userId,
+      SANDBOX_KEY_NAME,
+      ctx.clock.now(),
+    )
+  )
     throw new ConflictError(SANDBOX_KEY_SHOWN_COPY, 'SANDBOX_KEY_SHOWN');
   try {
     await reserveKey(

@@ -8,6 +8,7 @@ import {
   METHODS,
   type RawChangeFile,
   type RawDoc,
+  type RawFragment,
   type ReferenceEntry,
   type SdkName,
 } from './types.ts';
@@ -15,13 +16,18 @@ import {
 const read = <T>(path: string): T => JSON.parse(readFileSync(path, 'utf8')) as T;
 const optional = <T>(path: string): T | undefined => (existsSync(path) ? read<T>(path) : undefined);
 
-/** The dated files, not unreleased.json. */
-const changeFiles = (dir: string): RawChangeFile[] =>
-  existsSync(dir)
-    ? readdirSync(dir)
-        .filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f))
-        .map((f) => read<RawChangeFile>(join(dir, f)))
-    : [];
+/** The legacy dated files (`<date>.json`) and the fragments (`<date>-<slug>.json`). */
+const changeFiles = (dir: string): { files: RawChangeFile[]; fragments: RawFragment[] } => {
+  const names = existsSync(dir) ? readdirSync(dir).sort() : [];
+  return {
+    files: names
+      .filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f))
+      .map((f) => read<RawChangeFile>(join(dir, f))),
+    fragments: names
+      .filter((f) => /^\d{4}-\d{2}-\d{2}-.+\.json$/.test(f))
+      .map((f) => read<RawFragment>(join(dir, f))),
+  };
+};
 interface GuideRow {
   id: string;
   title: string;
@@ -51,7 +57,7 @@ export function guideExamples(dir: string): Example[] {
 /**
  * The portal's inputs: the OpenAPI snapshot (the keys' view of the API), the frozen SDK names
  * for any operation the snapshot leaves unnamed, the per-operation reference data, the dated
- * changelog files and the API versions. `apiDir` is docs/api.
+ * changelog files and fragments and the API versions. `apiDir` is docs/api.
  */
 export function loadInputs(root: string, apiDir = 'docs/api'): Inputs {
   const api = resolve(root, apiDir);
@@ -70,10 +76,12 @@ export function loadInputs(root: string, apiDir = 'docs/api'): Inputs {
       .sort())
       for (const [id, entry] of Object.entries(read<Record<string, ReferenceEntry>>(join(dir, f))))
         reference[id] = { ...reference[id], ...entry };
+  const { files, fragments } = changeFiles(join(api, 'changelog'));
   return {
     doc,
     reference,
-    changelog: changeFiles(join(api, 'changelog')),
+    changelog: files,
+    fragments,
     versions: optional<{ versions: ApiVersion[] }>(join(api, 'versions.json'))?.versions ?? [],
     errors: optional(join(api, 'errors.json')),
     guide: optional<Record<string, Dict>>(join(api, 'error-guide.json')),

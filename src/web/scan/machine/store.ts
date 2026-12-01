@@ -78,7 +78,7 @@ export function createScanStore(deps: ScanDeps, initial: ScanState): ScanStore {
       shown = { beat: beat === 'cut' ? null : beat, key: String(++beatCount) };
       publish();
     };
-    if (IMMEDIATE.has(beat)) apply();
+    if (IMMEDIATE.has(beat) || SCAN_TIMING.BEAT_DELAY === 0) apply();
     else beatTimer = deps.clock.setTimeout(apply, SCAN_TIMING.BEAT_DELAY);
   }
 
@@ -117,12 +117,16 @@ export function createScanStore(deps: ScanDeps, initial: ScanState): ScanStore {
   }
 
   function poll() {
-    if (state.loop.s !== 'ready' || state.block !== null || !deps.api.stats) return;
+    // Also the keep-warm request: it runs while the loop is paused or showing a verdict, so the
+    // connection never idles out. Only a ready door takes its counts.
+    if (!visible || state.block !== null || !deps.api.stats) return;
     const ac = new AbortController();
     const { dayStart } = deps.base();
     deps.api
       .stats({ signal: ac.signal, ...(dayStart !== undefined ? { dayStart } : {}) })
-      .then((counts) => dispatch({ type: 'counts', counts }))
+      .then((counts) => {
+        if (state.loop.s === 'ready') dispatch({ type: 'counts', counts });
+      })
       .catch((error: unknown) => {
         // A 409 (configuration or staff changed) was already reloaded by the API; the next poll retries.
         const info = deps.toFail(error);

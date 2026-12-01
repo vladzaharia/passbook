@@ -12,6 +12,8 @@ const row = (staffUntil: number | null, seen: number): ConsoleScannerRow =>
     mode: 'live',
     kind: 'device',
     deviceRole: 'scan',
+    ownership: 'shared',
+    personalStaffId: null,
     name: 'Door',
     eventId: null,
     settings: '{}',

@@ -23,6 +23,7 @@ import { listConnections } from './repo-list.ts';
 import { listRuns, runStats } from './repo-runs.ts';
 import { passCountsFor } from './repo-stats.ts';
 import { purgeConnectionWebhooks } from './repo-sync.ts';
+import { openVoidHolds } from './repo-void-hold.ts';
 import { arrivalSummaries } from './repo-webhook-arrivals.ts';
 import {
   assertSecretFree,
@@ -69,12 +70,14 @@ export async function listAll(
   const ids = page.map((r) => r.id);
   const counts = await passCountsFor(sctx.env.DB, ids);
   const seen = await arrivalSummaries(sctx.env.DB, ids, sctx.clock.now());
+  const holds = await openVoidHolds(sctx.env.DB, ids);
   return {
     items: page.map((r) => ({
       ...toDto(sctx.env, r, seen.get(r.id) ?? NO_ARRIVALS, (code) =>
         logShownAsStored(sctx, r, code),
       ),
       passCount: counts.get(r.id) ?? 0,
+      voidHold: holds.get(r.id) ?? null,
     })),
     nextCursor: rows.length > query.limit ? (page.at(-1)?.id ?? null) : null,
   };
@@ -95,6 +98,7 @@ export async function getDetail(
     ...toDto(sctx.env, conn, await summaryOf(sctx, id), (code) =>
       logShownAsStored(sctx, conn, code),
     ),
+    voidHold: (await openVoidHolds(sctx.env.DB, [id])).get(id) ?? null,
     runs,
     metrics: {
       p50Ms: percentile(durations, 0.5),

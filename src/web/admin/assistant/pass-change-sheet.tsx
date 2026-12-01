@@ -18,6 +18,7 @@ import { useApplyChange, useStartPassChange } from './change-api.ts';
 import { Asked, ChangeOutcome, ChangeRunning, GateNote } from './change-parts.tsx';
 import { creditsLeft, gateOf } from './credits.ts';
 import { PassChangeCompare } from './pass-change-compare.tsx';
+import { PrivacyNote } from './privacy-note.tsx';
 
 /** "Change it" on a Test pass: ask, watch, compare fields, apply. Applies only from Test mode. */
 export function PassChangeSheet({
@@ -160,7 +161,7 @@ export function PassChangeSheet({
     <>
       <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent title={AI_CHANGE.title} size="md" footer={footer}>
-          <div className="flex min-w-0 flex-col gap-4">
+          <div className="flex min-w-0 flex-col gap-4 p-4">
             {!runId ? (
               <>
                 {st ? <GateNote status={st} orgId={orgId} /> : null}
@@ -173,6 +174,7 @@ export function PassChangeSheet({
                   placeholder={AI_CHANGE.pass.placeholder}
                   onChange={(e) => setText(e.target.value)}
                 />
+                <PrivacyNote />
                 <ul className="m-0 flex list-none flex-wrap gap-2 p-0" aria-label="Examples">
                   {AI_CHANGE.pass.chips.map((c) => (
                     <li key={c}>

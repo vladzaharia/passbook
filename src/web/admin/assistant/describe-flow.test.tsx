@@ -2,6 +2,7 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import type { AssistantStatus } from '@/shared/contracts/assistant.ts';
+import { AI_COPY } from '@/shared/copy/assistant.ts';
 import { json, renderApp } from '../../lib/test-utils.tsx';
 import { member, ORG_ID, runFixture, statusFixture, statusHandler } from './test-fixtures.ts';
 
@@ -28,6 +29,11 @@ async function open(status: AssistantStatus) {
 const create = () => screen.getByRole('button', { name: 'Create pass' });
 
 describe('Describe step', () => {
+  it('shows the privacy line', async () => {
+    await open(statusFixture());
+    expect(screen.getByTestId('ai-privacy')).toHaveTextContent(AI_COPY.privacy);
+  });
+
   it('keeps Create disabled until there is text, then starts a run', async () => {
     const user = userEvent.setup();
     await open(statusFixture());

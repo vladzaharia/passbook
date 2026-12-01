@@ -24,6 +24,7 @@ const q = (extra = '') => `?orgId=${org()}${extra}`;
 
 describe('roll call API: console and keys', () => {
   it('PassBook-Version 2026-11-20 starts a roll call with 201; no header keeps 200; an unlisted date is refused', async () => {
+    fixture.kit.clock.set(Date.UTC(2026, 5, 1, 12)); // before the sunset of 2026-11-20
     await trackedZone();
     const pinned = { ...fixture.fake.admin(), 'passbook-version': '2026-11-20' };
     const started = await fixture.call('POST', `/roll-calls${q()}`, {}, pinned);
@@ -45,6 +46,34 @@ describe('roll call API: console and keys', () => {
     expect(((await bad.json()) as { code: string }).code).toBe('API_VERSION_UNKNOWN');
     const ended = await fixture.call('POST', `/roll-calls/${callId}/end${q()}`, {});
     expect(ended.status).toBe(200);
+  });
+
+  it('from the sunset of 2026-11-20 on, no header starts with 201 too, and the headers stop', async () => {
+    await trackedZone();
+    const clock = fixture.kit.clock;
+    const before = clock.now();
+    try {
+      clock.set(Date.parse('2026-12-21T07:59:59Z')); // the last second of 2026-12-20 in Los Angeles
+      const late = await fixture.call('POST', `/roll-calls${q()}`, {});
+      expect(late.status).toBe(200);
+      expect(late.headers.get('sunset')).not.toBeNull();
+      await fixture.call(
+        'POST',
+        `/roll-calls/${((await late.json()) as RollCall).id}/end${q()}`,
+        {},
+      );
+      clock.set(Date.parse('2026-12-21T08:00:00Z'));
+      const res = await fixture.call('POST', `/roll-calls${q()}`, {});
+      expect(res.status).toBe(201);
+      expect(res.headers.get('sunset')).not.toBeNull();
+      await fixture.call(
+        'POST',
+        `/roll-calls/${((await res.json()) as RollCall).id}/end${q()}`,
+        {},
+      );
+    } finally {
+      clock.set(before);
+    }
   });
 
   it('a signed-in admin starts, confirms and ends a call over every tracked zone', async () => {

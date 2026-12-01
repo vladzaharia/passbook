@@ -1,0 +1,19 @@
+import { readFileSync } from 'node:fs';
+import {
+  type ReaderVectors,
+  readerVectorMismatches,
+} from '../src/shared/contracts/reader-vectors.ts';
+
+const file = 'test/vectors/reader-allow-list.json';
+const vectors = JSON.parse(readFileSync(file, 'utf8')) as ReaderVectors;
+const bad = readerVectorMismatches(vectors);
+if (bad.length > 0) {
+  console.error(
+    `check-reader-vectors: ${bad.length} vectors disagree with the matcher in ${file}:`,
+  );
+  for (const line of bad.slice(0, 20)) console.error(`  ${line}`);
+  process.exit(1);
+}
+console.log(
+  `check-reader-vectors: ok (${vectors.apdu.length} apdu, ${vectors.frames.length} frames, ${vectors.type4.length} type 4 sequences)`,
+);

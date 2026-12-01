@@ -121,7 +121,31 @@ beforeAll(async () => {
       .run();
 });
 const INVITE = { email: 'new@example.test', roles: ['org_admin'] };
+const manyIds = Array.from({ length: 26 }, (_, i) => `p${i}`);
 const SENSITIVE: [string, string, unknown?][] = [
+  ['POST', '/api/v1/passes/bulk', { orgId: 'o1', action: 'void', ids: manyIds }],
+  ['POST', '/api/v1/passes/bulk', { orgId: 'o1', action: 'remove', ids: manyIds }],
+  [
+    'POST',
+    '/api/v1/passes/bulk',
+    { orgId: 'o1', action: 'void', selection: { filter: {}, expectCount: 26 } },
+  ],
+  [
+    'POST',
+    '/api/v1/passes/bulk-runs',
+    { orgId: 'o1', action: 'void', selection: { filter: {}, expectCount: 500 } },
+  ],
+  [
+    'POST',
+    '/api/v1/broadcasts',
+    { orgId: 'o1', kind: 'change', patch: { $void: true }, target: { passIds: manyIds } },
+  ],
+  [
+    'PATCH',
+    '/api/v1/broadcasts/b1',
+    { orgId: 'o1', kind: 'change', patch: { $void: true }, target: { passIds: manyIds } },
+  ],
+  ['POST', '/api/v1/connections/c1/void-hold', { action: 'confirm' }],
   [
     'POST',
     '/api/v1/api-keys',
@@ -181,7 +205,20 @@ const SENSITIVE: [string, string, unknown?][] = [
 
 // Calls that must not be asked: the same routes without the sensitive part.
 const NOT_ASKED: [string, string, unknown][] = [
+  ['POST', '/api/v1/passes/bulk', { orgId: 'o1', action: 'void', ids: manyIds.slice(0, 25) }],
+  ['POST', '/api/v1/passes/bulk', { orgId: 'o1', action: 'send_email', ids: manyIds }],
+  [
+    'POST',
+    '/api/v1/passes/bulk-runs',
+    { orgId: 'o1', action: 'send_email', selection: { filter: {}, expectCount: 500 } },
+  ],
+  [
+    'POST',
+    '/api/v1/broadcasts',
+    { orgId: 'o1', kind: 'change', patch: { $design: true }, target: { passIds: manyIds } },
+  ],
   ['PATCH', '/api/v1/connections/c1', { name: 'Renamed' }],
+  ['POST', '/api/v1/connections/c1/void-hold', { action: 'discard' }],
   ['PATCH', '/api/v1/webhook-endpoints/w1', { description: 'x' }],
   ['POST', '/api/v1/orgs/o1/invitations', { email: 'new@example.test', roles: ['read_only'] }],
   ['POST', '/api/v1/orgs/o1/invitations/inv-read/resend', undefined],
@@ -245,7 +282,7 @@ describe('step-up route inventory', () => {
       fake,
       fake.apiKey({
         orgId: 'o1',
-        scopes: ['api-keys:write', 'connections:write', 'webhooks:manage'],
+        scopes: ['api-keys:write', 'connections:write', 'webhooks:manage', 'passes:write'],
       }),
       [method, path, body],
     );
@@ -274,6 +311,7 @@ describe('step-up route inventory', () => {
         "DELETE /api/v1/users/:id/sessions/:sessionId",
         "GET /api/v1/platform/idp/groups/:key/claims",
         "GET /api/v1/users/:id/claims",
+        "PATCH /api/v1/broadcasts/:id",
         "PATCH /api/v1/connections/:id",
         "PATCH /api/v1/orgs/:id/memberships/:membershipId",
         "PATCH /api/v1/platform/idp/groups/:key",
@@ -282,12 +320,14 @@ describe('step-up route inventory', () => {
         "PATCH /api/v1/webhook-endpoints/:id",
         "POST /api/v1/api-keys",
         "POST /api/v1/api-keys/:id/rotate",
+        "POST /api/v1/broadcasts",
         "POST /api/v1/cli/sessions/:id/approve",
         "POST /api/v1/cli/sessions/:id/deny",
         "POST /api/v1/connections",
         "POST /api/v1/connections/:id/oauth/revoke",
         "POST /api/v1/connections/:id/oauth/start",
         "POST /api/v1/connections/:id/probe",
+        "POST /api/v1/connections/:id/void-hold",
         "POST /api/v1/connections/:id/webhook-secret",
         "POST /api/v1/developer/device-passes",
         "POST /api/v1/developer/device-passes/:id/again",
@@ -315,6 +355,8 @@ describe('step-up route inventory', () => {
         "POST /api/v1/orgs/:orgId/identities/apple",
         "POST /api/v1/orgs/:orgId/reopen",
         "POST /api/v1/orgs/:orgId/wallet-enrolments/:provider/revoke",
+        "POST /api/v1/passes/bulk",
+        "POST /api/v1/passes/bulk-runs",
         "POST /api/v1/platform/apple/identities",
         "POST /api/v1/platform/apple/identities/:id/default",
         "POST /api/v1/platform/apple/identity-moves",

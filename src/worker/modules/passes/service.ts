@@ -10,7 +10,7 @@ import { assertExternalIdFree, externalIdUpdateGuard } from './external-id.ts';
 import type { TenantPassWrite } from './http.ts';
 import { getPassForWrite } from './pass-access.ts';
 import { requestRefresh } from './pass-service-refresh.ts';
-import { type Mutation, publishPass } from './publish.ts';
+import { type Mutation, type PublishOptions, publishPass } from './publish.ts';
 import {
   type ConnectionPassContext,
   type FieldSources,
@@ -55,7 +55,13 @@ export async function updatePass(
   actor: Actor,
   passId: string,
   patch: PassPatch,
-  options: { scope: ScopeArg; ifMatch?: number; authority?: TenantPassWrite },
+  options: {
+    scope: ScopeArg;
+    ifMatch?: number;
+    authority?: TenantPassWrite;
+    alsoCommit?: PublishOptions['alsoCommit'];
+    sourceRef?: string;
+  },
 ) {
   let resetContext: ConnectionPassContext | undefined;
   if (patch.resetToConnection?.length) {
@@ -138,6 +144,8 @@ export async function updatePass(
     ...(options.authority ? { authority: options.authority } : {}),
     ...(options.ifMatch !== undefined ? { expectedVersion: options.ifMatch } : {}),
     ...(resetContext ? { connectionContext: resetContext } : {}),
+    ...(options.alsoCommit ? { alsoCommit: options.alsoCommit } : {}),
+    ...(options.sourceRef ? { sourceRef: options.sourceRef } : {}),
     notify: patch.notify === true,
     mutate: (current): Mutation => {
       changedKeys.length = 0;

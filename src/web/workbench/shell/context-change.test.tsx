@@ -52,8 +52,8 @@ describe('a context change (R4 M1)', () => {
     });
     await screen.findByRole('heading', { name: 'Logs', level: 1 });
     const bar = container.querySelector('[data-menubar]');
-    await userEvent.click(await screen.findByRole('button', { name: /Switch context$/ }));
-    await userEvent.click(await screen.findByRole('menuitem', { name: /Acme/ }));
+    await userEvent.click(await screen.findByRole('combobox', { name: /^Switch context/ }));
+    await userEvent.click(await screen.findByRole('option', { name: /Acme/ }));
     await waitFor(() =>
       expect(container.querySelector('[data-wb-announcer]')?.textContent).toContain(
         'Now in Acme, Test',
