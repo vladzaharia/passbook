@@ -8,6 +8,7 @@ import { closeDays } from './gauge.ts';
 import { dailyCloseSpans } from './jobs-spans.ts';
 import { usageTick } from './jobs-tick.ts';
 import { SETTLE_MS, TICK_BUDGET, TICK_SLICE } from './repo-gauge.ts';
+import { spansOfPass } from './repo-spans.ts';
 import { syncOrgUsage } from './usage-daily.ts';
 
 const DAY = 86_400_000;
@@ -182,6 +183,60 @@ describe('live-passes gauge', () => {
     ]);
     expect(await closeDays(kit().ctx, o.orgId)).toBe(false);
     expect(await gauge(o.orgId)).toEqual([]);
+  });
+});
+
+describe('expire and revert', () => {
+  it('floors an expired span at the version time and reopens it, reading as brute force throughout', async () => {
+    const pass = await kit().pass();
+    const orgId = pass.orgId;
+    kit().clock.set(LA(3, 2));
+    await syncOrgUsage(kit().ctx, orgId);
+    await recordPassEvent(kit().ctx, {
+      orgId,
+      passId: pass.id,
+      mode: pass.mode,
+      kind: 'device.registered',
+      at: LA(3, 2),
+      data: {},
+    });
+    const version = (n: number, expires: number | null, at: number) =>
+      run(
+        db(),
+        `INSERT INTO pass_versions (pass_id, version, template_version, personalization, pass_json, cause, created_at)
+         VALUES (?, ?, '1', '{}', ?, 'admin', ?)`,
+        [
+          pass.id,
+          n,
+          JSON.stringify(expires ? { expirationDate: new Date(expires).toISOString() } : {}),
+          at,
+        ],
+      );
+    // Expired long before, but set on the 5th: the span ends at the 5th, not before.
+    await version(90, LA(1), LA(5, 4));
+    kit().clock.set(NOV15);
+    await dailyCloseSpans(kit().ctx);
+    const closed = await spansOfPass(db(), orgId, pass.id);
+    expect(closed).toHaveLength(1);
+    expect(closed[0]).toMatchObject({ liveTo: LA(5, 4), endReason: 'expiry' });
+    await syncOrgUsage(kit().ctx, orgId);
+    expect(await closeDays(kit().ctx, orgId)).toBe(true);
+    const expired = await gauge(orgId);
+    expect(expired).toEqual(await bruteForce(orgId, NOV15));
+    expect(expired.find((d) => d.local_day === '2026-11-05')?.value).toBe(1);
+    expect(expired.find((d) => d.local_day === '2026-11-06')?.value).toBe(0);
+
+    // Reverted on the 10th: a new span opens there.
+    await version(91, null, LA(10, 3));
+    expect(await spansOfPass(db(), orgId, pass.id)).toHaveLength(2);
+    await run(db(), 'DELETE FROM usage_gauge_daily WHERE org_id = ?', [orgId]);
+    await run(db(), 'UPDATE usage_gauge_state SET claimed_until = 0 WHERE org_id = ?', [orgId]);
+    expect(await closeDays(kit().ctx, orgId)).toBe(true);
+    const reopened = await gauge(orgId);
+    expect(reopened).toEqual(await bruteForce(orgId, NOV15));
+    expect(reopened.find((d) => d.local_day === '2026-11-09')?.value).toBe(0);
+    expect(reopened.find((d) => d.local_day === '2026-11-10')?.value).toBe(1);
+    expect(reopened.find((d) => d.local_day === '2026-11-14')?.value).toBe(1);
   });
 });
 

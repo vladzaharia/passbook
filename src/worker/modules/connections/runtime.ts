@@ -11,6 +11,7 @@ import { createSafeFetch, platformHostsOf } from '../../platform/safe-fetch.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { getDeps, resolverOf } from './deps.ts';
 import { filesPort } from './files-port.ts';
+import { accessToken } from './oauth-tokens.ts';
 import type { ConnectionRow } from './repo.ts';
 import { readConnectorSecrets, readPreviousWebhookSecret, readWebhookSecret } from './secrets.ts';
 
@@ -26,6 +27,8 @@ export interface Failure {
   code: ConnectorErrorCode | 'INTERNAL';
   httpStatus: number | null;
   retryAfterMs: number | null;
+  /** The connector said retrying cannot help. */
+  permanent?: boolean;
 }
 
 /** Maps anything thrown while talking to an upstream to a stable code. Never carries upstream text. */
@@ -35,14 +38,15 @@ export function classify(error: unknown): Failure {
       code: error.code,
       httpStatus: error.httpStatus ?? null,
       retryAfterMs: error.retryAfterMs ?? null,
+      permanent: error.permanent,
     };
   }
   if (error instanceof AppError) {
     const code =
       error.code === 'TIMEOUT' ? 'TIMEOUT' : error.code === 'UNSAFE_URL' ? 'CONFIG' : 'UPSTREAM';
-    return { code, httpStatus: null, retryAfterMs: null };
+    return { code, httpStatus: null, retryAfterMs: null, permanent: false };
   }
-  return { code: 'INTERNAL', httpStatus: null, retryAfterMs: null };
+  return { code: 'INTERNAL', httpStatus: null, retryAfterMs: null, permanent: false };
 }
 
 /** Decrypts secrets and builds the connector context. Throws ConnectorError('CONFIG') on bad stored data. */
@@ -92,6 +96,12 @@ export async function prepare(
         }
       : {}),
     now: () => sctx.clock.now(),
+    ...(def.oauth
+      ? {
+          accessToken: (rejected?: string) =>
+            accessToken(sctx, def, conn, rejected ? { rejected } : {}),
+        }
+      : {}),
     fetch: egressFetch(def, config.data, safeFetch),
     ...(def.capabilities.upload
       ? { files: filesPort(sctx, { orgId: conn.orgId, connectionId: conn.id }) }

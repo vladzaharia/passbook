@@ -5,6 +5,8 @@
 export const TEMPLATE_SYNC_TABLES = [
   'orgs',
   'org_entitlements',
+  'billing_accounts',
+  'billing_subscriptions',
   'settings',
   'templates',
   'template_versions',

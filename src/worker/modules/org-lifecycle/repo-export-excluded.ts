@@ -26,6 +26,10 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   connection_inbox: BOOKKEEPING,
   connection_links:
     'upstream links of a connection: the primary ones mirror the passes, link again after a restore',
+  connection_ops: BOOKKEEPING,
+  connection_outbound: BOOKKEEPING,
+  connection_oauth: SEALED,
+  connection_oauth_history: SEALED,
   connection_ref_versions: BOOKKEEPING,
   connection_runs: 'sync run log of a connection',
   connection_webhook_arrivals: 'what the webhook ingress saw: closed values only, kept 7 days',
@@ -58,6 +62,7 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   nfc_tag_keys: SEALED,
   nfc_tag_programs: SEALED,
   nfc_tag_sun: SEALED,
+  oauth_flows: BOOKKEEPING,
   operations: 'progress projection of a running action: grants nothing, kept 7 to 30 days',
   org_exports: 'the export records themselves',
   org_invitation_setups: 'Polaris ID signup token ids of an invitation',

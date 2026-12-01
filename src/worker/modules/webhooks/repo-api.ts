@@ -27,7 +27,7 @@ export interface DeliveryRow {
   eventSeq: number;
   eventId: string;
   type: string;
-  passId: string;
+  passId: string | null;
   externalId: string | null;
   state: DeliveryState;
   attempts: number;
@@ -43,7 +43,7 @@ interface DeliveryRaw {
   event_seq: number;
   event_id: string;
   type: string;
-  pass_id: string;
+  pass_id: string | null;
   external_id: string | null;
   state: DeliveryState;
   attempts: number;
@@ -61,8 +61,9 @@ const DELIVERY_COLUMNS = `d.event_seq, f.event_id, f.type, f.pass_id, f.external
 /** A delivery with its feed row; a quarantined pass's rows are hidden, as in the feed. */
 const DELIVERY_FROM = `webhook_deliveries d
   JOIN event_feed f ON f.seq = d.event_seq AND f.org_id = d.org_id AND f.mode = d.mode
-  JOIN passes p ON p.id = f.pass_id AND p.org_id = f.org_id AND p.mode = f.mode
-    AND p.test_data_quarantined = 0`;
+  LEFT JOIN passes p ON p.id = f.pass_id AND p.org_id = f.org_id AND p.mode = f.mode
+    AND p.test_data_quarantined = 0
+  LEFT JOIN connections cn ON cn.id = f.connection_id AND cn.org_id = f.org_id`;
 
 const deliveryOf = (r: DeliveryRaw): DeliveryRow => ({
   eventSeq: r.event_seq,
@@ -97,7 +98,7 @@ export async function listDeliveries(
   const rows = await all<DeliveryRaw>(
     db,
     `SELECT ${DELIVERY_COLUMNS} FROM ${DELIVERY_FROM}
-     WHERE d.endpoint_id = ? AND d.org_id = ? AND d.mode = ?
+     WHERE d.endpoint_id = ? AND d.org_id = ? AND d.mode = ? AND (f.pass_id IS NULL OR p.id IS NOT NULL)
        ${q.state ? 'AND d.state = ?' : ''} ${q.type ? 'AND f.type = ?' : ''}
        ${q.requestId ? "AND json_extract(f.data, '$.requestId') = ?" : ''} ${q.passId ? 'AND f.pass_id = ?' : ''}
        ${q.before !== undefined ? 'AND d.event_seq < ?' : ''}
@@ -121,7 +122,9 @@ interface FeedJoinRaw extends DeliveryRaw {
   seq: number;
   org_id: string;
   mode: Mode;
-  template_id: string;
+  template_id: string | null;
+  connection_id: string | null;
+  connector_type: string | null;
   kind: string;
   device: string | null;
   device_count: number | null;
@@ -140,9 +143,9 @@ export async function getDelivery(
   const r = await first<FeedJoinRaw>(
     db,
     `SELECT ${DELIVERY_COLUMNS}, f.seq, f.org_id, f.mode, f.template_id, f.kind, f.device,
-       f.device_count, f.actor_type, f.data, f.at
+       f.device_count, f.actor_type, f.data, f.at, f.connection_id, cn.connector_type
      FROM ${DELIVERY_FROM}
-     WHERE d.endpoint_id = ? AND d.org_id = ? AND d.mode = ? AND f.event_id = ?`,
+     WHERE d.endpoint_id = ? AND d.org_id = ? AND d.mode = ? AND f.event_id = ? AND (f.pass_id IS NULL OR p.id IS NOT NULL)`,
     [endpointId, fence.orgId, fence.mode, eventId],
   );
   if (!r) return null;
@@ -155,6 +158,8 @@ export async function getDelivery(
       mode: r.mode,
       pass_id: r.pass_id,
       template_id: r.template_id,
+      connection_id: r.connection_id,
+      connector_type: r.connector_type,
       external_id: r.external_id,
       type: r.type,
       kind: r.kind,

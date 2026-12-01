@@ -18,13 +18,14 @@ describe('secret overlap options', () => {
 });
 
 describe('event quick picks', () => {
-  it('offers six sets', () => {
+  it('offers seven sets', () => {
     expect(EVENT_SETS.map((s) => s.label)).toEqual([
       'All',
       'Pass changes',
       'Wallet activity',
       'Scans',
       'Delivery',
+      'Connections',
       'Printing',
     ]);
   });

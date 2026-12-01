@@ -36,7 +36,40 @@ const DATA: Record<WebhookEventType, Record<string, unknown>> = {
   'pass.replaced': { replacedBy: 'sample-pass' },
   'push.failed': { version: 2, status: 410, reason: 'Unregistered', code: 'APNS_GONE' },
   'email.failed': { code: 'MAIL_BOUNCED' },
+  'connection.run_failed': {
+    runId: 'sample-run',
+    trigger: 'schedule',
+    errorCode: 'UPSTREAM_ERROR',
+    httpStatus: 502,
+    recordsFailed: 0,
+    opsFailed: 2,
+    opsDead: 1,
+  },
+  'connection.health_changed': { from: 'healthy', to: 'failing', errorCode: 'UPSTREAM_ERROR' },
+  'connection.conflict': {
+    passId: 'sample-pass',
+    object: 'contact',
+    field: 'email',
+    winner: 'platform',
+    rule: 'platform_wins',
+  },
+  'connection.op_failed': {
+    opId: 'sample-op',
+    object: 'contact',
+    kind: 'update',
+    attempts: 6,
+    code: 'UPSTREAM_ERROR',
+    passId: 'sample-pass',
+  },
   'webhook.test': {},
+};
+
+const CONNECTION = {
+  passId: null,
+  templateId: null,
+  externalId: null,
+  connectionId: 'sample-connection',
+  connectorType: 'sample',
 };
 
 const ROW: Partial<Record<WebhookEventType, Partial<FeedRow>>> = {
@@ -57,7 +90,7 @@ export function sampleRow(
     eventId: at.eventId,
     orgId: at.orgId,
     mode: at.mode,
-    ...SAMPLE_PASS,
+    ...(type.startsWith('connection.') ? CONNECTION : SAMPLE_PASS),
     type,
     kind: type,
     device: null,

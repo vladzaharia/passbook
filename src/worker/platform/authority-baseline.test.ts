@@ -129,7 +129,8 @@ describe('baseline writes against the migrated schema', () => {
        WHERE id = ? AND generation = ?`,
       ['healthy', 'c1', 5, 6, 5, s.connectionId, generation],
     );
-    expect(sync.changes).toBe(1);
+    // The row plus its connection.health_changed feed row (D1 counts trigger changes).
+    expect(sync.changes).toBe(2);
     const edit = await run(
       db,
       'UPDATE connections SET enabled = 0, generation = generation + 1, updated_at = 7 WHERE id = ? AND generation = ?',

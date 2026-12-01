@@ -69,6 +69,11 @@ export interface ConnectorContext<C, S> {
   now(): number;
   /** HTTPS-only, public hosts, no redirects, timeout and size caps; pinned to `egress` when declared. */
   fetch: SafeFetch;
+  /**
+   * Only for `auth: 'oauth2'`: the current access token, refreshed through the platform's single lease.
+   * After a 401 pass the token that was rejected to get a replacement.
+   */
+  accessToken?(rejected?: string): Promise<string>;
   /** Set only for a connector with the `upload` capability. */
   files?: ConnectionFilesPort;
   signal: AbortSignal;

@@ -47,7 +47,7 @@ export async function insertSandbox(ctx: ServiceContext, s: NewSandbox): Promise
     ['id', 'slug', 'name', 'status', 'kind', 'branding', 'created_at', 'updated_at'],
     [s.orgId, s.slug, s.name, 'active', 'developer', '{}', s.now, s.now],
   );
-  addOrgEntitlements(g, s.orgId, 'developer', s.now);
+  addOrgEntitlements(g, ctx.ids, s.orgId, 'developer', s.now);
   g.insertSelect(
     'org_invitations',
     ['id', 'org_id', 'email', 'roles', 'token_hash', 'created_at', 'expires_at', 'accepted_at'],

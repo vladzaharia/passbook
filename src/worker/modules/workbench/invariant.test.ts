@@ -22,6 +22,8 @@ const OWN_CREDENTIAL = new Set([
   'GET /api/v1/docs',
   'GET /api/v1/openapi.json',
   'GET /api/v1/session',
+  // The public catalog: anonymous on purpose, cached, reads no bearer.
+  'GET /api/v1/catalog',
   'GET /api/v1/org-exports/:exportId/download',
   'GET /api/v1/orgs/invitations/accept',
   'POST /api/v1/orgs/invitations/preview',
