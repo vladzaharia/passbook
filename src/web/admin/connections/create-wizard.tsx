@@ -35,8 +35,6 @@ import { WizardAside } from './wizard-review.tsx';
 import type { ConfigDraft } from './wizard-steps.tsx';
 import { useTestOutcome } from './wizard-test.tsx';
 
-const REVIEW = STEP.review;
-
 const DEFAULT_LIFE: Lifecycle = {
   mode: 'poll',
   intervalMinutes: '',
@@ -133,7 +131,7 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
 
   const catalog = connectors.data?.items;
   const tiles = useMemo(() => (catalog ? buildTiles(catalog) : []), [catalog]);
-  const recipeNow = draft.config.recipe as string | undefined;
+  const recipeNow = draft.config.recipe as RecipeId | undefined;
   const pickTile = (tile: ConnectorTile) => {
     if (tile.key === tileKey(type, recipeNow)) return;
     const hadSender = tileKey(type, recipeNow) !== type;
@@ -238,7 +236,7 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
       goOutbound();
       return true;
     }
-    if (step === REVIEW) {
+    if (step === STEP.review) {
       if (!blockCreate && orgId) create.mutate({ orgId, scope: scopeToken });
       return true;
     }
@@ -264,8 +262,8 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
         onCancel={() => void navigate({ to: '/admin/connections' })}
         onBack={step > 0 ? () => setStep(step - 1) : undefined}
         onNext={next}
-        nextLabel={step < REVIEW ? 'Next' : noMappings ? 'Create without mappings' : 'Create'}
-        nextDisabled={(step === 0 && !type) || (step === REVIEW && blockCreate)}
+        nextLabel={step < STEP.review ? 'Next' : noMappings ? 'Create without mappings' : 'Create'}
+        nextDisabled={(step === 0 && !type) || (step === STEP.review && blockCreate)}
         busy={(currentCreate && create.isPending) || Boolean(created)}
       >
         {step === 0 ? (
@@ -322,11 +320,8 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
           after={isPush ? provider : undefined}
           upload={upload}
           onSample={setRestSample}
-          recipe={recipeNow as RecipeId | undefined}
-          onObject={(id) => {
-            const tile = tiles.find((t) => t.key === id);
-            if (tile) pickTile(tile);
-          }}
+          recipe={recipeNow}
+          onObject={(id) => tiles.filter((t) => t.key === id).forEach((t) => void pickTile(t))}
         />
       </Wizard>
       <UnsavedChangesDialog blocker={guard} />
