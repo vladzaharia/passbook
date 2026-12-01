@@ -82,7 +82,10 @@ export function startTiming(clock: Clock): RequestTiming {
       const guardMs = (guardAt ?? end) - t0;
       const actMs = totalMs - guardMs;
       // Numbers only: no tenant, pass or scanner data can ride in this header.
-      const header = guardAt === null ? '' : `guard;dur=${guardMs}, act;dur=${actMs}, total;dur=${totalMs}, db;desc="trips ${trips}"`;
+      const header =
+        guardAt === null
+          ? ''
+          : `guard;dur=${guardMs}, act;dur=${actMs}, total;dur=${totalMs}, db;desc="trips ${trips}"`;
       return { header, ...(orgId ? { orgId } : {}), guardMs, actMs, totalMs, trips };
     },
   };
