@@ -2207,15 +2207,15 @@
   "scanners.postScanningSessionsByIdDevicesByDeviceIdPause": {
     "description": "Pauses a kiosk: it shows the paused screen until resumed. Repeating it changes nothing.",
     "response": {
-      "scannerId": "0193a1b2-7c00-7000-8000-000000000012",
-      "paused": true,
+      "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+      "paused": false,
       "at": 1795570500000
     }
   },
   "scanners.postScanningSessionsByIdDevicesByDeviceIdResume": {
     "description": "Resumes a paused kiosk. Repeating it changes nothing.",
     "response": {
-      "scannerId": "0193a1b2-7c00-7000-8000-000000000012",
+      "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
       "paused": false,
       "at": 1795570500000
     }
@@ -2223,7 +2223,7 @@
   "scanners.postScanningSessionsByIdDevicesByDeviceIdReload": {
     "description": "Makes a kiosk reload its settings on its next check-in.",
     "response": {
-      "scannerId": "0193a1b2-7c00-7000-8000-000000000012",
+      "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
       "paused": false,
       "at": 1795570500000
     }
@@ -2231,28 +2231,43 @@
   "scanners.getScanningSessionsByIdDevicesByDeviceIdKioskStatus": {
     "description": "What a kiosk last reported, with today’s counts by path in the session’s time zone. Empty values before its first report.",
     "response": {
-      "screen": "welcome",
+      "screen": "ok",
       "at": 1795570500000,
       "battery": {
-        "pct": 82,
-        "charging": true
+        "pct": 17,
+        "charging": false
       },
       "camera": "available",
-      "nfcReader": null,
+      "nfcReader": {
+        "state": "ready",
+        "model": "acr1555u",
+        "transport": "usb",
+        "pinned": false,
+        "pinnedBy": "device",
+        "label": "Front desk",
+        "firmware": "1.3.1",
+        "battery": {
+          "percent": 4,
+          "low": false,
+          "charging": false
+        },
+        "code": "READER_NOT_FOUND",
+        "reportedAt": 1795570500000
+      },
       "today": {
-        "pass": 41,
-        "findMe": 6,
-        "code": 3,
-        "walkIn": 2,
-        "group": 0,
-        "leaving": 18
+        "pass": 11,
+        "findMe": 5,
+        "code": 10,
+        "walkIn": 6,
+        "group": 8,
+        "leaving": 31
       },
       "help": {
-        "opened": 2,
-        "medianAnswerS": 35
+        "opened": 38,
+        "medianAnswerS": 37
       },
       "misses": {
-        "today": 4,
+        "today": 7,
         "locked": false
       }
     }
@@ -2263,413 +2278,72 @@
       "items": [
         {
           "id": "gym_front_door",
-          "label": "Gym front door",
+          "label": "Cafe counter",
           "settings": {
             "entries": {
-              "pass": true,
-              "findMe": true,
+              "pass": false,
+              "findMe": false,
               "code": false,
               "walkIn": false,
-              "leaving": true
-            },
-            "findMeKinds": ["member", "name_phone"],
-            "direction": "both",
-            "hours": null,
-            "staffedHours": null,
-            "idle": {
-              "warnS": 20,
-              "resetS": 45
-            },
-            "help": {
-              "unstaffedText": "Ask someone at the desk."
-            },
-            "walkIn": null,
-            "kioskExitRole": "desk",
-            "kioskOverrideRole": "door",
-            "network": {
-              "cidrs": []
-            },
-            "signatureRetentionDays": null,
-            "nfcReader": {
-              "use": false,
-              "model": "any",
-              "connection": "auto"
-            }
-          }
-        },
-        {
-          "id": "office_lobby",
-          "label": "Office lobby",
-          "settings": {
-            "entries": {
-              "pass": true,
-              "findMe": true,
-              "code": true,
-              "walkIn": true,
-              "leaving": false
-            },
-            "findMeKinds": ["email"],
-            "direction": "in",
-            "hours": null,
-            "staffedHours": null,
-            "idle": {
-              "warnS": 20,
-              "resetS": 45
-            },
-            "help": {
-              "unstaffedText": "Ask someone at the desk."
-            },
-            "walkIn": {
-              "fields": [
-                {
-                  "key": "firstName",
-                  "required": true
-                },
-                {
-                  "key": "lastName",
-                  "required": true
-                },
-                {
-                  "key": "email",
-                  "required": true
-                },
-                {
-                  "key": "company",
-                  "required": false
-                },
-                {
-                  "key": "visiting",
-                  "required": true
-                }
-              ],
-              "emailHost": true,
-              "handoff": "both"
-            },
-            "kioskExitRole": "desk",
-            "kioskOverrideRole": "door",
-            "network": {
-              "cidrs": []
-            },
-            "signatureRetentionDays": null,
-            "nfcReader": {
-              "use": false,
-              "model": "any",
-              "connection": "auto"
-            }
-          }
-        },
-        {
-          "id": "event_entry",
-          "label": "Event entry",
-          "settings": {
-            "entries": {
-              "pass": true,
-              "findMe": true,
-              "code": true,
-              "walkIn": false,
-              "leaving": false
-            },
-            "findMeKinds": ["email", "name_phone"],
-            "direction": "in",
-            "hours": null,
-            "staffedHours": null,
-            "idle": {
-              "warnS": 20,
-              "resetS": 45
-            },
-            "help": {
-              "unstaffedText": "Ask someone at the desk."
-            },
-            "walkIn": null,
-            "kioskExitRole": "desk",
-            "kioskOverrideRole": "door",
-            "network": {
-              "cidrs": []
-            },
-            "signatureRetentionDays": null,
-            "nfcReader": {
-              "use": false,
-              "model": "any",
-              "connection": "auto"
-            }
-          }
-        },
-        {
-          "id": "museum",
-          "label": "Museum",
-          "settings": {
-            "entries": {
-              "pass": true,
-              "findMe": true,
-              "code": false,
-              "walkIn": false,
-              "leaving": false
-            },
-            "findMeKinds": ["email"],
-            "direction": "in",
-            "hours": null,
-            "staffedHours": null,
-            "idle": {
-              "warnS": 20,
-              "resetS": 45
-            },
-            "help": {
-              "unstaffedText": "Ask at the ticket desk."
-            },
-            "walkIn": null,
-            "kioskExitRole": "desk",
-            "kioskOverrideRole": "door",
-            "network": {
-              "cidrs": []
-            },
-            "signatureRetentionDays": null,
-            "nfcReader": {
-              "use": false,
-              "model": "any",
-              "connection": "auto"
-            }
-          }
-        },
-        {
-          "id": "coworking",
-          "label": "Coworking",
-          "settings": {
-            "entries": {
-              "pass": true,
-              "findMe": true,
-              "code": true,
-              "walkIn": true,
-              "leaving": true
-            },
-            "findMeKinds": ["member"],
-            "direction": "both",
-            "hours": null,
-            "staffedHours": null,
-            "idle": {
-              "warnS": 20,
-              "resetS": 45
-            },
-            "help": {
-              "unstaffedText": "Ask someone at the desk."
-            },
-            "walkIn": {
-              "fields": [
-                {
-                  "key": "firstName",
-                  "required": true
-                },
-                {
-                  "key": "lastName",
-                  "required": true
-                },
-                {
-                  "key": "email",
-                  "required": true
-                },
-                {
-                  "key": "visiting",
-                  "required": false
-                }
-              ],
-              "emailHost": true,
-              "handoff": "email"
-            },
-            "kioskExitRole": "desk",
-            "kioskOverrideRole": "door",
-            "network": {
-              "cidrs": []
-            },
-            "signatureRetentionDays": null,
-            "nfcReader": {
-              "use": false,
-              "model": "any",
-              "connection": "auto"
-            }
-          }
-        },
-        {
-          "id": "clinic",
-          "label": "Clinic",
-          "settings": {
-            "entries": {
-              "pass": true,
-              "findMe": true,
-              "code": false,
-              "walkIn": true,
               "leaving": false
             },
             "findMeKinds": ["name_phone"],
             "direction": "in",
-            "hours": null,
-            "staffedHours": null,
+            "hours": {
+              "mon": ["09:00-21:00"],
+              "tue": ["09:00-21:00"],
+              "wed": ["09:00-21:00"],
+              "thu": ["09:00-21:00"],
+              "fri": ["09:00-21:00"],
+              "sat": ["09:00-21:00"],
+              "sun": ["09:00-21:00"],
+              "dates": {
+                "2026-12-24": ["09:00-21:00"]
+              }
+            },
+            "staffedHours": {
+              "mon": ["09:00-21:00"],
+              "tue": ["09:00-21:00"],
+              "wed": ["09:00-21:00"],
+              "thu": ["09:00-21:00"],
+              "fri": ["09:00-21:00"],
+              "sat": ["09:00-21:00"],
+              "sun": ["09:00-21:00"],
+              "dates": {
+                "2026-12-24": ["09:00-21:00"]
+              }
+            },
             "idle": {
               "warnS": 20,
-              "resetS": 45
+              "resetS": 39
             },
             "help": {
-              "unstaffedText": "Please see the front desk."
+              "unstaffedText": "unstaffedText"
+            },
+            "kioskExitRole": "door",
+            "kioskOverrideRole": "door",
+            "network": {
+              "cidrs": ["cidr"]
+            },
+            "signatureRetentionDays": 28,
+            "nfcReader": {
+              "use": false,
+              "model": "any",
+              "connection": "auto"
             },
             "walkIn": {
               "fields": [
                 {
                   "key": "firstName",
-                  "required": true
+                  "required": false
                 },
                 {
-                  "key": "lastName",
-                  "required": true
-                },
-                {
-                  "key": "email",
-                  "required": true
-                },
-                {
-                  "key": "phone",
-                  "required": true
+                  "key": "firstName",
+                  "required": false
                 }
               ],
               "emailHost": false,
               "handoff": "qr"
-            },
-            "kioskExitRole": "desk",
-            "kioskOverrideRole": "door",
-            "network": {
-              "cidrs": []
-            },
-            "signatureRetentionDays": null,
-            "nfcReader": {
-              "use": false,
-              "model": "any",
-              "connection": "auto"
-            }
-          }
-        },
-        {
-          "id": "club",
-          "label": "Club",
-          "settings": {
-            "entries": {
-              "pass": true,
-              "findMe": true,
-              "code": true,
-              "walkIn": false,
-              "leaving": false
-            },
-            "findMeKinds": ["name_phone", "email"],
-            "direction": "in",
-            "hours": null,
-            "staffedHours": null,
-            "idle": {
-              "warnS": 20,
-              "resetS": 45
-            },
-            "help": {
-              "unstaffedText": "Ask someone at the desk."
-            },
-            "walkIn": null,
-            "kioskExitRole": "desk",
-            "kioskOverrideRole": "door",
-            "network": {
-              "cidrs": []
-            },
-            "signatureRetentionDays": null,
-            "nfcReader": {
-              "use": false,
-              "model": "any",
-              "connection": "auto"
-            }
-          }
-        },
-        {
-          "id": "campus",
-          "label": "Campus",
-          "settings": {
-            "entries": {
-              "pass": true,
-              "findMe": true,
-              "code": false,
-              "walkIn": true,
-              "leaving": true
-            },
-            "findMeKinds": ["member", "email"],
-            "direction": "both",
-            "hours": null,
-            "staffedHours": null,
-            "idle": {
-              "warnS": 20,
-              "resetS": 45
-            },
-            "help": {
-              "unstaffedText": "Ask someone at the desk."
-            },
-            "walkIn": {
-              "fields": [
-                {
-                  "key": "firstName",
-                  "required": true
-                },
-                {
-                  "key": "lastName",
-                  "required": true
-                },
-                {
-                  "key": "email",
-                  "required": true
-                },
-                {
-                  "key": "visiting",
-                  "required": true
-                }
-              ],
-              "emailHost": true,
-              "handoff": "both"
-            },
-            "kioskExitRole": "desk",
-            "kioskOverrideRole": "door",
-            "network": {
-              "cidrs": []
-            },
-            "signatureRetentionDays": null,
-            "nfcReader": {
-              "use": false,
-              "model": "any",
-              "connection": "auto"
-            }
-          }
-        },
-        {
-          "id": "box_office",
-          "label": "Box office",
-          "settings": {
-            "entries": {
-              "pass": true,
-              "findMe": true,
-              "code": true,
-              "walkIn": false,
-              "leaving": false
-            },
-            "findMeKinds": ["email", "name_phone"],
-            "direction": "in",
-            "hours": null,
-            "staffedHours": null,
-            "idle": {
-              "warnS": 20,
-              "resetS": 45
-            },
-            "help": {
-              "unstaffedText": "Ask at the box office."
-            },
-            "walkIn": null,
-            "kioskExitRole": "desk",
-            "kioskOverrideRole": "door",
-            "network": {
-              "cidrs": []
-            },
-            "signatureRetentionDays": null,
-            "nfcReader": {
-              "use": false,
-              "model": "any",
-              "connection": "auto"
             }
           }
         }

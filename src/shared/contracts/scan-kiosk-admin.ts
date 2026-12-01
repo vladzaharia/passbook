@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isKioskRole } from '../scan-roles.ts';
 import { IdSchema } from './common.ts';
 import { CreatableDeviceRoleSchema } from './scan-device.ts';
 import { KioskDeviceSettingsSchema, KioskPatchSchema, KioskPresetIdSchema } from './scan-kiosk.ts';
@@ -17,11 +18,11 @@ export const CreateSessionDeviceSchema = z
     deviceRole: z.enum([...CreatableDeviceRoleSchema.options, 'kiosk']).default('scan'),
     kiosk: KioskDeviceSettingsSchema.optional(),
   })
-  .refine((d) => (d.deviceRole === 'kiosk') === (d.kiosk !== undefined), {
+  .refine((d) => isKioskRole(d.deviceRole) === (d.kiosk !== undefined), {
     path: ['kiosk'],
     message: KIOSK_ONLY,
   })
-  .refine((d) => d.deviceRole !== 'kiosk' || d.surface === undefined, {
+  .refine((d) => !isKioskRole(d.deviceRole) || d.surface === undefined, {
     path: ['surface'],
     message: KIOSK_ONLY,
   });
@@ -30,7 +31,7 @@ export type KioskCreate = z.infer<typeof CreateSessionDeviceSchema> & {
   kiosk: z.infer<typeof KioskDeviceSettingsSchema>;
 };
 export const isKioskCreate = (d: z.infer<typeof CreateSessionDeviceSchema>): d is KioskCreate =>
-  d.deviceRole === 'kiosk' && d.kiosk !== undefined;
+  isKioskRole(d.deviceRole) && d.kiosk !== undefined;
 
 /** `PATCH …/devices/{id}`: the usual edit, or a kiosk's name and settings (a partial `kiosk`). */
 export const UpdateSessionDeviceSchema = z.strictObject({
