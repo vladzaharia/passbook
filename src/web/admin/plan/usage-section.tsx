@@ -80,7 +80,7 @@ export function UsageSection({
           {cells.length > 0 ? (
             <section
               aria-label={COPY.limits}
-              className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-x-4 gap-y-2"
+              className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-x-4 gap-y-1"
             >
               {cells.map((c) => (
                 <PunchMeter
