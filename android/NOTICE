@@ -9,4 +9,5 @@ fresh request nonce, encrypted-result bridge, native UI, lifecycle management,
 barcode adapters and tests. This app contains no upstream demo private keys.
 
 The upstream license is reproduced in third-party/kormax-LICENSE.
+The app also uses AndroidX Core, WebKit, Window and Browser (Apache License 2.0).
 Dependencies retain their own licenses in the APK META-INF entries.
