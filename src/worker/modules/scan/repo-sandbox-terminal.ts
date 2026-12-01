@@ -17,7 +17,8 @@ import {
 } from './repo-admin-grant.ts';
 import { addScannerTemplates } from './repo-admin-unguarded.ts';
 import { orgAccessRevisionOf } from './repo-api-key.ts';
-import { addScannerInsert, addScannerRevoke } from './repo-scanners.ts';
+import { addScannerRevoke } from './repo-scanner-state.ts';
+import { addScannerInsert } from './repo-scanners.ts';
 import { SCANNER_CODES } from './scanners.ts';
 
 const PURPOSE: ScanPurpose = 'org_mode.scan.scanner.create';

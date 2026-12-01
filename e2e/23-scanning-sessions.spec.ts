@@ -49,14 +49,21 @@ test('shared sessions pair multiple devices, configure live, and keep lookup and
     const add = page.getByRole('dialog', { name: 'Add device', exact: true });
     await expect(add).toBeVisible();
     const deviceName = uid('Operator browser');
+    // The wizard opens on Kind (Staff device is the default); Device holds the name and layout.
+    await add.getByRole('button', { name: 'Next', exact: true }).click();
     await add.getByRole('textbox', { name: 'Device name', exact: true }).fill(deviceName);
     await add.getByRole('button', { name: /^Console/ }).click();
+    const create = add.getByRole('button', { name: 'Create pairing code', exact: true });
+    for (const heading of ['Who can sign in', 'Alerts and coverage', 'Check and create']) {
+      await add.getByRole('button', { name: 'Next', exact: true }).click();
+      await expect(add.getByRole('heading', { name: heading })).toBeVisible();
+    }
     const creation = page.waitForResponse(
       (r) =>
         r.url().endsWith(`/scanning-sessions/${sessionId}/devices`) &&
         r.request().method() === 'POST',
     );
-    await add.getByRole('button', { name: 'Create pairing code', exact: true }).click();
+    await create.click();
     const operator = await (await creation).json();
     await expect(page.getByRole('dialog', { name: `Pair ${deviceName}` })).toBeVisible();
     await page
