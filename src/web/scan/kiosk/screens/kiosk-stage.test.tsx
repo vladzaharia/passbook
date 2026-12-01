@@ -120,6 +120,23 @@ describe('kiosk screens', () => {
     expect(dimmed(fresh())).toBe(false);
   });
 
+  it('closed says when it opens, on the session zone clock, or only Closed', () => {
+    const day = ['09:00-17:00'];
+    const hours = { mon: day, tue: day, wed: day, thu: day, fri: day };
+    const closed = (config: Partial<typeof CONFIG>, now: number): KioskState => ({
+      ...fresh({ ...CONFIG, ...config }),
+      halt: 'closed',
+      now,
+    });
+    // Mon 17:30 in Los Angeles; the device clock plays no part.
+    const evening = Date.UTC(2026, 2, 10, 0, 30);
+    const timed = show(closed({ hours }, evening)).container;
+    expect(text(timed)).toContain('Opens Tue, 9:00 AM');
+    const none = show(closed({ hours: null }, evening)).container;
+    expect(text(none)).toContain('Closed');
+    expect(text(none)).not.toContain('Opens');
+  });
+
   it('long offline says see the desk', () => {
     expect(text(show(KIOSK_CASES['offline-desk']?.() as KioskState).container)).toContain(
       'Please see the desk',

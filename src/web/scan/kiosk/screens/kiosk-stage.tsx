@@ -1,5 +1,6 @@
 import { type CSSProperties, useCallback, useMemo, useRef, useState } from 'react';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
+import { opensLine } from '../../../../shared/next-open.ts';
 import type { CameraStatus } from '../../machine/types.ts';
 import type { KioskController } from '../controller.ts';
 import { entriesOf, offlineDesk } from '../reduce.ts';
@@ -62,12 +63,15 @@ export function KioskStage({
   const readable = !state.halt && onScreen && entriesOf(state).pass && !desk;
   const nfc = readable && Boolean(state.config?.nfcReader.use) && nfcWired();
   useKioskInput(controller, video, readable, useCallback(setCamera, []));
+  const cfg = state.config;
+  const opens = cfg ? opensLine(cfg.hours, cfg.timeZone, state.now) : null;
   const body = (() => {
     if (state.halt === 'closed')
       return (
         <SlateCard
           kind="closed"
           title={KIOSK_COPY.state.closed}
+          note={opens}
           brand={brand}
           dispatch={dispatch}
           panels={panels}
@@ -103,6 +107,7 @@ export function KioskStage({
           <SlateCard
             kind={v.screen === 'closed' || v.screen === 'paused' ? v.screen : 'refused'}
             title={title}
+            note={v.screen === 'closed' ? opens : null}
             brand={brand}
             dispatch={dispatch}
             panels={panels}

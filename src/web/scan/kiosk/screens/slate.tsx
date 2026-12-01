@@ -29,12 +29,15 @@ export function SlateCard({
   brand,
   dispatch,
   panels,
+  note,
 }: {
   kind: SlateKind;
   title: string;
   brand: Brand;
   dispatch: Dispatch;
   panels: KioskPanels;
+  /** One line under the title, such as when a closed kiosk opens. */
+  note?: string | null | undefined;
 }) {
   const { Icon, buddy } = LOOK[kind];
   return (
@@ -50,6 +53,7 @@ export function SlateCard({
           <Icon strokeWidth={2.5} />
         </span>
         <h1>{title}</h1>
+        {note ? <p className="cstage-hint">{note}</p> : null}
         {kind === 'refused' ? (
           <div className="kiosk-actions">
             {panels.help ? (
