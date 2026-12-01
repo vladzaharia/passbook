@@ -1,0 +1,81 @@
+import UIKit
+
+/// The camera-capture customer display: `customerBranding` and `customerStatus`, and the `customerDisplay` capability.
+@MainActor
+final class CustomerDisplayHandler: BridgeHandler {
+    let ops: Set<String> = ["customerBranding", "customerStatus"]
+    let features: [String] = []
+
+    private let model = CustomerDisplayModel()
+    private var registration: AnyObject?
+    private var expiry: Task<Void, Never>?
+    private var generation = 0
+    private let isArmed: () -> Bool
+
+    init(isArmed: @escaping () -> Bool) { self.isArmed = isArmed }
+
+    func registerAccessory(on controller: UIViewController) {
+        guard #available(iOS 27.1, *) else { return }
+        let configuration = UISceneConfiguration()
+        configuration.delegateClass = CustomerSceneDelegate.self
+        let accessory = UISceneAccessory.cameraCapture(
+            sceneConfiguration: configuration,
+            userInfo: model,
+        )
+        registration = controller.registerSceneAccessory(accessory)
+    }
+
+    func capabilityFields() -> [String: Any] { ["customerDisplay": capabilities()] }
+
+    private func capabilities() -> [String: Any] {
+        guard #available(iOS 27.1, *) else {
+            return ["supported": false, "available": false, "active": false]
+        }
+        let registration = registration as? UISceneAccessoryRegistration
+        let available = registration?.isAvailable ?? false
+        let active = available && (registration?.isEnabled ?? false)
+        return ["supported": true, "available": available, "active": active]
+    }
+
+    func handle(_ message: BridgeMessage, reply: BridgeEmitter) {
+        switch message.op {
+        case "customerBranding":
+            guard message.ready,
+                  let payload = message.body["branding"] as? [String: Any],
+                  let branding = CustomerDisplayBranding(payload: payload) else { return }
+            model.branding = branding
+        default:
+            guard message.ready, isArmed(), message.inForeground,
+                  let status = message.body["status"] as? String else { return }
+            let display = capabilities()
+            guard display["supported"] as? Bool == true,
+                  display["available"] as? Bool == true else { return }
+            switch status {
+            case "ready": setStatus(.ready)
+            case "checking": setStatus(.checking)
+            case "accepted": setStatus(.accepted, expiresAfter: .seconds(4))
+            case "checkedOut": setStatus(.checkedOut, expiresAfter: .seconds(4))
+            case "rejected": setStatus(.rejected, expiresAfter: .seconds(6))
+            case "failed": setStatus(.failed, expiresAfter: .seconds(6))
+            default: return
+            }
+        }
+    }
+
+    func pageStarted() { setStatus(.ready) }
+
+    func setStatus(_ status: CustomerScanStatus, expiresAfter: Duration? = nil) {
+        expiry?.cancel()
+        expiry = nil
+        generation += 1
+        let current = generation
+        model.status = status
+        guard let expiresAfter else { return }
+        expiry = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: expiresAfter)
+            guard let self, !Task.isCancelled, self.generation == current else { return }
+            self.expiry = nil
+            self.model.status = .ready
+        }
+    }
+}

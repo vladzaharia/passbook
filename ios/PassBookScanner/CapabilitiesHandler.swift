@@ -1,0 +1,51 @@
+import Foundation
+
+/// The `ready` and `capabilities` events: hardware snapshot, layout, handler contributions and `features`.
+/// Register it last so a `hello` has been applied by every other handler before the snapshot is built.
+@MainActor
+final class CapabilitiesHandler: BridgeHandler {
+    let ops: Set<String> = []
+    let features: [String] = []
+
+    weak var router: BridgeRouter?
+    private let hardware: ScannerHardware
+    private let state: BridgeState
+    private let emitter: BridgeEmitter
+    /// Set by the view that owns the web view: posture geometry, and whether the page is on the trusted origin.
+    var layout: () -> [String: Any] = { [:] }
+    var pageIsTrusted: () -> Bool = { false }
+
+    init(hardware: ScannerHardware, state: BridgeState, emitter: BridgeEmitter) {
+        self.hardware = hardware
+        self.state = state
+        self.emitter = emitter
+        hardware.onChange = { [weak self] in self?.refresh() }
+    }
+
+    func handle(_ message: BridgeMessage, reply: BridgeEmitter) {}
+
+    func helloReceived(_ message: BridgeMessage) { refresh() }
+    func pageLoaded() { refresh() }
+
+    func refresh() {
+        guard pageIsTrusted() else { return }
+        var capabilities = hardware.capabilities
+        capabilities["layout"] = layout()
+        capabilities.merge(router?.capabilityFields() ?? [:]) { _, new in new }
+        guard let data = try? JSONSerialization.data(withJSONObject: capabilities, options: [.sortedKeys]),
+              let kind = state.handshake.outgoing(snapshot: data) else { return }
+        var message: [String: Any] = [
+            "event": kind == .ready ? "ready" : "capabilities",
+            "capabilities": capabilities,
+            "features": router?.features ?? [],
+        ]
+        if kind == .ready {
+            let nfc = capabilities["nfc"] as? [String: Any]
+            message["nfc"] = nfc?["available"] as? Bool ?? false
+            message["ecp"] = false
+            message["diagnostics"] = false
+            message["appVersion"] = capabilities["appVersion"] as? String ?? "1"
+        }
+        emitter.emit(message)
+    }
+}
