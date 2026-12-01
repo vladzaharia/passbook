@@ -136,7 +136,7 @@ describe('typed pass code', () => {
   it('keeps the caret on edits inside a grouped code and Backspace at a gap deletes the character before it', () => {
     setup();
     const el = field() as HTMLTextAreaElement;
-    fireEvent.change(el, { target: { value: GOOD } });
+    fireEvent.change(el, { target: { value: GOOD.toLowerCase() } });
     const edit = (value: string, caret: number, inputType: string) => {
       Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set?.call(el, value);
       el.setSelectionRange(caret, caret);
@@ -150,6 +150,53 @@ describe('typed pass code', () => {
     edit(`${el.value.slice(0, 2)}C${el.value.slice(2)}`, 3, 'insertText');
     expect(el.value.startsWith('H6CK 4V5J')).toBe(true);
     expect(el.selectionStart).toBe(3);
+  });
+
+  it('stores exactly what was typed: case, hyphens and mid-field edits', async () => {
+    vi.useFakeTimers();
+    const { lookup } = setup();
+    const el = field() as HTMLTextAreaElement;
+    const lookedUp = async () => {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(5000);
+      });
+      return lookup.mock.calls.at(-1)?.[0].q;
+    };
+    fireEvent.change(el, { target: { value: 'c2fhjkmprtvw' } });
+    expect(el.value).toBe('C2FH JKMP RTVW');
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set?.call(
+      el,
+      'C2FH JKMP RTVWx',
+    );
+    el.setSelectionRange(15, 15);
+    fireEvent(el, new InputEvent('input', { bubbles: true, inputType: 'insertText' }));
+    expect(await lookedUp()).toBe('c2fhjkmprtvwx');
+    fireEvent.change(el, { target: { value: 'mc-2345-678x' } });
+    expect(el.value).toBe('mc-2345-678x');
+    expect(await lookedUp()).toBe('mc-2345-678x');
+    vi.useRealTimers();
+  });
+
+  it.each([
+    ['grouped', 'H6K3 4V5J W3T8 34MM 494V M3W5 9W3W WK9J'],
+    ['multi-line', 'H6K3 4V5J W3T8 34MM\n494V M3W5 9W3W WK9J'],
+  ])('shows a pasted %s code on two rows and submits the canonical code', async (_n, pasted) => {
+    const { resolve } = setup();
+    fireEvent.change(field(), { target: { value: pasted } });
+    expect((field() as HTMLTextAreaElement).value).toBe('H6K3 4V5J W3T8 34MM\n494V M3W5 9W3W WK9J');
+    fireEvent.submit(field().closest('form') as HTMLFormElement);
+    await waitFor(() => expect(resolve).toHaveBeenCalled());
+    expect(resolve.mock.calls[0]?.[0].input).toMatchObject({ code: GOOD });
+  });
+
+  it('Enter in the field submits once after a fast burst of input', async () => {
+    const { resolve } = setup();
+    for (let n = 1; n <= GOOD.length; n++)
+      fireEvent.change(field(), { target: { value: GOOD.slice(0, n) } });
+    fireEvent.keyDown(field(), { key: 'Enter' });
+    await waitFor(() => expect(resolve).toHaveBeenCalled());
+    expect(resolve).toHaveBeenCalledTimes(1);
+    expect(resolve.mock.calls[0]?.[0].input).toMatchObject({ code: GOOD });
   });
 
   it('searches a name made of code letters as typed', async () => {

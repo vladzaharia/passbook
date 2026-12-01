@@ -1,5 +1,5 @@
 import { type ChangeEvent, type RefObject, useLayoutEffect, useRef } from 'react';
-import { caretAt, rowedCode, ungroup } from './typed-code.ts';
+import { caretAt, editRaw, rowedCode } from './typed-code.ts';
 
 interface Field {
   q: string;
@@ -26,18 +26,18 @@ export function useCodeField(lookup: Field, field: RefObject<El | null>, rows = 
   return (e: ChangeEvent<El>) => {
     const el = e.target;
     if (lookup.shown === lookup.q) {
-      lookup.change(rows ? el.value.replace(/\n/g, ' ') : el.value);
+      lookup.change(el.value);
       return;
     }
     const at = el.selectionStart ?? el.value.length;
-    let count = ungroup(el.value.slice(0, at)).length;
-    let next = ungroup(el.value);
-    const back = (e.nativeEvent as InputEvent).inputType === 'deleteContentBackward';
-    if (back && next === ungroup(lookup.shown) && count > 0) {
-      next = next.slice(0, count - 1) + next.slice(count);
-      count -= 1;
-    }
-    caret.current = count;
-    lookup.change(next);
+    const edit = editRaw(
+      lookup.q,
+      lookup.shown,
+      el.value,
+      at,
+      (e.nativeEvent as InputEvent).inputType,
+    );
+    caret.current = edit.count;
+    lookup.change(edit.raw);
   };
 }
