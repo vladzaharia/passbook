@@ -7,6 +7,7 @@ import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { onChannelsMaybeChanged } from '../channels/capability.ts';
 import { indexKioskLookup } from '../kiosk/lookup-hook.ts';
+import { syncGuestCodeExpiry } from '../kiosk/guest-code.ts';
 import { onGuestPlan, queueLentWindow } from '../nfc/lent-window.ts';
 import { ensureCredentialRefKeysetWith, requireCredentialRefKeyset } from './credential-keyset.ts';
 import type { TenantPassWrite } from './http.ts';
@@ -89,6 +90,8 @@ export interface PublishOptions {
   extraChecks?: readonly Check[];
   /** Rows that commit in the tenant pass write's batch, when it writes (an unchanged publish does not run it). */
   alsoCommit?: (g: Grant, version: number) => void;
+  /** Rotate only: lets this write change the guest code field, which every other write keeps. */
+  allowGuestCode?: true;
   /** Mints a new scan code in place; the pass keeps its serial, token and holder. */
   rotateScanCode?: boolean;
   /** Refuses (with this error) when a credential transfer is pending; checked in the first read trip. */
@@ -188,8 +191,10 @@ export async function publishPass(
         (was.templateVersion !== result.pass.templateVersion ||
           JSON.stringify(was.personalization) !== JSON.stringify(result.pass.personalization)) &&
         onGuestPlan(prepared.artifact.template.manifest, result.pass.personalization)
-      )
+      ) {
         await queueLentWindow(ctx, result.pass);
+        await syncGuestCodeExpiry(ctx, result.pass, prepared.artifact.template.manifest);
+      }
       return result;
     }
   }

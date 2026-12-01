@@ -9049,6 +9049,11 @@ export type PassesRotateCodeResponse = {
   ok: true;
 };
 
+export type PassesRotateGuestCodeResponse = {
+  code: string;
+  expiresAt: number;
+};
+
 export type PassesRotateLinkResponse = {
   downloadUrl: string;
   publicUrl: string;
@@ -13272,6 +13277,52 @@ export type ScanHelpRetrieveResponse = {
   grantExpiresAt: number | null;
   usedScanId: string | null;
   version: number;
+};
+
+export type ScanHostsCreateParams = {
+  displayName: string;
+  email: string;
+  notify?: boolean;
+};
+
+export type ScanHostsCreateResponse = {
+  id: string;
+  mode: "live" | "test";
+  displayName: string;
+  email: string;
+  notify: boolean;
+  active: boolean;
+  createdAt: number;
+};
+
+export type ScanHostsListResponse = {
+  items: Array<{
+    id: string;
+    mode: "live" | "test";
+    displayName: string;
+    email: string;
+    notify: boolean;
+    active: boolean;
+    createdAt: number;
+  }>;
+  nextCursor: string | null;
+};
+
+export type ScanHostsUpdateParams = {
+  displayName?: string;
+  email?: string;
+  notify?: boolean;
+  active?: boolean;
+};
+
+export type ScanHostsUpdateResponse = {
+  id: string;
+  mode: "live" | "test";
+  displayName: string;
+  email: string;
+  notify: boolean;
+  active: boolean;
+  createdAt: number;
 };
 
 export type ScanLookupRow = {

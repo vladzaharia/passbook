@@ -10667,6 +10667,13 @@ type PassesRotateCodeResponse struct {
 
 type PassesRotateCodeResult = PassesRotateCodeResponse
 
+type PassesRotateGuestCodeResponse struct {
+	Code      string `json:"code"`
+	ExpiresAt int64  `json:"expiresAt"`
+}
+
+type PassesRotateGuestCodeResult = PassesRotateGuestCodeResponse
+
 type PassesRotateLinkResponse struct {
 	DownloadURL string `json:"downloadUrl"`
 	PublicURL   string `json:"publicUrl"`
@@ -15688,6 +15695,78 @@ type ScanHelpRetrieveResponse struct {
 }
 
 type ScanHelpRetrieveResult = ScanHelpRetrieveResponse
+
+type ScanHostsCreateBody = ScanHostsCreateParams
+
+type ScanHostsCreateParams struct {
+	DisplayName string `json:"displayName"`
+	Email       string `json:"email"`
+	Notify      *bool  `json:"notify,omitempty"`
+}
+
+type ScanHostsCreateResponse struct {
+	ID          string `json:"id"`
+	Mode        string `json:"mode"`
+	DisplayName string `json:"displayName"`
+	Email       string `json:"email"`
+	Notify      bool   `json:"notify"`
+	Active      bool   `json:"active"`
+	CreatedAt   int64  `json:"createdAt"`
+}
+
+type ScanHostsCreateResult = ScanHostsCreateResponse
+
+type ScanHostsListItem struct {
+	ID          string `json:"id"`
+	Mode        string `json:"mode"`
+	DisplayName string `json:"displayName"`
+	Email       string `json:"email"`
+	Notify      bool   `json:"notify"`
+	Active      bool   `json:"active"`
+	CreatedAt   int64  `json:"createdAt"`
+}
+
+type ScanHostsListQuery struct {
+	Cursor *string `json:"cursor,omitempty"`
+	Limit  *int64  `json:"limit,omitempty"`
+	Q      *string `json:"q,omitempty"`
+}
+
+type ScanHostsListResponse struct {
+	Items      []ScanHostsListResponseItemsItem `json:"items"`
+	NextCursor *string                          `json:"nextCursor"`
+}
+
+type ScanHostsListResponseItemsItem struct {
+	ID          string `json:"id"`
+	Mode        string `json:"mode"`
+	DisplayName string `json:"displayName"`
+	Email       string `json:"email"`
+	Notify      bool   `json:"notify"`
+	Active      bool   `json:"active"`
+	CreatedAt   int64  `json:"createdAt"`
+}
+
+type ScanHostsUpdateBody = ScanHostsUpdateParams
+
+type ScanHostsUpdateParams struct {
+	DisplayName *string `json:"displayName,omitempty"`
+	Email       *string `json:"email,omitempty"`
+	Notify      *bool   `json:"notify,omitempty"`
+	Active      *bool   `json:"active,omitempty"`
+}
+
+type ScanHostsUpdateResponse struct {
+	ID          string `json:"id"`
+	Mode        string `json:"mode"`
+	DisplayName string `json:"displayName"`
+	Email       string `json:"email"`
+	Notify      bool   `json:"notify"`
+	Active      bool   `json:"active"`
+	CreatedAt   int64  `json:"createdAt"`
+}
+
+type ScanHostsUpdateResult = ScanHostsUpdateResponse
 
 type ScanLookupRow struct {
 	PassID       string  `json:"passId"`

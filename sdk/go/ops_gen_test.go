@@ -1957,6 +1957,13 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"passes.rotateGuestCode", "POST", "/api/v1/passes/id1/guest-code", false,
+		"", `{"code":"x","expiresAt":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Passes.RotateGuestCode(ctx, "id1")
+		},
+	},
+	{
 		"passes.memberPhoto.retrieve", "GET", "/api/v1/passes/id1/member-photo", false,
 		"", `{"passId":"x","orgId":"x","url":"x","includeInPass":false,"walletSupported":false,"updatedAt":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
@@ -2860,6 +2867,35 @@ var generatedOps = []opCase{
 		"", `{"id":"x","sessionId":"x","zoneId":"x","requesterScannerId":"x","requesterStaffId":"x","requesterRole":"door","requesterClass":"scan","kind":"approval","topic":"act","needs":"manager","requestHash":"x","passId":"x","scanId":"x","reasonCode":"x","actionId":"x","amount":0,"max":0,"state":"open","level":"normal","raisedAt":0,"expiresAt":0,"claimedByStaffId":"x","claimedByScannerId":"x","claimedAt":0,"decidedByStaffId":"x","decidedByScannerId":"x","decidedAt":0,"denyReason":"not_eligible","resolvedBy":"responder","grantExpiresAt":0,"usedScanId":"x","version":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.ScanHelp.Retrieve(ctx, "id1")
+		},
+	},
+	{
+		"scanHosts.list", "GET", "/api/v1/scan-hosts", false,
+		"", `{"items":[{"id":"x","mode":"live","displayName":"x","email":"x","notify":false,"active":false,"createdAt":0}],"nextCursor":null}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.ScanHosts.List(ctx, nil).All(ctx)
+		},
+	},
+	{
+		"scanHosts.create", "POST", "/api/v1/scan-hosts", false,
+		`{"displayName":"x","email":"x"}`, `{"id":"x","mode":"live","displayName":"x","email":"x","notify":false,"active":false,"createdAt":0}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b ScanHostsCreateBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.ScanHosts.Create(ctx, &b)
+		},
+	},
+	{
+		"scanHosts.update", "PATCH", "/api/v1/scan-hosts/id1", false,
+		`{}`, `{"id":"x","mode":"live","displayName":"x","email":"x","notify":false,"active":false,"createdAt":0}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b ScanHostsUpdateBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.ScanHosts.Update(ctx, "id1", &b)
 		},
 	},
 	{

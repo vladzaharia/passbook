@@ -1441,6 +1441,8 @@ __all__ = [
     "PassesRetrieveResult",
     "PassesRotateCodeResponse",
     "PassesRotateCodeResult",
+    "PassesRotateGuestCodeResponse",
+    "PassesRotateGuestCodeResult",
     "PassesRotateLinkResponse",
     "PassesRotateLinkResult",
     "PassesSendEmailBody",
@@ -2151,6 +2153,18 @@ __all__ = [
     "ScanHelpListResult",
     "ScanHelpRetrieveResponse",
     "ScanHelpRetrieveResult",
+    "ScanHostsCreateBody",
+    "ScanHostsCreateParams",
+    "ScanHostsCreateResponse",
+    "ScanHostsCreateResult",
+    "ScanHostsListItem",
+    "ScanHostsListResponse",
+    "ScanHostsListResponseItemsItem",
+    "ScanHostsListResult",
+    "ScanHostsUpdateBody",
+    "ScanHostsUpdateParams",
+    "ScanHostsUpdateResponse",
+    "ScanHostsUpdateResult",
     "ScanLookupRow",
     "ScanOutcome",
     "ScanOutcomeCheckIn",
@@ -11528,6 +11542,10 @@ class PassesRetrieveProviderStatusResponseProviders2Reported(_Model):
 class PassesRotateCodeResponse(_Model):
     ok: _Literal[True]
 
+class PassesRotateGuestCodeResponse(_Model):
+    code: str
+    expiresAt: int
+
 class PassesRotateLinkResponse(_Model):
     downloadUrl: str
     publicUrl: str
@@ -15481,6 +15499,57 @@ class ScanHelpRetrieveResponse(_Model):
     grantExpiresAt: int | None
     usedScanId: str | None
     version: int
+
+class ScanHostsCreateParams(_Model):
+    displayName: str
+    email: str
+    notify: bool | None = None
+
+class ScanHostsCreateResponse(_Model):
+    id: str
+    mode: _Literal["live", "test"] | str
+    displayName: str
+    email: str
+    notify: bool
+    active: bool
+    createdAt: int
+
+class ScanHostsListItem(_Model):
+    id: str
+    mode: _Literal["live", "test"] | str
+    displayName: str
+    email: str
+    notify: bool
+    active: bool
+    createdAt: int
+
+class ScanHostsListResponse(_Model):
+    items: _List[ScanHostsListResponseItemsItem]
+    nextCursor: str | None
+
+class ScanHostsListResponseItemsItem(_Model):
+    id: str
+    mode: _Literal["live", "test"] | str
+    displayName: str
+    email: str
+    notify: bool
+    active: bool
+    createdAt: int
+
+class ScanHostsUpdateParams(_Model):
+    displayName: str | None = None
+    email: str | None = None
+    notify: bool | None = None
+    active: bool | None = None
+
+class ScanHostsUpdateResponse(_Model):
+    id: str
+    mode: _Literal["live", "test"] | str
+    displayName: str
+    email: str
+    notify: bool
+    active: bool
+    createdAt: int
 
 class ScanLookupRow(_Model):
     passId: str
@@ -20259,6 +20328,8 @@ PassesRetrieveResult = PassDetail
 
 PassesRotateCodeResult = PassesRotateCodeResponse
 
+PassesRotateGuestCodeResult = PassesRotateGuestCodeResponse
+
 PassesRotateLinkResult = PassesRotateLinkResponse
 
 PassesSendEmailBody = PassesSendEmailParams
@@ -20592,6 +20663,16 @@ ScanEventsUpdateResult = ScanEvent
 ScanHelpListResult = ScanHelpListResponse
 
 ScanHelpRetrieveResult = ScanHelpRetrieveResponse
+
+ScanHostsCreateBody = ScanHostsCreateParams
+
+ScanHostsCreateResult = ScanHostsCreateResponse
+
+ScanHostsListResult = ScanHostsListResponse
+
+ScanHostsUpdateBody = ScanHostsUpdateParams
+
+ScanHostsUpdateResult = ScanHostsUpdateResponse
 
 ScanPrevious = _Dict[str, _Any] | None
 

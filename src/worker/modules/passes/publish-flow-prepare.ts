@@ -4,6 +4,7 @@ import { ConflictError, NotFoundError } from '../../platform/errors.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { withoutPersonalizationFiles } from '../apple/personalize-files.ts';
+import { keepGuestCode } from '../kiosk/guest-code-keep.ts';
 import { assertAccessInput } from './access-input.ts';
 import { type BuildRequest, buildArtifact } from './builder.ts';
 import { credentialTombstoneRef } from './credential-tombstones.ts';
@@ -67,7 +68,9 @@ export async function preparePublishAttempt(
   };
   const mutation = options.mutate?.(current) ?? {};
   const next = {
-    personalization: mutation.personalization ?? current.personalization,
+    personalization: options.allowGuestCode
+      ? (mutation.personalization ?? current.personalization)
+      : await keepGuestCode(ctx, current, mutation.personalization ?? current.personalization),
     fieldSources: mutation.fieldSources ?? current.fieldSources,
     templateVersion: mutation.templateVersion ?? current.templateVersion,
     status: mutation.status ?? current.status,
