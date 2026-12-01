@@ -93,7 +93,7 @@ describe('catalog drafts', () => {
       { ...admin.headers, 'if-match': etag },
       {
         plans: { starter: { monthlyMinor: 2900 } },
-        planValues: { starter: { 'scan.devices': 7 } },
+        planValues: { starter: { 'api.keys': 7 } },
       },
     );
     expect(res.status).toBe(200);
@@ -107,11 +107,116 @@ describe('catalog drafts', () => {
       await send('GET', `${BASE}/${version}/diff?against=current`, admin.headers)
     ).json()) as { changes: { path: string; before: unknown; after: unknown }[] };
     expect(diff.changes.map((c) => c.path)).toEqual([
-      'planValues.starter.scan.devices',
+      'planValues.starter.api.keys',
       'plans.starter.monthlyMinor',
     ]);
     expect(diff.changes[1]).toMatchObject({ after: 2900 });
     etag = next.etag;
+  });
+
+  it('writes No limit, removes a value, and refuses bad keys and values', async () => {
+    const get = async () => {
+      const res = await send('GET', `${BASE}/${version}`, admin.headers);
+      const body = (await res.json()) as {
+        etag: string;
+        planValues: Record<string, Record<string, unknown>>;
+      };
+      expect(body.etag).toBe(res.headers.get('etag'));
+      return body;
+    };
+    const patch = async (body: unknown) =>
+      send(
+        'PATCH',
+        `${BASE}/${version}`,
+        { ...admin.headers, 'if-match': (await get()).etag },
+        body,
+      );
+    expect((await patch({ planValues: { starter: { 'api.keys': null } } })).status).toBe(200);
+    expect((await get()).planValues.starter).toHaveProperty('api.keys', null);
+    expect((await patch({ removeValues: { starter: ['api.keys'] } })).status).toBe(200);
+    expect((await get()).planValues.starter).not.toHaveProperty('api.keys');
+    for (const bad of [
+      { planValues: { starter: { 'no.such.key': 1 } } },
+      { planValues: { starter: { 'api.keys': 'many' } } },
+      { planValues: { starter: { 'api.keys': 3, 'wallet.google': null } } },
+      { removeValues: { starter: ['no.such.key'] } },
+    ])
+      await expectProblem(await patch(bad), 422, 'CATALOG_PATCH_INVALID');
+    const last = await get();
+    expect(last.planValues.starter).not.toHaveProperty('api.keys');
+    etag = last.etag;
+  });
+
+  it('reports each problem as a structured issue with a JSON Pointer path', async () => {
+    const issues = async (body: unknown) => {
+      const cur = await send('GET', `${BASE}/${version}`, admin.headers);
+      const res = await send(
+        'PATCH',
+        `${BASE}/${version}`,
+        { ...admin.headers, 'if-match': ((await cur.json()) as { etag: string }).etag },
+        body,
+      );
+      expect(res.status).toBe(422);
+      return ((await res.json()) as { issues: unknown[] }).issues;
+    };
+    expect(await issues({ planValues: { starter: { 'no.such': 1 } } })).toEqual([
+      { path: '/planValues/starter/no.such', message: 'Not an entitlement.', code: 'unknown_key' },
+    ]);
+    expect(await issues({ removeValues: { starter: ['nope'] } })).toEqual([
+      { path: '/removeValues/starter/nope', message: 'Not an entitlement.', code: 'unknown_key' },
+    ]);
+    expect(await issues({ planValues: { starter: { 'wallet.google': null } } })).toEqual([
+      {
+        path: '/planValues/starter/wallet.google',
+        message: 'No limit only applies to limits.',
+        code: 'null_not_allowed',
+      },
+    ]);
+    expect(await issues({ planValues: { starter: { 'api.rateTier': 'zzz' } } })).toEqual([
+      {
+        path: '/planValues/starter/api.rateTier',
+        message: 'Not a valid value for this entitlement.',
+        code: 'invalid_value',
+      },
+    ]);
+    expect(
+      await issues({
+        planValues: { starter: { 'api.keys': 3 } },
+        removeValues: { starter: ['api.keys'] },
+      }),
+    ).toEqual([
+      {
+        path: '/planValues/starter/api.keys',
+        message: 'Set and removed in one patch.',
+        code: 'set_and_removed',
+      },
+    ]);
+    expect(
+      await issues({
+        planValues: { starter: { 'a/b~c': 1, 'api.keys': 'many' } },
+        removeValues: { starter: ['gone'] },
+      }),
+    ).toEqual([
+      { path: '/planValues/starter/a~1b~0c', message: 'Not an entitlement.', code: 'unknown_key' },
+      {
+        path: '/planValues/starter/api.keys',
+        message: 'Not a valid value for this entitlement.',
+        code: 'invalid_value',
+      },
+      { path: '/removeValues/starter/gone', message: 'Not an entitlement.', code: 'unknown_key' },
+    ]);
+    expect(
+      await issues({
+        planValues: { nope: { 'api.keys': 1 } },
+        meters: { starter: { bogus: null } },
+        rows: [{ ord: 9999 }, { ord: 0, cells: { zz: { kind: 'text' } } }],
+      }),
+    ).toEqual([
+      { path: '/planValues/nope', message: 'Unknown plan.', code: 'unknown' },
+      { path: '/meters/starter/bogus', message: 'Unknown meter.', code: 'unknown' },
+      { path: '/rows/0', message: 'Unknown row.', code: 'unknown' },
+      { path: '/rows/1/cells/zz', message: 'Unknown cell plan.', code: 'unknown' },
+    ]);
   });
 
   it('lets one of two concurrent saves from the same etag land', async () => {

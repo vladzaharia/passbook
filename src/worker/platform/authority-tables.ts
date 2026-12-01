@@ -201,6 +201,12 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   billing_accounts: { org: 'org_id' },
   billing_subscriptions: { org: 'org_id' },
   billing_purchases: { org: 'org_id' },
+  // Overage cap (0275): written by the hourly recompute and the platform; alerts are claimed once per period.
+  billing_overage: { org: 'org_id', conflict: ['org_id'] },
+  billing_overage_alerts: { org: 'org_id', conflict: ['org_id', 'period_start', 'threshold'] },
+  // Event passes (0274): bought with the org's purchase grant; the platform starts one on terms.
+  event_passes: { org: 'org_id' },
+  event_pass_bindings: { org: 'org_id' },
   // A person's developer sandbox (0156): made once with its org, closed by the idle sweep; funnel columns are set once.
   developer_sandboxes: { org: 'org_id' },
   // Developer invitations (0214): written with the org's manager grant; a setup row is reached through its invitation.
@@ -208,6 +214,10 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   developer_invite_setups: { org: null, edges: [edge('invitation_id', 'developer_invitations')] },
   developer_sponsors: { org: 'org_id' },
   org_entitlement_overrides: { org: 'org_id', conflict: ['org_id', 'key'] },
+  // Grants (0270): written only by the billing projection, one purchase's rows at a time.
+  org_entitlement_grants: { org: 'org_id', conflict: ['org_id', 'key', 'source', 'source_id'] },
+  // Seeded from the registry by the migration; restricted with no purpose, so nothing writes it.
+  entitlement_value_ranks: { org: null, platform: { rows: true, columns: ['rank'] } },
   entitlement_preset_meta: {
     org: null,
     platform: {
@@ -273,6 +283,7 @@ export const APPEND_ONLY_TABLES = ['audit_log'] as const;
  */
 export const TRIGGER_WRITES_GUARDED: readonly string[] = [
   'cli_sessions',
+  'connection_conflicts',
   'connection_ops',
   'request_log',
   'scan_help_requests',
