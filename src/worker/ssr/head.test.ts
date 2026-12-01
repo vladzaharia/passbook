@@ -125,11 +125,19 @@ describe('head at footer level none', () => {
     expect(html).toContain('<link rel="apple-touch-icon" href="/brand/org-1/abc.png">');
   });
 
-  it('emits no icon links when the logo is missing or not square', () => {
+  it('emits an empty icon and no touch icon when the logo is missing or not square', () => {
     for (const logo of [null, { path: '/brand/org-1/abc.png', w: 200, h: 40 }]) {
       const html = documentStart(undefined, brand({ logo }));
-      expect(html).not.toMatch(/<link rel="(icon|apple-touch-icon)"/);
+      expect(html).toContain('<link rel="icon" href="data:,">');
+      expect(html).not.toContain('apple-touch-icon');
+      expect(html).not.toContain('/favicon');
     }
+  });
+
+  it('does not link the PassBook manifest, and omits og:site_name for an empty org name', () => {
+    expect(appPageHead('Hello', { brand: brand() })).not.toContain('rel="manifest"');
+    expect(appPageHead('Hello', { brand: brand({ mark: 'small' }) })).toContain('rel="manifest"');
+    expect(appPageHead('Hello', { brand: brand({ name: '' }) })).not.toContain('og:site_name');
   });
 
   it('keeps PassBook head for the other levels and for no brand', () => {

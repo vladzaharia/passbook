@@ -18,11 +18,12 @@ const ICONS =
 /** What the head needs of an org brand: its footer level, name and web logo. */
 export type HeadBrand = Pick<OrgBrand, 'mark' | 'name' | 'logo'>;
 
-/** An org with no PassBook footer is not branded PassBook in the tab either: its own square logo, else no icon links. */
+/** An org with no PassBook footer is not branded PassBook in the tab either: its own square logo, else an empty icon so browsers do not fetch PassBook's. */
 function iconsOf(brand: HeadBrand | undefined): string {
   if (brand?.mark !== 'none') return ICONS;
   const logo = brand.logo;
-  if (!logo || logo.w / logo.h < 0.8 || logo.w / logo.h > 1.25) return '';
+  if (!logo || logo.w / logo.h < 0.8 || logo.w / logo.h > 1.25)
+    return '<link rel="icon" href="data:,">';
   const href = escapeHtml(logo.path);
   return `<link rel="icon" href="${href}" type="image/png"><link rel="apple-touch-icon" href="${href}">`;
 }
@@ -74,9 +75,13 @@ export function appPageHead(
   options: { manifest?: boolean; brand?: HeadBrand } = {},
 ): string {
   const manifest =
-    options.manifest === false ? '' : '<link rel="manifest" href="/manifest.webmanifest">';
-  const site = escapeHtml(siteNameOf(options.brand));
-  return `<meta name="robots" content="noindex, nofollow"><meta name="description" content="${APP_DESCRIPTION}">${manifest}<meta name="apple-mobile-web-app-title" content="${site}"><meta property="og:site_name" content="${site}"><meta property="og:type" content="website"><meta property="og:title" content="${escapeHtml(title)}"><meta property="og:description" content="${APP_DESCRIPTION}">`;
+    options.manifest === false || options.brand?.mark === 'none'
+      ? ''
+      : '<link rel="manifest" href="/manifest.webmanifest">';
+  const name = siteNameOf(options.brand);
+  const site = escapeHtml(name);
+  const siteMeta = name ? `<meta property="og:site_name" content="${site}">` : '';
+  return `<meta name="robots" content="noindex, nofollow"><meta name="description" content="${APP_DESCRIPTION}">${manifest}<meta name="apple-mobile-web-app-title" content="${site}">${siteMeta}<meta property="og:type" content="website"><meta property="og:title" content="${escapeHtml(title)}"><meta property="og:description" content="${APP_DESCRIPTION}">`;
 }
 
 /** This request's page theme, from its cookie header. */
