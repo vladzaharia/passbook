@@ -46,9 +46,12 @@ export function createRunner(deps: ScanDeps, host: Host) {
     };
   }
 
-  /** A request's body is kept only while its retry entry needs it. */
-  const forget = (key: string) => {
-    if (!host.state().unsure.some((u) => u.key === key)) bodies.delete(key);
+  /** A body stays while its request is on the wire, a retry entry holds it, or a pipelined reply not yet shown may still become one. */
+  const sweep = () => {
+    const state = host.state() as ScanState & { pipe?: { key: string } | null };
+    for (const key of bodies.keys())
+      if (!inflight.has(key) && state.pipe?.key !== key && !state.unsure.some((u) => u.key === key))
+        bodies.delete(key);
   };
 
   /** Sends one request. Timeout aborts it; the answer or failure becomes an event. */
@@ -67,7 +70,7 @@ export function createRunner(deps: ScanDeps, host: Host) {
       inflight.delete(key);
       ac.abort();
       host.dispatch({ type: 'fail', key, error: 'timeout' });
-      forget(key);
+      sweep();
     }, SCAN_TIMING.LOOKUP_TIMEOUT);
     call(ac.signal).then(
       (outcome) => {
@@ -76,7 +79,7 @@ export function createRunner(deps: ScanDeps, host: Host) {
         inflight.delete(key);
         deps.clock.clearTimeout(timer);
         host.dispatch(onAnswer(outcome as ScanOutcome));
-        bodies.delete(key);
+        sweep();
       },
       (error: unknown) => {
         if (settled) return;
@@ -85,7 +88,7 @@ export function createRunner(deps: ScanDeps, host: Host) {
         deps.clock.clearTimeout(timer);
         const info = deps.toFail(error);
         host.dispatch({ type: 'fail', key, ...info });
-        forget(key);
+        sweep();
       },
     );
   }

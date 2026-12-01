@@ -209,3 +209,31 @@ describe('request bodies', () => {
     expect(runner.bodyCount()).toBe(0);
   });
 });
+
+describe('a piped request that fails', () => {
+  it('keeps its body until the retry is answered, then empties', async () => {
+    const clock = fakeClock();
+    const { deps, api } = fakeDeps(clock);
+    let current = { pipe: { key: 'kB' }, unsure: [] as { key: string; state: string }[] };
+    const host = {
+      state: () => ({ ...fixtureState(), ...current }) as unknown as ScanState,
+      dispatch: () => undefined,
+      beat: () => undefined,
+    };
+    const runner = createRunner(deps, host);
+    api.act.mockRejectedValueOnce(new Error('offline'));
+    runner.run([{ c: 'act', key: 'kB', input: fixtureInput({ id: 'iB' }), draft: 'auto' }]);
+    await flush();
+    expect(runner.bodyCount()).toBe(1);
+    current = { pipe: null as never, unsure: [{ key: 'kB', state: 'retrying' }] };
+    const retry = runner.retryUnsure();
+    current = { pipe: null as never, unsure: [] };
+    await retry;
+    await flush();
+    expect(api.act).toHaveBeenCalledTimes(2);
+    const [first, second] = api.act.mock.calls.map((c) => c[0]);
+    expect(second).toEqual(first);
+    expect(second?.idempotencyKey).toBe('kB');
+    expect(runner.bodyCount()).toBe(0);
+  });
+});
