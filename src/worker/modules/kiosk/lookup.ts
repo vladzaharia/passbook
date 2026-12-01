@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 import type { KioskLookupSchema, KioskViewSchema } from '../../../shared/contracts/scan-kiosk.ts';
 import { bumpIfStmt } from '../../platform/counters.ts';
-import { RateLimitedError } from '../../platform/errors.ts';
+import { AppError, RateLimitedError } from '../../platform/errors.ts';
 import { enforceRateLimit } from '../../platform/rate-limit.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { lookupHashOf } from '../scan/codes.ts';
@@ -13,6 +13,7 @@ import { admissible } from './lookup-eligible.ts';
 import { withFloor } from './lookup-floor.ts';
 import { firstNameOf, inputKey } from './lookup-keys.ts';
 import { type KioskPassRow, keyedPassIds, memberPassIds, passRowsByIds } from './repo-lookup.ts';
+import { countSharedMiss, refuseOverMissCap } from './shared-miss.ts';
 
 type View = z.infer<typeof KioskViewSchema>;
 type Body = z.infer<typeof KioskLookupSchema>;
@@ -56,10 +57,29 @@ async function spendHourly(ctx: ServiceContext, actor: ScanActor): Promise<void>
     throw new RateLimitedError(Math.ceil((hour + 3_600_000 - now) / 1000));
 }
 
+/** An error on one candidate means it is not admissible: it never changes the answer's shape. */
+async function admissibleOrNot(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  passId: string,
+  out: boolean,
+): Promise<boolean> {
+  try {
+    return await admissible(ctx, actor, passId, out);
+  } catch (error) {
+    ctx.log.warn('kiosk.lookup.candidate_failed', {
+      orgId: actor.orgId,
+      code: error instanceof AppError ? error.code : 'KIOSK_CANDIDATE_ERROR',
+    });
+    return false;
+  }
+}
+
 /** Find me. Exact match only; up to four first names with a serial tail, each under a single-use handle. */
 export function kioskLookup(ctx: ServiceContext, actor: ScanActor, body: Body): Promise<View> {
   return withFloor(ctx, async () => {
     if ((await kioskLockState(ctx, actor)).state !== 'open') return { screen: 'locked' };
+    await refuseOverMissCap(ctx, actor);
     await countKioskLookup(ctx, actor);
     await spendHourly(ctx, actor);
     const out = body.direction === 'out';
@@ -72,11 +92,12 @@ export function kioskLookup(ctx: ServiceContext, actor: ScanActor, body: Body): 
       if (
         pass.status === 'active' &&
         pass.removedAt === null &&
-        (await admissible(ctx, actor, pass.id, out))
+        (await admissibleOrNot(ctx, actor, pass.id, out))
       )
         rows.push(pass);
     }
     if (rows.length === 0) {
+      await countSharedMiss(ctx, actor);
       await recordKioskMiss(ctx, actor);
       return SEE_DESK;
     }
