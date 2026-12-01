@@ -1,6 +1,7 @@
 import type { Context } from 'hono';
 import { getCookie } from 'hono/cookie';
 import { MARKETING_ASSETS, MARKETING_PATHS } from '../../../shared/marketing.ts';
+import { resolveSessionIfInScope } from '../../platform/app-session-scope.ts';
 import { SESSION_COOKIE } from '../../platform/auth.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { notFoundHandler } from '../../platform/error-handler.ts';
@@ -68,7 +69,7 @@ export async function marketingPage(c: Ctx, address: Address): Promise<Response>
  */
 async function signedIn(c: Ctx, cookie: string): Promise<boolean> {
   try {
-    return (await c.var.stores.sessions.resolve(cookie)) !== null;
+    return (await resolveSessionIfInScope(c, cookie)) !== null;
   } catch (error) {
     c.var.log.error('marketing.session_check_failed', {
       code: 'SESSION_CHECK_FAILED',

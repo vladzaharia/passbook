@@ -150659,6 +150659,7 @@
         "x-codes": [
           "ACTOR_CHANGED",
           "API_KEY_MISSING",
+          "APP_SESSION_SCOPE",
           "AUTHORITY_DENIED",
           "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
@@ -152473,6 +152474,7 @@
         "x-codes": [
           "ACTOR_CHANGED",
           "API_KEY_MISSING",
+          "APP_SESSION_SCOPE",
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
@@ -157926,6 +157928,7 @@
         "x-codes": [
           "ACTOR_CHANGED",
           "API_KEY_MISSING",
+          "APP_SESSION_SCOPE",
           "AUTHORITY_DENIED",
           "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
@@ -178884,6 +178887,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "APP_SESSION_SCOPE",
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
@@ -200536,6 +200540,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "APP_SESSION_SCOPE",
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDEMPOTENCY_IN_PROGRESS",
@@ -200863,6 +200868,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "APP_SESSION_SCOPE",
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",

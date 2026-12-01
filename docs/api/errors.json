@@ -621,6 +621,24 @@
       ]
     },
     {
+      "code": "APP_SESSION_SCOPE",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "platform"
+      ]
+    },
+    {
+      "code": "APP_SESSION_STEP_UP",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "platform"
+      ]
+    },
+    {
       "code": "ARCHIVE_TOO_LARGE",
       "statuses": [
         413
