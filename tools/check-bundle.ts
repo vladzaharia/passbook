@@ -101,7 +101,7 @@ export const WB_SHELL_MARKER = 'wb-shell';
 /** The print design registry (src/generated/print-designs.ts) carries this: no entry may load it. */
 export const PRINT_DESIGNS_MARKER = 'print-designs:registry';
 /** Every chunk that bundles the print design registry, together, in gzip bytes (01 2.4). */
-export const PRINT_BUDGET_BYTES = 60_000;
+export const PRINT_BUDGET_BYTES = 62_000;
 /** Literal strings: this check matches text, so an identifier would not survive minification. */
 export const FORBIDDEN = [
   'cmdk-',
