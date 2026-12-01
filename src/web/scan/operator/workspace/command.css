@@ -108,7 +108,7 @@
   background: var(--scan-ok);
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--scan-ok) 25%, transparent);
 }
-.op-ready[data-state="paused"] .op-pulse {
+.op-ready[data-state="blurred"] .op-pulse {
   background: var(--scan-heads);
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--scan-heads) 25%, transparent);
 }

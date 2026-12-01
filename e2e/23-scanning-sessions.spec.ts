@@ -87,7 +87,6 @@ test('shared sessions pair multiple devices, configure live, and keep lookup and
     const desk = await pair(operator.pairing.code, 1360);
     const customer = await pair(display.pairing.code, 800);
     const phone = await pair(second.pairing.code, 390);
-    await desk.getByTestId('scan-start').click();
     await phone.getByTestId('scan-start').click();
     // The operator holds results from the start; only the phone needs the switch.
     await phone.getByRole('button', { name: 'Menu', exact: true }).click();

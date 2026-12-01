@@ -17,6 +17,12 @@ describe('start, camera and focus', () => {
     ]);
   });
 
+  it('an auto start (the operator view) takes no gesture commands and no camera', () => {
+    const r = step(states.start(), { type: 'start', auto: true });
+    expect(r.state.started).toBe(true);
+    expect(r.cmds).toEqual([]);
+  });
+
   it('start skips the camera on a reader-only scanner', () => {
     const r = step(fixtureState({ started: false, camera: 'disabled' }), { type: 'start' });
     expect(r.cmds).toEqual([
