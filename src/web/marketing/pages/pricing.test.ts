@@ -99,7 +99,7 @@ describe('pricing page content', () => {
     const names = [...new Set([...fromTemplates, 'Henry', 'Rain City Fit', 'Rain City'])]
       .map((n) => n.replace(/[’']/g, "'").toLowerCase())
       .filter(Boolean);
-    expect(names).toEqual(expect.arrayContaining(['capitol hill', 'rain city fit']));
+    expect(names).toEqual(expect.arrayContaining(["henry's gymnasium", 'rain city fit']));
     const files = [
       ...walk(join(ROOT, 'marketing')),
       ...walk(join(ROOT, 'src/web/marketing')),
