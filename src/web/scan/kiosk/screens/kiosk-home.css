@@ -59,13 +59,17 @@
 
 /* The finder: a dark glass square with a brand glow; the buddy stands outside its corner. */
 .kstage-finder {
+  align-self: stretch;
+  justify-self: stretch;
+  min-height: 0;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+.kstage-frame {
   position: relative;
-  align-self: center;
-  justify-self: center;
-  height: calc(100% - 5.2em);
-  max-width: 82%;
+  width: min(82cqw, calc(100cqh - 5.6em));
   aspect-ratio: 1;
-  margin-block: 2.4em 2.8em;
 }
 .kiosk-finder {
   position: absolute;
@@ -279,5 +283,11 @@
 @media (max-width: 520px) {
   .kiosk-action {
     padding-inline: 0.4em;
+  }
+  .kiosk-chip {
+    max-width: 46%;
+    padding-block: 0.3em;
+    line-height: 1.15;
+    font-size: 0.75em;
   }
 }

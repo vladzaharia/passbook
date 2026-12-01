@@ -35,7 +35,9 @@
   width: 100%;
 }
 .kiosk-idle-actions .kbtn {
-  padding-inline: 0.8em;
+  padding-inline: 0.5em;
+  font-size: 0.9em;
+  white-space: nowrap;
 }
 .kiosk-idle-ring {
   --left: var(--kiosk-left, 1);
