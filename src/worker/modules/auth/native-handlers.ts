@@ -20,7 +20,6 @@ import { isNativeRefusal, nativeRefusalPage, nativeReturnPage } from './native-p
 import { exchangeNativeCode, startNativeFlow } from './native-service.ts';
 import { discover } from './oidc-client.ts';
 import { beginFlow, type Discovered, nativeRequiredAmr, oidcConfig } from './oidc-handlers.ts';
-import { signInErrorPage } from './pages.ts';
 
 type Ctx = Context<AppBindings>;
 
@@ -116,7 +115,6 @@ export async function exchangeNative(c: Ctx) {
     if (isNativeRefusal(cause.code)) return refusalPage(c, cause.code);
     if (!isSignInErrorCode(cause.code)) throw cause;
     ctx.log.info('auth.native_sign_in_refused', { code: cause.code });
-    const page = signInErrorPage(c.var.nonce, cause.code, {}, requestTheme(c));
-    return c.html(page.html, page.status);
+    return refusalPage(c, 'NATIVE_CODE_INVALID');
   }
 }

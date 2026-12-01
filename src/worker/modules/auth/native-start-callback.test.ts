@@ -344,7 +344,8 @@ describe('web and native flows stay apart', () => {
     const res = await h.call(await authorize(h, start.headers.get('location') ?? '', user), {
       cookies: webJar,
     });
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(403);
+    expect(await res.text()).not.toContain('/login');
     expect(setCookies(res)).toEqual([]);
     expect(await sessionRows(h)).toEqual([]);
     expect((await nativeRows(h))[0]?.code_hash).toBeNull();
