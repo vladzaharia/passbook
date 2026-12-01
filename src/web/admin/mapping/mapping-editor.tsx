@@ -2,6 +2,7 @@ import { ArrowRight, Plus, Trash2, WandSparkles } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { cn } from '../../lib/cn.ts';
 import { Button, Callout, IconButton, Select, StateView, Textarea } from '../../ui/index.ts';
+import { type DirectionConfig, DirectionControl } from './direction-control.tsx';
 import {
   autoMap,
   blankRow,
@@ -31,6 +32,8 @@ export interface MappingEditorProps {
   pinned?: readonly TargetField[];
   /** Keeps transforms behind "Transforms" until a row uses one (a file import has little need). */
   simple?: boolean;
+  /** Shows each row's direction (In, Out, Both) for a connection that can sync both ways. */
+  directions?: DirectionConfig;
 }
 
 const NONE = '__none__';
@@ -62,6 +65,7 @@ export function MappingEditor({
   sourceNoun = 'Source field',
   pinned = [],
   simple = false,
+  directions,
 }: MappingEditorProps) {
   const [transforms, setTransforms] = useState(
     () => !simple || rows.some((r) => r.kind !== 'none'),
@@ -201,6 +205,14 @@ export function MappingEditor({
                       )}
                     </div>
                   </div>
+                  {directions ? (
+                    <DirectionControl
+                      row={row}
+                      config={directions}
+                      disabled={disabled}
+                      onPatch={(next) => patch(row.id, next)}
+                    />
+                  ) : null}
                   {wantsOptions ? (
                     <Textarea
                       aria-label="Transform options (JSON)"

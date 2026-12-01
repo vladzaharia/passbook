@@ -5,6 +5,7 @@ import { Callout } from '../../ui/index.ts';
 import type { MappingRow, SourceField, TargetField } from '../mapping/mapping.ts';
 import { MappingEditor } from '../mapping/mapping-editor.tsx';
 import type { Lifecycle } from './lifecycle-fields.tsx';
+import { readOnly } from './sync-rules-step.tsx';
 import { TemplateSelect } from './template-select.tsx';
 import type { TestOutcome } from './test-result.tsx';
 import type { ConfigDraft } from './wizard-steps.tsx';
@@ -73,6 +74,7 @@ export function WizardMapping({
         errors={errors}
         targets={targets}
         sources={sources}
+        directions={{ readOnly: readOnly(info), externalName: info?.displayName ?? 'Source' }}
       />
     </>
   );
