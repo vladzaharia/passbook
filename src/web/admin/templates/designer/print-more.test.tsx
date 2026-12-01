@@ -15,18 +15,17 @@ describe('print basics', () => {
     const user = userEvent.setup();
     const onEdit = vi.fn();
     render(<PrintBasics saved={saved({ size: 'cr80p' })} kind="admission" onEdit={onEdit} />);
-    expect(screen.getByRole('radio', { name: 'Code 128' })).toBeDisabled();
-    expect(screen.getByRole('radio', { name: 'QR' })).toBeChecked();
+    expect(screen.queryByRole('radio', { name: 'Code 128' })).toBeNull();
     await user.click(screen.getByRole('combobox', { name: /Holder sheet/ }));
     await user.click(await screen.findByRole('option', { name: /^A4/ }));
     expect(onEdit).toHaveBeenLastCalledWith({ sheet: 'a4' });
   });
 
-  it('shows QR when a saved Code 128 meets a size that refuses it, and offers Code 128 on Letter', () => {
+  it('hides the barcode control when a saved Code 128 meets a size that refuses it, and offers it on Letter', () => {
     const refusing = { ...saved({ size: 'half' }), barcode: 'code128' } as never;
     const { unmount } = render(<PrintBasics saved={refusing} kind="coupon" onEdit={vi.fn()} />);
-    expect(screen.getByRole('radio', { name: 'QR' })).toBeChecked();
-    expect(screen.getByRole('radio', { name: 'Code 128' })).toBeDisabled();
+    expect(screen.queryByRole('radio', { name: 'Code 128' })).toBeNull();
+    expect(screen.queryByRole('radio', { name: 'QR' })).toBeNull();
     unmount();
     render(
       <PrintBasics

@@ -24,6 +24,10 @@ import {
 } from '../../../ui/index.ts';
 import { useCommit } from './print-commit.ts';
 
+const BARCODES = [
+  { value: 'qr', label: 'QR' },
+  { value: 'code128', label: 'Code 128' },
+] as const;
 const OWN = 'own';
 const AUTO = 'auto';
 const SHEETS = [
@@ -60,15 +64,14 @@ export function PrintBasics({ saved, kind, onEdit }: Props) {
           />
         )}
       </FormField>
-      <SegmentedControl
-        label={STOCK.barcode}
-        options={[
-          { value: 'qr', label: 'QR' },
-          { value: 'code128', label: 'Code 128', disabled: !code128 },
-        ]}
-        value={code128 ? saved.barcode : 'qr'}
-        onValueChange={(v: PaperBarcode) => onEdit({ barcode: v })}
-      />
+      {code128 ? (
+        <SegmentedControl
+          label={STOCK.barcode}
+          options={BARCODES}
+          value={saved.barcode}
+          onValueChange={(v: PaperBarcode) => onEdit({ barcode: v })}
+        />
+      ) : null}
       {sheetApplies(saved.size) && sheetFits(saved.size, 'letter') ? (
         <FormField label={PRINT_SIZE_COPY.sheetLabel}>
           {(c) => (
