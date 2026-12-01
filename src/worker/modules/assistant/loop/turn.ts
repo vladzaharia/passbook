@@ -72,6 +72,8 @@ async function resolve(
     case 'question':
       await recordPhase(ctx, p.orgId, p.runId, 'drafting', { interim: text });
       return end({ outcome: 'question', stopReason: 'end_turn' });
+    case 'stopped':
+      return end({ outcome: 'failed', stopReason: outcome.reason });
     case 'tools':
       if (text) await recordPhase(ctx, p.orgId, p.runId, 'drafting', { interim: text });
       return { next: 'tools' };

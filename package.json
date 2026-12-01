@@ -47,7 +47,7 @@
     "dev:oidc": "OIDC_CLIENT_ID=wallet-dev node test/mock-oidc/server.ts 5174"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.14.0",
+    "@anthropic-ai/sdk": "1.14.0",
     "@asteasolutions/zod-to-openapi": "9.1.0",
     "@cfworker/json-schema": "4.1.4",
     "@hono/zod-openapi": "1.6.3",
