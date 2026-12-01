@@ -14802,6 +14802,14 @@
     "note": "Devices report allowedSurfaces, the surfaces the device may run."
   },
   {
+    "key": "POST /api/v1/scan/staff/extend 200.workspace.device.capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
+    "class": "notable",
+    "operationId": "scan.postScanStaffExtend",
+    "op": "POST /api/v1/scan/staff/extend",
+    "change": "200.workspace.device.capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
+    "note": "Devices may report tag-write for native NFC tag writes."
+  },
+  {
     "key": "POST /api/v1/scan/staff/extend 200.workspace.device.settings.sound: field added",
     "class": "additive",
     "operationId": "scan.postScanStaffExtend",
