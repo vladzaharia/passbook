@@ -17,6 +17,7 @@ import { GraceBanner } from './grace-banner.tsx';
 import { MenubarSearch, shortcutHint } from './menubar.tsx';
 import { ModeAnnouncer } from './mode-announcer.tsx';
 import { ModeSwitch } from './mode-switch.tsx';
+import { NoticeBanner } from './notice-banner.tsx';
 import { AdminPalette } from './palette.tsx';
 import { ScopeSwitcher } from './scope-switcher.tsx';
 import { SidebarNav } from './sidebar.tsx';
@@ -103,6 +104,7 @@ export function AdminLayout({ children }: { children?: ReactNode }) {
         <AppShell bar={bar} sidebar={sidebar} width="console" holder={false}>
           {switchable ? <ModeAnnouncer /> : null}
           <GraceBanner />
+          <NoticeBanner />
           {children ?? <Outlet />}
         </AppShell>
         <Sheet open={navOpen} onOpenChange={setNavOpen}>

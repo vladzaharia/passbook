@@ -1,12 +1,15 @@
 import type { LucideIcon } from 'lucide-react';
 import {
   Ban,
+  CircleCheck,
   Clock,
   CreditCard,
   Eye,
   FlaskConical,
+  Info,
   OctagonX,
   RefreshCw,
+  TriangleAlert,
   WifiOff,
 } from 'lucide-react';
 import type { HTMLAttributes, ReactNode } from 'react';
@@ -21,7 +24,11 @@ export type BannerTone =
   | 'test'
   | 'past-due'
   | 'grace'
-  | 'reconnect';
+  | 'reconnect'
+  | 'incident-notice'
+  | 'incident-degraded'
+  | 'incident-outage'
+  | 'incident-resolved';
 
 const TONE: Record<BannerTone, { icon: LucideIcon; look: Look }> = {
   offline: { icon: WifiOff, look: 'system' },
@@ -32,6 +39,10 @@ const TONE: Record<BannerTone, { icon: LucideIcon; look: Look }> = {
   'past-due': { icon: CreditCard, look: 'heads-up' },
   grace: { icon: Clock, look: 'heads-up' },
   reconnect: { icon: RefreshCw, look: 'heads-up' },
+  'incident-notice': { icon: Info, look: 'system' },
+  'incident-degraded': { icon: TriangleAlert, look: 'heads-up' },
+  'incident-outage': { icon: OctagonX, look: 'refused' },
+  'incident-resolved': { icon: CircleCheck, look: 'ok' },
 };
 
 export interface BannerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
