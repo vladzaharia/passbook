@@ -69,10 +69,12 @@ export function walletInstanceProofSql(
           sourceReleaseIdSql: 'p.release_id',
           nowSql,
           credentialKeysetCommitmentSql: `${op}.credential_keyset_commitment`,
-          instanceAccountSql: heldInstanceAccountSql(i),
+          instanceAccountSql: 'p.instance_account_id',
         });
   // The generation-fence view retains the settled retirement, keyset and tombstone checks.
   // Separate the correlated proofs to bound D1 depth within the caller's statement snapshot.
+  // The instance's account (it reads only `i`) is a pass_scope column: inside the projection fence it would sit
+  // under four more nested expressions, past D1's expression-depth limit in the callback binding.
   return `(${op}.credential_keyset_commitment = ${i}.credential_keyset_commitment
     AND EXISTS (WITH pass_scope AS (
       SELECT p.id, p.template_id, p.template_version, p.release_id, p.credential_generation,
@@ -81,7 +83,8 @@ export function walletInstanceProofSql(
           requiredKind === 'revoke'
             ? ''
             : `,
-        NOT EXISTS (SELECT 1 FROM previous_retirement WHERE NOT settled) AS previous_settled`
+        NOT EXISTS (SELECT 1 FROM previous_retirement WHERE NOT settled) AS previous_settled,
+        (${heldInstanceAccountSql(i)}) AS instance_account_id`
         }
       FROM passes p
       JOIN orgs owner ON owner.id = p.org_id

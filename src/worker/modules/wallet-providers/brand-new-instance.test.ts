@@ -3,25 +3,31 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { withoutTrigger } from '../../../../test/helpers/triggers.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { fixture, restore } from './google-runtime-test-fixtures.ts';
-import { getWalletInstance } from './instance.ts';
+import { claimWalletOperation, getWalletInstance, newWalletClaimHandle } from './instance.ts';
 import { issueWalletOffer, listWalletOffers } from './offers.ts';
 import {
   eligibleWalletProvider,
   offerPassSnapshot,
   offerStillCurrent,
 } from './offers-eligibility.ts';
+import { walletJobCtx } from './wallet-job-ctx-test-fixtures.ts';
 
 afterEach(() => {
   for (const undo of restore.splice(0).reverse()) undo();
 });
 
-/** Runs `fn` with every BEFORE INSERT guard of `tables` dropped; the guards' own SQL is restored after. */
-async function withoutInsertGuards(db: D1Database, tables: string[], fn: () => Promise<void>) {
+/** Runs `fn` with every BEFORE `event` guard of `tables` dropped; the guards' own SQL is restored after. */
+async function withoutGuards(
+  db: D1Database,
+  event: 'INSERT' | 'UPDATE',
+  tables: string[],
+  fn: () => Promise<unknown>,
+) {
   const guards = await all<{ name: string; sql: string }>(
     db,
-    `SELECT name, sql FROM sqlite_master WHERE type = 'trigger' AND sql LIKE '%BEFORE INSERT%'
+    `SELECT name, sql FROM sqlite_master WHERE type = 'trigger' AND sql LIKE ?
      AND tbl_name IN (${tables.map(() => '?').join(', ')})`,
-    tables,
+    [`%BEFORE ${event}%`, ...tables],
   );
   for (const g of guards) await run(db, `DROP TRIGGER "${g.name}"`);
   try {
@@ -92,7 +98,7 @@ async function world() {
     'template_approvals',
     'template_releases',
   ];
-  await withoutInsertGuards(db, tables, async () => {
+  await withoutGuards(db, 'INSERT', tables, async () => {
     await copyRow(db, 'wallet_provider_accounts', brandA.id, { id: 'nb-org', brand_id: null });
     await copyRow(db, 'wallet_provider_accounts', brandA.id, { id: 'nb-b-acct', brand_id: 'nb-b' });
     await copyRow(db, 'template_candidates', head.candidateId, {
@@ -182,5 +188,46 @@ describe('M4: a new instance is routed by its pass brand', () => {
     expect(e).toBeNull();
     // The database refuses it too, not only the TypeScript choice.
     expect(await offerStillCurrent(w.f.kit.ctx, { ...forA, snapshot })).toBe(false);
+  });
+
+  it('refuses a claim by a brand-B operation that names brand A’s release', async () => {
+    const w = await world();
+    const pass = await newPass(w, 'nb-a', 5);
+    const instance = await add(w, pass.id);
+    if (!instance) throw new Error('instance');
+    // Brand B's own release fails the insert-time proof here (its candidate is a copy), so the instance is
+    // issued on brand A, then moved to brand B's enrolment with its delivered operation pending again.
+    await setBrand(w.db, pass.id, 'nb-b');
+    await withoutGuards(w.db, 'UPDATE', ['wallet_provider_instances'], () =>
+      run(w.db, "UPDATE wallet_provider_instances SET account_id = 'nb-b-acct' WHERE id = ?", [
+        instance.id,
+      ]),
+    );
+    const setRelease = (releaseId: string) =>
+      withoutGuards(w.db, 'UPDATE', ['wallet_provider_instance_operations'], () =>
+        run(
+          w.db,
+          `UPDATE wallet_provider_instance_operations SET projection_release_id = ?, state = 'pending',
+           attempts = 0, claim_hash = NULL, claim_expires_at = NULL, next_attempt_at = NULL WHERE instance_id = ?`,
+          [releaseId, instance.id],
+        ),
+      );
+    const claim = () =>
+      claimWalletOperation(walletJobCtx(w.db), {
+        orgId: instance.orgId,
+        mode: instance.mode,
+        provider: 'google',
+        credentialKeysetCommitment: instance.credentialKeysetCommitment,
+        instanceId: instance.id,
+        version: instance.desiredVersion,
+        claimHandle: newWalletClaimHandle(),
+        now: Date.now(),
+      });
+    // Brand A's release is superseded by brand B's head; R9 keeps it for brand A's instances only.
+    await setRelease(w.released);
+    expect(await claim()).toBe('not_claimable');
+    // The same operation on brand B's head is claimable: only the release's account refused it.
+    await setRelease('nb-b-rel');
+    expect(await claim()).toBe('claimed');
   });
 });

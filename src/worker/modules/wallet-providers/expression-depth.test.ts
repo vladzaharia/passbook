@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { Binds } from '../../platform/authority-principal.ts';
 import { all } from '../../platform/db.ts';
 import { retirementCtes } from './repo-callbacks-tombstone-retirement.ts';
+import { putGoogleCallbackBinding } from './repo-google-callback.ts';
 import { PART_CURRENT_OPERATION } from './repo-instance-claim-sql.ts';
 import {
   walletOpCurrentCheck,
@@ -90,6 +91,34 @@ describe('expression depth of the largest wallet-provider predicates', () => {
       expect(terms(predicate)).toBeLessThanOrEqual(n);
     },
   );
+
+  // M4 took the binding's SELECT to SQLite depth 101 (the routed account under four nested proofs); the account is
+  // now a pass_scope column and the WHERE is grouped: SQLite needs 76 (INSERT) and 78 (SELECT) of D1's 100.
+  it('prepares the Google callback binding batch on D1 within its measured depth and terms', async () => {
+    const sqls: string[] = [];
+    const db = {
+      prepare: (sql: string) => {
+        sqls.push(sql);
+        return env.DB.prepare(sql);
+      },
+      batch: (s: D1PreparedStatement[]) => env.DB.batch(s),
+    } as unknown as D1Database;
+    const scope = { orgId: 'o', mode: 'live', accountId: 'a', accountRevision: 1 } as const;
+    const input = {
+      instanceId: 'i',
+      passId: 'p',
+      releaseId: 'r',
+      credentialGeneration: 1,
+      channelEpoch: 1,
+      operationVersion: 1,
+    };
+    const hashes = { classIdHash: 'c', objectIdHash: 'h' };
+    expect(await putGoogleCallbackBinding(db, scope, input, hashes, 1)).toBe(false);
+    const [insert, select] = sqls;
+    expect(sqls).toHaveLength(2);
+    expect([exprDepth(insert ?? ''), terms(insert ?? '')]).toEqual([60, 247]);
+    expect([exprDepth(select ?? ''), terms(select ?? '')]).toEqual([62, 251]);
+  });
 
   it('measures the composed grant check and the settle CTE of the epoch queue', async () => {
     const b = new Binds();
