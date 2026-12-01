@@ -85,12 +85,15 @@ describe('sign-in strength at the route guard', () => {
 });
 
 describe('ownPersonalExempt', () => {
-  const session = (roles: string[]) =>
-    ({ roles }) as unknown as Parameters<typeof ownPersonalExempt>[0];
+  const session = (roles: string[], amr = 'oidc') =>
+    ({ roles, amr }) as unknown as Parameters<typeof ownPersonalExempt>[0];
   it('admits a personal holder to their own personal org only', () => {
     expect(ownPersonalExempt(session(['user', 'personal']), 'o1', 'o1')).toBe(true);
     expect(ownPersonalExempt(session(['user', 'personal']), 'o2', 'o1')).toBe(false);
     expect(ownPersonalExempt(session(['user', 'personal']), 'o1', null)).toBe(false);
+  });
+  it('needs a Polaris ID session', () => {
+    expect(ownPersonalExempt(session(['user', 'personal'], 'magic_link'), 'o1', 'o1')).toBe(false);
   });
   it('needs the personal role', () => {
     expect(ownPersonalExempt(session(['user', 'developer']), 'o1', 'o1')).toBe(false);

@@ -46,6 +46,21 @@ export async function ownPersonalOrgFor(
   return own !== null && named.includes(own) ? own : null;
 }
 
+/** The console access of a cookie session; on a tenant route it also asserts the console group. */
+export async function consoleOf(
+  c: Context<AppBindings>,
+  session: SessionAuth,
+  ownOnlyAdmitted: boolean,
+  sessionKind: string,
+): Promise<boolean> {
+  const orgId = c.req.param('orgId') ?? c.req.param('id') ?? c.req.query('orgId');
+  const ownPersonal = await ownPersonalOrgFor(c, session, [orgId]);
+  const open = !ownOnlyAdmitted || ownPersonal !== null || hasConsoleAccess(c, session);
+  if (sessionKind === 'tenant' && open)
+    assertConsoleGroup(c, session, { orgId: orgId ?? '', ownSandbox: null, ownPersonal });
+  return open;
+}
+
 interface Decl {
   sessionKind: 'plain' | 'tenant' | 'admin';
   capability?: OrgCapability;
