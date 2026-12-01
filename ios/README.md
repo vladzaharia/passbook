@@ -16,7 +16,7 @@ xcodebuild -project PassBookScanner.xcodeproj -scheme PassBookScanner \
 
 Signed device builds need provisioning for `mobile.passbook.scanner` and your Apple Developer team. Run on physical iPhone/iPad devices to validate camera, NFC and keyboard behavior. Validate Duo folding, hinge-safe layout and outside customer display on iPhone Duo; the outside display is system-managed and only appears when it is available during active camera capture. Simulator has no camera and cannot verify this flow.
 
-If the startup network load fails, tap **Retry**; the error overlay clears after the scanner page loads.
+If the startup network load fails, the app reloads when connectivity returns, or tap **Reload scanner**; the overlay clears after the page loads. If camera access is denied, the overlay also offers **Open Settings**.
 
 ## TestFlight
 

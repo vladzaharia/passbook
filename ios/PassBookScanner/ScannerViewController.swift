@@ -1,3 +1,5 @@
+import AVFoundation
+import Network
 import UIKit
 import WebKit
 
@@ -21,6 +23,8 @@ final class ScannerViewController: UIViewController, WKNavigationDelegate, WKUID
     private let customerDisplay = CustomerDisplayModel()
     private var customerRegistration: AnyObject?
     private var loadErrorView: UIView?
+    private var pathMonitor: NWPathMonitor?
+    private var wasOnline: Bool?
 
     override func loadView() {
         let content = WKUserContentController()
@@ -396,6 +400,8 @@ final class ScannerViewController: UIViewController, WKNavigationDelegate, WKUID
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         loadErrorView?.removeFromSuperview()
         loadErrorView = nil
+        pathMonitor?.cancel()
+        pathMonitor = nil
         refreshCapabilities()
     }
 
@@ -411,7 +417,26 @@ final class ScannerViewController: UIViewController, WKNavigationDelegate, WKUID
         showLoadError()
     }
 
-    private func showLoadError(message: String = "Could not load the scanner. Check your connection.") {
+    /// Reloads once when connectivity comes back while the overlay is up; the Reload button stays.
+    private func retryWhenOnline() {
+        pathMonitor?.cancel()
+        let monitor = NWPathMonitor()
+        wasOnline = nil
+        monitor.pathUpdateHandler = { [weak self] path in
+            let online = path.status == .satisfied
+            Task { @MainActor in
+                guard let self else { return }
+                let regained = self.wasOnline == false && online
+                self.wasOnline = online
+                guard regained, self.loadErrorView != nil else { return }
+                self.loadScanner()
+            }
+        }
+        monitor.start(queue: .main)
+        pathMonitor = monitor
+    }
+
+    private func showLoadError(message: String = "Could not load the scanner. Check your connection.", openSettings: Bool = false) {
         guard loadErrorView == nil else { return }
 
         let label = UILabel()
@@ -431,7 +456,19 @@ final class ScannerViewController: UIViewController, WKNavigationDelegate, WKUID
             self?.loadScanner()
         }, for: .touchUpInside)
 
-        let stack = UIStackView(arrangedSubviews: [label, retryButton])
+        var buttons = [retryButton]
+        if openSettings {
+            let settingsButton = UIButton(type: .system)
+            settingsButton.setTitle("Open Settings", for: .normal)
+            settingsButton.titleLabel?.font = retryButton.titleLabel?.font
+            settingsButton.titleLabel?.adjustsFontForContentSizeCategory = true
+            settingsButton.accessibilityIdentifier = "scannerOpenSettings"
+            settingsButton.addAction(UIAction { _ in
+                if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+            }, for: .touchUpInside)
+            buttons.insert(settingsButton, at: 0)
+        }
+        let stack = UIStackView(arrangedSubviews: [label] + buttons)
         stack.axis = .vertical
         stack.alignment = .center
         stack.spacing = 16
@@ -455,6 +492,7 @@ final class ScannerViewController: UIViewController, WKNavigationDelegate, WKUID
             stack.centerYAnchor.constraint(equalTo: overlay.centerYAnchor),
         ])
         loadErrorView = overlay
+        if !openSettings { retryWhenOnline() }
     }
 
     func webView(_ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin, initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType, decisionHandler: @escaping @MainActor @Sendable (WKPermissionDecision) -> Void) {
@@ -467,6 +505,9 @@ final class ScannerViewController: UIViewController, WKNavigationDelegate, WKUID
                 decisionHandler(.deny); return
             }
             decisionHandler(granted ? .grant : .deny)
+            if !granted, AVCaptureDevice.authorizationStatus(for: .video) != .notDetermined {
+                self.showLoadError(message: "Camera is off for PassBook Scanner.", openSettings: true)
+            }
         }
     }
 }
