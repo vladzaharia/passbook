@@ -1760,6 +1760,15 @@ class ConnectionsResource:
         """Probe an unsaved REST configuration `POST /api/v1/connections/probe`"""
         return self._core.request("POST", "/api/v1/connections/probe", body=body, result=m.ConnectionsProbeConfigResult, **opts)
 
+    def resolve_void_hold(
+        self,
+        id: str,
+        body: m.ConnectionsResolveVoidHoldBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ConnectionsResolveVoidHoldResult:
+        """Confirm or discard a sync held for voiding too many passes `POST /api/v1/connections/{id}/void-hold`"""
+        return self._core.request("POST", f"/api/v1/connections/{_p(id)}/void-hold", body=body, result=m.ConnectionsResolveVoidHoldResult, **opts)
+
     def retrieve(
         self,
         id: str,
@@ -4078,7 +4087,7 @@ class ScansResource:
         template_id: str | None = None,
         pass_id: str | None = None,
         outcome: _Literal["ok", "heads_up", "refused", "undone"] | None = None,
-        reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose"] | None = None,
+        reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose"] | None = None,
         from_: int | None | None = None,
         to: int | None | None = None,
         created_after: int | None | None = None,
@@ -4467,7 +4476,7 @@ class WebhookEndpointsCapturesResource:
         *,
         cursor: str | None = None,
         limit: int | None = None,
-        type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "webhook.test"] | None = None,
+        type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "webhook.test"] | None = None,
         request_id: str | None = None,
         pass_id: str | None = None,
         **opts: _Unpack[RequestOptions],
@@ -4522,7 +4531,7 @@ class WebhookEndpointsDeliveriesResource:
         cursor: str | None = None,
         limit: int | None = None,
         state: _Literal["pending", "delivered", "failed", "cancelled"] | None = None,
-        type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "webhook.test"] | None = None,
+        type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "webhook.test"] | None = None,
         request_id: str | None = None,
         pass_id: str | None = None,
         **opts: _Unpack[RequestOptions],

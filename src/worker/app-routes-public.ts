@@ -1,4 +1,5 @@
 import type { Hono } from 'hono';
+import { appLinkRoutes } from './modules/app-links/routes.ts';
 import { appleRoutes } from './modules/apple/routes.ts';
 import { bundlePublicRoutes } from './modules/bundles/public-routes.ts';
 import { developerPortalRoutes } from './modules/developer/portal.ts';
@@ -27,6 +28,7 @@ type Mount = readonly [path: string, routes: Hono<AppBindings>];
 export const publicMounts: readonly (readonly Mount[])[] = [
   [
     ['/t', tagPageRoutes],
+    ['/.well-known', appLinkRoutes],
     ['/wallet/v1/google', googleCallbackRoutes],
     ['/wallet/v1/samsung', samsungCallbackRoutes],
     ['/wallet/v1', appleRoutes],

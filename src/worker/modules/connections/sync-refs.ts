@@ -18,6 +18,7 @@ import {
   prefetchPasses,
   stalePassCode,
 } from './sync-fetch.ts';
+import { applyVoidHold } from './sync-void-guard.ts';
 
 /** Fetches and applies one chunk of refs (at most maxConcurrency per workflow step). */
 export async function runRefs(
@@ -39,6 +40,8 @@ export async function runRefs(
   const conn = context.conn;
   const prep = await tryPrepare(sctx, conn);
   if ('code' in prep) return stopped(prep, false, null);
+  const held = await applyVoidHold(sctx, conn, []);
+  if (held) return stopped(held, false, null);
   const totals = emptyTotals();
   const failures: { first: Failure | null } = { first: null };
   if (!(await syncKeysetCurrent(sctx, p.credentialKeysetCommitment)))

@@ -37,7 +37,8 @@ export function InsideRowView({
 }: {
   row: InsideRow;
   now: number;
-  onOpen: (row: InsideRow) => void;
+  /** Absent when the scanner cannot pick a pass by id: the row is plain text. */
+  onOpen?: (row: InsideRow) => void;
   trailing: ReactNode;
   /** The row's place in the list: the entrance stagger. */
   index?: number;
@@ -51,38 +52,73 @@ export function InsideRowView({
       data-testid="inside-row"
       style={{ '--i': index } as CSSProperties}
     >
-      <button type="button" className="scan-in-open" onClick={() => onOpen(row)}>
-        {row.photoUrl ? (
-          <img className="scan-in-photo" src={row.photoUrl} alt="" width={40} height={40} />
-        ) : (
-          <EntityAvatar kind="user" id={row.passId} name={name} size={40} />
-        )}
-        <span className="scan-in-main">
-          <span className="scan-in-name">
-            <span className="scan-in-who" dir="auto">
-              {name}
-            </span>
-            {row.type ? <span className="scan-in-plan">{row.type}</span> : null}
-            {row.flags.map((flag) => (
-              <span key={flag} className="scan-in-flag">
-                {FLAG_TEXT[flag]}
+      {onOpen ? (
+        <button type="button" className="scan-in-open" onClick={() => onOpen(row)}>
+          {row.photoUrl ? (
+            <img className="scan-in-photo" src={row.photoUrl} alt="" width={40} height={40} />
+          ) : (
+            <EntityAvatar kind="user" id={row.passId} name={name} size={40} />
+          )}
+          <span className="scan-in-main">
+            <span className="scan-in-name">
+              <span className="scan-in-who" dir="auto">
+                {name}
               </span>
-            ))}
+              {row.type ? <span className="scan-in-plan">{row.type}</span> : null}
+              {row.flags.map((flag) => (
+                <span key={flag} className="scan-in-flag">
+                  {FLAG_TEXT[flag]}
+                </span>
+              ))}
+            </span>
+            {row.host ? (
+              <span className="scan-in-meta">
+                {fill(ACCESS_COPY.inside.host, { name: row.host })}
+              </span>
+            ) : null}
+            <span className="scan-in-meta">{metaOf(row, now)}</span>
+            {row.dueAt ? (
+              <span className="scan-in-meta scan-in-due">
+                <Clock aria-hidden size={12} />
+                {fill(ACCESS_COPY.inside.outBy, { time: sessionTime(row.dueAt) })}
+              </span>
+            ) : null}
           </span>
-          {row.host ? (
-            <span className="scan-in-meta">
-              {fill(ACCESS_COPY.inside.host, { name: row.host })}
+        </button>
+      ) : (
+        <div className="scan-in-open scan-in-static">
+          {row.photoUrl ? (
+            <img className="scan-in-photo" src={row.photoUrl} alt="" width={40} height={40} />
+          ) : (
+            <EntityAvatar kind="user" id={row.passId} name={name} size={40} />
+          )}
+          <span className="scan-in-main">
+            <span className="scan-in-name">
+              <span className="scan-in-who" dir="auto">
+                {name}
+              </span>
+              {row.type ? <span className="scan-in-plan">{row.type}</span> : null}
+              {row.flags.map((flag) => (
+                <span key={flag} className="scan-in-flag">
+                  {FLAG_TEXT[flag]}
+                </span>
+              ))}
             </span>
-          ) : null}
-          <span className="scan-in-meta">{metaOf(row, now)}</span>
-          {row.dueAt ? (
-            <span className="scan-in-meta scan-in-due">
-              <Clock aria-hidden size={12} />
-              {fill(ACCESS_COPY.inside.outBy, { time: sessionTime(row.dueAt) })}
-            </span>
-          ) : null}
-        </span>
-      </button>
+            {row.host ? (
+              <span className="scan-in-meta">
+                {fill(ACCESS_COPY.inside.host, { name: row.host })}
+              </span>
+            ) : null}
+            <span className="scan-in-meta">{metaOf(row, now)}</span>
+            {row.dueAt ? (
+              <span className="scan-in-meta scan-in-due">
+                <Clock aria-hidden size={12} />
+                {fill(ACCESS_COPY.inside.outBy, { time: sessionTime(row.dueAt) })}
+              </span>
+            ) : null}
+          </span>
+        </div>
+      )}
       <div className="scan-in-trailing">{trailing}</div>
     </li>
   );

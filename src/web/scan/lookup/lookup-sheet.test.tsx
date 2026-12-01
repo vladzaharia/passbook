@@ -74,7 +74,7 @@ async function search(user: ReturnType<typeof userEvent.setup>, value = 'Anna') 
 }
 
 describe('lookup review and keyboard navigation', () => {
-  it('resolves a selected person and checks in only after the explicit primary', async () => {
+  it('opens a row in the confirm view and checks in from its primary', async () => {
     const { user, resolve, onCheckIn, card } = setup();
     const field = await search(user);
     expect(field).toHaveFocus();
@@ -181,7 +181,7 @@ describe('lookup review and keyboard navigation', () => {
     expect(onCheckIn).not.toHaveBeenCalled();
   });
 
-  it('finds a person by full email on Enter and still requires confirmation', async () => {
+  it('finds a person by full email on Enter and checks in at once', async () => {
     const { user, resolve, lookup, onCheckIn, card } = setup();
     resolve.mockResolvedValueOnce({
       ...fixtureOutcome('refused', 'not_found'),
@@ -189,15 +189,12 @@ describe('lookup review and keyboard navigation', () => {
       reason: 'not_found',
     });
     await user.type(screen.getByRole('textbox'), 'anna@example.test{Enter}');
-    await screen.findByRole('heading', { name: 'Anna Popescu' });
+    await waitFor(() => expect(onCheckIn).toHaveBeenCalledExactlyOnceWith(card, 'check_in'));
     expect(lookup).toHaveBeenCalledWith({ q: 'anna@example.test' }, expect.anything());
     expect(resolve).toHaveBeenLastCalledWith(
       expect.objectContaining({ input: { passId: card.passId, method: 'manual' } }),
       expect.anything(),
     );
-    expect(onCheckIn).not.toHaveBeenCalled();
-    await user.click(screen.getByRole('button', { name: 'Check in' }));
-    expect(onCheckIn).toHaveBeenCalledExactlyOnceWith(card, 'check_in');
   });
 
   it('does not search partial emails', async () => {

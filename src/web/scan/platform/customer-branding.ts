@@ -7,3 +7,5 @@ export function customerBrandingOf(session: ScanSession) {
     logoSha: session.branding?.logo?.sha ?? null,
   };
 }
+
+export const customerSoundOf = (session: ScanSession) => session.scanner?.settings.sound === true;

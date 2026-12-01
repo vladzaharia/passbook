@@ -30,6 +30,7 @@ export interface ValueScan {
   facts: Omit<LedgerFacts, 'outcome' | 'reason'>;
   approvedBy: string | null;
   helpRequestId?: string | null;
+  approvedFor?: string | null;
   eventId: string | null;
 }
 
@@ -133,6 +134,7 @@ export async function addValueStatements(
     overrideOf: null,
     approvedBy: outcome === 'ok' ? s.approvedBy : null,
     helpRequestId: outcome === 'ok' ? (s.helpRequestId ?? null) : null,
+    ...(outcome === 'ok' && s.approvedFor ? { approvedFor: s.approvedFor } : {}),
     ...(s.eventId ? { eventId: s.eventId } : {}),
     ...(outcome === 'ok' ? { value } : {}),
   });

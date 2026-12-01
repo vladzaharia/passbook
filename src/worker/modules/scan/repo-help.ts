@@ -238,9 +238,11 @@ export function helpScan(db: D1Database, orgId: string, mode: Mode, scanId: stri
     reason: string | null;
     outcome: string | null;
     at: number;
+    approved_for: string | null;
   }>(
     db,
-    `SELECT id, pass_id, template_id, scanner_id, actor_key, staff_id, api_key_id, reason, outcome, at
+    `SELECT id, pass_id, template_id, scanner_id, actor_key, staff_id, api_key_id, reason, outcome, at,
+       approved_for
      FROM scans WHERE id=? AND org_id=? AND mode=?`,
     [scanId, orgId, mode],
   );

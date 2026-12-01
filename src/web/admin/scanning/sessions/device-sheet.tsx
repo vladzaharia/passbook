@@ -1,6 +1,6 @@
 import { QrCode, RotateCcw } from 'lucide-react';
 import { useId, useState } from 'react';
-import type { ScanningDevice } from '@/shared/contracts/scanning-sessions.ts';
+import type { ScanInputPin, ScanningDevice } from '@/shared/contracts/scanning-sessions.ts';
 import { type StoredSurface, surfaceFor, wireSurface } from '@/shared/scan-surfaces.ts';
 import { errorMessage } from '@/web/lib/errors.ts';
 import { DiscardDialog } from '@/web/ui/alert-dialog.tsx';
@@ -15,10 +15,13 @@ import {
   SheetContent,
   useFormErrors,
 } from '@/web/ui/index.ts';
+import { useOrgTimeZone } from '../../settings/use-org-time-zone.ts';
 import { useUpdateSessionDevice } from './api.ts';
 import { DeviceFollows, followable } from './device-follows.tsx';
 import { DeviceOverrides } from './device-overrides.tsx';
+import { DeviceRequests } from './device-requests.tsx';
 import { HardwareBadges } from './hardware-badges.tsx';
+import { InputPinField } from './input-pin-field.tsx';
 import type { SessionDetailData } from './session-live.ts';
 import { SurfacePicker } from './surface-picker.tsx';
 
@@ -43,14 +46,19 @@ export function DeviceSheet({
   const stored: StoredSurface =
     device.surface ?? (device.deviceRole === 'monitor' ? 'desk' : 'customer');
   const [surface, setSurface] = useState(stored);
+  const storedInput: ScanInputPin = device.input ?? 'auto';
+  const [input, setInput] = useState(storedInput);
   const [overrides, setOverrides] = useState(device.overrides);
   const [revision, setRevision] = useState(device.configRevision);
   const [error, setError] = useState('');
   const save = useUpdateSessionDevice(session.id, device.id);
+  const orgZone = useOrgTimeZone(session.orgId);
+  const sessionZone = session.timeZone || orgZone;
   const changed = device.configRevision !== revision;
   const dirty =
     name !== device.name ||
     surface !== stored ||
+    input !== storedInput ||
     JSON.stringify(overrides) !== JSON.stringify(device.overrides);
   // The surface the server will resolve for this choice and these capabilities.
   const choice = wireSurface(surface);
@@ -65,6 +73,7 @@ export function DeviceSheet({
       await save.mutateAsync({
         name: name.trim(),
         ...(choice ? { surface: choice } : {}),
+        ...(input !== storedInput ? { input } : {}),
         overrides: layout === 'customer' ? overrides : scanOverrides,
         revision,
       });
@@ -200,6 +209,7 @@ export function DeviceSheet({
                   onClick={() => {
                     setName(device.name);
                     setSurface(stored);
+                    setInput(storedInput);
                     setOverrides(device.overrides);
                     setRevision(device.configRevision);
                     setError('');
@@ -228,6 +238,17 @@ export function DeviceSheet({
                   capabilities={device.capabilities}
                   staffOnly
                 />
+              ) : null}
+              {device.deviceRole === 'scan' && device.paired ? (
+                <DeviceRequests
+                  scannerId={device.id}
+                  name={device.name}
+                  timeZone={sessionZone}
+                  canManage={canManage}
+                />
+              ) : null}
+              {device.deviceRole === 'scan' ? (
+                <InputPinField value={input} onChange={setInput} />
               ) : null}
               {layout !== 'customer' ? (
                 <section className="grid gap-4 border-t border-border pt-4">

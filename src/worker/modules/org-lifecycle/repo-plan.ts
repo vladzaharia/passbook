@@ -212,6 +212,7 @@ export const PURGE_NOT_TENANT: Readonly<Record<string, string>> = {
   ai_budget_alerts: 'platform assistant budget alerts, no org',
   wallet_provider_releases: 'platform release state of each provider and mode, no org',
   auth_identities: 'user sign-in',
+  auth_native_flows: 'app sign-in handoffs, no org, swept in minutes',
   authority_grant_leaks: 'grant bookkeeping',
   counters: 'rate-limit windows',
   console_email_grace: 'users who keep the console by email until the cutover',

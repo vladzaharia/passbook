@@ -1,3 +1,4 @@
+import { PERSONAL_ORG_PURPOSE } from './authority-personal.ts';
 import type { SqlValue } from './db.ts';
 import { keyHoldsScope, keyLive, withParams } from './repo-api-key-sql.ts';
 import { consoleSessionSql, STRONG_AMR_SQL } from './repo-session-strength-sql.ts';
@@ -127,13 +128,20 @@ export function principalLabel(p: Principal): string {
 
 const flag = (cond: string) => `CASE WHEN ${cond} THEN 1 ELSE 0 END`;
 
-const adminSession = (b: Binds, now: number, idHash: string, userId: string) =>
+const adminSession = (
+  b: Binds,
+  now: number,
+  idHash: string,
+  userId: string,
+  /** `platform.org.personal` alone also takes a `personal` session. */
+  personal: boolean,
+) =>
   `EXISTS (SELECT 1 FROM sessions s JOIN users u ON u.id = s.user_id
     WHERE s.id_hash = ${b.bind(idHash)} AND s.user_id = ${b.bind(userId)} AND u.status = 'active'
       AND s.revoked_at IS NULL AND s.expires_at > ${b.bind(now)} AND s.idle_expires_at > ${b.bind(now)}
       AND s.amr IN ${STRONG_AMR_SQL}
       AND json_type(s.roles) = 'array'
-      AND EXISTS (SELECT 1 FROM json_each(s.roles) r WHERE r.type = 'text' AND r.value = 'admin'))`;
+      AND EXISTS (SELECT 1 FROM json_each(s.roles) r WHERE r.type = 'text' AND r.value IN ('admin'${personal ? `, 'personal'` : ''})))`;
 
 /**
  * A developer org never holds Live (PX7): a person or a key acting in it in Live mode is not a live actor.
@@ -181,7 +189,7 @@ export function assertNoInactiveOk(p: Principal): void {
     throw new Error('inactiveOk is for grants, not reads.');
 }
 
-export function actorSql(p: Principal, now: number, b: Binds): string {
+export function actorSql(p: Principal, now: number, b: Binds, purpose?: string): string {
   switch (p.kind) {
     case 'membership': {
       const mode = b.bind(p.mode ?? null);
@@ -244,7 +252,9 @@ export function actorSql(p: Principal, now: number, b: Binds): string {
     case 'system': {
       const mode = b.bind(p.mode ?? null);
       const actor =
-        p.kind === 'platform' ? adminSession(b, now, p.sessionIdHash, p.userId) : '1 = 1';
+        p.kind === 'platform'
+          ? adminSession(b, now, p.sessionIdHash, p.userId, purpose === PERSONAL_ORG_PURPOSE)
+          : '1 = 1';
       // A platform or system principal that names an org acts on it only while the org is active.
       if (p.orgId === undefined)
         return `SELECT NULL AS org_id, ${mode} AS mode, ${flag(actor)} AS actor_ok, 1 AS org_ok, NULL AS limit_key`;

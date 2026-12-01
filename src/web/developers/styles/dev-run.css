@@ -22,7 +22,9 @@
   justify-content: flex-end;
   min-inline-size: 11rem;
 }
-[data-island="org-chip"][hidden] {
+/* Nothing mounts a chip in the bar today: an empty slot takes no room, so the right cluster is search, Workbench, account. */
+[data-island="org-chip"][hidden],
+[data-island="org-chip"]:empty {
   display: none;
 }
 .budget {

@@ -41,6 +41,23 @@ describe('device staff fields', () => {
     expect(await back.json()).toMatchObject({ ownership: 'shared', personalStaffId: null });
   });
 
+  it('lists Owner on the scanners console read', async () => {
+    const { kit, parent, device, call } = fixture;
+    const session = await parent('Owner list');
+    const made = await device(session.id, 'Door 9', 'phone');
+    const person = await kit.staff('door', 'Dee');
+    await patch(session.id, made.id, { ownership: 'personal', personalStaffId: person.id });
+    const read = async () => {
+      const res = await call('GET', `/scanners?orgId=${kit.org.id}`);
+      expect(res.status).toBe(200);
+      const page = (await res.json()) as { items: { id: string }[] };
+      return page.items.find((s) => s.id === made.id);
+    };
+    expect(await read()).toMatchObject({ ownership: 'personal', personalStaffId: person.id });
+    await patch(session.id, made.id, { ownership: 'shared' });
+    expect(await read()).toMatchObject({ ownership: 'shared', personalStaffId: null });
+  });
+
   it('records the changed staff fields in the audit row, ids only', async () => {
     const { kit, parent, device } = fixture;
     const session = await parent('Audit');

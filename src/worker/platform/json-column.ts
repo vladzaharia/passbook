@@ -26,12 +26,13 @@ export function parseJsonArray<T>(
   return parsed.filter(accept);
 }
 
-export type StoredRole = 'admin' | 'user' | 'developer' | 'console';
+export type StoredRole = 'admin' | 'user' | 'developer' | 'console' | 'personal';
 
 export const parseRoles = (raw: string, log?: Logger): StoredRole[] =>
   parseJsonArray(
     raw,
     'roles',
-    (r): r is StoredRole => r === 'admin' || r === 'user' || r === 'developer' || r === 'console',
+    (r): r is StoredRole =>
+      r === 'admin' || r === 'user' || r === 'developer' || r === 'console' || r === 'personal',
     log,
   );

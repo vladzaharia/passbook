@@ -1,0 +1,106 @@
+/*
+ * Catalog matrix (matrix-grid.tsx). Rows share one grid template, so columns line up without a table.
+ * The feature column and the plan header stick inside the scroll box. Only transform and opacity animate;
+ * reduced motion turns the chevron, bars and fade off.
+ */
+.mx-scroll {
+  max-height: calc(100dvh - 15rem);
+  min-height: 22rem;
+  overscroll-behavior: contain;
+}
+.mx-grid {
+  --feat-w: 14rem;
+  --plan-w: 8.5rem;
+  min-width: calc(var(--feat-w) + var(--n) * var(--plan-w));
+}
+.mx-row {
+  display: grid;
+  grid-template-columns: var(--feat-w) repeat(var(--n), minmax(var(--plan-w), 1fr));
+}
+.mx-sticky {
+  position: sticky;
+  left: 0;
+  z-index: 10;
+  border-right: 1px solid var(--pk-border-subtle);
+}
+.mx-head {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--pk-surface-raised);
+  border-bottom: 1px solid var(--pk-border-subtle);
+}
+.mx-head .mx-sticky {
+  z-index: 30;
+  background: var(--pk-surface-raised);
+}
+.mx-head-cell {
+  min-height: 3.25rem;
+  display: flex;
+  align-items: center;
+}
+.mx-plan {
+  position: relative;
+}
+.mx-plan::after {
+  content: "";
+  position: absolute;
+  inset: auto 0.75rem 0.5rem;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--plan-accent, var(--pk-accent));
+}
+.mx-area {
+  background: var(--pk-surface-sunken);
+  border-bottom: 1px solid var(--pk-border-subtle);
+}
+.mx-area-head {
+  background: var(--pk-surface-sunken);
+}
+.mx-feature-head {
+  background: var(--pk-surface-raised);
+  border-bottom: 1px solid var(--pk-border-subtle);
+}
+.mx-feature:hover .mx-feature-head {
+  background: var(--pk-state-hover-tint);
+}
+.mx-chev {
+  transition: transform var(--wl-dur-hover) var(--wl-ease-move);
+}
+[aria-expanded="true"] > .mx-chev {
+  transform: rotate(90deg);
+}
+.mx-bar {
+  position: relative;
+  display: block;
+  width: 2rem;
+  height: 4px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--pk-border-subtle);
+}
+.mx-bar > span {
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+  background: var(--area, var(--pk-accent));
+  transition: transform var(--wl-dur-enter) var(--wl-ease-out);
+}
+.mx-feature {
+  animation: mx-in var(--wl-dur-enter) var(--wl-ease-out) backwards;
+}
+@keyframes mx-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mx-chev,
+  .mx-bar > span {
+    transition: none;
+  }
+  .mx-feature {
+    animation: none;
+  }
+}

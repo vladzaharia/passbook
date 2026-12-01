@@ -20,7 +20,7 @@ function Harness({
 }: {
   reveal?: boolean;
   onCancel?: () => void;
-  extra?: Partial<ComponentProps<typeof WizardFrame<Id>>>;
+  extra?: Partial<Pick<ComponentProps<typeof WizardFrame<Id>>, 'aside' | 'asideLabel' | 'barMenu'>>;
 }) {
   const [done, setDone] = useState(false);
   const w = useWizard<Id>({
@@ -159,5 +159,35 @@ describe('WizardFrame', () => {
     render(<Harness extra={{ barMenu: [{ label: 'Skip for now', icon: Plus, onSelect }] }} />);
     await userEvent.setup().click(screen.getByRole('button', { name: 'Skip for now' }));
     expect(onSelect).toHaveBeenCalled();
+  });
+
+  it('takes a staged model and its own bar', () => {
+    const steps = [
+      { id: 'a', title: 'First', state: 'current' as const },
+      { id: 'b', title: 'Second', state: 'todo' as const },
+    ];
+    render(
+      <WizardFrame
+        title="Run"
+        wizard={{
+          steps,
+          mode: 'create',
+          index: 0,
+          id: 'a',
+          last: false,
+          finishing: false,
+          motion: { key: 0, direction: 1 },
+          formError: undefined,
+          go: () => undefined,
+        }}
+        bar={<button type="button">Stop</button>}
+        onCancel={() => undefined}
+      >
+        <p>Working</p>
+      </WizardFrame>,
+    );
+    expect(screen.getByText('Working')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Stop' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Next' })).toBeNull();
   });
 });

@@ -300,6 +300,7 @@ describe('tags at the door', () => {
 const NOT_YET = new Set([
   'lendingTo',
   'door.basicTag',
+  'tier.secure',
   'ok.lent',
   'ok.lentSub',
   'tag.cancelled',
