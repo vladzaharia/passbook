@@ -1,4 +1,5 @@
 import type { Personalization } from '../../../passkit/types.ts';
+import type { Grant } from '../../platform/authority.ts';
 import type { Check } from '../../platform/authority-checks.ts';
 import { coalesceTo, type SetValue } from '../../platform/authority-expr.ts';
 import type { HolderPrincipal } from '../../platform/authority-principal.ts';
@@ -62,6 +63,8 @@ export interface PublishWrite {
   clock?: Clock | undefined;
   /** Further checks of the same grant (deferred work re-proves its starter). */
   extraChecks?: readonly Check[] | undefined;
+  /** Tenant publishes only: extra rows in the pass write's batch. */
+  alsoCommit?: ((g: Grant, version: number) => void) | undefined;
 }
 
 export interface ConnectionStateWrite {
@@ -153,7 +156,7 @@ export async function casPublish(ctx: ServiceContext, w: PublishWrite): Promise<
     // A tenant publish is one grant. A connector (or legacy no-principal) publish is a connection job grant.
     if (w.commit && !w.connectionContext) return casGranted(ctx, { ...common, commit: w.commit });
     return w.authority && !w.connectionContext
-      ? casGranted(ctx, { ...common, authority: w.authority })
+      ? casGranted(ctx, { ...common, authority: w.authority, alsoCommit: w.alsoCommit })
       : casConnector(ctx, {
           ...common,
           bumpVersion: true,

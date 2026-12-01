@@ -3,6 +3,7 @@ import type { ApplyRunResponse } from '../../../shared/contracts/assistant.ts';
 import type { AuthContext } from '../../platform/auth.ts';
 import { capabilityState, verifiedScopes } from '../../platform/auth-capability.ts';
 import { actorOf } from '../../platform/context.ts';
+import { first } from '../../platform/db.ts';
 import { AppError, ConflictError, ForbiddenError, NotFoundError } from '../../platform/errors.ts';
 import { AiProposalStaleError } from '../../platform/errors-ai.ts';
 import { PreconditionFailedError } from '../../platform/errors-core.ts';
@@ -118,12 +119,21 @@ async function applyPassProposal(
     mode: 'test',
     principal: 'api_key',
   });
+  // The write stamps the run id, so a retry after a failed draft save finds its own write and returns it.
+  const own = await first<{ version: number }>(
+    ctx.env.DB,
+    'SELECT version FROM passes WHERE id = ? AND write_ref = ?',
+    [pass.id, runId],
+  );
+  if (own) return { passId: pass.id, revision: own.version };
   if (pass.version !== proposal.baseRevision) throw new AiProposalStaleError();
   const input = Object.fromEntries(
     proposal.changes.map((c) => [c.field, c.after]),
   ) as Personalization;
+  const fields = proposal.changes.map((c) => c.field);
+  let audited: number | undefined;
   try {
-    // The assistant.apply audit below cannot join updatePass's write batch without a passes-service change (owner d); a failed audit leaves only pass.update recorded.
+    // The audit row joins the pass write's batch; an unchanged publish writes no batch, so it is recorded after.
     const detail = await updatePass(
       ctx,
       { type: 'user', id: auth.userId },
@@ -133,16 +143,32 @@ async function applyPassProposal(
         scope,
         authority,
         ifMatch: proposal.baseRevision,
+        sourceRef: runId,
+        alsoCommit: (g, version) => {
+          g.audit({
+            at: ctx.clock.now(),
+            orgId,
+            ...auditActorOf(auth),
+            action: 'assistant.apply',
+            targetType: 'pass',
+            targetId: pass.id,
+            requestId: ctx.requestId ?? null,
+            ipPrefix: null,
+            detail: JSON.stringify({ runId, revision: version, fields }),
+          });
+          audited = version;
+        },
       },
     );
-    await recordAudit(ctx, {
-      orgId,
-      ...auditActorOf(auth),
-      action: 'assistant.apply',
-      targetType: 'pass',
-      targetId: pass.id,
-      detail: { runId, revision: detail.version, fields: proposal.changes.map((c) => c.field) },
-    });
+    if (audited !== detail.version)
+      await recordAudit(ctx, {
+        orgId,
+        ...auditActorOf(auth),
+        action: 'assistant.apply',
+        targetType: 'pass',
+        targetId: pass.id,
+        detail: { runId, revision: detail.version, fields },
+      });
     const draft = await loadDraft(ctx.env.DB, orgId, runId);
     if (draft)
       await saveDraft(
