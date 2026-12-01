@@ -3234,6 +3234,14 @@
     "note": "Reads one provisioning run and its steps."
   },
   {
+    "key": "GET /api/v1/kiosk-presets new operation",
+    "class": "additive",
+    "operationId": "scanners.getKioskPresets",
+    "op": "GET /api/v1/kiosk-presets",
+    "change": "new operation",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/links new operation",
     "class": "additive",
     "operationId": "connections.getLinks",
@@ -6333,6 +6341,14 @@
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
+    "key": "GET /api/v1/scanning-sessions/{id}/devices/{deviceId}/kiosk-status new operation",
+    "class": "additive",
+    "operationId": "scanners.getScanningSessionsByIdDevicesByDeviceIdKioskStatus",
+    "op": "GET /api/v1/scanning-sessions/{id}/devices/{deviceId}/kiosk-status",
+    "change": "new operation",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/scans/{id} 200.late: field added",
     "class": "additive",
     "operationId": "scans.getScansById",
@@ -8868,6 +8884,14 @@
     "note": "The surface is null for a device that has only a deviceRole."
   },
   {
+    "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} body.alerts: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+    "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+    "change": "body.alerts: input field removed",
+    "note": ""
+  },
+  {
     "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} body.alerts: optional input field added",
     "class": "additive",
     "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
@@ -8876,12 +8900,36 @@
     "note": "Optional input for the SD0 approval contract."
   },
   {
+    "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} body.coverage: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+    "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+    "change": "body.coverage: input field removed",
+    "note": ""
+  },
+  {
     "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} body.coverage: optional input field added",
     "class": "additive",
     "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
     "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
     "change": "body.coverage: optional input field added",
     "note": "Optional input for the SD0 approval contract."
+  },
+  {
+    "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} body.name: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+    "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+    "change": "body.name: input field removed",
+    "note": ""
+  },
+  {
+    "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} body.overrides: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+    "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+    "change": "body.overrides: input field removed",
+    "note": ""
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} body.overrides.appearance: optional input field added",
@@ -8908,6 +8956,14 @@
     "note": "A Monitor or Customer screen can override who it shows: public or staff."
   },
   {
+    "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} body.ownership: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+    "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+    "change": "body.ownership: input field removed",
+    "note": ""
+  },
+  {
     "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} body.ownership: optional input field added",
     "class": "additive",
     "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
@@ -8916,12 +8972,36 @@
     "note": "Optional input for the SD0 approval contract."
   },
   {
+    "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} body.personalStaffId: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+    "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+    "change": "body.personalStaffId: input field removed",
+    "note": ""
+  },
+  {
     "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} body.personalStaffId: optional input field added",
     "class": "additive",
     "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
     "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
     "change": "body.personalStaffId: optional input field added",
     "note": "Optional input for the SD0 approval contract."
+  },
+  {
+    "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} body.revision: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+    "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+    "change": "body.revision: input field removed",
+    "note": ""
+  },
+  {
+    "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} body.signInCeiling: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+    "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+    "change": "body.signInCeiling: input field removed",
+    "note": ""
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} body.signInCeiling: optional input field added",
@@ -8946,6 +9026,14 @@
     "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
     "change": "body.surface: enum value \"desk\" removed",
     "note": "The desk and customer surface roles are replaced by deviceRole."
+  },
+  {
+    "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} body.surface: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+    "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+    "change": "body.surface: input field removed",
+    "note": ""
   },
   {
     "key": "PATCH /api/v1/templates/{id} 200.headVersion: field added",
@@ -16114,12 +16202,28 @@
     "note": "The surface is null for a device that has only a deviceRole."
   },
   {
+    "key": "POST /api/v1/scanning-sessions/{id}/devices body.alerts: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsByIdDevices",
+    "op": "POST /api/v1/scanning-sessions/{id}/devices",
+    "change": "body.alerts: input field removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/scanning-sessions/{id}/devices body.alerts: optional input field added",
     "class": "additive",
     "operationId": "scanners.postScanningSessionsByIdDevices",
     "op": "POST /api/v1/scanning-sessions/{id}/devices",
     "change": "body.alerts: optional input field added",
     "note": "Optional input for the SD0 approval contract."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/{id}/devices body.coverage: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsByIdDevices",
+    "op": "POST /api/v1/scanning-sessions/{id}/devices",
+    "change": "body.coverage: input field removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/devices body.coverage: optional input field added",
@@ -16130,12 +16234,36 @@
     "note": "Optional input for the SD0 approval contract."
   },
   {
+    "key": "POST /api/v1/scanning-sessions/{id}/devices body.deviceRole: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsByIdDevices",
+    "op": "POST /api/v1/scanning-sessions/{id}/devices",
+    "change": "body.deviceRole: input field removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/scanning-sessions/{id}/devices body.deviceRole: optional input field added",
     "class": "additive",
     "operationId": "scanners.postScanningSessionsByIdDevices",
     "op": "POST /api/v1/scanning-sessions/{id}/devices",
     "change": "body.deviceRole: optional input field added",
     "note": "Optional input for the SD0 approval contract."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/{id}/devices body.name: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsByIdDevices",
+    "op": "POST /api/v1/scanning-sessions/{id}/devices",
+    "change": "body.name: input field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/{id}/devices body.overrides: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsByIdDevices",
+    "op": "POST /api/v1/scanning-sessions/{id}/devices",
+    "change": "body.overrides: input field removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/devices body.overrides.appearance: optional input field added",
@@ -16162,6 +16290,14 @@
     "note": "A Monitor or Customer screen can override who it shows: public or staff."
   },
   {
+    "key": "POST /api/v1/scanning-sessions/{id}/devices body.ownership: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsByIdDevices",
+    "op": "POST /api/v1/scanning-sessions/{id}/devices",
+    "change": "body.ownership: input field removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/scanning-sessions/{id}/devices body.ownership: optional input field added",
     "class": "additive",
     "operationId": "scanners.postScanningSessionsByIdDevices",
@@ -16170,12 +16306,28 @@
     "note": "Optional input for the SD0 approval contract."
   },
   {
+    "key": "POST /api/v1/scanning-sessions/{id}/devices body.personalStaffId: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsByIdDevices",
+    "op": "POST /api/v1/scanning-sessions/{id}/devices",
+    "change": "body.personalStaffId: input field removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/scanning-sessions/{id}/devices body.personalStaffId: optional input field added",
     "class": "additive",
     "operationId": "scanners.postScanningSessionsByIdDevices",
     "op": "POST /api/v1/scanning-sessions/{id}/devices",
     "change": "body.personalStaffId: optional input field added",
     "note": "Optional input for the SD0 approval contract."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/{id}/devices body.signInCeiling: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsByIdDevices",
+    "op": "POST /api/v1/scanning-sessions/{id}/devices",
+    "change": "body.signInCeiling: input field removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/devices body.signInCeiling: optional input field added",
@@ -16202,12 +16354,44 @@
     "note": "The desk and customer surface roles are replaced by deviceRole."
   },
   {
+    "key": "POST /api/v1/scanning-sessions/{id}/devices body.surface: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsByIdDevices",
+    "op": "POST /api/v1/scanning-sessions/{id}/devices",
+    "change": "body.surface: input field removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/scanning-sessions/{id}/devices callable by scanning:admin and scanning:write keys",
     "class": "additive",
     "operationId": "scanners.postScanningSessionsByIdDevices",
     "op": "POST /api/v1/scanning-sessions/{id}/devices",
     "change": "callable by scanning:admin and scanning:write keys",
     "note": "Callable with a live scanning:admin key (the code, once) or a scanning:write key (pairing: null, either mode)."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/pause new operation",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsByIdDevicesByDeviceIdPause",
+    "op": "POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/pause",
+    "change": "new operation",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/reload new operation",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsByIdDevicesByDeviceIdReload",
+    "op": "POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/reload",
+    "change": "new operation",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/resume new operation",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsByIdDevicesByDeviceIdResume",
+    "op": "POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/resume",
+    "change": "new operation",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].alerts: field added",

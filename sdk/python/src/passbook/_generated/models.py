@@ -2237,12 +2237,45 @@ __all__ = [
     "ScanningSessionsCreateParamsSettingsTags",
     "ScanningSessionsDevicesCreateBody",
     "ScanningSessionsDevicesCreateParams",
-    "ScanningSessionsDevicesCreateParamsOverrides",
+    "ScanningSessionsDevicesCreateParams1",
+    "ScanningSessionsDevicesCreateParams1Kiosk",
+    "ScanningSessionsDevicesCreateParams1KioskEntries",
+    "ScanningSessionsDevicesCreateParams1KioskHelp",
+    "ScanningSessionsDevicesCreateParams1KioskIdle",
+    "ScanningSessionsDevicesCreateParams1KioskNetwork",
+    "ScanningSessionsDevicesCreateParams2",
+    "ScanningSessionsDevicesCreateParams2Overrides",
     "ScanningSessionsDevicesCreateResult",
+    "ScanningSessionsDevicesKioskStatusResponse",
+    "ScanningSessionsDevicesKioskStatusResponseHelp",
+    "ScanningSessionsDevicesKioskStatusResponseMisses",
+    "ScanningSessionsDevicesKioskStatusResponseToday",
+    "ScanningSessionsDevicesKioskStatusResult",
+    "ScanningSessionsDevicesPauseResponse",
+    "ScanningSessionsDevicesPauseResult",
+    "ScanningSessionsDevicesReloadResponse",
+    "ScanningSessionsDevicesReloadResult",
+    "ScanningSessionsDevicesResumeResponse",
+    "ScanningSessionsDevicesResumeResult",
     "ScanningSessionsDevicesUpdateBody",
     "ScanningSessionsDevicesUpdateParams",
-    "ScanningSessionsDevicesUpdateParamsOverrides",
+    "ScanningSessionsDevicesUpdateParams1",
+    "ScanningSessionsDevicesUpdateParams1Kiosk",
+    "ScanningSessionsDevicesUpdateParams1KioskEntries",
+    "ScanningSessionsDevicesUpdateParams1KioskHelp",
+    "ScanningSessionsDevicesUpdateParams1KioskIdle",
+    "ScanningSessionsDevicesUpdateParams1KioskNetwork",
+    "ScanningSessionsDevicesUpdateParams2",
+    "ScanningSessionsDevicesUpdateParams2Overrides",
     "ScanningSessionsDevicesUpdateResult",
+    "ScanningSessionsKioskPresetsResponse",
+    "ScanningSessionsKioskPresetsResponseItemsItem",
+    "ScanningSessionsKioskPresetsResponseItemsItemSettings",
+    "ScanningSessionsKioskPresetsResponseItemsItemSettingsEntries",
+    "ScanningSessionsKioskPresetsResponseItemsItemSettingsHelp",
+    "ScanningSessionsKioskPresetsResponseItemsItemSettingsIdle",
+    "ScanningSessionsKioskPresetsResponseItemsItemSettingsNetwork",
+    "ScanningSessionsKioskPresetsResult",
     "ScanningSessionsListResponse",
     "ScanningSessionsListResult",
     "ScanningSessionsOverrideHoursBody",
@@ -16128,7 +16161,45 @@ class ScanningSessionsCreateParamsSettingsTags(_Model):
     types: _List[str | _Literal["standard"] | str] | None = None
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
 
-class ScanningSessionsDevicesCreateParams(_Model):
+class ScanningSessionsDevicesCreateParams1(_Model):
+    deviceRole: _Literal["kiosk"] | str
+    name: str | None = None
+    kiosk: ScanningSessionsDevicesCreateParams1Kiosk
+
+class ScanningSessionsDevicesCreateParams1Kiosk(_Model):
+    entries: ScanningSessionsDevicesCreateParams1KioskEntries
+    findMeKinds: _List[_Literal["name_phone", "email", "member"] | str]
+    direction: _Literal["in", "out", "both"] | str
+    hours: _Dict[str, _Any] | None
+    staffedHours: _Dict[str, _Any] | None
+    idle: ScanningSessionsDevicesCreateParams1KioskIdle
+    help: ScanningSessionsDevicesCreateParams1KioskHelp
+    walkIn: _Dict[str, _Any] | None
+    kioskExitRole: _Literal["door", "desk", "manager"] | str
+    kioskOverrideRole: _Literal["door", "desk", "manager"] | str
+    network: ScanningSessionsDevicesCreateParams1KioskNetwork
+    signatureRetentionDays: int | None
+    presetId: _Literal["gym_front_door", "office_lobby", "event_entry", "museum", "coworking", "clinic", "club", "campus", "box_office", None] | str
+    nfcReader: NfcReaderSettings | None = None
+
+class ScanningSessionsDevicesCreateParams1KioskEntries(_Model):
+    pass_: bool = _Field(alias="pass")
+    findMe: bool
+    code: bool
+    walkIn: bool
+    leaving: bool
+
+class ScanningSessionsDevicesCreateParams1KioskHelp(_Model):
+    unstaffedText: str
+
+class ScanningSessionsDevicesCreateParams1KioskIdle(_Model):
+    warnS: int
+    resetS: int
+
+class ScanningSessionsDevicesCreateParams1KioskNetwork(_Model):
+    cidrs: _List[str]
+
+class ScanningSessionsDevicesCreateParams2(_Model):
     name: str | None = None
     deviceRole: _Literal["scan", "customer", "monitor"] | str | None = None
     surface: _Literal["auto", "phone", "operator"] | str | None = None
@@ -16137,9 +16208,9 @@ class ScanningSessionsDevicesCreateParams(_Model):
     signInCeiling: _Literal["door", "desk", "manager"] | str | None = None
     alerts: _Literal["ring", "badge", "off"] | str | None = None
     coverage: _List[str] | None = None
-    overrides: ScanningSessionsDevicesCreateParamsOverrides | None = None
+    overrides: ScanningSessionsDevicesCreateParams2Overrides | None = None
 
-class ScanningSessionsDevicesCreateParamsOverrides(_Model):
+class ScanningSessionsDevicesCreateParams2Overrides(_Model):
     flow: _Literal["auto", "choose"] | str | None = None
     reader: _Literal["none", "barcode", "nfc"] | str | None = None
     direction: _Literal["in", "out", "both"] | str | None = None
@@ -16149,7 +16220,86 @@ class ScanningSessionsDevicesCreateParamsOverrides(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     follows: _List[str] | None = None
 
-class ScanningSessionsDevicesUpdateParams(_Model):
+class ScanningSessionsDevicesKioskStatusResponse(_Model):
+    screen: _Literal["welcome", "goodbye", "choose", "partial", "see_desk", "locked", "paused", "closed"] | str | _Literal["home"] | str | None
+    at: int | None
+    battery: _Dict[str, _Any] | None
+    camera: _Literal["unknown", "available", "unavailable", None] | str
+    nfcReader: NfcReaderStatus
+    today: ScanningSessionsDevicesKioskStatusResponseToday
+    help: ScanningSessionsDevicesKioskStatusResponseHelp
+    misses: ScanningSessionsDevicesKioskStatusResponseMisses
+
+class ScanningSessionsDevicesKioskStatusResponseHelp(_Model):
+    opened: int
+    medianAnswerS: int | None
+
+class ScanningSessionsDevicesKioskStatusResponseMisses(_Model):
+    today: int
+    locked: bool
+
+class ScanningSessionsDevicesKioskStatusResponseToday(_Model):
+    pass_: int = _Field(alias="pass")
+    findMe: int
+    code: int
+    walkIn: int
+    group: int
+    leaving: int
+
+class ScanningSessionsDevicesPauseResponse(_Model):
+    scannerId: str
+    paused: bool
+    at: int
+
+class ScanningSessionsDevicesReloadResponse(_Model):
+    scannerId: str
+    paused: bool
+    at: int
+
+class ScanningSessionsDevicesResumeResponse(_Model):
+    scannerId: str
+    paused: bool
+    at: int
+
+class ScanningSessionsDevicesUpdateParams1(_Model):
+    kiosk: ScanningSessionsDevicesUpdateParams1Kiosk
+    name: str | None = None
+    revision: int | None = None
+
+class ScanningSessionsDevicesUpdateParams1Kiosk(_Model):
+    entries: ScanningSessionsDevicesUpdateParams1KioskEntries | None = None
+    findMeKinds: _List[_Literal["name_phone", "email", "member"] | str] | None = None
+    direction: _Literal["in", "out", "both"] | str | None = None
+    hours: _Dict[str, _Any] | None = None
+    staffedHours: _Dict[str, _Any] | None = None
+    idle: ScanningSessionsDevicesUpdateParams1KioskIdle | None = None
+    help: ScanningSessionsDevicesUpdateParams1KioskHelp | None = None
+    walkIn: _Dict[str, _Any] | None = None
+    kioskExitRole: _Literal["door", "desk", "manager"] | str | None = None
+    kioskOverrideRole: _Literal["door", "desk", "manager"] | str | None = None
+    network: ScanningSessionsDevicesUpdateParams1KioskNetwork | None = None
+    signatureRetentionDays: int | None = None
+    presetId: _Literal["gym_front_door", "office_lobby", "event_entry", "museum", "coworking", "clinic", "club", "campus", "box_office", None] | str = None
+    nfcReader: NfcReaderSettings | None = None
+
+class ScanningSessionsDevicesUpdateParams1KioskEntries(_Model):
+    pass_: bool = _Field(alias="pass")
+    findMe: bool
+    code: bool
+    walkIn: bool
+    leaving: bool
+
+class ScanningSessionsDevicesUpdateParams1KioskHelp(_Model):
+    unstaffedText: str
+
+class ScanningSessionsDevicesUpdateParams1KioskIdle(_Model):
+    warnS: int
+    resetS: int
+
+class ScanningSessionsDevicesUpdateParams1KioskNetwork(_Model):
+    cidrs: _List[str]
+
+class ScanningSessionsDevicesUpdateParams2(_Model):
     name: str | None = None
     surface: _Literal["auto", "phone", "operator"] | str | None = None
     ownership: _Literal["shared", "personal"] | str | None = None
@@ -16157,10 +16307,10 @@ class ScanningSessionsDevicesUpdateParams(_Model):
     signInCeiling: _Literal["door", "desk", "manager"] | str | None = None
     alerts: _Literal["ring", "badge", "off"] | str | None = None
     coverage: _List[str] | None = None
-    overrides: ScanningSessionsDevicesUpdateParamsOverrides | None = None
+    overrides: ScanningSessionsDevicesUpdateParams2Overrides | None = None
     revision: int | None = None
 
-class ScanningSessionsDevicesUpdateParamsOverrides(_Model):
+class ScanningSessionsDevicesUpdateParams2Overrides(_Model):
     flow: _Literal["auto", "choose"] | str | None = None
     reader: _Literal["none", "barcode", "nfc"] | str | None = None
     direction: _Literal["in", "out", "both"] | str | None = None
@@ -16169,6 +16319,46 @@ class ScanningSessionsDevicesUpdateParamsOverrides(_Model):
     monitorAudience: _Literal["public", "staff"] | str | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     follows: _List[str] | None = None
+
+class ScanningSessionsKioskPresetsResponse(_Model):
+    items: _List[ScanningSessionsKioskPresetsResponseItemsItem]
+
+class ScanningSessionsKioskPresetsResponseItemsItem(_Model):
+    id: _Literal["gym_front_door", "office_lobby", "event_entry", "museum", "coworking", "clinic", "club", "campus", "box_office"] | str
+    label: str
+    settings: ScanningSessionsKioskPresetsResponseItemsItemSettings
+
+class ScanningSessionsKioskPresetsResponseItemsItemSettings(_Model):
+    entries: ScanningSessionsKioskPresetsResponseItemsItemSettingsEntries
+    findMeKinds: _List[_Literal["name_phone", "email", "member"] | str]
+    direction: _Literal["in", "out", "both"] | str
+    hours: _Dict[str, _Any] | None
+    staffedHours: _Dict[str, _Any] | None
+    idle: ScanningSessionsKioskPresetsResponseItemsItemSettingsIdle
+    help: ScanningSessionsKioskPresetsResponseItemsItemSettingsHelp
+    kioskExitRole: _Literal["door", "desk", "manager"] | str
+    kioskOverrideRole: _Literal["door", "desk", "manager"] | str
+    network: ScanningSessionsKioskPresetsResponseItemsItemSettingsNetwork
+    signatureRetentionDays: int | None
+    nfcReader: NfcReaderSettings | None = None
+    walkIn: _Dict[str, _Any] | None
+
+class ScanningSessionsKioskPresetsResponseItemsItemSettingsEntries(_Model):
+    pass_: bool = _Field(alias="pass")
+    findMe: bool
+    code: bool
+    walkIn: bool
+    leaving: bool
+
+class ScanningSessionsKioskPresetsResponseItemsItemSettingsHelp(_Model):
+    unstaffedText: str
+
+class ScanningSessionsKioskPresetsResponseItemsItemSettingsIdle(_Model):
+    warnS: int
+    resetS: int
+
+class ScanningSessionsKioskPresetsResponseItemsItemSettingsNetwork(_Model):
+    cidrs: _List[str]
 
 class ScanningSessionsListResponse(_Model):
     items: _List[ScanningSession]
@@ -19630,13 +19820,27 @@ ScannersUpdateBody = ScannersUpdateParams
 
 ScannersUpdateResult = Scanner
 
+ScanningSessionsDevicesCreateParams = ScanningSessionsDevicesCreateParams1 | ScanningSessionsDevicesCreateParams2
+
 ScanningSessionsDevicesCreateBody = ScanningSessionsDevicesCreateParams
 
 ScanningSessionsDevicesCreateResult = CreatedScanningDevice
 
+ScanningSessionsDevicesKioskStatusResult = ScanningSessionsDevicesKioskStatusResponse
+
+ScanningSessionsDevicesPauseResult = ScanningSessionsDevicesPauseResponse
+
+ScanningSessionsDevicesReloadResult = ScanningSessionsDevicesReloadResponse
+
+ScanningSessionsDevicesResumeResult = ScanningSessionsDevicesResumeResponse
+
+ScanningSessionsDevicesUpdateParams = ScanningSessionsDevicesUpdateParams1 | ScanningSessionsDevicesUpdateParams2
+
 ScanningSessionsDevicesUpdateBody = ScanningSessionsDevicesUpdateParams
 
 ScanningSessionsDevicesUpdateResult = ScanningDevice
+
+ScanningSessionsKioskPresetsResult = ScanningSessionsKioskPresetsResponse
 
 ScanningSessionsListResult = ScanningSessionsListResponse
 

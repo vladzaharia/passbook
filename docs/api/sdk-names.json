@@ -3236,5 +3236,25 @@
     "method": "resume",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scanners.postScanningSessionsByIdDevicesByDeviceIdPause": {
+    "resource": "scanningSessions.devices",
+    "method": "pause"
+  },
+  "scanners.postScanningSessionsByIdDevicesByDeviceIdResume": {
+    "resource": "scanningSessions.devices",
+    "method": "resume"
+  },
+  "scanners.postScanningSessionsByIdDevicesByDeviceIdReload": {
+    "resource": "scanningSessions.devices",
+    "method": "reload"
+  },
+  "scanners.getScanningSessionsByIdDevicesByDeviceIdKioskStatus": {
+    "resource": "scanningSessions.devices",
+    "method": "kioskStatus"
+  },
+  "scanners.getKioskPresets": {
+    "resource": "scanningSessions",
+    "method": "kioskPresets"
   }
 }

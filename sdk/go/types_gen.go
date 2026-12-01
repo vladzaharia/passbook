@@ -16560,19 +16560,65 @@ type ScanningSessionsCreateParamsSettingsTags struct {
 
 type ScanningSessionsDevicesCreateBody = ScanningSessionsDevicesCreateParams
 
-type ScanningSessionsDevicesCreateParams struct {
-	Name            *string                                       `json:"name,omitempty"`
-	DeviceRole      *string                                       `json:"deviceRole,omitempty"`
-	Surface         *string                                       `json:"surface,omitempty"`
-	Ownership       *string                                       `json:"ownership,omitempty"`
-	PersonalStaffID *string                                       `json:"personalStaffId,omitempty"`
-	SignInCeiling   *string                                       `json:"signInCeiling,omitempty"`
-	Alerts          *string                                       `json:"alerts,omitempty"`
-	Coverage        []string                                      `json:"coverage,omitempty"`
-	Overrides       *ScanningSessionsDevicesCreateParamsOverrides `json:"overrides,omitempty"`
+type ScanningSessionsDevicesCreateParams = any
+
+type ScanningSessionsDevicesCreateParams1 struct {
+	DeviceRole string                                    `json:"deviceRole"`
+	Name       *string                                   `json:"name,omitempty"`
+	Kiosk      ScanningSessionsDevicesCreateParams1Kiosk `json:"kiosk"`
 }
 
-type ScanningSessionsDevicesCreateParamsOverrides struct {
+type ScanningSessionsDevicesCreateParams1Kiosk struct {
+	Entries                ScanningSessionsDevicesCreateParams1KioskEntries `json:"entries"`
+	FindMeKinds            []string                                         `json:"findMeKinds"`
+	Direction              string                                           `json:"direction"`
+	Hours                  map[string]any                                   `json:"hours"`
+	StaffedHours           map[string]any                                   `json:"staffedHours"`
+	Idle                   ScanningSessionsDevicesCreateParams1KioskIdle    `json:"idle"`
+	Help                   ScanningSessionsDevicesCreateParams1KioskHelp    `json:"help"`
+	WalkIn                 map[string]any                                   `json:"walkIn"`
+	KioskExitRole          string                                           `json:"kioskExitRole"`
+	KioskOverrideRole      string                                           `json:"kioskOverrideRole"`
+	Network                ScanningSessionsDevicesCreateParams1KioskNetwork `json:"network"`
+	SignatureRetentionDays *int64                                           `json:"signatureRetentionDays"`
+	PresetID               *string                                          `json:"presetId"`
+	NFCReader              *NfcReaderSettings                               `json:"nfcReader,omitempty"`
+}
+
+type ScanningSessionsDevicesCreateParams1KioskEntries struct {
+	Pass    bool `json:"pass"`
+	FindMe  bool `json:"findMe"`
+	Code    bool `json:"code"`
+	WalkIn  bool `json:"walkIn"`
+	Leaving bool `json:"leaving"`
+}
+
+type ScanningSessionsDevicesCreateParams1KioskHelp struct {
+	UnstaffedText string `json:"unstaffedText"`
+}
+
+type ScanningSessionsDevicesCreateParams1KioskIdle struct {
+	WarnS  int64 `json:"warnS"`
+	ResetS int64 `json:"resetS"`
+}
+
+type ScanningSessionsDevicesCreateParams1KioskNetwork struct {
+	Cidrs []string `json:"cidrs"`
+}
+
+type ScanningSessionsDevicesCreateParams2 struct {
+	Name            *string                                        `json:"name,omitempty"`
+	DeviceRole      *string                                        `json:"deviceRole,omitempty"`
+	Surface         *string                                        `json:"surface,omitempty"`
+	Ownership       *string                                        `json:"ownership,omitempty"`
+	PersonalStaffID *string                                        `json:"personalStaffId,omitempty"`
+	SignInCeiling   *string                                        `json:"signInCeiling,omitempty"`
+	Alerts          *string                                        `json:"alerts,omitempty"`
+	Coverage        []string                                       `json:"coverage,omitempty"`
+	Overrides       *ScanningSessionsDevicesCreateParams2Overrides `json:"overrides,omitempty"`
+}
+
+type ScanningSessionsDevicesCreateParams2Overrides struct {
 	Flow            *string  `json:"flow,omitempty"`
 	Reader          *string  `json:"reader,omitempty"`
 	Direction       *string  `json:"direction,omitempty"`
@@ -16585,21 +16631,123 @@ type ScanningSessionsDevicesCreateParamsOverrides struct {
 
 type ScanningSessionsDevicesCreateResult = CreatedScanningDevice
 
-type ScanningSessionsDevicesUpdateBody = ScanningSessionsDevicesUpdateParams
-
-type ScanningSessionsDevicesUpdateParams struct {
-	Name            *string                                       `json:"name,omitempty"`
-	Surface         *string                                       `json:"surface,omitempty"`
-	Ownership       *string                                       `json:"ownership,omitempty"`
-	PersonalStaffID *string                                       `json:"personalStaffId,omitempty"`
-	SignInCeiling   *string                                       `json:"signInCeiling,omitempty"`
-	Alerts          *string                                       `json:"alerts,omitempty"`
-	Coverage        []string                                      `json:"coverage,omitempty"`
-	Overrides       *ScanningSessionsDevicesUpdateParamsOverrides `json:"overrides,omitempty"`
-	Revision        *int64                                        `json:"revision,omitempty"`
+type ScanningSessionsDevicesKioskStatusResponse struct {
+	Screen    *string                                          `json:"screen"`
+	At        *int64                                           `json:"at"`
+	Battery   map[string]any                                   `json:"battery"`
+	Camera    *string                                          `json:"camera"`
+	NFCReader NfcReaderStatus                                  `json:"nfcReader"`
+	Today     ScanningSessionsDevicesKioskStatusResponseToday  `json:"today"`
+	Help      ScanningSessionsDevicesKioskStatusResponseHelp   `json:"help"`
+	Misses    ScanningSessionsDevicesKioskStatusResponseMisses `json:"misses"`
 }
 
-type ScanningSessionsDevicesUpdateParamsOverrides struct {
+type ScanningSessionsDevicesKioskStatusResponseHelp struct {
+	Opened        int64  `json:"opened"`
+	MedianAnswerS *int64 `json:"medianAnswerS"`
+}
+
+type ScanningSessionsDevicesKioskStatusResponseMisses struct {
+	Today  int64 `json:"today"`
+	Locked bool  `json:"locked"`
+}
+
+type ScanningSessionsDevicesKioskStatusResponseToday struct {
+	Pass    int64 `json:"pass"`
+	FindMe  int64 `json:"findMe"`
+	Code    int64 `json:"code"`
+	WalkIn  int64 `json:"walkIn"`
+	Group   int64 `json:"group"`
+	Leaving int64 `json:"leaving"`
+}
+
+type ScanningSessionsDevicesKioskStatusResult = ScanningSessionsDevicesKioskStatusResponse
+
+type ScanningSessionsDevicesPauseResponse struct {
+	ScannerID string `json:"scannerId"`
+	Paused    bool   `json:"paused"`
+	At        int64  `json:"at"`
+}
+
+type ScanningSessionsDevicesPauseResult = ScanningSessionsDevicesPauseResponse
+
+type ScanningSessionsDevicesReloadResponse struct {
+	ScannerID string `json:"scannerId"`
+	Paused    bool   `json:"paused"`
+	At        int64  `json:"at"`
+}
+
+type ScanningSessionsDevicesReloadResult = ScanningSessionsDevicesReloadResponse
+
+type ScanningSessionsDevicesResumeResponse struct {
+	ScannerID string `json:"scannerId"`
+	Paused    bool   `json:"paused"`
+	At        int64  `json:"at"`
+}
+
+type ScanningSessionsDevicesResumeResult = ScanningSessionsDevicesResumeResponse
+
+type ScanningSessionsDevicesUpdateBody = ScanningSessionsDevicesUpdateParams
+
+type ScanningSessionsDevicesUpdateParams = any
+
+type ScanningSessionsDevicesUpdateParams1 struct {
+	Kiosk    ScanningSessionsDevicesUpdateParams1Kiosk `json:"kiosk"`
+	Name     *string                                   `json:"name,omitempty"`
+	Revision *int64                                    `json:"revision,omitempty"`
+}
+
+type ScanningSessionsDevicesUpdateParams1Kiosk struct {
+	Entries                *ScanningSessionsDevicesUpdateParams1KioskEntries `json:"entries,omitempty"`
+	FindMeKinds            []string                                          `json:"findMeKinds,omitempty"`
+	Direction              *string                                           `json:"direction,omitempty"`
+	Hours                  map[string]any                                    `json:"hours,omitempty"`
+	StaffedHours           map[string]any                                    `json:"staffedHours,omitempty"`
+	Idle                   *ScanningSessionsDevicesUpdateParams1KioskIdle    `json:"idle,omitempty"`
+	Help                   *ScanningSessionsDevicesUpdateParams1KioskHelp    `json:"help,omitempty"`
+	WalkIn                 map[string]any                                    `json:"walkIn,omitempty"`
+	KioskExitRole          *string                                           `json:"kioskExitRole,omitempty"`
+	KioskOverrideRole      *string                                           `json:"kioskOverrideRole,omitempty"`
+	Network                *ScanningSessionsDevicesUpdateParams1KioskNetwork `json:"network,omitempty"`
+	SignatureRetentionDays *int64                                            `json:"signatureRetentionDays,omitempty"`
+	PresetID               *string                                           `json:"presetId,omitempty"`
+	NFCReader              *NfcReaderSettings                                `json:"nfcReader,omitempty"`
+}
+
+type ScanningSessionsDevicesUpdateParams1KioskEntries struct {
+	Pass    bool `json:"pass"`
+	FindMe  bool `json:"findMe"`
+	Code    bool `json:"code"`
+	WalkIn  bool `json:"walkIn"`
+	Leaving bool `json:"leaving"`
+}
+
+type ScanningSessionsDevicesUpdateParams1KioskHelp struct {
+	UnstaffedText string `json:"unstaffedText"`
+}
+
+type ScanningSessionsDevicesUpdateParams1KioskIdle struct {
+	WarnS  int64 `json:"warnS"`
+	ResetS int64 `json:"resetS"`
+}
+
+type ScanningSessionsDevicesUpdateParams1KioskNetwork struct {
+	Cidrs []string `json:"cidrs"`
+}
+
+type ScanningSessionsDevicesUpdateParams2 struct {
+	Name            *string                                        `json:"name,omitempty"`
+	Surface         *string                                        `json:"surface,omitempty"`
+	Ownership       *string                                        `json:"ownership,omitempty"`
+	PersonalStaffID *string                                        `json:"personalStaffId,omitempty"`
+	SignInCeiling   *string                                        `json:"signInCeiling,omitempty"`
+	Alerts          *string                                        `json:"alerts,omitempty"`
+	Coverage        []string                                       `json:"coverage,omitempty"`
+	Overrides       *ScanningSessionsDevicesUpdateParams2Overrides `json:"overrides,omitempty"`
+	Revision        *int64                                         `json:"revision,omitempty"`
+}
+
+type ScanningSessionsDevicesUpdateParams2Overrides struct {
 	Flow            *string  `json:"flow,omitempty"`
 	Reader          *string  `json:"reader,omitempty"`
 	Direction       *string  `json:"direction,omitempty"`
@@ -16611,6 +16759,55 @@ type ScanningSessionsDevicesUpdateParamsOverrides struct {
 }
 
 type ScanningSessionsDevicesUpdateResult = ScanningDevice
+
+type ScanningSessionsKioskPresetsResponse struct {
+	Items []ScanningSessionsKioskPresetsResponseItemsItem `json:"items"`
+}
+
+type ScanningSessionsKioskPresetsResponseItemsItem struct {
+	ID       string                                                `json:"id"`
+	Label    string                                                `json:"label"`
+	Settings ScanningSessionsKioskPresetsResponseItemsItemSettings `json:"settings"`
+}
+
+type ScanningSessionsKioskPresetsResponseItemsItemSettings struct {
+	Entries                ScanningSessionsKioskPresetsResponseItemsItemSettingsEntries `json:"entries"`
+	FindMeKinds            []string                                                     `json:"findMeKinds"`
+	Direction              string                                                       `json:"direction"`
+	Hours                  map[string]any                                               `json:"hours"`
+	StaffedHours           map[string]any                                               `json:"staffedHours"`
+	Idle                   ScanningSessionsKioskPresetsResponseItemsItemSettingsIdle    `json:"idle"`
+	Help                   ScanningSessionsKioskPresetsResponseItemsItemSettingsHelp    `json:"help"`
+	KioskExitRole          string                                                       `json:"kioskExitRole"`
+	KioskOverrideRole      string                                                       `json:"kioskOverrideRole"`
+	Network                ScanningSessionsKioskPresetsResponseItemsItemSettingsNetwork `json:"network"`
+	SignatureRetentionDays *int64                                                       `json:"signatureRetentionDays"`
+	NFCReader              *NfcReaderSettings                                           `json:"nfcReader,omitempty"`
+	WalkIn                 map[string]any                                               `json:"walkIn"`
+}
+
+type ScanningSessionsKioskPresetsResponseItemsItemSettingsEntries struct {
+	Pass    bool `json:"pass"`
+	FindMe  bool `json:"findMe"`
+	Code    bool `json:"code"`
+	WalkIn  bool `json:"walkIn"`
+	Leaving bool `json:"leaving"`
+}
+
+type ScanningSessionsKioskPresetsResponseItemsItemSettingsHelp struct {
+	UnstaffedText string `json:"unstaffedText"`
+}
+
+type ScanningSessionsKioskPresetsResponseItemsItemSettingsIdle struct {
+	WarnS  int64 `json:"warnS"`
+	ResetS int64 `json:"resetS"`
+}
+
+type ScanningSessionsKioskPresetsResponseItemsItemSettingsNetwork struct {
+	Cidrs []string `json:"cidrs"`
+}
+
+type ScanningSessionsKioskPresetsResult = ScanningSessionsKioskPresetsResponse
 
 type ScanningSessionsListQuery struct {
 	Cursor *string `json:"cursor,omitempty"`
