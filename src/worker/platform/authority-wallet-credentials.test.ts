@@ -173,6 +173,8 @@ describe('enrolment writes by a platform admin under an org_mode purpose (the M2
       'org_mode.wallet.enrolment_enable',
       'org_mode.wallet.enrolment_disable',
       'org_mode.wallet.enrolment_source',
+      // MI1-8c: retiring a brand's managed issuer is the org's own call.
+      'org_mode.wallet.issuer_retire',
     ])
       expect(
         codeOf(() => grant(x.route, { purpose, principal: x.member(), tables: ENROLMENT_TABLES })),
@@ -219,6 +221,12 @@ describe('the suspended-org job grants (the M3 spike)', () => {
     expect(
       codeOf(() =>
         jobGrant(x.ctx, input(x, 'org_mode.job.wallet.enrolment_enable', ENROLMENT_TABLES)),
+      ),
+    ).toBe('GRANT_BAD_PURPOSE');
+    // MI1-8c: a suspended org's brand enrolments do not follow it On.
+    expect(
+      codeOf(() =>
+        jobGrant(x.ctx, input(x, 'org_mode.job.wallet.brand_enrolment_enable', ENROLMENT_TABLES)),
       ),
     ).toBe('GRANT_BAD_PURPOSE');
   });
