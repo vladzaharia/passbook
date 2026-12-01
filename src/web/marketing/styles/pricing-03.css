@@ -45,14 +45,6 @@
   width: 18px;
   height: 18px;
 }
-.ev-def {
-  max-width: 68ch;
-  margin: 0 0 20px;
-  color: var(--text);
-}
-.ev-def b {
-  color: var(--strong);
-}
 .est {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -266,11 +258,6 @@
 }
 .tk-autoup b {
   color: var(--strong);
-}
-.tbl-wrap {
-  max-width: 100%;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
 }
 .tbl {
   min-width: 560px;
