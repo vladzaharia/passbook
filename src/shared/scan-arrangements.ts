@@ -73,7 +73,7 @@ export interface ArrangementPreset {
   handheldKinds?: readonly DeviceKind[];
 }
 
-const OPERATOR_SPAN = { min: { width: 640, height: 480 } } as const;
+const OPERATOR_SPAN = { min: ROLES.operator.min } as const;
 const OFF: RegionPlan = { role: 'off' };
 const OPTIONAL_CUSTOMER: RegionPlan = { role: 'customer' };
 const REQUIRED_CUSTOMER: RegionPlan = { role: 'customer', required: true };
@@ -113,7 +113,7 @@ export const PRESETS = [
     folded: 'scanner',
   },
   {
-    // `inside` and `outside` are one row in §9.2; they differ only in where the shell starts the app.
+    // `inside` and `outside` are one row in §9.2 and differ in where the shell starts the app; only `inside` spans a hinged main.
     key: 'inside',
     name: 'Inside only',
     main: { role: 'auto', span: OPERATOR_SPAN },

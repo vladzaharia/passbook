@@ -52,6 +52,9 @@ describe('the fold as the shell reports it', () => {
     expect(mainOf(run('auto', 'half-folded', box(1400, 900)))).toBe('whole:auto');
     expect(mainOf(run('auto', 'half-folded', box(1400, 900), null))).toBe('whole:auto');
   });
+  it('maps an empty rect to no division', () => {
+    expect(divisionFromLayout({ x: 0, y: 0, width: 0, height: 0 })).toBeNull();
+  });
   it('maps layout.division rects, vertical and horizontal', () => {
     const rect = (x: number, y: number, width: number, height: number): DivisionRect => ({
       x,
@@ -100,7 +103,7 @@ describe('a role that spans the hinge', () => {
   });
   it('spans inside by the same floor', () => {
     expect(mainOf(duo('inside'))).toBe('span:auto');
-    expect(mainOf(duo('outside'))).toBe('panes:auto/off');
+    expect(mainOf(duo('outside'))).toBe('span:auto');
   });
   it('never makes split span the Operator; its Scanner alone keeps off the hinge', () => {
     expect(duo('split').main).toEqual({
@@ -109,24 +112,29 @@ describe('a role that spans the hinge', () => {
       division: { axis: 'x', at: 540 },
     });
   });
+  it('lets a spanning Scanner stand without the desk grant', () => {
+    const r = duo('split', ['phone']);
+    expect(r.main).toMatchObject({ mode: 'span', role: 'scanner' });
+    expect(r.reasons.main).toEqual(['operator-not-allowed']);
+  });
   it('measures the span without the hinge gap', () => {
     const r = (w: number) =>
       mainOf(run('operator-customer', 'unfolded', box(w, 700), { axis: 'x', at: 300, gap: 34 }));
     expect(r(674)).toBe('span:operator');
-    expect(r(673)).toBe('panes:scanner/off');
+    expect(r(673)).toBe('span:scanner');
   });
   it('does not span without the Operator grant or when the whole screen is too small', () => {
     const noOp = duo('operator-customer', ['phone']);
-    expect(mainOf(noOp)).toBe('panes:scanner/off');
+    expect(mainOf(noOp)).toBe('span:scanner');
     expect(noOp.reasons.main).toEqual(['operator-not-allowed']);
     const small = run('operator-customer', 'unfolded', box(600, 600), { axis: 'x', at: 300 });
-    expect(mainOf(small)).toBe('panes:scanner/off');
+    expect(mainOf(small)).toBe('span:scanner');
     expect(small.reasons.main).toEqual(['operator-too-small']);
   });
   it('keeps the Operator in one pane when that pane meets the floor', () => {
     expect(
       mainOf(run('operator-customer', 'unfolded', box(1400, 900), { axis: 'x', at: 700 })),
-    ).toBe('panes:operator/off');
+    ).toBe('span:operator');
   });
 });
 

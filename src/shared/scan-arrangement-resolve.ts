@@ -23,7 +23,7 @@ export interface RegionAvailability extends Size {
   /** Why not; `needsCamera` keeps the region pending instead of off. */
   reason?: RegionReason;
 }
-/** CSS px sizes; an unknown `main` size means the Operator floor is not met. */
+/** CSS px sizes; an unknown `main` size fails every floor, an unknown secondary size passes its own. */
 export type AvailableRegions = Partial<Record<RegionId, RegionAvailability>>;
 /** The hinge line across `main`, as the shell reports it (never guessed). `axis: 'x'` is a vertical hinge at `at` px from the left, `'y'` a horizontal one from the top; `gap` is its width. */
 export interface Division {
@@ -38,9 +38,13 @@ export interface DivisionRect {
   width: number;
   height: number;
 }
-/** The long side of the rect runs along the hinge; a zero width or height is a non-occluding fold (no gap). */
-export const divisionFromLayout = ({ x, y, width, height }: DivisionRect): Division =>
-  width <= height ? { axis: 'x', at: x, gap: width } : { axis: 'y', at: y, gap: height };
+/** The long side of the rect runs along the hinge; a zero width or height is a non-occluding fold (no gap); a 0x0 rect is no division. */
+export const divisionFromLayout = ({ x, y, width, height }: DivisionRect): Division | null =>
+  width <= 0 && height <= 0
+    ? null
+    : width <= height
+      ? { axis: 'x', at: x, gap: width }
+      : { axis: 'y', at: y, gap: height };
 export type MainAssignment =
   | { mode: 'whole'; role: DisplayRole }
   /** Two roles side by side, or on either side of the hinge; the layout sets the proportions. */
@@ -170,6 +174,9 @@ export function resolveArrangement(
       ? { width: width - gap, height }
       : { width, height: height - gap };
   };
+  // One role on the whole main: `whole` on a seamless main, else a span so the layout can keep off the hinge.
+  const alone = (role: DisplayRole): MainAssignment =>
+    geometry ? { mode: 'span', role, division: geometry } : { mode: 'whole', role };
   const place = (plan: {
     role: DisplayRole;
     span?: { min: { width: number; height: number } };
@@ -181,13 +188,9 @@ export function resolveArrangement(
     const allowed = !spec.needs || granted.has(spec.needs);
     if (plan.span && allowed && !fits(boxA, plan.span.min) && fits(spanBox(), plan.span.min))
       return { mode: 'span', role, division: geometry } as const;
-    // Across the hinge nothing else spans: the role takes paneA and paneB shows nothing.
-    return panes(role, 'off');
+    // A single role is always a span across a hinge; it falls back if paneA is under its floor.
+    return alone(gate(role, boxA, 'main'));
   };
-
-  // One role on the whole main: `whole` on a seamless main, else a span so the layout can keep off the hinge.
-  const alone = (role: DisplayRole): MainAssignment =>
-    geometry ? { mode: 'span', role, division: geometry } : { mode: 'whole', role };
   let assignment: MainAssignment;
   if (posture === 'folded') assignment = { mode: 'whole', role: gate(p.folded, main, 'main') };
   else if (p.handheldKinds?.includes(deviceKind)) assignment = alone('scanner');
@@ -214,7 +217,6 @@ export function resolveArrangement(
     }
     if (
       region &&
-      !pending &&
       region.width !== undefined &&
       region.height !== undefined &&
       spec.min &&

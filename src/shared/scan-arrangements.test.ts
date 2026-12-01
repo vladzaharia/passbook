@@ -96,19 +96,19 @@ const MAIN: Record<string, Record<string, string>> = {
   'operator-customer': {
     folded: 'whole:scanner',
     unfolded: 'whole:operator',
-    'half-folded': 'panes:operator/off',
+    'half-folded': 'span:operator',
   },
   'scanner-customer': {
     folded: 'whole:scanner',
     unfolded: 'whole:scanner',
-    'half-folded': 'panes:scanner/off',
+    'half-folded': 'span:scanner',
   },
-  inside: { folded: 'whole:scanner', unfolded: 'whole:auto', 'half-folded': 'panes:auto/off' },
-  outside: { folded: 'whole:scanner', unfolded: 'whole:auto', 'half-folded': 'panes:auto/off' },
+  inside: { folded: 'whole:scanner', unfolded: 'whole:auto', 'half-folded': 'span:auto' },
+  outside: { folded: 'whole:scanner', unfolded: 'whole:auto', 'half-folded': 'span:auto' },
   'main-external': {
     folded: 'whole:scanner',
     unfolded: 'whole:auto',
-    'half-folded': 'panes:auto/off',
+    'half-folded': 'span:auto',
   },
 };
 const mainOf = (r: ResolvedArrangement) =>
@@ -172,20 +172,20 @@ const BY_KIND: Record<'phone' | 'tablet', Record<string, [string, string]>> = {
   phone: {
     auto: ['whole:scanner', 'span:scanner'],
     split: ['whole:scanner', 'span:scanner'],
-    'operator-customer': ['whole:scanner', 'panes:scanner/off'],
-    'scanner-customer': ['whole:scanner', 'panes:scanner/off'],
-    inside: ['whole:auto', 'panes:auto/off'],
-    outside: ['whole:auto', 'panes:auto/off'],
-    'main-external': ['whole:auto', 'panes:auto/off'],
+    'operator-customer': ['whole:scanner', 'span:scanner'],
+    'scanner-customer': ['whole:scanner', 'span:scanner'],
+    inside: ['whole:auto', 'span:auto'],
+    outside: ['whole:auto', 'span:auto'],
+    'main-external': ['whole:auto', 'span:auto'],
   },
   tablet: {
     auto: ['whole:auto', 'span:scanner'],
     split: ['panes:scanner/operator', 'span:scanner'],
     'operator-customer': ['whole:operator', 'span:operator'],
-    'scanner-customer': ['whole:scanner', 'panes:scanner/off'],
+    'scanner-customer': ['whole:scanner', 'span:scanner'],
     inside: ['whole:auto', 'span:auto'],
-    outside: ['whole:auto', 'panes:auto/off'],
-    'main-external': ['whole:auto', 'panes:auto/off'],
+    outside: ['whole:auto', 'span:auto'],
+    'main-external': ['whole:auto', 'span:auto'],
   },
 };
 describe('resolveArrangement by device kind', () => {
@@ -213,7 +213,7 @@ describe('resolveArrangement fallbacks', () => {
       expect(mainOf(flat)).toBe('whole:scanner');
       expect(flat.reasons.main).toEqual(['operator-not-allowed']);
       const half = resolve(key, 'half-folded', all, 'tablet', ['phone'], HINGE);
-      expect(mainOf(half)).toBe(key === 'split' ? 'span:scanner' : 'panes:scanner/off');
+      expect(mainOf(half)).toBe(key === 'split' ? 'span:scanner' : 'span:scanner');
       expect(half.reasons.main).toEqual(['operator-not-allowed']);
     }
     expect(resolve('auto', 'half-folded', all, 'foldable', ['phone'], HINGE).reasons.main).toEqual([
@@ -239,6 +239,13 @@ describe('resolveArrangement fallbacks', () => {
     const r = resolve('operator-customer', 'unfolded', {
       main: { available: true, width: 1000, height: 800 },
       outer: { available: true, width: 274, height: 285 },
+    });
+    expect([r.outer.role, r.reasons.outer]).toEqual(['off', ['customer-too-small']]);
+  });
+  it('applies the Customer floor to a pending display too', () => {
+    const r = resolve('operator-customer', 'unfolded', {
+      main: { available: true, width: 1000, height: 800 },
+      outer: { available: false, reason: 'needsCamera', width: 100, height: 100 },
     });
     expect([r.outer.role, r.reasons.outer]).toEqual(['off', ['customer-too-small']]);
   });
