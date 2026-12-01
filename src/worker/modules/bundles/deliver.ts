@@ -33,7 +33,7 @@ import { bundleBrandId } from './brand.ts';
 import { BundleEmailIntentSchema, bundleEmailSnapshot, matchesBundle } from './email-binding.ts';
 import { passDetails } from './email-detail.ts';
 import { bundleChecks } from './repo-delivery-fence.ts';
-import { bundleWalletHref, bundleWalletProviders } from './wallet-links.ts';
+import { bundleWalletHref, bundleWalletProvidersMany } from './wallet-links.ts';
 
 /**
  * Sends a claimed outbox row whose payload names a bundle (`deliverEmail` hands it over once the
@@ -131,7 +131,7 @@ export async function deliverBundleEmail(
   const addable = (pass: (typeof passes)[number]) =>
     pass.status === 'active' && pass.removedAt === null;
   const details = await passDetails(ctx, passes);
-  const wallets = await Promise.all(passes.map((pass) => bundleWalletProviders(ctx, pass)));
+  const wallets = await bundleWalletProvidersMany(ctx, passes);
   const email = renderBundleEmail({
     orgName: await holderOrgName(db, bundle.org_id, org?.name ?? 'PassBook', brandId),
     bundleName: bundle.name,

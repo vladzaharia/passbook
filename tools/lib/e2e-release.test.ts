@@ -48,20 +48,26 @@ describe('e2e release build switch', () => {
 });
 
 describe('e2e server check', () => {
-  const open = { google: true, samsung: true };
-  const dark = { google: false, samsung: false };
+  const open = { google: 'released', samsung: 'released' };
+  const draining = { google: 'draining', samsung: 'draining' };
 
-  it('lets the main run use only a dark server, and the wallets run only an open one', () => {
-    expect(e2eReleaseMismatch(dark, false)).toBeNull();
+  it('lets the main run use any server, and the wallets run only a released e2e server', () => {
+    expect(e2eReleaseMismatch(draining, false)).toBeNull();
+    expect(e2eReleaseMismatch(undefined, false)).toBeNull();
     expect(e2eReleaseMismatch(open, true)).toBeNull();
-    expect(e2eReleaseMismatch(open, false)).toMatch(/open on this server/);
-    expect(e2eReleaseMismatch(dark, true)).toMatch(/test:e2e:wallets/);
+    expect(e2eReleaseMismatch(open, false)).toBeNull();
+    expect(e2eReleaseMismatch(draining, true)).toMatch(/test:e2e:wallets/);
+    expect(e2eReleaseMismatch(undefined, true)).toMatch(/test:e2e:wallets/);
   });
 
-  it('refuses a half-open or unread setting either way', () => {
-    for (const released of [undefined, {}, { google: true, samsung: false }, { google: 'true' }])
-      for (const wantOpen of [true, false])
-        expect(e2eReleaseMismatch(released, wantOpen), JSON.stringify(released)).not.toBeNull();
+  it('refuses a half-open or unread setting for the wallets run', () => {
+    for (const released of [
+      undefined,
+      {},
+      { google: 'released', samsung: 'draining' },
+      { google: 'true' },
+    ])
+      expect(e2eReleaseMismatch(released, true), JSON.stringify(released)).not.toBeNull();
   });
 });
 

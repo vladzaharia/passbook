@@ -23,7 +23,7 @@ setup('seed org', async () => {
   try {
     // A reused server must match the run: providers open only for playwright.wallets.config.ts.
     const wantOpen = setup.info().config.metadata.walletsRelease === true;
-    const mismatch = e2eReleaseMismatch(await releasedOn(api), wantOpen);
+    const mismatch = e2eReleaseMismatch(wantOpen ? await releasedOn() : undefined, wantOpen);
     if (mismatch) throw new Error(mismatch);
     await createSeed(api, (orgId) =>
       templateFromBlueprint(api, orgId, 'E2E Generic', ['live', 'test']),

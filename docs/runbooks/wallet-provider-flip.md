@@ -7,7 +7,7 @@ env:
 ---
 # Wallet Provider Flip
 
-Owner only. Agents never run `--remote` or deploy. Releases Google or Samsung in one mode (Test before Live), turns on the orgs that set up before the flip, and rolls back through `draining`. Background: "Wallet release" in [operations](../operations.md).
+Owner only. Agents never run `--remote` or deploy. Releases Google or Samsung in one mode (Test before Live), turns on the orgs that set up before the flip, and rolls back through `draining`. Background: "Wallet release" in [operations](../operations.md). Google and Samsung, Test and Live, were released on 2026-12-01 (migrations 0410, 0411, 0413, 0414): step 4 is now the way to turn on organizations, and Rollback the way back.
 
 The release report and the enable-ready dry run are read with a Platform key (`platform:read` and `platform:wallet`, see [[Platform Keys]]), so no session cookie goes into a command. The apply is a person's: it stays on the Release card of Platform > Wallet accounts (the Google and Samsung tabs), which asks for a recent Polaris ID sign-in itself. A key that sends `apply: true` gets 403 `PERSON_REQUIRED`. The other blocks are the deploy gate and CI.
 

@@ -1,6 +1,6 @@
 # e2e release: Google and Samsung against the mock wallets
 
-Google and Samsung are dark in two places:
+Google and Samsung are released in two places (since 2026-12-01, all four cells):
 
 - `RELEASE` in `release.ts` (read by `provider-policy.ts`), a code constant per provider and mode;
 - the `wallet_provider_releases` rows (migration `0229`), which the database's issuance guards read: they refuse
@@ -25,7 +25,7 @@ message or a void. The e2e release opens both for one local server, and only the
 | 2 | `WALLET_E2E_RELEASE=1` at runtime | The e2e vars file `.dev.vars.e2e`. Only an e2e release build declares the var. | `wrangler.jsonc` never declares it (`e2e-release.test.ts`). A deployed Worker gets no `.dev.vars`. |
 | 3 | `WALLET_MOCK_PROVIDERS_URL` and `PUBLIC_BASE_URL` are plain-http loopback | The e2e vars file | `PUBLIC_BASE_URL` is `https://passbook.mobile` in `wrangler.jsonc`, and the mock var is never declared there (`mock-endpoint.test.ts`). The same predicate (`mockProvidersUrl`) sends every provider call to the mock, so an opened server cannot call Google or Samsung. |
 | 4 | No real credentials: the platform pass certificate and its chain come from the throwaway fixture CA (`Wallet Test WWDR`) and name no Apple entity | `createFixtureIdentity()` in `tools/e2e-server.ts` | A production Worker signs with an Apple-issued certificate and leaves `SIGNER_PLATFORM_INTERMEDIATE` unset, so it uses Apple's bundled WWDR G4. |
-| 5 | Every `wallet_provider_releases` row is `released` | `tools/e2e-server.ts` for a release run, on `.wrangler/e2e-state` | Migrations seed them `dark`. Releasing one in a deployed database takes a flip migration that changes `RELEASE` too (check-migrations), one provider and mode at a time: the owner's go-live step (`docs/operations.md`, Wallet release). |
+| 5 | Every `wallet_provider_releases` row is `released` | `tools/e2e-server.ts` for a release run, on `.wrangler/e2e-state` | Migrations seed them `dark`, then the flip migrations release them. Releasing one in a deployed database takes a flip migration that changes `RELEASE` too (check-migrations), one provider and mode at a time: the owner's go-live step (`docs/operations.md`, Wallet release). |
 
 ## Mock routing, not release
 
@@ -51,7 +51,7 @@ These changes behave the same in production, because they act only where signal 
   - With the e2e define, it has both markers, so the scan can see the path.
   - The same file also checks that the release write names the table the migrations create.
 - **Runtime.** `e2e-release.test.ts` shows each signal refusing on its own. It also shows that a build without the
-  define cannot open the providers, even with every runtime signal present. The dark-gate tests in
+  define cannot open the providers, even with every runtime signal present. The gate tests in
   `provider-policy.test.ts` are unchanged.
 
 Each layer stands alone. Opening the providers in production would need all of these at once:
@@ -79,7 +79,8 @@ Even then, every provider call would go to a loopback mock that a deployed Worke
 
     npm run test:e2e:wallets            # playwright.wallets.config.ts starts the server with WALLET_E2E_RELEASE=1
 
-- The main run (`npm run test:e2e`) ignores `*-wallets-*` specs and keeps the providers dark, as in production.
-- `auth.setup.ts` checks that the server matches the run (`e2eReleaseMismatch`): the wallets run needs both providers
-  open, every other run needs both dark. A server reused from the other kind of run fails at once, with a clear message.
+- The main run (`npm run test:e2e`) ignores `*-wallets-*` specs and takes any server: production releases both, with real provider calls.
+- `auth.setup.ts` checks that the server matches the run (`e2eReleaseMismatch`): the wallets run needs the e2e release
+  active (the control route answers a GET with both states, `released`); every other run takes the server as it is.
+  A plain or draining server reused for the wallets run fails at once, with a clear message.
 - What runs today and what is still open: `architecture.md` section 8, "CW12 status".

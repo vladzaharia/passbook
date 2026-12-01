@@ -126,6 +126,9 @@ describe('bundle save links for native wallets', () => {
     expect(html).not.toContain(`/b/${token}/${second?.id}/wallet/`);
     expect(html).not.toContain('Add to Samsung Wallet');
     for (const p of passes) expect(html).not.toContain(p.downloadToken);
+    // The members' channels are read once for the bundle and handed to each lookup.
+    expect(list).toHaveBeenCalledTimes(2);
+    for (const call of list.mock.calls) expect(call[2]).toBeDefined();
   });
 
   it('shows no wallet link while no offer is allowed (channel off, not released, not enrolled)', async () => {
