@@ -6,6 +6,7 @@
 //    org status and the projection head.
 import type { Check } from '../../platform/authority-checks.ts';
 import { hasCredentialSql } from './account-presence.ts';
+import { ownAccountSupersededSql } from './repo-projection.ts';
 
 function alias(value: string): string {
   if (!/^[a-z][a-z0-9_]*$/i.test(value)) throw new Error('Invalid trusted SQL alias');
@@ -99,7 +100,8 @@ export function walletOpCurrentSql(instanceAlias: string, operationAlias: string
 
 /**
  * An upsert is bound to the current head of its projection: the release is the newest of its template, mode and
- * provider, and was approved for the pass's template version, source release and the account's epoch. The release
+ * provider (or, R9, its own account's newest once the head moved away), and was approved for the pass's template
+ * version, source release and the account's epoch. The release
  * itself is proven once, at insert (D8). A revoke has no projection to follow.
  */
 export function walletOpHeadSql(
@@ -120,13 +122,14 @@ export function walletOpHeadSql(
     'pc.source_release_id IS pass.release_id',
     `pc.provider_account_id = ${i}.account_id`,
     'pc.provider_account_epoch = account.authority_epoch',
-    `NOT EXISTS (SELECT 1 FROM template_releases newer WHERE ${allOf([
+    // R9: the head, or the newest release of the instance's own account once the head moved to another account.
+    `(NOT EXISTS (SELECT 1 FROM template_releases newer WHERE ${allOf([
       'newer.template_id = pr.template_id',
       'newer.org_id = pr.org_id',
       'newer.mode = pr.mode',
       'newer.provider = pr.provider',
       'newer.generation > pr.generation',
-    ])})`,
+    ])}) OR ${ownAccountSupersededSql(`${i}.account_id`)})`,
   ]);
   return `(${op}.kind = 'revoke' OR EXISTS (SELECT 1 FROM template_releases pr
     JOIN template_candidates pc ON pc.id = pr.candidate_id JOIN passes pass ON pass.id = ${i}.pass_id

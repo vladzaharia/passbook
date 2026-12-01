@@ -60,7 +60,7 @@ const bindingSql = projectionReleaseBindingPredicateSql({
 });
 
 const CHECK_DEPTH = 36;
-const CHECK_TERMS = 55;
+const CHECK_TERMS = 72;
 const CTE_DEPTH = 30;
 
 describe('expression depth of the largest wallet-provider predicates', () => {
@@ -75,12 +75,13 @@ describe('expression depth of the largest wallet-provider predicates', () => {
   // 0229: the revoke identity check also accepts a Samsung enrolment (repo-instance-current.ts), one more `OR`
   // group on the epoch checks: 25 -> 26 and 32 -> 34 terms, 27 -> 28 and 50 -> 52, check 32 -> 33 and 51 -> 53, CTE 26 -> 27. The Samsung revoke identity then compares the partner of the pinned
   // version (L-N2): epoch checks 29/36 and 31/54, check 36/55, CTE 30.
+  // M4: the claim-time head fence accepts the instance's own superseded release (R9): terms 54 -> 71, check 55 -> 72.
   it.each([
     ['upsert proof', walletInstanceOperationCurrentSql('i', 'op', 'clock.now'), 63, 252],
     ['revoke proof', walletInstanceOperationCurrentSql('i', 'op', 'clock.now', 'revoke'), 28, 58],
     ['release binding', bindingSql, 49, 162],
     ['epoch current (grant part)', walletOpCurrentSql('i', 'op'), 29, 36],
-    ['epoch current (read)', walletOpReadCurrentSql('i', 'op'), 31, 54],
+    ['epoch current (read)', walletOpReadCurrentSql('i', 'op'), 31, 71],
   ])(
     '%s prepares on D1 within its measured depth and terms',
     async (_name, predicate, depth, n) => {

@@ -41,8 +41,13 @@ export interface ProjectionReleaseScopeSql {
 
 const HEAD_SQL = 'EXISTS (SELECT 1 FROM template_release_heads head WHERE head.release_id = pr.id)';
 
-function headOrOwnSupersededSql(accountSql: string): string {
-  return `(${HEAD_SQL} OR (pc.provider_account_id = (${accountSql})
+/**
+ * R9's non-head branch, over release `pr` and candidate `pc`: the release is on `accountSql`, the head of its version
+ * moved to another account, and that account has no newer release of the version. The projection fence and the
+ * claim-time head fence (`walletOpHeadSql`) share it.
+ */
+export function ownAccountSupersededSql(accountSql: string): string {
+  return `(pc.provider_account_id = (${accountSql})
     AND EXISTS (SELECT 1 FROM template_release_heads moved
       JOIN template_releases mr ON mr.id = moved.release_id
       JOIN template_candidates mc ON mc.id = mr.candidate_id
@@ -54,7 +59,11 @@ function headOrOwnSupersededSql(accountSql: string): string {
       WHERE newer.template_id = pr.template_id AND newer.org_id IS pr.org_id AND newer.mode = pr.mode
         AND newer.provider = pr.provider AND newer.generation > pr.generation
         AND newer.source = 'approved' AND newer.action IN ('release', 'rollback')
-        AND newer.version = pr.version AND nc.provider_account_id = pc.provider_account_id)))`;
+        AND newer.version = pr.version AND nc.provider_account_id = pc.provider_account_id))`;
+}
+
+function headOrOwnSupersededSql(accountSql: string): string {
+  return `(${HEAD_SQL} OR ${ownAccountSupersededSql(accountSql)})`;
 }
 
 /**
