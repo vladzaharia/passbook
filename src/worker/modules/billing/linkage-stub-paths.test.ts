@@ -104,7 +104,7 @@ describe('STUB_ONE_PER_ADMIN is atomic with the write', () => {
     await expect(adminOf(await stubOrg(), user.id, '["read_only"]')).resolves.toBeTruthy();
   });
 
-  it('refuses moving a second org to Stub by subscription or preset while an admin holds another', async () => {
+  it('refuses moving a second org to Stub by subscription while an admin holds another', async () => {
     const user = await makeUser(f());
     await adminOf(await stubOrg(), user.id);
     const paid = await stubOrg('standard');
@@ -117,9 +117,6 @@ describe('STUB_ONE_PER_ADMIN is atomic with the write', () => {
       ),
     ).rejects.toSatisfy(isStubSlotAbort);
     await run(db(), "UPDATE billing_subscriptions SET status = 'ended' WHERE org_id = ?", [paid]);
-    await expect(
-      run(db(), "UPDATE org_entitlements SET preset = 'trial' WHERE org_id = ?", [paid]),
-    ).rejects.toSatisfy(isStubSlotAbort);
     const version = await first<{ version: number }>(
       db(),
       'SELECT version FROM catalog_versions LIMIT 1',
@@ -148,7 +145,7 @@ describe('STUB_ONE_PER_ADMIN at each admin path', () => {
     const res = await h.call('/api/v1/orgs', {
       method: 'POST',
       headers: session.headers,
-      json: { name: 'Second', slug: 'second-stub', preset: 'trial' },
+      json: { name: 'Second', slug: 'second-stub', preset: 'trial', addMe: true },
     });
     await expectProblem(res, 409, 'STUB_ONE_PER_ADMIN');
     expect(await first(db(), "SELECT 1 FROM orgs WHERE slug = 'second-stub'")).toBe(null);

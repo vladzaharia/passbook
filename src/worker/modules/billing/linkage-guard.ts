@@ -72,3 +72,9 @@ export async function guardPlanChange(
   for (const { user_id } of await orgAdminIds(ctx.env.DB, orgId))
     await assertStubSlot(ctx, user_id, orgId);
 }
+
+/** An org coming back (reopened or unsuspended) is a live Stub again: its admins must hold no other one. */
+export async function guardReactivate(ctx: ServiceContext, orgId: string): Promise<void> {
+  if ((await orgPlan(ctx.env.DB, orgId))?.plan === STUB_PLAN)
+    await guardPlanChange(ctx, orgId, STUB_PLAN);
+}

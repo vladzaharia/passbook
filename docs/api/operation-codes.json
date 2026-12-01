@@ -4569,6 +4569,7 @@
     "ORG_NOT_FOUND",
     "ORG_PURGING",
     "ORG_REOPEN_WINDOW",
+    "STUB_ONE_PER_ADMIN",
     "UNAUTHENTICATED"
   ],
   "organization memberships delete /{id}/invitations/{invitationId}": [
@@ -4774,6 +4775,7 @@
     "ORG_STATUS_ALONE",
     "SANDBOX_TEST_ONLY",
     "SETTINGS_CHANGED",
+    "STUB_ONE_PER_ADMIN",
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
@@ -4793,6 +4795,7 @@
     "ORG_CONFLICT",
     "ORG_NOT_FOUND",
     "ORG_PERSONAL",
+    "STUB_ONE_PER_ADMIN",
     "UNAUTHENTICATED"
   ],
   "orgs put /{id}/branding/{slot}": [
@@ -6821,6 +6824,7 @@
     "ORG_NOT_FOUND",
     "ORG_PERSONAL",
     "SELF_DISABLE",
+    "STUB_ONE_PER_ADMIN",
     "UNAUTHENTICATED",
     "USER_NOT_FOUND"
   ],
@@ -11438,6 +11442,7 @@
     "ORG_NOT_FOUND",
     "ORG_PERSONAL",
     "SELF_DISABLE",
+    "STUB_ONE_PER_ADMIN",
     "UNAUTHENTICATED",
     "USER_NOT_FOUND"
   ],
