@@ -3541,7 +3541,7 @@
       "operationId": "scan.postScanStaff",
       "op": "POST /api/v1/scan/staff",
       "change": "200.workspace.session.settings.monitorAudience: field removed",
-      "note": "monitorAudience removed from session settings; scanners no longer carry it.",
+      "note": "monitorAudience removed from session settings; scanner and device settings keep it.",
       "notice": "monitor-audience-removed"
     },
     {
@@ -4197,8 +4197,8 @@
       "reason": "pre-ga",
       "affects": "Integrations that read monitorAudience from the session settings returned by POST /scan/staff.",
       "before": "Session settings in the staff sign-in response carried monitorAudience.",
-      "after": "The field is gone; scanners no longer carry it.",
-      "action": ["Stop reading monitorAudience from the POST /scan/staff response."]
+      "after": "Session settings no longer carry it; it stays on scanner settings and device overrides.",
+      "action": ["Stop reading monitorAudience from the session settings in the POST /scan/staff response; read it from scanner or device settings."]
     }
   ]
 }

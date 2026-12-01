@@ -1707,16 +1707,16 @@
   "breaking": [
     {
       "id": "tag-bind-key-reuse-422",
-      "title": "Reused key on POST /scan/tags/bind answers 422 when pinned to 2026-11-22",
+      "title": "Reused key on POST /scan/tags/bind answers 422 for every client from 2026-12-22",
       "reach": "opt-in",
       "version": "2026-11-22",
       "affects": "Scanner clients of POST /scan/tags/bind that handle a reused Idempotency-Key as a 409, including SDK code that catches ConflictError.",
       "before": "Reusing an Idempotency-Key with a different request answers 409 IDEMPOTENCY_KEY_REUSED.",
-      "after": "With PassBook-Version: 2026-11-22 (or later) it answers 422 IDEMPOTENCY_KEY_REUSED, a validation error. The SDKs raise ValidationError, not ConflictError. Without the header it still answers 409.",
+      "after": "With PassBook-Version: 2026-11-22 (or later) it answers 422 IDEMPOTENCY_KEY_REUSED, a validation error. The SDKs raise ValidationError, not ConflictError. Without the header it answers 409 until the end of 2026-12-22 (America/Los_Angeles), then 422 for every client.",
       "action": [
-        "Handle 422 IDEMPOTENCY_KEY_REUSED as well as 409 on POST /scan/tags/bind.",
+        "Handle 422 IDEMPOTENCY_KEY_REUSED as well as 409 on POST /scan/tags/bind before 2026-12-22.",
         "In SDK code, catch ValidationError where you caught ConflictError for this call.",
-        "Send PassBook-Version: 2026-11-22 once both are handled."
+        "Pinning PassBook-Version: 2026-11-22 is optional once both are handled."
       ]
     },
     {
