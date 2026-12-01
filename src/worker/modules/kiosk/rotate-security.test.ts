@@ -11,7 +11,7 @@ import { createScannerStore } from '../scan/auth-store.ts';
 import { ORIGIN, type ScanKit, setupScanKit } from '../scan/test-kit.ts';
 import { requireApprovedRelease } from '../templates/releases.ts';
 import { guestCodeDigest, withGuestCode } from './guest-code.ts';
-import { sweepGuestCodes } from './jobs.ts';
+import { sweepGuestCodes } from './guest-code-jobs.ts';
 
 const flags = vi.hoisted(() => ({ failAfterCommit: false, failBuild: false }));
 vi.mock('../passes/builder.ts', async (importOriginal) => {

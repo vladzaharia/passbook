@@ -21,7 +21,7 @@ import { dailyScimTokens } from '../modules/idp/scim-tokens.ts';
 import { dailyJoin } from '../modules/join/jobs.ts';
 import { resealEnvelopes } from '../modules/keys/reseal.ts';
 import { rewrapEnvelopes } from '../modules/keys/rewrap.ts';
-import { sweepGuestCodes } from '../modules/kiosk/jobs.ts';
+import { sweepGuestCodes } from '../modules/kiosk/guest-code-jobs.ts';
 import { dailyMessageRules } from '../modules/message-rules/jobs.ts';
 import { tickMessageRules } from '../modules/message-rules/tick.ts';
 import { expireBindings } from '../modules/nfc/expiry.ts';
