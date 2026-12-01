@@ -1,5 +1,5 @@
 /* Test-only: run a mutation on the real database just before a tagged single statement executes. */
-/** Runs `mutate` once, just before the first `run()` or `batch()` of a statement holding `tag`. */
+/** Runs `mutate` once, just before the first `run()`, `all()` or `batch()` of a statement holding `tag`. */
 export async function beforeRun<T>(
   env: { DB: D1Database },
   tag: string,
@@ -21,11 +21,11 @@ export async function beforeRun<T>(
                   const bound = statement.bind(...values);
                   const proxy: D1PreparedStatement = new Proxy(bound, {
                     get(b, m) {
-                      if (m === 'run' && !fired && sql.includes(tag))
+                      if ((m === 'run' || m === 'all') && !fired && sql.includes(tag))
                         return async () => {
                           fired = true;
                           await mutate(original);
-                          return b.run();
+                          return m === 'run' ? b.run() : b.all();
                         };
                       const v = Reflect.get(b, m, b);
                       return typeof v === 'function' ? v.bind(b) : v;

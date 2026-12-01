@@ -221,14 +221,17 @@ __all__ = [
     "ConnectionConflictEvent",
     "ConnectionConflictEventConnection",
     "ConnectionConflictEventData",
+    "ConnectionConflictEventHelpRequest",
     "ConnectionConflictEventLinksItem",
     "ConnectionHealthChangedEvent",
     "ConnectionHealthChangedEventConnection",
     "ConnectionHealthChangedEventData",
+    "ConnectionHealthChangedEventHelpRequest",
     "ConnectionHealthChangedEventLinksItem",
     "ConnectionOpFailedEvent",
     "ConnectionOpFailedEventConnection",
     "ConnectionOpFailedEventData",
+    "ConnectionOpFailedEventHelpRequest",
     "ConnectionOpFailedEventLinksItem",
     "ConnectionPreview",
     "ConnectionPreviewColumnsItem",
@@ -239,6 +242,7 @@ __all__ = [
     "ConnectionRunFailedEvent",
     "ConnectionRunFailedEventConnection",
     "ConnectionRunFailedEventData",
+    "ConnectionRunFailedEventHelpRequest",
     "ConnectionRunFailedEventLinksItem",
     "ConnectionsCreateBody",
     "ConnectionsCreateParams",
@@ -506,6 +510,7 @@ __all__ = [
     "EmailFailedEvent",
     "EmailFailedEventConnection",
     "EmailFailedEventData",
+    "EmailFailedEventHelpRequest",
     "EmailFailedEventLinksItem",
     "EventPage",
     "EventsListDeliveriesResponse",
@@ -513,6 +518,26 @@ __all__ = [
     "EventsListDeliveriesResult",
     "EventsListResult",
     "EventsRetrieveResult",
+    "HelpRequestEscalatedEvent",
+    "HelpRequestEscalatedEventConnection",
+    "HelpRequestEscalatedEventData",
+    "HelpRequestEscalatedEventHelpRequest",
+    "HelpRequestEscalatedEventLinksItem",
+    "HelpRequestExpiredEvent",
+    "HelpRequestExpiredEventConnection",
+    "HelpRequestExpiredEventData",
+    "HelpRequestExpiredEventHelpRequest",
+    "HelpRequestExpiredEventLinksItem",
+    "HelpRequestOpenedEvent",
+    "HelpRequestOpenedEventConnection",
+    "HelpRequestOpenedEventData",
+    "HelpRequestOpenedEventHelpRequest",
+    "HelpRequestOpenedEventLinksItem",
+    "HelpRequestResolvedEvent",
+    "HelpRequestResolvedEventConnection",
+    "HelpRequestResolvedEventData",
+    "HelpRequestResolvedEventHelpRequest",
+    "HelpRequestResolvedEventLinksItem",
     "HoldersAssignBody",
     "HoldersAssignParams",
     "HoldersAssignResponse",
@@ -896,6 +921,7 @@ __all__ = [
     "PassChannelsChangedEvent",
     "PassChannelsChangedEventConnection",
     "PassChannelsChangedEventData",
+    "PassChannelsChangedEventHelpRequest",
     "PassChannelsChangedEventLinksItem",
     "PassDetail",
     "PassDetailBlockedUsersItem",
@@ -1040,43 +1066,53 @@ __all__ = [
     "PassInstalledEvent",
     "PassInstalledEventConnection",
     "PassInstalledEventData",
+    "PassInstalledEventHelpRequest",
     "PassInstalledEventLinksItem",
     "PassIssuedEvent",
     "PassIssuedEventConnection",
     "PassIssuedEventData",
+    "PassIssuedEventHelpRequest",
     "PassIssuedEventLinksItem",
     "PassPage",
     "PassPrintVoidedEvent",
     "PassPrintVoidedEventConnection",
     "PassPrintVoidedEventData",
+    "PassPrintVoidedEventHelpRequest",
     "PassPrintVoidedEventLinksItem",
     "PassPrintedEvent",
     "PassPrintedEventConnection",
     "PassPrintedEventData",
+    "PassPrintedEventHelpRequest",
     "PassPrintedEventLinksItem",
     "PassRemovedEvent",
     "PassRemovedEventConnection",
     "PassRemovedEventData",
+    "PassRemovedEventHelpRequest",
     "PassRemovedEventLinksItem",
     "PassReplacedEvent",
     "PassReplacedEventConnection",
     "PassReplacedEventData",
+    "PassReplacedEventHelpRequest",
     "PassReplacedEventLinksItem",
     "PassRestoredEvent",
     "PassRestoredEventConnection",
     "PassRestoredEventData",
+    "PassRestoredEventHelpRequest",
     "PassRestoredEventLinksItem",
     "PassScanRefusedEvent",
     "PassScanRefusedEventConnection",
     "PassScanRefusedEventData",
+    "PassScanRefusedEventHelpRequest",
     "PassScanRefusedEventLinksItem",
     "PassScanUndoneEvent",
     "PassScanUndoneEventConnection",
     "PassScanUndoneEventData",
+    "PassScanUndoneEventHelpRequest",
     "PassScanUndoneEventLinksItem",
     "PassScannedEvent",
     "PassScannedEventConnection",
     "PassScannedEventData",
+    "PassScannedEventHelpRequest",
     "PassScannedEventLinksItem",
     "PassSetup",
     "PassSetupApple",
@@ -1156,14 +1192,17 @@ __all__ = [
     "PassUninstalledEvent",
     "PassUninstalledEventConnection",
     "PassUninstalledEventData",
+    "PassUninstalledEventHelpRequest",
     "PassUninstalledEventLinksItem",
     "PassUnvoidedEvent",
     "PassUnvoidedEventConnection",
     "PassUnvoidedEventData",
+    "PassUnvoidedEventHelpRequest",
     "PassUnvoidedEventLinksItem",
     "PassUpdatedEvent",
     "PassUpdatedEventConnection",
     "PassUpdatedEventData",
+    "PassUpdatedEventHelpRequest",
     "PassUpdatedEventLinksItem",
     "PassVersion",
     "PassViews",
@@ -1176,6 +1215,7 @@ __all__ = [
     "PassVoidedEvent",
     "PassVoidedEventConnection",
     "PassVoidedEventData",
+    "PassVoidedEventHelpRequest",
     "PassVoidedEventLinksItem",
     "PassesActivityListItem",
     "PassesActivityListResponse",
@@ -1880,6 +1920,7 @@ __all__ = [
     "PushFailedEvent",
     "PushFailedEventConnection",
     "PushFailedEventData",
+    "PushFailedEventHelpRequest",
     "PushFailedEventLinksItem",
     "ReleaseResponse",
     "ReleaseResponse1",
@@ -2172,6 +2213,11 @@ __all__ = [
     "ScannerSettings",
     "ScannerSettingsCheckIn",
     "ScannerSettingsTags",
+    "ScannerStatusChangedEvent",
+    "ScannerStatusChangedEventConnection",
+    "ScannerStatusChangedEventData",
+    "ScannerStatusChangedEventHelpRequest",
+    "ScannerStatusChangedEventLinksItem",
     "ScannersCreateBody",
     "ScannersCreateParams",
     "ScannersCreateParamsAccepts1",
@@ -2684,6 +2730,7 @@ __all__ = [
     "WebhookTestEvent",
     "WebhookTestEventConnection",
     "WebhookTestEventData",
+    "WebhookTestEventHelpRequest",
     "WebhookTestEventLinksItem",
     "WebhookTestResult",
 ]
@@ -3798,6 +3845,7 @@ class ConnectionConflictEvent(_Model):
     pass_: None = _Field(alias="pass")
     links: _List[ConnectionConflictEventLinksItem] | None = None
     connection: ConnectionConflictEventConnection | None = None
+    helpRequest: ConnectionConflictEventHelpRequest | None = None
     data: ConnectionConflictEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
@@ -3813,6 +3861,9 @@ class ConnectionConflictEventData(_Model):
     field: str
     winner: _Literal["platform", "external"] | str
     rule: str | None = None
+
+class ConnectionConflictEventHelpRequest(_Model):
+    id: str
 
 class ConnectionConflictEventLinksItem(_Model):
     connectionId: str
@@ -3830,6 +3881,7 @@ class ConnectionHealthChangedEvent(_Model):
     pass_: None = _Field(alias="pass")
     links: _List[ConnectionHealthChangedEventLinksItem] | None = None
     connection: ConnectionHealthChangedEventConnection | None = None
+    helpRequest: ConnectionHealthChangedEventHelpRequest | None = None
     data: ConnectionHealthChangedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
@@ -3843,6 +3895,9 @@ class ConnectionHealthChangedEventData(_Model):
     from_: str = _Field(alias="from")
     to: str
     errorCode: str | None = None
+
+class ConnectionHealthChangedEventHelpRequest(_Model):
+    id: str
 
 class ConnectionHealthChangedEventLinksItem(_Model):
     connectionId: str
@@ -3860,6 +3915,7 @@ class ConnectionOpFailedEvent(_Model):
     pass_: None = _Field(alias="pass")
     links: _List[ConnectionOpFailedEventLinksItem] | None = None
     connection: ConnectionOpFailedEventConnection | None = None
+    helpRequest: ConnectionOpFailedEventHelpRequest | None = None
     data: ConnectionOpFailedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
@@ -3876,6 +3932,9 @@ class ConnectionOpFailedEventData(_Model):
     attempts: int
     code: str | None = None
     passId: str | None = None
+
+class ConnectionOpFailedEventHelpRequest(_Model):
+    id: str
 
 class ConnectionOpFailedEventLinksItem(_Model):
     connectionId: str
@@ -3934,6 +3993,7 @@ class ConnectionRunFailedEvent(_Model):
     pass_: None = _Field(alias="pass")
     links: _List[ConnectionRunFailedEventLinksItem] | None = None
     connection: ConnectionRunFailedEventConnection | None = None
+    helpRequest: ConnectionRunFailedEventHelpRequest | None = None
     data: ConnectionRunFailedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
@@ -3951,6 +4011,9 @@ class ConnectionRunFailedEventData(_Model):
     recordsFailed: int | None = None
     opsFailed: int | None = None
     opsDead: int | None = None
+
+class ConnectionRunFailedEventHelpRequest(_Model):
+    id: str
 
 class ConnectionRunFailedEventLinksItem(_Model):
     connectionId: str
@@ -5593,6 +5656,7 @@ class EmailFailedEvent(_Model):
     pass_: WebhookPassRef = _Field(alias="pass")
     links: _List[EmailFailedEventLinksItem] | None = None
     connection: EmailFailedEventConnection | None = None
+    helpRequest: EmailFailedEventHelpRequest | None = None
     data: EmailFailedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
@@ -5604,6 +5668,9 @@ class EmailFailedEventConnection(_Model):
 
 class EmailFailedEventData(_Model):
     code: str | None = None
+
+class EmailFailedEventHelpRequest(_Model):
+    id: str
 
 class EmailFailedEventLinksItem(_Model):
     connectionId: str
@@ -5621,7 +5688,7 @@ class EventsListDeliveriesResponse(_Model):
 
 class EventsListDeliveriesResponseItemsItem(_Model):
     eventId: str
-    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "webhook.test"] | str
+    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "webhook.test"] | str
     passId: str
     externalId: str | None
     state: _Literal["pending", "delivered", "failed", "cancelled"] | str
@@ -5634,6 +5701,165 @@ class EventsListDeliveriesResponseItemsItem(_Model):
     replays: int
     endpointId: str
     target: _Literal["url", "capture"] | str
+
+class HelpRequestEscalatedEvent(_Model):
+    id: str
+    type: _Literal["help_request.escalated"]
+    apiVersion: _Literal["2026-12-01", "2026-11-20", "2026-12-02"] | str
+    createdAt: int
+    orgId: str
+    mode: _Literal["live", "test"] | str
+    pass_: None = _Field(alias="pass")
+    links: _List[HelpRequestEscalatedEventLinksItem] | None = None
+    connection: HelpRequestEscalatedEventConnection | None = None
+    helpRequest: HelpRequestEscalatedEventHelpRequest | None = None
+    data: HelpRequestEscalatedEventData
+    requestId: str | None = None
+    sample: _Literal[True] | None = None
+    simulated: _Literal[True] | None = None
+
+class HelpRequestEscalatedEventConnection(_Model):
+    id: str
+    connectorType: str
+
+class HelpRequestEscalatedEventData(_Model):
+    requestId: str
+    sessionId: str
+    scannerId: str
+    requesterClass: _Literal["scan", "kiosk"] | str
+    kind: _Literal["approval", "help"] | str
+    topic: _Literal["act", "let_in_again", "cooldown", "capacity", "access", "tag_confirm", "undo", "kiosk_admit", "kiosk_help", "scanner_help", "approve_as_review"] | str
+    level: _Literal["escalated"] | str
+    raisedAt: int
+
+class HelpRequestEscalatedEventHelpRequest(_Model):
+    id: str
+
+class HelpRequestEscalatedEventLinksItem(_Model):
+    connectionId: str
+    objectType: str
+    externalId: str
+    role: _Literal["primary", "secondary"] | str
+
+class HelpRequestExpiredEvent(_Model):
+    id: str
+    type: _Literal["help_request.expired"]
+    apiVersion: _Literal["2026-12-01", "2026-11-20", "2026-12-02"] | str
+    createdAt: int
+    orgId: str
+    mode: _Literal["live", "test"] | str
+    pass_: None = _Field(alias="pass")
+    links: _List[HelpRequestExpiredEventLinksItem] | None = None
+    connection: HelpRequestExpiredEventConnection | None = None
+    helpRequest: HelpRequestExpiredEventHelpRequest | None = None
+    data: HelpRequestExpiredEventData
+    requestId: str | None = None
+    sample: _Literal[True] | None = None
+    simulated: _Literal[True] | None = None
+
+class HelpRequestExpiredEventConnection(_Model):
+    id: str
+    connectorType: str
+
+class HelpRequestExpiredEventData(_Model):
+    requestId: str
+    sessionId: str
+    scannerId: str
+    requesterClass: _Literal["scan", "kiosk"] | str
+    kind: _Literal["approval", "help"] | str
+    topic: _Literal["act", "let_in_again", "cooldown", "capacity", "access", "tag_confirm", "undo", "kiosk_admit", "kiosk_help", "scanner_help", "approve_as_review"] | str
+    level: _Literal["normal", "escalated"] | str
+    raisedAt: int
+    stage: _Literal["request", "grant"] | str
+
+class HelpRequestExpiredEventHelpRequest(_Model):
+    id: str
+
+class HelpRequestExpiredEventLinksItem(_Model):
+    connectionId: str
+    objectType: str
+    externalId: str
+    role: _Literal["primary", "secondary"] | str
+
+class HelpRequestOpenedEvent(_Model):
+    id: str
+    type: _Literal["help_request.opened"]
+    apiVersion: _Literal["2026-12-01", "2026-11-20", "2026-12-02"] | str
+    createdAt: int
+    orgId: str
+    mode: _Literal["live", "test"] | str
+    pass_: None = _Field(alias="pass")
+    links: _List[HelpRequestOpenedEventLinksItem] | None = None
+    connection: HelpRequestOpenedEventConnection | None = None
+    helpRequest: HelpRequestOpenedEventHelpRequest | None = None
+    data: HelpRequestOpenedEventData
+    requestId: str | None = None
+    sample: _Literal[True] | None = None
+    simulated: _Literal[True] | None = None
+
+class HelpRequestOpenedEventConnection(_Model):
+    id: str
+    connectorType: str
+
+class HelpRequestOpenedEventData(_Model):
+    requestId: str
+    sessionId: str
+    scannerId: str
+    requesterClass: _Literal["scan", "kiosk"] | str
+    kind: _Literal["approval", "help"] | str
+    topic: _Literal["act", "let_in_again", "cooldown", "capacity", "access", "tag_confirm", "undo", "kiosk_admit", "kiosk_help", "scanner_help", "approve_as_review"] | str
+    level: _Literal["normal", "escalated"] | str
+    raisedAt: int
+
+class HelpRequestOpenedEventHelpRequest(_Model):
+    id: str
+
+class HelpRequestOpenedEventLinksItem(_Model):
+    connectionId: str
+    objectType: str
+    externalId: str
+    role: _Literal["primary", "secondary"] | str
+
+class HelpRequestResolvedEvent(_Model):
+    id: str
+    type: _Literal["help_request.resolved"]
+    apiVersion: _Literal["2026-12-01", "2026-11-20", "2026-12-02"] | str
+    createdAt: int
+    orgId: str
+    mode: _Literal["live", "test"] | str
+    pass_: None = _Field(alias="pass")
+    links: _List[HelpRequestResolvedEventLinksItem] | None = None
+    connection: HelpRequestResolvedEventConnection | None = None
+    helpRequest: HelpRequestResolvedEventHelpRequest | None = None
+    data: HelpRequestResolvedEventData
+    requestId: str | None = None
+    sample: _Literal[True] | None = None
+    simulated: _Literal[True] | None = None
+
+class HelpRequestResolvedEventConnection(_Model):
+    id: str
+    connectorType: str
+
+class HelpRequestResolvedEventData(_Model):
+    requestId: str
+    sessionId: str
+    scannerId: str
+    requesterClass: _Literal["scan", "kiosk"] | str
+    kind: _Literal["approval", "help"] | str
+    topic: _Literal["act", "let_in_again", "cooldown", "capacity", "access", "tag_confirm", "undo", "kiosk_admit", "kiosk_help", "scanner_help", "approve_as_review"] | str
+    level: _Literal["normal", "escalated"] | str
+    raisedAt: int
+    outcome: _Literal["approved", "denied", "handled", "cancelled"] | str
+    resolvedBy: _Literal["responder", "pin", "auto", "admin", "requester"] | str
+
+class HelpRequestResolvedEventHelpRequest(_Model):
+    id: str
+
+class HelpRequestResolvedEventLinksItem(_Model):
+    connectionId: str
+    objectType: str
+    externalId: str
+    role: _Literal["primary", "secondary"] | str
 
 class HoldersAssignParams(_Model):
     passId: str
@@ -8188,6 +8414,7 @@ class PassChannelsChangedEvent(_Model):
     pass_: WebhookPassRef = _Field(alias="pass")
     links: _List[PassChannelsChangedEventLinksItem] | None = None
     connection: PassChannelsChangedEventConnection | None = None
+    helpRequest: PassChannelsChangedEventHelpRequest | None = None
     data: PassChannelsChangedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
@@ -8202,6 +8429,9 @@ class PassChannelsChangedEventData(_Model):
     from_: _Literal["on", "off"] | str = _Field(alias="from")
     to: _Literal["on", "off"] | str
     source: _Literal["pass", "template", "org", "platform"] | str
+
+class PassChannelsChangedEventHelpRequest(_Model):
+    id: str
 
 class PassChannelsChangedEventLinksItem(_Model):
     connectionId: str
@@ -9124,6 +9354,7 @@ class PassInstalledEvent(_Model):
     pass_: WebhookPassRef = _Field(alias="pass")
     links: _List[PassInstalledEventLinksItem] | None = None
     connection: PassInstalledEventConnection | None = None
+    helpRequest: PassInstalledEventHelpRequest | None = None
     data: PassInstalledEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
@@ -9141,6 +9372,9 @@ class PassInstalledEventData(_Model):
     devicePass: bool | None = None
     devicePassId: str | None = None
 
+class PassInstalledEventHelpRequest(_Model):
+    id: str
+
 class PassInstalledEventLinksItem(_Model):
     connectionId: str
     objectType: str
@@ -9157,6 +9391,7 @@ class PassIssuedEvent(_Model):
     pass_: WebhookPassRef = _Field(alias="pass")
     links: _List[PassIssuedEventLinksItem] | None = None
     connection: PassIssuedEventConnection | None = None
+    helpRequest: PassIssuedEventHelpRequest | None = None
     data: PassIssuedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
@@ -9169,6 +9404,9 @@ class PassIssuedEventConnection(_Model):
 class PassIssuedEventData(_Model):
     version: int | None = None
     source: str | None = None
+
+class PassIssuedEventHelpRequest(_Model):
+    id: str
 
 class PassIssuedEventLinksItem(_Model):
     connectionId: str
@@ -9191,6 +9429,7 @@ class PassPrintVoidedEvent(_Model):
     pass_: WebhookPassRef = _Field(alias="pass")
     links: _List[PassPrintVoidedEventLinksItem] | None = None
     connection: PassPrintVoidedEventConnection | None = None
+    helpRequest: PassPrintVoidedEventHelpRequest | None = None
     data: PassPrintVoidedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
@@ -9203,6 +9442,9 @@ class PassPrintVoidedEventConnection(_Model):
 class PassPrintVoidedEventData(_Model):
     printId: str
     cause: str | None = None
+
+class PassPrintVoidedEventHelpRequest(_Model):
+    id: str
 
 class PassPrintVoidedEventLinksItem(_Model):
     connectionId: str
@@ -9220,6 +9462,7 @@ class PassPrintedEvent(_Model):
     pass_: WebhookPassRef = _Field(alias="pass")
     links: _List[PassPrintedEventLinksItem] | None = None
     connection: PassPrintedEventConnection | None = None
+    helpRequest: PassPrintedEventHelpRequest | None = None
     data: PassPrintedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
@@ -9233,6 +9476,9 @@ class PassPrintedEventData(_Model):
     printId: str
     generation: int
     voided: int | None = None
+
+class PassPrintedEventHelpRequest(_Model):
+    id: str
 
 class PassPrintedEventLinksItem(_Model):
     connectionId: str
@@ -9250,6 +9496,7 @@ class PassRemovedEvent(_Model):
     pass_: WebhookPassRef = _Field(alias="pass")
     links: _List[PassRemovedEventLinksItem] | None = None
     connection: PassRemovedEventConnection | None = None
+    helpRequest: PassRemovedEventHelpRequest | None = None
     data: PassRemovedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
@@ -9263,6 +9510,9 @@ class PassRemovedEventData(_Model):
     version: int | None = None
     message: bool | None = None
     runId: str | None = None
+
+class PassRemovedEventHelpRequest(_Model):
+    id: str
 
 class PassRemovedEventLinksItem(_Model):
     connectionId: str
@@ -9280,6 +9530,7 @@ class PassReplacedEvent(_Model):
     pass_: WebhookPassRef = _Field(alias="pass")
     links: _List[PassReplacedEventLinksItem] | None = None
     connection: PassReplacedEventConnection | None = None
+    helpRequest: PassReplacedEventHelpRequest | None = None
     data: PassReplacedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
@@ -9291,6 +9542,9 @@ class PassReplacedEventConnection(_Model):
 
 class PassReplacedEventData(_Model):
     replacedBy: str
+
+class PassReplacedEventHelpRequest(_Model):
+    id: str
 
 class PassReplacedEventLinksItem(_Model):
     connectionId: str
@@ -9308,6 +9562,7 @@ class PassRestoredEvent(_Model):
     pass_: WebhookPassRef = _Field(alias="pass")
     links: _List[PassRestoredEventLinksItem] | None = None
     connection: PassRestoredEventConnection | None = None
+    helpRequest: PassRestoredEventHelpRequest | None = None
     data: PassRestoredEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
@@ -9319,6 +9574,9 @@ class PassRestoredEventConnection(_Model):
 
 class PassRestoredEventData(_Model):
     version: int | None = None
+
+class PassRestoredEventHelpRequest(_Model):
+    id: str
 
 class PassRestoredEventLinksItem(_Model):
     connectionId: str
@@ -9336,6 +9594,7 @@ class PassScanRefusedEvent(_Model):
     pass_: WebhookPassRef = _Field(alias="pass")
     links: _List[PassScanRefusedEventLinksItem] | None = None
     connection: PassScanRefusedEventConnection | None = None
+    helpRequest: PassScanRefusedEventHelpRequest | None = None
     data: PassScanRefusedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
@@ -9353,6 +9612,9 @@ class PassScanRefusedEventData(_Model):
     staffId: str | None = None
     eventId: str | None = None
 
+class PassScanRefusedEventHelpRequest(_Model):
+    id: str
+
 class PassScanRefusedEventLinksItem(_Model):
     connectionId: str
     objectType: str
@@ -9369,6 +9631,7 @@ class PassScanUndoneEvent(_Model):
     pass_: WebhookPassRef = _Field(alias="pass")
     links: _List[PassScanUndoneEventLinksItem] | None = None
     connection: PassScanUndoneEventConnection | None = None
+    helpRequest: PassScanUndoneEventHelpRequest | None = None
     data: PassScanUndoneEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
@@ -9382,6 +9645,9 @@ class PassScanUndoneEventData(_Model):
     scanId: str | None = None
     scannerId: str | None = None
     staffId: str | None = None
+
+class PassScanUndoneEventHelpRequest(_Model):
+    id: str
 
 class PassScanUndoneEventLinksItem(_Model):
     connectionId: str
@@ -9399,6 +9665,7 @@ class PassScannedEvent(_Model):
     pass_: WebhookPassRef = _Field(alias="pass")
     links: _List[PassScannedEventLinksItem] | None = None
     connection: PassScannedEventConnection | None = None
+    helpRequest: PassScannedEventHelpRequest | None = None
     data: PassScannedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
@@ -9422,6 +9689,9 @@ class PassScannedEventData(_Model):
     override: bool | None = None
     offline: bool | None = None
     amount: float | None = None
+
+class PassScannedEventHelpRequest(_Model):
+    id: str
 
 class PassScannedEventLinksItem(_Model):
     connectionId: str
@@ -9910,6 +10180,7 @@ class PassUninstalledEvent(_Model):
     pass_: WebhookPassRef = _Field(alias="pass")
     links: _List[PassUninstalledEventLinksItem] | None = None
     connection: PassUninstalledEventConnection | None = None
+    helpRequest: PassUninstalledEventHelpRequest | None = None
     data: PassUninstalledEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
@@ -9928,6 +10199,9 @@ class PassUninstalledEventData(_Model):
     devicePass: bool | None = None
     devicePassId: str | None = None
 
+class PassUninstalledEventHelpRequest(_Model):
+    id: str
+
 class PassUninstalledEventLinksItem(_Model):
     connectionId: str
     objectType: str
@@ -9944,6 +10218,7 @@ class PassUnvoidedEvent(_Model):
     pass_: WebhookPassRef = _Field(alias="pass")
     links: _List[PassUnvoidedEventLinksItem] | None = None
     connection: PassUnvoidedEventConnection | None = None
+    helpRequest: PassUnvoidedEventHelpRequest | None = None
     data: PassUnvoidedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
@@ -9955,6 +10230,9 @@ class PassUnvoidedEventConnection(_Model):
 
 class PassUnvoidedEventData(_Model):
     actorType: str | None = None
+
+class PassUnvoidedEventHelpRequest(_Model):
+    id: str
 
 class PassUnvoidedEventLinksItem(_Model):
     connectionId: str
@@ -9972,6 +10250,7 @@ class PassUpdatedEvent(_Model):
     pass_: WebhookPassRef = _Field(alias="pass")
     links: _List[PassUpdatedEventLinksItem] | None = None
     connection: PassUpdatedEventConnection | None = None
+    helpRequest: PassUpdatedEventHelpRequest | None = None
     data: PassUpdatedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
@@ -9986,6 +10265,9 @@ class PassUpdatedEventData(_Model):
     cause: str | None = None
     source: str | None = None
     notified: bool | None = None
+
+class PassUpdatedEventHelpRequest(_Model):
+    id: str
 
 class PassUpdatedEventLinksItem(_Model):
     connectionId: str
@@ -10032,6 +10314,7 @@ class PassVoidedEvent(_Model):
     pass_: WebhookPassRef = _Field(alias="pass")
     links: _List[PassVoidedEventLinksItem] | None = None
     connection: PassVoidedEventConnection | None = None
+    helpRequest: PassVoidedEventHelpRequest | None = None
     data: PassVoidedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
@@ -10044,6 +10327,9 @@ class PassVoidedEventConnection(_Model):
 class PassVoidedEventData(_Model):
     actorType: str | None = None
     runId: str | None = None
+
+class PassVoidedEventHelpRequest(_Model):
+    id: str
 
 class PassVoidedEventLinksItem(_Model):
     connectionId: str
@@ -13692,6 +13978,7 @@ class PushFailedEvent(_Model):
     pass_: WebhookPassRef = _Field(alias="pass")
     links: _List[PushFailedEventLinksItem] | None = None
     connection: PushFailedEventConnection | None = None
+    helpRequest: PushFailedEventHelpRequest | None = None
     data: PushFailedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
@@ -13708,6 +13995,9 @@ class PushFailedEventData(_Model):
     code: str | None = None
     devicePass: bool | None = None
     devicePassId: str | None = None
+
+class PushFailedEventHelpRequest(_Model):
+    id: str
 
 class PushFailedEventLinksItem(_Model):
     connectionId: str
@@ -15686,6 +15976,41 @@ class ScannerSettingsTags(_Model):
     level: _Literal["off", "basic", "secure"] | str | None = None
     types: _List[str | _Literal["standard"] | str] | None = None
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
+
+class ScannerStatusChangedEvent(_Model):
+    id: str
+    type: _Literal["scanner.status_changed"]
+    apiVersion: _Literal["2026-12-01", "2026-11-20", "2026-12-02"] | str
+    createdAt: int
+    orgId: str
+    mode: _Literal["live", "test"] | str
+    pass_: None = _Field(alias="pass")
+    links: _List[ScannerStatusChangedEventLinksItem] | None = None
+    connection: ScannerStatusChangedEventConnection | None = None
+    helpRequest: ScannerStatusChangedEventHelpRequest | None = None
+    data: ScannerStatusChangedEventData
+    requestId: str | None = None
+    sample: _Literal[True] | None = None
+    simulated: _Literal[True] | None = None
+
+class ScannerStatusChangedEventConnection(_Model):
+    id: str
+    connectorType: str
+
+class ScannerStatusChangedEventData(_Model):
+    scannerId: str
+    sessionId: str
+    deviceRole: _Literal["scan", "customer", "monitor", "kiosk"] | str
+    status: _Literal["offline", "online", "paused", "resumed", "lookup_locked", "network_refused"] | str
+
+class ScannerStatusChangedEventHelpRequest(_Model):
+    id: str
+
+class ScannerStatusChangedEventLinksItem(_Model):
+    connectionId: str
+    objectType: str
+    externalId: str
+    role: _Literal["primary", "secondary"] | str
 
 class ScannersCreateParams(_Model):
     orgId: str
@@ -18387,7 +18712,7 @@ class WebhookCapture(_Model):
     id: str
     endpointId: str
     eventId: str
-    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "webhook.test"] | str
+    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "webhook.test"] | str
     trigger: _Literal["event", "replay", "test"] | str
     status: int
     durationMs: int
@@ -18401,7 +18726,7 @@ class WebhookCapturePage(_Model):
 
 class WebhookDeliveryDetail(_Model):
     eventId: str
-    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "webhook.test"] | str
+    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "webhook.test"] | str
     passId: str
     externalId: str | None
     state: _Literal["pending", "delivered", "failed", "cancelled"] | str
@@ -18429,7 +18754,7 @@ class WebhookDeliveryPage(_Model):
 
 class WebhookDeliveryPageItemsItem(_Model):
     eventId: str
-    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "webhook.test"] | str
+    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "webhook.test"] | str
     passId: str
     externalId: str | None
     state: _Literal["pending", "delivered", "failed", "cancelled"] | str
@@ -18448,7 +18773,7 @@ class WebhookEndpoint(_Model):
     url: str | None
     urlMasked: str
     description: str
-    eventTypes: _List[_Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed"] | str]
+    eventTypes: _List[_Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed"] | str]
     templateIds: _List[str] | None
     apiVersion: _Literal["2026-12-01", "2026-11-20", "2026-12-02"] | str
     status: _Literal["active", "paused", "disabled"] | str
@@ -18474,7 +18799,7 @@ class WebhookEndpointsCreateParams(_Model):
     orgId: str | None = None
     url: str
     description: str | None = None
-    eventTypes: _List[_Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed"] | str]
+    eventTypes: _List[_Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed"] | str]
     templateIds: _List[str] | None = None
 
 class WebhookEndpointsDeleteResponse(_Model):
@@ -18492,7 +18817,7 @@ class WebhookEndpointsDeliveriesBulkReplayResponse(_Model):
 
 class WebhookEndpointsDeliveriesListItem(_Model):
     eventId: str
-    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "webhook.test"] | str
+    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "webhook.test"] | str
     passId: str
     externalId: str | None
     state: _Literal["pending", "delivered", "failed", "cancelled"] | str
@@ -18509,7 +18834,7 @@ class WebhookEndpointsDeliveriesReplayResponse(_Model):
 
 class WebhookEndpointsEnsureCaptureParams(_Model):
     orgId: str | None = None
-    eventTypes: _List[_Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed"] | str] | None = None
+    eventTypes: _List[_Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed"] | str] | None = None
 
 class WebhookEndpointsRotateSecretParams(_Model):
     overlapHours: _Literal[0] | _Literal[1] | _Literal[24] | _Literal[72] | _Literal[168] | None = None
@@ -18518,7 +18843,7 @@ class WebhookEndpointsRotateSecretResponse(_Model):
     secret: str
 
 class WebhookEndpointsSendTestParams(_Model):
-    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "webhook.test"] | str | None = None
+    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "webhook.test"] | str | None = None
 
 class WebhookEndpointsSetupRetrieveResponse(_Model):
     direction: _Literal["inbound", "outbound"] | str
@@ -18605,7 +18930,7 @@ class WebhookEndpointsSetupRetrieveResponseTest(_Model):
 class WebhookEndpointsUpdateParams(_Model):
     url: str | None = None
     description: _Literal[""] | str | str | None = None
-    eventTypes: _List[_Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed"] | str] | None = None
+    eventTypes: _List[_Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed"] | str] | None = None
     templateIds: _List[str] | None = None
     status: _Literal["active", "paused"] | str | None = None
     apiVersion: _Literal["2026-12-01", "2026-11-20", "2026-12-02"] | str | None = None
@@ -18620,7 +18945,7 @@ class WebhookTestAttemptPage(_Model):
 
 class WebhookTestAttemptPageItemsItem(_Model):
     id: str
-    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "webhook.test"] | str
+    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "webhook.test"] | str
     ok: bool
     status: int | None
     errorCode: str | None
@@ -18637,6 +18962,7 @@ class WebhookTestEvent(_Model):
     pass_: None = _Field(alias="pass")
     links: _List[WebhookTestEventLinksItem] | None = None
     connection: WebhookTestEventConnection | None = None
+    helpRequest: WebhookTestEventHelpRequest | None = None
     data: WebhookTestEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
@@ -18648,6 +18974,9 @@ class WebhookTestEventConnection(_Model):
 
 class WebhookTestEventData(_Model):
     pass
+
+class WebhookTestEventHelpRequest(_Model):
+    id: str
 
 class WebhookTestEventLinksItem(_Model):
     connectionId: str
@@ -18921,7 +19250,7 @@ EventsListDeliveriesResult = EventsListDeliveriesResponse
 
 EventsListResult = EventPage
 
-WebhookEvent = _Annotated[PassIssuedEvent | PassUpdatedEvent | PassVoidedEvent | PassUnvoidedEvent | PassRemovedEvent | PassRestoredEvent | PassInstalledEvent | PassUninstalledEvent | PassScannedEvent | PassScanRefusedEvent | PassScanUndoneEvent | PassChannelsChangedEvent | PassPrintedEvent | PassPrintVoidedEvent | PassReplacedEvent | PushFailedEvent | EmailFailedEvent | ConnectionRunFailedEvent | ConnectionHealthChangedEvent | ConnectionConflictEvent | ConnectionOpFailedEvent | WebhookTestEvent | UnknownWebhookEvent, _Field(union_mode="left_to_right")]
+WebhookEvent = _Annotated[PassIssuedEvent | PassUpdatedEvent | PassVoidedEvent | PassUnvoidedEvent | PassRemovedEvent | PassRestoredEvent | PassInstalledEvent | PassUninstalledEvent | PassScannedEvent | PassScanRefusedEvent | PassScanUndoneEvent | PassChannelsChangedEvent | PassPrintedEvent | PassPrintVoidedEvent | PassReplacedEvent | PushFailedEvent | EmailFailedEvent | ConnectionRunFailedEvent | ConnectionHealthChangedEvent | ConnectionConflictEvent | ConnectionOpFailedEvent | HelpRequestOpenedEvent | HelpRequestEscalatedEvent | HelpRequestResolvedEvent | HelpRequestExpiredEvent | ScannerStatusChangedEvent | WebhookTestEvent | UnknownWebhookEvent, _Field(union_mode="left_to_right")]
 
 EventsRetrieveResult = WebhookEvent
 

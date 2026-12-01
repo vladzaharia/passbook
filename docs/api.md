@@ -850,6 +850,12 @@ dedupe key; `createdAt` is when the event happened (an offline scan synced late 
 and `webhook.test` (sent on request only). `data` is a fixed allowlist per type. No holder name, email,
 personalization value, device id, push token or capability URL appears in any payload.
 
+**Help and device events.** `help_request.opened`, `.escalated`, `.resolved` and `.expired`, and
+`scanner.status_changed` (a kiosk paused or resumed), have `pass: null` and a `helpRequest: { id }` ref
+(none on `scanner.status_changed`). `data` carries ids, `kind`, `topic`, `level`, `raisedAt` and
+`requesterClass` (`scan` or `kiosk`); `resolved` adds `outcome` and `resolvedBy`, `expired` adds `stage`
+(`request` or `grant`). No requester or responder name, note or photo is in them. They take no template filter.
+
 ### Event feed
 
 `GET /events` (and `GET /events/{id}`) returns the same events as the webhooks, for a poller or a

@@ -3106,12 +3106,52 @@
     "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
+    "key": "GET /api/v1/events/{id}/deliveries 200.items[].type: enum value \"help_request.escalated\" added",
+    "class": "notable",
+    "operationId": "events.getEventsByIdDeliveries",
+    "op": "GET /api/v1/events/{id}/deliveries",
+    "change": "200.items[].type: enum value \"help_request.escalated\" added",
+    "note": "Webhook event help_request.escalated: an open help request moved up a level. No pass."
+  },
+  {
+    "key": "GET /api/v1/events/{id}/deliveries 200.items[].type: enum value \"help_request.expired\" added",
+    "class": "notable",
+    "operationId": "events.getEventsByIdDeliveries",
+    "op": "GET /api/v1/events/{id}/deliveries",
+    "change": "200.items[].type: enum value \"help_request.expired\" added",
+    "note": "Webhook event help_request.expired: a help request, or its approval grant, timed out. No pass."
+  },
+  {
+    "key": "GET /api/v1/events/{id}/deliveries 200.items[].type: enum value \"help_request.opened\" added",
+    "class": "notable",
+    "operationId": "events.getEventsByIdDeliveries",
+    "op": "GET /api/v1/events/{id}/deliveries",
+    "change": "200.items[].type: enum value \"help_request.opened\" added",
+    "note": "Webhook event help_request.opened: a scanner or kiosk raised a help request. No pass; ids, kind, topic, level, requesterClass."
+  },
+  {
+    "key": "GET /api/v1/events/{id}/deliveries 200.items[].type: enum value \"help_request.resolved\" added",
+    "class": "notable",
+    "operationId": "events.getEventsByIdDeliveries",
+    "op": "GET /api/v1/events/{id}/deliveries",
+    "change": "200.items[].type: enum value \"help_request.resolved\" added",
+    "note": "Webhook event help_request.resolved: a help request was approved, denied, handled or cancelled, with outcome and resolvedBy. No pass."
+  },
+  {
     "key": "GET /api/v1/events/{id}/deliveries 200.items[].type: enum value \"pass.replaced\" added",
     "class": "notable",
     "operationId": "events.getEventsByIdDeliveries",
     "op": "GET /api/v1/events/{id}/deliveries",
     "change": "200.items[].type: enum value \"pass.replaced\" added",
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
+  },
+  {
+    "key": "GET /api/v1/events/{id}/deliveries 200.items[].type: enum value \"scanner.status_changed\" added",
+    "class": "notable",
+    "operationId": "events.getEventsByIdDeliveries",
+    "op": "GET /api/v1/events/{id}/deliveries",
+    "change": "200.items[].type: enum value \"scanner.status_changed\" added",
+    "note": "Webhook event scanner.status_changed: a kiosk was paused or resumed, with status. No pass."
   },
   {
     "key": "GET /api/v1/events/{id}/deliveries new operation",
@@ -6725,12 +6765,52 @@
     "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
+    "key": "GET /api/v1/webhook-endpoints 200.items[].eventTypes[]: enum value \"help_request.escalated\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpoints",
+    "op": "GET /api/v1/webhook-endpoints",
+    "change": "200.items[].eventTypes[]: enum value \"help_request.escalated\" added",
+    "note": "Webhook event help_request.escalated: an open help request moved up a level. No pass."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints 200.items[].eventTypes[]: enum value \"help_request.expired\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpoints",
+    "op": "GET /api/v1/webhook-endpoints",
+    "change": "200.items[].eventTypes[]: enum value \"help_request.expired\" added",
+    "note": "Webhook event help_request.expired: a help request, or its approval grant, timed out. No pass."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints 200.items[].eventTypes[]: enum value \"help_request.opened\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpoints",
+    "op": "GET /api/v1/webhook-endpoints",
+    "change": "200.items[].eventTypes[]: enum value \"help_request.opened\" added",
+    "note": "Webhook event help_request.opened: a scanner or kiosk raised a help request. No pass; ids, kind, topic, level, requesterClass."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints 200.items[].eventTypes[]: enum value \"help_request.resolved\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpoints",
+    "op": "GET /api/v1/webhook-endpoints",
+    "change": "200.items[].eventTypes[]: enum value \"help_request.resolved\" added",
+    "note": "Webhook event help_request.resolved: a help request was approved, denied, handled or cancelled, with outcome and resolvedBy. No pass."
+  },
+  {
     "key": "GET /api/v1/webhook-endpoints 200.items[].eventTypes[]: enum value \"pass.replaced\" added",
     "class": "notable",
     "operationId": "webhooks.getWebhookEndpoints",
     "op": "GET /api/v1/webhook-endpoints",
     "change": "200.items[].eventTypes[]: enum value \"pass.replaced\" added",
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints 200.items[].eventTypes[]: enum value \"scanner.status_changed\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpoints",
+    "op": "GET /api/v1/webhook-endpoints",
+    "change": "200.items[].eventTypes[]: enum value \"scanner.status_changed\" added",
+    "note": "Webhook event scanner.status_changed: a kiosk was paused or resumed, with status. No pass."
   },
   {
     "key": "GET /api/v1/webhook-endpoints/{id} 200.apiVersion: enum value \"2026-12-02\" added",
@@ -6773,12 +6853,52 @@
     "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
+    "key": "GET /api/v1/webhook-endpoints/{id} 200.eventTypes[]: enum value \"help_request.escalated\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsById",
+    "op": "GET /api/v1/webhook-endpoints/{id}",
+    "change": "200.eventTypes[]: enum value \"help_request.escalated\" added",
+    "note": "Webhook event help_request.escalated: an open help request moved up a level. No pass."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id} 200.eventTypes[]: enum value \"help_request.expired\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsById",
+    "op": "GET /api/v1/webhook-endpoints/{id}",
+    "change": "200.eventTypes[]: enum value \"help_request.expired\" added",
+    "note": "Webhook event help_request.expired: a help request, or its approval grant, timed out. No pass."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id} 200.eventTypes[]: enum value \"help_request.opened\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsById",
+    "op": "GET /api/v1/webhook-endpoints/{id}",
+    "change": "200.eventTypes[]: enum value \"help_request.opened\" added",
+    "note": "Webhook event help_request.opened: a scanner or kiosk raised a help request. No pass; ids, kind, topic, level, requesterClass."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id} 200.eventTypes[]: enum value \"help_request.resolved\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsById",
+    "op": "GET /api/v1/webhook-endpoints/{id}",
+    "change": "200.eventTypes[]: enum value \"help_request.resolved\" added",
+    "note": "Webhook event help_request.resolved: a help request was approved, denied, handled or cancelled, with outcome and resolvedBy. No pass."
+  },
+  {
     "key": "GET /api/v1/webhook-endpoints/{id} 200.eventTypes[]: enum value \"pass.replaced\" added",
     "class": "notable",
     "operationId": "webhooks.getWebhookEndpointsById",
     "op": "GET /api/v1/webhook-endpoints/{id}",
     "change": "200.eventTypes[]: enum value \"pass.replaced\" added",
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id} 200.eventTypes[]: enum value \"scanner.status_changed\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsById",
+    "op": "GET /api/v1/webhook-endpoints/{id}",
+    "change": "200.eventTypes[]: enum value \"scanner.status_changed\" added",
+    "note": "Webhook event scanner.status_changed: a kiosk was paused or resumed, with status. No pass."
   },
   {
     "key": "GET /api/v1/webhook-endpoints/{id}/captures 200.items[].type: enum value \"connection.conflict\" added",
@@ -6813,12 +6933,52 @@
     "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
+    "key": "GET /api/v1/webhook-endpoints/{id}/captures 200.items[].type: enum value \"help_request.escalated\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdCaptures",
+    "op": "GET /api/v1/webhook-endpoints/{id}/captures",
+    "change": "200.items[].type: enum value \"help_request.escalated\" added",
+    "note": "Webhook event help_request.escalated: an open help request moved up a level. No pass."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/captures 200.items[].type: enum value \"help_request.expired\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdCaptures",
+    "op": "GET /api/v1/webhook-endpoints/{id}/captures",
+    "change": "200.items[].type: enum value \"help_request.expired\" added",
+    "note": "Webhook event help_request.expired: a help request, or its approval grant, timed out. No pass."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/captures 200.items[].type: enum value \"help_request.opened\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdCaptures",
+    "op": "GET /api/v1/webhook-endpoints/{id}/captures",
+    "change": "200.items[].type: enum value \"help_request.opened\" added",
+    "note": "Webhook event help_request.opened: a scanner or kiosk raised a help request. No pass; ids, kind, topic, level, requesterClass."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/captures 200.items[].type: enum value \"help_request.resolved\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdCaptures",
+    "op": "GET /api/v1/webhook-endpoints/{id}/captures",
+    "change": "200.items[].type: enum value \"help_request.resolved\" added",
+    "note": "Webhook event help_request.resolved: a help request was approved, denied, handled or cancelled, with outcome and resolvedBy. No pass."
+  },
+  {
     "key": "GET /api/v1/webhook-endpoints/{id}/captures 200.items[].type: enum value \"pass.replaced\" added",
     "class": "notable",
     "operationId": "webhooks.getWebhookEndpointsByIdCaptures",
     "op": "GET /api/v1/webhook-endpoints/{id}/captures",
     "change": "200.items[].type: enum value \"pass.replaced\" added",
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/captures 200.items[].type: enum value \"scanner.status_changed\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdCaptures",
+    "op": "GET /api/v1/webhook-endpoints/{id}/captures",
+    "change": "200.items[].type: enum value \"scanner.status_changed\" added",
+    "note": "Webhook event scanner.status_changed: a kiosk was paused or resumed, with status. No pass."
   },
   {
     "key": "GET /api/v1/webhook-endpoints/{id}/captures optional parameter query:passId added",
@@ -6869,12 +7029,52 @@
     "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
+    "key": "GET /api/v1/webhook-endpoints/{id}/captures param query:type: enum value \"help_request.escalated\" added",
+    "class": "additive",
+    "operationId": "webhooks.getWebhookEndpointsByIdCaptures",
+    "op": "GET /api/v1/webhook-endpoints/{id}/captures",
+    "change": "param query:type: enum value \"help_request.escalated\" added",
+    "note": "Webhook event help_request.escalated: an open help request moved up a level. No pass."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/captures param query:type: enum value \"help_request.expired\" added",
+    "class": "additive",
+    "operationId": "webhooks.getWebhookEndpointsByIdCaptures",
+    "op": "GET /api/v1/webhook-endpoints/{id}/captures",
+    "change": "param query:type: enum value \"help_request.expired\" added",
+    "note": "Webhook event help_request.expired: a help request, or its approval grant, timed out. No pass."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/captures param query:type: enum value \"help_request.opened\" added",
+    "class": "additive",
+    "operationId": "webhooks.getWebhookEndpointsByIdCaptures",
+    "op": "GET /api/v1/webhook-endpoints/{id}/captures",
+    "change": "param query:type: enum value \"help_request.opened\" added",
+    "note": "Webhook event help_request.opened: a scanner or kiosk raised a help request. No pass; ids, kind, topic, level, requesterClass."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/captures param query:type: enum value \"help_request.resolved\" added",
+    "class": "additive",
+    "operationId": "webhooks.getWebhookEndpointsByIdCaptures",
+    "op": "GET /api/v1/webhook-endpoints/{id}/captures",
+    "change": "param query:type: enum value \"help_request.resolved\" added",
+    "note": "Webhook event help_request.resolved: a help request was approved, denied, handled or cancelled, with outcome and resolvedBy. No pass."
+  },
+  {
     "key": "GET /api/v1/webhook-endpoints/{id}/captures param query:type: enum value \"pass.replaced\" added",
     "class": "additive",
     "operationId": "webhooks.getWebhookEndpointsByIdCaptures",
     "op": "GET /api/v1/webhook-endpoints/{id}/captures",
     "change": "param query:type: enum value \"pass.replaced\" added",
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/captures param query:type: enum value \"scanner.status_changed\" added",
+    "class": "additive",
+    "operationId": "webhooks.getWebhookEndpointsByIdCaptures",
+    "op": "GET /api/v1/webhook-endpoints/{id}/captures",
+    "change": "param query:type: enum value \"scanner.status_changed\" added",
+    "note": "Webhook event scanner.status_changed: a kiosk was paused or resumed, with status. No pass."
   },
   {
     "key": "GET /api/v1/webhook-endpoints/{id}/captures/{captureId} 200.type: enum value \"connection.conflict\" added",
@@ -6909,12 +7109,52 @@
     "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
+    "key": "GET /api/v1/webhook-endpoints/{id}/captures/{captureId} 200.type: enum value \"help_request.escalated\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdCapturesByCaptureId",
+    "op": "GET /api/v1/webhook-endpoints/{id}/captures/{captureId}",
+    "change": "200.type: enum value \"help_request.escalated\" added",
+    "note": "Webhook event help_request.escalated: an open help request moved up a level. No pass."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/captures/{captureId} 200.type: enum value \"help_request.expired\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdCapturesByCaptureId",
+    "op": "GET /api/v1/webhook-endpoints/{id}/captures/{captureId}",
+    "change": "200.type: enum value \"help_request.expired\" added",
+    "note": "Webhook event help_request.expired: a help request, or its approval grant, timed out. No pass."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/captures/{captureId} 200.type: enum value \"help_request.opened\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdCapturesByCaptureId",
+    "op": "GET /api/v1/webhook-endpoints/{id}/captures/{captureId}",
+    "change": "200.type: enum value \"help_request.opened\" added",
+    "note": "Webhook event help_request.opened: a scanner or kiosk raised a help request. No pass; ids, kind, topic, level, requesterClass."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/captures/{captureId} 200.type: enum value \"help_request.resolved\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdCapturesByCaptureId",
+    "op": "GET /api/v1/webhook-endpoints/{id}/captures/{captureId}",
+    "change": "200.type: enum value \"help_request.resolved\" added",
+    "note": "Webhook event help_request.resolved: a help request was approved, denied, handled or cancelled, with outcome and resolvedBy. No pass."
+  },
+  {
     "key": "GET /api/v1/webhook-endpoints/{id}/captures/{captureId} 200.type: enum value \"pass.replaced\" added",
     "class": "notable",
     "operationId": "webhooks.getWebhookEndpointsByIdCapturesByCaptureId",
     "op": "GET /api/v1/webhook-endpoints/{id}/captures/{captureId}",
     "change": "200.type: enum value \"pass.replaced\" added",
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/captures/{captureId} 200.type: enum value \"scanner.status_changed\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdCapturesByCaptureId",
+    "op": "GET /api/v1/webhook-endpoints/{id}/captures/{captureId}",
+    "change": "200.type: enum value \"scanner.status_changed\" added",
+    "note": "Webhook event scanner.status_changed: a kiosk was paused or resumed, with status. No pass."
   },
   {
     "key": "GET /api/v1/webhook-endpoints/{id}/deliveries 200.items[].type: enum value \"connection.conflict\" added",
@@ -6949,12 +7189,52 @@
     "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
+    "key": "GET /api/v1/webhook-endpoints/{id}/deliveries 200.items[].type: enum value \"help_request.escalated\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdDeliveries",
+    "op": "GET /api/v1/webhook-endpoints/{id}/deliveries",
+    "change": "200.items[].type: enum value \"help_request.escalated\" added",
+    "note": "Webhook event help_request.escalated: an open help request moved up a level. No pass."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/deliveries 200.items[].type: enum value \"help_request.expired\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdDeliveries",
+    "op": "GET /api/v1/webhook-endpoints/{id}/deliveries",
+    "change": "200.items[].type: enum value \"help_request.expired\" added",
+    "note": "Webhook event help_request.expired: a help request, or its approval grant, timed out. No pass."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/deliveries 200.items[].type: enum value \"help_request.opened\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdDeliveries",
+    "op": "GET /api/v1/webhook-endpoints/{id}/deliveries",
+    "change": "200.items[].type: enum value \"help_request.opened\" added",
+    "note": "Webhook event help_request.opened: a scanner or kiosk raised a help request. No pass; ids, kind, topic, level, requesterClass."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/deliveries 200.items[].type: enum value \"help_request.resolved\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdDeliveries",
+    "op": "GET /api/v1/webhook-endpoints/{id}/deliveries",
+    "change": "200.items[].type: enum value \"help_request.resolved\" added",
+    "note": "Webhook event help_request.resolved: a help request was approved, denied, handled or cancelled, with outcome and resolvedBy. No pass."
+  },
+  {
     "key": "GET /api/v1/webhook-endpoints/{id}/deliveries 200.items[].type: enum value \"pass.replaced\" added",
     "class": "notable",
     "operationId": "webhooks.getWebhookEndpointsByIdDeliveries",
     "op": "GET /api/v1/webhook-endpoints/{id}/deliveries",
     "change": "200.items[].type: enum value \"pass.replaced\" added",
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/deliveries 200.items[].type: enum value \"scanner.status_changed\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdDeliveries",
+    "op": "GET /api/v1/webhook-endpoints/{id}/deliveries",
+    "change": "200.items[].type: enum value \"scanner.status_changed\" added",
+    "note": "Webhook event scanner.status_changed: a kiosk was paused or resumed, with status. No pass."
   },
   {
     "key": "GET /api/v1/webhook-endpoints/{id}/deliveries optional parameter query:passId added",
@@ -7005,12 +7285,52 @@
     "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
+    "key": "GET /api/v1/webhook-endpoints/{id}/deliveries param query:type: enum value \"help_request.escalated\" added",
+    "class": "additive",
+    "operationId": "webhooks.getWebhookEndpointsByIdDeliveries",
+    "op": "GET /api/v1/webhook-endpoints/{id}/deliveries",
+    "change": "param query:type: enum value \"help_request.escalated\" added",
+    "note": "Webhook event help_request.escalated: an open help request moved up a level. No pass."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/deliveries param query:type: enum value \"help_request.expired\" added",
+    "class": "additive",
+    "operationId": "webhooks.getWebhookEndpointsByIdDeliveries",
+    "op": "GET /api/v1/webhook-endpoints/{id}/deliveries",
+    "change": "param query:type: enum value \"help_request.expired\" added",
+    "note": "Webhook event help_request.expired: a help request, or its approval grant, timed out. No pass."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/deliveries param query:type: enum value \"help_request.opened\" added",
+    "class": "additive",
+    "operationId": "webhooks.getWebhookEndpointsByIdDeliveries",
+    "op": "GET /api/v1/webhook-endpoints/{id}/deliveries",
+    "change": "param query:type: enum value \"help_request.opened\" added",
+    "note": "Webhook event help_request.opened: a scanner or kiosk raised a help request. No pass; ids, kind, topic, level, requesterClass."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/deliveries param query:type: enum value \"help_request.resolved\" added",
+    "class": "additive",
+    "operationId": "webhooks.getWebhookEndpointsByIdDeliveries",
+    "op": "GET /api/v1/webhook-endpoints/{id}/deliveries",
+    "change": "param query:type: enum value \"help_request.resolved\" added",
+    "note": "Webhook event help_request.resolved: a help request was approved, denied, handled or cancelled, with outcome and resolvedBy. No pass."
+  },
+  {
     "key": "GET /api/v1/webhook-endpoints/{id}/deliveries param query:type: enum value \"pass.replaced\" added",
     "class": "additive",
     "operationId": "webhooks.getWebhookEndpointsByIdDeliveries",
     "op": "GET /api/v1/webhook-endpoints/{id}/deliveries",
     "change": "param query:type: enum value \"pass.replaced\" added",
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/deliveries param query:type: enum value \"scanner.status_changed\" added",
+    "class": "additive",
+    "operationId": "webhooks.getWebhookEndpointsByIdDeliveries",
+    "op": "GET /api/v1/webhook-endpoints/{id}/deliveries",
+    "change": "param query:type: enum value \"scanner.status_changed\" added",
+    "note": "Webhook event scanner.status_changed: a kiosk was paused or resumed, with status. No pass."
   },
   {
     "key": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId} 200.payload|0.requestId: field added",
@@ -7389,12 +7709,52 @@
     "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
+    "key": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId} 200.type: enum value \"help_request.escalated\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdDeliveriesByEventId",
+    "op": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId}",
+    "change": "200.type: enum value \"help_request.escalated\" added",
+    "note": "Webhook event help_request.escalated: an open help request moved up a level. No pass."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId} 200.type: enum value \"help_request.expired\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdDeliveriesByEventId",
+    "op": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId}",
+    "change": "200.type: enum value \"help_request.expired\" added",
+    "note": "Webhook event help_request.expired: a help request, or its approval grant, timed out. No pass."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId} 200.type: enum value \"help_request.opened\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdDeliveriesByEventId",
+    "op": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId}",
+    "change": "200.type: enum value \"help_request.opened\" added",
+    "note": "Webhook event help_request.opened: a scanner or kiosk raised a help request. No pass; ids, kind, topic, level, requesterClass."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId} 200.type: enum value \"help_request.resolved\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdDeliveriesByEventId",
+    "op": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId}",
+    "change": "200.type: enum value \"help_request.resolved\" added",
+    "note": "Webhook event help_request.resolved: a help request was approved, denied, handled or cancelled, with outcome and resolvedBy. No pass."
+  },
+  {
     "key": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId} 200.type: enum value \"pass.replaced\" added",
     "class": "notable",
     "operationId": "webhooks.getWebhookEndpointsByIdDeliveriesByEventId",
     "op": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId}",
     "change": "200.type: enum value \"pass.replaced\" added",
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId} 200.type: enum value \"scanner.status_changed\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdDeliveriesByEventId",
+    "op": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId}",
+    "change": "200.type: enum value \"scanner.status_changed\" added",
+    "note": "Webhook event scanner.status_changed: a kiosk was paused or resumed, with status. No pass."
   },
   {
     "key": "GET /api/v1/webhook-endpoints/{id}/tests 200.items[].type: enum value \"connection.conflict\" added",
@@ -7429,12 +7789,52 @@
     "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
+    "key": "GET /api/v1/webhook-endpoints/{id}/tests 200.items[].type: enum value \"help_request.escalated\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdTests",
+    "op": "GET /api/v1/webhook-endpoints/{id}/tests",
+    "change": "200.items[].type: enum value \"help_request.escalated\" added",
+    "note": "Webhook event help_request.escalated: an open help request moved up a level. No pass."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/tests 200.items[].type: enum value \"help_request.expired\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdTests",
+    "op": "GET /api/v1/webhook-endpoints/{id}/tests",
+    "change": "200.items[].type: enum value \"help_request.expired\" added",
+    "note": "Webhook event help_request.expired: a help request, or its approval grant, timed out. No pass."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/tests 200.items[].type: enum value \"help_request.opened\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdTests",
+    "op": "GET /api/v1/webhook-endpoints/{id}/tests",
+    "change": "200.items[].type: enum value \"help_request.opened\" added",
+    "note": "Webhook event help_request.opened: a scanner or kiosk raised a help request. No pass; ids, kind, topic, level, requesterClass."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/tests 200.items[].type: enum value \"help_request.resolved\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdTests",
+    "op": "GET /api/v1/webhook-endpoints/{id}/tests",
+    "change": "200.items[].type: enum value \"help_request.resolved\" added",
+    "note": "Webhook event help_request.resolved: a help request was approved, denied, handled or cancelled, with outcome and resolvedBy. No pass."
+  },
+  {
     "key": "GET /api/v1/webhook-endpoints/{id}/tests 200.items[].type: enum value \"pass.replaced\" added",
     "class": "notable",
     "operationId": "webhooks.getWebhookEndpointsByIdTests",
     "op": "GET /api/v1/webhook-endpoints/{id}/tests",
     "change": "200.items[].type: enum value \"pass.replaced\" added",
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/tests 200.items[].type: enum value \"scanner.status_changed\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdTests",
+    "op": "GET /api/v1/webhook-endpoints/{id}/tests",
+    "change": "200.items[].type: enum value \"scanner.status_changed\" added",
+    "note": "Webhook event scanner.status_changed: a kiosk was paused or resumed, with status. No pass."
   },
   {
     "key": "GET /api/v1/webhook-endpoints/{id}/tests new operation",
@@ -8948,12 +9348,52 @@
     "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
+    "key": "PATCH /api/v1/webhook-endpoints/{id} 200.eventTypes[]: enum value \"help_request.escalated\" added",
+    "class": "notable",
+    "operationId": "webhooks.patchWebhookEndpointsById",
+    "op": "PATCH /api/v1/webhook-endpoints/{id}",
+    "change": "200.eventTypes[]: enum value \"help_request.escalated\" added",
+    "note": "Webhook event help_request.escalated: an open help request moved up a level. No pass."
+  },
+  {
+    "key": "PATCH /api/v1/webhook-endpoints/{id} 200.eventTypes[]: enum value \"help_request.expired\" added",
+    "class": "notable",
+    "operationId": "webhooks.patchWebhookEndpointsById",
+    "op": "PATCH /api/v1/webhook-endpoints/{id}",
+    "change": "200.eventTypes[]: enum value \"help_request.expired\" added",
+    "note": "Webhook event help_request.expired: a help request, or its approval grant, timed out. No pass."
+  },
+  {
+    "key": "PATCH /api/v1/webhook-endpoints/{id} 200.eventTypes[]: enum value \"help_request.opened\" added",
+    "class": "notable",
+    "operationId": "webhooks.patchWebhookEndpointsById",
+    "op": "PATCH /api/v1/webhook-endpoints/{id}",
+    "change": "200.eventTypes[]: enum value \"help_request.opened\" added",
+    "note": "Webhook event help_request.opened: a scanner or kiosk raised a help request. No pass; ids, kind, topic, level, requesterClass."
+  },
+  {
+    "key": "PATCH /api/v1/webhook-endpoints/{id} 200.eventTypes[]: enum value \"help_request.resolved\" added",
+    "class": "notable",
+    "operationId": "webhooks.patchWebhookEndpointsById",
+    "op": "PATCH /api/v1/webhook-endpoints/{id}",
+    "change": "200.eventTypes[]: enum value \"help_request.resolved\" added",
+    "note": "Webhook event help_request.resolved: a help request was approved, denied, handled or cancelled, with outcome and resolvedBy. No pass."
+  },
+  {
     "key": "PATCH /api/v1/webhook-endpoints/{id} 200.eventTypes[]: enum value \"pass.replaced\" added",
     "class": "notable",
     "operationId": "webhooks.patchWebhookEndpointsById",
     "op": "PATCH /api/v1/webhook-endpoints/{id}",
     "change": "200.eventTypes[]: enum value \"pass.replaced\" added",
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
+  },
+  {
+    "key": "PATCH /api/v1/webhook-endpoints/{id} 200.eventTypes[]: enum value \"scanner.status_changed\" added",
+    "class": "notable",
+    "operationId": "webhooks.patchWebhookEndpointsById",
+    "op": "PATCH /api/v1/webhook-endpoints/{id}",
+    "change": "200.eventTypes[]: enum value \"scanner.status_changed\" added",
+    "note": "Webhook event scanner.status_changed: a kiosk was paused or resumed, with status. No pass."
   },
   {
     "key": "PATCH /api/v1/webhook-endpoints/{id} body.apiVersion: enum value \"2026-12-02\" added",
@@ -8996,12 +9436,52 @@
     "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
+    "key": "PATCH /api/v1/webhook-endpoints/{id} body.eventTypes[]: enum value \"help_request.escalated\" added",
+    "class": "additive",
+    "operationId": "webhooks.patchWebhookEndpointsById",
+    "op": "PATCH /api/v1/webhook-endpoints/{id}",
+    "change": "body.eventTypes[]: enum value \"help_request.escalated\" added",
+    "note": "Webhook event help_request.escalated: an open help request moved up a level. No pass."
+  },
+  {
+    "key": "PATCH /api/v1/webhook-endpoints/{id} body.eventTypes[]: enum value \"help_request.expired\" added",
+    "class": "additive",
+    "operationId": "webhooks.patchWebhookEndpointsById",
+    "op": "PATCH /api/v1/webhook-endpoints/{id}",
+    "change": "body.eventTypes[]: enum value \"help_request.expired\" added",
+    "note": "Webhook event help_request.expired: a help request, or its approval grant, timed out. No pass."
+  },
+  {
+    "key": "PATCH /api/v1/webhook-endpoints/{id} body.eventTypes[]: enum value \"help_request.opened\" added",
+    "class": "additive",
+    "operationId": "webhooks.patchWebhookEndpointsById",
+    "op": "PATCH /api/v1/webhook-endpoints/{id}",
+    "change": "body.eventTypes[]: enum value \"help_request.opened\" added",
+    "note": "Webhook event help_request.opened: a scanner or kiosk raised a help request. No pass; ids, kind, topic, level, requesterClass."
+  },
+  {
+    "key": "PATCH /api/v1/webhook-endpoints/{id} body.eventTypes[]: enum value \"help_request.resolved\" added",
+    "class": "additive",
+    "operationId": "webhooks.patchWebhookEndpointsById",
+    "op": "PATCH /api/v1/webhook-endpoints/{id}",
+    "change": "body.eventTypes[]: enum value \"help_request.resolved\" added",
+    "note": "Webhook event help_request.resolved: a help request was approved, denied, handled or cancelled, with outcome and resolvedBy. No pass."
+  },
+  {
     "key": "PATCH /api/v1/webhook-endpoints/{id} body.eventTypes[]: enum value \"pass.replaced\" added",
     "class": "additive",
     "operationId": "webhooks.patchWebhookEndpointsById",
     "op": "PATCH /api/v1/webhook-endpoints/{id}",
     "change": "body.eventTypes[]: enum value \"pass.replaced\" added",
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
+  },
+  {
+    "key": "PATCH /api/v1/webhook-endpoints/{id} body.eventTypes[]: enum value \"scanner.status_changed\" added",
+    "class": "additive",
+    "operationId": "webhooks.patchWebhookEndpointsById",
+    "op": "PATCH /api/v1/webhook-endpoints/{id}",
+    "change": "body.eventTypes[]: enum value \"scanner.status_changed\" added",
+    "note": "Webhook event scanner.status_changed: a kiosk was paused or resumed, with status. No pass."
   },
   {
     "key": "POST /api/v1/api-keys 201.origin: field added",
@@ -17690,12 +18170,52 @@
     "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
+    "key": "POST /api/v1/webhook-endpoints 201.endpoint.eventTypes[]: enum value \"help_request.escalated\" added",
+    "class": "notable",
+    "operationId": "webhooks.postWebhookEndpoints",
+    "op": "POST /api/v1/webhook-endpoints",
+    "change": "201.endpoint.eventTypes[]: enum value \"help_request.escalated\" added",
+    "note": "Webhook event help_request.escalated: an open help request moved up a level. No pass."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints 201.endpoint.eventTypes[]: enum value \"help_request.expired\" added",
+    "class": "notable",
+    "operationId": "webhooks.postWebhookEndpoints",
+    "op": "POST /api/v1/webhook-endpoints",
+    "change": "201.endpoint.eventTypes[]: enum value \"help_request.expired\" added",
+    "note": "Webhook event help_request.expired: a help request, or its approval grant, timed out. No pass."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints 201.endpoint.eventTypes[]: enum value \"help_request.opened\" added",
+    "class": "notable",
+    "operationId": "webhooks.postWebhookEndpoints",
+    "op": "POST /api/v1/webhook-endpoints",
+    "change": "201.endpoint.eventTypes[]: enum value \"help_request.opened\" added",
+    "note": "Webhook event help_request.opened: a scanner or kiosk raised a help request. No pass; ids, kind, topic, level, requesterClass."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints 201.endpoint.eventTypes[]: enum value \"help_request.resolved\" added",
+    "class": "notable",
+    "operationId": "webhooks.postWebhookEndpoints",
+    "op": "POST /api/v1/webhook-endpoints",
+    "change": "201.endpoint.eventTypes[]: enum value \"help_request.resolved\" added",
+    "note": "Webhook event help_request.resolved: a help request was approved, denied, handled or cancelled, with outcome and resolvedBy. No pass."
+  },
+  {
     "key": "POST /api/v1/webhook-endpoints 201.endpoint.eventTypes[]: enum value \"pass.replaced\" added",
     "class": "notable",
     "operationId": "webhooks.postWebhookEndpoints",
     "op": "POST /api/v1/webhook-endpoints",
     "change": "201.endpoint.eventTypes[]: enum value \"pass.replaced\" added",
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints 201.endpoint.eventTypes[]: enum value \"scanner.status_changed\" added",
+    "class": "notable",
+    "operationId": "webhooks.postWebhookEndpoints",
+    "op": "POST /api/v1/webhook-endpoints",
+    "change": "201.endpoint.eventTypes[]: enum value \"scanner.status_changed\" added",
+    "note": "Webhook event scanner.status_changed: a kiosk was paused or resumed, with status. No pass."
   },
   {
     "key": "POST /api/v1/webhook-endpoints body.eventTypes[]: enum value \"connection.conflict\" added",
@@ -17730,12 +18250,52 @@
     "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
+    "key": "POST /api/v1/webhook-endpoints body.eventTypes[]: enum value \"help_request.escalated\" added",
+    "class": "additive",
+    "operationId": "webhooks.postWebhookEndpoints",
+    "op": "POST /api/v1/webhook-endpoints",
+    "change": "body.eventTypes[]: enum value \"help_request.escalated\" added",
+    "note": "Webhook event help_request.escalated: an open help request moved up a level. No pass."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints body.eventTypes[]: enum value \"help_request.expired\" added",
+    "class": "additive",
+    "operationId": "webhooks.postWebhookEndpoints",
+    "op": "POST /api/v1/webhook-endpoints",
+    "change": "body.eventTypes[]: enum value \"help_request.expired\" added",
+    "note": "Webhook event help_request.expired: a help request, or its approval grant, timed out. No pass."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints body.eventTypes[]: enum value \"help_request.opened\" added",
+    "class": "additive",
+    "operationId": "webhooks.postWebhookEndpoints",
+    "op": "POST /api/v1/webhook-endpoints",
+    "change": "body.eventTypes[]: enum value \"help_request.opened\" added",
+    "note": "Webhook event help_request.opened: a scanner or kiosk raised a help request. No pass; ids, kind, topic, level, requesterClass."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints body.eventTypes[]: enum value \"help_request.resolved\" added",
+    "class": "additive",
+    "operationId": "webhooks.postWebhookEndpoints",
+    "op": "POST /api/v1/webhook-endpoints",
+    "change": "body.eventTypes[]: enum value \"help_request.resolved\" added",
+    "note": "Webhook event help_request.resolved: a help request was approved, denied, handled or cancelled, with outcome and resolvedBy. No pass."
+  },
+  {
     "key": "POST /api/v1/webhook-endpoints body.eventTypes[]: enum value \"pass.replaced\" added",
     "class": "additive",
     "operationId": "webhooks.postWebhookEndpoints",
     "op": "POST /api/v1/webhook-endpoints",
     "change": "body.eventTypes[]: enum value \"pass.replaced\" added",
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints body.eventTypes[]: enum value \"scanner.status_changed\" added",
+    "class": "additive",
+    "operationId": "webhooks.postWebhookEndpoints",
+    "op": "POST /api/v1/webhook-endpoints",
+    "change": "body.eventTypes[]: enum value \"scanner.status_changed\" added",
+    "note": "Webhook event scanner.status_changed: a kiosk was paused or resumed, with status. No pass."
   },
   {
     "key": "POST /api/v1/webhook-endpoints/{id}/captures/{captureId}/replay 201.type: enum value \"connection.conflict\" added",
@@ -17770,12 +18330,52 @@
     "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
+    "key": "POST /api/v1/webhook-endpoints/{id}/captures/{captureId}/replay 201.type: enum value \"help_request.escalated\" added",
+    "class": "notable",
+    "operationId": "webhooks.postWebhookEndpointsByIdCapturesByCaptureIdReplay",
+    "op": "POST /api/v1/webhook-endpoints/{id}/captures/{captureId}/replay",
+    "change": "201.type: enum value \"help_request.escalated\" added",
+    "note": "Webhook event help_request.escalated: an open help request moved up a level. No pass."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/{id}/captures/{captureId}/replay 201.type: enum value \"help_request.expired\" added",
+    "class": "notable",
+    "operationId": "webhooks.postWebhookEndpointsByIdCapturesByCaptureIdReplay",
+    "op": "POST /api/v1/webhook-endpoints/{id}/captures/{captureId}/replay",
+    "change": "201.type: enum value \"help_request.expired\" added",
+    "note": "Webhook event help_request.expired: a help request, or its approval grant, timed out. No pass."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/{id}/captures/{captureId}/replay 201.type: enum value \"help_request.opened\" added",
+    "class": "notable",
+    "operationId": "webhooks.postWebhookEndpointsByIdCapturesByCaptureIdReplay",
+    "op": "POST /api/v1/webhook-endpoints/{id}/captures/{captureId}/replay",
+    "change": "201.type: enum value \"help_request.opened\" added",
+    "note": "Webhook event help_request.opened: a scanner or kiosk raised a help request. No pass; ids, kind, topic, level, requesterClass."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/{id}/captures/{captureId}/replay 201.type: enum value \"help_request.resolved\" added",
+    "class": "notable",
+    "operationId": "webhooks.postWebhookEndpointsByIdCapturesByCaptureIdReplay",
+    "op": "POST /api/v1/webhook-endpoints/{id}/captures/{captureId}/replay",
+    "change": "201.type: enum value \"help_request.resolved\" added",
+    "note": "Webhook event help_request.resolved: a help request was approved, denied, handled or cancelled, with outcome and resolvedBy. No pass."
+  },
+  {
     "key": "POST /api/v1/webhook-endpoints/{id}/captures/{captureId}/replay 201.type: enum value \"pass.replaced\" added",
     "class": "notable",
     "operationId": "webhooks.postWebhookEndpointsByIdCapturesByCaptureIdReplay",
     "op": "POST /api/v1/webhook-endpoints/{id}/captures/{captureId}/replay",
     "change": "201.type: enum value \"pass.replaced\" added",
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/{id}/captures/{captureId}/replay 201.type: enum value \"scanner.status_changed\" added",
+    "class": "notable",
+    "operationId": "webhooks.postWebhookEndpointsByIdCapturesByCaptureIdReplay",
+    "op": "POST /api/v1/webhook-endpoints/{id}/captures/{captureId}/replay",
+    "change": "201.type: enum value \"scanner.status_changed\" added",
+    "note": "Webhook event scanner.status_changed: a kiosk was paused or resumed, with status. No pass."
   },
   {
     "key": "POST /api/v1/webhook-endpoints/{id}/secret body.overlapHours: values 1 and 168 added",
@@ -17818,12 +18418,52 @@
     "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
+    "key": "POST /api/v1/webhook-endpoints/{id}/test body.type: enum value \"help_request.escalated\" added",
+    "class": "additive",
+    "operationId": "webhooks.postWebhookEndpointsByIdTest",
+    "op": "POST /api/v1/webhook-endpoints/{id}/test",
+    "change": "body.type: enum value \"help_request.escalated\" added",
+    "note": "Webhook event help_request.escalated: an open help request moved up a level. No pass."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/{id}/test body.type: enum value \"help_request.expired\" added",
+    "class": "additive",
+    "operationId": "webhooks.postWebhookEndpointsByIdTest",
+    "op": "POST /api/v1/webhook-endpoints/{id}/test",
+    "change": "body.type: enum value \"help_request.expired\" added",
+    "note": "Webhook event help_request.expired: a help request, or its approval grant, timed out. No pass."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/{id}/test body.type: enum value \"help_request.opened\" added",
+    "class": "additive",
+    "operationId": "webhooks.postWebhookEndpointsByIdTest",
+    "op": "POST /api/v1/webhook-endpoints/{id}/test",
+    "change": "body.type: enum value \"help_request.opened\" added",
+    "note": "Webhook event help_request.opened: a scanner or kiosk raised a help request. No pass; ids, kind, topic, level, requesterClass."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/{id}/test body.type: enum value \"help_request.resolved\" added",
+    "class": "additive",
+    "operationId": "webhooks.postWebhookEndpointsByIdTest",
+    "op": "POST /api/v1/webhook-endpoints/{id}/test",
+    "change": "body.type: enum value \"help_request.resolved\" added",
+    "note": "Webhook event help_request.resolved: a help request was approved, denied, handled or cancelled, with outcome and resolvedBy. No pass."
+  },
+  {
     "key": "POST /api/v1/webhook-endpoints/{id}/test body.type: enum value \"pass.replaced\" added",
     "class": "additive",
     "operationId": "webhooks.postWebhookEndpointsByIdTest",
     "op": "POST /api/v1/webhook-endpoints/{id}/test",
     "change": "body.type: enum value \"pass.replaced\" added",
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/{id}/test body.type: enum value \"scanner.status_changed\" added",
+    "class": "additive",
+    "operationId": "webhooks.postWebhookEndpointsByIdTest",
+    "op": "POST /api/v1/webhook-endpoints/{id}/test",
+    "change": "body.type: enum value \"scanner.status_changed\" added",
+    "note": "Webhook event scanner.status_changed: a kiosk was paused or resumed, with status. No pass."
   },
   {
     "key": "POST /api/v1/webhook-endpoints/capture 201.endpoint.apiVersion: enum value \"2026-12-02\" added",
@@ -17866,12 +18506,52 @@
     "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
+    "key": "POST /api/v1/webhook-endpoints/capture 201.endpoint.eventTypes[]: enum value \"help_request.escalated\" added",
+    "class": "notable",
+    "operationId": "webhooks.postWebhookEndpointsCapture",
+    "op": "POST /api/v1/webhook-endpoints/capture",
+    "change": "201.endpoint.eventTypes[]: enum value \"help_request.escalated\" added",
+    "note": "Webhook event help_request.escalated: an open help request moved up a level. No pass."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/capture 201.endpoint.eventTypes[]: enum value \"help_request.expired\" added",
+    "class": "notable",
+    "operationId": "webhooks.postWebhookEndpointsCapture",
+    "op": "POST /api/v1/webhook-endpoints/capture",
+    "change": "201.endpoint.eventTypes[]: enum value \"help_request.expired\" added",
+    "note": "Webhook event help_request.expired: a help request, or its approval grant, timed out. No pass."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/capture 201.endpoint.eventTypes[]: enum value \"help_request.opened\" added",
+    "class": "notable",
+    "operationId": "webhooks.postWebhookEndpointsCapture",
+    "op": "POST /api/v1/webhook-endpoints/capture",
+    "change": "201.endpoint.eventTypes[]: enum value \"help_request.opened\" added",
+    "note": "Webhook event help_request.opened: a scanner or kiosk raised a help request. No pass; ids, kind, topic, level, requesterClass."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/capture 201.endpoint.eventTypes[]: enum value \"help_request.resolved\" added",
+    "class": "notable",
+    "operationId": "webhooks.postWebhookEndpointsCapture",
+    "op": "POST /api/v1/webhook-endpoints/capture",
+    "change": "201.endpoint.eventTypes[]: enum value \"help_request.resolved\" added",
+    "note": "Webhook event help_request.resolved: a help request was approved, denied, handled or cancelled, with outcome and resolvedBy. No pass."
+  },
+  {
     "key": "POST /api/v1/webhook-endpoints/capture 201.endpoint.eventTypes[]: enum value \"pass.replaced\" added",
     "class": "notable",
     "operationId": "webhooks.postWebhookEndpointsCapture",
     "op": "POST /api/v1/webhook-endpoints/capture",
     "change": "201.endpoint.eventTypes[]: enum value \"pass.replaced\" added",
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/capture 201.endpoint.eventTypes[]: enum value \"scanner.status_changed\" added",
+    "class": "notable",
+    "operationId": "webhooks.postWebhookEndpointsCapture",
+    "op": "POST /api/v1/webhook-endpoints/capture",
+    "change": "201.endpoint.eventTypes[]: enum value \"scanner.status_changed\" added",
+    "note": "Webhook event scanner.status_changed: a kiosk was paused or resumed, with status. No pass."
   },
   {
     "key": "POST /api/v1/webhook-endpoints/capture body.eventTypes[]: enum value \"connection.conflict\" added",
@@ -17906,12 +18586,52 @@
     "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
+    "key": "POST /api/v1/webhook-endpoints/capture body.eventTypes[]: enum value \"help_request.escalated\" added",
+    "class": "additive",
+    "operationId": "webhooks.postWebhookEndpointsCapture",
+    "op": "POST /api/v1/webhook-endpoints/capture",
+    "change": "body.eventTypes[]: enum value \"help_request.escalated\" added",
+    "note": "Webhook event help_request.escalated: an open help request moved up a level. No pass."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/capture body.eventTypes[]: enum value \"help_request.expired\" added",
+    "class": "additive",
+    "operationId": "webhooks.postWebhookEndpointsCapture",
+    "op": "POST /api/v1/webhook-endpoints/capture",
+    "change": "body.eventTypes[]: enum value \"help_request.expired\" added",
+    "note": "Webhook event help_request.expired: a help request, or its approval grant, timed out. No pass."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/capture body.eventTypes[]: enum value \"help_request.opened\" added",
+    "class": "additive",
+    "operationId": "webhooks.postWebhookEndpointsCapture",
+    "op": "POST /api/v1/webhook-endpoints/capture",
+    "change": "body.eventTypes[]: enum value \"help_request.opened\" added",
+    "note": "Webhook event help_request.opened: a scanner or kiosk raised a help request. No pass; ids, kind, topic, level, requesterClass."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/capture body.eventTypes[]: enum value \"help_request.resolved\" added",
+    "class": "additive",
+    "operationId": "webhooks.postWebhookEndpointsCapture",
+    "op": "POST /api/v1/webhook-endpoints/capture",
+    "change": "body.eventTypes[]: enum value \"help_request.resolved\" added",
+    "note": "Webhook event help_request.resolved: a help request was approved, denied, handled or cancelled, with outcome and resolvedBy. No pass."
+  },
+  {
     "key": "POST /api/v1/webhook-endpoints/capture body.eventTypes[]: enum value \"pass.replaced\" added",
     "class": "additive",
     "operationId": "webhooks.postWebhookEndpointsCapture",
     "op": "POST /api/v1/webhook-endpoints/capture",
     "change": "body.eventTypes[]: enum value \"pass.replaced\" added",
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/capture body.eventTypes[]: enum value \"scanner.status_changed\" added",
+    "class": "additive",
+    "operationId": "webhooks.postWebhookEndpointsCapture",
+    "op": "POST /api/v1/webhook-endpoints/capture",
+    "change": "body.eventTypes[]: enum value \"scanner.status_changed\" added",
+    "note": "Webhook event scanner.status_changed: a kiosk was paused or resumed, with status. No pass."
   },
   {
     "key": "POST /api/v1/workbench/token new operation",

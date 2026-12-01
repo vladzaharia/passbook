@@ -16,6 +16,7 @@ interface Raw {
   pass_id: string | null;
   template_id: string | null;
   connection_id: string | null;
+  help_request_id?: string | null;
   connector_type: string | null;
   external_id: string | null;
   type: string;
@@ -28,7 +29,7 @@ interface Raw {
 }
 
 const COLUMNS = `f.seq, f.event_id, f.org_id, f.mode, f.pass_id, f.template_id, f.external_id, f.type,
-  f.kind, f.device, f.device_count, f.actor_type, f.data, f.at, f.connection_id, cn.connector_type`;
+  f.kind, f.device, f.device_count, f.actor_type, f.data, f.at, f.connection_id, f.help_request_id, cn.connector_type`;
 
 export function feedRowOf(r: Raw): FeedRow {
   return {
@@ -39,6 +40,7 @@ export function feedRowOf(r: Raw): FeedRow {
     passId: r.pass_id,
     templateId: r.template_id,
     connectionId: r.connection_id,
+    helpRequestId: r.help_request_id,
     connectorType: r.connector_type,
     externalId: r.external_id,
     type: r.type,

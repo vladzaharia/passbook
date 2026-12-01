@@ -105,6 +105,19 @@
               "connectorType"
             ]
           },
+          "helpRequest": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id"
+            ]
+          },
           "data": {
             "type": "object",
             "properties": {
@@ -268,6 +281,19 @@
               "connectorType"
             ]
           },
+          "helpRequest": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id"
+            ]
+          },
           "data": {
             "type": "object",
             "properties": {
@@ -415,6 +441,19 @@
               "connectorType"
             ]
           },
+          "helpRequest": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id"
+            ]
+          },
           "data": {
             "type": "object",
             "properties": {
@@ -552,6 +591,19 @@
               "connectorType"
             ]
           },
+          "helpRequest": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id"
+            ]
+          },
           "data": {
             "type": "object",
             "properties": {
@@ -683,6 +735,19 @@
             "required": [
               "id",
               "connectorType"
+            ]
+          },
+          "helpRequest": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id"
             ]
           },
           "data": {
@@ -822,6 +887,19 @@
               "connectorType"
             ]
           },
+          "helpRequest": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id"
+            ]
+          },
           "data": {
             "type": "object",
             "properties": {
@@ -950,6 +1028,19 @@
             "required": [
               "id",
               "connectorType"
+            ]
+          },
+          "helpRequest": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id"
             ]
           },
           "data": {
@@ -1083,6 +1174,19 @@
             "required": [
               "id",
               "connectorType"
+            ]
+          },
+          "helpRequest": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id"
             ]
           },
           "data": {
@@ -1242,6 +1346,19 @@
             "required": [
               "id",
               "connectorType"
+            ]
+          },
+          "helpRequest": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id"
             ]
           },
           "data": {
@@ -1409,6 +1526,19 @@
             "required": [
               "id",
               "connectorType"
+            ]
+          },
+          "helpRequest": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id"
             ]
           },
           "data": {
@@ -1623,6 +1753,19 @@
               "connectorType"
             ]
           },
+          "helpRequest": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id"
+            ]
+          },
           "data": {
             "type": "object",
             "properties": {
@@ -1791,6 +1934,19 @@
               "connectorType"
             ]
           },
+          "helpRequest": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id"
+            ]
+          },
           "data": {
             "type": "object",
             "properties": {
@@ -1936,6 +2092,19 @@
             "required": [
               "id",
               "connectorType"
+            ]
+          },
+          "helpRequest": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id"
             ]
           },
           "data": {
@@ -2104,6 +2273,19 @@
               "connectorType"
             ]
           },
+          "helpRequest": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id"
+            ]
+          },
           "data": {
             "type": "object",
             "properties": {
@@ -2246,6 +2428,19 @@
               "connectorType"
             ]
           },
+          "helpRequest": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id"
+            ]
+          },
           "data": {
             "type": "object",
             "properties": {
@@ -2384,6 +2579,19 @@
             "required": [
               "id",
               "connectorType"
+            ]
+          },
+          "helpRequest": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id"
             ]
           },
           "data": {
@@ -2540,6 +2748,19 @@
               "connectorType"
             ]
           },
+          "helpRequest": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id"
+            ]
+          },
           "data": {
             "type": "object",
             "properties": {
@@ -2671,6 +2892,19 @@
             "required": [
               "id",
               "connectorType"
+            ]
+          },
+          "helpRequest": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id"
             ]
           },
           "data": {
@@ -2845,6 +3079,19 @@
               "connectorType"
             ]
           },
+          "helpRequest": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id"
+            ]
+          },
           "data": {
             "type": "object",
             "properties": {
@@ -2988,6 +3235,19 @@
             "required": [
               "id",
               "connectorType"
+            ]
+          },
+          "helpRequest": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id"
             ]
           },
           "data": {
@@ -3145,6 +3405,19 @@
               "connectorType"
             ]
           },
+          "helpRequest": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id"
+            ]
+          },
           "data": {
             "type": "object",
             "properties": {
@@ -3188,6 +3461,1029 @@
               "object",
               "kind",
               "attempts"
+            ]
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "sample": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "simulated": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "apiVersion",
+          "createdAt",
+          "orgId",
+          "mode",
+          "pass",
+          "data"
+        ]
+      },
+      "HelpRequestOpenedEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "help_request.opened"
+            ]
+          },
+          "apiVersion": {
+            "type": "string",
+            "enum": [
+              "2026-12-01",
+              "2026-11-20",
+              "2026-12-02"
+            ]
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ]
+          },
+          "pass": {
+            "type": "null"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ]
+            },
+            "maxItems": 20
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
+            ]
+          },
+          "helpRequest": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "requestId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "sessionId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "scannerId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "requesterClass": {
+                "type": "string",
+                "enum": [
+                  "scan",
+                  "kiosk"
+                ]
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "approval",
+                  "help"
+                ]
+              },
+              "topic": {
+                "type": "string",
+                "enum": [
+                  "act",
+                  "let_in_again",
+                  "cooldown",
+                  "capacity",
+                  "access",
+                  "tag_confirm",
+                  "undo",
+                  "kiosk_admit",
+                  "kiosk_help",
+                  "scanner_help",
+                  "approve_as_review"
+                ]
+              },
+              "level": {
+                "type": "string",
+                "enum": [
+                  "normal",
+                  "escalated"
+                ]
+              },
+              "raisedAt": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "requestId",
+              "sessionId",
+              "scannerId",
+              "requesterClass",
+              "kind",
+              "topic",
+              "level",
+              "raisedAt"
+            ]
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "sample": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "simulated": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "apiVersion",
+          "createdAt",
+          "orgId",
+          "mode",
+          "pass",
+          "data"
+        ]
+      },
+      "HelpRequestEscalatedEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "help_request.escalated"
+            ]
+          },
+          "apiVersion": {
+            "type": "string",
+            "enum": [
+              "2026-12-01",
+              "2026-11-20",
+              "2026-12-02"
+            ]
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ]
+          },
+          "pass": {
+            "type": "null"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ]
+            },
+            "maxItems": 20
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
+            ]
+          },
+          "helpRequest": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "requestId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "sessionId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "scannerId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "requesterClass": {
+                "type": "string",
+                "enum": [
+                  "scan",
+                  "kiosk"
+                ]
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "approval",
+                  "help"
+                ]
+              },
+              "topic": {
+                "type": "string",
+                "enum": [
+                  "act",
+                  "let_in_again",
+                  "cooldown",
+                  "capacity",
+                  "access",
+                  "tag_confirm",
+                  "undo",
+                  "kiosk_admit",
+                  "kiosk_help",
+                  "scanner_help",
+                  "approve_as_review"
+                ]
+              },
+              "level": {
+                "type": "string",
+                "enum": [
+                  "escalated"
+                ]
+              },
+              "raisedAt": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "requestId",
+              "sessionId",
+              "scannerId",
+              "requesterClass",
+              "kind",
+              "topic",
+              "level",
+              "raisedAt"
+            ]
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "sample": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "simulated": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "apiVersion",
+          "createdAt",
+          "orgId",
+          "mode",
+          "pass",
+          "data"
+        ]
+      },
+      "HelpRequestResolvedEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "help_request.resolved"
+            ]
+          },
+          "apiVersion": {
+            "type": "string",
+            "enum": [
+              "2026-12-01",
+              "2026-11-20",
+              "2026-12-02"
+            ]
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ]
+          },
+          "pass": {
+            "type": "null"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ]
+            },
+            "maxItems": 20
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
+            ]
+          },
+          "helpRequest": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "requestId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "sessionId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "scannerId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "requesterClass": {
+                "type": "string",
+                "enum": [
+                  "scan",
+                  "kiosk"
+                ]
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "approval",
+                  "help"
+                ]
+              },
+              "topic": {
+                "type": "string",
+                "enum": [
+                  "act",
+                  "let_in_again",
+                  "cooldown",
+                  "capacity",
+                  "access",
+                  "tag_confirm",
+                  "undo",
+                  "kiosk_admit",
+                  "kiosk_help",
+                  "scanner_help",
+                  "approve_as_review"
+                ]
+              },
+              "level": {
+                "type": "string",
+                "enum": [
+                  "normal",
+                  "escalated"
+                ]
+              },
+              "raisedAt": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "outcome": {
+                "type": "string",
+                "enum": [
+                  "approved",
+                  "denied",
+                  "handled",
+                  "cancelled"
+                ]
+              },
+              "resolvedBy": {
+                "type": "string",
+                "enum": [
+                  "responder",
+                  "pin",
+                  "auto",
+                  "admin",
+                  "requester"
+                ]
+              }
+            },
+            "required": [
+              "requestId",
+              "sessionId",
+              "scannerId",
+              "requesterClass",
+              "kind",
+              "topic",
+              "level",
+              "raisedAt",
+              "outcome",
+              "resolvedBy"
+            ]
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "sample": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "simulated": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "apiVersion",
+          "createdAt",
+          "orgId",
+          "mode",
+          "pass",
+          "data"
+        ]
+      },
+      "HelpRequestExpiredEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "help_request.expired"
+            ]
+          },
+          "apiVersion": {
+            "type": "string",
+            "enum": [
+              "2026-12-01",
+              "2026-11-20",
+              "2026-12-02"
+            ]
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ]
+          },
+          "pass": {
+            "type": "null"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ]
+            },
+            "maxItems": 20
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
+            ]
+          },
+          "helpRequest": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "requestId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "sessionId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "scannerId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "requesterClass": {
+                "type": "string",
+                "enum": [
+                  "scan",
+                  "kiosk"
+                ]
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "approval",
+                  "help"
+                ]
+              },
+              "topic": {
+                "type": "string",
+                "enum": [
+                  "act",
+                  "let_in_again",
+                  "cooldown",
+                  "capacity",
+                  "access",
+                  "tag_confirm",
+                  "undo",
+                  "kiosk_admit",
+                  "kiosk_help",
+                  "scanner_help",
+                  "approve_as_review"
+                ]
+              },
+              "level": {
+                "type": "string",
+                "enum": [
+                  "normal",
+                  "escalated"
+                ]
+              },
+              "raisedAt": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "stage": {
+                "type": "string",
+                "enum": [
+                  "request",
+                  "grant"
+                ]
+              }
+            },
+            "required": [
+              "requestId",
+              "sessionId",
+              "scannerId",
+              "requesterClass",
+              "kind",
+              "topic",
+              "level",
+              "raisedAt",
+              "stage"
+            ]
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "sample": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "simulated": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "apiVersion",
+          "createdAt",
+          "orgId",
+          "mode",
+          "pass",
+          "data"
+        ]
+      },
+      "ScannerStatusChangedEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "scanner.status_changed"
+            ]
+          },
+          "apiVersion": {
+            "type": "string",
+            "enum": [
+              "2026-12-01",
+              "2026-11-20",
+              "2026-12-02"
+            ]
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ]
+          },
+          "pass": {
+            "type": "null"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ]
+            },
+            "maxItems": 20
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
+            ]
+          },
+          "helpRequest": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "scannerId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "sessionId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "deviceRole": {
+                "type": "string",
+                "enum": [
+                  "scan",
+                  "customer",
+                  "monitor",
+                  "kiosk"
+                ]
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "offline",
+                  "online",
+                  "paused",
+                  "resumed",
+                  "lookup_locked",
+                  "network_refused"
+                ]
+              }
+            },
+            "required": [
+              "scannerId",
+              "sessionId",
+              "deviceRole",
+              "status"
             ]
           },
           "requestId": {
@@ -3309,6 +4605,19 @@
             "required": [
               "id",
               "connectorType"
+            ]
+          },
+          "helpRequest": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id"
             ]
           },
           "data": {
@@ -11517,7 +12826,12 @@
                 "connection.run_failed",
                 "connection.health_changed",
                 "connection.conflict",
-                "connection.op_failed"
+                "connection.op_failed",
+                "help_request.opened",
+                "help_request.escalated",
+                "help_request.resolved",
+                "help_request.expired",
+                "scanner.status_changed"
               ]
             }
           },
@@ -11765,6 +13079,11 @@
               "connection.health_changed",
               "connection.conflict",
               "connection.op_failed",
+              "help_request.opened",
+              "help_request.escalated",
+              "help_request.resolved",
+              "help_request.expired",
+              "scanner.status_changed",
               "webhook.test"
             ]
           },
@@ -11858,6 +13177,11 @@
                     "connection.health_changed",
                     "connection.conflict",
                     "connection.op_failed",
+                    "help_request.opened",
+                    "help_request.escalated",
+                    "help_request.resolved",
+                    "help_request.expired",
+                    "scanner.status_changed",
                     "webhook.test"
                   ]
                 },
@@ -11985,6 +13309,11 @@
                     "connection.health_changed",
                     "connection.conflict",
                     "connection.op_failed",
+                    "help_request.opened",
+                    "help_request.escalated",
+                    "help_request.resolved",
+                    "help_request.expired",
+                    "scanner.status_changed",
                     "webhook.test"
                   ]
                 },
@@ -12060,6 +13389,11 @@
               "connection.health_changed",
               "connection.conflict",
               "connection.op_failed",
+              "help_request.opened",
+              "help_request.escalated",
+              "help_request.resolved",
+              "help_request.expired",
+              "scanner.status_changed",
               "webhook.test"
             ]
           },
@@ -12257,6 +13591,21 @@
             "$ref": "#/components/schemas/ConnectionOpFailedEvent"
           },
           {
+            "$ref": "#/components/schemas/HelpRequestOpenedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/HelpRequestEscalatedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/HelpRequestResolvedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/HelpRequestExpiredEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ScannerStatusChangedEvent"
+          },
+          {
             "$ref": "#/components/schemas/WebhookTestEvent"
           }
         ],
@@ -12284,6 +13633,11 @@
             "connection.health_changed": "#/components/schemas/ConnectionHealthChangedEvent",
             "connection.conflict": "#/components/schemas/ConnectionConflictEvent",
             "connection.op_failed": "#/components/schemas/ConnectionOpFailedEvent",
+            "help_request.opened": "#/components/schemas/HelpRequestOpenedEvent",
+            "help_request.escalated": "#/components/schemas/HelpRequestEscalatedEvent",
+            "help_request.resolved": "#/components/schemas/HelpRequestResolvedEvent",
+            "help_request.expired": "#/components/schemas/HelpRequestExpiredEvent",
+            "scanner.status_changed": "#/components/schemas/ScannerStatusChangedEvent",
             "webhook.test": "#/components/schemas/WebhookTestEvent"
           }
         }
@@ -71628,7 +72982,12 @@
                 "connection.run_failed",
                 "connection.health_changed",
                 "connection.conflict",
-                "connection.op_failed"
+                "connection.op_failed",
+                "help_request.opened",
+                "help_request.escalated",
+                "help_request.resolved",
+                "help_request.expired",
+                "scanner.status_changed"
               ]
             },
             "minItems": 1,
@@ -72124,7 +73483,12 @@
                 "connection.run_failed",
                 "connection.health_changed",
                 "connection.conflict",
-                "connection.op_failed"
+                "connection.op_failed",
+                "help_request.opened",
+                "help_request.escalated",
+                "help_request.resolved",
+                "help_request.expired",
+                "scanner.status_changed"
               ]
             },
             "minItems": 1,
@@ -72252,6 +73616,11 @@
               "connection.health_changed",
               "connection.conflict",
               "connection.op_failed",
+              "help_request.opened",
+              "help_request.escalated",
+              "help_request.resolved",
+              "help_request.expired",
+              "scanner.status_changed",
               "webhook.test"
             ],
             "default": "webhook.test"
@@ -72291,7 +73660,12 @@
                 "connection.run_failed",
                 "connection.health_changed",
                 "connection.conflict",
-                "connection.op_failed"
+                "connection.op_failed",
+                "help_request.opened",
+                "help_request.escalated",
+                "help_request.resolved",
+                "help_request.expired",
+                "scanner.status_changed"
               ]
             },
             "minItems": 1,
@@ -72392,6 +73766,11 @@
                     "connection.health_changed",
                     "connection.conflict",
                     "connection.op_failed",
+                    "help_request.opened",
+                    "help_request.escalated",
+                    "help_request.resolved",
+                    "help_request.expired",
+                    "scanner.status_changed",
                     "webhook.test"
                   ]
                 },
@@ -159355,6 +160734,11 @@
                 "connection.health_changed",
                 "connection.conflict",
                 "connection.op_failed",
+                "help_request.opened",
+                "help_request.escalated",
+                "help_request.resolved",
+                "help_request.expired",
+                "scanner.status_changed",
                 "webhook.test"
               ]
             },
@@ -159870,6 +161254,11 @@
                 "connection.health_changed",
                 "connection.conflict",
                 "connection.op_failed",
+                "help_request.opened",
+                "help_request.escalated",
+                "help_request.resolved",
+                "help_request.expired",
+                "scanner.status_changed",
                 "webhook.test"
               ]
             },
@@ -207549,6 +208938,311 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ConnectionOpFailedEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Any 2xx acknowledges the delivery."
+          }
+        }
+      }
+    },
+    "help_request.opened": {
+      "post": {
+        "summary": "A scanner or kiosk asked for help.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "description": "The event id; stable across retries."
+            },
+            "required": true,
+            "description": "The event id; stable across retries.",
+            "name": "x-passbook-event-id",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "The event type, such as pass.issued."
+            },
+            "required": true,
+            "description": "The event type, such as pass.issued.",
+            "name": "x-passbook-event-type",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Unix seconds of this attempt."
+            },
+            "required": true,
+            "description": "Unix seconds of this attempt.",
+            "name": "x-passbook-timestamp",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "v1=<hex>, HMAC-SHA256 of `<timestamp>.<body>`; may list more than one while a secret rotates."
+            },
+            "required": true,
+            "description": "v1=<hex>, HMAC-SHA256 of `<timestamp>.<body>`; may list more than one while a secret rotates.",
+            "name": "x-passbook-signature",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HelpRequestOpenedEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Any 2xx acknowledges the delivery."
+          }
+        }
+      }
+    },
+    "help_request.escalated": {
+      "post": {
+        "summary": "A help request went unclaimed and was escalated.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "description": "The event id; stable across retries."
+            },
+            "required": true,
+            "description": "The event id; stable across retries.",
+            "name": "x-passbook-event-id",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "The event type, such as pass.issued."
+            },
+            "required": true,
+            "description": "The event type, such as pass.issued.",
+            "name": "x-passbook-event-type",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Unix seconds of this attempt."
+            },
+            "required": true,
+            "description": "Unix seconds of this attempt.",
+            "name": "x-passbook-timestamp",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "v1=<hex>, HMAC-SHA256 of `<timestamp>.<body>`; may list more than one while a secret rotates."
+            },
+            "required": true,
+            "description": "v1=<hex>, HMAC-SHA256 of `<timestamp>.<body>`; may list more than one while a secret rotates.",
+            "name": "x-passbook-signature",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HelpRequestEscalatedEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Any 2xx acknowledges the delivery."
+          }
+        }
+      }
+    },
+    "help_request.resolved": {
+      "post": {
+        "summary": "A help request was approved, denied, handled or cancelled.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "description": "The event id; stable across retries."
+            },
+            "required": true,
+            "description": "The event id; stable across retries.",
+            "name": "x-passbook-event-id",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "The event type, such as pass.issued."
+            },
+            "required": true,
+            "description": "The event type, such as pass.issued.",
+            "name": "x-passbook-event-type",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Unix seconds of this attempt."
+            },
+            "required": true,
+            "description": "Unix seconds of this attempt.",
+            "name": "x-passbook-timestamp",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "v1=<hex>, HMAC-SHA256 of `<timestamp>.<body>`; may list more than one while a secret rotates."
+            },
+            "required": true,
+            "description": "v1=<hex>, HMAC-SHA256 of `<timestamp>.<body>`; may list more than one while a secret rotates.",
+            "name": "x-passbook-signature",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HelpRequestResolvedEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Any 2xx acknowledges the delivery."
+          }
+        }
+      }
+    },
+    "help_request.expired": {
+      "post": {
+        "summary": "A help request or its approval lapsed.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "description": "The event id; stable across retries."
+            },
+            "required": true,
+            "description": "The event id; stable across retries.",
+            "name": "x-passbook-event-id",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "The event type, such as pass.issued."
+            },
+            "required": true,
+            "description": "The event type, such as pass.issued.",
+            "name": "x-passbook-event-type",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Unix seconds of this attempt."
+            },
+            "required": true,
+            "description": "Unix seconds of this attempt.",
+            "name": "x-passbook-timestamp",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "v1=<hex>, HMAC-SHA256 of `<timestamp>.<body>`; may list more than one while a secret rotates."
+            },
+            "required": true,
+            "description": "v1=<hex>, HMAC-SHA256 of `<timestamp>.<body>`; may list more than one while a secret rotates.",
+            "name": "x-passbook-signature",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HelpRequestExpiredEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Any 2xx acknowledges the delivery."
+          }
+        }
+      }
+    },
+    "scanner.status_changed": {
+      "post": {
+        "summary": "A kiosk was paused or resumed.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "description": "The event id; stable across retries."
+            },
+            "required": true,
+            "description": "The event id; stable across retries.",
+            "name": "x-passbook-event-id",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "The event type, such as pass.issued."
+            },
+            "required": true,
+            "description": "The event type, such as pass.issued.",
+            "name": "x-passbook-event-type",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Unix seconds of this attempt."
+            },
+            "required": true,
+            "description": "Unix seconds of this attempt.",
+            "name": "x-passbook-timestamp",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "v1=<hex>, HMAC-SHA256 of `<timestamp>.<body>`; may list more than one while a secret rotates."
+            },
+            "required": true,
+            "description": "v1=<hex>, HMAC-SHA256 of `<timestamp>.<body>`; may list more than one while a secret rotates.",
+            "name": "x-passbook-signature",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScannerStatusChangedEvent"
               }
             }
           }
