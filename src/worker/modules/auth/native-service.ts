@@ -1,14 +1,24 @@
 import { z } from 'zod';
 import type { NativePlatform, NativeStartQuery } from '../../../shared/contracts/auth-native.ts';
 import type { Amr } from '../../platform/auth.ts';
-import { credentialAad, decryptSecretText, encryptSecret, loadKekRing } from '../../platform/crypto.ts';
+import {
+  credentialAad,
+  decryptSecretText,
+  encryptSecret,
+  loadKekRing,
+} from '../../platform/crypto.ts';
 import { ForbiddenError } from '../../platform/errors.ts';
 import { safeEqual, sha256Base64Url, sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { safeNext } from './next.ts';
 import { signInOidc } from './oidc-sign-in.ts';
 import * as repo from './repo-native.ts';
-import { OIDC_PROVIDER, type OidcClaims, type SignInContext, type SignInResult } from './service.ts';
+import {
+  OIDC_PROVIDER,
+  type OidcClaims,
+  type SignInContext,
+  type SignInResult,
+} from './service.ts';
 
 /** The whole flow, start to exchange. */
 export const NATIVE_FLOW_TTL_MS = 10 * 60 * 1000;
@@ -23,7 +33,10 @@ const SEAL_KIND = 'native-sign-in';
  */
 const SIGN_INS: Record<
   string,
-  { amr: Amr; signIn: (ctx: ServiceContext, claims: OidcClaims, sign: SignInContext) => Promise<SignInResult> }
+  {
+    amr: Amr;
+    signIn: (ctx: ServiceContext, claims: OidcClaims, sign: SignInContext) => Promise<SignInResult>;
+  }
 > = {
   [OIDC_PROVIDER]: { amr: 'oidc', signIn: signInOidc },
 };

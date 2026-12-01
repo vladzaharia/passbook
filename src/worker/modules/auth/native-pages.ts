@@ -26,7 +26,12 @@ export type NativeRefusal = 'NATIVE_CODE_INVALID' | 'NATIVE_LINK_FIRST' | 'NATIV
 
 const REFUSALS: Record<
   NativeRefusal,
-  { status: ContentfulStatusCode; art: 'expired' | 'login' | 'broken'; title: string; message: string }
+  {
+    status: ContentfulStatusCode;
+    art: 'expired' | 'login' | 'broken';
+    title: string;
+    message: string;
+  }
 > = {
   NATIVE_CODE_INVALID: {
     status: 403,
