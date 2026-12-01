@@ -730,130 +730,122 @@
       "chip": "mf0ul11",
       "lock": true
     },
-    { "intent": "write", "apdu": "FF00000006A210AABBCCDD", "allowed": false, "chip": "mf0ul11" },
+    { "intent": "write", "apdu": "FF00000006A21000000004", "allowed": true, "chip": "mf0ul11" },
     {
       "intent": "write",
-      "apdu": "FF00000006A210AABBCCDD",
+      "apdu": "FF00000006A21000000004",
       "allowed": true,
       "chip": "mf0ul11",
       "lock": true
     },
-    { "intent": "write", "apdu": "FF00000006A21100000004", "allowed": true, "chip": "mf0ul11" },
+    { "intent": "write", "apdu": "FF00000006A210000000FF", "allowed": true, "chip": "mf0ul11" },
     {
       "intent": "write",
-      "apdu": "FF00000006A21100000004",
+      "apdu": "FF00000006A210000000FF",
       "allowed": true,
       "chip": "mf0ul11",
       "lock": true
     },
-    { "intent": "write", "apdu": "FF00000006A211000000FF", "allowed": true, "chip": "mf0ul11" },
+    { "intent": "write", "apdu": "FF00000006A21000000003", "allowed": false, "chip": "mf0ul11" },
     {
       "intent": "write",
-      "apdu": "FF00000006A211000000FF",
-      "allowed": true,
-      "chip": "mf0ul11",
-      "lock": true
-    },
-    { "intent": "write", "apdu": "FF00000006A21100000003", "allowed": false, "chip": "mf0ul11" },
-    {
-      "intent": "write",
-      "apdu": "FF00000006A21100000003",
+      "apdu": "FF00000006A21000000003",
       "allowed": false,
       "chip": "mf0ul11",
       "lock": true
     },
-    { "intent": "write", "apdu": "FF00000006A21100000000", "allowed": false, "chip": "mf0ul11" },
+    { "intent": "write", "apdu": "FF00000006A21000000000", "allowed": false, "chip": "mf0ul11" },
+    {
+      "intent": "write",
+      "apdu": "FF00000006A21000000000",
+      "allowed": false,
+      "chip": "mf0ul11",
+      "lock": true
+    },
+    { "intent": "write", "apdu": "FF00000006A21100000000", "allowed": true, "chip": "mf0ul11" },
     {
       "intent": "write",
       "apdu": "FF00000006A21100000000",
-      "allowed": false,
-      "chip": "mf0ul11",
-      "lock": true
-    },
-    { "intent": "write", "apdu": "FF00000006A21200000000", "allowed": true, "chip": "mf0ul11" },
-    {
-      "intent": "write",
-      "apdu": "FF00000006A21200000000",
       "allowed": true,
       "chip": "mf0ul11",
       "lock": true
     },
-    { "intent": "write", "apdu": "FF00000006A21200000000", "allowed": true, "chip": "mf0ul11" },
+    { "intent": "write", "apdu": "FF00000006A21100000000", "allowed": true, "chip": "mf0ul11" },
     {
       "intent": "write",
-      "apdu": "FF00000006A21200000000",
+      "apdu": "FF00000006A21100000000",
       "allowed": true,
       "chip": "mf0ul11",
       "lock": true
     },
-    { "intent": "write", "apdu": "FF00000006A21240000000", "allowed": false, "chip": "mf0ul11" },
+    { "intent": "write", "apdu": "FF00000006A21140000000", "allowed": false, "chip": "mf0ul11" },
     {
       "intent": "write",
-      "apdu": "FF00000006A21240000000",
+      "apdu": "FF00000006A21140000000",
       "allowed": true,
       "chip": "mf0ul11",
       "lock": true
     },
-    { "intent": "write", "apdu": "FF00000006A21280000000", "allowed": false, "chip": "mf0ul11" },
+    { "intent": "write", "apdu": "FF00000006A21180000000", "allowed": false, "chip": "mf0ul11" },
     {
       "intent": "write",
-      "apdu": "FF00000006A21280000000",
+      "apdu": "FF00000006A21180000000",
       "allowed": false,
       "chip": "mf0ul11",
       "lock": true
     },
-    { "intent": "write", "apdu": "FF00000006A212C0000000", "allowed": false, "chip": "mf0ul11" },
+    { "intent": "write", "apdu": "FF00000006A211C0000000", "allowed": false, "chip": "mf0ul11" },
     {
       "intent": "write",
-      "apdu": "FF00000006A212C0000000",
+      "apdu": "FF00000006A211C0000000",
       "allowed": false,
       "chip": "mf0ul11",
       "lock": true
     },
-    { "intent": "write", "apdu": "FF00000006A21207000000", "allowed": false, "chip": "mf0ul11" },
+    { "intent": "write", "apdu": "FF00000006A21107000000", "allowed": false, "chip": "mf0ul11" },
     {
       "intent": "write",
-      "apdu": "FF00000006A21207000000",
+      "apdu": "FF00000006A21107000000",
       "allowed": false,
       "chip": "mf0ul11",
       "lock": true
     },
-    { "intent": "write", "apdu": "FF00000006A21201000000", "allowed": false, "chip": "mf0ul11" },
+    { "intent": "write", "apdu": "FF00000006A21101000000", "allowed": false, "chip": "mf0ul11" },
     {
       "intent": "write",
-      "apdu": "FF00000006A21201000000",
+      "apdu": "FF00000006A21101000000",
       "allowed": false,
       "chip": "mf0ul11",
       "lock": true
     },
-    { "intent": "write", "apdu": "FF00000006A21241000000", "allowed": false, "chip": "mf0ul11" },
+    { "intent": "write", "apdu": "FF00000006A21141000000", "allowed": false, "chip": "mf0ul11" },
     {
       "intent": "write",
-      "apdu": "FF00000006A21241000000",
+      "apdu": "FF00000006A21141000000",
       "allowed": false,
       "chip": "mf0ul11",
       "lock": true
     },
-    { "intent": "write", "apdu": "FF00000006A213AABBCCDD", "allowed": true, "chip": "mf0ul11" },
+    { "intent": "write", "apdu": "FF00000006A212AABBCCDD", "allowed": true, "chip": "mf0ul11" },
     {
       "intent": "write",
-      "apdu": "FF00000006A213AABBCCDD",
+      "apdu": "FF00000006A212AABBCCDD",
       "allowed": true,
       "chip": "mf0ul11",
       "lock": true
     },
-    { "intent": "write", "apdu": "FF00000006A214AABB0000", "allowed": true, "chip": "mf0ul11" },
+    { "intent": "write", "apdu": "FF00000006A213AABB0000", "allowed": true, "chip": "mf0ul11" },
     {
       "intent": "write",
-      "apdu": "FF00000006A214AABB0000",
+      "apdu": "FF00000006A213AABB0000",
       "allowed": true,
       "chip": "mf0ul11",
       "lock": true
     },
-    { "intent": "write", "apdu": "FF00000006A215AABBCCDD", "allowed": false, "chip": "mf0ul11" },
+    { "intent": "write", "apdu": "FF00000006A214AABBCCDD", "allowed": false, "chip": "mf0ul11" },
     {
       "intent": "write",
-      "apdu": "FF00000006A215AABBCCDD",
+      "apdu": "FF00000006A214AABBCCDD",
       "allowed": false,
       "chip": "mf0ul11",
       "lock": true
@@ -910,15 +902,7 @@
     { "intent": "write", "apdu": "FF000000041B112233", "allowed": false, "chip": "mf0ul11" },
     { "intent": "write", "apdu": "FF000000061B1122334455", "allowed": false, "chip": "mf0ul11" },
     { "intent": "write", "apdu": "FFD6000F04AABBCCDD", "allowed": true, "chip": "mf0ul11" },
-    { "intent": "write", "apdu": "FFD6001004AABBCCDD", "allowed": false, "chip": "mf0ul11" },
-    {
-      "intent": "write",
-      "apdu": "FFD6001004AABBCCDD",
-      "allowed": true,
-      "chip": "mf0ul11",
-      "lock": true
-    },
-    { "intent": "write", "apdu": "FFD600120440000000", "allowed": false, "chip": "mf0ul11" },
+    { "intent": "write", "apdu": "FFD600110440000000", "allowed": false, "chip": "mf0ul11" },
     {
       "intent": "write",
       "apdu": "FFD6000304AABBCCDD",

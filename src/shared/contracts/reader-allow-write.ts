@@ -20,8 +20,8 @@
 export interface Type2ChipRow {
   /** Last user memory page (first is 4). */
   userLast: number;
-  /** Dynamic lock bytes page. */
-  lock: number;
+  /** Dynamic lock bytes page; absent on the MF0UL11, which has none. */
+  lock?: number;
   /** Absent on Ultralight C: no password lock. */
   cfg?: { cfg0: number; cfg1: number; pwd: number; pack: number };
 }
@@ -36,7 +36,7 @@ export const TYPE2_CHIPS = {
   ntag213: ntag(0x27),
   ntag215: ntag(0x81),
   ntag216: ntag(0xe1),
-  mf0ul11: ntag(0x0f),
+  mf0ul11: { userLast: 0x0f, cfg: { cfg0: 0x10, cfg1: 0x11, pwd: 0x12, pack: 0x13 } },
   mf0ul21: ntag(0x23),
   mf0ulc: { userLast: 0x27, lock: 0x28 },
 } as const satisfies Record<string, Type2ChipRow>;
