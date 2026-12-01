@@ -117,7 +117,7 @@ export function readFate(s: MachineState, input: ScanInput, now: number): ReadFa
       if (isSame || hit) return 'duplicate';
       return l.s === 'reviewing' || l.picker !== null || s.pipe ? 'park' : 'begin';
     case 'verdict':
-      if (isSame) return l.outcome.kind === 'system' ? 'begin' : 'duplicate';
+      if (isSame) return l.outcome.kind === 'system' ? (s.pipe ? 'park' : 'begin') : 'duplicate';
       if (hit) return 'duplicate';
       return s.pipe || now < l.openFrom ? 'park' : 'begin';
   }

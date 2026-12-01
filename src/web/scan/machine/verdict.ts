@@ -149,8 +149,8 @@ export function enterVerdict(s: MachineState, o: VerdictOpts, env: Env): Out {
       settleAt,
       // A timed red or amber stays up until its hold ends or a tap; a pass, or a hold that waits for staff, can be replaced early.
       openFrom:
-        closeAt !== null && (outcome.kind === 'refused' || outcome.kind === 'heads_up')
-          ? closeAt
+        outcome.kind === 'refused' || outcome.kind === 'heads_up'
+          ? (closeAt ?? now + SCAN_TIMING.NEXT_SCAN_AFTER_RED)
           : now + SCAN_TIMING.NEXT_SCAN_AFTER_VERDICT,
       next: o.next ?? null,
       ...(o.key !== undefined ? { key: o.key } : {}),
