@@ -13214,6 +13214,7 @@ class PlatformOrgsBillingAcceptOverlayResponse(_Model):
     terms: PlatformOrgsBillingAcceptOverlayResponseTerms
     note: str | None
     acceptedAt: int
+    projection: _Literal["pending"] | str
 
 class PlatformOrgsBillingAcceptOverlayResponseTerms(_Model):
     interval: _Literal["month", "year"] | str

@@ -12665,6 +12665,7 @@ type PlatformOrgsBillingAcceptOverlayResponse struct {
 	Terms          PlatformOrgsBillingAcceptOverlayResponseTerms `json:"terms"`
 	Note           *string                                       `json:"note"`
 	AcceptedAt     int64                                         `json:"acceptedAt"`
+	Projection     string                                        `json:"projection"`
 }
 
 type PlatformOrgsBillingAcceptOverlayResponseTerms struct {

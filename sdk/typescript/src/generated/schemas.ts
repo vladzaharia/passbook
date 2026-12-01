@@ -10665,6 +10665,7 @@ export type PlatformOrgsBillingAcceptOverlayResponse = {
   };
   note: string | null;
   acceptedAt: number;
+  projection: "pending";
 };
 
 export type PlatformOrgsBillingRetrieveOverlayResponse = {

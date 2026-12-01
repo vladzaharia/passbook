@@ -73,3 +73,7 @@ export const OverlaySchema = z.object({
   acceptedAt: TimestampSchema,
 });
 export type OverlayDto = z.infer<typeof OverlaySchema>;
+
+/** The answer to an accept. Entitlement values reach the org at the next minute projection, not in this call. */
+export const AcceptedOverlaySchema = OverlaySchema.extend({ projection: z.literal('pending') });
+export type AcceptedOverlayDto = z.infer<typeof AcceptedOverlaySchema>;

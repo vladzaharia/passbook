@@ -39528,6 +39528,12 @@
           "acceptedAt": {
             "type": "integer",
             "minimum": 0
+          },
+          "projection": {
+            "type": "string",
+            "enum": [
+              "pending"
+            ]
           }
         },
         "required": [
@@ -39538,7 +39544,8 @@
           "subscriptionId",
           "terms",
           "note",
-          "acceptedAt"
+          "acceptedAt",
+          "projection"
         ]
       },
       "PlatformAssistantBudgetRetrieveResponse": {
@@ -120275,8 +120282,6 @@
         "x-codes": [
           "API_KEY_MISSING",
           "CONSOLE_ACCESS_REQUIRED",
-          "ENTITLEMENTS_CHANGED",
-          "FOOTER_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -120384,8 +120389,6 @@
         "x-codes": [
           "API_KEY_MISSING",
           "CONSOLE_ACCESS_REQUIRED",
-          "ENTITLEMENTS_CHANGED",
-          "FOOTER_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -130934,68 +130937,67 @@
                   "$ref": "#/components/schemas/PlatformOrgsBillingRetrieveOverlayResponse"
                 },
                 "example": {
-                  "id": "0193a1b2-7c00-7000-8000-a040ccb00936",
+                  "id": "0193a1b2-7c00-7000-8000-0000000000c1",
                   "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
                   "catalogVersion": 3,
                   "basePlan": "enterprise",
-                  "subscriptionId": "0193a1b2-7c00-7000-8000-d10c07c4e818",
+                  "subscriptionId": "0193a1b2-7c00-7000-8000-0000000000b1",
                   "terms": {
                     "interval": "month",
-                    "priceMinor": 30,
-                    "termMonths": 16,
-                    "netDays": 12,
+                    "priceMinor": 250000,
+                    "termMonths": 12,
+                    "netDays": 30,
                     "meters": {
                       "live_passes": {
-                        "kind": "hard",
-                        "included": 36
+                        "kind": "blocks",
+                        "included": 75000,
+                        "blockSize": 100,
+                        "blockMinor": 100
                       },
                       "passes_issued": {
-                        "kind": "hard",
-                        "included": 36
+                        "kind": "blocks",
+                        "included": 300000,
+                        "blockSize": 100,
+                        "blockMinor": 20
                       },
                       "emails": {
-                        "kind": "hard",
-                        "included": 36
+                        "kind": "agreed"
                       },
                       "pass_updates": {
-                        "kind": "hard",
-                        "included": 36
+                        "kind": "agreed"
                       },
                       "scans": {
-                        "kind": "hard",
-                        "included": 36
+                        "kind": "agreed"
                       },
                       "api_calls": {
-                        "kind": "hard",
-                        "included": 36
+                        "kind": "agreed"
                       },
                       "webhook_deliveries": {
-                        "kind": "hard",
-                        "included": 36
+                        "kind": "agreed"
                       }
                     },
                     "includedAddons": [
                       {
-                        "addonId": "0193a1b2-7c00-7000-8000-ceb6db850812",
-                        "quantity": 13
+                        "addonId": "extra-scanners",
+                        "quantity": 4
                       }
                     ],
                     "values": {
-                      "tier": 8
+                      "ai.credits": 5000
                     },
                     "contract": {
-                      "uptimePct": 34,
+                      "uptimePct": 99.9,
                       "credits": [
                         {
-                          "belowPct": 37,
-                          "creditPct": 20
+                          "belowPct": 99.9,
+                          "creditPct": 10
                         }
                       ],
-                      "namedContact": false
+                      "namedContact": true
                     }
                   },
-                  "note": "Pilot pricing through March.",
-                  "acceptedAt": 1795570500000
+                  "note": null,
+                  "acceptedAt": 1796112000000
                 }
               }
             }
@@ -131018,15 +131020,24 @@
         },
         "description": "Returns the Enterprise custom plan in force for an organization: its price, meters, included add-ons, entitlement values and contract terms. Needs platform:catalog on a key.",
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-money": {
+          "conditional": false
+        },
         "x-codes": [
           "API_KEY_MISSING",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
           "MISSING_SCOPE",
+          "MONEY_SCOPE_REQUIRED",
           "NOT_FOUND",
           "OVERLAY_NOT_FOUND",
           "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION"
         ]
@@ -131069,60 +131080,58 @@
               "example": {
                 "terms": {
                   "interval": "month",
-                  "priceMinor": 30,
-                  "termMonths": 16,
-                  "netDays": 12,
+                  "priceMinor": 250000,
+                  "termMonths": 12,
+                  "netDays": 30,
                   "meters": {
                     "live_passes": {
-                      "kind": "hard",
-                      "included": 36
+                      "kind": "blocks",
+                      "included": 75000,
+                      "blockSize": 100,
+                      "blockMinor": 100
                     },
                     "passes_issued": {
-                      "kind": "hard",
-                      "included": 36
+                      "kind": "blocks",
+                      "included": 300000,
+                      "blockSize": 100,
+                      "blockMinor": 20
                     },
                     "emails": {
-                      "kind": "hard",
-                      "included": 36
+                      "kind": "agreed"
                     },
                     "pass_updates": {
-                      "kind": "hard",
-                      "included": 36
+                      "kind": "agreed"
                     },
                     "scans": {
-                      "kind": "hard",
-                      "included": 36
+                      "kind": "agreed"
                     },
                     "api_calls": {
-                      "kind": "hard",
-                      "included": 36
+                      "kind": "agreed"
                     },
                     "webhook_deliveries": {
-                      "kind": "hard",
-                      "included": 36
+                      "kind": "agreed"
                     }
                   },
                   "includedAddons": [
                     {
-                      "addonId": "0193a1b2-7c00-7000-8000-f7f7e9812252",
-                      "quantity": 13
+                      "addonId": "extra-scanners",
+                      "quantity": 4
                     }
                   ],
                   "values": {
-                    "tier": 8
+                    "ai.credits": 5000
                   },
                   "contract": {
-                    "uptimePct": 34,
+                    "uptimePct": 99.9,
                     "credits": [
                       {
-                        "belowPct": 37,
-                        "creditPct": 20
+                        "belowPct": 99.9,
+                        "creditPct": 10
                       }
                     ],
-                    "namedContact": false
+                    "namedContact": true
                   }
-                },
-                "note": "Pilot pricing through March."
+                }
               }
             }
           }
@@ -131136,68 +131145,67 @@
                   "$ref": "#/components/schemas/PlatformOrgsBillingAcceptOverlayResponse"
                 },
                 "example": {
-                  "id": "0193a1b2-7c00-7000-8000-994c8ee722a6",
+                  "id": "0193a1b2-7c00-7000-8000-0000000000c1",
                   "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
                   "catalogVersion": 3,
                   "basePlan": "enterprise",
-                  "subscriptionId": "0193a1b2-7c00-7000-8000-54c2516c0bf8",
+                  "subscriptionId": "0193a1b2-7c00-7000-8000-0000000000b1",
                   "terms": {
                     "interval": "month",
-                    "priceMinor": 30,
-                    "termMonths": 16,
-                    "netDays": 12,
+                    "priceMinor": 250000,
+                    "termMonths": 12,
+                    "netDays": 30,
                     "meters": {
                       "live_passes": {
-                        "kind": "hard",
-                        "included": 36
+                        "kind": "blocks",
+                        "included": 75000,
+                        "blockSize": 100,
+                        "blockMinor": 100
                       },
                       "passes_issued": {
-                        "kind": "hard",
-                        "included": 36
+                        "kind": "blocks",
+                        "included": 300000,
+                        "blockSize": 100,
+                        "blockMinor": 20
                       },
                       "emails": {
-                        "kind": "hard",
-                        "included": 36
+                        "kind": "agreed"
                       },
                       "pass_updates": {
-                        "kind": "hard",
-                        "included": 36
+                        "kind": "agreed"
                       },
                       "scans": {
-                        "kind": "hard",
-                        "included": 36
+                        "kind": "agreed"
                       },
                       "api_calls": {
-                        "kind": "hard",
-                        "included": 36
+                        "kind": "agreed"
                       },
                       "webhook_deliveries": {
-                        "kind": "hard",
-                        "included": 36
+                        "kind": "agreed"
                       }
                     },
                     "includedAddons": [
                       {
-                        "addonId": "0193a1b2-7c00-7000-8000-f7f7e9812252",
-                        "quantity": 13
+                        "addonId": "extra-scanners",
+                        "quantity": 4
                       }
                     ],
                     "values": {
-                      "tier": 8
+                      "ai.credits": 5000
                     },
                     "contract": {
-                      "uptimePct": 34,
+                      "uptimePct": 99.9,
                       "credits": [
                         {
-                          "belowPct": 37,
-                          "creditPct": 20
+                          "belowPct": 99.9,
+                          "creditPct": 10
                         }
                       ],
-                      "namedContact": false
+                      "namedContact": true
                     }
                   },
-                  "note": "Pilot pricing through March.",
-                  "acceptedAt": 1795570500000
+                  "note": null,
+                  "acceptedAt": 1796112000000
                 }
               }
             }

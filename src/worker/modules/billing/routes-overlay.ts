@@ -1,4 +1,5 @@
 import {
+  AcceptedOverlaySchema,
   AcceptOverlaySchema,
   OverlayParamsSchema,
   OverlaySchema,
@@ -10,6 +11,7 @@ import { requestActor } from '../audit/http.ts';
 import { requireNotPersonal } from '../orgs/personal-guard.ts';
 import { acceptOverlay, readOverlay } from './service-overlay.ts';
 
+/** Contract terms are prices: the read carries the money flag too. */
 const CODES = ['ORG_NOT_FOUND', 'OVERLAY_NOT_FOUND'] as const;
 
 /** Mount at /api/v1/platform. */
@@ -25,7 +27,7 @@ register(
     params: OverlayParamsSchema,
     response: OverlaySchema,
     codes: [...CODES],
-    auth: { platform: 'platform:catalog', key: true },
+    auth: { platform: 'platform:catalog', key: true, money: true },
   },
   async (c) => {
     const { id } = c.req.valid('param');
@@ -43,7 +45,7 @@ register(
       'Accept negotiated Enterprise terms: they replace the subscription, and the same terms again change nothing',
     params: OverlayParamsSchema,
     body: AcceptOverlaySchema,
-    response: OverlaySchema,
+    response: AcceptedOverlaySchema,
     codes: [
       ...CODES,
       'CATALOG_NOT_FOUND',
@@ -65,6 +67,6 @@ register(
       id,
       c.req.valid('json'),
     );
-    return c.json(dto);
+    return c.json({ ...dto, projection: 'pending' as const });
   },
 );

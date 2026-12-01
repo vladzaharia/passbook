@@ -70,6 +70,7 @@ describe('enterprise overlay', () => {
     expect((await call('GET', orgId, key())).status).toBe(404);
     const res = await accept(orgId);
     expect(res.status).toBe(200);
+    expect(((await res.json()) as { projection: string }).projection).toBe('pending');
     const back = (await (await call('GET', orgId, key())).json()) as OverlayDto;
     expect(back).toMatchObject({ orgId, basePlan: 'enterprise', terms: TERMS });
     expect(back.terms.contract).toEqual(TERMS.contract);
@@ -130,6 +131,16 @@ describe('enterprise overlay', () => {
       [orgId],
     );
     expect(audit?.n).toBe(1);
+  });
+
+  it('refuses a key with the wrong scope, and a read without the money scope', async () => {
+    const { orgId } = await rk.org(['org_admin']);
+    const wrong = fake.platformKey({ scopes: ['platform:billing', 'platform:billing.money'] });
+    expect((await call('POST', orgId, wrong, { terms: TERMS })).status).toBe(403);
+    expect((await call('GET', orgId, wrong)).status).toBe(403);
+    const noMoney = fake.platformKey({ scopes: ['platform:catalog'] });
+    expect((await call('GET', orgId, noMoney)).status).toBe(403);
+    expect(await activeOverlay(db(), orgId)).toBeNull();
   });
 
   it('needs the money scope to accept', async () => {
