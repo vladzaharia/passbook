@@ -29,6 +29,9 @@ describe('reseal triggers after every migration', () => {
       'NEW.hmac_ciphertext IS NOT OLD.hmac_ciphertext AND NEW.hmac_ciphertext IS NOT NULL',
     );
     expect(sql).toContain('NEW.hmac_kek_version > OLD.hmac_kek_version');
+    expect(sql).toContain(
+      'NEW.hmac_wrapped_dek IS NOT OLD.hmac_wrapped_dek AND NEW.hmac_iv IS OLD.hmac_iv AND NEW.hmac_ciphertext IS OLD.hmac_ciphertext',
+    );
   });
 
   it('keeps 0351 and adds MI-1 on the credential version trigger', () => {
@@ -37,6 +40,9 @@ describe('reseal triggers after every migration', () => {
     expect(sql).toContain('m.ciphertext = NEW.ciphertext');
     expect(sql).toContain('NEW.iv IS NOT OLD.iv AND NEW.ciphertext IS NOT OLD.ciphertext');
     expect(sql).toContain('NEW.signer_ref IS OLD.signer_ref');
+    expect(sql).toContain(
+      'NEW.kek_version > OLD.kek_version AND NEW.wrapped_dek IS NOT OLD.wrapped_dek AND NEW.iv IS OLD.iv AND NEW.ciphertext IS OLD.ciphertext',
+    );
     expect(sql).toContain('length(NEW.ciphertext) < length(OLD.ciphertext)');
   });
 });
