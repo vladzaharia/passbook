@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { PublishCatalog } from '@/shared/contracts/catalog-publish.ts';
 import { isApiError } from '@/web/lib/errors.ts';
 import { isStepUp } from '@/web/lib/step-up.ts';
@@ -23,7 +23,13 @@ import {
   usePublishDiff,
   usePublishStatus,
 } from './publish-queries.ts';
-import { catalogKeys, isCatalogNotDraft, validateVersion } from './queries.ts';
+import {
+  type CatalogDraft,
+  catalogKeys,
+  isCatalogNotDraft,
+  readVersion,
+  validateVersion,
+} from './queries.ts';
 
 const MOVE = [
   { value: 'none', label: 'Keep current prices' },
@@ -56,6 +62,13 @@ export function PublishDialog({
     options.noticeDays <= 365;
   const [started, setStarted] = useState(false);
   const [stale, setStale] = useState(false);
+  const [changed, setChanged] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const openEtag = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (open && !started)
+      openEtag.current = client.getQueryData<CatalogDraft>(catalogKeys.version(version))?.etag;
+  }, [open, started, client, version]);
   const diff = usePublishDiff(version, open && !started);
   const validation = useQuery({
     queryKey: [...catalogKeys.validate(version), 'publish'],
@@ -70,19 +83,45 @@ export function PublishDialog({
   const changes = diff.data?.changes ?? [];
   const ready = !!diff.data && !!validation.data && errors.length === 0 && !stale && noticeOk;
 
-  const start = () =>
-    publish.mutate(
-      { movePrices: options.movePrices, noticeDays: options.noticeDays ?? 30 },
-      {
-        onSuccess: () => setStarted(true),
-        onError: (cause) => {
-          if (isPublishRunning(cause)) setStarted(true);
-          else if (isCatalogNotDraft(cause) || (isApiError(cause) && cause.isConflict))
-            setStale(true);
-          else if (!isStepUp(cause)) toast.error(cause, 'Could not publish');
-        },
+  const post = (body: PublishCatalog) =>
+    publish.mutate(body, {
+      onSuccess: () => setStarted(true),
+      onError: (cause) => {
+        if (isPublishRunning(cause)) setStarted(true);
+        else if (isCatalogNotDraft(cause) || (isApiError(cause) && cause.isConflict))
+          setStale(true);
+        else if (!isStepUp(cause)) toast.error(cause, 'Could not publish');
       },
-    );
+    });
+  const start = async () => {
+    if (checking || publish.isPending) return;
+    if (started) {
+      // A retry resumes the run with the options it began with.
+      if (run) post({ movePrices: run.movePrices, noticeDays: run.noticeDays });
+      return;
+    }
+    setChanged(false);
+    setChecking(true);
+    try {
+      const fresh = await client.fetchQuery({
+        queryKey: catalogKeys.version(version),
+        queryFn: ({ signal }) => readVersion(version, signal),
+        staleTime: 0,
+      });
+      if (fresh.etag !== openEtag.current) {
+        openEtag.current = fresh.etag;
+        setChanged(true);
+        void client.invalidateQueries({ queryKey: catalogKeys.diff(version) });
+        void client.invalidateQueries({ queryKey: catalogKeys.validate(version) });
+        return;
+      }
+      post({ movePrices: options.movePrices, noticeDays: options.noticeDays ?? 30 });
+    } catch (cause) {
+      toast.error(cause, 'Could not publish');
+    } finally {
+      setChecking(false);
+    }
+  };
   const settle = () => void client.invalidateQueries({ queryKey: catalogKeys.all });
   const close = (next: boolean) => {
     if (!next && run?.status === 'done') settle();
@@ -112,7 +151,7 @@ export function PublishDialog({
               <Button variant="outline" onClick={() => close(false)}>
                 Back
               </Button>
-              <Button loading={publish.isPending} disabled={!ready} onClick={start}>
+              <Button loading={publish.isPending || checking} disabled={!ready} onClick={start}>
                 Publish
               </Button>
             </>
@@ -135,6 +174,11 @@ export function PublishDialog({
             {stale ? (
               <p role="alert" className="text-sm text-danger">
                 This draft changed elsewhere. Reload to continue.
+              </p>
+            ) : null}
+            {changed ? (
+              <p role="alert" className="text-sm text-danger">
+                This draft changed. Review it again.
               </p>
             ) : null}
             {errors.length > 0 ? (

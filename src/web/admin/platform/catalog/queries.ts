@@ -38,7 +38,7 @@ export function useCatalogVersions() {
 }
 
 /** One version with its `etag`, in the body like a write's result. */
-const readVersion = (id: number, signal?: AbortSignal): Promise<CatalogDraft> =>
+export const readVersion = (id: number, signal?: AbortSignal): Promise<CatalogDraft> =>
   api.get(`${BASE}/${id}`, CatalogDraftSchema, signal ? { signal } : {});
 
 export function useCatalogVersion(id: number | undefined) {
