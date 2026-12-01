@@ -64,11 +64,16 @@ export const span = (days: number): string => {
 
 /** Connector ids as people read them; keep in step with `connectorDefinitions` (item.test.ts checks). */
 export const CONNECTOR_LABEL: Record<string, string> = {
+  calcom: 'Cal.com',
   'csv-url': 'CSV sheet link',
   demo: 'Demo',
   'file-upload': 'File upload',
   'http-json': 'REST API',
+  shopify: 'Shopify',
+  stripe: 'Stripe',
+  tickettailor: 'Ticket Tailor',
   'webhook-push': 'Webhook push',
+  woocommerce: 'WooCommerce',
 };
 
 /** The value as text; day-count limits read as spans. An unknown key shows its raw value rather than throwing. */
