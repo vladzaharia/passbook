@@ -6,8 +6,196 @@
   background: var(--pk-warning-subtle);
   border-color: color-mix(in oklab, var(--pk-warning) 40%, transparent);
 }
+.cl [hidden] {
+  display: none !important;
+}
 .cl-version {
-  padding: 14px 16px;
+  padding: 0;
+}
+.cl-v-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 48px;
+  padding: 8px 16px;
+}
+.cl-v-head .pill {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.cl-notice {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border-top: 1px solid var(--pk-border-subtle);
+  scroll-margin-top: 72px;
+}
+.cl-notice:target {
+  background: var(--pk-state-hover-tint);
+}
+.cl-n-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.cl-n-title {
+  margin: 0;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.cl-n-affects,
+.cl-ba p,
+.cl-steps {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.cl-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--pk-text-muted);
+}
+.cl-ba {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: 8px;
+}
+.cl-ba-cell {
+  min-width: 0;
+  padding: 8px 12px;
+  border-radius: var(--pk-radius-md);
+  background: var(--pk-surface-sunken);
+  border: 1px solid var(--pk-border-subtle);
+}
+.cl-arrow {
+  align-self: center;
+  inline-size: 8px;
+  block-size: 8px;
+  border-right: 2px solid var(--pk-text-muted);
+  border-top: 2px solid var(--pk-text-muted);
+  rotate: 45deg;
+}
+.cl-steps {
+  padding-left: 20px;
+}
+.cl-steps li + li {
+  margin-top: 4px;
+}
+.cl-ops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-width: 0;
+}
+.cl-op {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.cl-ops-more {
+  flex-basis: 100%;
+}
+@media (max-width: 720px) {
+  .cl-ba {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cl-arrow {
+    rotate: 135deg;
+    justify-self: center;
+  }
+}
+.cl-pre-list > .cl-notice:first-child {
+  border-top: 1px solid var(--pk-border-subtle);
+}
+.cl-pre > summary {
+  padding: 0 16px;
+  gap: 8px;
+}
+
+/* One disclosure style: a chevron before the label, a short slide where the browser can. */
+.cl-fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+  color: var(--pk-text-default);
+}
+.cl-fold > summary::-webkit-details-marker {
+  display: none;
+}
+.cl-fold > summary::before {
+  content: "";
+  flex: none;
+  inline-size: 7px;
+  block-size: 7px;
+  border-right: 2px solid var(--pk-text-muted);
+  border-bottom: 2px solid var(--pk-text-muted);
+  rotate: -45deg;
+}
+.cl-fold[open] > summary::before {
+  rotate: 45deg;
+}
+.cl-fold > summary:hover {
+  color: var(--pk-text-strong);
+}
+.cl-ops-more > summary {
+  min-height: 24px;
+  color: var(--pk-text-muted);
+}
+.cl-more > summary {
+  padding: 0 16px;
+  border-top: 1px solid var(--pk-border-subtle);
+}
+.cl-fold::details-content {
+  overflow: clip;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cl-fold::details-content {
+    interpolate-size: allow-keywords;
+    transition:
+      block-size 0.2s ease,
+      content-visibility 0.2s allow-discrete;
+  }
+  .cl-fold:not([open])::details-content {
+    block-size: 0;
+  }
+  .cl-fold > summary::before {
+    transition: rotate 0.2s;
+  }
+}
+
+/* Day: groups by resource inside one card. */
+.cl-card {
+  overflow: clip;
+}
+.cl-group + .cl-group {
+  border-top: 1px solid var(--pk-border-subtle);
+}
+.cl-area-h {
+  margin: 0;
+  padding: 6px 16px;
+  font-weight: 500;
+  color: var(--pk-text-muted);
+  background: var(--pk-state-hover-tint);
+}
+.cl-item {
+  flex-wrap: wrap;
+  min-height: 36px;
+  padding-block: 6px;
+}
+.cl-item + .cl-item {
+  border-top: 1px solid var(--pk-border-subtle);
+}
+a.pill {
+  cursor: pointer;
 }
 .cl-filters {
   display: flex;
@@ -64,34 +252,36 @@
   overflow-wrap: anywhere;
   flex: 1 1 14rem;
 }
-/* On a phone the kind and the area share the first line and the text takes its own full width. */
+/* On a phone the pills share the first line and the text takes its own full width. */
 @media (max-width: 720px) {
   .cl-text {
     order: 1;
     flex-basis: 100%;
   }
-  .cl-item > .push {
-    margin-left: auto;
-  }
 }
-.cl-version summary {
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-}
-.cl-item {
-  flex-wrap: wrap;
+/* A filter hides rows; groups, folds and days with no row left hide too. Script hides a row with [hidden]. */
+.cl-day:not(:has(.cl-item:not([hidden]))),
+.cl-group:not(:has(.cl-item:not([hidden]))),
+.cl-more:not(:has(.cl-item:not([hidden]))) {
+  display: none;
 }
 .cl:has(#k-Added:checked) .cl-item:not([data-kind="Added"]),
 .cl:has(#k-Changed:checked) .cl-item:not([data-kind="Changed"]),
 .cl:has(#k-Fixed:checked) .cl-item:not([data-kind="Fixed"]),
-.cl:has(#k-Breaking:checked) .cl-item:not([data-breaking]) {
+.cl:has(#k-Removed:checked) .cl-item:not([data-kind="Removed"]),
+.cl:has(#k-Breaking:checked) .cl-item:not([data-gated]) {
   display: none;
 }
-.cl:has(#k-Added:checked) .cl-day:not(:has(.cl-item[data-kind="Added"])),
-.cl:has(#k-Changed:checked) .cl-day:not(:has(.cl-item[data-kind="Changed"])),
-.cl:has(#k-Fixed:checked) .cl-day:not(:has(.cl-item[data-kind="Fixed"])),
-.cl:has(#k-Breaking:checked) .cl-day:not(:has(.cl-item[data-breaking])) {
+.cl:has(#k-Added:checked)
+  :is(.cl-day, .cl-group, .cl-more):not(:has(.cl-item[data-kind="Added"]:not([hidden]))),
+.cl:has(#k-Changed:checked)
+  :is(.cl-day, .cl-group, .cl-more):not(:has(.cl-item[data-kind="Changed"]:not([hidden]))),
+.cl:has(#k-Fixed:checked)
+  :is(.cl-day, .cl-group, .cl-more):not(:has(.cl-item[data-kind="Fixed"]:not([hidden]))),
+.cl:has(#k-Removed:checked)
+  :is(.cl-day, .cl-group, .cl-more):not(:has(.cl-item[data-kind="Removed"]:not([hidden]))),
+.cl:has(#k-Breaking:checked)
+  :is(.cl-day, .cl-group, .cl-more):not(:has(.cl-item[data-gated]:not([hidden]))) {
   display: none;
 }
 .changed-in {

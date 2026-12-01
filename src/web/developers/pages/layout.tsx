@@ -131,6 +131,7 @@ function SheetTop({ active, path }: { active?: NavKey; path: string }) {
 
 export function Footer({ site }: { site: Site }) {
   const latest = site.changelog[0];
+  const version = site.versions[0];
   return (
     <footer className="foot">
       <span className="foot-links">
@@ -138,9 +139,9 @@ export function Footer({ site }: { site: Site }) {
           {DEV_COPY.footer.changelog}
           {latest ? <span className="pill accent">{DEV_COPY.footer.whatsNew}</span> : null}
         </a>
-        {site.versions[0] ? (
-          <a href={`${PATHS.changelog}#version-${site.versions[0].date}`}>
-            <span className="pill neutral mono">{site.versions[0].date}</span>
+        {version ? (
+          <a href={`${PATHS.changelog}#version-${version.date}`}>
+            <span className="pill neutral mono">{version.date}</span>
           </a>
         ) : null}
         <a href={PATHS.status}>{DEV_COPY.footer.status}</a>
