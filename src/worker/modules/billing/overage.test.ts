@@ -51,8 +51,21 @@ beforeEach(() => {
   ALERT_SUPPRESSORS.length = 0;
 });
 
+const authorities = new Map<string, Awaited<ReturnType<RetentionKit['org']>>['authority']>();
+
+const setCap = (orgId: string, input: { capMinor: number | null; alerts: boolean }) => {
+  const authority = authorities.get(orgId);
+  if (!authority) throw new Error('Org fixture missing');
+  return writeSettings(ctx(), authority, input, null, rk.kit.clock.now(), {
+    actorType: 'system',
+    orgId,
+    action: 'org.billing_cap_set',
+  });
+};
+
 async function orgOn(preset: string) {
-  const { orgId } = await rk.org(['org_admin']);
+  const { orgId, authority } = await rk.org(['org_admin']);
+  authorities.set(orgId, authority);
   await run(db(), 'UPDATE org_entitlements SET preset = ?, updated_at = ? WHERE org_id = ?', [
     preset,
     rk.kit.clock.now(),
@@ -105,7 +118,7 @@ describe('overage figures', () => {
     const orgId = await orgOn('starter');
     mocks.issued = issuedFor(14_900);
     await computeOverage(ctx(), orgId);
-    await writeSettings(db(), orgId, { capMinor: 30_000, alerts: true }, rk.kit.clock.now());
+    await setCap(orgId, { capMinor: 30_000, alerts: true });
     expect(await computeOverage(ctx(), orgId)).toMatchObject({
       paused: 0,
       effective_cap_minor: 30_000,
@@ -219,7 +232,7 @@ describe('overage alerts', () => {
 
   it('alerts off and a suppressor send nothing, and the claim still holds', async () => {
     const off = await orgOn('starter');
-    await writeSettings(db(), off, { capMinor: null, alerts: false }, rk.kit.clock.now());
+    await setCap(off, { capMinor: null, alerts: false });
     mocks.issued = issuedFor(8000);
     await computeOverage(ctx(), off);
     const held = await orgOn('starter');

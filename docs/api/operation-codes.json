@@ -676,8 +676,6 @@
   ],
   "billing get /{id}/billing/overage-cap": [
     "CONSOLE_ACCESS_REQUIRED",
-    "ENTITLEMENTS_CHANGED",
-    "FOOTER_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -876,8 +874,6 @@
   ],
   "billing put /{id}/billing/overage-cap": [
     "CONSOLE_ACCESS_REQUIRED",
-    "ENTITLEMENTS_CHANGED",
-    "FOOTER_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",

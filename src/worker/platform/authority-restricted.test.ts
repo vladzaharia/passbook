@@ -69,6 +69,8 @@ describe('assembled restricted tables', () => {
       ],
       catalog_overlays: ['platform.billing.overlay_accept'],
       billing_purchases: ['org.billing.purchase', ...BILLING_CHANGE],
+      billing_overage: ['org.job.billing.overage', 'org.billing.overage_cap'],
+      billing_overage_alerts: ['org.job.billing.overage'],
       event_passes: ['org.billing.event_pass', 'platform.billing.event_pass_start'],
       event_pass_bindings: ['org.billing.event_pass'],
       nfc_tag_keysets: KEYSET,

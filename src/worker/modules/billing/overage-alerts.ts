@@ -33,10 +33,7 @@ export async function sendOverageAlerts(
   const percent = percentOf(row.extras_minor, cap);
   let fresh = 0;
   for (const t of THRESHOLDS)
-    if (
-      percent >= t &&
-      (await claimAlert(ctx.env.DB, row.org_id, row.period_start, t, ctx.clock.now()))
-    )
+    if (percent >= t && (await claimAlert(ctx, row.org_id, row.period_start, t, ctx.clock.now())))
       fresh = t;
   if (fresh === 0 || row.alerts !== 1) return;
   for (const suppress of ALERT_SUPPRESSORS)
