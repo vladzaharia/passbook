@@ -4036,6 +4036,14 @@
     "note": "The plan's api.rateTier, the fastest tier a key may hold."
   },
   {
+    "key": "GET /api/v1/orgs/{id}/plan 200.subscription: field removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.subscription: field removed",
+    "note": "Removed from the organization plan response; read subscription state from the billing endpoints."
+  },
+  {
     "key": "GET /api/v1/orgs/{id}/plan new operation",
     "class": "additive",
     "operationId": "entitlements.getOrgsByIdPlan",
@@ -4899,6 +4907,14 @@
     "op": "GET /api/v1/platform/orgs/{id}/entitlements",
     "change": "200.items[].key: enum value \"scans.retentionDays\" added",
     "note": "Days scans are kept: a plan limit, 30 to 3650."
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/plan operation removed",
+    "class": "breaking",
+    "operationId": "entitlements.getPlatformOrgsByIdPlan",
+    "op": "GET /api/v1/platform/orgs/{id}/plan",
+    "change": "operation removed",
+    "note": "Removed; use the organization plan endpoint."
   },
   {
     "key": "GET /api/v1/platform/orgs/{id}/usage new operation",
@@ -6155,6 +6171,70 @@
     "op": "GET /api/v1/settings",
     "change": "200.oidc.platformAdminPinned: field added",
     "note": "Counts the Polaris ID subjects that pin platform admin (0: the group decides). The oidc group fields are lists of exact names; empty means unset."
+  },
+  {
+    "key": "GET /api/v1/status/incidents 200.items[].audience: field added",
+    "class": "additive",
+    "operationId": "status.getStatusIncidents",
+    "op": "GET /api/v1/status/incidents",
+    "change": "200.items[].audience: field added",
+    "note": "Who sees the incident: everyone, or only the listed organizations."
+  },
+  {
+    "key": "GET /api/v1/status/incidents 200.items[].component: enum value \"scanning\" added",
+    "class": "notable",
+    "operationId": "status.getStatusIncidents",
+    "op": "GET /api/v1/status/incidents",
+    "change": "200.items[].component: enum value \"scanning\" added",
+    "note": "Incidents can now name the scanning component."
+  },
+  {
+    "key": "GET /api/v1/status/incidents 200.items[].orgs: field added",
+    "class": "additive",
+    "operationId": "status.getStatusIncidents",
+    "op": "GET /api/v1/status/incidents",
+    "change": "200.items[].orgs: field added",
+    "note": "The organizations a targeted incident is shown to, with their names."
+  },
+  {
+    "key": "GET /api/v1/status/incidents 200.items[].status: field added",
+    "class": "additive",
+    "operationId": "status.getStatusIncidents",
+    "op": "GET /api/v1/status/incidents",
+    "change": "200.items[].status: field added",
+    "note": "The incident state: investigating, identified, monitoring or resolved."
+  },
+  {
+    "key": "GET /api/v1/status/incidents 200.items[].titleEditedAt: field added",
+    "class": "additive",
+    "operationId": "status.getStatusIncidents",
+    "op": "GET /api/v1/status/incidents",
+    "change": "200.items[].titleEditedAt: field added",
+    "note": "When the title was last edited, or null."
+  },
+  {
+    "key": "GET /api/v1/status/incidents 200.items[].updatedAt: field added",
+    "class": "additive",
+    "operationId": "status.getStatusIncidents",
+    "op": "GET /api/v1/status/incidents",
+    "change": "200.items[].updatedAt: field added",
+    "note": "When the incident last changed."
+  },
+  {
+    "key": "GET /api/v1/status/incidents 200.items[].updates: field added",
+    "class": "additive",
+    "operationId": "status.getStatusIncidents",
+    "op": "GET /api/v1/status/incidents",
+    "change": "200.items[].updates: field added",
+    "note": "The incident updates, oldest first."
+  },
+  {
+    "key": "GET /api/v1/status/incidents 200.items[].withdrawnAt: field added",
+    "class": "additive",
+    "operationId": "status.getStatusIncidents",
+    "op": "GET /api/v1/status/incidents",
+    "change": "200.items[].withdrawnAt: field added",
+    "note": "When the incident was withdrawn, or null."
   },
   {
     "key": "GET /api/v1/status/incidents new operation",
@@ -8642,6 +8722,22 @@
     "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
     "change": "body.surface: enum value \"desk\" removed",
     "note": "The desk and customer surface roles are replaced by deviceRole."
+  },
+  {
+    "key": "PATCH /api/v1/status/incidents/{id} new operation",
+    "class": "additive",
+    "operationId": "status.patchStatusIncidentsById",
+    "op": "PATCH /api/v1/status/incidents/{id}",
+    "change": "new operation",
+    "note": "Edits the title, component, audience or orgs of an incident. Platform admins only."
+  },
+  {
+    "key": "PATCH /api/v1/status/incidents/{id}/updates/{updateId} new operation",
+    "class": "additive",
+    "operationId": "status.patchStatusIncidentsByIdUpdatesByUpdateId",
+    "op": "PATCH /api/v1/status/incidents/{id}/updates/{updateId}",
+    "change": "new operation",
+    "note": "Edits the text of an incident update. Platform admins only."
   },
   {
     "key": "PATCH /api/v1/templates/{id} 200.headVersion: field added",
@@ -16242,6 +16338,94 @@
     "note": "Added by the SD0 scan help and Staff device contract."
   },
   {
+    "key": "POST /api/v1/status/incidents 201.audience: field added",
+    "class": "additive",
+    "operationId": "status.postStatusIncidents",
+    "op": "POST /api/v1/status/incidents",
+    "change": "201.audience: field added",
+    "note": "Who sees the incident: everyone, or only the listed organizations."
+  },
+  {
+    "key": "POST /api/v1/status/incidents 201.component: enum value \"scanning\" added",
+    "class": "notable",
+    "operationId": "status.postStatusIncidents",
+    "op": "POST /api/v1/status/incidents",
+    "change": "201.component: enum value \"scanning\" added",
+    "note": "Incidents can now name the scanning component."
+  },
+  {
+    "key": "POST /api/v1/status/incidents 201.orgs: field added",
+    "class": "additive",
+    "operationId": "status.postStatusIncidents",
+    "op": "POST /api/v1/status/incidents",
+    "change": "201.orgs: field added",
+    "note": "The organizations a targeted incident is shown to, with their names."
+  },
+  {
+    "key": "POST /api/v1/status/incidents 201.status: field added",
+    "class": "additive",
+    "operationId": "status.postStatusIncidents",
+    "op": "POST /api/v1/status/incidents",
+    "change": "201.status: field added",
+    "note": "The incident state: investigating, identified, monitoring or resolved."
+  },
+  {
+    "key": "POST /api/v1/status/incidents 201.titleEditedAt: field added",
+    "class": "additive",
+    "operationId": "status.postStatusIncidents",
+    "op": "POST /api/v1/status/incidents",
+    "change": "201.titleEditedAt: field added",
+    "note": "When the title was last edited, or null."
+  },
+  {
+    "key": "POST /api/v1/status/incidents 201.updatedAt: field added",
+    "class": "additive",
+    "operationId": "status.postStatusIncidents",
+    "op": "POST /api/v1/status/incidents",
+    "change": "201.updatedAt: field added",
+    "note": "When the incident last changed."
+  },
+  {
+    "key": "POST /api/v1/status/incidents 201.updates: field added",
+    "class": "additive",
+    "operationId": "status.postStatusIncidents",
+    "op": "POST /api/v1/status/incidents",
+    "change": "201.updates: field added",
+    "note": "The incident updates, oldest first."
+  },
+  {
+    "key": "POST /api/v1/status/incidents 201.withdrawnAt: field added",
+    "class": "additive",
+    "operationId": "status.postStatusIncidents",
+    "op": "POST /api/v1/status/incidents",
+    "change": "201.withdrawnAt: field added",
+    "note": "When the incident was withdrawn, or null."
+  },
+  {
+    "key": "POST /api/v1/status/incidents body.audience: optional input field added",
+    "class": "additive",
+    "operationId": "status.postStatusIncidents",
+    "op": "POST /api/v1/status/incidents",
+    "change": "body.audience: optional input field added",
+    "note": "Who sees the incident: everyone, or only the listed organizations."
+  },
+  {
+    "key": "POST /api/v1/status/incidents body.component: enum value \"scanning\" added",
+    "class": "additive",
+    "operationId": "status.postStatusIncidents",
+    "op": "POST /api/v1/status/incidents",
+    "change": "body.component: enum value \"scanning\" added",
+    "note": "Incidents can now name the scanning component."
+  },
+  {
+    "key": "POST /api/v1/status/incidents body.status: optional input field added",
+    "class": "additive",
+    "operationId": "status.postStatusIncidents",
+    "op": "POST /api/v1/status/incidents",
+    "change": "body.status: optional input field added",
+    "note": "The incident state: investigating, identified, monitoring or resolved."
+  },
+  {
     "key": "POST /api/v1/status/incidents new operation",
     "class": "additive",
     "operationId": "status.postStatusIncidents",
@@ -16250,12 +16434,92 @@
     "note": "Opens an incident note on the public status page. Platform admins only."
   },
   {
+    "key": "POST /api/v1/status/incidents/{id}/resolve 200.audience: field added",
+    "class": "additive",
+    "operationId": "status.postStatusIncidentsByIdResolve",
+    "op": "POST /api/v1/status/incidents/{id}/resolve",
+    "change": "200.audience: field added",
+    "note": "Who sees the incident: everyone, or only the listed organizations."
+  },
+  {
+    "key": "POST /api/v1/status/incidents/{id}/resolve 200.component: enum value \"scanning\" added",
+    "class": "notable",
+    "operationId": "status.postStatusIncidentsByIdResolve",
+    "op": "POST /api/v1/status/incidents/{id}/resolve",
+    "change": "200.component: enum value \"scanning\" added",
+    "note": "Incidents can now name the scanning component."
+  },
+  {
+    "key": "POST /api/v1/status/incidents/{id}/resolve 200.orgs: field added",
+    "class": "additive",
+    "operationId": "status.postStatusIncidentsByIdResolve",
+    "op": "POST /api/v1/status/incidents/{id}/resolve",
+    "change": "200.orgs: field added",
+    "note": "The organizations a targeted incident is shown to, with their names."
+  },
+  {
+    "key": "POST /api/v1/status/incidents/{id}/resolve 200.status: field added",
+    "class": "additive",
+    "operationId": "status.postStatusIncidentsByIdResolve",
+    "op": "POST /api/v1/status/incidents/{id}/resolve",
+    "change": "200.status: field added",
+    "note": "The incident state: investigating, identified, monitoring or resolved."
+  },
+  {
+    "key": "POST /api/v1/status/incidents/{id}/resolve 200.titleEditedAt: field added",
+    "class": "additive",
+    "operationId": "status.postStatusIncidentsByIdResolve",
+    "op": "POST /api/v1/status/incidents/{id}/resolve",
+    "change": "200.titleEditedAt: field added",
+    "note": "When the title was last edited, or null."
+  },
+  {
+    "key": "POST /api/v1/status/incidents/{id}/resolve 200.updatedAt: field added",
+    "class": "additive",
+    "operationId": "status.postStatusIncidentsByIdResolve",
+    "op": "POST /api/v1/status/incidents/{id}/resolve",
+    "change": "200.updatedAt: field added",
+    "note": "When the incident last changed."
+  },
+  {
+    "key": "POST /api/v1/status/incidents/{id}/resolve 200.updates: field added",
+    "class": "additive",
+    "operationId": "status.postStatusIncidentsByIdResolve",
+    "op": "POST /api/v1/status/incidents/{id}/resolve",
+    "change": "200.updates: field added",
+    "note": "The incident updates, oldest first."
+  },
+  {
+    "key": "POST /api/v1/status/incidents/{id}/resolve 200.withdrawnAt: field added",
+    "class": "additive",
+    "operationId": "status.postStatusIncidentsByIdResolve",
+    "op": "POST /api/v1/status/incidents/{id}/resolve",
+    "change": "200.withdrawnAt: field added",
+    "note": "When the incident was withdrawn, or null."
+  },
+  {
     "key": "POST /api/v1/status/incidents/{id}/resolve new operation",
     "class": "additive",
     "operationId": "status.postStatusIncidentsByIdResolve",
     "op": "POST /api/v1/status/incidents/{id}/resolve",
     "change": "new operation",
     "note": "Resolves an incident note; it stays on the page for 14 days."
+  },
+  {
+    "key": "POST /api/v1/status/incidents/{id}/updates new operation",
+    "class": "additive",
+    "operationId": "status.postStatusIncidentsByIdUpdates",
+    "op": "POST /api/v1/status/incidents/{id}/updates",
+    "change": "new operation",
+    "note": "Adds a status update to an incident. Platform admins only."
+  },
+  {
+    "key": "POST /api/v1/status/incidents/{id}/withdraw new operation",
+    "class": "additive",
+    "operationId": "status.postStatusIncidentsByIdWithdraw",
+    "op": "POST /api/v1/status/incidents/{id}/withdraw",
+    "change": "new operation",
+    "note": "Withdraws an incident posted in error. Platform admins only."
   },
   {
     "key": "POST /api/v1/templates/{id}/archive 200.headVersion: field added",

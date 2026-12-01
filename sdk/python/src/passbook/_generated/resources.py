@@ -1011,13 +1011,22 @@ class PlatformStatusResource:
     def __init__(self, core: Core) -> None:
         self._core = core
 
+    def add_incident_update(
+        self,
+        id: str,
+        body: m.PlatformStatusAddIncidentUpdateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformStatusAddIncidentUpdateResult:
+        """Post an update on an open incident note `POST /api/v1/status/incidents/{id}/updates`"""
+        return self._core.request("POST", f"/api/v1/status/incidents/{_p(id)}/updates", body=body, result=m.PlatformStatusAddIncidentUpdateResult, **opts)
+
     def list_incidents(
         self,
         *,
         cursor: str | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> Page[m.PlatformStatusListIncidentsItem]:
-        """Incident notes on the public status page `GET /api/v1/status/incidents`"""
+        """Incident notes, with their updates and target orgs `GET /api/v1/status/incidents`"""
         return self._core.paginate("GET", "/api/v1/status/incidents", query={"cursor": cursor}, result=m.PlatformStatusListIncidentsResult, cursor_param="cursor", **opts)
 
     def list_workflow_runs(
@@ -1034,16 +1043,25 @@ class PlatformStatusResource:
         body: m.PlatformStatusOpenIncidentBody | _Dict[str, _Any],
         **opts: _Unpack[RequestOptions],
     ) -> m.PlatformStatusOpenIncidentResult:
-        """Open an incident note on the public status page `POST /api/v1/status/incidents`"""
+        """Open an incident note: platform-wide, or for named organizations `POST /api/v1/status/incidents`"""
         return self._core.request("POST", "/api/v1/status/incidents", body=body, result=m.PlatformStatusOpenIncidentResult, **opts)
 
     def resolve_incident(
         self,
         id: str,
+        body: m.PlatformStatusResolveIncidentBody | _Dict[str, _Any] | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> m.PlatformStatusResolveIncidentResult:
         """Resolve an incident note `POST /api/v1/status/incidents/{id}/resolve`"""
-        return self._core.request("POST", f"/api/v1/status/incidents/{_p(id)}/resolve", result=m.PlatformStatusResolveIncidentResult, **opts)
+        return self._core.request("POST", f"/api/v1/status/incidents/{_p(id)}/resolve", body=body, result=m.PlatformStatusResolveIncidentResult, **opts)
+
+    def retire_incident(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformStatusRetireIncidentResult:
+        """Withdraw an incident note from every surface. This cannot be undone `POST /api/v1/status/incidents/{id}/withdraw`"""
+        return self._core.request("POST", f"/api/v1/status/incidents/{_p(id)}/withdraw", result=m.PlatformStatusRetireIncidentResult, **opts)
 
     def retrieve(
         self,
@@ -1053,6 +1071,25 @@ class PlatformStatusResource:
     ) -> m.PlatformStatusRetrieveResult:
         """Component health `GET /api/v1/status`"""
         return self._core.request("GET", "/api/v1/status", query={"fresh": fresh}, result=m.PlatformStatusRetrieveResult, **opts)
+
+    def update_incident(
+        self,
+        id: str,
+        body: m.PlatformStatusUpdateIncidentBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformStatusUpdateIncidentResult:
+        """Edit an incident note: its title, or the organizations of an open targeted note `PATCH /api/v1/status/incidents/{id}`"""
+        return self._core.request("PATCH", f"/api/v1/status/incidents/{_p(id)}", body=body, result=m.PlatformStatusUpdateIncidentResult, **opts)
+
+    def update_incident_update(
+        self,
+        id: str,
+        update_id: str,
+        body: m.PlatformStatusUpdateIncidentUpdateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformStatusUpdateIncidentUpdateResult:
+        """Edit the text of an update within a day of posting `PATCH /api/v1/status/incidents/{id}/updates/{updateId}`"""
+        return self._core.request("PATCH", f"/api/v1/status/incidents/{_p(id)}/updates/{_p(update_id)}", body=body, result=m.PlatformStatusUpdateIncidentUpdateResult, **opts)
 
 
 class PlatformUsersAccessResource:

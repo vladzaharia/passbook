@@ -1131,7 +1131,16 @@ func newPlatformStatusResource(c *core) *PlatformStatusResource {
 	}
 }
 
-// ListIncidents Incident notes on the public status page `GET /api/v1/status/incidents`
+// AddIncidentUpdate Post an update on an open incident note `POST /api/v1/status/incidents/{id}/updates`
+func (r *PlatformStatusResource) AddIncidentUpdate(ctx context.Context, id string, body *PlatformStatusAddIncidentUpdateBody, opts ...RequestOption) (*PlatformStatusAddIncidentUpdateResult, error) {
+	var out PlatformStatusAddIncidentUpdateResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/status/incidents/" + pathEscape(id) + "/updates", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListIncidents Incident notes, with their updates and target orgs `GET /api/v1/status/incidents`
 func (r *PlatformStatusResource) ListIncidents(ctx context.Context, query *PlatformStatusListIncidentsQuery, opts ...RequestOption) *Pager[PlatformStatusListIncidentsItem] {
 	return newPager[PlatformStatusListIncidentsItem](r.c, call{method: "GET", path: "/api/v1/status/incidents", query: queryValues(query)}, "cursor", opts)
 }
@@ -1141,7 +1150,7 @@ func (r *PlatformStatusResource) ListWorkflowRuns(ctx context.Context, query *Pl
 	return newPager[PlatformStatusListWorkflowRunsItem](r.c, call{method: "GET", path: "/api/v1/status/workflows", query: queryValues(query)}, "cursor", opts)
 }
 
-// OpenIncident Open an incident note on the public status page `POST /api/v1/status/incidents`
+// OpenIncident Open an incident note: platform-wide, or for named organizations `POST /api/v1/status/incidents`
 func (r *PlatformStatusResource) OpenIncident(ctx context.Context, body *PlatformStatusOpenIncidentBody, opts ...RequestOption) (*PlatformStatusOpenIncidentResult, error) {
 	var out PlatformStatusOpenIncidentResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/status/incidents", body: body}, &out, opts); err != nil {
@@ -1151,9 +1160,18 @@ func (r *PlatformStatusResource) OpenIncident(ctx context.Context, body *Platfor
 }
 
 // ResolveIncident Resolve an incident note `POST /api/v1/status/incidents/{id}/resolve`
-func (r *PlatformStatusResource) ResolveIncident(ctx context.Context, id string, opts ...RequestOption) (*PlatformStatusResolveIncidentResult, error) {
+func (r *PlatformStatusResource) ResolveIncident(ctx context.Context, id string, body *PlatformStatusResolveIncidentBody, opts ...RequestOption) (*PlatformStatusResolveIncidentResult, error) {
 	var out PlatformStatusResolveIncidentResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/status/incidents/" + pathEscape(id) + "/resolve"}, &out, opts); err != nil {
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/status/incidents/" + pathEscape(id) + "/resolve", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// RetireIncident Withdraw an incident note from every surface. This cannot be undone `POST /api/v1/status/incidents/{id}/withdraw`
+func (r *PlatformStatusResource) RetireIncident(ctx context.Context, id string, opts ...RequestOption) (*PlatformStatusRetireIncidentResult, error) {
+	var out PlatformStatusRetireIncidentResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/status/incidents/" + pathEscape(id) + "/withdraw"}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -1163,6 +1181,24 @@ func (r *PlatformStatusResource) ResolveIncident(ctx context.Context, id string,
 func (r *PlatformStatusResource) Retrieve(ctx context.Context, query *PlatformStatusRetrieveQuery, opts ...RequestOption) (*PlatformStatusRetrieveResult, error) {
 	var out PlatformStatusRetrieveResult
 	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/status", query: queryValues(query)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// UpdateIncident Edit an incident note: its title, or the organizations of an open targeted note `PATCH /api/v1/status/incidents/{id}`
+func (r *PlatformStatusResource) UpdateIncident(ctx context.Context, id string, body *PlatformStatusUpdateIncidentBody, opts ...RequestOption) (*PlatformStatusUpdateIncidentResult, error) {
+	var out PlatformStatusUpdateIncidentResult
+	if err := r.c.do(ctx, call{method: "PATCH", path: "/api/v1/status/incidents/" + pathEscape(id), body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// UpdateIncidentUpdate Edit the text of an update within a day of posting `PATCH /api/v1/status/incidents/{id}/updates/{updateId}`
+func (r *PlatformStatusResource) UpdateIncidentUpdate(ctx context.Context, id string, updateId string, body *PlatformStatusUpdateIncidentUpdateBody, opts ...RequestOption) (*PlatformStatusUpdateIncidentUpdateResult, error) {
+	var out PlatformStatusUpdateIncidentUpdateResult
+	if err := r.c.do(ctx, call{method: "PATCH", path: "/api/v1/status/incidents/" + pathEscape(id) + "/updates/" + pathEscape(updateId), body: body}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil

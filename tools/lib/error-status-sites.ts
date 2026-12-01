@@ -13,6 +13,9 @@ export const EXTRA_STATUS_SITES: readonly string[] = [
   'IDP_REFUSED 403 modules/idp/setup-run.ts',
   // A run that is not in a retryable state is 409; a run id the server cannot parse is not found.
   'OPERATION_NOT_RETRYABLE 409 modules/operations/service-act.ts',
+  // A missing org in the path is 404; an unknown org named in an incident's audience is a validation error (422).
+  'ORG_NOT_FOUND 422 modules/status/incidents-edit.ts',
+  'ORG_NOT_FOUND 422 modules/status/incidents.ts',
   // A scanner token that is revoked is 401; pairing a revoked scanner from the console is a conflict.
   'SCANNER_REVOKED 409 modules/scan/pairing-token.ts',
   // Scanner-facing refusals are 403 (the device stops); console actions on the same state are 409/422.

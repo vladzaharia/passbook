@@ -9453,8 +9453,7 @@
     "INCIDENT_EDIT_CLOSED",
     "INCIDENT_NAMES_ORG",
     "INCIDENT_NOT_FOUND",
-    "ORG_NOT_FOUND",
-    "VALIDATION"
+    "ORG_NOT_FOUND"
   ],
   "status patch /incidents/{id}/updates/{updateId}": [
     "INCIDENT_EDIT_CLOSED",

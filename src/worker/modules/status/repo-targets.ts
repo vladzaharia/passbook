@@ -1,7 +1,5 @@
 import { all, stmt } from '../../platform/db.ts';
 
-export const MAX_TARGETS = 50;
-
 export const existingOrgIds = async (
   db: D1Database,
   ids: readonly string[],

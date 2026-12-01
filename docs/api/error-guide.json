@@ -1361,6 +1361,48 @@
     "fix": "List them with GET /api/v1/status/incidents.",
     "retryable": false
   },
+  "INCIDENT_AUDIENCE_FIXED": {
+    "title": "Audience cannot change",
+    "when": "The incident is platform-wide, so it cannot be limited to organizations.",
+    "fix": "Withdraw it with POST /api/v1/status/incidents/{id}/withdraw and open a new incident.",
+    "retryable": false
+  },
+  "INCIDENT_EDIT_CLOSED": {
+    "title": "Edit window closed",
+    "when": "The incident is resolved or withdrawn, or the update is past its edit window.",
+    "fix": "Add a new update, or open a new incident.",
+    "retryable": false
+  },
+  "INCIDENT_NAMES_ORG": {
+    "title": "Incident names an organization",
+    "when": "The title or an update names an organization.",
+    "fix": "Remove the organization name, then send the request again.",
+    "retryable": false
+  },
+  "INCIDENT_RESOLVED": {
+    "title": "Incident resolved",
+    "when": "The incident is already resolved.",
+    "fix": "Open a new incident with POST /api/v1/status/incidents.",
+    "retryable": false
+  },
+  "INCIDENT_UPDATES_FULL": {
+    "title": "Too many updates",
+    "when": "The incident holds the most updates it can.",
+    "fix": "Resolve it and open a new incident.",
+    "retryable": false
+  },
+  "INCIDENT_UPDATE_NOT_FOUND": {
+    "title": "Update not found",
+    "when": "No update with this id exists on the incident.",
+    "fix": "List the incident with GET /api/v1/status/incidents.",
+    "retryable": false
+  },
+  "INCIDENT_WITHDRAWN": {
+    "title": "Incident withdrawn",
+    "when": "The incident was withdrawn.",
+    "fix": "Open a new incident with POST /api/v1/status/incidents.",
+    "retryable": false
+  },
   "INVALID_API_KEY": {
     "title": "Invalid API key",
     "when": "The key is unknown, revoked or expired.",

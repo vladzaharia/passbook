@@ -15567,8 +15567,30 @@
      "note": "x",
      "component": "api",
      "impact": "notice",
+     "status": "investigating",
      "startedAt": 0,
-     "resolvedAt": 0
+     "updatedAt": 0,
+     "resolvedAt": 0,
+     "titleEditedAt": 0,
+     "updates": [
+      {
+       "id": "x",
+       "status": "investigating",
+       "impact": "notice",
+       "body": "x",
+       "postedAt": 0,
+       "editedAt": 0,
+       "postedBy": "x"
+      }
+     ],
+     "audience": "all",
+     "orgs": [
+      {
+       "id": "x",
+       "name": "x"
+      }
+     ],
+     "withdrawnAt": 0
     }
    ],
    "nextCursor": null
@@ -15597,8 +15619,81 @@
    "note": "x",
    "component": "api",
    "impact": "notice",
+   "status": "investigating",
    "startedAt": 0,
-   "resolvedAt": 0
+   "updatedAt": 0,
+   "resolvedAt": 0,
+   "titleEditedAt": 0,
+   "updates": [
+    {
+     "id": "x",
+     "status": "investigating",
+     "impact": "notice",
+     "body": "x",
+     "postedAt": 0,
+     "editedAt": 0,
+     "postedBy": "x"
+    }
+   ],
+   "audience": "all",
+   "orgs": [
+    {
+     "id": "x",
+     "name": "x"
+    }
+   ],
+   "withdrawnAt": 0
+  }
+ },
+ {
+  "id": "status.patchStatusIncidentsById",
+  "call": "platform.status.update_incident",
+  "published": false,
+  "http": "PATCH",
+  "path": "/api/v1/status/incidents/{id}",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {},
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "title": "x",
+   "note": "x",
+   "component": "api",
+   "impact": "notice",
+   "status": "investigating",
+   "startedAt": 0,
+   "updatedAt": 0,
+   "resolvedAt": 0,
+   "titleEditedAt": 0,
+   "updates": [
+    {
+     "id": "x",
+     "status": "investigating",
+     "impact": "notice",
+     "body": "x",
+     "postedAt": 0,
+     "editedAt": 0,
+     "postedBy": "x"
+    }
+   ],
+   "audience": "all",
+   "orgs": [
+    {
+     "id": "x",
+     "name": "x"
+    }
+   ],
+   "withdrawnAt": 0
   }
  },
  {
@@ -15607,6 +15702,169 @@
   "published": false,
   "http": "POST",
   "path": "/api/v1/status/incidents/{id}/resolve",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {},
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "title": "x",
+   "note": "x",
+   "component": "api",
+   "impact": "notice",
+   "status": "investigating",
+   "startedAt": 0,
+   "updatedAt": 0,
+   "resolvedAt": 0,
+   "titleEditedAt": 0,
+   "updates": [
+    {
+     "id": "x",
+     "status": "investigating",
+     "impact": "notice",
+     "body": "x",
+     "postedAt": 0,
+     "editedAt": 0,
+     "postedBy": "x"
+    }
+   ],
+   "audience": "all",
+   "orgs": [
+    {
+     "id": "x",
+     "name": "x"
+    }
+   ],
+   "withdrawnAt": 0
+  }
+ },
+ {
+  "id": "status.postStatusIncidentsByIdUpdates",
+  "call": "platform.status.add_incident_update",
+  "published": false,
+  "http": "POST",
+  "path": "/api/v1/status/incidents/{id}/updates",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "status": "investigating",
+   "body": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "title": "x",
+   "note": "x",
+   "component": "api",
+   "impact": "notice",
+   "status": "investigating",
+   "startedAt": 0,
+   "updatedAt": 0,
+   "resolvedAt": 0,
+   "titleEditedAt": 0,
+   "updates": [
+    {
+     "id": "x",
+     "status": "investigating",
+     "impact": "notice",
+     "body": "x",
+     "postedAt": 0,
+     "editedAt": 0,
+     "postedBy": "x"
+    }
+   ],
+   "audience": "all",
+   "orgs": [
+    {
+     "id": "x",
+     "name": "x"
+    }
+   ],
+   "withdrawnAt": 0
+  }
+ },
+ {
+  "id": "status.patchStatusIncidentsByIdUpdatesByUpdateId",
+  "call": "platform.status.update_incident_update",
+  "published": false,
+  "http": "PATCH",
+  "path": "/api/v1/status/incidents/{id}/updates/{updateId}",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   },
+   {
+    "name": "updateId",
+    "py": "update_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "body": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "title": "x",
+   "note": "x",
+   "component": "api",
+   "impact": "notice",
+   "status": "investigating",
+   "startedAt": 0,
+   "updatedAt": 0,
+   "resolvedAt": 0,
+   "titleEditedAt": 0,
+   "updates": [
+    {
+     "id": "x",
+     "status": "investigating",
+     "impact": "notice",
+     "body": "x",
+     "postedAt": 0,
+     "editedAt": 0,
+     "postedBy": "x"
+    }
+   ],
+   "audience": "all",
+   "orgs": [
+    {
+     "id": "x",
+     "name": "x"
+    }
+   ],
+   "withdrawnAt": 0
+  }
+ },
+ {
+  "id": "status.postStatusIncidentsByIdWithdraw",
+  "call": "platform.status.retire_incident",
+  "published": false,
+  "http": "POST",
+  "path": "/api/v1/status/incidents/{id}/withdraw",
   "pathParams": [
    {
     "name": "id",
@@ -15625,8 +15883,30 @@
    "note": "x",
    "component": "api",
    "impact": "notice",
+   "status": "investigating",
    "startedAt": 0,
-   "resolvedAt": 0
+   "updatedAt": 0,
+   "resolvedAt": 0,
+   "titleEditedAt": 0,
+   "updates": [
+    {
+     "id": "x",
+     "status": "investigating",
+     "impact": "notice",
+     "body": "x",
+     "postedAt": 0,
+     "editedAt": 0,
+     "postedBy": "x"
+    }
+   ],
+   "audience": "all",
+   "orgs": [
+    {
+     "id": "x",
+     "name": "x"
+    }
+   ],
+   "withdrawnAt": 0
   }
  },
  {

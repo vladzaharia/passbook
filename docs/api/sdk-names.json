@@ -2649,6 +2649,22 @@
     "resource": "platform.status",
     "method": "openIncident"
   },
+  "status.patchStatusIncidentsById": {
+    "resource": "platform.status",
+    "method": "updateIncident"
+  },
+  "status.patchStatusIncidentsByIdUpdatesByUpdateId": {
+    "resource": "platform.status",
+    "method": "updateIncidentUpdate"
+  },
+  "status.postStatusIncidentsByIdUpdates": {
+    "resource": "platform.status",
+    "method": "addIncidentUpdate"
+  },
+  "status.postStatusIncidentsByIdWithdraw": {
+    "resource": "platform.status",
+    "method": "retireIncident"
+  },
   "status.postStatusIncidentsByIdResolve": {
     "resource": "platform.status",
     "method": "resolveIncident"
