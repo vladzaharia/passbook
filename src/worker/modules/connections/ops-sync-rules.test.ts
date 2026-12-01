@@ -9,6 +9,7 @@ import { runOps } from './ops.ts';
 import { setConnectionOutbound } from './ops-api.ts';
 import {
   addEvent,
+  createdByConnection,
   installWriter,
   outboundConnection,
   resetOps,
@@ -35,6 +36,7 @@ const outboundRow = (id: string) => getOutbound(kit.env.DB, kit.org.id, id);
 describe('delete on void', () => {
   it('keeps the vendor record when off: the delete is never queued, updates still are', async () => {
     const { id, passIds } = await outboundConnection(kit);
+    await createdByConnection(kit, id);
     await setOutbound(kit.env.DB, kit.org.id, id, true, kit.clock.now(), false);
     await addEvent(kit, passIds[0] as string, 'pass.updated', 1);
     await addEvent(kit, passIds[0] as string, 'pass.voided', 0);
@@ -44,7 +46,7 @@ describe('delete on void', () => {
     expect(ops.map((o) => o.kind)).toEqual(['update']);
     const link = await first<{ state: string }>(
       kit.env.DB,
-      "SELECT state FROM connection_links WHERE connection_id = ? AND role = 'primary'",
+      'SELECT state FROM connection_links WHERE connection_id = ?',
       [id],
     );
     expect(link?.state).toBe('active');
@@ -52,15 +54,24 @@ describe('delete on void', () => {
 
   it('deletes the vendor record and tombstones the link when on', async () => {
     const { id, passIds } = await outboundConnection(kit);
+    await createdByConnection(kit, id);
     await addEvent(kit, passIds[0] as string, 'pass.voided', 0);
     await tick();
     expect(upstream.writes.map((w) => w.kind)).toEqual(['delete']);
     const link = await first<{ state: string }>(
       kit.env.DB,
-      "SELECT state FROM connection_links WHERE connection_id = ? AND role = 'primary'",
+      'SELECT state FROM connection_links WHERE connection_id = ?',
       [id],
     );
     expect(link?.state).toBe('tombstoned');
+  });
+
+  it('never deletes a record this connection did not create, even with the rule on', async () => {
+    const { passIds } = await outboundConnection(kit);
+    await addEvent(kit, passIds[0] as string, 'pass.voided', 0);
+    await tick();
+    expect(upstream.writes).toEqual([]);
+    expect(await all(kit.env.DB, 'SELECT id FROM connection_ops')).toEqual([]);
   });
 
   it('is set by the outbound call and kept when left out', async () => {
