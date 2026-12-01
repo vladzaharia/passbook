@@ -68,13 +68,25 @@ export function focusHeading(): boolean {
 export const focusLost = (): boolean =>
   !document.activeElement || document.activeElement === document.body;
 
-/** Where focus returns after a record closes: its opener, else the heading, else the field. */
-export function focusAfterClose(opener: string | null): void {
+/** The list panel, as a focus target that is not a tab stop. Touch goes here, never to the field. */
+export function focusPanel(): void {
+  const panel = document.querySelector<HTMLElement>('.op-panel');
+  if (!panel) return;
+  if (!panel.hasAttribute('tabindex')) panel.setAttribute('tabindex', '-1');
+  panel.focus({ preventScroll: true });
+}
+
+/**
+ * Where focus returns after a record closes: its opener, else the heading, else the field. On touch
+ * the field would raise the on-screen keyboard, so it is the opener's row, else the list panel.
+ */
+export function focusAfterClose(opener: string | null, touch = false): void {
   const row =
     opener && opener !== 'search'
       ? document.querySelector<HTMLElement>(`[data-row-key="${CSS.escape(opener)}"] [data-roving]`)
       : null;
   if (row) row.focus();
+  else if (touch) focusPanel();
   else if (opener === 'search') focusSearch(false);
   else if (!focusHeading()) focusSearch(false);
 }

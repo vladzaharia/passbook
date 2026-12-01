@@ -5,6 +5,7 @@
 // a Live screen without it falls back to the default display.
 import { ENTITLEMENT_KEYS, type EntitlementKey } from '../../../shared/contracts/entitlements.ts';
 import { featureNotIncluded } from '../../../shared/copy/entitlements.ts';
+import { isCustomerRole, isKioskRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import type { Check } from '../../platform/authority-checks.ts';
 import { entitled, entitlementsOf, isEntitled } from '../../platform/entitlements.ts';
 import { FeatureNotIncludedError } from '../../platform/errors.ts';
@@ -26,9 +27,9 @@ const isObject = (v: unknown): v is Record<string, unknown> =>
 export function liveNeeds(role: string, settings: unknown, surface?: string | null): LiveNeed[] {
   const s = isObject(settings) ? settings : {};
   const needs: LiveNeed[] = [];
-  if (role === 'customer') needs.push({ key: 'scanning.display' });
-  if (role === 'scan' && surface === 'operator') needs.push({ key: 'scanning.desk' });
-  if (role === 'kiosk') {
+  if (isCustomerRole(role)) needs.push({ key: 'scanning.display' });
+  if (isStaffDeviceRole(role) && surface === 'operator') needs.push({ key: 'scanning.desk' });
+  if (isKioskRole(role)) {
     needs.push({ key: 'scanning.selfCheckIn' });
     const walkIn = isObject(s.entries) && s.entries.walkIn === true;
     if (walkIn || (isObject(s.walkIn) && typeof s.walkIn.templateId === 'string'))

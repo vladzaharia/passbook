@@ -10,6 +10,7 @@ import { keyLabel, type ShortcutRow } from '../keys.ts';
 import { type ActivityItem, nameOf, toneOf, verdictOf, viewOf } from '../lists/activity-model.ts';
 import { PersonAvatar } from '../lists/person-avatar.tsx';
 import { Kbd } from './command-field.tsx';
+import { useCurrentInputMode } from './input-mode.ts';
 import type { InNow, SessionChip } from './session-state.ts';
 
 const I = OPERATOR_COPY.idle;
@@ -60,6 +61,7 @@ export function IdleView({
   const rest = items.filter((item) => item !== last).slice(0, 3);
   const tone = last ? toneOf(last) : 'ok';
   const closed = !facts.chip.open;
+  const touch = useCurrentInputMode() === 'touch';
   return (
     <div className="op-idle">
       {closed ? (
@@ -158,16 +160,18 @@ export function IdleView({
           </span>
         </button>
       </div>
-      <button type="button" className="op-keys" onClick={onHelp}>
-        {keys.map((row) => (
-          <span key={row.id}>
-            {row.keys.map((key) => (
-              <Kbd key={key}>{keyLabel(key)}</Kbd>
-            ))}{' '}
-            {row.label}
-          </span>
-        ))}
-      </button>
+      {touch ? null : (
+        <button type="button" className="op-keys" onClick={onHelp}>
+          {keys.map((row) => (
+            <span key={row.id}>
+              {row.keys.map((key) => (
+                <Kbd key={key}>{keyLabel(key)}</Kbd>
+              ))}{' '}
+              {row.label}
+            </span>
+          ))}
+        </button>
+      )}
     </div>
   );
 }
