@@ -31,6 +31,9 @@ import android.util.Base64;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
 import android.webkit.PermissionRequest;
@@ -179,9 +182,11 @@ public final class MainActivity extends Activity implements WebSurface.Listener,
         root.setBackgroundColor(0xfff5f4ef);
         int padding = dp(12);
         root.setPadding(padding, 0, padding, 0);
-        root.setOnApplyWindowInsetsListener((view, insets) -> {
-            view.setPadding(padding, insets.getSystemWindowInsetTop(), padding, insets.getSystemWindowInsetBottom());
-            return insets;
+        ViewCompat.setOnApplyWindowInsetsListener(root, (view, windowInsets) -> {
+            Insets bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars()
+                | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
+            view.setPadding(padding + bars.left, bars.top, padding + bars.right, bars.bottom);
+            return windowInsets;
         });
         LinearLayout header = new LinearLayout(this);
         header.setGravity(android.view.Gravity.CENTER_VERTICAL);
