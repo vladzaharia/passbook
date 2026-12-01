@@ -62,7 +62,7 @@ describe('a claimed copy ends with the print', () => {
     const p = await ck.printed();
     const plain = await authTokenOf(kit.env, p.pass);
     expect((await walletGet(p.pass, plain)).status).toBe(200);
-    await grantOf(p.print.code);
+    expect((await ck.get(await grantOf(p.print.code))).status).toBe(200);
     const old = { serial: p.pass.serial, code: p.pass.scanCode ?? '' };
     expect((await end(p)).status).toBeLessThan(300);
     const after = await getPass(kit.env.DB, p.pass.id);

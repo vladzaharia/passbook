@@ -1,8 +1,9 @@
 import { bump, read } from '../../platform/counters.ts';
 import { ConflictError, RateLimitedError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { rotateIfClaimed } from '../prints/claim-rotate.ts';
+import { rotateIfClaimed, rotateIfDelivered } from '../prints/claim-rotate.ts';
 import { dropPrintPdfs } from '../prints/pdf-drop.ts';
+import { activePrint } from '../prints/repo.ts';
 import type { TenantPassWrite } from './http.ts';
 import { getPassForWrite } from './pass-access.ts';
 import { publishPass } from './publish.ts';
@@ -48,7 +49,9 @@ export async function newPassCode(
   if ((await read(ctx.env.DB, key, window)) >= NEW_CODES_PER_HOUR)
     throw new RateLimitedError(Math.ceil((window + HOUR - now) / 1000));
   // A claimed print put a copy on a phone: a new code alone would update it, so the whole credential rotates.
-  if (!(await rotateIfClaimed(ctx, pass, authority ? { authority, actor } : undefined)))
+  const rotation = authority ? { authority, actor } : undefined;
+  if (!(await rotateIfClaimed(ctx, pass, rotation))) {
+    const printed = await activePrint(ctx.env.DB, pass.id);
     await publishPass(ctx, {
       passId,
       orgScope: scope,
@@ -63,6 +66,8 @@ export async function newPassCode(
           'PASS_CONFLICT',
         ),
     });
+    await rotateIfDelivered(ctx, pass, printed?.id, rotation);
+  }
   await bump(ctx.env.DB, key, window);
   // The rotation ended the pass's prints; their PDFs go with them.
   await dropPrintPdfs(ctx, pass);

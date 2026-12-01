@@ -17,7 +17,7 @@ import { assertNewCodeAllowed, countNewCode } from '../passes/new-code.ts';
 import type { Pass } from '../passes/repo-map.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import type { Actor } from '../passes/service.ts';
-import { rotateIfClaimed } from '../prints/claim-rotate.ts';
+import { rotateIfClaimed, rotateIfDelivered } from '../prints/claim-rotate.ts';
 import { activePrint } from '../prints/repo.ts';
 import { adminWriter, writeVoid } from '../prints/repo-write.ts';
 import { queueCodeReplacements } from './code-operation.ts';
@@ -126,9 +126,13 @@ export async function putPassChannels(
     })),
     audits,
   );
-  if (actions.some((a) => a.kind === 'void_prints') && (await activePrint(ctx.env.DB, pass.id)))
-    if (!(await rotateIfClaimed(ctx, pass, { authority, actor })))
-      await writeVoid(ctx, adminWriter(authority, actor), pass.id, 'channel_off');
+  const printing = actions.some((a) => a.kind === 'void_prints')
+    ? await activePrint(ctx.env.DB, pass.id)
+    : null;
+  if (printing && !(await rotateIfClaimed(ctx, pass, { authority, actor }))) {
+    await writeVoid(ctx, adminWriter(authority, actor), pass.id, 'channel_off');
+    await rotateIfDelivered(ctx, pass, printing.id, { authority, actor });
+  }
   await bump(ctx.env.DB, key, window);
   // A flip, or a row newer than the pass (an earlier bump was lost), queues the republish.
   const pending = (rows.setAt.apple ?? 0) > pass.modifiedAt;

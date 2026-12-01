@@ -17,6 +17,7 @@ import {
   claimRefused,
   googleLocation,
   grantPass,
+  markDelivered,
   refusing,
   spendGrant,
 } from './claims.ts';
@@ -107,6 +108,7 @@ register(
         if (response.status !== 200) throw claimRefused();
         await assertGrantSnapshot(ctx, snapshot);
         await spendGrant(ctx, grant);
+        await markDelivered(ctx, grant);
       } catch (error) {
         await response.body?.cancel();
         throw error;
@@ -140,6 +142,7 @@ register(
       // Spent before the offer is issued: a caller that lost a race gets nothing.
       await spendGrant(ctx, grant);
       const location = await googleLocation(ctx, pass);
+      await markDelivered(ctx, grant);
       return new Response(null, { status: 302, headers: { ...noStore, location } });
     });
   },

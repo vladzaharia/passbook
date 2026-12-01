@@ -6,6 +6,7 @@ import { baseUrl } from '../../platform/env.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { Pass } from '../passes/repo-map.ts';
 import { readOrgTimeZone } from '../scan/repo-org-clock.ts';
+import { claimEligible } from './claim-eligible.ts';
 import { claimsEnabled } from './claims-switch.ts';
 import { brandColours, orgSiteOf } from './pdf-spec-brand.ts';
 import type { SpecSheet } from './pdf-spec-input.ts';
@@ -22,16 +23,15 @@ export interface SpecContext {
 }
 
 /**
- * The origin a claim code links to, or none: paper `add` on, a holder-printable kind, a design with a
- * claim code slot and the platform switch on. Every sheet (per-pass, bulk, holder page) takes it from here.
+ * The origin a claim code links to, or none: `claimEligible` and the platform switch on. Every sheet (per-pass, bulk, holder page) takes it from here.
  */
 export async function claimBaseFor(
   ctx: ServiceContext,
+  pass: Pass,
   paper: PaperDesign,
   spec: PrintDesign | undefined,
 ): Promise<string | undefined> {
-  if (!spec || paper.add !== true || !paper.holder) return undefined;
-  if (!JSON.stringify(spec).includes('"link":"claim"')) return undefined;
+  if (!(await claimEligible(ctx, pass, paper, spec))) return undefined;
   return (await claimsEnabled(ctx)) ? baseUrl(ctx.env) : undefined;
 }
 
@@ -46,7 +46,7 @@ export async function specContext(
     zone: await readOrgTimeZone(ctx.env.DB, pass.orgId),
     brand: await brandColours(ctx, pass.orgId, paper, colors),
     orgSite: await orgSiteOf(ctx, pass.orgId),
-    claimBase: await claimBaseFor(ctx, paper, specDesignOf(paper)),
+    claimBase: await claimBaseFor(ctx, pass, paper, specDesignOf(paper)),
   };
 }
 

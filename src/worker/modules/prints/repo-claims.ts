@@ -53,21 +53,41 @@ export async function claimWithGrant(
   }
 }
 
-/** The active print of the pass that someone has claimed: its paper copy is on a phone as well. */
+/** The active print of the pass whose grant was delivered: its paper copy is on a phone as well. */
 export async function claimedActivePrintId(db: D1Database, passId: string): Promise<string | null> {
   const row = await first<{ id: string }>(
     db,
-    "SELECT id FROM pass_prints WHERE pass_id = ? AND status = 'active' AND claimed_at IS NOT NULL",
+    `SELECT x.id FROM pass_prints x JOIN print_claim_grants g ON g.print_id = x.id
+     WHERE x.pass_id = ? AND x.status = 'active' AND g.delivered_at IS NOT NULL`,
     [passId],
   );
   return row?.id ?? null;
 }
 
-/** Deletes grants that expired or were spent before `before`; returns how many went. */
+/** Whether the print's grant was delivered, whatever the print's status now: the check after a write ended it. */
+export async function printDelivered(db: D1Database, printId: string): Promise<boolean> {
+  const row = await first<{ id: string }>(
+    db,
+    'SELECT id FROM print_claim_grants WHERE print_id = ? AND delivered_at IS NOT NULL',
+    [printId],
+  );
+  return row !== null;
+}
+
+/** Marks the grant delivered once its file or link went out; the spend alone only fences a second use. */
+export async function markDelivered(db: D1Database, hash: string, now: number): Promise<void> {
+  await run(
+    db,
+    'UPDATE print_claim_grants SET delivered_at = ? WHERE grant_hash = ? AND used_at IS NOT NULL AND delivered_at IS NULL',
+    [now, hash],
+  );
+}
+
+/** Deletes grants that expired or were spent before `before` without being delivered; a delivered one marks its print as on a phone. */
 export async function purgeGrants(db: D1Database, before: number): Promise<number> {
   const { changes } = await run(
     db,
-    'DELETE FROM print_claim_grants WHERE expires_at < ? OR (used_at IS NOT NULL AND used_at < ?)',
+    'DELETE FROM print_claim_grants WHERE delivered_at IS NULL AND (expires_at < ? OR (used_at IS NOT NULL AND used_at < ?))',
     [before, before],
   );
   return changes;

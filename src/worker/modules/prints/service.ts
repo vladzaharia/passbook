@@ -13,7 +13,7 @@ import { existingChannels } from '../channels/door.ts';
 import { passChannels } from '../channels/service.ts';
 import { recordPassEvents } from '../events/record.ts';
 import type { Pass } from '../passes/repo-map.ts';
-import { type Rotation, rotateIfClaimed } from './claim-rotate.ts';
+import { type Rotation, rotateIfClaimed, rotateIfDelivered } from './claim-rotate.ts';
 import { printCodeGlobalRef, printCodeOf, printCodeRef, printRosterHash } from './codes.ts';
 import { paperTicket } from './paper.ts';
 import { paperHash } from './paper-hash.ts';
@@ -117,6 +117,9 @@ export async function mintPrint(
     replace,
   );
   if (existing && voided > 0) await dropPrintPdfs(ctx, pass, existing.id);
+  // A claim delivered between the first check and the mint: rotate now (the new print is voided with it).
+  if (replace && (await rotateIfDelivered(ctx, pass, existing?.id, caller.rotation)))
+    await dropPrintPdfs(ctx, pass, id);
   await recordPassEvents(ctx, [
     {
       orgId: pass.orgId,
@@ -151,6 +154,7 @@ export async function voidPrint(
   if (await rotateIfClaimed(ctx, pass, caller.rotation)) await dropPrintPdfs(ctx, pass, target.id);
   else {
     await writeVoid(ctx, caller.writer, pass.id, cause, target.id);
+    await rotateIfDelivered(ctx, pass, target.id, caller.rotation);
     await dropPrintPdfs(ctx, pass, target.id);
   }
   return (await repo.printById(ctx.env.DB, pass.id, target.id)) ?? target;

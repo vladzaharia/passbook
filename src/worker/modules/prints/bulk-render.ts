@@ -83,7 +83,7 @@ export async function renderPart(
       continue;
     }
     const brand = await brandColours(ctx, pass.orgId, model.design, model.content.colors);
-    const claimBase = await claimBaseFor(ctx, model.design, spec);
+    const claimBase = await claimBaseFor(ctx, pass, model.design, spec);
     const sheet = {
       ...sheetOf(model),
       mode: model.mode,

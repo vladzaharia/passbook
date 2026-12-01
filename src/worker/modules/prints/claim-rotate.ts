@@ -15,7 +15,7 @@ export interface Rotation {
 }
 
 /**
- * A claimed print put a copy of the pass's wallet credential on a phone. When that print ends, or a new code
+ * A print whose claim was delivered put a copy of the pass's wallet credential on a phone. When that print ends, or a new code
  * is asked for, the credential is rotated the way a holder change does it (serial, auth token, scan code and
  * link; registered devices dropped), so the claimed copy stops updating and stops admitting. The holder and
  * owner stay as they are. Returns the pass as it is after, or null when nothing was claimed or a transfer is
@@ -35,6 +35,26 @@ export async function rotateIfClaimed(
       'This ticket was added to a phone. Ask for a new code.',
       'PRINT_CLAIMED',
     );
+  return rotate(ctx, pass, rotation);
+}
+
+/**
+ * The check after the write: the print the caller just ended or replaced had its credential delivered in the
+ * window between the first check and the write. Rotates then, and is a no-op without a rotation (a holder link
+ * was already refused by the first check).
+ */
+export async function rotateIfDelivered(
+  ctx: ServiceContext,
+  pass: Pass,
+  printId: string | undefined,
+  rotation: Rotation | undefined,
+): Promise<Pass | null> {
+  if (!printId || !rotation || !(await claims.printDelivered(ctx.env.DB, printId))) return null;
+  ctx.log.info('prints.claimed_late', { orgId: pass.orgId, passId: pass.id });
+  return rotate(ctx, pass, rotation);
+}
+
+async function rotate(ctx: ServiceContext, pass: Pass, rotation: Rotation): Promise<Pass | null> {
   const holder = await getHolderPass(ctx.env.DB, pass.id, null);
   if (!holder || holder.pendingTransferId) return null;
   await startCredentialTransfer(

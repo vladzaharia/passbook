@@ -1,5 +1,4 @@
 import { holderMayPrint, resolvePaper } from '../../../passkit/template/paper.ts';
-import { hasClaimCode } from '../../../passkit/template/paper-design-issues.ts';
 import type { PrintClaim } from '../../../shared/contracts/print-claims.ts';
 import { PRINT_CLAIM_COPY } from '../../../shared/copy/print-claims.ts';
 import { revealToken } from '../../platform/capability-token.ts';
@@ -12,6 +11,7 @@ import type { Pass } from '../passes/repo-map.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import { assertPassSnapshot, capturePassSnapshot, type PassSnapshot } from '../public/snapshot.ts';
 import { issueWalletOffer, listWalletOffers } from '../wallet-providers/offers.ts';
+import { claimEligible } from './claim-eligible.ts';
 import { claimsEnabled } from './claims-switch.ts';
 import { printCodeGlobalRef } from './codes.ts';
 import { specDesignOf } from './pdf-spec.ts';
@@ -42,15 +42,18 @@ async function offerable(ctx: ServiceContext, passId: string): Promise<PassSnaps
   }
 }
 
-/** The kill switch on, `paper.add` on for the template version, a holder-printable kind with a claim code drawn, and the paper channel on. */
+/** The kill switch on, and a pass whose template draws a claim code (see `claimEligible`) with the paper channel on. */
 async function mayClaim(ctx: ServiceContext, pass: Pass): Promise<boolean> {
   if (!(await claimsEnabled(ctx))) return false;
   const manifest = await repo.manifestOf(ctx.env.DB, pass.templateId, pass.templateVersion);
   const paper = resolvePaper(manifest?.paper);
-  if (paper.add !== true || !holderMayPrint(manifest)) return false;
-  const design = specDesignOf(paper);
-  if (!design || !hasClaimCode(design)) return false;
-  return (await holderChannels(ctx, pass)).holderPrint;
+  const eligible = await claimEligible(
+    ctx,
+    pass,
+    { add: paper.add, holder: holderMayPrint(manifest) },
+    specDesignOf(paper),
+  );
+  return eligible && (await holderChannels(ctx, pass)).holderPrint;
 }
 
 /**
@@ -128,6 +131,11 @@ export const assertGrantSnapshot = assertPassSnapshot;
 export async function spendGrant(ctx: ServiceContext, grant: string): Promise<void> {
   if (!(await claims.spendGrant(ctx.env.DB, await sha256Hex(grant), ctx.clock.now())))
     throw claimRefused();
+}
+
+/** Records that the grant's file or link went out: the print's credential is on a phone from here. */
+export async function markDelivered(ctx: ServiceContext, grant: string): Promise<void> {
+  await claims.markDelivered(ctx.env.DB, await sha256Hex(grant), ctx.clock.now());
 }
 
 /** The Google save link for a grant's pass. The holder link is revealed here and goes no further than the offer. */
