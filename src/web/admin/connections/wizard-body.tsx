@@ -66,6 +66,8 @@ export function WizardBody(p: {
   /** Sync rules: send pass changes to the source. */
   outbound: boolean;
   onOutbound: (on: boolean) => void;
+  deleteOnVoid: boolean;
+  onDeleteOnVoid: (on: boolean) => void;
   objectItems: ConnectorObject[];
   objects: string[];
   onObjects: (keys: string[]) => void;
@@ -96,7 +98,7 @@ export function WizardBody(p: {
           />
         ) : info && orgId && info.capabilities.auth === 'oauth2' ? (
           <div className="flex flex-col gap-4">
-            <OAuthStates state="ready" name={info.displayName} />
+            <OAuthStates state="ready" name={info.displayName} scopes={info.oauthScopes} />
             <ConfigStep
               key={orgId}
               connector={info}
@@ -169,7 +171,13 @@ export function WizardBody(p: {
         />
       ) : null}
       {step === STEP.rules ? (
-        <SyncRulesStep info={info} outbound={p.outbound} onOutbound={p.onOutbound} />
+        <SyncRulesStep
+          info={info}
+          outbound={p.outbound}
+          onOutbound={p.onOutbound}
+          deleteOnVoid={p.deleteOnVoid}
+          onDeleteOnVoid={p.onDeleteOnVoid}
+        />
       ) : null}
       {step === STEP.issuing ? (
         <LifecycleFields

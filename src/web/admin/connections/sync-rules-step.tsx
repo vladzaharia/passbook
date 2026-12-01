@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { z } from 'zod';
 import type { ConnectorInfoSchema } from '@/shared/contracts/connections.ts';
-import { Card, CardBody, CardHeader, ConfirmDialog, SwitchRow } from '../../ui/index.ts';
+import { Badge, Card, CardBody, CardHeader, ConfirmDialog, SwitchRow } from '../../ui/index.ts';
 
 type Connector = z.infer<typeof ConnectorInfoSchema>;
 
@@ -12,16 +12,20 @@ export const readOnly = (info: Connector | undefined): boolean =>
 /**
  * The Sync rules step. Conflicts have one rule, set per field on Mapping: the master wins, the other
  * value goes to Conflicts, a manual lock beats inbound. Outbound is off until turned on here and is
- * saved with PUT /connections/{id}/outbound once the connection exists.
+ * part of the create body. No policy picker.
  */
 export function SyncRulesStep({
   info,
   outbound,
   onOutbound,
+  deleteOnVoid,
+  onDeleteOnVoid,
 }: {
   info: Connector | undefined;
   outbound: boolean;
   onOutbound: (on: boolean) => void;
+  deleteOnVoid: boolean;
+  onDeleteOnVoid: (on: boolean) => void;
 }) {
   const [asking, setAsking] = useState(false);
   const name = info?.displayName ?? 'the source';
@@ -40,12 +44,28 @@ export function SyncRulesStep({
       <Card>
         <CardHeader title="Outbound" />
         <CardBody>
-          <SwitchRow
-            label={`Send changes to ${name}`}
-            help={`Off by default. Pass changes become ${name} updates.`}
-            checked={outbound}
-            onCheckedChange={(on) => (on ? setAsking(true) : onOutbound(false))}
-          />
+          <div className="flex min-w-0 flex-col gap-4">
+            <SwitchRow
+              label={`Send changes to ${name}`}
+              help={`Off by default. Pass changes become ${name} updates.`}
+              checked={outbound}
+              onCheckedChange={(on) => (on ? setAsking(true) : onOutbound(false))}
+            />
+            {outbound ? (
+              <>
+                <SwitchRow
+                  label={`Voided or removed passes delete the ${name} record`}
+                  help={`Off keeps the ${name} record.`}
+                  checked={deleteOnVoid}
+                  onCheckedChange={onDeleteOnVoid}
+                />
+                <div className="flex min-w-0 flex-wrap gap-2">
+                  <Badge>Auth failures hold the queue</Badge>
+                  <Badge>Retries 9 times over about a day</Badge>
+                </div>
+              </>
+            ) : null}
+          </div>
         </CardBody>
       </Card>
       <Card>

@@ -38,6 +38,7 @@ const OAUTH = {
   ...HTTP,
   type: 'oauth-mock',
   displayName: 'Mock vendor',
+  oauthScopes: ['read:customers', 'write:customers'],
   capabilities: { ...HTTP.capabilities, webhook: false, auth: 'oauth2' },
 };
 const ALL = [HTTP, WEBHOOK, OAUTH];
@@ -69,6 +70,7 @@ function handlers(calls: Call[], startFails = false) {
       calls.push({ method: 'PUT', path: 'outbound', body: JSON.parse(String(init?.body)) });
       return json({ enabled: true, pending: 0, dead: 0 });
     },
+    '/api/v1/connections/c9/health': () => json({}),
     '/api/v1/connections/c9/oauth/start': () => {
       calls.push({ method: 'POST', path: 'start' });
       return startFails
@@ -140,7 +142,25 @@ describe('wizard walk, all seven steps', () => {
     expect(Object.values(create?.body?.mapping as object)).toContainEqual(
       expect.objectContaining({ direction: 'both', master: 'external' }),
     );
-    expect(calls.find((c) => c.path === 'outbound')?.body).toEqual({ enabled: true });
+    expect(create?.body).toMatchObject({ outbound: true, deleteOnVoid: false });
+    expect(calls.some((c) => c.path === 'outbound')).toBe(false);
+  });
+
+  it('http-json: delete on void is sent with outbound, in one create', async () => {
+    const user = userEvent.setup();
+    const calls: Call[] = [];
+    await toMapping(user, /Feed/, calls);
+    await next(user);
+    await user.click(screen.getByRole('switch', { name: 'Send changes to Feed' }));
+    await user.click(await screen.findByRole('button', { name: 'Turn on' }));
+    expect(screen.getByText('Auth failures hold the queue')).toBeVisible();
+    await user.click(screen.getByRole('switch', { name: /delete the Feed record/ }));
+    await next(user);
+    await next(user);
+    await next(user);
+    await screen.findByRole('button', { name: 'Open connection' });
+    expect(calls.map((c) => c.path)).toEqual(['create']);
+    expect(calls[0]?.body).toMatchObject({ outbound: true, deleteOnVoid: true });
   });
 
   it('http-json: objects come from the endpoint and are sent on create', async () => {
@@ -163,6 +183,7 @@ describe('wizard walk, all seven steps', () => {
     for (let i = 0; i < 4; i++) await next(user);
     await screen.findByRole('button', { name: 'Open connection' });
     expect(calls.map((c) => c.path)).toEqual(['create']);
+    expect(calls[0]?.body).not.toHaveProperty('outbound');
   });
 
   it('webhook: reads only, no outbound control, then creates', async () => {
@@ -207,5 +228,42 @@ describe('wizard walk, all seven steps', () => {
     expect(screen.getByRole('button', { name: 'Open connection' })).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Try again' }));
     await waitFor(() => expect(calls.filter((c) => c.path === 'start')).toHaveLength(2));
+  });
+
+  it.each([
+    ['refused', 'Mock vendor access refused', 'Try again'],
+    ['expired', 'The approval link expired', 'Start again'],
+  ])('oauth: %s on return offers a fresh sign-in', async (result, title, action) => {
+    const user = userEvent.setup();
+    const calls: Call[] = [];
+    await renderApp(`/admin/connections/c9?oauth=${result}`, {
+      session: 'admin',
+      memberships: [membership],
+      selectedOrg: ORG.id,
+      handlers: {
+        ...handlers(calls),
+        '/api/v1/connections/c9': () =>
+          json(connectionDetail({ id: 'c9', connectorType: 'oauth-mock' })),
+      },
+    });
+    expect(await screen.findByText(title)).toBeVisible();
+    await user.click(screen.getByRole('button', { name: action }));
+    await waitFor(() => expect(leave).toHaveBeenCalledWith('https://vendor.example/a'));
+    expect(calls.map((c) => c.path)).toEqual(['start']);
+  });
+
+  it('oauth: the Connect step lists the scopes', async () => {
+    const user = userEvent.setup();
+    const calls: Call[] = [];
+    await renderApp('/admin/connections/new', {
+      session: 'admin',
+      memberships: [membership],
+      selectedOrg: ORG.id,
+      handlers: handlers(calls),
+    });
+    await user.click(await screen.findByRole('radio', { name: /Mock vendor/ }));
+    await next(user);
+    expect(await screen.findByText('read:customers')).toBeVisible();
+    expect(screen.getByText('write:customers')).toBeVisible();
   });
 });

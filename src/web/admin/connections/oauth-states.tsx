@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Button, Callout, Card, CardBody, EmptyState } from '../../ui/index.ts';
+import { Badge, Button, Callout, Card, CardBody, EmptyState } from '../../ui/index.ts';
 
 /** The sign-in's states, in the wizard and on the connection's page. */
 export type OAuthState = 'ready' | 'connecting' | 'granted' | 'refused' | 'expired' | 'failed';
@@ -20,6 +20,7 @@ export function OAuthStates({
   state,
   name,
   detail,
+  scopes,
   busy,
   onStart,
   onOther,
@@ -29,6 +30,8 @@ export function OAuthStates({
   name: string;
   /** The provider's own error text, for failed. */
   detail?: string | undefined;
+  /** The scopes the sign-in asks for, for ready. */
+  scopes?: readonly string[] | undefined;
   busy?: boolean;
   /** Connect, Try again or Start again. */
   onStart?: () => void;
@@ -48,6 +51,14 @@ export function OAuthStates({
       <Callout tone="info" title={`Sign in to ${name} next`}>
         After Create you sign in at {name} and approve access. You return here. PassBook keeps no{' '}
         {name} password.
+        {scopes?.length ? (
+          <div className="mt-2 flex min-w-0 flex-wrap items-center gap-1.5">
+            <span className="text-fg-muted">Scopes</span>
+            {scopes.map((scope) => (
+              <Badge key={scope}>{scope}</Badge>
+            ))}
+          </div>
+        ) : null}
       </Callout>
     );
   }
@@ -102,13 +113,14 @@ export function OAuthStates({
     },
   }[state];
   return (
-    <div role="alert" className="flex min-w-0 flex-col items-center gap-3">
+    <div role="alert" className="flex w-full min-w-0 flex-col items-center gap-3">
       <EmptyState
         art="wallet"
         mood={copy.mood}
         title={copy.title}
         description={copy.line}
         action={copy.action}
+        className="w-full"
       />
       {onOther ? (
         <Button variant="ghost" size="sm" onClick={onOther}>

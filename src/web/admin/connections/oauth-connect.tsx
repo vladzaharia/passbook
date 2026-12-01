@@ -31,7 +31,7 @@ export function OAuthStatus({
   const state = oauthStateOf(result);
   if (state === 'failed' || state === 'refused' || state === 'expired') {
     return canManage ? (
-      <div className="mb-6">
+      <div className="mb-6 w-full">
         <OAuthStates
           state={state}
           name={connector.data.displayName}

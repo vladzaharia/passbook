@@ -72,6 +72,7 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
   const [rows, setRows] = useState<MappingRow[]>(start.rows);
   const [life, setLife] = useState<Lifecycle>(start.life);
   const [outbound, setOutbound] = useState(false);
+  const [deleteOnVoid, setDeleteOnVoid] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
   const [createdResult, setCreated] = useState<{
     id: string;
@@ -178,6 +179,7 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
     mapping: mapped.mapping,
     fileId: isUpload ? upload.file?.id : undefined,
     outbound: outbound && !readOnly(info),
+    deleteOnVoid,
     objects: picks.objects,
     onCreated: setCreated,
   });
@@ -309,6 +311,8 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
           objects={picks.objects ?? []}
           onObjects={picks.onObjects}
           onOutbound={setOutbound}
+          deleteOnVoid={deleteOnVoid}
+          onDeleteOnVoid={setDeleteOnVoid}
           afterCreate={after}
           createdName={created ? draft.name : undefined}
           creating={currentCreate && create.isPending}
