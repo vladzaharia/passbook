@@ -140,6 +140,35 @@ describe('what never flips it', () => {
     expect(h.hardware).not.toHaveBeenCalled();
   });
 
+  it.each(['Enter', 'Tab'])(
+    'a slow reader (80 to 150 ms apart) typing outside a field, ended by %s, does not flip (#588)',
+    (suffix) => {
+      const h = setup();
+      h.clock.advance(500);
+      for (const gap of [0, 90, 150, 110, 80, 140]) {
+        h.clock.advance(gap);
+        h.key({ key: '7' });
+      }
+      h.clock.advance(120);
+      // The wedge source sees the suffix first and takes the run as a scan.
+      window.dispatchEvent(new Event(WEDGE_SCAN_EVENT));
+      h.key({ key: suffix });
+      h.clock.advance(2000);
+      expect(h.hardware).not.toHaveBeenCalled();
+    },
+  );
+
+  it('a person typing flips by the second key (#588)', () => {
+    const h = setup();
+    h.clock.advance(500);
+    h.key({ key: 'o' });
+    h.clock.advance(100);
+    h.key({ key: 'p' });
+    h.clock.advance(400);
+    h.key({ key: 'm' });
+    expect(h.hardware).toHaveBeenCalled();
+  });
+
   it('letters typed into a field, which an on-screen keyboard sends too', () => {
     const h = setup();
     const field = document.querySelector('input') as HTMLInputElement;

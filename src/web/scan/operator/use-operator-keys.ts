@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { WEDGE_SLOW, WEDGE_STANDARD } from '../input/wedge-detector.ts';
 import { WEDGE_SCAN_EVENT } from '../input/wedge-source.ts';
+import { HardwareJudge } from './hardware-judge.ts';
 import {
   type Command,
   detectPlatform,
@@ -64,13 +65,17 @@ export function useOperatorKeys(
     // The replay waits for the wedge's idle flush, which ends a scan sent without a terminator.
     const gate = new QuietGate(clock, WEDGE_STANDARD.maxGapMs, WEDGE_STANDARD.idleAcceptMs + 50);
     const platform = detectPlatform();
+    const judge = new HardwareJudge(clock, () => latest.current.onHardware?.());
     const replay = (text: string) => {
       if (zoneOf(document.activeElement) === 'record' && !dialogOpen()) {
         latest.current.onHardware?.();
         latest.current.run({ c: 'type', ch: text });
       }
     };
-    const onScan = () => gate.scanSeen();
+    const onScan = () => {
+      gate.scanSeen();
+      judge.discard();
+    };
     const onKeyDown = (e: KeyboardEvent) => {
       const input = keyInputOf(e);
       const target = e.target instanceof Element ? e.target : document.activeElement;
@@ -78,7 +83,10 @@ export function useOperatorKeys(
       const t = timeOf(e);
       // How long the keyboard was quiet before this key: a shortcut needs a quiet lead-in.
       const quietBefore = gate.sinceLast(t);
+      // A slow reader's code ends in Tab or Enter: that key is part of the scan, not a keyboard's.
+      const ended = (e.key === 'Tab' || e.key === 'Enter') && judge.ends(t);
       if (isPrintable(input)) {
+        judge.extend(t);
         if (gate.printable(t) === 'burst') {
           if (zone === 'record' && input.key !== ' ' && !dialogOpen()) gate.hold(input.key, replay);
           return;
@@ -91,7 +99,8 @@ export function useOperatorKeys(
         }
       } else if (e.key === 'Enter' && zone === 'record' && gate.terminates(t)) return;
       // A wedge's Tab suffix lands inside the gap of its burst, even a slow reader's: a scanner, not a keyboard.
-      if (hardwareOnly(input) && quietBefore > WEDGE_SLOW.maxGapMs) latest.current.onHardware?.();
+      if (!ended && hardwareOnly(input) && quietBefore > WEDGE_SLOW.maxGapMs)
+        latest.current.onHardware?.();
       if (e.defaultPrevented || dialogOpen()) return;
       if (e.repeat && e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
       const resolved = resolveKey(input, {
@@ -113,17 +122,16 @@ export function useOperatorKeys(
         return;
       if (resolved.prevent) e.preventDefault();
       const { command } = resolved;
-      // A letter outside a field that the gate lets through is a person at a keyboard.
+      // A letter outside a field that the gate lets through may be a person: the judge decides.
       const typed = isPrintable(input) && zone === 'record';
       if (resolved.deferred) {
         gate.hold(input.key, replay);
         gate.defer(() => {
-          if (typed) latest.current.onHardware?.();
+          if (typed) judge.start(t);
           latest.current.run(command);
         });
       } else {
         gate.drop();
-        if (typed) latest.current.onHardware?.();
         latest.current.run(command);
       }
     };
@@ -133,6 +141,7 @@ export function useOperatorKeys(
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener(WEDGE_SCAN_EVENT, onScan);
       gate.dispose();
+      judge.dispose();
     };
   }, [clock, timeOf]);
 }
