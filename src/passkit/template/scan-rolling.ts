@@ -1,6 +1,7 @@
 import { periodFor } from '../../shared/rolling-code.ts';
 import type { TemplateManifest } from '../types.ts';
 import { isRecord, type Report } from './scan-actions.ts';
+import { barcodeIsScanCode } from './scan-code-barcode.ts';
 
 /** `scan.rolling`: seconds between code changes. Apple (and Samsung until Dynamic QR) refresh no faster than 30 min; `periodFor` applies that floor. */
 export interface ScanRolling {
@@ -17,16 +18,12 @@ function allowedInterval(value: unknown): value is number {
   }
 }
 
-const SCAN_CODE = /\{\{\s*pass\.scanCode\s*\}\}/;
-
-function hasScanCodeBarcode(manifest: TemplateManifest): boolean {
-  return (manifest.bindings ?? []).some(
-    (b) =>
-      'barcode' in b.to &&
-      b.to.prop === 'message' &&
-      typeof b.value === 'string' &&
-      SCAN_CODE.test(b.value),
+/** The shared scan-code rule, judged on the message alone: a baked card's altText reads an input and a rolling code leaves it be. */
+function messageIsScanCode(manifest: TemplateManifest): boolean {
+  const bindings = (manifest.bindings ?? []).filter(
+    (b) => !('barcode' in b.to && b.to.prop === 'altText'),
   );
+  return barcodeIsScanCode({ ...manifest, bindings });
 }
 
 /** The setting as a resolved template carries it, or undefined when the pass does not roll. */
@@ -51,7 +48,7 @@ export function rollingIssues(manifest: TemplateManifest, rolling: unknown, erro
       'rolling.interval is 60, 300, 600 or 1800 seconds.',
       'scan.rolling.interval',
     );
-  if (!hasScanCodeBarcode(manifest))
+  if (!messageIsScanCode(manifest))
     error(
       'SCAN_ROLLING_BARCODE',
       'A rolling code replaces the scan code barcode, and this template has none.',

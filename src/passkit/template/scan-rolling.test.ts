@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { periodFor } from '../../shared/rolling-code.ts';
 import type { TemplateManifest } from '../types.ts';
+import { loadBaked } from './baked-fixtures.ts';
+import { validateManifest } from './manifest.ts';
 import { scanIssues, scanManifestIssues } from './scan.ts';
 import { rollingOf } from './scan-rolling.ts';
 
@@ -49,6 +51,38 @@ describe('scan.rolling', () => {
     expect(codes(rolling({ interval: 300 }, other))).toEqual(['error:SCAN_ROLLING_BARCODE']);
     const altText = [{ to: { barcode: 0, prop: 'altText' }, value: '{{pass.scanCode}}' }];
     expect(codes(rolling({ interval: 300 }, altText))).toEqual(['error:SCAN_ROLLING_BARCODE']);
+  });
+
+  it('refuses a conditional, composite or second-barcode binding', () => {
+    const m = (b: unknown) => codes(rolling({ interval: 300 }, [b]));
+    const refused = ['error:SCAN_ROLLING_BARCODE'];
+    expect(m({ ...CODE, when: { input: 'name', empty: false } })).toEqual(refused);
+    expect(m({ ...CODE, value: 'ID {{name}} {{pass.scanCode}}' })).toEqual(refused);
+    expect(m({ to: { barcode: 1, prop: 'message' }, value: '{{pass.scanCode}}' })).toEqual(refused);
+  });
+
+  it('runs through validateManifest', () => {
+    const ok = validateManifest(rolling({ interval: 300 })).map((i) => i.code);
+    expect(ok).not.toContain('SCAN_ROLLING_INTERVAL');
+    expect(ok).not.toContain('SCAN_ROLLING_BARCODE');
+    const bad = validateManifest(rolling({ interval: 45 }, [])).map((i) => i.code);
+    expect(bad).toContain('SCAN_ROLLING_INTERVAL');
+    expect(bad).toContain('SCAN_ROLLING_BARCODE');
+  });
+
+  it('runs on a baked template', async () => {
+    const { template } = await loadBaked('starter-staff-badge', { strips: false });
+    const withRolling = (bindings = template.manifest.bindings) =>
+      ({
+        ...template.manifest,
+        bindings,
+        scan: { ...template.manifest.scan, rolling: { interval: 300 } },
+      }) as TemplateManifest;
+    const opts = { passJson: template.passJson };
+    expect(scanManifestIssues(withRolling(), opts)).toEqual([]);
+    expect(rollingOf(withRolling())).toEqual({ interval: 300 });
+    const stripped = withRolling([]);
+    expect(scanManifestIssues(stripped, opts).map((i) => i.code)).toContain('SCAN_ROLLING_BARCODE');
   });
 
   it('accepts every allowed interval, and Apple refreshes at max(interval, 1800) instead of refusing', () => {
