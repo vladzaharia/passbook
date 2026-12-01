@@ -15,11 +15,10 @@ describe('scan app diagnostics', () => {
     );
   });
 
-  it('refuses unknown fields and long detail', () => {
+  it('refuses unknown top-level fields, strips unknown report fields, bounds detail', () => {
     expect(ScanAppDiagnosticsSchema.safeParse({ reports: [report], x: 1 }).success).toBe(false);
-    expect(
-      ScanAppDiagnosticsSchema.safeParse({ reports: [{ ...report, stack: 's' }] }).success,
-    ).toBe(false);
+    const out = ScanAppDiagnosticsSchema.parse({ reports: [{ ...report, stack: 's' }] });
+    expect(out.reports[0]).not.toHaveProperty('stack');
     expect(
       ScanAppDiagnosticsSchema.safeParse({ reports: [{ ...report, detail: 'x'.repeat(201) }] })
         .success,
