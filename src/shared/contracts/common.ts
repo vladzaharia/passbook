@@ -100,6 +100,10 @@ export const ApiScopeSchema = z.enum([
   'audit:read',
   /** The org's Test request log. Test keys only. */
   'logs:read',
+  /** The org's billing summary. */
+  'billing:read',
+  /** Changes what the org pays or gets. In no role: named on a key at mint. */
+  'billing:write',
   /** Runs the pass assistant as the key's creator (with `templates:write`). Test keys only, named on a key, never by a role or preset. */
   'assistant:run',
   /** Platform scopes: only a platform admin acts on them, never an org member or an org key. `platform:read` covers every GET of a key-callable platform route. */
@@ -112,6 +116,12 @@ export const ApiScopeSchema = z.enum([
   'platform:status',
   'platform:templates',
   'platform:audit',
+  /** Reads the billing catalog versions. */
+  'platform:catalog',
+  /** Reads billing accounts and sets plans. */
+  'platform:billing',
+  /** Money routes: what an org pays or gets. Held on top of `platform:billing`. */
+  'platform:billing.money',
   /** Reads and edits custom claims on Polaris ID users and groups. */
   'platform:claims',
   /** Creates and edits Polaris ID groups, their org rules and manual members. */

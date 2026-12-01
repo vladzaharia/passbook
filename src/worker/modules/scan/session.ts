@@ -2,6 +2,7 @@ import { OrgBrandingSchema } from '../../../shared/contracts/orgs.ts';
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
 import { ScanBrandingSchema, type ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { knownEmail } from '../../../shared/email.ts';
+import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import {
   type AppError,
   ConflictError,
@@ -15,6 +16,7 @@ import { planCounts } from './counts.ts';
 import { snapshotCredentialEnv } from './credential-input.ts';
 import type { ScanActor } from './guard.ts';
 import { undoWindowMinutes } from './outcome.ts';
+import { pausedByOf } from './repo-device-pause.ts';
 import { readStaffEnded } from './repo-device-staff.ts';
 import { scanAuthorizedStmt, scanReadAuthority, scanReadFence } from './repo-read-authority.ts';
 import {
@@ -50,14 +52,14 @@ function stateOf(ctx: ServiceContext, actor: ScanActor): ScanSession['state'] {
   if (actor.invalidScannerScope) return 'unassigned';
   const now = ctx.clock.now();
   if (
-    actor.scanner?.deviceRole === 'scan' &&
+    isStaffDeviceRole(actor.scanner?.deviceRole) &&
     actor.principal === 'scanner' &&
     actor.settings.staffSignIn &&
     actor.role === null
   )
     return 'staff_required';
   if (
-    actor.scanner?.deviceRole === 'scan' &&
+    isStaffDeviceRole(actor.scanner?.deviceRole) &&
     actor.templateIds.length === 0 &&
     !actor.settings.acceptAllTemplates
   )
@@ -98,7 +100,7 @@ async function sessionFor(
     };
   } else if (scopedTemplates.legacy.length > 0 && actor.settings.acceptAllTemplates)
     actor = { ...actor, settings: { ...actor.settings, acceptAllTemplates: false } };
-  const screen = actor.scanner && actor.scanner.deviceRole !== 'scan';
+  const screen = actor.scanner && !isStaffDeviceRole(actor.scanner.deviceRole);
   if (screen) actor = { ...actor, event: null, templateIds: [], staff: null };
   const templates = screen ? [] : (scopedTemplates?.templates ?? []);
   const db = ctx.env.DB;
@@ -106,6 +108,9 @@ async function sessionFor(
   const resetRequired = actor.staff?.pinResetRequired === true;
   const staffEnded =
     !actor.staff && actor.scanner ? await readStaffEnded(ctx.env.DB, actor.scanner.id) : null;
+  const pausedBy = actor.scanner
+    ? await pausedByOf(db, actor.orgId, actor.mode, actor.scanner.id)
+    : null;
   // The cache write is under the strict fence: a paused or staffless actor reads but never fills.
   const counts =
     scopedTemplates === null
@@ -119,7 +124,7 @@ async function sessionFor(
         );
   const listStaff =
     scopedTemplates !== null &&
-    actor.scanner?.deviceRole === 'scan' &&
+    isStaffDeviceRole(actor.scanner?.deviceRole) &&
     actor.principal === 'scanner' &&
     actor.settings.staffSignIn;
   const peopleStmt =
@@ -197,6 +202,7 @@ async function sessionFor(
     workspace,
     principal: actor.principal,
     branding,
+    ...(pausedBy ? { pausedBy } : {}),
     state: stateOf(ctx, actor),
     scanner: actor.scanner
       ? {

@@ -5,6 +5,7 @@ import type {
   ScanEventAssignSchema,
   UpdateScanEventSchema,
 } from '../../../shared/contracts/index.ts';
+import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { maxNow } from '../../platform/authority-expr.ts';
 import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -224,7 +225,7 @@ export async function assignScanners(
   // Another mode's scanner is as good as unknown: no existence oracle within the org.
   if (found.some((s) => s.mode !== row.mode))
     throw new NotFoundError('Scanner not found.', 'SCANNER_NOT_FOUND');
-  if (found.some((s) => s.deviceRole !== 'scan'))
+  if (found.some((s) => !isStaffDeviceRole(s.deviceRole)))
     throw new ValidationError('Only scanning devices take an event.', [], 'SCANNER_CANNOT_SCAN');
   await Promise.all(ids.map((scannerId) => assertStandaloneSession(ctx, row.orgId, scannerId)));
   const stamps =

@@ -13,7 +13,7 @@ interface Raw {
   event_seq: number;
   event_id: string;
   type: string;
-  pass_id: string;
+  pass_id: string | null;
   external_id: string | null;
   state: DeliveryState;
   attempts: number;
@@ -37,10 +37,10 @@ export async function listEventDeliveries(
        d.attempts, d.next_at, d.last_status, d.last_error, d.last_attempt_at, d.finished_at, d.replays
      FROM webhook_deliveries d
      JOIN event_feed f ON f.seq = d.event_seq AND f.org_id = d.org_id AND f.mode = d.mode
-     JOIN passes p ON p.id = f.pass_id AND p.org_id = f.org_id AND p.mode = f.mode
+     LEFT JOIN passes p ON p.id = f.pass_id AND p.org_id = f.org_id AND p.mode = f.mode
        AND p.test_data_quarantined = 0
      JOIN webhook_endpoints e ON e.id = d.endpoint_id AND e.org_id = d.org_id AND e.mode = d.mode
-     WHERE f.event_id = ? AND d.org_id = ? AND d.mode = ?
+     WHERE f.event_id = ? AND d.org_id = ? AND d.mode = ? AND (f.pass_id IS NULL OR p.id IS NOT NULL)
      ORDER BY e.target = 'capture' DESC, d.endpoint_id LIMIT 100`,
     [eventId, fence.orgId, fence.mode],
   );
@@ -73,9 +73,9 @@ export async function countFailedDeliveries(
     db,
     `SELECT COUNT(*) AS n FROM webhook_deliveries d
      JOIN event_feed f ON f.seq = d.event_seq AND f.org_id = d.org_id AND f.mode = d.mode
-     JOIN passes p ON p.id = f.pass_id AND p.org_id = f.org_id AND p.mode = f.mode
+     LEFT JOIN passes p ON p.id = f.pass_id AND p.org_id = f.org_id AND p.mode = f.mode
        AND p.test_data_quarantined = 0
-     WHERE d.org_id = ? AND d.mode = 'test' AND d.state = 'failed' AND d.finished_at > ?`,
+     WHERE d.org_id = ? AND d.mode = 'test' AND d.state = 'failed' AND d.finished_at > ? AND (f.pass_id IS NULL OR p.id IS NOT NULL)`,
     [orgId, since],
   );
   return row?.n ?? 0;

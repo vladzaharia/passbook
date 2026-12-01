@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 import { ScannerStatusChangedDataSchema } from '../../../shared/contracts/scan-help-events.ts';
 import type { ScanDevicePauseSchema } from '../../../shared/contracts/scan-session.ts';
+import { isKioskRole } from '../../../shared/scan-roles.ts';
 import { grant } from '../../platform/authority.ts';
 import { exactlyOne } from '../../platform/authority-checks.ts';
 import { maxNow } from '../../platform/authority-expr.ts';
@@ -23,8 +24,6 @@ const PURPOSE = 'org_mode.scan.device.pause';
 const CODES = { config: 'SCAN_DEVICE_CHANGED', lineage: 'SCAN_DEVICE_CHANGED' } as const;
 
 export type DevicePauseResult = z.infer<typeof ScanDevicePauseSchema>;
-
-const firstName = (name: string): string => name.trim().split(/\s+/)[0] ?? name;
 
 /**
  * The internal record of `scanner.status_changed` (kiosks only in v1). The webhook mapping needs
@@ -56,7 +55,7 @@ export async function setDevicePaused(
     throw new NotFoundError('Device not found.', 'SCANNER_NOT_FOUND');
   const sameSession = target.id !== device.id && (await inActorSession(ctx, actor, target.id));
   if (!sameSession) throw new NotFoundError('Device not found.', 'SCANNER_NOT_FOUND');
-  const targetKiosk = target.deviceRole === 'kiosk';
+  const targetKiosk = isKioskRole(target.deviceRole);
   if (!scanPolicy(policyActor(actor), { kind: 'kiosk_pause', sameSession, targetKiosk }).allow)
     throw new AppError(
       'REACH_FORBIDDEN',
@@ -101,7 +100,7 @@ export async function setDevicePaused(
   g.update('scanners', {
     set: {
       paused_at: paused ? now : null,
-      paused_by: paused ? (actor.staff ? firstName(actor.staff.name) : 'An admin') : null,
+      paused_by: paused ? (actor.staff ? actor.staff.role : 'admin') : null,
       updated_at: maxNow(now),
     },
     where: { id: target.id, paused_at: current },

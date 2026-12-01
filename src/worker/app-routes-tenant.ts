@@ -4,6 +4,8 @@ import { apiKeyMeRoutes } from './modules/api-keys/routes-me.ts';
 import { assistantRoutes } from './modules/assistant/routes.ts';
 import { auditRoutes } from './modules/audit/routes.ts';
 import { authRoutes, sessionRoutes } from './modules/auth/routes.ts';
+import { orgBillingRoutes } from './modules/billing/routes-accounts.ts';
+import { catalogPublicRoutes } from './modules/billing/routes-catalog.ts';
 import { brandsRoutes } from './modules/brands/routes.ts';
 import { broadcastsRoutes } from './modules/broadcasts/routes.ts';
 import { bundlesRoutes } from './modules/bundles/routes.ts';
@@ -58,6 +60,7 @@ import { settingsRoutes } from './modules/settings/routes.ts';
 import { statusRoutes } from './modules/status/routes.ts';
 import { templatesRoutes } from './modules/templates/routes.ts';
 import { templateReviewsRoutes } from './modules/templates/routes-reviews.ts';
+import { usageRoutes } from './modules/usage/routes.ts';
 import { usersRoutes } from './modules/users/routes.ts';
 import { walletProviderAccountRoutes } from './modules/wallet-providers/routes-accounts.ts';
 import { walletCredentialRoutes } from './modules/wallet-providers/routes-credentials.ts';
@@ -94,7 +97,9 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/request-logs', requestLogRoutes],
     // Ahead of orgsRoutes, whose session-only guard would turn a key away from the read.
     ['/api/v1/orgs', orgEntitlementsRoutes],
+    ['/api/v1/orgs', orgBillingRoutes],
     ['/api/v1/orgs', walletHealthRoutes],
+    ['/api/v1/orgs', usageRoutes],
     ['/api/v1/orgs', printDesignsRoutes],
     ['/api/v1/orgs', developerOrgRoutes],
     ['/api/v1/invitations', invitationRoutes],
@@ -150,6 +155,7 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/settings', settingsRoutes],
     ['/api/v1/audit', auditRoutes],
     ['/api/v1/status', statusRoutes],
+    ['/api/v1/catalog', catalogPublicRoutes],
     ['/api/v1/metrics', metricsPlatformRoutes],
     ['/api/v1/metrics', metricsRoutes],
     ['/api/v1/scan', scanPairRoutes],

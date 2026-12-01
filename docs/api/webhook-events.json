@@ -20,7 +20,8 @@
             "type": "string",
             "enum": [
               "2026-12-01",
-              "2026-11-20"
+              "2026-11-20",
+              "2026-12-02"
             ]
           },
           "createdAt": {
@@ -64,6 +65,61 @@
               "id",
               "externalId",
               "templateId"
+            ],
+            "additionalProperties": false
+          },
+          "links": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
             ],
             "additionalProperties": false
           },
@@ -134,7 +190,8 @@
             "type": "string",
             "enum": [
               "2026-12-01",
-              "2026-11-20"
+              "2026-11-20",
+              "2026-12-02"
             ]
           },
           "createdAt": {
@@ -178,6 +235,61 @@
               "id",
               "externalId",
               "templateId"
+            ],
+            "additionalProperties": false
+          },
+          "links": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
             ],
             "additionalProperties": false
           },
@@ -262,7 +374,8 @@
             "type": "string",
             "enum": [
               "2026-12-01",
-              "2026-11-20"
+              "2026-11-20",
+              "2026-12-02"
             ]
           },
           "createdAt": {
@@ -306,6 +419,61 @@
               "id",
               "externalId",
               "templateId"
+            ],
+            "additionalProperties": false
+          },
+          "links": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
             ],
             "additionalProperties": false
           },
@@ -375,7 +543,8 @@
             "type": "string",
             "enum": [
               "2026-12-01",
-              "2026-11-20"
+              "2026-11-20",
+              "2026-12-02"
             ]
           },
           "createdAt": {
@@ -419,6 +588,61 @@
               "id",
               "externalId",
               "templateId"
+            ],
+            "additionalProperties": false
+          },
+          "links": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
             ],
             "additionalProperties": false
           },
@@ -484,7 +708,8 @@
             "type": "string",
             "enum": [
               "2026-12-01",
-              "2026-11-20"
+              "2026-11-20",
+              "2026-12-02"
             ]
           },
           "createdAt": {
@@ -528,6 +753,61 @@
               "id",
               "externalId",
               "templateId"
+            ],
+            "additionalProperties": false
+          },
+          "links": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
             ],
             "additionalProperties": false
           },
@@ -594,7 +874,8 @@
             "type": "string",
             "enum": [
               "2026-12-01",
-              "2026-11-20"
+              "2026-11-20",
+              "2026-12-02"
             ]
           },
           "createdAt": {
@@ -638,6 +919,61 @@
               "id",
               "externalId",
               "templateId"
+            ],
+            "additionalProperties": false
+          },
+          "links": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
             ],
             "additionalProperties": false
           },
@@ -697,7 +1033,8 @@
             "type": "string",
             "enum": [
               "2026-12-01",
-              "2026-11-20"
+              "2026-11-20",
+              "2026-12-02"
             ]
           },
           "createdAt": {
@@ -741,6 +1078,61 @@
               "id",
               "externalId",
               "templateId"
+            ],
+            "additionalProperties": false
+          },
+          "links": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
             ],
             "additionalProperties": false
           },
@@ -802,7 +1194,8 @@
             "type": "string",
             "enum": [
               "2026-12-01",
-              "2026-11-20"
+              "2026-11-20",
+              "2026-12-02"
             ]
           },
           "createdAt": {
@@ -846,6 +1239,61 @@
               "id",
               "externalId",
               "templateId"
+            ],
+            "additionalProperties": false
+          },
+          "links": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
             ],
             "additionalProperties": false
           },
@@ -936,7 +1384,8 @@
             "type": "string",
             "enum": [
               "2026-12-01",
-              "2026-11-20"
+              "2026-11-20",
+              "2026-12-02"
             ]
           },
           "createdAt": {
@@ -980,6 +1429,61 @@
               "id",
               "externalId",
               "templateId"
+            ],
+            "additionalProperties": false
+          },
+          "links": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
             ],
             "additionalProperties": false
           },
@@ -1078,7 +1582,8 @@
             "type": "string",
             "enum": [
               "2026-12-01",
-              "2026-11-20"
+              "2026-11-20",
+              "2026-12-02"
             ]
           },
           "createdAt": {
@@ -1122,6 +1627,61 @@
               "id",
               "externalId",
               "templateId"
+            ],
+            "additionalProperties": false
+          },
+          "links": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
             ],
             "additionalProperties": false
           },
@@ -1290,7 +1850,8 @@
             "type": "string",
             "enum": [
               "2026-12-01",
-              "2026-11-20"
+              "2026-11-20",
+              "2026-12-02"
             ]
           },
           "createdAt": {
@@ -1334,6 +1895,61 @@
               "id",
               "externalId",
               "templateId"
+            ],
+            "additionalProperties": false
+          },
+          "links": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
             ],
             "additionalProperties": false
           },
@@ -1454,7 +2070,8 @@
             "type": "string",
             "enum": [
               "2026-12-01",
-              "2026-11-20"
+              "2026-11-20",
+              "2026-12-02"
             ]
           },
           "createdAt": {
@@ -1498,6 +2115,61 @@
               "id",
               "externalId",
               "templateId"
+            ],
+            "additionalProperties": false
+          },
+          "links": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
             ],
             "additionalProperties": false
           },
@@ -1585,7 +2257,8 @@
             "type": "string",
             "enum": [
               "2026-12-01",
-              "2026-11-20"
+              "2026-11-20",
+              "2026-12-02"
             ]
           },
           "createdAt": {
@@ -1629,6 +2302,61 @@
               "id",
               "externalId",
               "templateId"
+            ],
+            "additionalProperties": false
+          },
+          "links": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
             ],
             "additionalProperties": false
           },
@@ -1723,7 +2451,8 @@
             "type": "string",
             "enum": [
               "2026-12-01",
-              "2026-11-20"
+              "2026-11-20",
+              "2026-12-02"
             ]
           },
           "createdAt": {
@@ -1767,6 +2496,61 @@
               "id",
               "externalId",
               "templateId"
+            ],
+            "additionalProperties": false
+          },
+          "links": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
             ],
             "additionalProperties": false
           },
@@ -1839,7 +2623,8 @@
             "type": "string",
             "enum": [
               "2026-12-01",
-              "2026-11-20"
+              "2026-11-20",
+              "2026-12-02"
             ]
           },
           "createdAt": {
@@ -1883,6 +2668,61 @@
               "id",
               "externalId",
               "templateId"
+            ],
+            "additionalProperties": false
+          },
+          "links": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
             ],
             "additionalProperties": false
           },
@@ -1955,7 +2795,8 @@
             "type": "string",
             "enum": [
               "2026-12-01",
-              "2026-11-20"
+              "2026-11-20",
+              "2026-12-02"
             ]
           },
           "createdAt": {
@@ -1999,6 +2840,61 @@
               "id",
               "externalId",
               "templateId"
+            ],
+            "additionalProperties": false
+          },
+          "links": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
             ],
             "additionalProperties": false
           },
@@ -2092,7 +2988,8 @@
             "type": "string",
             "enum": [
               "2026-12-01",
-              "2026-11-20"
+              "2026-11-20",
+              "2026-12-02"
             ]
           },
           "createdAt": {
@@ -2139,6 +3036,61 @@
             ],
             "additionalProperties": false
           },
+          "links": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
+            ],
+            "additionalProperties": false
+          },
           "data": {
             "type": "object",
             "properties": {
@@ -2154,6 +3106,698 @@
                 ]
               }
             },
+            "additionalProperties": false
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "sample": {
+            "type": "boolean",
+            "const": true
+          },
+          "simulated": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "apiVersion",
+          "createdAt",
+          "orgId",
+          "mode",
+          "pass",
+          "data"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "connection.run_failed",
+      "summary": "A sync run of a connection ended in error.",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "type": {
+            "type": "string",
+            "const": "connection.run_failed"
+          },
+          "apiVersion": {
+            "type": "string",
+            "enum": [
+              "2026-12-01",
+              "2026-11-20",
+              "2026-12-02"
+            ]
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ]
+          },
+          "pass": {
+            "type": "null"
+          },
+          "links": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
+            ],
+            "additionalProperties": false
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "runId": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "trigger": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "errorCode": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "httpStatus": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "recordsFailed": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "opsFailed": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "opsDead": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "runId",
+              "trigger"
+            ],
+            "additionalProperties": false
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "sample": {
+            "type": "boolean",
+            "const": true
+          },
+          "simulated": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "apiVersion",
+          "createdAt",
+          "orgId",
+          "mode",
+          "pass",
+          "data"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "connection.health_changed",
+      "summary": "The health of a connection changed.",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "type": {
+            "type": "string",
+            "const": "connection.health_changed"
+          },
+          "apiVersion": {
+            "type": "string",
+            "enum": [
+              "2026-12-01",
+              "2026-11-20",
+              "2026-12-02"
+            ]
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ]
+          },
+          "pass": {
+            "type": "null"
+          },
+          "links": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
+            ],
+            "additionalProperties": false
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "to": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "errorCode": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ],
+            "additionalProperties": false
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "sample": {
+            "type": "boolean",
+            "const": true
+          },
+          "simulated": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "apiVersion",
+          "createdAt",
+          "orgId",
+          "mode",
+          "pass",
+          "data"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "connection.conflict",
+      "summary": "Both sides changed the same field of a linked object.",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "type": {
+            "type": "string",
+            "const": "connection.conflict"
+          },
+          "apiVersion": {
+            "type": "string",
+            "enum": [
+              "2026-12-01",
+              "2026-11-20",
+              "2026-12-02"
+            ]
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ]
+          },
+          "pass": {
+            "type": "null"
+          },
+          "links": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
+            ],
+            "additionalProperties": false
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "passId": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "object": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "field": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "winner": {
+                "type": "string",
+                "enum": [
+                  "platform",
+                  "external"
+                ]
+              },
+              "rule": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "passId",
+              "object",
+              "field",
+              "winner"
+            ],
+            "additionalProperties": false
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "sample": {
+            "type": "boolean",
+            "const": true
+          },
+          "simulated": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "apiVersion",
+          "createdAt",
+          "orgId",
+          "mode",
+          "pass",
+          "data"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "connection.op_failed",
+      "summary": "An update to a connected system ran out of retries.",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "type": {
+            "type": "string",
+            "const": "connection.op_failed"
+          },
+          "apiVersion": {
+            "type": "string",
+            "enum": [
+              "2026-12-01",
+              "2026-11-20",
+              "2026-12-02"
+            ]
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ]
+          },
+          "pass": {
+            "type": "null"
+          },
+          "links": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
+            ],
+            "additionalProperties": false
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "opId": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "object": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "create",
+                  "update",
+                  "delete"
+                ]
+              },
+              "attempts": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "code": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "passId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "opId",
+              "object",
+              "kind",
+              "attempts"
+            ],
             "additionalProperties": false
           },
           "requestId": {
@@ -2201,7 +3845,8 @@
             "type": "string",
             "enum": [
               "2026-12-01",
-              "2026-11-20"
+              "2026-11-20",
+              "2026-12-02"
             ]
           },
           "createdAt": {
@@ -2223,6 +3868,61 @@
           },
           "pass": {
             "type": "null"
+          },
+          "links": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
+            ],
+            "additionalProperties": false
           },
           "data": {
             "type": "object",

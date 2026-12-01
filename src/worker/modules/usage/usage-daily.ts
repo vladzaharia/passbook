@@ -13,6 +13,7 @@ import {
   type PeriodRow,
   periodRowsBetween,
   sumDaily,
+  sumDailyMeters,
 } from './repo-daily.ts';
 
 export type UsageMeter = 'passes_issued' | 'emails' | 'ai_credits';
@@ -75,3 +76,25 @@ export const usageForMonth = (
   meter: UsageMeter,
   month: string,
 ): Promise<number> => sumDaily(ctx.env.DB, orgId, meter, month);
+
+/** What an org used of each meter in the period holding now: one read for the totals. */
+export async function usageThisPeriod(
+  ctx: ServiceContext,
+  orgId: string,
+  meters: readonly UsageMeter[],
+): Promise<{ month: string; resetsAt: number; used: Record<UsageMeter, number> }> {
+  const now = ctx.clock.now();
+  const [setting, stored] = await Promise.all([
+    getOrgSettings(ctx, orgId).then((s) => s['org.timeZone']),
+    latestPeriod(ctx.env.DB, orgId),
+  ]);
+  const current = stored && stored.start_ms <= now && now < stored.end_ms ? stored : null;
+  const wanted = resolveOrgTimeZone(setting);
+  const zone = current?.time_zone ?? (validZone(wanted) ? wanted : DEFAULT_TIME_ZONE);
+  const period = current ? { month: current.month, endMs: current.end_ms } : periodAt(now, zone);
+  const used = (await sumDailyMeters(ctx.env.DB, orgId, meters, period.month)) as Record<
+    UsageMeter,
+    number
+  >;
+  return { month: period.month, resetsAt: period.endMs, used };
+}

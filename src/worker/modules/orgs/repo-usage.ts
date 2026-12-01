@@ -9,7 +9,13 @@ export type OrgUsage = Record<
   | 'members'
   | 'api.keys'
   | 'webhooks.endpoints'
-  | 'connections',
+  | 'connections'
+  | 'scanning.staff'
+  | 'scanning.zones'
+  | 'nfc.tags'
+  | 'messages.rules'
+  | 'members.developers'
+  | 'identity.managed',
   number
 >;
 
@@ -31,9 +37,17 @@ export async function orgUsage(db: D1Database, orgId: string, now: number): Prom
        (SELECT COUNT(*) FROM api_keys k WHERE k.org_id = o.id AND k.revoked_at IS NULL
          AND (k.expires_at IS NULL OR k.expires_at > ?)) AS keys,
        (SELECT COUNT(*) FROM webhook_endpoints we WHERE we.org_id = o.id) AS endpoints,
-       (SELECT COUNT(*) FROM connections cn WHERE cn.org_id = o.id) AS connections
+       (SELECT COUNT(*) FROM connections cn WHERE cn.org_id = o.id) AS connections,
+       (SELECT COUNT(*) FROM scan_staff st WHERE st.org_id = o.id AND st.disabled_at IS NULL) AS staff,
+       (SELECT COUNT(*) FROM scan_zones z WHERE z.org_id = o.id AND z.archived_at IS NULL) AS zones,
+       (SELECT COUNT(*) FROM nfc_tags nt WHERE nt.org_id = o.id AND nt.status = 'active') AS tags,
+       (SELECT COUNT(*) FROM message_rules r WHERE r.org_id = o.id AND r.mode = 'live' AND r.state = 'on') AS rules,
+       (SELECT COUNT(*) FROM developer_sponsors ds WHERE ds.org_id = o.id AND ds.ended_at IS NULL)
+         + (SELECT COUNT(*) FROM developer_invitations di WHERE di.org_id = o.id AND di.revoked_at IS NULL
+             AND di.accepted_at IS NULL AND di.expires_at > ?) AS developers,
+       (SELECT COUNT(*) FROM signing_identities si WHERE si.org_id = o.id AND si.provenance = 'managed') AS managed
      FROM orgs o WHERE o.id = ?`,
-    [now, now, orgId],
+    [now, now, now, orgId],
   );
   const n = (key: string) => row?.[key] ?? 0;
   return {
@@ -45,6 +59,12 @@ export async function orgUsage(db: D1Database, orgId: string, now: number): Prom
     'api.keys': n('keys'),
     'webhooks.endpoints': n('endpoints'),
     connections: n('connections'),
+    'scanning.staff': n('staff'),
+    'scanning.zones': n('zones'),
+    'nfc.tags': n('tags'),
+    'messages.rules': n('rules'),
+    'members.developers': n('developers'),
+    'identity.managed': n('managed'),
   };
 }
 

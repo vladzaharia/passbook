@@ -1,0 +1,106 @@
+{
+  "usage.getOrgsByIdUsage": {
+    "description": "Usage for one period: counted meters (passes issued, emails, AI credits, pass updates, scans, API calls, webhook deliveries) as totals and live_passes as its busiest local day. period is a YYYY-MM key in the organization's time zone and defaults to the current one; an unknown period answers 404. A Test key reads zeros: meters are stored for Live only. A key needs org:read.",
+    "response": {
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "period": "2026-12",
+      "startMs": 1796112000000,
+      "endMs": 1798790400000,
+      "timeZone": "America/Los_Angeles",
+      "meters": [
+        {
+          "meter": "passes_issued",
+          "kind": "total",
+          "value": 1240
+        },
+        {
+          "meter": "emails",
+          "kind": "total",
+          "value": 3105
+        },
+        {
+          "meter": "live_passes",
+          "kind": "peak",
+          "value": 860
+        }
+      ]
+    }
+  },
+  "usage.getOrgsByIdUsageDaily": {
+    "description": "One meter's value for each local day of a period, zero where nothing was counted. meter is required; period is a YYYY-MM key in the organization's time zone and defaults to the current one. A Test key reads zeros. A key needs org:read.",
+    "response": {
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "meter": "passes_issued",
+      "period": "2026-12",
+      "startMs": 1796112000000,
+      "endMs": 1798790400000,
+      "timeZone": "America/Los_Angeles",
+      "days": [
+        {
+          "day": "2026-12-01",
+          "value": 12
+        },
+        {
+          "day": "2026-12-02",
+          "value": 0
+        },
+        {
+          "day": "2026-12-03",
+          "value": 31
+        }
+      ]
+    }
+  },
+  "usage.getPlatformOrgsByIdUsage": {
+    "description": "Usage for one period: counted meters (passes issued, emails, AI credits, pass updates, scans, API calls, webhook deliveries) as totals and live_passes as its busiest local day. period is a YYYY-MM key in the organization's time zone and defaults to the current one; an unknown period answers 404. A Test key reads zeros: meters are stored for Live only. A Platform key needs platform:read.",
+    "response": {
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "period": "2026-12",
+      "startMs": 1796112000000,
+      "endMs": 1798790400000,
+      "timeZone": "America/Los_Angeles",
+      "meters": [
+        {
+          "meter": "passes_issued",
+          "kind": "total",
+          "value": 1240
+        },
+        {
+          "meter": "emails",
+          "kind": "total",
+          "value": 3105
+        },
+        {
+          "meter": "live_passes",
+          "kind": "peak",
+          "value": 860
+        }
+      ]
+    }
+  },
+  "usage.getPlatformOrgsByIdUsageDaily": {
+    "description": "One meter's value for each local day of a period, zero where nothing was counted. meter is required; period is a YYYY-MM key in the organization's time zone and defaults to the current one. A Test key reads zeros. A Platform key needs platform:read.",
+    "response": {
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "meter": "passes_issued",
+      "period": "2026-12",
+      "startMs": 1796112000000,
+      "endMs": 1798790400000,
+      "timeZone": "America/Los_Angeles",
+      "days": [
+        {
+          "day": "2026-12-01",
+          "value": 12
+        },
+        {
+          "day": "2026-12-02",
+          "value": 0
+        },
+        {
+          "day": "2026-12-03",
+          "value": 31
+        }
+      ]
+    }
+  }
+}

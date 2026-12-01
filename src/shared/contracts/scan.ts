@@ -89,6 +89,8 @@ export const ScannerSettingsSchema = z.object({
   appearance: z.enum(['system', 'light', 'dark']).optional(),
   /** `public` shows no names, reasons or refusals; absent is `public` (`audienceOf`). */
   monitorAudience: z.enum(['public', 'staff']).optional(),
+  /** A Screen's cues (customer display, kiosk). Absent is off. */
+  sound: z.boolean().optional(),
 });
 export type ScannerSettings = z.infer<typeof ScannerSettingsSchema>;
 
