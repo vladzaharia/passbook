@@ -7,7 +7,7 @@ export const METHOD_VERBS: ReadonlySet<string> = new Set(
   list mark match migrate offboard open override pair pause personalize preview probe promote publish reassign rebind receive
   reenroll refresh release remove renew reopen replace replay report request resend reset resolve restore resume retire
   retrieve retry reveal revoke rollback rotate save search send set share simulate stage start stop submit sync unassign undo unlock
-  unpair unvoid update upload upsert verify void`.split(/\s+/),
+  unpair unvoid update upload upsert verify void withdraw`.split(/\s+/),
 );
 
 /** Method prefixes that are not verbs, each with the naming rule that allows it (docs/api/sdk-names.json is frozen). */

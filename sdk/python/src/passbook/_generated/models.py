@@ -1691,10 +1691,6 @@ __all__ = [
     "PlatformStatusResolveIncidentResponseOrgsItem",
     "PlatformStatusResolveIncidentResponseUpdatesItem",
     "PlatformStatusResolveIncidentResult",
-    "PlatformStatusRetireIncidentResponse",
-    "PlatformStatusRetireIncidentResponseOrgsItem",
-    "PlatformStatusRetireIncidentResponseUpdatesItem",
-    "PlatformStatusRetireIncidentResult",
     "PlatformStatusRetrieveResponse",
     "PlatformStatusRetrieveResponseBuild",
     "PlatformStatusRetrieveResponseComponentsItem",
@@ -1711,6 +1707,10 @@ __all__ = [
     "PlatformStatusUpdateIncidentUpdateResponseOrgsItem",
     "PlatformStatusUpdateIncidentUpdateResponseUpdatesItem",
     "PlatformStatusUpdateIncidentUpdateResult",
+    "PlatformStatusWithdrawIncidentResponse",
+    "PlatformStatusWithdrawIncidentResponseOrgsItem",
+    "PlatformStatusWithdrawIncidentResponseUpdatesItem",
+    "PlatformStatusWithdrawIncidentResult",
     "PlatformTemplatesAssignParams",
     "PlatformTemplatesShareParams",
     "PlatformUsersAccessRetrieveResponse",
@@ -12757,35 +12757,6 @@ class PlatformStatusResolveIncidentResponseUpdatesItem(_Model):
     editedAt: int | None
     postedBy: str | None
 
-class PlatformStatusRetireIncidentResponse(_Model):
-    id: str
-    title: str
-    note: str
-    component: _Literal["api", "apple_push", "email", "webhooks", "google", "samsung", "scanning", None] | str
-    impact: _Literal["notice", "degraded", "outage"] | str
-    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
-    startedAt: int
-    updatedAt: int
-    resolvedAt: int | None
-    titleEditedAt: int | None
-    updates: _List[PlatformStatusRetireIncidentResponseUpdatesItem]
-    audience: _Literal["all", "orgs"] | str
-    orgs: _List[PlatformStatusRetireIncidentResponseOrgsItem]
-    withdrawnAt: int | None
-
-class PlatformStatusRetireIncidentResponseOrgsItem(_Model):
-    id: str
-    name: str
-
-class PlatformStatusRetireIncidentResponseUpdatesItem(_Model):
-    id: str
-    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
-    impact: _Literal["notice", "degraded", "outage"] | str
-    body: str
-    postedAt: int
-    editedAt: int | None
-    postedBy: str | None
-
 class PlatformStatusRetrieveResponse(_Model):
     overall: _Literal["failing", "degraded", "not_configured", "configured", "not_in_use", "verified"] | str
     build: PlatformStatusRetrieveResponseBuild
@@ -12862,6 +12833,35 @@ class PlatformStatusUpdateIncidentUpdateResponseOrgsItem(_Model):
     name: str
 
 class PlatformStatusUpdateIncidentUpdateResponseUpdatesItem(_Model):
+    id: str
+    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
+    impact: _Literal["notice", "degraded", "outage"] | str
+    body: str
+    postedAt: int
+    editedAt: int | None
+    postedBy: str | None
+
+class PlatformStatusWithdrawIncidentResponse(_Model):
+    id: str
+    title: str
+    note: str
+    component: _Literal["api", "apple_push", "email", "webhooks", "google", "samsung", "scanning", None] | str
+    impact: _Literal["notice", "degraded", "outage"] | str
+    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
+    startedAt: int
+    updatedAt: int
+    resolvedAt: int | None
+    titleEditedAt: int | None
+    updates: _List[PlatformStatusWithdrawIncidentResponseUpdatesItem]
+    audience: _Literal["all", "orgs"] | str
+    orgs: _List[PlatformStatusWithdrawIncidentResponseOrgsItem]
+    withdrawnAt: int | None
+
+class PlatformStatusWithdrawIncidentResponseOrgsItem(_Model):
+    id: str
+    name: str
+
+class PlatformStatusWithdrawIncidentResponseUpdatesItem(_Model):
     id: str
     status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
     impact: _Literal["notice", "degraded", "outage"] | str
@@ -19610,8 +19610,6 @@ PlatformStatusResolveIncidentBody = PlatformStatusResolveIncidentParams
 
 PlatformStatusResolveIncidentResult = PlatformStatusResolveIncidentResponse
 
-PlatformStatusRetireIncidentResult = PlatformStatusRetireIncidentResponse
-
 PlatformStatusRetrieveResult = PlatformStatusRetrieveResponse
 
 PlatformStatusUpdateIncidentBody = PlatformStatusUpdateIncidentParams
@@ -19621,6 +19619,8 @@ PlatformStatusUpdateIncidentResult = PlatformStatusUpdateIncidentResponse
 PlatformStatusUpdateIncidentUpdateBody = PlatformStatusUpdateIncidentUpdateParams
 
 PlatformStatusUpdateIncidentUpdateResult = PlatformStatusUpdateIncidentUpdateResponse
+
+PlatformStatusWithdrawIncidentResult = PlatformStatusWithdrawIncidentResponse
 
 PlatformUsersAccessRetrieveResult = PlatformUsersAccessRetrieveResponse
 

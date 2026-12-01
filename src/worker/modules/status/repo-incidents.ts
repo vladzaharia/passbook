@@ -52,6 +52,8 @@ const KNOWN = `audience IN ('all', 'orgs')`;
 /** Platform-wide notes only, filtered here: a targeted note never leaves the database on the public path. */
 const PUBLIC_WHERE = `audience = 'all' AND withdrawn_at IS NULL AND (resolved_at IS NULL OR resolved_at >= ?)`;
 
+const OPEN_FIRST = `(resolved_at IS NULL AND withdrawn_at IS NULL) DESC, started_at DESC`;
+
 export async function publicIncidents(
   db: D1Database,
   since: number,
@@ -59,13 +61,13 @@ export async function publicIncidents(
   const [notes, updates] = await db.batch([
     stmt(
       db,
-      `SELECT ${PUBLIC_COLS} FROM status_incidents WHERE ${PUBLIC_WHERE} ORDER BY started_at DESC LIMIT 20`,
+      `SELECT ${PUBLIC_COLS} FROM status_incidents WHERE ${PUBLIC_WHERE} ORDER BY ${OPEN_FIRST} LIMIT 20`,
       [since],
     ),
     stmt(
       db,
       `SELECT id, incident_id, status, impact, body, posted_at, edited_at FROM status_incident_updates
-       WHERE incident_id IN (SELECT id FROM status_incidents WHERE ${PUBLIC_WHERE} ORDER BY started_at DESC LIMIT 20)
+       WHERE incident_id IN (SELECT id FROM status_incidents WHERE ${PUBLIC_WHERE} ORDER BY ${OPEN_FIRST} LIMIT 20)
        ORDER BY posted_at DESC, id DESC`,
       [since],
     ),
@@ -82,11 +84,11 @@ async function adminRead(
   params: (string | number)[],
   limit: number,
 ): Promise<{ notes: IncidentRow[]; updates: UpdateRow[]; targets: TargetRow[] }> {
-  const ids = `SELECT id FROM status_incidents WHERE ${where} ORDER BY (resolved_at IS NULL AND withdrawn_at IS NULL) DESC, started_at DESC LIMIT ${limit}`;
+  const ids = `SELECT id FROM status_incidents WHERE ${where} ORDER BY ${OPEN_FIRST} LIMIT ${limit}`;
   const [notes, updates, targets] = await db.batch([
     stmt(
       db,
-      `SELECT ${ADMIN_COLS} FROM status_incidents WHERE id IN (${ids}) ORDER BY (resolved_at IS NULL AND withdrawn_at IS NULL) DESC, started_at DESC`,
+      `SELECT ${ADMIN_COLS} FROM status_incidents WHERE id IN (${ids}) ORDER BY ${OPEN_FIRST}`,
       params,
     ),
     stmt(

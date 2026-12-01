@@ -80,6 +80,17 @@ describe('the public status', () => {
     expect(status.overall).toBe('outage');
   });
 
+  it('lists an open note older than many newer resolved ones', async () => {
+    const now = rk.kit.clock.now();
+    await run(rk.kit.env.DB, 'DELETE FROM status_incidents');
+    await seedNote(rk.kit.env.DB, { id: 'old-open', startedAt: now - 5 * 86_400_000 });
+    for (let i = 0; i < 25; i++)
+      await seedNote(rk.kit.env.DB, { id: `r${i}`, startedAt: now - 1000 - i, resolvedAt: now });
+    const status = await fresh();
+    expect(status.incidents[0]?.id).toBe('old-open');
+    expect(status.incidents).toHaveLength(20);
+  });
+
   it('keeps `$` replacement patterns in a note literal', async () => {
     const now = rk.kit.clock.now();
     await run(rk.kit.env.DB, 'DELETE FROM status_incidents');

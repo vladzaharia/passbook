@@ -2663,7 +2663,7 @@
   },
   "status.postStatusIncidentsByIdWithdraw": {
     "resource": "platform.status",
-    "method": "retireIncident"
+    "method": "withdrawIncident"
   },
   "status.postStatusIncidentsByIdResolve": {
     "resource": "platform.status",

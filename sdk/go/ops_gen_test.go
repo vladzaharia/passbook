@@ -2995,10 +2995,10 @@ var generatedOps = []opCase{
 		},
 	},
 	{
-		"platform.status.retireIncident", "POST", "/api/v1/status/incidents/id1/withdraw", false,
+		"platform.status.withdrawIncident", "POST", "/api/v1/status/incidents/id1/withdraw", false,
 		"", `{"id":"x","title":"x","note":"x","component":"api","impact":"notice","status":"investigating","startedAt":0,"updatedAt":0,"resolvedAt":0,"titleEditedAt":0,"updates":[{"id":"x","status":"investigating","impact":"notice","body":"x","postedAt":0,"editedAt":0,"postedBy":"x"}],"audience":"all","orgs":[{"id":"x","name":"x"}],"withdrawnAt":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return c.Platform.Status.RetireIncident(ctx, "id1")
+			return c.Platform.Status.WithdrawIncident(ctx, "id1")
 		},
 	},
 	{

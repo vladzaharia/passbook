@@ -10216,34 +10216,6 @@ export type PlatformStatusResolveIncidentResponse = {
   withdrawnAt: number | null;
 };
 
-export type PlatformStatusRetireIncidentResponse = {
-  id: string;
-  title: string;
-  note: string;
-  component: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | "scanning" | null;
-  impact: "notice" | "degraded" | "outage";
-  status: "investigating" | "identified" | "monitoring" | "resolved";
-  startedAt: number;
-  updatedAt: number;
-  resolvedAt: number | null;
-  titleEditedAt: number | null;
-  updates: Array<{
-    id: string;
-    status: "investigating" | "identified" | "monitoring" | "resolved";
-    impact: "notice" | "degraded" | "outage";
-    body: string;
-    postedAt: number;
-    editedAt: number | null;
-    postedBy: string | null;
-  }>;
-  audience: "all" | "orgs";
-  orgs: Array<{
-    id: string;
-    name: string;
-  }>;
-  withdrawnAt: number | null;
-};
-
 export type PlatformStatusRetrieveResponse = {
   overall: "failing" | "degraded" | "not_configured" | "configured" | "not_in_use" | "verified";
   build: {
@@ -10300,6 +10272,34 @@ export type PlatformStatusUpdateIncidentUpdateParams = {
 };
 
 export type PlatformStatusUpdateIncidentUpdateResponse = {
+  id: string;
+  title: string;
+  note: string;
+  component: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | "scanning" | null;
+  impact: "notice" | "degraded" | "outage";
+  status: "investigating" | "identified" | "monitoring" | "resolved";
+  startedAt: number;
+  updatedAt: number;
+  resolvedAt: number | null;
+  titleEditedAt: number | null;
+  updates: Array<{
+    id: string;
+    status: "investigating" | "identified" | "monitoring" | "resolved";
+    impact: "notice" | "degraded" | "outage";
+    body: string;
+    postedAt: number;
+    editedAt: number | null;
+    postedBy: string | null;
+  }>;
+  audience: "all" | "orgs";
+  orgs: Array<{
+    id: string;
+    name: string;
+  }>;
+  withdrawnAt: number | null;
+};
+
+export type PlatformStatusWithdrawIncidentResponse = {
   id: string;
   title: string;
   note: string;

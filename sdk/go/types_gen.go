@@ -12398,40 +12398,6 @@ type PlatformStatusResolveIncidentResponseUpdatesItem struct {
 
 type PlatformStatusResolveIncidentResult = PlatformStatusResolveIncidentResponse
 
-type PlatformStatusRetireIncidentResponse struct {
-	ID            string                                            `json:"id"`
-	Title         string                                            `json:"title"`
-	Note          string                                            `json:"note"`
-	Component     *string                                           `json:"component"`
-	Impact        string                                            `json:"impact"`
-	Status        string                                            `json:"status"`
-	StartedAt     int64                                             `json:"startedAt"`
-	UpdatedAt     int64                                             `json:"updatedAt"`
-	ResolvedAt    *int64                                            `json:"resolvedAt"`
-	TitleEditedAt *int64                                            `json:"titleEditedAt"`
-	Updates       []PlatformStatusRetireIncidentResponseUpdatesItem `json:"updates"`
-	Audience      string                                            `json:"audience"`
-	Orgs          []PlatformStatusRetireIncidentResponseOrgsItem    `json:"orgs"`
-	WithdrawnAt   *int64                                            `json:"withdrawnAt"`
-}
-
-type PlatformStatusRetireIncidentResponseOrgsItem struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
-}
-
-type PlatformStatusRetireIncidentResponseUpdatesItem struct {
-	ID       string  `json:"id"`
-	Status   string  `json:"status"`
-	Impact   string  `json:"impact"`
-	Body     string  `json:"body"`
-	PostedAt int64   `json:"postedAt"`
-	EditedAt *int64  `json:"editedAt"`
-	PostedBy *string `json:"postedBy"`
-}
-
-type PlatformStatusRetireIncidentResult = PlatformStatusRetireIncidentResponse
-
 type PlatformStatusRetrieveQuery struct {
 	Fresh *string `json:"fresh,omitempty"`
 }
@@ -12540,6 +12506,40 @@ type PlatformStatusUpdateIncidentUpdateResponseUpdatesItem struct {
 }
 
 type PlatformStatusUpdateIncidentUpdateResult = PlatformStatusUpdateIncidentUpdateResponse
+
+type PlatformStatusWithdrawIncidentResponse struct {
+	ID            string                                              `json:"id"`
+	Title         string                                              `json:"title"`
+	Note          string                                              `json:"note"`
+	Component     *string                                             `json:"component"`
+	Impact        string                                              `json:"impact"`
+	Status        string                                              `json:"status"`
+	StartedAt     int64                                               `json:"startedAt"`
+	UpdatedAt     int64                                               `json:"updatedAt"`
+	ResolvedAt    *int64                                              `json:"resolvedAt"`
+	TitleEditedAt *int64                                              `json:"titleEditedAt"`
+	Updates       []PlatformStatusWithdrawIncidentResponseUpdatesItem `json:"updates"`
+	Audience      string                                              `json:"audience"`
+	Orgs          []PlatformStatusWithdrawIncidentResponseOrgsItem    `json:"orgs"`
+	WithdrawnAt   *int64                                              `json:"withdrawnAt"`
+}
+
+type PlatformStatusWithdrawIncidentResponseOrgsItem struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
+type PlatformStatusWithdrawIncidentResponseUpdatesItem struct {
+	ID       string  `json:"id"`
+	Status   string  `json:"status"`
+	Impact   string  `json:"impact"`
+	Body     string  `json:"body"`
+	PostedAt int64   `json:"postedAt"`
+	EditedAt *int64  `json:"editedAt"`
+	PostedBy *string `json:"postedBy"`
+}
+
+type PlatformStatusWithdrawIncidentResult = PlatformStatusWithdrawIncidentResponse
 
 type PlatformTemplatesAssignParams struct {
 	OrgID *string `json:"orgId"`

@@ -82126,7 +82126,7 @@
           "withdrawnAt"
         ]
       },
-      "PlatformStatusRetireIncidentResponse": {
+      "PlatformStatusWithdrawIncidentResponse": {
         "type": "object",
         "properties": {
           "id": {
@@ -168536,8 +168536,25 @@
                       "note": "Scans answer in 3 to 5 seconds. Investigating.",
                       "component": "api",
                       "impact": "degraded",
+                      "status": "investigating",
                       "startedAt": 1795570500000,
-                      "resolvedAt": null
+                      "updatedAt": 1795570500000,
+                      "resolvedAt": null,
+                      "titleEditedAt": null,
+                      "audience": "all",
+                      "orgs": [],
+                      "withdrawnAt": null,
+                      "updates": [
+                        {
+                          "id": "0193a1b2-7c00-7000-8000-a3f19c0e5b72",
+                          "status": "investigating",
+                          "impact": "degraded",
+                          "body": "A fix is live. Watching scan times.",
+                          "postedAt": 1795570500000,
+                          "editedAt": null,
+                          "postedBy": null
+                        }
+                      ]
                     },
                     {
                       "id": "0193a1b2-7c00-7000-8000-0000000000ac",
@@ -168545,8 +168562,25 @@
                       "note": "Apple push was slow for 20 minutes. Back to normal.",
                       "component": "apple_push",
                       "impact": "notice",
+                      "status": "resolved",
                       "startedAt": 1794362400000,
-                      "resolvedAt": 1794363600000
+                      "updatedAt": 1794363600000,
+                      "resolvedAt": 1794363600000,
+                      "titleEditedAt": null,
+                      "audience": "all",
+                      "orgs": [],
+                      "withdrawnAt": null,
+                      "updates": [
+                        {
+                          "id": "0193a1b2-7c00-7000-8000-d81e46b09a35",
+                          "status": "resolved",
+                          "impact": "notice",
+                          "body": "A fix is live. Watching scan times.",
+                          "postedAt": 1795570500000,
+                          "editedAt": null,
+                          "postedBy": null
+                        }
+                      ]
                     }
                   ],
                   "nextCursor": null
@@ -168628,8 +168662,25 @@
                   "note": "Scans answer in 3 to 5 seconds. Investigating.",
                   "component": "api",
                   "impact": "degraded",
+                  "status": "investigating",
                   "startedAt": 1795570500000,
-                  "resolvedAt": null
+                  "updatedAt": 1795570500000,
+                  "resolvedAt": null,
+                  "titleEditedAt": null,
+                  "audience": "all",
+                  "orgs": [],
+                  "withdrawnAt": null,
+                  "updates": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-a3f19c0e5b72",
+                      "status": "investigating",
+                      "impact": "degraded",
+                      "body": "A fix is live. Watching scan times.",
+                      "postedAt": 1795570500000,
+                      "editedAt": null,
+                      "postedBy": null
+                    }
+                  ]
                 }
               }
             }
@@ -168844,8 +168895,25 @@
                   "note": "Fixed a slow query. Scans answer in under a second.",
                   "component": "api",
                   "impact": "degraded",
+                  "status": "resolved",
                   "startedAt": 1795570500000,
-                  "resolvedAt": 1795572000000
+                  "updatedAt": 1795572000000,
+                  "resolvedAt": 1795572000000,
+                  "titleEditedAt": null,
+                  "audience": "all",
+                  "orgs": [],
+                  "withdrawnAt": null,
+                  "updates": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-a3f19c0e5b72",
+                      "status": "investigating",
+                      "impact": "degraded",
+                      "body": "A fix is live. Watching scan times.",
+                      "postedAt": 1795570500000,
+                      "editedAt": null,
+                      "postedBy": null
+                    }
+                  ]
                 }
               }
             }
@@ -169172,7 +169240,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PlatformStatusRetireIncidentResponse"
+                  "$ref": "#/components/schemas/PlatformStatusWithdrawIncidentResponse"
                 },
                 "example": {
                   "id": "0193a1b2-7c00-7000-8000-27fada595955",
@@ -169222,7 +169290,7 @@
         "operationId": "status.postStatusIncidentsByIdWithdraw",
         "x-sdk": {
           "resource": "platform.status",
-          "method": "retireIncident"
+          "method": "withdrawIncident"
         },
         "description": "Withdraws an incident from every surface. This cannot be undone. Platform admins only.",
         "x-sign-in": "idp",

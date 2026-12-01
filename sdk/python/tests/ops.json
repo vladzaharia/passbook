@@ -15861,7 +15861,7 @@
  },
  {
   "id": "status.postStatusIncidentsByIdWithdraw",
-  "call": "platform.status.retire_incident",
+  "call": "platform.status.withdraw_incident",
   "published": false,
   "http": "POST",
   "path": "/api/v1/status/incidents/{id}/withdraw",

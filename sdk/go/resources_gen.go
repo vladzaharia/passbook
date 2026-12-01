@@ -1168,15 +1168,6 @@ func (r *PlatformStatusResource) ResolveIncident(ctx context.Context, id string,
 	return &out, nil
 }
 
-// RetireIncident Withdraw an incident note from every surface. This cannot be undone `POST /api/v1/status/incidents/{id}/withdraw`
-func (r *PlatformStatusResource) RetireIncident(ctx context.Context, id string, opts ...RequestOption) (*PlatformStatusRetireIncidentResult, error) {
-	var out PlatformStatusRetireIncidentResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/status/incidents/" + pathEscape(id) + "/withdraw"}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 // Retrieve Component health `GET /api/v1/status`
 func (r *PlatformStatusResource) Retrieve(ctx context.Context, query *PlatformStatusRetrieveQuery, opts ...RequestOption) (*PlatformStatusRetrieveResult, error) {
 	var out PlatformStatusRetrieveResult
@@ -1199,6 +1190,15 @@ func (r *PlatformStatusResource) UpdateIncident(ctx context.Context, id string, 
 func (r *PlatformStatusResource) UpdateIncidentUpdate(ctx context.Context, id string, updateId string, body *PlatformStatusUpdateIncidentUpdateBody, opts ...RequestOption) (*PlatformStatusUpdateIncidentUpdateResult, error) {
 	var out PlatformStatusUpdateIncidentUpdateResult
 	if err := r.c.do(ctx, call{method: "PATCH", path: "/api/v1/status/incidents/" + pathEscape(id) + "/updates/" + pathEscape(updateId), body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// WithdrawIncident Withdraw an incident note from every surface. This cannot be undone `POST /api/v1/status/incidents/{id}/withdraw`
+func (r *PlatformStatusResource) WithdrawIncident(ctx context.Context, id string, opts ...RequestOption) (*PlatformStatusWithdrawIncidentResult, error) {
+	var out PlatformStatusWithdrawIncidentResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/status/incidents/" + pathEscape(id) + "/withdraw"}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil

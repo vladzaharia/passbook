@@ -1055,14 +1055,6 @@ class PlatformStatusResource:
         """Resolve an incident note `POST /api/v1/status/incidents/{id}/resolve`"""
         return self._core.request("POST", f"/api/v1/status/incidents/{_p(id)}/resolve", body=body, result=m.PlatformStatusResolveIncidentResult, **opts)
 
-    def retire_incident(
-        self,
-        id: str,
-        **opts: _Unpack[RequestOptions],
-    ) -> m.PlatformStatusRetireIncidentResult:
-        """Withdraw an incident note from every surface. This cannot be undone `POST /api/v1/status/incidents/{id}/withdraw`"""
-        return self._core.request("POST", f"/api/v1/status/incidents/{_p(id)}/withdraw", result=m.PlatformStatusRetireIncidentResult, **opts)
-
     def retrieve(
         self,
         *,
@@ -1090,6 +1082,14 @@ class PlatformStatusResource:
     ) -> m.PlatformStatusUpdateIncidentUpdateResult:
         """Edit the text of an update within a day of posting `PATCH /api/v1/status/incidents/{id}/updates/{updateId}`"""
         return self._core.request("PATCH", f"/api/v1/status/incidents/{_p(id)}/updates/{_p(update_id)}", body=body, result=m.PlatformStatusUpdateIncidentUpdateResult, **opts)
+
+    def withdraw_incident(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformStatusWithdrawIncidentResult:
+        """Withdraw an incident note from every surface. This cannot be undone `POST /api/v1/status/incidents/{id}/withdraw`"""
+        return self._core.request("POST", f"/api/v1/status/incidents/{_p(id)}/withdraw", result=m.PlatformStatusWithdrawIncidentResult, **opts)
 
 
 class PlatformUsersAccessResource:
