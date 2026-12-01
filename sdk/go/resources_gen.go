@@ -595,6 +595,55 @@ func (r *PlatformAppleIdentityMovesResource) Preview(ctx context.Context, query 
 	return &out, nil
 }
 
+type PlatformBillingLinkageResource struct {
+	c *core
+}
+
+func newPlatformBillingLinkageResource(c *core) *PlatformBillingLinkageResource {
+	return &PlatformBillingLinkageResource{
+		c: c,
+	}
+}
+
+// List List organizations that look like one customer `GET /api/v1/platform/billing/linkage`
+func (r *PlatformBillingLinkageResource) List(ctx context.Context, query *PlatformBillingLinkageListQuery, opts ...RequestOption) (*PlatformBillingLinkageListResult, error) {
+	var out PlatformBillingLinkageListResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/platform/billing/linkage", query: queryValues(query)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ResolveCombine Combine the finding’s organizations on one bill `POST /api/v1/platform/billing/linkage/{id}/combine`
+func (r *PlatformBillingLinkageResource) ResolveCombine(ctx context.Context, id string, body *PlatformBillingLinkageResolveCombineBody, opts ...RequestOption) (*PlatformBillingLinkageResolveCombineResult, error) {
+	var out PlatformBillingLinkageResolveCombineResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/linkage/" + pathEscape(id) + "/combine", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ResolveDismiss Dismiss the finding: these organizations are separate customers `POST /api/v1/platform/billing/linkage/{id}/dismiss`
+func (r *PlatformBillingLinkageResource) ResolveDismiss(ctx context.Context, id string, opts ...RequestOption) (*PlatformBillingLinkageResolveDismissResult, error) {
+	var out PlatformBillingLinkageResolveDismissResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/linkage/" + pathEscape(id) + "/dismiss"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+type PlatformBillingResource struct {
+	c       *core
+	Linkage *PlatformBillingLinkageResource
+}
+
+func newPlatformBillingResource(c *core) *PlatformBillingResource {
+	return &PlatformBillingResource{
+		c:       c,
+		Linkage: newPlatformBillingLinkageResource(c),
+	}
+}
+
 type PlatformCatalogResource struct {
 	c *core
 }
@@ -1394,6 +1443,7 @@ type PlatformResource struct {
 	AppleCalls         *PlatformAppleCallsResource
 	AppleIdentities    *PlatformAppleIdentitiesResource
 	AppleIdentityMoves *PlatformAppleIdentityMovesResource
+	Billing            *PlatformBillingResource
 	Catalog            *PlatformCatalogResource
 	EntitlementPresets *PlatformEntitlementPresetsResource
 	Idp                *PlatformIdpResource
@@ -1418,6 +1468,7 @@ func newPlatformResource(c *core) *PlatformResource {
 		AppleCalls:         newPlatformAppleCallsResource(c),
 		AppleIdentities:    newPlatformAppleIdentitiesResource(c),
 		AppleIdentityMoves: newPlatformAppleIdentityMovesResource(c),
+		Billing:            newPlatformBillingResource(c),
 		Catalog:            newPlatformCatalogResource(c),
 		EntitlementPresets: newPlatformEntitlementPresetsResource(c),
 		Idp:                newPlatformIdpResource(c),

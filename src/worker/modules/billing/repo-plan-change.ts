@@ -17,6 +17,13 @@ export const activeChangeSubscription = (db: D1Database, orgId: string) =>
     [orgId],
   );
 
+export const subscriptionById = (db: D1Database, orgId: string, id: string) =>
+  first<ChangeSubscription>(
+    db,
+    `SELECT ${COLUMNS} FROM billing_subscriptions WHERE org_id = ? AND id = ?`,
+    [orgId, id],
+  );
+
 export const scheduledSubscription = (db: D1Database, orgId: string) =>
   first<ChangeSubscription>(
     db,

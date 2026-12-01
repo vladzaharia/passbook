@@ -565,6 +565,43 @@ class PlatformAppleIdentityMovesResource:
         return self._core.request("GET", "/api/v1/platform/apple/identity-moves/preview", query={"fromIdentityId": from_identity_id, "toIdentityId": to_identity_id}, result=m.PlatformAppleIdentityMovesPreviewResult, **opts)
 
 
+class PlatformBillingLinkageResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def list(
+        self,
+        *,
+        status: _Literal["open", "combined", "dismissed"] | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformBillingLinkageListResult:
+        """List organizations that look like one customer `GET /api/v1/platform/billing/linkage`"""
+        return self._core.request("GET", "/api/v1/platform/billing/linkage", query={"status": status}, result=m.PlatformBillingLinkageListResult, **opts)
+
+    def resolve_combine(
+        self,
+        id: str,
+        body: m.PlatformBillingLinkageResolveCombineBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformBillingLinkageResolveCombineResult:
+        """Combine the finding’s organizations on one bill `POST /api/v1/platform/billing/linkage/{id}/combine`"""
+        return self._core.request("POST", f"/api/v1/platform/billing/linkage/{_p(id)}/combine", body=body, result=m.PlatformBillingLinkageResolveCombineResult, **opts)
+
+    def resolve_dismiss(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformBillingLinkageResolveDismissResult:
+        """Dismiss the finding: these organizations are separate customers `POST /api/v1/platform/billing/linkage/{id}/dismiss`"""
+        return self._core.request("POST", f"/api/v1/platform/billing/linkage/{_p(id)}/dismiss", result=m.PlatformBillingLinkageResolveDismissResult, **opts)
+
+
+class PlatformBillingResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+        self.linkage = PlatformBillingLinkageResource(core)
+
+
 class PlatformCatalogResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -1247,6 +1284,7 @@ class PlatformResource:
         self.apple_calls = PlatformAppleCallsResource(core)
         self.apple_identities = PlatformAppleIdentitiesResource(core)
         self.apple_identity_moves = PlatformAppleIdentityMovesResource(core)
+        self.billing = PlatformBillingResource(core)
         self.catalog = PlatformCatalogResource(core)
         self.entitlement_presets = PlatformEntitlementPresetsResource(core)
         self.idp = PlatformIdpResource(core)

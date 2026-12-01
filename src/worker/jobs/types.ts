@@ -14,6 +14,14 @@ export const JobSchema = z.discriminatedUnion('kind', [
   }),
   /** Moves a published catalog version's plans to its values, one preset and 50 orgs per call. */
   z.object({ kind: z.literal('catalog.publish_move'), runId: z.string().min(1) }),
+  /** Refreshes the one-customer-many-orgs findings. */
+  z.object({
+    kind: z.literal('billing.linkage'),
+    /** When the pass began; findings not seen since then drop after the last slice. */
+    since: z.number().int().optional(),
+    /** The last org of the previous slice. */
+    after: z.string().optional(),
+  }),
   z.object({ kind: z.literal('push.deliver'), outboxId: z.string() }),
   z.object({ kind: z.literal('email.send'), outboxId: z.string() }),
   z.object({ kind: z.literal('join.resend'), passId: z.string(), linkId: z.string() }),

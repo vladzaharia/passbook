@@ -17,6 +17,7 @@ import {
 import { safeEqual } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditActor, recordAudit } from '../audit/service.ts';
+import { guardReactivate, withStubSlot } from '../billing/linkage-guard.ts';
 import { closeOrgBilling } from '../billing/service-org-close.ts';
 import { createEmailBindingMailer } from '../delivery/mailer.ts';
 import { requirePersonalClose } from '../orgs/personal-guard.ts';
@@ -184,7 +185,8 @@ export async function reopenOrg(
     (await identityBelongs(ctx.env.DB, orgId, before.closed_identity_id))
       ? before.closed_identity_id
       : null;
-  if (!(await reopenOrgRow(ctx, before, by, identity)))
+  await guardReactivate(ctx, orgId);
+  if (!(await withStubSlot(() => reopenOrgRow(ctx, before, by, identity))))
     throw new ConflictError('The organization changed. Reload and retry.', 'ORG_CONFLICT');
   await recordAudit(ctx, {
     ...auditActor(actor),

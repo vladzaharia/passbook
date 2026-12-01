@@ -65,6 +65,40 @@ const snapshot = (p: SnapshotPass): BootstrapSnapshot => ({
   ],
 });
 
+describe('buildBootstrap Stub orgs', () => {
+  const orgs = [
+    { id: 'o1', slug: 'first', stub: 1 },
+    { id: 'o2', slug: 'second', stub: 1 },
+    { id: 'o3', slug: 'paid', stub: 0 },
+  ];
+
+  it('makes the owner admin of one Stub org only, and skips the rest with a line', async () => {
+    const { sql, plan } = await buildBootstrap(
+      { ...snapshot(pass()), orgs },
+      'owner@example.com',
+      1_000,
+    );
+    const text = sql;
+    expect(text).toContain("'o1'");
+    expect(text).not.toContain("'o2'");
+    expect(text).toContain("'o3'");
+    expect(plan.some((l) => l.includes('second') && l.includes('skipped'))).toBe(true);
+  });
+
+  it('skips every Stub org when the owner already administers one', async () => {
+    const { sql, plan } = await buildBootstrap(
+      { ...snapshot(pass()), orgs, ownerStubAdmin: 1 },
+      'owner@example.com',
+      1_000,
+    );
+    const text = sql;
+    expect(text).not.toContain("'o1'");
+    expect(text).not.toContain("'o2'");
+    expect(text).toContain("'o3'");
+    expect(plan.filter((l) => l.includes('skipped'))).toHaveLength(2);
+  });
+});
+
 describe('buildBootstrap', () => {
   it('writes token hashes and generation fences, never a raw download or bundle token', async () => {
     const { sql } = await buildBootstrap(snapshot(pass()), 'owner@example.com', 1_000);

@@ -20,6 +20,12 @@ import {
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditActor, diffFields, recordAudit } from '../audit/service.ts';
+import {
+  guardOrgCreate,
+  guardReactivate,
+  STUB_PLAN,
+  withStubSlot,
+} from '../billing/linkage-guard.ts';
 import { closeOrg } from '../org-lifecycle/service.ts';
 import { markPassesStale } from './branding-stale.ts';
 import { toDto } from './org-dto.ts';
@@ -151,16 +157,20 @@ export async function createOrg(
     kind: 'standard',
   };
   const preset = input.preset ?? 'standard';
-  const addMe = input.addMe ?? admin.userId !== null;
+  // A platform admin reaches every org through the platform role; a Stub org would take their one Stub slot.
+  const addMe = input.addMe ?? (admin.userId !== null && preset !== STUB_PLAN);
   const me = addMe && admin.userId ? await getPersonalUser(ctx.env.DB, admin.userId) : null;
+  await guardOrgCreate(ctx, preset, me?.status === 'active' ? me.id : null);
   if (me?.status === 'active')
-    await insertOrgWithCreator(ctx, row, admin, preset, {
-      userId: me.id,
-      email: me.primary_email,
-      invitationId: ctx.ids.id(),
-      membershipId: ctx.ids.id(),
-      tokenHash: await sha256Hex(ctx.ids.token(32)),
-    });
+    await withStubSlot(async () =>
+      insertOrgWithCreator(ctx, row, admin, preset, {
+        userId: me.id,
+        email: me.primary_email,
+        invitationId: ctx.ids.id(),
+        membershipId: ctx.ids.id(),
+        tokenHash: await sha256Hex(ctx.ids.token(32)),
+      }),
+    );
   else await insertOrgAsAdmin(ctx, row, admin, preset);
   await recordAudit(ctx, {
     ...auditActor(actor),
@@ -297,7 +307,10 @@ export async function setOrgStatus(
       await recordAudit(ctx, entry);
     return toDto(before);
   }
-  const saved = (await moveOrgStatusAsAdmin(ctx, id, before.status, status, admin, entry))
+  if (status === 'active') await guardReactivate(ctx, id);
+  const saved = (await withStubSlot(() =>
+    moveOrgStatusAsAdmin(ctx, id, before.status, status, admin, entry),
+  ))
     ? await getOrgRow(ctx.env.DB, id)
     : null;
   if (!saved) {

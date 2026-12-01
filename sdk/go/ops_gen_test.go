@@ -2188,6 +2188,31 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"platform.billing.linkage.list", "GET", "/api/v1/platform/billing/linkage", false,
+		"", `{"items":[{"id":"x","signal":"admin","key":"x","status":"open","orgs":[{"id":"x","name":"x","slug":"x"}],"payerOrgId":"x","firstSeenAt":0,"decidedAt":0}]}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Platform.Billing.Linkage.List(ctx, nil)
+		},
+	},
+	{
+		"platform.billing.linkage.resolveCombine", "POST", "/api/v1/platform/billing/linkage/id1/combine", false,
+		`{"payerOrgId":"x"}`, `{"id":"x","signal":"admin","key":"x","status":"open","orgs":[{"id":"x","name":"x","slug":"x"}],"payerOrgId":"x","firstSeenAt":0,"decidedAt":0}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b PlatformBillingLinkageResolveCombineBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Platform.Billing.Linkage.ResolveCombine(ctx, "id1", &b)
+		},
+	},
+	{
+		"platform.billing.linkage.resolveDismiss", "POST", "/api/v1/platform/billing/linkage/id1/dismiss", false,
+		"", `{"id":"x","signal":"admin","key":"x","status":"open","orgs":[{"id":"x","name":"x","slug":"x"}],"payerOrgId":"x","firstSeenAt":0,"decidedAt":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Platform.Billing.Linkage.ResolveDismiss(ctx, "id1")
+		},
+	},
+	{
 		"platform.catalog.listVersions", "GET", "/api/v1/platform/catalog/versions", false,
 		"", `{"items":[{"version":0,"status":"draft","createdAt":0,"publishedAt":0}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {

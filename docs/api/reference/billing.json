@@ -450,5 +450,69 @@
       "startsAt": 1796112000000,
       "endsAt": 1797000000000
     }
+  },
+  "billing.getPlatformBillingLinkage": {
+    "response": {
+      "items": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-6a3cee26d8f2",
+          "signal": "admin",
+          "key": "tier",
+          "status": "open",
+          "orgs": [
+            {
+              "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+              "name": "Northwind Climbing",
+              "slug": "northwind-climbing"
+            }
+          ],
+          "payerOrgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+          "firstSeenAt": 1794362400000,
+          "decidedAt": 1795570500000
+        }
+      ]
+    },
+    "description": "Lists findings where organizations share an admin, signing identity, billing contact or non-free email domain. Filter by status; the default is open."
+  },
+  "billing.postPlatformBillingLinkageByIdCombine": {
+    "request": {
+      "payerOrgId": "0193a1b2-7c00-7000-8000-0000000000a1"
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-266d9c2497df",
+      "signal": "admin",
+      "key": "tier",
+      "status": "open",
+      "orgs": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+          "name": "Northwind Climbing",
+          "slug": "northwind-climbing"
+        }
+      ],
+      "payerOrgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "firstSeenAt": 1794362400000,
+      "decidedAt": 1795570500000
+    },
+    "description": "Records that the finding is one customer and names the organization that pays. The payer must be one of the finding organizations. Audited."
+  },
+  "billing.postPlatformBillingLinkageByIdDismiss": {
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-28bb0e7ffa4e",
+      "signal": "admin",
+      "key": "tier",
+      "status": "open",
+      "orgs": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+          "name": "Northwind Climbing",
+          "slug": "northwind-climbing"
+        }
+      ],
+      "payerOrgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "firstSeenAt": 1794362400000,
+      "decidedAt": 1795570500000
+    },
+    "description": "Records that the finding organizations are separate customers. A dismissed finding stays dismissed when detection runs again. Audited."
   }
 }

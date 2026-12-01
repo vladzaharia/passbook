@@ -10997,6 +10997,112 @@
   }
  },
  {
+  "id": "billing.getPlatformBillingLinkage",
+  "call": "platform.billing.linkage.list",
+  "published": false,
+  "http": "GET",
+  "path": "/api/v1/platform/billing/linkage",
+  "pathParams": [],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "items": [
+    {
+     "id": "x",
+     "signal": "admin",
+     "key": "x",
+     "status": "open",
+     "orgs": [
+      {
+       "id": "x",
+       "name": "x",
+       "slug": "x"
+      }
+     ],
+     "payerOrgId": "x",
+     "firstSeenAt": 0,
+     "decidedAt": 0
+    }
+   ]
+  }
+ },
+ {
+  "id": "billing.postPlatformBillingLinkageByIdCombine",
+  "call": "platform.billing.linkage.resolve_combine",
+  "published": false,
+  "http": "POST",
+  "path": "/api/v1/platform/billing/linkage/{id}/combine",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "payerOrgId": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "signal": "admin",
+   "key": "x",
+   "status": "open",
+   "orgs": [
+    {
+     "id": "x",
+     "name": "x",
+     "slug": "x"
+    }
+   ],
+   "payerOrgId": "x",
+   "firstSeenAt": 0,
+   "decidedAt": 0
+  }
+ },
+ {
+  "id": "billing.postPlatformBillingLinkageByIdDismiss",
+  "call": "platform.billing.linkage.resolve_dismiss",
+  "published": false,
+  "http": "POST",
+  "path": "/api/v1/platform/billing/linkage/{id}/dismiss",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "signal": "admin",
+   "key": "x",
+   "status": "open",
+   "orgs": [
+    {
+     "id": "x",
+     "name": "x",
+     "slug": "x"
+    }
+   ],
+   "payerOrgId": "x",
+   "firstSeenAt": 0,
+   "decidedAt": 0
+  }
+ },
+ {
   "id": "catalog.getPlatformCatalogVersions",
   "call": "platform.catalog.list_versions",
   "published": false,
