@@ -1,6 +1,9 @@
 /** The arrangement resolver (native-apps design §9). Pure; it reads `PRESETS` and `ROLES` and names neither. */
+
+import { type Division, fits, paneBoxesOf, spanBoxOf } from './scan-arrangement-geometry.ts';
 import {
   ALIASES,
+  type ArrangementKey,
   type ArrangementPreset,
   DEFAULT_ARRANGEMENT,
   type DeviceKind,
@@ -15,6 +18,12 @@ import {
   type Size,
 } from './scan-arrangements.ts';
 
+export {
+  type Division,
+  type DivisionRect,
+  divisionFromLayout,
+  resolveConsoleRegion,
+} from './scan-arrangement-geometry.ts';
 export type Posture = 'unknown' | 'folded' | 'unfolded' | 'half-folded';
 export type RegionId = 'main' | 'outer' | 'external';
 type SecondaryId = Exclude<RegionId, 'main'>;
@@ -25,26 +34,6 @@ export interface RegionAvailability extends Size {
 }
 /** CSS px sizes; an unknown `main` size fails every floor, an unknown secondary size passes its own. */
 export type AvailableRegions = Partial<Record<RegionId, RegionAvailability>>;
-/** The hinge line across `main`, as the shell reports it (never guessed). `axis: 'x'` is a vertical hinge at `at` px from the left, `'y'` a horizontal one from the top; `gap` is its width. */
-export interface Division {
-  axis: 'x' | 'y';
-  at: number;
-  gap?: number;
-}
-/** `layout.division` of the device report: a rect in the same viewport CSS px as the `main` region's size. */
-export interface DivisionRect {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-/** The long side of the rect runs along the hinge; a zero width or height is a non-occluding fold (no gap); a 0x0 rect is no division. */
-export const divisionFromLayout = ({ x, y, width, height }: DivisionRect): Division | null =>
-  width <= 0 && height <= 0
-    ? null
-    : width <= height
-      ? { axis: 'x', at: x, gap: width }
-      : { axis: 'y', at: y, gap: height };
 export type MainAssignment =
   | { mode: 'whole'; role: DisplayRole }
   /** Two roles side by side, or on either side of the hinge; the layout sets the proportions. */
@@ -56,7 +45,9 @@ export type FallbackReason =
   | `${RoleWith<'needs'>}-not-allowed`
   | `${RoleWith<'min'> & RoleWith<'fallback'>}-too-small`
   | `${SecondaryId}-unavailable`
-  | `${SecondaryId}-needs-camera`;
+  | `${SecondaryId}-needs-camera`
+  /** A seamless preset whose pair does not fit the main falls back to one role. */
+  | `${ArrangementKey}-too-small`;
 /** `pending`: the OS offers the display only once the shell starts the camera; the renderer shows the tile and the shell re-reports. */
 export interface ResolvedRegion {
   role: SecondaryRole;
@@ -84,57 +75,6 @@ export interface ResolveContext {
 }
 
 const OFF_REGION: ResolvedRegion = { role: 'off', state: 'off' };
-const fits = (box: Size, min: { width: number; height: number }) =>
-  box.width !== undefined &&
-  box.height !== undefined &&
-  box.width >= min.width &&
-  box.height >= min.height;
-
-const paneBoxesOf = (main: Size, geometry: Division | null): [Size, Size] => {
-  const { width, height } = main;
-  if (!geometry || width === undefined || height === undefined) return [{}, {}];
-  const { axis, at, gap = 0 } = geometry;
-  return axis === 'x'
-    ? [
-        { width: at, height },
-        { width: width - at - gap, height },
-      ]
-    : [
-        { width, height: at },
-        { width, height: height - at - gap },
-      ];
-};
-/** The whole of `main` less the hinge gap. */
-const spanBoxOf = (main: Size, geometry: Division | null): Size => {
-  const { width, height } = main;
-  const gap = geometry?.gap ?? 0;
-  if (width === undefined || height === undefined) return {};
-  return geometry?.axis === 'x' ? { width: width - gap, height } : { width, height: height - gap };
-};
-
-export interface ConsoleRegionContext {
-  division?: Division | null;
-  /** The plan includes `scanning.desk`. Default true. */
-  operatorAllowed?: boolean;
-  /** Default `ROLES`. */
-  roles?: Readonly<Record<DisplayRole, RoleSpec>>;
-}
-/** What the Console's region holds right now: the live form of the resolver's floor test, for the page to call on every resize. */
-export function resolveConsoleRegion(
-  box: Size,
-  ctx: ConsoleRegionContext = {},
-): { role: 'operator' | 'scanner'; reason?: FallbackReason } {
-  const spec: RoleSpec = (ctx.roles ?? ROLES).operator;
-  if (!(ctx.operatorAllowed ?? true)) return { role: 'scanner', reason: 'operator-not-allowed' };
-  const min = spec.min as { width: number; height: number };
-  const geometry = ctx.division ?? null;
-  const ok = geometry
-    ? paneBoxesOf(box, geometry).some((pane) => fits(pane, min)) ||
-      (spec.spansHinge !== false && fits(spanBoxOf(box, geometry), min))
-    : fits(box, min);
-  return ok ? { role: 'operator' } : { role: 'scanner', reason: 'operator-too-small' };
-}
-
 export function resolveArrangement(
   preset: string | null | undefined,
   posture: Posture,
@@ -143,7 +83,7 @@ export function resolveArrangement(
   deviceKind: DeviceKind,
   ctx: ResolveContext = {},
 ): ResolvedArrangement {
-  const roles = ctx.roles ?? ROLES;
+  const roles: Readonly<Record<DisplayRole, RoleSpec>> = ctx.roles ?? ROLES;
   const registry = ctx.presets ?? PRESETS;
   const aliases = ctx.aliases ?? ALIASES;
   const wanted = preset != null && Object.hasOwn(aliases, preset) ? aliases[preset] : preset;
@@ -201,28 +141,52 @@ export function resolveArrangement(
   };
   const spanBox = () => spanBoxOf(main, geometry);
   // One role on the whole main: `whole` on a seamless main, else a span so the layout can keep off the hinge.
+  // A role that does not span a hinge takes a pane instead, wherever it comes from.
   const alone = (role: DisplayRole): MainAssignment =>
-    geometry ? { mode: 'span', role, division: geometry } : { mode: 'whole', role };
+    !geometry
+      ? { mode: 'whole', role }
+      : roles[role].spansHinge === false
+        ? placeInPane(role, 'off', 0)
+        : { mode: 'span', role, division: geometry };
+  // Hinged main, a role that must not span: the first pane (in `prefer` order) that holds its floor, with the
+  // companion beside it where that pane holds the companion's; else the role's fallback spans.
+  const placeInPane = (
+    role: DisplayRole,
+    companion: DisplayRole,
+    prefer: 0 | 1,
+  ): MainAssignment => {
+    const target = roles[role].becomes ?? role;
+    const spec: RoleSpec = roles[target];
+    if (spec.needs && !granted.has(spec.needs)) {
+      note('main', `${target as RoleWith<'needs'>}-not-allowed`);
+      return alone(spec.fallback ?? 'off');
+    }
+    const boxes = paneBoxes();
+    const friend: RoleSpec = roles[companion];
+    const friendOk = (box: Size) =>
+      companion !== 'off' &&
+      (!friend.needs || granted.has(friend.needs)) &&
+      (!friend.min || fits(box, friend.min));
+    for (const i of prefer === 0 ? [0, 1] : [1, 0]) {
+      if (spec.min && !fits(boxes[i] as Size, spec.min)) continue;
+      const other = friendOk(boxes[1 - i] as Size) ? companion : 'off';
+      return i === 0
+        ? { mode: 'panes', paneA: target, paneB: other }
+        : { mode: 'panes', paneA: other, paneB: target };
+    }
+    note('main', `${target as RoleWith<'min'> & RoleWith<'fallback'>}-too-small`);
+    return alone(spec.fallback ?? 'off');
+  };
   const place = (plan: {
     role: DisplayRole;
-    span?: { min: { width: number; height: number }; for?: DisplayRole };
+    span?: { min: { width: number; height: number } };
   }): MainAssignment => {
     const { role } = plan;
     if (!geometry) return { mode: 'whole', role: gate(role, main, 'main') };
+    if (roles[role].spansHinge === false) return placeInPane(role, 'off', 0);
     const spec: RoleSpec = roles[role];
-    const [boxA, boxB] = paneBoxes();
+    const [boxA] = paneBoxes();
     const allowed = !spec.needs || granted.has(spec.needs);
-    const floor = spec.min ?? plan.span?.min;
-    if (spec.spansHinge === false && allowed && floor) {
-      // The role is not hinge-aware: it takes a pane that holds it, never both.
-      if (fits(boxA, floor)) return { mode: 'panes', paneA: role, paneB: 'off' };
-      if (fits(boxB, floor)) return { mode: 'panes', paneA: 'off', paneB: role };
-      note(
-        'main',
-        `${(plan.span?.for ?? role) as RoleWith<'min'> & RoleWith<'fallback'>}-too-small`,
-      );
-      return alone((roles[plan.span?.for ?? role] as RoleSpec).fallback ?? 'off');
-    }
     if (plan.span && allowed && !fits(boxA, plan.span.min) && fits(spanBox(), plan.span.min))
       return { mode: 'span', role, division: geometry };
     // A single role is always a span across a hinge; it falls back if paneA is under its floor.
@@ -232,7 +196,20 @@ export function resolveArrangement(
   if (posture === 'folded') assignment = { mode: 'whole', role: gate(p.folded, main, 'main') };
   else if (p.handheldKinds?.includes(deviceKind)) assignment = alone('scanner');
   else if ('panes' in p.main && (p.main.when === 'always' || hinged)) {
-    const a = panes(p.main.panes[0], p.main.panes[1]);
+    const [first, second] = p.main.panes;
+    // On a hinge a role that must not span takes the pane that holds it; the other role sits beside it.
+    const fixed = hinged
+      ? ([first, second] as const).findIndex((r) => roles[r].spansHinge === false)
+      : -1;
+    const before = reasons.main;
+    const a: MainAssignment =
+      fixed >= 0
+        ? placeInPane(
+            fixed === 0 ? first : second,
+            fixed === 0 ? second : first,
+            fixed === 0 ? 0 : 1,
+          )
+        : panes(first, second);
     // Both panes fell back to one role: it takes the whole main, with no empty pane.
     const collapsed = a.mode === 'panes' && a.paneA === a.paneB && a.paneA !== 'off';
     // Seamless and the pair did not fit: the one role the whole main still suits, else what both fell back to.
@@ -245,11 +222,13 @@ export function resolveArrangement(
         fits(main, spec.min)
       );
     });
-    assignment = !collapsed
-      ? a
-      : !hinged && wide
-        ? { mode: 'whole', role: wide }
-        : alone((a as { paneA: DisplayRole }).paneA);
+    if (collapsed && !hinged && wide) {
+      // The preset itself did not fit; the role that does is not "too small".
+      if (before) reasons.main = before;
+      else delete reasons.main;
+      note('main', `${p.key as ArrangementKey}-too-small`);
+      assignment = { mode: 'whole', role: wide };
+    } else assignment = collapsed ? alone((a as { paneA: DisplayRole }).paneA) : a;
   } else assignment = place('panes' in p.main ? { role: p.main.else } : p.main);
 
   const secondary = (id: SecondaryId, plan: RegionPlan): ResolvedRegion => {

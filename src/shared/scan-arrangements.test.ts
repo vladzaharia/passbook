@@ -103,12 +103,12 @@ const MAIN: Record<string, Record<string, string>> = {
     unfolded: 'whole:scanner',
     'half-folded': 'span:scanner',
   },
-  inside: { folded: 'whole:scanner', unfolded: 'whole:auto', 'half-folded': 'panes:auto/off' },
-  outside: { folded: 'whole:scanner', unfolded: 'whole:auto', 'half-folded': 'span:auto' },
+  inside: { folded: 'whole:scanner', unfolded: 'whole:auto', 'half-folded': 'panes:operator/off' },
+  outside: { folded: 'whole:scanner', unfolded: 'whole:auto', 'half-folded': 'panes:operator/off' },
   'main-external': {
     folded: 'whole:scanner',
     unfolded: 'whole:auto',
-    'half-folded': 'span:auto',
+    'half-folded': 'panes:operator/off',
   },
 };
 const mainOf = (r: ResolvedArrangement) =>
@@ -161,7 +161,7 @@ describe('resolveArrangement table', () => {
             // 1000 wide seamless: the pair needs 900 + 320, so the whole Operator is shown and the split is refused.
             reasons:
               key === 'split' && mainKey === 'unfolded'
-                ? { ...reasonsOf(tag), main: ['operator-too-small'] }
+                ? { ...reasonsOf(tag), main: ['split-too-small'] }
                 : reasonsOf(tag),
           });
         });
@@ -179,8 +179,8 @@ const BY_KIND: Record<'phone' | 'tablet', Record<string, [string, string]>> = {
     'operator-customer': ['whole:scanner', 'span:scanner'],
     'scanner-customer': ['whole:scanner', 'span:scanner'],
     inside: ['whole:auto', 'span:scanner'],
-    outside: ['whole:auto', 'span:auto'],
-    'main-external': ['whole:auto', 'span:auto'],
+    outside: ['whole:auto', 'span:scanner'],
+    'main-external': ['whole:auto', 'span:scanner'],
   },
   tablet: {
     auto: ['whole:auto', 'span:scanner'],
@@ -188,8 +188,8 @@ const BY_KIND: Record<'phone' | 'tablet', Record<string, [string, string]>> = {
     'operator-customer': ['whole:operator', 'span:scanner'],
     'scanner-customer': ['whole:scanner', 'span:scanner'],
     inside: ['whole:auto', 'span:scanner'],
-    outside: ['whole:auto', 'span:auto'],
-    'main-external': ['whole:auto', 'span:auto'],
+    outside: ['whole:auto', 'span:scanner'],
+    'main-external': ['whole:auto', 'span:scanner'],
   },
 };
 describe('resolveArrangement by device kind', () => {

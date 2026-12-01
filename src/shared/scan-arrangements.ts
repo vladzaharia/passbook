@@ -20,6 +20,8 @@ export interface RoleSpec {
   fallback?: 'scanner' | 'off';
   /** May one box span both panes of a hinged main. Absent is true; false tests each pane on its own, so a preset's `span` data is inert for the role. */
   spansHinge?: boolean;
+  /** The concrete role this one is where `main` has room: its floor, grant and fallback are that role's. */
+  becomes?: 'scanner' | 'operator';
 }
 
 export const ROLES = {
@@ -40,7 +42,7 @@ export const ROLES = {
   },
   off: { interactive: false },
   /** `main` only: the width rule (D6) picks Handheld or Console on the device. */
-  auto: { interactive: true, spansHinge: false },
+  auto: { interactive: true, spansHinge: false, becomes: 'operator' },
 } as const satisfies Record<string, RoleSpec>;
 export type DisplayRole = keyof typeof ROLES;
 /** Roles a secondary display takes: those without input. */
@@ -58,16 +60,7 @@ export type RegionReason = (typeof REGION_REASONS)[number];
 
 export type MainPlan =
   /** `span`: on a hinged screen where the role may span (`spansHinge`) and the first pane is under `span.min` but the whole screen less the hinge gap meets it, the role spans both panes. */
-  | {
-      role: DisplayRole;
-      span?: {
-        min: {
-          width: number;
-          height: number;
-        } /** The role the floor belongs to when `role` has no `min` of its own (`auto`). */;
-        for?: RoleWith<'min'>;
-      };
-    }
+  | { role: DisplayRole; span?: { min: { width: number; height: number } } }
   /** `when: 'division'` splits only where the fold gives a division, else `else` applies. `always` splits 50/50 without one. */
   | { panes: [DisplayRole, DisplayRole]; when: 'division' | 'always'; else: DisplayRole };
 export interface RegionPlan {
@@ -88,7 +81,7 @@ export interface ArrangementPreset {
   handheldKinds?: readonly DeviceKind[];
 }
 
-const OPERATOR_SPAN = { min: ROLES.operator.min, for: 'operator' } as const;
+const OPERATOR_SPAN = { min: ROLES.operator.min } as const;
 const OFF: RegionPlan = { role: 'off' };
 const OPTIONAL_CUSTOMER: RegionPlan = { role: 'customer' };
 const REQUIRED_CUSTOMER: RegionPlan = { role: 'customer', required: true };
