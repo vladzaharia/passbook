@@ -40,6 +40,7 @@ function checkTime(nowMs: number): void {
 // u16be(len) || bytes, per field, so no pass id or seed can shift the boundary.
 function lp(text: string): Uint8Array {
   const b = TEXT.encode(text);
+  if (b.length > 0xffff) throw new RangeError('rolling-code field too long');
   const out = new Uint8Array(2 + b.length);
   new DataView(out.buffer).setUint16(0, b.length);
   out.set(b, 2);

@@ -185,4 +185,13 @@ describe('input validation', () => {
     await expect(totp(ascii, -1)).rejects.toThrow(RangeError);
     await expect(totp(ascii, 1.5)).rejects.toThrow(RangeError);
   });
+  it('refuses a field over 65535 bytes', async () => {
+    await expect(deriveHandle(master, 'a'.repeat(65536), 's')).rejects.toThrow(RangeError);
+  });
+  it('length-prefixes fields so the boundary cannot shift', async () => {
+    expect(await deriveHandle(master, 'ab', 'c')).not.toBe(await deriveHandle(master, 'a', 'bc'));
+    expect(await deriveTotpKey(master, 'ab', 'c', 'G')).not.toEqual(
+      await deriveTotpKey(master, 'a', 'bc', 'G'),
+    );
+  });
 });
