@@ -84,6 +84,14 @@ describe('plan page', () => {
     expect(await included.findByText('NFC tags')).toBeVisible();
   });
 
+  it('shows zero use quietly and near-limit use in the warning tone', async () => {
+    await open(planFixture({ limits: [{ key: 'templates', limit: 25, used: 0 }] }));
+    const usage = within(await screen.findByRole('region', { name: /^Usage/ }));
+    const credits = await usage.findByRole('meter', { name: 'Assistant credits' });
+    expect(credits.closest('.sl-m')).not.toHaveClass('is-quiet');
+    expect(usage.getAllByRole('meter').filter((m) => m.closest('.is-quiet'))).toHaveLength(1);
+  });
+
   it('says so when the organization has no plan', async () => {
     await open(planFixture({ preset: null, label: null, limits: [], features: [] }));
     expect(await screen.findByText('No plan on this organization.')).toBeVisible();

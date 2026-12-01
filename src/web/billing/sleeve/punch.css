@@ -160,6 +160,52 @@
   grid-row: 2;
 }
 
+/* Cell (Usage limits in a dense grid): label over punches and figure; quiet while nothing is used. */
+.sl-m[data-size="cell"] {
+  --sl-row-h: auto;
+  height: auto;
+  min-height: 2.375rem;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  row-gap: 0.125rem;
+  column-gap: 0.5rem;
+  align-items: center;
+}
+.sl-m[data-size="cell"] .sl-ml {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+.sl-m[data-size="cell"] .sl-mp {
+  grid-column: 1;
+  grid-row: 2;
+}
+.sl-m[data-size="cell"] .sl-mv {
+  grid-column: 2;
+  grid-row: 2;
+}
+.sl-m[data-size="cell"]:not(:has(.sl-mp)) .sl-mv {
+  grid-column: 1 / -1;
+  align-items: flex-start;
+}
+.sl-m[data-size="cell"] .sl-pn {
+  width: 4rem;
+  height: 0.4rem;
+}
+.sl-m[data-size="cell"] .sl-sub {
+  display: none;
+}
+.sl-m[data-size="cell"].is-quiet .sl-ml {
+  color: var(--pk-text-muted);
+  font-weight: 400;
+}
+.sl-m[data-size="cell"].is-quiet .sl-mp {
+  opacity: 0.6;
+}
+.sl-m[data-size="cell"].is-quiet .sl-fig b {
+  color: var(--pk-text-muted);
+  font-weight: 400;
+}
+
 /* The punches arrive as one row, not dot by dot. */
 .sl-ticket:not(.is-loading) .sl-pn {
   animation: wl-sl-punch 240ms var(--pk-ease-enter) 160ms backwards;

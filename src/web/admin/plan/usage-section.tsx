@@ -1,6 +1,7 @@
 import type { OrgPlanDto } from '@/shared/contracts/org-plan.ts';
 import type { Usage, UsageDaily } from '@/shared/contracts/usage.ts';
 import { PLAN_SLEEVE_COPY as COPY } from '@/shared/copy/plan-sleeve.ts';
+import { meterState } from '@/web/billing/sleeve/meter-state.ts';
 import { planTicketModel } from '@/web/billing/sleeve/plan-ticket-model.ts';
 import { PunchMeter } from '@/web/billing/sleeve/punch-meter.tsx';
 import { formatMonthYear, formatShortDateIn } from '@/web/lib/format.ts';
@@ -34,9 +35,13 @@ export function UsageSection({
   const billed = new Set<string>(rows.map((r) => r.id));
   const live = rows.find((r) => r.id === 'live_passes');
   const view = viewOfOrgPlan(plan);
+  const periodCaps = view.meters.filter((_, i) => {
+    const meter = plan.meters[i]?.meter;
+    return meter !== undefined && !billed.has(meter);
+  });
   const limits = [
     ...view.limits.filter((l) => !(l.key === 'passes.live' && billed.has('live_passes'))),
-    ...view.meters.filter((m) => m.key === 'ai.credits'),
+    ...periodCaps,
   ].filter((l) => l.used !== null && l.limit !== 0);
   const soft = usage
     ? SOFT.flatMap((id) => {
@@ -44,6 +49,15 @@ export function UsageSection({
         return t?.kind === 'review' ? [{ id, upTo: t.upTo }] : [];
       })
     : [];
+  const cells = [
+    ...soft.map((m) => ({
+      key: m.id,
+      label: COPY.soft[m.id],
+      value: usage ? usedOf(usage, m.id) : 0,
+      limit: m.upTo ?? null,
+    })),
+    ...limits.map((l) => ({ key: l.key, label: l.label, value: l.used ?? 0, limit: l.limit })),
+  ];
   const resets = plan.meters[0]?.resetsAt ?? usage?.endMs;
   return (
     <section aria-labelledby={headingId} className="flex min-w-0 flex-col gap-4">
@@ -63,34 +77,27 @@ export function UsageSection({
       ) : (
         <div className="flex flex-col gap-3">
           {live ? <UsageChart daily={daily} /> : null}
-          {soft.length > 0 ? (
-            <div className="flex flex-col gap-1">
-              {soft.map((s) => (
+          {cells.length > 0 ? (
+            <section
+              aria-label={COPY.limits}
+              className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-x-4 gap-y-2"
+            >
+              {cells.map((c) => (
                 <PunchMeter
-                  key={s.id}
-                  size="compact"
-                  label={COPY.soft[s.id]}
-                  value={usage ? usedOf(usage, s.id) : 0}
-                  limit={s.upTo ?? null}
+                  key={c.key}
+                  size="cell"
+                  label={c.label}
+                  value={c.value}
+                  limit={c.limit}
+                  className={
+                    c.value === 0 && meterState(c.value, c.limit) === 'ok' ? 'is-quiet' : undefined
+                  }
                 />
               ))}
-            </div>
+            </section>
           ) : null}
         </div>
       )}
-      {limits.length > 0 ? (
-        <section className="flex flex-col gap-1" aria-label={COPY.limits}>
-          {limits.map((l) => (
-            <PunchMeter
-              key={l.key}
-              size="compact"
-              label={l.label}
-              value={l.used ?? 0}
-              limit={l.limit}
-            />
-          ))}
-        </section>
-      ) : null}
     </section>
   );
 }
