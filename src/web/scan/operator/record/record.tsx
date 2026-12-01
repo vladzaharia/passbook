@@ -218,12 +218,7 @@ function RecordView({
             }
           />
         ) : null}
-        <RecordActions
-          actions={actions}
-          busy={mark.busy}
-          onRun={run}
-          onLocked={() => setPin(true)}
-        />
+        <RecordActions actions={actions} busy={mark.busy} onRun={run} />
         <RecordBody
           outcome={o}
           desk={desk}

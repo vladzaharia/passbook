@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { ScanCounts } from '../../../../shared/contracts/scan.ts';
 import { installDomShims } from '../../../lib/test-utils.tsx';
 import { sessionFixture } from '../../boot/session.test-support.ts';
+import { fixtureCard, fixtureOutcome } from '../../machine/fixture-data.test-support.ts';
 import { InputModeContext } from './input-mode.ts';
 import { TopBar, undoOf } from './top-bar.tsx';
 
@@ -77,10 +78,18 @@ describe('TopBar Undo', () => {
   it('undoOf names the newest scan and undoes it by id', () => {
     const undo = vi.fn();
     const recent = [
-      { scanId: 's1', at: 1, undoable: true, outcome: { card: { title: 'Maya Ruiz' } } },
+      {
+        scanId: 's1',
+        at: 1,
+        undoable: true,
+        outcome: fixtureOutcome('ok', null, {
+          action: { id: 'check_in', label: 'Check in', kind: 'check_in' },
+          card: fixtureCard({ title: 'Maya Ruiz' }),
+        }),
+      },
     ] as never;
     const pill = undoOf({ undoable: true, state: { recent }, undo });
-    expect(pill?.what).toBe('Maya Ruiz');
+    expect(pill?.what).toBe('Checked in Anna Popescu');
     pill?.run();
     expect(undo).toHaveBeenCalledWith('s1');
     expect(undoOf({ undoable: false, state: { recent }, undo })).toBeNull();

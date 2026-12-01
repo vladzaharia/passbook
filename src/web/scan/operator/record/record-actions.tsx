@@ -40,13 +40,11 @@ function ActButton({
   primary,
   busy,
   onRun,
-  onLocked,
 }: {
   act: Act;
   primary: boolean;
   busy: boolean;
   onRun: (act: Act) => void;
-  onLocked?: (() => void) | undefined;
 }) {
   const touch = useCurrentInputMode() === 'touch';
   const locked = act.lock === 'role' || act.lock === 'max';
@@ -59,8 +57,7 @@ function ActButton({
       aria-disabled={locked || busy || undefined}
       aria-keyshortcuts={act.key === 'Enter' ? 'Enter' : act.key}
       onClick={() => {
-        if (locked) onLocked?.();
-        else if (!busy) onRun(act);
+        if (!locked && !busy) onRun(act);
       }}
     >
       {act.label}
@@ -78,13 +75,10 @@ export function RecordActions({
   actions,
   busy,
   onRun,
-  onLocked,
 }: {
   actions: Actions;
   busy: boolean;
   onRun: (act: Act) => void;
-  /** A locked action was tapped: ask for a Manager's PIN. */
-  onLocked?: () => void;
 }) {
   if (actions.viewOnly)
     return (
@@ -98,12 +92,12 @@ export function RecordActions({
   return (
     <div className="op-actions">
       {actions.primary ? (
-        <ActButton act={actions.primary} primary busy={busy} onRun={onRun} onLocked={onLocked} />
+        <ActButton act={actions.primary} primary busy={busy} onRun={onRun} />
       ) : null}
       {actions.others.map((act) => (
         <Fragment key={act.id}>
           {act.id === 'out' ? <span className="op-act-gap" aria-hidden /> : null}
-          <ActButton act={act} primary={false} busy={busy} onRun={onRun} onLocked={onLocked} />
+          <ActButton act={act} primary={false} busy={busy} onRun={onRun} />
         </Fragment>
       ))}
       {actions.reason ? <p className="op-actions-reason">{actions.reason}</p> : null}

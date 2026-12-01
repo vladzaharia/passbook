@@ -1,5 +1,6 @@
 import { Plus, StickyNote } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
 import { Button } from '../../../ui/button.tsx';
 import type { ScanApi } from '../../api/scan-api.ts';
@@ -16,7 +17,10 @@ function AddNote({
   onOpen,
   onClose,
   onSave,
+  from,
 }: {
+  /** The control that was focused when the form opened. */
+  from: { current: HTMLElement | null };
   open: boolean;
   onOpen: () => void;
   onClose: (saved?: boolean) => void;
@@ -32,11 +36,11 @@ function AddNote({
       const saved = kept.current
         ? near?.closest('.op-notes')?.querySelector<HTMLElement>('.op-staff-note')
         : null;
-      const bar = document.querySelector<HTMLElement>('[data-testid="scan-action-note"]');
-      (saved ?? bar ?? near)?.focus();
+      const back = from.current?.isConnected ? from.current : near;
+      (saved ?? back)?.focus();
     }
     was.current = open;
-  }, [open]);
+  }, [open, from]);
   if (open)
     return (
       <NoteForm
@@ -54,7 +58,7 @@ function AddNote({
       className="op-note-add"
       data-testid="op-note-add"
       aria-keyshortcuts="N"
-      onClick={onOpen}
+      onClick={() => flushSync(onOpen)}
     >
       <Plus aria-hidden /> {N.add}
       <span className="op-keycap" aria-hidden>
@@ -86,8 +90,13 @@ export function Notes({
   const notes = useNotes(api, passId, true, onAdded);
   const [open, setOpen] = useState(false);
   const seen = useRef(openSignal);
+  const from = useRef<HTMLElement | null>(null);
   useLayoutEffect(() => {
-    if (openSignal !== seen.current) setOpen(true);
+    if (openSignal !== seen.current) {
+      const active = document.activeElement;
+      from.current = active instanceof HTMLElement && active !== document.body ? active : null;
+      setOpen(true);
+    }
     seen.current = openSignal;
   }, [openSignal]);
   // Another person: no half-typed note carries over.
@@ -123,7 +132,11 @@ export function Notes({
       <AddNote
         key={passId}
         open={open}
-        onOpen={() => setOpen(true)}
+        from={from}
+        onOpen={() => {
+          from.current = null;
+          setOpen(true);
+        }}
         onClose={() => setOpen(false)}
         onSave={notes.add}
       />

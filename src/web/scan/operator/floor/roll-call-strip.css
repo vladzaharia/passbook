@@ -40,8 +40,8 @@
 .op-rc-keys .op-kbd {
   margin-inline-start: 4px;
 }
-/* the buddy sits on the record's top edge and rises about 72px: leave it room below the strip */
-.op-rc-strip {
+/* touch: the buddy sits on the record's top edge and rises about 72px: leave it room below the strip */
+.op-app[data-input="touch"] .op-rc-strip {
   margin-bottom: 84px;
 }
 .op-rc-gap {

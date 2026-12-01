@@ -8,6 +8,7 @@ import { CountUp } from '../../../ui/count-up.tsx';
 import type { Recent } from '../../machine/types.ts';
 import { ScanOrgLogo } from '../../platform/scan-branding.tsx';
 import { initialsOf } from '../lists/person-avatar.tsx';
+import { bandOf } from '../record/record-model.ts';
 import { useCurrentInputMode } from './input-mode.ts';
 import { admitNames, inNowOf, type SessionChip } from './session-state.ts';
 
@@ -28,7 +29,9 @@ export function undoOf(op: {
   const last = op.state.recent[0];
   if (!op.undoable || !last?.scanId) return null;
   const scanId = last.scanId;
-  const what = last.outcome.display?.identity.holder ?? last.outcome.card?.title ?? '';
+  const who = last.outcome.display?.identity.holder ?? last.outcome.card?.title ?? '';
+  const did = bandOf(last.outcome, 'scan', { now: Date.now(), desk: false })?.title ?? '';
+  const what = [did, who].filter(Boolean).join(' ');
   return { run: () => op.undo(scanId), what };
 }
 

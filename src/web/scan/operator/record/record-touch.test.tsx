@@ -28,16 +28,14 @@ describe('record actions on a touch console', () => {
     expect(document.querySelector('.op-keycap')).not.toBeNull();
   });
 
-  it('sets a gap before Mark out and never runs a locked action, asking for a PIN instead', () => {
+  it('sets a gap before Mark out and never runs a locked action', () => {
     const onRun = vi.fn();
-    const onLocked = vi.fn();
     inMode(
       'touch',
       <RecordActions
         actions={actions([act('note'), act('out', { lock: 'role' })])}
         busy={false}
         onRun={onRun}
-        onLocked={onLocked}
       />,
     );
     const bar = document.querySelector('.op-actions');
@@ -45,7 +43,6 @@ describe('record actions on a touch console', () => {
     expect(gap?.nextElementSibling).toBe(screen.getByTestId('scan-action-out'));
     fireEvent.click(screen.getByTestId('scan-action-out'));
     expect(onRun).not.toHaveBeenCalled();
-    expect(onLocked).toHaveBeenCalledOnce();
   });
 });
 

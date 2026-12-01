@@ -116,6 +116,40 @@ describe('the operator record for a scan', () => {
     expect(screen.getByText('Approves this entry only.')).toBeInTheDocument();
   });
 
+  it('a role-locked tap does nothing, and a later approval refusal opens no dialog on its own', () => {
+    const c = ctx();
+    const locked = {
+      ...fixtureCard().actions[0],
+      id: 'check_in',
+      label: 'Check in',
+      kind: 'check_in' as const,
+      available: false,
+      lock: 'role' as const,
+    };
+    const { rerender } = render(
+      <RecordScan
+        ctx={c}
+        passId={PASS}
+        desk={desk}
+        outcome={fixtureOutcome('ready', 'choose', {
+          card: fixtureCard({ actions: [locked as never, fixtureCard().actions[0]] }),
+        })}
+      />,
+    );
+    fireEvent.click(screen.getByTestId('scan-action-check_in'));
+    expect(c.machine).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('op-pin')).toBeNull();
+    rerender(
+      <RecordScan
+        ctx={c}
+        passId={PASS}
+        desk={desk}
+        outcome={fixtureOutcome('refused', 'needs_approval', { action: checkIn, approvals: true })}
+      />,
+    );
+    expect(screen.queryByTestId('op-pin')).toBeNull();
+  });
+
   it('offers a hold its override, and nothing on a plain refusal', () => {
     const c = ctx();
     const { unmount } = render(
