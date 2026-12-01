@@ -12,7 +12,7 @@ import {
   ScanningSessionSchema,
   SessionCustomerSettingsSchema,
 } from '../../../shared/contracts/scanning-sessions.ts';
-import { roleOfStoredSurface, wireSurface } from '../../../shared/scan-surfaces.ts';
+import { wireSurface } from '../../../shared/scan-surfaces.ts';
 import { readStoredCapabilities } from '../../../shared/stored-capabilities.ts';
 import type { SessionAuth } from '../../platform/auth.ts';
 import { ForbiddenError, NotFoundError } from '../../platform/errors.ts';
@@ -225,7 +225,7 @@ export const deviceDto = (row: ScanningDeviceRow, now: number, settings?: Scanne
     id: row.scanner_id,
     sessionId: row.session_id,
     name: row.name,
-    deviceRole: roleOfStoredSurface(row.surface),
+    deviceRole: row.device_role,
     surface: wireSurface(row.surface),
     effectiveSurface: wireSurface(row.effective_surface),
     input: roleOfStoredSurface(row.surface) === 'scan' ? row.input_mode : null,

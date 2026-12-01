@@ -4044,6 +4044,14 @@
     "note": "The plan's api.rateTier, the fastest tier a key may hold."
   },
   {
+    "key": "GET /api/v1/orgs/{id}/plan 200.subscription: field added",
+    "class": "additive",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.subscription: field added",
+    "note": "New subscription: plan, interval, start day, and price and meters of the catalog version it was sold on. Null with no subscription."
+  },
+  {
     "key": "GET /api/v1/orgs/{id}/plan new operation",
     "class": "additive",
     "operationId": "entitlements.getOrgsByIdPlan",
@@ -4907,6 +4915,14 @@
     "op": "GET /api/v1/platform/orgs/{id}/entitlements",
     "change": "200.items[].key: enum value \"scans.retentionDays\" added",
     "note": "Days scans are kept: a plan limit, 30 to 3650."
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/plan new operation",
+    "class": "additive",
+    "operationId": "entitlements.getPlatformOrgsByIdPlan",
+    "op": "GET /api/v1/platform/orgs/{id}/plan",
+    "change": "new operation",
+    "note": "Reads an organization's plan with the subscription's terms."
   },
   {
     "key": "GET /api/v1/platform/orgs/{id}/usage new operation",

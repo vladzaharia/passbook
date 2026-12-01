@@ -120,7 +120,7 @@ export async function updateScanningDevice(
   const device = await scanningDeviceRow(ctx.env.DB, parent.org_id, id);
   if (!device || device.session_id !== sessionId || device.revoked_at !== null)
     throw new NotFoundError('Device not found.', 'SCANNING_DEVICE_NOT_FOUND');
-  refuseScreenLayout(roleOfStoredSurface(device.surface), input);
+  refuseScreenLayout(device.device_role, input);
   const staff = hasStaffFields(input)
     ? await staffFieldPatch(ctx.env.DB, device, input)
     : { patch: {}, checks: [] };
@@ -147,11 +147,10 @@ export async function updateScanningDevice(
       : null;
   const effective =
     input.surface === undefined ? device.effective_surface : storedSurfaceFor(surface, caps);
-  if (
-    input.surface !== undefined &&
-    device.kind === 'terminal' &&
-    roleOfStoredSurface(effective) !== 'scan'
-  )
+  const effectiveRole = roleOfStoredSurface(effective);
+  if (effectiveRole === null)
+    throw new ValidationError('This layout is not supported.', [], 'SCAN_SURFACE_UNSUPPORTED');
+  if (input.surface !== undefined && device.kind === 'terminal' && effectiveRole !== 'scan')
     throw new ValidationError(
       'A terminal cannot be used as a display.',
       [],
@@ -167,7 +166,7 @@ export async function updateScanningDevice(
   const storedOverrides: ScanDeviceOverrides = storedParsed.success ? storedParsed.data : {};
   const overrides = resolveFollows(
     input.overrides ?? storedOverrides,
-    effective,
+    effectiveRole,
     await scanningDeviceRows(ctx.env.DB, parent.org_id, parent.id),
     storedOverrides.follows ?? [],
   );
@@ -218,8 +217,7 @@ export async function updateScanningDevice(
     },
     now,
   );
-  if (input.surface !== undefined)
-    addLinkedDeviceRole(g, id, scanner.kind, roleOfStoredSurface(effective), now);
+  if (input.surface !== undefined) addLinkedDeviceRole(g, id, scanner.kind, effectiveRole, now);
   g.add(
     audited(g, ctx, {
       orgId: parent.org_id,

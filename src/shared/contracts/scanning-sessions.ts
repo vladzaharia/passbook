@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isStaffDeviceRole } from '../scan-roles.ts';
 import {
   IdSchema,
   ModeSchema,
@@ -261,7 +262,7 @@ export const ScanningSessionDetailSchema = ScanningSessionSchema.extend({
 });
 const STAFF_KEYS = ['surface', 'input', ...Object.keys(StaffDeviceFieldsSchema.shape)];
 const staffOnly = (d: Record<string, unknown>) =>
-  d.deviceRole === 'scan' || STAFF_KEYS.every((key) => d[key] === undefined);
+  isStaffDeviceRole(d.deviceRole) || STAFF_KEYS.every((key) => d[key] === undefined);
 const STAFF_ONLY = 'A layout, owner, sign-in ceiling, alerts and coverage are for a Staff device.';
 const PERSONAL = 'A Personal device names its person; a Shared one names nobody.';
 export const CreateScanningDeviceSchema = z

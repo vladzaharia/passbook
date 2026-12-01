@@ -1,5 +1,6 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
 import type { ScanLiveDraft } from '../../../shared/contracts/scan-draft.ts';
+import { isCustomerRole } from '../../../shared/scan-roles.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { liveRecipient } from './live-auth.ts';
 import { type CustomerSay, draftView, entryIsLive, watches } from './live-render.ts';
@@ -72,7 +73,8 @@ export async function draftToScreens(
         socket.close(4409, 'Setup changed');
         return;
       }
-      if (recipient.actor.scanner?.deviceRole !== 'customer' || !watches(recipient, entry)) return;
+      if (!isCustomerRole(recipient.actor.scanner?.deviceRole) || !watches(recipient, entry))
+        return;
       let draft: ScanLiveDraft = {
         ref: entry.row.id,
         at: now,

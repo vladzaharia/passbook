@@ -14,6 +14,7 @@ import {
 } from '../../../shared/contracts/org-plan.ts';
 import { entitlementsOf } from '../../platform/entitlements.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { subscriptionTerms } from '../billing/plan-terms.ts';
 import { levels } from '../channels/service.ts';
 import { TEST_ORG_CAP } from '../join/caps.ts';
 import { emailCeiling } from '../settings/inherit.ts';
@@ -43,15 +44,17 @@ export async function readOrgPlan(
   orgId: string,
   mode: Mode,
 ): Promise<OrgPlanDto> {
-  const [values, usage, plans, blocked, platform, personal, period] = await Promise.all([
-    entitlementsOf(ctx, orgId),
-    orgUsage(ctx.env.DB, orgId, ctx.clock.now()),
-    plansOf(ctx.env.DB, [orgId]),
-    levels(ctx, orgId, mode),
-    getPlatformSettings(ctx),
-    isPersonalOrg(ctx.env.DB, orgId),
-    usageThisPeriod(ctx, orgId, Object.values(METERED)),
-  ]);
+  const [values, usage, plans, blocked, platform, personal, period, subscription] =
+    await Promise.all([
+      entitlementsOf(ctx, orgId),
+      orgUsage(ctx.env.DB, orgId, ctx.clock.now()),
+      plansOf(ctx.env.DB, [orgId]),
+      levels(ctx, orgId, mode),
+      getPlatformSettings(ctx),
+      isPersonalOrg(ctx.env.DB, orgId),
+      usageThisPeriod(ctx, orgId, Object.values(METERED)),
+      subscriptionTerms(ctx, orgId),
+    ]);
   const plan = plans.get(orgId) ?? null;
   const usageOf = usage as Record<string, number>;
   const off = (channel: 'apple' | 'google' | 'samsung' | 'paper' | 'nfc') =>
@@ -124,5 +127,6 @@ export async function readOrgPlan(
     features,
     footer: mark === 'quiet' || mark === 'none' ? mark : 'full',
     rateTier: API_KEY_RATE_TIERS.find((t) => t === values['api.rateTier']) ?? null,
+    subscription,
   };
 }

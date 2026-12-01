@@ -1,3 +1,4 @@
+import { isMonitorRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import {
   type Check,
   exactlyOne,
@@ -147,8 +148,8 @@ export function scanActorChecks(actor: ScanActor, input: ScanChecksInput): Check
       // No staff was derived: the device must still have no valid binding (none, expired or disabled).
       else if (
         !(
-          (read.stafflessMonitor && scanner.deviceRole === 'monitor') ||
-          (read.deviceSocket && scanner.deviceRole === 'scan')
+          (read.stafflessMonitor && isMonitorRole(scanner.deviceRole)) ||
+          (read.deviceSocket && isStaffDeviceRole(scanner.deviceRole))
         )
       )
         checks.push(noStaffBindingCheck(scanner.id, input.now));

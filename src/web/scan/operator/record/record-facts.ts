@@ -1,6 +1,7 @@
 import type { ScanSession } from '../../../../shared/contracts/scan-session.ts';
 import { scanLine } from '../../../../shared/copy/scan.ts';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
+import { isStaffDeviceRole } from '../../../../shared/scan-roles.ts';
 import { formatDay, formatWeekdayTime } from '../../../lib/format.ts';
 import type { ScanOutcome } from '../../machine/types.ts';
 import { sessionTime } from '../../ui/session-time.ts';
@@ -12,7 +13,7 @@ import { sessionTime } from '../../ui/session-time.ts';
 export function canNote(session: ScanSession, role: 'door' | 'desk' | 'manager' | null): boolean {
   const scanner = session.scanner;
   if (session.principal !== 'scanner' || !scanner) return false;
-  if (scanner.kind === 'terminal' || scanner.deviceRole !== 'scan') return false;
+  if (scanner.kind === 'terminal' || !isStaffDeviceRole(scanner.deviceRole)) return false;
   const live = session.workspace?.session;
   if (live && (live.status !== 'active' || !live.window?.open)) return false;
   return role === 'desk' || role === 'manager';
