@@ -2,6 +2,11 @@ import type { z } from 'zod';
 import { canonical, diffCatalogDocs } from '../../../shared/catalog/diff.ts';
 import { checkCatalog } from '../../../shared/catalog/rules.ts';
 import { BILLED_METERS, LADDER, SOFT_METERS } from '../../../shared/catalog/types.ts';
+import {
+  ENTITLEMENTS,
+  type EntitlementKey,
+  parseEntitlementValue,
+} from '../../../shared/contracts/entitlements.ts';
 import type {
   CatalogDiffSchema,
   CatalogDraftSchema,
@@ -82,6 +87,7 @@ function checkRefs(patch: Patch, detail: Awaited<ReturnType<typeof versionDetail
   };
   need(plans, Object.keys(patch.plans ?? {}), 'plan');
   need(plans, Object.keys(patch.planValues ?? {}), 'plan');
+  need(plans, Object.keys(patch.removeValues ?? {}), 'plan');
   need(plans, Object.keys(patch.meters ?? {}), 'plan');
   need(addons, Object.keys(patch.addons ?? {}), 'add-on');
   for (const fields of Object.values(patch.addons ?? {}))
@@ -95,6 +101,25 @@ function checkRefs(patch: Patch, detail: Awaited<ReturnType<typeof versionDetail
   }
   if (bad.length)
     throw new ValidationError(`Unknown: ${bad.join(', ')}.`, [], 'CATALOG_PATCH_UNKNOWN');
+  checkValues(patch);
+}
+
+/** Every entitlement key must exist and every value must parse for its kind; nothing malformed is stored. */
+function checkValues(patch: Patch): void {
+  const isKey = (k: string): k is EntitlementKey => Object.hasOwn(ENTITLEMENTS, k);
+  const bad: string[] = [];
+  for (const [plan, values] of Object.entries(patch.planValues ?? {}))
+    for (const [key, value] of Object.entries(values)) {
+      if (!isKey(key)) bad.push(`key ${key}`);
+      else if (parseEntitlementValue(key, value) === undefined)
+        bad.push(`value for ${plan}.${key}`);
+      else if (patch.removeValues?.[plan]?.includes(key))
+        bad.push(`${plan}.${key} set and removed`);
+    }
+  for (const [plan, keys] of Object.entries(patch.removeValues ?? {}))
+    for (const key of keys) if (!isKey(key)) bad.push(`key ${key} (${plan})`);
+  if (bad.length)
+    throw new ValidationError(`Invalid: ${bad.join(', ')}.`, [], 'CATALOG_PATCH_INVALID');
 }
 
 /** Merge a patch into a draft. `ifMatch` is the etag of the version the editor saw. */

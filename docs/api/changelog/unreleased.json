@@ -361,6 +361,14 @@
     "note": "Added by the SD0 scan help and Staff device contract."
   },
   {
+    "key": "DELETE /api/v1/scan/staff 200.workspace.device.allowedSurfaces: field added",
+    "class": "additive",
+    "operationId": "scan.deleteScanStaff",
+    "op": "DELETE /api/v1/scan/staff",
+    "change": "200.workspace.device.allowedSurfaces: field added",
+    "note": ""
+  },
+  {
     "key": "DELETE /api/v1/scan/staff 200.workspace.device.capabilities.draftFailures: field added",
     "class": "additive",
     "operationId": "scan.deleteScanStaff",
@@ -4548,6 +4556,14 @@
     "note": "Reads the billing catalog versions; needs platform:catalog or platform:read."
   },
   {
+    "key": "GET /api/v1/platform/catalog/versions/{id} 200.etag: field added",
+    "class": "additive",
+    "operationId": "catalog.getPlatformCatalogVersionsById",
+    "op": "GET /api/v1/platform/catalog/versions/{id}",
+    "change": "200.etag: field added",
+    "note": "The draft etag is also in the body, as on the PATCH response."
+  },
+  {
     "key": "GET /api/v1/platform/catalog/versions/{id} new operation",
     "class": "additive",
     "operationId": "catalog.getPlatformCatalogVersionsById",
@@ -5381,6 +5397,14 @@
     "note": "Added by the SD0 scan help and Staff device contract."
   },
   {
+    "key": "GET /api/v1/scan/session 200.workspace.device.allowedSurfaces: field added",
+    "class": "additive",
+    "operationId": "scan.getScanSession",
+    "op": "GET /api/v1/scan/session",
+    "change": "200.workspace.device.allowedSurfaces: field added",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/scan/session 200.workspace.device.capabilities.draftFailures: field added",
     "class": "additive",
     "operationId": "scan.getScanSession",
@@ -5803,6 +5827,14 @@
     "op": "GET /api/v1/scanning-sessions/{id}",
     "change": "200.devices[].alerts: field added",
     "note": "Added by the SD0 scan help and Staff device contract."
+  },
+  {
+    "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].allowedSurfaces: field added",
+    "class": "additive",
+    "operationId": "scanners.getScanningSessionsById",
+    "op": "GET /api/v1/scanning-sessions/{id}",
+    "change": "200.devices[].allowedSurfaces: field added",
+    "note": ""
   },
   {
     "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].capabilities.draftFailures: field added",
@@ -7764,6 +7796,14 @@
     "note": "A version written by an identity move has source move."
   },
   {
+    "key": "PATCH /api/v1/platform/catalog/versions/{id} body.removeValues: optional input field added",
+    "class": "additive",
+    "operationId": "catalog.patchPlatformCatalogVersionsById",
+    "op": "PATCH /api/v1/platform/catalog/versions/{id}",
+    "change": "body.removeValues: optional input field added",
+    "note": "removeValues drops a plan's entitlement values. In planValues, null is now the value null (No limit, for a limit key), not a removal. Unknown keys and values that do not fit the key answer 422 CATALOG_PATCH_INVALID."
+  },
+  {
     "key": "PATCH /api/v1/platform/catalog/versions/{id} new operation",
     "class": "additive",
     "operationId": "catalog.patchPlatformCatalogVersionsById",
@@ -8010,6 +8050,14 @@
     "op": "PATCH /api/v1/scanning-sessions/{id}",
     "change": "200.devices[].alerts: field added",
     "note": "Added by the SD0 scan help and Staff device contract."
+  },
+  {
+    "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].allowedSurfaces: field added",
+    "class": "additive",
+    "operationId": "scanners.patchScanningSessionsById",
+    "op": "PATCH /api/v1/scanning-sessions/{id}",
+    "change": "200.devices[].allowedSurfaces: field added",
+    "note": ""
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].capabilities.draftFailures: field added",
@@ -8346,6 +8394,14 @@
     "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
     "change": "200.alerts: field added",
     "note": "Added by the SD0 scan help and Staff device contract."
+  },
+  {
+    "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.allowedSurfaces: field added",
+    "class": "additive",
+    "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+    "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+    "change": "200.allowedSurfaces: field added",
+    "note": ""
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.capabilities.draftFailures: field added",
@@ -12786,6 +12842,14 @@
     "note": "Added by the SD0 scan help and Staff device contract."
   },
   {
+    "key": "POST /api/v1/scan/device 200.device.allowedSurfaces: field added",
+    "class": "additive",
+    "operationId": "scan.postScanDevice",
+    "op": "POST /api/v1/scan/device",
+    "change": "200.device.allowedSurfaces: field added",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/scan/device 200.device.capabilities.draftFailures: field added",
     "class": "additive",
     "operationId": "scan.postScanDevice",
@@ -13282,6 +13346,14 @@
     "note": "Added by the SD0 scan help and Staff device contract."
   },
   {
+    "key": "POST /api/v1/scan/pair 200.workspace.device.allowedSurfaces: field added",
+    "class": "additive",
+    "operationId": "scan.postScanPair",
+    "op": "POST /api/v1/scan/pair",
+    "change": "200.workspace.device.allowedSurfaces: field added",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/scan/pair 200.workspace.device.capabilities.draftFailures: field added",
     "class": "additive",
     "operationId": "scan.postScanPair",
@@ -13664,6 +13736,14 @@
     "op": "POST /api/v1/scan/role",
     "change": "200.workspace.device.alerts: field added",
     "note": "Added by the SD0 scan help and Staff device contract."
+  },
+  {
+    "key": "POST /api/v1/scan/role 200.workspace.device.allowedSurfaces: field added",
+    "class": "additive",
+    "operationId": "scan.postScanRole",
+    "op": "POST /api/v1/scan/role",
+    "change": "200.workspace.device.allowedSurfaces: field added",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scan/role 200.workspace.device.capabilities.draftFailures: field added",
@@ -14082,6 +14162,14 @@
     "note": "Added by the SD0 scan help and Staff device contract."
   },
   {
+    "key": "POST /api/v1/scan/staff 200.workspace.device.allowedSurfaces: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaff",
+    "op": "POST /api/v1/scan/staff",
+    "change": "200.workspace.device.allowedSurfaces: field added",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/scan/staff 200.workspace.device.capabilities.draftFailures: field added",
     "class": "additive",
     "operationId": "scan.postScanStaff",
@@ -14378,6 +14466,14 @@
     "note": "staffEnded says who signed this device's staff out remotely, and when."
   },
   {
+    "key": "POST /api/v1/scan/staff/extend 200.workspace.device.allowedSurfaces: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaffExtend",
+    "op": "POST /api/v1/scan/staff/extend",
+    "change": "200.workspace.device.allowedSurfaces: field added",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/scan/staff/extend 200.workspace.device.settings.sound: field added",
     "class": "additive",
     "operationId": "scan.postScanStaffExtend",
@@ -14472,6 +14568,14 @@
     "op": "POST /api/v1/scan/staff/pin",
     "change": "200.session.workspace.device.alerts: field added",
     "note": "Added by the SD0 scan help and Staff device contract."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.allowedSurfaces: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaffPin",
+    "op": "POST /api/v1/scan/staff/pin",
+    "change": "200.session.workspace.device.allowedSurfaces: field added",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.capabilities.draftFailures: field added",
@@ -15106,6 +15210,14 @@
     "note": "Added by the SD0 scan help and Staff device contract."
   },
   {
+    "key": "POST /api/v1/scanning-sessions 201.devices[].allowedSurfaces: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessions",
+    "op": "POST /api/v1/scanning-sessions",
+    "change": "201.devices[].allowedSurfaces: field added",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/scanning-sessions 201.devices[].capabilities.draftFailures: field added",
     "class": "additive",
     "operationId": "scanners.postScanningSessions",
@@ -15424,6 +15536,14 @@
     "op": "POST /api/v1/scanning-sessions/{id}/devices",
     "change": "201.alerts: field added",
     "note": "Added by the SD0 scan help and Staff device contract."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/{id}/devices 201.allowedSurfaces: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsByIdDevices",
+    "op": "POST /api/v1/scanning-sessions/{id}/devices",
+    "change": "201.allowedSurfaces: field added",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/devices 201.capabilities.draftFailures: field added",
@@ -15760,6 +15880,14 @@
     "op": "POST /api/v1/scanning-sessions/{id}/hold",
     "change": "200.devices[].alerts: field added",
     "note": "Added by the SD0 scan help and Staff device contract."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].allowedSurfaces: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsByIdHold",
+    "op": "POST /api/v1/scanning-sessions/{id}/hold",
+    "change": "200.devices[].allowedSurfaces: field added",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].capabilities.draftFailures: field added",

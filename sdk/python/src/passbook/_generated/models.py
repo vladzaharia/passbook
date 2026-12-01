@@ -5470,6 +5470,7 @@ class CreatedScanningDevice(_Model):
     deviceRole: _Literal["scan", "customer", "monitor", "kiosk"] | str
     surface: _Literal["auto", "phone", "operator", None] | str
     effectiveSurface: _Literal["phone", "operator", None] | str
+    allowedSurfaces: _List[_Literal["phone", "operator"] | str] | None = None
     ownership: _Literal["shared", "personal"] | str | None = None
     personalStaffId: str | None = None
     signInCeiling: _Literal["door", "desk", "manager"] | str | None = None
@@ -11193,6 +11194,7 @@ class PlatformCatalogRetrieveVersionResponse(_Model):
     rows: _List[PlatformCatalogRetrieveVersionResponseRowsItem]
     switches: _Dict[str, _Any]
     terms: PlatformCatalogRetrieveVersionResponseTerms
+    etag: str
 
 class PlatformCatalogRetrieveVersionResponseAddonsItem(_Model):
     id: str
@@ -11295,6 +11297,7 @@ class PlatformCatalogRetrieveVersionResponseTermsOverageCap(_Model):
 class PlatformCatalogUpdateVersionParams(_Model):
     plans: _Dict[str, PlatformCatalogUpdateVersionParamsPlansValue] | None = None
     planValues: _Dict[str, _Dict[str, _Any]] | None = None
+    removeValues: _Dict[str, _List[str]] | None = None
     meters: _Dict[str, _Dict[str, _Dict[str, _Any] | None]] | None = None
     addons: _Dict[str, PlatformCatalogUpdateVersionParamsAddonsValue] | None = None
     rows: _List[PlatformCatalogUpdateVersionParamsRowsItem] | None = None
@@ -15813,6 +15816,7 @@ class ScanningDevice(_Model):
     deviceRole: _Literal["scan", "customer", "monitor", "kiosk"] | str
     surface: _Literal["auto", "phone", "operator", None] | str
     effectiveSurface: _Literal["phone", "operator", None] | str
+    allowedSurfaces: _List[_Literal["phone", "operator"] | str] | None = None
     ownership: _Literal["shared", "personal"] | str | None = None
     personalStaffId: str | None = None
     signInCeiling: _Literal["door", "desk", "manager"] | str | None = None

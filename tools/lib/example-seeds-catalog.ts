@@ -84,7 +84,10 @@ const DRAFT = {
 
 export const CATALOG_SEEDS: Record<string, unknown> = {
   'catalog.getCatalog response': CATALOG,
-  'catalog.getPlatformCatalogVersionsById response': DETAIL,
+  'catalog.getPlatformCatalogVersionsById response': {
+    ...DETAIL,
+    etag: '"9f3c1a7e52b84d60a1c3e7f0"',
+  },
   'catalog.postPlatformCatalogVersions response': DRAFT,
   'catalog.patchPlatformCatalogVersionsById response': DRAFT,
   'catalog.patchPlatformCatalogVersionsById request': {

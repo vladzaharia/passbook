@@ -608,7 +608,7 @@ class PlatformCatalogResource:
         body: m.PlatformCatalogUpdateVersionBody | _Dict[str, _Any],
         **opts: _Unpack[RequestOptions],
     ) -> m.PlatformCatalogUpdateVersionResult:
-        """Edit a draft; send its etag in If-Match `PATCH /api/v1/platform/catalog/versions/{id}`"""
+        """Edit a draft; send its etag in If-Match. planValues sets a value (null is No limit on a limit), removeValues drops one `PATCH /api/v1/platform/catalog/versions/{id}`"""
         return self._core.request("PATCH", f"/api/v1/platform/catalog/versions/{_p(id)}", body=body, result=m.PlatformCatalogUpdateVersionResult, **opts)
 
 

@@ -637,7 +637,7 @@ func (r *PlatformCatalogResource) RetrieveVersion(ctx context.Context, id int64,
 	return &out, nil
 }
 
-// UpdateVersion Edit a draft; send its etag in If-Match `PATCH /api/v1/platform/catalog/versions/{id}`
+// UpdateVersion Edit a draft; send its etag in If-Match. planValues sets a value (null is No limit on a limit), removeValues drops one `PATCH /api/v1/platform/catalog/versions/{id}`
 func (r *PlatformCatalogResource) UpdateVersion(ctx context.Context, id int64, body *PlatformCatalogUpdateVersionBody, opts ...RequestOption) (*PlatformCatalogUpdateVersionResult, error) {
 	var out PlatformCatalogUpdateVersionResult
 	if err := r.c.do(ctx, call{method: "PATCH", path: "/api/v1/platform/catalog/versions/" + pathEscape(id), body: body}, &out, opts); err != nil {

@@ -581,6 +581,12 @@
     "fix": "List the versions with GET /api/v1/platform/catalog/versions, then request one that exists.",
     "retryable": false
   },
+  "CATALOG_PATCH_INVALID": {
+    "title": "Invalid entitlement value",
+    "when": "A draft edit names an entitlement key that does not exist, a value that does not fit the key's kind (null is only valid for a limit), or sets and removes the same key.",
+    "fix": "Use keys from the entitlement registry and a value of the key's kind; use removeValues to drop a value.",
+    "retryable": false
+  },
   "CATALOG_PATCH_UNKNOWN": {
     "title": "Unknown plan, add-on, meter or row",
     "when": "The edit names a plan, add-on, meter or row the draft does not have.",

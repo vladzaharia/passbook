@@ -2680,6 +2680,7 @@ export type CreatedScanningDevice = {
   deviceRole: "scan" | "customer" | "monitor" | "kiosk";
   surface: "auto" | "phone" | "operator" | null;
   effectiveSurface: "phone" | "operator" | null;
+  allowedSurfaces?: Array<"phone" | "operator">;
   ownership?: "shared" | "personal";
   personalStaffId?: string | null;
   signInCeiling?: "door" | "desk" | "manager";
@@ -8884,6 +8885,7 @@ export type PlatformCatalogRetrieveVersionResponse = {
       undoDays: number;
     };
   };
+  etag: string;
 };
 
 export type PlatformCatalogUpdateVersionParams = {
@@ -8898,6 +8900,7 @@ export type PlatformCatalogUpdateVersionParams = {
     quoteFloorMinor?: number | null;
   }>;
   planValues?: Record<string, Record<string, unknown>>;
+  removeValues?: Record<string, Array<string>>;
   meters?: Record<string, Record<string, {
     kind: "hard" | "blocks" | "review" | "agreed";
     included?: number;
@@ -13570,6 +13573,7 @@ export type ScanWorkspace = {
     deviceRole: "scan" | "customer" | "monitor" | "kiosk";
     surface: "auto" | "phone" | "operator" | null;
     effectiveSurface: "phone" | "operator" | null;
+    allowedSurfaces?: Array<"phone" | "operator">;
     ownership?: "shared" | "personal";
     personalStaffId?: string | null;
     signInCeiling?: "door" | "desk" | "manager";
@@ -14030,6 +14034,7 @@ export type ScanningDevice = {
   deviceRole: "scan" | "customer" | "monitor" | "kiosk";
   surface: "auto" | "phone" | "operator" | null;
   effectiveSurface: "phone" | "operator" | null;
+  allowedSurfaces?: Array<"phone" | "operator">;
   ownership?: "shared" | "personal";
   personalStaffId?: string | null;
   signInCeiling?: "door" | "desk" | "manager";

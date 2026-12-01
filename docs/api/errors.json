@@ -1218,6 +1218,15 @@
       ]
     },
     {
+      "code": "CATALOG_PATCH_INVALID",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "CATALOG_PATCH_UNKNOWN",
       "statuses": [
         422
