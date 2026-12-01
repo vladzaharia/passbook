@@ -1,5 +1,5 @@
 /** Checks of `paper.blocks` (print designs 03 3.4, 3.8): a region the design has, text paper may print, no credential. */
-import type { BlockRegion } from '../print/blocks/schema.ts';
+import { type BlockRegion, MAX_KEEP } from '../print/blocks/schema.ts';
 import { fieldKeysOf, textProblem } from '../print/blocks/scope.ts';
 import { facesOf } from '../print/frames.ts';
 import { printContext } from '../print/registry.ts';
@@ -38,6 +38,13 @@ export function blockIssues(c: BlockCheck, design: PrintDesign | undefined): voi
   if (!blocks) return;
   if (back !== undefined)
     c.error('PAPER_KEY', 'blocks replaces back; use one of them.', 'paper.blocks');
+  const keeps = Object.values(blocks.regions).flatMap((l) =>
+    (l?.blocks ?? []).filter((b) => b.keep),
+  );
+  if (keeps.length > MAX_KEEP)
+    c.error('PAPER_BLOCK_KEEP', 'Too many blocks are kept.', 'paper.blocks', {
+      name: String(MAX_KEEP),
+    });
   const regions = design ? regionsOf(design) : undefined;
   for (const [region, list] of Object.entries(blocks.regions) as [
     BlockRegion,

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { layoutScene } from '../layout.ts';
 import { EXTRAS, inputFor } from '../layout-fixtures.ts';
 import type { SceneItem, SceneText } from '../scene.ts';
-import type { Block } from './schema.ts';
+import { Block } from './schema.ts';
 
 const words = (items: SceneItem[]): string[] =>
   items.flatMap((i) =>
@@ -22,16 +22,16 @@ function draw(blocks?: Block[], size: 'cr80' | 'half' = 'cr80') {
 }
 
 const note = (id: string, text: string, extra: object = {}): Block =>
-  ({
+  Block.parse({
     id,
     kind: 'note',
     text,
     size: 's',
     emphasis: 'plain',
-    align: 'start',
+    align: 'left',
     lines: 4,
     ...extra,
-  }) as unknown as Block;
+  });
 
 describe('region slot', () => {
   it('draws the design baseline when no list is saved', () => {
@@ -48,16 +48,16 @@ describe('region slot', () => {
   });
   it('draws every kind and never clips', () => {
     const { scene, text } = draw([
-      { id: 'h', kind: 'heading', text: 'Doors', size: 'l', align: 'start' } as unknown as Block,
-      {
+      Block.parse({ id: 'h', kind: 'heading', text: 'Doors', size: 'l', align: 'left' }),
+      Block.parse({
         id: 'f',
         kind: 'field',
         label: 'Seat',
         text: '{{fields.section}}',
         size: 's',
         emphasis: 'strong',
-      } as unknown as Block,
-      { id: 'd', kind: 'divider', weight: 1 } as unknown as Block,
+      }),
+      Block.parse({ id: 'd', kind: 'divider', weight: 1 }),
       note('n', 'Plain note'),
     ]);
     expect(text).toContain('Doors');
@@ -81,6 +81,15 @@ describe('region slot', () => {
     const events = scene.fit ?? [];
     expect(events.some((e) => e.event === 'dropped' && e.block === 'z')).toBe(true);
     expect(events.some((e) => e.block === 'k' && e.event === 'dropped')).toBe(false);
+  });
+  it('protects only the first three `keep` blocks', () => {
+    const long = 'word '.repeat(40);
+    const list = ['a', 'b', 'c', 'd', 'e'].map((id) => note(id, long, { keep: true }));
+    const events = draw(list).scene.fit ?? [];
+    expect(events.some((e) => e.event === 'dropped' && e.block === 'e')).toBe(true);
+    expect(events.some((e) => e.event === 'dropped' && ['a', 'b', 'c'].includes(e.block))).toBe(
+      false,
+    );
   });
   it('is deterministic', () => {
     const a = draw([note('x', 'Same')]).scene;

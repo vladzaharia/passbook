@@ -31,6 +31,11 @@ export const PAPER_WORDS = {
     ['name'],
     (p) => `Block ${p.name} reads something that is not on paper.`,
   ),
+  PAPER_BLOCK_KEEP: named(
+    'Too many printed blocks are kept.',
+    ['name'],
+    (p) => `Keep at most ${p.name} blocks. The rest can be left out to fit.`,
+  ),
   PAPER_BLOCK_FIT: named(
     'A printed block changed to fit.',
     ['name'],

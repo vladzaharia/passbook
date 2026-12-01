@@ -5,12 +5,14 @@
 import { z } from 'zod';
 import { Id } from '../schema-base.ts';
 
-export const BLOCK_REGIONS = ['details', 'info'] as const;
+export const BLOCK_REGIONS = ['lead', 'details', 'stub', 'info', 'cutout', 'foot'] as const;
 export type BlockRegion = (typeof BLOCK_REGIONS)[number];
 export const BlockRegionName = z.enum(BLOCK_REGIONS);
 
 export const MAX_BLOCKS_PER_REGION = 8;
 export const MAX_BLOCKS_PER_PRINT = 24;
+/** Fitting honours this many `keep` blocks per print; a document may carry more, and the extras can be dropped. */
+export const MAX_KEEP = 3;
 export const MAX_BLOCK_TEXT = 500;
 export const MAX_BLOCK_TITLE = 40;
 export const MAX_TOMBSTONES = 16;

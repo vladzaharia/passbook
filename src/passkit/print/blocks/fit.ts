@@ -8,7 +8,7 @@ import { sceneSafe } from '../guard-scene.ts';
 import type { FaceCtx } from '../layout-types.ts';
 import type { SceneItem } from '../scene.ts';
 import { type Laid, layoutBlock, MAX_SHRINK } from './layout.ts';
-import type { Block } from './schema.ts';
+import { type Block, MAX_KEEP } from './schema.ts';
 
 export const FIT_EVENTS = ['shrunk', 'dropped', 'ellipsized', 'overflow'] as const;
 export interface FitEvent {
@@ -70,13 +70,15 @@ export function fitRegion(
     if (r.fits) return r;
   }
   const list = [...blocks];
+  // Only the first MAX_KEEP kept blocks are protected, so kept blocks alone stay inside a region's room.
+  const kept = new Set(list.filter((b) => b.keep).slice(0, MAX_KEEP));
   const dropped: FitEvent[] = [];
   for (;;) {
     const r = flow(ctx, slot, list, rect, MAX_SHRINK, false);
     if (r.fits) return { ...r, events: [...r.events, ...dropped] };
     let last = -1;
     list.forEach((b, i) => {
-      if (!b.keep) last = i;
+      if (!kept.has(b)) last = i;
     });
     if (last < 0) break;
     const [gone] = list.splice(last, 1);
