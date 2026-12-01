@@ -68,7 +68,11 @@ describe('assembled restricted tables', () => {
         ...BILLING_CHANGE,
       ],
       catalog_overlays: ['platform.billing.overlay_accept'],
-      billing_purchases: ['org.billing.purchase', ...BILLING_CHANGE],
+      billing_purchases: [
+        'org.billing.purchase',
+        'platform.billing.overlay_accept',
+        ...BILLING_CHANGE,
+      ],
       billing_overage: ['org.job.billing.overage', 'org.billing.overage_cap'],
       billing_overage_alerts: ['org.job.billing.overage'],
       event_passes: ['org.billing.event_pass', 'platform.billing.event_pass_start'],
