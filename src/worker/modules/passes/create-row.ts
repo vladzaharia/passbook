@@ -1,3 +1,4 @@
+import { indexKioskLookup } from '../kiosk/lookup-hook.ts';
 import { stampInput } from '../../../passkit/behaviors/term/index.ts';
 import { strictEmail } from '../../../shared/email.ts';
 import { writeEvent } from '../../platform/analytics.ts';
@@ -318,5 +319,6 @@ export async function createPassRowWithRelease(
     undefined,
     tenant?.additionalAuthority,
   );
+  await indexKioskLookup(ctx, pass);
   return pass;
 }

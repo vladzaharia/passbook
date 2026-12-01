@@ -5,6 +5,7 @@ import type { HolderPrincipal } from '../../platform/authority-principal.ts';
 import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { onChannelsMaybeChanged } from '../channels/capability.ts';
+import { indexKioskLookup } from '../kiosk/lookup-hook.ts';
 import { onGuestPlan, queueLentWindow } from '../nfc/lent-window.ts';
 import { ensureCredentialRefKeysetWith, requireCredentialRefKeyset } from './credential-keyset.ts';
 import type { TenantPassWrite } from './http.ts';
@@ -175,6 +176,7 @@ export async function publishPass(
       : await publishChangedAttempt(ctx, options, prepared, credentialEnv, attempt);
     if (result) {
       await onChannelsMaybeChanged(ctx, result.pass, snapshotState.original?.templateVersion);
+      await indexKioskLookup(ctx, result.pass);
       // Every path that moves a guest window (update, import, bulk change, sync) ends here. A window input may
       // not show on the pass file, so this does not wait for that file to change.
       const was = snapshotState.original;

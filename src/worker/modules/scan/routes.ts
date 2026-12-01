@@ -1,3 +1,4 @@
+import { registerKioskLookupRoutes } from '../kiosk/routes-lookup.ts';
 import { z } from 'zod';
 import {
   ScanActRequestSchema,
@@ -111,6 +112,7 @@ registerScanBrandingRoute(scanRoutes);
 registerScanPhotoRoute(scanRoutes);
 registerScanHistoryRoutes(scanRoutes);
 registerScanHelpRoutes(scanRoutes);
+registerKioskLookupRoutes(scanRoutes);
 registerScanDeviceRoutes(scanRoutes);
 registerScanPushRoutes(scanRoutes);
 

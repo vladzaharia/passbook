@@ -1,0 +1,98 @@
+import type { z } from 'zod';
+import type { KioskLookupSchema, KioskViewSchema } from '../../../shared/contracts/scan-kiosk.ts';
+import { bumpIfStmt } from '../../platform/counters.ts';
+import { RateLimitedError } from '../../platform/errors.ts';
+import { enforceRateLimit } from '../../platform/rate-limit.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import { lookupHashOf } from '../scan/codes.ts';
+import type { ScanActor } from '../scan/guard.ts';
+import { decodePlatformSettings, platformSettingsStmt } from '../settings/service.ts';
+import { countKioskLookup, kioskLockState, recordKioskMiss } from './device-lock.ts';
+import { issueHandles } from './handles.ts';
+import { admissible } from './lookup-eligible.ts';
+import { withFloor } from './lookup-floor.ts';
+import { firstNameOf, inputKey } from './lookup-keys.ts';
+import {
+  keyedPassIds,
+  type KioskPassRow,
+  memberPassIds,
+  passRowsByIds,
+} from './repo-lookup.ts';
+
+type View = z.infer<typeof KioskViewSchema>;
+type Body = z.infer<typeof KioskLookupSchema>;
+
+/** A screen holds at most this many rows. */
+export const MAX_ROWS = 4;
+
+const SEE_DESK: View = { screen: 'see_desk' };
+
+/** The two digits a guest can read off a card to tell two people of one name apart. */
+export function serialTail(serial: string): string {
+  return serial.replace(/\D/g, '').slice(-2).padStart(2, '0');
+}
+
+/** First name only, at most 24 characters; a pass with none shows as "Guest". */
+export function greetName(pass: KioskPassRow): string {
+  const first = firstNameOf(pass.personalization);
+  return (first ?? 'Guest').replace(/\s+/g, ' ').slice(0, 24).trim() || 'Guest';
+}
+
+async function candidateIds(ctx: ServiceContext, actor: ScanActor, body: Body): Promise<string[]> {
+  const db = ctx.env.DB;
+  if (body.kind === 'member')
+    return memberPassIds(db, actor.orgId, actor.mode, await lookupHashOf(body.value));
+  const key = await inputKey(ctx.env, actor.orgId, body.kind, body.value);
+  return key ? keyedPassIds(db, actor.orgId, actor.mode, body.kind, key) : [];
+}
+
+/** The org's hourly lookup budget and the platform's per-actor rate limit, as the staff lookup spends them. */
+async function spendHourly(ctx: ServiceContext, actor: ScanActor): Promise<void> {
+  await enforceRateLimit(ctx.env, 'RL_SCAN_LOOKUP', actor.actorKey);
+  const now = ctx.clock.now();
+  const hour = now - (now % 3_600_000);
+  const [settings, counter] = await ctx.env.DB.batch<Record<string, unknown>>([
+    platformSettingsStmt(ctx.env.DB),
+    bumpIfStmt(ctx.env.DB, `scan:lk:${actor.actorKey}`, hour, { sql: '1', params: [] }),
+  ]);
+  if (!settings) throw new Error('Missing lookup settings result');
+  const count = counter?.results?.[0]?.count;
+  if (typeof count === 'number' && count > decodePlatformSettings(settings)['scan.lookupsPerHour'])
+    throw new RateLimitedError(Math.ceil((hour + 3_600_000 - now) / 1000));
+}
+
+/** Find me. Exact match only; up to four first names with a serial tail, each under a single-use handle. */
+export function kioskLookup(ctx: ServiceContext, actor: ScanActor, body: Body): Promise<View> {
+  return withFloor(ctx, async () => {
+    if ((await kioskLockState(ctx, actor)).state !== 'open') return { screen: 'locked' };
+    await countKioskLookup(ctx, actor);
+    await spendHourly(ctx, actor);
+    const out = body.direction === 'out';
+    const ids = await candidateIds(ctx, actor, body);
+    // Re-read each pass: an index row is a hint, the pass and the door's own rules decide.
+    const passes = await passRowsByIds(ctx.env.DB, actor.orgId, actor.mode, ids);
+    const rows: KioskPassRow[] = [];
+    for (const pass of passes) {
+      if (rows.length === MAX_ROWS) break;
+      if (pass.status === 'active' && pass.removedAt === null && (await admissible(ctx, actor, pass.id, out)))
+        rows.push(pass);
+    }
+    if (rows.length === 0) {
+      await recordKioskMiss(ctx, actor);
+      return SEE_DESK;
+    }
+    const handles = await issueHandles(
+      ctx,
+      actor,
+      rows.map((r) => ({ passId: r.id, purpose: out ? 'leave' : 'find' })),
+    );
+    return {
+      screen: 'choose',
+      rows: rows.map((r, i) => ({
+        handle: handles[i] ?? '',
+        firstName: greetName(r),
+        serialTail: serialTail(r.serial),
+      })),
+    };
+  });
+}
