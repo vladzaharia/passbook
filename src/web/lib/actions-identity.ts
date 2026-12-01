@@ -39,6 +39,7 @@ export const IDENTITY_RUN_ACTIONS = {
   'wallet.google_issuer_created': a('Google issuer created', key, 'success'),
   'wallet.google_key_rotated': a('Google key rotated', key, 'success'),
   'wallet.uncertain_recheck': a('Uncertain updates rechecked', rotate, 'info'),
+  'wallet.google_issuer_retired': a('Google issuer retired', key, 'warning'),
   'wallet.key_unknown': a('Unknown Google key', key, 'danger'),
   'keys.reseal_started': a('Key reseal started', key, 'warning'),
   'keys.reseal_completed': a('Key reseal finished', key, 'success'),
