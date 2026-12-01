@@ -34188,6 +34188,9 @@
               "discountClass",
               "hold"
             ]
+          },
+          "etag": {
+            "type": "string"
           }
         },
         "required": [
@@ -34202,7 +34205,8 @@
           "groups",
           "rows",
           "switches",
-          "terms"
+          "terms",
+          "etag"
         ]
       },
       "PlatformCatalogUpdateVersionParams": {
@@ -34258,6 +34262,15 @@
             "additionalProperties": {
               "type": "object",
               "additionalProperties": {}
+            }
+          },
+          "removeValues": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
             }
           },
           "meters": {
@@ -122912,7 +122925,8 @@
                       "months": 15,
                       "undoDays": 8
                     }
-                  }
+                  },
+                  "etag": "\"9f3c1a7e52b84d60a1c3e7f0\""
                 }
               }
             }
@@ -122960,7 +122974,7 @@
           }
         ],
         "x-platform-scope": "platform:catalog",
-        "summary": "Edit a draft; send its etag in If-Match",
+        "summary": "Edit a draft; send its etag in If-Match. planValues sets a value (null is No limit on a limit), removeValues drops one",
         "tags": [
           "catalog"
         ],
@@ -123162,6 +123176,7 @@
           "API_KEY_MISSING",
           "CATALOG_NOT_DRAFT",
           "CATALOG_NOT_FOUND",
+          "CATALOG_PATCH_INVALID",
           "CATALOG_PATCH_UNKNOWN",
           "CATALOG_VERSION_CONFLICT",
           "FORBIDDEN",

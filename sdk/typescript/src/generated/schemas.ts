@@ -9117,6 +9117,7 @@ export type PlatformCatalogRetrieveVersionResponse = {
       undoDays: number;
     };
   };
+  etag: string;
 };
 
 export type PlatformCatalogUpdateVersionParams = {
@@ -9131,6 +9132,7 @@ export type PlatformCatalogUpdateVersionParams = {
     quoteFloorMinor?: number | null;
   }>;
   planValues?: Record<string, Record<string, unknown>>;
+  removeValues?: Record<string, Array<string>>;
   meters?: Record<string, Record<string, {
     kind: "hard" | "blocks" | "review" | "agreed";
     included?: number;

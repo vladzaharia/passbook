@@ -11505,6 +11505,7 @@ class PlatformCatalogRetrieveVersionResponse(_Model):
     rows: _List[PlatformCatalogRetrieveVersionResponseRowsItem]
     switches: _Dict[str, _Any]
     terms: PlatformCatalogRetrieveVersionResponseTerms
+    etag: str
 
 class PlatformCatalogRetrieveVersionResponseAddonsItem(_Model):
     id: str
@@ -11607,6 +11608,7 @@ class PlatformCatalogRetrieveVersionResponseTermsOverageCap(_Model):
 class PlatformCatalogUpdateVersionParams(_Model):
     plans: _Dict[str, PlatformCatalogUpdateVersionParamsPlansValue] | None = None
     planValues: _Dict[str, _Dict[str, _Any]] | None = None
+    removeValues: _Dict[str, _List[str]] | None = None
     meters: _Dict[str, _Dict[str, _Dict[str, _Any] | None]] | None = None
     addons: _Dict[str, PlatformCatalogUpdateVersionParamsAddonsValue] | None = None
     rows: _List[PlatformCatalogUpdateVersionParamsRowsItem] | None = None

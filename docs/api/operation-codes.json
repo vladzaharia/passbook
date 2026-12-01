@@ -1028,6 +1028,7 @@
   "catalog patch /versions/{id}": [
     "CATALOG_NOT_DRAFT",
     "CATALOG_NOT_FOUND",
+    "CATALOG_PATCH_INVALID",
     "CATALOG_PATCH_UNKNOWN",
     "CATALOG_VERSION_CONFLICT",
     "FORBIDDEN",

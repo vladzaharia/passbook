@@ -10768,6 +10768,7 @@ type PlatformCatalogRetrieveVersionResponse struct {
 	Rows        []PlatformCatalogRetrieveVersionResponseRowsItem   `json:"rows"`
 	Switches    map[string]any                                     `json:"switches"`
 	Terms       PlatformCatalogRetrieveVersionResponseTerms        `json:"terms"`
+	Etag        string                                             `json:"etag"`
 }
 
 type PlatformCatalogRetrieveVersionResponseAddonsItem struct {
@@ -10888,12 +10889,13 @@ type PlatformCatalogRetrieveVersionResult = PlatformCatalogRetrieveVersionRespon
 type PlatformCatalogUpdateVersionBody = PlatformCatalogUpdateVersionParams
 
 type PlatformCatalogUpdateVersionParams struct {
-	Plans      map[string]PlatformCatalogUpdateVersionParamsPlansValue  `json:"plans,omitempty"`
-	PlanValues map[string]map[string]any                                `json:"planValues,omitempty"`
-	Meters     map[string]map[string]map[string]any                     `json:"meters,omitempty"`
-	Addons     map[string]PlatformCatalogUpdateVersionParamsAddonsValue `json:"addons,omitempty"`
-	Rows       []PlatformCatalogUpdateVersionParamsRowsItem             `json:"rows,omitempty"`
-	Switches   map[string]any                                           `json:"switches,omitempty"`
+	Plans        map[string]PlatformCatalogUpdateVersionParamsPlansValue  `json:"plans,omitempty"`
+	PlanValues   map[string]map[string]any                                `json:"planValues,omitempty"`
+	RemoveValues map[string][]string                                      `json:"removeValues,omitempty"`
+	Meters       map[string]map[string]map[string]any                     `json:"meters,omitempty"`
+	Addons       map[string]PlatformCatalogUpdateVersionParamsAddonsValue `json:"addons,omitempty"`
+	Rows         []PlatformCatalogUpdateVersionParamsRowsItem             `json:"rows,omitempty"`
+	Switches     map[string]any                                           `json:"switches,omitempty"`
 }
 
 type PlatformCatalogUpdateVersionParamsAddonsValue struct {
