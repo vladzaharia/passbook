@@ -1,10 +1,6 @@
 import type { CodeFormat, RawRead } from '../input/types.ts';
 import type { createDecoder } from './decoder.ts';
-/**
- * Code 128 single-read mode. Off until the owner's lab gate (1,000 reads on 3 devices, 0 wrong
- * values). When on, one read submits and an "unknown code" answer waits for `isConfirmed`.
- */
-export const CODE128_SINGLE_READ = false;
+import { CODE128_SINGLE_READ } from './single-read.ts';
 
 const TWO_D = new Set(['QRCode', 'PDF417', 'Aztec', 'MicroQRCode', 'rMQRCode', 'DataMatrix']);
 const CHECKED_1D = new Set(['EAN-13', 'EAN-8', 'UPC-A', 'UPC-E']);
@@ -49,7 +45,10 @@ export function createReadFilter(code128Single = CODE128_SINGLE_READ) {
     candidate = { code, at: now };
     if (repeat) confirmed = { code, at: now };
     const stable = readsNeeded(symbology, code, code128Single) === 1 || repeat;
-    if (!stable || (emitted?.code === code && now - emitted.at < 1_500)) return false;
+    // Single-read Code 128 repeats pass: the machine's own ignore window drops accepted ones, and a
+    // repeat is the confirming read of a held unknown code.
+    const single = code128Single && symbology === 'Code128';
+    if (!stable || (!single && emitted?.code === code && now - emitted.at < 1_500)) return false;
     emitted = { code, at: now };
     return true;
   };

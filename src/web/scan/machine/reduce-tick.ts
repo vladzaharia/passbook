@@ -9,6 +9,7 @@ import { closeVerdict, settle, toReady } from './reduce-door.ts';
 import { expire } from './reduce-enroll.ts';
 import { begin } from './reduce-read.ts';
 import type { Cmd } from './types.ts';
+import { enterVerdict } from './verdict.ts';
 
 const MAX_STEPS = 16;
 
@@ -61,6 +62,17 @@ function runOne(s: MachineState, kind: string, key: string | undefined, env: Env
       return expire(s, env);
     case 'note':
       return s.assign ? out({ ...s, assign: { ...s.assign, note: null } }) : out(s);
+    case 'unknown': {
+      const w = s.unknownWait;
+      if (!w) return out(s);
+      const cleared = { ...s, unknownWait: null };
+      if (l.s !== 'ready' || s.block) return out(cleared);
+      return enterVerdict(
+        cleared,
+        { input: w.input, card: null, outcome: w.outcome, key: w.key },
+        env,
+      );
+    }
     case 'strip':
       return out({ ...s, assignStrip: null });
     default:

@@ -1,4 +1,5 @@
 /** Answers, failures, late answers and unsure expiry (AC 3.4). */
+import { CODE128_SINGLE_READ } from '../camera/single-read.ts';
 import { SCAN_TIMING } from '../timing.ts';
 import { bundleCmd, wantsPeek } from './bundle-peek.ts';
 import type { Env, MachineState, Out } from './internal.ts';
@@ -67,6 +68,16 @@ const asDraft = (d: Draft | 'auto'): Draft =>
 
 const failOf = (key: string, error: FailCode): Fail => ({ type: 'fail', key, error });
 
+/** A single-read Code 128 the server does not know waits for a confirming read before red. */
+const holdsUnknown = (l: MachineState['loop'], o: ScanOutcome): boolean =>
+  CODE128_SINGLE_READ &&
+  l.s === 'checking' &&
+  !l.next &&
+  l.input.method === 'camera' &&
+  l.input.format === 'code128' &&
+  o.kind === 'refused' &&
+  o.reason === 'not_found';
+
 export function answer(s: MachineState, ev: Answer, env: Env): Out {
   const l = s.loop;
   if ((l.s !== 'checking' && l.s !== 'applying') || l.key !== ev.key) return late(s, ev, env);
@@ -77,6 +88,18 @@ export function answer(s: MachineState, ev: Answer, env: Env): Out {
     const m = enterMember(base, ev, env);
     return out(m.state, [...drop, ...m.cmds]);
   }
+  if (holdsUnknown(l, ev.outcome))
+    return out(
+      {
+        ...base,
+        loop: { s: 'ready', since: env.now, hint: 0 },
+        unknownWait: { input: l.input, outcome: ev.outcome, key: ev.key, at: env.now },
+      },
+      [
+        ...drop,
+        ...(s.camera === 'live' && !s.pausedReason ? [{ c: 'camera', op: 'resume' } as Cmd] : []),
+      ],
+    );
   const v = enterVerdict(
     base,
     {

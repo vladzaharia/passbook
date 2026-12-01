@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  CODE128_SINGLE_READ,
   createFrames,
   createReadFilter,
   frameRegion,
@@ -8,6 +7,7 @@ import {
   readsNeeded,
 } from './frames.ts';
 import type { CameraHit } from './protocol.ts';
+import { CODE128_SINGLE_READ } from './single-read.ts';
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => {
@@ -70,7 +70,7 @@ describe('camera frames', () => {
     const accept = createReadFilter(true);
     expect(accept('C128', 'Code128', 0)).toBe(true);
     expect(accept.isConfirmed('C128', 'Code128')).toBe(false);
-    expect(accept('C128', 'Code128', 100)).toBe(false);
+    expect(accept('C128', 'Code128', 100)).toBe(true);
     expect(accept.isConfirmed('C128', 'Code128')).toBe(true);
     expect(accept.isConfirmed('OTHER', 'Code128')).toBe(false);
     expect(accept.isConfirmed('OTHER', 'QRCode')).toBe(true);

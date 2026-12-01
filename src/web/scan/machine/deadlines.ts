@@ -1,4 +1,5 @@
 /** Every timed transition of the machine, as data (AC 3.4). Pure. */
+import { UNKNOWN_CONFIRM_WINDOW } from '../camera/single-read.ts';
 import { SCAN_TIMING } from '../timing.ts';
 import { ASSIGN_TIMING } from './assign-state.ts';
 import type { MachineState } from './internal.ts';
@@ -19,7 +20,8 @@ export type DeadlineKind =
   | 'assign'
   | 'request'
   | 'note'
-  | 'strip';
+  | 'strip'
+  | 'unknown';
 
 export interface Deadline {
   kind: DeadlineKind;
@@ -57,6 +59,7 @@ export function deadlines(s: MachineState, now: number): Deadline[] {
     });
   if (s.tagRequest && !s.tagRequest.opened)
     out.push({ kind: 'request', at: s.tagRequest.request.expiresAt });
+  if (s.unknownWait) out.push({ kind: 'unknown', at: s.unknownWait.at + UNKNOWN_CONFIRM_WINDOW });
   if (s.block) return out;
 
   switch (l.s) {
