@@ -146,3 +146,29 @@ export const PublicStatusSchema = z.object({
   checkedAt: TimestampSchema,
 });
 export type PublicStatus = z.infer<typeof PublicStatusSchema>;
+
+/** What an organization sees: the public core, plus who it is for and whether this person closed it. */
+export const OrgNoticeSchema = PublicIncidentSchema.extend({
+  /** `org` is a note aimed at this organization. The view never says which others share it. */
+  audience: z.enum(['platform', 'org']),
+  dismissed: z.boolean(),
+  dismissible: z.boolean(),
+});
+export const OrgNoticeListSchema = pageOf(OrgNoticeSchema);
+export const OrgNoticesParamSchema = z.strictObject({ id: IdSchema });
+export const OrgNoticeParamSchema = z.strictObject({ id: IdSchema, noticeId: IdSchema });
+export const DismissNoticeSchema = z.object({ updateId: IdSchema });
+/** The scanner's view: the latest update only. */
+export const ScanNoticeSchema = z.object({
+  id: IdSchema,
+  title: z.string(),
+  body: z.string(),
+  status: IncidentStatusSchema,
+  impact: IncidentImpactSchema,
+  updatedAt: TimestampSchema,
+});
+/** A note affects scanning on `scanning` at any impact, or on the whole service or `api` at degraded or outage. */
+export const SCANNER_NOTICE_RULE = {
+  anyImpact: ['scanning'],
+  seriousOnly: [null, 'api'],
+} as const;

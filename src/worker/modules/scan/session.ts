@@ -11,6 +11,7 @@ import {
 } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { scanLogoOf } from '../orgs/brand.ts';
+import { scannerNoticesOf, scannerNoticesStmt } from '../status/scanner-notices.ts';
 import { planCounts } from './counts.ts';
 import { snapshotCredentialEnv } from './credential-input.ts';
 import type { ScanActor } from './guard.ts';
@@ -132,11 +133,18 @@ async function sessionFor(
       : listStaff
         ? staffListStmt(db, actor.orgId)
         : null;
+  // Same batch, no added trip. Guest-facing devices (customer, kiosk, display) never get notices.
+  const wantsNotices =
+    actor.principal === 'admin' ||
+    (actor.scanner?.kind !== 'display' &&
+      (actor.scanner?.deviceRole === 'scan' || actor.scanner?.deviceRole === 'monitor'));
+  const skip = wantsNotices ? 4 : 3;
   const [results, undoWindow] = await Promise.all([
     db.batch([
       scanAuthorizedStmt(db, countAuthority.at(now)),
       orgNameStmt(db, actor.orgId),
       orgBrandingStmt(db, actor.orgId),
+      ...(wantsNotices ? [scannerNoticesStmt(db, actor.orgId)] : []),
       ...(peopleStmt ? [peopleStmt] : []),
       ...(counts?.stmts ?? []),
     ]),
@@ -152,8 +160,9 @@ async function sessionFor(
     accent: storedBranding.accent ?? null,
     logo: scanLogoOf(storedBranding)?.image ?? null,
   });
-  const peopleRows = peopleStmt ? (results[3]?.results ?? []) : [];
-  const countResults = results.slice(peopleStmt ? 4 : 3);
+  const peopleRows = peopleStmt ? (results[skip]?.results ?? []) : [];
+  const countResults = results.slice(peopleStmt ? skip + 1 : skip);
+  const notices = wantsNotices ? scannerNoticesOf(results[3]) : [];
   if (counts) {
     const today = (countResults[0]?.results?.[0] as { n?: unknown } | undefined)?.n;
     const managers = (countResults[1]?.results?.[0] as { has?: unknown } | undefined)?.has;
@@ -251,5 +260,6 @@ async function sessionFor(
     csrfToken: null,
     undoWindowMinutes: undoWindow,
     counts: read.counts,
+    ...(notices.length > 0 ? { notices } : {}),
   };
 }
