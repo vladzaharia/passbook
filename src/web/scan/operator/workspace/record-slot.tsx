@@ -9,10 +9,10 @@ import { nextToConfirm, rollOrder } from '../floor/floor-model.ts';
 import { RollCallStrip } from '../floor/roll-call-cards.tsx';
 import type { useFloor } from '../floor/use-floor.ts';
 import type { useRollMarks } from '../floor/use-roll-marks.ts';
-import type { ShortcutRow } from '../keys.ts';
 import { passIdOf, type RecordContext, RecordPass, RecordScan } from '../record/record.tsx';
 import { RecordPreview } from '../record/record-preview.tsx';
 import type { useOperator } from '../use-operator.ts';
+import { useLearnedKeys } from './idle-keys.tsx';
 import { IdleView } from './idle-view.tsx';
 import { inNowOf, type SessionChip } from './session-state.ts';
 
@@ -33,7 +33,6 @@ export function RecordSlot({
   counts,
   chip,
   timeZone,
-  shortcuts,
 }: {
   op: ReturnType<typeof useOperator>;
   ctx: RecordContext;
@@ -48,9 +47,9 @@ export function RecordSlot({
   counts: ScanCounts;
   chip: SessionChip;
   timeZone: string | undefined;
-  shortcuts: readonly ShortcutRow[];
 }) {
   const { state } = op;
+  const learned = useLearnedKeys(session.staff?.id, !op.touch);
   if (scanCard) {
     return (
       <div className="op-scan-card">
@@ -74,7 +73,15 @@ export function RecordSlot({
     );
   }
   if (op.record?.kind === 'pass' && op.record.from === 'preview') {
-    return op.previewRow ? <RecordPreview row={op.previewRow} timeZone={timeZone} /> : null;
+    const row = op.previewRow;
+    return row ? (
+      <RecordPreview
+        row={row}
+        timeZone={timeZone}
+        onOpen={() => op.open(row.passId, 'search')}
+        onCheckIn={() => op.open(row.passId, 'search', { run: 'primary-if-check-in' })}
+      />
+    ) : null;
   }
   if (op.record?.kind === 'pass') {
     return (
@@ -106,7 +113,7 @@ export function RecordSlot({
         now: op.clock,
         timeZone,
       }}
-      keys={shortcuts.filter((row) => ['search', 'undo', 'views', 'help'].includes(row.id))}
+      learned={learned}
       onOpen={(item) => item.passId && op.open(item.passId, 'activity')}
       onUndo={op.undo}
       onProblems={() => op.changeView('problems')}

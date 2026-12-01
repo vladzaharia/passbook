@@ -165,7 +165,6 @@ export function OperatorWorkspace(props: WorkspaceProps) {
       counts={counts}
       chip={chip}
       timeZone={timeZone}
-      shortcuts={shortcuts}
     />
   );
   return (
