@@ -191182,6 +191182,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "APP_SESSION_SCOPE",
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDEMPOTENCY_IN_PROGRESS",

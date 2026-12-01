@@ -9720,6 +9720,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "scanners post /{id}/pairing": [
+    "APP_SESSION_SCOPE",
     "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDEMPOTENCY_IN_PROGRESS",

@@ -120,6 +120,34 @@ describe('pair-here with restore', () => {
   });
 });
 
+describe('pairing with restore', () => {
+  const pairing = (restore: string) => `/api/v1/scanners/${scannerId}/pairing${restore}`;
+
+  it('is refused with APP_SESSION_SCOPE and leaves the revoked scanner and the rows as they were', async () => {
+    const headers = await auth.session('app');
+    const before = await stateDigest(kit.env.DB);
+    const res = await auth.callJson('POST', pairing('?restore=true'), headers, {});
+    expect(res.status).toBe(403);
+    expect(await codeOf(res)).toBe('APP_SESSION_SCOPE');
+    expect(await stateDigest(kit.env.DB)).toEqual(before);
+  });
+
+  it('is not refused as out of scope without restore, with a fresh sign-in', async () => {
+    const res = await auth.callJson('POST', pairing(''), await auth.session('app'), {});
+    expect(await codeOf(res)).not.toBe('APP_SESSION_SCOPE');
+  });
+
+  it('is not refused as out of scope with restore on the web', async () => {
+    const res = await auth.callJson(
+      'POST',
+      pairing('?restore=true'),
+      await auth.session('web'),
+      {},
+    );
+    expect(await codeOf(res)).not.toBe('APP_SESSION_SCOPE');
+  });
+});
+
 describe('a path trick on a refused route', () => {
   const stale = () => kit.clock.now() - STEP_UP_MS - 1;
   // A denied route, then a step-up route with a stale sign-in.
