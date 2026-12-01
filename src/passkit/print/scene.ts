@@ -145,3 +145,8 @@ export interface Scene<D = unknown> {
   /** Slot types the design uses that have no drawer yet: the scene is missing them. */
   undrawn?: string[];
 }
+
+/** A Code 128 drawing strokes its bars; a QR or Data Matrix fills square modules. */
+export const isBarDrawing = (d: {
+  paths: readonly { strokeWidth?: string | undefined }[];
+}): boolean => d.paths.some((p) => p.strokeWidth);

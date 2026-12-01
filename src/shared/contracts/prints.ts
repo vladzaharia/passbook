@@ -34,6 +34,8 @@ export const PassPrintSchema = z.object({
   createdAt: TimestampSchema,
   voidedAt: TimestampSchema.nullable(),
   voidCause: z.string().nullable(),
+  /** When the print's add-to-phone code was used; null while unused. */
+  claimedAt: TimestampSchema.nullable(),
   /** The paper size of the active print's design (`cr80`, `a4`); only the list sets it. */
   size: z.string().optional(),
 });
@@ -51,12 +53,19 @@ export const PassPrintsResponseSchema = z.object({
 
 export const PrintParamSchema = z.object({ id: IdSchema, printId: IdSchema });
 
+export const PRINT_FACES = ['front', 'back', 'all'] as const;
+export type PrintFace = (typeof PRINT_FACES)[number];
+export const PRINT_TURNS = ['0', '180'] as const;
+export type PrintTurn = 0 | 180;
+
 /** Passes one bulk Print takes: each is minted in the request, and one PDF carries them all. */
 export const PRINT_BULK_MAX = 50;
 
 export const BulkPrintSchema = z.object({
   ids: z.array(IdSchema).min(1).max(PRINT_BULK_MAX),
   orgId: IdSchema,
+  /** Cards only: `front` or `back` make one part; `all` makes a part of fronts and one of backs. Other sizes ignore it. */
+  face: z.enum(PRINT_FACES).default('all'),
 });
 
 export const BulkPrintStartedSchema = z.object({
@@ -69,6 +78,18 @@ export const BulkPrintStartedSchema = z.object({
 });
 export type BulkPrintStarted = z.infer<typeof BulkPrintStartedSchema>;
 
+/** One PDF of a finished job: the tickets of one size and face, split so each stays inside the image budget. */
+export const BulkPrintPartSchema = z.object({
+  part: z.number().int().min(1),
+  /** `Card, portrait · fronts`, `Paper, A4`; a size split in several says `1 of 2`. */
+  label: z.string(),
+  size: z.string(),
+  face: z.enum(PRINT_FACES),
+  count: z.number().int(),
+  pages: z.number().int(),
+});
+export type BulkPrintPart = z.infer<typeof BulkPrintPartSchema>;
+
 export const BulkPrintStatusSchema = z.object({
   state: z.enum(['pending', 'ready', 'failed']),
   count: z.number().int(),
@@ -77,17 +98,20 @@ export const BulkPrintStatusSchema = z.object({
   engine: z.enum(['pdf-lib']).optional(),
   /** The PDF replaced characters it cannot draw. */
   lossy: z.boolean(),
+  /** The PDFs to download, in order; empty until the job is ready. */
+  parts: z.array(BulkPrintPartSchema),
 });
 export type BulkPrintStatus = z.infer<typeof BulkPrintStatusSchema>;
 
 export const BulkPrintParamSchema = z.object({ jobId: z.string().regex(/^[A-Za-z0-9_-]{16,64}$/) });
 /** An org key leaves `orgId` out and reads its own org's jobs. */
 export const BulkPrintQuerySchema = z.object({ orgId: IdSchema.optional() });
-
-export const PRINT_FACES = ['front', 'back', 'all'] as const;
-export type PrintFace = (typeof PRINT_FACES)[number];
-export const PRINT_TURNS = ['0', '180'] as const;
-export type PrintTurn = 0 | 180;
+/** `order=reverse` puts the tickets of a part last to first, for a printer that stacks its output face up. */
+export const BulkPrintPdfQuerySchema = BulkPrintQuerySchema.extend({
+  /** Left out, every part in one PDF, as before parts existed. */
+  part: z.coerce.number().int().min(1).optional(),
+  order: z.enum(['same', 'reverse']).default('same'),
+});
 
 /** Card sizes print one face per PDF. Other sizes ignore both. */
 export const PrintPdfQuerySchema = z.object({

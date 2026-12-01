@@ -96,6 +96,9 @@ function OpenMenu() {
       leave="unpair"
       onLeave={() => undefined}
       canSwitchStaff
+      {...(new URLSearchParams(location.search).get('manager') === '1'
+        ? { onManage: () => undefined, onPolarisSignOut: () => undefined }
+        : {})}
       open
       handheld={{
         sunlight: look.sun,

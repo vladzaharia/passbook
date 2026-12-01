@@ -154,6 +154,11 @@ export class PassesPrintsResource {
     return this.core.request({ method: 'POST', path: `/api/v1/passes/${encodeURIComponent(id)}/prints` }, options);
   }
 
+  /** A print-art image of the print page, for staff `GET /api/v1/passes/{id}/print/art/{name}` */
+  downloadArt(id: string, name: string, options?: RequestOptions): Promise<Response> {
+    return this.core.request({ method: 'GET', path: `/api/v1/passes/${encodeURIComponent(id)}/print/art/${encodeURIComponent(name)}`, raw: true }, options);
+  }
+
   /** A template image of the print page, for staff `GET /api/v1/passes/{id}/print/assets/{name}` */
   downloadAsset(id: string, name: string, options?: RequestOptions): Promise<Response> {
     return this.core.request({ method: 'GET', path: `/api/v1/passes/${encodeURIComponent(id)}/print/assets/${encodeURIComponent(name)}`, raw: true }, options);

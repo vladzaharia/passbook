@@ -11,6 +11,7 @@ export const PART_EDGES: Readonly<Record<string, Edge[]>> = {
   template_version_extra_sets: to('template_id', 'templates'),
   template_version_hashes: to('template_id', 'templates'),
   template_version_tombstones: to('template_id', 'templates'),
+  print_claim_grants: to('print_id', 'pass_prints'),
   connection_inbox: to('connection_id', 'connections'),
   webhook_events: to('connection_id', 'connections'),
   push_results: to('outbox_id', 'outbox'),

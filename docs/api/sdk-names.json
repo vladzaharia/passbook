@@ -1465,6 +1465,10 @@
     "resource": "passes.prints",
     "method": "retrievePage"
   },
+  "passes.getPassesByIdPrintArtByName": {
+    "resource": "passes.prints",
+    "method": "downloadArt"
+  },
   "passes.getPassesByIdPrintAssetsByName": {
     "resource": "passes.prints",
     "method": "downloadAsset"
@@ -1771,6 +1775,12 @@
     "resource": "printDesigns",
     "method": "downloadPreviewPdf"
   },
+  "public.getA": {
+    "resource": "public.printClaims",
+    "method": "retrieveClaimPage",
+    "sdk": false,
+    "reason": "Public page or capability link; the printed code or the single-use grant is the credential."
+  },
   "public.getBByToken": {
     "resource": "public.bundles",
     "method": "retrievePage",
@@ -1873,11 +1883,35 @@
     "sdk": false,
     "reason": "Public page of a sandbox pass; the signed link in the URL is the credential."
   },
+  "public.getPreviewByTokenArtByName": {
+    "resource": "public.testPreviews",
+    "method": "downloadArt",
+    "sdk": false,
+    "reason": "Public page or capability link; the signed link in the URL is the credential."
+  },
   "public.getPreviewByTokenAssetsByName": {
     "resource": "public.testPreviews",
     "method": "downloadAsset",
     "sdk": false,
     "reason": "Public page or capability link; the signed link in the URL is the credential."
+  },
+  "public.getPublicPrintClaimsByGrantGoogle": {
+    "resource": "public.printClaims",
+    "method": "saveToGoogle",
+    "sdk": false,
+    "reason": "Public page or capability link; the printed code or the single-use grant is the credential."
+  },
+  "public.getPublicPrintClaimsByGrantPassPkpass": {
+    "resource": "public.printClaims",
+    "method": "downloadPass",
+    "sdk": false,
+    "reason": "Public page or capability link; the printed code or the single-use grant is the credential."
+  },
+  "public.postPublicPrintClaims": {
+    "resource": "public.printClaims",
+    "method": "createClaim",
+    "sdk": false,
+    "reason": "Public page or capability link; the printed code or the single-use grant is the credential."
   },
   "public.getWIByFile": {
     "resource": "public.walletImages",
