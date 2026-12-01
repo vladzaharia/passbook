@@ -144,7 +144,7 @@ export interface WebhookEvent {
 
 export type ChangeKind = 'Added' | 'Changed' | 'Fixed' | 'Removed';
 
-/** A line from docs/api/changelog/<date>.json, newest file first. */
+/** A line from docs/api/changelog/<date>.json. */
 export interface RawChangeFile {
   date: string;
   entries: {
@@ -154,6 +154,18 @@ export interface RawChangeFile {
     breaking?: boolean;
     version?: string;
   }[];
+}
+
+/** One machine change with its note, from a fragment docs/api/changelog/<date>-<slug>.json. */
+export interface RawFragmentChange {
+  class: 'additive' | 'notable' | 'breaking';
+  operationId: string;
+  change: string;
+  note: string;
+}
+export interface RawFragment {
+  date: string;
+  changes: RawFragmentChange[];
 }
 
 export interface ChangeEntry {

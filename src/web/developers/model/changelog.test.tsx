@@ -43,9 +43,45 @@ describe('changelog model', () => {
     ]);
   });
 
+  it("collapses a day's changes with the same note, and lists fragment days after the last release", () => {
+    const frag = (
+      operationId: string,
+      change: string,
+      note: string,
+      cls: 'additive' | 'breaking' = 'additive',
+    ) => ({
+      class: cls,
+      operationId,
+      change,
+      note,
+    });
+    const list = buildChangelog([], new Map(), [
+      {
+        date: '2026-11-25',
+        changes: [
+          frag('a.x', 'new operation', 'Added A.'),
+          frag('b.y', 'new operation', 'Added A.'),
+          frag('a.x', '200.f: field added', 'Field f.'),
+          frag('a.x', 'operation removed', 'Gone.', 'breaking'),
+          frag('a.x', 'new operation', 'Mixed.'),
+          frag('a.x', '200.g: field added', 'Mixed.', 'breaking'),
+        ],
+      },
+      { date: '2026-11-24', changes: [frag('', '401 X: added', 'Added A.')] },
+    ]);
+    expect(list.map((e) => [e.date, e.text, e.kind, e.ops, e.breaking])).toEqual([
+      ['2026-11-25', 'Added A.', 'Added', ['a.x', 'b.y'], false],
+      ['2026-11-25', 'Field f.', 'Changed', ['a.x'], false],
+      ['2026-11-25', 'Gone.', 'Removed', ['a.x'], true],
+      ['2026-11-25', 'Mixed.', 'Changed', ['a.x'], true],
+      ['2026-11-24', 'Added A.', 'Changed', [], false],
+    ]);
+    expect(site.changelog.some((e) => e.date > '2026-11-20')).toBe(true);
+  });
+
   it('carries the backfill, the D12 change and the first version', () => {
     expect(site.changelog.length).toBeGreaterThan(10);
-    const d12 = site.changelog.find((e) => e.breaking);
+    const d12 = site.changelog.find((e) => e.breaking && e.version);
     expect(d12?.version).toBe('2026-11-20');
     expect(versionDates[0]).toBe('2026-11-20');
     expect(site.versions[0]?.date).toBe(latest);

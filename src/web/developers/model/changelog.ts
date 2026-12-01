@@ -1,17 +1,75 @@
 import { PATHS } from '../../../shared/developers.ts';
 import { escapeHtml } from '../../../shared/html.ts';
-import type { ChangeEntry, RawChangeFile, Site } from './types.ts';
+import type { ChangeEntry, ChangeKind, RawChangeFile, RawFragment, Site } from './types.ts';
 
-/** The dated files as one list, newest file first; an entry keeps its file's order. */
-export function buildChangelog(files: RawChangeFile[], areaOf: Map<string, string>): ChangeEntry[] {
-  return [...files]
-    .sort((a, b) => b.date.localeCompare(a.date))
-    .flatMap((f) =>
-      f.entries.map((e) => {
-        const ops = e.ops ?? [];
+interface Line {
+  kind: ChangeKind;
+  text: string;
+  ops: string[];
+  breaking: boolean;
+  version?: string;
+}
+
+const fragmentKind = (change: string): ChangeKind =>
+  change === 'new operation' ? 'Added' : change === 'operation removed' ? 'Removed' : 'Changed';
+
+/** One line per distinct text within a day: ops merged, breaking if any is, Added or Removed only when every change is. */
+function collapse(lines: Line[]): Line[] {
+  const byText = new Map<string, Line>();
+  for (const l of lines) {
+    const have = byText.get(l.text);
+    if (!have) byText.set(l.text, { ...l, ops: [...l.ops] });
+    else {
+      have.ops.push(...l.ops);
+      have.breaking ||= l.breaking;
+      have.version ??= l.version;
+      if (have.kind !== l.kind) have.kind = 'Changed';
+    }
+  }
+  return [...byText.values()].map((l) => ({ ...l, ops: [...new Set(l.ops)].sort() }));
+}
+
+/**
+ * The changelog as one list, newest day first. A day holds its legacy file's entries and its fragments'
+ * changes; changes with the same note collapse into one entry.
+ */
+export function buildChangelog(
+  files: RawChangeFile[],
+  areaOf: Map<string, string>,
+  fragments: RawFragment[] = [],
+): ChangeEntry[] {
+  const days = new Map<string, Line[]>();
+  const add = (date: string, lines: Line[]) =>
+    days.set(date, [...(days.get(date) ?? []), ...lines]);
+  for (const f of files)
+    add(
+      f.date,
+      f.entries.map((e) => ({
+        kind: e.kind,
+        text: e.text,
+        ops: e.ops ?? [],
+        breaking: e.breaking === true,
+        version: e.version,
+      })),
+    );
+  for (const f of fragments)
+    add(
+      f.date,
+      f.changes.map((c) => ({
+        kind: fragmentKind(c.change),
+        text: c.note.trim() || c.change,
+        ops: c.operationId ? [c.operationId] : [],
+        breaking: c.class === 'breaking',
+      })),
+    );
+  return [...days.entries()]
+    .sort(([a], [b]) => b.localeCompare(a))
+    .flatMap(([date, lines]) =>
+      collapse(lines).map((e) => {
+        const ops = e.ops;
         const areas = new Set(ops.map((id) => areaOf.get(id) ?? 'General'));
         return {
-          date: f.date,
+          date,
           kind: e.kind,
           text: e.text,
           ops,

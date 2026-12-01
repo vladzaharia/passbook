@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { hasNewVersion, sessionOnly, type Versions, versionedBreaks } from './lib/changelog.ts';
-import { readPending } from './lib/changelog-files.ts';
+import { readFragments } from './lib/changelog-files.ts';
 import { exampleFailures } from './lib/example-lint.ts';
 import { showAt } from './lib/git-show.ts';
 import {
@@ -42,10 +42,10 @@ if (prev) {
     ...backdatedDeprecations(prev, next),
   );
   // A breaking change ships only with a new dated PassBook-Version (docs/api/versions.json) that carries a migration note.
-  // A breaking change the changelog marks `unversioned` (a safety fix) needs no version; any other does.
+  // A breaking change a changelog fragment marks `unversioned` (a safety fix) needs no version; any other does.
   const broken = versionedBreaks(
     withoutApprovedRemovals(breakingChanges(prev, next), approved),
-    readPending(root),
+    [...readFragments(root).values()].flatMap((f) => f.changes),
     // A status that only a browser session ever received, before and after, may change unversioned.
     (op) => sessionOnly(prev, op) && sessionOnly(next, op),
   );

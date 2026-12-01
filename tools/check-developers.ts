@@ -9,8 +9,16 @@ import { readGuideFiles } from '../src/web/developers/guide/load.ts';
 import { guideExamples, loadInputs } from '../src/web/developers/model/load.ts';
 import { buildSite } from '../src/web/developers/model/site.ts';
 import { buildDevelopers } from './build-developers.ts';
-import { changelogFailures, versionFailures } from './lib/changelog.ts';
-import { baseVersions, diffAgainstBase, readPending, readVersions } from './lib/changelog-files.ts';
+import { changelogFailures, ownFragmentFile, versionFailures } from './lib/changelog.ts';
+import {
+  baseVersions,
+  currentSlug,
+  diffAgainstBase,
+  fragmentsNotAtBase,
+  readFragments,
+  readLegacyPending,
+  readVersions,
+} from './lib/changelog-files.ts';
 import { developerFailures, type Guide } from './lib/developers-check.ts';
 import { outputFailures } from './lib/developers-output-check.ts';
 import { buildErrorCatalogFile, buildEventCatalog } from './lib/error-catalog-files.ts';
@@ -62,7 +70,21 @@ try {
 }
 const changed = diffAgainstBase(root);
 const spec = JSON.parse(readFileSync(resolve(root, 'docs/api/openapi.v1.json'), 'utf8'));
-failures.push(...changelogFailures(readPending(root), changed ?? [], spec));
+// The fragments this branch adds must hold a note for every change; the one gen manages must also still hold in the spec
+// (a backfill file keeps entries whose field was removed again later).
+const fragments = readFragments(root);
+const added = fragmentsNotAtBase(root);
+const own = ownFragmentFile(added, currentSlug(root));
+failures.push(
+  ...changelogFailures(
+    own ? (fragments.get(own)?.changes ?? []) : [],
+    changed ?? [],
+    spec,
+    added.flatMap((f) => fragments.get(f)?.changes ?? []),
+  ),
+);
+if (readLegacyPending(root))
+  failures.push('docs/api/changelog/unreleased.json is retired; run npm run gen');
 failures.push(...versionFailures(readVersions(root), baseVersions(root)));
 if (failures.length) {
   console.error(`check-developers: ${failures.length} failure(s):`);

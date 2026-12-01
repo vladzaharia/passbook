@@ -18,7 +18,7 @@ export interface DatedFile {
   entries: Entry[];
 }
 
-/** docs/api/changelog/unreleased.json: the diff against main, plus the author's one-line note. */
+/** One change of a fragment: the diff against main, plus the author's one-line note. */
 export interface Pending {
   key: string;
   class: Change['class'];
@@ -33,6 +33,12 @@ export interface Pending {
   unversioned?: boolean;
 }
 
+/** docs/api/changelog/<date>-<slug>.json: one branch's changes, or a day of the backfill. */
+export interface Fragment {
+  date: string;
+  changes: Pending[];
+}
+
 /** docs/api/versions.json. `migration` says what a client pinned to an older date must change. */
 export interface ApiVersion {
   date: string;
@@ -45,41 +51,83 @@ export interface Versions {
 
 export const pendingKey = (c: Pick<Change, 'op' | 'text'>): string => `${c.op} ${c.text}`;
 
-/** Existing entries stay (they wait for the next release, even once main has them); new changes arrive without a note. */
-export function mergePending(existing: Pending[], changed: Change[]): Pending[] {
-  const have = new Map(existing.map((p) => [p.key, p]));
-  for (const c of changed) {
-    const key = pendingKey(c);
-    if (!have.has(key))
-      have.set(key, {
-        key,
-        class: c.class,
-        operationId: c.operationId,
-        op: c.op,
-        change: c.text,
-        note: '',
-      });
-  }
-  return [...have.values()].sort((a, b) => a.key.localeCompare(b.key));
+/** The day in America/Los_Angeles, never UTC. */
+export const laDate = (now: Date): string =>
+  now.toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
+
+/** A branch name as a file-name part. */
+export const branchSlug = (branch: string): string =>
+  branch
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 40)
+    .replace(/-+$/, '') || 'change';
+
+/**
+ * The fragment gen manages: the file the base lacks that is not a backfill. With several, the one
+ * named for this branch, else the first.
+ */
+export function ownFragmentFile(notAtBase: string[], slug: string): string | null {
+  const own = notAtBase.filter((f) => !f.endsWith('-backfill.json')).sort();
+  return own.find((f) => f.endsWith(`-${slug}.json`)) ?? own[0] ?? null;
 }
 
 /**
- * A change missing from the file, an entry with no note, a note that is not one line, or (given the
- * current spec) an entry for a field, enum value or operation the spec no longer has.
+ * The branch's fragment from its diff. A change keeps the note (and `unversioned`) the fragment has,
+ * else one from `legacy` (a leftover unreleased.json); entries the diff no longer has are dropped.
+ * Null when nothing changed: no file.
  */
-export function changelogFailures(existing: Pending[], changed: Change[], spec?: Doc): string[] {
+export function planFragment(args: {
+  existing: Fragment | null;
+  changed: Change[];
+  legacy?: Pending[];
+  today: string;
+}): Fragment | null {
+  const have = new Map((args.existing?.changes ?? []).map((p) => [p.key, p]));
+  const old = new Map((args.legacy ?? []).map((p) => [p.key, p]));
+  const merged = new Map<string, Pending>();
+  for (const c of args.changed) {
+    const key = pendingKey(c);
+    const kept = have.get(key) ?? old.get(key);
+    merged.set(key, {
+      key,
+      class: c.class,
+      operationId: c.operationId,
+      op: c.op,
+      change: c.text,
+      note: kept?.note ?? '',
+      ...(kept?.unversioned ? { unversioned: true } : {}),
+    });
+  }
+  if (merged.size === 0) return null;
+  const changes = [...merged.values()].sort((a, b) => a.key.localeCompare(b.key));
+  return { date: args.existing?.date ?? args.today, changes };
+}
+
+/**
+ * Failures of the fragments this branch added (`added`, all of them) and of the one gen manages
+ * (`own`): a change of the diff missing from every fragment, a note missing or not one line, and, given
+ * the current spec, an entry of `own` for a field, enum value or operation the spec no longer has.
+ */
+export function changelogFailures(
+  own: Pending[],
+  changed: Change[],
+  spec?: Doc,
+  added: Pending[] = own,
+): string[] {
   const out: string[] = [];
   if (spec)
-    for (const p of existing)
+    for (const p of own)
       if (!changeHolds(spec, p.op, p.change))
-        out.push(`${p.key}: no longer in the spec; remove it from unreleased.json`);
-  const have = new Set(existing.map((p) => p.key));
+        out.push(`${p.key}: no longer in the spec; run npm run gen`);
+  const have = new Set(added.map((p) => p.key));
   for (const c of changed)
     if (!have.has(pendingKey(c)))
-      out.push(`${pendingKey(c)}: not in unreleased.json; run npm run gen`);
-  for (const p of existing) {
+      out.push(`${pendingKey(c)}: not in a docs/api/changelog fragment; run npm run gen`);
+  for (const p of added) {
     const note = p.note.trim();
-    if (!note) out.push(`${p.key}: needs a one-line note in unreleased.json`);
+    if (!note) out.push(`${p.key}: needs a one-line note in its docs/api/changelog fragment`);
     else if (note.includes('\n') || note.length > 160)
       out.push(`${p.key}: the note is one line, 160 characters at most`);
   }
@@ -103,7 +151,7 @@ export function versionFailures(next: Versions, base: Versions | null): string[]
 export const hasNewVersion = (next: Versions, base: Versions | null): boolean =>
   next.versions.some((v) => !(base?.versions ?? []).some((b) => b.date === v.date));
 
-/** The breaking changes no `unversioned` entry of unreleased.json covers, and that are not a removal at a Sunset. */
+/** The breaking changes no `unversioned` fragment entry covers, and that are not a removal at a Sunset. */
 export const versionedBreaks = (
   broken: string[],
   pending: Pending[],
@@ -142,19 +190,6 @@ export function sessionOnly(doc: Doc, op: string): boolean {
     security.length > 0 &&
     security.every((r) => Object.keys(r).length > 0 && Object.keys(r).every((k) => k === 'session'))
   );
-}
-
-/** The dated file a release writes. Refuses while a note is missing. */
-export function stamp(pending: Pending[], date: string, into?: DatedFile): DatedFile {
-  const bare = pending.filter((p) => !p.note.trim());
-  if (bare.length) throw new Error(`Notes missing: ${bare.map((p) => p.key).join('; ')}`);
-  const entries: Entry[] = pending.map((p) => ({
-    kind: p.change === 'new operation' ? 'Added' : 'Changed',
-    text: p.note.trim(),
-    ...(p.operationId ? { ops: [p.operationId] } : {}),
-    ...(p.class === 'breaking' ? { breaking: true } : {}),
-  }));
-  return { date, entries: [...(into?.entries ?? []), ...entries] };
 }
 
 /**

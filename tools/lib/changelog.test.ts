@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
+  branchSlug,
   changelogFailures,
   coveredOps,
+  type Fragment,
   hasNewVersion,
-  mergePending,
+  laDate,
+  ownFragmentFile,
   type Pending,
+  planFragment,
   sessionOnly,
-  stamp,
   versionedBreaks,
   versionFailures,
 } from './changelog.ts';
@@ -79,38 +82,73 @@ describe('changelog notes', () => {
     text: 'new operation',
   };
 
-  it('fails a change missing from unreleased.json and an entry with no note', () => {
+  const plan = (existing: Fragment | null, changed: Change[], legacy: Pending[] = []) =>
+    planFragment({ existing, changed, legacy, today: '2026-12-01' });
+  const fresh = plan(null, [change]) as Fragment;
+
+  it('fails a change missing from every fragment and an entry with no note', () => {
     expect(changelogFailures([], [change])).toEqual([
-      'GET /a new operation: not in unreleased.json; run npm run gen',
+      'GET /a new operation: not in a docs/api/changelog fragment; run npm run gen',
     ]);
-    const merged = mergePending([], [change]);
-    expect(changelogFailures(merged, [change])).toEqual([
-      'GET /a new operation: needs a one-line note in unreleased.json',
+    expect(changelogFailures(fresh.changes, [change])).toEqual([
+      'GET /a new operation: needs a one-line note in its docs/api/changelog fragment',
     ]);
   });
 
-  it('passes once the note is written, and a regenerate keeps it', () => {
-    const [entry] = mergePending([], [change]);
-    const noted = [{ ...(entry as NonNullable<typeof entry>), note: 'List a things.' }];
-    expect(changelogFailures(noted, [change])).toEqual([]);
-    expect(mergePending(noted, [change])).toEqual(noted);
-    expect(mergePending(noted, [])).toEqual(noted);
+  it('dates a new fragment today, keeps notes on regenerate and drops entries the diff lost', () => {
+    expect(fresh.date).toBe('2026-12-01');
+    const noted = {
+      date: '2026-11-30',
+      changes: [{ ...fresh.changes[0]!, note: 'List a things.' }],
+    };
+    expect(changelogFailures(noted.changes, [change])).toEqual([]);
+    expect(plan(noted, [change])).toEqual(noted);
+    expect(plan(noted, [])).toBeNull();
+  });
+
+  it('writes no file for an empty diff', () => {
+    expect(plan(null, [])).toBeNull();
   });
 
   it('refuses a note that is not one line', () => {
-    const [entry] = mergePending([], [change]);
-    const bad = [{ ...(entry as NonNullable<typeof entry>), note: 'a\nb' }];
+    const bad = [{ ...fresh.changes[0]!, note: 'a\nb' }];
     expect(changelogFailures(bad, [change])[0]).toMatch(/one line/);
   });
 
-  it('stamps notes into a dated file and refuses while one is missing', () => {
-    const [entry] = mergePending([], [change]);
-    const e = entry as NonNullable<typeof entry>;
-    expect(() => stamp([e], '2026-12-01')).toThrow(/Notes missing/);
-    expect(stamp([{ ...e, note: 'List a things.' }], '2026-12-01')).toEqual({
-      date: '2026-12-01',
-      entries: [{ kind: 'Added', text: 'List a things.', ops: ['a.getA'] }],
-    });
+  it('self-heals: copies the note and unversioned of a leftover unreleased.json for keys in the diff only', () => {
+    const other: Change = { ...change, op: 'GET /b', operationId: 'b.getB' };
+    const legacy: Pending[] = [
+      { ...fresh.changes[0]!, note: 'List a things.', unversioned: true },
+      { ...fresh.changes[0]!, key: 'GET /z new operation', op: 'GET /z', note: 'Not mine.' },
+    ];
+    const healed = plan(null, [change, other], legacy) as Fragment;
+    expect(healed.changes.map((p) => [p.key, p.note, p.unversioned])).toEqual([
+      ['GET /a new operation', 'List a things.', true],
+      ['GET /b new operation', '', undefined],
+    ]);
+  });
+
+  it('an entry of a backfill file whose field was removed again is not checked against the spec', () => {
+    const gone = { ...fresh.changes[0]!, note: 'x' };
+    expect(changelogFailures([], [], { paths: {} }, [gone])).toEqual([]);
+    expect(changelogFailures([gone], [], { paths: {} })).toHaveLength(1);
+  });
+
+  it('names the date in America/Los_Angeles and the branch as a slug', () => {
+    expect(laDate(new Date('2026-12-01T03:00:00Z'))).toBe('2026-11-30');
+    expect(laDate(new Date('2026-12-01T09:00:00Z'))).toBe('2026-12-01');
+    expect(branchSlug('dx/Changelog_overhaul')).toBe('dx-changelog-overhaul');
+    expect(branchSlug('')).toBe('change');
+  });
+
+  it('manages the fragment the base lacks, never a backfill, preferring the branch slug', () => {
+    expect(ownFragmentFile(['2026-11-25-backfill.json'], 'x')).toBeNull();
+    expect(ownFragmentFile(['2026-11-25-backfill.json', '2026-11-29-b.json'], 'x')).toBe(
+      '2026-11-29-b.json',
+    );
+    expect(ownFragmentFile(['2026-11-28-a.json', '2026-11-29-x.json'], 'x')).toBe(
+      '2026-11-29-x.json',
+    );
   });
 
   it('exempts only operations a covering entry names', () => {
