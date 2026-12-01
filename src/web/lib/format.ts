@@ -73,6 +73,14 @@ export function formatMonthYear(key: string): string {
   return MONTH_YEAR.format(Date.UTC(y, m - 1, d));
 }
 
+const MONTH_NAME = new Intl.DateTimeFormat(LOCALE, { timeZone: CALENDAR_ZONE, month: 'long' });
+
+/** "November" from a `YYYY-MM` key: a plain calendar month. */
+export function formatMonthName(month: string): string {
+  const [y = 0, m = 1] = month.split('-').map(Number);
+  return MONTH_NAME.format(Date.UTC(y, m - 1, 1));
+}
+
 /** Today's `YYYY-MM-DD` on the calendar of a time zone. */
 export function todayKey(timeZone: string, now: number = Date.now()): string {
   return new Intl.DateTimeFormat('en-CA', {
