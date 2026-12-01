@@ -15,10 +15,12 @@ import {
   ownFragmentFile,
   versionFailures,
 } from './lib/changelog.ts';
+import { droppedFragmentFailures } from './lib/changelog-append-only.ts';
 import {
   baseVersions,
   currentSlug,
   diffAgainstBase,
+  fragmentsAtBase,
   fragmentsNotAtBase,
   newestDateAtBase,
   readFragments,
@@ -90,6 +92,7 @@ failures.push(
     added.flatMap((f) => fragments.get(f)?.changes ?? []),
   ),
 );
+failures.push(...droppedFragmentFailures(fragmentsAtBase(root), fragments));
 failures.push(
   ...fragmentDateFailures(
     own ? { file: own, date: fragments.get(own)?.date ?? '' } : null,

@@ -96,6 +96,16 @@ export function fragmentsNotAtBase(root: string): string[] {
   return [...readFragments(root).keys()].filter((f) => !atBase.has(f));
 }
 
+/** The fragments the base ref carries, by file name; empty when the base does not resolve. */
+export function fragmentsAtBase(root: string): Map<string, Fragment> {
+  const out = new Map<string, Fragment>();
+  for (const n of namesAtBase(root).filter((f) => FRAGMENT.test(f))) {
+    const raw = showAt(root, baseRef(), `${CHANGELOG_DIR}/${n}`);
+    if (raw !== null) out.set(n, JSON.parse(raw) as Fragment);
+  }
+  return out;
+}
+
 export const readVersions = (root: string): Versions =>
   JSON.parse(readFileSync(resolve(root, VERSIONS), 'utf8')) as Versions;
 
