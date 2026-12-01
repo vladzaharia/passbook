@@ -1,0 +1,159 @@
+/*
+ * Punch meter: label, one svg row of punches, the printed figure. Wide: three columns. Narrow (the
+ * ticket under 44rem): label and figure on one line, the dots under them. One row height token
+ * keeps the skeleton and the loaded row equal.
+ */
+.sl-m {
+  display: grid;
+  grid-template-columns: minmax(6rem, 8rem) 8.75rem minmax(0, 1fr);
+  align-items: center;
+  column-gap: 0.875rem;
+  height: var(--sl-row-h);
+  min-width: 0;
+}
+.sl-ml {
+  font-size: var(--pk-font-size-sm);
+  line-height: 1.25rem;
+  font-weight: 500;
+  color: var(--pk-text-default);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sl-mp {
+  display: block;
+  line-height: 0;
+}
+.sl-pn {
+  display: block;
+  width: 8.75rem;
+  height: 0.875rem;
+  overflow: visible;
+}
+.sl-dot circle {
+  fill: none;
+  stroke: color-mix(in oklab, var(--sl-a, var(--pk-accent)) 45%, var(--pk-border-strong));
+  stroke-width: 1.5;
+}
+.sl-dot.on circle {
+  fill: var(--sl-a, var(--pk-accent));
+  stroke: var(--sl-a, var(--pk-accent));
+}
+.sl-dot.cap circle {
+  stroke-dasharray: 2.5 2;
+}
+.sl-dot.over circle {
+  fill: var(--pk-warning);
+  stroke: var(--pk-warning);
+}
+.sl-dot .x {
+  fill: none;
+  stroke: var(--pk-surface-raised);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.sl-m[data-tone="warn"] .sl-dot.on circle {
+  fill: var(--pk-warning);
+  stroke: var(--pk-warning);
+}
+.sl-m[data-tone="danger"] .sl-dot.on circle,
+.sl-m[data-tone="danger"] .sl-dot.over circle {
+  fill: var(--pk-danger);
+  stroke: var(--pk-danger);
+}
+.sl-mv {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  min-width: 0;
+  text-align: right;
+  font-size: var(--pk-font-size-sm);
+  line-height: 1.25rem;
+  color: var(--pk-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.sl-fig b {
+  color: var(--sl-ink);
+  font-weight: 600;
+}
+.sl-sub {
+  max-width: 100%;
+  font-size: var(--pk-font-size-xs);
+  line-height: 1rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sl-m[data-tone="warn"] .sl-sub {
+  color: var(--pk-warning);
+  font-weight: 500;
+}
+.sl-m[data-tone="danger"] .sl-sub {
+  color: var(--pk-danger);
+  font-weight: 500;
+}
+
+/* A meter with no limit has no dots: label and figure only. */
+.sl-m:not(:has(.sl-mp)) {
+  grid-template-columns: minmax(6rem, 8rem) minmax(0, 1fr);
+}
+
+.sl-m[data-size="compact"] {
+  --sl-row-h: 1.75rem;
+  grid-template-columns: minmax(5rem, 7rem) 5.25rem minmax(0, 1fr);
+}
+.sl-m[data-size="compact"] .sl-pn {
+  width: 5.25rem;
+  height: 0.5rem;
+}
+.sl-m[data-size="compact"] .sl-sub {
+  display: none;
+}
+
+@container ticket (max-width: 44rem) {
+  .sl-face {
+    --sl-row-h: 3.5rem;
+  }
+  .sl-m,
+  .sl-m:not(:has(.sl-mp)) {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    row-gap: 0.25rem;
+    align-items: start;
+  }
+  .sl-m .sl-mv {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .sl-m .sl-mp {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .sl-m[data-size="compact"] {
+    --sl-row-h: 1.75rem;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto;
+  }
+  .sl-m[data-size="compact"] .sl-mp {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .sl-m[data-size="compact"] .sl-mv {
+    grid-column: 3;
+  }
+}
+
+/* The punches arrive as one row, not dot by dot. */
+.sl-ticket:not(.is-loading) .sl-pn {
+  animation: wl-sl-punch 240ms var(--pk-ease-enter) 160ms backwards;
+}
+@keyframes wl-sl-punch {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sl-ticket:not(.is-loading) .sl-pn {
+    animation: none;
+  }
+}

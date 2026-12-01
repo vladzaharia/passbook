@@ -699,6 +699,10 @@
     "resource": "platform.orgs.entitlements",
     "method": "retrieve"
   },
+  "entitlements.getPlatformOrgsByIdPlan": {
+    "resource": "platform.orgs.plan",
+    "method": "retrieve"
+  },
   "entitlements.putPlatformEntitlementPresets": {
     "resource": "platform.entitlementPresets",
     "method": "update"
