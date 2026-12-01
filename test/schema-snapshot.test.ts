@@ -29,6 +29,21 @@ const tables = async (db: D1Database) => {
 it('the snapshot the setup applies equals the real migrations, schema and seed data', async () => {
   const real = (env as unknown as Record<string, D1Database>).KEYSET_TEST_DB_31 as D1Database;
   await applyD1Migrations(real, env.TEST_MIGRATIONS);
+  // The setup starts the wallet release dark (test/setup/apply-migrations.ts); everything else is as migrated.
+  const released = await real
+    .prepare('SELECT provider, mode, state, changed_at FROM wallet_provider_releases')
+    .all<{
+      provider: string;
+      mode: string;
+      state: string;
+      changed_at: number;
+    }>();
+  for (const r of released.results)
+    await env.DB.prepare(
+      'UPDATE wallet_provider_releases SET state = ?, changed_at = ? WHERE provider = ? AND mode = ?',
+    )
+      .bind(r.state, r.changed_at, r.provider, r.mode)
+      .run();
   expect(await schema(env.DB)).toEqual(await schema(real));
   expect(await tables(env.DB)).toEqual(await tables(real));
 });
