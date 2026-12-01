@@ -65,13 +65,15 @@ export function ConnectionTools({
       <div className="flex flex-wrap items-center gap-3">
         <Select
           label="Connection"
-          value={current?.id}
+          value={current?.id ?? ''}
           onValueChange={setPicked}
           options={items.map((c) => ({ value: c.id, label: c.name }))}
         />
-        <SegmentedControl label="Tool" options={TABS} value={tab} onValueChange={setTab} />
+        <div className="max-w-full overflow-x-auto">
+          <SegmentedControl label="Tool" options={TABS} value={tab} onValueChange={setTab} />
+        </div>
       </div>
-      <p className="text-fg-muted">Test mode. Times in {timeZone}</p>
+      <p className="text-sm text-fg-muted">Test mode. Times in {timeZone}</p>
       {current ? (
         <>
           {tab === 'sample' && (
