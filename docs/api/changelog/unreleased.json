@@ -7661,6 +7661,14 @@
     "note": "A print-art image of a preview page, for the holder link."
   },
   {
+    "key": "Kiosk admin: devices, controls, status, presets",
+    "class": "notable",
+    "operationId": "",
+    "op": "Scanning sessions",
+    "change": "kiosk devices: create and edit with settings.kiosk; pause, resume, reload, kiosk-status; GET /kiosk-presets",
+    "note": "A session device can be a kiosk (deviceRole kiosk, settings.kiosk). New: POST .../devices/{deviceId}/pause|resume|reload, GET .../devices/{deviceId}/kiosk-status and GET /kiosk-presets."
+  },
+  {
     "key": "Pass input: required issue path",
     "class": "notable",
     "operationId": "",
