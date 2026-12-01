@@ -9,6 +9,7 @@ import {
   DialogContent,
   FormField,
   NumberField,
+  QueryFailed,
   RadioGroup,
   Skeleton,
   toast,
@@ -165,6 +166,13 @@ export function PublishDialog({
               onRetry={() => start()}
               retrying={publish.isPending}
               onClose={() => close(false)}
+            />
+          ) : status.isError ? (
+            <QueryFailed
+              error={status.error}
+              subject="the publish"
+              onRetry={() => status.refetch()}
+              compact
             />
           ) : (
             <Skeleton className="h-24" />
