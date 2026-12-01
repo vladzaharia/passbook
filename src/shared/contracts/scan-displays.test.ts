@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ScannerSettingsSchema } from './scan.ts';
+import { ScannerSettingsSchema, ScannerSettingsWriteSchema } from './scan.ts';
 import { ScanDeviceCapabilitiesSchema } from './scan-device.ts';
 import {
   ArrangementKeySchema,
@@ -9,7 +9,7 @@ import {
 } from './scan-displays.ts';
 import {
   CreateScanningDeviceSchema,
-  ScanningDeviceSchema,
+  ScanningSessionSettingsSchema,
   UpdateScanningDeviceSchema,
 } from './scanning-sessions.ts';
 
@@ -46,20 +46,22 @@ describe('display arrangement contract', () => {
     ).toBe(false);
   });
 
-  it('validates writes against the registry and accepts a newer key on reads', () => {
-    expect(UpdateScanningDeviceSchema.safeParse({ arrangement: 'inside' }).success).toBe(true);
-    expect(UpdateScanningDeviceSchema.safeParse({ arrangement: null }).success).toBe(true);
-    expect(UpdateScanningDeviceSchema.safeParse({ arrangement: 'triple-fold' }).success).toBe(
-      false,
-    );
-    expect(
-      CreateScanningDeviceSchema.safeParse({ deviceRole: 'customer', arrangement: 'auto' }).success,
-    ).toBe(false);
+  it('validates settings writes against the registry and accepts a newer key on reads', () => {
+    const write = (arrangement: string) =>
+      ScannerSettingsWriteSchema.partial().safeParse({ display: { arrangement } }).success;
+    expect(write('inside')).toBe(true);
+    expect(write('triple-fold')).toBe(false);
     expect(ArrangementKeySchema.safeParse('main-external').success).toBe(true);
-    const settings = ScannerSettingsSchema.shape.display.parse({ arrangement: 'triple-fold' });
-    expect(settings?.arrangement).toBe('triple-fold');
-    expect(ScanningDeviceSchema.shape.arrangement.parse('triple-fold')).toBe('triple-fold');
-    expect(ScanningDeviceSchema.shape.arrangement.parse(undefined)).toBeUndefined();
+    expect(ScannerSettingsSchema.shape.display.parse({ arrangement: 'triple-fold' })).toEqual({
+      arrangement: 'triple-fold',
+    });
+  });
+
+  it('keeps display out of session settings and takes no device arrangement write', () => {
+    const parsed = ScanningSessionSettingsSchema.partial().parse({ display: { arrangement: 'x' } });
+    expect('display' in parsed).toBe(false);
+    expect(UpdateScanningDeviceSchema.safeParse({ arrangement: 'inside' }).success).toBe(false);
+    expect(CreateScanningDeviceSchema.safeParse({ arrangement: 'inside' }).success).toBe(false);
   });
 
   it('has no input-bearing role on a secondary display', () => {
@@ -87,13 +89,17 @@ describe('display arrangement contract', () => {
         reason: 'needsCamera',
       },
     ];
-    expect(DisplayEventSchema.safeParse({ event: 'displays', regions }).success).toBe(true);
+    const shown = (deviceKind: string | undefined, list: unknown[]) =>
+      DisplayEventSchema.safeParse({ event: 'displays', deviceKind, regions: list }).success;
+    expect(shown('foldable', regions)).toBe(true);
+    expect(shown(undefined, regions)).toBe(false);
+    expect(shown('phone', [{ ...regions[0], width: 411.43 }])).toBe(true);
     expect(
       DisplayEventSchema.safeParse({
         event: 'displaysResult',
         id: 'a',
         ok: false,
-        code: 'UNSUPPORTED_ROLE',
+        code: 'UNSUPPORTED',
       }).success,
     ).toBe(true);
     expect(
@@ -103,12 +109,10 @@ describe('display arrangement contract', () => {
     expect(
       DisplayPostOpSchema.safeParse({ op: 'displayPost', region: 'main', message: {} }).success,
     ).toBe(false);
-    expect(
-      DisplayPostOpSchema.safeParse({
-        op: 'displayPost',
-        region: 'external',
-        message: { s: 'x'.repeat(9000) },
-      }).success,
-    ).toBe(false);
+    const post = (message?: unknown) =>
+      DisplayPostOpSchema.safeParse({ op: 'displayPost', region: 'external', message }).success;
+    expect(post({ s: 'x'.repeat(9000) })).toBe(false);
+    expect(post({ s: 'é'.repeat(3000) })).toBe(false);
+    expect(post()).toBe(false);
   });
 });

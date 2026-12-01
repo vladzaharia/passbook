@@ -28,7 +28,6 @@ import {
   StaffDeviceFieldsSchema,
   staffDeviceFieldsValid,
 } from './scan-device.ts';
-import { ArrangementKeyReadSchema, ArrangementKeySchema } from './scan-displays.ts';
 import { AdmitsSchema, DeviceRoleSchema } from './scanners.ts';
 
 export {
@@ -70,7 +69,8 @@ export const SessionCustomerSettingsSchema = z.strictObject({
   showDraft: z.boolean().optional(),
 });
 export type SessionCustomerSettings = z.infer<typeof SessionCustomerSettingsSchema>;
-export const ScanningSessionSettingsSchema = ScannerSettingsSchema.extend({
+/** `display` is not a precedence level for a session (§9.3): a device field and the setup default only. */
+export const ScanningSessionSettingsSchema = ScannerSettingsSchema.omit({ display: true }).extend({
   customer: SessionCustomerSettingsSchema.optional(),
   /** The assign rights of every device, plus the session's tag level (absent: the org's). */
   tags: SessionTagRulesSchema.optional(),
@@ -215,8 +215,6 @@ export const ScanningDeviceSchema = z.object({
   allowedSurfaces: z.array(ScanSurfaceSchema).optional(),
   /** A Staff device's pinned input mode; null on every other kind. Absent from an older server: `auto`. */
   input: ScanInputPinSchema.nullable().optional(),
-  /** Null or absent: the setup default, then `auto`. A newer server's key is kept as sent. */
-  arrangement: ArrangementKeyReadSchema.nullable().optional(),
   ...StaffDeviceFieldsSchema.shape,
   overrides: ScanDeviceOverridesSchema,
   settings: ScannerSettingsSchema,
@@ -265,12 +263,7 @@ export const ScanningSessionDetailSchema = ScanningSessionSchema.extend({
   devices: z.array(ScanningDeviceSchema),
   activity: SessionActivitySchema.shape.items.default([]),
 });
-const STAFF_KEYS = [
-  'surface',
-  'input',
-  'arrangement',
-  ...Object.keys(StaffDeviceFieldsSchema.shape),
-];
+const STAFF_KEYS = ['surface', 'input', ...Object.keys(StaffDeviceFieldsSchema.shape)];
 const staffOnly = (d: Record<string, unknown>) =>
   isStaffDeviceRole(d.deviceRole) || STAFF_KEYS.every((key) => d[key] === undefined);
 const STAFF_ONLY = 'A layout, owner, sign-in ceiling, alerts and coverage are for a Staff device.';
@@ -285,7 +278,6 @@ export const CreateScanningDeviceSchema = z
     surface: ScanSurfaceChoiceSchema.optional(),
     /** A Staff device only. Absent: `auto`. */
     input: ScanInputPinSchema.optional(),
-    arrangement: ArrangementKeySchema.nullable().optional(),
     ...StaffDeviceFieldsSchema.shape,
     overrides: ScanDeviceOverridesSchema.default({}),
   })
@@ -298,7 +290,6 @@ export const UpdateScanningDeviceSchema = z
     surface: ScanSurfaceChoiceSchema.optional(),
     /** A Staff device only. Absent: unchanged. */
     input: ScanInputPinSchema.optional(),
-    arrangement: ArrangementKeySchema.nullable().optional(),
     ...StaffDeviceFieldsSchema.shape,
     overrides: ScanDeviceOverridesSchema.optional(),
     revision: TimestampSchema.optional(),

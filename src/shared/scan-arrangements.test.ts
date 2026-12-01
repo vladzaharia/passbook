@@ -1,119 +1,87 @@
 import { describe, expect, it } from 'vitest';
 import {
+  type ArrangementPreset,
   type AvailableRegions,
+  type DeviceKind,
   type Posture,
   PRESETS,
+  type ResolveContext,
+  type ResolvedArrangement,
   resolveArrangement,
 } from './scan-arrangements.ts';
 
-type Reason = 'outer-unavailable' | 'external-unavailable' | undefined;
-/** Per availability (outer, external): TT, TF, FT, FF. Cells are [outer role, external role, reason]. */
-type Cells = [
-  [string, string, Reason],
-  [string, string, Reason],
-  [string, string, Reason],
-  [string, string, Reason],
-];
+const BOTH = ['phone', 'operator'];
+const O = { outer: ['outer-unavailable'] };
+const X = { external: ['external-unavailable'] };
+type Tag = 'none' | 'O' | 'X';
+type Cell = [outer: string, external: string, tag: Tag];
+/** Per availability (outer, external): TT, TF, FT, FF. */
 const COMBOS: [boolean, boolean][] = [
   [true, true],
   [true, false],
   [false, true],
   [false, false],
 ];
-const X = 'external-unavailable';
-const O = 'outer-unavailable';
+const reasonsOf = (t: Tag) => (t === 'O' ? O : t === 'X' ? X : {});
 
-// Literal expectations from design §9.2 and §9.3.
-const UNFOLDED: Record<string, Cells> = {
+// Literal expectations from design §9.2 and §9.3 (Customer role per region).
+const OFFS: Cell[] = [
+  ['off', 'off', 'none'],
+  ['off', 'off', 'none'],
+  ['off', 'off', 'none'],
+  ['off', 'off', 'none'],
+];
+const UNFOLDED: Record<string, Cell[]> = {
   auto: [
-    ['customer', 'customer', undefined],
-    ['customer', 'off', undefined],
-    ['off', 'customer', undefined],
-    ['off', 'off', undefined],
+    ['customer', 'customer', 'none'],
+    ['customer', 'off', 'none'],
+    ['off', 'customer', 'none'],
+    ['off', 'off', 'none'],
   ],
   split: [
-    ['off', 'customer', undefined],
-    ['off', 'off', X],
-    ['off', 'customer', undefined],
-    ['off', 'off', X],
+    ['off', 'customer', 'none'],
+    ['off', 'off', 'none'],
+    ['off', 'customer', 'none'],
+    ['off', 'off', 'none'],
   ],
   'operator-customer': [
-    ['customer', 'customer', undefined],
-    ['customer', 'off', X],
-    ['off', 'customer', O],
-    ['off', 'off', O],
+    ['customer', 'customer', 'none'],
+    ['customer', 'off', 'none'],
+    ['off', 'customer', 'O'],
+    ['off', 'off', 'O'],
   ],
   'scanner-customer': [
-    ['customer', 'customer', undefined],
-    ['customer', 'off', X],
-    ['off', 'customer', O],
-    ['off', 'off', O],
+    ['customer', 'customer', 'none'],
+    ['customer', 'off', 'none'],
+    ['off', 'customer', 'O'],
+    ['off', 'off', 'O'],
   ],
-  inside: [
-    ['off', 'off', undefined],
-    ['off', 'off', undefined],
-    ['off', 'off', undefined],
-    ['off', 'off', undefined],
-  ],
-  outside: [
-    ['off', 'off', undefined],
-    ['off', 'off', undefined],
-    ['off', 'off', undefined],
-    ['off', 'off', undefined],
-  ],
+  inside: OFFS,
+  outside: OFFS,
   'main-external': [
-    ['off', 'customer', undefined],
-    ['off', 'off', X],
-    ['off', 'customer', undefined],
-    ['off', 'off', X],
+    ['off', 'customer', 'none'],
+    ['off', 'off', 'X'],
+    ['off', 'customer', 'none'],
+    ['off', 'off', 'X'],
   ],
 };
-// Folded: only the cover is in use, so `outer` is always off.
-const FOLDED: Record<string, Cells> = {
-  auto: [
-    ['off', 'customer', undefined],
-    ['off', 'off', undefined],
-    ['off', 'customer', undefined],
-    ['off', 'off', undefined],
-  ],
-  split: [
-    ['off', 'customer', undefined],
-    ['off', 'off', X],
-    ['off', 'customer', undefined],
-    ['off', 'off', X],
-  ],
-  'operator-customer': [
-    ['off', 'customer', undefined],
-    ['off', 'off', X],
-    ['off', 'customer', undefined],
-    ['off', 'off', X],
-  ],
-  'scanner-customer': [
-    ['off', 'customer', undefined],
-    ['off', 'off', X],
-    ['off', 'customer', undefined],
-    ['off', 'off', X],
-  ],
-  inside: [
-    ['off', 'off', undefined],
-    ['off', 'off', undefined],
-    ['off', 'off', undefined],
-    ['off', 'off', undefined],
-  ],
-  outside: [
-    ['off', 'off', undefined],
-    ['off', 'off', undefined],
-    ['off', 'off', undefined],
-    ['off', 'off', undefined],
-  ],
-  'main-external': [
-    ['off', 'customer', undefined],
-    ['off', 'off', X],
-    ['off', 'customer', undefined],
-    ['off', 'off', X],
-  ],
+// Folded: only the cover is in use, so `outer` is always off and silent.
+const COVER: Cell[] = [
+  ['off', 'customer', 'none'],
+  ['off', 'off', 'none'],
+  ['off', 'customer', 'none'],
+  ['off', 'off', 'none'],
+];
+const FOLDED: Record<string, Cell[]> = {
+  auto: COVER,
+  split: COVER,
+  'operator-customer': COVER,
+  'scanner-customer': COVER,
+  inside: OFFS,
+  outside: OFFS,
+  'main-external': UNFOLDED['main-external'] as Cell[],
 };
-// `main` per posture: whole:<role> or panes:<paneA>/<paneB>.
+// `main` on a 1000x1200 box: whole:<role> or panes:<paneA>/<paneB>.
 const MAIN: Record<string, Record<string, string>> = {
   auto: {
     folded: 'whole:scanner',
@@ -143,41 +111,45 @@ const MAIN: Record<string, Record<string, string>> = {
     'half-folded': 'panes:auto/off',
   },
 };
-const mainOf = (r: ReturnType<typeof resolveArrangement>) =>
+const mainOf = (r: ResolvedArrangement) =>
   r.main.mode === 'whole' ? `whole:${r.main.role}` : `panes:${r.main.paneA}/${r.main.paneB}`;
-const regions = (outer: boolean, external: boolean): AvailableRegions => ({
-  main: { available: true },
+const regions = (outer: boolean, external: boolean, w = 1000, h = 1200): AvailableRegions => ({
+  main: { available: true, width: w, height: h },
   outer: { available: outer },
   external: { available: external },
 });
+const resolve = (
+  key: string | null,
+  posture: Posture,
+  r: AvailableRegions,
+  kind: DeviceKind = 'foldable',
+  surfaces: string[] = BOTH,
+  ctx: ResolveContext = {},
+) => resolveArrangement(key, posture, r, surfaces, kind, ctx);
+const all = regions(true, true);
 
 describe('resolveArrangement table', () => {
   it('covers every preset in the registry', () => {
     expect(PRESETS.map((p) => p.key)).toEqual(Object.keys(MAIN));
   });
   for (const key of Object.keys(MAIN)) {
-    for (const posture of ['folded', 'unfolded', 'half-folded'] as Posture[]) {
+    for (const posture of ['folded', 'unknown', 'unfolded', 'half-folded'] as Posture[]) {
       it(`${key} ${posture}`, () => {
-        const cells = (posture === 'folded' ? FOLDED : UNFOLDED)[key] as Cells;
+        const cells = (posture === 'folded' ? FOLDED : UNFOLDED)[key] as Cell[];
+        const mainKey = posture === 'unknown' ? 'unfolded' : posture;
         COMBOS.forEach(([o, e], i) => {
-          const r = resolveArrangement(
-            key,
-            posture,
-            regions(o, e),
-            ['phone', 'operator'],
-            'foldable',
-          );
-          const [outer, external, reason] = cells[i] as [string, string, Reason];
+          const r = resolve(key, posture, regions(o, e));
+          const [outer, external, tag] = cells[i] as Cell;
           expect({
             main: mainOf(r),
-            outer: r.outer,
-            external: r.external,
-            reason: r.reason,
+            outer: r.outer.role,
+            external: r.external.role,
+            reasons: r.reasons,
           }).toEqual({
-            main: (MAIN[key] as Record<string, string>)[posture],
+            main: (MAIN[key] as Record<string, string>)[mainKey],
             outer,
             external,
-            reason,
+            reasons: reasonsOf(tag),
           });
         });
       });
@@ -185,89 +157,189 @@ describe('resolveArrangement table', () => {
   }
 });
 
-describe('resolveArrangement fallbacks', () => {
-  const all = regions(true, true);
-  it('treats unknown posture as unfolded', () => {
-    expect(
-      mainOf(
-        resolveArrangement('operator-customer', 'unknown', all, ['phone', 'operator'], 'tablet'),
-      ),
-    ).toBe('whole:operator');
-  });
-  it('never gives a phone the Operator under auto, even with a division', () => {
-    const r = resolveArrangement('auto', 'half-folded', all, ['phone', 'operator'], 'phone');
-    expect(mainOf(r)).toBe('panes:scanner/off');
-    expect(
-      mainOf(resolveArrangement('auto', 'unfolded', all, ['phone', 'operator'], 'phone')),
-    ).toBe('whole:scanner');
-  });
-  it('splits auto on a division and uses the width rule without one', () => {
-    expect(
-      mainOf(
-        resolveArrangement('auto', 'unfolded', all, ['phone', 'operator'], 'foldable', {
-          division: true,
-        }),
-      ),
-    ).toBe('panes:scanner/operator');
-    expect(
-      mainOf(
-        resolveArrangement('auto', 'half-folded', all, ['phone', 'operator'], 'foldable', {
-          division: false,
-        }),
-      ),
-    ).toBe('panes:auto/off');
-  });
-  it('falls back to the Handheld when the plan lacks the Operator', () => {
-    for (const key of ['operator-customer', 'split']) {
-      const r = resolveArrangement(key, 'unfolded', all, ['phone'], 'tablet');
-      expect(mainOf(r)).toBe('whole:scanner');
-      expect(r.reason).toBe('operator-not-allowed');
+// Phone 400x800 and tablet 1024x768 mains, per preset: [unfolded or unknown, half-folded].
+const BY_KIND: Record<'phone' | 'tablet', Record<string, [string, string]>> = {
+  phone: {
+    auto: ['whole:scanner', 'panes:scanner/off'],
+    split: ['whole:scanner', 'panes:scanner/off'],
+    'operator-customer': ['whole:scanner', 'panes:scanner/off'],
+    'scanner-customer': ['whole:scanner', 'panes:scanner/off'],
+    inside: ['whole:auto', 'panes:auto/off'],
+    outside: ['whole:auto', 'panes:auto/off'],
+    'main-external': ['whole:auto', 'panes:auto/off'],
+  },
+  tablet: {
+    auto: ['whole:auto', 'panes:scanner/off'],
+    split: ['whole:scanner', 'panes:scanner/off'],
+    'operator-customer': ['whole:operator', 'panes:scanner/off'],
+    'scanner-customer': ['whole:scanner', 'panes:scanner/off'],
+    inside: ['whole:auto', 'panes:auto/off'],
+    outside: ['whole:auto', 'panes:auto/off'],
+    'main-external': ['whole:auto', 'panes:auto/off'],
+  },
+};
+describe('resolveArrangement by device kind', () => {
+  for (const kind of ['phone', 'tablet'] as const) {
+    const [w, h] = kind === 'phone' ? [400, 800] : [1024, 768];
+    for (const [key, [whole, half]] of Object.entries(BY_KIND[kind])) {
+      it(`${kind} ${key}`, () => {
+        const r = regions(true, true, w, h);
+        expect(mainOf(resolve(key, 'unfolded', r, kind))).toBe(whole);
+        expect(mainOf(resolve(key, 'unknown', r, kind))).toBe(whole);
+        expect(mainOf(resolve(key, 'half-folded', r, kind))).toBe(half);
+        expect(mainOf(resolve(key, 'folded', r, kind))).toBe('whole:scanner');
+      });
     }
-    expect(resolveArrangement('auto', 'half-folded', all, ['phone'], 'foldable').reason).toBe(
+  }
+  it('a phone with an outer display reports foldable and gets Scanner and Operator panes under auto', () => {
+    const r = regions(true, false, 700, 1000);
+    expect(mainOf(resolve('auto', 'half-folded', r, 'foldable'))).toBe('panes:scanner/operator');
+    expect(mainOf(resolve('auto', 'half-folded', r, 'phone'))).toBe('panes:scanner/off');
+  });
+});
+
+describe('resolveArrangement fallbacks', () => {
+  it('splits auto on a division and uses the width rule without one', () => {
+    expect(mainOf(resolve('auto', 'unfolded', all, 'foldable', BOTH, { division: true }))).toBe(
+      'panes:scanner/operator',
+    );
+    expect(mainOf(resolve('auto', 'half-folded', all, 'foldable', BOTH, { division: false }))).toBe(
+      'whole:auto',
+    );
+  });
+  it('never spans a role across the hinge: one role takes paneA wherever there is a division', () => {
+    const big = regions(true, true, 1400, 900);
+    for (const key of ['operator-customer', 'scanner-customer', 'inside']) {
+      const r = resolve(key, 'unfolded', big, 'tablet', BOTH, { division: true });
+      expect(mainOf(r)).toMatch(/^panes:[a-z]+\/off$/);
+    }
+    expect(mainOf(resolve('operator-customer', 'half-folded', big, 'tablet'))).toBe(
+      'panes:operator/off',
+    );
+  });
+  it('falls back to the Scanner with a reason when the plan lacks the Operator', () => {
+    for (const key of ['operator-customer', 'split']) {
+      const flat = resolve(key, 'unfolded', all, 'tablet', ['phone']);
+      expect(mainOf(flat)).toBe('whole:scanner');
+      expect(flat.reasons.main).toEqual(['operator-not-allowed']);
+      const half = resolve(key, 'half-folded', all, 'tablet', ['phone']);
+      expect(mainOf(half)).toBe('panes:scanner/off');
+      expect(half.reasons.main).toEqual(['operator-not-allowed']);
+    }
+    expect(resolve('auto', 'half-folded', all, 'foldable', ['phone']).reasons.main).toEqual([
       'operator-not-allowed',
+    ]);
+  });
+  it('applies the Operator floor to the box it lands in, whole or pane', () => {
+    const edge = (w: number, h: number) => regions(true, true, w, h);
+    expect(mainOf(resolve('operator-customer', 'unfolded', edge(639, 900)))).toBe('whole:scanner');
+    expect(mainOf(resolve('operator-customer', 'unfolded', edge(640, 480)))).toBe('whole:operator');
+    expect(mainOf(resolve('operator-customer', 'unfolded', edge(900, 479)))).toBe('whole:scanner');
+    // Panes halve the longer side: 1280x700 gives 640x700 panes, 1279x700 gives 639.5.
+    expect(mainOf(resolve('split', 'half-folded', edge(1280, 700)))).toBe('panes:scanner/operator');
+    const small = resolve('split', 'half-folded', edge(1279, 700));
+    expect(mainOf(small)).toBe('panes:scanner/off');
+    expect(small.reasons.main).toEqual(['operator-too-small']);
+    expect(mainOf(resolve('split', 'unfolded', edge(884, 700)))).toBe('whole:scanner');
+    expect(mainOf(resolve('operator-customer', 'half-folded', edge(669, 951)))).toBe(
+      'panes:scanner/off',
     );
   });
-  it('falls back when main is under 640x480', () => {
-    const small = { ...all, main: { available: true, width: 639, height: 900 } };
-    const r = resolveArrangement(
-      'operator-customer',
-      'unfolded',
-      small,
-      ['phone', 'operator'],
-      'foldable',
-    );
-    expect(mainOf(r)).toBe('whole:scanner');
-    expect(r.reason).toBe('operator-too-small');
-    const fits = { ...all, main: { available: true, width: 640, height: 480 } };
-    expect(
-      mainOf(
-        resolveArrangement(
-          'operator-customer',
-          'unfolded',
-          fits,
-          ['phone', 'operator'],
-          'foldable',
-        ),
-      ),
-    ).toBe('whole:operator');
+  it('treats an unknown main size as not meeting the floor', () => {
+    for (const main of [undefined, { available: true }, { available: true, width: 900 }]) {
+      const r = resolve('operator-customer', 'unfolded', { ...all, main });
+      expect(mainOf(r)).toBe('whole:scanner');
+      expect(r.reasons.main).toEqual(['operator-too-small']);
+    }
   });
-  it('drops Customer when the plan lacks it', () => {
-    const r = resolveArrangement('scanner-customer', 'unfolded', all, ['phone'], 'foldable', {
-      customerAllowed: false,
+  it('lists every refusal per region', () => {
+    const r = resolve('operator-customer', 'unfolded', regions(false, true), 'foldable', ['phone']);
+    expect(r.reasons).toEqual({ main: ['operator-not-allowed'], outer: ['outer-unavailable'] });
+  });
+  it('keeps Customer pending while the OS offers the display only during capture', () => {
+    const r = resolve('operator-customer', 'unfolded', {
+      ...all,
+      outer: { available: false, reason: 'needsCamera' },
     });
-    expect([r.outer, r.external, r.reason]).toEqual(['off', 'off', 'customer-not-allowed']);
+    expect(r.outer).toEqual({ role: 'customer', state: 'pending' });
+    expect(r.reasons.outer).toEqual(['outer-needs-camera']);
+    expect(mainOf(r)).toBe('whole:operator');
+    const gone = resolve('operator-customer', 'unfolded', {
+      ...all,
+      outer: { available: false, reason: 'notOffered' },
+    });
+    expect([gone.outer.state, gone.reasons.outer]).toEqual(['off', ['outer-unavailable']]);
+  });
+  it('drops Customer when the plan lacks it, under auto and on a folded cover', () => {
+    const noDisplay = { customerAllowed: false };
+    const a = resolve('auto', 'unfolded', all, 'foldable', BOTH, noDisplay);
+    expect([a.outer.role, a.external.role, a.reasons]).toEqual([
+      'off',
+      'off',
+      { outer: ['customer-not-allowed'], external: ['customer-not-allowed'] },
+    ]);
+    const f = resolve('scanner-customer', 'folded', all, 'foldable', BOTH, noDisplay);
+    expect([f.external.role, f.reasons]).toEqual(['off', { external: ['customer-not-allowed'] }]);
+  });
+  it('keeps the Handheld on a folded cover whatever the plan says', () => {
+    const r = resolve('operator-customer', 'folded', all, 'foldable', ['phone']);
+    expect(mainOf(r)).toBe('whole:scanner');
+    expect(r.reasons).toEqual({});
   });
   it('never puts an input role on a secondary display', () => {
     for (const p of PRESETS) {
-      const r = resolveArrangement(p.key, 'unfolded', all, ['phone', 'operator'], 'foldable');
-      expect(['customer', 'off']).toContain(r.outer);
-      expect(['customer', 'off']).toContain(r.external);
+      const r = resolve(p.key, 'unfolded', all);
+      expect(['customer', 'off']).toContain(r.outer.role);
+      expect(['customer', 'off']).toContain(r.external.role);
     }
   });
-  it('resolves an unknown key (a newer server) to auto', () => {
-    const r = resolveArrangement('triple-fold', 'unfolded', all, ['phone', 'operator'], 'foldable');
-    const auto = resolveArrangement('auto', 'unfolded', all, ['phone', 'operator'], 'foldable');
-    expect(r).toEqual({ ...auto, reason: 'unknown-preset' });
-    expect(resolveArrangement(null, 'unfolded', all, ['phone'], 'phone').key).toBe('auto');
+  it('resolves an unknown key (a newer server) or an empty one to auto', () => {
+    const auto = resolve('auto', 'unfolded', all);
+    for (const key of ['triple-fold', '']) {
+      expect(resolve(key, 'unfolded', all)).toEqual({
+        ...auto,
+        reasons: { preset: ['unknown-preset'] },
+      });
+    }
+    expect(resolve(null, 'unfolded', all)).toEqual(auto);
+  });
+});
+
+describe('a registered preset needs no resolver change', () => {
+  const wall: ArrangementPreset = {
+    key: 'wall',
+    name: 'Wall',
+    main: { role: 'operator' },
+    outer: { role: 'customer', required: true },
+    external: { role: 'off' },
+    folded: 'operator',
+    handheldKinds: ['tablet'],
+  };
+  const presets = [...PRESETS, wall];
+  const run = (p: Posture, r: AvailableRegions, kind: DeviceKind, surfaces = BOTH) =>
+    resolve('wall', p, r, kind, surfaces, { presets });
+  it('resolves its main, secondary, kind and folded rows through the same gates', () => {
+    const ok = run('unfolded', regions(true, false), 'phone');
+    expect([ok.key, mainOf(ok), ok.outer]).toEqual([
+      'wall',
+      'whole:operator',
+      { role: 'customer', state: 'active' },
+    ]);
+    expect(mainOf(run('unfolded', all, 'tablet'))).toBe('whole:scanner');
+    const noOp = run('unfolded', all, 'phone', ['phone']);
+    expect([mainOf(noOp), noOp.reasons.main]).toEqual(['whole:scanner', ['operator-not-allowed']]);
+    const folded = run('folded', regions(true, true, 400, 800), 'phone');
+    expect([mainOf(folded), folded.reasons.main]).toEqual([
+      'whole:scanner',
+      ['operator-too-small'],
+    ]);
+    expect(run('unfolded', regions(false, false), 'phone').reasons.outer).toEqual([
+      'outer-unavailable',
+    ]);
+  });
+  it('refuses an input role a data row puts on a secondary display', () => {
+    const bad = { ...wall, key: 'bad', outer: { role: 'scanner' } } as unknown as ArrangementPreset;
+    const r = resolve('bad', 'unfolded', all, 'phone', BOTH, { presets: [...PRESETS, bad] });
+    expect(r.outer).toEqual({ role: 'off', state: 'off' });
   });
 });

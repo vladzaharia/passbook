@@ -1,5 +1,12 @@
 import { z } from 'zod';
-import { ARRANGEMENT_KEYS, ROLES } from '../scan-arrangements.ts';
+import {
+  ARRANGEMENT_KEYS,
+  DEVICE_KINDS,
+  type DisplayRole,
+  REGION_REASONS,
+  ROLES,
+  type SecondaryRole,
+} from '../scan-arrangements.ts';
 
 /**
  * Display arrangements (native-apps design §9): the regions a staff device exposes, the role each
@@ -8,17 +15,18 @@ import { ARRANGEMENT_KEYS, ROLES } from '../scan-arrangements.ts';
  */
 export const DISPLAYS_FEATURE = 'displays';
 
-const roleKeys = Object.keys(ROLES) as (keyof typeof ROLES)[];
-const interactive = (yes: boolean) => roleKeys.filter((r) => ROLES[r].interactive === yes);
+const roleKeys = Object.keys(ROLES) as DisplayRole[];
+const secondaryRoles = roleKeys.filter((r) => !ROLES[r].interactive) as SecondaryRole[];
 
 /** Any role. `auto` (the width rule) is meaningful on `main` only. */
-export const DisplayRoleSchema = z.enum(roleKeys as [string, ...string[]]);
+export const DisplayRoleSchema = z.enum(roleKeys as [DisplayRole, ...DisplayRole[]]);
 /** Roles a secondary display (`outer`, `external`) takes in v1: none accepts input. */
-export const SecondaryRoleSchema = z.enum(interactive(false) as [string, ...string[]]);
+export const SecondaryRoleSchema = z.enum(secondaryRoles as [SecondaryRole, ...SecondaryRole[]]);
+export const DeviceKindSchema = z.enum(DEVICE_KINDS);
 export const RegionIdSchema = z.enum(['main', 'outer', 'external']);
 export const SecondaryRegionIdSchema = z.enum(['outer', 'external']);
 export const RegionKindSchema = z.enum(['inner', 'cover', 'external', 'presentation', 'rearArea']);
-export const RegionReasonSchema = z.enum(['needsCamera', 'notOffered', 'unplugged']);
+export const RegionReasonSchema = z.enum(REGION_REASONS);
 
 /** Preset keys a write accepts. Reads use `ArrangementKeyReadSchema` so a newer server's key still parses. */
 export const ArrangementKeySchema = z.enum(ARRANGEMENT_KEYS);
@@ -29,22 +37,26 @@ export const DisplayRegionSchema = z.object({
   id: RegionIdSchema,
   kind: RegionKindSchema,
   /** CSS px. */
-  width: z.number().int().min(0).max(32768),
-  height: z.number().int().min(0).max(32768),
+  width: z.number().min(0).max(32768),
+  height: z.number().min(0).max(32768),
   available: z.boolean(),
   reason: RegionReasonSchema.optional(),
 });
 export type DisplayRegion = z.infer<typeof DisplayRegionSchema>;
 
-/** App to web, after `ready` and on change. Panes come from `layout`. */
+/**
+ * App to web, after `ready` and on change. Panes come from `layout`. `deviceKind` is the shell's call:
+ * a phone with a cover display reports `foldable`.
+ */
 export const DisplaysEventSchema = z.object({
   event: z.literal('displays'),
+  deviceKind: DeviceKindSchema,
   regions: z.array(DisplayRegionSchema).max(3),
 });
 export const DISPLAY_ERROR_CODES = [
   'UNSUPPORTED_ROLE',
   'REGION_UNAVAILABLE',
-  'NOT_SUPPORTED',
+  'UNSUPPORTED',
 ] as const;
 export const DisplayErrorCodeSchema = z.enum(DISPLAY_ERROR_CODES);
 export const DisplaysResultEventSchema = z.object({
@@ -64,13 +76,17 @@ export const AssignDisplaysOpSchema = z.object({
   }),
 });
 export const DISPLAY_POST_MAX_BYTES = 8192;
+const postBytes = (m: unknown) => new TextEncoder().encode(JSON.stringify(m) ?? '').length;
 export const DisplayPostOpSchema = z.object({
   op: z.literal('displayPost'),
   region: SecondaryRegionIdSchema,
   /** JSON, at most 8 KB serialized; relayed verbatim to the secondary page. */
   message: z
     .unknown()
-    .refine((m) => (JSON.stringify(m) ?? '').length <= DISPLAY_POST_MAX_BYTES, 'message too large'),
+    .refine(
+      (m) => m !== undefined && postBytes(m) <= DISPLAY_POST_MAX_BYTES,
+      'message missing or too large',
+    ),
 });
 export const DisplayOpSchema = z.discriminatedUnion('op', [
   AssignDisplaysOpSchema,
