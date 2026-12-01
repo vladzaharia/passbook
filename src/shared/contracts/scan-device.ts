@@ -3,6 +3,7 @@ import { IdSchema } from './common.ts';
 import { NfcReaderStatusSchema } from './nfc-reader.ts';
 import { ScanRoleSchema } from './scan.ts';
 import { ZoneIdsSchema } from './scan-access.ts';
+import { ReportedArrangementSchema, ReportedDisplaySchema } from './scan-displays.ts';
 import { NativeHardwareEntrySchema, ReportedHardwareSchema } from './scan-hardware.ts';
 
 /**
@@ -94,6 +95,9 @@ export const ScanDeviceCapabilitiesSchema = z.strictObject({
   hardware: z.array(ReportedHardwareSchema).max(16).optional(),
   /** The external NFC reader's state; the server stamps `reportedAt`. No tag data, no serial beyond the label. */
   nfcReader: NfcReaderStatusSchema.omit({ reportedAt: true }).optional(),
+  /** Regions the shell reports (kinds and sizes), and the arrangement in force and where it came from. Absent from an older client. */
+  displays: z.array(ReportedDisplaySchema).max(3).optional(),
+  arrangement: ReportedArrangementSchema.optional(),
   draftFailures: z.number().int().min(1).max(1_000_000).optional(),
   surfaces: z.array(ScanSurfaceSchema).min(1).max(2),
   preferred: ScanSurfaceSchema,
