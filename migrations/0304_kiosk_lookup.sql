@@ -32,6 +32,8 @@ CREATE TABLE scan_kiosk_handles (
 CREATE INDEX scan_kiosk_handles_scanner ON scan_kiosk_handles (scanner_id, expires_at);
 CREATE INDEX scan_kiosk_handles_expiry ON scan_kiosk_handles (expires_at);
 CREATE INDEX scan_kiosk_handles_pass ON scan_kiosk_handles (pass_id);
+CREATE INDEX scan_kiosk_handles_org ON scan_kiosk_handles (org_id);
+CREATE INDEX scan_kiosk_handles_help ON scan_kiosk_handles (help_request_id) WHERE help_request_id IS NOT NULL;
 
 -- A handle carries its pass's org and mode, and its scanner's.
 CREATE TRIGGER scan_kiosk_handles_tenant BEFORE INSERT ON scan_kiosk_handles

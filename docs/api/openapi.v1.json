@@ -119561,8 +119561,6 @@
         "x-codes": [
           "API_KEY_MISSING",
           "CONSOLE_ACCESS_REQUIRED",
-          "ENTITLEMENTS_CHANGED",
-          "FOOTER_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -119670,8 +119668,6 @@
         "x-codes": [
           "API_KEY_MISSING",
           "CONSOLE_ACCESS_REQUIRED",
-          "ENTITLEMENTS_CHANGED",
-          "FOOTER_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -149994,6 +149990,7 @@
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
           "EMAIL_OUTCOME_UNKNOWN",
@@ -193658,6 +193655,9 @@
         "x-codes": [
           "ACTOR_CHANGED",
           "ASSET_SLOT",
+          "AUTHORITY_DENIED",
+          "FEATURE_LIMIT_REACHED",
+          "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -193666,14 +193666,20 @@
           "INVALID_API_KEY",
           "KIOSK_ONLY",
           "KIOSK_TOO_MANY_LOOKUPS",
+          "LINEAGE_CHANGED",
+          "ORG_ACCESS_CHANGED",
           "RATE_LIMITED",
+          "RETENTION_CHANGED",
+          "SANDBOX_TEST_ONLY",
           "SCANNER_REPAIR",
           "SCANNER_UNAUTHENTICATED",
           "SCAN_CONFIG_CHANGED",
           "SCAN_PASS_CHANGED",
           "SCAN_STAFF_CHANGED",
           "SCAN_TOO_MANY_MISSES",
+          "STALE",
           "TEMPLATE_NOT_FOUND",
+          "TEMPLATE_RELEASE_CHANGED",
           "UNAUTHENTICATED",
           "VALIDATION"
         ]
@@ -194101,19 +194107,32 @@
           }
         ],
         "x-codes": [
+          "ACTOR_CHANGED",
+          "AUTHORITY_DENIED",
+          "FEATURE_LIMIT_REACHED",
+          "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
           "IDENTITY_RETIRED",
           "KIOSK_ONLY",
+          "LINEAGE_CHANGED",
+          "ORG_ACCESS_CHANGED",
           "RATE_LIMITED",
+          "RETENTION_CHANGED",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_REPAIR",
           "SCANNER_UNAUTHENTICATED",
+          "SCAN_CONFIG_CHANGED",
           "SCAN_LOOKUP_DISABLED",
           "SCAN_PASS_CHANGED",
+          "SCAN_STAFF_CHANGED",
           "SCAN_TOO_MANY_MISSES",
           "STAFF_SIGN_IN_REQUIRED",
+          "STALE",
           "TEMPLATE_NOT_FOUND",
+          "TEMPLATE_RELEASE_CHANGED",
           "UNAUTHENTICATED",
           "VALIDATION"
         ]
@@ -198187,14 +198206,6 @@
                     "items"
                   ],
                   "additionalProperties": false
-                },
-                "example": {
-                  "items": [
-                    {
-                      "id": "0193a1b2-7c00-7000-8000-fdb1913fe152",
-                      "displayName": "Tomas Ortega"
-                    }
-                  ]
                 }
               }
             }
@@ -198211,6 +198222,12 @@
           }
         },
         "operationId": "scan.getScanKioskHosts",
+        "x-sdk": {
+          "resource": "terminal.kioskHosts",
+          "method": "list",
+          "sdk": false,
+          "reason": "Kiosk device protocol; needs a paired kiosk session."
+        },
         "security": [
           {
             "scanner": []
@@ -198333,6 +198350,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -198434,6 +198452,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -198536,6 +198555,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "HOST_NOT_FOUND",
           "IDP_SIGN_IN_REQUIRED",
@@ -203097,10 +203117,6 @@
             "session": []
           }
         ],
-        "x-feature": {
-          "key": "scanning.selfCheckIn",
-          "testWaived": true
-        },
         "summary": "Pause a kiosk",
         "tags": [
           "scanners"

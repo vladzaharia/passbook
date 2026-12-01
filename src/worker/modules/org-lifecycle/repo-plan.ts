@@ -32,6 +32,8 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   // Acceptances first: they point at versions, passes and scanners.
   inOrg('scan_kiosk_handles'),
   inOrg('scan_kiosk_lookup_keys'),
+  inOrg('pass_guest_codes'),
+  inOrg('scan_hosts'),
   inOrg('scan_agreement_acceptances'),
   inOrg('scan_agreement_versions'),
   inOrg('scan_agreements'),
