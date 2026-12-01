@@ -7666,7 +7666,7 @@
     "operationId": "",
     "op": "Scanning sessions",
     "change": "kiosk devices: create and edit with settings.kiosk; pause, resume, reload, kiosk-status; GET /kiosk-presets",
-    "note": "A session device can be a kiosk (deviceRole kiosk, settings.kiosk). New: POST .../devices/{deviceId}/pause|resume|reload, GET .../devices/{deviceId}/kiosk-status and GET /kiosk-presets."
+    "note": "A session device can be a kiosk. New: pause, resume, reload and kiosk-status on a device, and GET /kiosk-presets."
   },
   {
     "key": "Pass input: required issue path",
@@ -18248,6 +18248,6 @@
     "operationId": "",
     "op": "Workbench token",
     "change": "template file reads: own rate limit",
-    "note": "A session device can be a kiosk. New: pause, resume, reload and kiosk-status on a device, and GET /kiosk-presets."
+    "note": "A Workbench token's template file reads (GET .../assets/{name}) now have their own limit, 600 a minute per session."
   }
 ]
