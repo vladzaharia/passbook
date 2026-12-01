@@ -1,5 +1,5 @@
 import { Plus, StickyNote } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
 import { Button } from '../../../ui/button.tsx';
 import type { ScanApi } from '../../api/scan-api.ts';
@@ -19,17 +19,34 @@ function AddNote({
 }: {
   open: boolean;
   onOpen: () => void;
-  onClose: () => void;
+  onClose: (saved?: boolean) => void;
   onSave: (body: string) => Promise<AddResult>;
 }) {
   const opener = useRef<HTMLButtonElement | null>(null);
   const was = useRef(false);
+  const kept = useRef(false);
   useEffect(() => {
-    // Closing gives focus back to the button that opened.
-    if (was.current && !open) opener.current?.focus();
+    // Closing hides the keyboard: a saved note takes focus, a cancel goes back to the Note button.
+    if (was.current && !open) {
+      const near = opener.current;
+      const saved = kept.current
+        ? near?.closest('.op-notes')?.querySelector<HTMLElement>('.op-staff-note')
+        : null;
+      const bar = document.querySelector<HTMLElement>('[data-testid="scan-action-note"]');
+      (saved ?? bar ?? near)?.focus();
+    }
     was.current = open;
   }, [open]);
-  if (open) return <NoteForm onSave={onSave} onClose={onClose} />;
+  if (open)
+    return (
+      <NoteForm
+        onSave={onSave}
+        onClose={(saved) => {
+          kept.current = saved === true;
+          onClose(saved);
+        }}
+      />
+    );
   return (
     <button
       ref={opener}
@@ -69,7 +86,7 @@ export function Notes({
   const notes = useNotes(api, passId, true, onAdded);
   const [open, setOpen] = useState(false);
   const seen = useRef(openSignal);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (openSignal !== seen.current) setOpen(true);
     seen.current = openSignal;
   }, [openSignal]);

@@ -1,4 +1,4 @@
-import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react';
+import { type FormEvent, type KeyboardEvent, useLayoutEffect, useRef, useState } from 'react';
 import { NOTE_MAX, NoteSchema } from '../../../../shared/contracts/scan-history.ts';
 import { scanLine } from '../../../../shared/copy/scan.ts';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
@@ -27,13 +27,22 @@ export function NoteForm({
 }: {
   initial?: string;
   onSave: (body: string) => Promise<AddResult>;
-  onClose: () => void;
+  /** `saved` is true when the note was kept. */
+  onClose: (saved?: boolean) => void;
 }) {
   const [text, setText] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const field = useRef<HTMLInputElement | null>(null);
-  useEffect(() => field.current?.focus(), []);
+  const form = useRef<HTMLFormElement | null>(null);
+  // In the tap itself, so the keyboard comes up: bring the form to the top, then focus unscrolled.
+  useLayoutEffect(() => {
+    const pane = form.current?.closest('.op-record-pane');
+    pane?.setAttribute('data-editing', '');
+    form.current?.scrollIntoView?.({ block: 'start' });
+    field.current?.focus({ preventScroll: true });
+    return () => pane?.removeAttribute('data-editing');
+  }, []);
   const parsed = NoteSchema.safeParse(text);
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -41,16 +50,27 @@ export function NoteForm({
     setBusy(true);
     const result = await onSave(parsed.data);
     setBusy(false);
-    if (result === 'ok') onClose();
+    if (result === 'ok') onClose(true);
     else setProblem(FAIL[result]);
   };
   const keys = (e: KeyboardEvent) => {
+    // A key still composing (IME) is the keyboard's, not a save.
+    if (e.key === 'Enter' && (e.nativeEvent.isComposing || e.keyCode === 229)) {
+      e.preventDefault();
+      return;
+    }
     if (e.key !== 'Escape') return;
     e.stopPropagation();
     onClose();
   };
   return (
-    <form className="op-note-form" onSubmit={submit} onKeyDown={keys} data-testid="op-note-form">
+    <form
+      ref={form}
+      className="op-note-form"
+      onSubmit={submit}
+      onKeyDown={keys}
+      data-testid="op-note-form"
+    >
       <ScanTextField
         ref={field}
         value={text}
@@ -59,6 +79,7 @@ export function NoteForm({
         aria-label={N.label}
         autoComplete="off"
         enterKeyHint="done"
+        autoCapitalize="sentences"
         onChange={(e) => setText(e.target.value)}
         onValueRestore={setText}
       />
@@ -71,7 +92,7 @@ export function NoteForm({
           {problem ??
             (text.length >= COUNT_FROM ? scanLine(N.left, { n: NOTE_MAX - text.length }) : '')}
         </span>
-        <Button type="button" variant="ghost" onClick={onClose}>
+        <Button type="button" variant="ghost" onClick={() => onClose()}>
           {N.cancel}
         </Button>
         <Button type="submit" aria-disabled={!parsed.success || busy || undefined}>

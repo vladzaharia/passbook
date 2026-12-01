@@ -85,3 +85,9 @@ export function markOutPlace(o: ScanOutcome): string | null {
   const occ = o.occupancy ?? o.card?.occupancy;
   return occ?.state === 'in' ? `${occ.place.kind}:${occ.place.id}` : null;
 }
+
+/** At most three beside the primary; Mark out is last and is never the one cut. */
+export function barOthers<T extends { id: string }>(acts: T[]): T[] {
+  const out = acts.filter((a) => a.id === 'out');
+  return [...acts.filter((a) => a.id !== 'out').slice(0, 3 - out.length), ...out];
+}

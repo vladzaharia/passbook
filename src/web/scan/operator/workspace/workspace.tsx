@@ -35,7 +35,7 @@ import { ListBody, searchLine } from './list-body.tsx';
 import { recordContext } from './record-context.ts';
 import { inNowOf, sessionChip } from './session-state.ts';
 import { StatusBar } from './status-bar.tsx';
-import { TopBar } from './top-bar.tsx';
+import { TopBar, undoOf } from './top-bar.tsx';
 import { useWorkspaceInput } from './use-workspace-input.ts';
 import { panelId, tabId, ViewTabs } from './view-tabs.tsx';
 import './top-bar.css';
@@ -233,6 +233,7 @@ export function OperatorWorkspace(props: WorkspaceProps) {
           testing={props.testing}
           menu={props.menu}
           onStaff={props.onTitle}
+          undo={undoOf(op)}
           rollCall={
             call ? { done: call.counts.present + call.counts.out, total: call.counts.total } : null
           }
