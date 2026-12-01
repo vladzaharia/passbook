@@ -11,7 +11,7 @@ import { PlanTicket } from '@/web/billing/sleeve/plan-ticket.tsx';
 import { Sleeve } from '@/web/billing/sleeve/sleeve.tsx';
 import { overrideConfirm, resetOverrideConfirm } from '@/web/lib/confirms-features.ts';
 import { useArrivalMode } from '@/web/lib/motion.ts';
-import { Button, ConfirmDialog, IconButton, SkeletonRows, TwoPane, toast } from '@/web/ui/index.ts';
+import { Button, ConfirmDialog, IconButton, SkeletonRows, toast } from '@/web/ui/index.ts';
 import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { usePassSetup } from '../../brand/api.ts';
 import { UsageSection } from '../../plan/usage-section.tsx';
@@ -111,22 +111,63 @@ function PlanBody({
   const usageOf = usage.isError ? null : usage.data;
   const dailyOf = daily.isError ? null : daily.data;
 
-  return (
-    <div className="flex flex-col gap-6">
+  const ticket = plan.isError ? (
+    <QueryFailed error={plan.error} subject="Plan" onRetry={() => plan.refetch()} compact />
+  ) : (
+    <>
       <h2 id="org-plan-sleeve" className="sr-only">
         {PLAN_SLEEVE_COPY.plan}
       </h2>
-      {plan.isError ? (
-        <QueryFailed error={plan.error} subject="Plan" onRetry={() => plan.refetch()} compact />
-      ) : (
-        <Sleeve
-          labelledBy="org-plan-sleeve"
-          ticket={<PlanTicket plan={plan.data} usage={usageOf} />}
-        />
-      )}
-      <TwoPane
-        aside={
-          <>
+      <Sleeve
+        fill
+        labelledBy="org-plan-sleeve"
+        ticket={<PlanTicket plan={plan.data} usage={usageOf} />}
+      />
+    </>
+  );
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start">
+        <div className="flex min-w-0 flex-col gap-6 max-xl:contents">
+          <div className="min-w-0 max-xl:order-1">{ticket}</div>
+          <div className="flex min-w-0 flex-col gap-6 max-xl:order-3">
+            <ChangedCard
+              rows={changedRows(state, setup.data, now)}
+              timeZone={timeZone}
+              planName={presetLabel}
+              busy={save.isPending}
+              onEdit={setEditing}
+              onReset={(key) => setPending({ key, draft: null })}
+              actions={
+                <OverridePicker items={items} onPick={setEditing} disabled={save.isPending} />
+              }
+            />
+            <InclusionsByArea
+              items={items}
+              mode="admin"
+              renderAction={(i) => (
+                <IconButton
+                  label={`Override ${ENTITLEMENT_LABEL[i.key]}`}
+                  icon={<Pencil aria-hidden />}
+                  variant="ghost"
+                  disabled={save.isPending}
+                  onClick={() => setEditing(i.key)}
+                />
+              )}
+            />
+            {plan.data ? (
+              <UsageSection plan={plan.data} usage={usageOf} daily={dailyOf} timeZone={timeZone} />
+            ) : (
+              <SkeletonRows label="Loading usage" rows={4} />
+            )}
+          </div>
+        </div>
+        <aside
+          aria-label="Summary"
+          className="flex min-w-0 flex-col gap-6 max-xl:contents xl:row-start-1 xl:col-start-2"
+        >
+          <div className="min-w-0 max-xl:order-2">
             <PlanAside
               orgId={orgId}
               preset={preset}
@@ -134,39 +175,13 @@ function PlanBody({
               plan={plan.data}
               actions={<Button onClick={() => setChanging(true)}>Change plan</Button>}
             />
+          </div>
+          <div className="flex min-w-0 flex-col gap-6 max-xl:order-4">
             <PlatformChannels orgId={orgId} orgName={orgName} onInclude={setEditing} />
             <PlatformAppleCard orgId={orgId} />
-          </>
-        }
-      >
-        <ChangedCard
-          rows={changedRows(state, setup.data, now)}
-          timeZone={timeZone}
-          planName={presetLabel}
-          busy={save.isPending}
-          onEdit={setEditing}
-          onReset={(key) => setPending({ key, draft: null })}
-          actions={<OverridePicker items={items} onPick={setEditing} disabled={save.isPending} />}
-        />
-        <InclusionsByArea
-          items={items}
-          mode="admin"
-          renderAction={(i) => (
-            <IconButton
-              label={`Override ${ENTITLEMENT_LABEL[i.key]}`}
-              icon={<Pencil aria-hidden />}
-              variant="ghost"
-              disabled={save.isPending}
-              onClick={() => setEditing(i.key)}
-            />
-          )}
-        />
-        {plan.data ? (
-          <UsageSection plan={plan.data} usage={usageOf} daily={dailyOf} timeZone={timeZone} />
-        ) : (
-          <SkeletonRows label="Loading usage" rows={4} />
-        )}
-      </TwoPane>
+          </div>
+        </aside>
+      </div>
       {changing ? (
         <PlanChangeDialog
           state={ready}
