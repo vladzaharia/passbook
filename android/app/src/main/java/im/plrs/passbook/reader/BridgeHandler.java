@@ -2,6 +2,9 @@ package im.plrs.passbook.reader;
 
 import android.content.Intent;
 import android.content.res.Configuration;
+import android.os.Bundle;
+import android.view.KeyEvent;
+import androidx.activity.ComponentActivity;
 import java.util.List;
 import java.util.Set;
 import org.json.JSONObject;
@@ -22,8 +25,22 @@ interface BridgeHandler {
     default void onHello() {}
     /** The page session ended (navigation, error, reload, renderer loss, destroy). */
     default void onReset() {}
+    /** True for a catch-all that may share ops with other handlers; it is skipped by the duplicate-op check. */
+    default boolean fallback() { return false; }
+    /** After {@code super.onCreate}, before STARTED: register an ActivityResultLauncher here. The activity is the LifecycleOwner. */
+    default void onCreate(ComponentActivity activity) {}
+    default void onStart() {}
     default void onResume() {}
     default void onPause() {}
+    default void onStop() {}
+    default void onSaveInstanceState(Bundle state) {}
+    default void onWindowFocusChanged(boolean hasFocus) {}
+    /** A key event reached the activity. Return true to consume it. */
+    default boolean onKeyEvent(KeyEvent event) { return false; }
+    /** Back was pressed. Return true to consume it; otherwise the WebView history, then the system, handle it. */
+    default boolean onBackPressed() { return false; }
+    /** The WebView's renderer died; the surface is about to be rebuilt. */
+    default void onRendererGone(boolean crashed) {}
     default void onNewIntent(Intent intent) {}
     default void onConfigurationChanged(Configuration next) {}
     default void onRequestPermissionsResult(int request, String[] permissions, int[] grants) {}

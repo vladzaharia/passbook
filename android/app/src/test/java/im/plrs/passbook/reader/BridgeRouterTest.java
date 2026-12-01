@@ -13,7 +13,7 @@ import org.junit.Test;
 
 public final class BridgeRouterTest {
     /** Records what it was given; claims the ops it is built with. */
-    private static final class Recorder implements BridgeHandler {
+    private static class Recorder implements BridgeHandler {
         final Set<String> claimed;
         final List<String> features;
         final List<String> seen = new ArrayList<>();
@@ -48,12 +48,55 @@ public final class BridgeRouterTest {
         assertTrue(other.seen.isEmpty());
     }
 
-    @Test public void firstClaimantWins() {
-        Recorder first = new Recorder(Set.of("start"), List.of());
-        Recorder second = new Recorder(Set.of("start"), List.of());
-        new BridgeRouter(List.of(first, second), () -> true, name -> { }).dispatch(op("start"), new Capture());
+    @Test(expected = IllegalStateException.class)
+    public void twoHandlersClaimingOneOpFailInDebug() {
+        new BridgeRouter(List.of(new Recorder(Set.of("start"), List.of()), new Recorder(Set.of("start"), List.of())),
+            () -> true, name -> { });
+    }
+
+    @Test public void fallbackMayShareOpsAndLosesToTheEarlierHandler() {
+        Recorder first = new Recorder(Set.of("customerStatus"), List.of());
+        Recorder fallback = new Recorder(Set.of("customerStatus"), List.of()) {
+            @Override public boolean fallback() { return true; }
+        };
+        new BridgeRouter(List.of(first, fallback), () -> true, name -> { }).dispatch(op("customerStatus"), new Capture());
         assertEquals(1, first.seen.size());
-        assertTrue(second.seen.isEmpty());
+        assertTrue(fallback.seen.isEmpty());
+    }
+
+    @Test public void aThrowingHandlerDoesNotSkipTheRestOfAFanOut() {
+        List<String> calls = new ArrayList<>();
+        BridgeHandler boom = new BridgeHandler() {
+            @Override public void onPause() { throw new IllegalStateException("boom"); }
+            @Override public void onHello() { throw new IllegalStateException("boom"); }
+            @Override public boolean onBackPressed() { throw new IllegalStateException("boom"); }
+        };
+        BridgeHandler after = new BridgeHandler() {
+            @Override public void onPause() { calls.add("pause"); }
+            @Override public void onHello() { calls.add("hello"); }
+            @Override public boolean onBackPressed() { calls.add("back"); return true; }
+        };
+        BridgeRouter router = new BridgeRouter(List.of(boom, after), () -> true, name -> { });
+        router.pause();
+        router.dispatch(op("hello"), new Capture());
+        assertTrue(router.backPressed());
+        assertEquals(List.of("pause", "hello", "back"), calls);
+    }
+
+    @Test public void booleanHooksStopAtTheFirstHandlerThatHandlesIt() {
+        List<String> calls = new ArrayList<>();
+        BridgeHandler no = new BridgeHandler() {
+            @Override public boolean onKeyEvent(android.view.KeyEvent event) { calls.add("no"); return false; }
+        };
+        BridgeHandler yes = new BridgeHandler() {
+            @Override public boolean onKeyEvent(android.view.KeyEvent event) { calls.add("yes"); return true; }
+        };
+        BridgeHandler never = new BridgeHandler() {
+            @Override public boolean onKeyEvent(android.view.KeyEvent event) { calls.add("never"); return true; }
+        };
+        assertTrue(new BridgeRouter(List.of(no, yes, never), () -> true, name -> { }).keyEvent(null));
+        assertEquals(List.of("no", "yes"), calls);
+        assertFalse(new BridgeRouter(List.of(no), () -> true, name -> { }).backPressed());
     }
 
     @Test public void unclaimedOpIsReported() {

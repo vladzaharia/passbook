@@ -3,7 +3,12 @@ package im.plrs.passbook.reader;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.net.Uri;
+import android.os.Message;
+import android.webkit.DownloadListener;
+import android.webkit.JsPromptResult;
+import android.webkit.JsResult;
 import android.webkit.PermissionRequest;
+import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -32,7 +37,31 @@ public final class WebSurface implements BridgeEmitter {
         default void rendererGone(boolean crashed) {}
         default void cameraCancelled(PermissionRequest request) {}
     }
+    /**
+     * Extension points a handler can set. They outlive the surface, so a rebuilt WebView keeps them. Unset hooks leave
+     * the WebView's default behaviour. {@code download} is read when a surface is built.
+     */
+    public static final class Hooks {
+        public interface FileChooser {
+            boolean choose(WebView web, ValueCallback<Uri[]> callback, WebChromeClient.FileChooserParams params);
+        }
+        public interface CreateWindow {
+            boolean create(WebView web, boolean dialog, boolean userGesture, Message result);
+        }
+        public interface JsDialogs {
+            default boolean alert(WebView web, String url, String message, JsResult result) { return false; }
+            default boolean confirm(WebView web, String url, String message, JsResult result) { return false; }
+            default boolean prompt(WebView web, String url, String message, String defaultValue, JsPromptResult result) {
+                return false;
+            }
+        }
+        public volatile FileChooser fileChooser;
+        public volatile DownloadListener download;
+        public volatile CreateWindow createWindow;
+        public volatile JsDialogs dialogs;
+    }
     public final WebView view;
+    private final Hooks hooks;
     private final Listener listener;
     private final WebViewAssetLoader assets;
     private ReaderConfig config;
@@ -42,9 +71,14 @@ public final class WebSurface implements BridgeEmitter {
     private Set<String> features = Set.of();
 
     @SuppressLint("SetJavaScriptEnabled")
-    public WebSurface(Activity activity, Listener listener) {
+    public WebSurface(Activity activity, Listener listener) { this(activity, listener, new Hooks()); }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    public WebSurface(Activity activity, Listener listener, Hooks hooks) {
         this.listener = listener;
+        this.hooks = hooks;
         view = new WebView(activity);
+        view.setDownloadListener(hooks.download);
         view.setContentDescription("PassBook verifier");
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
         WebSettings settings = view.getSettings();
@@ -100,6 +134,27 @@ public final class WebSurface implements BridgeEmitter {
                 listener.camera(request);
             }
             @Override public void onPermissionRequestCanceled(PermissionRequest request) { listener.cameraCancelled(request); }
+            @Override public boolean onShowFileChooser(WebView web, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                Hooks.FileChooser chooser = hooks.fileChooser;
+                return chooser != null ? chooser.choose(web, callback, params) : super.onShowFileChooser(web, callback, params);
+            }
+            @Override public boolean onCreateWindow(WebView web, boolean dialog, boolean userGesture, Message result) {
+                Hooks.CreateWindow window = hooks.createWindow;
+                return window != null ? window.create(web, dialog, userGesture, result) : super.onCreateWindow(web, dialog, userGesture, result);
+            }
+            @Override public boolean onJsAlert(WebView web, String url, String message, JsResult result) {
+                Hooks.JsDialogs dialogs = hooks.dialogs;
+                return dialogs != null ? dialogs.alert(web, url, message, result) : super.onJsAlert(web, url, message, result);
+            }
+            @Override public boolean onJsConfirm(WebView web, String url, String message, JsResult result) {
+                Hooks.JsDialogs dialogs = hooks.dialogs;
+                return dialogs != null ? dialogs.confirm(web, url, message, result) : super.onJsConfirm(web, url, message, result);
+            }
+            @Override public boolean onJsPrompt(WebView web, String url, String message, String defaultValue, JsPromptResult result) {
+                Hooks.JsDialogs dialogs = hooks.dialogs;
+                return dialogs != null ? dialogs.prompt(web, url, message, defaultValue, result)
+                    : super.onJsPrompt(web, url, message, defaultValue, result);
+            }
         });
     }
 

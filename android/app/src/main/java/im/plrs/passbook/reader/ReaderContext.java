@@ -1,11 +1,17 @@
 package im.plrs.passbook.reader;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.os.Handler;
-import android.util.Base64;
+import androidx.activity.ComponentActivity;
+import androidx.activity.result.ActivityResult;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.Base64;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -33,6 +39,10 @@ final class ReaderContext implements BridgeEmitter {
     boolean configuring;
     /** Where events go: the current WebSurface in the app, a capture in tests. */
     BridgeEmitter out = NONE;
+    /** Extension points for the WebView; they survive a rebuilt surface. */
+    final WebSurface.Hooks webHooks = new WebSurface.Hooks();
+    private ActivityResultLauncher<Intent> auxLauncher;
+    private Consumer<ActivityResult> auxDone;
     /** The current surface; null in tests. */
     WebSurface web;
     /** Sends a {@code capabilities} event; set by the hardware handler. */
@@ -51,6 +61,23 @@ final class ReaderContext implements BridgeEmitter {
 
     void setWeb(WebSurface surface) { web = surface; out = surface; }
 
+    /** Registers the launcher behind {@link #startAux}. Call from {@code onCreate}, before the activity is STARTED. */
+    void bindActivity(ComponentActivity host) {
+        auxLauncher = host.registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+            Consumer<ActivityResult> done = auxDone;
+            auxDone = null;
+            if (done != null) done.accept(result);
+        });
+    }
+
+    /** Starts {@link AuxActivity} with one string extra; {@code done} gets its result. One at a time. */
+    void startAux(String extraName, String extraValue, Consumer<ActivityResult> done) {
+        if (auxLauncher == null) throw new IllegalStateException("bindActivity was not called");
+        if (auxDone != null) throw new IllegalStateException("AuxActivity is already open");
+        auxDone = done;
+        auxLauncher.launch(new Intent(activity, AuxActivity.class).putExtra(extraName, extraValue));
+    }
+
     void notice(String text) { ui.notice(text); }
 
     JSONObject message(String event) {
@@ -61,7 +88,7 @@ final class ReaderContext implements BridgeEmitter {
         catch (JSONException exception) { throw new IllegalArgumentException("Invalid bridge message", exception); }
     }
     static String fingerprint(byte[] value) {
-        try { return Base64.encodeToString(MessageDigest.getInstance("SHA-256").digest(value), Base64.NO_WRAP); }
+        try { return Base64.getEncoder().encodeToString(MessageDigest.getInstance("SHA-256").digest(value)); }
         catch (NoSuchAlgorithmException exception) { throw new IllegalStateException(exception); }
     }
 }

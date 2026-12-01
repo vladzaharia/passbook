@@ -1,6 +1,7 @@
 package im.plrs.passbook.reader;
 
-import android.app.Activity;
+import androidx.activity.ComponentActivity;
+import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
@@ -24,7 +25,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 /** The reader's one screen: builds the views, forwards lifecycle to the {@link BridgeRouter}, owns the WebView surface. */
-public final class MainActivity extends Activity implements WebSurface.Listener, ReaderContext.Ui {
+public final class MainActivity extends ComponentActivity implements WebSurface.Listener, ReaderContext.Ui {
     private ReaderContext ctx;
     private HandlerRegistry handlers;
     private BridgeRouter router;
@@ -45,6 +46,8 @@ public final class MainActivity extends Activity implements WebSurface.Listener,
         router = new BridgeRouter(handlers.all(), () -> ctx.foreground,
             op -> notice("Verifier requested an unsupported reader operation."));
         ctx.features = router::features;
+        ctx.bindActivity(this);
+        router.create(this);
         buildUi();
         web.load(ctx.config);
     }
@@ -116,7 +119,7 @@ public final class MainActivity extends Activity implements WebSurface.Listener,
         notice("Connecting reader…");
     }
 
-    private void attachWeb() { web = new WebSurface(this, this); ctx.setWeb(web); }
+    private void attachWeb() { web = new WebSurface(this, this, ctx.webHooks); ctx.setWeb(web); }
 
     private void openSettings() {
         web.send(ctx.message("cancelled"));
@@ -130,6 +133,7 @@ public final class MainActivity extends Activity implements WebSurface.Listener,
         }, handlers.scan::settingsClosed);
     }
 
+    @Override protected void onStart() { super.onStart(); router.start(); }
     @Override protected void onResume() {
         super.onResume(); ctx.foreground = true; web.view.onResume();
         router.resume();
@@ -140,6 +144,11 @@ public final class MainActivity extends Activity implements WebSurface.Listener,
         router.pause();
         web.view.onPause(); super.onPause();
     }
+    @Override protected void onStop() { router.stop(); super.onStop(); }
+    @Override protected void onSaveInstanceState(Bundle state) { super.onSaveInstanceState(state); router.saveInstanceState(state); }
+    @Override public void onWindowFocusChanged(boolean hasFocus) { super.onWindowFocusChanged(hasFocus); router.windowFocusChanged(hasFocus); }
+    @SuppressLint("RestrictedApi")
+    @Override public boolean dispatchKeyEvent(KeyEvent event) { return router.keyEvent(event) || super.dispatchKeyEvent(event); }
     @Override protected void onNewIntent(Intent intent) { super.onNewIntent(intent); router.newIntent(intent); }
     @Override protected void onDestroy() {
         router.destroy(); ctx.handler.removeCallbacksAndMessages(null); web.destroy(); super.onDestroy();
@@ -152,6 +161,7 @@ public final class MainActivity extends Activity implements WebSurface.Listener,
         router.configurationChanged(next);
     }
     @Override public void onBackPressed() {
+        if (router.backPressed()) return;
         if (web.view.canGoBack()) web.view.goBack();
         else super.onBackPressed();
     }
@@ -166,6 +176,7 @@ public final class MainActivity extends Activity implements WebSurface.Listener,
     /** A killed renderer would otherwise take the whole app with it. Rebuild the surface; after three in a minute, wait for Reload. */
     @Override public void rendererGone(boolean crashed) {
         Log.w("PassBook", "scan.webview_renderer_gone crashed=" + crashed);
+        router.rendererGone(crashed);
         long now = SystemClock.elapsedRealtime();
         if (rendererLosses == 0 || now - firstRendererLoss > 60000) { rendererLosses = 0; firstRendererLoss = now; }
         rendererLosses++;

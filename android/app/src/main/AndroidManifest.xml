@@ -11,6 +11,9 @@
     <uses-feature android:name="android.hardware.usb.host" android:required="false" />
     <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
     <queries>
+        <intent>
+            <action android:name="android.support.customtabs.action.CustomTabsService" />
+        </intent>
         <package android:name="com.symbol.datawedge" />
         <package android:name="com.sunmi.scanner" />
         <package android:name="com.intermec.datacollectionservice" />

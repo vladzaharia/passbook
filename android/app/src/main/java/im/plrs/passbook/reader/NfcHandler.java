@@ -34,7 +34,7 @@ final class NfcHandler implements BridgeHandler, NfcController.Listener {
 
     @Override public void onResume() {
         ContextCompat.registerReceiver(ctx.activity, stateReceiver,
-            new IntentFilter(NfcAdapter.ACTION_ADAPTER_STATE_CHANGED), ContextCompat.RECEIVER_EXPORTED);
+            new IntentFilter(NfcAdapter.ACTION_ADAPTER_STATE_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED);
     }
     @Override public void onPause() { ctx.activity.unregisterReceiver(stateReceiver); }
     @Override public void onDestroy() { controller.destroy(); }
