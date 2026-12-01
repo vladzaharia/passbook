@@ -611,6 +611,12 @@
     "fix": "Start a certificate request, then upload the certificate.",
     "retryable": false
   },
+  "CHANNEL_CLAIMED_ROTATE": {
+    "title": "Pass code not replaced",
+    "when": "The pass has a copy on a phone and its code could not be replaced yet.",
+    "fix": "Send the request again.",
+    "retryable": true
+  },
   "CHANNEL_REPLACE_ALL_OFF": {
     "title": "No channel left on",
     "when": "The change would turn every channel off.",
