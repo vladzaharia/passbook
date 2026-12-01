@@ -2,6 +2,7 @@ import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
 import { sessionTime } from '../../ui/session-time.ts';
 import { keyLabel } from '../keys.ts';
 import { Kbd } from './command-field.tsx';
+import { useCurrentInputMode } from './input-mode.ts';
 
 const S = OPERATOR_COPY.status;
 
@@ -22,6 +23,7 @@ export function StatusBar({
   place: string;
   hints: readonly KeyHint[];
 }) {
+  if (useCurrentInputMode() === 'touch') return null;
   return (
     // biome-ignore lint/a11y/useSemanticElements: a footer is only a landmark directly under body
     <div role="contentinfo" className="op-status" aria-label={OPERATOR_COPY.landmark.status}>

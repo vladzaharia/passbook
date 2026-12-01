@@ -119,6 +119,20 @@ export function checkExpr(expr: Expr): string | null {
   }
 }
 
+/**
+ * The first filter that re-encodes text (`url`, `html`), or undefined. A print's credential guard
+ * compares text, so an encoded credential (`A%20B` for `A B`) would slip past it; `str` keeps the text.
+ */
+export function recodingFilter(expr: Expr): string | undefined {
+  if (typeof expr !== 'string') return undefined;
+  try {
+    return parse(expr).find((p) => p.filter !== undefined && p.filter !== 'str')?.filter;
+  } catch (error) {
+    if (error instanceof ExprError) return undefined;
+    throw error;
+  }
+}
+
 /** Input names and lookup tables an expression reads, for manifest checks. */
 export function exprReferences(expr: Expr): { inputs: string[]; lookups: string[] } {
   const inputs = new Set<string>();

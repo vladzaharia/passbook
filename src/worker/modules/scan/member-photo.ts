@@ -2,6 +2,7 @@ import { parseIsoDate } from '../../../passkit/schema/util.ts';
 import type { ResolvedTemplate } from '../../../passkit/template/registry.ts';
 import type { PassJson } from '../../../passkit/types.ts';
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
+import { isCustomerRole, isMonitorRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { isNotFound, resolveTemplate } from '../passes/builder.ts';
 import { takePhotoGrantToken } from './asset-sidecar.ts';
@@ -109,7 +110,7 @@ export function scannerCandidateAllowed(
   if (actor.event && (actor.event.mode !== actor.mode || actor.event.archivedAt !== null))
     return false;
   const scoped =
-    actor.scanner?.deviceRole === 'scan' ||
+    isStaffDeviceRole(actor.scanner?.deviceRole) ||
     !!actor.scanningSession ||
     !!actor.event ||
     actor.templateIds.length > 0;
@@ -131,9 +132,9 @@ function photoRole(
   sourceRole?: ScanRole | null,
 ): ScanRole | null {
   const role =
-    actor.role ?? (actor.scanner?.deviceRole === 'monitor' ? (sourceRole ?? null) : null);
+    actor.role ?? (isMonitorRole(actor.scanner?.deviceRole) ? (sourceRole ?? null) : null);
   if (actor.settings.showPhoto === false || role === null) return null;
-  if (actor.scanner?.deviceRole === 'customer') return null;
+  if (isCustomerRole(actor.scanner?.deviceRole)) return null;
   if (!candidate.passJsonSnapshot) return null;
   let passJson: PassJson;
   try {

@@ -49,7 +49,7 @@ describe('art protect', () => {
 
 describe('mono', () => {
   it('outlines a fill only where its edge shows: never a full-face or paper fill', () => {
-    const input = inputFor(EVERY, 'cr80', { mode: 'mono' });
+    const input = inputFor(EVERY, 'cr80', { ink: 'mono' });
     const [bg] = slotItems(input, 'front', 'bg');
     const [ground] = slotItems(input, 'back', 'ground');
     const [band] = slotItems(input, 'back', 'band');
@@ -60,7 +60,7 @@ describe('mono', () => {
 
   it('native: drops art and keeps ink fills pure black', () => {
     const native = PrintDesignSchema.parse({ ...EVERY, mono: 'native' });
-    const input = inputFor(native, 'cr80', { mode: 'mono' });
+    const input = inputFor(native, 'cr80', { ink: 'mono' });
     expect(slotItems(input, 'front', 'art')).toEqual([]);
     const all = layoutScene(input).pages.flatMap((p) => walk(p.items));
     expect(all.some((i) => i.type === 'image' && i.ref === 'art-front')).toBe(false);

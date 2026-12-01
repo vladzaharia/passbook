@@ -1,5 +1,6 @@
 import type { ScanRoleChange } from '../../../shared/contracts/scan-role.ts';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
+import { isCustomerRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { surfaceFor } from '../../../shared/scan-surfaces.ts';
 import { readStoredCapabilities } from '../../../shared/stored-capabilities.ts';
 import { requireEntitled } from '../../platform/entitlements.ts';
@@ -32,7 +33,7 @@ function flippable(actor: ScanActor) {
     actor.terminal ||
     !scanner ||
     scanner.kind !== 'device' ||
-    (scanner.deviceRole !== 'scan' && scanner.deviceRole !== 'customer')
+    (!isStaffDeviceRole(scanner.deviceRole) && !isCustomerRole(scanner.deviceRole))
   )
     throw new ForbiddenError('This device cannot change its role.', 'ROLE_NOT_ALLOWED');
   return scanner;
@@ -81,7 +82,7 @@ async function signInUnlocker(
 ): Promise<void> {
   if (!actor.settings.staffSignIn) return;
   const fresh = await getScanner(ctx.env.DB, scannerId);
-  if (fresh?.deviceRole !== 'scan') return;
+  if (!isStaffDeviceRole(fresh?.deviceRole)) return;
   const device = await scanningDeviceRow(ctx.env.DB, actor.orgId, scannerId);
   const parent = device ? await loadScanningSession(ctx, device.session_id) : null;
   try {
@@ -109,7 +110,7 @@ export async function changeRole(
   let unlocker: VerifiedPinSnapshot | null = null;
   if (
     to === 'scan' &&
-    scanner.deviceRole !== 'scan' &&
+    !isStaffDeviceRole(scanner.deviceRole) &&
     (await hasActiveStaff(ctx.env.DB, actor.orgId))
   ) {
     if (!input.unlock)
@@ -130,7 +131,7 @@ export async function changeRole(
       await commitRoleFlip(ctx, {
         scannerId: scanner.id,
         orgId: actor.orgId,
-        from: scanner.deviceRole === 'scan' ? 'scan' : 'customer',
+        from: isStaffDeviceRole(scanner.deviceRole) ? 'scan' : 'customer',
         to,
         credentialEpoch: epochs.credential,
         configEpoch: epochs.config,

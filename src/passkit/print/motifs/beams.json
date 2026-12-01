@@ -1,0 +1,45 @@
+{
+  "id": "beams",
+  "paths": [
+    {
+      "id": "beam-1",
+      "d": "M50 100 L-24 0 L-15 0 Z",
+      "role": "accent"
+    },
+    {
+      "id": "beam-2",
+      "d": "M50 100 L-7 0 L2 0 Z",
+      "role": "fg"
+    },
+    {
+      "id": "beam-3",
+      "d": "M50 100 L10 0 L19 0 Z",
+      "role": "accent"
+    },
+    {
+      "id": "beam-4",
+      "d": "M50 100 L27 0 L36 0 Z",
+      "role": "fg"
+    },
+    {
+      "id": "beam-5",
+      "d": "M50 100 L44 0 L53 0 Z",
+      "role": "accent"
+    },
+    {
+      "id": "beam-6",
+      "d": "M50 100 L61 0 L70 0 Z",
+      "role": "fg"
+    },
+    {
+      "id": "beam-7",
+      "d": "M50 100 L78 0 L87 0 Z",
+      "role": "accent"
+    },
+    {
+      "id": "beam-8",
+      "d": "M50 100 L95 0 L104 0 Z",
+      "role": "fg"
+    }
+  ]
+}
