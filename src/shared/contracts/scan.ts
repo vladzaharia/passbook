@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { acceptsArrangementKey } from '../scan-arrangements.ts';
 import { ScanCredentialSchema } from './assurance.ts';
 import { ChannelSchema } from './channels.ts';
 import { CheckInPolicySchema, CheckInStateSchema, SetupDirectionSchema } from './check-in.ts';
@@ -15,6 +16,7 @@ import {
   UuidV7Schema,
 } from './scan-base.ts';
 import { ScanDisplayReadSchema } from './scan-display.ts';
+import { ArrangementKeyReadSchema } from './scan-displays.ts';
 import { ScanOccupancySchema, ScanPlaceCountSchema } from './scan-occupancy.ts';
 import { ScanReasonSchema } from './scan-reasons.ts';
 import { ScanValueSchema } from './scan-value.ts';
@@ -98,8 +100,21 @@ export const ScannerSettingsSchema = z.object({
   monitorAudience: z.enum(['public', 'staff']).optional(),
   /** A Screen's cues (customer display, kiosk). Absent is off. */
   sound: z.boolean().optional(),
+  /** Screens. `arrangement` is the setup default preset; absent is `auto`. Reads keep a newer server's key; writes use `ScannerSettingsWriteSchema`. */
+  display: z.object({ arrangement: ArrangementKeyReadSchema.optional() }).optional(),
 });
 export type ScannerSettings = z.infer<typeof ScannerSettingsSchema>;
+/** What a setup or scanner write accepts: the preset key must be in the registry. */
+export const ScannerSettingsWriteSchema = ScannerSettingsSchema.extend({
+  display: z
+    .object({
+      arrangement: ArrangementKeyReadSchema.refine(
+        (key): boolean => acceptsArrangementKey(key),
+        'Unknown arrangement',
+      ).optional(),
+    })
+    .optional(),
+});
 
 export const ScanInputSchema = z.union([
   z.object({ code: z.string().min(1).max(1024), method: ScanMethodSchema }),

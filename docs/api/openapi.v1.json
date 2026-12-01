@@ -16076,7 +16076,244 @@
                 "additionalProperties": false
               },
               "settings": {
-                "$ref": "#/components/schemas/ScannerSettings"
+                "type": "object",
+                "properties": {
+                  "checkIn": {
+                    "type": "object",
+                    "properties": {
+                      "mode": {
+                        "type": "string",
+                        "enum": [
+                          "single",
+                          "daily",
+                          "unlimited",
+                          "in_out"
+                        ]
+                      },
+                      "eventId": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "validFrom": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 0
+                      },
+                      "validUntil": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 0
+                      },
+                      "durationMinutes": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 1,
+                        "maximum": 5256000
+                      },
+                      "durationFrom": {
+                        "type": "string",
+                        "enum": [
+                          "first_scan",
+                          "issued"
+                        ]
+                      },
+                      "days": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 1,
+                        "maximum": 366
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "in",
+                      "out",
+                      "both"
+                    ]
+                  },
+                  "showPhoto": {
+                    "type": "boolean"
+                  },
+                  "acceptAllTemplates": {
+                    "type": "boolean"
+                  },
+                  "flow": {
+                    "type": "string",
+                    "enum": [
+                      "auto",
+                      "choose"
+                    ]
+                  },
+                  "defaultActionId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 32
+                  },
+                  "roleWithoutSignIn": {
+                    "type": "string",
+                    "enum": [
+                      "door",
+                      "desk"
+                    ]
+                  },
+                  "staffSignIn": {
+                    "type": "boolean"
+                  },
+                  "letInAgain": {
+                    "type": "string",
+                    "enum": [
+                      "anyone",
+                      "manager",
+                      "never"
+                    ]
+                  },
+                  "reader": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "barcode",
+                      "nfc"
+                    ]
+                  },
+                  "lookup": {
+                    "type": "boolean"
+                  },
+                  "offline": {
+                    "type": "boolean"
+                  },
+                  "whenOffline": {
+                    "type": "string",
+                    "enum": [
+                      "stop",
+                      "decide",
+                      "list"
+                    ]
+                  },
+                  "dailyAmount": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 1,
+                    "maximum": 10000000
+                  },
+                  "hardLimit": {
+                    "type": "boolean"
+                  },
+                  "approvals": {
+                    "type": "string",
+                    "enum": [
+                      "managers",
+                      "desk"
+                    ]
+                  },
+                  "tags": {
+                    "type": "object",
+                    "properties": {
+                      "assign": {
+                        "type": "string",
+                        "enum": [
+                          "desk",
+                          "manager",
+                          "never"
+                        ],
+                        "default": "desk"
+                      },
+                      "assignAll": {
+                        "type": "string",
+                        "enum": [
+                          "desk",
+                          "manager",
+                          "never"
+                        ],
+                        "default": "manager"
+                      },
+                      "level": {
+                        "type": "string",
+                        "enum": [
+                          "off",
+                          "basic",
+                          "secure"
+                        ]
+                      },
+                      "types": {
+                        "type": "array",
+                        "items": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "standard"
+                              ]
+                            }
+                          ]
+                        },
+                        "minItems": 1,
+                        "maxItems": 12
+                      },
+                      "confirmBasic": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "staff",
+                          "manager"
+                        ]
+                      }
+                    }
+                  },
+                  "appearance": {
+                    "type": "string",
+                    "enum": [
+                      "system",
+                      "light",
+                      "dark"
+                    ]
+                  },
+                  "monitorAudience": {
+                    "type": "string",
+                    "enum": [
+                      "public",
+                      "staff"
+                    ]
+                  },
+                  "sound": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "flow",
+                  "defaultActionId",
+                  "roleWithoutSignIn",
+                  "staffSignIn",
+                  "letInAgain",
+                  "reader",
+                  "lookup",
+                  "offline",
+                  "dailyAmount"
+                ]
               },
               "capabilities": {
                 "$ref": "#/components/schemas/ScanDeviceCapabilities"
@@ -16727,246 +16964,6 @@
           "today"
         ]
       },
-      "ScannerSettings": {
-        "type": "object",
-        "properties": {
-          "checkIn": {
-            "type": "object",
-            "properties": {
-              "mode": {
-                "type": "string",
-                "enum": [
-                  "single",
-                  "daily",
-                  "unlimited",
-                  "in_out"
-                ]
-              },
-              "eventId": {
-                "type": [
-                  "string",
-                  "null"
-                ],
-                "minLength": 1,
-                "maxLength": 64
-              },
-              "validFrom": {
-                "type": [
-                  "integer",
-                  "null"
-                ],
-                "minimum": 0
-              },
-              "validUntil": {
-                "type": [
-                  "integer",
-                  "null"
-                ],
-                "minimum": 0
-              },
-              "durationMinutes": {
-                "type": [
-                  "integer",
-                  "null"
-                ],
-                "minimum": 1,
-                "maximum": 5256000
-              },
-              "durationFrom": {
-                "type": "string",
-                "enum": [
-                  "first_scan",
-                  "issued"
-                ]
-              },
-              "days": {
-                "type": [
-                  "integer",
-                  "null"
-                ],
-                "minimum": 1,
-                "maximum": 366
-              }
-            },
-            "additionalProperties": false
-          },
-          "direction": {
-            "type": "string",
-            "enum": [
-              "in",
-              "out",
-              "both"
-            ]
-          },
-          "showPhoto": {
-            "type": "boolean"
-          },
-          "acceptAllTemplates": {
-            "type": "boolean"
-          },
-          "flow": {
-            "type": "string",
-            "enum": [
-              "auto",
-              "choose"
-            ]
-          },
-          "defaultActionId": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "minLength": 1,
-            "maxLength": 32
-          },
-          "roleWithoutSignIn": {
-            "type": "string",
-            "enum": [
-              "door",
-              "desk"
-            ]
-          },
-          "staffSignIn": {
-            "type": "boolean"
-          },
-          "letInAgain": {
-            "type": "string",
-            "enum": [
-              "anyone",
-              "manager",
-              "never"
-            ]
-          },
-          "reader": {
-            "type": "string",
-            "enum": [
-              "none",
-              "barcode",
-              "nfc"
-            ]
-          },
-          "lookup": {
-            "type": "boolean"
-          },
-          "offline": {
-            "type": "boolean"
-          },
-          "whenOffline": {
-            "type": "string",
-            "enum": [
-              "stop",
-              "decide",
-              "list"
-            ]
-          },
-          "dailyAmount": {
-            "type": [
-              "integer",
-              "null"
-            ],
-            "minimum": 1,
-            "maximum": 10000000
-          },
-          "hardLimit": {
-            "type": "boolean"
-          },
-          "approvals": {
-            "type": "string",
-            "enum": [
-              "managers",
-              "desk"
-            ]
-          },
-          "tags": {
-            "type": "object",
-            "properties": {
-              "assign": {
-                "type": "string",
-                "enum": [
-                  "desk",
-                  "manager",
-                  "never"
-                ],
-                "default": "desk"
-              },
-              "assignAll": {
-                "type": "string",
-                "enum": [
-                  "desk",
-                  "manager",
-                  "never"
-                ],
-                "default": "manager"
-              },
-              "level": {
-                "type": "string",
-                "enum": [
-                  "off",
-                  "basic",
-                  "secure"
-                ]
-              },
-              "types": {
-                "type": "array",
-                "items": {
-                  "anyOf": [
-                    {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 64
-                    },
-                    {
-                      "type": "string",
-                      "enum": [
-                        "standard"
-                      ]
-                    }
-                  ]
-                },
-                "minItems": 1,
-                "maxItems": 12
-              },
-              "confirmBasic": {
-                "type": "string",
-                "enum": [
-                  "none",
-                  "staff",
-                  "manager"
-                ]
-              }
-            }
-          },
-          "appearance": {
-            "type": "string",
-            "enum": [
-              "system",
-              "light",
-              "dark"
-            ]
-          },
-          "monitorAudience": {
-            "type": "string",
-            "enum": [
-              "public",
-              "staff"
-            ]
-          },
-          "sound": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "flow",
-          "defaultActionId",
-          "roleWithoutSignIn",
-          "staffSignIn",
-          "letInAgain",
-          "reader",
-          "lookup",
-          "offline",
-          "dailyAmount"
-        ]
-      },
       "ScanDeviceCapabilities": {
         "type": [
           "object",
@@ -17427,6 +17424,73 @@
             ],
             "additionalProperties": false
           },
+          "displays": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "enum": [
+                    "main",
+                    "outer",
+                    "external"
+                  ]
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "inner",
+                    "cover",
+                    "external",
+                    "presentation",
+                    "rearArea"
+                  ]
+                },
+                "width": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 32768
+                },
+                "height": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 32768
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "width",
+                "height"
+              ]
+            },
+            "maxItems": 3
+          },
+          "arrangement": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "device",
+                  "admin",
+                  "setup",
+                  "auto"
+                ]
+              }
+            },
+            "required": [
+              "key",
+              "source"
+            ],
+            "additionalProperties": false
+          },
           "draftFailures": {
             "type": "integer",
             "minimum": 1,
@@ -17676,6 +17740,256 @@
           "logo"
         ],
         "additionalProperties": false
+      },
+      "ScannerSettings": {
+        "type": "object",
+        "properties": {
+          "checkIn": {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "single",
+                  "daily",
+                  "unlimited",
+                  "in_out"
+                ]
+              },
+              "eventId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "validFrom": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "validUntil": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "durationMinutes": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 5256000
+              },
+              "durationFrom": {
+                "type": "string",
+                "enum": [
+                  "first_scan",
+                  "issued"
+                ]
+              },
+              "days": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 366
+              }
+            },
+            "additionalProperties": false
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "in",
+              "out",
+              "both"
+            ]
+          },
+          "showPhoto": {
+            "type": "boolean"
+          },
+          "acceptAllTemplates": {
+            "type": "boolean"
+          },
+          "flow": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "choose"
+            ]
+          },
+          "defaultActionId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "roleWithoutSignIn": {
+            "type": "string",
+            "enum": [
+              "door",
+              "desk"
+            ]
+          },
+          "staffSignIn": {
+            "type": "boolean"
+          },
+          "letInAgain": {
+            "type": "string",
+            "enum": [
+              "anyone",
+              "manager",
+              "never"
+            ]
+          },
+          "reader": {
+            "type": "string",
+            "enum": [
+              "none",
+              "barcode",
+              "nfc"
+            ]
+          },
+          "lookup": {
+            "type": "boolean"
+          },
+          "offline": {
+            "type": "boolean"
+          },
+          "whenOffline": {
+            "type": "string",
+            "enum": [
+              "stop",
+              "decide",
+              "list"
+            ]
+          },
+          "dailyAmount": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 10000000
+          },
+          "hardLimit": {
+            "type": "boolean"
+          },
+          "approvals": {
+            "type": "string",
+            "enum": [
+              "managers",
+              "desk"
+            ]
+          },
+          "tags": {
+            "type": "object",
+            "properties": {
+              "assign": {
+                "type": "string",
+                "enum": [
+                  "desk",
+                  "manager",
+                  "never"
+                ],
+                "default": "desk"
+              },
+              "assignAll": {
+                "type": "string",
+                "enum": [
+                  "desk",
+                  "manager",
+                  "never"
+                ],
+                "default": "manager"
+              },
+              "level": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "basic",
+                  "secure"
+                ]
+              },
+              "types": {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    {
+                      "type": "string",
+                      "enum": [
+                        "standard"
+                      ]
+                    }
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 12
+              },
+              "confirmBasic": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "staff",
+                  "manager"
+                ]
+              }
+            }
+          },
+          "appearance": {
+            "type": "string",
+            "enum": [
+              "system",
+              "light",
+              "dark"
+            ]
+          },
+          "monitorAudience": {
+            "type": "string",
+            "enum": [
+              "public",
+              "staff"
+            ]
+          },
+          "sound": {
+            "type": "boolean"
+          },
+          "display": {
+            "type": "object",
+            "properties": {
+              "arrangement": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              }
+            }
+          }
+        },
+        "required": [
+          "flow",
+          "defaultActionId",
+          "roleWithoutSignIn",
+          "staffSignIn",
+          "letInAgain",
+          "reader",
+          "lookup",
+          "offline",
+          "dailyAmount"
+        ]
       },
       "ScanCounts": {
         "type": "object",
@@ -25835,7 +26149,244 @@
             "additionalProperties": false
           },
           "settings": {
-            "$ref": "#/components/schemas/ScannerSettings"
+            "type": "object",
+            "properties": {
+              "checkIn": {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "single",
+                      "daily",
+                      "unlimited",
+                      "in_out"
+                    ]
+                  },
+                  "eventId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "validFrom": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "validUntil": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "durationMinutes": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 1,
+                    "maximum": 5256000
+                  },
+                  "durationFrom": {
+                    "type": "string",
+                    "enum": [
+                      "first_scan",
+                      "issued"
+                    ]
+                  },
+                  "days": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 1,
+                    "maximum": 366
+                  }
+                },
+                "additionalProperties": false
+              },
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "in",
+                  "out",
+                  "both"
+                ]
+              },
+              "showPhoto": {
+                "type": "boolean"
+              },
+              "acceptAllTemplates": {
+                "type": "boolean"
+              },
+              "flow": {
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "choose"
+                ]
+              },
+              "defaultActionId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 32
+              },
+              "roleWithoutSignIn": {
+                "type": "string",
+                "enum": [
+                  "door",
+                  "desk"
+                ]
+              },
+              "staffSignIn": {
+                "type": "boolean"
+              },
+              "letInAgain": {
+                "type": "string",
+                "enum": [
+                  "anyone",
+                  "manager",
+                  "never"
+                ]
+              },
+              "reader": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "barcode",
+                  "nfc"
+                ]
+              },
+              "lookup": {
+                "type": "boolean"
+              },
+              "offline": {
+                "type": "boolean"
+              },
+              "whenOffline": {
+                "type": "string",
+                "enum": [
+                  "stop",
+                  "decide",
+                  "list"
+                ]
+              },
+              "dailyAmount": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 10000000
+              },
+              "hardLimit": {
+                "type": "boolean"
+              },
+              "approvals": {
+                "type": "string",
+                "enum": [
+                  "managers",
+                  "desk"
+                ]
+              },
+              "tags": {
+                "type": "object",
+                "properties": {
+                  "assign": {
+                    "type": "string",
+                    "enum": [
+                      "desk",
+                      "manager",
+                      "never"
+                    ],
+                    "default": "desk"
+                  },
+                  "assignAll": {
+                    "type": "string",
+                    "enum": [
+                      "desk",
+                      "manager",
+                      "never"
+                    ],
+                    "default": "manager"
+                  },
+                  "level": {
+                    "type": "string",
+                    "enum": [
+                      "off",
+                      "basic",
+                      "secure"
+                    ]
+                  },
+                  "types": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "standard"
+                          ]
+                        }
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 12
+                  },
+                  "confirmBasic": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "staff",
+                      "manager"
+                    ]
+                  }
+                }
+              },
+              "appearance": {
+                "type": "string",
+                "enum": [
+                  "system",
+                  "light",
+                  "dark"
+                ]
+              },
+              "monitorAudience": {
+                "type": "string",
+                "enum": [
+                  "public",
+                  "staff"
+                ]
+              },
+              "sound": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "flow",
+              "defaultActionId",
+              "roleWithoutSignIn",
+              "staffSignIn",
+              "letInAgain",
+              "reader",
+              "lookup",
+              "offline",
+              "dailyAmount"
+            ]
           },
           "capabilities": {
             "$ref": "#/components/schemas/ScanDeviceCapabilities"
@@ -26086,7 +26637,244 @@
             "additionalProperties": false
           },
           "settings": {
-            "$ref": "#/components/schemas/ScannerSettings"
+            "type": "object",
+            "properties": {
+              "checkIn": {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "single",
+                      "daily",
+                      "unlimited",
+                      "in_out"
+                    ]
+                  },
+                  "eventId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "validFrom": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "validUntil": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "durationMinutes": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 1,
+                    "maximum": 5256000
+                  },
+                  "durationFrom": {
+                    "type": "string",
+                    "enum": [
+                      "first_scan",
+                      "issued"
+                    ]
+                  },
+                  "days": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 1,
+                    "maximum": 366
+                  }
+                },
+                "additionalProperties": false
+              },
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "in",
+                  "out",
+                  "both"
+                ]
+              },
+              "showPhoto": {
+                "type": "boolean"
+              },
+              "acceptAllTemplates": {
+                "type": "boolean"
+              },
+              "flow": {
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "choose"
+                ]
+              },
+              "defaultActionId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 32
+              },
+              "roleWithoutSignIn": {
+                "type": "string",
+                "enum": [
+                  "door",
+                  "desk"
+                ]
+              },
+              "staffSignIn": {
+                "type": "boolean"
+              },
+              "letInAgain": {
+                "type": "string",
+                "enum": [
+                  "anyone",
+                  "manager",
+                  "never"
+                ]
+              },
+              "reader": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "barcode",
+                  "nfc"
+                ]
+              },
+              "lookup": {
+                "type": "boolean"
+              },
+              "offline": {
+                "type": "boolean"
+              },
+              "whenOffline": {
+                "type": "string",
+                "enum": [
+                  "stop",
+                  "decide",
+                  "list"
+                ]
+              },
+              "dailyAmount": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 10000000
+              },
+              "hardLimit": {
+                "type": "boolean"
+              },
+              "approvals": {
+                "type": "string",
+                "enum": [
+                  "managers",
+                  "desk"
+                ]
+              },
+              "tags": {
+                "type": "object",
+                "properties": {
+                  "assign": {
+                    "type": "string",
+                    "enum": [
+                      "desk",
+                      "manager",
+                      "never"
+                    ],
+                    "default": "desk"
+                  },
+                  "assignAll": {
+                    "type": "string",
+                    "enum": [
+                      "desk",
+                      "manager",
+                      "never"
+                    ],
+                    "default": "manager"
+                  },
+                  "level": {
+                    "type": "string",
+                    "enum": [
+                      "off",
+                      "basic",
+                      "secure"
+                    ]
+                  },
+                  "types": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "standard"
+                          ]
+                        }
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 12
+                  },
+                  "confirmBasic": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "staff",
+                      "manager"
+                    ]
+                  }
+                }
+              },
+              "appearance": {
+                "type": "string",
+                "enum": [
+                  "system",
+                  "light",
+                  "dark"
+                ]
+              },
+              "monitorAudience": {
+                "type": "string",
+                "enum": [
+                  "public",
+                  "staff"
+                ]
+              },
+              "sound": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "flow",
+              "defaultActionId",
+              "roleWithoutSignIn",
+              "staffSignIn",
+              "letInAgain",
+              "reader",
+              "lookup",
+              "offline",
+              "dailyAmount"
+            ]
           },
           "capabilities": {
             "$ref": "#/components/schemas/ScanDeviceCapabilities"
@@ -90878,6 +91666,16 @@
               },
               "sound": {
                 "type": "boolean"
+              },
+              "display": {
+                "type": "object",
+                "properties": {
+                  "arrangement": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  }
+                }
               }
             }
           }
@@ -91182,6 +91980,16 @@
               },
               "sound": {
                 "type": "boolean"
+              },
+              "display": {
+                "type": "object",
+                "properties": {
+                  "arrangement": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  }
+                }
               }
             }
           },
@@ -91965,6 +92773,16 @@
               },
               "sound": {
                 "type": "boolean"
+              },
+              "display": {
+                "type": "object",
+                "properties": {
+                  "arrangement": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  }
+                }
               }
             }
           },
@@ -92927,6 +93745,16 @@
               },
               "sound": {
                 "type": "boolean"
+              },
+              "display": {
+                "type": "object",
+                "properties": {
+                  "arrangement": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  }
+                }
               }
             }
           },
@@ -183320,6 +184148,18 @@
                           },
                           "code": "READER_NOT_FOUND"
                         },
+                        "displays": [
+                          {
+                            "id": "main",
+                            "kind": "inner",
+                            "width": 320,
+                            "height": 100
+                          }
+                        ],
+                        "arrangement": {
+                          "key": "tier",
+                          "source": "device"
+                        },
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -183387,7 +184227,10 @@
                       },
                       "appearance": "system",
                       "monitorAudience": "public",
-                      "sound": false
+                      "sound": false,
+                      "display": {
+                        "arrangement": "operator-customer"
+                      }
                     }
                   },
                   "admin": {
@@ -183802,6 +184645,18 @@
                           },
                           "code": "READER_NOT_FOUND"
                         },
+                        "displays": [
+                          {
+                            "id": "main",
+                            "kind": "inner",
+                            "width": 320,
+                            "height": 100
+                          }
+                        ],
+                        "arrangement": {
+                          "key": "tier",
+                          "source": "device"
+                        },
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -183869,7 +184724,10 @@
                       },
                       "appearance": "system",
                       "monitorAudience": "public",
-                      "sound": false
+                      "sound": false,
+                      "display": {
+                        "arrangement": "operator-customer"
+                      }
                     }
                   },
                   "admin": {
@@ -184368,6 +185226,18 @@
                           },
                           "code": "READER_NOT_FOUND"
                         },
+                        "displays": [
+                          {
+                            "id": "main",
+                            "kind": "inner",
+                            "width": 320,
+                            "height": 100
+                          }
+                        ],
+                        "arrangement": {
+                          "key": "tier",
+                          "source": "device"
+                        },
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -184435,7 +185305,10 @@
                       },
                       "appearance": "system",
                       "monitorAudience": "public",
-                      "sound": false
+                      "sound": false,
+                      "display": {
+                        "arrangement": "operator-customer"
+                      }
                     }
                   },
                   "admin": {
@@ -184787,6 +185660,18 @@
                           },
                           "code": "READER_NOT_FOUND"
                         },
+                        "displays": [
+                          {
+                            "id": "main",
+                            "kind": "inner",
+                            "width": 320,
+                            "height": 100
+                          }
+                        ],
+                        "arrangement": {
+                          "key": "tier",
+                          "source": "device"
+                        },
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -184854,7 +185739,10 @@
                       },
                       "appearance": "system",
                       "monitorAudience": "public",
-                      "sound": false
+                      "sound": false,
+                      "display": {
+                        "arrangement": "operator-customer"
+                      }
                     }
                   },
                   "admin": {
@@ -185219,6 +186107,18 @@
                             },
                             "code": "READER_NOT_FOUND"
                           },
+                          "displays": [
+                            {
+                              "id": "main",
+                              "kind": "inner",
+                              "width": 320,
+                              "height": 100
+                            }
+                          ],
+                          "arrangement": {
+                            "key": "tier",
+                            "source": "device"
+                          },
                           "draftFailures": 1,
                           "surfaces": [
                             "phone"
@@ -185286,7 +186186,10 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
-                        "sound": false
+                        "sound": false,
+                        "display": {
+                          "arrangement": "operator-customer"
+                        }
                       }
                     },
                     "admin": {
@@ -185664,6 +186567,18 @@
                           },
                           "code": "READER_NOT_FOUND"
                         },
+                        "displays": [
+                          {
+                            "id": "main",
+                            "kind": "inner",
+                            "width": 320,
+                            "height": 100
+                          }
+                        ],
+                        "arrangement": {
+                          "key": "tier",
+                          "source": "device"
+                        },
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -185731,7 +186646,10 @@
                       },
                       "appearance": "system",
                       "monitorAudience": "public",
-                      "sound": false
+                      "sound": false,
+                      "display": {
+                        "arrangement": "operator-customer"
+                      }
                     }
                   },
                   "admin": {
@@ -189147,6 +190065,18 @@
                           },
                           "code": "READER_NOT_FOUND"
                         },
+                        "displays": [
+                          {
+                            "id": "main",
+                            "kind": "inner",
+                            "width": 320,
+                            "height": 100
+                          }
+                        ],
+                        "arrangement": {
+                          "key": "tier",
+                          "source": "device"
+                        },
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -189214,7 +190144,10 @@
                       },
                       "appearance": "system",
                       "monitorAudience": "public",
-                      "sound": false
+                      "sound": false,
+                      "display": {
+                        "arrangement": "operator-customer"
+                      }
                     }
                   },
                   "admin": {
@@ -201025,6 +201958,73 @@
                         ],
                         "additionalProperties": false
                       },
+                      "displays": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "enum": [
+                                "main",
+                                "outer",
+                                "external"
+                              ]
+                            },
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "inner",
+                                "cover",
+                                "external",
+                                "presentation",
+                                "rearArea"
+                              ]
+                            },
+                            "width": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 32768
+                            },
+                            "height": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 32768
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "kind",
+                            "width",
+                            "height"
+                          ]
+                        },
+                        "maxItems": 3
+                      },
+                      "arrangement": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 40
+                          },
+                          "source": {
+                            "type": "string",
+                            "enum": [
+                              "device",
+                              "admin",
+                              "setup",
+                              "auto"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "key",
+                          "source"
+                        ],
+                        "additionalProperties": false
+                      },
                       "draftFailures": {
                         "type": "integer",
                         "minimum": 1,
@@ -201364,6 +202364,18 @@
                           "charging": false
                         },
                         "code": "READER_NOT_FOUND"
+                      },
+                      "displays": [
+                        {
+                          "id": "main",
+                          "kind": "inner",
+                          "width": 320,
+                          "height": 100
+                        }
+                      ],
+                      "arrangement": {
+                        "key": "tier",
+                        "source": "device"
                       },
                       "draftFailures": 1,
                       "surfaces": [
@@ -203313,7 +204325,10 @@
                     },
                     "appearance": "system",
                     "monitorAudience": "public",
-                    "sound": false
+                    "sound": false,
+                    "display": {
+                      "arrangement": "operator-customer"
+                    }
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -203457,7 +204472,10 @@
                     },
                     "appearance": "system",
                     "monitorAudience": "public",
-                    "sound": false
+                    "sound": false,
+                    "display": {
+                      "arrangement": "operator-customer"
+                    }
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -203596,7 +204614,10 @@
                     },
                     "appearance": "system",
                     "monitorAudience": "public",
-                    "sound": false
+                    "sound": false,
+                    "display": {
+                      "arrangement": "operator-customer"
+                    }
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -203746,7 +204767,10 @@
                     },
                     "appearance": "system",
                     "monitorAudience": "public",
-                    "sound": false
+                    "sound": false,
+                    "display": {
+                      "arrangement": "operator-customer"
+                    }
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -203899,7 +204923,10 @@
                     },
                     "appearance": "system",
                     "monitorAudience": "public",
-                    "sound": false
+                    "sound": false,
+                    "display": {
+                      "arrangement": "operator-customer"
+                    }
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -204102,7 +205129,10 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
-                        "sound": false
+                        "sound": false,
+                        "display": {
+                          "arrangement": "operator-customer"
+                        }
                       },
                       "timeZone": "America/Los_Angeles",
                       "status": "paired",
@@ -204527,7 +205557,10 @@
                     },
                     "appearance": "system",
                     "monitorAudience": "public",
-                    "sound": false
+                    "sound": false,
+                    "display": {
+                      "arrangement": "operator-customer"
+                    }
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -204922,7 +205955,10 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
-                        "sound": false
+                        "sound": false,
+                        "display": {
+                          "arrangement": "operator-customer"
+                        }
                       },
                       "timeZone": "America/Los_Angeles",
                       "status": "paired",
@@ -205093,7 +206129,10 @@
                     },
                     "appearance": "system",
                     "monitorAudience": "public",
-                    "sound": false
+                    "sound": false,
+                    "display": {
+                      "arrangement": "operator-customer"
+                    }
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -205396,7 +206435,10 @@
                     },
                     "appearance": "system",
                     "monitorAudience": "public",
-                    "sound": false
+                    "sound": false,
+                    "display": {
+                      "arrangement": "operator-customer"
+                    }
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -205571,7 +206613,10 @@
                     },
                     "appearance": "system",
                     "monitorAudience": "public",
-                    "sound": false
+                    "sound": false,
+                    "display": {
+                      "arrangement": "operator-customer"
+                    }
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -206269,6 +207314,18 @@
                           },
                           "code": "READER_NOT_FOUND"
                         },
+                        "displays": [
+                          {
+                            "id": "main",
+                            "kind": "inner",
+                            "width": 320,
+                            "height": 100
+                          }
+                        ],
+                        "arrangement": {
+                          "key": "tier",
+                          "source": "device"
+                        },
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -206572,6 +207629,18 @@
                           },
                           "code": "READER_NOT_FOUND"
                         },
+                        "displays": [
+                          {
+                            "id": "main",
+                            "kind": "inner",
+                            "width": 320,
+                            "height": 100
+                          }
+                        ],
+                        "arrangement": {
+                          "key": "tier",
+                          "source": "device"
+                        },
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -206863,6 +207932,18 @@
                             "charging": false
                           },
                           "code": "READER_NOT_FOUND"
+                        },
+                        "displays": [
+                          {
+                            "id": "main",
+                            "kind": "inner",
+                            "width": 320,
+                            "height": 100
+                          }
+                        ],
+                        "arrangement": {
+                          "key": "tier",
+                          "source": "device"
                         },
                         "draftFailures": 1,
                         "surfaces": [
@@ -207181,6 +208262,18 @@
                           },
                           "code": "READER_NOT_FOUND"
                         },
+                        "displays": [
+                          {
+                            "id": "main",
+                            "kind": "inner",
+                            "width": 320,
+                            "height": 100
+                          }
+                        ],
+                        "arrangement": {
+                          "key": "tier",
+                          "source": "device"
+                        },
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -207425,6 +208518,18 @@
                       },
                       "code": "READER_NOT_FOUND"
                     },
+                    "displays": [
+                      {
+                        "id": "main",
+                        "kind": "inner",
+                        "width": 320,
+                        "height": 100
+                      }
+                    ],
+                    "arrangement": {
+                      "key": "tier",
+                      "source": "device"
+                    },
                     "draftFailures": 1,
                     "surfaces": [
                       "phone"
@@ -207662,6 +208767,18 @@
                         "charging": false
                       },
                       "code": "READER_NOT_FOUND"
+                    },
+                    "displays": [
+                      {
+                        "id": "main",
+                        "kind": "inner",
+                        "width": 320,
+                        "height": 100
+                      }
+                    ],
+                    "arrangement": {
+                      "key": "tier",
+                      "source": "device"
                     },
                     "draftFailures": 1,
                     "surfaces": [
