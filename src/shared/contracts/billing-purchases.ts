@@ -25,6 +25,8 @@ export const AddonListSchema = z.object({
   /** Add-ons the plan itself includes: never sold on it. */
   includedIds: z.array(z.string()),
   addons: z.array(AddonListItemSchema),
+  /** The shared event pass definition, for the picker. */
+  eventPassDefinition: z.string(),
 });
 export type AddonListDto = z.infer<typeof AddonListSchema>;
 
