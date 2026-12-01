@@ -137,6 +137,7 @@ export function scanActorChecks(actor: ScanActor, input: ScanChecksInput): Check
             {
               id: scanner.id,
               staff_id: actor.staff.id,
+              staff_auth_epoch: epochs.staff.auth,
               staff_seen_at: gt(input.now - STAFF_IDLE_MS - 1),
             },
             undefined,

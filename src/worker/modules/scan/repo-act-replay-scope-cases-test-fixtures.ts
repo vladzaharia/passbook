@@ -120,8 +120,8 @@ export function registerReplayScope() {
     expect(JSON.stringify(original)).toContain(secret);
     await run(
       kit.env.DB,
-      'UPDATE scanners SET staff_id = ?, staff_since = ?, staff_seen_at = ?, updated_at = updated_at + 1 WHERE id = ?',
-      [recipient.id, kit.clock.now(), kit.clock.now(), scanner.id],
+      'UPDATE scanners SET staff_id = ?, staff_since = ?, staff_auth_epoch = (SELECT auth_epoch FROM scan_staff WHERE id = ?), staff_seen_at = ?, updated_at = updated_at + 1 WHERE id = ?',
+      [recipient.id, kit.clock.now(), recipient.id, kit.clock.now(), scanner.id],
     );
     const response = await act(scanner.headers, codeOf(pass), { idempotencyKey });
     expect(response.status).toBe(200);

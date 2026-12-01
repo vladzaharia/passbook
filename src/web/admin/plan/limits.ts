@@ -5,8 +5,7 @@ import { ENTITLEMENT_LABEL } from '@/shared/copy/entitlements.ts';
 import { CHANNEL_CHIP } from '@/shared/copy/plans.ts';
 import { type FooterLevel, type NfcLevel, planFacts } from '@/shared/plan-facts.ts';
 
-/** A limit reads as near at this share of its cap. */
-export const NEAR = 0.8;
+import { meterState } from '@/web/billing/sleeve/meter-state.ts';
 
 /** Short names for the limits people count; the rest use the feature label. */
 const SHORT: Partial<Record<EntitlementKey, string>> = {
@@ -40,10 +39,8 @@ export interface MeterRow extends LimitRow {
   period: string;
 }
 
-const stateOf = (limit: number | null, used: number | null): LimitRow['state'] => {
-  const share = limit !== null && limit > 0 && used !== null ? used / limit : 0;
-  return share >= 1 ? 'full' : share >= NEAR ? 'near' : 'ok';
-};
+const stateOf = (limit: number | null, used: number | null): LimitRow['state'] =>
+  meterState(used, limit);
 
 /** The limits a plan tile lists, in this order. */
 const TILE_LIMITS = [

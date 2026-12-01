@@ -33,6 +33,8 @@ export interface ScannerRow {
   revokedAt: number | null;
   staffId: string | null;
   staffSince: number | null;
+  /** The staff `auth_epoch` this binding was made under; a different current epoch ends it. */
+  staffAuthEpoch: number;
   staffSeenAt: number | null;
   /** When the binding last proved the PIN (sign-in, extend, confirm), or null with no binding. */
   staffConfirmedAt: number | null;
@@ -68,6 +70,7 @@ export interface Raw {
   revoked_at: number | null;
   staff_id: string | null;
   staff_since: number | null;
+  staff_auth_epoch: number;
   staff_seen_at: number | null;
   staff_confirmed_at: number | null;
   staff_until: number | null;
@@ -81,7 +84,7 @@ export interface Raw {
 }
 
 export const COLUMNS = `id, org_id, mode, kind, device_role, name, event_id, settings, time_zone, token_prefix, token_hash,
-  csrf_secret, paired_at, expires_at, last_seen_at, contact_at, contact_prev_at, online_since, revoked_at, staff_id, staff_since, staff_seen_at, staff_confirmed_at, staff_until,
+  csrf_secret, paired_at, expires_at, last_seen_at, contact_at, contact_prev_at, online_since, revoked_at, staff_id, staff_since, staff_auth_epoch, staff_seen_at, staff_confirmed_at, staff_until,
   ownership, personal_staff_id, sign_in_ceiling, updated_at,
   credential_epoch, config_epoch,
   EXISTS(SELECT 1 FROM scanners screen WHERE screen.org_id=scanners.org_id AND screen.mode=scanners.mode
@@ -114,6 +117,7 @@ export const toRow = (r: Raw): ScannerRow => ({
   revokedAt: r.revoked_at,
   staffId: r.staff_id,
   staffSince: r.staff_since,
+  staffAuthEpoch: r.staff_auth_epoch,
   staffSeenAt: r.staff_seen_at,
   staffConfirmedAt: r.staff_confirmed_at,
   staffUntil: r.staff_until,

@@ -136,6 +136,7 @@ const sameScanner = (a: ScannerRow, b: ScannerRow) => {
     a.eventId === b.eventId &&
     a.staffId === b.staffId &&
     a.staffSince === b.staffSince &&
+    a.staffAuthEpoch === b.staffAuthEpoch &&
     a.updatedAt === b.updatedAt &&
     x.credential === y.credential &&
     x.config === y.config

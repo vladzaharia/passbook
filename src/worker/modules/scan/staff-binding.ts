@@ -1,7 +1,7 @@
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScannerRow } from './repo-device.ts';
-import { touchStaff, unbindStaff } from './repo-device-staff.ts';
+import { type BindingEndReason, touchStaff, unbindStaff } from './repo-device-staff.ts';
 import type { ScanStaffRow } from './repo-staff.ts';
 
 import { STAFF_IDLE_MS, STAFF_MAX_MS } from './staff-limits.ts';
@@ -32,6 +32,27 @@ export const bindingExpired = (scanner: ScannerRow, now: number): boolean =>
   now - (scanner.staffSeenAt ?? 0) > STAFF_IDLE_MS || now > bindingEnd(scanner);
 
 /**
+ * False while the binding stands, else why it ended: a reason for a change to the person, null for
+ * the clock. The epoch compare is last-resort and fail closed: a binding made before the column
+ * existed (0), or a staff row read without its epoch, ends.
+ */
+function endReason(
+  scanner: ScannerRow,
+  staff: ScanStaffRow | null,
+  now: number,
+): BindingEndReason | null | false {
+  // An expired binding is not read with its staff (null), and ends by the clock whatever else changed.
+  if (bindingExpired(scanner, now)) return null;
+  if (!staff || staff.id !== scanner.staffId || staff.orgId !== scanner.orgId) return 'removed';
+  if (staff.disabledAt !== null) return 'disabled';
+  // A PIN set after this sign-in began (an admin reset, or the person's own) ends it everywhere else.
+  if (staff.pinSetAt > (scanner.staffSince ?? 0)) return 'pin_changed';
+  if (staff.authEpoch === undefined || staff.authEpoch !== scanner.staffAuthEpoch)
+    return 'auth_epoch';
+  return false;
+}
+
+/**
  * The staff member signed in on a scanner, or null. `staff` is the row read for `scanner.staffId`
  * (null when none was read because the binding expired). Ends the binding when it expired or the
  * person was disabled or removed. Activity is recorded at most once a minute, after the response.
@@ -45,16 +66,9 @@ export async function boundStaff(
 ): Promise<BoundStaff | null> {
   if (!scanner.staffId) return null;
   const now = ctx.clock.now();
-  if (
-    !staff ||
-    staff.id !== scanner.staffId ||
-    staff.orgId !== scanner.orgId ||
-    staff.disabledAt !== null ||
-    // A PIN set after this sign-in began (an admin reset, or the person's own) ends it everywhere else.
-    staff.pinSetAt > (scanner.staffSince ?? 0) ||
-    bindingExpired(scanner, now)
-  ) {
-    await unbindStaff(ctx, scanner);
+  const ended = endReason(scanner, staff, now);
+  if (ended !== false || !staff) {
+    await unbindStaff(ctx, scanner, ended || undefined);
     return null;
   }
   // Off the request path: the write is guarded by its WHERE, and the grant re-checks idle in SQL.

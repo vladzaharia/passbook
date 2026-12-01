@@ -18,6 +18,7 @@ import { clientIp, rateLimit } from '../../platform/rate-limit.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { requireStepUp, STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { authorizeStoredConnection } from './access.ts';
+import { registerConnectionHookRoutes } from './hooks-routes.ts';
 import { finishOAuth, startOAuth } from './oauth-flow.ts';
 import { revokeOAuth } from './oauth-tokens.ts';
 import { getConnection } from './repo.ts';
@@ -39,6 +40,7 @@ async function manageable(c: Parameters<typeof serviceContext>[0], id: string) {
 
 /** POST /api/v1/connections/{id}/oauth/start and /revoke. */
 export function registerConnectionOAuthRoutes(router: OpenAPIHono<AppBindings>): void {
+  registerConnectionHookRoutes(router);
   // Connecting or disconnecting a vendor changes what the connection trusts: a recent sign-in, for a person.
   router.use(
     '/:id/oauth/start',
