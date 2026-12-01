@@ -4,13 +4,17 @@ import { KIOSK_CASES } from '../../visual-kiosk.tsx';
 import { CONFIG, fresh } from '../fixtures.ts';
 import type { KioskState } from '../types.ts';
 import { dimmed, KioskStage } from './kiosk-stage.tsx';
+import type { KioskPanels } from './panels.ts';
 import { driftAt } from './use-burn-in.ts';
 import { codeOf } from './use-kiosk-input.ts';
 
 const brand = { name: 'Rain City Fit', logoUrl: null };
-function show(state: KioskState) {
+const ALL: KioskPanels = { lookup: true, code: true, walkin: true, help: true };
+function show(state: KioskState, panels?: KioskPanels) {
   const controller = { dispatch: vi.fn(), read: vi.fn() };
-  const view = render(<KioskStage state={state} controller={controller} brand={brand} />);
+  const view = render(
+    <KioskStage state={state} controller={controller} brand={brand} panels={panels} />,
+  );
   return { controller, ...view };
 }
 const text = (c: HTMLElement) => c.textContent ?? '';
@@ -25,24 +29,24 @@ describe('kiosk screens', () => {
   });
 
   it('shows the action row per settings', () => {
-    const all = show(fresh());
+    const all = show(fresh(), ALL);
     for (const id of ['findMe', 'code', 'walkIn', 'leaving', 'help'])
       expect(all.container.querySelector(`[data-action="${id}"]`), id).not.toBeNull();
     all.unmount();
-    const few = show(KIOSK_CASES.few?.() as KioskState);
+    const few = show(KIOSK_CASES.few?.() as KioskState, ALL);
     expect(few.container.querySelector('[data-action="findMe"]')).toBeNull();
     expect(few.container.querySelector('[data-action="walkIn"]')).toBeNull();
     expect(few.container.querySelector('[data-action="code"]')).not.toBeNull();
   });
 
   it('hides entries that need the network while offline', () => {
-    const { container } = show(KIOSK_CASES.offline?.() as KioskState);
+    const { container } = show(KIOSK_CASES.offline?.() as KioskState, ALL);
     expect(container.querySelector('[data-action="findMe"]')).toBeNull();
     expect(container.querySelector('[data-action="help"]')).not.toBeNull();
   });
 
   it('buttons dispatch the core events', () => {
-    const { container, controller } = show(fresh());
+    const { container, controller } = show(fresh(), ALL);
     fireEvent.click(container.querySelector('[data-action="code"]') as Element);
     expect(controller.dispatch).toHaveBeenCalledWith({ type: 'open', to: 'code' });
     fireEvent.click(container.querySelector('[data-action="leaving"]') as Element);
@@ -54,6 +58,30 @@ describe('kiosk screens', () => {
     });
     fireEvent.pointerDown(container.firstElementChild as Element);
     expect(controller.dispatch).toHaveBeenCalledWith({ type: 'touch' });
+  });
+
+  it('shows no action whose panel is not built, so no button is dead', () => {
+    const none = show(fresh());
+    expect(none.container.querySelectorAll('[data-action]')).toHaveLength(0);
+    expect(none.container.querySelector('.kstage-actions')).toBeNull();
+    none.unmount();
+    const some = show(fresh(), { lookup: false, code: true, walkin: false, help: false });
+    const ids = [...some.container.querySelectorAll('[data-action]')].map((e) =>
+      e.getAttribute('data-action'),
+    );
+    expect(ids).toEqual(['code']);
+  });
+
+  it('a refusal offers Get help only when the help panel exists', () => {
+    for (const name of ['see-desk', 'locked']) {
+      const none = show(KIOSK_CASES[name]?.() as KioskState);
+      expect(none.container.querySelector('[data-testid="kiosk-help"]'), name).toBeNull();
+      expect(none.container.querySelector('[data-testid="kiosk-done"]'), name).not.toBeNull();
+      none.unmount();
+      const some = show(KIOSK_CASES[name]?.() as KioskState, ALL);
+      expect(some.container.querySelector('[data-testid="kiosk-help"]'), name).not.toBeNull();
+      some.unmount();
+    }
   });
 
   it('greets by first name and ends with Done', () => {

@@ -8,6 +8,7 @@ import {
   KioskButton,
   OK_HOLD,
 } from './kiosk-chrome.tsx';
+import type { KioskPanels } from './panels.ts';
 
 export type SlateKind = 'refused' | 'closed' | 'paused' | 'offline';
 
@@ -27,13 +28,13 @@ export function SlateCard({
   title,
   brand,
   dispatch,
-  helpOffered = true,
+  panels,
 }: {
   kind: SlateKind;
   title: string;
   brand: Brand;
   dispatch: Dispatch;
-  helpOffered?: boolean;
+  panels: KioskPanels;
 }) {
   const { Icon, buddy } = LOOK[kind];
   return (
@@ -51,7 +52,7 @@ export function SlateCard({
         <h1>{title}</h1>
         {kind === 'refused' ? (
           <div className="kiosk-actions">
-            {helpOffered ? (
+            {panels.help ? (
               <KioskButton
                 onClick={() => dispatch({ type: 'open', to: 'help' })}
                 testId="kiosk-help"

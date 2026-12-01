@@ -7,6 +7,7 @@ import { entriesOf } from '../reduce.ts';
 import type { KioskState } from '../types.ts';
 import { Finder } from './finder.tsx';
 import { type Brand, type Dispatch, KioskBrand } from './kiosk-chrome.tsx';
+import { actionsOf, type KioskPanels } from './panels.ts';
 
 function Action({
   icon,
@@ -38,6 +39,7 @@ export function Attract({
   park,
   camera,
   nfc,
+  panels,
   checking,
 }: {
   state: KioskState;
@@ -48,11 +50,14 @@ export function Attract({
   camera: CameraStatus;
   /** An NFC input is wired and live: the title says tap. */
   nfc: boolean;
+  panels: KioskPanels;
   /** The pass is being read: the buddy searches. */
   checking: boolean;
 }) {
   const cfg = state.config;
   const entries = entriesOf(state);
+  const act = actionsOf(entries, panels);
+  const anyAction = Object.values(act).some(Boolean);
   const kind = cfg?.findMeKinds[0];
   const offline = !state.net.online;
   return (
@@ -90,46 +95,50 @@ export function Attract({
           </div>
         </div>
       ) : null}
-      <nav className="kstage-actions" aria-label={KIOSK_COPY.home.eyebrow}>
-        {entries.findMe && kind ? (
-          <Action
-            id="findMe"
-            icon={<Search />}
-            label={KIOSK_COPY.home.findMe}
-            onClick={() => dispatch({ type: 'open', to: 'lookup', kind })}
-          />
-        ) : null}
-        {entries.code ? (
-          <Action
-            id="code"
-            icon={<Hash />}
-            label={KIOSK_COPY.home.haveCode}
-            onClick={() => dispatch({ type: 'open', to: 'code' })}
-          />
-        ) : null}
-        {entries.walkIn ? (
-          <Action
-            id="walkIn"
-            icon={<UserPlus />}
-            label={KIOSK_COPY.home.newHere}
-            onClick={() => dispatch({ type: 'open', to: 'walkin' })}
-          />
-        ) : null}
-        {entries.leaving && kind ? (
-          <Action
-            id="leaving"
-            icon={<DoorOpen />}
-            label={KIOSK_COPY.home.leaving}
-            onClick={() => dispatch({ type: 'open', to: 'lookup', kind, direction: 'out' })}
-          />
-        ) : null}
-        <Action
-          id="help"
-          icon={<HelpCircle />}
-          label={KIOSK_COPY.home.help}
-          onClick={() => dispatch({ type: 'open', to: 'help' })}
-        />
-      </nav>
+      {anyAction ? (
+        <nav className="kstage-actions" aria-label={KIOSK_COPY.home.eyebrow}>
+          {act.findMe && kind ? (
+            <Action
+              id="findMe"
+              icon={<Search />}
+              label={KIOSK_COPY.home.findMe}
+              onClick={() => dispatch({ type: 'open', to: 'lookup', kind })}
+            />
+          ) : null}
+          {act.code ? (
+            <Action
+              id="code"
+              icon={<Hash />}
+              label={KIOSK_COPY.home.haveCode}
+              onClick={() => dispatch({ type: 'open', to: 'code' })}
+            />
+          ) : null}
+          {act.walkIn ? (
+            <Action
+              id="walkIn"
+              icon={<UserPlus />}
+              label={KIOSK_COPY.home.newHere}
+              onClick={() => dispatch({ type: 'open', to: 'walkin' })}
+            />
+          ) : null}
+          {act.leaving && kind ? (
+            <Action
+              id="leaving"
+              icon={<DoorOpen />}
+              label={KIOSK_COPY.home.leaving}
+              onClick={() => dispatch({ type: 'open', to: 'lookup', kind, direction: 'out' })}
+            />
+          ) : null}
+          {act.help ? (
+            <Action
+              id="help"
+              icon={<HelpCircle />}
+              label={KIOSK_COPY.home.help}
+              onClick={() => dispatch({ type: 'open', to: 'help' })}
+            />
+          ) : null}
+        </nav>
+      ) : null}
     </main>
   );
 }

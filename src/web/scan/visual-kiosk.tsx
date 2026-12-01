@@ -45,6 +45,7 @@ export function KioskVisual({ name }: { name: string }) {
       state={state}
       controller={controller}
       brand={{ name: 'Rain City Fit', logoUrl: null }}
+      panels={{ lookup: true, code: true, walkin: true, help: true }}
     />
   );
 }

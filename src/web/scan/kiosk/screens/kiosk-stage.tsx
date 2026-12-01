@@ -7,6 +7,7 @@ import type { KioskState } from '../types.ts';
 import { Attract } from './attract.tsx';
 import { IdleWarning } from './idle-warning.tsx';
 import type { Brand } from './kiosk-chrome.tsx';
+import { KIOSK_PANELS, type KioskPanels } from './panels.ts';
 import { OpenedCard, ResultCard } from './result-card.tsx';
 import { SlateCard } from './slate.tsx';
 import { useBurnIn } from './use-burn-in.ts';
@@ -38,11 +39,13 @@ export function KioskStage({
   controller,
   brand,
   accent,
+  panels = KIOSK_PANELS,
 }: {
   state: KioskState;
   controller: Pick<KioskController, 'dispatch' | 'read'>;
   brand: Brand;
   accent?: CSSProperties | undefined;
+  panels?: KioskPanels;
 }) {
   // One preview element for the stage's life: the camera never restarts between guests.
   const [el] = useState(makeVideo);
@@ -67,6 +70,7 @@ export function KioskStage({
           title={KIOSK_COPY.state.closed}
           brand={brand}
           dispatch={dispatch}
+          panels={panels}
         />
       );
     if (state.halt === 'paused')
@@ -76,6 +80,7 @@ export function KioskStage({
           title={KIOSK_COPY.state.paused}
           brand={brand}
           dispatch={dispatch}
+          panels={panels}
         />
       );
     if (scr.s === 'opened') return <OpenedCard brand={brand} />;
@@ -100,6 +105,7 @@ export function KioskStage({
             title={title}
             brand={brand}
             dispatch={dispatch}
+            panels={panels}
           />
         );
     }
@@ -110,6 +116,7 @@ export function KioskStage({
           title={KIOSK_COPY.failure.seeDesk}
           brand={brand}
           dispatch={dispatch}
+          panels={panels}
         />
       );
     return (
@@ -121,6 +128,7 @@ export function KioskStage({
         park={park}
         camera={camera}
         nfc={nfc}
+        panels={panels}
         checking={scr.s === 'checking' && scr.visible}
       />
     );
