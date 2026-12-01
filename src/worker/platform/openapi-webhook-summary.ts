@@ -22,5 +22,10 @@ export const SUMMARY: Record<WebhookEventType, string> = {
   'connection.health_changed': 'The health of a connection changed.',
   'connection.conflict': 'Both sides changed the same field of a linked object.',
   'connection.op_failed': 'An update to a connected system ran out of retries.',
+  'help_request.opened': 'A scanner or kiosk asked for help.',
+  'help_request.escalated': 'A help request went unclaimed and was escalated.',
+  'help_request.resolved': 'A help request was approved, denied, handled or cancelled.',
+  'help_request.expired': 'A help request or its approval lapsed.',
+  'scanner.status_changed': 'A kiosk was paused or resumed.',
   'webhook.test': 'Sent on request to test an endpoint.',
 };

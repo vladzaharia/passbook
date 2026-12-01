@@ -56,7 +56,7 @@ export interface BindingEnv {
 export type Layout = 'v2' | 'admin';
 
 /** Roles the binding may write. The platform admin and user groups are registry entries it only reads. */
-export const WRITABLE_ROLES = ['console', 'developer', 'support'] as const;
+export const WRITABLE_ROLES = ['console', 'developer', 'support', 'personal'] as const;
 export type WritableRole = (typeof WRITABLE_ROLES)[number];
 export type Role = WritableRole | 'platform_admin' | 'users';
 

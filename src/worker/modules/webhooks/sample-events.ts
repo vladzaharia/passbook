@@ -9,6 +9,17 @@ const SAMPLE_PASS = {
   externalId: 'sample_order_1042',
 };
 
+const HELP = {
+  requestId: 'sample-help-request',
+  sessionId: 'sample-session',
+  scannerId: 'sample-scanner',
+  requesterClass: 'kiosk',
+  kind: 'help',
+  topic: 'kiosk_help',
+  level: 'normal',
+  raisedAt: 1_700_000_000_000,
+};
+
 /** What the ledger would hold for each type: `buildEnvelope` then keeps only the allowlisted fields. */
 const DATA: Record<WebhookEventType, Record<string, unknown>> = {
   'pass.issued': { version: 1, source: 'api' },
@@ -61,6 +72,16 @@ const DATA: Record<WebhookEventType, Record<string, unknown>> = {
     code: 'UPSTREAM_ERROR',
     passId: 'sample-pass',
   },
+  'help_request.opened': HELP,
+  'help_request.escalated': { ...HELP, level: 'escalated' },
+  'help_request.resolved': { ...HELP, outcome: 'handled', resolvedBy: 'responder' },
+  'help_request.expired': { ...HELP, stage: 'request' },
+  'scanner.status_changed': {
+    scannerId: 'sample-scanner',
+    sessionId: 'sample-session',
+    deviceRole: 'kiosk',
+    status: 'paused',
+  },
   'webhook.test': {},
 };
 
@@ -71,6 +92,9 @@ const CONNECTION = {
   connectionId: 'sample-connection',
   connectorType: 'sample',
 };
+
+const NO_PASS = { passId: null, templateId: null, externalId: null };
+const HELP_ROW = { ...NO_PASS, helpRequestId: 'sample-help-request' };
 
 const ROW: Partial<Record<WebhookEventType, Partial<FeedRow>>> = {
   'pass.voided': { actorType: 'user' },
@@ -90,7 +114,13 @@ export function sampleRow(
     eventId: at.eventId,
     orgId: at.orgId,
     mode: at.mode,
-    ...(type.startsWith('connection.') ? CONNECTION : SAMPLE_PASS),
+    ...(type.startsWith('connection.')
+      ? CONNECTION
+      : type.startsWith('help_request.')
+        ? HELP_ROW
+        : type === 'scanner.status_changed'
+          ? NO_PASS
+          : SAMPLE_PASS),
     type,
     kind: type,
     device: null,

@@ -57,4 +57,17 @@ describe('scan store counts poll', () => {
     clock.advance(SCAN_TIMING.COUNTS_POLL * 2);
     expect(stats).toHaveBeenCalledTimes(1);
   });
+
+  it('keep-warm: polls only while visible, and also while a verdict shows', async () => {
+    const { clock, store, stats } = boot(async () => COUNTS);
+    store.dispatch({ type: 'visible', visible: false });
+    clock.advance(SCAN_TIMING.COUNTS_POLL * 3);
+    await flush();
+    expect(stats).not.toHaveBeenCalled();
+    store.dispatch({ type: 'visible', visible: true });
+    clock.advance(SCAN_TIMING.COUNTS_POLL);
+    await flush();
+    expect(stats).toHaveBeenCalledTimes(1);
+    expect(SCAN_TIMING.COUNTS_POLL).toBeLessThanOrEqual(20_000);
+  });
 });

@@ -268,6 +268,26 @@ describe('Google Wallet REST error handling', () => {
     }
   });
 
+  it('treats a 403 naming a rate limit reason as rate limiting, and a plain 403 as forbidden', async () => {
+    const limited = setup([
+      new Response(JSON.stringify({ error: { errors: [{ reason: 'rateLimitExceeded' }] } }), {
+        status: 403,
+      }),
+    ]);
+    await expect(patchGoogleGenericClass(limited.ctx, scope, {})).rejects.toMatchObject({
+      code: 'rate_limited',
+      status: 403,
+    });
+    const denied = setup([
+      new Response(JSON.stringify({ error: { errors: [{ reason: 'forbidden' }] } }), {
+        status: 403,
+      }),
+    ]);
+    await expect(patchGoogleGenericClass(denied.ctx, scope, {})).rejects.toMatchObject({
+      code: 'forbidden',
+    });
+  });
+
   it('rejects unsafe bearer values and sanitizes network exceptions', async () => {
     const { calls, ctx } = setup([]);
     await expect(

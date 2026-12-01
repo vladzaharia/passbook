@@ -48,7 +48,14 @@ export const SCIM_MARKS_PER_HOUR = 300;
 const DROP_SCAN = 300;
 const SWEEP_BATCH = 20;
 /** Roles that say an account still belongs to PassBook's client. */
-const REGISTRY = new Set(['console', 'developer', 'support', 'platform_admin', 'users']);
+const REGISTRY = new Set([
+  'console',
+  'developer',
+  'support',
+  'personal',
+  'platform_admin',
+  'users',
+]);
 
 /** `live`: act. `dry`: Polaris ID writes are in dry run, so the feed changes nothing in PassBook yet. `off`: not ready. */
 type Gate = 'live' | 'dry' | 'off';

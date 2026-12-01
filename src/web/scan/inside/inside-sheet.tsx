@@ -20,7 +20,7 @@ export function InsideSheet({
   onClose: () => void;
   inside: Inside;
   online: boolean;
-  onOpenRow: (row: InsideRow) => void;
+  onOpenRow?: (row: InsideRow) => void;
   trailing?: (row: InsideRow) => ReactNode;
   header?: ReactNode;
   footer?: ReactNode;

@@ -150,11 +150,12 @@
     },
     {
       "kind": "Changed",
-      "text": "POST /roll-calls returns 201, not 200, when you send PassBook-Version: 2026-11-20. Without it nothing changes.",
+      "text": "POST /roll-calls answers 201 when pinned to PassBook-Version 2026-11-20.",
       "ops": ["roll-calls.postRollCalls"],
       "covers": true,
       "breaking": true,
-      "version": "2026-11-20"
+      "version": "2026-11-20",
+      "notice": "roll-calls-start-201"
     },
     {
       "kind": "Changed",
@@ -237,6 +238,21 @@
       "text": "Create the org capture endpoint that stores what it receives.",
       "ops": ["webhooks.postWebhookEndpointsCapture"],
       "covers": true
+    }
+  ],
+  "breaking": [
+    {
+      "id": "roll-calls-start-201",
+      "title": "POST /roll-calls answers 201 for every client from 2026-12-20",
+      "reach": "opt-in",
+      "version": "2026-11-20",
+      "affects": "Clients that start a roll call with POST /roll-calls and test for status 200.",
+      "before": "POST /roll-calls answers 200 when it starts a roll call.",
+      "after": "With PassBook-Version: 2026-11-20 (or later) it answers 201 now. Without the header it answers 200 until the end of 2026-12-20 (America/Los_Angeles), then 201 for every client.",
+      "action": [
+        "Accept 200 and 201 as success from POST /roll-calls before 2026-12-20.",
+        "Pinning PassBook-Version: 2026-11-20 is optional once the client handles 201."
+      ]
     }
   ]
 }

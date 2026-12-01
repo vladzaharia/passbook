@@ -33,12 +33,13 @@ function Danger({
   onStarted?: (id: string) => void;
 }) {
   const host = useToolHost();
+  const csrf = useSession().authed?.csrfToken;
   const queries = useQueryClient();
   const [started, setStarted] = useState<string | null>(null);
   const [refusal, setRefusal] = useState<Refusal | null>(null);
   const [showCheck, setShowCheck] = useState(false);
   const [slot, setSlot] = useState<HTMLDivElement | null>(null);
-  useFollowEnd(started ?? followId ?? null, host.context.orgId);
+  useFollowEnd(started ?? followId ?? null, host.context.orgId, csrf);
   if (!act) return null;
   const copy = ACT_COPY[act];
   const run = async () => {

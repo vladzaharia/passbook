@@ -1,5 +1,6 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useLocation, useRouter } from '@tanstack/react-router';
-import { lazy, type ReactNode, Suspense, useCallback, useMemo, useState } from 'react';
+import { lazy, type ReactNode, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { OrgCapabilitySchema } from '@/shared/contracts/org-membership.ts';
 import { WORKBENCH_KEY_MAX_MS, WORKBENCH_KEY_SCOPES } from '@/shared/contracts/workbench.ts';
 import { wbPath } from '@/shared/workbench.ts';
@@ -8,6 +9,7 @@ import { useMemberships, useSession } from '../../lib/session.ts';
 import { RowLink } from '../../ui/row-link.tsx';
 import { SkeletonRows } from '../../ui/skeleton.tsx';
 import { BenchSlot } from '../bench/slots.tsx';
+import { keysChanged } from '../host/token.ts';
 import { useToolHost } from '../host/tool-host.tsx';
 import { ToolPage } from '../shell/tool-page.tsx';
 import { RecentCalls } from './recent-calls.tsx';
@@ -39,6 +41,15 @@ function OrgKeys() {
   const [asked, setAsked] = useState(false);
   const { orgId, name, kind } = host.context;
   const principal = session.authed?.user.id ?? '';
+  const queries = useQueryClient();
+  // Any key change here (made, rolled, revoked) ends a remembered "no usable key" answer, in every tab.
+  useEffect(
+    () =>
+      queries.getMutationCache().subscribe((e) => {
+        if (e.type === 'updated' && e.mutation.state.status === 'success') keysChanged(orgId);
+      }),
+    [queries, orgId],
+  );
   const listPath = wbPath(orgId, 'keys');
 
   // A sandbox's person is the admin of their own sandbox: the token manages its keys as they do

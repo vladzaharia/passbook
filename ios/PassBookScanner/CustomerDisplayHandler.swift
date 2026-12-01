@@ -44,6 +44,7 @@ final class CustomerDisplayHandler: BridgeHandler {
             guard message.ready,
                   let payload = message.body["branding"] as? [String: Any],
                   let branding = CustomerDisplayBranding(payload: payload) else { return }
+            model.sound = CustomerDisplayModel.soundFlag(in: message.body)
             model.branding = branding
         default:
             guard message.ready, isArmed(), message.inForeground,

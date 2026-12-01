@@ -16,6 +16,7 @@ export interface PlatformRow {
   /** A JSON array of group keys. */
   groups: string;
   developer: number;
+  personal: number;
   created_by_user: string | null;
   created_by_key: string | null;
   created_at: number;
@@ -34,7 +35,7 @@ export interface PlatformRow {
 function columns(now: number) {
   const live = keyLive('k', now);
   return {
-    sql: `id, email, token_hash, groups, developer, created_by_user, created_by_key, created_at, expires_at,
+    sql: `id, email, token_hash, groups, developer, personal, created_by_user, created_by_key, created_at, expires_at,
   claim_until, revoked_at, accepted_at, accepted_subject,
   CASE WHEN created_by_key IS NOT NULL AND NOT EXISTS (SELECT 1 FROM api_keys k
     WHERE k.id = platform_invitations.created_by_key AND ${live.sql}) THEN 1 ELSE 0 END AS creator_dead,
@@ -114,6 +115,7 @@ export interface NewPlatform {
   hash: string;
   groups: readonly string[];
   developer: boolean;
+  personal: boolean;
   createdByUser: string | null;
   createdByKey: string | null;
   now: number;
@@ -132,14 +134,15 @@ export async function insertPlatform(
   await batch(db, [
     stmt(
       db,
-      `INSERT INTO platform_invitations (id, email, token_hash, groups, developer, created_by_user, created_by_key,
-         created_at, expires_at, claim_until) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO platform_invitations (id, email, token_hash, groups, developer, personal, created_by_user,
+         created_by_key, created_at, expires_at, claim_until) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         n.id,
         n.email,
         n.hash,
         JSON.stringify(n.groups),
         n.developer ? 1 : 0,
+        n.personal ? 1 : 0,
         n.createdByUser,
         n.createdByKey,
         n.now,
@@ -203,10 +206,12 @@ export interface PlatformAccept {
   userId: string | null;
   groups: readonly string[];
   developer: boolean;
+  personal: boolean;
   /** Who the developer grant is by: the inviter, or the acceptor when no user invited. */
   grantedBy: string;
   memberIds: readonly string[];
   grantId: string;
+  personalGrantId: string;
   now: number;
 }
 
@@ -252,6 +257,18 @@ export async function acceptPlatform(ctx: ServiceContext, a: PlatformAccept): Pr
           ),
         ]
       : []),
+    ...(a.personal && a.developer && a.userId
+      ? [
+          stmt(
+            db,
+            `INSERT INTO platform_role_grants (id, user_id, role, granted_by, created_at)
+             SELECT ?, ?, 'personal', ?, ? WHERE ${gate}
+               AND NOT EXISTS (SELECT 1 FROM platform_role_grants
+                               WHERE user_id = ? AND role = 'personal' AND revoked_at IS NULL)`,
+            [a.personalGrantId, a.userId, a.grantedBy, a.now, ...gateParams, a.userId],
+          ),
+        ]
+      : []),
     auditStmtWhere(
       db,
       ctx,
@@ -260,7 +277,12 @@ export async function acceptPlatform(ctx: ServiceContext, a: PlatformAccept): Pr
         action: 'idp.invite_platform',
         targetType: 'platform_invitation',
         targetId: a.id,
-        detail: { op: 'accept', groups: a.groups.length, developer: a.developer },
+        detail: {
+          op: 'accept',
+          groups: a.groups.length,
+          developer: a.developer,
+          ...(a.personal && { personal: true }),
+        },
       },
       gate,
       gateParams,

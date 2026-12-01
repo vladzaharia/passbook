@@ -1,13 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import {
+  addMonths,
+  branchSlug,
   changelogFailures,
   coveredOps,
-  hasNewVersion,
-  mergePending,
+  type Fragment,
+  fragmentDateFailures,
+  fragmentName,
+  laDate,
+  ownFragmentFile,
   type Pending,
+  planFragment,
   sessionOnly,
-  stamp,
-  versionedBreaks,
+  type Versions,
   versionFailures,
 } from './changelog.ts';
 import { type Change, changes, type Doc } from './openapi-diff.ts';
@@ -79,38 +84,88 @@ describe('changelog notes', () => {
     text: 'new operation',
   };
 
-  it('fails a change missing from unreleased.json and an entry with no note', () => {
+  const plan = (existing: Fragment | null, changed: Change[], legacy: Pending[] = []) =>
+    planFragment({ existing, changed, legacy, today: '2026-12-01' });
+  const fresh = plan(null, [change]) as Fragment;
+
+  it('fails a change missing from every fragment and an entry with no note', () => {
     expect(changelogFailures([], [change])).toEqual([
-      'GET /a new operation: not in unreleased.json; run npm run gen',
+      'GET /a new operation: not in a docs/api/changelog fragment; run npm run gen',
     ]);
-    const merged = mergePending([], [change]);
-    expect(changelogFailures(merged, [change])).toEqual([
-      'GET /a new operation: needs a one-line note in unreleased.json',
+    expect(changelogFailures(fresh.changes, [change])).toEqual([
+      'GET /a new operation: needs a one-line note in its docs/api/changelog fragment',
     ]);
   });
 
-  it('passes once the note is written, and a regenerate keeps it', () => {
-    const [entry] = mergePending([], [change]);
-    const noted = [{ ...(entry as NonNullable<typeof entry>), note: 'List a things.' }];
-    expect(changelogFailures(noted, [change])).toEqual([]);
-    expect(mergePending(noted, [change])).toEqual(noted);
-    expect(mergePending(noted, [])).toEqual(noted);
+  it('dates a fragment today on every run, keeps notes on regenerate and drops entries the diff lost', () => {
+    expect(fresh.date).toBe('2026-12-01');
+    const noted = {
+      date: '2026-11-30',
+      changes: [{ ...fresh.changes[0]!, note: 'List a things.' }],
+    };
+    expect(changelogFailures(noted.changes, [change])).toEqual([]);
+    expect(plan(noted, [change])).toEqual({ ...noted, date: '2026-12-01' });
+    expect(plan(noted, [])).toBeNull();
+  });
+
+  it('writes no file for an empty diff', () => {
+    expect(plan(null, [])).toBeNull();
   });
 
   it('refuses a note that is not one line', () => {
-    const [entry] = mergePending([], [change]);
-    const bad = [{ ...(entry as NonNullable<typeof entry>), note: 'a\nb' }];
+    const bad = [{ ...fresh.changes[0]!, note: 'a\nb' }];
     expect(changelogFailures(bad, [change])[0]).toMatch(/one line/);
   });
 
-  it('stamps notes into a dated file and refuses while one is missing', () => {
-    const [entry] = mergePending([], [change]);
-    const e = entry as NonNullable<typeof entry>;
-    expect(() => stamp([e], '2026-12-01')).toThrow(/Notes missing/);
-    expect(stamp([{ ...e, note: 'List a things.' }], '2026-12-01')).toEqual({
-      date: '2026-12-01',
-      entries: [{ kind: 'Added', text: 'List a things.', ops: ['a.getA'] }],
-    });
+  it('self-heals: copies the note, never a notice, of a leftover unreleased.json for keys in the diff only', () => {
+    const other: Change = { ...change, op: 'GET /b', operationId: 'b.getB' };
+    const legacy: Pending[] = [
+      { ...fresh.changes[0]!, note: 'List a things.', unversioned: true } as Pending,
+      { ...fresh.changes[0]!, key: 'GET /z new operation', op: 'GET /z', note: 'Not mine.' },
+    ];
+    const healed = plan(null, [change, other], legacy) as Fragment;
+    expect(healed.changes.map((p) => [p.key, p.note, p.notice])).toEqual([
+      ['GET /a new operation', 'List a things.', undefined],
+      ['GET /b new operation', '', undefined],
+    ]);
+  });
+
+  it('an entry of a backfill file whose field was removed again is not checked against the spec', () => {
+    const gone = { ...fresh.changes[0]!, note: 'x' };
+    expect(changelogFailures([], [], { paths: {} }, [gone])).toEqual([]);
+    expect(changelogFailures([gone], [], { paths: {} })).toHaveLength(1);
+  });
+
+  it('names the date in America/Los_Angeles and the branch as a slug', () => {
+    expect(laDate(new Date('2026-12-01T03:00:00Z'))).toBe('2026-11-30');
+    expect(laDate(new Date('2026-12-01T09:00:00Z'))).toBe('2026-12-01');
+    expect(branchSlug('dx/Changelog_overhaul')).toBe('dx-changelog-overhaul');
+    expect(branchSlug('')).toBe('change');
+  });
+
+  it('manages only the fragment named for this branch, never a backfill or a file of another PR', () => {
+    expect(ownFragmentFile(['2026-11-25-backfill.json'], 'x')).toBeNull();
+    expect(ownFragmentFile(['2026-11-25-backfill.json', '2026-11-29-b.json'], 'x')).toBeNull();
+    expect(ownFragmentFile(['2026-11-28-a.json', '2026-11-29-x.json'], 'x')).toBe(
+      '2026-11-29-x.json',
+    );
+    // A slug that merely ends the other branch's name is not a match.
+    expect(ownFragmentFile(['2026-11-28-fix-x.json'], 'x')).toBeNull();
+    // Two files of other branches stay as they are; gen then creates this branch's own file.
+    expect(ownFragmentFile(['2026-11-28-a.json', '2026-11-29-b.json'], 'c')).toBeNull();
+    expect(fragmentName('2026-12-01', 'c')).toBe('2026-12-01-c.json');
+  });
+
+  it('fails an own fragment dated before the newest day on the base, or not as its name says', () => {
+    const own = (file: string, date: string) => ({ file, date });
+    expect(fragmentDateFailures(null, '2026-12-01')).toEqual([]);
+    expect(fragmentDateFailures(own('2026-12-01-x.json', '2026-12-01'), '2026-12-01')).toEqual([]);
+    expect(fragmentDateFailures(own('2026-12-01-x.json', '2026-12-01'), '2026-12-03')[0]).toMatch(
+      /older than 2026-12-03/,
+    );
+    expect(fragmentDateFailures(own('2026-12-05-x.json', '2026-12-01'), null)[0]).toMatch(
+      /differs from its name/,
+    );
   });
 
   it('exempts only operations a covering entry names', () => {
@@ -193,7 +248,12 @@ describe('stale pending entries', () => {
 });
 
 describe('versions', () => {
-  const v = (date: string, migration = 'Send the header.') => ({ date, summary: 's', migration });
+  const v = (date: string, migration = 'Send the header.', sunset = '2026-12-20') => ({
+    date,
+    summary: 's',
+    migration,
+    sunset,
+  });
   it('needs a migration note, and a version is never removed', () => {
     expect(versionFailures({ versions: [v('2026-11-20', ' ')] }, null)).toEqual([
       'versions.json: 2026-11-20 needs a migration note',
@@ -202,107 +262,104 @@ describe('versions', () => {
       'versions.json: 2026-11-20 was removed',
     ]);
   });
-  it('a breaking change needs a version the base lacks', () => {
-    expect(hasNewVersion({ versions: [v('2026-11-20')] }, null)).toBe(true);
-    expect(hasNewVersion({ versions: [v('2026-11-20')] }, { versions: [v('2026-11-20')] })).toBe(
-      false,
+  it('needs a sunset on every version', () => {
+    const bare = { date: '2026-11-20', summary: 's', migration: 'm' };
+    expect(versionFailures({ versions: [bare] }, null)).toEqual([
+      'versions.json: 2026-11-20 needs a sunset (YYYY-MM-DD)',
+    ]);
+  });
+  it('the window is 1 month before general availability and 12 after', () => {
+    expect(versionFailures({ versions: [v('2026-11-20')] }, null, null)).toEqual([]);
+    expect(versionFailures({ versions: [v('2026-11-20', 'm', '2026-12-19')] }, null, null)).toEqual(
+      ['versions.json: 2026-11-20 sunset must be at least 1 month after its date (2026-12-20)'],
     );
-  });
-  it('an unversioned entry covers only a request-side tightening', () => {
-    const pending = [
-      {
-        key: 'POST /a body.t: unknown keys now refused',
-        change: 'body.t: unknown keys now refused',
-        unversioned: true,
-      },
-      { key: 'POST /a body.u: field removed', change: 'body.u: field removed' },
-      { key: 'GET /b 200.x: field removed', change: '200.x: field removed', unversioned: true },
-    ] as Pending[];
+    expect(versionFailures({ versions: [v('2026-11-20')] }, null, '2026-11-21')).toEqual([]);
     expect(
-      versionedBreaks(
-        [
-          'POST /a body.t: unknown keys now refused',
-          'POST /a body.u: field removed',
-          'GET /b 200.x: field removed',
-        ],
-        pending,
-      ),
-    ).toEqual(['POST /a body.u: field removed', 'GET /b 200.x: field removed']);
-  });
-});
-
-describe('versionedBreaks for an unversioned enum value removal', () => {
-  it('lets an unversioned enum value removal through', () => {
-    const change = '200.items[].key: enum value "apps" removed';
-    const key = `GET /a ${change}`;
-    expect(
-      versionedBreaks([key], [{ key, op: 'GET /a', change, unversioned: true }] as Pending[]),
-    ).toEqual([]);
-    expect(versionedBreaks([key], [{ key, op: 'GET /a', change }] as Pending[])).toEqual([key]);
-  });
-});
-
-describe('versionedBreaks for a session-only status', () => {
-  const pending = [
-    {
-      key: 'POST /a response 201 removed',
-      op: 'POST /a',
-      change: 'response 201 removed',
-      unversioned: true,
-    },
-    { key: 'POST /b response 201 removed', op: 'POST /b', change: 'response 201 removed' },
-    {
-      key: 'POST /c response 201 removed',
-      op: 'POST /c',
-      change: 'response 201 removed',
-      unversioned: true,
-    },
-  ] as Pending[];
-  const broken = [
-    'POST /a: response 201 removed',
-    'POST /b: response 201 removed',
-    'POST /c: response 201 removed',
-  ];
-  const browserDoc = (security: object[][]): Doc => ({
-    paths: Object.fromEntries(
-      ['a', 'b', 'c'].map((p, i) => [`/${p}`, { post: { security: security[i] } }]),
-    ),
-  });
-
-  it('lets an unversioned status removal through only for an operation a browser session alone reaches', () => {
-    const doc = browserDoc([
-      [{ session: [] }],
-      [{ session: [] }],
-      [{ apiKey: ['x'] }, { session: [] }],
-    ]);
-    expect(versionedBreaks(broken, pending, (op) => sessionOnly(doc, op))).toEqual([
-      'POST /b: response 201 removed',
-      'POST /c: response 201 removed',
-    ]);
-  });
-
-  it('refuses it by default, and when the operation has no security at all', () => {
-    expect(versionedBreaks(broken, pending)).toEqual(broken);
-    expect(sessionOnly({ paths: { '/a': { post: {} } } }, 'POST /a')).toBe(false);
-    // An empty requirement is anonymous access, not the session.
-    expect(sessionOnly({ paths: { '/a': { post: { security: [{}] } } } }, 'POST /a')).toBe(false);
-  });
-});
-
-describe('versionedBreaks at a Sunset', () => {
-  it('lets a removal at the Sunset through without a version, and keeps the rest', () => {
-    expect(
-      versionedBreaks(
-        [
-          'GET /a: operation removed at its Sunset 2027-11-25',
-          'GET /b: operation removed before its Sunset 2027-11-25',
-          'GET /c: operation removed',
-        ],
-        [],
-      ),
+      versionFailures({ versions: [v('2027-01-10', 'm', '2027-12-10')] }, null, '2027-01-01'),
     ).toEqual([
-      'GET /b: operation removed before its Sunset 2027-11-25',
-      'GET /c: operation removed',
+      'versions.json: 2027-01-10 sunset must be at least 12 months after its date (2028-01-10)',
+    ]);
+    expect(
+      versionFailures({ versions: [v('2027-01-10', 'm', '2028-01-10')] }, null, '2027-01-01'),
+    ).toEqual([]);
+  });
+  it('aliases: a date that is not a version, pointing at one', () => {
+    const real = { versions: [v('2026-11-20'), v('2026-11-22', 'm', '2026-12-22')] };
+    const f = (aliases: Record<string, string>, base: Versions | null = null) =>
+      versionFailures({ ...real, aliases }, base, null);
+    expect(f({ '2026-11-29': '2026-11-22' })).toEqual([]);
+    expect(f({ '2026-11-22': '2026-11-20' })).toEqual([
+      'versions.json: alias 2026-11-22 is also a version',
+    ]);
+    expect(f({ '2026-11-29': '2026-11-28' })).toEqual([
+      'versions.json: alias 2026-11-29 must point at a version, not 2026-11-28',
+    ]);
+    expect(f({ '2026-11-28': '2026-11-22', '2026-11-29': '2026-11-28' })).toEqual([
+      'versions.json: alias 2026-11-29 must point at a version, not 2026-11-28',
+    ]);
+  });
+  it('alias lookups read own keys only', () => {
+    const base = { versions: [v('toString')] };
+    expect(versionFailures({ versions: [] }, base, null)).toContain(
+      'versions.json: toString was removed',
+    );
+    expect(
+      versionFailures({ versions: [] }, { versions: [], aliases: { constructor: 'x' } }, null),
+    ).toEqual(['versions.json: alias constructor was removed']);
+  });
+  it('a date at base may become an alias, but never vanish', () => {
+    const base = {
+      versions: [v('2026-11-20'), v('2026-11-22', 'm', '2026-12-22'), v('2026-11-28')],
+    };
+    const next = { versions: [v('2026-11-20'), v('2026-11-22', 'm', '2026-12-22')] };
+    expect(
+      versionFailures({ ...next, aliases: { '2026-11-28': '2026-11-22' } }, base, null),
+    ).toEqual([]);
+    expect(versionFailures(next, base, null)).toEqual(['versions.json: 2026-11-28 was removed']);
+  });
+  it('an alias is never removed or retargeted older', () => {
+    const real = [v('2026-11-20'), v('2026-11-22', 'm', '2026-12-22')];
+    const base = { versions: real, aliases: { '2026-11-29': '2026-11-22' } };
+    expect(versionFailures({ versions: real }, base, null)).toEqual([
+      'versions.json: alias 2026-11-29 was removed',
+    ]);
+    expect(
+      versionFailures({ versions: real, aliases: { '2026-11-29': '2026-11-20' } }, base, null),
+    ).toEqual([
+      'versions.json: alias 2026-11-29 moved to an older version (2026-11-20, was 2026-11-22)',
+    ]);
+    expect(
+      versionFailures({ versions: real, aliases: { '2026-11-29': '2026-11-22' } }, base, null),
+    ).toEqual([]);
+  });
+  it('addMonths clamps to the last day', () => {
+    expect(addMonths('2026-01-31', 1)).toBe('2026-02-28');
+    expect(addMonths('2026-11-22', 1)).toBe('2026-12-22');
+    expect(addMonths('2026-12-15', 12)).toBe('2027-12-15');
+  });
+  it('a sunset never moves earlier than at base', () => {
+    expect(
+      versionFailures(
+        { versions: [v('2026-11-20', 'm', '2026-12-21')] },
+        { versions: [v('2026-11-20', 'm', '2026-12-25')] },
+        null,
+      ),
+    ).toEqual(['versions.json: 2026-11-20 sunset moved earlier than 2026-12-25']);
+  });
+  it('sessionOnly: true only when a browser session alone reaches the operation', () => {
+    const d: Doc = {
+      paths: {
+        '/a': { post: { security: [{ session: [] }] } },
+        '/b': { post: { security: [{ apiKey: ['x'] }, { session: [] }] } },
+        '/c': { post: {} },
+        '/d': { post: { security: [{}] } },
+      },
+    };
+    expect([...'abcd'].map((p) => sessionOnly(d, `POST /${p}`))).toEqual([
+      true,
+      false,
+      false,
+      false,
     ]);
   });
 });

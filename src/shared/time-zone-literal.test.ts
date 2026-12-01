@@ -38,6 +38,8 @@ const UTC_DAY = new Set([
   'worker/connectors/demo/people.ts',
   'worker/connectors/demo/world.ts',
   'worker/connectors/demo/datasets/transit-tickets.ts',
+  // Sunset days are calendar dates: the next day is date arithmetic, then pinned to Los Angeles midnight.
+  'worker/platform/api-version.ts',
 ]);
 
 /** `?? localZone()` reads "no zone known" as the browser's zone; only a page with no org may. */

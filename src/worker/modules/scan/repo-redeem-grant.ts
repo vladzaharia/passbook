@@ -1,5 +1,5 @@
+import type { Grant } from '../../platform/authority.ts';
 import type { Check } from '../../platform/authority-checks.ts';
-import { type GrantPart, writePart } from '../../platform/authority-include.ts';
 import { adminStands } from './repo-redeem-admin.ts';
 
 /** An approved help request being spent by the scan that carries it. */
@@ -53,11 +53,5 @@ export const redeemCheck = (
 });
 
 /** The grant is spent in the scan's own batch: a second redemption finds it `used` and the whole batch refuses. */
-export const redeemSpentPart = (r: ScanRedeem, now: number): GrantPart =>
-  writePart(
-    `UPDATE scan_help_requests SET state = 'used', used_scan_id = ?, used_at = ?, version = version + 1
-     WHERE id = ? AND org_id = {org} AND mode = {mode} AND state = 'approved'
-       AND pass_id IN (SELECT p.id FROM passes p WHERE p.org_id = {org} AND p.mode = {mode} AND p.id = ?)
-       AND {grant}`,
-    [r.scanId, now, r.requestId, r.passId],
-  );
+export const spendRedeem = (g: Grant, r: ScanRedeem, now: number) =>
+  g.spendHelpGrant({ requestId: r.requestId, scanId: r.scanId, passId: r.passId, now });

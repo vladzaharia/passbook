@@ -13,6 +13,7 @@ export interface DeviceEnrollment {
   sessionId: string;
   surface: StoredSurface;
   overrides: ScanDeviceOverrides;
+  input?: 'auto' | 'touch' | 'keys';
   deviceKey?: string;
 }
 
@@ -63,6 +64,7 @@ export function addEnrollment(
     surface,
     effectiveSurface: surface === 'auto' ? 'phone' : surface,
     overrides: enrollment?.overrides ?? {},
+    inputMode: enrollment?.input,
     adminUserId: input.adminUserId,
     deviceKey: enrollment?.deviceKey ?? (input.adminUserId ? id : undefined),
   });

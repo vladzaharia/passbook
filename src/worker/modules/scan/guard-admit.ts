@@ -34,7 +34,6 @@ export async function admit(
     enforceRateLimit(c.env, 'RL_SCAN_ORG', `org:${orgId}`),
     enforceRateLimit(c.env, 'RL_SCAN', actorKey),
   ]);
-  if (orgLimit.status === 'rejected') throw orgLimit.reason;
-  if (actorLimit.status === 'rejected') throw actorLimit.reason;
+  for (const r of [orgLimit, actorLimit]) if (r.status === 'rejected') throw r.reason;
   if (deferred) await checkOrg();
 }

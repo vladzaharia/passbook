@@ -3,6 +3,7 @@
  * Pure, so the rules (search replaces the view, a scan never takes focus, Esc order) are tested
  * without a screen. The scan machine keeps owning scans; this holds only the operator's choices.
  */
+import type { ScanOutcome } from '../machine/types.ts';
 import type { OperatorView } from './keys.ts';
 
 /** A person's record, whichever list or key opened it. */
@@ -85,4 +86,18 @@ export const idle = (s: OperatorState, scanActive: boolean): boolean =>
  */
 export function landingFocus(s: OperatorState, scanWasActive: boolean): 'heading' | 'stay' {
   return idle(s, scanWasActive) ? 'heading' : 'stay';
+}
+
+/**
+ * The action a one-tap Check in runs: the open check in of a single, active pass that is not
+ * already in. A family or bundle of more than one person, a locked or missing check in, or an
+ * answer that is not a card returns null, and the record opens instead.
+ */
+export function checkInActionOf(outcome: ScanOutcome): string | null {
+  const card = outcome.card;
+  if (outcome.kind !== 'ready' || !card || card.status !== 'active') return null;
+  if (card.door?.state === 'in') return null;
+  if (card.bundle && card.bundle.size > 1) return null;
+  const act = card.actions.find((a) => a.kind === 'check_in' && a.available && !a.lock);
+  return act?.id ?? null;
 }

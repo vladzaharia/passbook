@@ -12,6 +12,7 @@ import {
   ScanningSessionSchema,
   SessionCustomerSettingsSchema,
 } from '../../../shared/contracts/scanning-sessions.ts';
+import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { wireSurface } from '../../../shared/scan-surfaces.ts';
 import { readStoredCapabilities } from '../../../shared/stored-capabilities.ts';
 import type { SessionAuth } from '../../platform/auth.ts';
@@ -216,7 +217,7 @@ export function projectedDeviceSettings(
 
 /** A digest of what an admin edits (name, surface, overrides): a device's own writes (staff sign-in, heartbeat) never move it. */
 export const deviceConfigRevision = (row: ScanningDeviceRow): number =>
-  hash53(JSON.stringify([row.name, row.surface, row.overrides]));
+  hash53(JSON.stringify([row.name, row.surface, row.overrides, row.input_mode]));
 
 export const deviceDto = (row: ScanningDeviceRow, now: number, settings?: ScannerSettings) =>
   ScanningDeviceSchema.parse({
@@ -226,6 +227,7 @@ export const deviceDto = (row: ScanningDeviceRow, now: number, settings?: Scanne
     deviceRole: row.device_role,
     surface: wireSurface(row.surface),
     effectiveSurface: wireSurface(row.effective_surface),
+    input: isStaffDeviceRole(row.device_role) ? row.input_mode : null,
     overrides: JSON.parse(row.overrides),
     settings: settings ?? parseSettings(row.settings),
     capabilities: readStoredCapabilities(row.capabilities),

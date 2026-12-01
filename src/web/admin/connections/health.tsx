@@ -14,7 +14,8 @@ const MAP: Record<Health, { status: string; label: string }> = {
   disabled: { status: 'not_configured', label: 'Disabled' },
 };
 
-export function HealthPill({ health }: { health: Health }) {
+export function HealthPill({ health, held }: { health: Health; held?: boolean }) {
+  if (held) return <StatusPill status="degraded">Held</StatusPill>;
   const m = MAP[health];
   return <StatusPill status={m.status}>{m.label}</StatusPill>;
 }

@@ -24,6 +24,7 @@ const print = (over: Record<string, unknown> = {}) => ({
   createdAt: 1_800_000_000_000,
   voidedAt: null,
   voidCause: null,
+  claimedAt: null,
   size: 'cr80',
   ...over,
 });

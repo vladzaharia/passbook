@@ -3,7 +3,8 @@ import { PAPER_SPECS, type PaperSize } from '@/passkit/template/paper-sizes.ts';
 import type { PrintDesignSummary } from '@/shared/contracts/print-designs.ts';
 import { PRINT_DESIGNER_COPY as COPY } from '@/shared/copy/print-designer.ts';
 import { usePrintFonts } from '../../../paper/use-print-fonts.ts';
-import { Badge, Button, EmptyState, OptionTile, Skeleton } from '../../../ui/index.ts';
+import { Badge, Button, OptionTile, Skeleton } from '../../../ui/index.ts';
+import { StateView } from '../../../ui/state-view.tsx';
 import { usePrintDesigns } from './print-design-api.ts';
 import type { PrintLook } from './print-look.ts';
 import { PrintScene } from './print-scene.tsx';
@@ -54,11 +55,15 @@ export function PrintDesignPicker({
   const list = usePrintDesigns(orgId, templateId, size);
   const [all, setAll] = useState(false);
   if (list.isPending) return <Skeleton className="h-40 w-full rounded-xl" />;
-  if (list.isError) return <EmptyState inline art="unplugged" title={COPY.loadFailed} />;
+  if (list.isError) return <StateView size="inline" art="unplugged" title={COPY.loadFailed} />;
   const designs = list.data.designs;
   if (designs.length === 0)
     return (
-      <EmptyState inline art="stub" title={list.data.total === 0 ? COPY.noDesigns : COPY.noneFit} />
+      <StateView
+        size="inline"
+        art="stub"
+        title={list.data.total === 0 ? COPY.noDesigns : COPY.noneFit}
+      />
     );
   const shown = all ? designs : designs.slice(0, SHOWN);
   const chosen = designs.find((d) => d.id === current || d.aliases.includes(current ?? ''))?.id;

@@ -241,6 +241,16 @@
   },
   {
     "role": "platform",
+    "path": "/admin/platform/catalog",
+    "name": "admin-catalog"
+  },
+  {
+    "role": "platform",
+    "path": "/admin/platform/catalog/{versionId}",
+    "name": "admin-catalog-version"
+  },
+  {
+    "role": "platform",
     "path": "/admin/platform/users",
     "name": "admin-users"
   },
