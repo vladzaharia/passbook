@@ -147,6 +147,78 @@ describe('catalog drafts', () => {
     etag = last.etag;
   });
 
+  it('reports each problem as a structured issue with a JSON Pointer path', async () => {
+    const issues = async (body: unknown) => {
+      const cur = await send('GET', `${BASE}/${version}`, admin.headers);
+      const res = await send(
+        'PATCH',
+        `${BASE}/${version}`,
+        { ...admin.headers, 'if-match': ((await cur.json()) as { etag: string }).etag },
+        body,
+      );
+      expect(res.status).toBe(422);
+      return ((await res.json()) as { issues: unknown[] }).issues;
+    };
+    expect(await issues({ planValues: { starter: { 'no.such': 1 } } })).toEqual([
+      { path: '/planValues/starter/no.such', message: 'Not an entitlement.', code: 'unknown_key' },
+    ]);
+    expect(await issues({ removeValues: { starter: ['nope'] } })).toEqual([
+      { path: '/removeValues/starter/nope', message: 'Not an entitlement.', code: 'unknown_key' },
+    ]);
+    expect(await issues({ planValues: { starter: { 'wallet.google': null } } })).toEqual([
+      {
+        path: '/planValues/starter/wallet.google',
+        message: 'No limit only applies to limits.',
+        code: 'null_not_allowed',
+      },
+    ]);
+    expect(await issues({ planValues: { starter: { 'api.rateTier': 'zzz' } } })).toEqual([
+      {
+        path: '/planValues/starter/api.rateTier',
+        message: 'Not a valid value for this entitlement.',
+        code: 'invalid_value',
+      },
+    ]);
+    expect(
+      await issues({
+        planValues: { starter: { 'api.keys': 3 } },
+        removeValues: { starter: ['api.keys'] },
+      }),
+    ).toEqual([
+      {
+        path: '/planValues/starter/api.keys',
+        message: 'Set and removed in one patch.',
+        code: 'set_and_removed',
+      },
+    ]);
+    expect(
+      await issues({
+        planValues: { starter: { 'a/b~c': 1, 'api.keys': 'many' } },
+        removeValues: { starter: ['gone'] },
+      }),
+    ).toEqual([
+      { path: '/planValues/starter/a~1b~0c', message: 'Not an entitlement.', code: 'unknown_key' },
+      {
+        path: '/planValues/starter/api.keys',
+        message: 'Not a valid value for this entitlement.',
+        code: 'invalid_value',
+      },
+      { path: '/removeValues/starter/gone', message: 'Not an entitlement.', code: 'unknown_key' },
+    ]);
+    expect(
+      await issues({
+        planValues: { nope: { 'api.keys': 1 } },
+        meters: { starter: { bogus: null } },
+        rows: [{ ord: 9999 }, { ord: 0, cells: { zz: { kind: 'text' } } }],
+      }),
+    ).toEqual([
+      { path: '/planValues/nope', message: 'Unknown plan.', code: 'unknown' },
+      { path: '/meters/starter/bogus', message: 'Unknown meter.', code: 'unknown' },
+      { path: '/rows/0', message: 'Unknown row.', code: 'unknown' },
+      { path: '/rows/1/cells/zz', message: 'Unknown cell plan.', code: 'unknown' },
+    ]);
+  });
+
   it('lets one of two concurrent saves from the same etag land', async () => {
     const save = (name: string) =>
       send(
