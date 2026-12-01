@@ -3,9 +3,10 @@ import { expectProblem } from '../../../../test/helpers/denial.ts';
 import { fakeAuth, makeOrg, makeUser } from '../../../../test/helpers/index.ts';
 import type { LinkageFindingDto } from '../../../shared/contracts/billing-linkage.ts';
 import { createApp } from '../../app.ts';
-import { runJob } from '../../jobs/registry.ts';
 import { all, first, run } from '../../platform/db.ts';
+import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { type RetentionKit, retentionKit } from '../retention/retention-test-fixtures.ts';
+import { runLinkageSlice } from './linkage-detect.ts';
 import { guardMembershipGrant, guardOrgCreate } from './linkage-guard.ts';
 
 const fake = fakeAuth();
@@ -74,8 +75,21 @@ async function admin(orgId: string, userId?: string, email?: string) {
 const platformHeaders = async () =>
   fake.session({ userId: (await rk.platform()).userId, roles: ['admin', 'user'] });
 
+/** A whole pass, a few orgs per slice, as the queue would chain it. */
+async function pass(limit = 3) {
+  const ctx = jobCtxOf(rk.kit);
+  const since = ctx.clock.now();
+  let after = '';
+  for (let i = 0; i < 500; i++) {
+    const slice = await runLinkageSlice(ctx, since, after, limit);
+    if (slice.next === null) return;
+    after = slice.next;
+  }
+  throw new Error('pass did not finish');
+}
+
 async function detect() {
-  await runJob({ kind: 'billing.linkage' }, rk.kit.ctx);
+  await pass();
   const res = await call('GET', '/api/v1/platform/billing/linkage', await platformHeaders());
   expect(res.status).toBe(200);
   return ((await res.json()) as { items: LinkageFindingDto[] }).items;
@@ -136,6 +150,37 @@ describe('billing.linkage detector', () => {
     const items = await detect();
     expect(findingFor(items, 'domain', a)?.key).toBe('corp-domain.test');
     expect(findingFor(items, 'domain', c)).toBeUndefined();
+  });
+
+  it('finds a pair that falls in different slices and drops a stale finding only after the last one', async () => {
+    const a = await orgOf('standard');
+    const b = await orgOf('standard');
+    const user = await admin(a);
+    await admin(b, user);
+    const found = findingFor(await detect(), 'admin', a);
+    expect(found).toBeDefined();
+    // The shared admin leaves one org: the finding no longer holds.
+    await run(db(), 'UPDATE org_memberships SET revoked_at = ? WHERE org_id = ? AND user_id = ?', [
+      rk.kit.clock.now(),
+      b,
+      user,
+    ]);
+    rk.kit.clock.advance(1000);
+    const ctx = jobCtxOf(rk.kit);
+    const since = ctx.clock.now();
+    const first1 = await runLinkageSlice(ctx, since, '', 1);
+    expect(first1.next).not.toBeNull();
+    expect(
+      await first(db(), 'SELECT 1 AS x FROM billing_linkage_findings WHERE id = ?', [
+        found?.id ?? '',
+      ]),
+    ).not.toBeNull();
+    await pass(1);
+    expect(
+      await first(db(), 'SELECT 1 AS x FROM billing_linkage_findings WHERE id = ?', [
+        found?.id ?? '',
+      ]),
+    ).toBeNull();
   });
 
   it('keeps a dismissed finding dismissed when the job runs again', async () => {

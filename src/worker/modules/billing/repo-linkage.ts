@@ -1,5 +1,15 @@
 import type { LinkageSignal } from '../../../shared/contracts/billing-linkage.ts';
-import { all, first, run } from '../../platform/db.ts';
+import { callerPrincipal, type PlatformCaller } from '../../platform/actor.ts';
+import { grant, jobGrant } from '../../platform/authority.ts';
+import { lt } from '../../platform/authority-expr.ts';
+import {
+  BILLING_LINKAGE_DECIDE_PURPOSE,
+  BILLING_LINKAGE_JOB_PURPOSE,
+} from '../../platform/authority-restricted/billing-linkage.ts';
+import { all, first } from '../../platform/db.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import { grantedAudit } from '../audit/repo-granted.ts';
+import type { AuditEntry } from '../audit/types.ts';
 
 export interface FindingRow {
   id: string;
@@ -34,29 +44,53 @@ export const orgsByIds = (db: D1Database, ids: string[]) =>
         ids,
       );
 
-/** An open finding is refreshed; a decided one is never touched. */
-export const upsertFinding = (
-  db: D1Database,
-  f: { id: string; signal: LinkageSignal; key: string; orgIds: string[]; now: number },
-) =>
-  run(
-    db,
-    `INSERT INTO billing_linkage_findings (id, signal, signal_key, org_ids, first_seen_at, last_seen_at)
-     VALUES (?, ?, ?, ?, ?, ?)
-     ON CONFLICT (signal, signal_key) DO UPDATE SET org_ids = excluded.org_ids, last_seen_at = excluded.last_seen_at
-     WHERE billing_linkage_findings.status = 'open'`,
-    [f.id, f.signal, f.key, JSON.stringify(f.orgIds), f.now, f.now],
-  );
+export interface NewFinding {
+  id: string;
+  signal: LinkageSignal;
+  key: string;
+  orgIds: string[];
+}
 
-/** Open findings that were not seen in this run no longer hold. */
-export const dropStaleOpen = (db: D1Database, before: number) =>
-  run(db, `DELETE FROM billing_linkage_findings WHERE status = 'open' AND last_seen_at < ?`, [
-    before,
-  ]);
+const UPSERT_CHUNK = 20;
 
-/** Moves an open finding to a decision. False when it was already decided. */
+/** `platform.job.billing_linkage`: open findings are refreshed in batches; a decided one is never touched. */
+export async function upsertFindings(
+  ctx: ServiceContext,
+  findings: readonly NewFinding[],
+  now: number,
+): Promise<void> {
+  for (let i = 0; i < findings.length; i += UPSERT_CHUNK) {
+    const g = jobGrant(ctx, {
+      purpose: BILLING_LINKAGE_JOB_PURPOSE,
+      job: 'billing-linkage',
+      tables: ['billing_linkage_findings'],
+    });
+    for (const f of findings.slice(i, i + UPSERT_CHUNK))
+      g.upsert(
+        'billing_linkage_findings',
+        ['id', 'signal', 'signal_key', 'org_ids', 'first_seen_at', 'last_seen_at'],
+        [f.id, f.signal, f.key, JSON.stringify(f.orgIds), now, now],
+        { update: ['org_ids', 'last_seen_at'], where: { status: 'open' } },
+      );
+    await g.commit();
+  }
+}
+
+/** Open findings that no slice of the pass that began at `since` saw no longer hold. */
+export async function dropStaleOpen(ctx: ServiceContext, since: number): Promise<void> {
+  const g = jobGrant(ctx, {
+    purpose: BILLING_LINKAGE_JOB_PURPOSE,
+    job: 'billing-linkage',
+    tables: ['billing_linkage_findings'],
+  });
+  g.delete('billing_linkage_findings', { where: { status: 'open', last_seen_at: lt(since) } });
+  await g.commit();
+}
+
+/** `platform.billing.linkage_decide`: moves an open finding to a decision, with its audit row in the same batch. */
 export async function decideFinding(
-  db: D1Database,
+  ctx: ServiceContext,
+  admin: PlatformCaller,
   d: {
     id: string;
     status: 'combined' | 'dismissed';
@@ -64,14 +98,28 @@ export async function decideFinding(
     by: string;
     now: number;
   },
-): Promise<boolean> {
-  const res = await run(
-    db,
-    `UPDATE billing_linkage_findings SET status = ?, payer_org_id = ?, decided_by = ?, decided_at = ?, last_seen_at = ?
-     WHERE id = ? AND status = 'open'`,
-    [d.status, d.payerOrgId, d.by, d.now, d.now, d.id],
-  );
-  return res.changes > 0;
+  audit: AuditEntry,
+): Promise<void> {
+  const g = grant(ctx, {
+    purpose: BILLING_LINKAGE_DECIDE_PURPOSE,
+    principal: callerPrincipal(admin),
+    target: d.id,
+    tables: ['billing_linkage_findings'],
+    codes: { lineage: 'LINKAGE_ALREADY_DECIDED' },
+  });
+  g.update('billing_linkage_findings', {
+    set: {
+      status: d.status,
+      payer_org_id: d.payerOrgId,
+      decided_by: d.by,
+      decided_at: d.now,
+      last_seen_at: d.now,
+    },
+    where: { id: d.id, status: 'open' },
+    require: 'one',
+  });
+  grantedAudit(g, ctx, audit);
+  await g.commit();
 }
 
 export interface Pair {
@@ -82,37 +130,96 @@ export interface Pair {
 const LIVE_ORG = `o.status = 'active' AND o.personal_user_id IS NULL AND o.kind = 'standard'`;
 const ADMIN_ROLE = `m.revoked_at IS NULL AND EXISTS (SELECT 1 FROM json_each(m.roles) r WHERE r.value = 'org_admin')`;
 
-export const adminPairs = (db: D1Database) =>
-  all<Pair>(
-    db,
-    `SELECT m.user_id AS key, m.org_id FROM org_memberships m JOIN orgs o ON o.id = m.org_id
-     WHERE ${LIVE_ORG} AND ${ADMIN_ROLE}`,
-  );
+/** One signal as SQL: the key the orgs share, the org it belongs to, and where both come from. */
+interface Source {
+  key: string;
+  org: string;
+  from: string;
+  where: string;
+}
 
-export const emailPairs = (db: D1Database) =>
-  all<Pair>(
-    db,
-    `SELECT lower(u.primary_email) AS key, m.org_id FROM org_memberships m
-     JOIN orgs o ON o.id = m.org_id JOIN users u ON u.id = m.user_id
-     WHERE ${LIVE_ORG} AND ${ADMIN_ROLE} AND u.status = 'active'`,
-  );
+const EMAIL_DOMAIN = `lower(substr(u.primary_email, instr(u.primary_email, '@') + 1))`;
 
-export const identityPairs = (db: D1Database) =>
-  all<Pair>(
-    db,
-    `SELECT o.default_identity_id AS key, o.id AS org_id FROM orgs o
-     WHERE ${LIVE_ORG} AND o.default_identity_id IS NOT NULL`,
-  );
+export const SOURCES = {
+  admin: {
+    key: 'm.user_id',
+    org: 'm.org_id',
+    from: 'org_memberships m JOIN orgs o ON o.id = m.org_id',
+    where: `${LIVE_ORG} AND ${ADMIN_ROLE}`,
+  },
+  domain: {
+    key: EMAIL_DOMAIN,
+    org: 'm.org_id',
+    from: 'org_memberships m JOIN orgs o ON o.id = m.org_id JOIN users u ON u.id = m.user_id',
+    where: `${LIVE_ORG} AND ${ADMIN_ROLE} AND u.status = 'active' AND u.primary_email LIKE '%@%'`,
+  },
+  identity: {
+    key: 'o.default_identity_id',
+    org: 'o.id',
+    from: 'orgs o',
+    where: `${LIVE_ORG} AND o.default_identity_id IS NOT NULL`,
+  },
+  /** The org's published contact address (`privacy.email`). No billing contact is stored, so this org setting is the contact signal. */
+  contact: {
+    key: `lower(json_extract(s.value, '$'))`,
+    org: 'o.id',
+    from: 'settings s JOIN orgs o ON o.id = substr(s.scope, 5)',
+    where: `s.key = 'privacy.email' AND s.scope GLOB 'org:*' AND ${LIVE_ORG} AND json_type(s.value) = 'text'`,
+  },
+} as const satisfies Record<string, Source>;
 
-/** The org's published contact address (`privacy.email`). No billing contact is stored, so this org setting is the contact signal. */
-export const contactPairs = (db: D1Database) =>
-  all<Pair>(
+/** Bound values per statement; D1 allows 100. */
+const IN_CHUNK = 50;
+const marks = (n: number) => Array.from({ length: n }, () => '?').join(',');
+
+/** The next `limit` live standard orgs after `after`, by id: one slice of a detector pass. */
+export async function orgSlice(db: D1Database, after: string, limit: number): Promise<string[]> {
+  const rows = await all<{ id: string }>(
     db,
-    `SELECT lower(json_extract(s.value, '$')) AS key, substr(s.scope, 5) AS org_id FROM settings s
-     JOIN orgs o ON o.id = substr(s.scope, 5)
-     WHERE s.key = 'privacy.email' AND s.scope GLOB 'org:*' AND ${LIVE_ORG}
-       AND json_type(s.value) = 'text'`,
+    `SELECT o.id FROM orgs o WHERE ${LIVE_ORG} AND o.id > ? ORDER BY o.id LIMIT ?`,
+    [after, limit],
   );
+  return rows.map((r) => r.id);
+}
+
+/** The keys these orgs hold for a signal. */
+export async function keysOfOrgs(
+  db: D1Database,
+  s: Source,
+  orgIds: readonly string[],
+): Promise<string[]> {
+  const keys = new Set<string>();
+  for (let i = 0; i < orgIds.length; i += IN_CHUNK) {
+    const part = orgIds.slice(i, i + IN_CHUNK);
+    const rows = await all<{ key: string | null }>(
+      db,
+      `SELECT DISTINCT ${s.key} AS key FROM ${s.from} WHERE ${s.where} AND ${s.org} IN (${marks(part.length)})`,
+      part,
+    );
+    for (const r of rows) if (r.key) keys.add(r.key);
+  }
+  return [...keys];
+}
+
+/** Every live org that holds one of these keys, whichever slice it is in. */
+export async function pairsOfKeys(
+  db: D1Database,
+  s: Source,
+  keys: readonly string[],
+): Promise<Pair[]> {
+  const out: Pair[] = [];
+  for (let i = 0; i < keys.length; i += IN_CHUNK) {
+    const part = keys.slice(i, i + IN_CHUNK);
+    out.push(
+      ...(await all<Pair>(
+        db,
+        `SELECT ${s.key} AS key, ${s.org} AS org_id FROM ${s.from} WHERE ${s.where} AND ${s.key} IN (${marks(part.length)})`,
+        part,
+      )),
+    );
+  }
+  return out;
+}
 
 /** Other live Stub orgs where the user is an org admin. */
 export const stubAdminOrgs = (db: D1Database, userId: string, exceptOrgId: string | null) =>

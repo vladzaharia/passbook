@@ -2,13 +2,13 @@ import type { LinkageSignal } from '../../../shared/contracts/billing-linkage.ts
 import { isUnverifiedEmail } from '../../../shared/email.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import {
-  adminPairs,
-  contactPairs,
   dropStaleOpen,
-  emailPairs,
-  identityPairs,
+  keysOfOrgs,
+  orgSlice,
   type Pair,
-  upsertFinding,
+  pairsOfKeys,
+  SOURCES,
+  upsertFindings,
 } from './repo-linkage.ts';
 
 /** A shared mailbox provider says nothing about one customer. */
@@ -30,11 +30,9 @@ const FREEMAIL = new Set([
   'fastmail.com',
 ]);
 
-const domainOf = (email: string): string | null => {
-  if (isUnverifiedEmail(email)) return null;
-  const at = email.lastIndexOf('@');
-  return at < 0 ? null : email.slice(at + 1);
-};
+/** A domain worth comparing: not a shared mailbox provider and not the unverified placeholder. */
+const usableDomain = (domain: string): boolean =>
+  !FREEMAIL.has(domain) && !isUnverifiedEmail(`x@${domain}`);
 
 /** Keys that more than one org shares, with the orgs that share each. */
 export function sharedKeys(pairs: readonly Pair[]): Map<string, string[]> {
@@ -50,36 +48,53 @@ export function sharedKeys(pairs: readonly Pair[]): Map<string, string[]> {
   return out;
 }
 
-export async function detectLinkage(
+type Found = { signal: LinkageSignal; key: string; orgIds: string[] };
+
+/** Findings for the keys the slice's orgs hold: each key is checked against every live org, so a pair split across slices is still found. */
+export async function detectSlice(
   ctx: ServiceContext,
-): Promise<{ signal: LinkageSignal; key: string; orgIds: string[] }[]> {
+  orgIds: readonly string[],
+): Promise<Found[]> {
   const db = ctx.env.DB;
-  const [admins, emails, identities, contacts] = await Promise.all([
-    adminPairs(db),
-    emailPairs(db),
-    identityPairs(db),
-    contactPairs(db),
-  ]);
-  const domains = emails.flatMap((p) => {
-    const key = domainOf(p.key);
-    return key && !FREEMAIL.has(key) ? [{ key, org_id: p.org_id }] : [];
-  });
-  const found: { signal: LinkageSignal; key: string; orgIds: string[] }[] = [];
-  const add = (signal: LinkageSignal, pairs: readonly Pair[]) => {
-    for (const [key, orgIds] of sharedKeys(pairs)) found.push({ signal, key, orgIds });
-  };
-  add('admin', admins);
-  add('contact', contacts);
-  add('identity', identities);
-  add('domain', domains);
+  const found: Found[] = [];
+  for (const signal of ['admin', 'contact', 'identity', 'domain'] as const) {
+    const source = SOURCES[signal];
+    let keys = await keysOfOrgs(db, source, orgIds);
+    if (signal === 'domain') keys = keys.filter(usableDomain);
+    if (keys.length === 0) continue;
+    for (const [key, ids] of sharedKeys(await pairsOfKeys(db, source, keys)))
+      found.push({ signal, key, orgIds: ids });
+  }
   return found;
 }
 
-/** Writes this run's findings; open ones that no longer hold go, decided ones stay as they are. */
-export async function runLinkage(ctx: ServiceContext): Promise<number> {
-  const now = ctx.clock.now();
-  const found = await detectLinkage(ctx);
-  for (const f of found) await upsertFinding(ctx.env.DB, { id: ctx.ids.id(), now, ...f });
-  await dropStaleOpen(ctx.env.DB, now);
-  return found.length;
+/** Orgs per slice of a detector pass. */
+export const LINKAGE_SLICE = 40;
+
+export interface LinkageSlice {
+  /** The last org of this slice, or null when the pass is done. */
+  next: string | null;
+  found: number;
+}
+
+/**
+ * One slice of a pass that began at `since`: refreshes the findings of its orgs' keys. After the last slice the open
+ * findings no slice saw go; decided ones stay as they are.
+ */
+export async function runLinkageSlice(
+  ctx: ServiceContext,
+  since: number,
+  after = '',
+  limit = LINKAGE_SLICE,
+): Promise<LinkageSlice> {
+  const orgIds = await orgSlice(ctx.env.DB, after, limit);
+  const found = await detectSlice(ctx, orgIds);
+  await upsertFindings(
+    ctx,
+    found.map((f) => ({ id: ctx.ids.id(), ...f })),
+    since,
+  );
+  const last = orgIds.length === limit ? (orgIds[orgIds.length - 1] ?? null) : null;
+  if (last === null) await dropStaleOpen(ctx, since);
+  return { next: last, found: found.length };
 }

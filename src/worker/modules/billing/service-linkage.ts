@@ -7,7 +7,6 @@ import type { PlatformCaller } from '../../platform/actor.ts';
 import { callerActor } from '../../platform/actor.ts';
 import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { recordAudit } from '../audit/service.ts';
 import {
   decideFinding,
   type FindingRow,
@@ -57,19 +56,26 @@ async function decide(
       'LINKAGE_PAYER_NOT_IN_FINDING',
     );
   const actor = callerActor(admin);
-  const now = ctx.clock.now();
-  const landed = await decideFinding(ctx.env.DB, { id, status, payerOrgId, by: actor.id, now });
-  if (!landed)
-    throw new ConflictError('This finding was already decided.', 'LINKAGE_ALREADY_DECIDED');
-  await recordAudit(ctx, {
-    actorType: actor.type,
-    actorId: actor.id,
-    orgId: null,
-    action: status === 'combined' ? 'billing.linkage_combine' : 'billing.linkage_dismiss',
-    targetType: 'billing_linkage',
-    targetId: id,
-    detail: { signal: row.signal, orgIds: orgIdsOf(row), payerOrgId },
-  });
+  try {
+    await decideFinding(
+      ctx,
+      admin,
+      { id, status, payerOrgId, by: actor.id, now: ctx.clock.now() },
+      {
+        actorType: actor.type,
+        actorId: actor.id,
+        orgId: null,
+        action: status === 'combined' ? 'billing.linkage_combine' : 'billing.linkage_dismiss',
+        targetType: 'billing_linkage',
+        targetId: id,
+        detail: { signal: row.signal, orgIds: orgIdsOf(row), payerOrgId },
+      },
+    );
+  } catch (error) {
+    if (error instanceof ConflictError && error.code === 'LINKAGE_ALREADY_DECIDED')
+      throw new ConflictError('This finding was already decided.', 'LINKAGE_ALREADY_DECIDED');
+    throw error;
+  }
   const [out] = await dto(ctx, [(await findingById(ctx.env.DB, id)) as FindingRow]);
   return out as LinkageFindingDto;
 }
