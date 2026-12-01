@@ -1,4 +1,4 @@
-import type { EntitlementKey } from '@/shared/contracts/entitlements.ts';
+import { type EntitlementKey, entitlementDef } from '@/shared/contracts/entitlements.ts';
 import { ENTITLEMENT_LABEL } from '@/shared/copy/entitlements.ts';
 import { PlanIcon } from '@/web/ui/plan-icon.tsx';
 import { formatCell } from './cell-format.ts';
@@ -14,8 +14,9 @@ const keyOf = (path: string): EntitlementKey | undefined => {
 };
 
 const show = (path: string, v: unknown): string => {
-  if (v === null || v === undefined) return 'none';
   const key = keyOf(path);
+  if (key && v === null && entitlementDef(key).kind === 'limit') return formatCell(key, null);
+  if (v === null || v === undefined) return 'none';
   if (key) return formatCell(key, v as never);
   return typeof v === 'object' ? JSON.stringify(v) : String(v);
 };
