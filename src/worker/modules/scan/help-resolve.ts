@@ -85,6 +85,7 @@ export async function resolveHelp(
   id: string,
   body: ScanHelpResolve,
 ): Promise<ScanHelpRequest> {
+  if (body.outcome === 'come_here') throw helpError('HELP_STALE', 'Not supported yet.');
   const who = responderOf(actor);
   if (body.outcome !== 'handled')
     requireFreshReach(ctx, actor, body.outcome === 'approved' ? 'approve' : 'deny');

@@ -4,6 +4,14 @@ import { strictEmail } from '../email.ts';
 import { checkFromName } from '../email-from-name.ts';
 import { DATA_CLASSES, type RetentionClass } from '../privacy/data-classes.ts';
 import { DEFAULT_TIME_ZONE } from '../time-zone.ts';
+import {
+  AccessMinimumSchema,
+  AssuranceLevelSchema,
+  DEFAULT_MINIMUMS,
+  OVERRIDE_BUDGET,
+  OverrideBudgetSchema,
+  OverrideFactorSchema,
+} from './assurance.ts';
 import { CHANNELS, ChannelSchema } from './channels.ts';
 import { IdSchema, PlainLineSchema } from './common.ts';
 import { TimeZoneSchema } from './scan-base.ts';
@@ -181,6 +189,16 @@ export const OrgSettingsSchema = z.object({
     .optional(),
   /** Staff sign-in with a PIN alone on paired scanners. Turned off by the server after repeated wrong PINs; an admin turns it on. */
   'scan.pinOnly': z.boolean().default(true),
+  /** Staff badge sign-in and approvals. Turning it on or off needs a fresh Polaris ID step-up. */
+  'scan.badges.enabled': z.boolean().default(false),
+  /** Minimum assurance level to sign in and to approve. Lowering needs a step-up (`POLICY_STEP_UP`). */
+  'scan.levels.signIn': AssuranceLevelSchema.default(DEFAULT_MINIMUMS.signIn),
+  'scan.levels.approve': AssuranceLevelSchema.default(DEFAULT_MINIMUMS.approve),
+  'scan.levels.access': AccessMinimumSchema.default('low'),
+  /** In-person overrides: `dynamic` needs a rolling code or Secure NFC. */
+  'scan.overrideFactor': OverrideFactorSchema.default('any'),
+  /** In-person overrides one Manager may approve an hour. */
+  'scan.overrideBudgetPerHour': OverrideBudgetSchema.default(OVERRIDE_BUDGET.default),
   /** Holder pages and emails use the pass logo as the web logo. Unset: on while there is no web logo. */
   'branding.webLogoSameAsLogo': z.boolean().optional(),
   /** Opt-in: the buddy sits on the pass email's card, as in the sign-in email. */
