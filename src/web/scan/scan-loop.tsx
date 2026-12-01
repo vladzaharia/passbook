@@ -293,7 +293,6 @@ export function ScanLoop({
             scanCard={result && s.card && !s.block && !tags.card ? null : cardNode}
             dock={tags.dock}
             onTitle={() => showPanel('shift')}
-            shiftStart={shiftStart}
           />
         </Suspense>
       ) : (
