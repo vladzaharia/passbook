@@ -111305,22 +111305,25 @@
                   "$ref": "#/components/schemas/BillingProjectionRetrieveResponse"
                 },
                 "example": {
-                  "planId": "0193a1b2-7c00-7000-8000-b6185afba258",
-                  "periodStart": 7,
-                  "periodEnd": 2592000007,
+                  "planId": "admit-one",
+                  "periodStart": 1764575400000,
+                  "periodEnd": 1767253800000,
                   "lines": [
                     {
-                      "kind": "kind",
-                      "amountMinor": 8,
-                      "meter": "meter",
-                      "addonId": "0193a1b2-7c00-7000-8000-8ae7e56efb92",
-                      "quantity": 13
+                      "kind": "plan",
+                      "amountMinor": 3900
+                    },
+                    {
+                      "kind": "extra",
+                      "amountMinor": 14000,
+                      "meter": "emails",
+                      "quantity": 70000
                     }
                   ],
-                  "totalMinor": 128,
-                  "extrasMinor": 23,
-                  "capMinor": 33,
-                  "percent": 4,
+                  "totalMinor": 17900,
+                  "extrasMinor": 14000,
+                  "capMinor": 14900,
+                  "percent": 93,
                   "paused": false
                 }
               }
@@ -111342,6 +111345,7 @@
           "resource": "billing.projection",
           "method": "retrieve"
         },
+        "description": "Returns the month so far rated on the organization's plan: each line, the total, the extras and the percent of the overage cap. Amounts are in minor units.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -111403,7 +111407,7 @@
                   "alerts": false,
                   "extrasMinor": 23,
                   "percent": 4,
-                  "alertedAt": 100,
+                  "alertLevel": 22,
                   "paused": false,
                   "planId": "0193a1b2-7c00-7000-8000-73a89d9f0bd7",
                   "periodStart": 7,
@@ -111428,6 +111432,7 @@
           "resource": "billing.overageCap",
           "method": "retrieve"
         },
+        "description": "Returns the overage cap, the cap in force, the extras so far this month and whether new passes are paused.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -111503,7 +111508,7 @@
                   "alerts": false,
                   "extrasMinor": 23,
                   "percent": 4,
-                  "alertedAt": 100,
+                  "alertLevel": 22,
                   "paused": false,
                   "planId": "0193a1b2-7c00-7000-8000-0ae6f142cdde",
                   "periodStart": 7,
@@ -111528,6 +111533,7 @@
           "resource": "billing.overageCap",
           "method": "update"
         },
+        "description": "Sets the overage cap and whether alerts are sent at 50, 80 and 100 percent. A null cap follows the plan's default. Raising the cap lifts the pause.",
         "x-sign-in": "idp",
         "x-step-up": {
           "maxAgeSec": 600,
