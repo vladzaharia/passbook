@@ -1227,7 +1227,6 @@
         "source": "reader",
         "uid": "04A1B2C3D4E5F6",
         "capacity": 254,
-        "ndefWritable": false,
         "ndef": {
           "type": "U",
           "value": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUv?p=A1B2C3D4E5F60718293A4B5C6D7E8F90&m=0123456789ABCDEF"
@@ -1514,6 +1513,19 @@
         "uid": "04A1B2C3D4E5F6",
         "tech": "a",
         "source": "reader"
+      }
+    },
+    {
+      "name": "Unknown card with a 4-byte ID starting 08 is random: no ID",
+      "atr": "3B00",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "08A1B2C39000"
+        }
+      ],
+      "expect": {
+        "error": "CARD_NO_STABLE_ID"
       }
     }
   ]

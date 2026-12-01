@@ -32,7 +32,9 @@ export async function readTag(card: CardSession): Promise<TagRead> {
     const id = toHex(idReply.data);
     if (!TagUidSchema.safeParse(id).success) throw new ReaderError('CARD_LOST');
     const tag: TagRead = { tech, source: 'reader' };
-    const random = tech === 'b' || ((tech === 'a' || tech === 'isodep') && /^08.{6}$/.test(id));
+    const random =
+      tech === 'b' ||
+      ((tech === 'a' || tech === 'isodep' || tech === 'unknown') && /^08.{6}$/.test(id));
     if (random) tag.uidRandom = true;
     else tag.uid = stableUid(card, id, tech);
     let lost = false;

@@ -26,8 +26,11 @@ async function readNdefFile(card: CardSession, tag: TagRead): Promise<boolean> {
   const max = ((d[11] ?? 0) << 8) | (d[12] ?? 0);
   const [read, write] = [d[13], d[14]];
   tag.capacity = Math.max(0, max - 2);
-  tag.ndefWritable = write === 0x00;
-  if (write === 0x00 || write === 0xff) tag.locked = write === 0xff;
+  // Only 00 (open) and FF (closed) say anything; other values are proprietary access, so nothing is claimed.
+  if (write === 0x00 || write === 0xff) {
+    tag.ndefWritable = write === 0x00;
+    tag.locked = write === 0xff;
+  }
   if (read !== 0x00 || !ok(await send(card, `00A4000C02${fileId}`))) return false;
   const nlenReply = await send(card, '00B0000002');
   if (!ok(nlenReply) || nlenReply.data.length !== 2) return false;
