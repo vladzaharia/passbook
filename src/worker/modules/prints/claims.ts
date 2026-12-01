@@ -12,11 +12,14 @@ import { getPass } from '../passes/repo-read-pass.ts';
 import { assertPassSnapshot, capturePassSnapshot, type PassSnapshot } from '../public/snapshot.ts';
 import { issueWalletOffer, listWalletOffers } from '../wallet-providers/offers.ts';
 import { claimEligible } from './claim-eligible.ts';
+import { queueClaimedRotate } from './claim-rotate.ts';
 import { claimsEnabled } from './claims-switch.ts';
 import { printCodeGlobalRef } from './codes.ts';
 import { specDesignOf } from './pdf-spec.ts';
 import * as repo from './repo.ts';
 import * as claims from './repo-claims.ts';
+
+const DAY_MS = 24 * 60 * 60_000;
 
 /** A claim's grant works once, for ten minutes. */
 export const CLAIM_GRANT_TTL_MS = 10 * 60_000;
@@ -127,15 +130,31 @@ export async function grantPass(ctx: ServiceContext, grant: string): Promise<Pas
 /** Fences the response: the pass must still be what the grant pinned, or nothing is handed over. */
 export const assertGrantSnapshot = assertPassSnapshot;
 
-/** Spends the grant; a second use, or one that raced, is refused. */
+/** Spends the grant and marks it delivered in one write; a second use, a race, or an ended print is refused. */
+export async function spendAndDeliver(ctx: ServiceContext, grant: string): Promise<void> {
+  if (!(await claims.spendAndDeliver(ctx.env.DB, await sha256Hex(grant), ctx.clock.now())))
+    throw claimRefused();
+}
+
+/** Spends the grant before an offer is issued: a caller that lost a race gets nothing. */
 export async function spendGrant(ctx: ServiceContext, grant: string): Promise<void> {
   if (!(await claims.spendGrant(ctx.env.DB, await sha256Hex(grant), ctx.clock.now())))
     throw claimRefused();
 }
 
-/** Records that the grant's file or link went out: the print's credential is on a phone from here. */
+/**
+ * Records that the grant's link went out: the print's credential is on a phone from here. When the print ended
+ * while the offer was issued, the delivery is still recorded, the credential rotation is queued, and nothing is served.
+ */
 export async function markDelivered(ctx: ServiceContext, grant: string): Promise<void> {
-  await claims.markDelivered(ctx.env.DB, await sha256Hex(grant), ctx.clock.now());
+  const hash = await sha256Hex(grant);
+  const now = ctx.clock.now();
+  if (await claims.markDelivered(ctx.env.DB, hash, now)) return;
+  await claims.markDeliveredLate(ctx.env.DB, hash, now);
+  const print = await claims.grantPrint(ctx.env.DB, hash);
+  if (print) await queueClaimedRotate(ctx, print.passId, print.printId);
+  else ctx.log.error('prints.claim_late_unrotated', { code: 'PRINT_CLAIM_LATE_NO_PRINT' });
+  throw claimRefused();
 }
 
 /** The Google save link for a grant's pass. The holder link is revealed here and goes no further than the offer. */
@@ -144,8 +163,11 @@ export async function googleLocation(ctx: ServiceContext, pass: Pass): Promise<s
   return issueWalletOffer(ctx, token, 'google');
 }
 
-/** Daily: drops the grants that expired or were spent. A claim stays marked on its print. */
+/** Daily: drops the grants that expired or were spent, and delivered ones whose print ended a day ago. A claim stays marked on its active print. */
 export async function purgeClaimGrants(ctx: ServiceContext): Promise<void> {
-  const removed = await claims.purgeGrants(ctx.env.DB, ctx.clock.now() - CLAIM_GRANT_TTL_MS);
+  const now = ctx.clock.now();
+  const removed =
+    (await claims.purgeGrants(ctx.env.DB, now - CLAIM_GRANT_TTL_MS)) +
+    (await claims.purgeEndedDelivered(ctx.env.DB, now - DAY_MS));
   if (removed > 0) ctx.log.info('prints.claim_grants_purged', { removed });
 }

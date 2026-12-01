@@ -64,7 +64,7 @@ export async function rotateCode(
   if (!pass || pass.removedAt !== null || pass.status !== 'active') return 'inactive';
   // A copy on a phone would take the new code: rotate the credential instead (a system actor when no authority is passed).
   const actor = { type: 'system' as const, id: actorId };
-  if (await claimedActivePrintId(ctx.env.DB, passId)) {
+  if (await claimedActivePrintId(ctx.env.DB, pass.orgId, passId)) {
     if (await rotateIfClaimed(ctx, pass, { actor, ...(authority ? { authority } : {}) }))
       return 'rotated';
     // A pending transfer or a lost claim: no new code may reach the copy, and the caller retries.

@@ -19,6 +19,7 @@ import {
   grantPass,
   markDelivered,
   refusing,
+  spendAndDeliver,
   spendGrant,
 } from './claims.ts';
 
@@ -107,8 +108,7 @@ register(
       try {
         if (response.status !== 200) throw claimRefused();
         await assertGrantSnapshot(ctx, snapshot);
-        await spendGrant(ctx, grant);
-        await markDelivered(ctx, grant);
+        await spendAndDeliver(ctx, grant);
       } catch (error) {
         await response.body?.cancel();
         throw error;

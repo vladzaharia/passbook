@@ -1,3 +1,4 @@
+import type { JobOf } from '../../jobs/types.ts';
 import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { getHolderPass } from '../holders/repo.ts';
@@ -30,7 +31,7 @@ export async function rotateIfClaimed(
   pass: Pass,
   rotation: Rotation | undefined,
 ): Promise<Pass | null> {
-  if (!(await claims.claimedActivePrintId(ctx.env.DB, pass.id))) return null;
+  if (!(await claims.claimedActivePrintId(ctx.env.DB, pass.orgId, pass.id))) return null;
   if (!rotation)
     throw new ConflictError(
       'This ticket was added to a phone. Ask for a new code.',
@@ -41,8 +42,8 @@ export async function rotateIfClaimed(
 
 /**
  * The check after the write: the print the caller just ended or replaced had its credential delivered in the
- * window between the first check and the write. Rotates then, and is a no-op without a rotation (a holder link
- * was already refused by the first check).
+ * window between the first check and the write. Rotates then; without a rotation (a holder's link) the
+ * rotation is queued, so it runs under a system actor.
  */
 export async function rotateIfDelivered(
   ctx: ServiceContext,
@@ -50,9 +51,35 @@ export async function rotateIfDelivered(
   printId: string | undefined,
   rotation: Rotation | undefined,
 ): Promise<Pass | null> {
-  if (!printId || !rotation || !(await claims.printDelivered(ctx.env.DB, printId))) return null;
+  if (!printId || !(await claims.printDelivered(ctx.env.DB, pass.orgId, printId))) return null;
   ctx.log.info('prints.claimed_late', { orgId: pass.orgId, passId: pass.id });
-  return rotate(ctx, pass, rotation);
+  if (rotation) return rotate(ctx, pass, rotation);
+  await queueClaimedRotate(ctx, pass.id, printId);
+  return null;
+}
+
+/** Queues the system rotation of a pass whose print was delivered after it ended. */
+export async function queueClaimedRotate(
+  ctx: ServiceContext,
+  passId: string,
+  printId: string,
+): Promise<void> {
+  await ctx.env.JOBS.send({ kind: 'prints.claimed_rotate', passId, printId });
+}
+
+/** The queue job: rotates under a system actor. A failure rethrows, so the queue retries. */
+export async function handleClaimedRotate(
+  job: JobOf<'prints.claimed_rotate'>,
+  ctx: ServiceContext,
+): Promise<void> {
+  const pass = await getPass(ctx.env.DB, job.passId);
+  if (!pass || pass.removedAt !== null) return;
+  if (!(await claims.printDelivered(ctx.env.DB, pass.orgId, job.printId))) return;
+  const result = await rotate(ctx, pass, {
+    actor: { type: 'system', id: `claimed_rotate:${job.printId}` },
+  });
+  if (!result)
+    ctx.log.info('prints.claimed_rotate_skipped', { orgId: pass.orgId, passId: pass.id });
 }
 
 async function rotate(ctx: ServiceContext, pass: Pass, rotation: Rotation): Promise<Pass | null> {

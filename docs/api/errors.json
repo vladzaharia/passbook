@@ -1273,6 +1273,15 @@
       ]
     },
     {
+      "code": "CHANNEL_CLAIMED_ROTATE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "channels"
+      ]
+    },
+    {
       "code": "CHANNEL_ENTITLEMENT_RETRY",
       "statuses": [
         503

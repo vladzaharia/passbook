@@ -54,33 +54,70 @@ export async function claimWithGrant(
 }
 
 /** The active print of the pass whose grant was delivered: its paper copy is on a phone as well. */
-export async function claimedActivePrintId(db: D1Database, passId: string): Promise<string | null> {
+export async function claimedActivePrintId(
+  db: D1Database,
+  orgId: string,
+  passId: string,
+): Promise<string | null> {
   const row = await first<{ id: string }>(
     db,
     `SELECT x.id FROM pass_prints x JOIN print_claim_grants g ON g.print_id = x.id
-     WHERE x.pass_id = ? AND x.status = 'active' AND g.delivered_at IS NOT NULL`,
-    [passId],
+     WHERE x.org_id = ? AND x.pass_id = ? AND x.status = 'active' AND g.delivered_at IS NOT NULL`,
+    [orgId, passId],
   );
   return row?.id ?? null;
 }
 
 /** Whether the print's grant was delivered, whatever the print's status now: the check after a write ended it. */
-export async function printDelivered(db: D1Database, printId: string): Promise<boolean> {
+export async function printDelivered(
+  db: D1Database,
+  orgId: string,
+  printId: string,
+): Promise<boolean> {
   const row = await first<{ id: string }>(
     db,
-    'SELECT id FROM print_claim_grants WHERE print_id = ? AND delivered_at IS NOT NULL',
-    [printId],
+    `SELECT g.id FROM print_claim_grants g JOIN pass_prints x ON x.id = g.print_id
+     WHERE x.org_id = ? AND g.print_id = ? AND g.delivered_at IS NOT NULL`,
+    [orgId, printId],
   );
   return row !== null;
 }
 
-/** Marks the grant delivered once its file or link went out; the spend alone only fences a second use. */
-export async function markDelivered(db: D1Database, hash: string, now: number): Promise<void> {
+/**
+ * Marks the grant delivered once its link went out, only while its print is active: false means the print
+ * ended first, so the caller serves nothing or rotates. The spend alone only fences a second use.
+ */
+export async function markDelivered(db: D1Database, hash: string, now: number): Promise<boolean> {
+  const { changes } = await run(
+    db,
+    `UPDATE print_claim_grants SET delivered_at = ?
+     WHERE grant_hash = ? AND used_at IS NOT NULL AND delivered_at IS NULL
+       AND print_id IN (SELECT id FROM pass_prints WHERE status = 'active')`,
+    [now, hash],
+  );
+  return changes === 1;
+}
+
+/** Marks a spent grant delivered although its print ended meanwhile: the copy went out, and a rotation follows. */
+export async function markDeliveredLate(db: D1Database, hash: string, now: number): Promise<void> {
   await run(
     db,
     'UPDATE print_claim_grants SET delivered_at = ? WHERE grant_hash = ? AND used_at IS NOT NULL AND delivered_at IS NULL',
     [now, hash],
   );
+}
+
+/** The print a spent grant belongs to, for the late rotation. */
+export async function grantPrint(
+  db: D1Database,
+  hash: string,
+): Promise<{ printId: string; passId: string } | null> {
+  const row = await first<{ id: string; pass_id: string }>(
+    db,
+    'SELECT x.id, x.pass_id FROM print_claim_grants g JOIN pass_prints x ON x.id = g.print_id WHERE g.grant_hash = ?',
+    [hash],
+  );
+  return row ? { printId: row.id, passId: row.pass_id } : null;
 }
 
 /** Deletes grants that expired or were spent before `before` without being delivered; a delivered one marks its print as on a phone. */
@@ -118,4 +155,30 @@ export async function spendGrant(db: D1Database, hash: string, now: number): Pro
     [now, hash, now],
   );
   return changes === 1;
+}
+
+/**
+ * Spends the grant and marks it delivered in one write, only while its print is active: true for the one caller
+ * that wins. A void or new code either lands first (nothing is served) or sees the delivery afterwards.
+ */
+export async function spendAndDeliver(db: D1Database, hash: string, now: number): Promise<boolean> {
+  const { changes } = await run(
+    db,
+    `UPDATE print_claim_grants SET used_at = ?, delivered_at = ?
+     WHERE grant_hash = ? AND used_at IS NULL AND expires_at > ?
+       AND print_id IN (SELECT id FROM pass_prints WHERE status = 'active')`,
+    [now, now, hash, now],
+  );
+  return changes === 1;
+}
+
+/** Deletes delivered grants whose print ended before `before`: the rotation they could trigger was queued at delivery. */
+export async function purgeEndedDelivered(db: D1Database, before: number): Promise<number> {
+  const { changes } = await run(
+    db,
+    `DELETE FROM print_claim_grants WHERE delivered_at IS NOT NULL AND delivered_at < ?
+       AND print_id IN (SELECT id FROM pass_prints WHERE status != 'active')`,
+    [before],
+  );
+  return changes;
 }

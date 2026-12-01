@@ -2,11 +2,14 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { resolvePaper } from '../../../passkit/template/paper.ts';
 import { PrintClaimSchema } from '../../../shared/contracts/print-claims.ts';
 import { run } from '../../platform/db.ts';
+import { sha256Hex } from '../../platform/ids.ts';
 import { createJobContext } from '../../platform/service-context.ts';
 import { rotateCode } from '../channels/replace.ts';
 import * as replaceable from '../channels/replaceable.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import { claimEligible } from './claim-eligible.ts';
+import { handleClaimedRotate } from './claim-rotate.ts';
+import { markDelivered } from './claims.ts';
 import { specDesignOf } from './pdf-spec.ts';
 import { claimBaseFor } from './pdf-spec-sheet.ts';
 import { BLOCK, type ClaimKit, claimKit } from './print-claims-test-fixtures.ts';
@@ -75,7 +78,57 @@ describe('rotation keys on delivery', () => {
       p.print.id,
     ]);
     await claimsRepo.purgeGrants(ck.kit.env.DB, Number.MAX_SAFE_INTEGER);
-    expect(await claimsRepo.printDelivered(ck.kit.env.DB, p.print.id)).toBe(true);
+    expect(await claimsRepo.printDelivered(ck.kit.env.DB, p.pass.orgId, p.print.id)).toBe(true);
+  });
+});
+
+const grantOf = async (code: string) => (await hrefOf(code)).split('/').at(-2) ?? '';
+const voidPrint = async (p: Awaited<ReturnType<ClaimKit['printed']>>) =>
+  expect((await ck.admin('POST', `/passes/${p.pass.id}/prints/${p.print.id}/void`)).status).toBe(
+    200,
+  );
+
+describe('the spend and the delivery mark', () => {
+  it('serves nothing when the print ended before the spend', async () => {
+    const p = await ck.printed();
+    const grant = await grantOf(p.print.code);
+    await voidPrint(p);
+    expect(await claimsRepo.spendAndDeliver(ck.kit.env.DB, await sha256Hex(grant), 1)).toBe(false);
+  });
+
+  it('marks late, queues nothing silently, and the job rotates a copy delivered after the void', async () => {
+    const p = await ck.printed();
+    const grant = await grantOf(p.print.code);
+    const hash = await sha256Hex(grant);
+    const db = ck.kit.env.DB;
+    const ctx = createJobContext(ck.kit.env, 'test', { clock: ck.kit.clock });
+    const before = await serialOf(p.pass.id);
+    // The interleaving: spend, then the print ends (nothing delivered yet, so no rotation), then the delivery write.
+    expect(await claimsRepo.spendGrant(db, hash, ck.kit.clock.now())).toBe(true);
+    await voidPrint(p);
+    expect(await serialOf(p.pass.id)).toBe(before);
+    expect(await claimsRepo.markDelivered(db, hash, ck.kit.clock.now())).toBe(false);
+    await expect(markDelivered(ctx, grant)).rejects.toMatchObject({ code: 'PRINT_CLAIM_REFUSED' });
+    expect(await claimsRepo.printDelivered(db, p.pass.orgId, p.print.id)).toBe(true);
+    await handleClaimedRotate(
+      { kind: 'prints.claimed_rotate', passId: p.pass.id, printId: p.print.id },
+      ctx,
+    );
+    expect(await serialOf(p.pass.id)).not.toBe(before);
+  });
+});
+
+describe('purging delivered grants', () => {
+  it('drops them once the print ended, and keeps them while it is active', async () => {
+    const db = ck.kit.env.DB;
+    const live = await ck.printed();
+    await delivered(live.print.code);
+    const ended = await ck.printed();
+    await delivered(ended.print.code);
+    await voidPrint(ended);
+    await claimsRepo.purgeEndedDelivered(db, Number.MAX_SAFE_INTEGER);
+    expect(await claimsRepo.printDelivered(db, live.pass.orgId, live.print.id)).toBe(true);
+    expect(await claimsRepo.printDelivered(db, ended.pass.orgId, ended.print.id)).toBe(false);
   });
 });
 
@@ -115,7 +168,7 @@ describe('one rule for drawing and accepting a claim code', () => {
   const paper = resolvePaper({ ...BLOCK, add: true });
   const spec = specDesignOf(paper);
   const pass = { templateId: 't', templateVersion: '1' };
-  const ctx = () => (createJobContext(ck.kit.env, 'test', { clock: ck.kit.clock }));
+  const ctx = () => createJobContext(ck.kit.env, 'test', { clock: ck.kit.clock });
 
   it('needs a replaceable credential', async () => {
     const spy = vi.spyOn(replaceable, 'passReplaceable');
