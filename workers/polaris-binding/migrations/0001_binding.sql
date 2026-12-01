@@ -26,7 +26,7 @@ CREATE TABLE idp_subjects (
 CREATE TABLE idp_grants (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   subject TEXT NOT NULL,
-  target TEXT NOT NULL CHECK (target IN ('console', 'developer', 'support') OR target GLOB 'g:[a-z]*'),
+  target TEXT NOT NULL CHECK (target IN ('console', 'developer', 'support', 'personal') OR target GLOB 'g:[a-z]*'),
   source TEXT NOT NULL CHECK (source IN ('signup', 'added', 'override')),
   ref TEXT,
   token_id TEXT REFERENCES idp_signups (token_id),
