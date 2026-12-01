@@ -12,6 +12,7 @@ import {
   ScanningSessionSchema,
   SessionCustomerSettingsSchema,
 } from '../../../shared/contracts/scanning-sessions.ts';
+import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { wireSurface } from '../../../shared/scan-surfaces.ts';
 import { readStoredCapabilities } from '../../../shared/stored-capabilities.ts';
 import type { SessionAuth } from '../../platform/auth.ts';
@@ -228,7 +229,7 @@ export const deviceDto = (row: ScanningDeviceRow, now: number, settings?: Scanne
     deviceRole: row.device_role,
     surface: wireSurface(row.surface),
     effectiveSurface: wireSurface(row.effective_surface),
-    input: roleOfStoredSurface(row.surface) === 'scan' ? row.input_mode : null,
+    input: isStaffDeviceRole(row.device_role) ? row.input_mode : null,
     overrides: JSON.parse(row.overrides),
     settings: settings ?? parseSettings(row.settings),
     capabilities: readStoredCapabilities(row.capabilities),
