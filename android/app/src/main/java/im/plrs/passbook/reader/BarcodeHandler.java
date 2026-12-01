@@ -15,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.json.JSONObject;
 
-/** Hardware barcode input: typed or pasted values, the configured intent action and vendor scan services. */
+/** Hardware barcode input: the configured intent action and vendor scan services. */
 final class BarcodeHandler implements BridgeHandler {
     private static final String DATAWEDGE_PROFILE = "PassBook Scanner";
     private static final String DATAWEDGE_COMMAND = "PASSBOOK_PROFILE";
