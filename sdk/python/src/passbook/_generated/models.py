@@ -14869,6 +14869,7 @@ class ScanSession(_Model):
     principal: _Literal["scanner", "admin"] | str
     state: _Literal["ready", "staff_required", "not_open", "closed", "unassigned"] | str
     branding: ScanBranding | None = None
+    pausedBy: _Literal["door", "desk", "manager", "admin", None] | str = None
     scanner: _Dict[str, _Any] | None
     admin: _Dict[str, _Any] | None
     event: _Dict[str, _Any] | None
@@ -15085,6 +15086,7 @@ class ScanSetupAnswer2SessionsItemSettings(_Model):
     tags: ScanSetupAnswer2SessionsItemSettingsTags | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
+    sound: bool | None = None
     customer: ScanSetupAnswer2SessionsItemSettingsCustomer | None = None
 
 class ScanSetupAnswer2SessionsItemSettingsCheckIn(_Model):
@@ -15176,6 +15178,7 @@ class ScanSetupsCreateParamsSettings(_Model):
     tags: ScanSetupsCreateParamsSettingsTags | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
+    sound: bool | None = None
 
 class ScanSetupsCreateParamsSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -15367,6 +15370,7 @@ class ScanSetupsUpdateParamsSettings(_Model):
     tags: ScanSetupsUpdateParamsSettingsTags | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
+    sound: bool | None = None
 
 class ScanSetupsUpdateParamsSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -15823,6 +15827,7 @@ class ScannerSettings(_Model):
     tags: ScannerSettingsTags | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
+    sound: bool | None = None
 
 class ScannerSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -15909,6 +15914,7 @@ class ScannersCreateParamsSettings(_Model):
     tags: ScannersCreateParamsSettingsTags | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
+    sound: bool | None = None
 
 class ScannersCreateParamsSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -15990,6 +15996,7 @@ class ScannersUpdateParamsSettings(_Model):
     tags: ScannersUpdateParamsSettingsTags | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
+    sound: bool | None = None
 
 class ScannersUpdateParamsSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -16146,6 +16153,7 @@ class ScanningSessionDetailSettings(_Model):
     tags: ScanningSessionDetailSettingsTags | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
+    sound: bool | None = None
     customer: ScanningSessionDetailSettingsCustomer | None = None
 
 class ScanningSessionDetailSettingsCheckIn(_Model):
@@ -16197,6 +16205,7 @@ class ScanningSessionSettings(_Model):
     tags: ScanningSessionSettingsTags | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
+    sound: bool | None = None
     customer: ScanningSessionSettingsCustomer | None = None
 
 class ScanningSessionSettingsCheckIn(_Model):
@@ -16267,6 +16276,7 @@ class ScanningSessionsCreateParamsSettings(_Model):
     tags: ScanningSessionsCreateParamsSettingsTags | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
+    sound: bool | None = None
     customer: ScanningSessionsCreateParamsSettingsCustomer | None = None
 
 class ScanningSessionsCreateParamsSettingsCheckIn(_Model):
@@ -16413,6 +16423,7 @@ class ScanningSessionsSetupParamsDoorsItemMore(_Model):
     tags: ScanningSessionsSetupParamsDoorsItemMoreTags | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
+    sound: bool | None = None
     customer: ScanningSessionsSetupParamsDoorsItemMoreCustomer | None = None
 
 class ScanningSessionsSetupParamsDoorsItemMoreCheckIn(_Model):
@@ -16521,6 +16532,7 @@ class ScanningSessionsUpdateParamsSettings(_Model):
     tags: ScanningSessionsUpdateParamsSettingsTags | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
+    sound: bool | None = None
     customer: ScanningSessionsUpdateParamsSettingsCustomer | None = None
 
 class ScanningSessionsUpdateParamsSettingsCheckIn(_Model):
