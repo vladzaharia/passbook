@@ -3,6 +3,6 @@ curl -X POST "https://passbook.mobile/api/v1/nfc/tag-programs/0193a1b2-7c00-7000
   -H "Content-Type: application/json" \
   -d '{
   "responses": [
-    "Example"
+    "c1c1c1c1c1c1c1c1"
   ]
 }'

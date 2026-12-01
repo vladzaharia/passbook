@@ -19,7 +19,7 @@ func main() {
 	var body passbook.NfcTagProgramsProbeBody
 	if err := json.Unmarshal([]byte(`{
   "responses": [
-    "Example"
+    "c1c1c1c1c1c1c1c1"
   ]
 }`), &body); err != nil {
 		panic(err)

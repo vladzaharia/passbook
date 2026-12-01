@@ -3271,7 +3271,7 @@
   },
   "nfc-programs.postNfcTagProgramsByIdAuth": {
     "resource": "nfc.tagPrograms",
-    "method": "auth"
+    "method": "verify"
   },
   "nfc-programs.postNfcTagProgramsByIdProbe": {
     "resource": "nfc.tagPrograms",
@@ -3279,15 +3279,15 @@
   },
   "nfc-programs.postNfcTagProgramsByIdReauth": {
     "resource": "nfc.tagPrograms",
-    "method": "reauth"
+    "method": "confirm"
   },
   "nfc-programs.postNfcTagProgramsByIdResult": {
     "resource": "nfc.tagPrograms",
-    "method": "finish"
+    "method": "complete"
   },
   "nfc-programs.postNfcTagProgramsByIdAbort": {
     "resource": "nfc.tagPrograms",
-    "method": "abort"
+    "method": "cancel"
   },
   "scan.postScanTagPrograms": {
     "resource": "terminal.tagPrograms",
@@ -3297,7 +3297,7 @@
   },
   "scan.postScanTagProgramsByIdAuth": {
     "resource": "terminal.tagPrograms",
-    "method": "auth",
+    "method": "verify",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
@@ -3309,19 +3309,19 @@
   },
   "scan.postScanTagProgramsByIdReauth": {
     "resource": "terminal.tagPrograms",
-    "method": "reauth",
+    "method": "confirm",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
   "scan.postScanTagProgramsByIdResult": {
     "resource": "terminal.tagPrograms",
-    "method": "finish",
+    "method": "complete",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
   "scan.postScanTagProgramsByIdAbort": {
     "resource": "terminal.tagPrograms",
-    "method": "abort",
+    "method": "cancel",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   }

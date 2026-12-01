@@ -101098,7 +101098,7 @@
           "expiresAt"
         ]
       },
-      "NfcTagProgramsAuthParams": {
+      "NfcTagProgramsVerifyParams": {
         "type": "object",
         "properties": {
           "scope": {
@@ -101153,7 +101153,7 @@
         ],
         "additionalProperties": false
       },
-      "NfcTagProgramsAuthResponse": {
+      "NfcTagProgramsVerifyResponse": {
         "oneOf": [
           {
             "type": "object",
@@ -101392,7 +101392,7 @@
           }
         ]
       },
-      "NfcTagProgramsReauthParams": {
+      "NfcTagProgramsConfirmParams": {
         "type": "object",
         "properties": {
           "scope": {
@@ -101447,7 +101447,7 @@
         ],
         "additionalProperties": false
       },
-      "NfcTagProgramsReauthResponse": {
+      "NfcTagProgramsConfirmResponse": {
         "type": "object",
         "properties": {
           "apdus": {
@@ -101463,7 +101463,7 @@
           "apdus"
         ]
       },
-      "NfcTagProgramsFinishParams": {
+      "NfcTagProgramsCompleteParams": {
         "type": "object",
         "properties": {
           "scope": {
@@ -101633,7 +101633,7 @@
         ],
         "additionalProperties": false
       },
-      "NfcTagProgramsFinishResponse": {
+      "NfcTagProgramsCompleteResponse": {
         "type": "object",
         "properties": {
           "state": {
@@ -101835,7 +101835,7 @@
           "refusal"
         ]
       },
-      "NfcTagProgramsAbortParams": {
+      "NfcTagProgramsCancelParams": {
         "type": "object",
         "properties": {
           "scope": {
@@ -101900,7 +101900,7 @@
         ],
         "additionalProperties": false
       },
-      "NfcTagProgramsAbortResponse": {
+      "NfcTagProgramsCancelResponse": {
         "type": "object",
         "properties": {
           "state": {
@@ -181199,6 +181199,16 @@
                   "idem"
                 ],
                 "additionalProperties": false
+              },
+              "example": {
+                "uid": "04A3B2C1D5E680",
+                "version": "04040404040404040404040404040404040404040404040404040404",
+                "sig": "abababababababababababababababababababababababababababababababababababababababababababababababababababababababab",
+                "auth1": "5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+                "purpose": "blank",
+                "transport": "builtin",
+                "keysetId": "0193a1b2-7c00-7000-8000-000000000041",
+                "idem": "program-0001"
               }
             }
           }
@@ -181240,6 +181250,14 @@
                     "apdus",
                     "expiresAt"
                   ]
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-000000000043",
+                  "resume": false,
+                  "apdus": [
+                    "a2a2a2a2a2a2a2a2"
+                  ],
+                  "expiresAt": 1798790399999
                 }
               }
             }
@@ -181548,6 +181566,11 @@
                   "responses"
                 ],
                 "additionalProperties": false
+              },
+              "example": {
+                "responses": [
+                  "b1b1b1b1b1b1b1b1"
+                ]
               }
             }
           }
@@ -181647,6 +181670,13 @@
                       ]
                     }
                   ]
+                },
+                "example": {
+                  "next": "probe",
+                  "apdus": [
+                    "b2b2b2b2b2b2b2b2"
+                  ],
+                  "stopOn": "9100"
                 }
               }
             }
@@ -181665,7 +181695,7 @@
         "operationId": "scan.postScanTagProgramsByIdAuth",
         "x-sdk": {
           "resource": "terminal.tagPrograms",
-          "method": "auth",
+          "method": "verify",
           "sdk": false,
           "reason": "Scanner device protocol; needs a paired scanner session."
         },
@@ -181958,6 +181988,11 @@
                   "responses"
                 ],
                 "additionalProperties": false
+              },
+              "example": {
+                "responses": [
+                  "c1c1c1c1c1c1c1c1"
+                ]
               }
             }
           }
@@ -182057,6 +182092,13 @@
                       ]
                     }
                   ]
+                },
+                "example": {
+                  "next": "probe",
+                  "apdus": [
+                    "c2c2c2c2c2c2c2c2"
+                  ],
+                  "stopOn": "9100"
                 }
               }
             }
@@ -182366,6 +182408,11 @@
                   "responses"
                 ],
                 "additionalProperties": false
+              },
+              "example": {
+                "responses": [
+                  "d1d1d1d1d1d1d1d1"
+                ]
               }
             }
           }
@@ -182390,6 +182437,11 @@
                   "required": [
                     "apdus"
                   ]
+                },
+                "example": {
+                  "apdus": [
+                    "d2d2d2d2d2d2d2d2"
+                  ]
                 }
               }
             }
@@ -182408,7 +182460,7 @@
         "operationId": "scan.postScanTagProgramsByIdReauth",
         "x-sdk": {
           "resource": "terminal.tagPrograms",
-          "method": "reauth",
+          "method": "confirm",
           "sdk": false,
           "reason": "Scanner device protocol; needs a paired scanner session."
         },
@@ -182814,6 +182866,22 @@
                   "readback"
                 ],
                 "additionalProperties": false
+              },
+              "example": {
+                "responses": [
+                  "e1e1e1e1e1e1e1e1"
+                ],
+                "readback": {
+                  "uid": "04A3B2C1D5E680",
+                  "uidRandom": false,
+                  "tech": "a",
+                  "source": "native"
+                },
+                "bind": {
+                  "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                  "scope": "pass"
+                },
+                "enrollmentId": "0193a1b2-7c00-7000-8000-d2eb0dbc7382"
               }
             }
           }
@@ -183024,6 +183092,31 @@
                     "binding",
                     "refusal"
                   ]
+                },
+                "example": {
+                  "state": "programmed",
+                  "tag": {
+                    "id": "0193a1b2-7c00-7000-8000-000000000082",
+                    "hint": "316A"
+                  },
+                  "binding": {
+                    "id": "0193a1b2-7c00-7000-8000-faab1deed639",
+                    "tagId": "0193a1b2-7c00-7000-8000-000000000082",
+                    "scope": "pass",
+                    "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                    "passTitle": "Day pass",
+                    "userId": null,
+                    "holderName": "Ada Example",
+                    "source": "scanner",
+                    "lent": false,
+                    "boundAt": 1795570500000,
+                    "boundByName": "Sam Rivera",
+                    "scannerName": "Front desk",
+                    "expiresAt": 1798790399999,
+                    "endedAt": null,
+                    "endCause": null
+                  },
+                  "refusal": null
                 }
               }
             }
@@ -183042,7 +183135,7 @@
         "operationId": "scan.postScanTagProgramsByIdResult",
         "x-sdk": {
           "resource": "terminal.tagPrograms",
-          "method": "finish",
+          "method": "complete",
           "sdk": false,
           "reason": "Scanner device protocol; needs a paired scanner session."
         },
@@ -183343,6 +183436,12 @@
                   "why"
                 ],
                 "additionalProperties": false
+              },
+              "example": {
+                "responses": [
+                  "f1f1f1f1f1f1f1f1"
+                ],
+                "why": "lost"
               }
             }
           }
@@ -183365,6 +183464,9 @@
                   "required": [
                     "state"
                   ]
+                },
+                "example": {
+                  "state": "interrupted"
                 }
               }
             }
@@ -183383,7 +183485,7 @@
         "operationId": "scan.postScanTagProgramsByIdAbort",
         "x-sdk": {
           "resource": "terminal.tagPrograms",
-          "method": "abort",
+          "method": "cancel",
           "sdk": false,
           "reason": "Scanner device protocol; needs a paired scanner session."
         },
@@ -211142,6 +211244,16 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/NfcTagProgramsStartParams"
+              },
+              "example": {
+                "uid": "04A3B2C1D5E680",
+                "version": "04040404040404040404040404040404040404040404040404040404",
+                "sig": "abababababababababababababababababababababababababababababababababababababababababababababababababababababababab",
+                "auth1": "5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+                "purpose": "blank",
+                "transport": "builtin",
+                "keysetId": "0193a1b2-7c00-7000-8000-000000000041",
+                "idem": "program-0001"
               }
             }
           }
@@ -211153,6 +211265,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/NfcTagProgramsStartResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-5621bc969d4c",
+                  "resume": false,
+                  "apdus": [
+                    "a2a2a2a2a2a2a2a2"
+                  ],
+                  "expiresAt": 1798790399999
                 }
               }
             }
@@ -211173,6 +211293,7 @@
           "resource": "nfc.tagPrograms",
           "method": "start"
         },
+        "description": "Starts setting up a Secure tag on the organization's own reader. Needs a live key with the nfc:keys scope and a transport the reader allows.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -211219,7 +211340,12 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/NfcTagProgramsAuthParams"
+                "$ref": "#/components/schemas/NfcTagProgramsVerifyParams"
+              },
+              "example": {
+                "responses": [
+                  "b1b1b1b1b1b1b1b1"
+                ]
               }
             }
           }
@@ -211230,7 +211356,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NfcTagProgramsAuthResponse"
+                  "$ref": "#/components/schemas/NfcTagProgramsVerifyResponse"
+                },
+                "example": {
+                  "next": "probe",
+                  "apdus": [
+                    "b2b2b2b2b2b2b2b2"
+                  ],
+                  "stopOn": "9100"
                 }
               }
             }
@@ -211249,8 +211382,9 @@
         "operationId": "nfc-programs.postNfcTagProgramsByIdAuth",
         "x-sdk": {
           "resource": "nfc.tagPrograms",
-          "method": "auth"
+          "method": "verify"
         },
+        "description": "Sends the tag's answers to the first authentication step and returns the next commands.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -211299,6 +211433,11 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/NfcTagProgramsProbeParams"
+              },
+              "example": {
+                "responses": [
+                  "c1c1c1c1c1c1c1c1"
+                ]
               }
             }
           }
@@ -211310,6 +211449,13 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/NfcTagProgramsProbeResponse"
+                },
+                "example": {
+                  "next": "probe",
+                  "apdus": [
+                    "c2c2c2c2c2c2c2c2"
+                  ],
+                  "stopOn": "9100"
                 }
               }
             }
@@ -211330,6 +211476,7 @@
           "resource": "nfc.tagPrograms",
           "method": "probe"
         },
+        "description": "Sends the tag's answers to the probe commands and returns the next step.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -211377,7 +211524,12 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/NfcTagProgramsReauthParams"
+                "$ref": "#/components/schemas/NfcTagProgramsConfirmParams"
+              },
+              "example": {
+                "responses": [
+                  "d1d1d1d1d1d1d1d1"
+                ]
               }
             }
           }
@@ -211388,7 +211540,12 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NfcTagProgramsReauthResponse"
+                  "$ref": "#/components/schemas/NfcTagProgramsConfirmResponse"
+                },
+                "example": {
+                  "apdus": [
+                    "d2d2d2d2d2d2d2d2"
+                  ]
                 }
               }
             }
@@ -211407,8 +211564,9 @@
         "operationId": "nfc-programs.postNfcTagProgramsByIdReauth",
         "x-sdk": {
           "resource": "nfc.tagPrograms",
-          "method": "reauth"
+          "method": "confirm"
         },
+        "description": "Sends the tag's answers to the re-authentication step with the new key.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -211456,7 +211614,23 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/NfcTagProgramsFinishParams"
+                "$ref": "#/components/schemas/NfcTagProgramsCompleteParams"
+              },
+              "example": {
+                "responses": [
+                  "e1e1e1e1e1e1e1e1"
+                ],
+                "readback": {
+                  "uid": "04A3B2C1D5E680",
+                  "uidRandom": false,
+                  "tech": "a",
+                  "source": "native"
+                },
+                "bind": {
+                  "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                  "scope": "pass"
+                },
+                "enrollmentId": "0193a1b2-7c00-7000-8000-3e21df22d87d"
               }
             }
           }
@@ -211467,7 +211641,32 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NfcTagProgramsFinishResponse"
+                  "$ref": "#/components/schemas/NfcTagProgramsCompleteResponse"
+                },
+                "example": {
+                  "state": "programmed",
+                  "tag": {
+                    "id": "0193a1b2-7c00-7000-8000-000000000082",
+                    "hint": "0AFB"
+                  },
+                  "binding": {
+                    "id": "0193a1b2-7c00-7000-8000-1f0cca27cb13",
+                    "tagId": "0193a1b2-7c00-7000-8000-000000000082",
+                    "scope": "pass",
+                    "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                    "passTitle": "Day pass",
+                    "userId": "0193a1b2-7c00-7000-8000-000000000011",
+                    "holderName": "Ada Example",
+                    "source": "scanner",
+                    "lent": false,
+                    "boundAt": 1795570500000,
+                    "boundByName": "Sam Rivera",
+                    "scannerName": "Front desk",
+                    "expiresAt": 1798790399999,
+                    "endedAt": null,
+                    "endCause": null
+                  },
+                  "refusal": null
                 }
               }
             }
@@ -211486,8 +211685,9 @@
         "operationId": "nfc-programs.postNfcTagProgramsByIdResult",
         "x-sdk": {
           "resource": "nfc.tagPrograms",
-          "method": "finish"
+          "method": "complete"
         },
+        "description": "Sends the last answers and the tag read-back. Optionally binds the tag to a pass.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -211535,7 +211735,13 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/NfcTagProgramsAbortParams"
+                "$ref": "#/components/schemas/NfcTagProgramsCancelParams"
+              },
+              "example": {
+                "responses": [
+                  "f1f1f1f1f1f1f1f1"
+                ],
+                "why": "lost"
               }
             }
           }
@@ -211546,7 +211752,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NfcTagProgramsAbortResponse"
+                  "$ref": "#/components/schemas/NfcTagProgramsCancelResponse"
+                },
+                "example": {
+                  "state": "interrupted"
                 }
               }
             }
@@ -211565,8 +211774,9 @@
         "operationId": "nfc-programs.postNfcTagProgramsByIdAbort",
         "x-sdk": {
           "resource": "nfc.tagPrograms",
-          "method": "abort"
+          "method": "cancel"
         },
+        "description": "Ends a program that cannot finish, with the reason.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",

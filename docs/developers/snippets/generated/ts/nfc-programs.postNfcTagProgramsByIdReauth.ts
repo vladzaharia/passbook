@@ -2,7 +2,9 @@ import { PassBook } from '@passbook/sdk';
 
 const pb = new PassBook({ apiKey: process.env.PASSBOOK_KEY ?? '' });
 
-const result = await pb.nfc.tagPrograms.reauth('0193a1b2-7c00-7000-8000-0000000000e1', {
-  responses: [],
+const result = await pb.nfc.tagPrograms.confirm('0193a1b2-7c00-7000-8000-0000000000e1', {
+  responses: [
+    'd1d1d1d1d1d1d1d1',
+  ],
 });
 console.log(result);

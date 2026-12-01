@@ -7,7 +7,7 @@
       "operationId": "nfc-programs.postNfcTagPrograms",
       "op": "POST /api/v1/nfc/tag-programs",
       "change": "new operation",
-      "note": "Start setting up a Secure tag; an nfc:keys key drives the org reader. Refused with 403 TAG_PROGRAM_RELAY off the phone app or over a non-programming transport."
+      "note": "Start setting up a Secure tag with an nfc:keys key; 403 TAG_PROGRAM_RELAY off the relay rule."
     },
     {
       "key": "POST /api/v1/nfc/tag-programs/{id}/abort new operation",
@@ -15,7 +15,7 @@
       "operationId": "nfc-programs.postNfcTagProgramsByIdAbort",
       "op": "POST /api/v1/nfc/tag-programs/{id}/abort",
       "change": "new operation",
-      "note": "Stop setting up a Secure tag; an nfc:keys key drives the org reader. Refused with 403 TAG_PROGRAM_RELAY off the phone app or over a non-programming transport."
+      "note": "End a Secure tag setup that cannot finish with an nfc:keys key; 403 TAG_PROGRAM_RELAY off the relay rule."
     },
     {
       "key": "POST /api/v1/nfc/tag-programs/{id}/auth new operation",
@@ -23,7 +23,7 @@
       "operationId": "nfc-programs.postNfcTagProgramsByIdAuth",
       "op": "POST /api/v1/nfc/tag-programs/{id}/auth",
       "change": "new operation",
-      "note": "Answer auth part 2 of a Secure tag setup; an nfc:keys key drives the org reader. Refused with 403 TAG_PROGRAM_RELAY off the phone app or over a non-programming transport."
+      "note": "Answer auth part 2 of a Secure tag setup with an nfc:keys key; 403 TAG_PROGRAM_RELAY off the relay rule."
     },
     {
       "key": "POST /api/v1/nfc/tag-programs/{id}/probe new operation",
@@ -31,7 +31,7 @@
       "operationId": "nfc-programs.postNfcTagProgramsByIdProbe",
       "op": "POST /api/v1/nfc/tag-programs/{id}/probe",
       "change": "new operation",
-      "note": "Report the key versions of a Secure tag; an nfc:keys key drives the org reader. Refused with 403 TAG_PROGRAM_RELAY off the phone app or over a non-programming transport."
+      "note": "Report the key versions of a Secure tag with an nfc:keys key; 403 TAG_PROGRAM_RELAY off the relay rule."
     },
     {
       "key": "POST /api/v1/nfc/tag-programs/{id}/reauth new operation",
@@ -39,7 +39,7 @@
       "operationId": "nfc-programs.postNfcTagProgramsByIdReauth",
       "op": "POST /api/v1/nfc/tag-programs/{id}/reauth",
       "change": "new operation",
-      "note": "Answer the second authentication of a Secure tag setup; an nfc:keys key drives the org reader. Refused with 403 TAG_PROGRAM_RELAY off the phone app or over a non-programming transport."
+      "note": "Answer the second authentication of a Secure tag setup with an nfc:keys key; 403 TAG_PROGRAM_RELAY off the relay rule."
     },
     {
       "key": "POST /api/v1/nfc/tag-programs/{id}/result new operation",
@@ -47,7 +47,7 @@
       "operationId": "nfc-programs.postNfcTagProgramsByIdResult",
       "op": "POST /api/v1/nfc/tag-programs/{id}/result",
       "change": "new operation",
-      "note": "Finish setting up a Secure tag; an nfc:keys key drives the org reader. Refused with 403 TAG_PROGRAM_RELAY off the phone app or over a non-programming transport."
+      "note": "Finish setting up a Secure tag with an nfc:keys key; 403 TAG_PROGRAM_RELAY off the relay rule."
     },
     {
       "key": "POST /api/v1/scan/tag-programs new operation",
@@ -55,7 +55,7 @@
       "operationId": "scan.postScanTagPrograms",
       "op": "POST /api/v1/scan/tag-programs",
       "change": "new operation",
-      "note": "Start setting up a Secure tag; a Manager on the phone app, or an admin acting through it. Refused with 403 TAG_PROGRAM_RELAY off the phone app or over a non-programming transport."
+      "note": "Start setting up a Secure tag from the phone app; 403 TAG_PROGRAM_RELAY off the relay rule."
     },
     {
       "key": "POST /api/v1/scan/tag-programs/{id}/abort new operation",
@@ -63,7 +63,7 @@
       "operationId": "scan.postScanTagProgramsByIdAbort",
       "op": "POST /api/v1/scan/tag-programs/{id}/abort",
       "change": "new operation",
-      "note": "Stop setting up a Secure tag; a Manager on the phone app, or an admin acting through it. Refused with 403 TAG_PROGRAM_RELAY off the phone app or over a non-programming transport."
+      "note": "End a Secure tag setup that cannot finish from the phone app; 403 TAG_PROGRAM_RELAY off the relay rule."
     },
     {
       "key": "POST /api/v1/scan/tag-programs/{id}/auth new operation",
@@ -71,7 +71,7 @@
       "operationId": "scan.postScanTagProgramsByIdAuth",
       "op": "POST /api/v1/scan/tag-programs/{id}/auth",
       "change": "new operation",
-      "note": "Answer auth part 2 of a Secure tag setup; a Manager on the phone app, or an admin acting through it. Refused with 403 TAG_PROGRAM_RELAY off the phone app or over a non-programming transport."
+      "note": "Answer auth part 2 of a Secure tag setup from the phone app; 403 TAG_PROGRAM_RELAY off the relay rule."
     },
     {
       "key": "POST /api/v1/scan/tag-programs/{id}/probe new operation",
@@ -79,7 +79,7 @@
       "operationId": "scan.postScanTagProgramsByIdProbe",
       "op": "POST /api/v1/scan/tag-programs/{id}/probe",
       "change": "new operation",
-      "note": "Report the key versions of a Secure tag; a Manager on the phone app, or an admin acting through it. Refused with 403 TAG_PROGRAM_RELAY off the phone app or over a non-programming transport."
+      "note": "Report the key versions of a Secure tag from the phone app; 403 TAG_PROGRAM_RELAY off the relay rule."
     },
     {
       "key": "POST /api/v1/scan/tag-programs/{id}/reauth new operation",
@@ -87,7 +87,7 @@
       "operationId": "scan.postScanTagProgramsByIdReauth",
       "op": "POST /api/v1/scan/tag-programs/{id}/reauth",
       "change": "new operation",
-      "note": "Answer the second authentication of a Secure tag setup; a Manager on the phone app, or an admin acting through it. Refused with 403 TAG_PROGRAM_RELAY off the phone app or over a non-programming transport."
+      "note": "Answer the second authentication of a Secure tag setup from the phone app; 403 TAG_PROGRAM_RELAY off the relay rule."
     },
     {
       "key": "POST /api/v1/scan/tag-programs/{id}/result new operation",
@@ -95,7 +95,7 @@
       "operationId": "scan.postScanTagProgramsByIdResult",
       "op": "POST /api/v1/scan/tag-programs/{id}/result",
       "change": "new operation",
-      "note": "Finish setting up a Secure tag; a Manager on the phone app, or an admin acting through it. Refused with 403 TAG_PROGRAM_RELAY off the phone app or over a non-programming transport."
+      "note": "Finish setting up a Secure tag from the phone app; 403 TAG_PROGRAM_RELAY off the relay rule."
     }
   ]
 }

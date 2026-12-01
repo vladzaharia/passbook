@@ -16,20 +16,27 @@ func main() {
 		panic(err)
 	}
 
-	var body passbook.NfcTagProgramsFinishBody
+	var body passbook.NfcTagProgramsCompleteBody
 	if err := json.Unmarshal([]byte(`{
   "responses": [
-    "Example"
+    "e1e1e1e1e1e1e1e1"
   ],
   "readback": {
+    "uid": "04A3B2C1D5E680",
+    "uidRandom": false,
     "tech": "a",
     "source": "native"
-  }
+  },
+  "bind": {
+    "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+    "scope": "pass"
+  },
+  "enrollmentId": "0193a1b2-7c00-7000-8000-3e21df22d87d"
 }`), &body); err != nil {
 		panic(err)
 	}
 
-	result, err := pb.NFC.TagPrograms.Finish(ctx, "0193a1b2-7c00-7000-8000-0000000000e1", &body)
+	result, err := pb.NFC.TagPrograms.Complete(ctx, "0193a1b2-7c00-7000-8000-0000000000e1", &body)
 	if err != nil {
 		panic(err)
 	}

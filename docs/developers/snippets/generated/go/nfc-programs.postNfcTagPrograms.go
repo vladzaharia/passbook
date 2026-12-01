@@ -18,12 +18,14 @@ func main() {
 
 	var body passbook.NfcTagProgramsStartBody
 	if err := json.Unmarshal([]byte(`{
-  "uid": "0193a1b2-7c00-7000-8000-0000000000e1",
-  "version": "Examplexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-  "sig": "Examplexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-  "auth1": "Examplexxxxxxxxxxxxxxxxxxxxxxxxx",
+  "uid": "04A3B2C1D5E680",
+  "version": "04040404040404040404040404040404040404040404040404040404",
+  "sig": "abababababababababababababababababababababababababababababababababababababababababababababababababababababababab",
+  "auth1": "5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
   "purpose": "blank",
-  "idem": "Examplex"
+  "transport": "builtin",
+  "keysetId": "0193a1b2-7c00-7000-8000-000000000041",
+  "idem": "program-0001"
 }`), &body); err != nil {
 		panic(err)
 	}

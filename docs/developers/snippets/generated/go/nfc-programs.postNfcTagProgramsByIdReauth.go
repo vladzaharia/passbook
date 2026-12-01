@@ -16,14 +16,16 @@ func main() {
 		panic(err)
 	}
 
-	var body passbook.NfcTagProgramsReauthBody
+	var body passbook.NfcTagProgramsConfirmBody
 	if err := json.Unmarshal([]byte(`{
-  "responses": []
+  "responses": [
+    "d1d1d1d1d1d1d1d1"
+  ]
 }`), &body); err != nil {
 		panic(err)
 	}
 
-	result, err := pb.NFC.TagPrograms.Reauth(ctx, "0193a1b2-7c00-7000-8000-0000000000e1", &body)
+	result, err := pb.NFC.TagPrograms.Confirm(ctx, "0193a1b2-7c00-7000-8000-0000000000e1", &body)
 	if err != nil {
 		panic(err)
 	}

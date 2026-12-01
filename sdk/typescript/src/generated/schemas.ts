@@ -4867,7 +4867,7 @@ export type NfcReaderStatus = {
   reportedAt: number;
 } | null;
 
-export type NfcTagProgramsAbortParams = {
+export type NfcTagProgramsCancelParams = {
   scope?: {
     setupId?: string;
     orgId: string;
@@ -4879,35 +4879,11 @@ export type NfcTagProgramsAbortParams = {
   why: "lost" | "cancelled" | "timeout";
 };
 
-export type NfcTagProgramsAbortResponse = {
+export type NfcTagProgramsCancelResponse = {
   state: "interrupted";
 };
 
-export type NfcTagProgramsAuthParams = {
-  scope?: {
-    setupId?: string;
-    orgId: string;
-    eventId?: string;
-    templateIds?: Array<string>;
-    timeZone: string;
-  };
-  responses: Array<string>;
-};
-
-export type NfcTagProgramsAuthResponse = {
-  next: "probe";
-  apdus: Array<string>;
-  stopOn: "9100";
-} | {
-  next: "reauth";
-  apdus: Array<string>;
-} | {
-  next: "script";
-  apdus: Array<string>;
-  stopOn: "9100";
-};
-
-export type NfcTagProgramsFinishParams = {
+export type NfcTagProgramsCompleteParams = {
   scope?: {
     setupId?: string;
     orgId: string;
@@ -4938,7 +4914,7 @@ export type NfcTagProgramsFinishParams = {
   enrollmentId?: string;
 };
 
-export type NfcTagProgramsFinishResponse = {
+export type NfcTagProgramsCompleteResponse = {
   state: "started" | "scripted" | "programmed" | "interrupted" | "failed" | "reset" | "abandoned";
   tag: {
     id: string;
@@ -4962,6 +4938,21 @@ export type NfcTagProgramsFinishResponse = {
     endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
   } | null;
   refusal: "PASS_NOT_FOUND" | "TAG_ASSIGN_FORBIDDEN" | "TAG_NO_ACCOUNT" | "TAG_HOLDER_CHANGED" | "TAG_PASS_REMOVED" | "TAG_PASS_VOIDED" | "TAG_PASS_EXPIRED" | "TAG_ASSURANCE_LOW" | "TAG_TYPE_NOT_FOUND" | "TAG_TYPE_ARCHIVED" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_CHOOSE" | "TAG_TYPE_MISMATCH" | "TAG_USE_MISMATCH" | "TAG_TYPE_SCOPE" | "TAG_TYPE_LIMIT" | "TAG_BIND_REFUSED" | null;
+};
+
+export type NfcTagProgramsConfirmParams = {
+  scope?: {
+    setupId?: string;
+    orgId: string;
+    eventId?: string;
+    templateIds?: Array<string>;
+    timeZone: string;
+  };
+  responses: Array<string>;
+};
+
+export type NfcTagProgramsConfirmResponse = {
+  apdus: Array<string>;
 };
 
 export type NfcTagProgramsProbeParams = {
@@ -4988,21 +4979,6 @@ export type NfcTagProgramsProbeResponse = {
   stopOn: "9100";
 };
 
-export type NfcTagProgramsReauthParams = {
-  scope?: {
-    setupId?: string;
-    orgId: string;
-    eventId?: string;
-    templateIds?: Array<string>;
-    timeZone: string;
-  };
-  responses: Array<string>;
-};
-
-export type NfcTagProgramsReauthResponse = {
-  apdus: Array<string>;
-};
-
 export type NfcTagProgramsStartParams = {
   scope?: {
     setupId?: string;
@@ -5026,6 +5002,30 @@ export type NfcTagProgramsStartResponse = {
   resume: boolean;
   apdus: Array<string>;
   expiresAt: number;
+};
+
+export type NfcTagProgramsVerifyParams = {
+  scope?: {
+    setupId?: string;
+    orgId: string;
+    eventId?: string;
+    templateIds?: Array<string>;
+    timeZone: string;
+  };
+  responses: Array<string>;
+};
+
+export type NfcTagProgramsVerifyResponse = {
+  next: "probe";
+  apdus: Array<string>;
+  stopOn: "9100";
+} | {
+  next: "reauth";
+  apdus: Array<string>;
+} | {
+  next: "script";
+  apdus: Array<string>;
+  stopOn: "9100";
 };
 
 export type NfcTagTypesArchiveParams = {

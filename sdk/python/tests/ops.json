@@ -5269,7 +5269,7 @@
  },
  {
   "id": "nfc-programs.postNfcTagProgramsByIdAbort",
-  "call": "nfc.tag_programs.abort",
+  "call": "nfc.tag_programs.cancel",
   "published": true,
   "http": "POST",
   "path": "/api/v1/nfc/tag-programs/{id}/abort",
@@ -5297,7 +5297,7 @@
  },
  {
   "id": "nfc-programs.postNfcTagProgramsByIdAuth",
-  "call": "nfc.tag_programs.auth",
+  "call": "nfc.tag_programs.verify",
   "published": true,
   "http": "POST",
   "path": "/api/v1/nfc/tag-programs/{id}/auth",
@@ -5359,7 +5359,7 @@
  },
  {
   "id": "nfc-programs.postNfcTagProgramsByIdReauth",
-  "call": "nfc.tag_programs.reauth",
+  "call": "nfc.tag_programs.confirm",
   "published": true,
   "http": "POST",
   "path": "/api/v1/nfc/tag-programs/{id}/reauth",
@@ -5388,7 +5388,7 @@
  },
  {
   "id": "nfc-programs.postNfcTagProgramsByIdResult",
-  "call": "nfc.tag_programs.finish",
+  "call": "nfc.tag_programs.complete",
   "published": true,
   "http": "POST",
   "path": "/api/v1/nfc/tag-programs/{id}/result",
