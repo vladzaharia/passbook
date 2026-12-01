@@ -75,7 +75,7 @@ function shapeFailures(n: BreakingNotice, file: string): string[] {
  */
 export function noticeFailures(a: {
   files: NoticeFile[];
-  /** Dates in docs/api/versions.json. */
+  /** Dates in `versions` of docs/api/versions.json; an alias is never an opt-in version. */
   versions: string[];
   /** Dates on the base ref; null when it has none. */
   baseVersions: string[] | null;
@@ -113,7 +113,7 @@ export function noticeFailures(a: {
     if (changes.length === 0) bad('no breaking change names it; remove it or name it on an entry');
     if (n.reach === 'opt-in') {
       if (!n.version || !a.versions.includes(n.version))
-        bad('opt-in needs a version listed in docs/api/versions.json');
+        bad('opt-in needs a version listed in docs/api/versions.json that gates behaviour');
       else if (a.baseVersions?.includes(n.version) && changes.some((c) => a.diffKeys.has(c.key)))
         bad(
           `a new opt-in change needs a version the base lacks; add one to docs/api/versions.json`,

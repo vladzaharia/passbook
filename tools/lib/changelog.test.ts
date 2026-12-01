@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  addMonths,
   branchSlug,
   changelogFailures,
   coveredOps,
@@ -9,6 +10,7 @@ import {
   type Pending,
   planFragment,
   sessionOnly,
+  type Versions,
   versionFailures,
 } from './changelog.ts';
 import { type Change, changes, type Doc } from './openapi-diff.ts';
@@ -229,7 +231,12 @@ describe('stale pending entries', () => {
 });
 
 describe('versions', () => {
-  const v = (date: string, migration = 'Send the header.') => ({ date, summary: 's', migration });
+  const v = (date: string, migration = 'Send the header.', sunset = '2026-12-20') => ({
+    date,
+    summary: 's',
+    migration,
+    sunset,
+  });
   it('needs a migration note, and a version is never removed', () => {
     expect(versionFailures({ versions: [v('2026-11-20', ' ')] }, null)).toEqual([
       'versions.json: 2026-11-20 needs a migration note',
@@ -237,6 +244,81 @@ describe('versions', () => {
     expect(versionFailures({ versions: [] }, { versions: [v('2026-11-20')] })).toEqual([
       'versions.json: 2026-11-20 was removed',
     ]);
+  });
+  it('needs a sunset on every version', () => {
+    const bare = { date: '2026-11-20', summary: 's', migration: 'm' };
+    expect(versionFailures({ versions: [bare] }, null)).toEqual([
+      'versions.json: 2026-11-20 needs a sunset (YYYY-MM-DD)',
+    ]);
+  });
+  it('the window is 1 month before general availability and 12 after', () => {
+    expect(versionFailures({ versions: [v('2026-11-20')] }, null, null)).toEqual([]);
+    expect(versionFailures({ versions: [v('2026-11-20', 'm', '2026-12-19')] }, null, null)).toEqual(
+      ['versions.json: 2026-11-20 sunset must be at least 1 month after its date (2026-12-20)'],
+    );
+    expect(versionFailures({ versions: [v('2026-11-20')] }, null, '2026-11-21')).toEqual([]);
+    expect(
+      versionFailures({ versions: [v('2027-01-10', 'm', '2027-12-10')] }, null, '2027-01-01'),
+    ).toEqual([
+      'versions.json: 2027-01-10 sunset must be at least 12 months after its date (2028-01-10)',
+    ]);
+    expect(
+      versionFailures({ versions: [v('2027-01-10', 'm', '2028-01-10')] }, null, '2027-01-01'),
+    ).toEqual([]);
+  });
+  it('aliases: a date that is not a version, pointing at one', () => {
+    const real = { versions: [v('2026-11-20'), v('2026-11-22', 'm', '2026-12-22')] };
+    const f = (aliases: Record<string, string>, base: Versions | null = null) =>
+      versionFailures({ ...real, aliases }, base, null);
+    expect(f({ '2026-11-29': '2026-11-22' })).toEqual([]);
+    expect(f({ '2026-11-22': '2026-11-20' })).toEqual([
+      'versions.json: alias 2026-11-22 is also a version',
+    ]);
+    expect(f({ '2026-11-29': '2026-11-28' })).toEqual([
+      'versions.json: alias 2026-11-29 must point at a version, not 2026-11-28',
+    ]);
+    expect(f({ '2026-11-28': '2026-11-22', '2026-11-29': '2026-11-28' })).toEqual([
+      'versions.json: alias 2026-11-29 must point at a version, not 2026-11-28',
+    ]);
+  });
+  it('a date at base may become an alias, but never vanish', () => {
+    const base = {
+      versions: [v('2026-11-20'), v('2026-11-22', 'm', '2026-12-22'), v('2026-11-28')],
+    };
+    const next = { versions: [v('2026-11-20'), v('2026-11-22', 'm', '2026-12-22')] };
+    expect(
+      versionFailures({ ...next, aliases: { '2026-11-28': '2026-11-22' } }, base, null),
+    ).toEqual([]);
+    expect(versionFailures(next, base, null)).toEqual(['versions.json: 2026-11-28 was removed']);
+  });
+  it('an alias is never removed or retargeted older', () => {
+    const real = [v('2026-11-20'), v('2026-11-22', 'm', '2026-12-22')];
+    const base = { versions: real, aliases: { '2026-11-29': '2026-11-22' } };
+    expect(versionFailures({ versions: real }, base, null)).toEqual([
+      'versions.json: alias 2026-11-29 was removed',
+    ]);
+    expect(
+      versionFailures({ versions: real, aliases: { '2026-11-29': '2026-11-20' } }, base, null),
+    ).toEqual([
+      'versions.json: alias 2026-11-29 moved to an older version (2026-11-20, was 2026-11-22)',
+    ]);
+    expect(
+      versionFailures({ versions: real, aliases: { '2026-11-29': '2026-11-22' } }, base, null),
+    ).toEqual([]);
+  });
+  it('addMonths clamps to the last day', () => {
+    expect(addMonths('2026-01-31', 1)).toBe('2026-02-28');
+    expect(addMonths('2026-11-22', 1)).toBe('2026-12-22');
+    expect(addMonths('2026-12-15', 12)).toBe('2027-12-15');
+  });
+  it('a sunset never moves earlier than at base', () => {
+    expect(
+      versionFailures(
+        { versions: [v('2026-11-20', 'm', '2026-12-21')] },
+        { versions: [v('2026-11-20', 'm', '2026-12-25')] },
+        null,
+      ),
+    ).toEqual(['versions.json: 2026-11-20 sunset moved earlier than 2026-12-25']);
   });
   it('sessionOnly: true only when a browser session alone reaches the operation', () => {
     const d: Doc = {

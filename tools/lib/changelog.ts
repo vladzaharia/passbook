@@ -1,5 +1,5 @@
 // The changelog's machine part and its rules. Pure: no I/O. See tools/gen-changelog.ts.
-import type { BreakingNotice } from './changelog-notices.ts';
+import { type BreakingNotice, GENERAL_AVAILABILITY } from './changelog-notices.ts';
 import { type Change, changeHolds, type Doc } from './openapi-diff.ts';
 
 export {
@@ -53,11 +53,13 @@ export interface ApiVersion {
   date: string;
   summary: string;
   migration: string;
-  /** False: the server accepts the date but no behaviour depends on it, so the page shows no card for it. */
-  gate?: boolean;
+  /** `YYYY-MM-DD`: the day the behaviour from before this version ends. Every gated version has one. */
+  sunset?: string;
 }
 export interface Versions {
   versions: ApiVersion[];
+  /** Dates the server accepts as another version: `{ "<date>": "<a date in versions>" }`. Never shown. */
+  aliases?: Record<string, string>;
 }
 
 export const pendingKey = (c: Pick<Change, 'op' | 'text'>): string => `${c.op} ${c.text}`;
@@ -151,17 +153,76 @@ export function changelogFailures(
   return out;
 }
 
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** `date` plus `months` calendar months, clamped to the month's last day. */
+export function addMonths(date: string, months: number): string {
+  const [y = 0, m = 1, d = 1] = date.split('-').map(Number);
+  const total = y * 12 + (m - 1) + months;
+  const ny = Math.floor(total / 12);
+  const nm = total % 12;
+  const last = new Date(Date.UTC(ny, nm + 1, 0)).getUTCDate();
+  return `${ny}-${String(nm + 1).padStart(2, '0')}-${String(Math.min(d, last)).padStart(2, '0')}`;
+}
+
+/** Every version gates behaviour, so it needs a sunset: 1 month after its date before general availability, else 12; never moved earlier. */
+function sunsetFailures(
+  v: ApiVersion,
+  atBase: ApiVersion | undefined,
+  generalAvailability: string | null,
+): string[] {
+  if (!v.sunset) return [`versions.json: ${v.date} needs a sunset (YYYY-MM-DD)`];
+  if (!DAY_RE.test(v.sunset)) return [`versions.json: ${v.date} sunset ${v.sunset} is not a date`];
+  const out: string[] = [];
+  const prelaunch = generalAvailability === null || v.date < generalAvailability;
+  const months = prelaunch ? 1 : 12;
+  if (v.sunset < addMonths(v.date, months))
+    out.push(
+      `versions.json: ${v.date} sunset must be at least ${months} month${months === 1 ? '' : 's'} after its date (${addMonths(v.date, months)})`,
+    );
+  if (atBase?.sunset && v.sunset < atBase.sunset)
+    out.push(`versions.json: ${v.date} sunset moved earlier than ${atBase.sunset}`);
+  return out;
+}
+
 /** Versions in `next` that `base` lacks, and the ones without a migration note. */
-export function versionFailures(next: Versions, base: Versions | null): string[] {
+export function versionFailures(
+  next: Versions,
+  base: Versions | null,
+  generalAvailability: string | null = GENERAL_AVAILABILITY,
+): string[] {
   const out: string[] = [];
   const dates = next.versions.map((v) => v.date);
   if (new Set(dates).size !== dates.length) out.push('versions.json: a date is listed twice');
   for (const v of next.versions) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(v.date)) out.push(`versions.json: ${v.date} is not a date`);
     if (!v.migration.trim()) out.push(`versions.json: ${v.date} needs a migration note`);
+    out.push(
+      ...sunsetFailures(
+        v,
+        base?.versions.find((b) => b.date === v.date),
+        generalAvailability,
+      ),
+    );
   }
+  const aliases = next.aliases ?? {};
+  for (const [date, target] of Object.entries(aliases)) {
+    if (!DAY_RE.test(date)) out.push(`versions.json: alias ${date} is not a date`);
+    if (dates.includes(date)) out.push(`versions.json: alias ${date} is also a version`);
+    if (!dates.includes(target))
+      out.push(`versions.json: alias ${date} must point at a version, not ${target}`);
+  }
+  // A date at base may move to aliases but never vanish; an alias never goes away or points older.
   for (const v of base?.versions ?? [])
-    if (!dates.includes(v.date)) out.push(`versions.json: ${v.date} was removed`);
+    if (!dates.includes(v.date) && !(v.date in aliases))
+      out.push(`versions.json: ${v.date} was removed`);
+  for (const [date, target] of Object.entries(base?.aliases ?? {})) {
+    const now = aliases[date];
+    if (now === undefined && !dates.includes(date))
+      out.push(`versions.json: alias ${date} was removed`);
+    else if (now !== undefined && now < target)
+      out.push(`versions.json: alias ${date} moved to an older version (${now}, was ${target})`);
+  }
   return out;
 }
 

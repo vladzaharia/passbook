@@ -19,6 +19,7 @@ import {
   readLegacyPending,
   readVersions,
 } from './lib/changelog-files.ts';
+import { gateFiles, sunsetWarnings } from './lib/changelog-sunset.ts';
 import { developerFailures, type Guide } from './lib/developers-check.ts';
 import { outputFailures } from './lib/developers-output-check.ts';
 import { buildErrorCatalogFile, buildEventCatalog } from './lib/error-catalog-files.ts';
@@ -86,6 +87,9 @@ failures.push(
 if (readLegacyPending(root))
   failures.push('docs/api/changelog/unreleased.json is retired; run npm run gen');
 failures.push(...versionFailures(readVersions(root), baseVersions(root)));
+// A passed sunset leaves a dead branch behind: a warning, not a failure.
+for (const w of sunsetWarnings(readVersions(root), new Date(), (d) => gateFiles(root, d)))
+  console.warn(`check-developers: warning: ${w}`);
 if (failures.length) {
   console.error(`check-developers: ${failures.length} failure(s):`);
   for (const f of failures) console.error(`  ${f}`);

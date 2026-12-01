@@ -77,6 +77,8 @@ describe('noticeFailures', () => {
       });
     expect(run([optIn()]).join('\n')).toMatch(/opt-in needs a version/);
     expect(run([optIn('2026-12-01')]).join('\n')).toMatch(/opt-in needs a version/);
+    // 2026-11-29 is an alias in versions.json, so it is not in `versions`.
+    expect(run([optIn('2026-11-29')]).join('\n')).toMatch(/opt-in needs a version/);
     expect(run([optIn('2026-11-22')])).toEqual([]);
     const diff = new Set([change().key]);
     expect(run([optIn('2026-11-22')], { diffKeys: diff }).join('\n')).toMatch(
