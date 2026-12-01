@@ -1,7 +1,8 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { KIOSK_CASES } from '../../visual-kiosk.tsx';
 import { CONFIG, fresh } from '../fixtures.test-support.ts';
+import { KIOSK_TIMING } from '../timing.ts';
 import type { KioskState } from '../types.ts';
 import { dimmed, KioskStage } from './kiosk-stage.tsx';
 import type { KioskPanels } from './panels.ts';
@@ -102,9 +103,42 @@ describe('kiosk screens', () => {
       const slate = container.querySelector('[data-signal="slate"]');
       expect(slate, name).not.toBeNull();
       expect(slate?.querySelectorAll('h1')).toHaveLength(1);
-      expect(slate?.querySelector('.kview-sub')).toBeNull();
+      expect(slate?.querySelector('.kview-sub') === null, name).toBe(name === 'see-desk');
       unmount();
     }
+  });
+
+  it('the Done drain lasts the hold of the state it is on', () => {
+    const hold = (name: string) =>
+      show(KIOSK_CASES[name]?.() as KioskState)
+        .container.querySelector<HTMLElement>('[data-testid="kiosk-done"]')
+        ?.style.getPropertyValue('--kiosk-hold');
+    expect(hold('see-desk')).toBe(`${KIOSK_TIMING.REFUSED_HOLD}ms`);
+    cleanup();
+    expect(hold('locked')).toBe(`${KIOSK_TIMING.REFUSED_HOLD}ms`);
+    cleanup();
+    expect(hold('welcome')).toBe(`${KIOSK_TIMING.OK_HOLD}ms`);
+  });
+
+  it('the lookup lock says Find me is paused, with Done and no Try again', () => {
+    const { container } = show(KIOSK_CASES.locked?.() as KioskState);
+    expect(container.querySelector('h1')?.textContent).toBe('Find me is paused');
+    expect(container.querySelector('.kview-sub')?.textContent).toBe(
+      'Get help or try again in a minute.',
+    );
+    expect(container.querySelector('[data-testid="kiosk-done"]')?.textContent).toBe('Done');
+    expect(text(container)).not.toContain('Try again');
+  });
+
+  it('the offline desk slate carries the unstaffed help text', () => {
+    const state = {
+      ...(KIOSK_CASES['offline-desk']?.() as KioskState),
+      rosterQualifies: false,
+    };
+    const { container } = show(state);
+    expect(container.querySelector('.kview-sub')?.textContent).toBe(
+      state.config?.help.unstaffedText,
+    );
   });
 
   it('closed and paused show no personal data and dim', () => {

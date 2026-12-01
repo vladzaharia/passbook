@@ -48,6 +48,13 @@ describe('kiosk input stays live', () => {
     view.rerender(stage({ ...fresh(), halt: 'paused' }));
     expect(cam.stop).toHaveBeenCalled();
   });
+
+  it('keeps reading while closed', () => {
+    const view = render(stage(fresh()));
+    view.rerender(stage({ ...fresh(), halt: 'closed' }));
+    expect(cam.stop).not.toHaveBeenCalled();
+    expect(cam.start).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('kiosk offline', () => {

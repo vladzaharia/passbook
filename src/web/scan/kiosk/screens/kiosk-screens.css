@@ -52,8 +52,8 @@
   aspect-ratio: 1;
   overflow: hidden;
   border-radius: 0.7em;
-  background: var(--signal);
-  color: var(--signal-on);
+  background: var(--scan-org-accent, var(--pk-accent));
+  color: var(--pk-accent-on);
   font-size: 1em;
   font-weight: 800;
 }

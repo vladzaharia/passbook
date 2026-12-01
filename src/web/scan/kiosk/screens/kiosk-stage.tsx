@@ -67,11 +67,15 @@ export function KioskStage({
     scr.s === 'home' || scr.s === 'checking' || scr.s === 'view' || scr.s === 'opened';
   // Offline past the grace, with no roster to scan from, the guest is sent to the desk: input is off.
   const desk = offlineDesk(state) && !state.rosterQualifies;
-  const readable = !state.halt && onScreen && entriesOf(state).pass && !desk;
+  const readable = state.halt !== 'paused' && onScreen && entriesOf(state).pass && !desk;
   const nfc = readable && Boolean(state.config?.nfcReader.use) && nfcWired();
-  useKioskInput(controller, video, readable, useCallback(setCamera, []));
+  const refused =
+    scr.s === 'view' && (scr.view.screen === 'see_desk' || scr.view.screen === 'locked');
+  useKioskInput(controller, video, readable, useCallback(setCamera, []), refused);
   const cfg = state.config;
   const opens = cfg ? opensLine(cfg.hours, cfg.timeZone, state.now) : null;
+  const [lockedTitle = '', ...lockedRest] = KIOSK_COPY.findMe.locked.split('. ');
+  const lockedNote = lockedRest.join('. ');
   const body = (() => {
     if (state.halt === 'closed')
       return (
@@ -105,7 +109,7 @@ export function KioskStage({
           : v.screen === 'paused'
             ? KIOSK_COPY.state.paused
             : v.screen === 'locked'
-              ? KIOSK_COPY.failure.cantCheckIn
+              ? lockedTitle
               : v.screen === 'see_desk'
                 ? KIOSK_COPY.failure.seeDesk
                 : null;
@@ -120,7 +124,7 @@ export function KioskStage({
                   : 'refused'
             }
             title={title}
-            note={v.screen === 'closed' ? opens : null}
+            note={v.screen === 'closed' ? opens : v.screen === 'locked' ? lockedNote : null}
             brand={brand}
             dispatch={dispatch}
             panels={panels}
@@ -132,6 +136,7 @@ export function KioskStage({
         <SlateCard
           kind="offline"
           title={KIOSK_COPY.failure.seeDesk}
+          note={cfg?.help.unstaffedText}
           brand={brand}
           dispatch={dispatch}
           panels={panels}

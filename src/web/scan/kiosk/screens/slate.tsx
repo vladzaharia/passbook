@@ -1,4 +1,4 @@
-import { Hand, LifeBuoy, Moon, Pause, RotateCcw } from 'lucide-react';
+import { Hand, LifeBuoy, Moon, Pause } from 'lucide-react';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import {
   type Brand,
@@ -6,7 +6,7 @@ import {
   KioskBrand,
   KioskBuddy,
   KioskButton,
-  OK_HOLD,
+  REFUSED_HOLD,
 } from './kiosk-chrome.tsx';
 import type { KioskPanels } from './panels.ts';
 
@@ -22,7 +22,7 @@ const LOOK = {
 
 /**
  * Every refusal, closed, paused and offline share this card: slate, one title, no reason and no
- * name. Refusals offer help and Done (a locked one, help and Try again); offline offers help; the rest
+ * name. Refusals offer help and Done; offline offers help; the rest
  * stand alone.
  */
 export function SlateCard({
@@ -90,12 +90,11 @@ export function SlateCard({
             <KioskButton
               full
               tone="quiet"
-              hold={OK_HOLD}
+              hold={REFUSED_HOLD}
               onClick={() => dispatch({ type: 'done' })}
               testId="kiosk-done"
             >
-              {locked ? <RotateCcw aria-hidden /> : null}
-              {locked ? KIOSK_COPY.findMe.tryAgain : KIOSK_COPY.handoff.done}
+              {KIOSK_COPY.handoff.done}
             </KioskButton>
           )}
         </div>
