@@ -62,6 +62,7 @@ public final class NfcController {
         try {
             adapter.enableReaderMode(activity, tag -> discover(tag, identifiers, vas, tags, current),
                 NfcAdapter.FLAG_READER_NFC_A | NfcAdapter.FLAG_READER_NFC_B
+                    | NfcAdapter.FLAG_READER_NFC_F | NfcAdapter.FLAG_READER_NFC_V
                     | NfcAdapter.FLAG_READER_SKIP_NDEF_CHECK | NfcAdapter.FLAG_READER_NO_PLATFORM_SOUNDS, extras);
         } catch (IllegalStateException | SecurityException | UnsupportedOperationException exception) {
             enabled = false;
@@ -122,8 +123,9 @@ public final class NfcController {
     private NdefReader.Tag readTag(Tag tag, IsoDep isoDep, NfcA nfcA, int current) {
         byte[] id = tag.getId();
         if (id == null || !enabled || current != generation) return null;
-        if (id.length != 4 && id.length != 7 && id.length != 10) throw new IllegalArgumentException("uid length");
-        String tech = isoDep != null ? "isodep" : nfcA != null ? "a" : NfcB.get(tag) != null ? "b" : "unknown";
+        // FeliCa and ISO 15693 UIDs are 8 bytes, which the web contract cannot carry.
+        if (!NdefReader.uidReportable(id)) throw new VasReader.ReadException("UNSUPPORTED_CARD");
+        String tech = NdefReader.techName(isoDep != null, nfcA != null, NfcB.get(tag) != null);
         NdefReader.Ndef ndef = null;
         try {
             if (isoDep != null) {

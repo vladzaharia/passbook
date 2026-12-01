@@ -133,4 +133,20 @@ public class NdefReaderTest {
         assertFalse(NdefReader.isRandomUid(new byte[] {8, 1, 2, 3, 4, 5, 6}));
         assertFalse(NdefReader.isRandomUid(new byte[] {8}));
     }
+
+    @Test public void reportsOnlyContractUidLengths() {
+        assertTrue(NdefReader.uidReportable(new byte[4]));
+        assertTrue(NdefReader.uidReportable(new byte[7]));
+        assertTrue(NdefReader.uidReportable(new byte[10]));
+        assertFalse(NdefReader.uidReportable(new byte[8])); // FeliCa IDm, ISO 15693 UID
+        assertFalse(NdefReader.uidReportable(new byte[0]));
+        assertFalse(NdefReader.uidReportable(null));
+    }
+
+    @Test public void namesTechForContract() {
+        assertEquals("isodep", NdefReader.techName(true, true, false));
+        assertEquals("a", NdefReader.techName(false, true, false)); // includes MIFARE Classic
+        assertEquals("b", NdefReader.techName(false, false, true));
+        assertEquals("unknown", NdefReader.techName(false, false, false)); // NfcF, NfcV
+    }
 }
