@@ -1,8 +1,18 @@
-// Rank rule for the passes one tag could open (design §7). The server ranks; an offline door keeps the
-// roster's order and adjusts only for live `inside` and `status`. Pure.
+// Rank rule for the passes one tag could open (design §7): inside first, then reusable before single-use, then
+// the server's `ordered()` keys. The server ranks; an offline door keeps the roster's order and adjusts only
+// for live `inside` and `status`. Pure.
+
+/** How a pass is used at a door: `single` is spent by one entry. */
+export type PassUseMode = 'single' | 'daily' | 'in_out' | 'unlimited';
+
+/**
+ * Memberships, time-based and unlimited passes: a tap never spends them. One predicate for the device and the
+ * server (package TR3 adopts it in `modules/scan/tag-choose.ts`).
+ */
+export const isReusable = (mode: PassUseMode): boolean => mode !== 'single';
 
 export interface TagPassRank {
-  /** Memberships, time-based and unlimited passes: a tap never spends them. Single-use and consuming passes are not. */
+  /** `isReusable(mode)`: a tap never spends it. */
   reusable: boolean;
   /** Already checked in. */
   inside: boolean;
@@ -17,19 +27,19 @@ export interface TagPassRank {
 
 const flag = (v: boolean): number => (v ? 1 : 0);
 
-/** Reusable first, then the existing keys: inside, active, members before guests, the anchor, oldest, id. */
+/** Inside first, then reusable, then the existing keys: active, members before guests, the anchor, oldest, id. */
 export function compareTagPasses(a: TagPassRank, b: TagPassRank): number {
   const x = [
-    flag(!a.reusable),
     flag(!a.inside),
+    flag(!a.reusable),
     flag(a.inactive),
     flag(a.guest),
     flag(!a.anchor),
     a.createdAt,
   ];
   const y = [
-    flag(!b.reusable),
     flag(!b.inside),
+    flag(!b.reusable),
     flag(b.inactive),
     flag(b.guest),
     flag(!b.anchor),

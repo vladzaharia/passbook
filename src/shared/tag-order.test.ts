@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { rankTagPasses, type TagPassRank } from './tag-order.ts';
+import { isReusable, rankTagPasses, type TagPassRank } from './tag-order.ts';
 
 const p = (id: string, o: Partial<TagPassRank> = {}): TagPassRank => ({
   reusable: false,
@@ -13,7 +13,7 @@ const p = (id: string, o: Partial<TagPassRank> = {}): TagPassRank => ({
 });
 
 describe('rankTagPasses', () => {
-  it('puts reusable first, then inside, active, members, anchor, oldest, id', () => {
+  it('puts inside first, then reusable, active, members, anchor, oldest, id', () => {
     const list = [
       p('h'),
       p('g', { createdAt: 50 }),
@@ -24,7 +24,18 @@ describe('rankTagPasses', () => {
       p('b', { reusable: true }),
       p('a', { reusable: true, inside: true }),
     ];
-    expect(rankTagPasses(list).map((x) => x.id)).toEqual(['a', 'b', 'c', 'f', 'g', 'h', 'e', 'd']);
+    expect(rankTagPasses(list).map((x) => x.id)).toEqual(['a', 'c', 'b', 'f', 'g', 'h', 'e', 'd']);
+  });
+
+  it('keeps a single-use pass the holder is inside on ahead of a reusable one', () => {
+    const list = [p('m', { reusable: true }), p('t', { inside: true })];
+    expect(rankTagPasses(list).map((x) => x.id)).toEqual(['t', 'm']);
+  });
+
+  it('calls everything but single-use reusable', () => {
+    expect(
+      ['single', 'daily', 'in_out', 'unlimited'].map((m) => isReusable(m as 'single')),
+    ).toEqual([false, true, true, true]);
   });
 
   it('breaks ties by id and does not mutate', () => {

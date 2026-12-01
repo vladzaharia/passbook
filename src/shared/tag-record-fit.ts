@@ -14,11 +14,14 @@ const TYPE2_FRAMING = 3;
 const RECORD_HEADER = 3;
 /** A link `https://passbook.mobile/t/<22>` as a URI record. */
 export const LINK_RECORD_BYTES = 45;
+/** The SUN link of an NTAG 424 DNA as a URI record: a 424 always carries it. */
+export const SUN_LINK_RECORD_BYTES = 99;
 
 /** The NDEF record length of a URI, with the `https://` prefix code (04) used when it applies. */
 export function uriRecordBytes(uri: string): number {
   const bytes = new TextEncoder().encode(uri).length;
   const short = uri.startsWith('https://') ? bytes - 'https://'.length : bytes;
+  if (short + 1 > 255) throw new RangeError('a short NDEF record holds at most 255 payload bytes');
   // flags, type length, payload length, type 'U', abbreviation code
   return 5 + short;
 }
@@ -39,11 +42,18 @@ function room(chip: RecordChip, linkBytes: number): number {
 }
 
 /** Most handles that fit beside the link, 0 when not even one does, never more than 8. */
-export function maxRecordHandles(chip: RecordChip, linkBytes = LINK_RECORD_BYTES): number {
+export function maxRecordHandles(
+  chip: RecordChip,
+  linkBytes = chip === 'ntag424' ? SUN_LINK_RECORD_BYTES : LINK_RECORD_BYTES,
+): number {
   const fit = Math.floor((room(chip, linkBytes) - recordBytes(0)) / HANDLE_LEN);
   return Math.max(0, Math.min(MAX_HANDLES, fit));
 }
 
-export function recordFits(chip: RecordChip, n: number, linkBytes = LINK_RECORD_BYTES): boolean {
+export function recordFits(
+  chip: RecordChip,
+  n: number,
+  linkBytes = chip === 'ntag424' ? SUN_LINK_RECORD_BYTES : LINK_RECORD_BYTES,
+): boolean {
   return Number.isInteger(n) && n >= 1 && n <= maxRecordHandles(chip, linkBytes);
 }

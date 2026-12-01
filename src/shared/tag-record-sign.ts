@@ -22,7 +22,20 @@ const SUBJECT_PREFIX = 1;
 const SUBJECT_KEY_LEN = 16;
 const RECORD_ID_LEN = 16;
 const ORG_RE = /^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$/i;
+const HANDLE_HEX = /^[0-9a-f]{16}$/;
 const UID_RE = /^(?:[0-9a-f]{8}|[0-9a-f]{14}|[0-9a-f]{20})$/;
+
+/**
+ * The chip technology a read signs under, or null when it cannot carry a record. A Type 2 read is `1`; an
+ * NTAG 424 DNA (Type 4, product name containing `424`) is `2`. Web NFC (`source` `webnfc`) never reports `2`:
+ * it cannot see the chip's product.
+ */
+export function tagTechOf(read: { type?: string; chip?: string; source?: string }): TagTech | null {
+  if (read.type === 'type2') return TAG_TECH.type2;
+  if (read.type === 'type4' && read.source !== 'webnfc' && /424/.test(read.chip ?? ''))
+    return TAG_TECH.ntag424;
+  return null;
+}
 
 const b = (data: Uint8Array): BufferSource => data as BufferSource;
 
@@ -62,6 +75,13 @@ export interface RecordContext {
   uid: string;
 }
 
+/** Live is 0 and test is 1; any other value is refused, so a missing mode never signs or verifies as live. */
+function modeByte(mode: unknown): number {
+  if (mode === 'live') return 0;
+  if (mode === 'test') return 1;
+  throw new TagRecordError('field', 'mode is live or test');
+}
+
 /** `"PBTR" 01 org(16) mode tech uidLen uid body`, the message that is signed and never stored on the tag. */
 export function recordSignedInput(ctx: RecordContext, body: Uint8Array): Uint8Array {
   if (!ORG_RE.test(ctx.orgId)) throw new TagRecordError('field', 'the org id is not a UUID');
@@ -74,7 +94,7 @@ export function recordSignedInput(ctx: RecordContext, body: Uint8Array): Uint8Ar
     DOMAIN,
     Uint8Array.of(SIGNED_INPUT_VERSION),
     hexToBytes(ctx.orgId.replace(/-/g, '')),
-    Uint8Array.of(ctx.mode === 'test' ? 1 : 0, ctx.tech, uid.length),
+    Uint8Array.of(modeByte(ctx.mode), ctx.tech, uid.length),
     uid,
     body,
   );
@@ -88,31 +108,9 @@ export async function recordId(body: Uint8Array): Promise<string> {
 /** What a roster entry's `r` holds: the first 8 bytes of the record id, as hex. */
 export const recordIdPrefix = (id: string): string => id.slice(0, 16);
 
-export interface HandleInput {
-  orgId: string;
-  mode: TagRecordMode;
-  tagId: string;
-  scope: 'pass' | 'user';
-  /** The pass id (scope `pass`) or the person's id (scope `user`). */
-  subjectId: string;
-}
-
-/**
- * `HMAC-SHA256(key, JSON [orgId, mode, tagId, scope, subjectId])[0..8]` as hex. The key is the server's
- * derived `nfc-record-handle-v1` key; scanners never hold it. A JSON array keeps each field's boundary.
- */
-export async function deriveRecordHandle(key: Uint8Array, input: HandleInput): Promise<string> {
-  const k = await crypto.subtle.importKey('raw', b(key), { name: 'HMAC', hash: 'SHA-256' }, false, [
-    'sign',
-  ]);
-  const message = TEXT.encode(
-    JSON.stringify([input.orgId, input.mode, input.tagId, input.scope, input.subjectId]),
-  );
-  return bytesToHex(new Uint8Array(await crypto.subtle.sign('HMAC', k, b(message))).subarray(0, 8));
-}
-
 /** Roster subject key: `SHA-256(0x01 || handle)[0..16]` as hex. The binary prefix keeps scanned text out of the store. */
 export async function subjectKey(handle: string): Promise<string> {
+  if (!HANDLE_HEX.test(handle)) throw new TagRecordError('field', 'a handle is 8 bytes of hex');
   const digest = await sha256(concat(Uint8Array.of(SUBJECT_PREFIX), hexToBytes(handle)));
   return bytesToHex(digest.subarray(0, SUBJECT_KEY_LEN));
 }
@@ -120,48 +118,48 @@ export async function subjectKey(handle: string): Promise<string> {
 export const P256 = { name: 'ECDSA', namedCurve: 'P-256' } as const;
 const SIGN = { name: 'ECDSA', hash: 'SHA-256' } as const;
 
-/** Raw r and s (P1363, 64 bytes) over the signed input. The private key must be non-extractable P-256. */
-export async function signRecordBody(
-  privateKey: CryptoKey,
-  ctx: RecordContext,
-  body: Uint8Array,
-): Promise<Uint8Array> {
-  const sig = await crypto.subtle.sign(SIGN, privateKey, b(recordSignedInput(ctx, body)));
-  return new Uint8Array(sig);
-}
-
 export type TagRecordRefusal =
   /** Not a well-formed record, or the context is not one a record can carry: treat as no record. */
   | 'malformed'
+  /** The roster has no key for the record's `kid` (rotation, a stale roster) or the key is unusable: no record, or go online. Not tampering. */
+  | 'key'
   /** The algorithm is reserved or does not equal the key's. Fails closed. */
   | 'algorithm'
   /** Signature does not verify (`record.bad`). */
   | 'signature'
   /** Valid signature, past `issued + ttl` (`record.expired`). */
-  | 'expired';
+  | 'expired'
+  /** The caller's clock is not a finite number, so expiry cannot be judged. */
+  | 'clock';
 
 export type TagRecordVerdict =
   | { ok: true; record: ParsedTagRecord; id: string }
   | { ok: false; reason: TagRecordRefusal };
 
+/** The roster's key for a `kid`: its algorithm and a raw uncompressed P-256 point (65 bytes, `04 x y`) or an imported verify key. Null when the roster has none. */
+export type TagKeyLookup = (kid: number) => { alg: number; key: Uint8Array | CryptoKey } | null;
+
 export interface VerifyInput extends RecordContext {
   bytes: Uint8Array;
-  /** Raw uncompressed P-256 point (65 bytes, `04 x y`) or an imported verify key. */
-  publicKey: Uint8Array | CryptoKey;
-  /** The algorithm the roster names for this `kid`; the record's must equal it. */
-  keyAlg?: number;
-  /** The caller's clock floor, ms. */
+  keys: TagKeyLookup;
+  /** The caller's clock floor, ms. Must be finite. */
   nowMs: number;
 }
 
 /**
- * Checks a record for a tag reporting this context. High-s signatures verify, because the record id
- * excludes the signature. An algorithm other than P-256 (Ed25519's number is reserved) never verifies.
+ * Checks a record for a tag reporting this context. The key comes from `keys` by the record's `kid`, and
+ * its algorithm must equal the record's. High-s signatures verify, because the record id excludes the
+ * signature. An algorithm other than P-256 (Ed25519's number is reserved) never verifies. Never throws for
+ * a bad key or record: it answers a refusal.
  */
 export async function verifyTagRecord(input: VerifyInput): Promise<TagRecordVerdict> {
+  if (typeof input.nowMs !== 'number' || !Number.isFinite(input.nowMs))
+    return { ok: false, reason: 'clock' };
   const record = tryParseTagRecord(input.bytes);
   if (!record) return { ok: false, reason: 'malformed' };
-  if (record.alg !== ALG_P256 || (input.keyAlg !== undefined && input.keyAlg !== record.alg))
+  const entry = input.keys(record.kid);
+  if (!entry) return { ok: false, reason: 'key' };
+  if (record.alg !== ALG_P256 || entry.alg !== record.alg)
     return { ok: false, reason: 'algorithm' };
   let message: Uint8Array;
   try {
@@ -170,16 +168,21 @@ export async function verifyTagRecord(input: VerifyInput): Promise<TagRecordVerd
     if (e instanceof TagRecordError) return { ok: false, reason: 'malformed' };
     throw e;
   }
-  let key: CryptoKey;
+  let valid: boolean;
   try {
-    key =
-      input.publicKey instanceof Uint8Array
-        ? await crypto.subtle.importKey('raw', b(input.publicKey), P256, false, ['verify'])
-        : input.publicKey;
+    const key = ArrayBuffer.isView(entry.key)
+      ? await crypto.subtle.importKey(
+          'raw',
+          b(new Uint8Array(entry.key.buffer, entry.key.byteOffset, entry.key.byteLength)),
+          P256,
+          false,
+          ['verify'],
+        )
+      : entry.key;
+    valid = await crypto.subtle.verify(SIGN, key, b(record.sig), b(message));
   } catch {
-    return { ok: false, reason: 'malformed' };
+    return { ok: false, reason: 'key' };
   }
-  const valid = await crypto.subtle.verify(SIGN, key, b(record.sig), b(message));
   if (!valid) return { ok: false, reason: 'signature' };
   if (input.nowMs > recordExpiresMs(record)) return { ok: false, reason: 'expired' };
   return { ok: true, record, id: await recordId(record.body) };
