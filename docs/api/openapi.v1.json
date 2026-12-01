@@ -88427,1008 +88427,451 @@
         ]
       },
       "ScanningSessionsDevicesUpdateParams": {
-        "anyOf": [
-          {
-            "type": "object",
-            "properties": {
-              "kiosk": {
-                "type": "object",
-                "properties": {
-                  "entries": {
-                    "type": "object",
-                    "properties": {
-                      "pass": {
-                        "type": "boolean"
-                      },
-                      "findMe": {
-                        "type": "boolean"
-                      },
-                      "code": {
-                        "type": "boolean"
-                      },
-                      "walkIn": {
-                        "type": "boolean"
-                      },
-                      "leaving": {
-                        "type": "boolean"
-                      }
-                    },
-                    "required": [
-                      "pass",
-                      "findMe",
-                      "code",
-                      "walkIn",
-                      "leaving"
-                    ],
-                    "additionalProperties": false
-                  },
-                  "findMeKinds": {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "enum": [
-                        "name_phone",
-                        "email",
-                        "member"
-                      ]
-                    },
-                    "maxItems": 3
-                  },
-                  "direction": {
-                    "type": "string",
-                    "enum": [
-                      "in",
-                      "out",
-                      "both"
-                    ]
-                  },
-                  "hours": {
-                    "type": [
-                      "object",
-                      "null"
-                    ],
-                    "properties": {
-                      "mon": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
-                        },
-                        "minItems": 1,
-                        "maxItems": 4
-                      },
-                      "tue": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
-                        },
-                        "minItems": 1,
-                        "maxItems": 4
-                      },
-                      "wed": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
-                        },
-                        "minItems": 1,
-                        "maxItems": 4
-                      },
-                      "thu": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
-                        },
-                        "minItems": 1,
-                        "maxItems": 4
-                      },
-                      "fri": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
-                        },
-                        "minItems": 1,
-                        "maxItems": 4
-                      },
-                      "sat": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
-                        },
-                        "minItems": 1,
-                        "maxItems": 4
-                      },
-                      "sun": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
-                        },
-                        "minItems": 1,
-                        "maxItems": 4
-                      },
-                      "dates": {
-                        "type": "object",
-                        "additionalProperties": {
-                          "type": "array",
-                          "items": {
-                            "type": "string",
-                            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
-                          },
-                          "maxItems": 4
-                        }
-                      }
-                    },
-                    "additionalProperties": false
-                  },
-                  "staffedHours": {
-                    "type": [
-                      "object",
-                      "null"
-                    ],
-                    "properties": {
-                      "mon": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
-                        },
-                        "minItems": 1,
-                        "maxItems": 4
-                      },
-                      "tue": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
-                        },
-                        "minItems": 1,
-                        "maxItems": 4
-                      },
-                      "wed": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
-                        },
-                        "minItems": 1,
-                        "maxItems": 4
-                      },
-                      "thu": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
-                        },
-                        "minItems": 1,
-                        "maxItems": 4
-                      },
-                      "fri": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
-                        },
-                        "minItems": 1,
-                        "maxItems": 4
-                      },
-                      "sat": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
-                        },
-                        "minItems": 1,
-                        "maxItems": 4
-                      },
-                      "sun": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
-                        },
-                        "minItems": 1,
-                        "maxItems": 4
-                      },
-                      "dates": {
-                        "type": "object",
-                        "additionalProperties": {
-                          "type": "array",
-                          "items": {
-                            "type": "string",
-                            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
-                          },
-                          "maxItems": 4
-                        }
-                      }
-                    },
-                    "additionalProperties": false
-                  },
-                  "idle": {
-                    "type": "object",
-                    "properties": {
-                      "warnS": {
-                        "type": "integer",
-                        "minimum": 5,
-                        "maximum": 120
-                      },
-                      "resetS": {
-                        "type": "integer",
-                        "minimum": 15,
-                        "maximum": 300
-                      }
-                    },
-                    "required": [
-                      "warnS",
-                      "resetS"
-                    ],
-                    "additionalProperties": false
-                  },
-                  "help": {
-                    "type": "object",
-                    "properties": {
-                      "unstaffedText": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 80
-                      }
-                    },
-                    "required": [
-                      "unstaffedText"
-                    ],
-                    "additionalProperties": false
-                  },
-                  "walkIn": {
-                    "type": [
-                      "object",
-                      "null"
-                    ],
-                    "properties": {
-                      "templateId": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 64
-                      },
-                      "fields": {
-                        "type": "array",
-                        "items": {
-                          "type": "object",
-                          "properties": {
-                            "key": {
-                              "type": "string",
-                              "enum": [
-                                "firstName",
-                                "lastName",
-                                "email",
-                                "phone",
-                                "company",
-                                "visiting",
-                                "news"
-                              ]
-                            },
-                            "required": {
-                              "type": "boolean"
-                            }
-                          },
-                          "required": [
-                            "key",
-                            "required"
-                          ],
-                          "additionalProperties": false
-                        },
-                        "minItems": 2,
-                        "maxItems": 7
-                      },
-                      "agreementIds": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 64
-                        },
-                        "maxItems": 5
-                      },
-                      "emailHost": {
-                        "type": "boolean"
-                      },
-                      "handoff": {
-                        "type": "string",
-                        "enum": [
-                          "qr",
-                          "email",
-                          "both"
-                        ]
-                      }
-                    },
-                    "required": [
-                      "templateId",
-                      "fields",
-                      "agreementIds",
-                      "emailHost",
-                      "handoff"
-                    ],
-                    "additionalProperties": false
-                  },
-                  "kioskExitRole": {
-                    "type": "string",
-                    "enum": [
-                      "door",
-                      "desk",
-                      "manager"
-                    ]
-                  },
-                  "kioskOverrideRole": {
-                    "type": "string",
-                    "enum": [
-                      "door",
-                      "desk",
-                      "manager"
-                    ]
-                  },
-                  "network": {
-                    "type": "object",
-                    "properties": {
-                      "cidrs": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "maxLength": 50,
-                          "pattern": "^[0-9a-fA-F:.]+\\/\\d{1,3}$"
-                        },
-                        "maxItems": 20
-                      }
-                    },
-                    "required": [
-                      "cidrs"
-                    ],
-                    "additionalProperties": false
-                  },
-                  "signatureRetentionDays": {
-                    "type": [
-                      "integer",
-                      "null"
-                    ],
-                    "minimum": 1,
-                    "maximum": 3650
-                  },
-                  "presetId": {
-                    "type": [
-                      "string",
-                      "null"
-                    ],
-                    "enum": [
-                      "gym_front_door",
-                      "office_lobby",
-                      "event_entry",
-                      "museum",
-                      "coworking",
-                      "clinic",
-                      "club",
-                      "campus",
-                      "box_office",
-                      null
-                    ]
-                  },
-                  "nfcReader": {
-                    "$ref": "#/components/schemas/NfcReaderSettings"
-                  }
-                },
-                "additionalProperties": false
-              },
-              "name": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 40
-              },
-              "revision": {
-                "type": "integer",
-                "minimum": 0
-              }
-            },
-            "required": [
-              "kiosk"
-            ],
-            "additionalProperties": false
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
           },
-          {
+          "surface": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "phone",
+              "operator"
+            ]
+          },
+          "ownership": {
+            "type": "string",
+            "enum": [
+              "shared",
+              "personal"
+            ]
+          },
+          "personalStaffId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "signInCeiling": {
+            "type": "string",
+            "enum": [
+              "door",
+              "desk",
+              "manager"
+            ]
+          },
+          "alerts": {
+            "type": "string",
+            "enum": [
+              "ring",
+              "badge",
+              "off"
+            ]
+          },
+          "coverage": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 8
+          },
+          "overrides": {
             "type": "object",
             "properties": {
-              "name": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 40
-              },
-              "surface": {
+              "flow": {
                 "type": "string",
                 "enum": [
                   "auto",
-                  "phone",
-                  "operator"
+                  "choose"
                 ]
               },
-              "ownership": {
+              "reader": {
                 "type": "string",
                 "enum": [
-                  "shared",
-                  "personal"
+                  "none",
+                  "barcode",
+                  "nfc"
                 ]
               },
-              "personalStaffId": {
-                "type": [
-                  "string",
-                  "null"
-                ],
-                "minLength": 1,
-                "maxLength": 64
-              },
-              "signInCeiling": {
+              "direction": {
                 "type": "string",
                 "enum": [
-                  "door",
-                  "desk",
-                  "manager"
+                  "in",
+                  "out",
+                  "both"
                 ]
               },
-              "alerts": {
+              "lookup": {
+                "type": "boolean"
+              },
+              "showPhoto": {
+                "type": "boolean"
+              },
+              "monitorAudience": {
                 "type": "string",
                 "enum": [
-                  "ring",
-                  "badge",
-                  "off"
+                  "public",
+                  "staff"
                 ]
               },
-              "coverage": {
-                "type": [
-                  "array",
-                  "null"
-                ],
+              "appearance": {
+                "type": "string",
+                "enum": [
+                  "system",
+                  "light",
+                  "dark"
+                ]
+              },
+              "follows": {
+                "type": "array",
                 "items": {
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 64
                 },
-                "maxItems": 8
-              },
-              "overrides": {
-                "type": "object",
-                "properties": {
-                  "flow": {
-                    "type": "string",
-                    "enum": [
-                      "auto",
-                      "choose"
-                    ]
-                  },
-                  "reader": {
-                    "type": "string",
-                    "enum": [
-                      "none",
-                      "barcode",
-                      "nfc"
-                    ]
-                  },
-                  "direction": {
-                    "type": "string",
-                    "enum": [
-                      "in",
-                      "out",
-                      "both"
-                    ]
-                  },
-                  "lookup": {
-                    "type": "boolean"
-                  },
-                  "showPhoto": {
-                    "type": "boolean"
-                  },
-                  "monitorAudience": {
-                    "type": "string",
-                    "enum": [
-                      "public",
-                      "staff"
-                    ]
-                  },
-                  "appearance": {
-                    "type": "string",
-                    "enum": [
-                      "system",
-                      "light",
-                      "dark"
-                    ]
-                  },
-                  "follows": {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 64
-                    },
-                    "minItems": 1,
-                    "maxItems": 64
-                  }
-                },
-                "additionalProperties": false
-              },
-              "revision": {
-                "type": "integer",
-                "minimum": 0
+                "minItems": 1,
+                "maxItems": 64
               }
             },
             "additionalProperties": false
-          }
-        ]
-      },
-      "ScanningSessionsDevicesCreateParams": {
-        "anyOf": [
-          {
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "kiosk": {
             "type": "object",
             "properties": {
-              "deviceRole": {
-                "type": "string",
-                "enum": [
-                  "kiosk"
-                ]
-              },
-              "name": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 40
-              },
-              "kiosk": {
+              "entries": {
                 "type": "object",
                 "properties": {
-                  "entries": {
-                    "type": "object",
-                    "properties": {
-                      "pass": {
-                        "type": "boolean"
-                      },
-                      "findMe": {
-                        "type": "boolean"
-                      },
-                      "code": {
-                        "type": "boolean"
-                      },
-                      "walkIn": {
-                        "type": "boolean"
-                      },
-                      "leaving": {
-                        "type": "boolean"
-                      }
-                    },
-                    "required": [
-                      "pass",
-                      "findMe",
-                      "code",
-                      "walkIn",
-                      "leaving"
-                    ],
-                    "additionalProperties": false
+                  "pass": {
+                    "type": "boolean"
                   },
-                  "findMeKinds": {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "enum": [
-                        "name_phone",
-                        "email",
-                        "member"
-                      ]
-                    },
-                    "maxItems": 3
+                  "findMe": {
+                    "type": "boolean"
                   },
-                  "direction": {
-                    "type": "string",
-                    "enum": [
-                      "in",
-                      "out",
-                      "both"
-                    ]
-                  },
-                  "hours": {
-                    "type": [
-                      "object",
-                      "null"
-                    ],
-                    "properties": {
-                      "mon": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
-                        },
-                        "minItems": 1,
-                        "maxItems": 4
-                      },
-                      "tue": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
-                        },
-                        "minItems": 1,
-                        "maxItems": 4
-                      },
-                      "wed": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
-                        },
-                        "minItems": 1,
-                        "maxItems": 4
-                      },
-                      "thu": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
-                        },
-                        "minItems": 1,
-                        "maxItems": 4
-                      },
-                      "fri": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
-                        },
-                        "minItems": 1,
-                        "maxItems": 4
-                      },
-                      "sat": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
-                        },
-                        "minItems": 1,
-                        "maxItems": 4
-                      },
-                      "sun": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
-                        },
-                        "minItems": 1,
-                        "maxItems": 4
-                      },
-                      "dates": {
-                        "type": "object",
-                        "additionalProperties": {
-                          "type": "array",
-                          "items": {
-                            "type": "string",
-                            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
-                          },
-                          "maxItems": 4
-                        }
-                      }
-                    },
-                    "additionalProperties": false
-                  },
-                  "staffedHours": {
-                    "type": [
-                      "object",
-                      "null"
-                    ],
-                    "properties": {
-                      "mon": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
-                        },
-                        "minItems": 1,
-                        "maxItems": 4
-                      },
-                      "tue": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
-                        },
-                        "minItems": 1,
-                        "maxItems": 4
-                      },
-                      "wed": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
-                        },
-                        "minItems": 1,
-                        "maxItems": 4
-                      },
-                      "thu": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
-                        },
-                        "minItems": 1,
-                        "maxItems": 4
-                      },
-                      "fri": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
-                        },
-                        "minItems": 1,
-                        "maxItems": 4
-                      },
-                      "sat": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
-                        },
-                        "minItems": 1,
-                        "maxItems": 4
-                      },
-                      "sun": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
-                        },
-                        "minItems": 1,
-                        "maxItems": 4
-                      },
-                      "dates": {
-                        "type": "object",
-                        "additionalProperties": {
-                          "type": "array",
-                          "items": {
-                            "type": "string",
-                            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
-                          },
-                          "maxItems": 4
-                        }
-                      }
-                    },
-                    "additionalProperties": false
-                  },
-                  "idle": {
-                    "type": "object",
-                    "properties": {
-                      "warnS": {
-                        "type": "integer",
-                        "minimum": 5,
-                        "maximum": 120
-                      },
-                      "resetS": {
-                        "type": "integer",
-                        "minimum": 15,
-                        "maximum": 300
-                      }
-                    },
-                    "required": [
-                      "warnS",
-                      "resetS"
-                    ],
-                    "additionalProperties": false
-                  },
-                  "help": {
-                    "type": "object",
-                    "properties": {
-                      "unstaffedText": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 80
-                      }
-                    },
-                    "required": [
-                      "unstaffedText"
-                    ],
-                    "additionalProperties": false
+                  "code": {
+                    "type": "boolean"
                   },
                   "walkIn": {
-                    "type": [
-                      "object",
-                      "null"
-                    ],
-                    "properties": {
-                      "templateId": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 64
-                      },
-                      "fields": {
-                        "type": "array",
-                        "items": {
-                          "type": "object",
-                          "properties": {
-                            "key": {
-                              "type": "string",
-                              "enum": [
-                                "firstName",
-                                "lastName",
-                                "email",
-                                "phone",
-                                "company",
-                                "visiting",
-                                "news"
-                              ]
-                            },
-                            "required": {
-                              "type": "boolean"
-                            }
-                          },
-                          "required": [
-                            "key",
-                            "required"
-                          ],
-                          "additionalProperties": false
-                        },
-                        "minItems": 2,
-                        "maxItems": 7
-                      },
-                      "agreementIds": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 64
-                        },
-                        "maxItems": 5
-                      },
-                      "emailHost": {
-                        "type": "boolean"
-                      },
-                      "handoff": {
-                        "type": "string",
-                        "enum": [
-                          "qr",
-                          "email",
-                          "both"
-                        ]
-                      }
-                    },
-                    "required": [
-                      "templateId",
-                      "fields",
-                      "agreementIds",
-                      "emailHost",
-                      "handoff"
-                    ],
-                    "additionalProperties": false
+                    "type": "boolean"
                   },
-                  "kioskExitRole": {
-                    "type": "string",
-                    "enum": [
-                      "door",
-                      "desk",
-                      "manager"
-                    ]
-                  },
-                  "kioskOverrideRole": {
-                    "type": "string",
-                    "enum": [
-                      "door",
-                      "desk",
-                      "manager"
-                    ]
-                  },
-                  "network": {
-                    "type": "object",
-                    "properties": {
-                      "cidrs": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "maxLength": 50,
-                          "pattern": "^[0-9a-fA-F:.]+\\/\\d{1,3}$"
-                        },
-                        "maxItems": 20
-                      }
-                    },
-                    "required": [
-                      "cidrs"
-                    ],
-                    "additionalProperties": false
-                  },
-                  "signatureRetentionDays": {
-                    "type": [
-                      "integer",
-                      "null"
-                    ],
-                    "minimum": 1,
-                    "maximum": 3650
-                  },
-                  "presetId": {
-                    "type": [
-                      "string",
-                      "null"
-                    ],
-                    "enum": [
-                      "gym_front_door",
-                      "office_lobby",
-                      "event_entry",
-                      "museum",
-                      "coworking",
-                      "clinic",
-                      "club",
-                      "campus",
-                      "box_office",
-                      null
-                    ]
-                  },
-                  "nfcReader": {
-                    "$ref": "#/components/schemas/NfcReaderSettings"
+                  "leaving": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
-                  "entries",
-                  "findMeKinds",
-                  "direction",
-                  "hours",
-                  "staffedHours",
-                  "idle",
-                  "help",
+                  "pass",
+                  "findMe",
+                  "code",
                   "walkIn",
-                  "kioskExitRole",
-                  "kioskOverrideRole",
-                  "network",
-                  "signatureRetentionDays",
-                  "presetId"
+                  "leaving"
                 ],
                 "additionalProperties": false
-              }
-            },
-            "required": [
-              "deviceRole",
-              "kiosk"
-            ],
-            "additionalProperties": false
-          },
-          {
-            "type": "object",
-            "properties": {
-              "name": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 40
               },
-              "deviceRole": {
+              "findMeKinds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "name_phone",
+                    "email",
+                    "member"
+                  ]
+                },
+                "maxItems": 3
+              },
+              "direction": {
                 "type": "string",
                 "enum": [
-                  "scan",
-                  "customer",
-                  "monitor"
-                ],
-                "default": "scan"
-              },
-              "surface": {
-                "type": "string",
-                "enum": [
-                  "auto",
-                  "phone",
-                  "operator"
+                  "in",
+                  "out",
+                  "both"
                 ]
               },
-              "ownership": {
-                "type": "string",
-                "enum": [
-                  "shared",
-                  "personal"
-                ]
-              },
-              "personalStaffId": {
+              "hours": {
                 "type": [
-                  "string",
+                  "object",
                   "null"
                 ],
-                "minLength": 1,
-                "maxLength": 64
+                "properties": {
+                  "mon": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "tue": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "wed": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "thu": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "fri": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "sat": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "sun": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "dates": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                      },
+                      "maxItems": 4
+                    }
+                  }
+                },
+                "additionalProperties": false
               },
-              "signInCeiling": {
+              "staffedHours": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "mon": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "tue": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "wed": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "thu": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "fri": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "sat": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "sun": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "dates": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                      },
+                      "maxItems": 4
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "idle": {
+                "type": "object",
+                "properties": {
+                  "warnS": {
+                    "type": "integer",
+                    "minimum": 5,
+                    "maximum": 120
+                  },
+                  "resetS": {
+                    "type": "integer",
+                    "minimum": 15,
+                    "maximum": 300
+                  }
+                },
+                "required": [
+                  "warnS",
+                  "resetS"
+                ],
+                "additionalProperties": false
+              },
+              "help": {
+                "type": "object",
+                "properties": {
+                  "unstaffedText": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  }
+                },
+                "required": [
+                  "unstaffedText"
+                ],
+                "additionalProperties": false
+              },
+              "walkIn": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "templateId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "fields": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "enum": [
+                            "firstName",
+                            "lastName",
+                            "email",
+                            "phone",
+                            "company",
+                            "visiting",
+                            "news"
+                          ]
+                        },
+                        "required": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "required"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 2,
+                    "maxItems": 7
+                  },
+                  "agreementIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "maxItems": 5
+                  },
+                  "emailHost": {
+                    "type": "boolean"
+                  },
+                  "handoff": {
+                    "type": "string",
+                    "enum": [
+                      "qr",
+                      "email",
+                      "both"
+                    ]
+                  }
+                },
+                "required": [
+                  "templateId",
+                  "fields",
+                  "agreementIds",
+                  "emailHost",
+                  "handoff"
+                ],
+                "additionalProperties": false
+              },
+              "kioskExitRole": {
                 "type": "string",
                 "enum": [
                   "door",
@@ -89436,91 +88879,602 @@
                   "manager"
                 ]
               },
-              "alerts": {
+              "kioskOverrideRole": {
                 "type": "string",
                 "enum": [
-                  "ring",
-                  "badge",
-                  "off"
+                  "door",
+                  "desk",
+                  "manager"
                 ]
               },
-              "coverage": {
+              "network": {
+                "type": "object",
+                "properties": {
+                  "cidrs": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 50,
+                      "pattern": "^[0-9a-fA-F:.]+\\/\\d{1,3}$"
+                    },
+                    "maxItems": 20
+                  }
+                },
+                "required": [
+                  "cidrs"
+                ],
+                "additionalProperties": false
+              },
+              "signatureRetentionDays": {
                 "type": [
-                  "array",
+                  "integer",
                   "null"
                 ],
+                "minimum": 1,
+                "maximum": 3650
+              },
+              "presetId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "gym_front_door",
+                  "office_lobby",
+                  "event_entry",
+                  "museum",
+                  "coworking",
+                  "clinic",
+                  "club",
+                  "campus",
+                  "box_office",
+                  null
+                ]
+              },
+              "nfcReader": {
+                "$ref": "#/components/schemas/NfcReaderSettings"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "ScanningSessionsDevicesCreateParams": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "deviceRole": {
+            "type": "string",
+            "enum": [
+              "scan",
+              "customer",
+              "monitor",
+              "kiosk"
+            ],
+            "default": "scan"
+          },
+          "surface": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "phone",
+              "operator"
+            ]
+          },
+          "ownership": {
+            "type": "string",
+            "enum": [
+              "shared",
+              "personal"
+            ]
+          },
+          "personalStaffId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "signInCeiling": {
+            "type": "string",
+            "enum": [
+              "door",
+              "desk",
+              "manager"
+            ]
+          },
+          "alerts": {
+            "type": "string",
+            "enum": [
+              "ring",
+              "badge",
+              "off"
+            ]
+          },
+          "coverage": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 8
+          },
+          "overrides": {
+            "type": "object",
+            "properties": {
+              "flow": {
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "choose"
+                ]
+              },
+              "reader": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "barcode",
+                  "nfc"
+                ]
+              },
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "in",
+                  "out",
+                  "both"
+                ]
+              },
+              "lookup": {
+                "type": "boolean"
+              },
+              "showPhoto": {
+                "type": "boolean"
+              },
+              "monitorAudience": {
+                "type": "string",
+                "enum": [
+                  "public",
+                  "staff"
+                ]
+              },
+              "appearance": {
+                "type": "string",
+                "enum": [
+                  "system",
+                  "light",
+                  "dark"
+                ]
+              },
+              "follows": {
+                "type": "array",
                 "items": {
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 64
                 },
-                "maxItems": 8
-              },
-              "overrides": {
+                "minItems": 1,
+                "maxItems": 64
+              }
+            },
+            "default": {},
+            "additionalProperties": false
+          },
+          "kiosk": {
+            "type": "object",
+            "properties": {
+              "entries": {
                 "type": "object",
                 "properties": {
-                  "flow": {
-                    "type": "string",
-                    "enum": [
-                      "auto",
-                      "choose"
-                    ]
-                  },
-                  "reader": {
-                    "type": "string",
-                    "enum": [
-                      "none",
-                      "barcode",
-                      "nfc"
-                    ]
-                  },
-                  "direction": {
-                    "type": "string",
-                    "enum": [
-                      "in",
-                      "out",
-                      "both"
-                    ]
-                  },
-                  "lookup": {
+                  "pass": {
                     "type": "boolean"
                   },
-                  "showPhoto": {
+                  "findMe": {
                     "type": "boolean"
                   },
-                  "monitorAudience": {
-                    "type": "string",
-                    "enum": [
-                      "public",
-                      "staff"
-                    ]
+                  "code": {
+                    "type": "boolean"
                   },
-                  "appearance": {
-                    "type": "string",
-                    "enum": [
-                      "system",
-                      "light",
-                      "dark"
-                    ]
+                  "walkIn": {
+                    "type": "boolean"
                   },
-                  "follows": {
+                  "leaving": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "pass",
+                  "findMe",
+                  "code",
+                  "walkIn",
+                  "leaving"
+                ],
+                "additionalProperties": false
+              },
+              "findMeKinds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "name_phone",
+                    "email",
+                    "member"
+                  ]
+                },
+                "maxItems": 3
+              },
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "in",
+                  "out",
+                  "both"
+                ]
+              },
+              "hours": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "mon": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "tue": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "wed": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "thu": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "fri": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "sat": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "sun": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "dates": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                      },
+                      "maxItems": 4
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "staffedHours": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "mon": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "tue": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "wed": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "thu": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "fri": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "sat": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "sun": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "dates": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                      },
+                      "maxItems": 4
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "idle": {
+                "type": "object",
+                "properties": {
+                  "warnS": {
+                    "type": "integer",
+                    "minimum": 5,
+                    "maximum": 120
+                  },
+                  "resetS": {
+                    "type": "integer",
+                    "minimum": 15,
+                    "maximum": 300
+                  }
+                },
+                "required": [
+                  "warnS",
+                  "resetS"
+                ],
+                "additionalProperties": false
+              },
+              "help": {
+                "type": "object",
+                "properties": {
+                  "unstaffedText": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  }
+                },
+                "required": [
+                  "unstaffedText"
+                ],
+                "additionalProperties": false
+              },
+              "walkIn": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "templateId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "fields": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "enum": [
+                            "firstName",
+                            "lastName",
+                            "email",
+                            "phone",
+                            "company",
+                            "visiting",
+                            "news"
+                          ]
+                        },
+                        "required": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "required"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 2,
+                    "maxItems": 7
+                  },
+                  "agreementIds": {
                     "type": "array",
                     "items": {
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 64
                     },
-                    "minItems": 1,
-                    "maxItems": 64
+                    "maxItems": 5
+                  },
+                  "emailHost": {
+                    "type": "boolean"
+                  },
+                  "handoff": {
+                    "type": "string",
+                    "enum": [
+                      "qr",
+                      "email",
+                      "both"
+                    ]
                   }
                 },
-                "default": {},
+                "required": [
+                  "templateId",
+                  "fields",
+                  "agreementIds",
+                  "emailHost",
+                  "handoff"
+                ],
                 "additionalProperties": false
+              },
+              "kioskExitRole": {
+                "type": "string",
+                "enum": [
+                  "door",
+                  "desk",
+                  "manager"
+                ]
+              },
+              "kioskOverrideRole": {
+                "type": "string",
+                "enum": [
+                  "door",
+                  "desk",
+                  "manager"
+                ]
+              },
+              "network": {
+                "type": "object",
+                "properties": {
+                  "cidrs": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 50,
+                      "pattern": "^[0-9a-fA-F:.]+\\/\\d{1,3}$"
+                    },
+                    "maxItems": 20
+                  }
+                },
+                "required": [
+                  "cidrs"
+                ],
+                "additionalProperties": false
+              },
+              "signatureRetentionDays": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 3650
+              },
+              "presetId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "gym_front_door",
+                  "office_lobby",
+                  "event_entry",
+                  "museum",
+                  "coworking",
+                  "clinic",
+                  "club",
+                  "campus",
+                  "box_office",
+                  null
+                ]
+              },
+              "nfcReader": {
+                "$ref": "#/components/schemas/NfcReaderSettings"
               }
             },
+            "required": [
+              "entries",
+              "findMeKinds",
+              "direction",
+              "hours",
+              "staffedHours",
+              "idle",
+              "help",
+              "walkIn",
+              "kioskExitRole",
+              "kioskOverrideRole",
+              "network",
+              "signatureRetentionDays",
+              "presetId"
+            ],
             "additionalProperties": false
           }
-        ]
+        },
+        "additionalProperties": false
       },
       "ScanningSessionsDevicesPauseResponse": {
         "type": "object",
@@ -192753,6 +192707,11 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ScanningSessionsDevicesPauseResponse"
+                },
+                "example": {
+                  "scannerId": "0193a1b2-7c00-7000-8000-000000000012",
+                  "paused": true,
+                  "at": 1795570500000
                 }
               }
             }
@@ -192773,6 +192732,7 @@
           "resource": "scanningSessions.devices",
           "method": "pause"
         },
+        "description": "Pauses a kiosk: it shows the paused screen until resumed. Repeating it changes nothing.",
         "x-sign-in": "idp",
         "x-codes": [
           "ACTOR_CHANGED",
@@ -193030,6 +192990,11 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ScanningSessionsDevicesResumeResponse"
+                },
+                "example": {
+                  "scannerId": "0193a1b2-7c00-7000-8000-000000000012",
+                  "paused": false,
+                  "at": 1795570500000
                 }
               }
             }
@@ -193050,6 +193015,7 @@
           "resource": "scanningSessions.devices",
           "method": "resume"
         },
+        "description": "Resumes a paused kiosk. Repeating it changes nothing.",
         "x-sign-in": "idp",
         "x-codes": [
           "ACTOR_CHANGED",
@@ -193307,6 +193273,11 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ScanningSessionsDevicesReloadResponse"
+                },
+                "example": {
+                  "scannerId": "0193a1b2-7c00-7000-8000-000000000012",
+                  "paused": false,
+                  "at": 1795570500000
                 }
               }
             }
@@ -193327,6 +193298,7 @@
           "resource": "scanningSessions.devices",
           "method": "reload"
         },
+        "description": "Makes a kiosk reload its settings on its next check-in.",
         "x-sign-in": "idp",
         "x-codes": [
           "ACTOR_CHANGED",
@@ -193584,6 +193556,32 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ScanningSessionsDevicesKioskStatusResponse"
+                },
+                "example": {
+                  "screen": "welcome",
+                  "at": 1795570500000,
+                  "battery": {
+                    "pct": 82,
+                    "charging": true
+                  },
+                  "camera": "available",
+                  "nfcReader": null,
+                  "today": {
+                    "pass": 41,
+                    "findMe": 6,
+                    "code": 3,
+                    "walkIn": 2,
+                    "group": 0,
+                    "leaving": 18
+                  },
+                  "help": {
+                    "opened": 2,
+                    "medianAnswerS": 35
+                  },
+                  "misses": {
+                    "today": 4,
+                    "locked": false
+                  }
                 }
               }
             }
@@ -193604,6 +193602,7 @@
           "resource": "scanningSessions.devices",
           "method": "kioskStatus"
         },
+        "description": "What a kiosk last reported, with today’s counts by path in the session’s time zone. Empty values before its first report.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -200902,6 +200901,445 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ScanningSessionsKioskPresetsResponse"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "gym_front_door",
+                      "label": "Gym front door",
+                      "settings": {
+                        "entries": {
+                          "pass": true,
+                          "findMe": true,
+                          "code": false,
+                          "walkIn": false,
+                          "leaving": true
+                        },
+                        "findMeKinds": [
+                          "member",
+                          "name_phone"
+                        ],
+                        "direction": "both",
+                        "hours": null,
+                        "staffedHours": null,
+                        "idle": {
+                          "warnS": 20,
+                          "resetS": 45
+                        },
+                        "help": {
+                          "unstaffedText": "Ask someone at the desk."
+                        },
+                        "walkIn": null,
+                        "kioskExitRole": "desk",
+                        "kioskOverrideRole": "door",
+                        "network": {
+                          "cidrs": []
+                        },
+                        "signatureRetentionDays": null,
+                        "nfcReader": {
+                          "use": false,
+                          "model": "any",
+                          "connection": "auto"
+                        }
+                      }
+                    },
+                    {
+                      "id": "office_lobby",
+                      "label": "Office lobby",
+                      "settings": {
+                        "entries": {
+                          "pass": true,
+                          "findMe": true,
+                          "code": true,
+                          "walkIn": true,
+                          "leaving": false
+                        },
+                        "findMeKinds": [
+                          "email"
+                        ],
+                        "direction": "in",
+                        "hours": null,
+                        "staffedHours": null,
+                        "idle": {
+                          "warnS": 20,
+                          "resetS": 45
+                        },
+                        "help": {
+                          "unstaffedText": "Ask someone at the desk."
+                        },
+                        "walkIn": {
+                          "fields": [
+                            {
+                              "key": "firstName",
+                              "required": true
+                            },
+                            {
+                              "key": "lastName",
+                              "required": true
+                            },
+                            {
+                              "key": "email",
+                              "required": true
+                            },
+                            {
+                              "key": "company",
+                              "required": false
+                            },
+                            {
+                              "key": "visiting",
+                              "required": true
+                            }
+                          ],
+                          "emailHost": true,
+                          "handoff": "both"
+                        },
+                        "kioskExitRole": "desk",
+                        "kioskOverrideRole": "door",
+                        "network": {
+                          "cidrs": []
+                        },
+                        "signatureRetentionDays": null,
+                        "nfcReader": {
+                          "use": false,
+                          "model": "any",
+                          "connection": "auto"
+                        }
+                      }
+                    },
+                    {
+                      "id": "event_entry",
+                      "label": "Event entry",
+                      "settings": {
+                        "entries": {
+                          "pass": true,
+                          "findMe": true,
+                          "code": true,
+                          "walkIn": false,
+                          "leaving": false
+                        },
+                        "findMeKinds": [
+                          "email",
+                          "name_phone"
+                        ],
+                        "direction": "in",
+                        "hours": null,
+                        "staffedHours": null,
+                        "idle": {
+                          "warnS": 20,
+                          "resetS": 45
+                        },
+                        "help": {
+                          "unstaffedText": "Ask someone at the desk."
+                        },
+                        "walkIn": null,
+                        "kioskExitRole": "desk",
+                        "kioskOverrideRole": "door",
+                        "network": {
+                          "cidrs": []
+                        },
+                        "signatureRetentionDays": null,
+                        "nfcReader": {
+                          "use": false,
+                          "model": "any",
+                          "connection": "auto"
+                        }
+                      }
+                    },
+                    {
+                      "id": "museum",
+                      "label": "Museum",
+                      "settings": {
+                        "entries": {
+                          "pass": true,
+                          "findMe": true,
+                          "code": false,
+                          "walkIn": false,
+                          "leaving": false
+                        },
+                        "findMeKinds": [
+                          "email"
+                        ],
+                        "direction": "in",
+                        "hours": null,
+                        "staffedHours": null,
+                        "idle": {
+                          "warnS": 20,
+                          "resetS": 45
+                        },
+                        "help": {
+                          "unstaffedText": "Ask at the ticket desk."
+                        },
+                        "walkIn": null,
+                        "kioskExitRole": "desk",
+                        "kioskOverrideRole": "door",
+                        "network": {
+                          "cidrs": []
+                        },
+                        "signatureRetentionDays": null,
+                        "nfcReader": {
+                          "use": false,
+                          "model": "any",
+                          "connection": "auto"
+                        }
+                      }
+                    },
+                    {
+                      "id": "coworking",
+                      "label": "Coworking",
+                      "settings": {
+                        "entries": {
+                          "pass": true,
+                          "findMe": true,
+                          "code": true,
+                          "walkIn": true,
+                          "leaving": true
+                        },
+                        "findMeKinds": [
+                          "member"
+                        ],
+                        "direction": "both",
+                        "hours": null,
+                        "staffedHours": null,
+                        "idle": {
+                          "warnS": 20,
+                          "resetS": 45
+                        },
+                        "help": {
+                          "unstaffedText": "Ask someone at the desk."
+                        },
+                        "walkIn": {
+                          "fields": [
+                            {
+                              "key": "firstName",
+                              "required": true
+                            },
+                            {
+                              "key": "lastName",
+                              "required": true
+                            },
+                            {
+                              "key": "email",
+                              "required": true
+                            },
+                            {
+                              "key": "visiting",
+                              "required": false
+                            }
+                          ],
+                          "emailHost": true,
+                          "handoff": "email"
+                        },
+                        "kioskExitRole": "desk",
+                        "kioskOverrideRole": "door",
+                        "network": {
+                          "cidrs": []
+                        },
+                        "signatureRetentionDays": null,
+                        "nfcReader": {
+                          "use": false,
+                          "model": "any",
+                          "connection": "auto"
+                        }
+                      }
+                    },
+                    {
+                      "id": "clinic",
+                      "label": "Clinic",
+                      "settings": {
+                        "entries": {
+                          "pass": true,
+                          "findMe": true,
+                          "code": false,
+                          "walkIn": true,
+                          "leaving": false
+                        },
+                        "findMeKinds": [
+                          "name_phone"
+                        ],
+                        "direction": "in",
+                        "hours": null,
+                        "staffedHours": null,
+                        "idle": {
+                          "warnS": 20,
+                          "resetS": 45
+                        },
+                        "help": {
+                          "unstaffedText": "Please see the front desk."
+                        },
+                        "walkIn": {
+                          "fields": [
+                            {
+                              "key": "firstName",
+                              "required": true
+                            },
+                            {
+                              "key": "lastName",
+                              "required": true
+                            },
+                            {
+                              "key": "email",
+                              "required": true
+                            },
+                            {
+                              "key": "phone",
+                              "required": true
+                            }
+                          ],
+                          "emailHost": false,
+                          "handoff": "qr"
+                        },
+                        "kioskExitRole": "desk",
+                        "kioskOverrideRole": "door",
+                        "network": {
+                          "cidrs": []
+                        },
+                        "signatureRetentionDays": null,
+                        "nfcReader": {
+                          "use": false,
+                          "model": "any",
+                          "connection": "auto"
+                        }
+                      }
+                    },
+                    {
+                      "id": "club",
+                      "label": "Club",
+                      "settings": {
+                        "entries": {
+                          "pass": true,
+                          "findMe": true,
+                          "code": true,
+                          "walkIn": false,
+                          "leaving": false
+                        },
+                        "findMeKinds": [
+                          "name_phone",
+                          "email"
+                        ],
+                        "direction": "in",
+                        "hours": null,
+                        "staffedHours": null,
+                        "idle": {
+                          "warnS": 20,
+                          "resetS": 45
+                        },
+                        "help": {
+                          "unstaffedText": "Ask someone at the desk."
+                        },
+                        "walkIn": null,
+                        "kioskExitRole": "desk",
+                        "kioskOverrideRole": "door",
+                        "network": {
+                          "cidrs": []
+                        },
+                        "signatureRetentionDays": null,
+                        "nfcReader": {
+                          "use": false,
+                          "model": "any",
+                          "connection": "auto"
+                        }
+                      }
+                    },
+                    {
+                      "id": "campus",
+                      "label": "Campus",
+                      "settings": {
+                        "entries": {
+                          "pass": true,
+                          "findMe": true,
+                          "code": false,
+                          "walkIn": true,
+                          "leaving": true
+                        },
+                        "findMeKinds": [
+                          "member",
+                          "email"
+                        ],
+                        "direction": "both",
+                        "hours": null,
+                        "staffedHours": null,
+                        "idle": {
+                          "warnS": 20,
+                          "resetS": 45
+                        },
+                        "help": {
+                          "unstaffedText": "Ask someone at the desk."
+                        },
+                        "walkIn": {
+                          "fields": [
+                            {
+                              "key": "firstName",
+                              "required": true
+                            },
+                            {
+                              "key": "lastName",
+                              "required": true
+                            },
+                            {
+                              "key": "email",
+                              "required": true
+                            },
+                            {
+                              "key": "visiting",
+                              "required": true
+                            }
+                          ],
+                          "emailHost": true,
+                          "handoff": "both"
+                        },
+                        "kioskExitRole": "desk",
+                        "kioskOverrideRole": "door",
+                        "network": {
+                          "cidrs": []
+                        },
+                        "signatureRetentionDays": null,
+                        "nfcReader": {
+                          "use": false,
+                          "model": "any",
+                          "connection": "auto"
+                        }
+                      }
+                    },
+                    {
+                      "id": "box_office",
+                      "label": "Box office",
+                      "settings": {
+                        "entries": {
+                          "pass": true,
+                          "findMe": true,
+                          "code": true,
+                          "walkIn": false,
+                          "leaving": false
+                        },
+                        "findMeKinds": [
+                          "email",
+                          "name_phone"
+                        ],
+                        "direction": "in",
+                        "hours": null,
+                        "staffedHours": null,
+                        "idle": {
+                          "warnS": 20,
+                          "resetS": 45
+                        },
+                        "help": {
+                          "unstaffedText": "Ask at the box office."
+                        },
+                        "walkIn": null,
+                        "kioskExitRole": "desk",
+                        "kioskOverrideRole": "door",
+                        "network": {
+                          "cidrs": []
+                        },
+                        "signatureRetentionDays": null,
+                        "nfcReader": {
+                          "use": false,
+                          "model": "any",
+                          "connection": "auto"
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             }
@@ -200922,6 +201360,7 @@
           "resource": "scanningSessions",
           "method": "kioskPresets"
         },
+        "description": "The nine starting points of the kiosk wizard. A preset leaves the walk-in template and agreements for the admin to pick.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",

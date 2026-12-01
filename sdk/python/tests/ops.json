@@ -15412,54 +15412,7 @@
    }
   ],
   "query": [],
-  "body": {
-   "deviceRole": "kiosk",
-   "kiosk": {
-    "entries": {
-     "pass": false,
-     "findMe": false,
-     "code": false,
-     "walkIn": false,
-     "leaving": false
-    },
-    "findMeKinds": [
-     "name_phone"
-    ],
-    "direction": "in",
-    "hours": {},
-    "staffedHours": {},
-    "idle": {
-     "warnS": 0,
-     "resetS": 0
-    },
-    "help": {
-     "unstaffedText": "x"
-    },
-    "walkIn": {
-     "templateId": "x",
-     "fields": [
-      {
-       "key": "firstName",
-       "required": false
-      }
-     ],
-     "agreementIds": [
-      "x"
-     ],
-     "emailHost": false,
-     "handoff": "qr"
-    },
-    "kioskExitRole": "door",
-    "kioskOverrideRole": "door",
-    "network": {
-     "cidrs": [
-      "x"
-     ]
-    },
-    "signatureRetentionDays": 0,
-    "presetId": "gym_front_door"
-   }
-  },
+  "body": {},
   "binary": false,
   "idempotent": false,
   "raw": false,
@@ -15530,9 +15483,7 @@
    }
   ],
   "query": [],
-  "body": {
-   "kiosk": {}
-  },
+  "body": {},
   "binary": false,
   "idempotent": false,
   "raw": false,

@@ -1,9 +1,5 @@
-import type { z } from 'zod';
 import { KioskDeviceSettingsSchema } from '../../../shared/contracts/scan-kiosk.ts';
-import type {
-  CreateSessionDeviceSchema,
-  UpdateSessionDeviceSchema,
-} from '../../../shared/contracts/scan-kiosk-admin.ts';
+import type { KioskCreate, KioskUpdate } from '../../../shared/contracts/scan-kiosk-admin.ts';
 import { CreateScanningDeviceSchema } from '../../../shared/contracts/scanning-sessions.ts';
 import { exactlyOne, rowIs } from '../../platform/authority-checks.ts';
 import { classifyD1Error } from '../../platform/db.ts';
@@ -32,9 +28,6 @@ import { newCapture, slotChecks } from '../scan/setup-capture.ts';
 import { issuePairing, SETUP_CODES, setupConflict } from '../scan/setup-statements.ts';
 import { kioskOf } from './control.ts';
 import { requireKioskGates, validateKioskSettings } from './settings.ts';
-
-type KioskCreate = Extract<z.infer<typeof CreateSessionDeviceSchema>, { deviceRole: 'kiosk' }>;
-type KioskUpdate = Extract<z.infer<typeof UpdateSessionDeviceSchema>, { kiosk: unknown }>;
 
 // The setup types list the creatable roles; a kiosk is stored as one by this module only.
 const kioskRole = 'kiosk' as unknown as 'scan';

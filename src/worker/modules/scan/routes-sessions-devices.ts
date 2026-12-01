@@ -1,6 +1,12 @@
 import { IdParamSchema } from '../../../shared/contracts/common.ts';
-import { CreateSessionDeviceSchema } from '../../../shared/contracts/scan-kiosk-admin.ts';
-import { CreatedScanningDeviceSchema } from '../../../shared/contracts/scanning-sessions.ts';
+import {
+  CreateSessionDeviceSchema,
+  isKioskCreate,
+} from '../../../shared/contracts/scan-kiosk-admin.ts';
+import {
+  CreatedScanningDeviceSchema,
+  CreateScanningDeviceSchema,
+} from '../../../shared/contracts/scanning-sessions.ts';
 import { currentUserId, modeOf } from '../../platform/auth.ts';
 import { limitBody } from '../../platform/body-limit.ts';
 import { NotFoundError, UnauthenticatedError } from '../../platform/errors.ts';
@@ -62,7 +68,7 @@ export function registerSessionDevices(router: Router): void {
         status: 201,
         execute: () =>
           charged(ctx, authority, code ? 1 : 0, (committed) =>
-            'kiosk' in input
+            isKioskCreate(input)
               ? createKioskDevice(
                   ctx,
                   actorId,
@@ -78,7 +84,7 @@ export function registerSessionDevices(router: Router): void {
                   actorId,
                   modeOf(auth),
                   row.id,
-                  input,
+                  CreateScanningDeviceSchema.parse(input),
                   origin,
                   authority,
                   undefined,

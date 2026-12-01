@@ -1,5 +1,6 @@
 import type { z } from 'zod';
 import type { UpdateSessionDeviceSchema } from '../../../shared/contracts/scan-kiosk-admin.ts';
+import { UpdateScanningDeviceSchema } from '../../../shared/contracts/scanning-sessions.ts';
 import { ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
@@ -23,14 +24,21 @@ export async function updateSessionDevice(
   const session = await loadScanningSession(ctx, sessionId);
   const device = await scanningDeviceRow(ctx.env.DB, session.org_id, id);
   const isKiosk = device?.device_role === 'kiosk';
-  if ('kiosk' in input) {
+  if (input.kiosk !== undefined) {
     if (device && !isKiosk)
       throw new ValidationError(
         'Only a kiosk has kiosk settings.',
         [{ path: 'kiosk', message: 'Only a kiosk has kiosk settings.' }],
         'KIOSK_SETTINGS_NOT_KIOSK',
       );
-    return updateKioskDevice(ctx, userId, sessionId, id, input, authority);
+    return updateKioskDevice(
+      ctx,
+      userId,
+      sessionId,
+      id,
+      { ...input, kiosk: input.kiosk },
+      authority,
+    );
   }
   if (isKiosk && Object.keys(input).some((k) => k !== 'name' && k !== 'revision'))
     throw new ValidationError(
@@ -38,5 +46,13 @@ export async function updateSessionDevice(
       [],
       'KIOSK_FIELDS_UNAVAILABLE',
     );
-  return updateScanningDevice(ctx, userId, sessionId, id, input, authority);
+  const { kiosk: _none, ...rest } = input;
+  return updateScanningDevice(
+    ctx,
+    userId,
+    sessionId,
+    id,
+    UpdateScanningDeviceSchema.parse(rest),
+    authority,
+  );
 }

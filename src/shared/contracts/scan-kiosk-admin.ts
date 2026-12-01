@@ -1,26 +1,45 @@
 import { z } from 'zod';
-import { IdSchema, PlainLineSchema, TimestampSchema } from './common.ts';
+import { IdSchema } from './common.ts';
+import { CreatableDeviceRoleSchema } from './scan-device.ts';
 import { KioskDeviceSettingsSchema, KioskPatchSchema, KioskPresetIdSchema } from './scan-kiosk.ts';
 import { CreateScanningDeviceSchema, UpdateScanningDeviceSchema } from './scanning-sessions.ts';
 
-/** `POST …/devices`: a Staff device, a Screen, or a kiosk (`deviceRole: 'kiosk'` with its settings). */
-export const CreateSessionDeviceSchema = z.union([
-  z.strictObject({
-    deviceRole: z.literal('kiosk'),
-    name: PlainLineSchema(40).optional(),
-    kiosk: KioskDeviceSettingsSchema,
-  }),
-  CreateScanningDeviceSchema,
-]);
+const KIOSK_ONLY = 'A kiosk takes a name and kiosk settings; other devices take no kiosk settings.';
+
+/**
+ * `POST …/devices`: a Staff device, a Screen, or a kiosk (`deviceRole: 'kiosk'` with `kiosk`). One flat
+ * object, so a client of the plain device create still validates; the service parses a non-kiosk body
+ * with `CreateScanningDeviceSchema` for its own rules.
+ */
+export const CreateSessionDeviceSchema = z
+  .strictObject({
+    ...CreateScanningDeviceSchema.shape,
+    deviceRole: z.enum([...CreatableDeviceRoleSchema.options, 'kiosk']).default('scan'),
+    kiosk: KioskDeviceSettingsSchema.optional(),
+  })
+  .refine((d) => (d.deviceRole === 'kiosk') === (d.kiosk !== undefined), {
+    path: ['kiosk'],
+    message: KIOSK_ONLY,
+  })
+  .refine((d) => d.deviceRole !== 'kiosk' || d.surface === undefined, {
+    path: ['surface'],
+    message: KIOSK_ONLY,
+  });
+export type KioskCreate = z.infer<typeof CreateSessionDeviceSchema> & {
+  deviceRole: 'kiosk';
+  kiosk: z.infer<typeof KioskDeviceSettingsSchema>;
+};
+export const isKioskCreate = (d: z.infer<typeof CreateSessionDeviceSchema>): d is KioskCreate =>
+  d.deviceRole === 'kiosk' && d.kiosk !== undefined;
 
 /** `PATCH …/devices/{id}`: the usual edit, or a kiosk's name and settings (a partial `kiosk`). */
-export const UpdateSessionDeviceSchema = z.union([
-  KioskPatchSchema.extend({
-    name: PlainLineSchema(40).optional(),
-    revision: TimestampSchema.optional(),
-  }),
-  UpdateScanningDeviceSchema,
-]);
+export const UpdateSessionDeviceSchema = z.strictObject({
+  ...UpdateScanningDeviceSchema.shape,
+  kiosk: KioskPatchSchema.shape.kiosk.optional(),
+});
+export type KioskUpdate = z.infer<typeof UpdateSessionDeviceSchema> & {
+  kiosk: NonNullable<z.infer<typeof UpdateSessionDeviceSchema>['kiosk']>;
+};
 
 /** A preset fills the form; the walk-in template and agreements are the admin's pick. */
 export const KioskPresetSchema = z.strictObject({

@@ -14351,9 +14351,25 @@ export type ScanningSessionsCreateParams = {
 };
 
 export type ScanningSessionsDevicesCreateParams = {
-  deviceRole: "kiosk";
   name?: string;
-  kiosk: {
+  deviceRole?: "scan" | "customer" | "monitor" | "kiosk";
+  surface?: "auto" | "phone" | "operator";
+  ownership?: "shared" | "personal";
+  personalStaffId?: string | null;
+  signInCeiling?: "door" | "desk" | "manager";
+  alerts?: "ring" | "badge" | "off";
+  coverage?: Array<string> | null;
+  overrides?: {
+    flow?: "auto" | "choose";
+    reader?: "none" | "barcode" | "nfc";
+    direction?: "in" | "out" | "both";
+    lookup?: boolean;
+    showPhoto?: boolean;
+    monitorAudience?: "public" | "staff";
+    appearance?: "system" | "light" | "dark";
+    follows?: Array<string>;
+  };
+  kiosk?: {
     entries: {
       pass: boolean;
       findMe: boolean;
@@ -14409,25 +14425,6 @@ export type ScanningSessionsDevicesCreateParams = {
     presetId: "gym_front_door" | "office_lobby" | "event_entry" | "museum" | "coworking" | "clinic" | "club" | "campus" | "box_office" | null;
     nfcReader?: NfcReaderSettings;
   };
-} | {
-  name?: string;
-  deviceRole?: "scan" | "customer" | "monitor";
-  surface?: "auto" | "phone" | "operator";
-  ownership?: "shared" | "personal";
-  personalStaffId?: string | null;
-  signInCeiling?: "door" | "desk" | "manager";
-  alerts?: "ring" | "badge" | "off";
-  coverage?: Array<string> | null;
-  overrides?: {
-    flow?: "auto" | "choose";
-    reader?: "none" | "barcode" | "nfc";
-    direction?: "in" | "out" | "both";
-    lookup?: boolean;
-    showPhoto?: boolean;
-    monitorAudience?: "public" | "staff";
-    appearance?: "system" | "light" | "dark";
-    follows?: Array<string>;
-  };
 };
 
 export type ScanningSessionsDevicesKioskStatusResponse = {
@@ -14476,7 +14473,25 @@ export type ScanningSessionsDevicesResumeResponse = {
 };
 
 export type ScanningSessionsDevicesUpdateParams = {
-  kiosk: {
+  name?: string;
+  surface?: "auto" | "phone" | "operator";
+  ownership?: "shared" | "personal";
+  personalStaffId?: string | null;
+  signInCeiling?: "door" | "desk" | "manager";
+  alerts?: "ring" | "badge" | "off";
+  coverage?: Array<string> | null;
+  overrides?: {
+    flow?: "auto" | "choose";
+    reader?: "none" | "barcode" | "nfc";
+    direction?: "in" | "out" | "both";
+    lookup?: boolean;
+    showPhoto?: boolean;
+    monitorAudience?: "public" | "staff";
+    appearance?: "system" | "light" | "dark";
+    follows?: Array<string>;
+  };
+  revision?: number;
+  kiosk?: {
     entries?: {
       pass: boolean;
       findMe: boolean;
@@ -14532,27 +14547,6 @@ export type ScanningSessionsDevicesUpdateParams = {
     presetId?: "gym_front_door" | "office_lobby" | "event_entry" | "museum" | "coworking" | "clinic" | "club" | "campus" | "box_office" | null;
     nfcReader?: NfcReaderSettings;
   };
-  name?: string;
-  revision?: number;
-} | {
-  name?: string;
-  surface?: "auto" | "phone" | "operator";
-  ownership?: "shared" | "personal";
-  personalStaffId?: string | null;
-  signInCeiling?: "door" | "desk" | "manager";
-  alerts?: "ring" | "badge" | "off";
-  coverage?: Array<string> | null;
-  overrides?: {
-    flow?: "auto" | "choose";
-    reader?: "none" | "barcode" | "nfc";
-    direction?: "in" | "out" | "both";
-    lookup?: boolean;
-    showPhoto?: boolean;
-    monitorAudience?: "public" | "staff";
-    appearance?: "system" | "light" | "dark";
-    follows?: Array<string>;
-  };
-  revision?: number;
 };
 
 export type ScanningSessionsKioskPresetsResponse = {
