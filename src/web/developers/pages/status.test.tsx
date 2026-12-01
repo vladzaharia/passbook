@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { PublicStatus } from '../../../shared/contracts/status.ts';
 import { StatusBody } from './status.tsx';
 
@@ -60,7 +60,10 @@ const status: PublicStatus = {
 };
 
 describe('the status timeline', () => {
+  // The stamps read "today" from the clock.
+  vi.useFakeTimers({ toFake: ['Date'], now: T + 3_600_000 });
   const html = renderToStaticMarkup(<StatusBody status={status} />);
+  vi.useRealTimers();
 
   it('lists updates in the order given, with the zone named and edits marked', () => {
     expect(html.indexOf('Queue drained.')).toBeLessThan(html.indexOf('Apple is slow'));

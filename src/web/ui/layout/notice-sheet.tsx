@@ -11,9 +11,9 @@ import { PHONE, useMediaQuery } from '../../lib/media.ts';
 import { type OrgNotice, sheetOrder } from '../../lib/notices.ts';
 import { Badge } from '../badge.tsx';
 import { Button } from '../button.tsx';
-import { EmptyState } from '../empty-state.tsx';
 import { IMPACT_ICON, NoticeTimeline, noticeStamp } from '../notice-timeline.tsx';
 import { Sheet, SheetContent } from '../sheet.tsx';
+import { StateView } from '../state-view.tsx';
 
 const IMPACT_TONE = { notice: 'info', degraded: 'warning', outage: 'danger' } as const;
 const STATUS_TONE = {
@@ -85,7 +85,7 @@ export default function NoticeSheet({ open, onOpenChange, notices, timeZone }: N
       <SheetContent side={phone ? 'bottom' : 'right'} size="md" title={NOTICE_COPY.title}>
         <div className="flex flex-col gap-3 p-4">
           {items.length === 0 ? (
-            <EmptyState art="wallet" mood="happy" title={NOTICE_COPY.empty} />
+            <StateView size="inline" art="wallet" mood="happy" title={NOTICE_COPY.empty} />
           ) : (
             items.map((n) => (
               <Note key={n.id} notice={n} timeZone={timeZone} only={items.length === 1} />
