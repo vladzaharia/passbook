@@ -69,10 +69,17 @@ export const SERVICE_SSRS = [
   'WCOB',
 ] as const;
 
-export type CurrencyAmount = { amount: string; currencyCode: string };
+export type CurrencyAmount = {
+  /** @plain */
+  amount: string;
+  /** @plain */
+  currencyCode: string;
+};
 export type EventDateInfo = {
+  /** @plain */
   date?: string;
   ignoreTimeComponents?: boolean;
+  /** @plain */
   timeZone?: string;
   /** iOS 18.1 */
   unannounced?: boolean;
@@ -81,32 +88,53 @@ export type EventDateInfo = {
 };
 export type SemanticLocation = { latitude: number; longitude: number };
 export type PersonNameComponents = {
+  /** @plain */
   familyName?: string;
+  /** @plain */
   givenName?: string;
+  /** @plain */
   middleName?: string;
+  /** @plain */
   namePrefix?: string;
+  /** @plain */
   nameSuffix?: string;
+  /** @plain */
   nickname?: string;
   phoneticRepresentation?: PersonNameComponents;
 };
 export type SemanticSeat = {
+  /** @plain */
   seatDescription?: string;
+  /** @plain */
   seatIdentifier?: string;
+  /** @plain */
   seatNumber?: string;
+  /** @plain */
   seatRow?: string;
+  /** @plain */
   seatSection?: string;
+  /** @plain */
   seatType?: string;
+  /** @plain */
   seatAisle?: string;
+  /** @plain */
   seatLevel?: string;
+  /** @plain */
   seatSectionColor?: string;
 };
 export type WifiNetwork = {
+  /** @plain */
   ssid: string;
+  /** @plain */
   password: string;
+  /** @plain */
   captiveToken?: string;
+  /** @tappable */
   captiveTokenAuthURL?: string;
 };
-export type AirPlayEntry = { airPlayDeviceGroupToken: string };
+export type AirPlayEntry = {
+  /** @plain */ airPlayDeviceGroupToken: string;
+};
 
 export type SemanticKind =
   | 'ls'
@@ -130,12 +158,17 @@ export type SemanticKind =
   | 'infoSSRs';
 
 interface KindTypes {
+  /** @plain */
   ls: string;
+  /** @plain */
   date: string;
   bool: boolean;
   number: number;
+  /** @plain */
   tz: string;
+  /** @plain */
   lsArray: string[];
+  /** @plain */
   stringArray: string[];
   dateInfo: EventDateInfo;
   location: SemanticLocation;

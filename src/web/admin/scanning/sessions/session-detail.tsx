@@ -63,6 +63,7 @@ export function SessionDetail({
   const [showRevoked, setShowRevoked] = useState(false);
   const [adding, setAdding] = useState<ScanRole>();
   const live = useSessionLive(s);
+  const staffNames = new Map((live.staff.data?.items ?? []).map((p) => [p.id, p.name]));
   const fixes = useSessionFixes(s, live.staff.data?.items ?? [], {
     device: () => setDialog('add'),
     person: setAdding,
@@ -168,6 +169,7 @@ export function SessionDetail({
                   device={d}
                   stopped={s.status === 'ended'}
                   canManage={canManage}
+                  ownerName={d.personalStaffId ? staffNames.get(d.personalStaffId) : undefined}
                   onConfigure={() => setSelected(d.id)}
                 />
               ))}

@@ -15,6 +15,7 @@ import { viaToken } from '../../platform/auth-workbench.ts';
 import { TRY_TOKEN_PREFIX } from '../../platform/browser-signals.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { ForbiddenError, UnauthenticatedError } from '../../platform/errors.ts';
+import { StepUpRequiredError } from '../../platform/errors-denial.ts';
 import { createRouter, guard, register } from '../../platform/openapi.ts';
 import { declareKeyAccess } from '../../platform/openapi-security.ts';
 import { type ServiceContext, serviceContext } from '../../platform/service-context.ts';
@@ -55,9 +56,19 @@ settingsRoutes.put(
   '/',
   requireStepUp(STEP_UP_SECONDS, async (c) => {
     const { scope, values } = await peekBody(c);
-    return scope === 'platform' && changesSignIn(values);
+    return scope === 'platform' ? changesSignIn(values) : changesApprovalPin(values);
   }),
+  // A key never sets the approval PIN mode: the person who owns the org does, with a fresh sign-in (D29).
+  async (c, next) => {
+    const { scope, values } = await peekBody(c);
+    if (scope !== 'platform' && changesApprovalPin(values) && c.var.auth?.kind === 'api_key')
+      throw new StepUpRequiredError('/auth/oidc/start?prompt=login&max_age=0');
+    await next();
+  },
 );
+
+const changesApprovalPin = (values: unknown): boolean =>
+  typeof values === 'object' && values !== null && 'scan.approvalPin' in values;
 
 async function scopeAuthority(
   c: Context<AppBindings>,

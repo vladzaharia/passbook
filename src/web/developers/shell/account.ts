@@ -37,17 +37,21 @@ export async function mountAccount(host: HTMLElement): Promise<() => void> {
   pointWorkbenchLink(true);
   const roles = me.roles ?? [];
   let orgMember = false;
+  let personalOrgMember = false;
   // Only Polaris ID reaches Admin, so the lookup waits on that.
   if (!roles.includes('admin') && me.amr === 'oidc') {
     const list = (await get('/api/v1/orgs/memberships/me')) as {
-      items?: { revokedAt: number | null }[];
+      items?: { revokedAt: number | null; personal?: boolean }[];
     } | null;
     orgMember = list?.items?.some((m) => m.revokedAt === null) === true;
+    personalOrgMember =
+      list?.items?.some((m) => m.revokedAt === null && m.personal === true) === true;
   }
   const access = {
     amr: me.amr,
     roles,
     orgMember,
+    personalOrgMember,
     consoleGroupRequired: me.consoleGroupRequired,
   };
   const spaces = SPACES.filter((space) => canUseSpace(space, access)).map((space) => ({

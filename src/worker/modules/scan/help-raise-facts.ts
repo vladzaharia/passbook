@@ -80,14 +80,24 @@ async function actFacts(ctx: ServiceContext, actor: ScanActor, act: ActBody): Pr
   const action = outcome.card?.actions.find((a) => a.id === wanted);
   if (!outcome.card || !action) throw notFound();
   if (action.lock === 'role') throw helpError('HELP_FORBIDDEN', 'Nobody can approve this here.');
+  // An act that overrides a held scan needs what that override needs, not what a plain act does.
+  const held = act.overrideOf
+    ? await helpScan(ctx.env.DB, actor.orgId, actor.mode, act.overrideOf)
+    : null;
+  if (act.overrideOf && !held) throw notFound();
   const max = action.amount && 'max' in action.amount ? action.amount.max : null;
   const amount = act.amount ?? null;
   const overMax = max !== null && amount !== null && amount > max;
-  if (action.lock === null && !(overMax && actor.role !== 'manager'))
+  if (!held && action.lock === null && !(overMax && actor.role !== 'manager'))
     throw helpError('HELP_NOT_NEEDED', 'This needs no approval.');
   return {
     ...NONE,
-    needs: needsOf('act', actor, action, overMax),
+    needs: needsOf(
+      held ? overridePolicyKind(held.reason, held.outcome) : 'act',
+      actor,
+      action,
+      overMax,
+    ),
     requestHash: await requestHashOf({ ...act, approval: undefined, input }),
     passId: outcome.card.passId,
     templateId: outcome.card.template.id,
@@ -115,8 +125,13 @@ async function scanFacts(
     reasonCode: scan.reason,
     requestHash: await sha256Hex(JSON.stringify([scan.id, req.topic])),
   };
-  if (req.topic === 'approve_as_review' || req.kind === 'help')
-    return { ...base, needs: req.kind === 'help' ? 'desk' : 'manager' };
+  if (req.topic === 'approve_as_review') {
+    // Only the person named on an Approve as, from their own binding, can say "not me".
+    if (!actor.staff || scan.approved_for !== actor.staff.id)
+      throw helpError('HELP_FORBIDDEN', 'Only the person named can ask for this review.');
+    return { ...base, needs: 'manager' };
+  }
+  if (req.kind === 'help') return { ...base, needs: 'desk' };
   const now = ctx.clock.now();
   let kind: string;
   let verdict: ReturnType<typeof scanPolicy>;

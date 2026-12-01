@@ -2,6 +2,7 @@ import { UnavailableError } from '../../platform/errors.ts';
 import { keyRingProblems } from '../../platform/mac-key-config.ts';
 import { macRootAgrees, secretVersions } from '../../platform/mac-roots.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { RESEAL_ERRORS_DEGRADED, resealStatus } from '../keys/reseal-status.ts';
 import { retireProblems } from '../keys/retire.ts';
 import { CURSOR, type Cursor, DONE, type Done } from '../keys/rewrap.ts';
 import { stampOf } from '../keys/rewrap-tables.ts';
@@ -62,6 +63,7 @@ export async function checkKeys(ctx: ServiceContext): Promise<Draft> {
         }).length === 0,
     );
     const unreadable = finished ? Number(done?.unreadable ?? 0) : 0;
+    const reseal = await resealStatus(ctx.env, ctx.env.DB, current);
     const data = {
       current,
       kekVersions: kek.join(','),
@@ -74,6 +76,7 @@ export async function checkKeys(ctx: ServiceContext): Promise<Draft> {
       rewrapUnreadable: finished ? unreadable : null,
       rewrapStartedAt: cursor?.stamp === stamp ? (cursor?.startedAt ?? null) : null,
       retirable: retirable.join(','),
+      ...reseal,
     };
     if (problems.length > 0) {
       ctx.log.error('status.keys', { code: 'KEY_RING_INVALID' });
@@ -84,6 +87,27 @@ export async function checkKeys(ctx: ServiceContext): Promise<Draft> {
         ...base,
         state: 'degraded',
         detail: `${unreadable} rows could not be moved to the newest KEK.`,
+        data,
+      };
+    if (reseal.resealState === 'invalid')
+      return {
+        ...base,
+        state: 'degraded',
+        detail: 'KEK_RESEAL is not a KEK version or version:tag. Nothing is resealed.',
+        data,
+      };
+    if ((reseal.resealErrors ?? 0) >= RESEAL_ERRORS_DEGRADED)
+      return {
+        ...base,
+        state: 'degraded',
+        detail: `The reseal failed ${reseal.resealErrors} runs in a row. Check KEK_RESEAL_FAILED.`,
+        data,
+      };
+    if ((reseal.resealFailed ?? 0) > 0)
+      return {
+        ...base,
+        state: 'degraded',
+        detail: `${reseal.resealFailed} rows could not be resealed.`,
         data,
       };
     return { ...base, state: 'verified', detail: null, data };

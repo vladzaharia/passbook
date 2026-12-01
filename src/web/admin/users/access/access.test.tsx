@@ -154,6 +154,65 @@ describe('user Access card', () => {
   });
 });
 
+describe('Personal org role', () => {
+  const withPersonal = (personal: Record<string, unknown>) =>
+    access({
+      roles: [role('console'), role('developer'), role('support'), role('personal', personal)],
+    });
+  const personalRow = () =>
+    screen.getByText('Personal org', { selector: 'span' }).closest('li') as HTMLElement;
+
+  it('grants it like the developer row', async () => {
+    const bodies: unknown[] = [];
+    await open({
+      '/api/v1/users/u2/access': () => json(withPersonal({})),
+      '/api/v1/users/u2/roles': (_u, init) => {
+        bodies.push(JSON.parse(String(init?.body)));
+        return json(withPersonal({}));
+      },
+    });
+    await screen.findByText('Polaris ID access');
+    await userEvent.setup().click(within(personalRow()).getByRole('button', { name: 'Grant' }));
+    await waitFor(() => expect(bodies).toEqual([{ role: 'personal', grant: true }]));
+  });
+
+  it('revokes after the confirm', async () => {
+    const bodies: unknown[] = [];
+    await open({
+      '/api/v1/users/u2/access': () =>
+        json(withPersonal({ wanted: true, present: true, presence: 'passbook', grantedAt: NOW })),
+      '/api/v1/users/u2/roles': (_u, init) => {
+        bodies.push(JSON.parse(String(init?.body)));
+        return json(withPersonal({}));
+      },
+    });
+    const ui = userEvent.setup();
+    await screen.findByText('Polaris ID access');
+    await ui.click(within(personalRow()).getByRole('button', { name: 'Revoke' }));
+    const dialog = await screen.findByRole('alertdialog');
+    expect(within(dialog).getByText('Revoke personal org?')).toBeInTheDocument();
+    expect(within(dialog).getByText('Their org is suspended.')).toBeInTheDocument();
+    await ui.click(within(dialog).getByRole('button', { name: 'Revoke' }));
+    await waitFor(() => expect(bodies).toEqual([{ role: 'personal', grant: false }]));
+  });
+
+  it('adopts an addition made in Polaris ID by granting it', async () => {
+    const bodies: unknown[] = [];
+    await open({
+      '/api/v1/users/u2/access': () => json(withPersonal({ present: true, presence: 'external' })),
+      '/api/v1/users/u2/roles': (_u, init) => {
+        bodies.push(JSON.parse(String(init?.body)));
+        return json(withPersonal({ wanted: true, present: true, grantedAt: NOW }));
+      },
+    });
+    await screen.findByText('Polaris ID access');
+    const row = personalRow();
+    expect(within(row).queryByRole('button', { name: 'Remove' })).toBeNull();
+    await userEvent.setup().click(within(row).getByRole('button', { name: 'Adopt' }));
+    await waitFor(() => expect(bodies).toEqual([{ role: 'personal', grant: true }]));
+  });
+});
+
 describe('Offboard', () => {
   const plan = (over: Record<string, unknown> = {}) => ({
     userId: 'u2',

@@ -71,6 +71,10 @@ describe('toFail (SA 2.8)', () => {
     });
     expect(toFail(err(422, 'SCAN_ACTION_UNKNOWN'))).toEqual({ error: 'forbidden' });
     expect(toFail(err(409, 'PASS_CONFLICT'))).toEqual({ error: 'server' });
+    expect(toFail(err(422, 'IDEMPOTENCY_KEY_REUSED'))).toEqual(
+      toFail(err(409, 'IDEMPOTENCY_KEY_REUSED')),
+    );
+    expect(toFail(err(422, 'IDEMPOTENCY_KEY_REUSED'))).toEqual({ error: 'server' });
     expect(toFail(err(409, 'SCAN_CONFIG_CHANGED'))).toEqual({ error: 'server' });
     expect(toFail(new Error('boom'))).toEqual({ error: 'server' });
   });

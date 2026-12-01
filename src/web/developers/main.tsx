@@ -7,6 +7,7 @@
 import './styles/dev-base.css';
 import '../../generated/menubar-kit.css';
 import './styles/dev-layout.css';
+import './styles/dev-search-field.css';
 import './styles/dev-frame.css';
 import './styles/dev-frame-page.css';
 import './styles/dev-controls.css';

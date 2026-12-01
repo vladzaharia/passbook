@@ -50,7 +50,7 @@ function step(s: MachineState, event: MachineEvent, env: Env): Out {
     return event.type === 'turn' ? turn(s, event, env) : resolved(s, event, env);
   switch (event.type) {
     case 'start':
-      return start(s, env);
+      return start(s, env, event.auto === true);
     case 'camera':
       return camera(s, event, env);
     case 'read':

@@ -105,6 +105,8 @@ describe('model client', () => {
   });
 
   it('refuses to build without a key', () => {
-    expect(() => createModelClient({})).toThrow('ANTHROPIC_API_KEY');
+    expect(() => createModelClient({})).toThrowError(
+      expect.objectContaining({ code: 'AI_UNAVAILABLE' }),
+    );
   });
 });

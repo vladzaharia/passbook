@@ -10,6 +10,7 @@ import { idempotencyKeyOf, sendOnce } from '../delivery/idempotent-send.ts';
 import { currentBulkRun, getBulkRun, startBulkRun, stopBulkRun } from './bulk-run.ts';
 import { actorFor, assertOrg, authOf, passScopeOf, svc, tenantAuthorityOf } from './http.ts';
 import { requireTenantPassRead } from './pass-access.ts';
+import { bulkRunNeedsStepUp, stepUpWhen } from './routes-bulk-step-up.ts';
 
 const RunParams = z.object({ id: z.string().min(1).max(64) });
 const OrgQuery = z.object({ orgId: z.string().min(1).max(64).optional() });
@@ -25,6 +26,7 @@ export function registerBulkRunRoutes(passesRoutes: ReturnType<typeof createRout
     return orgId;
   };
 
+  passesRoutes.post('/bulk-runs', stepUpWhen(bulkRunNeedsStepUp));
   register(
     passesRoutes,
     'passes',

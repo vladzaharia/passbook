@@ -124,6 +124,7 @@ interface FeedJoinRaw extends DeliveryRaw {
   mode: Mode;
   template_id: string | null;
   connection_id: string | null;
+  help_request_id: string | null;
   connector_type: string | null;
   kind: string;
   device: string | null;
@@ -143,7 +144,7 @@ export async function getDelivery(
   const r = await first<FeedJoinRaw>(
     db,
     `SELECT ${DELIVERY_COLUMNS}, f.seq, f.org_id, f.mode, f.template_id, f.kind, f.device,
-       f.device_count, f.actor_type, f.data, f.at, f.connection_id, cn.connector_type
+       f.device_count, f.actor_type, f.data, f.at, f.connection_id, f.help_request_id, cn.connector_type
      FROM ${DELIVERY_FROM}
      WHERE d.endpoint_id = ? AND d.org_id = ? AND d.mode = ? AND f.event_id = ? AND (f.pass_id IS NULL OR p.id IS NOT NULL)`,
     [endpointId, fence.orgId, fence.mode, eventId],
@@ -159,6 +160,7 @@ export async function getDelivery(
       pass_id: r.pass_id,
       template_id: r.template_id,
       connection_id: r.connection_id,
+      help_request_id: r.help_request_id,
       connector_type: r.connector_type,
       external_id: r.external_id,
       type: r.type,

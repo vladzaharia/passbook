@@ -44,6 +44,7 @@ interface DueRaw {
   pass_id: string | null;
   template_id: string | null;
   connection_id: string | null;
+  help_request_id: string | null;
   connector_type: string | null;
   external_id: string | null;
   type: string;
@@ -65,7 +66,7 @@ export async function nextDue(
     db,
     `SELECT d.attempts, d.replays, p.test_data_quarantined AS quarantined, p.id AS pass_found, p.deleted_at AS pass_deleted_at, o.status AS org_status, o.kind AS org_kind,
        f.seq, f.event_id, f.org_id, f.mode, f.pass_id, f.template_id, f.external_id, f.type, f.kind,
-       f.device, f.device_count, f.actor_type, f.data, f.at, f.connection_id, cn.connector_type
+       f.device, f.device_count, f.actor_type, f.data, f.at, f.connection_id, f.help_request_id, cn.connector_type
      FROM webhook_deliveries d
      JOIN event_feed f ON f.seq = d.event_seq AND f.org_id = d.org_id AND f.mode = d.mode
      LEFT JOIN passes p ON p.id = f.pass_id AND p.org_id = f.org_id AND p.mode = f.mode
@@ -92,6 +93,7 @@ export async function nextDue(
       passId: r.pass_id,
       templateId: r.template_id,
       connectionId: r.connection_id,
+      helpRequestId: r.help_request_id,
       connectorType: r.connector_type,
       externalId: r.external_id,
       type: r.type,

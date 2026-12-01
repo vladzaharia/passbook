@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import type { ScanSession } from '../../shared/contracts/scan-session.ts';
 import { SCAN_COPY } from '../../shared/copy/scan.ts';
 import { PHONE, useMediaQuery } from '../lib/media.ts';
@@ -7,20 +7,17 @@ import { Buddy } from '../ui/art/buddy.tsx';
 import type { ScanApi } from './api/scan-api.ts';
 import { ScanAppView } from './app.tsx';
 import { useTagUi } from './assign/use-tag-ui.tsx';
-import { needsSessionRefetch } from './boot/use-scan-session.ts';
 import { feelOf } from './help/requester.ts';
 import { useHoldHelp } from './help/use-hold-help.ts';
 import { loopCard } from './loop-card.tsx';
+import { useEscapeKey, useLoopFlags, useOverlayReset, useSessionRefetch } from './loop-flags.ts';
 import { LoopMenu } from './loop-menu.tsx';
 import { capsuleStateOf, loopScreen, tagExtraActions, tintDismisses } from './loop-screen.tsx';
-import { assignOf } from './machine/assign-view.ts';
-import { escapeEvent } from './machine/escape-key.ts';
 import type { ScanOutcome } from './machine/types.ts';
 import { useScanMachine } from './machine/use-scan-machine.ts';
 import { LazyOperatorPanel } from './operator/lazy-operator-panel.tsx';
 import type { ScanRuntime } from './platform/runtime.ts';
 import { scanBrandLogoUrl } from './platform/scan-branding.tsx';
-import { useNativeCapabilities } from './platform/use-native-capabilities.ts';
 import { useVerdictHaptic } from './platform/use-verdict-haptic.ts';
 import { deskOf, resultOf, useApprovedBy } from './result/desk.ts';
 import type { PassInspection } from './result/pass-inspector.tsx';
@@ -76,56 +73,24 @@ export function ScanLoop({
       open: value === 'tips' ? 'settings' : value === 'end' || value === 'queue' ? 'shift' : value,
     });
   };
-  useEffect(() => {
-    const onEscape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      const next = escapeEvent(Boolean(s.overlay), Boolean(assignOf(s)?.pin?.open));
-      if (next) dispatch(next);
-    };
-    window.addEventListener('keydown', onEscape);
-    return () => window.removeEventListener('keydown', onEscape);
-  }, [s, dispatch]);
+  useEscapeKey(s, dispatch);
   const [cameraChoice, setCameraChoice] = useState<CameraChoice>('back');
-  const requestedRev = useRef(0);
-  useEffect(() => {
-    if (s.overlay === null) {
-      setSheet(false);
-      setPanel(null);
-      setPass(null);
-    }
-  }, [s.overlay]);
+  useOverlayReset(s.overlay, [setSheet, setPanel, setPass]);
   const l = s.loop;
   const scanner = session.scanner;
   const branding = session.branding ?? null;
   const logoUrl = scanBrandLogoUrl(branding, session);
   const counts = s.counts ?? session.counts;
-  const nativeCapabilities = useNativeCapabilities();
-  const duoLayout =
-    nativeCapabilities?.layout?.posture === 'unfolded' ||
-    nativeCapabilities?.layout?.posture === 'half-folded';
-  const operator = session.workspace?.device.effectiveSurface === 'operator';
-  const operatorPane = operator || duoLayout;
-  // Phones keep the handheld layout and its operator panel.
-  const handheld = phone && !operatorPane;
-  const workspace = operator && !duoLayout && s.started && !phone;
-  const nativeBarcode =
-    session.workspace?.device.capabilities?.nativeBarcode ??
-    nativeCapabilities?.platform === 'android';
-  const readerUsable =
-    (s.reader.kind === 'barcode' && nativeBarcode) ||
-    (s.reader.kind === 'nfc' && nativeCapabilities?.vas.available === true);
+  const flags = useLoopFlags(runtime, session, s, phone);
+  const { nativeCapabilities, duoLayout, operator, operatorPane, handheld } = flags;
+  const { auto, workspace, readerUsable } = flags;
   const last = s.recent[0];
   const approving = handheld && l.s === 'applying' ? (l.retry ?? null) : null;
   const result: ScanOutcome | null = resultOf(l, counts) ?? approving;
   const asking = useHoldHelp(s, session, api, dispatch);
   const { desk, approvedBy } = useApprovedBy(l, deskOf(l, session, dispatch, asking));
   useVerdictHaptic(l.s === 'verdict' ? l.outcome : null);
-  useEffect(() => {
-    if (needsSessionRefetch(session, s) && requestedRev.current !== counts.configRev) {
-      requestedRev.current = counts.configRev;
-      void refetch();
-    }
-  }, [session, s, counts.configRev, refetch]);
+  useSessionRefetch(session, s, refetch);
   const open = (next: boolean) => {
     if (next && operatorPane) {
       document.querySelector<HTMLInputElement>('[data-operator-search]')?.focus();
@@ -187,7 +152,7 @@ export function ScanLoop({
       sidebar={
         operatorPane ? <LazyOperatorPanel api={api} runtime={runtime} session={session} /> : null
       }
-      screen={loopScreen(session, s.started)}
+      screen={loopScreen(session, s.started || auto)}
       capsule={{
         logoUrl,
         orgName: scanner?.orgName ?? session.admin?.orgs[0]?.name ?? '',
@@ -197,7 +162,7 @@ export function ScanLoop({
         ...(handheld && access.direction && !access.direction.onCycle
           ? { direction: SCAN_COPY.direction[access.direction.value] }
           : {}),
-        state: capsuleStateOf(s.online, l.s, s.started),
+        state: capsuleStateOf(s.online, l.s, s.started || auto),
         menu,
         onTitle: () => showPanel('shift'),
         chips: (
@@ -292,6 +257,7 @@ export function ScanLoop({
             testing={testChip}
             scanCard={result && s.card && !s.block && !tags.card ? null : cardNode}
             dock={tags.dock}
+            videoRef={videoRef}
             onTitle={() => showPanel('shift')}
           />
         </Suspense>
@@ -309,13 +275,8 @@ export function ScanLoop({
         where={scanner?.name ?? ''}
         extraActions={tagExtraActions(tags.addTag)}
         eventNote={session.event?.note}
-        sheet={sheet}
-        panel={panel}
-        pass={pass}
-        api={api}
-        runtime={runtime}
-        open={open}
-        showPanel={showPanel}
+        reentry={session.event?.reentry ?? false}
+        {...{ sheet, panel, pass, api, runtime, open, showPanel }}
         closePass={() => {
           setPass(null);
           dispatch({ type: 'overlay', open: null });

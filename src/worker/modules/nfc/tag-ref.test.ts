@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { makeEnv } from '../../../../test/helpers/index.ts';
+import { UID_SYSTEM } from './systems/uid.ts';
 import { canonicalUid, normalizeTagId, readableUid, tagRef } from './tag-ref.ts';
 
 const UID = '04a1b2c3d4e5f6';
@@ -34,6 +35,34 @@ describe('tagRef', () => {
     for (const bad of ['', '04a1', '04a1b2c3d4e5f', 'zz'.repeat(7), '04a1b2c3d4e5f6a'])
       expect(() => canonicalUid(bad)).toThrow(RangeError);
   });
+});
+
+describe('8-byte IDs (ISO 15693 UID, FeliCa IDm)', () => {
+  const ID8 = 'e0040100a1b2c3d4';
+
+  it('hash and resolve like the other lengths', async () => {
+    const env = await makeEnv();
+    const a = await tagRef(env, 'org-1', 'live', ID8);
+    expect(a.ref).toMatch(/^[0-9a-f]{64}$/);
+    expect(await tagRef(env, 'org-1', 'live', ID8.toUpperCase())).toEqual(a);
+    expect((await tagRef(env, 'org-1', 'live', UID)).ref).not.toBe(a.ref);
+    expect(canonicalUid(ID8.toUpperCase())).toBe(ID8);
+    expect(readableUid({ uid: ID8.toUpperCase() })).toBe(ID8);
+    expect(normalizeTagId('E0:04:01:00:A1:B2:C3:D4')).toBe(ID8);
+  });
+
+  it.each(['v', 'f'] as const)(
+    'are recognised from a %s read and identified by UID',
+    async (tech) => {
+      const type = tech === 'v' ? 'type5' : 'type3';
+      const read = { uid: ID8, tech, type, source: 'native' } as const;
+      const env = await makeEnv();
+      expect(UID_SYSTEM.recognise(read, env)).toEqual({ system: 'uid', uid: ID8 });
+      expect((await UID_SYSTEM.identify(env, 'org-1', 'live', ID8)).ref).toBe(
+        (await tagRef(env, 'org-1', 'live', ID8)).ref,
+      );
+    },
+  );
 });
 
 describe('normalizeTagId', () => {

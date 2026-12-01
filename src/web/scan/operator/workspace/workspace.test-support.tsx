@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import { vi } from 'vitest';
 import type { ScanSession } from '../../../../shared/contracts/scan-session.ts';
 import { ThemeProvider } from '../../../lib/theme.tsx';
@@ -30,7 +31,15 @@ const row = (passId: string, title: string) => ({
   lastScanAt: null,
 });
 
-export function setup(over: { lookup?: ScanApi['lookup']; items?: unknown[] } = {}) {
+export function setup(
+  over: {
+    lookup?: ScanApi['lookup'];
+    items?: unknown[];
+    state?: ReturnType<typeof states.ready>;
+    scanCard?: ReactNode;
+    card?: Record<string, unknown>;
+  } = {},
+) {
   const lookup = vi.fn(
     over.lookup ??
       (async ({ q }: { q: string }) => ({
@@ -47,6 +56,7 @@ export function setup(over: { lookup?: ScanApi['lookup']; items?: unknown[] } = 
             ...fixtureOutcome('ready').card,
             passId: body.input.passId,
             title: 'Maya Okafor',
+            ...over.card,
           } as never,
         })
       : fixtureOutcome('refused', 'not_found'),
@@ -76,12 +86,16 @@ export function setup(over: { lookup?: ScanApi['lookup']; items?: unknown[] } = 
     override: async () => fixtureOutcome('ok'),
     undo: async () => fixtureOutcome('ok'),
   } as unknown as ScanApi;
-  const store = createScanStore(fakeDeps().deps, states.ready());
+  const store = createScanStore(fakeDeps().deps, over.state ?? states.ready());
   const fields = new WedgeFields();
   const emitted: unknown[] = [];
+  const resume = vi.fn();
+  const checkIn = vi.fn();
   const runtime = {
+    resume,
     emit: (read: unknown) => emitted.push(read),
-    checkIn: () => undefined,
+    checkIn,
+    camera: { start: vi.fn(), stop: vi.fn() },
     fields,
   } as unknown as ScanRuntime;
   const base = sessionFixture();
@@ -109,7 +123,8 @@ export function setup(over: { lookup?: ScanApi['lookup']; items?: unknown[] } = 
             chips={null}
             testing={null}
             menu={null}
-            scanCard={null}
+            scanCard={over.scanCard ?? null}
+            videoRef={{ current: null }}
             announcement={{ text: 'No visits left.', polite: false, n: 1 }}
             onTitle={() => undefined}
           />
@@ -117,10 +132,13 @@ export function setup(over: { lookup?: ScanApi['lookup']; items?: unknown[] } = 
       </ScanStoreContext.Provider>
     </ThemeProvider>,
   );
-  return { api, lookup, resolve, emitted, store };
+  return { api, lookup, resolve, emitted, store, resume, checkIn, runtime };
 }
 
+/** The one field: a combobox with keys, a search box on touch. */
 export const field = () =>
-  screen.getByRole('combobox', { name: 'Name, email or code' }) as HTMLInputElement;
+  screen.getByRole(document.querySelector('[data-input="touch"]') ? 'searchbox' : 'combobox', {
+    name: 'Name, email or code',
+  }) as HTMLInputElement;
 export const key = (el: Element, init: KeyboardEventInit) =>
   fireEvent.keyDown(el, { bubbles: true, cancelable: true, ...init });

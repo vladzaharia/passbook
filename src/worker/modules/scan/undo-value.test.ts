@@ -144,6 +144,47 @@ describe('undo of value scans', () => {
   });
 });
 
+describe('undo of spent value', () => {
+  it('refuses to undo an add whose value was spent, and a take that would pass the maximum', async () => {
+    const t = await kit.scanTemplate('Undo spent', {
+      actions: [
+        { ...ADD, amount: 50 },
+        { id: 'take', label: 'Take', kind: 'take', input: 'balance', amount: 50, repeat: 'always' },
+      ],
+    });
+    await showBalance(t, {
+      maximum: 100,
+      edit: (m) => {
+        const b = (m.inputs.properties as Record<string, Record<string, unknown>>).balance;
+        if (b) b.minimum = 0;
+      },
+    });
+    const s = await desk([t]);
+    const pass = await kit.scanPass(t, { balance: 0 });
+    const added = await out(await act(s.headers, codeOf(pass), { actionId: 'add' }));
+    const spent = await out(await act(s.headers, codeOf(pass), { actionId: 'take' }));
+    expect((await passOf(pass.id)).balance).toBe(0);
+    const res = await undoScan(s.headers, added.scanId);
+    expect(res.status).toBe(409);
+    expect(((await res.json()) as { code: string }).code).toBe('SCAN_UNDO_SPENT');
+    expect((await passOf(pass.id)).balance).toBe(0);
+    const [row] = await rows<{ undone_by: string | null }>(
+      'SELECT undone_by FROM scans WHERE id = ?',
+      [added.scanId ?? ''],
+    );
+    expect(row?.undone_by).toBeNull();
+    // top the pass up to the maximum again; the take can no longer be given back in full
+    await kit.env.DB.prepare(
+      `UPDATE passes SET personalization = json_set(personalization, '$.balance', 100) WHERE id = ?`,
+    )
+      .bind(pass.id)
+      .run();
+    const take = await undoScan(s.headers, spent.scanId);
+    expect(take.status).toBe(409);
+    expect(((await take.json()) as { code: string }).code).toBe('SCAN_UNDO_SPENT');
+  });
+});
+
 describe('undo past the window', () => {
   it('needs a Manager PIN past the window, and applies once with it', async () => {
     const t = await kit.scanTemplate('Undo approved', { actions: [{ ...ADD, amount: 2 }] });

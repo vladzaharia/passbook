@@ -1,5 +1,6 @@
 import Anthropic, { APIError } from '@anthropic-ai/sdk';
 import type { AppEnv } from '../../../platform/env.ts';
+import { AiUnavailableError } from '../../../platform/errors-ai.ts';
 import type { Logger } from '../../../platform/log.ts';
 
 export type Message = Anthropic.Beta.Messages.BetaMessage;
@@ -40,7 +41,7 @@ export function createModelClient(
   options: ModelClientOptions = {},
 ): ModelClient {
   const apiKey = env.ANTHROPIC_API_KEY;
-  if (!apiKey) throw new Error('ANTHROPIC_API_KEY is not set');
+  if (!apiKey) throw new AiUnavailableError();
   const sdk = new Anthropic({
     apiKey,
     maxRetries: 0,

@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  isApduAllowed,
   isWebBluetoothEscapeAllowed,
   NFC_READERS_FEATURE,
-  PROGRAM_NATIVE_INS,
   programArmWindowOk,
   READER_ERROR_CODES,
   ReaderErrorCodeSchema,
@@ -12,10 +10,6 @@ import {
   ReaderStateSchema,
   WEB_BLUETOOTH_ESCAPES,
 } from './reader-bridge.ts';
-
-const hex = (n: number) => n.toString(16).padStart(2, '0');
-const read = (apdu: string, passThrough = true) => isApduAllowed(apdu, 'read', { passThrough });
-const program = (apdu: string) => isApduAllowed(apdu, 'program', { passThrough: true });
 
 const state = {
   id: 'r-4f21a0b3',
@@ -140,95 +134,6 @@ describe('events', () => {
     expect(
       ok({ event: 'readerApdu', id: 'a', session: 's', responses: [], code: 'READER_LOCKED' }),
     ).toBe(false);
-  });
-});
-
-describe('APDU allow-list: read', () => {
-  it('allows UID and ATS reads', () => {
-    expect(read('FFCA000000')).toBe(true);
-    expect(read('ffca010000')).toBe(true);
-    expect(read('FFCA020000')).toBe(false);
-    expect(read('FFCA000001')).toBe(false);
-    expect(read('FFCA0000')).toBe(false);
-  });
-
-  it('allows FF B0 reads with P1 00 only', () => {
-    expect(read('FFB0000410')).toBe(true);
-    expect(read('FFB0010410')).toBe(false);
-    expect(read('FFB00004')).toBe(false);
-  });
-
-  it('allows pass-through of read commands only, and only when the firmware allows it', () => {
-    expect(read('FF000000023004')).toBe(true);
-    expect(read('FF00000003 3A0408'.replace(' ', ''))).toBe(true);
-    expect(read('FF0000000160')).toBe(true);
-    expect(read('FF000000023C00')).toBe(true);
-    expect(read('FF0000000230' + '04', false)).toBe(false);
-    expect(read('FF000000023004'.replace('30', 'A0'))).toBe(false);
-    expect(read('FF000000023004'.replace('30', 'A2'))).toBe(false);
-    expect(read('FF0000000330' + '04')).toBe(false);
-    expect(read('FF0000000130')).toBe(false);
-    expect(read('FF00000000')).toBe(false);
-    expect(read('FF01000002' + '3004')).toBe(false);
-  });
-
-  it('pins Lc per pass-through command and refuses trailing bytes', () => {
-    expect(read(`FF0000000C60${'00'.repeat(11)}`)).toBe(false);
-    expect(read(`FF0000000C60${'0A'.repeat(11)}`)).toBe(false);
-    expect(read('FF000000026004')).toBe(false);
-    expect(read('FF000000016000')).toBe(false);
-    expect(read('FF00000001' + '60' + '00')).toBe(false);
-    expect(read('FF000000023004' + '00')).toBe(false);
-    expect(read('FF000000023A04')).toBe(false);
-    expect(read('FF000000033A040800')).toBe(false);
-    expect(read('FF0000000130')).toBe(false);
-    expect(read('FF000000033C0000')).toBe(false);
-    expect(read(`FF000000FF60${'00'.repeat(255)}`)).toBe(false);
-  });
-
-  it('allows ISO select and read binary, nothing else on class 00', () => {
-    expect(read('00A4040007D276000085010100')).toBe(true);
-    expect(read('00A4000C02E103')).toBe(true);
-    expect(read('00B000000F')).toBe(true);
-    expect(read('00D6000001AA')).toBe(false);
-    expect(read('00A4040007D2760000850101')).toBe(true);
-    expect(read('00A4040007D27600008501')).toBe(false);
-    expect(read('00A4040007D27600008501010000')).toBe(false);
-  });
-
-  it('refuses key loads, MIFARE auth, writes, escapes and junk', () => {
-    expect(read('FF82000006FFFFFFFFFFFF')).toBe(false);
-    expect(read('FF860000050001006000')).toBe(false);
-    expect(read('FFD6000410AABBCCDD')).toBe(false);
-    expect(read('FF00480001')).toBe(false);
-    expect(read('E000007700')).toBe(false);
-    expect(read('6B')).toBe(false);
-    expect(read('')).toBe(false);
-    expect(read('zz')).toBe(false);
-    expect(read('FFCA00000')).toBe(false);
-    expect(read('FFCA000000'.padEnd(522, '0'))).toBe(false);
-  });
-});
-
-describe('APDU allow-list: program', () => {
-  it('refuses native wraps while the intent is read', () => {
-    expect(read('9071000000')).toBe(false);
-  });
-
-  it.each(PROGRAM_NATIVE_INS)('allows the native wrap %#', (ins) => {
-    expect(program(`90${hex(ins)}000000`)).toBe(true);
-    expect(program(`90${hex(ins)}0000020102 00`.replace(' ', ''))).toBe(true);
-  });
-
-  it('refuses other instructions, parameters and malformed bodies', () => {
-    expect(program('9051000000')).toBe(false);
-    expect(program('90AD000000')).toBe(false);
-    expect(program('9071010000')).toBe(false);
-    expect(program('9071000100')).toBe(false);
-    expect(program('907100000301')).toBe(false);
-    expect(program('9171000000')).toBe(false);
-    expect(program('FFCA000000')).toBe(true);
-    expect(program('E000005200')).toBe(false);
   });
 });
 

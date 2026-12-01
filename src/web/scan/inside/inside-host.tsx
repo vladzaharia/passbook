@@ -51,7 +51,7 @@ export default function InsideHost({
   onClose: () => void;
   /** A roll call another desk started: show the sheet. */
   onOpen?: () => void;
-  onOpenRow: (row: InsideRow) => void;
+  onOpenRow?: (row: InsideRow) => void;
   onFail: (info: FailInfo) => void;
   /** The counts the list last read, so the scanner's own chip follows a mark-out. */
   onPlaces?: (places: InsidePlace[]) => void;

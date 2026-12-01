@@ -24,6 +24,7 @@ import {
 import { useAccessActions } from './queries.ts';
 
 type Role = AccessView['roles'][number];
+type GrantableRole = 'developer' | 'support' | 'personal';
 type Act = { kind: 'restore' | 'revoke' | 'remove'; role: Role['role'] };
 
 /** Why the role is on: the sources PassBook counted, or what Polaris ID showed. */
@@ -71,7 +72,7 @@ export function AccessCard({
         : removeExternalConfirm(asking.role, person)
     : null;
 
-  const grant = async (role: 'developer' | 'support') => {
+  const grant = async (role: GrantableRole) => {
     try {
       await actions.grant.mutateAsync({ role, grant: true });
       toast.success(`${IDP_COPY.role[role]} access granted`);
@@ -103,9 +104,16 @@ export function AccessCard({
         label: 'Grant',
         icon: UserPlus,
         loading: busy,
-        onSelect: () => void grant(r.role as 'developer' | 'support'),
+        onSelect: () => void grant(r.role as GrantableRole),
       });
-    if (r.presence === 'external' && !r.wanted)
+    if (r.role === 'personal' && r.presence === 'external' && !r.wanted)
+      out.push({
+        label: 'Adopt',
+        icon: UserPlus,
+        loading: busy,
+        onSelect: () => void grant('personal'),
+      });
+    else if (r.presence === 'external' && !r.wanted)
       out.push({
         label: 'Remove',
         icon: ShieldOff,
@@ -121,7 +129,7 @@ export function AccessCard({
       await actions.restore.mutateAsync(asking.role);
     } else if (asking.kind === 'revoke') {
       await actions.grant.mutateAsync({
-        role: asking.role as 'developer' | 'support',
+        role: asking.role as GrantableRole,
         grant: false,
       });
       toast.success('Access revoked');

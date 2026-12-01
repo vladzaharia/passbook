@@ -268,3 +268,25 @@
     gap: 4px;
   }
 }
+
+/* touch: the last scan's Undo, before In now */
+.op-top-undo {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid var(--pk-border-strong);
+  border-radius: 999px;
+  background: var(--op-raised);
+  color: var(--pk-text-strong);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.op-top-undo svg {
+  width: 18px;
+  height: 18px;
+}

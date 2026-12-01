@@ -13,10 +13,11 @@ import {
   Users,
   Zap,
 } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
 import { Button } from '../../../ui/button.tsx';
 import { Kbd } from '../workspace/command-field.tsx';
+import { useCurrentInputMode } from '../workspace/input-mode.ts';
 import type { Act, Actions } from './record-model.ts';
 
 const ICON: Record<Act['icon'], ReactNode> = {
@@ -45,6 +46,7 @@ function ActButton({
   busy: boolean;
   onRun: (act: Act) => void;
 }) {
+  const touch = useCurrentInputMode() === 'touch';
   const locked = act.lock === 'role' || act.lock === 'max';
   return (
     <Button
@@ -59,7 +61,7 @@ function ActButton({
       }}
     >
       {act.label}
-      {act.key ? (
+      {act.key && !touch ? (
         <span className="op-keycap" aria-hidden>
           <Kbd>{KEY[act.key]}</Kbd>
         </span>
@@ -93,7 +95,10 @@ export function RecordActions({
         <ActButton act={actions.primary} primary busy={busy} onRun={onRun} />
       ) : null}
       {actions.others.map((act) => (
-        <ActButton key={act.id} act={act} primary={false} busy={busy} onRun={onRun} />
+        <Fragment key={act.id}>
+          {act.id === 'out' ? <span className="op-act-gap" aria-hidden /> : null}
+          <ActButton act={act} primary={false} busy={busy} onRun={onRun} />
+        </Fragment>
       ))}
       {actions.reason ? <p className="op-actions-reason">{actions.reason}</p> : null}
     </div>

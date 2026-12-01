@@ -1,6 +1,6 @@
 import { all, first, run, stmt } from '../../platform/db.ts';
 
-export type PlatformRole = 'developer' | 'support';
+export type PlatformRole = 'developer' | 'support' | 'personal';
 
 export interface PlatformGrantRow {
   id: string;

@@ -22,6 +22,8 @@ export interface FeedRow {
   /** Set on a `connection.*` row only; `connectorType` is joined from the connection. */
   connectionId?: string | null;
   connectorType?: string | null;
+  /** Set on a `help_request.*` row only. */
+  helpRequestId?: string | null;
   externalId: string | null;
   type: string;
   kind: string;
@@ -31,6 +33,17 @@ export interface FeedRow {
   data: string;
   at: number;
 }
+
+const HELP = {
+  requestId: 'string',
+  sessionId: 'string',
+  scannerId: 'string',
+  requesterClass: 'string',
+  kind: 'string',
+  topic: 'string',
+  level: 'string',
+  raisedAt: 'number',
+} as const;
 
 /** The contract's string bound: a longer value is dropped so the event always parses. */
 const MAX_STRING = 300;
@@ -185,6 +198,21 @@ function dataOf(row: FeedRow, type: WebhookEventType): Out {
         code: 'string',
         passId: 'string',
       });
+    case 'help_request.opened':
+      return pick(d, HELP);
+    case 'help_request.escalated':
+      return pick(d, HELP);
+    case 'help_request.resolved':
+      return pick(d, { ...HELP, outcome: 'string', resolvedBy: 'string' });
+    case 'help_request.expired':
+      return pick(d, { ...HELP, stage: 'string' });
+    case 'scanner.status_changed':
+      return pick(d, {
+        scannerId: 'string',
+        sessionId: 'string',
+        deviceRole: 'string',
+        status: 'string',
+      });
     case 'webhook.test':
       return {};
   }
@@ -246,6 +274,7 @@ export function buildEnvelope(
     ...(row.connectionId
       ? { connection: { id: row.connectionId, connectorType: row.connectorType ?? '' } }
       : {}),
+    ...(row.helpRequestId ? { helpRequest: { id: row.helpRequestId } } : {}),
     data: dataOf(row, type),
     ...requestIdOf(row.data),
     ...simulatedOf(row.data),

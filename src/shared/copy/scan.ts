@@ -1,4 +1,5 @@
 import type { ScanReason } from '../contracts/scan.ts';
+import { BADGE_REASON_COPY } from './scan-badges.ts';
 import { CUSTOMER_COPY } from './scan-customer.ts';
 import { SCAN_HELP_COPY } from './scan-help.ts';
 import { SCAN_READER_COPY } from './scan-readers.ts';
@@ -27,6 +28,7 @@ export interface ScanLine {
 /** Every verdict line of the scanner. `/scan`, the admin pages and the CSV read this one file. */
 export const SCAN_REASON_COPY: Record<ScanReason | ClientScanReason, ScanLine> = {
   not_found: { headline: 'Not found', sub: "This code isn't a pass here." },
+  ...BADGE_REASON_COPY,
   code_replaced: { headline: 'Replaced code', sub: 'Check ID.' },
   ambiguous: { headline: 'More than one match', sub: 'Enter the code or name.' },
   test_pass: {

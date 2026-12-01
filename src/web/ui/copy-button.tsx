@@ -1,5 +1,5 @@
 import { Check, Copy } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { type ComponentProps, useEffect, useRef, useState } from 'react';
 import { IconButton } from './icon-button.tsx';
 
 /** The check holds this long, like Button's done state. */
@@ -11,9 +11,10 @@ export interface CopyButtonProps {
   value: string;
   label?: string;
   className?: string;
+  variant?: ComponentProps<typeof IconButton>['variant'];
 }
 
-export function CopyButton({ value, label = 'Copy', className }: CopyButtonProps) {
+export function CopyButton({ value, label = 'Copy', className, variant }: CopyButtonProps) {
   const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle');
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -36,6 +37,7 @@ export function CopyButton({ value, label = 'Copy', className }: CopyButtonProps
       <IconButton
         label={state === 'copied' ? 'Copied' : label}
         size="sm"
+        variant={variant}
         className={className}
         icon={
           state === 'copied' ? <Check aria-hidden className="wl-check" /> : <Copy aria-hidden />

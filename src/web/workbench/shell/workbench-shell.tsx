@@ -17,6 +17,7 @@ import { WB_HOME, WB_TOOLS, type WbTool, wbPath } from '@/shared/workbench.ts';
 import { COARSE_ONLY, useMediaQuery } from '../../lib/media.ts';
 import { MAIN_ID, useRouteArrival } from '../../lib/route-focus.tsx';
 import { ScopeCrumbContext } from '../../lib/scope-context.ts';
+import { useSession } from '../../lib/session.ts';
 import { IconButton } from '../../ui/icon-button.tsx';
 import { ActivityTray } from '../../ui/layout/activity-tray.tsx';
 import { AppShell, type AppShellProps } from '../../ui/layout/app-shell.tsx';
@@ -45,6 +46,9 @@ import './shell.css';
 const overlays = () => import('./overlays.tsx');
 const Overlays = lazy(() => overlays().then((m) => ({ default: m.ShellOverlays })));
 const ShortcutsItem = lazy(() => overlays().then((m) => ({ default: m.ShortcutsItem })));
+const SandboxKeyBanner = lazy(() =>
+  import('./moments.tsx').then((m) => ({ default: m.SandboxKeyBanner })),
+);
 const SessionGoneBanner = lazy(() =>
   import('./moments.tsx').then((m) => ({ default: m.SessionGoneBanner })),
 );
@@ -121,6 +125,7 @@ function Shell({
   const tools = context?.tools ?? WB_TOOLS;
   const origin = useOrigin();
   const sessionGone = useSessionGone();
+  const csrf = useSession().authed?.csrfToken;
   const home = context ? wbPath(context.orgId, 'home') : WB_HOME;
   const go = (t: WbTool) => {
     if (!tools.includes(t)) return;
@@ -267,6 +272,11 @@ function Shell({
             {sessionGone ? (
               <Suspense fallback={null}>
                 <SessionGoneBanner />
+              </Suspense>
+            ) : null}
+            {context?.kind === 'sandbox' && csrf ? (
+              <Suspense fallback={null}>
+                <SandboxKeyBanner orgId={context.orgId} csrf={csrf} />
               </Suspense>
             ) : null}
             {children}

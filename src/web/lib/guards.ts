@@ -139,7 +139,7 @@ export async function requireAdminConsole(
   const session = await requireSession(queryClient, next);
   // An email link never reaches the console; the route says so (PolarisIdRequired).
   if (needsPocketId('admin', session.amr, session.consoleUntil)) return session;
-  if (!canUseSpace('admin', { ...session, orgMember: true })) {
+  if (!canUseSpace('admin', { ...session, orgMember: true, personalOrgMember: true })) {
     throw new ApiError({ status: 403, code: 'forbidden', detail: 'Admin access required.' });
   }
   if (!session.roles.includes('admin')) {
