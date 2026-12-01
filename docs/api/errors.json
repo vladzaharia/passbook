@@ -29,6 +29,24 @@
       ]
     },
     {
+      "code": "ADDON_NOT_KEEPABLE",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "ADDON_REQUIRED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "ADMITS_TOO_MANY",
       "statuses": [
         422
@@ -4763,6 +4781,15 @@
       ]
     },
     {
+      "code": "OVER_NEW_LIMIT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "PAIRING_INVALID",
       "statuses": [
         400
@@ -5096,6 +5123,33 @@
       ]
     },
     {
+      "code": "PLAN_HOLD",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "PLAN_NOT_AVAILABLE",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "PLAN_NOT_CHANGEABLE",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "PLAN_NOT_FOUND",
       "statuses": [
         422
@@ -5108,6 +5162,15 @@
       "code": "PLAN_ORG_KIND_MISMATCH",
       "statuses": [
         422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "PLAN_UNCHANGED",
+      "statuses": [
+        409
       ],
       "modules": [
         "billing"
@@ -7053,6 +7116,15 @@
       ]
     },
     {
+      "code": "STUB_TOO_MANY_LIVE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "TAGS_OFF",
       "statuses": [
         409
@@ -7980,6 +8052,15 @@
       ],
       "modules": [
         "platform"
+      ]
+    },
+    {
+      "code": "UNDO_NOT_ALLOWED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
       ]
     },
     {

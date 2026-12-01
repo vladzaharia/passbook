@@ -193,6 +193,26 @@
     "resource": "billing",
     "method": "retrieve"
   },
+  "billing.deleteOrgsByIdBillingScheduledChange": {
+    "resource": "billing",
+    "method": "cancelScheduledChange"
+  },
+  "billing.getOrgsByIdBillingPlanChangePreview": {
+    "resource": "billing",
+    "method": "previewPlanChange"
+  },
+  "billing.postOrgsByIdBillingClose": {
+    "resource": "billing",
+    "method": "close"
+  },
+  "billing.postOrgsByIdBillingPlanChange": {
+    "resource": "billing",
+    "method": "setPlan"
+  },
+  "billing.postOrgsByIdBillingPlanChangeUndo": {
+    "resource": "billing",
+    "method": "undoPlanChange"
+  },
   "billing.postPlatformOrgsByIdBillingPlan": {
     "resource": "platform.orgs.billing",
     "method": "setPlan"

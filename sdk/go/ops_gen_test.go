@@ -1238,6 +1238,45 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"billing.close", "POST", "/api/v1/orgs/id1/billing/close", false,
+		"", `{"closedAt":0,"finalStatement":{"lines":[{"kind":"plan","amountMinor":0}],"totalMinor":0,"period":"x"}}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Billing.Close(ctx, "id1")
+		},
+	},
+	{
+		"billing.setPlan", "POST", "/api/v1/orgs/id1/billing/plan-change", false,
+		`{"plan":"x","interval":"month"}`, `{"kind":"upgrade","state":"applied","subscriptionId":"x","effectiveAt":0,"effectiveOn":"x","preview":{"kind":"upgrade","plan":"x","interval":"month","effectiveAt":0,"effectiveOn":"x","timeZone":"x","lines":[{"kind":"plan","amountMinor":0}],"totalMinor":0,"deltaMinor":0,"prorationMinor":0,"ends":[{"addonId":"x","creditMinor":0}],"keep":[{"addonId":"x","inUse":0,"priceMinor":0,"requires":["x"],"ticked":false}],"allowances":[{"meter":"live_passes","from":0,"to":0}],"holdEnds":"x","annualCreditMinor":0}}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b BillingSetPlanBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Billing.SetPlan(ctx, "id1", &b)
+		},
+	},
+	{
+		"billing.previewPlanChange", "GET", "/api/v1/orgs/id1/billing/plan-change/preview", false,
+		"", `{"kind":"upgrade","plan":"x","interval":"month","effectiveAt":0,"effectiveOn":"x","timeZone":"x","lines":[{"kind":"plan","amountMinor":0}],"totalMinor":0,"deltaMinor":0,"prorationMinor":0,"ends":[{"addonId":"x","creditMinor":0}],"keep":[{"addonId":"x","inUse":0,"priceMinor":0,"requires":["x"],"ticked":false}],"allowances":[{"meter":"live_passes","from":0,"to":0}],"holdEnds":"x","annualCreditMinor":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Billing.PreviewPlanChange(ctx, "id1", nil)
+		},
+	},
+	{
+		"billing.undoPlanChange", "POST", "/api/v1/orgs/id1/billing/plan-change/undo", false,
+		"", `{"subscriptionId":"x","restoredAddonIds":["x"]}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Billing.UndoPlanChange(ctx, "id1")
+		},
+	},
+	{
+		"billing.cancelScheduledChange", "DELETE", "/api/v1/orgs/id1/billing/scheduled-change", false,
+		"", `{"removed":false}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Billing.CancelScheduledChange(ctx, "id1")
+		},
+	},
+	{
 		"developerInvitations.list", "GET", "/api/v1/orgs/id1/developer-invitations", false,
 		"", `{"items":[{"id":"x","orgId":"x","email":"x","roles":["org_admin"],"state":"pending","createdAt":0,"expiresAt":0,"revokedAt":0}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {

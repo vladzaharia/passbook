@@ -80,9 +80,32 @@ __all__ = [
     "AuditEntriesListResponse",
     "AuditEntriesListResponseItemsItem",
     "AuditEntriesListResult",
+    "BillingCancelScheduledChangeResponse",
+    "BillingCancelScheduledChangeResult",
+    "BillingCloseResponse",
+    "BillingCloseResponseFinalStatement",
+    "BillingCloseResponseFinalStatementLinesItem",
+    "BillingCloseResult",
+    "BillingPreviewPlanChangeResponse",
+    "BillingPreviewPlanChangeResponseAllowancesItem",
+    "BillingPreviewPlanChangeResponseEndsItem",
+    "BillingPreviewPlanChangeResponseKeepItem",
+    "BillingPreviewPlanChangeResponseLinesItem",
+    "BillingPreviewPlanChangeResult",
     "BillingRetrieveResponse",
     "BillingRetrieveResponsePurchasesItem",
     "BillingRetrieveResult",
+    "BillingSetPlanBody",
+    "BillingSetPlanParams",
+    "BillingSetPlanResponse",
+    "BillingSetPlanResponsePreview",
+    "BillingSetPlanResponsePreviewAllowancesItem",
+    "BillingSetPlanResponsePreviewEndsItem",
+    "BillingSetPlanResponsePreviewKeepItem",
+    "BillingSetPlanResponsePreviewLinesItem",
+    "BillingSetPlanResult",
+    "BillingUndoPlanChangeResponse",
+    "BillingUndoPlanChangeResult",
     "BlueprintsCheckUseParams",
     "BlueprintsCheckUseParamsVersion",
     "BlueprintsCheckUseParamsVersionAssetsItem1",
@@ -3147,6 +3170,69 @@ class AuditEntriesListResponseItemsItem(_Model):
     requestId: str | None
     detail: _Any | None = None
 
+class BillingCancelScheduledChangeResponse(_Model):
+    removed: bool
+
+class BillingCloseResponse(_Model):
+    closedAt: int
+    finalStatement: BillingCloseResponseFinalStatement
+
+class BillingCloseResponseFinalStatement(_Model):
+    lines: _List[BillingCloseResponseFinalStatementLinesItem]
+    totalMinor: int
+    period: str
+
+class BillingCloseResponseFinalStatementLinesItem(_Model):
+    kind: _Literal["plan", "addon", "extra", "proration", "auto_up", "addon_included", "addon_mapped", "over_cap", "event_pass", "event_pass_extra", "credit", "credit_carry"] | str
+    amountMinor: int
+    plan: str | None = None
+    to: str | None = None
+    addonId: str | None = None
+    meter: _Literal["live_passes", "passes_issued", "emails"] | str | None = None
+    quantity: int | None = None
+
+class BillingPreviewPlanChangeResponse(_Model):
+    kind: _Literal["upgrade", "downgrade", "switch"] | str
+    plan: str
+    interval: _Literal["month", "year"] | str
+    effectiveAt: int
+    effectiveOn: str
+    timeZone: str
+    lines: _List[BillingPreviewPlanChangeResponseLinesItem]
+    totalMinor: int
+    deltaMinor: int
+    prorationMinor: int
+    ends: _List[BillingPreviewPlanChangeResponseEndsItem]
+    keep: _List[BillingPreviewPlanChangeResponseKeepItem]
+    allowances: _List[BillingPreviewPlanChangeResponseAllowancesItem]
+    holdEnds: str | None
+    annualCreditMinor: int
+
+class BillingPreviewPlanChangeResponseAllowancesItem(_Model):
+    meter: _Literal["live_passes", "passes_issued", "emails"] | str
+    from_: int | None = _Field(alias="from")
+    to: int | None
+
+class BillingPreviewPlanChangeResponseEndsItem(_Model):
+    addonId: str
+    creditMinor: int
+
+class BillingPreviewPlanChangeResponseKeepItem(_Model):
+    addonId: str
+    inUse: int
+    priceMinor: int
+    requires: _List[str]
+    ticked: bool
+
+class BillingPreviewPlanChangeResponseLinesItem(_Model):
+    kind: _Literal["plan", "addon", "extra", "proration", "auto_up", "addon_included", "addon_mapped", "over_cap", "event_pass", "event_pass_extra", "credit", "credit_carry"] | str
+    amountMinor: int
+    plan: str | None = None
+    to: str | None = None
+    addonId: str | None = None
+    meter: _Literal["live_passes", "passes_issued", "emails"] | str | None = None
+    quantity: int | None = None
+
 class BillingRetrieveResponse(_Model):
     orgId: str
     payerOrgId: str | None
@@ -3165,6 +3251,65 @@ class BillingRetrieveResponsePurchasesItem(_Model):
     startsOn: str
     endsAt: int | None
     endsOn: str | None
+
+class BillingSetPlanParams(_Model):
+    plan: str
+    interval: _Literal["month", "year"] | str
+    keepAddonIds: _List[str] | None = None
+
+class BillingSetPlanResponse(_Model):
+    kind: _Literal["upgrade", "downgrade", "switch"] | str
+    state: _Literal["applied", "scheduled"] | str
+    subscriptionId: str
+    effectiveAt: int
+    effectiveOn: str
+    preview: BillingSetPlanResponsePreview
+
+class BillingSetPlanResponsePreview(_Model):
+    kind: _Literal["upgrade", "downgrade", "switch"] | str
+    plan: str
+    interval: _Literal["month", "year"] | str
+    effectiveAt: int
+    effectiveOn: str
+    timeZone: str
+    lines: _List[BillingSetPlanResponsePreviewLinesItem]
+    totalMinor: int
+    deltaMinor: int
+    prorationMinor: int
+    ends: _List[BillingSetPlanResponsePreviewEndsItem]
+    keep: _List[BillingSetPlanResponsePreviewKeepItem]
+    allowances: _List[BillingSetPlanResponsePreviewAllowancesItem]
+    holdEnds: str | None
+    annualCreditMinor: int
+
+class BillingSetPlanResponsePreviewAllowancesItem(_Model):
+    meter: _Literal["live_passes", "passes_issued", "emails"] | str
+    from_: int | None = _Field(alias="from")
+    to: int | None
+
+class BillingSetPlanResponsePreviewEndsItem(_Model):
+    addonId: str
+    creditMinor: int
+
+class BillingSetPlanResponsePreviewKeepItem(_Model):
+    addonId: str
+    inUse: int
+    priceMinor: int
+    requires: _List[str]
+    ticked: bool
+
+class BillingSetPlanResponsePreviewLinesItem(_Model):
+    kind: _Literal["plan", "addon", "extra", "proration", "auto_up", "addon_included", "addon_mapped", "over_cap", "event_pass", "event_pass_extra", "credit", "credit_carry"] | str
+    amountMinor: int
+    plan: str | None = None
+    to: str | None = None
+    addonId: str | None = None
+    meter: _Literal["live_passes", "passes_issued", "emails"] | str | None = None
+    quantity: int | None = None
+
+class BillingUndoPlanChangeResponse(_Model):
+    subscriptionId: str
+    restoredAddonIds: _List[str]
 
 class BlueprintsCheckUseParams(_Model):
     orgId: str
@@ -18866,7 +19011,19 @@ AssistantThreadsRetrieveResult = AssistantThreadsRetrieveResponse
 
 AuditEntriesListResult = AuditEntriesListResponse
 
+BillingCancelScheduledChangeResult = BillingCancelScheduledChangeResponse
+
+BillingCloseResult = BillingCloseResponse
+
+BillingPreviewPlanChangeResult = BillingPreviewPlanChangeResponse
+
 BillingRetrieveResult = BillingRetrieveResponse
+
+BillingSetPlanBody = BillingSetPlanParams
+
+BillingSetPlanResult = BillingSetPlanResponse
+
+BillingUndoPlanChangeResult = BillingUndoPlanChangeResponse
 
 BlueprintsUseBody = BlueprintsUseParams
 

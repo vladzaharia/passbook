@@ -2749,10 +2749,55 @@ func newBillingResource(c *core) *BillingResource {
 	}
 }
 
+// CancelScheduledChange Remove the scheduled downgrade and the add-ons kept with it `DELETE /api/v1/orgs/{id}/billing/scheduled-change`
+func (r *BillingResource) CancelScheduledChange(ctx context.Context, id string, opts ...RequestOption) (*BillingCancelScheduledChangeResult, error) {
+	var out BillingCancelScheduledChangeResult
+	if err := r.c.do(ctx, call{method: "DELETE", path: "/api/v1/orgs/" + pathEscape(id) + "/billing/scheduled-change"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Close End the subscription and add-ons now and create the final statement `POST /api/v1/orgs/{id}/billing/close`
+func (r *BillingResource) Close(ctx context.Context, id string, opts ...RequestOption) (*BillingCloseResult, error) {
+	var out BillingCloseResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/orgs/" + pathEscape(id) + "/billing/close"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// PreviewPlanChange Preview a plan change: what it costs, ends and keeps, as it would be applied `GET /api/v1/orgs/{id}/billing/plan-change/preview`
+func (r *BillingResource) PreviewPlanChange(ctx context.Context, id string, query *BillingPreviewPlanChangeQuery, opts ...RequestOption) (*BillingPreviewPlanChangeResult, error) {
+	var out BillingPreviewPlanChangeResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(id) + "/billing/plan-change/preview", query: queryValues(query)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Retrieve Read the organization's billing: account, plan and purchases `GET /api/v1/orgs/{id}/billing`
 func (r *BillingResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*BillingRetrieveResult, error) {
 	var out BillingRetrieveResult
 	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(id) + "/billing"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// SetPlan Change the plan: an upgrade now, a downgrade at the next period start `POST /api/v1/orgs/{id}/billing/plan-change`
+func (r *BillingResource) SetPlan(ctx context.Context, id string, body *BillingSetPlanBody, opts ...RequestOption) (*BillingSetPlanResult, error) {
+	var out BillingSetPlanResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/orgs/" + pathEscape(id) + "/billing/plan-change", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// UndoPlanChange Undo a chosen upgrade within seven days of the same period `POST /api/v1/orgs/{id}/billing/plan-change/undo`
+func (r *BillingResource) UndoPlanChange(ctx context.Context, id string, opts ...RequestOption) (*BillingUndoPlanChangeResult, error) {
+	var out BillingUndoPlanChangeResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/orgs/" + pathEscape(id) + "/billing/plan-change/undo"}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil

@@ -2503,6 +2503,34 @@ class BillingResource:
     def __init__(self, core: Core) -> None:
         self._core = core
 
+    def cancel_scheduled_change(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BillingCancelScheduledChangeResult:
+        """Remove the scheduled downgrade and the add-ons kept with it `DELETE /api/v1/orgs/{id}/billing/scheduled-change`"""
+        return self._core.request("DELETE", f"/api/v1/orgs/{_p(id)}/billing/scheduled-change", result=m.BillingCancelScheduledChangeResult, **opts)
+
+    def close(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BillingCloseResult:
+        """End the subscription and add-ons now and create the final statement `POST /api/v1/orgs/{id}/billing/close`"""
+        return self._core.request("POST", f"/api/v1/orgs/{_p(id)}/billing/close", result=m.BillingCloseResult, **opts)
+
+    def preview_plan_change(
+        self,
+        id: str,
+        *,
+        plan: str,
+        interval: _Literal["month", "year"],
+        keep: str | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BillingPreviewPlanChangeResult:
+        """Preview a plan change: what it costs, ends and keeps, as it would be applied `GET /api/v1/orgs/{id}/billing/plan-change/preview`"""
+        return self._core.request("GET", f"/api/v1/orgs/{_p(id)}/billing/plan-change/preview", query={"plan": plan, "interval": interval, "keep": keep}, result=m.BillingPreviewPlanChangeResult, **opts)
+
     def retrieve(
         self,
         id: str,
@@ -2510,6 +2538,23 @@ class BillingResource:
     ) -> m.BillingRetrieveResult:
         """Read the organization's billing: account, plan and purchases `GET /api/v1/orgs/{id}/billing`"""
         return self._core.request("GET", f"/api/v1/orgs/{_p(id)}/billing", result=m.BillingRetrieveResult, **opts)
+
+    def set_plan(
+        self,
+        id: str,
+        body: m.BillingSetPlanBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BillingSetPlanResult:
+        """Change the plan: an upgrade now, a downgrade at the next period start `POST /api/v1/orgs/{id}/billing/plan-change`"""
+        return self._core.request("POST", f"/api/v1/orgs/{_p(id)}/billing/plan-change", body=body, result=m.BillingSetPlanResult, **opts)
+
+    def undo_plan_change(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BillingUndoPlanChangeResult:
+        """Undo a chosen upgrade within seven days of the same period `POST /api/v1/orgs/{id}/billing/plan-change/undo`"""
+        return self._core.request("POST", f"/api/v1/orgs/{_p(id)}/billing/plan-change/undo", result=m.BillingUndoPlanChangeResult, **opts)
 
 
 class DeveloperInvitationsResource:

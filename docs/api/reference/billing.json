@@ -71,5 +71,149 @@
         }
       ]
     }
+  },
+  "billing.getOrgsByIdBillingPlanChangePreview": {
+    "description": "Returns what a plan change costs, which add-ons it ends and which it keeps, as it would be applied. Dates are in the organization time zone.",
+    "response": {
+      "kind": "upgrade",
+      "plan": "Day pass",
+      "interval": "month",
+      "effectiveAt": 1795570500000,
+      "effectiveOn": "2026-12-01",
+      "timeZone": "America/Los_Angeles",
+      "lines": [
+        {
+          "kind": "plan",
+          "amountMinor": 8,
+          "plan": "Day pass",
+          "to": "ada@example.com",
+          "addonId": "0193a1b2-7c00-7000-8000-eb3e1fb3aa9f",
+          "meter": "live_passes",
+          "quantity": 13
+        }
+      ],
+      "totalMinor": 128,
+      "deltaMinor": 21,
+      "prorationMinor": 5,
+      "ends": [
+        {
+          "addonId": "0193a1b2-7c00-7000-8000-0f01d9b399fb",
+          "creditMinor": 3
+        }
+      ],
+      "keep": [
+        {
+          "addonId": "0193a1b2-7c00-7000-8000-e9f2db772499",
+          "inUse": 30,
+          "priceMinor": 30,
+          "requires": ["require"],
+          "ticked": false
+        }
+      ],
+      "allowances": [
+        {
+          "meter": "live_passes",
+          "from": 1795485600000,
+          "to": 1795572000000
+        }
+      ],
+      "holdEnds": "2026-12-01",
+      "annualCreditMinor": 2
+    }
+  },
+  "billing.postOrgsByIdBillingPlanChange": {
+    "description": "Changes the plan: an upgrade starts now, a downgrade at the next period start. Needs billing:write on a key, or a fresh sign-in on a session. Returns the preview that was applied.",
+    "request": {
+      "plan": "Day pass",
+      "interval": "month",
+      "keepAddonIds": ["0193a1b2-7c00-7000-8000-4b9c8343121f"]
+    },
+    "response": {
+      "kind": "upgrade",
+      "state": "applied",
+      "subscriptionId": "0193a1b2-7c00-7000-8000-74be93f80797",
+      "effectiveAt": 1795570500000,
+      "effectiveOn": "2026-12-01",
+      "preview": {
+        "kind": "upgrade",
+        "plan": "Day pass",
+        "interval": "month",
+        "effectiveAt": 1795570500000,
+        "effectiveOn": "2026-12-01",
+        "timeZone": "America/Los_Angeles",
+        "lines": [
+          {
+            "kind": "plan",
+            "amountMinor": 8,
+            "plan": "Day pass",
+            "to": "ada@example.com",
+            "addonId": "0193a1b2-7c00-7000-8000-ee0f0316cca9",
+            "meter": "live_passes",
+            "quantity": 13
+          }
+        ],
+        "totalMinor": 128,
+        "deltaMinor": 21,
+        "prorationMinor": 5,
+        "ends": [
+          {
+            "addonId": "0193a1b2-7c00-7000-8000-ffc529a50d0c",
+            "creditMinor": 3
+          }
+        ],
+        "keep": [
+          {
+            "addonId": "0193a1b2-7c00-7000-8000-3ffab075f60c",
+            "inUse": 30,
+            "priceMinor": 30,
+            "requires": ["require"],
+            "ticked": false
+          }
+        ],
+        "allowances": [
+          {
+            "meter": "live_passes",
+            "from": 1795485600000,
+            "to": 1795572000000
+          }
+        ],
+        "holdEnds": "2026-12-01",
+        "annualCreditMinor": 2
+      }
+    }
+  },
+  "billing.postOrgsByIdBillingPlanChangeUndo": {
+    "description": "Undoes an upgrade chosen in the last 7 days of the same period. Restores the add-ons it ended and reverses their credit.",
+    "response": {
+      "subscriptionId": "0193a1b2-7c00-7000-8000-edd3bbd42bb2",
+      "restoredAddonIds": ["0193a1b2-7c00-7000-8000-791802c4a0c6"]
+    }
+  },
+  "billing.deleteOrgsByIdBillingScheduledChange": {
+    "description": "Drops the scheduled downgrade. Returns removed false when none was scheduled.",
+    "response": {
+      "removed": false
+    }
+  },
+  "billing.postOrgsByIdBillingClose": {
+    "description": "Ends the subscription and its add-ons now and creates the final statement. Needs billing:write on a key, or a fresh sign-in on a session.",
+    "response": {
+      "closedAt": 1795570500000,
+      "finalStatement": {
+        "lines": [
+          {
+            "kind": "plan",
+            "amountMinor": 8,
+            "plan": "Day pass",
+            "to": "ada@example.com",
+            "addonId": "0193a1b2-7c00-7000-8000-e0d3b73aa6b9",
+            "meter": "live_passes",
+            "quantity": 13
+          }
+        ],
+        "totalMinor": 128,
+        "period": "2026-11"
+      }
+    }
   }
 }
