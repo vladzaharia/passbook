@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PRINT_ENGINE_VERSION } from '../print/version.ts';
+import { parseExtras } from './paper-extras.ts';
 import { withBindings } from './paper-content-bind.ts';
 import { blockListsOf, fieldKeysIn, upgradeBack } from './paper-blocks.ts';
 
@@ -47,6 +48,28 @@ describe('baseline fields', () => {
       design: {},
     });
     expect(out.bound).toMatchObject({ 'field:section': 'B12' });
+  });
+});
+
+describe('unknown blocks', () => {
+  it('skips the block it cannot read and keeps the rest', () => {
+    const r = parseExtras({
+      blocks: {
+        regions: {
+          info: {
+            blocks: [
+              { id: 'a', kind: 'note', text: 'Hi' },
+              { id: 'future', kind: 'columns', text: 'x' },
+              { id: 'b', kind: 'note', text: 'Bye', newOption: 1 },
+              { id: 'c', kind: 'heading', text: 'Ok' },
+            ],
+          },
+        },
+      },
+    });
+    expect(r.bad).toEqual([]);
+    expect(r.value.blocks?.regions.info?.blocks.map((b) => b.id)).toEqual(['a', 'c']);
+    expect(r.skipped.map((s) => s.id)).toEqual(['future', 'b']);
   });
 });
 
