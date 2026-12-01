@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { holdFreshKey, takeFreshKey } from './fresh-key.ts';
 import { dropToken, forgetTokens, keyRefusal, keysChanged, workbenchToken } from './token.ts';
 
 afterEach(() => {
@@ -44,5 +45,11 @@ describe('a refused mint', () => {
     expect(keyRefusal('sbx')).toBeNull();
     await expect(workbenchToken('sbx', 'csrf')).rejects.toMatchObject({ status: 409 });
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('forgetting the tokens (sign-out) drops a held fresh key', () => {
+    holdFreshKey('sbx', 'pbp_test_x');
+    forgetTokens();
+    expect(takeFreshKey('sbx')).toBeNull();
   });
 });

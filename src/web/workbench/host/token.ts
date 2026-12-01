@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ApiError } from '../../lib/errors.ts';
+import { forgetFreshKeys } from './fresh-key.ts';
 import { sessionJson } from './session-fetch.ts';
 import { resetSessionGone } from './session-gone.ts';
 
@@ -37,12 +38,18 @@ const refusalSubs = new Set<() => void>();
 const tellRefusal = () => {
   for (const sub of refusalSubs) sub();
 };
+/** Per org, counts key changes: a mint begun before one never keeps its refusal. */
+const epochs = new Map<string, number>();
+const bump = (orgId: string) => epochs.set(orgId, (epochs.get(orgId) ?? 0) + 1);
 const channel =
   typeof BroadcastChannel === 'function' ? new BroadcastChannel('workbench-token') : null;
 /** A key made, shown or changed in another tab: this tab's remembered refusal is stale. */
 if (channel)
   channel.onmessage = (e: MessageEvent<{ orgId?: string }>) => {
-    if (e.data?.orgId) refused.delete(e.data.orgId);
+    if (e.data?.orgId) {
+      bump(e.data.orgId);
+      refused.delete(e.data.orgId);
+    }
     tellRefusal();
   };
 
@@ -60,6 +67,7 @@ export function onRefusal(fn: () => void): () => void {
 
 /** A key was made, rolled, revoked or shown: the remembered refusal goes here and in every tab. */
 export function keysChanged(orgId: string): void {
+  bump(orgId);
   refused.delete(orgId);
   tellRefusal();
   channel?.postMessage({ orgId });
@@ -92,6 +100,7 @@ export function onTokenMinted(fn: () => void): () => void {
 
 async function mint(orgId: string, csrf: string): Promise<string> {
   const started = generation;
+  const epoch = epochs.get(orgId) ?? 0;
   const blocked = refused.get(orgId);
   if (blocked && Date.now() < blocked.until) throw blocked.error;
   refused.delete(orgId);
@@ -104,7 +113,12 @@ async function mint(orgId: string, csrf: string): Promise<string> {
       date = res.headers.get('date');
     },
   }).catch((error: unknown) => {
-    if (error instanceof ApiError && error.status === 409 && started === generation) {
+    if (
+      error instanceof ApiError &&
+      error.status === 409 &&
+      started === generation &&
+      epoch === (epochs.get(orgId) ?? 0)
+    ) {
       refused.set(orgId, { error, until: Date.now() + REFUSED_MS });
       tellRefusal();
     }
@@ -154,6 +168,7 @@ export function dropToken(orgId: string, used?: string): void {
 
 /** Sign-out and principal changes: no token outlives its session. */
 export function forgetTokens(): void {
+  forgetFreshKeys();
   generation++;
   held.clear();
   refused.clear();

@@ -19,6 +19,7 @@ export const WB_SANDBOX_COPY = {
     make: 'Make a key',
     shown: 'Your sandbox key is already made. Roll it for a new secret.',
     roll: 'Roll',
+    done: 'Done',
     failed: 'Could not make a key. Try again.',
   },
   signInAgain: 'Continue to Polaris ID',

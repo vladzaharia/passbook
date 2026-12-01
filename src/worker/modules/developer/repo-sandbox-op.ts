@@ -17,7 +17,8 @@ export const liveSandboxKeyOf = (
   first<{ id: string; name: string }>(
     db,
     `SELECT id, name FROM api_keys WHERE org_id = ?1 AND created_by = ?2 AND name = ?3 AND kind = 'personal'
-       AND revoked_at IS NULL AND (expires_at IS NULL OR expires_at > ?4)
+       AND mode = 'test' AND revoked_at IS NULL AND retire_at IS NULL AND restricted = 0 AND parent_key_id IS NULL
+       AND (expires_at IS NULL OR expires_at > ?4)
        AND NOT EXISTS (SELECT 1 FROM json_each(?5) r
                        WHERE r.value NOT IN (SELECT s.value FROM json_each(api_keys.scopes) s))
      ORDER BY created_at LIMIT 1`,

@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { KeyRound } from 'lucide-react';
-import { useState, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { POLARIS_ID_COPY } from '@/shared/copy/auth-page.ts';
 import { STATE_COPY } from '@/shared/copy/states.ts';
 import { WB_SANDBOX_COPY } from '@/shared/copy/workbench-sandbox.ts';
@@ -10,7 +10,7 @@ import { Buddy } from '../../ui/art/index.ts';
 import { Button } from '../../ui/button.tsx';
 import { Callout } from '../../ui/callout.tsx';
 import { mintKey } from '../console/sandbox-actions.ts';
-import { freshKeyOf, onFreshKey } from '../host/fresh-key.ts';
+import { hasFreshKey, onFreshKey, takeFreshKey } from '../host/fresh-key.ts';
 import { keyRefusal, keysChanged, onRefusal } from '../host/token.ts';
 import { KeyReveal } from '../sandbox/key-reveal.tsx';
 
@@ -84,15 +84,18 @@ export function SandboxKeyBanner({ orgId, csrf }: { orgId: string; csrf: string 
     () => keyRefusal(orgId),
     () => null,
   );
-  const fresh = useSyncExternalStore(
-    onFreshKey,
-    () => freshKeyOf(orgId),
-    () => null,
-  );
   const queries = useQueryClient();
   const [state, setState] = useState<'idle' | 'working' | 'shown' | 'failed'>('idle');
   const [made, setMade] = useState<string | null>(null);
-  const secret = made ?? fresh;
+  // The secret is taken out of the holder at once: shown here until dismissed, never again.
+  useEffect(() => {
+    const take = () => {
+      if (hasFreshKey(orgId)) setMade(takeFreshKey(orgId));
+    };
+    take();
+    return onFreshKey(take);
+  }, [orgId]);
+  const secret = made;
   if (!refusal && !secret) return null;
   const make = async () => {
     setState('working');
@@ -107,7 +110,20 @@ export function SandboxKeyBanner({ orgId, csrf }: { orgId: string; csrf: string 
       setState('failed');
     }
   };
-  if (secret) return <KeyReveal secret={secret} />;
+  if (secret)
+    return (
+      <div className="mb-4 flex flex-col gap-2">
+        <KeyReveal secret={secret} />
+        <Button
+          variant="outline"
+          size="sm"
+          className="self-start max-lg:min-h-11 pointer-coarse:min-h-11"
+          onClick={() => setMade(null)}
+        >
+          {C.done}
+        </Button>
+      </div>
+    );
   return (
     <Callout
       tone="warning"
@@ -116,13 +132,19 @@ export function SandboxKeyBanner({ orgId, csrf }: { orgId: string; csrf: string 
       className="mb-4"
       actions={
         state === 'shown' ? (
-          <Button asChild variant="outline" size="sm">
+          <Button
+            asChild
+            variant="outline"
+            size="sm"
+            className="max-lg:min-h-11 pointer-coarse:min-h-11"
+          >
             <a href={PATHS.keys}>{C.roll}</a>
           </Button>
         ) : (
           <Button
             variant="outline"
             size="sm"
+            className="max-lg:min-h-11 pointer-coarse:min-h-11"
             disabled={state === 'working'}
             onClick={() => void make()}
           >
