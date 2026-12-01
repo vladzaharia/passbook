@@ -186143,6 +186143,155 @@
         ]
       }
     },
+    "/api/v1/scan/device/diagnostics": {
+      "post": {
+        "summary": "Report app crashes",
+        "tags": [
+          "scan"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reports": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 100
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "crash",
+                            "hang",
+                            "webContent",
+                            "anr",
+                            "oom",
+                            "native"
+                          ]
+                        },
+                        "at": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "appVersion": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 32,
+                          "pattern": "^[A-Za-z0-9_.:,#+\\- ]*$"
+                        },
+                        "os": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 32,
+                          "pattern": "^[A-Za-z0-9_.:,#+\\- ]*$"
+                        },
+                        "detail": {
+                          "type": "string",
+                          "maxLength": 200,
+                          "pattern": "^[A-Za-z0-9_.:,#+\\- ]*$"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "at",
+                        "appVersion",
+                        "os",
+                        "detail"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 20
+                  }
+                },
+                "required": [
+                  "reports"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "reports": [
+                  {
+                    "id": "0193a1b2-7c00-7000-8000-cfb2300d13ee",
+                    "kind": "crash",
+                    "at": 1795570500000,
+                    "appVersion": "1.4.2",
+                    "os": "northwind",
+                    "detail": "EXC_BAD_ACCESS SIGSEGV"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ids": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Report ids to acknowledge."
+                    }
+                  },
+                  "required": [
+                    "ids"
+                  ]
+                },
+                "example": {
+                  "ids": [
+                    "0193a1b2-7c00-7000-8000-6e581695749c"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.postScanDeviceDiagnostics",
+        "x-sdk": {
+          "resource": "terminal.diagnostics",
+          "method": "report",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "FORBIDDEN",
+          "RATE_LIMITED",
+          "SCANNER_UNAUTHENTICATED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
     "/api/v1/scan/devices/{id}/sign-out": {
       "post": {
         "summary": "Sign out the person on another device of this session",
@@ -187220,138 +187369,6 @@
           "RATE_LIMITED",
           "SCANNER_UNAUTHENTICATED",
           "UNAUTHENTICATED"
-        ]
-      }
-    },
-    "/api/v1/scan/device/diagnostics": {
-      "post": {
-        "summary": "Report app crashes",
-        "tags": [
-          "scan"
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "reports": {
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 100
-                        },
-                        "kind": {
-                          "type": "string",
-                          "enum": [
-                            "crash",
-                            "hang",
-                            "webContent",
-                            "anr",
-                            "oom",
-                            "native"
-                          ]
-                        },
-                        "at": {
-                          "type": "integer",
-                          "minimum": 0
-                        },
-                        "appVersion": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 32,
-                          "pattern": "^[A-Za-z0-9_.:,#+\\- ]*$"
-                        },
-                        "os": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 32,
-                          "pattern": "^[A-Za-z0-9_.:,#+\\- ]*$"
-                        },
-                        "detail": {
-                          "type": "string",
-                          "maxLength": 200,
-                          "pattern": "^[A-Za-z0-9_.:,#+\\- ]*$"
-                        }
-                      },
-                      "required": [
-                        "id",
-                        "kind",
-                        "at",
-                        "appVersion",
-                        "os",
-                        "detail"
-                      ]
-                    },
-                    "minItems": 1,
-                    "maxItems": 20
-                  }
-                },
-                "required": [
-                  "reports"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "ids": {
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      },
-                      "description": "Report ids to acknowledge."
-                    }
-                  },
-                  "required": [
-                    "ids"
-                  ]
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Error",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          }
-        },
-        "operationId": "scan.postScanDeviceDiagnostics",
-        "x-sdk": {
-          "resource": "terminal.diagnostics",
-          "method": "report",
-          "sdk": false,
-          "reason": "Scanner device protocol; needs a paired scanner session."
-        },
-        "security": [
-          {
-            "scanner": []
-          }
-        ],
-        "x-codes": [
-          "FORBIDDEN",
-          "RATE_LIMITED",
-          "SCANNER_UNAUTHENTICATED",
-          "UNAUTHENTICATED",
-          "VALIDATION"
         ]
       }
     },
