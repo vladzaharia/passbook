@@ -1,0 +1,23 @@
+{
+  "id": "linked-rings",
+  "paths": [
+    {
+      "d": "M32 30 A20 20 0 1 1 32 70 A20 20 0 1 1 32 30 Z",
+      "role": "accent",
+      "fill": false,
+      "stroke": 4
+    },
+    {
+      "d": "M50 30 A20 20 0 1 1 50 70 A20 20 0 1 1 50 30 Z",
+      "role": "fg",
+      "fill": false,
+      "stroke": 4
+    },
+    {
+      "d": "M68 30 A20 20 0 1 1 68 70 A20 20 0 1 1 68 30 Z",
+      "role": "accent",
+      "fill": false,
+      "stroke": 4
+    }
+  ]
+}

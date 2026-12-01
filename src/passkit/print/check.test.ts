@@ -51,6 +51,31 @@ const codes = (d: PrintDesign, ctx?: Parameters<typeof checkDesign>[1]) =>
   checkDesign(d, ctx).map((i) => i.code);
 
 describe('checkDesign', () => {
+  it('rejects a door code or typed code that an option can hide', () => {
+    const when = { option: 'tone', in: ['dark'] };
+    const options = { options: [{ id: 'tone', values: ['dark', 'light'], default: 'light' }] };
+    const typed = {
+      id: 'typed',
+      type: 'typed',
+      lines: 2,
+      size: 8,
+      box: { l: 4, b: 4, w: 60, h: 10 },
+    };
+    const gated = card([], [], options);
+    expect(codes(gated)).not.toContain('PRINT_CODE_WHEN');
+    const hidden = PrintDesignSchema.parse({
+      ...gated,
+      formats: {
+        'card-landscape': {
+          front: { slots: [bg, title, { ...code, when }, { ...typed, when }] },
+          back: { slots: [terms] },
+        },
+      },
+    } as PrintDesignInput);
+    const found = checkDesign(hidden).filter((i) => i.code === 'PRINT_CODE_WHEN');
+    expect(found.map((i) => i.at).join()).toMatch(/code.*typed|typed.*code/);
+  });
+
   it('passes a clean two-sided card and a clean half sheet', () => {
     expect(checkDesign(card())).toEqual([]);
     const half = PrintDesignSchema.parse({
@@ -281,5 +306,34 @@ describe('checkDesign', () => {
         }),
       ),
     ).toEqual(['PRINT_FORMAT']);
+  });
+});
+
+describe('card back drop order', () => {
+  const org = { id: 'org', type: 'back', box: { l: 4, t: 4, w: 40, h: 10 } };
+  const contact = { ...terms, id: 'contact', bind: { role: 'contact' } };
+  const stack = (drops: [number, number, number]) => ({
+    id: 'column',
+    type: 'stack',
+    from: 'top',
+    items: [
+      { slot: 'org', drop: drops[0] },
+      { slot: 'contact', drop: drops[1] },
+      { slot: 'terms', drop: drops[2] },
+    ],
+    box: { l: 4, t: 4, w: 40, h: 30 },
+  });
+  const back = (drops: [number, number, number]) =>
+    card([bg, code], [bg, org, contact, terms, stack(drops)]);
+  const stackIssues = (d: PrintDesign) =>
+    checkDesign(d, { motifs: new Set(), parts: new Map() }).filter((i) => i.code === 'PRINT_STACK');
+
+  it('accepts terms dropping first, then contact, then the org blocks', () => {
+    expect(stackIssues(back([4, 5, 6]))).toEqual([]);
+  });
+
+  it('refuses a stack that drops the org blocks before the terms', () => {
+    expect(stackIssues(back([6, 5, 4]))).toHaveLength(1);
+    expect(stackIssues(back([4, 6, 5]))).toHaveLength(1);
   });
 });

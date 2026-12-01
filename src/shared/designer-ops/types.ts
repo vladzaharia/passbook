@@ -1,4 +1,5 @@
 import type { BrandPartName } from '@/passkit/template/brand.ts';
+import type { BackBlock, SlotEdit } from '@/passkit/template/paper-extras.ts';
 import type { PassStyle } from '@/passkit/types.ts';
 import type { AccessOp } from '@/shared/designer-ops/apply-access.ts';
 import type { CounterOp } from '@/shared/designer-ops/apply-counters.ts';
@@ -41,6 +42,8 @@ export type Op =
   | { op: 'scan-lookup'; input: string }
   | { op: 'list'; key: ListKey; items: Record<string, unknown>[] }
   | { op: 'paper'; patch: PaperPatch }
+  | { op: 'paper-slot'; slot: string; edit: SlotEdit | null }
+  | { op: 'paper-back'; blocks: BackBlock[] }
   | { op: 'image'; slot: string; asset: DraftAsset | null }
   | { op: 'brand'; part: BrandPartName; own: boolean }
   | { op: 'stamps-add'; art: Partial<Record<ArtSlot, DraftAsset>> }

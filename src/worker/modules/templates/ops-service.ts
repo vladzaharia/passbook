@@ -17,6 +17,7 @@ import {
 } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { authorizeTemplateWrite } from './access.ts';
+import { pruneForDesign } from './ops-paper-prune.ts';
 import { staleBase } from './persist.ts';
 import { createTemplateRegistry } from './registry.ts';
 import { getVersion } from './repo.ts';
@@ -155,7 +156,9 @@ export function applyAll(doc: DesignDoc, ops: readonly Op[]): DesignDoc {
   let next = doc;
   ops.forEach((op, index) => {
     try {
+      const before = next;
       next = applyOp(next, op);
+      if (op.op === 'paper') next = pruneForDesign(before, next);
     } catch {
       throw new ValidationError(
         `Op ${index} could not be applied.`,

@@ -1,5 +1,6 @@
 // Who's in, for a scan actor: each name, photo and plan is exactly what this role's card for the pass shows.
 import { applyDefaults } from '../../../../passkit/template/manifest.ts';
+import { isMonitorRole } from '../../../../shared/scan-roles.ts';
 import { ConflictError } from '../../../platform/errors.ts';
 import type { ServiceContext } from '../../../platform/service-context.ts';
 import { accessManifestOf } from '../access.ts';
@@ -36,7 +37,7 @@ export function scanIdentify(
     const now = ctx.clock.now();
     const auth = scanReadAuthority(actor, {
       now,
-      read: { stafflessMonitor: actor.scanner?.deviceRole === 'monitor' && !actor.staff },
+      read: { stafflessMonitor: isMonitorRole(actor.scanner?.deviceRole) && !actor.staff },
     });
     const results = await ctx.env.DB.batch<Record<string, unknown>>([
       scanAuthorizedStmt(ctx.env.DB, auth),
