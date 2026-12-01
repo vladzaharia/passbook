@@ -98,6 +98,7 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   pass_transfer_asset_recoveries: BOOKKEEPING,
   pass_transfer_asset_uploads: BOOKKEEPING,
   pass_versions: DERIVED,
+  print_claim_grants: SEALED,
   push_results: BOOKKEEPING,
   registrations: 'Apple device registrations: push tokens',
   retention_epochs: 'days a key kept its rows, from the plan: derived from plan history',

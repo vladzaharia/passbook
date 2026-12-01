@@ -8,6 +8,7 @@ const a = (label: string, icon: LucideIcon, tone: Tone) => ({ label, icon, tone 
 /** What an admin did to a kiosk, with the scan PIN actions. */
 export const KIOSK_ACTIONS = {
   ...SCAN_PIN_ACTIONS,
+  'print.claimed_rotate': a('Claimed print code replaced', RefreshCw, 'info'),
   'scan.kiosk.create': a('Kiosk added', MonitorSmartphone, 'success'),
   'scan.kiosk.update': a('Kiosk settings changed', Settings2, 'info'),
   'scan.kiosk.reload': a('Kiosk reloaded', RefreshCw, 'info'),

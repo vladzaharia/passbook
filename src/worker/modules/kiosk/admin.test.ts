@@ -12,7 +12,10 @@ const fx = scanningSessionsFixture();
 beforeAll(fx.setup);
 
 const preset = KIOSK_PRESETS[0];
-const kioskBody = (over: Record<string, unknown> = {}, name = 'Front door') => ({
+const kioskBody = (
+  over: Record<string, unknown> = {},
+  name = `Door ${crypto.randomUUID().slice(0, 6)}`,
+) => ({
   deviceRole: 'kiosk',
   name,
   kiosk: { ...preset?.settings, walkIn: null, presetId: preset?.id, ...over },
