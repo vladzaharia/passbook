@@ -517,6 +517,7 @@ const FIELD: Record<string, Maker> = {
   phaseDetail: t('Reading the template.'),
   interim: t('Choosing a layout for the stamp card.'),
   caller: t('terminal'),
+  arrangement: t('operator-customer'),
   status: t('ok'),
   provider: t('google'),
   action: t('issue'),

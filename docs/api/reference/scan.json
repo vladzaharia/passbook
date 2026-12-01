@@ -907,9 +907,6 @@
             "appearance": "system",
             "monitorAudience": "public",
             "sound": false,
-            "display": {
-              "arrangement": "arrangement"
-            },
             "customer": {
               "welcome": "Welcome to Northwind",
               "refusedLine": "Please see the front desk",
@@ -966,7 +963,7 @@
             "monitorAudience": "public",
             "sound": false,
             "display": {
-              "arrangement": "arrangement"
+              "arrangement": "operator-customer"
             }
           },
           "capabilities": {
@@ -1121,7 +1118,7 @@
           "monitorAudience": "public",
           "sound": false,
           "display": {
-            "arrangement": "arrangement"
+            "arrangement": "operator-customer"
           }
         }
       },
@@ -1263,9 +1260,6 @@
             "appearance": "system",
             "monitorAudience": "public",
             "sound": false,
-            "display": {
-              "arrangement": "arrangement"
-            },
             "customer": {
               "welcome": "Welcome to Northwind",
               "refusedLine": "Please see the front desk",
@@ -1322,7 +1316,7 @@
             "monitorAudience": "public",
             "sound": false,
             "display": {
-              "arrangement": "arrangement"
+              "arrangement": "operator-customer"
             }
           },
           "capabilities": {
@@ -1477,7 +1471,7 @@
           "monitorAudience": "public",
           "sound": false,
           "display": {
-            "arrangement": "arrangement"
+            "arrangement": "operator-customer"
           }
         }
       },
@@ -1640,9 +1634,6 @@
             "appearance": "system",
             "monitorAudience": "public",
             "sound": false,
-            "display": {
-              "arrangement": "arrangement"
-            },
             "customer": {
               "welcome": "Welcome to Northwind",
               "refusedLine": "Please see the front desk",
@@ -1699,7 +1690,7 @@
             "monitorAudience": "public",
             "sound": false,
             "display": {
-              "arrangement": "arrangement"
+              "arrangement": "operator-customer"
             }
           },
           "capabilities": {
@@ -1854,7 +1845,7 @@
           "monitorAudience": "public",
           "sound": false,
           "display": {
-            "arrangement": "arrangement"
+            "arrangement": "operator-customer"
           }
         }
       },
@@ -1996,9 +1987,6 @@
             "appearance": "system",
             "monitorAudience": "public",
             "sound": false,
-            "display": {
-              "arrangement": "arrangement"
-            },
             "customer": {
               "welcome": "Welcome to Northwind",
               "refusedLine": "Please see the front desk",
@@ -2055,7 +2043,7 @@
             "monitorAudience": "public",
             "sound": false,
             "display": {
-              "arrangement": "arrangement"
+              "arrangement": "operator-customer"
             }
           },
           "capabilities": {
@@ -2210,7 +2198,7 @@
           "monitorAudience": "public",
           "sound": false,
           "display": {
-            "arrangement": "arrangement"
+            "arrangement": "operator-customer"
           }
         }
       },
@@ -2354,9 +2342,6 @@
               "appearance": "system",
               "monitorAudience": "public",
               "sound": false,
-              "display": {
-                "arrangement": "arrangement"
-              },
               "customer": {
                 "welcome": "Welcome to Northwind",
                 "refusedLine": "Please see the front desk",
@@ -2413,7 +2398,7 @@
               "monitorAudience": "public",
               "sound": false,
               "display": {
-                "arrangement": "arrangement"
+                "arrangement": "operator-customer"
               }
             },
             "capabilities": {
@@ -2568,7 +2553,7 @@
             "monitorAudience": "public",
             "sound": false,
             "display": {
-              "arrangement": "arrangement"
+              "arrangement": "operator-customer"
             }
           }
         },
@@ -3497,9 +3482,6 @@
             "appearance": "system",
             "monitorAudience": "public",
             "sound": false,
-            "display": {
-              "arrangement": "arrangement"
-            },
             "customer": {
               "welcome": "Welcome to Northwind",
               "refusedLine": "Please see the front desk",
@@ -3556,7 +3538,7 @@
             "monitorAudience": "public",
             "sound": false,
             "display": {
-              "arrangement": "arrangement"
+              "arrangement": "operator-customer"
             }
           },
           "capabilities": {
@@ -3711,7 +3693,7 @@
           "monitorAudience": "public",
           "sound": false,
           "display": {
-            "arrangement": "arrangement"
+            "arrangement": "operator-customer"
           }
         }
       },
@@ -4450,9 +4432,6 @@
           "appearance": "system",
           "monitorAudience": "public",
           "sound": false,
-          "display": {
-            "arrangement": "arrangement"
-          },
           "customer": {
             "welcome": "Welcome to Northwind",
             "refusedLine": "Please see the front desk",
@@ -4509,7 +4488,7 @@
           "monitorAudience": "public",
           "sound": false,
           "display": {
-            "arrangement": "arrangement"
+            "arrangement": "operator-customer"
           }
         },
         "capabilities": {
@@ -5344,9 +5323,6 @@
             "appearance": "system",
             "monitorAudience": "public",
             "sound": false,
-            "display": {
-              "arrangement": "arrangement"
-            },
             "customer": {
               "welcome": "Welcome to Northwind",
               "refusedLine": "Please see the front desk",
@@ -5403,7 +5379,7 @@
             "monitorAudience": "public",
             "sound": false,
             "display": {
-              "arrangement": "arrangement"
+              "arrangement": "operator-customer"
             }
           },
           "capabilities": {
@@ -5558,7 +5534,7 @@
           "monitorAudience": "public",
           "sound": false,
           "display": {
-            "arrangement": "arrangement"
+            "arrangement": "operator-customer"
           }
         }
       },
