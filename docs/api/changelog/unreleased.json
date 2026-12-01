@@ -4724,6 +4724,14 @@
     "note": "The cells of a catalog version that differ from the current published one. Needs platform:catalog."
   },
   {
+    "key": "GET /api/v1/platform/catalog/versions/{id}/publish-status new operation",
+    "class": "additive",
+    "operationId": "catalog.getPlatformCatalogVersionsByIdPublishStatus",
+    "op": "GET /api/v1/platform/catalog/versions/{id}/publish-status",
+    "change": "new operation",
+    "note": "Progress of the latest publish or retire of a catalog version. Needs platform:catalog."
+  },
+  {
     "key": "GET /api/v1/platform/entitlement-presets new operation",
     "class": "additive",
     "operationId": "entitlements.getPlatformEntitlementPresets",
@@ -12704,6 +12712,22 @@
     "op": "POST /api/v1/platform/catalog/versions",
     "change": "new operation",
     "note": "Starts a catalog draft as a copy of the current published version. Needs platform:catalog."
+  },
+  {
+    "key": "POST /api/v1/platform/catalog/versions/{id}/publish new operation",
+    "class": "additive",
+    "operationId": "catalog.postPlatformCatalogVersionsByIdPublish",
+    "op": "POST /api/v1/platform/catalog/versions/{id}/publish",
+    "change": "new operation",
+    "note": "Publishes a draft catalog version and moves the plans in a background job; send it again to resume a failed run. Needs platform:catalog."
+  },
+  {
+    "key": "POST /api/v1/platform/catalog/versions/{id}/retire new operation",
+    "class": "additive",
+    "operationId": "catalog.postPlatformCatalogVersionsByIdRetire",
+    "op": "POST /api/v1/platform/catalog/versions/{id}/retire",
+    "change": "new operation",
+    "note": "Retires an older published catalog version. Needs platform:catalog."
   },
   {
     "key": "POST /api/v1/platform/catalog/versions/{id}/validate new operation",

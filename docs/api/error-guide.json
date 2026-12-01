@@ -4666,5 +4666,41 @@
     "when": "The member who started the run cannot change passes in this organization.",
     "fix": "Ask an organization admin for the passes operate role, or run it as a member who has it.",
     "retryable": false
+  },
+  "CATALOG_INVALID": {
+    "title": "Draft breaks catalog rules",
+    "when": "The draft has errors, so it cannot be published.",
+    "fix": "Read the violations in the response, fix them in the draft and publish again.",
+    "retryable": false
+  },
+  "CATALOG_PUBLISH_RUNNING": {
+    "title": "Publish running",
+    "when": "Another publish or retire of the catalog is still running.",
+    "fix": "Read its progress with GET /api/v1/platform/catalog/versions/{id}/publish-status and retry when it ends.",
+    "retryable": true
+  },
+  "CATALOG_CURRENT": {
+    "title": "Current version",
+    "when": "The newest published version cannot be retired.",
+    "fix": "Publish a newer version first, then retire this one.",
+    "retryable": false
+  },
+  "CATALOG_NOT_PUBLISHED": {
+    "title": "Version not published",
+    "when": "Only a published version can be retired.",
+    "fix": "Publish the draft, or delete it instead.",
+    "retryable": false
+  },
+  "CATALOG_RETIRED": {
+    "title": "Version retired",
+    "when": "This version was already retired.",
+    "fix": "Nothing to do.",
+    "retryable": false
+  },
+  "CATALOG_RUN_NOT_FOUND": {
+    "title": "No publish run",
+    "when": "This version has no publish or retire run.",
+    "fix": "Publish the version to start one.",
+    "retryable": false
   }
 }

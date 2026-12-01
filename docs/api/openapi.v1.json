@@ -121342,6 +121342,508 @@
         ]
       }
     },
+    "/api/v1/platform/catalog/versions/{id}/publish": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "platform:catalog"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-platform-scope": "platform:catalog",
+        "summary": "Publish a draft and move the plans; send it again to resume a failed run",
+        "tags": [
+          "catalog"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "movePrices": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "next_period"
+                    ]
+                  },
+                  "noticeDays": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 365
+                  }
+                },
+                "required": [
+                  "movePrices",
+                  "noticeDays"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "runId": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "publish",
+                        "retire"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "running",
+                        "done",
+                        "failed"
+                      ]
+                    },
+                    "movePrices": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "next_period"
+                      ]
+                    },
+                    "noticeDays": {
+                      "type": "integer"
+                    },
+                    "presetsTotal": {
+                      "type": "integer"
+                    },
+                    "presetsDone": {
+                      "type": "integer"
+                    },
+                    "current": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "orgsMoved": {
+                      "type": "integer"
+                    },
+                    "notices": {
+                      "type": "integer"
+                    },
+                    "errorCode": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "startedAt": {
+                      "type": "integer"
+                    },
+                    "finishedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "runId",
+                    "version",
+                    "kind",
+                    "status",
+                    "movePrices",
+                    "noticeDays",
+                    "presetsTotal",
+                    "presetsDone",
+                    "current",
+                    "orgsMoved",
+                    "notices",
+                    "errorCode",
+                    "startedAt",
+                    "finishedAt"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "catalog.postPlatformCatalogVersionsByIdPublish",
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-money": {
+          "conditional": false
+        },
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CATALOG_INVALID",
+          "CATALOG_NOT_DRAFT",
+          "CATALOG_NOT_FOUND",
+          "CATALOG_PUBLISH_RUNNING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "MONEY_SCOPE_REQUIRED",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/platform/catalog/versions/{id}/retire": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "platform:catalog"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-platform-scope": "platform:catalog",
+        "summary": "Retire an older published version",
+        "tags": [
+          "catalog"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "runId": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "publish",
+                        "retire"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "running",
+                        "done",
+                        "failed"
+                      ]
+                    },
+                    "movePrices": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "next_period"
+                      ]
+                    },
+                    "noticeDays": {
+                      "type": "integer"
+                    },
+                    "presetsTotal": {
+                      "type": "integer"
+                    },
+                    "presetsDone": {
+                      "type": "integer"
+                    },
+                    "current": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "orgsMoved": {
+                      "type": "integer"
+                    },
+                    "notices": {
+                      "type": "integer"
+                    },
+                    "errorCode": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "startedAt": {
+                      "type": "integer"
+                    },
+                    "finishedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "runId",
+                    "version",
+                    "kind",
+                    "status",
+                    "movePrices",
+                    "noticeDays",
+                    "presetsTotal",
+                    "presetsDone",
+                    "current",
+                    "orgsMoved",
+                    "notices",
+                    "errorCode",
+                    "startedAt",
+                    "finishedAt"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "catalog.postPlatformCatalogVersionsByIdRetire",
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-money": {
+          "conditional": false
+        },
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CATALOG_CURRENT",
+          "CATALOG_NOT_FOUND",
+          "CATALOG_NOT_PUBLISHED",
+          "CATALOG_PUBLISH_RUNNING",
+          "CATALOG_RETIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "MONEY_SCOPE_REQUIRED",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/platform/catalog/versions/{id}/publish-status": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "platform:catalog"
+            ]
+          },
+          {
+            "apiKey": [
+              "platform:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-platform-scope": "platform:catalog",
+        "summary": "Progress of the latest publish or retire of a version",
+        "tags": [
+          "catalog"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "runId": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "publish",
+                        "retire"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "running",
+                        "done",
+                        "failed"
+                      ]
+                    },
+                    "movePrices": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "next_period"
+                      ]
+                    },
+                    "noticeDays": {
+                      "type": "integer"
+                    },
+                    "presetsTotal": {
+                      "type": "integer"
+                    },
+                    "presetsDone": {
+                      "type": "integer"
+                    },
+                    "current": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "orgsMoved": {
+                      "type": "integer"
+                    },
+                    "notices": {
+                      "type": "integer"
+                    },
+                    "errorCode": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "startedAt": {
+                      "type": "integer"
+                    },
+                    "finishedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "runId",
+                    "version",
+                    "kind",
+                    "status",
+                    "movePrices",
+                    "noticeDays",
+                    "presetsTotal",
+                    "presetsDone",
+                    "current",
+                    "orgsMoved",
+                    "notices",
+                    "errorCode",
+                    "startedAt",
+                    "finishedAt"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "catalog.getPlatformCatalogVersionsByIdPublishStatus",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CATALOG_RUN_NOT_FOUND",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
     "/api/v1/platform/orgs/{id}/billing/plan": {
       "post": {
         "security": [

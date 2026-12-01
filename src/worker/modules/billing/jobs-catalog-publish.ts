@@ -11,6 +11,7 @@ import { pendingCount, pendingOrgs, type SystemCaller } from '../orgs/repo-prese
 import { noticeEnd, reductions, writeNotices } from './catalog-publish-notices.ts';
 import { type RunRow, runById, writeProgress } from './repo-catalog-publish.ts';
 import { planValueRows, presetIds } from './repo-catalog-publish-reads.ts';
+import { projectOrg } from './projection.ts';
 import { valueRanks } from './repo-projection.ts';
 
 /** The version's plans that have a preset, in ladder order: one preset per call walks this list. */
@@ -63,6 +64,7 @@ async function stepPreset(ctx: ServiceContext, run: RunRow, preset: string): Pro
   if (waiting.length === 0) return { presetDone: true, moved: 0, notices: 0 };
 
   let notices = 0;
+  const noticed: string[] = [];
   if (run.notice_days > 0) {
     const before = parseValuesJson(ctx, meta.previous_values);
     const after = (await loadPresetValues(ctx)).get(preset) ?? {};
@@ -73,6 +75,7 @@ async function stepPreset(ctx: ServiceContext, run: RunRow, preset: string): Pro
         if (list.length === 0) continue;
         const end = await noticeEnd(ctx, org.org_id, run.notice_days);
         notices += await writeNotices(ctx, org.org_id, run.version, list, end);
+        noticed.push(org.org_id);
       } catch (error) {
         ctx.log.error('catalog.notice_failed', {
           orgId: org.org_id,
@@ -89,6 +92,8 @@ async function stepPreset(ctx: ServiceContext, run: RunRow, preset: string): Pro
     { preset, expectedRevision: meta.revision, values } as never,
     FANOUT_MAX,
   );
+  // The notice grants hold the old values: project them onto the moved orgs now.
+  for (const orgId of noticed) await projectOrg(ctx, orgId);
   const left = await pendingCount(db, preset, meta.revision);
   if (result.moved === 0 && left > 0)
     throw new AppError('PRESET_MOVE_FAILED', 500, 'No organization moved. Resume the publish.');
