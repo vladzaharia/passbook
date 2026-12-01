@@ -757,6 +757,8 @@ A tap on a result row opens the confirm view in the same sheet: it slides 16 px 
 - **The primary** sends the scan with `passId`, `method: 'manual'` and a fresh `idempotencyKey`. The sheet closes at once and the full verdict plays: one outcome component (R §2.2.6).
 - **Announcement:** focus goes to the h2 (the holder title) on entry.
 
+On the handheld (phone tray and side panel, not the operator console) each result row ends in a 44 px **Check in** button, **Check out** for a guest who is in when the event allows re-entry. One tap sends the same manual check-in as the confirm primary and plays the verdict with its Undo; other buttons are disabled meanwhile. A guest who is voided, removed, or in on a no-re-entry event shows only the pill. A single match on Enter checks in at once. Tapping the row body still opens this confirm view. Assign mode and the operator console keep rows without a button.
+
 ### 9.3 Recent scans and undo
 
 - **Phone:**
