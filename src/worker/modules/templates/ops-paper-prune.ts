@@ -32,13 +32,10 @@ export function pruneForDesign(
   const design = id ? designs.find((d) => d.id === id) : undefined;
   const block: Dict = { ...raw };
   const custom = { ...dictOf(block.custom) };
-  // The shared apply drops every slot edit on a design change; only here is the registry known, so the
-  // old edits come back when the new design still draws their slots.
-  const slots = Object.entries(dictOf(dictOf(dictOf(before.manifest.paper).custom).slots));
+  const slots = Object.entries(dictOf(custom.slots));
   const offered = new Set(designSlots(paper, kind, designs).map((s) => s.id));
   const keep = slots.filter(([slot]) => offered.has(slot));
-  if (keep.length === slots.length && keep.length === 0 && !design && !('back' in block))
-    return after;
+  if (keep.length === slots.length && !design && !('back' in block)) return after;
   if (keep.length > 0) custom.slots = Object.fromEntries(keep);
   else delete custom.slots;
   const options = Object.entries(dictOf(custom.options)).filter(
