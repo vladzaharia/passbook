@@ -3,12 +3,14 @@ curl -X POST "https://passbook.mobile/api/v1/orgs/0193a1b2-7c00-7000-8000-000000
   -H "Idempotency-Key: qs-$(date +%s)-$RANDOM" \
   -H "Content-Type: application/json" \
   -d '{
-  "size": "S",
+  "size": "M",
   "templateIds": [
     "0193a1b2-7c00-7000-8000-0000000000b1"
   ],
-  "onSaleFrom": "Example",
+  "onSaleFrom": "2026-12-01",
   "doorDays": [
-    "Example"
-  ]
+    "2026-12-12",
+    "2026-12-13"
+  ],
+  "acceptedTotalMinor": 4900
 }'

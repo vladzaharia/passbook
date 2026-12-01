@@ -3292,7 +3292,7 @@
     "method": "retrieveEventPass"
   },
   "billing.postPlatformOrgsByIdBillingEventPassesByPidStart": {
-    "resource": "billing",
+    "resource": "platform.orgs.billing",
     "method": "startEventPass"
   }
 }

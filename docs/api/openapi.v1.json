@@ -35366,7 +35366,7 @@
           "purchases"
         ]
       },
-      "BillingStartEventPassResponse": {
+      "PlatformOrgsBillingStartEventPassResponse": {
         "type": "object",
         "properties": {
           "id": {
@@ -114542,6 +114542,26 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BillingListAddonsResponse"
+                },
+                "example": {
+                  "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                  "planId": "starter",
+                  "includedIds": [
+                    "webhooks"
+                  ],
+                  "addons": [
+                    {
+                      "id": "extra-scanners",
+                      "name": "Extra scanners",
+                      "kind": "pack",
+                      "iconKey": "scanner",
+                      "priceMinor": 1900,
+                      "perUnit": false,
+                      "needs": [],
+                      "held": 1
+                    }
+                  ],
+                  "eventPassDefinition": "event-pass"
                 }
               }
             }
@@ -114562,6 +114582,7 @@
           "resource": "billing",
           "method": "listAddons"
         },
+        "description": "Lists the add-ons and packs sold on the organization's plan, with the add-ons each one needs.",
         "x-sign-in": "idp",
         "x-codes": [
           "ADDON_INCLUDED",
@@ -114619,6 +114640,10 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/BillingPreviewPurchaseParams"
+              },
+              "example": {
+                "addonId": "extra-scanners",
+                "quantity": 1
               }
             }
           }
@@ -114630,6 +114655,28 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BillingPreviewPurchaseResponse"
+                },
+                "example": {
+                  "buys": [
+                    {
+                      "addonId": "extra-scanners",
+                      "quantity": 1,
+                      "required": false
+                    }
+                  ],
+                  "lines": [
+                    {
+                      "kind": "addon",
+                      "amountMinor": 1900,
+                      "timing": "advance",
+                      "addonId": "extra-scanners",
+                      "quantity": 1
+                    }
+                  ],
+                  "totalMinor": 5800,
+                  "deltaMinor": 1900,
+                  "nudge": null,
+                  "autoUpInstead": null
                 }
               }
             }
@@ -114650,6 +114697,7 @@
           "resource": "billing",
           "method": "previewPurchase"
         },
+        "description": "Prices an add-on together with the add-ons it needs, and says what the next plan would save. Nothing is charged.",
         "x-sign-in": "idp",
         "x-step-up": {
           "maxAgeSec": 600,
@@ -114716,6 +114764,11 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/BillingCreatePurchaseParams"
+              },
+              "example": {
+                "addonId": "extra-scanners",
+                "quantity": 1,
+                "acceptedTotalMinor": 5800
               }
             }
           }
@@ -114727,6 +114780,23 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BillingCreatePurchaseResponse"
+                },
+                "example": {
+                  "purchases": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-0000000000c1",
+                      "addonId": "extra-scanners",
+                      "quantity": 1,
+                      "status": "active",
+                      "renews": true,
+                      "requiredBy": null,
+                      "acceptedTotalMinor": 5800,
+                      "startsAt": 1796112000000,
+                      "startsOn": "2026-12-01",
+                      "endsAt": null,
+                      "endsOn": null
+                    }
+                  ]
                 }
               }
             }
@@ -114747,6 +114817,7 @@
           "resource": "billing",
           "method": "createPurchase"
         },
+        "description": "Buys an add-on with the add-ons it needs. Send an Idempotency-Key; a changed preview is refused with PREVIEW_CHANGED.",
         "x-sign-in": "idp",
         "x-step-up": {
           "maxAgeSec": 600,
@@ -114820,6 +114891,23 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BillingListPurchasesResponse"
+                },
+                "example": {
+                  "purchases": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-0000000000c1",
+                      "addonId": "extra-scanners",
+                      "quantity": 1,
+                      "status": "active",
+                      "renews": true,
+                      "requiredBy": null,
+                      "acceptedTotalMinor": 5800,
+                      "startsAt": 1796112000000,
+                      "startsOn": "2026-12-01",
+                      "endsAt": null,
+                      "endsOn": null
+                    }
+                  ]
                 }
               }
             }
@@ -114840,6 +114928,7 @@
           "resource": "billing",
           "method": "listPurchases"
         },
+        "description": "Lists the add-ons the organization holds or has coming.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -114920,6 +115009,23 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BillingRemovePurchaseResponse"
+                },
+                "example": {
+                  "purchases": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-0000000000c1",
+                      "addonId": "extra-scanners",
+                      "quantity": 1,
+                      "status": "active",
+                      "renews": true,
+                      "requiredBy": null,
+                      "acceptedTotalMinor": 5800,
+                      "startsAt": 1796112000000,
+                      "startsOn": "2026-12-01",
+                      "endsAt": 1798790400000,
+                      "endsOn": "2026-12-31"
+                    }
+                  ]
                 }
               }
             }
@@ -114940,6 +115046,7 @@
           "resource": "billing",
           "method": "removePurchase"
         },
+        "description": "Removes an add-on at the end of the period. Pass both=true to remove the add-ons that need it as well.",
         "x-sign-in": "idp",
         "x-step-up": {
           "maxAgeSec": 600,
@@ -115008,6 +115115,18 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/BillingCreateEventPassParams"
+              },
+              "example": {
+                "size": "M",
+                "templateIds": [
+                  "0193a1b2-7c00-7000-8000-0000000000b1"
+                ],
+                "onSaleFrom": "2026-12-01",
+                "doorDays": [
+                  "2026-12-12",
+                  "2026-12-13"
+                ],
+                "acceptedTotalMinor": 4900
               }
             }
           }
@@ -115019,6 +115138,26 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BillingCreateEventPassResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-0000000000c1",
+                  "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                  "size": "M",
+                  "status": "pending",
+                  "timeZone": "America/Los_Angeles",
+                  "onSaleFrom": "2026-12-01",
+                  "templateIds": [
+                    "0193a1b2-7c00-7000-8000-0000000000b1"
+                  ],
+                  "doorDays": [
+                    "2026-12-12",
+                    "2026-12-13"
+                  ],
+                  "releasedDoorDays": [],
+                  "feeMinor": 4900,
+                  "acceptedTotalMinor": 4900,
+                  "startsAt": null,
+                  "endsAt": 1797000000000
                 }
               }
             }
@@ -115039,6 +115178,7 @@
           "resource": "billing",
           "method": "createEventPass"
         },
+        "description": "Buys an event pass: a size, its templates and up to 10 door days. Send an Idempotency-Key.",
         "x-sign-in": "idp",
         "x-step-up": {
           "maxAgeSec": 600,
@@ -115121,6 +115261,26 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BillingRetrieveEventPassResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-0000000000c1",
+                  "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                  "size": "M",
+                  "status": "pending",
+                  "timeZone": "America/Los_Angeles",
+                  "onSaleFrom": "2026-12-01",
+                  "templateIds": [
+                    "0193a1b2-7c00-7000-8000-0000000000b1"
+                  ],
+                  "doorDays": [
+                    "2026-12-12",
+                    "2026-12-13"
+                  ],
+                  "releasedDoorDays": [],
+                  "feeMinor": 4900,
+                  "acceptedTotalMinor": 4900,
+                  "startsAt": null,
+                  "endsAt": 1797000000000
                 }
               }
             }
@@ -115141,6 +115301,7 @@
           "resource": "billing",
           "method": "retrieveEventPass"
         },
+        "description": "Returns an event pass with its templates, door days and charge.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -125805,7 +125966,27 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BillingStartEventPassResponse"
+                  "$ref": "#/components/schemas/PlatformOrgsBillingStartEventPassResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-0000000000c1",
+                  "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                  "size": "M",
+                  "status": "active",
+                  "timeZone": "America/Los_Angeles",
+                  "onSaleFrom": "2026-12-01",
+                  "templateIds": [
+                    "0193a1b2-7c00-7000-8000-0000000000b1"
+                  ],
+                  "doorDays": [
+                    "2026-12-12",
+                    "2026-12-13"
+                  ],
+                  "releasedDoorDays": [],
+                  "feeMinor": 4900,
+                  "acceptedTotalMinor": 4900,
+                  "startsAt": 1796112000000,
+                  "endsAt": 1797000000000
                 }
               }
             }
@@ -125823,9 +126004,10 @@
         },
         "operationId": "billing.postPlatformOrgsByIdBillingEventPassesByPidStart",
         "x-sdk": {
-          "resource": "billing",
+          "resource": "platform.orgs.billing",
           "method": "startEventPass"
         },
+        "description": "Starts a pending event pass on terms. Platform billing only.",
         "x-sign-in": "idp",
         "x-step-up": {
           "maxAgeSec": 600,

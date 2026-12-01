@@ -18,7 +18,9 @@ func main() {
 
 	var body passbook.BillingCreatePurchaseBody
 	if err := json.Unmarshal([]byte(`{
-  "addonId": "0193a1b2-7c00-7000-8000-0000000000e1"
+  "addonId": "extra-scanners",
+  "quantity": 1,
+  "acceptedTotalMinor": 5800
 }`), &body); err != nil {
 		panic(err)
 	}

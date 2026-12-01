@@ -9,14 +9,11 @@ export const BILLING_PLAN_CHANGE_PURPOSE = 'org.billing.plan_change';
 export const BILLING_CLOSE_PURPOSE = 'org.billing.close';
 export const BILLING_CLOSE_PLATFORM_PURPOSE = 'platform.billing.close';
 
-const CHANGE_PURPOSES = [
+export const CHANGE_PURPOSES = [
   BILLING_PLAN_CHANGE_PURPOSE,
   BILLING_CLOSE_PURPOSE,
   BILLING_CLOSE_PLATFORM_PURPOSE,
 ] as const;
-
-/** Reserved for the purchase writer (a later package); until then nothing writes `billing_purchases`. */
-export const BILLING_PURCHASE_PURPOSE = 'platform.billing.purchase';
 
 const CREATE_PURPOSES = [
   'platform.org.create',
@@ -26,12 +23,11 @@ const CREATE_PURPOSES = [
   'platform.job.developer_sandbox.create',
 ] as const;
 
-/** Accounts, subscriptions and purchases (0268) are platform-written: an org never edits its own plan or bill. */
+/** Accounts and subscriptions (0268) are platform-written: an org never edits its own plan or bill. */
 export const billingAccountsRestricted: RestrictedEntries = {
   restricted: {
     billing_accounts: [...CREATE_PURPOSES, BILLING_PLAN_SET_PURPOSE, ...CHANGE_PURPOSES],
     billing_subscriptions: [...CREATE_PURPOSES, BILLING_PLAN_SET_PURPOSE, ...CHANGE_PURPOSES],
-    billing_purchases: [BILLING_PURCHASE_PURPOSE, ...CHANGE_PURPOSES],
   },
   // Creating an org opens the account and first subscription; it never changes them.
   insertOnly: {
