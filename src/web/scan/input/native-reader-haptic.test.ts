@@ -9,7 +9,13 @@ function setup() {
   };
   const settleReady = vi.fn();
   const client = connectNativeReader(
-    { read: () => ({ error: true }), cancelled: vi.fn(), unsupported: vi.fn(), settleReady },
+    {
+      read: () => ({ error: true }),
+      cancelled: vi.fn(),
+      unsupported: vi.fn(),
+      settleReady,
+      shell: { setTimeout: () => undefined },
+    },
     bridge,
   );
   const ready = (version: 1 | 2, features?: string[]) =>

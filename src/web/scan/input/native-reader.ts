@@ -2,6 +2,13 @@ import { z } from 'zod';
 import { TagTechSchema, TagUidSchema } from '../../../shared/contracts/nfc-tag-read.ts';
 import type { TagRead } from '../../../shared/contracts/nfc-tags.ts';
 import {
+  createNativeShell,
+  type NativeShellHooks,
+  PAGE_SHELL_FEATURES,
+} from '../platform/native-shell.ts';
+import { retryHello } from '../platform/native-shell-hello.ts';
+import { logNativeCode } from '../platform/native-shell-log.ts';
+import {
   createNativeSettle,
   type DropReason,
   type ReaderOutcome,
@@ -13,7 +20,7 @@ import type { RawRead } from './types.ts';
 export const BRIDGE_VERSIONS = [1, 2] as const;
 export const TAG_READ_MAX_MS = 60_000;
 /** Additive `hello` features. Both sides ignore ones they do not know; the wire stays v2. */
-export const BRIDGE_FEATURES = ['scanAck', 'scanSettle'] as const;
+export const BRIDGE_FEATURES = ['scanAck', 'scanSettle', ...PAGE_SHELL_FEATURES] as const;
 
 interface Bridge {
   postMessage(message: string): void;
@@ -77,6 +84,7 @@ export function connectNativeReader(
     settleReady?(on: boolean, haptic: (pattern: number[]) => void): void;
     /** A one-shot `tagRead` ended without a tag (sheet cancelled or timed out). */
     tagEnded?(why: 'cancelled' | 'timeout'): void;
+    shell?: NativeShellHooks;
   },
   bridge = (globalThis as { PassBookNative?: Bridge }).PassBookNative,
 ) {
@@ -85,6 +93,8 @@ export function connectNativeReader(
   let version: 1 | 2 = 1;
   /** The app named `scanAck` in its `features`; until then it is never sent one. */
   let appAcks = false;
+  let hellos = 0;
+  let readies = 0;
   /** The app named `scanSettle`: it plays no buzz of its own on `result`, so the page may send `haptic`. */
   let appSettles = false;
   let tagFormats = false;
@@ -92,6 +102,7 @@ export function connectNativeReader(
   let tagPending: string | null = null;
   const send = (message: object) => bridge.postMessage(JSON.stringify({ version, ...message }));
   const haptic = (pattern: number[]) => send({ op: 'haptic', pattern });
+  const shell = createNativeShell(send, options.shell);
   let customerDisplayAvailable = false;
   let lastCustomerStatus: {
     status: CustomerDisplayStatus;
@@ -130,6 +141,7 @@ export function connectNativeReader(
     try {
       message = JSON.parse(data);
     } catch {
+      logNativeCode('scan.native_shell_unparsed');
       return;
     }
     if (message?.version !== 1 && message?.version !== 2) return;
@@ -137,6 +149,11 @@ export function connectNativeReader(
     // A message newer than the handshake is not from the app we agreed a version with.
     if (message.version > version) return;
     if (message.event === 'ready' || message.event === 'capabilities') {
+      // A `ready` answering a retried hello is the same session: it must not end work begun since the first.
+      const newSession = message.event === 'ready' && (readies++ === 0 || readies > hellos);
+      if (newSession) shell.clear();
+      if (message.event === 'ready' || Array.isArray(message.features))
+        shell.setFeatures(version >= 2 ? message.features : []);
       if (Array.isArray(message.features)) {
         appAcks = message.features.includes('scanAck');
         appSettles = message.features.includes('scanSettle');
@@ -144,7 +161,7 @@ export function connectNativeReader(
         appAcks = false;
         appSettles = false;
       }
-      if (message.event === 'ready') settle.clear();
+      if (newSession) settle.clear();
       options.settleReady?.(settles(), haptic);
       const capabilities = z.record(z.string(), z.unknown()).safeParse(message.capabilities);
       if (!capabilities.success) return;
@@ -168,7 +185,11 @@ export function connectNativeReader(
       }
       return;
     }
-    if (message.event !== 'scan') return;
+    if (shell.handle(message)) return;
+    if (message.event !== 'scan') {
+      logNativeCode('scan.native_shell_unknown_event');
+      return;
+    }
     const parsed = Scan.safeParse(message);
     if (!parsed.success) return;
     const scan = parsed.data;
@@ -199,17 +220,28 @@ export function connectNativeReader(
     answerRead(scan.id, options.read({ method: scan.method ?? 'wedge', code: scan.value }));
   };
   bridge.onmessage = onMessage;
-  bridge.postMessage(
-    JSON.stringify({
-      version: 2,
-      op: 'hello',
-      versions: [...BRIDGE_VERSIONS],
-      features: [...BRIDGE_FEATURES],
-    }),
+  const hello = () => {
+    hellos++;
+    bridge.postMessage(
+      JSON.stringify({
+        version: 2,
+        op: 'hello',
+        versions: [...BRIDGE_VERSIONS],
+        features: [...BRIDGE_FEATURES],
+      }),
+    );
+  };
+  hello();
+  retryHello(
+    hello,
+    () => readies > 0,
+    options.shell?.setTimeout ?? ((fn, ms) => setTimeout(fn, ms)),
   );
   send({ op: 'stop' });
   const formats = () => (version >= 2 && tagFormats ? { formats: ['wallet-vas', 'tag'] } : {});
   return {
+    /** Sign-in, settings, windows, lock task and crash-report acks; no-ops the app did not advertise. */
+    shell,
     /** The app speaks v2: tags can be read. */
     tags: () => version >= 2,
     /** Continuous tag reading with `start`/`stop` (Android). Takes effect on the next `start`. */
@@ -275,8 +307,10 @@ export function connectNativeReader(
     },
     dispose: () => {
       if (bridge.onmessage !== onMessage) return;
+      shell.clear();
       cancel();
       send({ op: 'stop', ...formats() });
+      readies = Number.POSITIVE_INFINITY; // ends the hello retry
       bridge.onmessage = null;
       lastCustomerStatus = { status: 'ready', inputId: null };
     },

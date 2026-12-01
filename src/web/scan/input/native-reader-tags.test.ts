@@ -12,7 +12,10 @@ function setup() {
   const cancelled = vi.fn();
   const unsupported = vi.fn();
   const capabilities = vi.fn();
-  const client = connectNativeReader({ read, cancelled, unsupported, capabilities }, bridge);
+  const client = connectNativeReader(
+    { read, cancelled, unsupported, capabilities, shell: { setTimeout: () => undefined } },
+    bridge,
+  );
   const event = (message: object) =>
     bridge.onmessage?.({ data: JSON.stringify({ version: 1, ...message }) });
   return { sent, bridge, read, cancelled, unsupported, capabilities, client, event };
@@ -32,7 +35,7 @@ describe('native scanner adapter, bridge v2 tags', () => {
       version: 2,
       op: 'hello',
       versions: [1, 2],
-      features: ['scanAck', 'scanSettle'],
+      features: ['scanAck', 'scanSettle', 'nativeSignIn', 'shell', 'crashReports', 'lockTask'],
     });
     expect(s.sent[1]).toEqual({ version: 1, op: 'stop' });
     s.client?.start();
