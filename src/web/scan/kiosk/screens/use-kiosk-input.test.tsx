@@ -1,6 +1,7 @@
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { RawRead } from '../../input/types.ts';
+import type { KioskInputMethod } from '../types.ts';
 import { useKioskInput } from './use-kiosk-input.ts';
 
 const cam = vi.hoisted(() => ({
@@ -21,10 +22,10 @@ function Probe({
   controller,
   active = true,
 }: {
-  controller: { read: (code: string, method: string) => void };
+  controller: { read: (code: string, method: KioskInputMethod) => void };
   active?: boolean;
 }) {
-  useKioskInput(controller as never, { current: null }, active, () => undefined);
+  useKioskInput(controller, { current: null }, active, () => undefined);
   return null;
 }
 const read = vi.fn();

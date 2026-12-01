@@ -35,20 +35,24 @@ export function Attract({
   brand,
   dispatch,
   video,
+  park,
   camera,
+  nfc,
   checking,
 }: {
   state: KioskState;
   brand: Brand;
   dispatch: Dispatch;
-  video: RefObject<HTMLVideoElement | null>;
+  video: HTMLVideoElement;
+  park: RefObject<HTMLElement | null>;
   camera: CameraStatus;
+  /** An NFC input is wired and live: the title says tap. */
+  nfc: boolean;
   /** The pass is being read: the buddy searches. */
   checking: boolean;
 }) {
   const cfg = state.config;
   const entries = entriesOf(state);
-  const nfc = Boolean(cfg?.nfcReader.use);
   const kind = cfg?.findMeKinds[0];
   const offline = !state.net.online;
   return (
@@ -76,7 +80,7 @@ export function Attract({
       </section>
       {entries.pass ? (
         <div className="kstage-finder">
-          <Finder video={video} status={camera} nfc={nfc} />
+          <Finder video={video} park={park} status={camera} nfc={nfc} />
           <div aria-hidden className="kstage-buddy">
             <CustomerBuddy
               className="cstage-buddy-art"

@@ -1,4 +1,4 @@
-import { type CSSProperties, useCallback, useRef, useState } from 'react';
+import { type CSSProperties, useCallback, useMemo, useRef, useState } from 'react';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import type { CameraStatus } from '../../machine/types.ts';
 import type { KioskController } from '../controller.ts';
@@ -10,7 +10,7 @@ import type { Brand } from './kiosk-chrome.tsx';
 import { OpenedCard, ResultCard } from './result-card.tsx';
 import { SlateCard } from './slate.tsx';
 import { useBurnIn } from './use-burn-in.ts';
-import { useKioskInput } from './use-kiosk-input.ts';
+import { nfcWired, useKioskInput } from './use-kiosk-input.ts';
 import './kiosk-screens.css';
 import './kiosk-home.css';
 import './kiosk-idle.css';
@@ -19,6 +19,15 @@ import './kiosk-idle.css';
 export const dimmed = (state: KioskState): boolean =>
   Boolean(state.halt) ||
   (state.screen.s === 'view' && ['closed', 'paused'].includes(state.screen.view.screen));
+
+function makeVideo(): HTMLVideoElement {
+  const v = document.createElement('video');
+  v.muted = true;
+  v.playsInline = true;
+  v.className = 'kiosk-finder-video';
+  v.setAttribute('aria-hidden', 'true');
+  return v;
+}
 
 /**
  * The kiosk's stage: one screen per core state, the idle warning over it, the camera, wedge and NFC
@@ -35,14 +44,21 @@ export function KioskStage({
   brand: Brand;
   accent?: CSSProperties | undefined;
 }) {
-  const video = useRef<HTMLVideoElement | null>(null);
+  // One preview element for the stage's life: the camera never restarts between guests.
+  const [el] = useState(makeVideo);
+  const video = useMemo(() => ({ current: el }), [el]);
+  const park = useRef<HTMLDivElement | null>(null);
   const [camera, setCamera] = useState<CameraStatus>('off');
   const drift = useBurnIn();
   const { dispatch } = controller;
   const scr = state.screen;
-  const home = !state.halt && (scr.s === 'home' || scr.s === 'checking');
-  const readable = home && entriesOf(state).pass;
-  useKioskInput(controller as KioskController, video, readable, useCallback(setCamera, []));
+  const onScreen =
+    scr.s === 'home' || scr.s === 'checking' || scr.s === 'view' || scr.s === 'opened';
+  // Offline past the grace, with no roster to scan from, the guest is sent to the desk: input is off.
+  const desk = offlineDesk(state) && !state.rosterQualifies;
+  const readable = !state.halt && onScreen && entriesOf(state).pass && !desk;
+  const nfc = readable && Boolean(state.config?.nfcReader.use) && nfcWired();
+  useKioskInput(controller, video, readable, useCallback(setCamera, []));
   const body = (() => {
     if (state.halt === 'closed')
       return (
@@ -87,7 +103,7 @@ export function KioskStage({
           />
         );
     }
-    if (scr.s === 'home' && offlineDesk(state))
+    if (scr.s === 'home' && desk)
       return (
         <SlateCard
           kind="offline"
@@ -101,8 +117,10 @@ export function KioskStage({
         state={state}
         brand={brand}
         dispatch={dispatch}
-        video={video}
+        video={el}
+        park={park}
         camera={camera}
+        nfc={nfc}
         checking={scr.s === 'checking' && scr.visible}
       />
     );
@@ -119,6 +137,14 @@ export function KioskStage({
       <div className="kiosk-shift" style={{ translate: `${drift.x}px ${drift.y}px` }}>
         {body}
       </div>
+      <div
+        ref={(p) => {
+          park.current = p;
+          if (p && !el.parentNode) p.appendChild(el);
+        }}
+        aria-hidden
+        style={{ position: 'fixed', width: 1, height: 1, opacity: 0, overflow: 'hidden' }}
+      />
       {state.idle.warning && !state.halt ? <IdleWarning state={state} dispatch={dispatch} /> : null}
     </div>
   );

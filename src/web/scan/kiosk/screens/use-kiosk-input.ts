@@ -30,9 +30,13 @@ export function codeOf(raw: RawRead, origins: readonly string[]): string | null 
   return code ? code : null;
 }
 
+/** Web NFC is the only NFC input wired on a kiosk today; native shell and external readers are not. */
+export const nfcWired = (): boolean =>
+  (globalThis as { NDEFReader?: unknown }).NDEFReader !== undefined;
+
 /** Wires the camera preview, HID wedge and Web NFC into `controller.read`, and holds the screen awake. */
 export function useKioskInput(
-  controller: KioskController,
+  controller: Pick<KioskController, 'read'>,
   video: RefObject<HTMLVideoElement | null>,
   active: boolean,
   onCamera: (status: CameraStatus) => void,
