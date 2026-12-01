@@ -33,7 +33,7 @@ export interface ScanningSessionRow {
   /** The template Scan passes made this session for; one live session per template. */
   setup_template_id?: string | null;
 }
-const SELECT = `SELECT s.*,o.name AS org_name FROM scanning_sessions s JOIN orgs o ON o.id=s.org_id`;
+export const SELECT = `SELECT s.*,o.name AS org_name FROM scanning_sessions s JOIN orgs o ON o.id=s.org_id`;
 
 export const scanningSessionRow = (db: D1Database, orgId: string | null, id: string) =>
   first<ScanningSessionRow>(
