@@ -156,5 +156,133 @@
         }
       }
     }
+  },
+  "workbench.listConnectionTools": {
+    "response": {
+      "items": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-55f5be79290e",
+          "name": "MISSING",
+          "webhook": false,
+          "oauth": false
+        }
+      ]
+    }
+  },
+  "workbench.listConnectionToolLinks": {
+    "response": {
+      "items": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-0cb16726e2c0",
+          "connectionId": "0193a1b2-7c00-7000-8000-000000000051",
+          "objectType": "invoice",
+          "externalId": "booking_8841",
+          "localId": "0193a1b2-7c00-7000-8000-274f9d0c83da",
+          "role": "primary",
+          "state": "active",
+          "createdAt": 1794362400000,
+          "updatedAt": 1795399200000
+        }
+      ]
+    }
+  },
+  "workbench.listConnectionToolOps": {
+    "response": {
+      "items": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-04a7a6093702",
+          "connectionId": "0193a1b2-7c00-7000-8000-000000000051",
+          "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+          "objectType": "invoice",
+          "kind": "create",
+          "externalId": "booking_8841",
+          "state": "done",
+          "attempts": 1,
+          "dueAt": 1795570500000,
+          "lastErrorCode": null,
+          "createdAt": 1794362400000,
+          "updatedAt": 1795399200000
+        }
+      ]
+    }
+  },
+  "workbench.retryConnectionToolOp": {
+    "request": {
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "connection": "connection",
+      "opId": "0193a1b2-7c00-7000-8000-8410b8a03a68"
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-bbe5b1076fa0",
+      "connectionId": "0193a1b2-7c00-7000-8000-000000000051",
+      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "objectType": "invoice",
+      "kind": "create",
+      "externalId": "booking_8841",
+      "state": "done",
+      "attempts": 1,
+      "dueAt": 1795570500000,
+      "lastErrorCode": null,
+      "createdAt": 1794362400000,
+      "updatedAt": 1795399200000
+    }
+  },
+  "workbench.sendConnectionToolSample": {
+    "request": {
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "connection": "connection",
+      "event": "event",
+      "payload": "payload",
+      "sign": false
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-6dce949d1b6d",
+      "connection": "connection",
+      "event": "event",
+      "ref": "booking_8841",
+      "payload": "payload",
+      "status": 200,
+      "accepted": false,
+      "code": "NW7K2Q",
+      "signed": false,
+      "receivedAt": 1795570500000,
+      "durationMs": 1240
+    }
+  },
+  "workbench.replayConnectionToolDelivery": {
+    "request": {
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "connection": "connection",
+      "event": "event",
+      "payload": "payload"
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-bec70ebc6823",
+      "connection": "connection",
+      "event": "event",
+      "ref": "booking_8841",
+      "payload": "payload",
+      "status": 200,
+      "accepted": false,
+      "code": "NW7K2Q",
+      "signed": false,
+      "receivedAt": 1795570500000,
+      "durationMs": 1240
+    }
+  },
+  "workbench.runConnectionToolOAuth": {
+    "request": {
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "connection": "connection",
+      "outcome": "grant"
+    },
+    "response": {
+      "outcome": "grant",
+      "state": "connected",
+      "code": "NW7K2Q",
+      "scopes": ["scope"],
+      "expiresAt": 1798790399999,
+      "durationMs": 1240
+    }
   }
 }

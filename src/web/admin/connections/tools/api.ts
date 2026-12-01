@@ -1,77 +1,57 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { z } from 'zod';
-import { OkSchema } from '@/shared/contracts/common.ts';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { OpSchema } from '@/shared/contracts/connections-ops.ts';
 import {
-  ConnectionListSchema,
-  TestConnectionResponseSchema,
-} from '@/shared/contracts/connections.ts';
-import { LinkListSchema, LinkSchema } from '@/shared/contracts/connections-links.ts';
-import { OAuthStartSchema } from '@/shared/contracts/connections-oauth.ts';
-import { OpListSchema, OpSchema } from '@/shared/contracts/connections-ops.ts';
+  DeliverySchema,
+  type OAUTH_OUTCOMES,
+  OAuthRunSchema,
+  ToolConnectionListSchema,
+  ToolLinkListSchema,
+  ToolOpListSchema,
+} from '@/shared/contracts/workbench-connection-tools.ts';
 import { useToolApi, useToolKey } from '../../../lib/tool-api.tsx';
 
-const CONNECTIONS = '/api/v1/connections';
-const at = (id: string) => encodeURIComponent(id);
+const BASE = '/api/v1/workbench/connection-tools';
 
-/** What the server keeps of a webhook it could not apply: no payload, only its state. */
-export const RetainedListSchema = z.object({
-  items: z.array(
-    z.object({
-      id: z.string(),
-      eventRef: z.string(),
-      state: z.enum(['pending', 'failed', 'blocked', 'resolved', 'ignored']),
-      errorCode: z.string().nullable(),
-      receivedAt: z.number(),
-    }),
-  ),
-});
-
-const keys = (key: readonly string[], ...rest: string[]) =>
-  ['connection-tools', ...rest, ...key] as const;
+export type OAuthOutcome = (typeof OAUTH_OUTCOMES)[number];
 
 /** The tools' reads and writes, on the host's client: the session's in admin, the Workbench token in the Workbench. */
-export function useConnectionToolsApi() {
+export function useConnectionToolsApi(orgId: string) {
   const api = useToolApi();
   const key = useToolKey();
+  const scope = { orgId };
   return {
     key,
-    connections: (orgId: string) =>
-      api.get(CONNECTIONS, ConnectionListSchema, { query: { orgId, limit: 200 } }),
-    links: (id: string) => api.get(`${CONNECTIONS}/${at(id)}/links`, LinkListSchema),
-    addLink: (id: string, body: { objectType: string; externalId: string; localId: string }) =>
-      api.post(`${CONNECTIONS}/${at(id)}/links`, LinkSchema, body),
-    unlink: (id: string, linkId: string) =>
-      api.delete(`${CONNECTIONS}/${at(id)}/links/${at(linkId)}`),
-    ops: (id: string) => api.get(`${CONNECTIONS}/${at(id)}/ops`, OpListSchema),
-    retryOp: (id: string, opId: string) =>
-      api.post(`${CONNECTIONS}/${at(id)}/ops/${at(opId)}/retry`, OpSchema),
-    retained: (id: string) =>
-      api.get(`${CONNECTIONS}/${at(id)}/webhook-failures`, RetainedListSchema),
-    replay: (id: string, retentionId: string) =>
-      api.post(`${CONNECTIONS}/${at(id)}/webhook-failures/${at(retentionId)}/replay`, OkSchema),
-    sample: (id: string) => api.post(`${CONNECTIONS}/${at(id)}/test`, TestConnectionResponseSchema),
-    oauthStart: (id: string) => api.post(`${CONNECTIONS}/${at(id)}/oauth/start`, OAuthStartSchema),
+    connections: () => api.get(`${BASE}/connections`, ToolConnectionListSchema, { query: scope }),
+    links: (connection: string) =>
+      api.get(`${BASE}/links`, ToolLinkListSchema, { query: { ...scope, connection } }),
+    ops: (connection: string) =>
+      api.get(`${BASE}/ops`, ToolOpListSchema, { query: { ...scope, connection } }),
+    retryOp: (connection: string, opId: string) =>
+      api.post(`${BASE}/ops/retry`, OpSchema, { ...scope, connection, opId }),
+    sample: (connection: string, event: string, payload: string, sign: boolean) =>
+      api.post(`${BASE}/sample`, DeliverySchema, { ...scope, connection, event, payload, sign }),
+    replay: (connection: string, event: string, payload: string) =>
+      api.post(`${BASE}/replay`, DeliverySchema, { ...scope, connection, event, payload }),
+    oauth: (connection: string, outcome: OAuthOutcome) =>
+      api.post(`${BASE}/oauth`, OAuthRunSchema, { ...scope, connection, outcome }),
   };
 }
 
+export type ConnectionToolsApi = ReturnType<typeof useConnectionToolsApi>;
+
 export function useToolQuery<T>(
   name: string,
-  id: string | undefined,
-  run: (id: string) => Promise<T>,
+  id: string,
+  orgId: string,
+  run: () => Promise<T>,
+  enabled = true,
 ) {
-  const { key } = useConnectionToolsApi();
+  const { key } = useConnectionToolsApi(orgId);
   return useQuery({
-    queryKey: keys(key, name, id ?? ''),
-    queryFn: () => run(id as string),
-    enabled: Boolean(id),
+    queryKey: ['connection-tools', name, orgId, id, ...key],
+    queryFn: run,
+    enabled,
   });
 }
 
-/** A write that reads the named list again once it lands. */
-export function useToolWrite<A, R>(name: string, run: (arg: A) => Promise<R>) {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: run,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['connection-tools', name] }),
-  });
-}
+export { useMutation };

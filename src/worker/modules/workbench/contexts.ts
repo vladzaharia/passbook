@@ -23,6 +23,7 @@ const TOOL_CAPABILITY: Record<Tool, OrgCapability> = {
   console: 'org:read',
   logs: 'passes:read',
   events: 'integrations:read',
+  connections: 'integrations:read',
   inbox: 'passes:read',
   activity: 'org:read',
   keys: 'org:read',

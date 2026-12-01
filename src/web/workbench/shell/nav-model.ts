@@ -6,6 +6,7 @@ import {
   List,
   type LucideIcon,
   Milestone,
+  Plug,
   Radio,
   Sparkles,
   SquareTerminal,
@@ -24,6 +25,7 @@ export const AREA_ICON: Record<WbTool, LucideIcon> = {
   console: SquareTerminal,
   logs: List,
   events: Radio,
+  connections: Plug,
   inbox: Inbox,
   activity: Milestone,
   keys: KeyRound,
@@ -46,7 +48,7 @@ export interface NavGroup {
 const GROUPS: { id: NavGroup['id']; tools: WbTool[] }[] = [
   { id: 'top', tools: ['home', 'quickstart'] },
   { id: 'make', tools: ['design', 'passes', 'console'] },
-  { id: 'watch', tools: ['logs', 'events', 'inbox', 'activity'] },
+  { id: 'watch', tools: ['logs', 'events', 'connections', 'inbox', 'activity'] },
   { id: 'setUp', tools: ['keys', 'sandbox'] },
 ];
 

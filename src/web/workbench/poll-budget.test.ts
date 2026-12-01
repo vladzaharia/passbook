@@ -35,6 +35,7 @@ const ROUTE_CALLS: Record<WbTool, number> = {
     Math.max(perMin(SYNC_POLL_MS, SYNC_POLL_MS), perMin(TAB_POLL_MS)),
   events: perMin(FEED_POLL_MS, ENDPOINTS_POLL_MS, READ_POLL_MS, READ_POLL_MS),
   logs: perMin(LOGS_POLL_MS),
+  connections: 0,
   design: 0,
   console: 0,
   inbox: 0,

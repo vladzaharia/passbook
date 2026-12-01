@@ -1,6 +1,6 @@
 import { safeNextPath } from './next.ts';
 
-/** The Workbench's eleven areas, in nav order (design §1.4). */
+/** The Workbench's twelve areas, in nav order (design §1.4). */
 export const WB_TOOLS = [
   'home',
   'quickstart',
@@ -9,6 +9,7 @@ export const WB_TOOLS = [
   'console',
   'logs',
   'events',
+  'connections',
   'inbox',
   'activity',
   'keys',
@@ -16,7 +17,7 @@ export const WB_TOOLS = [
 ] as const;
 export type WbTool = (typeof WB_TOOLS)[number];
 
-/** Areas only a developer sandbox has; an org's Test shows the other nine. */
+/** Areas only a developer sandbox has; an org's Test shows the other ten. */
 export const SANDBOX_ONLY: ReadonlySet<WbTool> = new Set(['quickstart', 'sandbox']);
 
 export const WB_HOME = '/workbench';

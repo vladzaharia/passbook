@@ -1119,38 +1119,6 @@
     "note": "Keys may hold scanning:admin: staff PINs and pairing codes in the one-call setup."
   },
   {
-    "key": "GET /api/v1/assistant/runs/{id} 200.proposal.baseRevision: field removed",
-    "class": "breaking",
-    "operationId": "assistant.getAssistantRunsById",
-    "op": "GET /api/v1/assistant/runs/{id}",
-    "change": "200.proposal.baseRevision: field removed",
-    "note": ""
-  },
-  {
-    "key": "GET /api/v1/assistant/runs/{id} 200.proposal.changes: field removed",
-    "class": "breaking",
-    "operationId": "assistant.getAssistantRunsById",
-    "op": "GET /api/v1/assistant/runs/{id}",
-    "change": "200.proposal.changes: field removed",
-    "note": ""
-  },
-  {
-    "key": "GET /api/v1/assistant/runs/{id} 200.proposal.kind: field removed",
-    "class": "breaking",
-    "operationId": "assistant.getAssistantRunsById",
-    "op": "GET /api/v1/assistant/runs/{id}",
-    "change": "200.proposal.kind: field removed",
-    "note": ""
-  },
-  {
-    "key": "GET /api/v1/assistant/runs/{id} 200.proposal.passId: field removed",
-    "class": "breaking",
-    "operationId": "assistant.getAssistantRunsById",
-    "op": "GET /api/v1/assistant/runs/{id}",
-    "change": "200.proposal.passId: field removed",
-    "note": ""
-  },
-  {
     "key": "GET /api/v1/assistant/runs/{id} new operation",
     "class": "additive",
     "operationId": "assistant.getAssistantRunsById",
@@ -1189,14 +1157,6 @@
     "op": "GET /api/v1/assistant/status",
     "change": "new operation",
     "note": "Reports whether the assistant is available to the organization and its remaining credits."
-  },
-  {
-    "key": "GET /api/v1/assistant/templates/{id}/history operation removed",
-    "class": "breaking",
-    "operationId": "assistant.getAssistantTemplatesByIdHistory",
-    "op": "GET /api/v1/assistant/templates/{id}/history",
-    "change": "operation removed",
-    "note": ""
   },
   {
     "key": "GET /api/v1/assistant/threads/{id} new operation",
@@ -7309,12 +7269,44 @@
     "note": "The setup guide for the server that receives webhooks: store the secret, verify the signature, answer 2xx."
   },
   {
+    "key": "GET /api/v1/workbench/connection-tools/connections new operation",
+    "class": "additive",
+    "operationId": "workbench.listConnectionTools",
+    "op": "GET /api/v1/workbench/connection-tools/connections",
+    "change": "new operation",
+    "note": "Test-only: lists the connector twins the Workbench connection tools run against."
+  },
+  {
+    "key": "GET /api/v1/workbench/connection-tools/links new operation",
+    "class": "additive",
+    "operationId": "workbench.listConnectionToolLinks",
+    "op": "GET /api/v1/workbench/connection-tools/links",
+    "change": "new operation",
+    "note": "Test-only: lists sample links for a connector twin."
+  },
+  {
+    "key": "GET /api/v1/workbench/connection-tools/ops new operation",
+    "class": "additive",
+    "operationId": "workbench.listConnectionToolOps",
+    "op": "GET /api/v1/workbench/connection-tools/ops",
+    "change": "new operation",
+    "note": "Test-only: lists sample outbound ops for a connector twin."
+  },
+  {
     "key": "GET /api/v1/workbench/contexts 200.orgs[].timeZone: field added",
     "class": "additive",
     "operationId": "workbench.getContexts",
     "op": "GET /api/v1/workbench/contexts",
     "change": "200.orgs[].timeZone: field added",
     "note": "Contexts carry timeZone: the org's IANA zone, America/Los_Angeles when it has none. Show times in it, never UTC."
+  },
+  {
+    "key": "GET /api/v1/workbench/contexts 200.orgs[].tools[]: enum value \"connections\" added",
+    "class": "notable",
+    "operationId": "workbench.getContexts",
+    "op": "GET /api/v1/workbench/contexts",
+    "change": "200.orgs[].tools[]: enum value \"connections\" added",
+    "note": "The Workbench connections area is listed in contexts."
   },
   {
     "key": "GET /api/v1/workbench/contexts 200.sandbox.devicePass: field added",
@@ -10137,60 +10129,12 @@
     "note": "Starts a pass assistant run that creates a template or proposes edits. imageAssetIds takes up to two images added with POST /assistant/images."
   },
   {
-    "key": "POST /api/v1/assistant/runs/{id}/apply 200.passId: field removed",
-    "class": "breaking",
-    "operationId": "assistant.postAssistantRunsByIdApply",
-    "op": "POST /api/v1/assistant/runs/{id}/apply",
-    "change": "200.passId: field removed",
-    "note": ""
-  },
-  {
-    "key": "POST /api/v1/assistant/runs/{id}/apply 200.revision: field removed",
-    "class": "breaking",
-    "operationId": "assistant.postAssistantRunsByIdApply",
-    "op": "POST /api/v1/assistant/runs/{id}/apply",
-    "change": "200.revision: field removed",
-    "note": ""
-  },
-  {
     "key": "POST /api/v1/assistant/runs/{id}/apply new operation",
     "class": "additive",
     "operationId": "assistant.postAssistantRunsByIdApply",
     "op": "POST /api/v1/assistant/runs/{id}/apply",
     "change": "new operation",
     "note": "Saves a run's proposal as a version, as the member or the key that started it; never a release or pass. 409 AI_PROPOSAL_STALE if the template moved."
-  },
-  {
-    "key": "POST /api/v1/assistant/runs/{id}/cancel 200.proposal.baseRevision: field removed",
-    "class": "breaking",
-    "operationId": "assistant.postAssistantRunsByIdCancel",
-    "op": "POST /api/v1/assistant/runs/{id}/cancel",
-    "change": "200.proposal.baseRevision: field removed",
-    "note": ""
-  },
-  {
-    "key": "POST /api/v1/assistant/runs/{id}/cancel 200.proposal.changes: field removed",
-    "class": "breaking",
-    "operationId": "assistant.postAssistantRunsByIdCancel",
-    "op": "POST /api/v1/assistant/runs/{id}/cancel",
-    "change": "200.proposal.changes: field removed",
-    "note": ""
-  },
-  {
-    "key": "POST /api/v1/assistant/runs/{id}/cancel 200.proposal.kind: field removed",
-    "class": "breaking",
-    "operationId": "assistant.postAssistantRunsByIdCancel",
-    "op": "POST /api/v1/assistant/runs/{id}/cancel",
-    "change": "200.proposal.kind: field removed",
-    "note": ""
-  },
-  {
-    "key": "POST /api/v1/assistant/runs/{id}/cancel 200.proposal.passId: field removed",
-    "class": "breaking",
-    "operationId": "assistant.postAssistantRunsByIdCancel",
-    "op": "POST /api/v1/assistant/runs/{id}/cancel",
-    "change": "200.proposal.passId: field removed",
-    "note": ""
   },
   {
     "key": "POST /api/v1/assistant/runs/{id}/cancel new operation",
@@ -16888,6 +16832,38 @@
     "op": "POST /api/v1/webhook-endpoints/capture",
     "change": "body.eventTypes[]: enum value \"pass.replaced\" added",
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
+  },
+  {
+    "key": "POST /api/v1/workbench/connection-tools/oauth new operation",
+    "class": "additive",
+    "operationId": "workbench.runConnectionToolOAuth",
+    "op": "POST /api/v1/workbench/connection-tools/oauth",
+    "change": "new operation",
+    "note": "Test-only: runs the mock OAuth flow with a chosen outcome."
+  },
+  {
+    "key": "POST /api/v1/workbench/connection-tools/ops/retry new operation",
+    "class": "additive",
+    "operationId": "workbench.retryConnectionToolOp",
+    "op": "POST /api/v1/workbench/connection-tools/ops/retry",
+    "change": "new operation",
+    "note": "Test-only: retries a dead sample op."
+  },
+  {
+    "key": "POST /api/v1/workbench/connection-tools/replay new operation",
+    "class": "additive",
+    "operationId": "workbench.replayConnectionToolDelivery",
+    "op": "POST /api/v1/workbench/connection-tools/replay",
+    "change": "new operation",
+    "note": "Test-only: replays a sample delivery with a good signature."
+  },
+  {
+    "key": "POST /api/v1/workbench/connection-tools/sample new operation",
+    "class": "additive",
+    "operationId": "workbench.sendConnectionToolSample",
+    "op": "POST /api/v1/workbench/connection-tools/sample",
+    "change": "new operation",
+    "note": "Test-only: sends a sample webhook through the real signature check."
   },
   {
     "key": "POST /api/v1/workbench/token new operation",

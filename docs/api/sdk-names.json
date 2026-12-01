@@ -3198,5 +3198,47 @@
     "method": "resume",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "workbench.listConnectionTools": {
+    "resource": "workbench.connectionTools",
+    "method": "listConnections",
+    "sdk": false,
+    "reason": "Workbench Test tools: a signed-in person in a browser, not an integration."
+  },
+  "workbench.listConnectionToolLinks": {
+    "resource": "workbench.connectionTools",
+    "method": "listLinks",
+    "sdk": false,
+    "reason": "Workbench Test tools: a signed-in person in a browser, not an integration."
+  },
+  "workbench.listConnectionToolOps": {
+    "resource": "workbench.connectionTools",
+    "method": "listOps",
+    "sdk": false,
+    "reason": "Workbench Test tools: a signed-in person in a browser, not an integration."
+  },
+  "workbench.retryConnectionToolOp": {
+    "resource": "workbench.connectionTools",
+    "method": "retryOp",
+    "sdk": false,
+    "reason": "Workbench Test tools: a signed-in person in a browser, not an integration."
+  },
+  "workbench.sendConnectionToolSample": {
+    "resource": "workbench.connectionTools",
+    "method": "sendSample",
+    "sdk": false,
+    "reason": "Workbench Test tools: a signed-in person in a browser, not an integration."
+  },
+  "workbench.replayConnectionToolDelivery": {
+    "resource": "workbench.connectionTools",
+    "method": "replay",
+    "sdk": false,
+    "reason": "Workbench Test tools: a signed-in person in a browser, not an integration."
+  },
+  "workbench.runConnectionToolOAuth": {
+    "resource": "workbench.connectionTools",
+    "method": "runOAuth",
+    "sdk": false,
+    "reason": "Workbench Test tools: a signed-in person in a browser, not an integration."
   }
 }

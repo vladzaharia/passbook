@@ -1439,7 +1439,8 @@
         404
       ],
       "modules": [
-        "connections"
+        "connections",
+        "workbench"
       ]
     },
     {
@@ -4279,6 +4280,15 @@
       ]
     },
     {
+      "code": "NO_WEBHOOK",
+      "statuses": [
+        400
+      ],
+      "modules": [
+        "workbench"
+      ]
+    },
+    {
       "code": "OAUTH_HOST_REFUSED",
       "statuses": [
         422
@@ -4468,6 +4478,15 @@
       ],
       "modules": [
         "templates"
+      ]
+    },
+    {
+      "code": "OP_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "workbench"
       ]
     },
     {
@@ -8389,7 +8408,8 @@
         400
       ],
       "modules": [
-        "connections"
+        "connections",
+        "workbench"
       ]
     },
     {

@@ -7,7 +7,7 @@ export function ConnectionsTool({ className }: { className: string }) {
   return (
     <div className={className}>
       <h1 className="mb-4 text-xl font-semibold text-fg-strong">Connections</h1>
-      <ConnectionTools orgId={context.orgId} />
+      <ConnectionTools orgId={context.orgId} timeZone={context.timeZone} />
     </div>
   );
 }

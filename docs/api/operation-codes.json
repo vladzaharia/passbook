@@ -11268,9 +11268,38 @@
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
+  "workbench get /connections": [
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_REQUIRED",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
   "workbench get /contexts": [
     "FORBIDDEN",
     "UNAUTHENTICATED"
+  ],
+  "workbench get /links": [
+    "CONNECTION_NOT_FOUND",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_REQUIRED",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "workbench get /ops": [
+    "CONNECTION_NOT_FOUND",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_REQUIRED",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
   ],
   "workbench get /resolve": [
     "FORBIDDEN",
@@ -11293,6 +11322,51 @@
     "REQUEST_LOG_NOT_FOUND",
     "SANDBOX_TEST_ONLY",
     "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "workbench post /oauth": [
+    "CONNECTION_NOT_FOUND",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_REQUIRED",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "workbench post /ops/retry": [
+    "CONNECTION_NOT_FOUND",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "OP_NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_REQUIRED",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "workbench post /replay": [
+    "CONNECTION_NOT_FOUND",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "NO_WEBHOOK",
+    "ORG_FORBIDDEN",
+    "ORG_REQUIRED",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WEBHOOK_PAYLOAD",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "workbench post /sample": [
+    "CONNECTION_NOT_FOUND",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "NO_WEBHOOK",
+    "ORG_FORBIDDEN",
+    "ORG_REQUIRED",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WEBHOOK_PAYLOAD",
     "WORKBENCH_TEST_ONLY"
   ],
   "workbench post /token": [

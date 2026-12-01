@@ -4636,5 +4636,17 @@
     "when": "The developer plan is for developer organizations only, and they take no other plan.",
     "fix": "Choose a plan for this organization type.",
     "retryable": false
+  },
+  "NO_WEBHOOK": {
+    "title": "No webhooks",
+    "when": "The connector takes no webhooks.",
+    "fix": "Pick a connector that sends webhooks.",
+    "retryable": false
+  },
+  "OP_NOT_FOUND": {
+    "title": "Operation not found",
+    "when": "No operation with this id exists for the connector.",
+    "fix": "List the operations again and use one of those ids.",
+    "retryable": false
   }
 }

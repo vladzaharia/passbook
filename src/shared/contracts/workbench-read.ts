@@ -97,6 +97,7 @@ export const WORKBENCH_TOOLS = [
   'console',
   'logs',
   'events',
+  'connections',
   'inbox',
   'activity',
   'keys',

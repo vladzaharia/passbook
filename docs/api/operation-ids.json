@@ -710,6 +710,13 @@
   "workbench.getRequestLog",
   "workbench.getResolve",
   "workbench.getSummary",
+  "workbench.listConnectionToolLinks",
+  "workbench.listConnectionToolOps",
+  "workbench.listConnectionTools",
   "workbench.listRequestLogs",
-  "workbench.postToken"
+  "workbench.postToken",
+  "workbench.replayConnectionToolDelivery",
+  "workbench.retryConnectionToolOp",
+  "workbench.runConnectionToolOAuth",
+  "workbench.sendConnectionToolSample"
 ]

@@ -71,6 +71,7 @@ import { webhookEndpointsRoutes } from './modules/webhooks/routes.ts';
 import { eventFeedRoutes } from './modules/webhooks/routes-feed.ts';
 import { cliPlatformRoutes, cliRoutes } from './modules/workbench/cli-routes.ts';
 import { workbenchRoutes } from './modules/workbench/routes.ts';
+import { connectionToolRoutes } from './modules/workbench/routes-connection-tools.ts';
 import { requestLogRoutes } from './modules/workbench/routes-logs.ts';
 import { resolveRoutes, workbenchReadRoutes } from './modules/workbench/routes-read.ts';
 import type { AppBindings } from './platform/context.ts';
@@ -92,6 +93,7 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/platform', cliPlatformRoutes],
     ['/api/v1', resolveRoutes],
     ['/api/v1/workbench', workbenchReadRoutes],
+    ['/api/v1/workbench/connection-tools', connectionToolRoutes],
     ['/api/v1/request-logs', requestLogRoutes],
     // Ahead of orgsRoutes, whose session-only guard would turn a key away from the read.
     ['/api/v1/orgs', orgEntitlementsRoutes],

@@ -12,6 +12,10 @@ export const WB_AREA_WORDS: Record<WbTool, { title: string; keywords: readonly s
     title: 'Events',
     keywords: ['webhooks', 'endpoints', 'deliveries', 'captures'],
   },
+  connections: {
+    title: 'Connections',
+    keywords: ['sample webhook', 'replay', 'oauth', 'links', 'ops'],
+  },
   inbox: { title: 'Inbox', keywords: ['test inbox', 'emails', 'mail'] },
   activity: { title: 'Activity', keywords: ['operations', 'jobs', 'running'] },
   keys: { title: 'Keys', keywords: ['api keys', 'secrets', 'tokens'] },

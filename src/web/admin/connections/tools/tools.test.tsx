@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -8,8 +9,22 @@ import { ConnectionTools } from './tools-panel.tsx';
 
 installDomShims();
 
-const conn = (id: string) => ({ id, name: `Shop ${id}` });
-const page = (items: unknown[]) => ({ items, nextCursor: null, hasMore: false });
+const B = '/api/v1/workbench/connection-tools';
+const conn = (id: string) => ({ id, name: `Shop ${id}`, webhook: true, oauth: true });
+const delivery = (over: object = {}) => ({
+  id: 'd1',
+  connection: 'c1',
+  event: 'orders/paid',
+  ref: '#1041',
+  payload: '{}',
+  status: 202,
+  accepted: true,
+  code: null,
+  signed: true,
+  receivedAt: 1_700_000_000_000,
+  durationMs: 3,
+  ...over,
+});
 
 function fakeApi(routes: Record<string, unknown>) {
   const calls: string[] = [];
@@ -46,29 +61,34 @@ describe('connection tools', () => {
   it('refuses in a Live context and calls nothing', () => {
     const { api, calls } = fakeApi({});
     mount(api, 'live');
-    expect(screen.getByText('Test only')).toBeTruthy();
+    expect(screen.getByText('Workbench works in Test only')).toBeTruthy();
     expect(calls).toEqual([]);
   });
 
   it('shows an empty state with no test connection', async () => {
-    const { api } = fakeApi({ 'GET /api/v1/connections': page([]) });
+    const { api } = fakeApi({ [`GET ${B}/connections`]: { items: [] } });
     mount(api, 'test');
     expect(await screen.findByText('No test connections')).toBeTruthy();
   });
 
-  it('sends the sample and reports the answer', async () => {
+  it('sends the sample, then replays it with a fixed signature', async () => {
     const { api, calls } = fakeApi({
-      'GET /api/v1/connections?': page([]),
-      'GET /api/v1/connections': page([conn('c1')]),
-      'POST /api/v1/connections/c1/test': { ok: true, durationMs: 12 },
+      [`GET ${B}/connections`]: { items: [conn('c1')] },
+      [`POST ${B}/sample`]: delivery({ accepted: false, status: 401, code: 'WEBHOOK_SIGNATURE' }),
+      [`POST ${B}/replay`]: delivery({ id: 'd2' }),
     });
     mount(api, 'test');
-    await userEvent.click(await screen.findByRole('button', { name: 'Send sample' }));
-    expect((await screen.findByRole('status')).textContent).toBe('Accepted in 12 ms');
-    expect(calls).toContain('POST /api/v1/connections/c1/test');
+    await userEvent.click(await screen.findByRole('button', { name: 'Send' }));
+    expect((await screen.findByRole('status')).textContent).toContain('WEBHOOK_SIGNATURE');
+    await userEvent.click(screen.getByRole('radio', { name: 'Replay' }));
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Replay with fixed signature' }),
+    );
+    await waitFor(() => expect(calls).toContain(`POST ${B}/replay`));
+    expect(await screen.findAllByText('Accepted')).toHaveLength(1);
   });
 
-  it('lists links and unlinks one', async () => {
+  it('lists links and retries a dead op', async () => {
     const link = {
       id: 'l1',
       connectionId: 'c1',
@@ -80,43 +100,43 @@ describe('connection tools', () => {
       createdAt: 1,
       updatedAt: 1,
     };
+    const op = { id: 'o1', kind: 'upsert', objectType: 'record', state: 'dead' };
     const { api, calls } = fakeApi({
-      'GET /api/v1/connections/c1/links': page([link]),
-      'GET /api/v1/connections/c1/ops': page([]),
-      'GET /api/v1/connections': page([conn('c1')]),
-      'DELETE /api/v1/connections/c1/links/l1': {},
+      [`GET ${B}/links`]: { items: [link] },
+      [`GET ${B}/ops`]: { items: [op] },
+      [`GET ${B}/connections`]: { items: [conn('c1')] },
+      [`POST ${B}/ops/retry`]: { ...op, state: 'pending' },
     });
     mount(api, 'test');
     await userEvent.click(await screen.findByRole('radio', { name: 'Links and ops' }));
     expect(await screen.findByText('CUST_8K2L')).toBeTruthy();
-    await userEvent.click(screen.getByRole('button', { name: 'Unlink' }));
-    await waitFor(() => expect(calls).toContain('DELETE /api/v1/connections/c1/links/l1'));
+    await userEvent.click(await screen.findByRole('button', { name: 'Retry' }));
+    await waitFor(() => expect(calls).toContain(`POST ${B}/ops/retry`));
   });
 
-  it('replays a retained delivery', async () => {
-    const { api, calls } = fakeApi({
-      'GET /api/v1/connections/c1/webhook-failures': {
-        items: [{ id: 'r1', eventRef: '#1041', state: 'failed', errorCode: null, receivedAt: 1 }],
-      },
-      'POST /api/v1/connections/c1/webhook-failures/r1/replay': { ok: true },
-      'GET /api/v1/connections': page([conn('c1')]),
-    });
-    mount(api, 'test');
-    await userEvent.click(await screen.findByRole('radio', { name: 'Replay' }));
-    await userEvent.click(await screen.findByRole('button', { name: 'Replay' }));
-    await waitFor(() =>
-      expect(calls).toContain('POST /api/v1/connections/c1/webhook-failures/r1/replay'),
-    );
-  });
-
-  it('starts the OAuth flow', async () => {
+  it('runs the OAuth mock', async () => {
     const { api } = fakeApi({
-      'GET /api/v1/connections': page([conn('c1')]),
-      'POST /api/v1/connections/c1/oauth/start': { url: 'https://mock.invalid/auth' },
+      [`GET ${B}/connections`]: { items: [conn('c1')] },
+      [`POST ${B}/oauth`]: {
+        outcome: 'refuse',
+        state: 'refused',
+        code: 'access_denied',
+        scopes: [],
+        expiresAt: null,
+        durationMs: 5,
+      },
     });
     mount(api, 'test');
     await userEvent.click(await screen.findByRole('radio', { name: 'OAuth mock' }));
-    await userEvent.click(await screen.findByRole('button', { name: 'Run flow' }));
-    expect((await screen.findByRole('status')).textContent).toBe('https://mock.invalid/auth');
+    await userEvent.click(await screen.findByRole('radio', { name: 'Refuse' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Run flow' }));
+    expect((await screen.findByRole('status')).textContent).toContain('access_denied');
+  });
+
+  it('is the one component both hosts mount', () => {
+    for (const f of ['../list-page.tsx', '../../../workbench/connections/connections-page.tsx']) {
+      const src = readFileSync(new URL(f, import.meta.url), 'utf8');
+      expect(src).toMatch(/tools\/tools-panel\.tsx|\.\/tools-panel\.tsx/);
+    }
   });
 });

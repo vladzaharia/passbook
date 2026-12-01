@@ -6,7 +6,7 @@ import type { ConnectionSummarySchema } from '@/shared/contracts/connections.ts'
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
 import { connectorIcon } from '../../lib/entities.ts';
 import { formatDateTime } from '../../lib/format.ts';
-import { useMode } from '../../lib/mode.ts';
+import { setMode, useMode } from '../../lib/mode.ts';
 import { useOrgScope } from '../../lib/org-filter.tsx';
 import { useOrgOptions } from '../../lib/search.ts';
 import {
@@ -25,11 +25,13 @@ import {
   TabsTrigger,
 } from '../../ui/index.ts';
 import { QueryFailed } from '../../ui/query-failed.tsx';
+import { useOrgTimeZone } from '../settings/use-org-time-zone.ts';
 import { useConnectionPages, useConnectorNames } from './api.ts';
 import { HealthPill } from './health.tsx';
 import { healthLine } from './health-text.ts';
 import { HEALTH_FILTERS, sourceLine } from './labels.ts';
 import { LiveOnlyState } from './live-only.tsx';
+import { ConnectionTools } from './tools/tools-panel.tsx';
 import { useWebhookEndpoints } from './webhooks/api.ts';
 import { AddEndpointButton, WebhooksTab } from './webhooks/webhooks-tab.tsx';
 
@@ -39,7 +41,7 @@ const ALL = 'all';
 export interface ConnectionListSearch {
   q?: string | undefined;
   health?: string | undefined;
-  tab?: 'webhooks' | undefined;
+  tab?: 'webhooks' | 'tools' | undefined;
 }
 
 export function ConnectionsListPage({
@@ -164,6 +166,8 @@ export function ConnectionsListPage({
   );
 
   const hooks = search.tab === 'webhooks';
+  const tools = search.tab === 'tools';
+  const timeZone = useOrgTimeZone(orgId);
   const canReadHooks = Boolean(membership?.capabilities.includes('integrations:read'));
   const endpoints = useWebhookEndpoints(orgId, canReadHooks);
   const noEndpoints = !endpoints.isPending && !endpoints.isError && !endpoints.data?.items.length;
@@ -177,22 +181,32 @@ export function ConnectionsListPage({
               noEndpoints ? null : (
                 <AddEndpointButton />
               )
-            ) : empty || !live ? null : (
+            ) : empty || !live || tools ? null : (
               create('primary')
             )
           ) : undefined
         }
       />
       <Tabs
-        value={hooks ? 'webhooks' : 'sources'}
-        onValueChange={(v) => onSearch({ tab: v === 'webhooks' ? 'webhooks' : undefined })}
+        value={hooks ? 'webhooks' : tools ? 'tools' : 'sources'}
+        onValueChange={(v) => onSearch({ tab: v === 'webhooks' || v === 'tools' ? v : undefined })}
       >
         <TabsList aria-label="Connections">
           <TabsTrigger value="sources">Sources</TabsTrigger>
           <TabsTrigger value="webhooks">Webhook endpoints</TabsTrigger>
+          <TabsTrigger value="tools">Tools</TabsTrigger>
         </TabsList>
         <TabsContent value="webhooks">
           <WebhooksTab />
+        </TabsContent>
+        <TabsContent value="tools">
+          {orgId ? (
+            <ConnectionTools
+              orgId={orgId}
+              timeZone={timeZone}
+              onSwitchToTest={() => setMode('test')}
+            />
+          ) : null}
         </TabsContent>
         <TabsContent value="sources">
           {!live ? (

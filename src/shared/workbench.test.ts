@@ -40,8 +40,8 @@ describe('wbPath', () => {
     expect(() => wbHref('console', { query: { body: '{}' } })).toThrow(/never carries a body/);
   });
 
-  it('lists the eleven areas in nav order', () => {
-    expect(WB_TOOLS).toHaveLength(11);
+  it('lists the twelve areas in nav order', () => {
+    expect(WB_TOOLS).toHaveLength(12);
     expect(WB_TOOLS[0]).toBe('home');
   });
 });
