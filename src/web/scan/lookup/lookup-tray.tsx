@@ -59,7 +59,7 @@ export function LookupTray({
     <Tray
       label={COPY.enterCode}
       onClose={onClose}
-      height={picked ? 588 : letters || grows ? undefined : 500}
+      height={picked ? 588 : letters || grows ? undefined : 536}
       testId="scan-lookup-tray"
       onEscapeKeyDown={(event) => {
         if (editing) event.preventDefault();

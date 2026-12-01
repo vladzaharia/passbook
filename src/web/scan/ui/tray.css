@@ -83,7 +83,7 @@
 .scan-key {
   display: grid;
   place-items: center;
-  height: clamp(56px, 7.1dvh, 60px);
+  height: clamp(48px, 7.1dvh, 60px);
   padding: 0;
   border: 0;
   border-radius: 16px;
