@@ -44,7 +44,8 @@ export function useKioskInput(
       const method = METHOD[raw.method];
       if (code && method) controller.read(code, method);
     };
-    const camera = createCamera(() => video.current, FORMATS, feed, onCamera);
+    // A kiosk faces the guest: the front lens, unlike a staff device.
+    const camera = createCamera(() => video.current, FORMATS, feed, onCamera, { facing: 'user' });
     const wedge = createWedgeSource({ clock, fields: new WedgeFields(), eventTime: true });
     const stopWedge = wedge.start(feed);
     const nfc = createWebNfcSource();
