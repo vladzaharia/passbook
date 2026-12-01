@@ -33,37 +33,67 @@ export async function packGrants(
       ctx.log.error('billing.projection_bad_addon', { orgId, code: 'BILLING_ADDON_INVALID' });
       continue;
     }
-    for (const e of effects.data) {
-      if (e.add !== undefined)
-        out.push({
-          key: e.key,
-          kind: 'add',
-          value: String(e.add * p.quantity),
-          sourceId: p.id,
-          expiresAt: p.ends_at,
-          requires: requires.data,
-        });
-      else if (e.set !== undefined) {
-        const value = JSON.stringify(e.set);
-        // A ranked key takes a listed value; a limit key (no ranks) takes a whole number.
-        const ranked = [...ranks.keys()].some((k) => k.startsWith(`${e.key}\u0000`));
-        if (ranked ? !ranks.has(`${e.key}\u0000${value}`) : !Number.isInteger(e.set)) {
-          ctx.log.error('billing.projection_bad_addon', { orgId, code: 'BILLING_ADDON_INVALID' });
-          continue;
-        }
-        out.push({
-          key: e.key,
-          kind: 'raise',
-          value,
-          sourceId: p.id,
-          expiresAt: p.ends_at,
-          requires: requires.data,
-        });
+    out.push(
+      ...effectGrants(ctx, orgId, ranks, effects.data, {
+        quantity: p.quantity,
+        sourceId: p.id,
+        expiresAt: p.ends_at,
+        requires: requires.data,
+      }),
+    );
+  }
+  return out;
+}
+
+type Effect = z.infer<typeof Effects>[number];
+
+/** The grants one add-on's effects project: `add` counts per unit, `set` raises (a bad value is logged and skipped). */
+export function effectGrants(
+  ctx: ServiceContext,
+  orgId: string,
+  ranks: ReadonlyMap<string, number>,
+  effects: readonly Effect[],
+  src: {
+    quantity: number;
+    sourceId: string;
+    expiresAt: number | null;
+    requires: readonly string[];
+  },
+): ProjectedGrant[] {
+  const out: ProjectedGrant[] = [];
+  for (const e of effects) {
+    if (e.add !== undefined)
+      out.push({
+        key: e.key,
+        kind: 'add',
+        value: String(e.add * src.quantity),
+        sourceId: src.sourceId,
+        expiresAt: src.expiresAt,
+        requires: src.requires,
+      });
+    else if (e.set !== undefined) {
+      const value = JSON.stringify(e.set);
+      // A ranked key takes a listed value; a limit key (no ranks) takes a whole number.
+      const ranked = [...ranks.keys()].some((k) => k.startsWith(`${e.key}\u0000`));
+      if (ranked ? !ranks.has(`${e.key}\u0000${value}`) : !Number.isInteger(e.set)) {
+        ctx.log.error('billing.projection_bad_addon', { orgId, code: 'BILLING_ADDON_INVALID' });
+        continue;
       }
+      out.push({
+        key: e.key,
+        kind: 'raise',
+        value,
+        sourceId: src.sourceId,
+        expiresAt: src.expiresAt,
+        requires: src.requires,
+      });
     }
   }
   return out;
 }
+
+export const parseEffects = (text: string) => Effects.safeParse(safeJson(text));
+export const parseRequires = (text: string) => Requires.safeParse(safeJson(text));
 
 function safeJson(text: string): unknown {
   try {

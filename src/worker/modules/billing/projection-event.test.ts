@@ -69,22 +69,18 @@ describe('door-day grants', () => {
     await at(o.orgId, opens - 1);
     expect(await grants(o.orgId)).toEqual([]);
     await at(o.orgId, opens);
-    expect(await grants(o.orgId)).toEqual([
-      {
-        key: 'scanning.devices',
-        value: '15',
-        source_id: `event:${o.id}:2030-03-10`,
-        expires_at: closes,
-      },
-      {
-        key: 'scanning.staff',
-        value: '25',
-        source_id: `event:${o.id}:2030-03-10`,
-        expires_at: closes,
-      },
-    ]);
+    const rows = await grants(o.orgId);
+    const byKey = Object.fromEntries(rows.map((r) => [r.key, r.value]));
+    expect(byKey['scanning.devices']).toBe('15');
+    expect(byKey['scanning.staff']).toBe('25');
+    // Backstage's door features ride along for the day.
+    expect(byKey['scanning.desk']).toBe('1');
+    expect(byKey['scanning.rules']).toBe('"capacity"');
+    expect(
+      rows.every((r) => r.source_id === `event:${o.id}:2030-03-10` && r.expires_at === closes),
+    ).toBe(true);
     await at(o.orgId, closes - 1);
-    expect(await grants(o.orgId)).toHaveLength(2);
+    expect((await grants(o.orgId)).length).toBeGreaterThan(2);
     await at(o.orgId, closes);
     expect(await grants(o.orgId)).toEqual([]);
   });

@@ -25,7 +25,7 @@ const meters = (orgId: string) =>
     [orgId],
   );
 
-async function festival() {
+async function festival(status = 'active') {
   const o = await rk.org();
   kit().clock.set(Date.UTC(2030, 10, 9, 20));
   await syncOrgUsage(kit().ctx, o.orgId);
@@ -39,8 +39,8 @@ async function festival() {
   await run(
     db(),
     `INSERT INTO event_passes (id, org_id, catalog_version, size, status, on_sale_from, ends_at, fee_minor, accepted_total_minor, created_at, idempotency_key)
-     VALUES (?, ?, 1, 'S', 'active', ?, ?, 19900, 19900, 0, ?)`,
-    [eventId, o.orgId, SALE, ENDS, `k-${eventId}`],
+     VALUES (?, ?, 1, 'S', ?, ?, ?, 19900, 19900, 0, ?)`,
+    [eventId, o.orgId, status, SALE, ENDS, `k-${eventId}`],
   );
   await run(
     db(),
@@ -108,6 +108,56 @@ describe('event pass metering', () => {
       db(),
       "SELECT value FROM usage_gauge_daily WHERE org_id = ? AND meter = 'live_passes' AND local_day = '2030-11-12'",
       [f.orgId],
+    );
+    expect(g?.value).toBe(1);
+  });
+
+  it('ignores an event pass that is still pending', async () => {
+    const f = await festival('pending');
+    kit().clock.set(Date.UTC(2030, 10, 12, 20));
+    await syncOrgUsage(kit().ctx, f.orgId);
+    await kit().pass({ orgId: f.orgId });
+    expect(await eventAttendees(db(), f.orgId, f.eventId)).toBe(0);
+    const rows = (await meters(f.orgId)).filter((r) => r.local_day === '2030-11-12');
+    expect(rows).toEqual([{ meter: 'passes_issued', local_day: '2030-11-12', quantity: 1 }]);
+  });
+
+  it('keeps a pass issued before the event pass existed in the gauge', async () => {
+    const o = await rk.org();
+    kit().clock.set(Date.UTC(2030, 10, 12, 20));
+    await syncOrgUsage(kit().ctx, o.orgId);
+    const early = await kit().pass({ orgId: o.orgId });
+    const tpl = await first<{ template_id: string }>(
+      db(),
+      'SELECT template_id FROM passes WHERE id = ?',
+      [early.id],
+    );
+    const eventId = `ep-late-${o.orgId}`;
+    await run(
+      db(),
+      `INSERT INTO event_passes (id, org_id, catalog_version, size, status, on_sale_from, ends_at, fee_minor, accepted_total_minor, created_at, idempotency_key)
+       VALUES (?, ?, 1, 'S', 'active', ?, ?, 19900, 19900, 0, ?)`,
+      [eventId, o.orgId, SALE, ENDS, `k-${eventId}`],
+    );
+    await run(
+      db(),
+      "INSERT INTO event_pass_bindings (event_pass_id, org_id, kind, ref) VALUES (?, ?, 'template', ?)",
+      [eventId, o.orgId, tpl?.template_id],
+    );
+    const from = Date.UTC(2030, 10, 12, 18);
+    await run(
+      db(),
+      `INSERT INTO pass_live_spans (id, org_id, pass_id, platform, live_from, last_used_at)
+       VALUES (?, ?, ?, 'web', ?, ?)`,
+      [`sp-${early.id}`, o.orgId, early.id, from, from],
+    );
+    kit().clock.set(from + 2 * HOUR);
+    await syncOrgUsage(kit().ctx, o.orgId);
+    await closeDays(kit().ctx, o.orgId);
+    const g = await first<{ value: number }>(
+      db(),
+      "SELECT value FROM usage_gauge_daily WHERE org_id = ? AND meter = 'live_passes' AND local_day = '2030-11-12'",
+      [o.orgId],
     );
     expect(g?.value).toBe(1);
   });
