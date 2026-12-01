@@ -3832,6 +3832,42 @@
       ]
     },
     {
+      "code": "KIOSK_FIELDS_UNAVAILABLE",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
+      "code": "KIOSK_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
+      "code": "KIOSK_SETTINGS_INVALID",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
+      "code": "KIOSK_SETTINGS_NOT_KIOSK",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
       "code": "LAST_EMAIL",
       "statuses": [
         409
@@ -5946,6 +5982,7 @@
         409
       ],
       "modules": [
+        "kiosk",
         "scan"
       ]
     },
@@ -5955,6 +5992,7 @@
         404
       ],
       "modules": [
+        "kiosk",
         "scan"
       ]
     },
@@ -6041,6 +6079,7 @@
         404
       ],
       "modules": [
+        "kiosk",
         "scan"
       ]
     },
