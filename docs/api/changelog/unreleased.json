@@ -198,7 +198,7 @@
     "operationId": "billing.deleteOrgsByIdBillingScheduledChange",
     "op": "DELETE /api/v1/orgs/{id}/billing/scheduled-change",
     "change": "new operation",
-    "note": ""
+    "note": "Drops the scheduled downgrade of an organization."
   },
   {
     "key": "DELETE /api/v1/orgs/{id}/branding/{slot} 200.kind: field added",
@@ -1127,38 +1127,6 @@
     "note": "Keys may hold scanning:admin: staff PINs and pairing codes in the one-call setup."
   },
   {
-    "key": "GET /api/v1/assistant/runs/{id} 200.proposal.baseRevision: field removed",
-    "class": "breaking",
-    "operationId": "assistant.getAssistantRunsById",
-    "op": "GET /api/v1/assistant/runs/{id}",
-    "change": "200.proposal.baseRevision: field removed",
-    "note": ""
-  },
-  {
-    "key": "GET /api/v1/assistant/runs/{id} 200.proposal.changes: field removed",
-    "class": "breaking",
-    "operationId": "assistant.getAssistantRunsById",
-    "op": "GET /api/v1/assistant/runs/{id}",
-    "change": "200.proposal.changes: field removed",
-    "note": ""
-  },
-  {
-    "key": "GET /api/v1/assistant/runs/{id} 200.proposal.kind: field removed",
-    "class": "breaking",
-    "operationId": "assistant.getAssistantRunsById",
-    "op": "GET /api/v1/assistant/runs/{id}",
-    "change": "200.proposal.kind: field removed",
-    "note": ""
-  },
-  {
-    "key": "GET /api/v1/assistant/runs/{id} 200.proposal.passId: field removed",
-    "class": "breaking",
-    "operationId": "assistant.getAssistantRunsById",
-    "op": "GET /api/v1/assistant/runs/{id}",
-    "change": "200.proposal.passId: field removed",
-    "note": ""
-  },
-  {
     "key": "GET /api/v1/assistant/runs/{id} new operation",
     "class": "additive",
     "operationId": "assistant.getAssistantRunsById",
@@ -1197,14 +1165,6 @@
     "op": "GET /api/v1/assistant/status",
     "change": "new operation",
     "note": "Reports whether the assistant is available to the organization and its remaining credits."
-  },
-  {
-    "key": "GET /api/v1/assistant/templates/{id}/history operation removed",
-    "class": "breaking",
-    "operationId": "assistant.getAssistantTemplatesByIdHistory",
-    "op": "GET /api/v1/assistant/templates/{id}/history",
-    "change": "operation removed",
-    "note": ""
   },
   {
     "key": "GET /api/v1/assistant/threads/{id} new operation",
@@ -3439,7 +3399,7 @@
     "operationId": "billing.getOrgsByIdBillingPlanChangePreview",
     "op": "GET /api/v1/orgs/{id}/billing/plan-change/preview",
     "change": "new operation",
-    "note": ""
+    "note": "Previews a plan change: the cost, the add-ons it ends and keeps, and the limits it would break."
   },
   {
     "key": "GET /api/v1/orgs/{id}/developer-invitations new operation",
@@ -4082,22 +4042,6 @@
     "op": "GET /api/v1/orgs/{orgId}/pass-setup",
     "change": "new operation",
     "note": "Read an organization's brand, channels and accounts in one call, with the chain of levels that stops each channel. Needs org:read or brand:manage."
-  },
-  {
-    "key": "GET /api/v1/orgs/{orgId}/print-designs operation removed",
-    "class": "breaking",
-    "operationId": "print-designs.getOrgsByOrgIdPrintDesigns",
-    "op": "GET /api/v1/orgs/{orgId}/print-designs",
-    "change": "operation removed",
-    "note": ""
-  },
-  {
-    "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} operation removed",
-    "class": "breaking",
-    "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
-    "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
-    "change": "operation removed",
-    "note": ""
   },
   {
     "key": "GET /api/v1/orgs/{orgId}/print-designs/calibration.pdf new operation",
@@ -10169,60 +10113,12 @@
     "note": "Starts a pass assistant run that creates a template or proposes edits. imageAssetIds takes up to two images added with POST /assistant/images."
   },
   {
-    "key": "POST /api/v1/assistant/runs/{id}/apply 200.passId: field removed",
-    "class": "breaking",
-    "operationId": "assistant.postAssistantRunsByIdApply",
-    "op": "POST /api/v1/assistant/runs/{id}/apply",
-    "change": "200.passId: field removed",
-    "note": ""
-  },
-  {
-    "key": "POST /api/v1/assistant/runs/{id}/apply 200.revision: field removed",
-    "class": "breaking",
-    "operationId": "assistant.postAssistantRunsByIdApply",
-    "op": "POST /api/v1/assistant/runs/{id}/apply",
-    "change": "200.revision: field removed",
-    "note": ""
-  },
-  {
     "key": "POST /api/v1/assistant/runs/{id}/apply new operation",
     "class": "additive",
     "operationId": "assistant.postAssistantRunsByIdApply",
     "op": "POST /api/v1/assistant/runs/{id}/apply",
     "change": "new operation",
     "note": "Saves a run's proposal as a version, as the member or the key that started it; never a release or pass. 409 AI_PROPOSAL_STALE if the template moved."
-  },
-  {
-    "key": "POST /api/v1/assistant/runs/{id}/cancel 200.proposal.baseRevision: field removed",
-    "class": "breaking",
-    "operationId": "assistant.postAssistantRunsByIdCancel",
-    "op": "POST /api/v1/assistant/runs/{id}/cancel",
-    "change": "200.proposal.baseRevision: field removed",
-    "note": ""
-  },
-  {
-    "key": "POST /api/v1/assistant/runs/{id}/cancel 200.proposal.changes: field removed",
-    "class": "breaking",
-    "operationId": "assistant.postAssistantRunsByIdCancel",
-    "op": "POST /api/v1/assistant/runs/{id}/cancel",
-    "change": "200.proposal.changes: field removed",
-    "note": ""
-  },
-  {
-    "key": "POST /api/v1/assistant/runs/{id}/cancel 200.proposal.kind: field removed",
-    "class": "breaking",
-    "operationId": "assistant.postAssistantRunsByIdCancel",
-    "op": "POST /api/v1/assistant/runs/{id}/cancel",
-    "change": "200.proposal.kind: field removed",
-    "note": ""
-  },
-  {
-    "key": "POST /api/v1/assistant/runs/{id}/cancel 200.proposal.passId: field removed",
-    "class": "breaking",
-    "operationId": "assistant.postAssistantRunsByIdCancel",
-    "op": "POST /api/v1/assistant/runs/{id}/cancel",
-    "change": "200.proposal.passId: field removed",
-    "note": ""
   },
   {
     "key": "POST /api/v1/assistant/runs/{id}/cancel new operation",
@@ -11599,7 +11495,7 @@
     "operationId": "billing.postOrgsByIdBillingClose",
     "op": "POST /api/v1/orgs/{id}/billing/close",
     "change": "new operation",
-    "note": ""
+    "note": "Ends the subscription and its add-ons and creates the final statement."
   },
   {
     "key": "POST /api/v1/orgs/{id}/billing/plan-change new operation",
@@ -11607,7 +11503,7 @@
     "operationId": "billing.postOrgsByIdBillingPlanChange",
     "op": "POST /api/v1/orgs/{id}/billing/plan-change",
     "change": "new operation",
-    "note": ""
+    "note": "Changes the plan: an upgrade now, a downgrade at the next period start."
   },
   {
     "key": "POST /api/v1/orgs/{id}/billing/plan-change/undo new operation",
@@ -11615,7 +11511,7 @@
     "operationId": "billing.postOrgsByIdBillingPlanChangeUndo",
     "op": "POST /api/v1/orgs/{id}/billing/plan-change/undo",
     "change": "new operation",
-    "note": ""
+    "note": "Undoes an upgrade within 7 days in the same period and restores the add-ons it ended."
   },
   {
     "key": "POST /api/v1/orgs/{id}/developer-invitations 403.code: DEVELOPER_INVITE_ROLE_NEEDS_SESSION added",
@@ -11688,14 +11584,6 @@
     "op": "POST /api/v1/orgs/{orgId}/identities/apple",
     "change": "new operation",
     "note": "Starts provisioning a managed Apple identity."
-  },
-  {
-    "key": "POST /api/v1/orgs/{orgId}/print-designs/preview operation removed",
-    "class": "breaking",
-    "operationId": "print-designs.postOrgsByOrgIdPrintDesignsPreview",
-    "op": "POST /api/v1/orgs/{orgId}/print-designs/preview",
-    "change": "operation removed",
-    "note": ""
   },
   {
     "key": "POST /api/v1/orgs/{orgId}/wallet-accounts/google/managed new operation",
