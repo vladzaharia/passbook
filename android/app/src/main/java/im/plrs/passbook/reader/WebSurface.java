@@ -20,7 +20,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-public final class WebSurface {
+public final class WebSurface implements BridgeEmitter {
     public interface Listener {
         void reset();
         void command(JSONObject message);
@@ -149,11 +149,11 @@ public final class WebSurface {
         return 1;
     }
 
-    /** Additive hello features, for example scanAck. Unknown names are kept and ignored; at most eight, 32 characters each. */
+    /** Additive hello features, for example scanAck. Unknown names are kept and ignored; at most sixteen, 32 characters each. */
     static Set<String> features(JSONArray offered) {
         if (offered == null) return Set.of();
         java.util.HashSet<String> names = new java.util.HashSet<>();
-        for (int index = 0; index < offered.length() && index < 8; index++) {
+        for (int index = 0; index < offered.length() && index < 16; index++) {
             String name = offered.optString(index);
             if (!name.isEmpty() && name.length() <= 32) names.add(name);
         }

@@ -1,0 +1,51 @@
+package im.plrs.passbook.reader;
+
+import java.util.List;
+
+/**
+ * The one place handlers are constructed and ordered. A new feature adds its line to {@link #all()}; lifecycle hooks
+ * run in this order, and the first handler claiming an op serves it, so {@link IgnoredOpsHandler} stays last.
+ */
+final class HandlerRegistry {
+    final NfcHandler nfc;
+    final HardwareHandler hardware;
+    final ScanHandler scan;
+    final BarcodeHandler barcode;
+    final CameraHandler camera;
+    private final HandshakeHandler handshake;
+    private final ReaderContext ctx;
+
+    HandlerRegistry(ReaderContext ctx) {
+        this.ctx = ctx;
+        nfc = new NfcHandler(ctx);
+        hardware = new HardwareHandler(ctx, nfc);
+        scan = new ScanHandler(ctx, nfc);
+        nfc.bind(scan);
+        barcode = new BarcodeHandler(ctx, scan, hardware);
+        camera = new CameraHandler(ctx);
+        handshake = new HandshakeHandler(ctx, nfc, hardware);
+    }
+
+    List<BridgeHandler> all() {
+        return List.of(
+            handshake,
+            nfc,
+            scan,
+            barcode,
+            camera,
+            hardware,
+            new SignInHandler(ctx),
+            new LinkRouter(ctx),
+            new ShellHandler(ctx),
+            new LayoutReporter(ctx),
+            new CustomerDisplayHandler(ctx),
+            new TagSessionHandler(ctx),
+            new TagWriteHandler(ctx),
+            new WebChromeHandler(ctx),
+            new DownloadHandler(ctx),
+            new DiagnosticsHandler(ctx),
+            new LockTaskHandler(ctx),
+            new ScanEngineHandler(ctx),
+            new IgnoredOpsHandler());
+    }
+}
