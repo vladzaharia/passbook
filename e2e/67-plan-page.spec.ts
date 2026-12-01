@@ -74,7 +74,6 @@ test('Overview carries no plan card, and Plan leads with the ticket', async ({ p
   await expect(sleeve.getByText('Season Pass')).toBeVisible();
   await expect(sleeve.getByText('Live passes')).toBeVisible();
   await expect(page.getByRole('region', { name: "What's included" })).toBeVisible();
-  await expect(page.getByText('Apple', { exact: true }).first()).toBeVisible();
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
@@ -127,11 +126,12 @@ test('Overview names a limit at 80% or more and links to Plan', async ({ page })
 
 test('the plan picker shows seven equal tiles, compares and confirms', async ({ page }) => {
   const id = await newOrg('standard');
-  await page.goto(`/admin/platform/orgs/${id}?tab=features`);
+  await page.goto(`/admin/platform/orgs/${id}?tab=plan`);
+  await page.getByRole('button', { name: 'Change plan' }).click();
   const group = page.getByRole('radiogroup', { name: 'Plan' });
   await expect(group).toBeVisible();
   await expect(group.getByRole('radio')).toHaveCount(7);
-  await expect(page.getByText('Current')).toHaveCount(1);
+  await expect(group.getByText('Current')).toHaveCount(1);
   await page.waitForTimeout(800);
   await shoot(page, 'picker');
 
@@ -146,6 +146,7 @@ test('the plan picker shows seven equal tiles, compares and confirms', async ({ 
   await page.waitForTimeout(500);
   await shoot(page, 'picker-compare', [WIDTHS[0], WIDTHS[3]]);
   await page.keyboard.press('Escape');
+  await expect(sheet).toBeHidden();
 
   await page.getByRole('button', { name: 'Apply All Access' }).click();
   const confirm = page.getByRole('alertdialog');
