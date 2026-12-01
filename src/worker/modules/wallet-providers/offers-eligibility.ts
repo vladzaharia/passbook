@@ -19,6 +19,7 @@ import { type ApprovedProjection, getApprovedProjection } from './projection-ser
 import { walletProviderEnabled } from './provider-policy.ts';
 import { canRenderProjection } from './render-projection.ts';
 import { accountCheckFailing } from './repo-account-health.ts';
+import { newInstanceRoute } from './repo-brand-route.ts';
 import { googlePassClassRejected } from './repo-google-class-write.ts';
 import { walletOfferSnapshotCurrent } from './repo-offers.ts';
 import { getProjectionCandidate } from './repo-projection-store.ts';
@@ -60,7 +61,7 @@ export interface EligibleWalletProvider {
   snapshot: OfferPassSnapshot;
   approved: ApprovedProjection;
   runtimeScope: WalletRuntimeScope;
-  /** R9: an issued instance's own account; absent for a new instance, which takes the head's. */
+  /** R9: an issued instance's own account, or a new one's routed account; absent when it takes the head's. */
   instanceAccountId?: string;
 }
 
@@ -232,17 +233,17 @@ export async function eligibleWalletProvider(
     provider,
     passId: pass.id,
   });
-  // An issued object keeps its own account's release (R9); a new or ready instance takes the head's account.
+  // An issued object keeps its own account's release (R9); a new or ready instance is routed by its pass brand.
   const instanceAccountId =
     instance &&
     instance.retirementRequestedAt === null &&
+    instance.credentialGeneration === snapshot.credentialGeneration &&
     (instance.lifecycle === 'active' ||
       instance.lifecycle === 'revoking' ||
       instance.lifecycle === 'revoked')
       ? instance.accountId
       : undefined;
-  const approved = await getApprovedProjection(ctx, {
-    ...(instanceAccountId ? { accountId: instanceAccountId } : {}),
+  const lookup = {
     orgId: pass.orgId,
     mode: pass.mode,
     provider,
@@ -251,7 +252,27 @@ export async function eligibleWalletProvider(
     appleReleaseId: pass.releaseId,
     adapterRevision: policy.adapterRevision,
     audiencePolicyRevision: policy.audiencePolicyRevision,
+  };
+  let accountId = instanceAccountId;
+  let approved = await getApprovedProjection(ctx, {
+    ...(accountId ? { accountId } : {}),
+    ...lookup,
   });
+  if (!accountId) {
+    // Design 2.6: the pass brand's enrolment, else the org's, keeping its own account's release (R9). The head
+    // stays the fallback while the instance guard admits it.
+    const route = await newInstanceRoute(
+      ctx.env.DB,
+      pass,
+      provider,
+      approved?.release.accountId ?? null,
+    );
+    if (route.accountId && route.accountId !== approved?.release.accountId) {
+      const own = await getApprovedProjection(ctx, { ...lookup, accountId: route.accountId });
+      if (own) accountId = route.accountId;
+      if (own || !route.headRoutes) approved = own;
+    }
+  }
   if (!approved || approved.projection.provider !== provider) return null;
   const runtimeScope: WalletRuntimeScope = {
     orgId: pass.orgId,
@@ -299,7 +320,7 @@ export async function eligibleWalletProvider(
     snapshot,
     approved,
     runtimeScope,
-    ...(instanceAccountId ? { instanceAccountId } : {}),
+    ...(accountId ? { instanceAccountId: accountId } : {}),
   };
   return (await offerStillCurrent(ctx, result)) ? result : null;
 }

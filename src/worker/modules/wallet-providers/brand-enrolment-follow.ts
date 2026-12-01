@@ -1,5 +1,6 @@
 import { type Grant, jobGrant } from '../../platform/authority.ts';
 import { classifyD1Error } from '../../platform/db.ts';
+import { AppError } from '../../platform/errors-core.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { brandsAwaitingOrg } from './repo-brand-follow.ts';
 import {
@@ -64,7 +65,8 @@ export async function followOrgEnrolment(
       ctx.log.error('wallet.brand_enrolment_follow_failed', {
         orgId,
         accountId: row.id,
-        code: classifyD1Error(error)?.kind ?? 'WALLET_BRAND_ENABLE_FAILED',
+        code: error instanceof AppError ? error.code : 'WALLET_BRAND_ENABLE_FAILED',
+        d1: classifyD1Error(error)?.kind,
       });
     }
   }

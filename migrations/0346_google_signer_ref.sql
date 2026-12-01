@@ -26,6 +26,9 @@ BEGIN SELECT RAISE(ABORT, 'wallet enrolment event does not match its grant'); EN
 -- MI1-8c: the signer is per version, so clearing a credential's signer never changes how an older version reads.
 -- A signer-referenced version may be resealed once, smaller, to drop a copy of the signer's key; nothing else.
 DROP TRIGGER wallet_credential_versions_no_update;
+-- The backfill copies the credential's signer to its versions. A credential whose signer an own-key save already
+-- cleared leaves its older versions NULL: no stored field tells a managed version from an own one, and marking an
+-- own version would let the scrub drop its key. Accepted: production holds no such credential.
 ALTER TABLE wallet_credential_versions ADD COLUMN signer_ref TEXT REFERENCES wallet_credentials (id);
 UPDATE wallet_credential_versions SET signer_ref = (
   SELECT c.signer_ref FROM wallet_credentials c WHERE c.id = wallet_credential_versions.credential_id);

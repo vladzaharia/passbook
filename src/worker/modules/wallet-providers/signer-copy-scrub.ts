@@ -11,6 +11,8 @@ import type { SourceVersionRow } from './repo-account-source.ts';
 import { resealSignerVersion, signerVersionsWithCopy } from './repo-signer-copies.ts';
 
 const PAGE = 50;
+/** A resealed version holds `{issuerId}` alone (issuerId ≤ 255 characters); a key copy is several times larger. */
+const RESEALED_MAX = 512;
 const Payload = z.object({
   version: z.literal(1),
   provider: z.literal('google'),
@@ -21,8 +23,11 @@ const u8 = (b: SourceVersionRow['iv']) =>
   b instanceof Uint8Array ? b : new Uint8Array((b ?? []) as ArrayBuffer | number[]);
 
 /** Reseals one signer-referenced version as its issuer id alone, under the same id and AAD. */
-async function scrubVersion(ctx: ServiceContext, row: SourceVersionRow): Promise<boolean> {
-  const ring = await loadKekRing(ctx.env);
+async function scrubVersion(
+  ctx: ServiceContext,
+  ring: Awaited<ReturnType<typeof loadKekRing>>,
+  row: SourceVersionRow,
+): Promise<boolean> {
   const aad = credentialAad(
     row.version_id,
     row.credential_org_id,
@@ -58,11 +63,15 @@ export async function scrubSignerCopies(
 ): Promise<number> {
   let after = '';
   let cleared = 0;
+  let ring: Awaited<ReturnType<typeof loadKekRing>> | undefined;
   for (;;) {
     const page = await signerVersionsWithCopy(ctx.env.DB, after, PAGE, credentialId);
     for (const row of page) {
+      // Already resealed: nothing left to decrypt.
+      if (u8(row.ciphertext).length < RESEALED_MAX) continue;
       try {
-        if (await scrubVersion(ctx, row)) cleared++;
+        ring ??= await loadKekRing(ctx.env);
+        if (await scrubVersion(ctx, ring, row)) cleared++;
       } catch (error) {
         ctx.log.error('wallet.signer_copy_clear_failed', {
           orgId: row.credential_org_id,

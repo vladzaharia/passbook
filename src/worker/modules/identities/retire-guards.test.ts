@@ -147,8 +147,6 @@ describe('POST /identities/{id}/retire guards', () => {
     expect(statuses).toEqual([200, 409]);
     const loser = a.status === 409 ? a : c;
     await expectProblem(loser, 409, 'IDENTITY_RETIRED');
-    // BUG (repo-brand.ts:40): the audit guard matches `retired_at = at`, so a loser sharing the winner's timestamp
-    // also writes an audit row. Expected one row.
     expect(await auditRows(`rr-${b}`)).toBe(1);
     const row = await rowOf(`rr-${b}`);
     expect(row?.issuing).toBe(0);

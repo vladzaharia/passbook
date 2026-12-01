@@ -185,13 +185,15 @@ describe('platform Google signer by reference', () => {
     if (!platform) throw new Error('platform');
     const secret = (await readGoogleSecret(m.ctx, platform.id)).credentials;
     // A pre-0346 row: a full copy of an older key, then the reference.
+    // Copies the size of a real PEM key: the scrub skips a version short enough to be resealed already.
+    const copy = (name: string) => name.padEnd(1700, '-');
     const legacy = await saveSystemCredential(
       m.ctx,
       {
         orgId: org.id,
         mode: 'live',
         current: null,
-        secret: { ...secret, issuerId: '8202', privateKeyPem: 'stale-copy' },
+        secret: { ...secret, issuerId: '8202', privateKeyPem: copy('stale-copy') },
       },
       'issuer_provision',
     );
@@ -201,7 +203,7 @@ describe('platform Google signer by reference', () => {
         orgId: org.id,
         mode: 'live',
         current: legacy,
-        secret: { ...secret, issuerId: '8202', privateKeyPem: 'stale-copy-2' },
+        secret: { ...secret, issuerId: '8202', privateKeyPem: copy('stale-copy-2') },
       },
       'issuer_provision',
     );

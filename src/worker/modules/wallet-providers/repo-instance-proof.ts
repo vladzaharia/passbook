@@ -1,5 +1,6 @@
 import { hasCredentialSql } from './account-presence.ts';
 import { approvalStandsSql } from './projection-system-authority.ts';
+import { routedAccountSql } from './repo-brand-route.ts';
 import { projectionReleaseBindingPredicateSql } from './repo-projection.ts';
 
 /** The revision the Worker pins (`REVISION_EXPR`): an enrolment-only row keeps it in `enrolment_revision`. */
@@ -29,10 +30,16 @@ function alias(value: string): string {
   return value;
 }
 
-/** R9: only a stored, issued instance keeps its account's superseded release; a new or ready one takes the head. */
+/**
+ * R9: a stored, issued instance keeps its account's superseded release; a new or ready one keeps the release of
+ * its routed account (`routedAccountSql`), NULL (the head only) in an org without brand enrolments.
+ */
 export function heldInstanceAccountSql(instanceAlias: string): string {
-  return `SELECT held.account_id FROM wallet_provider_instances held
-    WHERE held.id = ${alias(instanceAlias)}.id AND held.lifecycle IN ('active', 'revoking', 'revoked')`;
+  const i = alias(instanceAlias);
+  return `SELECT COALESCE((SELECT held.account_id FROM wallet_provider_instances held
+    WHERE held.id = ${i}.id AND held.lifecycle IN ('active', 'revoking', 'revoked')
+      AND held.retirement_requested_at IS NULL),
+    (${routedAccountSql(`${i}.pass_id`, `${i}.org_id`, `${i}.mode`, `${i}.provider`)}))`;
 }
 
 /**
