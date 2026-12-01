@@ -79,6 +79,24 @@ describe('pass link gate on the rendered pass', () => {
     expect(links).toContain('https://brand.example.evil.com/x');
   });
 
+  it.each([
+    ['a path appended to a literal host', 'https://brand.example{{path}}', '.evil.com/x'],
+    ['a whole-value binding', '{{path}}', 'https://evil.example/s'],
+  ])('catches a model write to sharing.url: %s', (_n, value, after) => {
+    template = {
+      ...template,
+      manifest: {
+        ...template.manifest,
+        bindings: [
+          ...(template.manifest.bindings ?? []),
+          { to: { pointer: '/sharing/url' }, value },
+        ],
+      },
+    } as ResolvedTemplate;
+    const links = gate(base, [{ field: 'path', before: null, after }]);
+    expect(links.some((l) => l.includes('evil'))).toBe(true);
+  });
+
   it('passes a plain change and a link the member wrote', () => {
     expect(
       gate(base, [{ field: 'memberName', before: 'Alex Morgan', after: 'Sam Rivera' }]),

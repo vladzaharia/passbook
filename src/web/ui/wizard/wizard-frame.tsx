@@ -22,15 +22,9 @@ export interface WizardFrameReview<Id extends string> {
   note?: string;
 }
 
-export interface WizardPageProps<Id extends string> {
+interface WizardPageBase<Id extends string> {
   /** Constant: it names the job, and the page's h1, on every step. */
   title: string;
-  /** A `WizardStaged` page brings its own `bar`: it has no form to submit. */
-  wizard: WizardModel<Id> | WizardStaged<Id>;
-  /** A verb and a noun: "Create key". Not needed with `bar`. */
-  finishLabel?: string;
-  /** The page's own actions in place of Cancel, Back and Next (a run's Stop, a result's choices). */
-  bar?: ReactNode;
   finishTone?: 'danger';
   busy?: boolean;
   notice?: ReactNode;
@@ -48,6 +42,23 @@ export interface WizardPageProps<Id extends string> {
   children: ReactNode;
 }
 
+export type WizardPageProps<Id extends string> = WizardPageBase<Id> &
+  (
+    | {
+        wizard: WizardModel<Id>;
+        /** A verb and a noun: "Create key". */
+        finishLabel: string;
+        /** The page's own actions in place of Cancel, Back and Next (a run's Stop, a result's choices). */
+        bar?: ReactNode;
+      }
+    | {
+        /** A staged page has no form to submit: it brings its own `bar`. */
+        wizard: WizardStaged<Id>;
+        finishLabel?: undefined;
+        bar: ReactNode;
+      }
+  );
+
 /**
  * The wizard dialog's frame in a page body: the rail from 43.5rem of frame width, the step under
  * the page's h1, Cancel, Back and Next in a row below, `WizardReview` on the review step, and a
@@ -56,7 +67,7 @@ export interface WizardPageProps<Id extends string> {
 export function WizardFrame<Id extends string>({
   title,
   wizard,
-  finishLabel = '',
+  finishLabel,
   bar,
   finishTone,
   busy,
@@ -141,7 +152,7 @@ export function WizardFrame<Id extends string>({
           (full ? (
             <WizardActions
               wizard={full}
-              finishLabel={finishLabel}
+              finishLabel={finishLabel ?? ''}
               {...(finishTone ? { finishTone } : {})}
               busy={working}
               keepCancel

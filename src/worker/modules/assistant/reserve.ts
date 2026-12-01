@@ -1,5 +1,4 @@
 import { CALENDAR_ZONE, DEFAULT_TIME_ZONE, resolveOrgTimeZone } from '../../../shared/time-zone.ts';
-import { classifyD1Error } from '../../platform/db.ts';
 import { NotFoundError } from '../../platform/errors.ts';
 import {
   AiBudgetPausedError,
@@ -119,15 +118,7 @@ export async function reserveRun(ctx: ServiceContext, req: ReserveRequest): Prom
     now,
   };
 
-  let changes: number;
-  try {
-    changes = await insertRunIfAllowed(db, input);
-  } catch (error) {
-    // A unique error on the insert (a duplicate idempotency key) reads as an active run.
-    if (classifyD1Error(error)?.kind === 'unique')
-      throw refused(ctx, req.orgId, new AiRunActiveError());
-    throw error;
-  }
+  const changes = await insertRunIfAllowed(db, input);
   if (changes > 0) {
     return { runId: input.id, threadId: req.thread.id, reservedCredits: reserved, platformMonth };
   }

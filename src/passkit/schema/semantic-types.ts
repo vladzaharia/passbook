@@ -104,6 +104,7 @@ export type WifiNetwork = {
   ssid: string;
   password: string;
   captiveToken?: string;
+  /** @tappable */
   captiveTokenAuthURL?: string;
 };
 export type AirPlayEntry = { airPlayDeviceGroupToken: string };

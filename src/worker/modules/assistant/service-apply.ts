@@ -119,8 +119,8 @@ async function applyPassProposal(
     mode: 'test',
     principal: 'api_key',
   });
-  // The write stamps the run id, so a retry after a failed draft save finds its own write and returns it.
-  const own = await passVersionWrittenByRun(ctx.env.DB, pass.id, runId);
+  // The write's audit row names the run, so a retry after a failed draft save finds its own write and returns it.
+  const own = await passVersionWrittenByRun(ctx.env.DB, orgId, pass.id, runId);
   if (own !== null) return { passId: pass.id, revision: own };
   if (pass.version !== proposal.baseRevision) throw new AiProposalStaleError();
   const input = Object.fromEntries(

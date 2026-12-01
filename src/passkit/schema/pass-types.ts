@@ -109,7 +109,7 @@ export interface PassNfc {
 export interface FeaturedAction {
   identifier: string;
   type: FeaturedActionType | (string & {});
-  /** Required unless type is `place`. `tel:` for `call`. */
+  /** Required unless type is `place`. `tel:` for `call`. @tappable */
   url?: string;
   /** Required for `place`; replaces `url`. */
   placeIdentifier?: string;
@@ -119,11 +119,13 @@ export interface FeaturedAction {
 
 export interface PassSharing {
   method?: SharingMethod;
+  /** @tappable */
   url?: string;
   text?: string;
 }
 
 export interface RemoteImageUrl {
+  /** @tappable */
   URL: string;
   SHA256: string;
   scale?: 1 | 2 | 3;
@@ -137,19 +139,33 @@ export interface RemoteImage {
 }
 
 export interface UpcomingEventUrls {
+  /** @tappable */
   accessibilityURL?: string;
+  /** @tappable */
   addOnURL?: string;
+  /** @tappable */
   bagPolicyURL?: string;
+  /** @tappable */
   contactVenueEmail?: string;
+  /** @tappable */
   contactVenuePhoneNumber?: string;
+  /** @tappable */
   contactVenueWebsite?: string;
+  /** @tappable */
   directionsInformationURL?: string;
+  /** @tappable */
   merchandiseURL?: string;
+  /** @tappable */
   orderFoodURL?: string;
+  /** @tappable */
   parkingInformationURL?: string;
+  /** @tappable */
   purchaseParkingURL?: string;
+  /** @tappable */
   sellURL?: string;
+  /** @tappable */
   transferURL?: string;
+  /** @tappable */
   transitInformationURL?: string;
 }
 
@@ -183,20 +199,33 @@ export interface PersonalizationJson {
 
 /** Event guide keys (poster event tickets, iOS 18) and airline service keys (iOS 26). */
 export interface PassUrlKeys extends UpcomingEventUrls {
+  /** @tappable */
   changeSeatURL?: string;
+  /** @tappable */
   entertainmentURL?: string;
+  /** @tappable */
   managementURL?: string;
+  /** @tappable */
   purchaseAdditionalBaggageURL?: string;
+  /** @tappable */
   purchaseLoungeAccessURL?: string;
+  /** @tappable */
   purchaseWifiURL?: string;
+  /** @tappable */
   registerServiceAnimalURL?: string;
+  /** @tappable */
   reportLostBagURL?: string;
+  /** @tappable */
   requestWheelchairURL?: string;
+  /** @tappable */
   upgradeURL?: string;
+  /** @tappable */
   transitProviderEmail?: string;
+  /** @tappable */
   transitProviderPhoneNumber?: string;
+  /** @tappable */
   transitProviderWebsiteURL?: string;
-  /** iOS 26.1 */
+  /** iOS 26.1 @tappable */
   trackBagsURL?: string;
   businessChatIdentifier?: string;
 }
@@ -257,9 +286,11 @@ export interface PassJson extends PassUrlKeys {
   voided?: boolean;
 
   // Web service and apps
+  /** @tappable */
   webServiceURL?: string;
   authenticationToken?: string;
   associatedStoreIdentifiers?: number[];
+  /** @tappable */
   appLaunchURL?: string;
   auxiliaryStoreIdentifiers?: number[];
   userInfo?: Json;

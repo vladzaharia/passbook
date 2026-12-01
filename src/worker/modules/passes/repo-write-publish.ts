@@ -63,7 +63,7 @@ export interface PublishWrite {
   clock?: Clock | undefined;
   /** Further checks of the same grant (deferred work re-proves its starter). */
   extraChecks?: readonly Check[] | undefined;
-  /** Tenant publishes only: extra rows in the pass write's batch. */
+  /** Tenant publishes only (`authority`, no `commit` or `connectionContext`): extra rows in the pass write's batch. Any other publish throws. */
   alsoCommit?: ((g: Grant, version: number) => void) | undefined;
 }
 
@@ -76,6 +76,10 @@ export interface ConnectionStateWrite {
  * trigger writes. Returns the new version, or null when another writer got there first.
  */
 export async function casPublish(ctx: ServiceContext, w: PublishWrite): Promise<number | null> {
+  if (w.alsoCommit && (w.commit || w.connectionContext || !w.authority))
+    throw new Error(
+      'alsoCommit needs a tenant publish: authority, no commit or connection context.',
+    );
   if (!permitsPassMutation(w.authority)) return null;
   const release = w.release;
   const changesTemplateVersion = w.templateVersion !== w.expectedPass.templateVersion;

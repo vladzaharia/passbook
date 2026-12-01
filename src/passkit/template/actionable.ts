@@ -18,8 +18,9 @@ export {
 } from './actionable-canon.ts';
 
 /**
- * Keys that hold a link, email or phone number outside the named slots: an action. The test beside
- * this file checks the list against the pass schema's types, so a new key must be classified.
+ * Keys that hold a link, email or phone number outside the named slots: an action. Properties of the
+ * schema types marked `@tappable` must all be here (`url` is handled in `walk`, by its parent); the test
+ * beside this file reads the marks, so a new link-type field fails it until it is classified.
  */
 export const LINK_KEYS: ReadonlySet<string> = new Set([
   ...EVENT_URL_KEYS,
@@ -28,6 +29,8 @@ export const LINK_KEYS: ReadonlySet<string> = new Set([
   'webServiceURL',
   'captiveTokenAuthURL',
   'venuePhoneNumber',
+  // A remote image: Wallet fetches it, so a model-chosen host is a tracking pixel.
+  'URL',
 ]);
 
 function walk(node: unknown, out: SlotTarget[]): void {
@@ -47,6 +50,8 @@ function walk(node: unknown, out: SlotTarget[]): void {
         push(strictTargets(isRec(b) ? b.message : null), 'barcode');
     } else if (k === 'featuredActions' && Array.isArray(v)) {
       for (const a of v) push(strictTargets(isRec(a) ? a.url : null), 'action');
+    } else if (k === 'sharing' && isRec(v)) {
+      push(strictTargets(v.url), 'action');
     } else if (LINK_KEYS.has(k) && typeof v === 'string') push(strictTargets(v), 'action');
     else walk(v, out);
   }
