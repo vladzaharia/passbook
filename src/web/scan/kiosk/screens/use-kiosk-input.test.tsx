@@ -21,11 +21,13 @@ vi.mock('../../camera/controller.ts', () => ({
 function Probe({
   controller,
   active = true,
+  refused = false,
 }: {
   controller: { read: (code: string, method: KioskInputMethod) => void };
   active?: boolean;
+  refused?: boolean;
 }) {
-  useKioskInput(controller, { current: null }, active, () => undefined);
+  useKioskInput(controller, { current: null }, active, () => undefined, refused);
   return null;
 }
 const read = vi.fn();
@@ -46,18 +48,53 @@ describe('kiosk input', () => {
     expect(cam.options).toEqual({ facing: 'user' });
   });
 
-  it('a pass held up again for 5 s sends no second request, so a both-way door never checks it straight out', () => {
+  it('a pass held up for ten seconds sends one request, so a both-way door never checks it straight out', () => {
     render(<Probe controller={{ read }} />);
-    const scan = (code: string) => cam.emit?.({ method: 'camera', code });
-    scan('PASS-1');
-    vi.advanceTimersByTime(2000);
-    scan('PASS-1');
+    for (let t = 0; t < 10_000; t += 1500) {
+      cam.emit?.({ method: 'camera', code: 'PASS-1' });
+      vi.advanceTimersByTime(1500);
+    }
     expect(read).toHaveBeenCalledTimes(1);
-    scan('PASS-2');
+  });
+
+  it('counts the code again once it has been out of sight for the window', () => {
+    render(<Probe controller={{ read }} />);
+    cam.emit?.({ method: 'camera', code: 'PASS-1' });
+    vi.advanceTimersByTime(5001);
+    cam.emit?.({ method: 'camera', code: 'PASS-1' });
     expect(read).toHaveBeenCalledTimes(2);
-    vi.advanceTimersByTime(5000);
-    scan('PASS-1');
-    expect(read).toHaveBeenCalledTimes(3);
-    expect(read).toHaveBeenLastCalledWith('PASS-1', 'camera');
+  });
+
+  it('never swallows a different code', () => {
+    render(<Probe controller={{ read }} />);
+    cam.emit?.({ method: 'camera', code: 'PASS-1' });
+    vi.advanceTimersByTime(1000);
+    cam.emit?.({ method: 'camera', code: 'PASS-2' });
+    expect(read).toHaveBeenCalledTimes(2);
+    expect(read).toHaveBeenLastCalledWith('PASS-2', 'camera');
+  });
+
+  it('keeps a refused code ignored for the longer window once it is seen again', () => {
+    const view = render(<Probe controller={{ read }} refused />);
+    cam.emit?.({ method: 'camera', code: 'PASS-1' });
+    vi.advanceTimersByTime(1500);
+    cam.emit?.({ method: 'camera', code: 'PASS-1' });
+    vi.advanceTimersByTime(20_000);
+    cam.emit?.({ method: 'camera', code: 'PASS-1' });
+    expect(read).toHaveBeenCalledTimes(1);
+    view.unmount();
+  });
+
+  it('holds the wake lock with input off, and releases it on unmount', async () => {
+    const release = vi.fn();
+    const request = vi.fn(async () => ({ released: false, release }));
+    vi.stubGlobal('navigator', { ...navigator, wakeLock: { request } });
+    const view = render(<Probe controller={{ read }} active={false} />);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(release).not.toHaveBeenCalled();
+    view.unmount();
+    expect(release).toHaveBeenCalled();
+    vi.unstubAllGlobals();
   });
 });

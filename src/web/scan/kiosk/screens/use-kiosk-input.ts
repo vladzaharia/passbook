@@ -4,7 +4,13 @@ import { normalizeRead } from '../../input/normalize.ts';
 import type { RawRead } from '../../input/types.ts';
 import { createWebNfcSource } from '../../input/web-nfc-source.ts';
 import { createWedgeSource, WedgeFields } from '../../input/wedge-source.ts';
-import { acceptedIgnore, addIgnore, findIgnore, pruneIgnore } from '../../machine/ignore.ts';
+import {
+  acceptedIgnore,
+  addIgnore,
+  findIgnore,
+  pruneIgnore,
+  refusedIgnore,
+} from '../../machine/ignore.ts';
 import type { CameraStatus, Ignore } from '../../machine/types.ts';
 import { createWakeLock } from '../../platform/wake-lock.ts';
 import type { KioskController } from '../controller.ts';
@@ -34,13 +40,20 @@ export function codeOf(raw: RawRead, origins: readonly string[]): string | null 
 export const nfcWired = (): boolean =>
   (globalThis as { NDEFReader?: unknown }).NDEFReader !== undefined;
 
-/** Wires the camera preview, HID wedge and Web NFC into `controller.read`, and holds the screen awake. */
+/**
+ * Wires the camera preview, HID wedge and Web NFC into `controller.read` while `active`, and holds the
+ * screen awake for as long as the stage is mounted. A code is ignored until it has been out of sight
+ * for the handheld's window (longer after a refusal, `refused`), so a pass held up never fires twice.
+ */
 export function useKioskInput(
   controller: Pick<KioskController, 'read'>,
   video: RefObject<HTMLVideoElement | null>,
   active: boolean,
   onCamera: (status: CameraStatus) => void,
+  refused = false,
 ) {
+  const wasRefused = useRef(refused);
+  wasRefused.current = refused;
   // The same-code window outlives the effect: a pass still held up does not send a second request.
   const ignore = useRef<Ignore[]>([]);
   useEffect(() => {
@@ -53,9 +66,13 @@ export function useKioskInput(
       const now = clock.now();
       const sig = `c:${code}`;
       ignore.current = pruneIgnore(ignore.current, now);
-      if (findIgnore(ignore.current, sig, now)) return;
-      ignore.current = addIgnore(ignore.current, acceptedIgnore(sig, now));
-      controller.read(code, method);
+      // Every sighting re-arms the window, so only a code that left the frame counts again.
+      const seen = findIgnore(ignore.current, sig, now);
+      ignore.current = addIgnore(
+        ignore.current,
+        seen && wasRefused.current ? refusedIgnore(sig, now, '') : acceptedIgnore(sig, now),
+      );
+      if (!seen) controller.read(code, method);
     };
     // A kiosk faces the guest: the front lens, unlike a staff device.
     const camera = createCamera(() => video.current, FORMATS, feed, onCamera, { facing: 'user' });
@@ -63,19 +80,15 @@ export function useKioskInput(
     const stopWedge = wedge.start(feed);
     const nfc = createWebNfcSource();
     const stopNfc = nfc.start(feed);
-    const wake = createWakeLock(() => undefined);
     const arm = () => void nfc.arm();
     const show = () => {
       if (document.visibilityState === 'hidden') {
         camera.stop();
-        wake.release();
       } else {
         camera.start();
-        wake.request();
       }
     };
     camera.start();
-    wake.request();
     document.addEventListener('visibilitychange', show);
     window.addEventListener('pointerdown', arm, { once: true });
     return () => {
@@ -84,7 +97,18 @@ export function useKioskInput(
       stopWedge();
       stopNfc();
       camera.stop();
-      wake.release();
     };
   }, [controller, video, active, onCamera]);
+
+  // The screen stays awake in every state, closed, paused and offline included.
+  useEffect(() => {
+    const wake = createWakeLock(() => undefined);
+    const show = () => (document.visibilityState === 'hidden' ? wake.release() : wake.request());
+    wake.request();
+    document.addEventListener('visibilitychange', show);
+    return () => {
+      document.removeEventListener('visibilitychange', show);
+      wake.release();
+    };
+  }, []);
 }
