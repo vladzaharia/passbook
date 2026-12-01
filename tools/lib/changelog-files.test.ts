@@ -7,6 +7,7 @@ import { ownFragmentFile } from './changelog.ts';
 import {
   baseResolves,
   CHANGELOG_DIR,
+  fragmentsAtBase,
   fragmentsNotAtBase,
   newestDateAtBase,
 } from './changelog-files.ts';
@@ -46,7 +47,12 @@ describe('the base ref', () => {
     vi.stubEnv('CI', '');
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     expect(baseResolves(root)).toBe(false);
+    expect(fragmentsAtBase(root).size).toBe(0);
     warn.mockRestore();
+  });
+
+  it('reads the fragments the base carries', () => {
+    expect([...fragmentsAtBase(root).keys()]).toEqual(['2026-11-30-landed.json']);
   });
 });
 

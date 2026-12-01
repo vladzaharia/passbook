@@ -85,7 +85,12 @@ const namesAtBase = (root: string): string[] => {
       .split('\n')
       .map((n) => n.slice(n.lastIndexOf('/') + 1))
       .filter(Boolean);
-  } catch {
+  } catch (e) {
+    if (process.env.CI)
+      throw new Error(`git ls-tree of ${baseRef()} failed; the changelog rules cannot run`, {
+        cause: e,
+      });
+    console.warn(`warning: git ls-tree of ${baseRef()} failed; changelog base checks are skipped`);
     return [];
   }
 };

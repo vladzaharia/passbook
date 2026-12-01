@@ -12,7 +12,9 @@ export function droppedFragmentFailures(
   for (const [file, fragment] of base) {
     const now = head.get(file);
     if (!now) {
-      failures.push(`docs/api/changelog/${file} exists on the base ref but is gone; restore it`);
+      failures.push(
+        `docs/api/changelog/${file} exists on the base ref but is gone; merge main, or restore it`,
+      );
       continue;
     }
     const kept = new Set(now.changes.map((c) => c.key));
