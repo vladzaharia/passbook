@@ -85,7 +85,7 @@ describe('paper design group', () => {
       (d) => blk(d, { kind: 'heading', text: 'y' }),
     );
     const got = man(r).paper.blocks?.regions.details.blocks[0];
-    if (got) expect(got.kind === 'heading' ? 'lines' in got : false).toBe(false);
+    expect(got.kind === 'heading' ? 'lines' in got : false).toBe(false);
   });
 
   it('one side editing a block while the other removes it is not a mixed block', () => {

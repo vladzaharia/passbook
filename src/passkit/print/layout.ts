@@ -146,6 +146,7 @@ export function layoutFaces<D>(raw: LayoutInput<D>): Faces<D> {
   const fit: FitEvent[] = [];
   let lossy = false;
   const faces: FaceOut<D>[] = [];
+  const mapped = new Set<string>();
   for (const { face, twoSided } of facesToDraw(input)) {
     const frame = frameFor(input.design, input.size, face);
     if (!frame) continue;
@@ -157,6 +158,7 @@ export function layoutFaces<D>(raw: LayoutInput<D>): Faces<D> {
       (p) => !p.slot.when || p.slot.when.in.includes(options[p.slot.when.option] ?? ''),
     );
     for (const p of shown) if (DRAW[p.slot.type] === later) undrawn.add(p.slot.type);
+    for (const p of shown) if (p.slot.type === 'region') mapped.add(p.slot.region);
     const stacked = new Set(
       shown.flatMap((p) => (p.slot.type === 'stack' ? p.slot.items.map((i) => i.slot) : [])),
     );
@@ -207,6 +209,17 @@ export function layoutFaces<D>(raw: LayoutInput<D>): Faces<D> {
       slots,
     });
   }
+  // A saved list for a region the frames do not map is not drawn; say so.
+  for (const [region, list] of Object.entries(input.blocks ?? {}))
+    if (list && list.length > 0 && !mapped.has(region) && faces[0])
+      fit.push({
+        slot: '',
+        block: '',
+        event: 'unmapped',
+        face: faces[0].face,
+        size: input.size,
+        region,
+      });
   return { faces, lossy, blanked: [...blanked], undrawn: [...undrawn], fit };
 }
 
