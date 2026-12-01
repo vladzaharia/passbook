@@ -170,4 +170,33 @@ describe('the public status and targeted notes', () => {
     expect(status.components.find((c) => c.id === 'api')?.state).toBe('operational');
     await run(db, 'DELETE FROM status_incidents');
   });
+
+  it('never renders a targeted note, even one with several updates, beside a platform-wide one', async () => {
+    const db = rk.kit.env.DB;
+    await run(db, 'DELETE FROM status_incidents');
+    const org = await makeOrg(rk.kit.fx, { name: 'Quiet Venue', slug: 'quiet-venue' });
+    const at = rk.kit.clock.now();
+    await seedNote(db, {
+      id: 'pub',
+      title: 'Public one',
+      body: 'Public body.',
+      startedAt: at - 5000,
+    });
+    await seedNote(db, {
+      id: 'tgt',
+      title: 'Aimed at one org',
+      body: 'Aimed body.',
+      audience: 'orgs',
+      orgIds: [org.id],
+      startedAt: at - 4000,
+      resolvedAt: at - 1000,
+    });
+    clearPublicStatusMemo(db);
+    const html = await statusHtml(rk.kit.ctx, `<main>${STATUS_SLOT}</main>`);
+    expect(html).toContain('Public one');
+    for (const hidden of ['Aimed at one org', 'Aimed body', 'Quiet Venue', org.id])
+      expect(html).not.toContain(hidden);
+    expect(html).not.toContain('<script');
+    await run(db, 'DELETE FROM status_incidents');
+  });
 });

@@ -1,0 +1,14 @@
+[
+  {
+    "id": "read-notices",
+    "title": "List an organization's notices",
+    "guide": "status-notices",
+    "ops": [
+      "status.getOrgsByIdNotices"
+    ],
+    "files": {
+      "ts": "read-notices.ts",
+      "curl": "read-notices.sh"
+    }
+  }
+]

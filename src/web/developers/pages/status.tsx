@@ -24,9 +24,47 @@ const FACE = { operational: 'happy', degraded: 'flat', outage: 'sad', off: 'flat
 const clock = (ms: number) =>
   `${formatDateTimeIn(ms, DEFAULT_TIME_ZONE)} ${formatZoneAbbr(ms, DEFAULT_TIME_ZONE)}`;
 
+type Incident = PublicStatus['incidents'][number];
+
+function IncidentHead({ i, labels }: { i: Incident; labels: Map<string, string> }) {
+  const tone = i.resolvedAt === null ? PILL[i.impact === 'notice' ? 'off' : i.impact] : 'neutral';
+  const component = i.component === null ? null : (labels.get(i.component) ?? STATUS_COPY.scanning);
+  return (
+    <span className="row g2 wrap-row">
+      <span className={`pill ${tone}`}>{STATUS_COPY.status[i.status]}</span>
+      <span className="strong">{i.title}</span>
+      {component && <span className="xs muted">{component}</span>}
+      <time className="push xs muted nowrap" dateTime={new Date(i.startedAt).toISOString()}>
+        {formatShortDateIn(i.startedAt)}
+      </time>
+    </span>
+  );
+}
+
+/** Newest first, as the API sends them. */
+function Updates({ i }: { i: Incident }) {
+  return (
+    <ol className="inc-updates">
+      {i.updates.map((u) => (
+        <li key={u.id}>
+          <span className="row g2 wrap-row">
+            <span className="strong sm">{STATUS_COPY.status[u.status]}</span>
+            <time className="xs muted" dateTime={new Date(u.postedAt).toISOString()}>
+              {clock(u.postedAt)}
+            </time>
+            {u.editedAt !== null && <span className="xs muted">{STATUS_COPY.edited}</span>}
+          </span>
+          <span className="sm">{u.body}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 /** The status page body. Same markup at build (no data) and at request time (live), so no script is needed. */
 export function StatusBody({ status }: { status: PublicStatus | null }) {
   if (!status) return <p className="muted mt8">{STATUS_COPY.unavailable}</p>;
+  const labels = new Map<string, string>(status.components.map((c) => [c.id, c.label]));
   return (
     <>
       <div className={`status-banner ${PILL[status.overall]}`} role="status">
@@ -62,22 +100,23 @@ export function StatusBody({ status }: { status: PublicStatus | null }) {
       ) : (
         <ul className="list card mt4 status-list">
           {status.incidents.map((i) => (
-            <li key={i.id} className="lrow incident">
-              <span className="row g2 wrap-row">
-                <span
-                  className={`pill ${i.resolvedAt === null ? PILL[i.impact === 'notice' ? 'off' : i.impact] : 'neutral'}`}
-                >
-                  {i.resolvedAt === null ? STATUS_COPY.open : STATUS_COPY.resolved}
-                </span>
-                <span className="strong">{i.title}</span>
-                <time
-                  className="push xs muted nowrap"
-                  dateTime={new Date(i.startedAt).toISOString()}
-                >
-                  {formatShortDateIn(i.startedAt)}
-                </time>
-              </span>
-              <span className="sm muted">{i.note}</span>
+            <li key={i.id} className="incident">
+              {i.resolvedAt === null ? (
+                <>
+                  <IncidentHead i={i} labels={labels} />
+                  <Updates i={i} />
+                </>
+              ) : (
+                <details>
+                  <summary>
+                    <IncidentHead i={i} labels={labels} />
+                    <span className="xs muted">
+                      {STATUS_COPY.resolvedAt} {clock(i.resolvedAt)} · {STATUS_COPY.showUpdates}
+                    </span>
+                  </summary>
+                  <Updates i={i} />
+                </details>
+              )}
             </li>
           ))}
         </ul>

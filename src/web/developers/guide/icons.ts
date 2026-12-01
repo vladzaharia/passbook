@@ -1,5 +1,6 @@
 import {
   Archive,
+  BellRing,
   BookOpen,
   Building2,
   DoorOpen,
@@ -37,6 +38,7 @@ export const GUIDE_ICONS: Record<string, LucideIcon> = {
   'set-up-a-webhook-source': Plug,
   'partner-apps': Puzzle,
   'go-live': Rocket,
+  'status-notices': BellRing,
 };
 
 export const guideIcon = (id: string): LucideIcon => GUIDE_ICONS[id] ?? BookOpen;

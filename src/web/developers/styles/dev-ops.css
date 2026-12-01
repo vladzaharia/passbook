@@ -90,3 +90,24 @@
   height: auto;
   flex: none;
 }
+
+.status-list .incident {
+  padding: 12px 16px;
+}
+.status-list .incident summary {
+  display: grid;
+  gap: 4px;
+  cursor: pointer;
+}
+.inc-updates {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0 0 0 12px;
+  display: grid;
+  gap: 12px;
+  border-left: 2px solid var(--pk-border-subtle);
+}
+.inc-updates li {
+  display: grid;
+  gap: 2px;
+}
