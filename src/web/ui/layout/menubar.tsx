@@ -77,15 +77,73 @@ export function shortcutHint(ua = typeof navigator === 'undefined' ? '' : naviga
 const SEARCH_BUTTON =
   'inline-flex h-9 shrink-0 items-center gap-2 rounded-md border border-border-strong bg-surface-raised px-3 text-sm font-normal text-fg-muted wl-colors hover:bg-state-hover-tint hover:text-fg-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:h-11';
 
-/** The search field from 640 px, an icon button below; `hint` is the shortcut (omitted on touch). */
+type SearchButtonProps = Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  'type' | 'aria-label' | 'children'
+>;
+
+/**
+ * The collapsible option: one icon button (the shortcut beside it where there is room, else in the
+ * tooltip) and a hidden input it expands into. Markup only; the site's script drives it (the
+ * developer site: shell/search-field.ts). The slot keeps the collapsed size, so the bar never shifts
+ * while the field grows over the free space to its left.
+ */
+function CollapsibleSearch({
+  label,
+  hint,
+  ...props
+}: { label: string; hint?: string } & SearchButtonProps) {
+  return (
+    <div className="wl-msf" data-search-field data-open="false">
+      <button
+        type="button"
+        aria-label={label}
+        title={hint ? `${label} ${hint}` : label}
+        className={cn(SEARCH_BUTTON, 'wl-msf-btn')}
+        data-search-open
+        {...props}
+      >
+        <Search aria-hidden className="size-4 shrink-0" />
+        {hint ? (
+          <kbd className="wl-msf-kbd rounded-sm border border-border px-1.5 font-sans text-xs">
+            {hint}
+          </kbd>
+        ) : null}
+      </button>
+      <div className="wl-msf-box" inert>
+        <Search aria-hidden className="size-4 shrink-0 text-fg-muted" />
+        <input
+          type="text"
+          className="wl-msf-input"
+          aria-label={label}
+          placeholder={label}
+          data-search-input
+          tabIndex={-1}
+          spellCheck={false}
+          autoComplete="off"
+          autoCapitalize="off"
+          autoCorrect="off"
+        />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The search field from 640 px, an icon button below; `hint` is the shortcut (omitted on touch).
+ * `collapsible` swaps both for the expanding field above.
+ */
 export function MenubarSearch({
   label,
   hint,
+  collapsible,
   ...props
 }: {
   label: string;
   hint?: string;
-} & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type' | 'aria-label' | 'children'>) {
+  collapsible?: boolean;
+} & SearchButtonProps) {
+  if (collapsible) return <CollapsibleSearch label={label} hint={hint} {...props} />;
   return (
     <>
       <button

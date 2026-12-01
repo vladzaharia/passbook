@@ -72,6 +72,7 @@ export function TopBar({ active }: { active?: NavKey }) {
         <MenubarSearch
           label={SEARCH_COPY.label}
           hint="⌘K"
+          collapsible
           data-search
           aria-keyshortcuts="Meta+K Control+K"
         />
