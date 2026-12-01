@@ -5,35 +5,35 @@ import { resolvePaper } from './paper.ts';
 import { blueprintPass, SCAN_CODE } from './paper-blueprint-fixtures.ts';
 import { paperContent } from './paper-content.ts';
 
-/** Hash version 2 (print blocks): a template with no design keys keeps its hash until the next bump. */
+/** Computed with the land/print-w2 implementation: a template with no design keys keeps its hash. */
 // One `slug hash` row each: a quoted `'slug': 'hash'` pair reads as a credential to the secrets scan.
 const GOLDEN: Record<string, string> = Object.fromEntries(
   `
-  henrys-blue 21652e2dd30959bf66706c48005bf9974db77b89d686ecb3471e97decb3be21c
-  henrys-copper 21652e2dd30959bf66706c48005bf9974db77b89d686ecb3471e97decb3be21c
-  starter-access-card 758a7e45dc8d79c60ba768be0e30387958ad7d5a75c4f0624b3c43f0d0ee37e5
-  starter-boarding-pass e0d8f06da4b4abc691b4452e82afb7ac70c1ca327620d121f6f7b671d47f94c2
-  starter-booking 09baa32b8e4ac69f9f9d668700f64370fb352fb27ed16442e7d6c861a377097f
-  starter-coupon 3b65e3d4c4e99921b86ec0dda8a6093da7ed92bc90c62457abbc212ab503f1b0
-  starter-credential d41aa63274a8625b926b9710a6bf9dcbb11970359a0935db8deb9bfb5d24660a
-  starter-day-pass 0da3d79606398917fd19870d67101167cf3c5f3c6815d03cec1b0fea16439fe1
-  starter-event-ticket 525789cb9d0a1eb6026fee5bda472793b65b4daa116534d8ed9224d246afc626
-  starter-generic 1fdd354b7b0735a3c12abe402b416b8991e987af403dbf3b84fd8325efd26757
-  starter-guest-pass fa58a4b80194f1c3a19f57071c87e507daa70c32df9b7cfbbd398ca36ce02eea
-  starter-hotel-stay 171ac6eace6e718824ad71b088d311b181e87368a7ea64f5d457876b59c636fa
-  starter-id-card 9790964d7821b7ac5a5e5469a0ff5dd9811c8a5ac55dd2a6577a9b784d401728
-  starter-monthly-pass cc7650ac2cd3f1ee27baf3145c1ee760bdb34dfcd8c207556de7324ff5481891
-  starter-multi-day-pass 4391be44bee4ca36a38afefdab36fc5870a707d166d2686bb643956e56be8699
-  starter-pack 373a10467671e10c6c8391f1dd50eef5aa9845b0bcbd3e4e14d9858fe2b88113
-  starter-permit 5884f9bd07552f3a044bee7f8abeb0f4a8d6263a26ecf15e2a8cdd677f9a1f7a
-  starter-pickup 7a355d0bd152b2b213515aaeb1c84426203d74a32be848ff910e168613282f55
-  starter-poster-generic 1fdd354b7b0735a3c12abe402b416b8991e987af403dbf3b84fd8325efd26757
-  starter-staff-badge c398927a7ca888ea8bdb0998acb2601d78b618262884bdc2b0fb040e8e36f8e3
-  starter-stamp-card c0b766b6f444ac4e08c2a84511ed433cb1ce706b5663b05e6896f90c51247bb9
-  starter-store-card d9e62267f043d7803439b434e830baca3222c782a00e604ddad25c69557bb809
-  starter-timed-ticket 3797c365de7709a4bec6004dcd36e3c1ecc0301356fb0eba549f389d1870979d
-  starter-transit-ticket 14aeb6ef56371a41e4626c3f6533e6f413a235e44969a2ff9b1f2c6af83d0d28
-  starter-visitor-pass d88b85eccdd2d6ddad0e28445a88266abc1c8da5a21374d889773335a68b36f0
+  henrys-blue 2fe3d9a20b7c5ae6f17e19fc7586fb99e6ae1f2ac7c200eff22acaa26a14ab9b
+  henrys-copper 2fe3d9a20b7c5ae6f17e19fc7586fb99e6ae1f2ac7c200eff22acaa26a14ab9b
+  starter-access-card 07c6d35bb03edcb77f4e507e9e568a9f4f49aae1a48ad0f8f0b7a600b70d8084
+  starter-boarding-pass 5a0430204caa19b72b47e3af77aab100f0a61f00de43d19850dd0a765e74693d
+  starter-booking 1a6d2c075f87633e25a6fadb1bbc94a393d1ffcb3f441c9def44e923f5a99a48
+  starter-coupon 4ab255cd80ee1b8d53a950b0b62c702ecc0d6abf8894333d70f68802c6d82583
+  starter-credential df37e207d95adc6c2a01ad997a00310c2f9d577f675c11035b9dd261c5f62dc8
+  starter-day-pass 867c6cad65887730af7579e6f8c42a93c077e88d691390c2a79c3480a2a3080b
+  starter-event-ticket 4ec9a472e08e040c6884355207ccd21f763f6f667633ba100f10f6ef31317823
+  starter-generic 3d90021c082bc047f911f3393444b37ee0d9db01e58a56fe84261d650778ebfc
+  starter-guest-pass 9bee822554e07d0ccddeaf24d8875720fba5dd4c8f205db42c4fd2d09dd0f251
+  starter-hotel-stay 16cd65aa9ca2ba593d1ee24cc49d47a76c72c5dcf000fc0dec3a00435f3a5900
+  starter-id-card e7275b017578bf6f32b55dcc4bfb00b2b6dbbc8fbfefbc0686605e4ae83a2512
+  starter-monthly-pass 01bd6d9c1f150b17ac4585ab448361efec92d985dcf956eda552514e844508ff
+  starter-multi-day-pass 74cf76a507370ea593dcada5f5b7022d65dd7e8b9b79cfb9710371bb8f3eb571
+  starter-pack cdc03997a3e9ee0a2eb3db2510b8bbd6bfd131bede6f91fd7e47ae62540a2aff
+  starter-permit f93960729f1e115a5b58e3d3ed0dd8bfea5f7f672545e24444798594247956cc
+  starter-pickup 25cf3218b2a56ed080dc185463359c23d268ed640b47021a291e8b36286ecf3a
+  starter-poster-generic 3d90021c082bc047f911f3393444b37ee0d9db01e58a56fe84261d650778ebfc
+  starter-staff-badge 0748be29fe538642440e61a2f34780075e42366ea5a5db7b1f56560216f866d1
+  starter-stamp-card bbd0496a058c616bf8c563c02d4240f035aa2c4211f3af9434277e3a326574e3
+  starter-store-card 71d12e938d5675f66446af10b96d99c27c2eb8668f141bb80df6702395b238b3
+  starter-timed-ticket e2435937cfd9f7af655be9d280fadced813eca66a8b09041b38b0ed1141d777a
+  starter-transit-ticket 03d3bac6670fb13e0227525425aa671f5fdd8d3085d72a8a83b839bf8791b3d2
+  starter-visitor-pass eccd48bd22b17d44edbb9626bdfa3ffb48d22d6a229802c583115b53d1c13ee9
 `
     .trim()
     .split('\n')
