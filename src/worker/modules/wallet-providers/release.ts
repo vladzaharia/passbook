@@ -20,6 +20,6 @@ export type WalletReleaseState = 'dark' | 'draining' | 'released';
 export const RELEASE: Readonly<
   Record<WalletProvider, Readonly<Record<WalletReleaseMode, WalletReleaseState>>>
 > = Object.freeze({
-  google: Object.freeze({ live: 'dark', test: 'dark' }),
-  samsung: Object.freeze({ live: 'dark', test: 'dark' }),
+  google: Object.freeze({ live: 'released', test: 'released' }),
+  samsung: Object.freeze({ live: 'released', test: 'released' }),
 });

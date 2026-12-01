@@ -1,8 +1,14 @@
 import { env } from 'cloudflare:workers';
 import { afterEach, beforeEach } from 'vitest';
+import { setWalletReleaseForTest } from '../../src/worker/modules/wallet-providers/provider-policy.ts';
 import { applySchemaSnapshot } from './schema-snapshot.ts';
 
 await applySchemaSnapshot(env.DB);
+// The migrations release Google and Samsung. Worker tests start dark, in code and in the table, so a flip changes
+// no test; a test that needs a release opens it (setWalletReleaseForTest, a row write). The migrated table itself
+// is checked by release-mirror.test.ts and test/schema-snapshot.test.ts.
+await env.DB.prepare("UPDATE wallet_provider_releases SET state = 'dark'").run();
+setWalletReleaseForTest('dark');
 
 const triggers = async () =>
   new Map(
