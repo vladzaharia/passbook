@@ -49,6 +49,7 @@ export interface ScannerDraft {
   checkIn: CheckInPolicy;
   direction: 'pass' | 'in' | 'out' | 'both';
   showPhoto: boolean;
+  sound: boolean;
 }
 
 export const EMPTY_DRAFT: ScannerDraft = {
@@ -73,6 +74,7 @@ export const EMPTY_DRAFT: ScannerDraft = {
   checkIn: {},
   direction: 'pass',
   showPhoto: true,
+  sound: false,
 };
 
 export function draftOf(s: ScannerDto & Partial<ScannerSetup>): ScannerDraft {
@@ -101,6 +103,7 @@ export function draftOf(s: ScannerDto & Partial<ScannerSetup>): ScannerDraft {
     checkIn: s.settings.checkIn ?? {},
     direction: s.settings.direction ?? 'pass',
     showPhoto: s.settings.showPhoto ?? true,
+    sound: s.settings.sound ?? false,
   };
 }
 
@@ -152,4 +155,5 @@ export const settingsOf = (d: ScannerDraft) => ({
   checkIn: d.checkIn,
   direction: d.direction === 'pass' ? undefined : d.direction,
   showPhoto: d.showPhoto,
+  ...(d.deviceRole === 'customer' ? { sound: d.sound } : {}),
 });
