@@ -70,7 +70,6 @@ export function ConnectionDetail({
   const connector = useConnector(c.connectorType, c.orgId);
   const connectorName = useConnectorNames(c.orgId);
   const crumbs = [{ label: 'Connections', to: '/admin/connections' }, { label: c.name }];
-
   const caps = connector.data?.capabilities;
   // Until the connector loads, fall back to the mode.
   const showWebhook = caps ? caps.webhook : c.mode === 'webhook' || c.mode === 'hybrid';
@@ -92,7 +91,6 @@ export function ConnectionDetail({
     });
   const Icon = connectorIcon(c.connectorType);
   const orgName = orgs.data?.items.find((o) => o.id === c.orgId)?.name ?? '—';
-
   async function runTest() {
     if (!canManage) return;
     try {
@@ -169,16 +167,7 @@ export function ConnectionDetail({
         }
       />
       <SyncOperation orgId={c.orgId} startedId={syncing} onClear={() => setSyncing(null)} />
-      <div className="mb-6 empty:hidden">
-        <OAuthStatus
-          id={connectionId}
-          orgId={c.orgId}
-          type={c.connectorType}
-          hasCredential={c.hasCredential}
-          canManage={canManage}
-          returned={new URLSearchParams(window.location.search).get('oauth')}
-        />
-      </div>
+      <OAuthStatus connection={c} canManage={canManage} />
       {created.shown && canManage ? (
         <div className="mb-6">
           <CreatedCallout

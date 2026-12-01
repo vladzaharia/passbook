@@ -25,20 +25,11 @@ export function OAuthNote({ name }: { name: string }) {
 
 /** On a connection's page: the sign-in's result, and Connect while no token is held. */
 export function OAuthStatus({
-  id,
-  orgId,
-  type,
-  hasCredential,
+  connection: { id, orgId, connectorType: type, hasCredential },
   canManage,
-  returned,
 }: {
-  id: string;
-  orgId: string;
-  type: string;
-  hasCredential: boolean;
+  connection: { id: string; orgId: string; connectorType: string; hasCredential: boolean };
   canManage: boolean;
-  /** The `oauth` query value the callback appended. */
-  returned: string | null;
 }) {
   const connector = useConnector(type, orgId);
   const start = useMutation({
@@ -46,10 +37,12 @@ export function OAuthStatus({
     onError: (error) => toast.error(error, 'Could not start the sign-in'),
   });
   if (connector.data?.capabilities.auth !== 'oauth2') return null;
+  const returned = new URLSearchParams(window.location.search).get('oauth');
   const result = returned ? ReturnSchema.parse(returned) : undefined;
   if (result === 'failed' || !hasCredential) {
     return (
       <Callout
+        className="mb-6"
         tone={result === 'failed' ? 'danger' : 'warning'}
         title={result === 'failed' ? 'Sign-in did not finish' : 'Not connected'}
         actions={
@@ -66,5 +59,7 @@ export function OAuthStatus({
       </Callout>
     );
   }
-  return result === 'connected' ? <Callout tone="success" title="Connected" /> : null;
+  return result === 'connected' ? (
+    <Callout className="mb-6" tone="success" title="Connected" />
+  ) : null;
 }
