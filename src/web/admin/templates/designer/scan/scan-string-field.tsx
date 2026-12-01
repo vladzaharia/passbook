@@ -1,4 +1,4 @@
-import { MoreHorizontal, Plus } from 'lucide-react';
+import { Code, MoreHorizontal, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { checkExpr } from '@/passkit/template/expr.ts';
 import { FILTERS } from '@/passkit/template/scan-display/format.ts';
@@ -180,6 +180,7 @@ export function StringField({
               setAdvanced(!advanced);
             }}
           >
+            <Code aria-hidden />
             {advanced ? 'Hide advanced expression' : 'Advanced expression'}
           </DropdownMenuItem>
         </DropdownMenuContent>
