@@ -3,6 +3,8 @@ import { makeApiKey, makeScanner, makeScanStaff } from '../../../../test/helpers
 import { DEFAULT_SETTINGS } from '../scan/dto-console.ts';
 import { workspace } from '../scan/repo-session-activity-authority-test-fixtures.ts';
 import { programTag } from './ntag424/sim/program.ts';
+import { startProgram } from './program.ts';
+import { authProgram } from './program-auth.ts';
 import { type RelayHarness, relayHarness } from './program-relay-test-fixtures.ts';
 
 vi.mock('./ntag424/originality.ts', () => import('./program-originality-test-fixtures.ts'));
@@ -60,6 +62,23 @@ describe('a Manager on the phone app', () => {
     } finally {
       h.f.kit.env.DEVICE_PROGRAM_RELAY_ENABLED = '1';
     }
+  });
+});
+
+describe('the service itself', () => {
+  it('refuses a scanner actor first keying, starting or continuing, with no route in front', async () => {
+    const a = await h.f.authority({ scannerId: 'svc-scanner' });
+    const before = await h.programCount();
+    await expect(startProgram(h.f.kit.ctx, a, await h.hello(h.sim(), 'usb'))).rejects.toMatchObject(
+      {
+        code: 'TAG_PROGRAM_RELAY',
+      },
+    );
+    expect(await h.programCount()).toBe(before);
+    const id = await h.started();
+    await expect(
+      authProgram(h.f.kit.ctx, a, id, { responses: ['00'.repeat(16)] }),
+    ).rejects.toMatchObject({ code: 'TAG_PROGRAM_RELAY' });
   });
 });
 

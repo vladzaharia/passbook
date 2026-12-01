@@ -17,7 +17,14 @@ import { ZERO16 } from './ntag424/bytes.ts';
 import { authPart2 } from './ntag424/ev2.ts';
 import { verifyOriginality } from './ntag424/originality.ts';
 import { tagsRefusal } from './policy.ts';
-import { actorKeyOf, endHold, nfcChecks, programAudit, scopeOf } from './program-hold.ts';
+import {
+  actorKeyOf,
+  endHold,
+  nfcChecks,
+  programAudit,
+  refuseScannerBlank,
+  scopeOf,
+} from './program-hold.ts';
 import { activeVersion } from './program-keys.ts';
 import {
   ATTEMPT_CAP,
@@ -126,6 +133,7 @@ export async function startProgram(
   // Programming makes Secure tags: the plan must include them, not just Basic ones.
   if (!isEntitled(await entitlementsOf(ctx, a.orgId), 'nfc', 'secure'))
     throw new FeatureNotIncludedError('nfc', featureNotIncluded('nfc'));
+  refuseScannerBlank(ctx, a, req.purpose);
   if (req.purpose !== 'blank') throw programError('TAG_PROGRAM_FAILED');
   const uid = genuineUid(req);
   const db = ctx.env.DB;

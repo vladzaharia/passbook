@@ -89,6 +89,24 @@ export async function endHold(
   throw programError(code);
 }
 
+/**
+ * First keying hands key material to the relay: a scanner actor never begins or continues it, whoever calls
+ * and whatever the routes checked. Only an API key relays `blank`.
+ */
+export function refuseScannerBlank(
+  ctx: ServiceContext,
+  a: ProgramAuthority,
+  purpose: string,
+): void {
+  if (purpose !== 'blank' || a.actor.type !== 'scanner') return;
+  ctx.log.warn('nfc.program.relay_refused', {
+    orgId: a.orgId,
+    code: 'TAG_PROGRAM_RELAY',
+    reason: 'blank',
+  });
+  throw programError('TAG_PROGRAM_RELAY');
+}
+
 /** Loads the hold a call continues. A row that is not live, or not this device's, reads as not found. */
 export async function loadHold(
   ctx: ServiceContext,
@@ -98,6 +116,7 @@ export async function loadHold(
 ): Promise<Hold> {
   const row = await programById(ctx.env.DB, a.orgId, a.mode, id);
   if (!row) throw notFound();
+  refuseScannerBlank(ctx, a, row.purpose);
   if (!row.session || (row.state !== 'started' && row.state !== 'scripted'))
     throw programError('TAG_PROGRAM_FAILED');
   const session = await openSession(await loadKekRing(ctx.env), scopeOf(row), row.id, row.session);
