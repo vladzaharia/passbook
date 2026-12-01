@@ -4,10 +4,12 @@ import {
   APP_ALLOWED_ROUTES,
   APP_DENIED_GROUPS,
   APP_NEVER_GROUPS,
+  APP_READ_ONLY_GROUPS,
   APP_STEP_UP_ROUTES,
   appSessionAllows,
   appSessionVerdict,
   inGroup,
+  isReadOnlyViolation,
 } from '../../shared/contracts/app-session-scope.ts';
 import { createApp } from '../app.ts';
 
@@ -42,6 +44,19 @@ it('lists only routes that exist, each in one class', () => {
 it('puts no route in both the allowed and the step-up list', () => {
   const both = APP_ALLOWED_ROUTES.filter((route) => APP_STEP_UP_ROUTES.includes(route));
   expect(both).toEqual([]);
+});
+
+it('lists no write in a read-only group as allowed or step-up', () => {
+  const writes = [...APP_ALLOWED_ROUTES, ...APP_STEP_UP_ROUTES].filter(isReadOnlyViolation);
+  expect(writes).toEqual([]);
+  // The verdict agrees: a registered write there is denied, whatever the lists say.
+  const inReadOnly = registered.filter((route) =>
+    APP_READ_ONLY_GROUPS.some((group) => inGroup(route, group)),
+  );
+  expect(inReadOnly.length).toBeGreaterThan(0);
+  for (const route of inReadOnly.filter(isReadOnlyViolation)) {
+    expect(appSessionVerdict([route])).toBe('deny');
+  }
 });
 
 it('gives every registered route exactly one verdict: allow, step-up or deny', () => {

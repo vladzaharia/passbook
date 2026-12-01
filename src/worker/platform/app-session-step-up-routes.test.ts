@@ -23,13 +23,16 @@ const ROUTES = APP_STEP_UP_ROUTES.map((route) => {
 const codeOf = async (res: Response) =>
   ((await res.json().catch(() => ({}))) as { code?: string }).code;
 
-describe('the step-up class of the app allowlist', () => {
-  it('has the 16 routes the policy names', () => {
-    expect(ROUTES).toHaveLength(16);
+// The guard on every route, with placeholder ids: it proves the scope check refuses or passes before any
+// handler runs. That the refused request would otherwise have changed a row is shown with real rows in
+// `app-session-step-up-effects.test.ts`.
+describe('the step-up guard on every step-up route (placeholder ids)', () => {
+  it('has the 20 routes the policy names', () => {
+    expect(ROUTES).toHaveLength(20);
   });
 
   describe.each(ROUTES)('$route', ({ method, path }) => {
-    it('is refused with APP_SESSION_STEP_UP and changes nothing when the sign-in is stale', async () => {
+    it('is refused with APP_SESSION_STEP_UP before any handler when the sign-in is stale', async () => {
       const headers = await auth.session('app', kit.clock.now() - STEP_UP_MS - 1);
       const before = await stateDigest(kit.env.DB);
       const res = await auth.callJson(method, path, headers, {});

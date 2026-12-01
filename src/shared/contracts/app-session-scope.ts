@@ -102,6 +102,12 @@ export const APP_DENIED_GROUPS: readonly string[] = [
   '/wallet',
 ];
 
+/**
+ * Groups an app session may only read. A write here is refused even when listed as allowed or step-up
+ * (the verdict is `deny`), and the inventory test fails on such a listing.
+ */
+export const APP_READ_ONLY_GROUPS: readonly string[] = ['/api/v1/scan-agreements'];
+
 const ALLOWED = new Set(APP_ALLOWED_ROUTES);
 const STEP_UP = new Set(APP_STEP_UP_ROUTES);
 
@@ -111,16 +117,31 @@ export const inGroup = (route: string, group: string): boolean => {
   return path === group || path.startsWith(`${group}/`);
 };
 
+/** A write (anything but GET or HEAD) in a read-only group. */
+export const isReadOnlyViolation = (route: string): boolean => {
+  const method = route.slice(0, route.indexOf(' '));
+  return (
+    method !== 'GET' &&
+    method !== 'HEAD' &&
+    APP_READ_ONLY_GROUPS.some((group) => inGroup(route, group))
+  );
+};
+
 /** Every matched route of the request must be allowed; no match at all is a refusal. */
 export const appSessionAllows = (routes: readonly string[]): boolean =>
   routes.length > 0 && routes.every((route) => ALLOWED.has(route));
 
 /**
  * `allow`, `step-up` (every matched route is allowed or step-up, at least one step-up) or `deny`. A route
- * in both lists counts as step-up; the inventory test refuses that.
+ * in both lists counts as step-up; the inventory test refuses that. A write in a read-only group is `deny`.
  */
 export const appSessionVerdict = (routes: readonly string[]): 'allow' | 'step-up' | 'deny' => {
   if (routes.length === 0) return 'deny';
-  if (!routes.every((route) => ALLOWED.has(route) || STEP_UP.has(route))) return 'deny';
+  if (
+    !routes.every(
+      (route) => (ALLOWED.has(route) || STEP_UP.has(route)) && !isReadOnlyViolation(route),
+    )
+  )
+    return 'deny';
   return routes.some((route) => STEP_UP.has(route)) ? 'step-up' : 'allow';
 };

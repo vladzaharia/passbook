@@ -70,7 +70,6 @@ export const APP_ALLOWED_ROUTES: readonly string[] = [
   'GET /api/v1/nfc/tags/:id/history',
   'PATCH /api/v1/nfc/tags/:id',
   'POST /api/v1/nfc/tags/:id/lost',
-  'POST /api/v1/nfc/tags/:id/restore',
   'POST /api/v1/nfc/tags/:id/retire',
   'GET /api/v1/nfc/users/:userId/tags',
   'GET /api/v1/nfc/passes/:passId/tags',
@@ -149,11 +148,9 @@ export const APP_ALLOWED_ROUTES: readonly string[] = [
   'POST /api/v1/scan/tags/bindings/:bindingId/undo',
   'POST /api/v1/scan/tags/inspect',
   'POST /api/v1/scan/unpair',
-  // scan-agreements (8)
+  // scan-agreements: reads only; agreement and version writes are denied.
   'GET /api/v1/scan-agreements',
-  'POST /api/v1/scan-agreements',
   'GET /api/v1/scan-agreements/:id',
-  'PATCH /api/v1/scan-agreements/:id',
   'GET /api/v1/scan-agreements/:id/versions',
   // scan-display (1)
   'GET /api/v1/scan-display/preview',
@@ -190,7 +187,6 @@ export const APP_ALLOWED_ROUTES: readonly string[] = [
   'POST /api/v1/scan-zones/visits/:id/reset',
   // scanners (11)
   'GET /api/v1/scanners',
-  'POST /api/v1/scanners',
   'GET /api/v1/scanners/:id',
   'PATCH /api/v1/scanners/:id',
   'POST /api/v1/scanners/:id/mode',
@@ -203,12 +199,10 @@ export const APP_ALLOWED_ROUTES: readonly string[] = [
   'POST /api/v1/scanning-sessions',
   'GET /api/v1/scanning-sessions/:id',
   'PATCH /api/v1/scanning-sessions/:id',
-  'POST /api/v1/scanning-sessions/:id/devices',
   'PATCH /api/v1/scanning-sessions/:id/devices/:deviceId',
   'POST /api/v1/scanning-sessions/:id/hold',
   'GET /api/v1/scanning-sessions/:id/summary',
   'POST /api/v1/scanning-sessions/join',
-  'POST /api/v1/scanning-sessions/setup',
   // scans (3)
   'GET /api/v1/scans',
   'GET /api/v1/scans/:id',
@@ -218,7 +212,7 @@ export const APP_ALLOWED_ROUTES: readonly string[] = [
 /**
  * Reachable by an app session only while it holds a fresh step-up (the session's `auth_time` within
  * `STEP_UP_SECONDS`, as `assertStepUp` reads it); otherwise 403 `APP_SESSION_STEP_UP`. These mint or
- * change what outlives the session (a device pairing, a staff member, a code, a photo, a print) or
+ * change what outlives the session (a device pairing or setup, a staff member, a revived tag, a code, a photo, a print) or
  * undo a pass. Not here and not in `APP_ALLOWED_ROUTES` means denied.
  */
 export const APP_STEP_UP_ROUTES: readonly string[] = [
@@ -238,4 +232,8 @@ export const APP_STEP_UP_ROUTES: readonly string[] = [
   'POST /api/v1/scan-staff',
   'PATCH /api/v1/scan-staff/:id',
   'POST /api/v1/scan-staff/reset-untagged',
+  'POST /api/v1/scanners',
+  'POST /api/v1/scanning-sessions/:id/devices',
+  'POST /api/v1/scanning-sessions/setup',
+  'POST /api/v1/nfc/tags/:id/restore',
 ];
