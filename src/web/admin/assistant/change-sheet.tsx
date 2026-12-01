@@ -24,6 +24,7 @@ import { ChangeCompare } from './change-compare.tsx';
 import { ChangeHistory } from './change-history.tsx';
 import { Asked, ChangeOutcome, ChangeRunning, GateNote } from './change-parts.tsx';
 import { creditsLeft, gateOf } from './credits.ts';
+import { PrivacyNote } from './privacy-note.tsx';
 
 type Template = z.infer<typeof TemplateDetailSchema>;
 
@@ -173,6 +174,7 @@ export function ChangeSheet({
                     placeholder={AI_CHANGE.placeholder}
                     onChange={(e) => setText(e.target.value)}
                   />
+                  <PrivacyNote />
                   <ul className="m-0 flex list-none flex-wrap gap-2 p-0" aria-label="Examples">
                     {AI_CHANGE.chips.map((c) => (
                       <li key={c}>
