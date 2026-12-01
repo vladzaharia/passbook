@@ -33,6 +33,37 @@ const held = new Map<string, Held>();
 /** A sandbox with no usable key answers 409 until a key is made: the answer is kept, so calls do not mint again each time. */
 const REFUSED_MS = 60_000;
 const refused = new Map<string, { error: ApiError; until: number }>();
+const refusalSubs = new Set<() => void>();
+const tellRefusal = () => {
+  for (const sub of refusalSubs) sub();
+};
+const channel =
+  typeof BroadcastChannel === 'function' ? new BroadcastChannel('workbench-token') : null;
+/** A key made, shown or changed in another tab: this tab's remembered refusal is stale. */
+if (channel)
+  channel.onmessage = (e: MessageEvent<{ orgId?: string }>) => {
+    if (e.data?.orgId) refused.delete(e.data.orgId);
+    tellRefusal();
+  };
+
+/** The 409 the org's mint last answered, while it is kept; the banner reads it. */
+export function keyRefusal(orgId: string | undefined): ApiError | null {
+  const r = orgId ? refused.get(orgId) : undefined;
+  return r && Date.now() < r.until ? r.error : null;
+}
+
+/** Called when a refusal is kept or cleared. */
+export function onRefusal(fn: () => void): () => void {
+  refusalSubs.add(fn);
+  return () => refusalSubs.delete(fn);
+}
+
+/** A key was made, rolled, revoked or shown: the remembered refusal goes here and in every tab. */
+export function keysChanged(orgId: string): void {
+  refused.delete(orgId);
+  tellRefusal();
+  channel?.postMessage({ orgId });
+}
 const inflight = new Map<string, Promise<string>>();
 const subs = new Set<() => void>();
 /** Bumped by `forgetTokens`: a mint begun before it never lands. */
@@ -73,8 +104,10 @@ async function mint(orgId: string, csrf: string): Promise<string> {
       date = res.headers.get('date');
     },
   }).catch((error: unknown) => {
-    if (error instanceof ApiError && error.status === 409 && started === generation)
+    if (error instanceof ApiError && error.status === 409 && started === generation) {
       refused.set(orgId, { error, until: Date.now() + REFUSED_MS });
+      tellRefusal();
+    }
     throw error;
   });
   // A token for another org, or not Test, is never used.
@@ -114,7 +147,7 @@ export function dueIn(orgId: string, now = Date.now()): number | null {
 
 /** The server refused `used`: forget it, so the next call mints. A newer token stays. */
 export function dropToken(orgId: string, used?: string): void {
-  if (used === undefined) refused.delete(orgId);
+  if (used === undefined && refused.delete(orgId)) tellRefusal();
   if (used !== undefined && held.get(orgId)?.value !== used) return;
   held.delete(orgId);
 }
@@ -124,5 +157,6 @@ export function forgetTokens(): void {
   generation++;
   held.clear();
   refused.clear();
+  tellRefusal();
   inflight.clear();
 }

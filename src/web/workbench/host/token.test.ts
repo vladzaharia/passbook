@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { dropToken, forgetTokens, workbenchToken } from './token.ts';
+import { dropToken, forgetTokens, keyRefusal, keysChanged, workbenchToken } from './token.ts';
 
 afterEach(() => {
   forgetTokens();
@@ -31,6 +31,17 @@ describe('a refused mint', () => {
       });
     expect(fetchMock).toHaveBeenCalledTimes(1);
     dropToken('sbx');
+    await expect(workbenchToken('sbx', 'csrf')).rejects.toMatchObject({ status: 409 });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('is forgotten when a key changes', async () => {
+    const fetchMock = refuse();
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(workbenchToken('sbx', 'csrf')).rejects.toMatchObject({ status: 409 });
+    expect(keyRefusal('sbx')).toMatchObject({ code: 'SANDBOX_KEY_MISSING' });
+    keysChanged('sbx');
+    expect(keyRefusal('sbx')).toBeNull();
     await expect(workbenchToken('sbx', 'csrf')).rejects.toMatchObject({ status: 409 });
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });

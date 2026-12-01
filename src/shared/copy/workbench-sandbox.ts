@@ -14,5 +14,12 @@ export const WB_SANDBOX_COPY = {
   },
   name: 'Name',
   id: 'ID',
+  keyBanner: {
+    missing: 'Your sandbox key is out of date. Make a new one.',
+    make: 'Make a key',
+    shown: 'Your sandbox key is already made. Roll it for a new secret.',
+    roll: 'Roll',
+    failed: 'Could not make a key. Try again.',
+  },
   signInAgain: 'Continue to Polaris ID',
 } as const;
