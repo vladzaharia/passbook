@@ -74,7 +74,7 @@ export function requestContext(options: ContextOptions) {
     await next();
     if (timing) {
       const { header, ...numbers } = timing.finish();
-      c.res.headers.set('server-timing', header);
+      if (header) c.res.headers.set('server-timing', header);
       c.var.log.info('scan.timing', {
         route: c.req.routePath,
         ...numbers,

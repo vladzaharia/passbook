@@ -16,6 +16,7 @@ export interface RequestTiming {
   wrapEnv(env: AppEnv): AppEnv;
   /** `Server-Timing` value and the numbers the `scan.timing` event carries. */
   finish(): {
+    /** Empty until the guard has passed: unauthenticated requests get no header. */
     header: string;
     orgId?: string;
     guardMs: number;
@@ -81,7 +82,7 @@ export function startTiming(clock: Clock): RequestTiming {
       const guardMs = (guardAt ?? end) - t0;
       const actMs = totalMs - guardMs;
       // Numbers only: no tenant, pass or scanner data can ride in this header.
-      const header = `guard;dur=${guardMs}, act;dur=${actMs}, total;dur=${totalMs}, db;desc="trips ${trips}"`;
+      const header = guardAt === null ? '' : `guard;dur=${guardMs}, act;dur=${actMs}, total;dur=${totalMs}, db;desc="trips ${trips}"`;
       return { header, ...(orgId ? { orgId } : {}), guardMs, actMs, totalMs, trips };
     },
   };

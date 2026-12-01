@@ -36,6 +36,12 @@ describe('scan request timing', () => {
     expect(tripsOf(res)).toBeLessThanOrEqual(LOOKUP_TRIPS);
   });
 
+  it('an unauthenticated request gets no timing header', async () => {
+    const res = await kit.post({}, '/lookup', { q: 'x' });
+    expect(res.status).toBe(401);
+    expect(res.headers.get('server-timing')).toBeNull();
+  });
+
   it('other scan routes carry no timing header', async () => {
     const scanner = await kit.scanner({ templateIds: [tpl] });
     const res = await kit.get(scanner.headers, '/scans');
