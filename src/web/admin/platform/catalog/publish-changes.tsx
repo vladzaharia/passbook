@@ -10,7 +10,9 @@ type Change = CatalogDiff['changes'][number];
 const keyOf = (path: string): EntitlementKey | undefined => {
   const parts = path.split('.');
   const key = parts.slice(2).join('.');
-  return parts[0] === 'planValues' && key in ENTITLEMENT_LABEL ? (key as EntitlementKey) : undefined;
+  return parts[0] === 'planValues' && key in ENTITLEMENT_LABEL
+    ? (key as EntitlementKey)
+    : undefined;
 };
 
 const show = (path: string, v: unknown): string => {

@@ -45,7 +45,15 @@ export function PublishDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const client = useQueryClient();
-  const [options, setOptions] = useState<PublishCatalog>({ movePrices: 'none', noticeDays: 30 });
+  const [options, setOptions] = useState<{
+    movePrices: PublishCatalog['movePrices'];
+    noticeDays: number | null;
+  }>({ movePrices: 'none', noticeDays: 30 });
+  const noticeOk =
+    options.noticeDays !== null &&
+    Number.isInteger(options.noticeDays) &&
+    options.noticeDays >= 0 &&
+    options.noticeDays <= 365;
   const [started, setStarted] = useState(false);
   const [stale, setStale] = useState(false);
   const diff = usePublishDiff(version, open && !started);
@@ -60,18 +68,21 @@ export function PublishDialog({
   const run = status.data;
   const errors = validation.data?.violations.filter((v) => v.severity === 'error') ?? [];
   const changes = diff.data?.changes ?? [];
-  const ready = !!diff.data && !!validation.data && errors.length === 0 && !stale;
+  const ready = !!diff.data && !!validation.data && errors.length === 0 && !stale && noticeOk;
 
   const start = () =>
-    publish.mutate(options, {
-      onSuccess: () => setStarted(true),
-      onError: (cause) => {
-        if (isPublishRunning(cause)) setStarted(true);
-        else if (isCatalogNotDraft(cause) || (isApiError(cause) && cause.isConflict))
-          setStale(true);
-        else if (!isStepUp(cause)) toast.error(cause, 'Could not publish');
+    publish.mutate(
+      { movePrices: options.movePrices, noticeDays: options.noticeDays ?? 30 },
+      {
+        onSuccess: () => setStarted(true),
+        onError: (cause) => {
+          if (isPublishRunning(cause)) setStarted(true);
+          else if (isCatalogNotDraft(cause) || (isApiError(cause) && cause.isConflict))
+            setStale(true);
+          else if (!isStepUp(cause)) toast.error(cause, 'Could not publish');
+        },
       },
-    });
+    );
   const settle = () => void client.invalidateQueries({ queryKey: catalogKeys.all });
   const close = (next: boolean) => {
     if (!next && run?.status === 'done') settle();
@@ -153,7 +164,7 @@ export function PublishDialog({
                 setOptions((o) => ({ ...o, movePrices: v as PublishCatalog['movePrices'] }))
               }
             />
-            <FormField label="Notice">
+            <FormField label="Notice" error={noticeOk ? undefined : 'Enter 0 to 365 days.'}>
               {(c) => (
                 <NumberField
                   {...c}
@@ -161,12 +172,7 @@ export function PublishDialog({
                   unit="days"
                   min={0}
                   max={365}
-                  onValueChange={(n) =>
-                    setOptions((o) => ({
-                      ...o,
-                      noticeDays: Math.min(365, Math.max(0, Math.trunc(n ?? 0))),
-                    }))
-                  }
+                  onValueChange={(n) => setOptions((o) => ({ ...o, noticeDays: n }))}
                 />
               )}
             </FormField>
