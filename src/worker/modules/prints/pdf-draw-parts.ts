@@ -7,6 +7,7 @@ import { codeLabel } from '../../../web/paper/ticket-parts.tsx';
 import { footMeta } from '../../../web/paper/ticket-text.ts';
 import { initialsOf } from '../../../web/paper/ticket-text-base.ts';
 import { drawCode } from './pdf-code.ts';
+import { drawMark, markWidth } from './pdf-draw-mark.ts';
 import { luminosityState } from './pdf-gstate.ts';
 import { type Box, COLORS, type Pen, type TextStyle } from './pdf-kit.ts';
 import type { Sheet } from './pdf-sheet.ts';
@@ -20,7 +21,6 @@ export const LBL: TextStyle = {
   upper: true,
 };
 export const PASSBOOK: TextStyle = { size: 2.2578, font: 'regular', color: COLORS.muted, ls: 0.01 };
-export const PASSBOOK_NAME: TextStyle = { ...PASSBOOK, font: 'semibold', color: COLORS.text };
 
 export const ART_POS = {
   artwork: [0.5, 0.3],
@@ -128,7 +128,7 @@ export function codeMark(
   return centre;
 }
 
-/** The PassBook credit for `mark`, right-aligned to `right`, on the text baseline `baseline`; nothing at `none`. */
+/** The PassBook credit for `mark`, right-aligned to `right`, on the text baseline `baseline`; nothing at `none`. Returns its width. */
 export function passbookLine(
   pen: Pen,
   mark: BrandMark,
@@ -140,15 +140,14 @@ export function passbookLine(
   const credit = passbookCredit(mark);
   if (!credit) return 0;
   // A coloured strip passes its own ink: the grey of a white page would vanish on the band.
-  const plain = { ...PASSBOOK, size, ...(color ? { color } : {}) };
-  const bold = { ...PASSBOOK_NAME, size, ...(color ? { color } : {}) };
-  const lead = credit.name ? `${credit.lead} ` : credit.lead;
-  const a = pen.measure(lead, plain);
-  const b = credit.name ? pen.measure(credit.name, bold) : 0;
-  const x = right - a - b;
-  pen.text(lead, x, pen.topFor(plain, baseline), plain);
-  if (credit.name) pen.text(credit.name, x + a, pen.topFor(bold, baseline), bold);
-  return a + b;
+  const style = { ...PASSBOOK, size, ...(color ? { color } : {}) };
+  if (credit.mark) {
+    drawMark(pen, right, baseline, size, style.color);
+    return markWidth(size);
+  }
+  const width = pen.measure(credit.text, style);
+  pen.text(credit.text, right - width, pen.topFor(style, baseline), style);
+  return width;
 }
 
 export const META: TextStyle = { size: 2.3989, font: 'regular', color: COLORS.muted };
@@ -166,7 +165,7 @@ export function footRow(
   const meta = [footMeta(s.content, s.issued), extra].filter(Boolean).join(' · ');
   const credit = passbookCredit(s.mark);
   const used = credit
-    ? pen.measure([credit.lead, credit.name].filter(Boolean).join(' '), PASSBOOK) + 6
+    ? (credit.mark ? markWidth(PASSBOOK.size) : pen.measure(credit.text, PASSBOOK)) + 6
     : 0;
   pen.text(pen.wrap(meta, w - used - reserve, META, 1)[0] ?? '', x, top, META);
   passbookLine(pen, s.mark, x + w, pen.baselineOf(META, top));
