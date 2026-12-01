@@ -1,3 +1,4 @@
+import AVFoundation
 import Foundation
 
 /// The bridge handshake, with no WebKit types so the unit tests need no device.
@@ -5,9 +6,6 @@ import Foundation
 /// what the web and the app agree on.
 struct BridgeHandshake: Equatable {
     enum Outgoing: Equatable { case ready, capabilities }
-
-    /// Sent as a top-level `features` field of `ready` and `capabilities`, outside the snapshot object.
-    static let advertisedFeatures = ["scanAck", "scanSettle"]
 
     private(set) var ready = false
     private(set) var wireVersion = 1
@@ -124,4 +122,18 @@ struct CrashPolicy {
     }
 
     mutating func reset() { times = [] }
+}
+
+/// Reload the scanner once per load-error overlay, only when connectivity returns after a loss.
+enum ReloadOnReconnect {
+    static func shouldReload(wasOnline: Bool?, online: Bool, overlayShowing: Bool, alreadyReloaded: Bool) -> Bool {
+        overlayShowing && !alreadyReloaded && wasOnline == false && online
+    }
+}
+
+/// Camera access granted in Settings after a denial: the page needs a reload to retry its camera.
+enum CameraRecheck {
+    static func shouldReload(previous: AVAuthorizationStatus, current: AVAuthorizationStatus) -> Bool {
+        (previous == .denied || previous == .restricted) && current == .authorized
+    }
 }
