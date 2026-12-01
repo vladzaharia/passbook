@@ -27,18 +27,19 @@ export async function retireIdentityRow(
   at: number,
   audit: AuditEntry,
 ): Promise<boolean> {
-  const [update] = await batch(db, [
-    stmt(
-      db,
-      'UPDATE signing_identities SET retired_at = ?, issuing = 0 WHERE id = ? AND retired_at IS NULL',
-      [at, id],
-    ),
+  // The audit row goes first, while the row is still live: a batch runs as one transaction, so only the call that finds it live writes the row.
+  const [, update] = await batch(db, [
     auditStmtWhere(
       db,
       ctx,
       audit,
-      'EXISTS (SELECT 1 FROM signing_identities WHERE id = ? AND retired_at = ?)',
-      [id, at],
+      'EXISTS (SELECT 1 FROM signing_identities WHERE id = ? AND retired_at IS NULL)',
+      [id],
+    ),
+    stmt(
+      db,
+      'UPDATE signing_identities SET retired_at = ?, issuing = 0 WHERE id = ? AND retired_at IS NULL',
+      [at, id],
     ),
   ]);
   return (update?.meta.changes ?? 0) > 0;
