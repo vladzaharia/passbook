@@ -9,9 +9,9 @@ import { FANOUT_MAX, loadPresetValues, setPreset } from '../orgs/presets-service
 import { presetRows } from '../orgs/repo-entitlements.ts';
 import { pendingCount, pendingOrgs, type SystemCaller } from '../orgs/repo-presets.ts';
 import { noticeEnd, reductions, writeNotices } from './catalog-publish-notices.ts';
+import { projectOrg } from './projection.ts';
 import { type RunRow, runById, writeProgress } from './repo-catalog-publish.ts';
 import { planValueRows, presetIds } from './repo-catalog-publish-reads.ts';
-import { projectOrg } from './projection.ts';
 import { valueRanks } from './repo-projection.ts';
 
 /** The version's plans that have a preset, in ladder order: one preset per call walks this list. */
