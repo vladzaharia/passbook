@@ -48,6 +48,7 @@
     "src/web/ui/operation/**": ["exports", "types"],
     "src/web/ui/webhook-setup/**": ["exports", "types"],
     "src/web/pass-card/index.tsx": ["types"],
-    "src/web/admin/passes/schema-form/index.ts": ["types"]
+    "src/web/admin/passes/schema-form/index.ts": ["types"],
+    "src/web/admin/platform/catalog/queries.ts": ["exports", "types"]
   }
 }
