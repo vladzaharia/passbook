@@ -75,6 +75,8 @@ export interface SceneText {
   color: string;
   /** Extra space after each character, in mm. */
   letterSpacing: number;
+  /** Outline-only glyphs (the Test watermark): a stroke instead of a fill. */
+  outline?: { width: number; color: string };
   runs: SceneRun[];
 }
 
@@ -140,4 +142,6 @@ export interface Scene<D = unknown> {
   lossy: boolean;
   /** Slots the credential guard emptied (01 4.2). */
   blanked?: string[];
+  /** Slot types the design uses that have no drawer yet: the scene is missing them. */
+  undrawn?: string[];
 }

@@ -1,5 +1,6 @@
 /** The place a scanner counts: its zone, else an event that tracks exits. Null when it counts none. */
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
+import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import type { Counts } from '../machine/types.ts';
 
 export interface TrackedPlace {
@@ -22,5 +23,5 @@ export function trackedPlace(
 /** Desk and Manager staff, or a scanner that runs as a desk with nobody signed in. */
 export function isDeskRole(session: ScanSession): boolean {
   const role = session.staff?.role ?? session.scanner?.settings.roleWithoutSignIn ?? 'door';
-  return role !== 'door' && session.scanner?.deviceRole === 'scan';
+  return role !== 'door' && isStaffDeviceRole(session.scanner?.deviceRole);
 }

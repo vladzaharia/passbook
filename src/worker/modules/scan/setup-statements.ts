@@ -3,6 +3,7 @@ import type { ScannerSettings } from '../../../shared/contracts/scan.ts';
 import { ScannerSettingsSchema } from '../../../shared/contracts/scan.ts';
 import type { CreateScannerSetupSchema } from '../../../shared/contracts/scan-setups.ts';
 import type { AdmitsInput } from '../../../shared/contracts/scanners.ts';
+import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import type { Grant } from '../../platform/authority.ts';
 import type { Check } from '../../platform/authority-checks.ts';
 import { classifyD1Error } from '../../platform/db.ts';
@@ -41,7 +42,10 @@ export type CreateSetup = Omit<z.infer<typeof CreateScannerSetupSchema>, 'accept
 };
 
 export function roleAllowed(kind: CreateSetup['kind'], role: CreateSetup['deviceRole']) {
-  if ((kind === 'terminal' && role !== 'scan') || (kind === 'display' && role === 'scan'))
+  if (
+    (kind === 'terminal' && !isStaffDeviceRole(role)) ||
+    (kind === 'display' && isStaffDeviceRole(role))
+  )
     throw new ValidationError('Choose a role this device supports.', [], 'SCANNER_ROLE_INVALID');
 }
 

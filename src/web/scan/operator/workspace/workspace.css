@@ -4,6 +4,10 @@
  * person opens over it with Back.
  */
 .op-app {
+  --kb: 0px;
+  --op-hit: 44px;
+  --op-hit-lg: 52px;
+  --op-danger-gap: 24px;
   --op-page: var(--pk-surface-page);
   --op-raised: var(--pk-surface-raised);
   --op-inset: color-mix(in oklab, var(--pk-surface-sunken) 55%, var(--pk-surface-raised));
@@ -71,20 +75,30 @@
   height: 18px;
   font-size: 10.5px;
 }
-/* Key hints are for a keyboard: not on a phone, by width or by touch. */
-@media (pointer: coarse), (max-width: 599px) {
+/* Key hints follow the input, not the pointer: an iPad with a Magic Keyboard types. Phones hide them by width. */
+@media (max-width: 599px) {
   .op-status-keys,
   .op-kbd {
     display: none;
   }
 }
+.op-app[data-input="touch"] .op-kbd {
+  display: none;
+}
+.op-app[data-input="touch"] {
+  grid-template-rows: 56px minmax(0, 1fr);
+}
+/* The on-screen keyboard only pads the scroll extent: no layout moves. */
+.op-app[data-input="touch"] .op-panel {
+  padding-bottom: var(--kb);
+  scroll-padding-bottom: calc(var(--kb) + 16px);
+}
+.op-app[data-input="touch"] .op-record-pane {
+  padding-bottom: calc(24px + var(--kb));
+  scroll-padding-bottom: calc(var(--kb) + 16px);
+}
+/* Target sizes follow the pointer. */
 @media (pointer: coarse) {
-  .op-app {
-    grid-template-rows: 56px minmax(0, 1fr);
-  }
-  .op-status {
-    display: none;
-  }
   .op-field {
     height: 52px;
   }
@@ -186,8 +200,8 @@
     display: none;
   }
 }
-@media (max-width: 1023px) and (pointer: coarse) {
-  .op-record-pane {
+@media (max-width: 1023px) {
+  .op-app[data-input="touch"] .op-record-pane {
     inset-block-end: 0;
   }
 }
