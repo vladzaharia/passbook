@@ -516,6 +516,7 @@
     "description": "Records that the finding organizations are separate customers. A dismissed finding stays dismissed when detection runs again. Audited."
   },
   "billing.getPlatformOrgsByIdBillingOverlay": {
+    "description": "Returns the Enterprise custom plan in force for an organization: its price, meters, included add-ons, entitlement values and contract terms. Needs platform:catalog on a key.",
     "response": {
       "id": "0193a1b2-7c00-7000-8000-0000000000c1",
       "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
@@ -581,6 +582,7 @@
     }
   },
   "billing.postPlatformOrgsByIdBillingOverlay": {
+    "description": "Accepts negotiated Enterprise terms. They replace the organization's subscription from now, and their entitlement values follow. Below the plan floor a note is required. Repeating the same terms changes nothing. Needs platform:catalog and platform:billing.money on a key.",
     "request": {
       "terms": {
         "interval": "month",
