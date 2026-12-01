@@ -1,75 +1,101 @@
-import { Pencil, Undo2 } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { CalendarPlus, ChevronDown, ChevronUp, Pencil, Undo2, X } from 'lucide-react';
+import { type ReactNode, useState } from 'react';
 import type { EntitlementKey } from '@/shared/contracts/entitlements.ts';
 import { CHANNEL_LABEL } from '@/shared/copy/channels.ts';
-import { ENTITLEMENT_LABEL } from '@/shared/copy/entitlements.ts';
+import { labelOf, valueText } from '@/web/billing/inclusions/item.ts';
 import { rowIconFor } from '@/web/billing/inclusions/row-icons.ts';
+import { ValueChange } from '@/web/billing/inclusions/value-change.tsx';
 import { cn } from '@/web/lib/cn.ts';
-import { formatDateTimeIn } from '@/web/lib/format.ts';
+import { formatDateTimeIn, formatDayIn } from '@/web/lib/format.ts';
 import {
   Badge,
+  Button,
   Card,
   CardBody,
-  CardHeader,
+  EmptyState,
   IconButton,
   ListRow,
   ListRows,
+  Select,
 } from '@/web/ui/index.ts';
 import { RowIcon } from '@/web/ui/row-icon.tsx';
-import { FEATURE_GROUPS, formatValue, isOff } from '../features/values.ts';
-import type { ChangedRow } from './changed-rows.ts';
+import { FEATURE_GROUPS } from '../features/values.ts';
+import { type ChangedRow, kindLabel } from './changed-rows.ts';
 
-const groupOf = (key: EntitlementKey) => FEATURE_GROUPS.find((g) => g.keys.includes(key))?.title;
+const VISIBLE = 8;
+const DAY = 86_400_000;
+
+const groupOf = (key: string) => FEATURE_GROUPS.find((g) => g.keys.some((k) => k === key))?.title;
+const iconOf = (key: string | undefined) => {
+  const icon = key ? rowIconFor(key, groupOf(key)) : undefined;
+  return icon ? <RowIcon icon={icon} /> : undefined;
+};
+
+const endsIn = (expiresAt: number, now: number): string => {
+  const days = Math.ceil((expiresAt - now) / DAY);
+  return days <= 0 ? 'Ends today' : `Ends in ${days} day${days === 1 ? '' : 's'}`;
+};
+
+type Override = Extract<ChangedRow, { kind: 'override' }>;
 
 function OverrideRow({
   row,
   timeZone,
+  now,
   onEdit,
   onReset,
 }: {
-  row: Extract<ChangedRow, { kind: 'override' }>;
+  row: Override;
   timeZone: string;
+  now: number;
   onEdit: (key: EntitlementKey) => void;
   onReset: (key: EntitlementKey) => void;
 }) {
-  const label = ENTITLEMENT_LABEL[row.key];
-  const icon = rowIconFor(row.key, groupOf(row.key));
+  const label = labelOf(row.key);
+  const soon = !row.expired && row.expiresAt !== null && row.expiresAt - now <= 3 * DAY;
   const meta = [
-    `Plan: ${formatValue(row.key, row.planValue)}`,
     row.note,
     row.expiresAt
       ? `${row.expired ? 'Expired' : 'Until'} ${formatDateTimeIn(row.expiresAt, timeZone)}`
-      : null,
+      : 'No end date',
   ].filter(Boolean);
+  const plan = valueText(row.key, row.planValue);
+  const own = valueText(row.key, row.value);
   return (
     <ListRow
       rowId={row.key}
-      leading={icon ? <RowIcon icon={icon} /> : undefined}
+      className={cn(row.expired && 'opacity-70')}
+      leading={iconOf(row.key)}
       title={label}
       pills={
-        row.expired ? <Badge tone="warning">Expired</Badge> : <Badge tone="info">Override</Badge>
+        <>
+          <Badge tone="info">{kindLabel('override')}</Badge>
+          {row.expired && row.expiresAt ? (
+            <Badge tone="warning">Expired {formatDayIn(row.expiresAt, timeZone)}</Badge>
+          ) : null}
+          {soon && row.expiresAt ? (
+            <Badge tone="warning">{endsIn(row.expiresAt, now)}</Badge>
+          ) : null}
+        </>
       }
       meta={meta.join(' · ')}
       trailing={
         <>
-          <span
-            className={cn(
-              'mr-2 text-sm tabular-nums',
-              isOff(row.key, row.value) ? 'text-fg-muted' : 'text-fg-strong',
-            )}
-          >
-            {formatValue(row.key, row.value)}
-          </span>
+          {row.expired ? (
+            <ValueChange from={own} to={plan} dim />
+          ) : (
+            <ValueChange from={plan} to={own} />
+          )}
           <IconButton
-            label={`Edit ${label}`}
+            label={`${row.expired ? 'Extend' : 'Edit'} ${label}`}
             size="sm"
-            icon={<Pencil aria-hidden />}
+            icon={row.expired ? <CalendarPlus aria-hidden /> : <Pencil aria-hidden />}
             onClick={() => onEdit(row.key)}
           />
           <IconButton
-            label={`Reset ${label}`}
+            label={`${row.expired ? 'Dismiss' : 'Reset'} ${label}`}
             size="sm"
-            icon={<Undo2 aria-hidden />}
+            icon={row.expired ? <X aria-hidden /> : <Undo2 aria-hidden />}
             onClick={() => onReset(row.key)}
           />
         </>
@@ -78,6 +104,37 @@ function OverrideRow({
   );
 }
 
+function OtherRow({ row, timeZone }: { row: Exclude<ChangedRow, Override>; timeZone: string }) {
+  if (row.kind === 'hold') {
+    return (
+      <ListRow
+        title={CHANNEL_LABEL[row.channel]}
+        pills={<Badge tone="warning">{kindLabel('hold')}</Badge>}
+        meta={[row.reason, row.at ? formatDateTimeIn(row.at, timeZone) : null]
+          .filter(Boolean)
+          .join(' · ')}
+      />
+    );
+  }
+  const { key, planValue, value } = row;
+  const has = key !== undefined && planValue !== undefined && value !== undefined;
+  return (
+    <ListRow
+      rowId={row.key}
+      leading={iconOf(row.key)}
+      title={row.key ? labelOf(row.key) : row.label}
+      pills={<Badge>{kindLabel(row.kind)}</Badge>}
+      meta={row.key ? `${row.label} · ${row.detail}` : row.detail}
+      trailing={
+        has ? <ValueChange from={valueText(key, planValue)} to={valueText(key, value)} /> : null
+      }
+    />
+  );
+}
+
+const sourceOf = (row: ChangedRow) =>
+  row.kind === 'override' && row.expired ? 'expired' : row.kind;
+
 /** What differs from the plan for this org: overrides with their plan value, note and expiry, and wallet holds. */
 export function ChangedCard({
   rows,
@@ -85,6 +142,8 @@ export function ChangedCard({
   onEdit,
   onReset,
   actions,
+  planName,
+  now = Date.now(),
 }: {
   rows: readonly ChangedRow[];
   timeZone: string;
@@ -92,49 +151,86 @@ export function ChangedCard({
   onReset: (key: EntitlementKey) => void;
   /** The header control, such as the override picker. */
   actions?: ReactNode;
+  /** Named in the empty state: "It gets exactly what <plan> includes." */
+  planName?: string;
+  now?: number;
 }) {
+  const [picked, setSource] = useState('all');
+  const [all, setAll] = useState(false);
+  const count = rows.filter((r) => !(r.kind === 'override' && r.expired)).length;
+  const kinds = [...new Set(rows.map(sourceOf))];
+  const source = rows.length > VISIBLE && kinds.includes(picked) ? picked : 'all';
+  const shown = source === 'all' ? rows : rows.filter((r) => sourceOf(r) === source);
+  const list = all ? shown : shown.slice(0, VISIBLE);
+  const more = shown.length - VISIBLE;
   return (
     <Card>
-      <CardHeader title="Changed for this org" actions={actions} />
+      <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-3 border-b border-border px-4">
+        <h2 className="flex min-w-0 items-center gap-2 py-3 text-sm font-semibold text-fg-strong">
+          Changed for this org
+          <Badge>{count}</Badge>
+        </h2>
+        {actions ? (
+          <div className="flex min-h-11 flex-wrap items-center gap-1">{actions}</div>
+        ) : null}
+      </div>
       <CardBody>
         {rows.length === 0 ? (
-          <p className="m-0 text-sm text-fg-muted">Nothing changed from the plan.</p>
+          <EmptyState
+            inline
+            art="wallet"
+            title="Nothing changed for this org."
+            description={`It gets exactly what ${planName ?? 'the plan'} includes.`}
+          />
         ) : (
-          <ListRows label="Changed for this org">
-            {rows.map((row) => {
-              if (row.kind === 'override') {
-                return (
+          <div className="flex flex-col gap-3">
+            {rows.length > VISIBLE ? (
+              <Select
+                label="Source"
+                className="sm:w-56"
+                value={source}
+                onValueChange={setSource}
+                options={[
+                  { value: 'all', label: 'All' },
+                  ...kinds.map((k) => ({
+                    value: k,
+                    label: k === 'expired' ? 'Expired' : kindLabel(k),
+                  })),
+                ]}
+              />
+            ) : null}
+            <ListRows label="Changed for this org">
+              {list.map((row) =>
+                row.kind === 'override' ? (
                   <OverrideRow
                     key={row.key}
                     row={row}
                     timeZone={timeZone}
+                    now={now}
                     onEdit={onEdit}
                     onReset={onReset}
                   />
-                );
-              }
-              if (row.kind === 'hold') {
-                return (
-                  <ListRow
-                    key={`hold-${row.channel}`}
-                    title={CHANNEL_LABEL[row.channel]}
-                    pills={<Badge tone="warning">Held</Badge>}
-                    meta={[row.reason, row.at ? formatDateTimeIn(row.at, timeZone) : null]
-                      .filter(Boolean)
-                      .join(' · ')}
+                ) : (
+                  <OtherRow
+                    key={row.kind === 'hold' ? `hold-${row.channel}` : `${row.kind}-${row.id}`}
+                    row={row}
+                    timeZone={timeZone}
                   />
-                );
-              }
-              return (
-                <ListRow
-                  key={`${row.kind}-${row.id}`}
-                  title={row.label}
-                  pills={<Badge>{row.kind}</Badge>}
-                  meta={row.detail}
-                />
-              );
-            })}
-          </ListRows>
+                ),
+              )}
+            </ListRows>
+            {more > 0 ? (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="self-center"
+                onClick={() => setAll(!all)}
+              >
+                {all ? <ChevronUp aria-hidden /> : <ChevronDown aria-hidden />}
+                {all ? 'Show fewer' : `Show ${more} more`}
+              </Button>
+            ) : null}
+          </div>
         )}
       </CardBody>
     </Card>
