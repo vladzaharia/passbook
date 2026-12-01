@@ -2,12 +2,13 @@ import type { LucideIcon } from 'lucide-react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { cn } from '../lib/cn.ts';
 
-export type Look = 'refused' | 'heads-up' | 'system';
+export type Look = 'refused' | 'heads-up' | 'system' | 'ok';
 
 const LOOK: Record<Look, string> = {
   refused: 'border-danger-border bg-danger-subtle text-danger',
   'heads-up': 'border-warning-border bg-warning-subtle text-warning',
   system: 'border-(--pk-slate-line) bg-(--pk-slate-bg) text-(--pk-slate-fg)',
+  ok: 'border-success-border bg-success-subtle text-success',
 };
 
 export interface BannerBarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
