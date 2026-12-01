@@ -51,6 +51,7 @@ export function onShiftStaff(
        JOIN scan_staff s ON s.id=d.staff_id AND s.org_id=d.org_id
       WHERE d.org_id=? AND d.mode=? AND g.session_id=? AND d.device_role='scan' AND d.id<>?
         AND d.kind='device' AND d.revoked_at IS NULL
+        AND d.staff_auth_epoch=s.auth_epoch
         AND s.id<>? AND s.disabled_at IS NULL AND s.role IN ('desk','manager')
         ${p.staffId ? 'AND s.id=?' : ''}
         AND ?-COALESCE(d.staff_seen_at,0)<=?

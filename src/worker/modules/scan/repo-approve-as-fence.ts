@@ -3,6 +3,7 @@ import { condCheck, exists, tenantCheck } from '../../platform/authority-cond.ts
 import type { ScanActor } from './guard.ts';
 import { APPROVAL_HOUR_MS, APPROVALS_PER_HOUR } from './repo-approvers.ts';
 import { APPROVED } from './repo-help-transition.ts';
+import { STAFF_IDLE_MS, STAFF_MAX_MS } from './staff-limits.ts';
 
 /**
  * What Approve as re-checks inside the commit: neither the tapper nor the named person is past the
@@ -24,7 +25,15 @@ export function approveAsFences(actor: ScanActor, namedId: string, now: number):
   return [
     ...(actor.staff ? [capFor(actor.staff.id)] : []),
     capFor(namedId),
-    condCheck('staff', exists('scanners', { staff_id: namedId, revoked_at: null })),
+    tenantCheck(
+      'staff',
+      `EXISTS (SELECT 1 FROM scanners d, scan_staff s WHERE d.org_id = {org} AND d.mode = {mode}
+           AND s.org_id = {org} AND s.id = d.staff_id AND d.staff_id = ? AND d.revoked_at IS NULL
+           AND s.disabled_at IS NULL AND d.staff_auth_epoch = s.auth_epoch
+           AND ? - COALESCE(d.staff_seen_at, 0) <= ?
+           AND ? <= COALESCE(d.staff_until, COALESCE(d.staff_since, 0) + ?))`,
+      [namedId, now, STAFF_IDLE_MS, now, STAFF_MAX_MS],
+    ),
     condCheck(
       'config',
       exists('settings', { key: 'scan.approvalPin', value: JSON.stringify('never') }),
