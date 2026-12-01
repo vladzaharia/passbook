@@ -126799,6 +126799,7 @@
           "resource": "platform.orgs.plan",
           "method": "retrieve"
         },
+        "description": "An organization's plan as its own admins see it, with the subscription's terms: plan, interval, start day, and the price and meters of the catalog version it was sold on.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",

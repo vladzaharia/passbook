@@ -199,6 +199,7 @@
     }
   },
   "entitlements.getPlatformOrgsByIdPlan": {
+    "description": "An organization's plan as its own admins see it, with the subscription's terms: plan, interval, start day, and the price and meters of the catalog version it was sold on.",
     "response": {
       "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
       "preset": "standard",
