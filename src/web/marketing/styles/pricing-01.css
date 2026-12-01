@@ -1,0 +1,294 @@
+/* Pricing: hero, plan tickets, billing toggle. Accent per plan arrives as --pa. */
+.p-hero-in {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 32px;
+  align-items: center;
+  padding-block: clamp(32px, 6vw, 72px) 0;
+}
+.p-hero .lede {
+  margin: 16px 0 24px;
+  max-width: 34ch;
+  color: var(--muted);
+  font-size: clamp(17px, 2vw, 20px);
+}
+.p-hero .h-display {
+  font-size: clamp(36px, 6vw, 76px);
+}
+.p-hero .h-display > span {
+  white-space: normal;
+}
+.buddy-lg {
+  width: min(100%, 300px);
+  aspect-ratio: 1;
+  margin-inline: auto;
+}
+.buddy-lg svg,
+.close-buddy svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.p-load,
+.p-fail {
+  margin: 0;
+  padding: 24px 0;
+  color: var(--muted);
+}
+.seg {
+  border: 0;
+  margin: 0;
+  min-width: 0;
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1.5px var(--border);
+}
+.seg label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.seg input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.seg label:has(input:checked) {
+  background: var(--strong);
+  color: var(--ground);
+}
+.seg label:has(input:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.seg .save {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--chip);
+}
+.seg label:has(input:checked) .save {
+  color: inherit;
+  opacity: 0.75;
+}
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.5s,
+    transform 0.6s var(--spring);
+  transition-delay: calc(var(--n, 0) * 60ms);
+}
+.reveal.in {
+  opacity: 1;
+  transform: none;
+}
+
+.tk-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+}
+.tk {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 22px 18px 18px;
+  border-radius: var(--r-tile);
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1.5px var(--border);
+  transition:
+    transform 0.3s var(--spring),
+    box-shadow 0.3s;
+}
+.tk::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 5px;
+  border-radius: var(--r-tile) var(--r-tile) 0 0;
+  background: var(--pa);
+}
+.tk:hover,
+.tk:focus-within {
+  transform: translateY(-6px) rotate(-0.6deg);
+  box-shadow: inset 0 0 0 1.5px var(--pa);
+}
+.tk.rec {
+  box-shadow: inset 0 0 0 2px var(--pa);
+}
+.tk-ico {
+  display: block;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 6px;
+  transition: transform 0.3s var(--spring);
+}
+.tk-ico svg,
+.pt svg,
+.pi svg,
+.ri svg,
+.ai svg,
+.ri-w svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.tk:hover .tk-ico {
+  transform: rotate(-6deg) scale(1.08);
+}
+.tk h3 {
+  margin: 0;
+  font-size: 20px;
+  color: var(--strong);
+}
+.tk .tag {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  height: 22px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--pa);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.tk-price b {
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--strong);
+}
+.tk-bill {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 14px;
+  min-height: 2.6em;
+}
+#plans[data-billing="monthly"] .py,
+#plans[data-billing="annual"] .pm {
+  display: none;
+}
+#plans.rolling .tk-price b {
+  animation: roll 0.42s var(--spring) both;
+}
+@keyframes roll {
+  from {
+    opacity: 0;
+    transform: translateY(60%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.tk .btn {
+  width: 100%;
+  justify-content: center;
+}
+.tk-facts {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 14px 0 0;
+  border-top: 1.5px dashed var(--border-strong);
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+}
+.tk-facts li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+}
+.tk-facts b {
+  color: var(--strong);
+  font-variant-numeric: tabular-nums;
+}
+.tk-facts .x {
+  flex-direction: column;
+  font-size: 13px;
+}
+.tk-ent {
+  margin-top: 14px;
+  flex-direction: row;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding-block: 16px;
+}
+.tk-ent .tk-ico {
+  margin: 0;
+  width: 44px;
+  height: 44px;
+}
+.tk-ent h3 {
+  flex: 1 1 auto;
+}
+.tk-contact {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--strong);
+}
+.tk-ent .btn {
+  width: auto;
+}
+@media (max-width: 1099px) {
+  .tk-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .tk-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .p-hero-in {
+    grid-template-columns: 1fr;
+  }
+  .buddy-lg {
+    width: 180px;
+  }
+}
+@media (max-width: 460px) {
+  .tk-grid {
+    grid-template-columns: 1fr;
+  }
+  .seg label {
+    padding: 0 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .tk,
+  .tk-ico {
+    transition: none;
+  }
+  .tk:hover {
+    transform: none;
+  }
+  #plans.rolling .tk-price b {
+    animation: none;
+  }
+}
