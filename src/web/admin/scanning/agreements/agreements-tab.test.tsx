@@ -208,4 +208,11 @@ describe('Agreements tab', () => {
     const button = await screen.findByRole('button', { name: 'New agreement' });
     expect(button.querySelector('svg')).not.toBeNull();
   });
+
+  it('keeps the row menu out of the labelled lines in the stacked list', async () => {
+    const api = agreementsApi();
+    await open(api.handlers);
+    const table = await screen.findByRole('table', { name: 'Agreements' });
+    expect(within(table).getByRole('columnheader', { name: 'Actions' })).toBeInTheDocument();
+  });
 });

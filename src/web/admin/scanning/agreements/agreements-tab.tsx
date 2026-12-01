@@ -120,7 +120,7 @@ function OrgAgreements({
       ? [
           {
             id: 'actions',
-            header: '',
+            header: () => <span className="sr-only">Actions</span>,
             meta: { nowrap: true },
             cell: ({ row }: { row: { original: Agreement } }) => {
               const a = row.original;

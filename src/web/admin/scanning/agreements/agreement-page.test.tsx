@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { resetModeForTests, setMode } from '@/web/lib/mode.ts';
 import { json, membershipFixture, problem, renderApp } from '@/web/lib/test-utils.tsx';
 import { agreementsApi, northwind, version, waiver } from './test-fixtures.ts';
@@ -262,5 +262,13 @@ describe('Agreement page', () => {
     setMode('test');
     await open({ ...api.handlers, ...lacking });
     expect(await screen.findByRole('heading', { name: 'Guest waiver', level: 1 })).toBeVisible();
+  });
+
+  it('draws the breadcrumbs without duplicate keys', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    await open(agreementsApi().handlers);
+    await screen.findByRole('heading', { name: 'Guest waiver', level: 1 });
+    expect(error.mock.calls.flat().join(' ')).not.toMatch(/same key/);
+    error.mockRestore();
   });
 });
