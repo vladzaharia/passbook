@@ -9397,6 +9397,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "scanners get /{id}/devices/{deviceId}/kiosk-status": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "KIOSK_NOT_FOUND",
     "NOT_FOUND",
