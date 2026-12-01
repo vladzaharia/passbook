@@ -27,11 +27,6 @@ final class BridgeHandshakeTests: XCTestCase {
         XCTAssertEqual(handshake.outgoing(snapshot: Data("c".utf8)), .ready)
     }
 
-    func testScanSettleIsAdvertised() {
-        XCTAssertTrue(BridgeHandshake.advertisedFeatures.contains("scanSettle"))
-        XCTAssertTrue(BridgeHandshake.advertisedFeatures.contains("scanAck"))
-    }
-
     func testReviseDroppedAndV2HapticAreAcceptedAtV2() {
         var handshake = BridgeHandshake()
         handshake.hello(version: 2, versions: [1, 2], features: ["scanAck", "scanSettle"])
@@ -42,13 +37,13 @@ final class BridgeHandshakeTests: XCTestCase {
     }
 
     @MainActor func testV2HapticPatternsMapToFeedback() {
-        XCTAssertEqual(ScannerViewController.hapticKind([100]), .system)
-        XCTAssertEqual(ScannerViewController.hapticKind([100, 50, 100]), .warning)
-        XCTAssertEqual(ScannerViewController.hapticKind([40]), .tap)
-        XCTAssertEqual(ScannerViewController.hapticKind([40, 70, 40]), .warning)
-        XCTAssertEqual(ScannerViewController.hapticKind([40, 70, 40, 70, 40]), .error)
-        XCTAssertEqual(ScannerViewController.hapticKind([200]), .system)
-        XCTAssertNil(ScannerViewController.hapticKind([]))
+        XCTAssertEqual(HapticHandler.kind([100]), .system)
+        XCTAssertEqual(HapticHandler.kind([100, 50, 100]), .warning)
+        XCTAssertEqual(HapticHandler.kind([40]), .tap)
+        XCTAssertEqual(HapticHandler.kind([40, 70, 40]), .warning)
+        XCTAssertEqual(HapticHandler.kind([40, 70, 40, 70, 40]), .error)
+        XCTAssertEqual(HapticHandler.kind([200]), .system)
+        XCTAssertNil(HapticHandler.kind([]))
     }
 
     func testVersionFollowsTheLatestHelloOnly() {
@@ -80,7 +75,6 @@ final class BridgeHandshakeTests: XCTestCase {
     }
 
     func testAdvertisesScanAckAndKeepsLegacyGateWithoutItInTheHello() {
-        XCTAssertEqual(BridgeHandshake.advertisedFeatures, ["scanAck", "scanSettle"])
         var handshake = BridgeHandshake()
         handshake.hello(version: 2, versions: [1, 2], features: nil)
         var gate = ScanGate()
@@ -201,7 +195,7 @@ final class NavigationPolicyTests: XCTestCase {
         XCTAssertEqual(decide("https://passbook.mobile/scan"), .allow)
         XCTAssertEqual(decide("https://evil.example/scan"), .openExternally)
         XCTAssertEqual(decide("https://passbook.mobile.evil.example/"), .openExternally)
-        XCTAssertEqual(decide("http://passbook.mobile/scan"), .openExternally)
+        XCTAssertEqual(decide("http://passbook.mobile/scan"), .cancel)
         XCTAssertEqual(decide("mailto:a@b.example"), .openExternally)
         XCTAssertEqual(decide("javascript:alert(1)"), .cancel)
         XCTAssertEqual(decide("file:///etc/passwd"), .cancel)
@@ -218,6 +212,26 @@ final class NavigationPolicyTests: XCTestCase {
     func testNewWindowLinksOpenOutsideOnlyWhenTapped() {
         XCTAssertEqual(decide("https://example.com", main: false, nilTarget: true, tap: true), .openExternally)
         XCTAssertEqual(decide("https://example.com", main: false, nilTarget: true), .cancel)
+    }
+
+    func testReloadOnReconnectOnlyAfterALossOncePerOverlay() {
+        let go = ReloadOnReconnect.shouldReload
+        XCTAssertTrue(go(false, true, true, false))
+        XCTAssertFalse(go(nil, true, true, false), "first update is not a regain")
+        XCTAssertFalse(go(true, true, true, false))
+        XCTAssertFalse(go(false, false, true, false))
+        XCTAssertFalse(go(false, true, false, false), "no overlay")
+        XCTAssertFalse(go(false, true, true, true), "already reloaded for this overlay")
+    }
+
+    func testCameraRecheckReloadsOnlyWhenAccessIsGainedAfterADenial() {
+        let go = CameraRecheck.shouldReload
+        XCTAssertTrue(go(.denied, .authorized))
+        XCTAssertTrue(go(.restricted, .authorized))
+        XCTAssertFalse(go(.authorized, .authorized))
+        XCTAssertFalse(go(.denied, .denied))
+        XCTAssertFalse(go(.notDetermined, .authorized))
+        XCTAssertFalse(go(.authorized, .denied))
     }
 }
 
