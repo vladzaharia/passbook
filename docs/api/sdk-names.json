@@ -3374,5 +3374,47 @@
   "billing.postPlatformOrgsByIdBillingEventPassesByPidStart": {
     "resource": "platform.orgs.billing",
     "method": "startEventPass"
+  },
+  "passes.postPassesByIdGuestCode": {
+    "resource": "passes",
+    "method": "rotateGuestCode"
+  },
+  "scan-hosts.getScanHosts": {
+    "resource": "scanHosts",
+    "method": "list"
+  },
+  "scan-hosts.postScanHosts": {
+    "resource": "scanHosts",
+    "method": "create"
+  },
+  "scan-hosts.patchScanHostsById": {
+    "resource": "scanHosts",
+    "method": "update"
+  },
+  "scan.getScanKioskHosts": {
+    "resource": "terminal.kioskHosts",
+    "method": "list",
+    "sdk": false,
+    "reason": "Kiosk device protocol; needs a paired kiosk session."
+  },
+  "scanners.postScanningSessionsByIdDevicesByDeviceIdPause": {
+    "resource": "scanningSessions.devices",
+    "method": "pause"
+  },
+  "scanners.postScanningSessionsByIdDevicesByDeviceIdResume": {
+    "resource": "scanningSessions.devices",
+    "method": "resume"
+  },
+  "scanners.postScanningSessionsByIdDevicesByDeviceIdReload": {
+    "resource": "scanningSessions.devices",
+    "method": "reload"
+  },
+  "scanners.getScanningSessionsByIdDevicesByDeviceIdKioskStatus": {
+    "resource": "scanningSessions.devices",
+    "method": "kioskStatus"
+  },
+  "scanners.getKioskPresets": {
+    "resource": "scanningSessions",
+    "method": "kioskPresets"
   }
 }
