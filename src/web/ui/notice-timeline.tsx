@@ -2,10 +2,10 @@ import type { LucideIcon } from 'lucide-react';
 import { Info, OctagonX, TriangleAlert } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { z } from 'zod';
-import type { IncidentImpactSchema, IncidentStatusSchema } from '@/shared/contracts/status.ts';
-import { NOTICE_COPY, NOTICE_IMPACT, NOTICE_STATUS } from '@/shared/copy/notices.ts';
+import type { IncidentImpactSchema, IncidentStatusSchema } from '../../shared/contracts/status.ts';
+import { NOTICE_COPY, NOTICE_IMPACT, NOTICE_STATUS } from '../../shared/copy/notices.ts';
 import { cn } from '../lib/cn.ts';
-import { formatDateTimeIn, formatTime, todayKey } from '../lib/format.ts';
+import { formatDateTimeIn, formatTime, formatZoneAbbr, todayKey } from '../lib/format.ts';
 
 type Impact = z.infer<typeof IncidentImpactSchema>;
 type Status = z.infer<typeof IncidentStatusSchema>;
@@ -45,6 +45,8 @@ export interface NoticeTimelineProps {
   timeZone: string;
   /** A per-update control (Edit) for hosts that author; the console sheet has none. */
   action?: (update: TimelineUpdate) => ReactNode;
+  /** Names the zone after each time (PST); the public page has no org zone to imply. */
+  zoneLabel?: boolean;
   now?: number;
   className?: string;
 }
@@ -53,40 +55,52 @@ export interface NoticeTimelineProps {
  * One note's updates, newest first: status, impact, time in the zone given, body. Shared by the
  * console sheet and the Status page; no admin imports, so the scanner and public page can reuse it.
  */
-export function NoticeTimeline({ updates, timeZone, action, now, className }: NoticeTimelineProps) {
+export function NoticeTimeline({
+  updates,
+  timeZone,
+  action,
+  zoneLabel,
+  now,
+  className,
+}: NoticeTimelineProps) {
   return (
-    <ol aria-label={NOTICE_COPY.updates} className={cn('flex flex-col', className)}>
+    <ol aria-label={NOTICE_COPY.updates} className={cn('nt flex flex-col', className)}>
       {updates.map((u, i) => {
         const control = action?.(u);
         return (
-          <li key={u.id} className="relative grid grid-cols-[1.25rem_1fr] gap-x-2.5 pb-4 last:pb-0">
+          <li
+            key={u.id}
+            className="nt-item relative grid grid-cols-[1.25rem_1fr] gap-x-2.5 pb-4 last:pb-0"
+          >
             {i < updates.length - 1 ? (
               <span
                 aria-hidden
-                className="absolute top-[1.125rem] -bottom-0.5 left-[0.5625rem] w-0.5 bg-border"
+                className="nt-line absolute top-[1.125rem] -bottom-0.5 left-[0.5625rem] w-0.5 bg-border"
               />
             ) : null}
-            <span aria-hidden className="grid size-5 place-items-center">
+            <span aria-hidden className="nt-mark grid size-5 place-items-center">
               <i
                 className={cn(
-                  'size-2.5 rounded-full ring-4 ring-surface-raised',
+                  'nt-dot size-2.5 rounded-full ring-4 ring-surface-raised',
+                  `nt-${u.status === 'resolved' ? 'resolved' : u.impact}`,
                   DOT[u.status === 'resolved' ? 'resolved' : u.impact],
                 )}
               />
             </span>
-            <div className="flex min-h-5 flex-wrap items-baseline gap-x-2 text-sm">
+            <div className="nt-head flex min-h-5 flex-wrap items-baseline gap-x-2 text-sm">
               <b className="font-semibold text-fg-strong">{NOTICE_STATUS[u.status]}</b>
               <span className="text-xs text-fg-muted">{NOTICE_IMPACT[u.impact]}</span>
               <time
                 dateTime={new Date(u.postedAt).toISOString()}
-                className="ml-auto text-xs whitespace-nowrap text-fg-muted tabular-nums"
+                className="nt-time ml-auto text-xs whitespace-nowrap text-fg-muted tabular-nums"
               >
                 {noticeStamp(u.postedAt, timeZone, now)}
+                {zoneLabel ? ` ${formatZoneAbbr(u.postedAt, timeZone)}` : ''}
               </time>
             </div>
-            <p className="col-start-2 mt-0.5 text-sm break-words text-fg">{u.body}</p>
+            <p className="nt-body col-start-2 mt-0.5 text-sm break-words text-fg">{u.body}</p>
             {u.editedAt !== null || control ? (
-              <div className="col-start-2 mt-1 flex items-center gap-2 text-xs text-fg-muted">
+              <div className="nt-meta col-start-2 mt-1 flex items-center gap-2 text-xs text-fg-muted">
                 {u.editedAt !== null ? <span>{NOTICE_COPY.edited}</span> : null}
                 {control}
               </div>

@@ -2,6 +2,7 @@ import { Check, CircleAlert, CircleMinus, CircleX } from 'lucide-react';
 import type { PublicStatus } from '../../../shared/contracts/status.ts';
 import { STATUS_COPY } from '../../../shared/copy/developers-ops.ts';
 import { FaceArt } from '../../ui/art/face-art.tsx';
+import { NoticeTimeline } from '../../ui/notice-timeline.tsx';
 import '../../ui/art/scenes/face.css';
 import { DEFAULT_TIME_ZONE } from '../../../shared/time-zone.ts';
 import { formatDateTimeIn, formatShortDateIn, formatZoneAbbr } from '../../lib/format.ts';
@@ -41,24 +42,8 @@ function IncidentHead({ i, labels }: { i: Incident; labels: Map<string, string> 
   );
 }
 
-/** Newest first, as the API sends them. */
 function Updates({ i }: { i: Incident }) {
-  return (
-    <ol className="inc-updates">
-      {i.updates.map((u) => (
-        <li key={u.id}>
-          <span className="row g2 wrap-row">
-            <span className="strong sm">{STATUS_COPY.status[u.status]}</span>
-            <time className="xs muted" dateTime={new Date(u.postedAt).toISOString()}>
-              {clock(u.postedAt)}
-            </time>
-            {u.editedAt !== null && <span className="xs muted">{STATUS_COPY.edited}</span>}
-          </span>
-          <span className="sm">{u.body}</span>
-        </li>
-      ))}
-    </ol>
-  );
+  return <NoticeTimeline updates={i.updates} timeZone={DEFAULT_TIME_ZONE} zoneLabel />;
 }
 
 /** The status page body. Same markup at build (no data) and at request time (live), so no script is needed. */
