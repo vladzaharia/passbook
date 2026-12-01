@@ -6,6 +6,7 @@ import type { BrandMark } from '../../shared/contracts/orgs.ts';
 import { passbookCredit } from '../../shared/copy/passbook-credit.ts';
 import { PAPER_COPY, PRINT_COPY, printCodeRows, spellPrintCode } from '../../shared/copy/print.ts';
 import { codeLabelOf } from '../../shared/copy/print-kinds.ts';
+import { codePerRowIn } from '../../shared/print-code-layout.ts';
 import type { PaperDrawing } from './drawing.ts';
 import { buddyPose, TicketBuddy } from './ticket-buddy.tsx';
 import { footMeta, type Issued } from './ticket-text.ts';
@@ -97,14 +98,22 @@ export function CodeMark({ p }: { p: TicketProps }) {
   );
 }
 
-/** "Ticket code" and the code in three groups: real text, so staff can read it out. */
-export function Typed({ p }: { p: TicketProps }) {
+/** The label and the code: eight groups of four in two rows, or what the shared chooser gives for `fit`. */
+export function Typed({
+  p,
+  fit,
+}: {
+  p: TicketProps;
+  fit?: { size: number; width?: number; height?: number; tracking?: number };
+}) {
+  const perRow = fit ? codePerRowIn(fit) : 4;
   return (
     <div className="pp-typed">
       <span className="pp-lbl">{codeLabel(p.content)}</span>
       <span className="pp-mono">
-        {printCodeRows(p.code, 4).map((row) => (
-          <span key={row} className="pp-row">
+        {printCodeRows(p.code, perRow).map((row, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: rows are fixed by position
+          <span key={i} className="pp-row">
             {row}{' '}
           </span>
         ))}

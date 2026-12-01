@@ -40,6 +40,15 @@ describe('the typed code box', () => {
   });
 });
 
+describe('the narrow typed box', () => {
+  it('passes as four rows of two groups when it is tall enough, and is refused when it is not', () => {
+    expect(codes(solo({ lines: 2, size: 8, box: { l: 4, w: 20, b: 4, h: 26 } }))).toEqual([]);
+    expect(codes(solo({ lines: 2, size: 8, box: { l: 4, w: 20, b: 4, h: 12 } }))).toContain(
+      'PRINT_TYPED',
+    );
+  });
+});
+
 describe('a stack', () => {
   const stack = (member: string) => [
     {

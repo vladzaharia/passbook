@@ -1,6 +1,7 @@
 /** The door code and the typed print code (01 2.7, 02 1.4). */
-import { DEMO_PRINT_CODE } from '../../shared/print-code.ts';
 import { PRINT_LABELS, printCodeRows } from '../../shared/copy/print.ts';
+import { DEMO_PRINT_CODE } from '../../shared/print-code.ts';
+import { PRINT_CODE_GAP, pickCodePerRow } from '../../shared/print-code-layout.ts';
 import { centred, type Rect } from './box.ts';
 import {
   C128_DOTS,
@@ -80,7 +81,13 @@ export const drawCode: Draw = (ctx, p) => {
 const TRACK = 0.04;
 const PITCH = 1.3;
 
-const rowWidth = (row: string, mm: number) => textWidth(fontRuns('mono', row).runs, mm, TRACK * mm);
+const groupWidth = (g: string, mm: number) => textWidth(fontRuns('mono', g).runs, mm, TRACK * mm);
+/** One group gap: the shared number of character widths, one mono advance with its tracking each. */
+const gapOf = (mm: number) => PRINT_CODE_GAP * groupWidth('M', mm);
+const rowWidth = (row: string, mm: number) => {
+  const gs = row.split(' ');
+  return gs.reduce((n, g) => n + groupWidth(g, mm), 0) + gapOf(mm) * (gs.length - 1);
+};
 
 /** Largest step from `max` down to `floor` at which every row fits `w` and the block fits `h`. */
 function typedFit(code: string, perRow: number, w: number, h: number, max: number, floor: number) {
@@ -96,18 +103,22 @@ function typedFit(code: string, perRow: number, w: number, h: number, max: numbe
 
 const SAMPLE = DEMO_PRINT_CODE;
 
-/** The smallest box that holds the label and two rows of four groups at the floor. */
-export function typedNeed(stock: StockClass): { w: number; h: number } {
+/** The smallest box that holds the label and `8 / perRow` rows of `perRow` groups at the floor. */
+export function typedNeed(stock: StockClass, perRow: 4 | 2 = 4): { w: number; h: number } {
   const mm = TYPED_PT[stock] * PT;
-  const [row = ''] = printCodeRows(SAMPLE, 4);
-  return { w: rowWidth(row, mm), h: LABEL_PT[stock] * PT + LABEL_GAP[stock] + PITCH * mm + mm };
+  const [row = ''] = printCodeRows(SAMPLE, perRow);
+  const rows = 8 / perRow;
+  return {
+    w: rowWidth(row, mm),
+    h: LABEL_PT[stock] * PT + LABEL_GAP[stock] + (rows - 1) * PITCH * mm + mm,
+  };
 }
 
 /**
- * The typed print code under its label `Pass code`, never under the stock's size (02 1.1): one row
- * of eight when the slot asks for one on a wide stock and it fits at the slot's size, otherwise two
- * rows of four groups, otherwise four rows of two. Groups never wrap greedily; when no arrangement
- * fits at the floor the 4 x 2 block is kept and the design check reports it.
+ * The typed print code under its label `Pass code`, never under the stock's size (02 1.1): two rows
+ * of four groups, four rows of two when that does not fit at the floor, one row of eight only when
+ * the box cannot take two rows (shared chooser). Groups never wrap greedily; when nothing fits the
+ * 4 x 2 block is kept at the floor and the design check reports it.
  */
 export const drawTyped: Draw = (ctx, p) => {
   const s = p.slot as SlotOf<'typed'>;
@@ -123,11 +134,13 @@ export const drawTyped: Draw = (ctx, p) => {
   const room = p.rect.h - labelH;
   const floor = TYPED_PT[ctx.stock];
   const size = Math.max(s.size, floor);
-  const wide = (ctx.stock === 'half' || ctx.stock === 'page') && s.lines === 1;
-  const one = wide ? typedFit(code, 8, p.rect.w, room, size, size) : undefined;
-  const fit = one ??
-    typedFit(code, 4, p.rect.w, room, size, floor) ??
-    typedFit(code, 2, p.rect.w, room, size, floor) ?? { pt: floor, rows: printCodeRows(code, 4) };
+  const perRow = pickCodePerRow(
+    (n) => typedFit(code, n, p.rect.w, room, size, floor) !== undefined,
+  );
+  const fit = typedFit(code, perRow, p.rect.w, room, size, floor) ?? {
+    pt: floor,
+    rows: printCodeRows(code, perRow),
+  };
   const mm = fit.pt * PT;
   const blockH = labelH + (fit.rows.length - 1) * PITCH * mm + mm;
   const top = p.rect.y + Math.max(0, (p.rect.h - blockH) / 2);
@@ -135,19 +148,23 @@ export const drawTyped: Draw = (ctx, p) => {
   if (label)
     for (const t of label.items) items.push({ ...t, baseline: t.baseline - p.rect.y + top });
   fit.rows.forEach((row, i) => {
-    const { runs } = fontRuns('mono', row);
-    const width = textWidth(runs, mm, TRACK * mm);
-    const text: SceneText = {
-      type: 'text',
-      x: p.rect.x + (p.rect.w - width) / 2,
-      baseline: top + labelH + i * PITCH * mm + ASCENT * mm,
-      width,
-      size: mm,
-      color: INK,
-      letterSpacing: TRACK * mm,
-      runs,
-    };
-    items.push(text);
+    let x = p.rect.x + (p.rect.w - rowWidth(row, mm)) / 2;
+    for (const g of row.split(' ')) {
+      const { runs } = fontRuns('mono', g);
+      const width = textWidth(runs, mm, TRACK * mm);
+      const text: SceneText = {
+        type: 'text',
+        x,
+        baseline: top + labelH + i * PITCH * mm + ASCENT * mm,
+        width,
+        size: mm,
+        color: INK,
+        letterSpacing: TRACK * mm,
+        runs,
+      };
+      items.push(text);
+      x += width + gapOf(mm);
+    }
   });
   return { items, h: blockH };
 };

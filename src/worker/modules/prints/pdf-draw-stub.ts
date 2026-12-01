@@ -3,7 +3,9 @@
  * left, the code on white at the right; the same boxes and words as the print page (ticket-strip.tsx).
  */
 import { paperBoxes } from '../../../passkit/template/paper-geometry.ts';
-import { groupPrintCode } from '../../../shared/copy/print.ts';
+import { STRIP_TYPED_H } from '../../../passkit/template/paper-geometry-sizes.ts';
+import { printCodeRows } from '../../../shared/copy/print.ts';
+import { codePerRowIn, MONO_ADVANCE, PRINT_CODE_GAP } from '../../../shared/print-code-layout.ts';
 import { codeLabel } from '../../../web/paper/ticket-parts.tsx';
 import { stripText, stripType } from '../../../web/paper/ticket-strip-text.ts';
 import { footMeta } from '../../../web/paper/ticket-text.ts';
@@ -103,11 +105,18 @@ export function drawStrip(pen: Pen, s: Sheet): void {
   if (t.compact) {
     const lineSt: TextStyle = { size: ty.typed, font: 'mono', color: fg, ls: 0.04, lh: 1.3 };
     const lbl: TextStyle = { size: 1.9, font: 'medium', color: label, ls: 0.08, upper: true };
-    const typedTop = footTop - 1 - pen.lineHeight(lineSt);
+    const perRow = codePerRowIn({ size: ty.typed, height: STRIP_TYPED_H, tracking: 0.04 });
+    const rows = printCodeRows(s.code, perRow);
+    const lh = pen.lineHeight(lineSt);
+    const typedTop = footTop - 1 - rows.length * lh;
+    const gap = PRINT_CODE_GAP * (MONO_ADVANCE + 0.04) * ty.typed;
     const text = codeLabel(c);
     const lw = pen.measure(text, lbl) + 2;
-    pen.text(text, x, typedTop + (pen.lineHeight(lineSt) - pen.lineHeight(lbl)) / 2, lbl);
-    pen.text(groupPrintCode(s.code), x + lw, typedTop, { ...lineSt, font: 'mono' });
+    pen.text(text, x, typedTop + (lh - pen.lineHeight(lbl)) / 2, lbl);
+    rows.forEach((row, i) => {
+      let gx = x + lw;
+      for (const g of row.split(' ')) gx += pen.text(g, gx, typedTop + i * lh, lineSt) + gap;
+    });
   } else if (t.rows.length && t.stacked) {
     const lbl: TextStyle = {
       size: ty.rowLabel,
