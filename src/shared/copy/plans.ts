@@ -1,6 +1,6 @@
 import type { EntitlementKey } from '../contracts/entitlements.ts';
 import type { FooterLevel, NfcLevel } from '../plan-facts.ts';
-import { passbookCredit } from './passbook-credit.ts';
+import { creditWords, passbookCredit } from './passbook-credit.ts';
 import { PRINT_ANY } from './print-stock.ts';
 
 /** The plan picker's words. Facts come from the plan's values (`planFacts`); there is no prose per plan. */
@@ -37,7 +37,7 @@ export const CHANNEL_CHIP = {
 /** The footer as a holder reads it, by the smallest level a plan allows. `none` has no footer to quote. */
 const credit = (level: FooterLevel): string => {
   const c = passbookCredit(level === 'quiet' ? 'small' : level === 'full' ? 'full' : 'none');
-  return c ? `${c.lead} ${c.name}`.trim() : 'Nothing';
+  return c ? creditWords(c) : 'Nothing';
 };
 export const FOOTER_SAMPLE: Record<FooterLevel, string> = {
   full: credit('full'),
