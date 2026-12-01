@@ -46,7 +46,12 @@ export function requireSignIn(actor: ScanActor) {
  * Re-read the binding after a mutation, in case another staff change won the race. The mutation has
  * committed, so a capture that lost a race to a later change is rebuilt from the rows as they are now.
  */
-export async function staffSession(ctx: ServiceContext, actor: ScanActor): Promise<ScanSession> {
+export async function staffSession(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  /** A sign-in this request just verified: its binding follows a role change that landed before the readback. */
+  signedIn?: { pinHash: string; session?: { id: string; configEpoch: number } },
+): Promise<ScanSession> {
   const previous = staffScanner(actor);
   const keyEnv = captureCredentialKeyEnv(ctx.env);
   for (let attempt = 0; ; attempt++) {
@@ -70,6 +75,27 @@ export async function staffSession(ctx: ServiceContext, actor: ScanActor): Promi
       throw new UnauthenticatedError('Pair this scanner to continue.', 'SCANNER_UNAUTHENTICATED');
     scanner.csrfSecret = null;
     const staff = scanner.staffId ? await getStaff(ctx.env.DB, actor.orgId, scanner.staffId) : null;
+    // Same person, same verified PIN, still active: only the epoch moved since the bind, so bind
+    // again at the committed epoch. A PIN change, disable or removal still ends the sign-in.
+    if (
+      signedIn &&
+      attempt < 3 &&
+      staff &&
+      staff.authEpoch !== undefined &&
+      staff.authEpoch !== scanner.staffAuthEpoch &&
+      staff.pinHash === signedIn.pinHash &&
+      staff.disabledAt === null
+    ) {
+      await bindStaff(
+        ctx,
+        scanner,
+        { id: staff.id, authEpoch: staff.authEpoch },
+        signedIn.session,
+      ).catch(async (error: unknown) => {
+        throw await scannerRefusal(ctx, actor, error);
+      });
+      continue;
+    }
     actor.scanner = scanner;
     delete actor.scanningSession;
     await bindScanningSession(ctx, actor);
@@ -145,7 +171,12 @@ export async function signInStaff(
   ).catch(async (error: unknown) => {
     throw await scannerRefusal(ctx, actor, error);
   });
-  return staffSession(ctx, actor);
+  return staffSession(ctx, actor, {
+    pinHash: staff.pinHash,
+    ...(bound && sessionEpoch
+      ? { session: { id: bound.id, configEpoch: sessionEpoch.config } }
+      : {}),
+  });
 }
 
 export async function signOutStaff(ctx: ServiceContext, actor: ScanActor): Promise<ScanSession> {

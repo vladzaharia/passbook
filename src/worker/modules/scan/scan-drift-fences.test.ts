@@ -139,6 +139,29 @@ describe('staff sign-in answers from the committed state', () => {
   });
 });
 
+describe('a sign-in still ends when its person changed in the credential', () => {
+  it('does not follow a PIN change that lands before the readback', async () => {
+    const kit = await setupScanKit();
+    const templateId = await kit.scanTemplate('Check-in', {
+      actions: [{ id: 'check_in', label: 'Check in', kind: 'check_in' }],
+    });
+    const scanner = await kit.scanner({
+      templateIds: [templateId],
+      settings: { staffSignIn: true },
+    });
+    const person = await kit.staff('door', 'Dana');
+    const { result, fired } = await beforeBatch(
+      kit.env,
+      RACE_EPOCH_STAFF,
+      async (db) =>
+        void (await run(db, "UPDATE scan_staff SET pin_hash = 'moved' WHERE id = ?", [person.id])),
+      () => kit.post(scanner.headers, '/staff', { staffId: person.id, pin: person.pin }),
+    );
+    expect(fired).toBe(true);
+    expect(((await result.json()) as { staff: unknown }).staff ?? null).toBeNull();
+  });
+});
+
 describe('a PIN reset is derived from the credential it read', () => {
   const staffKit = setupStaffAdminTestKit();
   it('is refused with 409 when the credential changed before the commit', async () => {
