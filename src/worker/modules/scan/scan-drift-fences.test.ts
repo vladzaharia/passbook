@@ -235,9 +235,7 @@ describe('a sign-in retry is as strict as the first sign-in', () => {
 
   it('refuses with SCAN_STAFF_CHANGED when the scanner config moved in the window', async () => {
     const r = await signInDuring(async (db, ids) => {
-      await run(db, "UPDATE scan_staff SET name = 'Dana D', role = 'door' WHERE id = ?", [
-        ids.staff,
-      ]);
+      await run(db, "UPDATE scan_staff SET role = 'desk' WHERE id = ?", [ids.staff]);
       await run(db, "UPDATE scanners SET time_zone = 'Asia/Tokyo' WHERE id = ?", [ids.scanner]);
     });
     expect(r.status).toBe(409);

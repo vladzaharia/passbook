@@ -152,8 +152,9 @@ describe('card last-scan privacy', () => {
     // The person signs in again and holds the role they have now.
     await run(
       kit.env.DB,
-      'UPDATE scanners SET staff_auth_epoch = (SELECT auth_epoch FROM scan_staff WHERE id = ?) WHERE id = ?',
-      [staff.id, scanner.id],
+      `UPDATE scanners SET staff_id = ?1, staff_since = ?2, staff_seen_at = ?2,
+         staff_auth_epoch = (SELECT auth_epoch FROM scan_staff WHERE id = ?1) WHERE id = ?3`,
+      [staff.id, kit.clock.now(), scanner.id],
     );
     const downgraded = await card(scanner.headers, pass.id);
     expect(downgraded.lastScans.find((row) => row.scanId === scanId)).toBeUndefined();

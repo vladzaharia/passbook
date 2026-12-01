@@ -190,8 +190,8 @@ export async function signInStaff(
   return staffSession(ctx, actor, {
     staffId: staff.id,
     pinHash: staff.pinHash,
-    pinSetAt: staff.pinSetAt,
-    authBump: staff.authBump ?? 0,
+    pinSetAt: staff.pinSetAt ?? -1,
+    authBump: staff.authBump ?? -1,
     ...(bound && sessionEpoch
       ? { session: { id: bound.id, configEpoch: sessionEpoch.config } }
       : {}),
