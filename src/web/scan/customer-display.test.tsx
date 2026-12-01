@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CustomerDisplayPage } from './customer-display.tsx';
+import { sound } from './sound/player.ts';
 
 afterEach(() => {
   delete window.PassBookCustomerDisplay;
@@ -53,6 +54,32 @@ describe('Duo customer display', () => {
       expect(buddy).toHaveAttribute('data-scene', 'sorry');
       expect(screen.getByRole('heading', { name: 'Please see the desk' })).toBeVisible();
     });
+  });
+
+  it('plays cues only when the station sound is on', async () => {
+    vi.stubGlobal(
+      'matchMedia',
+      (query: string) => ({ matches: false, media: query }) as MediaQueryList,
+    );
+    const play = vi.spyOn(sound, 'play').mockImplementation(() => undefined);
+    const bridge = {
+      status: 'ready' as const,
+      revision: 0,
+      onmessage: null as ((event: { data: string }) => void) | null,
+    };
+    window.PassBookCustomerDisplay = bridge;
+    render(<CustomerDisplayPage />);
+    await act(async () => {
+      bridge.onmessage?.({ data: JSON.stringify({ status: 'accepted', revision: 1 }) });
+    });
+    expect(play).not.toHaveBeenCalled();
+    await act(async () => {
+      bridge.onmessage?.({
+        data: JSON.stringify({ status: 'accepted', revision: 2, sound: true }),
+      });
+    });
+    expect(play).toHaveBeenCalledWith('ok', { screen: true });
+    play.mockRestore();
   });
 
   it('renders only organization branding and falls back when its logo cannot load', () => {
