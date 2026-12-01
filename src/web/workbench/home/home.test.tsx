@@ -2,7 +2,7 @@ import { act, renderHook, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { json, renderApp } from '../../lib/test-utils.tsx';
 import type { WorkbenchApi } from '../host/api.ts';
-import { forgetTokens } from '../host/token.ts';
+import { forgetTokens, keysChanged } from '../host/token.ts';
 import { setSingleKeys } from '../shell/prefs.ts';
 import { CONTEXTS, handlers } from '../shell/test-fixtures.ts';
 import { useFresh, useRecentEvents } from './data.ts';
@@ -261,6 +261,30 @@ describe('useRecentEvents', () => {
       { orgId: 'sbx', limit: 50, order: undefined, after: CURSOR },
     ]);
     expect(result.current.items.map((e) => e.id)).toEqual(['e10', 'e9', 'e8', 'e7']);
+  });
+});
+
+describe('useRecentEvents after a key is made', () => {
+  it('reads again, with the new key, once a read has failed on the 409', async () => {
+    vi.useFakeTimers();
+    let stale = true;
+    const get = vi.fn(async (_p: string, schema: { parse: (v: unknown) => unknown }) => {
+      if (stale) throw new Error('409');
+      return schema.parse({ items: [event('e1')], nextCursor: CURSOR, hasMore: false });
+    });
+    const api = { orgId: 'sbx', get } as unknown as WorkbenchApi;
+    const { result } = renderHook(() => useRecentEvents(api));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(50);
+    });
+    expect(result.current.error).not.toBeNull();
+    stale = false;
+    act(() => keysChanged('sbx'));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(50);
+    });
+    expect(result.current.error).toBeNull();
+    expect(result.current.items.map((e) => e.id)).toEqual(['e1']);
   });
 });
 

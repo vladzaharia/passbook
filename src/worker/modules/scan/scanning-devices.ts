@@ -205,8 +205,8 @@ export async function updateScanningDevice(
     DEVICE_CODES,
     id,
   );
-  if (input.surface !== undefined || input.overrides !== undefined)
-    addScanningDeviceUpdate(g, id, surface, effective, overrides);
+  if (input.surface !== undefined || input.overrides !== undefined || input.input !== undefined)
+    addScanningDeviceUpdate(g, id, surface, effective, overrides, input.input);
   addScannerPatch(
     g,
     id,
@@ -227,6 +227,7 @@ export async function updateScanningDevice(
       targetId: id,
       detail: {
         surface,
+        input: input.input,
         ownership: input.ownership,
         personalStaffId: input.personalStaffId,
         signInCeiling: input.signInCeiling,

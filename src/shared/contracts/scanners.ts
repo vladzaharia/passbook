@@ -19,8 +19,6 @@ import {
 } from './scan.ts';
 import { ScanRecordSchema } from './scanners-records.ts';
 
-const NoteSchema = PlainLineSchema(140);
-const JsonValue = z.any();
 export const ScannerKindSchema = z.enum(['device', 'terminal', 'display']);
 /** What the device does: scan (a Staff device), face a customer, watch scans, or serve guests (a kiosk). A display never scans. */
 export const DeviceRoleSchema = z.enum(['scan', 'customer', 'monitor', 'kiosk']);
@@ -38,10 +36,7 @@ const AdmitsListsSchema = z
   .refine((a) => a.templateIds.length + a.eventIds.length > 0, {
     message: 'Choose a pass type or an event.',
   });
-/**
- * What a session admits; null elsewhere admits any pass type. Also parses the older one-shape form.
- * Unknown keys are stripped, as before; a body naming both lists is always read as the mix.
- */
+/** What a session admits; null elsewhere admits any pass type. Parses the older one-shape form too; a body naming both lists is read as the mix. */
 export const AdmitsSchema = z.union([AdmitsListsSchema, ...ScannerAcceptsSchema.options]);
 export type AdmitsInput = z.infer<typeof AdmitsSchema>;
 /** Template entries and events' templates together name at most this many. */
@@ -68,6 +63,8 @@ export const ScannerSchema = z.object({
   mode: ModeSchema,
   kind: ScannerKindSchema,
   deviceRole: DeviceRoleSchema,
+  ownership: z.enum(['shared', 'personal']).optional(),
+  personalStaffId: IdSchema.nullable().optional(),
   name: z.string(),
   /** A session device shows its session's admits (events and templates). Null: a display, every template (`acceptAllTemplates`) or nothing. */
   accepts: AdmitsSchema.nullable(),
@@ -161,7 +158,7 @@ export const ScanEventSchema = z.object({
   /** Full is final for every role. Needs a capacity. */
   hardLimit: z.boolean().optional(),
   /** The staff note. No other display field lives on an event (SA D21). */
-  note: NoteSchema.nullable(),
+  note: PlainLineSchema(140).nullable(),
   status: z.enum(['upcoming', 'live', 'ended', 'archived']),
   arrived: z.number().int(),
   expected: z.number().int(),
@@ -178,7 +175,7 @@ const eventFields = {
   capacity: z.number().int().min(1).nullable().optional(),
   reentry: z.boolean().optional(),
   hardLimit: z.boolean().optional(),
-  note: NoteSchema.nullable().optional(),
+  note: PlainLineSchema(140).nullable().optional(),
 };
 const closesAfterOpens = (v: { opensAt?: number; closesAt?: number }) =>
   v.opensAt === undefined || v.closesAt === undefined || v.closesAt > v.opensAt;
@@ -237,6 +234,8 @@ export const ScanStaffSchema = z.object({
   disabledAt: TimestampSchema.nullable(),
   today: z.number().int(),
   lastScan: z.object({ at: TimestampSchema, scannerName: z.string() }).nullable(),
+  badges: z.number().int().optional(),
+  badgePinSet: z.boolean().optional(),
 });
 export const CreateScanStaffSchema = z.object({
   orgId: IdSchema,
@@ -283,8 +282,8 @@ export const ScanFeedRowSchema = z.object({
   outcome: ScanRecordOutcomeSchema,
   reason: ScanReasonSchema.nullable(),
   amount: z.number().nullable(),
-  before: JsonValue.nullable(),
-  after: JsonValue.nullable(),
+  before: z.any().nullable(),
+  after: z.any().nullable(),
   method: ScanRecordMethodSchema,
   scannerId: IdSchema.nullable(),
   scannerName: z.string().nullable(),

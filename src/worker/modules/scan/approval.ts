@@ -16,17 +16,25 @@ import {
 import { assertNamedDayRows, countNamedMiss, dayWindowOf } from './staff-pin-day.ts';
 
 /**
- * A PIN stays the approval; a `{requestId}` becomes a redemption of that approved help request. The
- * as-another-person form waits for SD14.
+ * A PIN stays the approval; a `{requestId}` becomes a redemption of that approved help request; an
+ * `{approveAs}` is the named person's tap-less approval (D29), only where `approveAs` is allowed (an
+ * act: an undo is Manager-level, so it never is).
  */
 export function approvalOf<A extends object>(
   approval: A | undefined,
-): { approval: Extract<A, { pin: string }> | undefined; redeem: string | undefined } {
-  if (!approval) return { approval: undefined, redeem: undefined };
-  if ('pin' in approval)
-    return { approval: approval as Extract<A, { pin: string }>, redeem: undefined };
+  allow: { approveAs?: boolean } = {},
+): {
+  approval: Extract<A, { pin: string }> | undefined;
+  redeem: string | undefined;
+  approveAs: string | undefined;
+} {
+  const none = { approval: undefined, redeem: undefined, approveAs: undefined };
+  if (!approval) return none;
+  if ('pin' in approval) return { ...none, approval: approval as Extract<A, { pin: string }> };
   if ('requestId' in approval && typeof approval.requestId === 'string')
-    return { approval: undefined, redeem: approval.requestId };
+    return { ...none, redeem: approval.requestId };
+  if (allow.approveAs && 'approveAs' in approval && typeof approval.approveAs === 'string')
+    return { ...none, approveAs: approval.approveAs };
   throw new AppError('APPROVE_AS_NOT_ALLOWED', 403, 'Approve as is off here. Enter a PIN.');
 }
 

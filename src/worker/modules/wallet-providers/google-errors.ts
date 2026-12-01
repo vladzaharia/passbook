@@ -133,3 +133,29 @@ export function isGoogleNotifyQuota(status: number, body: string): boolean {
     (v) => typeof v === 'string' && /quotaexceeded/iu.test(v),
   );
 }
+
+/**
+ * Google reports project or user rate limits as 403 (or 400) with a reason, not always as 429. Such a response is
+ * rate limiting, not a refusal: the same request succeeds later.
+ */
+export function isGoogleRateLimit(status: number, body: string): boolean {
+  if (status !== 400 && status !== 403 && status !== 429) return false;
+  let error: unknown;
+  try {
+    error = (JSON.parse(body) as { error?: unknown }).error;
+  } catch {
+    return false;
+  }
+  if (typeof error !== 'object' || error === null) return false;
+  const { status: name, errors } = error as Record<string, unknown>;
+  const reasons = Array.isArray(errors)
+    ? errors.map((e) => (e as { reason?: unknown })?.reason)
+    : [];
+  return [name, ...reasons].some(
+    (v) =>
+      typeof v === 'string' &&
+      /^(?:rate_?limit_?exceeded|user_?rate_?limit_?exceeded|quota_?exceeded|resource_?exhausted)$/iu.test(
+        v,
+      ),
+  );
+}

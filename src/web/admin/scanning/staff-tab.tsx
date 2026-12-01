@@ -29,6 +29,7 @@ import {
   StaffStatusDialog,
 } from './staff-dialogs.tsx';
 import { StaffFormDialog } from './staff-form-dialog.tsx';
+import { pairPhoneAction, StaffPairPhone } from './staff-pair-phone.tsx';
 import {
   type PinToolDialog,
   StaffPinCell,
@@ -45,20 +46,18 @@ const StaffListSchema = z.object({
 });
 const PAGE = 50;
 const ROLE_LABEL = { door: 'Door', desk: 'Desk', manager: 'Manager' } as const;
-
 type StaffDialog =
   | { type: 'create' }
   | { type: 'edit'; staff: ScanStaff }
   | { type: 'status'; staff: ScanStaff }
   | { type: 'reset'; staff: ScanStaff }
+  | { type: 'pair'; staff: ScanStaff }
   | { type: 'pin'; name: string; pin: string }
   | PinToolDialog;
 
 export function StaffTab() {
   const { orgId, membership } = useOrgScope();
-  if (!orgId) {
-    return <OrgChooser inline />;
-  }
+  if (!orgId) return <OrgChooser inline />;
   // Changing organizations closes all dialogs, including any one-time PIN reveal.
   const canManage = membership?.capabilities.includes('scanning:manage') ?? false;
   return (
@@ -121,6 +120,7 @@ function OrganizationStaff({
               icon: Pencil,
               onSelect: () => setDialog({ type: 'edit', staff: person }),
             },
+            ...pairPhoneAction(person, () => setDialog({ type: 'pair', staff: person })),
             {
               label: 'Reset PIN',
               icon: RotateCw,
@@ -318,6 +318,9 @@ function OrganizationStaff({
           onClose={() => setDialog(undefined)}
           onDone={refresh}
         />
+      ) : null}
+      {canManage && dialog?.type === 'pair' ? (
+        <StaffPairPhone staff={dialog.staff} onClose={() => setDialog(undefined)} />
       ) : null}
       {canManage && dialog?.type === 'pin' ? (
         <StaffPinDialog name={dialog.name} pin={dialog.pin} onClose={() => setDialog(undefined)} />

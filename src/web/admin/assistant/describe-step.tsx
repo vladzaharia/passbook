@@ -12,6 +12,7 @@ import { formatShortDateIn } from '../../lib/format.ts';
 import { Button, Callout, CreditChip } from '../../ui/index.ts';
 import { creditsLeft, gateOf } from './credits.ts';
 import { DescribeBox } from './describe-box.tsx';
+import { PrivacyNote } from './privacy-note.tsx';
 
 /** Step 1: the text, the images, and the Create button with its chip. */
 export function DescribeStep({
@@ -83,6 +84,7 @@ export function DescribeStep({
           {AI_UI.create}
         </Button>
       </DescribeBox>
+      <PrivacyNote />
       {gate.kind === 'ok' ? (
         <ul className="flex flex-wrap gap-2" aria-label="Examples">
           {AI_UI.suggestions.map((s) => (

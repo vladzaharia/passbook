@@ -22,6 +22,7 @@ import { staleBase } from './persist.ts';
 import { createTemplateRegistry } from './registry.ts';
 import { getVersion } from './repo.ts';
 import { loadTemplate } from './service.ts';
+import { enforceTemplateBudget } from './upload-budget.ts';
 import { saveVersion } from './versions.ts';
 
 type Body = z.infer<typeof ApplyOpsSchema>;
@@ -152,14 +153,19 @@ export function parseOps(
   return ops;
 }
 
-export function applyAll(doc: DesignDoc, ops: readonly Op[]): DesignDoc {
+export function applyAll(
+  doc: DesignDoc,
+  ops: readonly Op[],
+  log?: ServiceContext['log'],
+): DesignDoc {
   let next = doc;
   ops.forEach((op, index) => {
     try {
       const before = next;
       next = applyOp(next, op);
       if (op.op === 'paper') next = pruneForDesign(before, next);
-    } catch {
+    } catch (error) {
+      log?.warn('templates.ops_failed', { code: 'OPS_FAILED', op: op.op, index, error });
       throw new ValidationError(
         `Op ${index} could not be applied.`,
         [
@@ -190,6 +196,8 @@ export async function applyTemplateOps(
 ): Promise<ApplyOpsResponse> {
   const row = await loadTemplate(ctx, auth, id);
   await authorizeTemplateWrite(ctx, auth, row.orgId, 'templates:author');
+  // Same order as save version: auth, budget, then the baked and archived checks.
+  await enforceTemplateBudget(ctx, auth, row.orgId);
   // Before the head check: a synced baked row has no head, and an archived one is not editable.
   if (row.origin === 'baked')
     throw new ForbiddenError(
@@ -203,7 +211,7 @@ export async function applyTemplateOps(
   if (row.headVersion !== body.baseVersion) throw staleBase(row.headVersion);
   const doc = docOfVersion(base);
   const assets = await withBytes(ctx, id, body.baseVersion, doc.assets, body.ops);
-  const next = applyAll(doc, parseOps(body.ops, assets));
+  const next = applyAll(doc, parseOps(body.ops, assets), ctx.log);
   const style = styleOf(next.passJson, next.target);
   if (row.orgId && style !== styleOf(doc.passJson, doc.target))
     await requireEntitled(ctx, row.orgId, 'templates.stylesBlocked', style);
@@ -221,5 +229,6 @@ export async function applyTemplateOps(
     },
     undefined,
     body.baseVersion,
+    true,
   );
 }

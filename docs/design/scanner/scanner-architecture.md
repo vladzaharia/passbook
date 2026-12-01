@@ -1663,8 +1663,8 @@ always silent.
 | --- | --- |
 | check_in | gate to `undone` if it still points at the target, else 409 `UNDO_SUPERSEDED`; a record input −1 |
 | check_out | gate back to `in` if it still points at the target |
-| add | `input -= amount` floored at the schema minimum; gate `last_at` back to `prev_last_at` |
-| take | `input += amount` |
+| add | `input -= amount`; 409 `SCAN_UNDO_SPENT` if that goes below the schema minimum (the top-up was spent); gate `last_at` back to `prev_last_at` |
+| take | `input += amount`; 409 `SCAN_UNDO_SPENT` above the schema maximum |
 | set | publish `before` if the value still equals `after`, else `UNDO_SUPERSEDED` |
 | use_up | unvoid if voided, not removed, and no later void or unvoid; gate to `undone` |
 

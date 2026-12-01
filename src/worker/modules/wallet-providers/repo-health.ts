@@ -26,7 +26,8 @@ export function readWalletHealthRows(
     `SELECT i.provider AS provider,
       MAX(CASE WHEN cur.state = 'succeeded' THEN cur.completed_at END) AS lastSuccessAt,
       COALESCE(SUM(cur.state IN ('pending', 'claimed', 'retry')), 0) AS queued,
-      COALESCE(SUM(cur.state = 'failed' AND cur.last_result_at >= ?), 0) AS failed24h,
+      COALESCE(SUM(cur.state = 'failed' AND (cur.last_result_at >= ?
+        OR (cur.kind = 'revoke' AND i.lifecycle = 'revoking'))), 0) AS failed24h,
       COALESCE(SUM(EXISTS (SELECT 1 FROM wallet_provider_instance_operations u
         WHERE u.instance_id = i.id AND u.state = 'uncertain')), 0) AS uncertain,
       COALESCE(SUM(EXISTS (SELECT 1 FROM wallet_provider_instance_operations u

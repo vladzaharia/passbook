@@ -1148,8 +1148,22 @@
         "id": "0193a1b2-7c00-7000-8000-000000000022",
         "name": "Sam Rivera",
         "role": "door",
-        "pinResetRequired": true
+        "pinResetRequired": true,
+        "assurance": {
+          "level": "low",
+          "via": {
+            "factor": "static",
+            "pin": "personal"
+          },
+          "stepLevel": "low"
+        }
       },
+      "levels": {
+        "signIn": "low",
+        "approve": "low",
+        "access": "low"
+      },
+      "badges": false,
       "staffEnded": {
         "by": "Sam Rivera",
         "at": 1795570500000
@@ -1475,8 +1489,22 @@
         "id": "0193a1b2-7c00-7000-8000-000000000022",
         "name": "Sam Rivera",
         "role": "door",
-        "pinResetRequired": true
+        "pinResetRequired": true,
+        "assurance": {
+          "level": "low",
+          "via": {
+            "factor": "static",
+            "pin": "personal"
+          },
+          "stepLevel": "low"
+        }
       },
+      "levels": {
+        "signIn": "low",
+        "approve": "low",
+        "access": "low"
+      },
+      "badges": false,
       "staffEnded": {
         "by": "Sam Rivera",
         "at": 1795570500000
@@ -1823,8 +1851,22 @@
         "id": "0193a1b2-7c00-7000-8000-000000000022",
         "name": "Sam Rivera",
         "role": "door",
-        "pinResetRequired": true
+        "pinResetRequired": true,
+        "assurance": {
+          "level": "low",
+          "via": {
+            "factor": "static",
+            "pin": "personal"
+          },
+          "stepLevel": "low"
+        }
       },
+      "levels": {
+        "signIn": "low",
+        "approve": "low",
+        "access": "low"
+      },
+      "badges": false,
       "staffEnded": {
         "by": "Sam Rivera",
         "at": 1795570500000
@@ -2150,8 +2192,22 @@
         "id": "0193a1b2-7c00-7000-8000-000000000022",
         "name": "Sam Rivera",
         "role": "door",
-        "pinResetRequired": true
+        "pinResetRequired": true,
+        "assurance": {
+          "level": "low",
+          "via": {
+            "factor": "static",
+            "pin": "personal"
+          },
+          "stepLevel": "low"
+        }
       },
+      "levels": {
+        "signIn": "low",
+        "approve": "low",
+        "access": "low"
+      },
+      "badges": false,
       "staffEnded": {
         "by": "Sam Rivera",
         "at": 1795570500000
@@ -2479,8 +2535,22 @@
           "id": "0193a1b2-7c00-7000-8000-000000000022",
           "name": "Sam Rivera",
           "role": "door",
-          "pinResetRequired": true
+          "pinResetRequired": true,
+          "assurance": {
+            "level": "low",
+            "via": {
+              "factor": "static",
+              "pin": "personal"
+            },
+            "stepLevel": "low"
+          }
         },
+        "levels": {
+          "signIn": "low",
+          "approve": "low",
+          "access": "low"
+        },
+        "badges": false,
         "staffEnded": {
           "by": "Sam Rivera",
           "at": 1795570500000
@@ -3593,8 +3663,22 @@
         "id": "0193a1b2-7c00-7000-8000-000000000022",
         "name": "Sam Rivera",
         "role": "door",
-        "pinResetRequired": true
+        "pinResetRequired": true,
+        "assurance": {
+          "level": "low",
+          "via": {
+            "factor": "static",
+            "pin": "personal"
+          },
+          "stepLevel": "low"
+        }
       },
+      "levels": {
+        "signIn": "low",
+        "approve": "low",
+        "access": "low"
+      },
+      "badges": false,
       "staffEnded": {
         "by": "Sam Rivera",
         "at": 1795570500000
@@ -4844,6 +4928,10 @@
         "max": 2,
         "state": "open",
         "level": "normal",
+        "needsLevel": "low",
+        "decidedLevel": "low",
+        "comingName": "Sam",
+        "extendedAt": 1795570500000,
         "raisedAt": 1795570500000,
         "expiresAt": 1798790399999,
         "claimedByStaffId": "0193a1b2-7c00-7000-8000-000000000022",
@@ -4884,6 +4972,10 @@
           "max": 2,
           "state": "open",
           "level": "normal",
+          "needsLevel": "low",
+          "decidedLevel": "low",
+          "comingName": "Marcus",
+          "extendedAt": 1795570500000,
           "raisedAt": 1795570500000,
           "expiresAt": 1798790399999,
           "claimedByStaffId": "0193a1b2-7c00-7000-8000-000000000022",
@@ -4924,6 +5016,10 @@
         "max": 2,
         "state": "open",
         "level": "normal",
+        "needsLevel": "low",
+        "decidedLevel": "low",
+        "comingName": "Sam",
+        "extendedAt": 1795570500000,
         "raisedAt": 1795570500000,
         "expiresAt": 1798790399999,
         "claimedByStaffId": "0193a1b2-7c00-7000-8000-000000000022",
@@ -4969,6 +5065,10 @@
       "max": 2,
       "state": "open",
       "level": "normal",
+      "needsLevel": "low",
+      "decidedLevel": "low",
+      "comingName": "Sam",
+      "extendedAt": 1795570500000,
       "raisedAt": 1795570500000,
       "expiresAt": 1798790399999,
       "claimedByStaffId": "0193a1b2-7c00-7000-8000-000000000022",
@@ -5006,6 +5106,10 @@
       "max": 2,
       "state": "open",
       "level": "normal",
+      "needsLevel": "low",
+      "decidedLevel": "low",
+      "comingName": "Sam",
+      "extendedAt": 1795570500000,
       "raisedAt": 1795570500000,
       "expiresAt": 1798790399999,
       "claimedByStaffId": "0193a1b2-7c00-7000-8000-000000000022",
@@ -5026,6 +5130,9 @@
       "outcome": "approved",
       "denyReason": "not_eligible",
       "pin": "722025",
+      "stepUp": {
+        "pin": "633409"
+      },
       "version": 3,
       "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa"
     },
@@ -5049,6 +5156,10 @@
       "max": 2,
       "state": "open",
       "level": "normal",
+      "needsLevel": "low",
+      "decidedLevel": "low",
+      "comingName": "Sam",
+      "extendedAt": 1795570500000,
       "raisedAt": 1795570500000,
       "expiresAt": 1798790399999,
       "claimedByStaffId": "0193a1b2-7c00-7000-8000-000000000022",
@@ -5086,6 +5197,10 @@
       "max": 2,
       "state": "open",
       "level": "normal",
+      "needsLevel": "low",
+      "decidedLevel": "low",
+      "comingName": "Sam",
+      "extendedAt": 1795570500000,
       "raisedAt": 1795570500000,
       "expiresAt": 1798790399999,
       "claimedByStaffId": "0193a1b2-7c00-7000-8000-000000000022",
@@ -5388,8 +5503,22 @@
         "id": "0193a1b2-7c00-7000-8000-000000000022",
         "name": "Sam Rivera",
         "role": "door",
-        "pinResetRequired": true
+        "pinResetRequired": true,
+        "assurance": {
+          "level": "low",
+          "via": {
+            "factor": "static",
+            "pin": "personal"
+          },
+          "stepLevel": "low"
+        }
       },
+      "levels": {
+        "signIn": "low",
+        "approve": "low",
+        "access": "low"
+      },
+      "badges": false,
       "staffEnded": {
         "by": "Sam Rivera",
         "at": 1795570500000
@@ -5484,6 +5613,17 @@
       "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
       "paused": false,
       "at": 1795570500000
+    }
+  },
+  "scan.getScanApprovers": {
+    "response": {
+      "items": [
+        {
+          "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+          "firstName": "Tomas",
+          "role": "door"
+        }
+      ]
     }
   }
 }

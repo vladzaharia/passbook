@@ -250,6 +250,20 @@ export const ownSandboxExempt = (
 ): boolean => ownSandbox !== null && ownSandbox === orgId && hasDeveloperAccess(session.roles);
 
 /**
+ * The console-group exemption of a `personal` holder, as a platform admin has it through `console`: only
+ * their own personal org. `ownPersonal` is the id of the session user's personal org, looked up by the caller.
+ */
+export const ownPersonalExempt = (
+  session: SessionAuth,
+  orgId: string,
+  ownPersonal: string | null,
+): boolean =>
+  ownPersonal !== null &&
+  ownPersonal === orgId &&
+  session.amr === 'oidc' &&
+  session.roles.includes('personal');
+
+/**
  * With `OIDC_CONSOLE_GROUP_REQUIRED` on, an org console needs the admin group (`console`) or platform
  * admin. Polaris ID sessions only: an email-link session keeps the console grace rules, and break-glass
  * carries the admin role. `sandbox` names the org and the caller's own sandbox when the exemption applies.
@@ -257,10 +271,11 @@ export const ownSandboxExempt = (
 export function assertConsoleGroup(
   c: Context<AppBindings>,
   session: SessionAuth,
-  sandbox?: { orgId: string; ownSandbox: string | null },
+  sandbox?: { orgId: string; ownSandbox: string | null; ownPersonal?: string | null },
 ): void {
   if (consoleGroupOk(c, session)) return;
   if (sandbox && ownSandboxExempt(session, sandbox.orgId, sandbox.ownSandbox)) return;
+  if (sandbox && ownPersonalExempt(session, sandbox.orgId, sandbox.ownPersonal ?? null)) return;
   reportDenied(c, 'FORBIDDEN', session);
   throw new ForbiddenError(
     "You don't have console access. Ask an administrator.",

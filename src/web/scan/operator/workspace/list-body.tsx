@@ -7,12 +7,32 @@ import { ActivityView } from '../lists/activity-view.tsx';
 import { InsideView } from '../lists/inside-view.tsx';
 import { ProblemsView } from '../lists/problems-view.tsx';
 import { RollCallView } from '../lists/roll-call-view.tsx';
-import { SearchResults } from '../lists/search-results.tsx';
+import { resultsLine, SearchResults } from '../lists/search-results.tsx';
 import { searching } from '../operator-model.ts';
 import type { useOperator } from '../use-operator.ts';
+import { CameraDock } from './camera-dock.tsx';
+import { searchField } from './focus.ts';
+import { TouchPad } from './touch-pad.tsx';
+
+type Op = ReturnType<typeof useOperator>;
+
+const hintOf = (op: Op) =>
+  searching(op.ui) && op.lookup.result === null
+    ? op.lookup.busy
+      ? 'Searching'
+      : 'Type 3 letters'
+    : null;
+
+/** What the search says about itself: the count, or why there is none yet. */
+export const searchLine = (op: Op): string | null =>
+  !searching(op.ui)
+    ? null
+    : op.lookup.result
+      ? resultsLine(op.lookup.result.items.length)
+      : hintOf(op);
 
 /** The one list the pane shows: search results, a roll call, or the view picked in the tabs. */
-export function ListBody({
+function Body({
   op,
   floor,
   controls,
@@ -21,26 +41,24 @@ export function ListBody({
   online,
   timeZone,
 }: {
-  op: ReturnType<typeof useOperator>;
+  op: Op;
   floor: Floor;
   controls: RollControls;
   wide: boolean;
   tracks: boolean;
   online: boolean;
   timeZone: string | undefined;
+  videoRef?: { current: HTMLVideoElement | null } | undefined;
 }) {
   const { ui } = op;
   const view = ui.view;
   const call = floor.roll.call;
   const isSearching = searching(ui);
-  const hint =
-    isSearching && op.lookup.result === null
-      ? op.lookup.busy
-        ? 'Searching'
-        : 'Type 3 letters'
-      : null;
+  const hint = hintOf(op);
   const selectedPassId = op.record?.kind === 'pass' ? op.record.passId : null;
-  return isSearching ? (
+  return op.pad ? (
+    <TouchPad op={op} />
+  ) : isSearching ? (
     <SearchResults
       result={op.lookup.result}
       busy={op.lookup.busy}
@@ -50,7 +68,18 @@ export function ListBody({
       error={op.lookup.error}
       wait={op.lookup.seconds}
       timeZone={timeZone}
-      onOpen={(passId) => op.open(passId, 'search')}
+      onOpen={(passId) => {
+        if (op.touch) searchField()?.blur();
+        op.open(passId, 'search');
+      }}
+      {...(op.touch
+        ? {
+            onCheckIn: (passId: string) => {
+              searchField()?.blur();
+              op.open(passId, 'search', { run: 'primary-if-check-in' });
+            },
+          }
+        : {})}
     />
   ) : call ? (
     <RollCallView
@@ -105,5 +134,23 @@ export function ListBody({
       onOpen={(item) => item.passId && op.open(item.passId, 'activity')}
       onUndo={op.undo}
     />
+  );
+}
+
+/** The list body, and in touch the dock under it. */
+export function ListBody(props: Parameters<typeof Body>[0]) {
+  const { op, videoRef } = props;
+  if (!op.touch) return <Body {...props} />;
+  return (
+    <>
+      <Body {...props} />
+      {videoRef ? (
+        <CameraDock
+          op={op}
+          videoRef={videoRef}
+          paused={!op.state.focused || op.state.loop.s === 'paused'}
+        />
+      ) : null}
+    </>
   );
 }

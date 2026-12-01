@@ -170,15 +170,6 @@ export interface ApprovedRemoval {
   reason: string;
 }
 
-/** The breaking changes left once approved operation removals are set aside. */
-export const withoutApprovedRemovals = (
-  broken: string[],
-  approved: ApprovedRemoval[],
-): string[] => {
-  const free = new Set(approved.map((a) => `${a.op}: operation removed`));
-  return broken.filter((b) => !free.has(b));
-};
-
 /**
  * Entries that contradict the change: an approved operation still served fails (a re-added operation fails until
  * its entry is deleted), and one the base has under another operationId fails. An entry for an operation absent from

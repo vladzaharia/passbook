@@ -6,6 +6,7 @@ const env = {
   OIDC_ADMIN_GROUP: 'wallet_org_admins',
   OIDC_DEVELOPER_GROUP: 'passbook_developers',
   OIDC_USER_GROUP: 'wallet_users',
+  OIDC_PERSONAL_GROUP: 'passbook_personal',
 };
 
 describe('rolesFromGroups', () => {
@@ -162,6 +163,59 @@ describe('rolesFromGroups', () => {
       const warn = vi.fn();
       expect(rolesFromGroups(dup, ['wallet_org_admins'], { warn })).toEqual(['user', 'console']);
       expect(warn).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('personal group', () => {
+    it('alone gives no roles', () => {
+      expect(rolesFromGroups(env, ['passbook_personal'])).toEqual([]);
+    });
+
+    it('adds personal beside developer, console or user', () => {
+      expect(rolesFromGroups(env, ['passbook_developers', 'passbook_personal'])).toEqual([
+        'user',
+        'developer',
+        'personal',
+      ]);
+      expect(rolesFromGroups(env, ['wallet_org_admins', 'passbook_personal'])).toEqual([
+        'user',
+        'console',
+        'personal',
+      ]);
+      expect(rolesFromGroups(env, ['wallet_users', 'passbook_personal'])).toEqual([
+        'user',
+        'personal',
+      ]);
+    });
+
+    it('is not needed by platform admins and adds nothing without the group', () => {
+      expect(rolesFromGroups(env, ['wallet_admins'])).toEqual([
+        'admin',
+        'user',
+        'developer',
+        'console',
+      ]);
+      expect(rolesFromGroups(env, ['passbook_developers'])).not.toContain('personal');
+    });
+
+    it('matches exactly and takes a comma list', () => {
+      const list = { ...env, OIDC_PERSONAL_GROUP: 'old_personal, passbook_personal' };
+      expect(rolesFromGroups(list, ['wallet_users', 'old_personal'])).toContain('personal');
+      expect(rolesFromGroups(env, ['wallet_users', 'Passbook_Personal'])).toEqual(['user']);
+      expect(rolesFromGroups({ ...env, OIDC_PERSONAL_GROUP: '' }, ['wallet_users', ''])).toEqual([
+        'user',
+      ]);
+    });
+
+    it('grants only the lowest role of a name configured twice', () => {
+      const warn = vi.fn();
+      const twice = { ...env, OIDC_PERSONAL_GROUP: 'wallet_users' };
+      expect(rolesFromGroups(twice, ['wallet_users'], { warn })).toEqual(['user']);
+      expect(warn).toHaveBeenCalledWith('auth.oidc_group_duplicate', {
+        code: 'GROUP_CONFIGURED_TWICE',
+        configured: 'wallet_users',
+        variables: ['OIDC_USER_GROUP', 'OIDC_PERSONAL_GROUP'],
+      });
     });
   });
 });

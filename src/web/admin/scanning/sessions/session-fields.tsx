@@ -1,6 +1,9 @@
+import { useState } from 'react';
 import { zoneOptions } from '@/web/lib/timezones.ts';
-import { FormField, Input, Select, SwitchRow } from '@/web/ui/index.ts';
+import { IncludedGate } from '@/web/ui/included-gate.tsx';
+import { Button, FormField, Input, Select, SwitchRow } from '@/web/ui/index.ts';
 import { CheckInFields } from '../check-in-fields.tsx';
+import { APPROVALS_KEY, useEntitled } from '../plan-gate.ts';
 import { AdmitsPicker } from './admits-picker.tsx';
 import { AdmitsRules } from './admits-rules.tsx';
 import type { SessionDraft as ScannerDraft } from './draft.ts';
@@ -8,6 +11,7 @@ import { SessionAccessFields } from './session-access-fields.tsx';
 import { SessionCustomerFields } from './session-customer-fields.tsx';
 import { SessionHoursFields } from './session-hours-fields.tsx';
 import { SessionOfflineFields } from './session-offline-fields.tsx';
+import { SessionRequestsFields } from './session-requests-fields.tsx';
 import type { SessionBodyId } from './session-steps.ts';
 
 function SessionScope({
@@ -102,11 +106,6 @@ function SessionDefaults({
         checked={draft.lookup}
         onCheckedChange={(lookup) => set({ lookup })}
       />
-      <SwitchRow
-        label="Show member photos"
-        checked={draft.showPhoto}
-        onCheckedChange={(showPhoto) => set({ showPhoto })}
-      />
     </div>
   );
 }
@@ -167,22 +166,6 @@ function SessionStaff({
         checked={draft.hardLimit}
         onCheckedChange={(hardLimit) => set({ hardLimit })}
       />
-      <FormField
-        label="Approvals"
-        help="Whose PIN approves a risky action. Setting a value, an amount over its max, undo and hard refusals always need a Manager."
-      >
-        {(p) => (
-          <Select
-            {...p}
-            value={draft.approvals}
-            onValueChange={(v) => set({ approvals: v as ScannerDraft['approvals'] })}
-            options={[
-              { value: 'managers', label: 'Managers' },
-              { value: 'desk', label: 'Desk staff too' },
-            ]}
-          />
-        )}
-      </FormField>
     </section>
   );
 }
@@ -219,5 +202,33 @@ export function SessionFields({
     return (
       <SessionCustomerFields value={draft.customer} onChange={(customer) => set({ customer })} />
     );
+  if (step === 'requests') return <RequestsStep draft={draft} set={set} />;
   return <SessionDefaults draft={draft} set={set} />;
+}
+
+function RequestsStep({
+  draft,
+  set,
+}: {
+  draft: ScannerDraft;
+  set: (patch: Partial<ScannerDraft>) => void;
+}) {
+  const entitled = useEntitled(draft.orgId, APPROVALS_KEY);
+  const [gate, setGate] = useState(false);
+  if (gate)
+    return (
+      <div className="grid gap-4">
+        <IncludedGate feature={APPROVALS_KEY} orgId={draft.orgId} />
+        <Button variant="ghost" className="justify-self-start" onClick={() => setGate(false)}>
+          Back
+        </Button>
+      </div>
+    );
+  return (
+    <SessionRequestsFields
+      draft={draft}
+      set={set}
+      onGated={entitled ? undefined : () => setGate(true)}
+    />
+  );
 }

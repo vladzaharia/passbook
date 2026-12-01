@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { type OrgCapability, OrgCapabilitySchema } from '@/shared/contracts/org-membership.ts';
+import { AI_COPY } from '@/shared/copy/assistant.ts';
 import { resetModeForTests, setMode } from '../../lib/mode.ts';
 import { json, problem, renderApp } from '../../lib/test-utils.tsx';
 import {
@@ -74,6 +75,13 @@ describe('Change it on a pass', () => {
     await open({ mode: 'live' });
     await screen.findAllByText('Sam Jones');
     expect(screen.queryByRole('button', { name: 'Change it' })).toBeNull();
+  });
+
+  it('shows the privacy line', async () => {
+    const { user } = await open();
+    await user.click(await screen.findByRole('button', { name: 'Change it' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByTestId('ai-privacy')).toHaveTextContent(AI_COPY.privacy);
   });
 
   it('asks, shows field changes and applies', async () => {

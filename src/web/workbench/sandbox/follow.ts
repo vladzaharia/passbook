@@ -3,9 +3,10 @@ import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useRef } from 'react';
 import { wbPath } from '@/shared/workbench.ts';
 import { useOperation } from '../../ui/operation/index.ts';
-import { sandboxOfOperation } from '../console/sandbox-actions.ts';
+import { mintKey, sandboxOfOperation } from '../console/sandbox-actions.ts';
 import { loadSession, updateSession } from '../console/session.ts';
-import { dropToken } from '../host/token.ts';
+import { holdFreshKey } from '../host/fresh-key.ts';
+import { dropToken, keysChanged } from '../host/token.ts';
 
 /**
  * What follows a sandbox action once its operation ends well, wherever it was started: the held token
@@ -13,7 +14,11 @@ import { dropToken } from '../host/token.ts';
  * chooser, and a start over for the new sandbox's Home. The tray keeps the operation current, so
  * this polls the operation (the person's own, so with the session) until it ends.
  */
-export function useFollowEnd(id: string | null, orgId: string | undefined): void {
+export function useFollowEnd(
+  id: string | null,
+  orgId: string | undefined,
+  csrf: string | undefined,
+): void {
   const { operation: op } = useOperation(id);
   const queries = useQueryClient();
   const navigate = useNavigate();
@@ -32,8 +37,14 @@ export function useFollowEnd(id: string | null, orgId: string | undefined): void
       }
       const session = await loadSession();
       if (made && session.kind === 'ready') updateSession({ ...session, sandbox: made });
+      // A new sandbox has no key: make it once here, as the quickstart does; the shell's banner shows the secret.
+      if (made && csrf) {
+        const secret = await mintKey(csrf).catch(() => null);
+        if (secret) holdFreshKey(made.orgId, secret);
+        keysChanged(made.orgId);
+      }
       await queries.invalidateQueries({ queryKey: ['workbench'] });
       if (made) void navigate({ to: wbPath(made.orgId, 'home') });
     })();
-  }, [done, orgId, queries, navigate]);
+  }, [done, orgId, csrf, queries, navigate]);
 }

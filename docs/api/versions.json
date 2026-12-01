@@ -2,23 +2,19 @@
   "versions": [
     {
       "date": "2026-11-20",
+      "sunset": "2026-12-20",
       "summary": "POST /roll-calls answers 201 when it starts a roll call.",
-      "migration": "Send PassBook-Version: 2026-11-20 to opt in. POST /roll-calls then returns 201, not 200. Without the header nothing changes."
+      "migration": "Send PassBook-Version: 2026-11-20 to get 201 from POST /roll-calls now. Without the header it answers 200 until the end of 2026-12-20 (America/Los_Angeles), then 201 for every client. Accept both before then."
     },
     {
       "date": "2026-11-22",
+      "sunset": "2026-12-22",
       "summary": "POST /scan/tags/bind answers 422 IDEMPOTENCY_KEY_REUSED when a key is reused with another request.",
-      "migration": "Send PassBook-Version: 2026-11-22 to opt in. A reused Idempotency-Key on POST /scan/tags/bind then returns 422 IDEMPOTENCY_KEY_REUSED (a validation error), not 409. The SDKs raise ValidationError, not ConflictError. Without the header nothing changes."
-    },
-    {
-      "date": "2026-11-28",
-      "summary": "Scanning devices carry deviceRole (scan, customer, monitor, kiosk); the surface roles desk and customer are replaced.",
-      "migration": "The change applies to all clients, with or without the header. Scanning-device bodies and responses use deviceRole in place of the desk and customer surfaces. A device report that still lists customer or desk is accepted and those entries are ignored; the kind is set only by deviceRole. Scan approvals are unchanged: a PIN (with optional staffId and alone), a grant or approveAs, as in the scan contract."
-    },
-    {
-      "date": "2026-11-29",
-      "summary": "Scanner and session settings no longer carry deskActions.",
-      "migration": "The change applies to all clients, with or without the header. Remove deskActions from scanner, session and setup bodies; responses no longer include it. Monitors do not act. A Desk device approves held scans through Requests."
+      "migration": "Send PassBook-Version: 2026-11-22 to get 422 IDEMPOTENCY_KEY_REUSED (a validation error) now for a reused Idempotency-Key on POST /scan/tags/bind. Without the header it answers 409 until the end of 2026-12-22 (America/Los_Angeles), then 422 for every client. The SDKs raise ValidationError, not ConflictError. Handle both before then."
     }
-  ]
+  ],
+  "aliases": {
+    "2026-11-28": "2026-11-22",
+    "2026-11-29": "2026-11-22"
+  }
 }

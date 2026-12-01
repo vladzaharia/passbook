@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ScanCredentialSchema } from './assurance.ts';
 import { ChannelSchema } from './channels.ts';
 import { CheckInPolicySchema, CheckInStateSchema, SetupDirectionSchema } from './check-in.ts';
 import { IdSchema, JsonSchema, ModeSchema, TimestampSchema } from './common.ts';
@@ -260,6 +261,8 @@ export const ScanOutcomeBaseSchema = z.object({
   previous: ScanPreviousSchema.nullable(),
   /** The scanner's event, on `wrong_event`, `not_yet_valid`, `ended` and `capacity_full`. */
   event: z.object({ name: z.string(), startsAt: TimestampSchema }).nullable().optional(),
+  /** What the server verified for a credential presentation; staff screens only, never a Customer screen. */
+  credential: ScanCredentialSchema.nullable().optional(),
   /** Set whenever a pass was found; on test_pass and live_pass it is the only identity. */
   template: ScanTemplateRefSchema.nullable(),
   at: TimestampSchema.nullable(),

@@ -32,7 +32,7 @@ describe('WorkbenchShell', () => {
     );
     expect(screen.getAllByRole('link', { name: 'Workbench' }).length).toBeGreaterThan(0);
     expect(
-      screen.getByRole('button', { name: /^dev-4f8c673e Sandbox · Test, Switch context$/ }),
+      screen.getByRole('combobox', { name: 'Switch context: dev-4f8c673e' }),
     ).toHaveTextContent('Sandbox · Test');
     expect(container.querySelector('[data-menubar]')).not.toHaveAttribute('data-tone');
     // One live region for the space: the shell's queue, not the SPA's route announcer.
