@@ -51,8 +51,8 @@ export const REGION_REASONS = ['needsCamera', 'notOffered', 'unplugged'] as cons
 export type RegionReason = (typeof REGION_REASONS)[number];
 
 export type MainPlan =
-  /** `span`: on a hinged screen where one pane is under the role's `min` but the whole screen meets it, the role spans both panes. */
-  | { role: DisplayRole; span?: boolean }
+  /** `span`: on a hinged screen where the first pane is under `span.min` but the whole screen less the hinge gap meets it, the role spans both panes. */
+  | { role: DisplayRole; span?: { min: { width: number; height: number } } }
   /** `when: 'division'` splits only where the fold gives a division, else `else` applies. `always` splits 50/50 without one. */
   | { panes: [DisplayRole, DisplayRole]; when: 'division' | 'always'; else: DisplayRole };
 export interface RegionPlan {
@@ -73,6 +73,7 @@ export interface ArrangementPreset {
   handheldKinds?: readonly DeviceKind[];
 }
 
+const OPERATOR_SPAN = { min: { width: 640, height: 480 } } as const;
 const OFF: RegionPlan = { role: 'off' };
 const OPTIONAL_CUSTOMER: RegionPlan = { role: 'customer' };
 const REQUIRED_CUSTOMER: RegionPlan = { role: 'customer', required: true };
@@ -98,7 +99,7 @@ export const PRESETS = [
   {
     key: 'operator-customer',
     name: 'Operator, customer outside',
-    main: { role: 'operator', span: true },
+    main: { role: 'operator', span: OPERATOR_SPAN },
     outer: REQUIRED_CUSTOMER,
     external: OPTIONAL_CUSTOMER,
     folded: 'scanner',
@@ -115,7 +116,7 @@ export const PRESETS = [
     // `inside` and `outside` are one row in §9.2; they differ only in where the shell starts the app.
     key: 'inside',
     name: 'Inside only',
-    main: { role: 'auto', span: true },
+    main: { role: 'auto', span: OPERATOR_SPAN },
     outer: OFF,
     external: OFF,
     folded: 'scanner',

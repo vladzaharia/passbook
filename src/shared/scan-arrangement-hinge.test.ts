@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   type AvailableRegions,
   type Division,
+  type DivisionRect,
+  divisionFromLayout,
   type Posture,
   type ResolvedArrangement,
   resolveArrangement,
@@ -22,7 +24,7 @@ const run = (
   key: string,
   posture: Posture,
   regions: AvailableRegions,
-  division?: boolean | Division,
+  division?: Division | null,
   surfaces = BOTH,
 ) => resolveArrangement(key, posture, regions, surfaces, 'foldable', { division });
 
@@ -30,7 +32,7 @@ describe('the fold as the shell reports it', () => {
   it('a portrait book fold halves the width, not the longer side', () => {
     // 1012x1280 with a vertical hinge: two 506x1280 panes, under the Operator floor.
     const r = run('auto', 'half-folded', box(1012, 1280), { axis: 'x', at: 506 });
-    expect(mainOf(r)).toBe('whole:scanner');
+    expect(r.main).toEqual({ mode: 'span', role: 'scanner', division: { axis: 'x', at: 506 } });
     expect(r.reasons.main).toEqual(['operator-too-small']);
   });
   it('a landscape fold with a horizontal hinge keeps the Operator in the lower pane', () => {
@@ -43,27 +45,28 @@ describe('the fold as the shell reports it', () => {
       'panes:scanner/operator',
     );
     expect(mainOf(run('split', 'unfolded', box(1300, 800), { axis: 'x', at: 660, gap: 10 }))).toBe(
-      'whole:scanner',
+      'span:scanner',
     );
   });
-  it('takes reported pane rects as they are', () => {
-    const panes: [{ width: number; height: number }, { width: number; height: number }] = [
-      { width: 500, height: 900 },
-      { width: 700, height: 900 },
-    ];
-    expect(mainOf(run('auto', 'half-folded', box(1200, 900), { panes }))).toBe(
-      'panes:scanner/operator',
-    );
+  it('treats a main without a reported division as seamless, never guessing a hinge', () => {
+    expect(mainOf(run('auto', 'half-folded', box(1400, 900)))).toBe('whole:auto');
+    expect(mainOf(run('auto', 'half-folded', box(1400, 900), null))).toBe('whole:auto');
   });
-  it('does not guess when the geometry is missing', () => {
-    const r = run('auto', 'half-folded', box(1400, 900));
-    expect(mainOf(r)).toBe('whole:scanner');
-    expect(r.reasons.main).toEqual(['operator-too-small']);
+  it('maps layout.division rects, vertical and horizontal', () => {
+    const rect = (x: number, y: number, width: number, height: number): DivisionRect => ({
+      x,
+      y,
+      width,
+      height,
+    });
+    expect(divisionFromLayout(rect(540, 0, 34, 720))).toEqual({ axis: 'x', at: 540, gap: 34 });
+    expect(divisionFromLayout(rect(0, 506, 1280, 0))).toEqual({ axis: 'y', at: 506, gap: 0 });
+    expect(divisionFromLayout(rect(0, 400, 1000, 24))).toEqual({ axis: 'y', at: 400, gap: 24 });
   });
 });
 
 describe('two roles on a seamless main', () => {
-  const split = (w: number, h: number) => run('split', 'unfolded', box(w, h), false);
+  const split = (w: number, h: number) => run('split', 'unfolded', box(w, h), null);
   it('needs the Operator minimum beside the Scanner minimum, not two equal halves', () => {
     expect(mainOf(split(960, 480))).toBe('panes:scanner/operator');
     const tight = split(959, 900);
@@ -76,7 +79,7 @@ describe('two roles on a seamless main', () => {
     expect(mainOf(split(834, 1194))).toBe('whole:scanner');
   });
   it('treats an unknown size as not fitting', () => {
-    const r = run('split', 'unfolded', { main: { available: true } }, false);
+    const r = run('split', 'unfolded', { main: { available: true } }, null);
     expect(r.reasons.main).toEqual(['operator-too-small']);
   });
 });
@@ -95,11 +98,22 @@ describe('a role that spans the hinge', () => {
     expect(r.outer).toEqual({ role: 'customer', state: 'active' });
     expect(r.reasons).toEqual({});
   });
-  it('spans for inside only when its role has a floor the pane misses', () => {
-    expect(mainOf(duo('inside'))).toBe('panes:auto/off');
+  it('spans inside by the same floor', () => {
+    expect(mainOf(duo('inside'))).toBe('span:auto');
+    expect(mainOf(duo('outside'))).toBe('panes:auto/off');
   });
-  it('never spans split', () => {
-    expect(mainOf(duo('split'))).toBe('whole:scanner');
+  it('never makes split span the Operator; its Scanner alone keeps off the hinge', () => {
+    expect(duo('split').main).toEqual({
+      mode: 'span',
+      role: 'scanner',
+      division: { axis: 'x', at: 540 },
+    });
+  });
+  it('measures the span without the hinge gap', () => {
+    const r = (w: number) =>
+      mainOf(run('operator-customer', 'unfolded', box(w, 700), { axis: 'x', at: 300, gap: 34 }));
+    expect(r(674)).toBe('span:operator');
+    expect(r(673)).toBe('panes:scanner/off');
   });
   it('does not span without the Operator grant or when the whole screen is too small', () => {
     const noOp = duo('operator-customer', ['phone']);

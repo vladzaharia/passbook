@@ -64,7 +64,8 @@ export const NativeScannerCapabilitiesSchema = z.strictObject({
   /**
    * `division` is present only when the fold separates content (any dual-screen device, any half-opened
    * fold), with width or height 0 for a non-occluding fold; under the `auto` arrangement the web uses the
-   * duo layout iff it is present, and every preset's resolver reads it as the hinge.
+   * duo layout iff it is present, and every preset's resolver reads it as the hinge. The rect is in the same
+   * viewport CSS px as the size of the `main` region in the `displays` event (`divisionFromLayout`).
    * `posture: 'folded'` also covers a foldable with only its cover display in use.
    */
   layout: z
