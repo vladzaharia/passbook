@@ -118,7 +118,7 @@ export function useOperator({
   // A highlighted hit is shown from the search row, not opened: /resolve is a live row on monitors.
   // Touch has no highlight to preview: a tap opens the record.
   const preview: RecordRef | null =
-    searching(ui) && previewed
+    !touch && searching(ui) && previewed
       ? { kind: 'pass', passId: previewed.passId, from: 'preview' }
       : null;
   const record = ui.record ?? preview;
