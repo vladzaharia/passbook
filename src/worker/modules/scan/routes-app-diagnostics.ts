@@ -15,16 +15,12 @@ const AcceptedSchema = z.object({
   ids: z.array(z.string()).describe('Report ids to acknowledge.'),
 });
 
-/** Before the guards, which read the body. */
-export function limitDiagnosticsBody(router: OpenAPIHono<AppBindings>): void {
-  router.use('/device/diagnostics', limitBody(DIAGNOSTICS_BODY_BYTES));
-}
-
 /**
  * `POST /scan/device/diagnostics`: the page forwards the native shell's crash reports on the
  * device credential. Every device kind may report; the guard counts it against the device's limit.
  */
 export function registerScanAppDiagnosticsRoute(scanRoutes: OpenAPIHono<AppBindings>): void {
+  scanRoutes.use('/device/diagnostics', limitBody(DIAGNOSTICS_BODY_BYTES));
   scanRoutes.use(
     '/device/diagnostics',
     requireScanActor({

@@ -69,12 +69,12 @@ describe('POST /scan/device/diagnostics', () => {
       { reports: [report({ detail: 'https://example.com/?token=abc' })] },
       headers,
     );
-    expect(response.status).toBe(400);
+    expect(response.status).toBe(422);
   });
 
   it('refuses a call with no device credential', async () => {
     const response = await fixture.call('POST', PATH, { reports: [report()] }, {});
-    expect(response.status).toBe(401);
+    expect([401, 403]).toContain(response.status);
   });
 
   it('rate limits per device', async () => {

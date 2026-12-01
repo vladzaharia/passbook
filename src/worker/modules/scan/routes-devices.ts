@@ -11,12 +11,14 @@ import { serviceContext } from '../../platform/service-context.ts';
 import { setDevicePaused } from './device-pause.ts';
 import { signOutDevice } from './device-sign-out.ts';
 import { requireScanActor, scanActorOf } from './guard.ts';
+import { registerScanAppDiagnosticsRoute } from './routes-app-diagnostics.ts';
 
 const IdParam = z.object({ id: z.string().min(1).max(64) });
 
 /** Reach actions on other devices of the session. */
 export function registerScanDeviceRoutes(scanRoutes: OpenAPIHono<AppBindings>): void {
   scanRoutes.use('/devices/*', requireScanActor({ capability: 'passes:operate' }));
+  registerScanAppDiagnosticsRoute(scanRoutes);
   register(
     scanRoutes,
     'scan',
