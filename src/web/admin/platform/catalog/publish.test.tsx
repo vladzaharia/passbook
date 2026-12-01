@@ -1,9 +1,10 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ENTITLEMENT_LABEL } from '@/shared/copy/entitlements.ts';
 import { dismissStepUp, pendingStepUp } from '@/web/lib/step-up.ts';
 import { type FetchHandler, json, problem, renderApp } from '@/web/lib/test-utils.tsx';
-import { BASE, handlers, versionResponse } from './test-kit.ts';
+import { BASE, detail, handlers, versionResponse } from './test-kit.ts';
 
 const run = (over: Record<string, unknown> = {}) => ({
   runId: 'r1',
@@ -165,5 +166,189 @@ describe('publish dialog', () => {
     const dialog = await screen.findByRole('dialog');
     expect(await within(dialog).findByText('Broken rule.')).toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: 'Publish' })).toBeDisabled();
+  });
+});
+
+const NO_RUN = () => problem(404, 'CATALOG_RUN_NOT_FOUND', 'No publish run for this version.');
+
+const openDialog = async (user: ReturnType<typeof userEvent.setup>) => {
+  await user.click(await screen.findByRole('button', { name: 'Publish' }));
+  const dialog = await screen.findByRole('dialog');
+  await screen.findByText(/^\d+ changes?$/);
+  return dialog;
+};
+
+describe('publish run', () => {
+  it('goes to progress when a publish is already running', async () => {
+    let polls = 0;
+    const user = await open({
+      [`${BASE}/2/publish`]: () => problem(409, 'CATALOG_PUBLISH_RUNNING', 'Already running.'),
+      [`${BASE}/2/publish-status`]: () => {
+        polls += 1;
+        return json(run());
+      },
+    });
+    const dialog = await openDialog(user);
+    await user.click(within(dialog).getByRole('button', { name: 'Publish' }));
+    expect((await within(dialog).findAllByText('Moving Admit One')).length).toBeGreaterThan(0);
+    expect(polls).toBeGreaterThan(0);
+  });
+
+  it('retries a failed run with the options it began with', async () => {
+    const bodies: unknown[] = [];
+    const user = await open({
+      [`${BASE}/2/publish`]: (_u, init) => {
+        bodies.push(JSON.parse(String(init?.body)));
+        return json(
+          bodies.length === 1
+            ? run({ status: 'failed', errorCode: 'X' })
+            : run({ status: 'done', presetsDone: 8, finishedAt: 2 }),
+          202,
+        );
+      },
+    });
+    const dialog = await openDialog(user);
+    await user.click(within(dialog).getByRole('button', { name: 'Publish' }));
+    await user.click(await within(dialog).findByRole('button', { name: 'Retry' }));
+    await waitFor(() => expect(bodies).toHaveLength(2));
+    expect(bodies[1]).toEqual({ movePrices: 'none', noticeDays: 7 });
+  });
+
+  it('offers retry when the status read fails', async () => {
+    let polls = 0;
+    const user = await open({
+      [`${BASE}/2/publish`]: () => problem(409, 'CATALOG_PUBLISH_RUNNING', 'Already running.'),
+      [`${BASE}/2/publish-status`]: () => {
+        polls += 1;
+        return polls === 1 ? problem(500, 'internal', 'Broken.') : json(run());
+      },
+    });
+    const dialog = await openDialog(user);
+    await user.click(within(dialog).getByRole('button', { name: 'Publish' }));
+    await user.click(await within(dialog).findByRole('button', { name: /try again/i }));
+    expect((await within(dialog).findAllByText('Moving Admit One')).length).toBeGreaterThan(0);
+  });
+
+  it('refetches the catalog when a finished run is closed', async () => {
+    let lists = 0;
+    const user = await open({
+      [BASE]: () => {
+        lists += 1;
+        return handlers[BASE]();
+      },
+      [`${BASE}/2/publish`]: () =>
+        json(run({ status: 'done', presetsDone: 8, finishedAt: 2 }), 202),
+    });
+    const dialog = await openDialog(user);
+    await user.click(within(dialog).getByRole('button', { name: 'Publish' }));
+    const close = await within(dialog).findByRole('button', { name: 'Close' });
+    const before = lists;
+    await user.click(close);
+    await waitFor(() => expect(lists).toBeGreaterThan(before));
+  });
+
+  it('posts once on a double click', async () => {
+    let posts = 0;
+    const user = await open({
+      [`${BASE}/2/publish`]: () => {
+        posts += 1;
+        return json(run({ status: 'done', presetsDone: 8, finishedAt: 2 }), 202);
+      },
+    });
+    const dialog = await openDialog(user);
+    await user.dblClick(within(dialog).getByRole('button', { name: 'Publish' }));
+    await within(dialog).findByRole('button', { name: 'Close' });
+    expect(posts).toBe(1);
+  });
+
+  it('does not post when the draft changed since it opened', async () => {
+    let etag = '"v2"';
+    let posts = 0;
+    let diffs = 0;
+    const user = await open({
+      [`${BASE}/2`]: () => json({ ...detail(2, 'draft', 12), etag }),
+      [`${BASE}/2/diff`]: () => {
+        diffs += 1;
+        return json(diff);
+      },
+      [`${BASE}/2/publish`]: () => {
+        posts += 1;
+        return json(run(), 202);
+      },
+    });
+    const dialog = await openDialog(user);
+    etag = '"v3"';
+    const before = diffs;
+    await user.click(within(dialog).getByRole('button', { name: 'Publish' }));
+    expect(await within(dialog).findByText('This draft changed. Review it again.')).toBeVisible();
+    await waitFor(() => expect(diffs).toBeGreaterThan(before));
+    expect(posts).toBe(0);
+    await user.click(within(dialog).getByRole('button', { name: 'Publish' }));
+    await waitFor(() => expect(posts).toBe(1));
+  });
+});
+
+describe('publish changes', () => {
+  it('names a dotted key and shows a null limit as No limit', async () => {
+    const user = await open({
+      [`${BASE}/2/diff`]: () =>
+        json({
+          version: 2,
+          against: 1,
+          changes: [{ path: 'planValues.starter.ai.credits', before: 100, after: null }],
+        }),
+    });
+    const dialog = await openDialog(user);
+    const row = within(dialog).getByText(ENTITLEMENT_LABEL['ai.credits']).closest('li');
+    expect(row).toHaveTextContent('100');
+    expect(row).toHaveTextContent('No limit');
+    expect(row).not.toHaveTextContent('none');
+  });
+});
+
+describe('notice days', () => {
+  it('stays empty while typing and blocks Publish outside 0 to 365', async () => {
+    const user = await open();
+    const dialog = await openDialog(user);
+    const field = within(dialog).getByRole('spinbutton');
+    await user.clear(field);
+    expect(field).toHaveValue(null);
+    expect(within(dialog).getByRole('button', { name: 'Publish' })).toBeDisabled();
+    await user.type(field, '400');
+    expect(within(dialog).getByRole('button', { name: 'Publish' })).toBeDisabled();
+    await user.clear(field);
+    await user.type(field, '0');
+    expect(within(dialog).getByRole('button', { name: 'Publish' })).toBeEnabled();
+  });
+});
+
+describe('resume publish', () => {
+  const published = (status: string) => ({
+    [`${BASE}/1/publish-status`]: () => json(run({ version: 1, status, errorCode: 'X' })),
+    [`${BASE}/1/publish`]: () => json(run({ version: 1, status: 'done', finishedAt: 2 }), 202),
+  });
+
+  it('shows Resume publish for a failed run and opens on its progress', async () => {
+    const user = await open(published('failed'), '/admin/platform/catalog/1');
+    await user.click(await screen.findByRole('button', { name: 'Resume publish' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(await within(dialog).findByRole('button', { name: 'Retry' })).toBeInTheDocument();
+  });
+
+  it('shows Publishing while a run is going', async () => {
+    const user = await open(published('running'), '/admin/platform/catalog/1');
+    await user.click(await screen.findByRole('button', { name: 'Publishing…' }));
+    expect((await screen.findAllByText('Moving Admit One')).length).toBeGreaterThan(0);
+  });
+
+  it('shows nothing when the run is done or there was none', async () => {
+    await open(published('done'), '/admin/platform/catalog/1');
+    expect(screen.queryByRole('button', { name: /publish/i })).toBeNull();
+  });
+
+  it('shows nothing and no error when the version never ran', async () => {
+    await open({ [`${BASE}/1/publish-status`]: NO_RUN }, '/admin/platform/catalog/1');
+    expect(screen.queryByRole('button', { name: /publish/i })).toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 });

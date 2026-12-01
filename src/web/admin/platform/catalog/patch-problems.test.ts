@@ -65,4 +65,22 @@ describe('readPatchProblems', () => {
     );
     expect(out.cells.get(cellId(plan, 'templates'))).toBe('Too odd.');
   });
+
+  it.each([
+    ['no leading slash', `planValues/${plan}/templates`],
+    ['empty', ''],
+    ['extra segments', `/planValues/${plan}/templates/extra`],
+  ])('lists a %s path with the server message', (_name, path) => {
+    const out = readPatchProblems([{ path, message: 'Raw.', code: 'invalid_value' }], matrix);
+    expect(out.cells.size).toBe(0);
+    expect(out.list).toEqual(['Raw.']);
+  });
+
+  it('shows the server message when the code is missing', () => {
+    const out = readPatchProblems(
+      [{ path: `/planValues/${plan}/templates`, message: 'No code.' }],
+      matrix,
+    );
+    expect(out.cells.get(cellId(plan, 'templates'))).toBe('No code.');
+  });
 });
