@@ -5470,6 +5470,7 @@ class CreatedScanningDevice(_Model):
     deviceRole: _Literal["scan", "customer", "monitor", "kiosk"] | str
     surface: _Literal["auto", "phone", "operator", None] | str
     effectiveSurface: _Literal["phone", "operator", None] | str
+    allowedSurfaces: _List[_Literal["phone", "operator"] | str] | None = None
     ownership: _Literal["shared", "personal"] | str | None = None
     personalStaffId: str | None = None
     signInCeiling: _Literal["door", "desk", "manager"] | str | None = None
@@ -15813,6 +15814,7 @@ class ScanningDevice(_Model):
     deviceRole: _Literal["scan", "customer", "monitor", "kiosk"] | str
     surface: _Literal["auto", "phone", "operator", None] | str
     effectiveSurface: _Literal["phone", "operator", None] | str
+    allowedSurfaces: _List[_Literal["phone", "operator"] | str] | None = None
     ownership: _Literal["shared", "personal"] | str | None = None
     personalStaffId: str | None = None
     signInCeiling: _Literal["door", "desk", "manager"] | str | None = None
