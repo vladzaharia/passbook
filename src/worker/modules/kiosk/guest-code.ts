@@ -82,14 +82,12 @@ export async function guestCodeSlot(
  */
 export async function withGuestCode(
   ctx: ServiceContext,
-  q: {
-    orgId: string;
-    mode: Mode;
-    passId: string;
-    manifest: TemplateManifest;
-    input: Personalization;
-  },
+  p: { orgId: string; mode: Mode },
+  passId: string,
+  manifest: TemplateManifest,
+  stamped: Personalization,
 ): Promise<{ input: Personalization; hold: () => Promise<void>; release: () => Promise<void> }> {
+  const q = { ...p, passId, manifest, input: stamped };
   const none = { input: q.input, hold: async () => {}, release: async () => {} };
   const slot = await guestCodeSlot(ctx, { ...q, createdAt: ctx.clock.now() });
   if (!slot) return none;

@@ -194,21 +194,21 @@ describe('issue cleanup and sweep', () => {
     await expect(issue('half-issued', true)).rejects.toMatchObject({ code: 'PASS_CONFLICT' });
     expect(await rowsOf('half-issued')).toHaveLength(0);
     // Before the reservation is written at all.
+    const total = () => all(kit.env.DB, 'SELECT 1 FROM pass_guest_codes');
+    const before = (await total()).length;
     flags.failBuild = true;
     await expect(issue('unused', false)).rejects.toThrow('build down');
     flags.failBuild = false;
-    expect(
-      await all(kit.env.DB, 'SELECT 1 FROM pass_guest_codes WHERE pass_id = ?', ['unused']),
-    ).toHaveLength(0);
+    expect(await total()).toHaveLength(before);
     // A code that is held and then released, or never held, leaves nothing.
     const template = await kit.registry.resolve(tpl);
-    const issued = await withGuestCode(createServiceContext(kit.env), {
-      orgId: kit.org.id,
-      mode: 'live',
-      passId: 'never-written',
-      manifest: template.manifest,
-      input: { plan: 'guest' },
-    });
+    const issued = await withGuestCode(
+      createServiceContext(kit.env),
+      { orgId: kit.org.id, mode: 'live' },
+      'never-written',
+      template.manifest,
+      { plan: 'guest' },
+    );
     expect(await rowsOf('never-written')).toHaveLength(0);
     await issued.hold();
     expect(await rowsOf('never-written')).toHaveLength(1);

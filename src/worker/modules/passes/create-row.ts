@@ -1,4 +1,3 @@
-import { stampInput } from '../../../passkit/behaviors/term/index.ts';
 import { strictEmail } from '../../../shared/email.ts';
 import { writeEvent } from '../../platform/analytics.ts';
 import { issueToken } from '../../platform/capability-token.ts';
@@ -18,6 +17,7 @@ import { assertTenantCreateAuthority } from './create-authority.ts';
 import { scheduleRequiredIssuanceDelivery } from './create-delivery.ts';
 import { createRefusal } from './create-grant.ts';
 import { assertCreateAuthority, releaseChanged } from './create-release.ts';
+import { stampedAtIssue } from './create-stamp.ts';
 import type { CreateParams } from './create-types.ts';
 import { requireCredentialRefKeyset } from './credential-keyset.ts';
 import { credentialReferences } from './credential-references.ts';
@@ -84,13 +84,7 @@ export async function createPassRowWithRelease(
   const scope = { orgId: p.orgId, mode: p.mode, templateId: template.id };
   if (uniqueExternalId && p.externalId) await assertExternalIdFree(db, scope, p.externalId);
   await assertCreateAuthority(ctx, p, connectionGeneration, release);
-  // A term that starts at issue is stamped once, here, so no rebuild moves it.
-  const issueInput = stampInput(template.manifest, 'issue');
-  const issued = issueInput ? p.input[issueInput] : undefined;
-  const stamped =
-    issueInput && (issued === undefined || issued === null || issued === '')
-      ? { ...p.input, [issueInput]: new Date(ctx.clock.now()).toISOString() }
-      : p.input;
+  const stamped = stampedAtIssue(ctx, template.manifest, p.input);
   await assertAccessInput(ctx, p.orgId, template, stamped);
   // A developer org's pass row names the platform identity (the foreign key needs one) but never loads it:
   // nothing is signed for it, so no certificate or key is read.
@@ -101,13 +95,7 @@ export async function createPassRowWithRelease(
     await ensurePlatformIdentity(ctx.env, ctx.clock.now(), ctx.log);
 
   const id = p.reservedPassId ?? p.passId ?? ctx.ids.id();
-  const { input, ...code } = await withGuestCode(ctx, {
-    orgId: p.orgId,
-    mode: p.mode,
-    passId: id,
-    manifest: template.manifest,
-    input: stamped,
-  });
+  const { input, ...code } = await withGuestCode(ctx, p, id, template.manifest, stamped);
   const scanCode = newScanCode(ctx);
   // A personalizable pass is addressed by serial in Apple's personalize flow, so the caller never picks it.
   // Serials are unique per identity: on an identity shared by orgs they are server-generated, so
