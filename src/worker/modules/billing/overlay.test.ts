@@ -164,9 +164,13 @@ describe('enterprise overlay', () => {
 
   it('two accepts racing leave one active subscription; the loser gets BILLING_CHANGED', async () => {
     const { orgId } = await rk.org(['org_admin']);
+    // Keys are minted first: minting two at once races in the fake key store, not in the accept.
+    const [k1, k2] = [key(), key()];
+    await call('GET', orgId, k1);
+    await call('GET', orgId, k2);
     const [a, b] = await Promise.all([
-      accept(orgId, { terms: { ...TERMS, priceMinor: 300_000 } }),
-      accept(orgId, { terms: { ...TERMS, priceMinor: 310_000 } }),
+      call('POST', orgId, k1, { terms: { ...TERMS, priceMinor: 300_000 } }),
+      call('POST', orgId, k2, { terms: { ...TERMS, priceMinor: 310_000 } }),
     ]);
     for (const r of [a, b]) {
       if (r.status !== 200) {
