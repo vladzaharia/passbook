@@ -4140,6 +4140,33 @@
       ]
     },
     {
+      "code": "NATIVE_CODE_INVALID",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "auth"
+      ]
+    },
+    {
+      "code": "NATIVE_LINK_FIRST",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "auth"
+      ]
+    },
+    {
+      "code": "NATIVE_REQUEST_INVALID",
+      "statuses": [
+        400
+      ],
+      "modules": [
+        "auth"
+      ]
+    },
+    {
       "code": "NEW_CODE_UNSUPPORTED",
       "statuses": [
         409
@@ -6605,6 +6632,15 @@
       ]
     },
     {
+      "code": "SCAN_UNDO_SPENT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "SCAN_WINDOW_INVALID",
       "statuses": [
         422
@@ -8080,6 +8116,15 @@
       ],
       "modules": [
         "passes"
+      ]
+    },
+    {
+      "code": "VOID_HOLD_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "connections"
       ]
     },
     {

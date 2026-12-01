@@ -55,6 +55,8 @@ const NOT_COLLECTIONS = new Set([
   '/api/v1/developer/device-passes',
   // A session's open help requests: capped by its device count, not a page.
   '/api/v1/scan/help',
+  // People on shift in the requester's session: capped at 100 and deduped live, not a page.
+  '/api/v1/scan/approvers',
 ]);
 /** Streams keep `after`: a position in an ordered log, not a page. */
 const STREAMS = new Set(['/api/v1/events', '/api/v1/scan/live']);

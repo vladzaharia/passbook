@@ -1,7 +1,7 @@
 import type { Json } from '../../../passkit/types.ts';
 import { scanOf } from '../../../shared/scan-defaults.ts';
 import { passRow } from '../../platform/authority-checks.ts';
-import { AppError } from '../../platform/errors.ts';
+import { AppError, ConflictError } from '../../platform/errors.ts';
 import { resolveTemplate } from '../passes/builder.ts';
 import { type PublishCommit, publishPass } from '../passes/publish.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
@@ -12,6 +12,8 @@ import type { UndoCommit } from './repo-undo-types.ts';
 import { readScanValue } from './repo-undo-value.ts';
 import { notFound, superseded } from './undo-authority.ts';
 
+const spent = () =>
+  new ConflictError('The value was already spent, so this cannot be undone.', 'SCAN_UNDO_SPENT');
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
 
 /**
@@ -79,14 +81,16 @@ export async function commitValueUndo(c: UndoCommit): Promise<D1Result[]> {
       } else {
         const delta = num(value.after) - num(value.before);
         const back = num(now) - delta;
-        const floored = typeof minimum === 'number' ? Math.max(minimum, back) : back;
-        next = typeof maximum === 'number' ? Math.min(maximum, floored) : floored;
+        // The value was spent or taken since: reversing it would erase one side and keep the other.
+        if (kind === 'add' && typeof minimum === 'number' && back < minimum) throw spent();
+        if (kind === 'take' && typeof maximum === 'number' && back > maximum) throw spent();
+        next = back;
       }
       return { personalization: { ...current.personalization, [input]: next } };
     },
   });
   if (committed.after) return committed.after;
-  // Nothing about the pass changes (a floor was already reached): the undo's rows commit alone.
+  // Nothing about the pass changes (a zero amount): the undo's rows commit alone.
   if (published.changed)
     throw new AppError('UNDO_UNCONFIRMED', 500, 'The undo could not be confirmed.');
   const g = addUndoWrites(

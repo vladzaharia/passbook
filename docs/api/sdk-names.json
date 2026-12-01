@@ -135,6 +135,18 @@
     "sdk": false,
     "reason": "Browser sign-in flow."
   },
+  "auth.getAuthNativeReturn": {
+    "resource": "auth.native",
+    "method": "callback",
+    "sdk": false,
+    "reason": "Browser sign-in flow."
+  },
+  "auth.getAuthNativeStart": {
+    "resource": "auth.native",
+    "method": "start",
+    "sdk": false,
+    "reason": "Browser sign-in flow."
+  },
   "auth.getAuthNoAccess": {
     "resource": "auth",
     "method": "retrieveNoAccessPage",
@@ -186,6 +198,12 @@
   "auth.postAuthMagicResend": {
     "resource": "auth.magicLinks",
     "method": "resend",
+    "sdk": false,
+    "reason": "Browser sign-in flow."
+  },
+  "auth.postAuthNativeExchange": {
+    "resource": "auth.native",
+    "method": "create",
     "sdk": false,
     "reason": "Browser sign-in flow."
   },
@@ -476,6 +494,10 @@
   "connections.postConnectionsByIdWebhookFailuresByRetentionIdResolve": {
     "resource": "connections.webhookFailures",
     "method": "resolve"
+  },
+  "connections.postConnectionsByIdVoidHold": {
+    "resource": "connections",
+    "method": "resolveVoidHold"
   },
   "connections.postConnectionsByIdWebhookSecret": {
     "resource": "connections",
@@ -2174,6 +2196,12 @@
   "scan.getScanBrandingLogo": {
     "resource": "terminal",
     "method": "downloadLogo",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.getScanApprovers": {
+    "resource": "terminal.approvers",
+    "method": "list",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },

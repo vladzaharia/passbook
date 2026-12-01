@@ -6,6 +6,7 @@ import type {
   UpdateScanZoneSchema,
 } from '../../../shared/contracts/scan-access.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { ruleChanges } from './audit-changes.ts';
 import { addDueRecompute } from './occupancy/recompute.ts';
 import { addZoneTapOut } from './occupancy/service.ts';
 import { accessTemplates } from './repo-access.ts';
@@ -214,7 +215,25 @@ export async function updateZone(
       action: archive ? 'scan_zone.archive' : restore ? 'scan_zone.restore' : 'scan_zone.update',
       targetType: 'scan_zone',
       targetId: id,
-      detail: { fields: Object.keys(fields), zones: archive || restore ? tree.length : 1 },
+      detail: {
+        fields: Object.keys(fields),
+        zones: archive || restore ? tree.length : 1,
+        changes: ruleChanges({
+          ...(input.parentId === undefined ? {} : { parentId: [row.parentId, next.parentId] }),
+          ...(input.timeZone === undefined ? {} : { timeZone: [row.timeZone, next.timeZone] }),
+          ...(input.occupancy === undefined ? {} : { occupancy: [row.occupancy, next.occupancy] }),
+          ...(input.capacity === undefined ? {} : { capacity: [row.capacity, next.capacity] }),
+          ...(input.maxStayMinutes === undefined
+            ? {}
+            : { maxStayMinutes: [row.maxStayMinutes, next.maxStayMinutes] }),
+          ...(input.clearAt === undefined ? {} : { clearAt: [row.clearAt, next.clearAt] }),
+          ...(next.hardLimit === row.hardLimit
+            ? {}
+            : { hardLimit: [row.hardLimit, next.hardLimit] }),
+          ...(archive ? { status: ['active', 'archived'] } : {}),
+          ...(restore ? { status: ['archived', 'active'] } : {}),
+        }),
+      },
     }),
   );
   try {

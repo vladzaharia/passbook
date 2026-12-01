@@ -149,6 +149,28 @@ describe('grant and revoke a platform role', () => {
     expect(off.roles.find((r) => r.role === 'developer')).toMatchObject({ wanted: false });
   });
 
+  it('grants and revokes the personal role and shows it on the access card', async () => {
+    const p = await linked();
+    const a = await admin();
+    const on = await start(roles(p.id), 'POST', a.headers, { role: 'personal', grant: true });
+    expect(on.status).toBe(200);
+    const view = AccessViewSchema.parse(await on.json());
+    expect(view.roles.map((r) => r.role)).toEqual(['console', 'developer', 'support', 'personal']);
+    expect(view.roles.find((r) => r.role === 'personal')).toMatchObject({ wanted: true });
+    const off = await start(roles(p.id), 'POST', a.headers, { role: 'personal', grant: false });
+    expect(
+      AccessViewSchema.parse(await off.json()).roles.find((r) => r.role === 'personal'),
+    ).toMatchObject({ wanted: false });
+    const rows = await all<{ role: string; revoked_at: number | null }>(
+      rig.h.env.DB,
+      'SELECT role, revoked_at FROM platform_role_grants WHERE user_id = ?',
+      [p.id],
+    );
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ role: 'personal' });
+    expect(rows[0]?.revoked_at).not.toBeNull();
+  });
+
   it('answers a repeated Idempotency-Key from the first call', async () => {
     const p = await linked();
     const a = await admin();

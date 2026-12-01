@@ -10,7 +10,7 @@ import type { PlaceTable, Raw } from './rewrap-tables.ts';
 // aborting statement would roll back its whole batch.
 
 /** Rows after `after` (by key) whose envelope is under a KEK older than `current`. */
-const SELECT: Record<PlaceTable, string> = {
+export const ENVELOPE_SELECT: Record<PlaceTable, string> = {
   credentials: `SELECT t.id AS pk, t.kek_version, t.wrapped_dek, t.kind AS x1, t.org_id AS x2,
       (SELECT s.org_id FROM signing_identities s WHERE s.credential_id = t.id ORDER BY s.id LIMIT 1) AS x3,
       EXISTS (SELECT 1 FROM signing_identities s WHERE s.credential_id = t.id) AS x4
@@ -85,7 +85,7 @@ export function selectEnvelopes(
   current: number,
   limit: number,
 ): Promise<Raw[]> {
-  return all<Raw>(db, SELECT[table], [after ?? '', current, limit]);
+  return all<Raw>(db, ENVELOPE_SELECT[table], [after ?? '', current, limit]);
 }
 
 /** A move: the envelope as read, and the wrapped DEK under the newer KEK. */

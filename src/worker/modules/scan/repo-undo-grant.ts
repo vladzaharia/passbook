@@ -4,7 +4,7 @@ import { scanActorChecks, scanPrincipal } from './authority-checks.ts';
 import { bumpRev } from './occupancy/repo.ts';
 import { RACE_SCAN_UNDO } from './race-tags.ts';
 import { ACCESS_GATE } from './repo-access.ts';
-import { redeemCheck, redeemSpentPart } from './repo-redeem-grant.ts';
+import { redeemCheck, spendRedeem } from './repo-redeem-grant.ts';
 import { includeSystemRetentionProof } from './repo-scan-retention-part.ts';
 import type { ScanRow } from './repo-scans.ts';
 import { undoAccessGate } from './repo-undo-access.ts';
@@ -292,6 +292,6 @@ export function addUndoWrites(g: Grant, c: UndoCommit): Grant {
     if (key.scope.startsWith('event:')) bumpRev(g, key.scope, []);
   }
   if (c.retention) includeSystemRetentionProof(g, c.retention);
-  if (approver?.redeem && !approver.redeem.keep) g.include(redeemSpentPart(approver.redeem, now));
+  if (approver?.redeem && !approver.redeem.keep) spendRedeem(g, approver.redeem, now);
   return g;
 }

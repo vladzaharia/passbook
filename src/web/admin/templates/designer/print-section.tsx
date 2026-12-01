@@ -6,7 +6,8 @@ import { PRINT_COPY } from '@/shared/copy/print.ts';
 import { PRINT_DESIGNER_COPY as COPY } from '@/shared/copy/print-designer.ts';
 import { STOCK_LABEL } from '@/shared/copy/print-stock.ts';
 import type { PaperPatch } from '@/shared/designer-ops/apply-paper.ts';
-import { Button, EmptyState, SegmentedControl } from '../../../ui/index.ts';
+import { Button, SegmentedControl } from '../../../ui/index.ts';
+import { StateView } from '../../../ui/state-view.tsx';
 import { useDesignerMaybe } from './context.tsx';
 import { useOrgBrand } from './org-brand.ts';
 import { PrintCustomise } from './print-customise.tsx';
@@ -57,8 +58,7 @@ export function PrintSection({
   const list = usePrintDesigns(orgId, templateId, size);
   const stock = stockOf(size);
   const design = typeof paper.design === 'string' ? paper.design : undefined;
-  if (list.data?.total === 0)
-    return <EmptyState inline art="stub" title={COPY.noDesigns} data-testid="print-section" />;
+  if (list.data?.total === 0) return <StateView size="inline" art="stub" title={COPY.noDesigns} />;
   const ready = list.data !== undefined && list.data.designs.length > 0;
   return (
     <div className="flex w-full flex-col gap-3" data-testid="print-section">

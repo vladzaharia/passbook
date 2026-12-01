@@ -15,6 +15,7 @@ import {
   grantInsert,
   newGrantedStatement,
 } from './authority-granted.ts';
+import { buildHelpSpend, type HelpSpend } from './authority-help-spend.ts';
 import { buildPart, type GrantPart } from './authority-include.ts';
 import { buildInsertSelect, type InsertOptions } from './authority-insert.ts';
 import {
@@ -225,6 +226,13 @@ export class Grant {
     options: { when?: GrantCond[] } = {},
   ): GrantedStatement {
     return this.#push(buildAssert(this.id, this.scope, reason, conds, options.when));
+  }
+
+  /** Spends an approved help request in this batch (`buildHelpSpend`): its triggers keep it off parts. */
+  spendHelpGrant(spend: HelpSpend): GrantedStatement {
+    return this.#write('spending help grants', false, 'scan_help_requests', (_t, pin) =>
+      buildHelpSpend(this.id, this.scope, spend, pin),
+    );
   }
 
   /** Validated read and write parts from side builders, appended in call order (see `readPart`, `writePart`). */

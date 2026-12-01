@@ -17,9 +17,9 @@ export function refuseStaffFields(input: Record<string, unknown>): void {
 /** The kind never changes: a layout is for a Staff device. */
 export function refuseScreenLayout(
   role: 'scan' | 'monitor' | 'customer' | 'kiosk',
-  input: { surface?: unknown },
+  input: { surface?: unknown; input?: unknown },
 ): void {
-  if (!isStaffDeviceRole(role) && input.surface !== undefined)
+  if (!isStaffDeviceRole(role) && (input.surface !== undefined || input.input !== undefined))
     throw new ValidationError(
       'A screen has no layout. The kind of device cannot change.',
       [],

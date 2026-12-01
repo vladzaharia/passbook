@@ -107,6 +107,8 @@ export function scannerDto(row: ConsoleScannerRow, now: number, today: number): 
     mode: row.mode,
     kind: row.kind,
     deviceRole: row.deviceRole,
+    ownership: row.ownership,
+    personalStaffId: row.personalStaffId,
     name: row.name,
     // The scanner row's own scope; `scanner-views.ts` shows a session device its session's admits.
     accepts: row.eventId

@@ -156,6 +156,7 @@ export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<
     overrideOf,
     approvedBy,
     helpRequestId: approver?.redeem?.requestId ?? null,
+    approvedFor: approver?.approvedFor ?? null,
     eventId: event?.id ?? null,
     access,
     presenceScope: occupancy?.place ?? presencePlan?.scope,

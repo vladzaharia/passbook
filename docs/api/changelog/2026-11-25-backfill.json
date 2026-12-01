@@ -1,0 +1,1874 @@
+{
+  "date": "2026-11-25",
+  "changes": [
+    {
+      "key": "Authorization: API_KEY_MISSING added",
+      "class": "notable",
+      "operationId": "",
+      "op": "Authorization header",
+      "change": "401 API_KEY_MISSING: added",
+      "note": "A Bearer header with no key (empty, a placeholder like undefined or $KEY, or a bare key) now answers 401 API_KEY_MISSING instead of UNAUTHENTICATED."
+    },
+    {
+      "key": "DELETE /api/v1/connections/{id}/files/{fileId} new operation",
+      "class": "additive",
+      "operationId": "connections.deleteConnectionsByIdFilesByFileId",
+      "op": "DELETE /api/v1/connections/{id}/files/{fileId}",
+      "change": "new operation",
+      "note": "Discard a pending revision and its stored file."
+    },
+    {
+      "key": "DELETE /api/v1/connections/uploads/{fileId} new operation",
+      "class": "additive",
+      "operationId": "connections.deleteConnectionsUploadsByFileId",
+      "op": "DELETE /api/v1/connections/uploads/{fileId}",
+      "change": "new operation",
+      "note": "Discard a draft upload and its stored file."
+    },
+    {
+      "key": "DELETE /api/v1/developer/sandbox behavior changed",
+      "class": "breaking",
+      "operationId": "developer.deleteSandbox",
+      "op": "DELETE /api/v1/developer/sandbox",
+      "change": "behavior changed",
+      "note": "DELETE /developer/sandbox deletes the sandbox; close it with POST /developer/sandbox/close.",
+      "notice": "sandbox-lifecycle-async"
+    },
+    {
+      "key": "DELETE /api/v1/nfc/bindings/{bindingId} callable by nfc:write key",
+      "class": "additive",
+      "operationId": "nfc-tags.deleteNfcBindingsByBindingId",
+      "op": "DELETE /api/v1/nfc/bindings/{bindingId}",
+      "change": "callable by nfc:write key",
+      "note": "Callable with an org-bound key holding nfc:write; the audit log names the key. Limited keys: pass-scope bindings of their own passes."
+    },
+    {
+      "key": "DELETE /api/v1/orgs/{id}/developer-invitations/{invitationId} new operation",
+      "class": "additive",
+      "operationId": "developer-invitations.deleteOrgsByIdDeveloperInvitationsByInvitationId",
+      "op": "DELETE /api/v1/orgs/{id}/developer-invitations/{invitationId}",
+      "change": "new operation",
+      "note": "Developer invitations: invite, list and revoke by organization (members:manage, or a Live key naming members:write), and list and remove developers."
+    },
+    {
+      "key": "DELETE /api/v1/orgs/{id}/developers/{userId} new operation",
+      "class": "additive",
+      "operationId": "developer-invitations.deleteOrgsByIdDevelopersByUserId",
+      "op": "DELETE /api/v1/orgs/{id}/developers/{userId}",
+      "change": "new operation",
+      "note": "Developer invitations: invite, list and revoke by organization (members:manage, or a Live key naming members:write), and list and remove developers."
+    },
+    {
+      "key": "DELETE /api/v1/scan/draft optional parameter query:keep added",
+      "class": "additive",
+      "operationId": "scan.deleteScanDraft",
+      "op": "DELETE /api/v1/scan/draft",
+      "change": "optional parameter query:keep added",
+      "note": "DELETE /scan/draft takes keep=ready to clear only the draft and leave the ready card."
+    },
+    {
+      "key": "DELETE /api/v1/scan/staff 200.workspace.device.capabilities.draftFailures: field added",
+      "class": "additive",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200.workspace.device.capabilities.draftFailures: field added",
+      "note": "Devices report draftFailures, the customer-screen drafts that failed since the page loaded."
+    },
+    {
+      "key": "DELETE /api/v1/users/{id}/emails/{email} 200.passes[].title: field removed",
+      "class": "breaking",
+      "operationId": "users.deleteUsersByIdEmailsByEmail",
+      "op": "DELETE /api/v1/users/{id}/emails/{email}",
+      "change": "200.passes[].title: field removed",
+      "note": "Owned passes in user responses no longer carry title.",
+      "notice": "owned-pass-title-removed"
+    },
+    {
+      "key": "GET /api/v1/api-keys 200.items[].scopes[]: enum value \"platform:claims\" added",
+      "class": "notable",
+      "operationId": "api-keys.getApiKeys",
+      "op": "GET /api/v1/api-keys",
+      "change": "200.items[].scopes[]: enum value \"platform:claims\" added",
+      "note": "New scope platform:claims. Only a platform admin session acts on it; no key can hold it."
+    },
+    {
+      "key": "GET /api/v1/api-keys/{id} 200.scopes[]: enum value \"platform:claims\" added",
+      "class": "notable",
+      "operationId": "api-keys.getApiKeysById",
+      "op": "GET /api/v1/api-keys/{id}",
+      "change": "200.scopes[]: enum value \"platform:claims\" added",
+      "note": "New scope platform:claims. Only a platform admin session acts on it; no key can hold it."
+    },
+    {
+      "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"platform:claims\" added",
+      "class": "notable",
+      "operationId": "api-keys.getApiKeysMe",
+      "op": "GET /api/v1/api-keys/me",
+      "change": "200.scopes[]: enum value \"platform:claims\" added",
+      "note": "New scope platform:claims. Only a platform admin session acts on it; no key can hold it."
+    },
+    {
+      "key": "GET /api/v1/audit 200.items[].orgLabel: field added",
+      "class": "additive",
+      "operationId": "audit.getAudit",
+      "op": "GET /api/v1/audit",
+      "change": "200.items[].orgLabel: field added",
+      "note": "Platform audit entries in a personal organization carry orgLabel, \"Personal org of <owner>\", since such an org is not in the directory. Absent elsewhere."
+    },
+    {
+      "key": "GET /api/v1/audit/platform 200.items[].orgLabel: field added",
+      "class": "additive",
+      "operationId": "audit.getAuditPlatform",
+      "op": "GET /api/v1/audit/platform",
+      "change": "200.items[].orgLabel: field added",
+      "note": "Platform audit entries in a personal organization carry orgLabel, \"Personal org of <owner>\", since such an org is not in the directory. Absent elsewhere."
+    },
+    {
+      "key": "GET /api/v1/connections/{id}/files new operation",
+      "class": "additive",
+      "operationId": "connections.getConnectionsByIdFiles",
+      "op": "GET /api/v1/connections/{id}/files",
+      "change": "new operation",
+      "note": "Revisions of a connection file, newest first, with their diff and whether a sync applied them."
+    },
+    {
+      "key": "GET /api/v1/connections/uploads/{fileId} new operation",
+      "class": "additive",
+      "operationId": "connections.getConnectionsUploadsByFileId",
+      "op": "GET /api/v1/connections/uploads/{fileId}",
+      "change": "new operation",
+      "note": "Read a draft upload."
+    },
+    {
+      "key": "GET /api/v1/connectors 200.items[].capabilities.upload: field added",
+      "class": "additive",
+      "operationId": "connectors.getConnectors",
+      "op": "GET /api/v1/connectors",
+      "change": "200.items[].capabilities.upload: field added",
+      "note": "Connectors report capabilities.upload: true when records come from uploaded files."
+    },
+    {
+      "key": "GET /api/v1/connectors 200.items[].category: field added",
+      "class": "additive",
+      "operationId": "connectors.getConnectors",
+      "op": "GET /api/v1/connectors",
+      "change": "200.items[].category: field added",
+      "note": " List items also carry order and capabilities.upload."
+    },
+    {
+      "key": "GET /api/v1/connectors 200.items[].entitled: field added",
+      "class": "additive",
+      "operationId": "connectors.getConnectors",
+      "op": "GET /api/v1/connectors",
+      "change": "200.items[].entitled: field added",
+      "note": "With an org, the list shows only what its plan allows. Create and test-config give 403 FEATURE_NOT_INCLUDED for a type or recipe the plan lacks."
+    },
+    {
+      "key": "GET /api/v1/connectors 200.items[].order: field added",
+      "class": "additive",
+      "operationId": "connectors.getConnectors",
+      "op": "GET /api/v1/connectors",
+      "change": "200.items[].order: field added",
+      "note": "Connectors carry category (files, apis, commerce, bookings or try) and order, which group and sort the connector picker."
+    },
+    {
+      "key": "GET /api/v1/connectors 200.items[].recipes[].category: field added",
+      "class": "additive",
+      "operationId": "connectors.getConnectors",
+      "op": "GET /api/v1/connectors",
+      "change": "200.items[].recipes[].category: field added",
+      "note": "Sender recipes carry the picker category of their tile."
+    },
+    {
+      "key": "GET /api/v1/connectors 200.items[].recipes[].entitled: field added",
+      "class": "additive",
+      "operationId": "connectors.getConnectors",
+      "op": "GET /api/v1/connectors",
+      "change": "200.items[].recipes[].entitled: field added",
+      "note": "Each sender recipe carries entitled; with an org the list keeps only the recipes the plan allows."
+    },
+    {
+      "key": "GET /api/v1/connectors/{type} 200.capabilities.upload: field added",
+      "class": "additive",
+      "operationId": "connectors.getConnectorsByType",
+      "op": "GET /api/v1/connectors/{type}",
+      "change": "200.capabilities.upload: field added",
+      "note": "Connectors report capabilities.upload: true when records come from uploaded files."
+    },
+    {
+      "key": "GET /api/v1/connectors/{type} 200.category: field added",
+      "class": "additive",
+      "operationId": "connectors.getConnectorsByType",
+      "op": "GET /api/v1/connectors/{type}",
+      "change": "200.category: field added",
+      "note": "Connectors carry category (files, apis, commerce, bookings or try) and order, which group and sort the connector picker."
+    },
+    {
+      "key": "GET /api/v1/connectors/{type} 200.entitled: field added",
+      "class": "additive",
+      "operationId": "connectors.getConnectorsByType",
+      "op": "GET /api/v1/connectors/{type}",
+      "change": "200.entitled: field added",
+      "note": "The detail is never filtered; entitled says whether the plan includes it for new connections. Always true without an org."
+    },
+    {
+      "key": "GET /api/v1/connectors/{type} 200.order: field added",
+      "class": "additive",
+      "operationId": "connectors.getConnectorsByType",
+      "op": "GET /api/v1/connectors/{type}",
+      "change": "200.order: field added",
+      "note": "Connectors carry category (files, apis, commerce, bookings or try) and order, which group and sort the connector picker."
+    },
+    {
+      "key": "GET /api/v1/connectors/{type} 200.recipes[].category: field added",
+      "class": "additive",
+      "operationId": "connectors.getConnectorsByType",
+      "op": "GET /api/v1/connectors/{type}",
+      "change": "200.recipes[].category: field added",
+      "note": "Sender recipes carry the picker category of their tile."
+    },
+    {
+      "key": "GET /api/v1/connectors/{type} 200.recipes[].entitled: field added",
+      "class": "additive",
+      "operationId": "connectors.getConnectorsByType",
+      "op": "GET /api/v1/connectors/{type}",
+      "change": "200.recipes[].entitled: field added",
+      "note": "Each recipe lists whether the plan allows it for new connections. Always true without an org."
+    },
+    {
+      "key": "GET /api/v1/developer/home 200.keys[].scopes[]: enum value \"platform:claims\" added",
+      "class": "notable",
+      "operationId": "developer.getHome",
+      "op": "GET /api/v1/developer/home",
+      "change": "200.keys[].scopes[]: enum value \"platform:claims\" added",
+      "note": "New scope platform:claims. Only a platform admin session acts on it; no key can hold it."
+    },
+    {
+      "key": "GET /api/v1/developer/rail 200.scopes[]: enum value \"platform:claims\" added",
+      "class": "notable",
+      "operationId": "developer.getRail",
+      "op": "GET /api/v1/developer/rail",
+      "change": "200.scopes[]: enum value \"platform:claims\" added",
+      "note": "New scope platform:claims. Only a platform admin session acts on it; no key can hold it."
+    },
+    {
+      "key": "GET /api/v1/developer/rail 200.series: field added",
+      "class": "additive",
+      "operationId": "developer.getRail",
+      "op": "GET /api/v1/developer/rail",
+      "change": "200.series: field added",
+      "note": "The rail carries the last hour in five-minute buckets; callsLastHour leaves out the portal's own background reads."
+    },
+    {
+      "key": "GET /api/v1/developer/sandbox 200.sandbox.timeZone: field added",
+      "class": "additive",
+      "operationId": "developer.getSandbox",
+      "op": "GET /api/v1/developer/sandbox",
+      "change": "200.sandbox.timeZone: field added",
+      "note": "Sandboxes carry timeZone: the org's IANA zone, America/Los_Angeles when it has none. Show times in it, never UTC."
+    },
+    {
+      "key": "GET /api/v1/events 200.items[]|0.requestId: field added",
+      "class": "additive",
+      "operationId": "events.getEvents",
+      "op": "GET /api/v1/events",
+      "change": "200.items[]|0.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/events 200.items[]|1.requestId: field added",
+      "class": "additive",
+      "operationId": "events.getEvents",
+      "op": "GET /api/v1/events",
+      "change": "200.items[]|1.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/events 200.items[]|10.requestId: field added",
+      "class": "additive",
+      "operationId": "events.getEvents",
+      "op": "GET /api/v1/events",
+      "change": "200.items[]|10.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/events 200.items[]|11.requestId: field added",
+      "class": "additive",
+      "operationId": "events.getEvents",
+      "op": "GET /api/v1/events",
+      "change": "200.items[]|11.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/events 200.items[]|12.requestId: field added",
+      "class": "additive",
+      "operationId": "events.getEvents",
+      "op": "GET /api/v1/events",
+      "change": "200.items[]|12.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/events 200.items[]|13.requestId: field added",
+      "class": "additive",
+      "operationId": "events.getEvents",
+      "op": "GET /api/v1/events",
+      "change": "200.items[]|13.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/events 200.items[]|14.requestId: field added",
+      "class": "additive",
+      "operationId": "events.getEvents",
+      "op": "GET /api/v1/events",
+      "change": "200.items[]|14.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/events 200.items[]|15.requestId: field added",
+      "class": "additive",
+      "operationId": "events.getEvents",
+      "op": "GET /api/v1/events",
+      "change": "200.items[]|15.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/events 200.items[]|16.requestId: field added",
+      "class": "additive",
+      "operationId": "events.getEvents",
+      "op": "GET /api/v1/events",
+      "change": "200.items[]|16.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/events 200.items[]|2.requestId: field added",
+      "class": "additive",
+      "operationId": "events.getEvents",
+      "op": "GET /api/v1/events",
+      "change": "200.items[]|2.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/events 200.items[]|3.requestId: field added",
+      "class": "additive",
+      "operationId": "events.getEvents",
+      "op": "GET /api/v1/events",
+      "change": "200.items[]|3.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/events 200.items[]|4.requestId: field added",
+      "class": "additive",
+      "operationId": "events.getEvents",
+      "op": "GET /api/v1/events",
+      "change": "200.items[]|4.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/events 200.items[]|5.requestId: field added",
+      "class": "additive",
+      "operationId": "events.getEvents",
+      "op": "GET /api/v1/events",
+      "change": "200.items[]|5.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/events 200.items[]|6.requestId: field added",
+      "class": "additive",
+      "operationId": "events.getEvents",
+      "op": "GET /api/v1/events",
+      "change": "200.items[]|6.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/events 200.items[]|7.requestId: field added",
+      "class": "additive",
+      "operationId": "events.getEvents",
+      "op": "GET /api/v1/events",
+      "change": "200.items[]|7.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/events 200.items[]|8.data.exit: field added",
+      "class": "additive",
+      "operationId": "events.getEvents",
+      "op": "GET /api/v1/events",
+      "change": "200.items[]|8.data.exit: field added",
+      "note": "pass.scanned data carries exit when direction is out: scan for an exit tap, else desk, stay, clear, zone or forced."
+    },
+    {
+      "key": "GET /api/v1/events 200.items[]|8.data.zoneId: field added",
+      "class": "additive",
+      "operationId": "events.getEvents",
+      "op": "GET /api/v1/events",
+      "change": "200.items[]|8.data.zoneId: field added",
+      "note": "pass.scanned data carries zoneId when the scan was at a zone."
+    },
+    {
+      "key": "GET /api/v1/events 200.items[]|8.requestId: field added",
+      "class": "additive",
+      "operationId": "events.getEvents",
+      "op": "GET /api/v1/events",
+      "change": "200.items[]|8.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/events 200.items[]|9.requestId: field added",
+      "class": "additive",
+      "operationId": "events.getEvents",
+      "op": "GET /api/v1/events",
+      "change": "200.items[]|9.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/events/{id} 200|0.requestId: field added",
+      "class": "additive",
+      "operationId": "events.getEventsById",
+      "op": "GET /api/v1/events/{id}",
+      "change": "200|0.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/events/{id} 200|1.requestId: field added",
+      "class": "additive",
+      "operationId": "events.getEventsById",
+      "op": "GET /api/v1/events/{id}",
+      "change": "200|1.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/events/{id} 200|10.requestId: field added",
+      "class": "additive",
+      "operationId": "events.getEventsById",
+      "op": "GET /api/v1/events/{id}",
+      "change": "200|10.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/events/{id} 200|11.requestId: field added",
+      "class": "additive",
+      "operationId": "events.getEventsById",
+      "op": "GET /api/v1/events/{id}",
+      "change": "200|11.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/events/{id} 200|12.requestId: field added",
+      "class": "additive",
+      "operationId": "events.getEventsById",
+      "op": "GET /api/v1/events/{id}",
+      "change": "200|12.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/events/{id} 200|13.requestId: field added",
+      "class": "additive",
+      "operationId": "events.getEventsById",
+      "op": "GET /api/v1/events/{id}",
+      "change": "200|13.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/events/{id} 200|14.requestId: field added",
+      "class": "additive",
+      "operationId": "events.getEventsById",
+      "op": "GET /api/v1/events/{id}",
+      "change": "200|14.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/events/{id} 200|15.requestId: field added",
+      "class": "additive",
+      "operationId": "events.getEventsById",
+      "op": "GET /api/v1/events/{id}",
+      "change": "200|15.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/events/{id} 200|16.requestId: field added",
+      "class": "additive",
+      "operationId": "events.getEventsById",
+      "op": "GET /api/v1/events/{id}",
+      "change": "200|16.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/events/{id} 200|2.requestId: field added",
+      "class": "additive",
+      "operationId": "events.getEventsById",
+      "op": "GET /api/v1/events/{id}",
+      "change": "200|2.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/events/{id} 200|3.requestId: field added",
+      "class": "additive",
+      "operationId": "events.getEventsById",
+      "op": "GET /api/v1/events/{id}",
+      "change": "200|3.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/events/{id} 200|4.requestId: field added",
+      "class": "additive",
+      "operationId": "events.getEventsById",
+      "op": "GET /api/v1/events/{id}",
+      "change": "200|4.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/events/{id} 200|5.requestId: field added",
+      "class": "additive",
+      "operationId": "events.getEventsById",
+      "op": "GET /api/v1/events/{id}",
+      "change": "200|5.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/events/{id} 200|6.requestId: field added",
+      "class": "additive",
+      "operationId": "events.getEventsById",
+      "op": "GET /api/v1/events/{id}",
+      "change": "200|6.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/events/{id} 200|7.requestId: field added",
+      "class": "additive",
+      "operationId": "events.getEventsById",
+      "op": "GET /api/v1/events/{id}",
+      "change": "200|7.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/events/{id} 200|8.data.exit: field added",
+      "class": "additive",
+      "operationId": "events.getEventsById",
+      "op": "GET /api/v1/events/{id}",
+      "change": "200|8.data.exit: field added",
+      "note": "pass.scanned data carries exit when direction is out: scan for an exit tap, else desk, stay, clear, zone or forced."
+    },
+    {
+      "key": "GET /api/v1/events/{id} 200|8.data.zoneId: field added",
+      "class": "additive",
+      "operationId": "events.getEventsById",
+      "op": "GET /api/v1/events/{id}",
+      "change": "200|8.data.zoneId: field added",
+      "note": "pass.scanned data carries zoneId when the scan was at a zone."
+    },
+    {
+      "key": "GET /api/v1/events/{id} 200|8.requestId: field added",
+      "class": "additive",
+      "operationId": "events.getEventsById",
+      "op": "GET /api/v1/events/{id}",
+      "change": "200|8.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/events/{id} 200|9.requestId: field added",
+      "class": "additive",
+      "operationId": "events.getEventsById",
+      "op": "GET /api/v1/events/{id}",
+      "change": "200|9.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/nfc/passes/{passId}/tags callable by nfc:read key",
+      "class": "additive",
+      "operationId": "nfc-tags.getNfcPassesByPassIdTags",
+      "op": "GET /api/v1/nfc/passes/{passId}/tags",
+      "change": "callable by nfc:read key",
+      "note": "Callable with an org-bound key holding nfc:read; the audit log names the key. Limited keys see pass-scope tags of their own passes."
+    },
+    {
+      "key": "GET /api/v1/nfc/tags callable by nfc:read key",
+      "class": "additive",
+      "operationId": "nfc-tags.getNfcTags",
+      "op": "GET /api/v1/nfc/tags",
+      "change": "callable by nfc:read key",
+      "note": "Callable with an org-bound key holding nfc:read; the audit log names the key. Limited keys list spares only."
+    },
+    {
+      "key": "GET /api/v1/nfc/tags query orgId: now optional",
+      "class": "additive",
+      "operationId": "nfc-tags.getNfcTags",
+      "op": "GET /api/v1/nfc/tags",
+      "change": "query orgId: now optional",
+      "note": "An org-bound key may omit orgId and acts in its own organization; a session still names one."
+    },
+    {
+      "key": "GET /api/v1/nfc/tags/{id} callable by nfc:read key",
+      "class": "additive",
+      "operationId": "nfc-tags.getNfcTagsById",
+      "op": "GET /api/v1/nfc/tags/{id}",
+      "change": "callable by nfc:read key",
+      "note": "Callable with an org-bound key holding nfc:read; the audit log names the key."
+    },
+    {
+      "key": "GET /api/v1/nfc/tags/{id}/history callable by nfc:read key",
+      "class": "additive",
+      "operationId": "nfc-tags.getNfcTagsByIdHistory",
+      "op": "GET /api/v1/nfc/tags/{id}/history",
+      "change": "callable by nfc:read key",
+      "note": "Callable with an org-bound key holding nfc:read; the audit log names the key."
+    },
+    {
+      "key": "GET /api/v1/operations new operation",
+      "class": "additive",
+      "operationId": "operations.getOperations",
+      "op": "GET /api/v1/operations",
+      "change": "new operation",
+      "note": "New. Lists operations you started or can read in an organization; filter by active, mine, kind, target."
+    },
+    {
+      "key": "GET /api/v1/operations/{id} new operation",
+      "class": "additive",
+      "operationId": "operations.getOperationsById",
+      "op": "GET /api/v1/operations/{id}",
+      "change": "new operation",
+      "note": "New. Reads one long-running action with its steps and counts. 304 when If-None-Match carries its ETag."
+    },
+    {
+      "key": "GET /api/v1/orgs optional parameter query:sandboxes added",
+      "class": "additive",
+      "operationId": "orgs.getOrgs",
+      "op": "GET /api/v1/orgs",
+      "change": "optional parameter query:sandboxes added",
+      "note": "The platform list leaves developer sandboxes out; sandboxes=show adds them and sandboxes=only lists just them."
+    },
+    {
+      "key": "GET /api/v1/orgs/{id}/developer-invitations new operation",
+      "class": "additive",
+      "operationId": "developer-invitations.getOrgsByIdDeveloperInvitations",
+      "op": "GET /api/v1/orgs/{id}/developer-invitations",
+      "change": "new operation",
+      "note": "Developer invitations: invite, list and revoke by organization (members:manage, or a Live key naming members:write), and list and remove developers."
+    },
+    {
+      "key": "GET /api/v1/orgs/{id}/developers new operation",
+      "class": "additive",
+      "operationId": "developer-invitations.getOrgsByIdDevelopers",
+      "op": "GET /api/v1/orgs/{id}/developers",
+      "change": "new operation",
+      "note": "Developer invitations: invite, list and revoke by organization (members:manage, or a Live key naming members:write), and list and remove developers."
+    },
+    {
+      "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"members.developers\" added",
+      "class": "notable",
+      "operationId": "entitlements.getOrgsByIdEntitlements",
+      "op": "GET /api/v1/orgs/{id}/entitlements",
+      "change": "200.items[].key: enum value \"members.developers\" added",
+      "note": "The members.developers limit caps developers and pending developer invitations per organization."
+    },
+    {
+      "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"members.developers\" added",
+      "class": "notable",
+      "operationId": "entitlements.getOrgsByIdPlan",
+      "op": "GET /api/v1/orgs/{id}/plan",
+      "change": "200.limits[].key: enum value \"members.developers\" added",
+      "note": "The plan lists a members.developers limit: how many developers an org can invite."
+    },
+    {
+      "key": "GET /api/v1/orgs/{id}/plan new operation",
+      "class": "additive",
+      "operationId": "entitlements.getOrgsByIdPlan",
+      "op": "GET /api/v1/orgs/{id}/plan",
+      "change": "new operation",
+      "note": "New: read an organization's plan, with its limits and use, the features it can use now and its PassBook footer rule. Needs org:read."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/wallet-credentials 200.items[].lastCheck: field added",
+      "class": "additive",
+      "operationId": "wallet-credentials.getOrgsByOrgIdWalletCredentials",
+      "op": "GET /api/v1/orgs/{orgId}/wallet-credentials",
+      "change": "200.items[].lastCheck: field added",
+      "note": "Credentials carry lastCheck, the newest check of the current version ({ ok, code, at }), or null."
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/prints 200.prints[].passVersion: field added",
+      "class": "additive",
+      "operationId": "passes.getPassesByIdPrints",
+      "op": "GET /api/v1/passes/{id}/prints",
+      "change": "200.prints[].passVersion: field added",
+      "note": "Prints report passVersion, the pass version they were made from (null for older prints)."
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/prints 200.prints[].stale: field added",
+      "class": "additive",
+      "operationId": "passes.getPassesByIdPrints",
+      "op": "GET /api/v1/passes/{id}/prints",
+      "change": "200.prints[].stale: field added",
+      "note": "Prints report stale: true when the active print was made from a different drawing than the pass shows now."
+    },
+    {
+      "key": "GET /api/v1/platform/idp/groups/{key}/claims new operation",
+      "class": "additive",
+      "operationId": "polaris-claims.getPlatformIdpGroupsByKeyClaims",
+      "op": "GET /api/v1/platform/idp/groups/{key}/claims",
+      "change": "new operation",
+      "note": "Platform admins read and set custom Polaris ID claims on users and groups. Session only, with a recent sign-in; values are never stored or logged."
+    },
+    {
+      "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"members.developers\" added",
+      "class": "notable",
+      "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+      "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+      "change": "200.items[].key: enum value \"members.developers\" added",
+      "note": "The members.developers limit caps developers and pending developer invitations per organization."
+    },
+    {
+      "key": "GET /api/v1/platform/personal-org-labels new operation",
+      "class": "additive",
+      "operationId": "orgs.getPlatformPersonalOrgLabels",
+      "op": "GET /api/v1/platform/personal-org-labels",
+      "change": "new operation",
+      "note": "Platform admins read the names of personal organizations, which are not listed, to label them in views that show an org by id."
+    },
+    {
+      "key": "GET /api/v1/platform/wallet-credentials 200.items[].lastCheck: field added",
+      "class": "additive",
+      "operationId": "wallet-platform.getPlatformWalletCredentials",
+      "op": "GET /api/v1/platform/wallet-credentials",
+      "change": "200.items[].lastCheck: field added",
+      "note": "Credentials carry lastCheck, the newest check of the current version ({ ok, code, at }), or null."
+    },
+    {
+      "key": "GET /api/v1/platform/wallet-credentials 200.release: field added",
+      "class": "additive",
+      "operationId": "",
+      "op": "GET /api/v1/platform/wallet-credentials",
+      "change": "200.release: field added",
+      "note": "Release state per provider and mode (issuance), so platform pages can say a wallet isn't released yet."
+    },
+    {
+      "key": "GET /api/v1/platform/wallet-release new operation",
+      "class": "additive",
+      "operationId": "wallet-platform.getPlatformWalletRelease",
+      "op": "GET /api/v1/platform/wallet-release",
+      "change": "new operation",
+      "note": "Platform admins read the Google and Samsung release per mode: state, credentials, enrollments by readiness, templates and provider copies."
+    },
+    {
+      "key": "GET /api/v1/scan/roster 200.entries[].g: field added",
+      "class": "additive",
+      "operationId": "scan.getScanRoster",
+      "op": "GET /api/v1/scan/roster",
+      "change": "200.entries[].g: field added",
+      "note": "Roster entries of one pass share an opaque g; a door admits them as one."
+    },
+    {
+      "key": "GET /api/v1/scan/session 200.workspace.device.capabilities.draftFailures: field added",
+      "class": "additive",
+      "operationId": "scan.getScanSession",
+      "op": "GET /api/v1/scan/session",
+      "change": "200.workspace.device.capabilities.draftFailures: field added",
+      "note": "Devices report draftFailures, the customer-screen drafts that failed since the page loaded."
+    },
+    {
+      "key": "GET /api/v1/scan/visitors operation removed",
+      "class": "breaking",
+      "operationId": "scan.getScanVisitors",
+      "op": "GET /api/v1/scan/visitors",
+      "change": "operation removed",
+      "note": "Visitor endpoints removed; a visitor is a guest pass and host arrival emails stop.",
+      "notice": "visitor-endpoints-removed"
+    },
+    {
+      "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].capabilities.draftFailures: field added",
+      "class": "additive",
+      "operationId": "scanners.getScanningSessionsById",
+      "op": "GET /api/v1/scanning-sessions/{id}",
+      "change": "200.devices[].capabilities.draftFailures: field added",
+      "note": "Devices report draftFailures, the customer-screen drafts that failed since the page loaded."
+    },
+    {
+      "key": "GET /api/v1/settings 200.items.org.timeZone: default changed",
+      "class": "additive",
+      "operationId": "settings.getSettings",
+      "op": "GET /api/v1/settings",
+      "change": "200.items.org.timeZone: default changed",
+      "note": "An org with no org.timeZone reads America/Los_Angeles (source default); its access hours and dates run on that zone, not the scanner's or UTC."
+    },
+    {
+      "key": "GET /api/v1/settings 200.oidc.platformAdminPinned: field added",
+      "class": "additive",
+      "operationId": "settings.getSettings",
+      "op": "GET /api/v1/settings",
+      "change": "200.oidc.platformAdminPinned: field added",
+      "note": "Counts the Polaris ID subjects that pin platform admin (0: the group decides). The oidc group fields are lists of exact names; empty means unset."
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/candidates 200.current: field added",
+      "class": "additive",
+      "operationId": "templates.getTemplatesByIdCandidates",
+      "op": "GET /api/v1/templates/{id}/candidates",
+      "change": "200.current: field added",
+      "note": "Google and Samsung candidate lists carry current: the Apple release's version and id, and the wallet's report compiled now."
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/releases 200.active.googleReview: field added",
+      "class": "additive",
+      "operationId": "templates.getTemplatesByIdReleases",
+      "op": "GET /api/v1/templates/{id}/releases",
+      "change": "200.active.googleReview: field added",
+      "note": "A Google release carries googleReview: waiting, rejected or approved, the review of the classes it wrote."
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/releases 200.items[].googleReview: field added",
+      "class": "additive",
+      "operationId": "templates.getTemplatesByIdReleases",
+      "op": "GET /api/v1/templates/{id}/releases",
+      "change": "200.items[].googleReview: field added",
+      "note": "A Google release carries googleReview: waiting, rejected or approved, the review of the classes it wrote."
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/versions/{version}/wallet-reports new operation",
+      "class": "additive",
+      "operationId": "templates.getTemplatesByIdVersionsByVersionWalletReports",
+      "op": "GET /api/v1/templates/{id}/versions/{version}/wallet-reports",
+      "change": "new operation",
+      "note": "Per-wallet (Google, Samsung) fidelity reports for a stored template version."
+    },
+    {
+      "key": "GET /api/v1/users/{id} 200.passes[].title: field removed",
+      "class": "breaking",
+      "operationId": "users.getUsersById",
+      "op": "GET /api/v1/users/{id}",
+      "change": "200.passes[].title: field removed",
+      "note": "Owned passes in user responses no longer carry title.",
+      "notice": "owned-pass-title-removed"
+    },
+    {
+      "key": "GET /api/v1/users/{id}/claims new operation",
+      "class": "additive",
+      "operationId": "polaris-claims.getUsersByIdClaims",
+      "op": "GET /api/v1/users/{id}/claims",
+      "change": "new operation",
+      "note": "Platform admins read and set custom Polaris ID claims on users and groups. Session only, with a recent sign-in; values are never stored or logged."
+    },
+    {
+      "key": "GET /api/v1/users/{id}/passes new operation",
+      "class": "additive",
+      "operationId": "users.getUsersByIdPasses",
+      "op": "GET /api/v1/users/{id}/passes",
+      "change": "new operation",
+      "note": "A person's passes across orgs for platform admins: owned or waiting (verified address). Others' personal orgs excluded."
+    },
+    {
+      "key": "GET /api/v1/visitors operation removed",
+      "class": "breaking",
+      "operationId": "visitors.getVisitors",
+      "op": "GET /api/v1/visitors",
+      "change": "operation removed",
+      "note": "Visitor endpoints removed; a visitor is a guest pass and host arrival emails stop.",
+      "notice": "visitor-endpoints-removed"
+    },
+    {
+      "key": "GET /api/v1/visitors/hosts operation removed",
+      "class": "breaking",
+      "operationId": "visitors.getVisitorsHosts",
+      "op": "GET /api/v1/visitors/hosts",
+      "change": "operation removed",
+      "note": "Visitor endpoints removed; a visitor is a guest pass and host arrival emails stop.",
+      "notice": "visitor-endpoints-removed"
+    },
+    {
+      "key": "GET /api/v1/webhook-endpoints/{id}/captures optional parameter query:passId added",
+      "class": "additive",
+      "operationId": "webhooks.getWebhookEndpointsByIdCaptures",
+      "op": "GET /api/v1/webhook-endpoints/{id}/captures",
+      "change": "optional parameter query:passId added",
+      "note": "Capture and delivery lists filter by requestId (the x-request-id of the causing call) and passId."
+    },
+    {
+      "key": "GET /api/v1/webhook-endpoints/{id}/captures optional parameter query:requestId added",
+      "class": "additive",
+      "operationId": "webhooks.getWebhookEndpointsByIdCaptures",
+      "op": "GET /api/v1/webhook-endpoints/{id}/captures",
+      "change": "optional parameter query:requestId added",
+      "note": "Capture and delivery lists filter by requestId (the x-request-id of the causing call) and passId."
+    },
+    {
+      "key": "GET /api/v1/webhook-endpoints/{id}/deliveries optional parameter query:passId added",
+      "class": "additive",
+      "operationId": "webhooks.getWebhookEndpointsByIdDeliveries",
+      "op": "GET /api/v1/webhook-endpoints/{id}/deliveries",
+      "change": "optional parameter query:passId added",
+      "note": "Capture and delivery lists filter by requestId (the x-request-id of the causing call) and passId."
+    },
+    {
+      "key": "GET /api/v1/webhook-endpoints/{id}/deliveries optional parameter query:requestId added",
+      "class": "additive",
+      "operationId": "webhooks.getWebhookEndpointsByIdDeliveries",
+      "op": "GET /api/v1/webhook-endpoints/{id}/deliveries",
+      "change": "optional parameter query:requestId added",
+      "note": "Capture and delivery lists filter by requestId (the x-request-id of the causing call) and passId."
+    },
+    {
+      "key": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId} 200.payload|0.requestId: field added",
+      "class": "additive",
+      "operationId": "webhooks.getWebhookEndpointsByIdDeliveriesByEventId",
+      "op": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId}",
+      "change": "200.payload|0.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId} 200.payload|1.requestId: field added",
+      "class": "additive",
+      "operationId": "webhooks.getWebhookEndpointsByIdDeliveriesByEventId",
+      "op": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId}",
+      "change": "200.payload|1.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId} 200.payload|10.requestId: field added",
+      "class": "additive",
+      "operationId": "webhooks.getWebhookEndpointsByIdDeliveriesByEventId",
+      "op": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId}",
+      "change": "200.payload|10.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId} 200.payload|11.requestId: field added",
+      "class": "additive",
+      "operationId": "webhooks.getWebhookEndpointsByIdDeliveriesByEventId",
+      "op": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId}",
+      "change": "200.payload|11.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId} 200.payload|12.requestId: field added",
+      "class": "additive",
+      "operationId": "webhooks.getWebhookEndpointsByIdDeliveriesByEventId",
+      "op": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId}",
+      "change": "200.payload|12.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId} 200.payload|13.requestId: field added",
+      "class": "additive",
+      "operationId": "webhooks.getWebhookEndpointsByIdDeliveriesByEventId",
+      "op": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId}",
+      "change": "200.payload|13.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId} 200.payload|14.requestId: field added",
+      "class": "additive",
+      "operationId": "webhooks.getWebhookEndpointsByIdDeliveriesByEventId",
+      "op": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId}",
+      "change": "200.payload|14.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId} 200.payload|15.requestId: field added",
+      "class": "additive",
+      "operationId": "webhooks.getWebhookEndpointsByIdDeliveriesByEventId",
+      "op": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId}",
+      "change": "200.payload|15.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId} 200.payload|16.requestId: field added",
+      "class": "additive",
+      "operationId": "webhooks.getWebhookEndpointsByIdDeliveriesByEventId",
+      "op": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId}",
+      "change": "200.payload|16.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId} 200.payload|2.requestId: field added",
+      "class": "additive",
+      "operationId": "webhooks.getWebhookEndpointsByIdDeliveriesByEventId",
+      "op": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId}",
+      "change": "200.payload|2.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId} 200.payload|3.requestId: field added",
+      "class": "additive",
+      "operationId": "webhooks.getWebhookEndpointsByIdDeliveriesByEventId",
+      "op": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId}",
+      "change": "200.payload|3.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId} 200.payload|4.requestId: field added",
+      "class": "additive",
+      "operationId": "webhooks.getWebhookEndpointsByIdDeliveriesByEventId",
+      "op": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId}",
+      "change": "200.payload|4.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId} 200.payload|5.requestId: field added",
+      "class": "additive",
+      "operationId": "webhooks.getWebhookEndpointsByIdDeliveriesByEventId",
+      "op": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId}",
+      "change": "200.payload|5.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId} 200.payload|6.requestId: field added",
+      "class": "additive",
+      "operationId": "webhooks.getWebhookEndpointsByIdDeliveriesByEventId",
+      "op": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId}",
+      "change": "200.payload|6.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId} 200.payload|7.requestId: field added",
+      "class": "additive",
+      "operationId": "webhooks.getWebhookEndpointsByIdDeliveriesByEventId",
+      "op": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId}",
+      "change": "200.payload|7.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId} 200.payload|8.data.exit: field added",
+      "class": "additive",
+      "operationId": "webhooks.getWebhookEndpointsByIdDeliveriesByEventId",
+      "op": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId}",
+      "change": "200.payload|8.data.exit: field added",
+      "note": "pass.scanned data carries exit when direction is out: scan for an exit tap, else desk, stay, clear, zone or forced."
+    },
+    {
+      "key": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId} 200.payload|8.data.zoneId: field added",
+      "class": "additive",
+      "operationId": "webhooks.getWebhookEndpointsByIdDeliveriesByEventId",
+      "op": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId}",
+      "change": "200.payload|8.data.zoneId: field added",
+      "note": "pass.scanned data carries zoneId when the scan was at a zone."
+    },
+    {
+      "key": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId} 200.payload|8.requestId: field added",
+      "class": "additive",
+      "operationId": "webhooks.getWebhookEndpointsByIdDeliveriesByEventId",
+      "op": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId}",
+      "change": "200.payload|8.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId} 200.payload|9.requestId: field added",
+      "class": "additive",
+      "operationId": "webhooks.getWebhookEndpointsByIdDeliveriesByEventId",
+      "op": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId}",
+      "change": "200.payload|9.requestId: field added",
+      "note": "Webhook events carry requestId, the x-request-id of the API request that caused them. Absent when no request did."
+    },
+    {
+      "key": "GET /b/{token}/wallet/google new operation",
+      "class": "additive",
+      "operationId": "public.getBByTokenWalletGoogle",
+      "op": "GET /b/{token}/wallet/google",
+      "change": "new operation",
+      "note": "Opens one Google save link for every eligible pass of a bundle."
+    },
+    {
+      "key": "Pass input: required issue path",
+      "class": "notable",
+      "operationId": "",
+      "op": "Pass input errors",
+      "change": "issues[].path: input.<field> for input problems",
+      "note": "Input problems report path input.<field>, and a missing field names its full location in <field> is required."
+    },
+    {
+      "key": "PATCH /api/v1/connections/uploads/{fileId} new operation",
+      "class": "additive",
+      "operationId": "connections.patchConnectionsUploadsByFileId",
+      "op": "PATCH /api/v1/connections/uploads/{fileId}",
+      "change": "new operation",
+      "note": "Read a draft again with another sheet or records path; counts against the upload limit of 30 an hour."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{id}/memberships/{membershipId} new operation",
+      "class": "additive",
+      "operationId": "organization-memberships.patchOrgsByIdMembershipsByMembershipId",
+      "op": "PATCH /api/v1/orgs/{id}/memberships/{membershipId}",
+      "change": "new operation",
+      "note": "Changes a member's roles. The membership id changes; personal API keys tied to the old membership stop working. Service keys are unaffected."
+    },
+    {
+      "key": "PATCH /api/v1/platform/idp/groups/{key}/claims new operation",
+      "class": "additive",
+      "operationId": "polaris-claims.patchPlatformIdpGroupsByKeyClaims",
+      "op": "PATCH /api/v1/platform/idp/groups/{key}/claims",
+      "change": "new operation",
+      "note": "Platform admins read and set custom Polaris ID claims on users and groups. Session only, with a recent sign-in; values are never stored or logged."
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].capabilities.draftFailures: field added",
+      "class": "additive",
+      "operationId": "scanners.patchScanningSessionsById",
+      "op": "PATCH /api/v1/scanning-sessions/{id}",
+      "change": "200.devices[].capabilities.draftFailures: field added",
+      "note": "Devices report draftFailures, the customer-screen drafts that failed since the page loaded."
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.capabilities.draftFailures: field added",
+      "class": "additive",
+      "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+      "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+      "change": "200.capabilities.draftFailures: field added",
+      "note": "Devices report draftFailures, the customer-screen drafts that failed since the page loaded."
+    },
+    {
+      "key": "PATCH /api/v1/users/{id}/claims new operation",
+      "class": "additive",
+      "operationId": "polaris-claims.patchUsersByIdClaims",
+      "op": "PATCH /api/v1/users/{id}/claims",
+      "change": "new operation",
+      "note": "Platform admins read and set custom Polaris ID claims on users and groups. Session only, with a recent sign-in; values are never stored or logged."
+    },
+    {
+      "key": "POST /api/v1/api-keys 201.scopes[]: enum value \"platform:claims\" added",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeys",
+      "op": "POST /api/v1/api-keys",
+      "change": "201.scopes[]: enum value \"platform:claims\" added",
+      "note": "New scope platform:claims. Only a platform admin session acts on it; no key can hold it."
+    },
+    {
+      "key": "POST /api/v1/api-keys body.scopes[]: enum value \"members:read\" added",
+      "class": "additive",
+      "operationId": "api-keys.postApiKeys",
+      "op": "POST /api/v1/api-keys",
+      "change": "body.scopes[]: enum value \"members:read\" added",
+      "note": "members:read and members:write can be named on a key. members:write is a credential scope: Live, one organization, at most 90 days, never through a role."
+    },
+    {
+      "key": "POST /api/v1/api-keys body.scopes[]: enum value \"members:write\" added",
+      "class": "additive",
+      "operationId": "api-keys.postApiKeys",
+      "op": "POST /api/v1/api-keys",
+      "change": "body.scopes[]: enum value \"members:write\" added",
+      "note": "members:read and members:write can be named on a key. members:write is a credential scope: Live, one organization, at most 90 days, never through a role."
+    },
+    {
+      "key": "POST /api/v1/api-keys body.scopes[]: enum value \"nfc:read\" added",
+      "class": "additive",
+      "operationId": "api-keys.postApiKeys",
+      "op": "POST /api/v1/api-keys",
+      "change": "body.scopes[]: enum value \"nfc:read\" added",
+      "note": "Keys may hold nfc:read or nfc:write, named on the key and never from a role; not for platform keys."
+    },
+    {
+      "key": "POST /api/v1/api-keys body.scopes[]: enum value \"nfc:write\" added",
+      "class": "additive",
+      "operationId": "api-keys.postApiKeys",
+      "op": "POST /api/v1/api-keys",
+      "change": "body.scopes[]: enum value \"nfc:write\" added",
+      "note": "Keys may hold nfc:read or nfc:write, named on the key and never from a role; not for platform keys."
+    },
+    {
+      "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.scopes[]: enum value \"platform:claims\" added",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeysByIdRotate",
+      "op": "POST /api/v1/api-keys/{id}/rotate",
+      "change": "201.key|0.scopes[]: enum value \"platform:claims\" added",
+      "note": "New scope platform:claims. Only a platform admin session acts on it; no key can hold it."
+    },
+    {
+      "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.scopes[]: enum value \"platform:claims\" added",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeysByIdRotate",
+      "op": "POST /api/v1/api-keys/{id}/rotate",
+      "change": "201.key|1.scopes[]: enum value \"platform:claims\" added",
+      "note": "New scope platform:claims. Only a platform admin session acts on it; no key can hold it."
+    },
+    {
+      "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.scopes[]: enum value \"platform:claims\" added",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeysByIdRotate",
+      "op": "POST /api/v1/api-keys/{id}/rotate",
+      "change": "201.previous.scopes[]: enum value \"platform:claims\" added",
+      "note": "New scope platform:claims. Only a platform admin session acts on it; no key can hold it."
+    },
+    {
+      "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"platform:claims\" added",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeysMeRotate",
+      "op": "POST /api/v1/api-keys/me/rotate",
+      "change": "201.key|0.scopes[]: enum value \"platform:claims\" added",
+      "note": "New scope platform:claims. Only a platform admin session acts on it; no key can hold it."
+    },
+    {
+      "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"platform:claims\" added",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeysMeRotate",
+      "op": "POST /api/v1/api-keys/me/rotate",
+      "change": "201.key|1.scopes[]: enum value \"platform:claims\" added",
+      "note": "New scope platform:claims. Only a platform admin session acts on it; no key can hold it."
+    },
+    {
+      "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"platform:claims\" added",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeysMeRotate",
+      "op": "POST /api/v1/api-keys/me/rotate",
+      "change": "201.previous.scopes[]: enum value \"platform:claims\" added",
+      "note": "New scope platform:claims. Only a platform admin session acts on it; no key can hold it."
+    },
+    {
+      "key": "POST /api/v1/connections body.fileId: optional input field added",
+      "class": "additive",
+      "operationId": "connections.postConnections",
+      "op": "POST /api/v1/connections",
+      "change": "body.fileId: optional input field added",
+      "note": "fileId names the uploaded draft a file-upload connection starts from."
+    },
+    {
+      "key": "POST /api/v1/connections/{id}/files new operation",
+      "class": "additive",
+      "operationId": "connections.postConnectionsByIdFiles",
+      "op": "POST /api/v1/connections/{id}/files",
+      "change": "new operation",
+      "note": "Upload a new revision of a connection file. apply=true applies it and starts a sync. The same bytes as the current revision return unchanged: true."
+    },
+    {
+      "key": "POST /api/v1/connections/{id}/files/{fileId}/apply new operation",
+      "class": "additive",
+      "operationId": "connections.postConnectionsByIdFilesByFileIdApply",
+      "op": "POST /api/v1/connections/{id}/files/{fileId}/apply",
+      "change": "new operation",
+      "note": "Apply a pending revision (it becomes current) and start a sync."
+    },
+    {
+      "key": "POST /api/v1/connections/{id}/probe new operation",
+      "class": "additive",
+      "operationId": "connections.postConnectionsByIdProbe",
+      "op": "POST /api/v1/connections/{id}/probe",
+      "change": "new operation",
+      "note": "Probe a saved REST connection, with its stored secrets or a config override. Stored secrets never go to a new host. Same limits as the unsaved probe."
+    },
+    {
+      "key": "POST /api/v1/connections/probe new operation",
+      "class": "additive",
+      "operationId": "connections.postConnectionsProbe",
+      "op": "POST /api/v1/connections/probe",
+      "change": "new operation",
+      "note": "Probe an unsaved REST config: one sample page or record, with detected records, ID, pagination and JSONPaths. 10 a minute per caller, 60 an hour per org."
+    },
+    {
+      "key": "POST /api/v1/connections/test-config body.fileId: optional input field added",
+      "class": "additive",
+      "operationId": "connections.postConnectionsTestConfig",
+      "op": "POST /api/v1/connections/test-config",
+      "change": "body.fileId: optional input field added",
+      "note": "fileId tests a file-upload configuration against an uploaded draft."
+    },
+    {
+      "key": "POST /api/v1/connections/uploads new operation",
+      "class": "additive",
+      "operationId": "connections.postConnectionsUploads",
+      "op": "POST /api/v1/connections/uploads",
+      "change": "new operation",
+      "note": "Upload a CSV, Excel or JSON file as a draft: returns its columns, a preview and ID column candidates. Draft files last 23 hours. Takes Idempotency-Key."
+    },
+    {
+      "key": "POST /api/v1/developer/sandbox/close 200.timeZone: field added",
+      "class": "additive",
+      "operationId": "developer.postSandboxClose",
+      "op": "POST /api/v1/developer/sandbox/close",
+      "change": "200.timeZone: field added",
+      "note": "Sandboxes carry timeZone: the org's IANA zone, America/Los_Angeles when it has none. Show times in it, never UTC."
+    },
+    {
+      "key": "POST /api/v1/developer/sandbox/close new operation",
+      "class": "additive",
+      "operationId": "developer.postSandboxClose",
+      "op": "POST /api/v1/developer/sandbox/close",
+      "change": "new operation",
+      "note": "Close your developer sandbox: keys stop, read-only, 30 days to reopen. This was DELETE /developer/sandbox."
+    },
+    {
+      "key": "POST /api/v1/developer/sandbox/recreate new operation",
+      "class": "additive",
+      "operationId": "developer.postSandboxRecreate",
+      "op": "POST /api/v1/developer/sandbox/recreate",
+      "change": "new operation",
+      "note": "Delete your developer sandbox and make a new one in one call; the new key is shown once. Counts as a delete."
+    },
+    {
+      "key": "POST /api/v1/developer/sandbox/reopen 200.timeZone: field added",
+      "class": "additive",
+      "operationId": "developer.postSandboxReopen",
+      "op": "POST /api/v1/developer/sandbox/reopen",
+      "change": "200.timeZone: field added",
+      "note": "Sandboxes carry timeZone: the org's IANA zone, America/Los_Angeles when it has none. Show times in it, never UTC."
+    },
+    {
+      "key": "POST /api/v1/developer/sandbox/reset 200.sandbox.timeZone: field added",
+      "class": "additive",
+      "operationId": "developer.postSandboxReset",
+      "op": "POST /api/v1/developer/sandbox/reset",
+      "change": "200.sandbox.timeZone: field added",
+      "note": "Sandboxes carry timeZone: the org's IANA zone, America/Los_Angeles when it has none. Show times in it, never UTC."
+    },
+    {
+      "key": "POST /api/v1/invitations/accept new operation",
+      "class": "additive",
+      "operationId": "invitations.postInvitationsAccept",
+      "op": "POST /api/v1/invitations/accept",
+      "change": "new operation",
+      "note": "Accept a member or developer invitation with a strong Polaris ID session."
+    },
+    {
+      "key": "POST /api/v1/invitations/claim-existing new operation",
+      "class": "additive",
+      "operationId": "invitations.postInvitationsClaimExisting",
+      "op": "POST /api/v1/invitations/claim-existing",
+      "change": "new operation",
+      "note": "Give the Polaris ID account that has the invited address the invitation's groups."
+    },
+    {
+      "key": "POST /api/v1/invitations/preview new operation",
+      "class": "additive",
+      "operationId": "invitations.postInvitationsPreview",
+      "op": "POST /api/v1/invitations/preview",
+      "change": "new operation",
+      "note": "The invitation page names an invitation from its secret; member and developer invitations share it."
+    },
+    {
+      "key": "POST /api/v1/invitations/setup new operation",
+      "class": "additive",
+      "operationId": "invitations.postInvitationsSetup",
+      "op": "POST /api/v1/invitations/setup",
+      "change": "new operation",
+      "note": "Create a Polaris ID from an invitation: a one-hour signup link that already carries the invitation's groups."
+    },
+    {
+      "key": "POST /api/v1/nfc/passes/{passId}/tags/assign 403: code TAG_KEY_LIMITED added",
+      "class": "additive",
+      "operationId": "nfc-tags.postNfcPassesByPassIdTagsAssign",
+      "op": "POST /api/v1/nfc/passes/{passId}/tags/assign",
+      "change": "403: code TAG_KEY_LIMITED added",
+      "note": "A key limited to templates is refused a typed tag ID or user scope."
+    },
+    {
+      "key": "POST /api/v1/nfc/passes/{passId}/tags/assign callable by nfc:write key",
+      "class": "additive",
+      "operationId": "nfc-tags.postNfcPassesByPassIdTagsAssign",
+      "op": "POST /api/v1/nfc/passes/{passId}/tags/assign",
+      "change": "callable by nfc:write key",
+      "note": "Callable with an org-bound key holding nfc:write; the audit log names the key. Limited keys: spare tags, pass scope (TAG_KEY_LIMITED)."
+    },
+    {
+      "key": "POST /api/v1/nfc/tags/{id}/lost callable by nfc:write key",
+      "class": "additive",
+      "operationId": "nfc-tags.postNfcTagsByIdLost",
+      "op": "POST /api/v1/nfc/tags/{id}/lost",
+      "change": "callable by nfc:write key",
+      "note": "Callable with an org-bound key holding nfc:write; the audit log names the key."
+    },
+    {
+      "key": "POST /api/v1/nfc/tags/{id}/restore callable by nfc:write key",
+      "class": "additive",
+      "operationId": "nfc-tags.postNfcTagsByIdRestore",
+      "op": "POST /api/v1/nfc/tags/{id}/restore",
+      "change": "callable by nfc:write key",
+      "note": "Callable with an org-bound key holding nfc:write; the audit log names the key."
+    },
+    {
+      "key": "POST /api/v1/offboard 200.more: field added",
+      "class": "additive",
+      "operationId": "offboard.postOffboard",
+      "op": "POST /api/v1/offboard",
+      "change": "200.more: field added",
+      "note": "Up to 100 passes a call. more is true while passes remain: send the same request again."
+    },
+    {
+      "key": "POST /api/v1/operations/{id}/cancel new operation",
+      "class": "additive",
+      "operationId": "operations.postOperationsByIdCancel",
+      "op": "POST /api/v1/operations/{id}/cancel",
+      "change": "new operation",
+      "note": "New. Stops an operation: a queued one at once, a running one at its next safe point. 409 OPERATION_NOT_CANCELABLE when the kind cannot be stopped."
+    },
+    {
+      "key": "POST /api/v1/operations/{id}/retry new operation",
+      "class": "additive",
+      "operationId": "operations.postOperationsByIdRetry",
+      "op": "POST /api/v1/operations/{id}/retry",
+      "change": "new operation",
+      "note": "New. Retries a failed operation under the same id with the next attempt. Takes an Idempotency-Key. 409 OPERATION_NOT_RETRYABLE or OPERATION_RUNNING."
+    },
+    {
+      "key": "POST /api/v1/orgs/{id}/developer-invitations 403.code: DEVELOPER_INVITE_ROLE_NEEDS_SESSION added",
+      "class": "additive",
+      "operationId": "developer-invitations.postOrgsByIdDeveloperInvitations",
+      "op": "POST /api/v1/orgs/{id}/developer-invitations",
+      "change": "403.code: DEVELOPER_INVITE_ROLE_NEEDS_SESSION added",
+      "note": "A key cannot invite a developer with an org_admin or integration_admin role, or remove one who holds it; use the console."
+    },
+    {
+      "key": "POST /api/v1/orgs/{id}/developer-invitations new operation",
+      "class": "additive",
+      "operationId": "developer-invitations.postOrgsByIdDeveloperInvitations",
+      "op": "POST /api/v1/orgs/{id}/developer-invitations",
+      "change": "new operation",
+      "note": "Developer invitations: invite, list and revoke by organization (members:manage, or a Live key naming members:write), and list and remove developers."
+    },
+    {
+      "key": "POST /api/v1/orgs/{id}/invitations/{invitationId}/resend new operation",
+      "class": "additive",
+      "operationId": "organization-memberships.postOrgsByIdInvitationsByInvitationIdResend",
+      "op": "POST /api/v1/orgs/{id}/invitations/{invitationId}/resend",
+      "change": "new operation",
+      "note": "Resends a pending invitation with a fresh link; the new invitation has a new id."
+    },
+    {
+      "key": "POST /api/v1/orgs/{orgId}/wallet-accounts/google/shared 200.credential.lastCheck: field added",
+      "class": "additive",
+      "operationId": "wallet-credentials.postOrgsByOrgIdWalletAccountsGoogleShared",
+      "op": "POST /api/v1/orgs/{orgId}/wallet-accounts/google/shared",
+      "change": "200.credential.lastCheck: field added",
+      "note": "Credentials carry lastCheck, the newest check of the current version ({ ok, code, at }), or null."
+    },
+    {
+      "key": "POST /api/v1/orgs/{orgId}/wallet-credentials/{id}/revoke 200.lastCheck: field added",
+      "class": "additive",
+      "operationId": "wallet-credentials.postOrgsByOrgIdWalletCredentialsByIdRevoke",
+      "op": "POST /api/v1/orgs/{orgId}/wallet-credentials/{id}/revoke",
+      "change": "200.lastCheck: field added",
+      "note": "Credentials carry lastCheck, the newest check of the current version ({ ok, code, at }), or null."
+    },
+    {
+      "key": "POST /api/v1/pass-imports/{id}/commit body.email.holdMs: maximum raised to 86400000",
+      "class": "additive",
+      "operationId": "pass-imports.postPassImportsByIdCommit",
+      "op": "POST /api/v1/pass-imports/{id}/commit",
+      "change": "body.email.holdMs: maximum raised to 86400000",
+      "note": "An import's email hold may now be up to 24 hours (86400000 ms); it was 1 hour. The minimum stays 60000."
+    },
+    {
+      "key": "POST /api/v1/passes/{id}/print/drawn new operation",
+      "class": "additive",
+      "operationId": "passes.postPassesByIdPrintDrawn",
+      "op": "POST /api/v1/passes/{id}/print/drawn",
+      "change": "new operation",
+      "note": "POST /passes/{id}/print/drawn records that the active print was drawn again from the pass as it is now, clearing stale."
+    },
+    {
+      "key": "POST /api/v1/passes/{id}/prints 200.passVersion: field added",
+      "class": "additive",
+      "operationId": "passes.postPassesByIdPrints",
+      "op": "POST /api/v1/passes/{id}/prints",
+      "change": "200.passVersion: field added",
+      "note": "Prints report passVersion, the pass version they were made from (null for older prints)."
+    },
+    {
+      "key": "POST /api/v1/passes/{id}/prints 200.stale: field added",
+      "class": "additive",
+      "operationId": "passes.postPassesByIdPrints",
+      "op": "POST /api/v1/passes/{id}/prints",
+      "change": "200.stale: field added",
+      "note": "Prints report stale: true when the active print was made from a different drawing than the pass shows now."
+    },
+    {
+      "key": "POST /api/v1/passes/{id}/prints/{printId}/void 200.passVersion: field added",
+      "class": "additive",
+      "operationId": "passes.postPassesByIdPrintsByPrintIdVoid",
+      "op": "POST /api/v1/passes/{id}/prints/{printId}/void",
+      "change": "200.passVersion: field added",
+      "note": "Prints report passVersion, the pass version they were made from (null for older prints)."
+    },
+    {
+      "key": "POST /api/v1/passes/{id}/prints/{printId}/void 200.stale: field added",
+      "class": "additive",
+      "operationId": "passes.postPassesByIdPrintsByPrintIdVoid",
+      "op": "POST /api/v1/passes/{id}/prints/{printId}/void",
+      "change": "200.stale: field added",
+      "note": "Prints report stale: true when the active print was made from a different drawing than the pass shows now."
+    },
+    {
+      "key": "POST /api/v1/platform/wallet-credentials/{id}/revoke 200.lastCheck: field added",
+      "class": "additive",
+      "operationId": "wallet-platform.postPlatformWalletCredentialsByIdRevoke",
+      "op": "POST /api/v1/platform/wallet-credentials/{id}/revoke",
+      "change": "200.lastCheck: field added",
+      "note": "Credentials carry lastCheck, the newest check of the current version ({ ok, code, at }), or null."
+    },
+    {
+      "key": "POST /api/v1/platform/wallet-release/{provider}/{mode}/enable-ready new operation",
+      "class": "additive",
+      "operationId": "wallet-platform.postPlatformWalletReleaseByProviderByModeEnableReady",
+      "op": "POST /api/v1/platform/wallet-release/{provider}/{mode}/enable-ready",
+      "change": "new operation",
+      "note": "Lists the Off enrollments that would turn On for a provider and mode; an apply names that list and turns exactly those On once released."
+    },
+    {
+      "key": "POST /api/v1/scan/device 200.device.capabilities.draftFailures: field added",
+      "class": "additive",
+      "operationId": "scan.postScanDevice",
+      "op": "POST /api/v1/scan/device",
+      "change": "200.device.capabilities.draftFailures: field added",
+      "note": "Devices report draftFailures, the customer-screen drafts that failed since the page loaded."
+    },
+    {
+      "key": "POST /api/v1/scan/device body.capabilities.draftFailures: optional input field added",
+      "class": "additive",
+      "operationId": "scan.postScanDevice",
+      "op": "POST /api/v1/scan/device",
+      "change": "body.capabilities.draftFailures: optional input field added",
+      "note": "Devices report draftFailures, the customer-screen drafts that failed since the page loaded."
+    },
+    {
+      "key": "POST /api/v1/scan/pair 200.workspace.device.capabilities.draftFailures: field added",
+      "class": "additive",
+      "operationId": "scan.postScanPair",
+      "op": "POST /api/v1/scan/pair",
+      "change": "200.workspace.device.capabilities.draftFailures: field added",
+      "note": "Devices report draftFailures, the customer-screen drafts that failed since the page loaded."
+    },
+    {
+      "key": "POST /api/v1/scan/role 200.workspace.device.capabilities.draftFailures: field added",
+      "class": "additive",
+      "operationId": "scan.postScanRole",
+      "op": "POST /api/v1/scan/role",
+      "change": "200.workspace.device.capabilities.draftFailures: field added",
+      "note": "Devices report draftFailures, the customer-screen drafts that failed since the page loaded."
+    },
+    {
+      "key": "POST /api/v1/scan/sign-out 200.stillInside: field added",
+      "class": "additive",
+      "operationId": "scan.postScanSignOut",
+      "op": "POST /api/v1/scan/sign-out",
+      "change": "200.stillInside: field added",
+      "note": "Places the person is still inside that this device could not mark out."
+    },
+    {
+      "key": "POST /api/v1/scan/sign-out behaviour changed",
+      "class": "notable",
+      "operationId": "scan.postScanSignOut",
+      "op": "POST /api/v1/scan/sign-out",
+      "change": "behaviour changed",
+      "note": "Marks out every place, collects the lent tag (not_returned reports it lost); no visit. Same key repeats the answer. VISITOR_NOT_IN is gone."
+    },
+    {
+      "key": "POST /api/v1/scan/sign-out body.read: optional input field added",
+      "class": "additive",
+      "operationId": "scan.postScanSignOut",
+      "op": "POST /api/v1/scan/sign-out",
+      "change": "body.read: optional input field added",
+      "note": "Tap the lent tag instead of naming the pass (passId or read). tag defaults to none (pass) or returned (read). Not lent: 409 TAG_NOT_LENT."
+    },
+    {
+      "key": "POST /api/v1/scan/sign-out keys: accepted at a Desk terminal",
+      "class": "additive",
+      "operationId": "scan.postScanSignOut",
+      "op": "POST /api/v1/scan/sign-out",
+      "change": "keys: accepted at a Desk terminal",
+      "note": "A scans:write key naming a Desk terminal in x-passbook-device may sign a person out, as for /scan/actions."
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200.workspace.device.capabilities.draftFailures: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200.workspace.device.capabilities.draftFailures: field added",
+      "note": "Devices report draftFailures, the customer-screen drafts that failed since the page loaded."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.capabilities.draftFailures: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffPin",
+      "op": "POST /api/v1/scan/staff/pin",
+      "change": "200.session.workspace.device.capabilities.draftFailures: field added",
+      "note": "Devices report draftFailures, the customer-screen drafts that failed since the page loaded."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions 201.devices[].capabilities.draftFailures: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessions",
+      "op": "POST /api/v1/scanning-sessions",
+      "change": "201.devices[].capabilities.draftFailures: field added",
+      "note": "Devices report draftFailures, the customer-screen drafts that failed since the page loaded."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/devices 201.capabilities.draftFailures: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdDevices",
+      "op": "POST /api/v1/scanning-sessions/{id}/devices",
+      "change": "201.capabilities.draftFailures: field added",
+      "note": "Devices report draftFailures, the customer-screen drafts that failed since the page loaded."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].capabilities.draftFailures: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdHold",
+      "op": "POST /api/v1/scanning-sessions/{id}/hold",
+      "change": "200.devices[].capabilities.draftFailures: field added",
+      "note": "Devices report draftFailures, the customer-screen drafts that failed since the page loaded."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/setup 200|1.preset: enum value \"capacity\" added",
+      "class": "notable",
+      "operationId": "scanners.postScanningSessionsSetup",
+      "op": "POST /api/v1/scanning-sessions/setup",
+      "change": "200|1.preset: enum value \"capacity\" added",
+      "note": "Setup presets club, conference, gates, counter, pickup and capacity join the first three."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/setup 200|1.preset: enum value \"club\" added",
+      "class": "notable",
+      "operationId": "scanners.postScanningSessionsSetup",
+      "op": "POST /api/v1/scanning-sessions/setup",
+      "change": "200|1.preset: enum value \"club\" added",
+      "note": "Setup presets club, conference, gates, counter, pickup and capacity join the first three."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/setup 200|1.preset: enum value \"conference\" added",
+      "class": "notable",
+      "operationId": "scanners.postScanningSessionsSetup",
+      "op": "POST /api/v1/scanning-sessions/setup",
+      "change": "200|1.preset: enum value \"conference\" added",
+      "note": "Setup presets club, conference, gates, counter, pickup and capacity join the first three."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/setup 200|1.preset: enum value \"counter\" added",
+      "class": "notable",
+      "operationId": "scanners.postScanningSessionsSetup",
+      "op": "POST /api/v1/scanning-sessions/setup",
+      "change": "200|1.preset: enum value \"counter\" added",
+      "note": "Setup presets club, conference, gates, counter, pickup and capacity join the first three."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/setup 200|1.preset: enum value \"gates\" added",
+      "class": "notable",
+      "operationId": "scanners.postScanningSessionsSetup",
+      "op": "POST /api/v1/scanning-sessions/setup",
+      "change": "200|1.preset: enum value \"gates\" added",
+      "note": "Setup presets club, conference, gates, counter, pickup and capacity join the first three."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/setup 200|1.preset: enum value \"pickup\" added",
+      "class": "notable",
+      "operationId": "scanners.postScanningSessionsSetup",
+      "op": "POST /api/v1/scanning-sessions/setup",
+      "change": "200|1.preset: enum value \"pickup\" added",
+      "note": "Setup presets club, conference, gates, counter, pickup and capacity join the first three."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/setup body.preset: enum value \"capacity\" added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsSetup",
+      "op": "POST /api/v1/scanning-sessions/setup",
+      "change": "body.preset: enum value \"capacity\" added",
+      "note": "Setup presets club, conference, gates, counter, pickup and capacity join the first three."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/setup body.preset: enum value \"club\" added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsSetup",
+      "op": "POST /api/v1/scanning-sessions/setup",
+      "change": "body.preset: enum value \"club\" added",
+      "note": "Setup presets club, conference, gates, counter, pickup and capacity join the first three."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/setup body.preset: enum value \"conference\" added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsSetup",
+      "op": "POST /api/v1/scanning-sessions/setup",
+      "change": "body.preset: enum value \"conference\" added",
+      "note": "Setup presets club, conference, gates, counter, pickup and capacity join the first three."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/setup body.preset: enum value \"counter\" added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsSetup",
+      "op": "POST /api/v1/scanning-sessions/setup",
+      "change": "body.preset: enum value \"counter\" added",
+      "note": "Setup presets club, conference, gates, counter, pickup and capacity join the first three."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/setup body.preset: enum value \"gates\" added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsSetup",
+      "op": "POST /api/v1/scanning-sessions/setup",
+      "change": "body.preset: enum value \"gates\" added",
+      "note": "Setup presets club, conference, gates, counter, pickup and capacity join the first three."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/setup body.preset: enum value \"pickup\" added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsSetup",
+      "op": "POST /api/v1/scanning-sessions/setup",
+      "change": "body.preset: enum value \"pickup\" added",
+      "note": "Setup presets club, conference, gates, counter, pickup and capacity join the first three."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/releases 201.googleReview: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdReleases",
+      "op": "POST /api/v1/templates/{id}/releases",
+      "change": "201.googleReview: field added",
+      "note": "A Google release carries googleReview: waiting, rejected or approved, the review of the classes it wrote."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/releases/rollback 201.googleReview: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdReleasesRollback",
+      "op": "POST /api/v1/templates/{id}/releases/rollback",
+      "change": "201.googleReview: field added",
+      "note": "A Google release carries googleReview: waiting, rejected or approved, the review of the classes it wrote."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/review body.alone: optional input field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdReview",
+      "op": "POST /api/v1/templates/{id}/review",
+      "change": "body.alone: optional input field added",
+      "note": "The only reviewer of an org approves their own request with alone: true; nothing waits after a reviewer leaves."
+    },
+    {
+      "key": "POST /api/v1/users/{id}/emails 202.passes[].title: field removed",
+      "class": "breaking",
+      "operationId": "users.postUsersByIdEmails",
+      "op": "POST /api/v1/users/{id}/emails",
+      "change": "202.passes[].title: field removed",
+      "note": "Owned passes in user responses no longer carry title.",
+      "notice": "owned-pass-title-removed"
+    },
+    {
+      "key": "POST /api/v1/users/{id}/emails/{email}/primary 200.passes[].title: field removed",
+      "class": "breaking",
+      "operationId": "users.postUsersByIdEmailsByEmailPrimary",
+      "op": "POST /api/v1/users/{id}/emails/{email}/primary",
+      "change": "200.passes[].title: field removed",
+      "note": "Owned passes in user responses no longer carry title.",
+      "notice": "owned-pass-title-removed"
+    },
+    {
+      "key": "POST /api/v1/visitors operation removed",
+      "class": "breaking",
+      "operationId": "visitors.postVisitors",
+      "op": "POST /api/v1/visitors",
+      "change": "operation removed",
+      "note": "Visitor endpoints removed; a visitor is a guest pass and host arrival emails stop.",
+      "notice": "visitor-endpoints-removed"
+    },
+    {
+      "key": "POST /api/v1/visitors/{id}/cancel operation removed",
+      "class": "breaking",
+      "operationId": "visitors.postVisitorsByIdCancel",
+      "op": "POST /api/v1/visitors/{id}/cancel",
+      "change": "operation removed",
+      "note": "Visitor endpoints removed; a visitor is a guest pass and host arrival emails stop.",
+      "notice": "visitor-endpoints-removed"
+    },
+    {
+      "key": "POST /api/v1/visitors/{id}/check-out operation removed",
+      "class": "breaking",
+      "operationId": "visitors.postVisitorsByIdCheckOut",
+      "op": "POST /api/v1/visitors/{id}/check-out",
+      "change": "operation removed",
+      "note": "Visitor endpoints removed; a visitor is a guest pass and host arrival emails stop.",
+      "notice": "visitor-endpoints-removed"
+    },
+    {
+      "key": "POST /api/v1/visitors/{id}/host-email operation removed",
+      "class": "breaking",
+      "operationId": "visitors.postVisitorsByIdHostEmail",
+      "op": "POST /api/v1/visitors/{id}/host-email",
+      "change": "operation removed",
+      "note": "Visitor endpoints removed; a visitor is a guest pass and host arrival emails stop.",
+      "notice": "visitor-endpoints-removed"
+    },
+    {
+      "key": "POST /api/v1/webhook-endpoints/{id}/secret body.overlapHours: values 1 and 168 added",
+      "class": "additive",
+      "operationId": "webhooks.postWebhookEndpointsByIdSecret",
+      "op": "POST /api/v1/webhook-endpoints/{id}/secret",
+      "change": "body.overlapHours: values 1 and 168 added",
+      "note": "The old signing secret may now stay valid for 1 hour or 7 days (168) as well as 0, 24 or 72 hours."
+    },
+    {
+      "key": "PUT /api/v1/orgs/{orgId}/wallet-credentials 200.lastCheck: field added",
+      "class": "additive",
+      "operationId": "wallet-credentials.putOrgsByOrgIdWalletCredentials",
+      "op": "PUT /api/v1/orgs/{orgId}/wallet-credentials",
+      "change": "200.lastCheck: field added",
+      "note": "Credentials carry lastCheck, the newest check of the current version ({ ok, code, at }), or null."
+    },
+    {
+      "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"members.developers\" added",
+      "class": "notable",
+      "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+      "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+      "change": "200.items[].key: enum value \"members.developers\" added",
+      "note": "The members.developers limit caps developers and pending developer invitations per organization."
+    },
+    {
+      "key": "PUT /api/v1/platform/wallet-credentials 200.lastCheck: field added",
+      "class": "additive",
+      "operationId": "wallet-platform.putPlatformWalletCredentials",
+      "op": "PUT /api/v1/platform/wallet-credentials",
+      "change": "200.lastCheck: field added",
+      "note": "Credentials carry lastCheck, the newest check of the current version ({ ok, code, at }), or null."
+    },
+    {
+      "key": "PUT /api/v1/platform/wallet-credentials/{id}/cards 200.lastCheck: field added",
+      "class": "additive",
+      "operationId": "wallet-platform.putPlatformWalletCredentialsByIdCards",
+      "op": "PUT /api/v1/platform/wallet-credentials/{id}/cards",
+      "change": "200.lastCheck: field added",
+      "note": "Credentials carry lastCheck, the newest check of the current version ({ ok, code, at }), or null."
+    },
+    {
+      "key": "PUT /api/v1/settings 200.oidc.platformAdminPinned: field added",
+      "class": "additive",
+      "operationId": "settings.putSettings",
+      "op": "PUT /api/v1/settings",
+      "change": "200.oidc.platformAdminPinned: field added",
+      "note": "Counts the Polaris ID subjects that pin platform admin (0: the group decides). The oidc group fields are lists of exact names; empty means unset."
+    },
+    {
+      "key": "webhook pass.scanned data.exit: field added",
+      "class": "additive",
+      "operationId": "webhook.pass.scanned",
+      "op": "webhook pass.scanned",
+      "change": "data.exit: field added",
+      "note": "pass.scanned data carries exit when direction is out: scan for an exit tap, else desk, stay, clear, zone or forced."
+    },
+    {
+      "key": "webhook pass.scanned data.zoneId: field added",
+      "class": "additive",
+      "operationId": "webhook.pass.scanned",
+      "op": "webhook pass.scanned",
+      "change": "data.zoneId: field added",
+      "note": "pass.scanned data carries zoneId when the scan was at a zone."
+    }
+  ],
+  "breaking": [
+    {
+      "id": "owned-pass-title-removed",
+      "title": "Owned passes in user responses no longer carry title",
+      "reach": "everyone",
+      "reason": "pre-ga",
+      "affects": "Integrations that read passes[].title from GET /users/{id} or the user email routes.",
+      "before": "passes[] on the user and email responses carried the holder personalization title.",
+      "after": "passes[] has no title. GET /users/{id}/passes lists a user's passes (templateName, status, holding, channels, issuedAt, updatedAt).",
+      "action": [
+        "Stop reading passes[].title from user and email responses.",
+        "Use templateName from GET /users/{id}/passes for a label."
+      ]
+    },
+    {
+      "id": "visitor-endpoints-removed",
+      "title": "Visitor endpoints removed; use passes, scan live and webhooks",
+      "reach": "everyone",
+      "reason": "pre-ga",
+      "affects": "Integrations that call /visitors, /visitors/hosts, /visitors/{id}/cancel, /visitors/{id}/check-out, /visitors/{id}/host-email or GET /scan/visitors.",
+      "before": "Visitors were a separate resource with their own list, create, cancel, check-out and host email.",
+      "after": "Those seven operations are gone. A visitor is a guest pass; host arrival emails are no longer sent.",
+      "action": [
+        "Replace GET /visitors with GET /passes (filter templateId, externalId).",
+        "Replace POST /visitors by issuing a pass on a guest plan with POST /passes.",
+        "Replace POST /visitors/{id}/cancel with POST /passes/{id}/void.",
+        "Replace POST /visitors/{id}/check-out with POST /scan/sign-out, or scan an exit.",
+        "Replace GET /scan/visitors with GET /scan/live/inside. It takes scanner tokens only: there is no replacement for API keys.",
+        "Replace GET /visitors/hosts by keeping your own list of hosts.",
+        "Replace POST /visitors/{id}/host-email by emailing the host from your system on the pass.scanned webhook event."
+      ]
+    }
+  ]
+}

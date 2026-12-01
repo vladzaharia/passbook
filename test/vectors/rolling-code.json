@@ -1,0 +1,460 @@
+{
+  "_regenerate": "node tools/gen-rolling-vectors.mjs > test/vectors/rolling-code.json && npx biome check --write test/vectors/rolling-code.json",
+  "parse": {
+    "accept": [
+      "PBR1G2VAL63ELIVZKSP3PZV27P56PQM08150958",
+      "PBR1S2VAL63ELIVZKSP3PZV27P56PQM25278198"
+    ],
+    "refuse": [
+      "PBR1G2VAL63ELIVZKSP3PZV27P56PQM0815095",
+      "PBR1G2VAL63ELIVZKSP3PZV27P56PQM081509580",
+      "pbr1G2VAL63ELIVZKSP3PZV27P56PQM08150958",
+      "PBR1X2VAL63ELIVZKSP3PZV27P56PQM08150958",
+      "PBR1G2VAL63ELIVZKSP3PZV27P56PQM0815095a",
+      "PBR1G2VAL6aELIVZKSP3PZV27P56PQM08150958",
+      "",
+      " BR1G2VAL63ELIVZKSP3PZV27P56PQM08150958"
+    ]
+  },
+  "classify": [
+    {
+      "input": "PBR1G2VAL63ELIVZKSP3PZV27P56PQM08150958",
+      "kind": "rolling",
+      "channel": "G",
+      "credentialAllowed": true
+    },
+    {
+      "input": "]Q1PBR1G2VAL63ELIVZKSP3PZV27P56PQM08150958",
+      "kind": "rolling",
+      "channel": "G",
+      "credentialAllowed": true
+    },
+    {
+      "input": "PBR1G2VAL63ELIVZKSP3PZV27P56PQM08150958\r\n",
+      "kind": "rolling",
+      "channel": "G",
+      "credentialAllowed": true
+    },
+    {
+      "input": "\tPBR1G2VAL63ELIVZKSP3PZV27P56PQM08150958\t",
+      "kind": "rolling",
+      "channel": "G",
+      "credentialAllowed": true
+    },
+    {
+      "input": "   PBR1G2VAL63ELIVZKSP3PZV27P56PQM08150958",
+      "kind": "rolling",
+      "channel": "G",
+      "credentialAllowed": true
+    },
+    {
+      "input": "PBR1G2VAL63ELIVZKSP3PZV27P56PQM08150958\u0000",
+      "kind": "rolling",
+      "channel": "G",
+      "credentialAllowed": true
+    },
+    {
+      "input": "pbr1g2val63elivzksp3pzv27p56pqm08150958",
+      "kind": "rolling",
+      "channel": "G",
+      "credentialAllowed": true
+    },
+    {
+      "input": "PBR1W2VAL63ELIVZKSP3PZV27P56PQM63544069",
+      "kind": "rolling",
+      "channel": "W",
+      "credentialAllowed": false
+    },
+    {
+      "input": "]Q1PBR1W2VAL63ELIVZKSP3PZV27P56PQM63544069",
+      "kind": "rolling",
+      "channel": "W",
+      "credentialAllowed": false
+    },
+    {
+      "input": "PBR1W2VAL63ELIVZKSP3PZV27P56PQM63544069\r\n",
+      "kind": "rolling",
+      "channel": "W",
+      "credentialAllowed": false
+    },
+    {
+      "input": "\tPBR1W2VAL63ELIVZKSP3PZV27P56PQM63544069",
+      "kind": "rolling",
+      "channel": "W",
+      "credentialAllowed": false
+    },
+    {
+      "input": "pbr1w2val63elivzksp3pzv27p56pqm63544069",
+      "kind": "rolling",
+      "channel": "W",
+      "credentialAllowed": false
+    },
+    {
+      "input": "https://example.test/x?c=PBR1G2VAL63ELIVZKSP3PZV27P56PQM08150958",
+      "kind": "rolling",
+      "channel": "G",
+      "credentialAllowed": false
+    },
+    {
+      "input": "\u0003enUPBR1G2VAL63ELIVZKSP3PZV27P56PQM08150958",
+      "kind": "rolling",
+      "channel": "G",
+      "credentialAllowed": false
+    },
+    {
+      "input": "PBR1G2VAL63ELIVZKSP3PZV27P56PQM081509580",
+      "kind": "rolling",
+      "channel": "G",
+      "credentialAllowed": false
+    },
+    {
+      "input": "hello",
+      "kind": "not-rolling",
+      "channel": null,
+      "credentialAllowed": false
+    },
+    {
+      "input": "",
+      "kind": "not-rolling",
+      "channel": null,
+      "credentialAllowed": false
+    },
+    {
+      "input": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "kind": "not-rolling",
+      "channel": null,
+      "credentialAllowed": false
+    }
+  ],
+  "marks": [
+    {
+      "use": "access",
+      "step": 5,
+      "mark": 5,
+      "allows": true
+    },
+    {
+      "use": "access",
+      "step": 1,
+      "mark": 5,
+      "allows": true
+    },
+    {
+      "use": "credential",
+      "step": 5,
+      "mark": 5,
+      "allows": false
+    },
+    {
+      "use": "credential",
+      "step": 4,
+      "mark": 5,
+      "allows": false
+    },
+    {
+      "use": "credential",
+      "step": 6,
+      "mark": 5,
+      "allows": true
+    },
+    {
+      "use": "credential",
+      "step": 0,
+      "mark": null,
+      "allows": true
+    }
+  ],
+  "masterHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "passId": "0192f0a0-0000-7000-8000-000000000001",
+  "seed": "seed-one",
+  "handle": "2VAL63ELIVZKSP3PZV27P56PQM",
+  "handleRef": "h1:5c9c751779f92c2a3e115e369819e5271be46af1da68698c25606d33d41c327f",
+  "rosterHash": "beffc137b4c71a3abfdeb29cdac3109b",
+  "keys": {
+    "G": "6da14894dad9bb4a08c599ec2d0a4233cf6bdbc3",
+    "S": "5cddc01a88e54d118398d20822a02da1b47c22c3",
+    "A": "b470398e2cdf4a0f3c7ba1a78006b7145a50e81b",
+    "W": "b1b8e6482f42caa215d84bf9b7efc04fafa86a81"
+  },
+  "rfc6238": [
+    {
+      "timeS": 59,
+      "value": "94287082"
+    },
+    {
+      "timeS": 1111111109,
+      "value": "07081804"
+    },
+    {
+      "timeS": 1111111111,
+      "value": "14050471"
+    },
+    {
+      "timeS": 1234567890,
+      "value": "89005924"
+    },
+    {
+      "timeS": 2000000000,
+      "value": "69279037"
+    },
+    {
+      "timeS": 20000000000,
+      "value": "65353130"
+    }
+  ],
+  "messages": [
+    {
+      "channel": "G",
+      "nowMs": 1800000000000,
+      "intervalS": 300,
+      "step": 6000000,
+      "value": "08150958",
+      "message": "PBR1G2VAL63ELIVZKSP3PZV27P56PQM08150958"
+    },
+    {
+      "channel": "G",
+      "nowMs": 1800000299999,
+      "intervalS": 300,
+      "step": 6000000,
+      "value": "08150958",
+      "message": "PBR1G2VAL63ELIVZKSP3PZV27P56PQM08150958"
+    },
+    {
+      "channel": "G",
+      "nowMs": 1800000300000,
+      "intervalS": 300,
+      "step": 6000001,
+      "value": "12015641",
+      "message": "PBR1G2VAL63ELIVZKSP3PZV27P56PQM12015641"
+    },
+    {
+      "channel": "G",
+      "nowMs": 1800000389999,
+      "intervalS": 300,
+      "step": 6000001,
+      "value": "12015641",
+      "message": "PBR1G2VAL63ELIVZKSP3PZV27P56PQM12015641"
+    },
+    {
+      "channel": "G",
+      "nowMs": 1800000390000,
+      "intervalS": 300,
+      "step": 6000001,
+      "value": "12015641",
+      "message": "PBR1G2VAL63ELIVZKSP3PZV27P56PQM12015641"
+    },
+    {
+      "channel": "S",
+      "nowMs": 1800000000000,
+      "intervalS": 300,
+      "step": 1000000,
+      "value": "25278198",
+      "message": "PBR1S2VAL63ELIVZKSP3PZV27P56PQM25278198"
+    },
+    {
+      "channel": "S",
+      "nowMs": 1800000299999,
+      "intervalS": 300,
+      "step": 1000000,
+      "value": "25278198",
+      "message": "PBR1S2VAL63ELIVZKSP3PZV27P56PQM25278198"
+    },
+    {
+      "channel": "S",
+      "nowMs": 1800000300000,
+      "intervalS": 300,
+      "step": 1000000,
+      "value": "25278198",
+      "message": "PBR1S2VAL63ELIVZKSP3PZV27P56PQM25278198"
+    },
+    {
+      "channel": "S",
+      "nowMs": 1800000389999,
+      "intervalS": 300,
+      "step": 1000000,
+      "value": "25278198",
+      "message": "PBR1S2VAL63ELIVZKSP3PZV27P56PQM25278198"
+    },
+    {
+      "channel": "S",
+      "nowMs": 1800000390000,
+      "intervalS": 300,
+      "step": 1000000,
+      "value": "25278198",
+      "message": "PBR1S2VAL63ELIVZKSP3PZV27P56PQM25278198"
+    },
+    {
+      "channel": "A",
+      "nowMs": 1800000000000,
+      "intervalS": 300,
+      "step": 1000000,
+      "value": "82961893",
+      "message": "PBR1A2VAL63ELIVZKSP3PZV27P56PQM82961893"
+    },
+    {
+      "channel": "A",
+      "nowMs": 1800000299999,
+      "intervalS": 300,
+      "step": 1000000,
+      "value": "82961893",
+      "message": "PBR1A2VAL63ELIVZKSP3PZV27P56PQM82961893"
+    },
+    {
+      "channel": "A",
+      "nowMs": 1800000300000,
+      "intervalS": 300,
+      "step": 1000000,
+      "value": "82961893",
+      "message": "PBR1A2VAL63ELIVZKSP3PZV27P56PQM82961893"
+    },
+    {
+      "channel": "A",
+      "nowMs": 1800000389999,
+      "intervalS": 300,
+      "step": 1000000,
+      "value": "82961893",
+      "message": "PBR1A2VAL63ELIVZKSP3PZV27P56PQM82961893"
+    },
+    {
+      "channel": "A",
+      "nowMs": 1800000390000,
+      "intervalS": 300,
+      "step": 1000000,
+      "value": "82961893",
+      "message": "PBR1A2VAL63ELIVZKSP3PZV27P56PQM82961893"
+    },
+    {
+      "channel": "W",
+      "nowMs": 1800000000000,
+      "intervalS": 300,
+      "step": 6000000,
+      "value": "63544069",
+      "message": "PBR1W2VAL63ELIVZKSP3PZV27P56PQM63544069"
+    },
+    {
+      "channel": "W",
+      "nowMs": 1800000299999,
+      "intervalS": 300,
+      "step": 6000000,
+      "value": "63544069",
+      "message": "PBR1W2VAL63ELIVZKSP3PZV27P56PQM63544069"
+    },
+    {
+      "channel": "W",
+      "nowMs": 1800000300000,
+      "intervalS": 300,
+      "step": 6000001,
+      "value": "53298699",
+      "message": "PBR1W2VAL63ELIVZKSP3PZV27P56PQM53298699"
+    },
+    {
+      "channel": "W",
+      "nowMs": 1800000389999,
+      "intervalS": 300,
+      "step": 6000001,
+      "value": "53298699",
+      "message": "PBR1W2VAL63ELIVZKSP3PZV27P56PQM53298699"
+    },
+    {
+      "channel": "W",
+      "nowMs": 1800000390000,
+      "intervalS": 300,
+      "step": 6000001,
+      "value": "53298699",
+      "message": "PBR1W2VAL63ELIVZKSP3PZV27P56PQM53298699"
+    }
+  ],
+  "baseMs": 1800000000000,
+  "stepsAt": {
+    "G": [
+      {
+        "delta": -4,
+        "value": "10731700"
+      },
+      {
+        "delta": -3,
+        "value": "75841131"
+      },
+      {
+        "delta": -2,
+        "value": "68539884"
+      },
+      {
+        "delta": -1,
+        "value": "45295057"
+      },
+      {
+        "delta": 0,
+        "value": "08150958"
+      },
+      {
+        "delta": 1,
+        "value": "12015641"
+      },
+      {
+        "delta": 2,
+        "value": "97890792"
+      }
+    ],
+    "A": [
+      {
+        "delta": -4,
+        "value": "88347552"
+      },
+      {
+        "delta": -3,
+        "value": "88117622"
+      },
+      {
+        "delta": -2,
+        "value": "14149936"
+      },
+      {
+        "delta": -1,
+        "value": "12802148"
+      },
+      {
+        "delta": 0,
+        "value": "82961893"
+      },
+      {
+        "delta": 1,
+        "value": "44899334"
+      },
+      {
+        "delta": 2,
+        "value": "72059063"
+      }
+    ],
+    "W": [
+      {
+        "delta": -4,
+        "value": "42676019"
+      },
+      {
+        "delta": -3,
+        "value": "13909509"
+      },
+      {
+        "delta": -2,
+        "value": "35292581"
+      },
+      {
+        "delta": -1,
+        "value": "99985490"
+      },
+      {
+        "delta": 0,
+        "value": "63544069"
+      },
+      {
+        "delta": 1,
+        "value": "53298699"
+      },
+      {
+        "delta": 2,
+        "value": "67794701"
+      }
+    ]
+  }
+}

@@ -22,6 +22,7 @@ import {
   CreatableDeviceRoleSchema,
   ReportedScanDeviceCapabilitiesSchema,
   ScanDeviceCapabilitiesSchema,
+  ScanInputPinSchema,
   ScanSurfaceChoiceSchema,
   ScanSurfaceSchema,
   StaffDeviceFieldsSchema,
@@ -37,6 +38,8 @@ export {
   ReportedScanDeviceCapabilitiesSchema,
   type ScanDeviceCapabilities,
   ScanDeviceCapabilitiesSchema,
+  type ScanInputPin,
+  ScanInputPinSchema,
   type ScanSurface,
   type ScanSurfaceChoice,
   ScanSurfaceChoiceSchema,
@@ -209,6 +212,8 @@ export const ScanningDeviceSchema = z.object({
   effectiveSurface: ScanSurfaceSchema.nullable(),
   /** Layouts the plan allows; input to the arrangement resolver (§9.3), not the arrangement. */
   allowedSurfaces: z.array(ScanSurfaceSchema).optional(),
+  /** A Staff device's pinned input mode; null on every other kind. Absent from an older server: `auto`. */
+  input: ScanInputPinSchema.nullable().optional(),
   ...StaffDeviceFieldsSchema.shape,
   overrides: ScanDeviceOverridesSchema,
   settings: ScannerSettingsSchema,
@@ -257,7 +262,7 @@ export const ScanningSessionDetailSchema = ScanningSessionSchema.extend({
   devices: z.array(ScanningDeviceSchema),
   activity: SessionActivitySchema.shape.items.default([]),
 });
-const STAFF_KEYS = ['surface', ...Object.keys(StaffDeviceFieldsSchema.shape)];
+const STAFF_KEYS = ['surface', 'input', ...Object.keys(StaffDeviceFieldsSchema.shape)];
 const staffOnly = (d: Record<string, unknown>) =>
   isStaffDeviceRole(d.deviceRole) || STAFF_KEYS.every((key) => d[key] === undefined);
 const STAFF_ONLY = 'A layout, owner, sign-in ceiling, alerts and coverage are for a Staff device.';
@@ -270,6 +275,8 @@ export const CreateScanningDeviceSchema = z
     deviceRole: CreatableDeviceRoleSchema.default('scan'),
     /** A Staff device only. Absent: `auto`. */
     surface: ScanSurfaceChoiceSchema.optional(),
+    /** A Staff device only. Absent: `auto`. */
+    input: ScanInputPinSchema.optional(),
     ...StaffDeviceFieldsSchema.shape,
     overrides: ScanDeviceOverridesSchema.default({}),
   })
@@ -280,6 +287,8 @@ export const UpdateScanningDeviceSchema = z
   .strictObject({
     name: PlainLineSchema(40).optional(),
     surface: ScanSurfaceChoiceSchema.optional(),
+    /** A Staff device only. Absent: unchanged. */
+    input: ScanInputPinSchema.optional(),
     ...StaffDeviceFieldsSchema.shape,
     overrides: ScanDeviceOverridesSchema.optional(),
     revision: TimestampSchema.optional(),

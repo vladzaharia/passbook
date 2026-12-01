@@ -6,14 +6,18 @@ import '../../../generated/search-kit.css';
 import './search.css';
 import { SearchPalette } from './palette.tsx';
 
-let toggle: (() => void) | null = null;
+let seeder: ((text: string) => void) | null = null;
+let toggle: ((seed?: string) => void) | null = null;
 
 /** Mounted by the first ⌘K, so it starts open. */
-function Host() {
+function Host({ seed: first }: { seed?: string }) {
   const [open, setOpen] = useState(true);
+  const [seed, setSeed] = useState(first);
   const from = useRef<HTMLElement | null>(null);
   useEffect(() => {
-    toggle = () => {
+    seeder = setSeed;
+    toggle = (next) => {
+      setSeed(next);
       if (document.activeElement instanceof HTMLElement) from.current = document.activeElement;
       setOpen((o) => !o);
     };
@@ -36,16 +40,21 @@ function Host() {
     }, 30);
     return () => clearInterval(timer);
   }, [open]);
-  return <SearchPalette open={open} onOpenChange={setOpen} />;
+  return <SearchPalette open={open} onOpenChange={setOpen} seed={seed} />;
 }
 
 /** Opens the palette, or closes it when it is open. The first call mounts it. */
-export function toggleSearch(): void {
+export function toggleSearch(seed?: string): void {
   if (!toggle) {
     const root = document.createElement('div');
     document.body.append(root);
-    createRoot(root).render(<Host />);
+    createRoot(root).render(<Host seed={seed} />);
     return;
   }
-  toggle();
+  toggle(seed);
+}
+
+/** Replaces the palette's text (what was typed in the bar's field while it mounted). */
+export function seedSearch(text: string): void {
+  seeder?.(text);
 }

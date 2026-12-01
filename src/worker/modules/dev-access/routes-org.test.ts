@@ -144,6 +144,16 @@ describe('POST /orgs/{id}/developer-invitations', () => {
     );
   });
 
+  it('an org admin cannot send a personal key: the body takes an email only', async () => {
+    const { session } = await member('org_admin');
+    await expectProblem(
+      await invite(session.headers, { email: 'p@a.test', personal: true }),
+      422,
+      'VALIDATION',
+    );
+    expect(await rows('developer_invitations')).toEqual([]);
+  });
+
   it('refuses personal and sandbox orgs', async () => {
     const { session } = await member('org_admin', { platformAdmin: true });
     const sandbox = await makeOrg(f(), { kind: 'developer' });

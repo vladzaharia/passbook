@@ -72,7 +72,7 @@ describe('new sizes on the print page', () => {
     expect(out).not.toContain('pp-turned');
   });
 
-  it.each(['stub', 'atb', 'a6', 'dl'] as const)(
+  it.each(['stub', 'atb', 'a6'] as const)(
     'a %s on a home sheet is one face at true size',
     (size) => {
       const out = html(size, { sheet: 'a4' });
@@ -85,6 +85,13 @@ describe('new sizes on the print page', () => {
       expect(pageRule(size, 'a4')).toBe('@page{size:210mm 297mm;margin:0}');
     },
   );
+
+  it('a dl is as wide as the sheet: no home sheet, it prints at its own size', () => {
+    const out = html('dl', { sheet: 'a4' });
+    expect(out).toContain('--w:210');
+    expect(out).toContain('--h:99');
+    expect(out).toContain('pp-strip');
+  });
 
   it('half letter keeps the half layout, and scales a permit onto its page', () => {
     expect(html('half-letter')).toContain('pp-half-letter');

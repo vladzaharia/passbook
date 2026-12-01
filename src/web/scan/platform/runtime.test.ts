@@ -163,11 +163,18 @@ describe('live scanner runtime configuration', () => {
       resolve: vi.fn().mockResolvedValue(accepted),
     } as unknown as ScanApi;
     runtime = await createRuntime(base, api, () => null, vi.fn());
-    expect(ports.native.customerBranding).toHaveBeenCalledWith({
-      name: 'Henry',
-      accent: '#0f766e',
-      logoSha: 'a'.repeat(64),
-    });
+    expect(ports.native.customerBranding).toHaveBeenCalledWith(
+      { name: 'Henry', accent: '#0f766e', logoSha: 'a'.repeat(64) },
+      false,
+    );
+    const withSound = {
+      ...base,
+      scanner: { ...base.scanner!, settings: { ...base.scanner!.settings, sound: true } },
+    };
+    runtime.update(withSound);
+    expect(ports.native.customerBranding).toHaveBeenLastCalledWith(expect.anything(), true);
+    runtime.update(base);
+    expect(ports.native.customerBranding).toHaveBeenLastCalledWith(expect.anything(), false);
     runtime.start();
 
     const inputId = runtime.emit({ method: 'manual', code: '000123' });

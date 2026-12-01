@@ -17,6 +17,8 @@ export interface ConsoleScannerRow {
   mode: Mode;
   kind: 'device' | 'terminal' | 'display';
   deviceRole: 'scan' | 'customer' | 'monitor';
+  ownership: 'shared' | 'personal';
+  personalStaffId: string | null;
   name: string;
   eventId: string | null;
   settings: string;
@@ -48,6 +50,8 @@ interface Raw {
   mode: Mode;
   kind: ConsoleScannerRow['kind'];
   device_role: ConsoleScannerRow['deviceRole'];
+  ownership: ConsoleScannerRow['ownership'];
+  personal_staff_id: string | null;
   name: string;
   event_id: string | null;
   settings: string;
@@ -72,7 +76,7 @@ interface Raw {
   credential_epoch: number;
 }
 
-const SELECT = `SELECT s.id, s.org_id, s.mode, s.kind, s.device_role, s.name, s.event_id, s.settings, s.time_zone,
+const SELECT = `SELECT s.id, s.org_id, s.mode, s.kind, s.device_role, s.ownership, s.personal_staff_id, s.name, s.event_id, s.settings, s.time_zone,
     s.token_hash IS NOT NULL AS has_token, s.paired_at, s.paired_label, s.expires_at, s.last_seen_at,
     s.revoked_at, s.staff_id, st.name AS staff_name, s.staff_since, s.staff_seen_at, s.staff_until, s.pair_expires_at,
     s.pair_code_hash IS NOT NULL AS has_pair_code, s.created_at, s.updated_at,
@@ -88,6 +92,8 @@ const toRow = (r: Raw): ConsoleScannerRow => ({
   mode: r.mode,
   kind: r.kind,
   deviceRole: r.device_role,
+  ownership: r.ownership,
+  personalStaffId: r.personal_staff_id,
   name: r.name,
   eventId: r.event_id,
   settings: r.settings,
@@ -270,44 +276,6 @@ export function addScannerPatch(
   Object.assign(set, staffColumns(patch));
   return g.update('scanners', { set, where: { id }, require: 'one' });
 }
-
-/** The mode move is the one write that sets `mode`; the new value is validated input, not a tenant. A pending pair code dies with the move. */
-export const addScannerMode = (
-  g: Grant,
-  id: string,
-  moveTo: Mode,
-  detach: boolean,
-  now: number,
-  settings?: string,
-): GrantedStatement =>
-  g.update('scanners', {
-    set: {
-      mode: moveTo,
-      ...(detach ? { event_id: null } : {}),
-      ...(settings === undefined ? {} : { settings }),
-      updated_at: maxNow(now),
-      pair_code_hash: null,
-      pair_expires_at: null,
-    },
-    where: { id },
-    require: 'one',
-  });
-
-/** Revoking keeps the token columns, so the old device hears SCANNER_REVOKED. A pending code dies too. */
-export const addScannerRevoke = (g: Grant, id: string, now: number): GrantedStatement =>
-  g.update('scanners', {
-    set: {
-      revoked_at: now,
-      updated_at: maxNow(now),
-      pair_code_hash: null,
-      pair_expires_at: null,
-      staff_id: null,
-      staff_since: null,
-      staff_seen_at: null,
-    },
-    where: { id, revoked_at: null },
-    require: 'one',
-  });
 
 export const eventModeOf = (db: Db, orgId: string, id: string) =>
   first<{ mode: Mode; archived_at: number | null }>(

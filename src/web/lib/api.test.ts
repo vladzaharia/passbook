@@ -73,6 +73,16 @@ describe('api client', () => {
     expect((init.headers as Record<string, string>)['x-csrf-token']).toBeUndefined();
   });
 
+  it('returns the response headers next to the parsed body', async () => {
+    const { api, fetch } = client(
+      new Response(JSON.stringify({ id: 'a' }), { headers: { etag: '"v3"' } }),
+    );
+    const res = await api.getWithHeaders('/x', Item);
+    expect(res.data).toEqual({ id: 'a' });
+    expect(res.headers.get('etag')).toBe('"v3"');
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
   it('sends the CSRF token on writes only', async () => {
     const { api, fetch } = client(new Response(JSON.stringify({ id: 'a' })));
     await api.post('/x', Item, { a: 1 });

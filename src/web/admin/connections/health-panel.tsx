@@ -20,6 +20,7 @@ import {
 import { healthSentence, overdue } from './health-text.ts';
 import { errorMessage } from './labels.ts';
 import { ms, OUTCOME, type Run, runColumns, TRIGGER } from './run-columns.tsx';
+import { VoidHoldAlert } from './void-hold-alert.tsx';
 import './connections.css';
 
 type Detail = z.infer<typeof ConnectionDetailSchema>;
@@ -85,6 +86,7 @@ export function HealthPanel({
   onRetry,
   retrying,
   canSync,
+  canManage = false,
   pushOnly,
   onWebhookTab,
 }: {
@@ -92,6 +94,7 @@ export function HealthPanel({
   onRetry: () => void;
   retrying: boolean;
   canSync: boolean;
+  canManage?: boolean;
   /** Nothing to poll: the source pushes webhooks. */
   pushOnly: boolean;
   /** Opens the Webhook tab; set when the connection receives pushes. */
@@ -111,6 +114,7 @@ export function HealthPanel({
   const waiting = !awaiting && pushOnly && !c.lastRunAt && !failing;
   return (
     <div className="flex min-w-0 flex-col gap-6">
+      {c.voidHold ? <VoidHoldAlert connection={c} canManage={canManage} /> : null}
       {c.warning ? <Callout tone="warning">{c.warning.text}</Callout> : null}
       <Card>
         <CardHeader title="Health" />
@@ -140,7 +144,7 @@ export function HealthPanel({
             ) : null}
             <Sparks when={firstSync} />
           </div>
-          {c.lastErrorCode ? (
+          {c.lastErrorCode && !c.voidHold ? (
             <Callout tone={failing ? 'danger' : 'warning'} title="Last error">
               {errorMessage(c.lastErrorCode)}{' '}
               <span className="font-mono text-xs text-fg-muted">

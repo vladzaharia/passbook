@@ -1,5 +1,6 @@
 import { env } from 'cloudflare:workers';
-import migration from '../../workers/polaris-binding/migrations/0001_binding.sql?raw';
+import m0001 from '../../workers/polaris-binding/migrations/0001_binding.sql?raw';
+import m0002 from '../../workers/polaris-binding/migrations/0002_personal.sql?raw';
 import { createApi } from '../../workers/polaris-binding/src/api.ts';
 import type { Deps } from '../../workers/polaris-binding/src/pocket-http.ts';
 import type {
@@ -60,7 +61,8 @@ const TABLES = [
 /** The binding's tables in the worker project's D1; each test recreates them (the setup drops triggers it did not migrate). */
 export async function resetLedger(): Promise<void> {
   for (const t of TABLES) await env.DB.prepare(`DROP TABLE IF EXISTS ${t}`).run();
-  const statements = migration
+  const statements = [m0001, m0002]
+    .join('\n\n')
     .split('\n')
     .filter((l) => !l.startsWith('--'))
     .join('\n')

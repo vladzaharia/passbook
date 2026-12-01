@@ -159,13 +159,27 @@ describe('reservation refusals', () => {
     await expect(reserve(o)).rejects.toMatchObject({ code: 'AI_DAILY_LIMIT' });
   });
 
-  it('concurrency: AI_RUN_ACTIVE, and the unique index holds when the count check is raised', async () => {
+  it('uses the current period zone in the last minutes of the month, when the next period exists', async () => {
+    await setting('platform', 'ai.orgDailyMax', 10);
+    const o = await org('legacy', 'America/Los_Angeles');
+    // 23:55 on Nov 30 in Los Angeles: the December period has been created already.
+    kit.clock.set(Date.UTC(2026, 11, 1, 7, 55, 0));
+    await syncOrgUsage(kit.ctx, o);
+    await seedUsage(o, '2026-11-30', 5);
+    // A later setting must not move a month already running.
+    await setting(`org:${o}`, 'org.timeZone', 'Asia/Tokyo');
+    await expect(reserve(o)).rejects.toMatchObject({ code: 'AI_DAILY_LIMIT' });
+  });
+
+  it('concurrency: AI_RUN_ACTIVE at the cap, and raising ai.orgConcurrency admits more runs', async () => {
     const o = await org('legacy');
     await reserve(o);
     await expect(reserve(o)).rejects.toMatchObject({ code: 'AI_RUN_ACTIVE' });
     await setting('platform', 'ai.orgConcurrency', 3);
+    await reserve(o);
+    await reserve(o);
     await expect(reserve(o)).rejects.toMatchObject({ code: 'AI_RUN_ACTIVE' });
-    expect(await all(db(), 'SELECT id FROM ai_runs WHERE org_id = ?', [o])).toHaveLength(1);
+    expect(await all(db(), 'SELECT id FROM ai_runs WHERE org_id = ?', [o])).toHaveLength(3);
   });
 });
 

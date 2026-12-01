@@ -34,7 +34,7 @@ export interface RouteSpec {
   response?: ZodType;
   /** Media type of a binary success body (a PDF); documented as a binary string. Not with `response`. */
   binary?: 'application/pdf';
-  status?: 200 | 201 | 202 | 204 | 302;
+  status?: 200 | 201 | 202 | 204 | 302 | 303;
   /**
    * Who may call: a session or a key with a scope, humans only, or platform admins only. When set,
    * `register` installs the guard (`requireCaller`) and writes the document's `security`. A route

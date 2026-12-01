@@ -274,4 +274,16 @@ describe('zones: who may', () => {
       'scan_zone.restore',
     ]);
   });
+
+  it('records rule values before and after', async () => {
+    const z = await make({ occupancy: 'track', capacity: 10 });
+    await zones(`/${z.id}`, 'PATCH', { name: `${z.name}!`, capacity: 25, hardLimit: true });
+    const [row] = await all<{ detail: string }>(
+      fixture.kit.env.DB,
+      "SELECT detail FROM audit_log WHERE target_id = ? AND action = 'scan_zone.update'",
+      [z.id],
+    );
+    const { changes } = JSON.parse(row?.detail ?? '{}') as { changes: unknown };
+    expect(changes).toEqual({ capacity: [10, 25], hardLimit: [false, true] });
+  });
 });
