@@ -18,6 +18,8 @@ let rootStale: Record<string, string>;
 
 beforeAll(async () => {
   rk = await retentionKit();
+  // The effective-values view reads the database clock, so a notice's expiry must sit in real time.
+  rk.kit.clock.set(Date.now());
   fake.bindSessions(rk.kit.env.DB, rk.kit.clock);
   fake.bindApiKeys(rk.kit.env, rk.kit.clock);
   app = createApp({ stores: fake.stores, clock: rk.kit.clock });
