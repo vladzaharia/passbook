@@ -24,10 +24,6 @@ import {
 } from '../../../ui/index.ts';
 import { useCommit } from './print-commit.ts';
 
-const BARCODES = [
-  { value: 'qr', label: 'QR' },
-  { value: 'code128', label: 'Code 128' },
-] as const;
 const OWN = 'own';
 const AUTO = 'auto';
 const SHEETS = [
@@ -50,6 +46,7 @@ interface Props {
 /** Ticket class, barcode, holder sheet, the buddy, fold marks and who may print. */
 export function PrintBasics({ saved, kind, onEdit }: Props) {
   const full = PAPER_SPECS[saved.size].layout === 'page';
+  const code128 = supportsCode128(saved.size);
   return (
     <div className="flex flex-col gap-3">
       <FormField label={PRINT_COPY.kindLabel}>
@@ -63,14 +60,15 @@ export function PrintBasics({ saved, kind, onEdit }: Props) {
           />
         )}
       </FormField>
-      {supportsCode128(saved.size) ? (
-        <SegmentedControl
-          label={STOCK.barcode}
-          options={BARCODES}
-          value={saved.barcode}
-          onValueChange={(v: PaperBarcode) => onEdit({ barcode: v })}
-        />
-      ) : null}
+      <SegmentedControl
+        label={STOCK.barcode}
+        options={[
+          { value: 'qr', label: 'QR' },
+          { value: 'code128', label: 'Code 128', disabled: !code128 },
+        ]}
+        value={code128 ? saved.barcode : 'qr'}
+        onValueChange={(v: PaperBarcode) => onEdit({ barcode: v })}
+      />
       {sheetApplies(saved.size) && sheetFits(saved.size, 'letter') ? (
         <FormField label={PRINT_SIZE_COPY.sheetLabel}>
           {(c) => (
