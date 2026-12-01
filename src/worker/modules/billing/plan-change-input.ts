@@ -1,6 +1,5 @@
 import { holdEnd } from '../../../shared/billing/preview/hold.ts';
 import type { AnnualTerm, HeldAddonLine, RateInput } from '../../../shared/billing/rate/types.ts';
-import { planOf } from '../../../shared/catalog/offers.ts';
 import type { Catalog, PlanId } from '../../../shared/catalog/types.ts';
 import { resolveOrgTimeZone } from '../../../shared/time-zone.ts';
 import { addDays, localDate as isoDate, startOfDay } from '../../../shared/zoned.ts';
@@ -112,6 +111,3 @@ export const dayOf = (ms: number, zone: string): string => isoDate(ms, zone);
 
 export const midnightAfter = (iso: string, days: number, zone: string): number =>
   startOfDay(addDays(iso, days), zone);
-
-export const planRank = (catalog: Catalog, id: string): number =>
-  planOf(catalog, id as PlanId)?.rank ?? -1;
