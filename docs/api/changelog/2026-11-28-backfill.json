@@ -4727,6 +4727,14 @@
       "op": "Test mode",
       "change": "403 FEATURE_NOT_INCLUDED: no longer returned in Test mode for Test-waivable features on operations whose x-feature carries testWaived",
       "note": "Test mode passes print and template styles on any plan; limits, NFC, connectors and org-wide features still apply. Go live checks the Live plan."
+    },
+    {
+      "key": "GET /api/v1/scan/live 200.rows[].reason: field added",
+      "class": "additive",
+      "operationId": "scan.getScanLive",
+      "op": "GET /api/v1/scan/live",
+      "change": "200.rows[].reason: field added",
+      "note": "Live rows carry the monitor reason for desk roles."
     }
   ],
   "breaking": [
@@ -4775,7 +4783,7 @@
       "id": "scan-approval-one-form",
       "title": "Scan approval takes exactly one form",
       "reach": "everyone",
-      "reason": "safety-fix",
+      "reason": "pre-ga",
       "affects": "Clients that send approval on POST /scan/actions or POST /scan/scans/{scanId}/undo with fields from more than one form.",
       "before": "approval was one object with optional pin, staffId and alone.",
       "after": "approval is one of { pin, staffId? } (alone only on actions), { requestId } or { approveAs }. Mixing forms, such as requestId with pin, is refused. pin, staffId and alone are still accepted.",

@@ -50,7 +50,10 @@ export interface NoticeFile {
 }
 
 const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-const requestSide = (change: string): boolean => /^(body|param |request body)/.test(change);
+/** What a `safety-fix` may be: a request that was silently over-accepted is now refused (unknown keys, a removed enum value). A new required field or a removed field is not. */
+const safetyFix = (change: string): boolean =>
+  /: unknown keys now refused$/.test(change) ||
+  /^(body|param )\S*: (enum value ".+" removed|now restricted to an enum)$/.test(change);
 
 function shapeFailures(n: BreakingNotice, file: string): string[] {
   const out: string[] = [];
@@ -124,8 +127,10 @@ export function noticeFailures(a: {
       else if (n.reason === 'pre-ga') {
         if (ga !== null && file.date >= ga) bad(`pre-ga ended on ${ga}`);
       } else if (n.reason === 'safety-fix') {
-        if (!changes.every((c) => requestSide(c.change)))
-          bad('safety-fix is for request-side tightening only');
+        if (!changes.every((c) => safetyFix(c.change)))
+          bad(
+            'safety-fix is for a request that is now refused (unknown keys, a removed enum value) only',
+          );
       } else if (n.reason === 'console-only') {
         if (!changes.every((c) => sessionOnly(c.op)))
           bad('console-only needs every operation to take a browser session only');

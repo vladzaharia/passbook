@@ -4159,6 +4159,22 @@
       "op": "PUT /api/v1/scan/push",
       "change": "new operation",
       "note": "Save the signed-in person's Web Push subscription on this device."
+    },
+    {
+      "key": "GET /api/v1/orgs/{id}/plan 200.subscription: field added",
+      "class": "additive",
+      "operationId": "entitlements.getOrgsByIdPlan",
+      "op": "GET /api/v1/orgs/{id}/plan",
+      "change": "200.subscription: field added",
+      "note": "New subscription: plan, interval, start day, and price and meters of the catalog version it was sold on. Null with no subscription."
+    },
+    {
+      "key": "GET /api/v1/platform/orgs/{id}/plan new operation",
+      "class": "additive",
+      "operationId": "entitlements.getPlatformOrgsByIdPlan",
+      "op": "GET /api/v1/platform/orgs/{id}/plan",
+      "change": "new operation",
+      "note": "Reads an organization's plan with the subscription's terms."
     }
   ],
   "breaking": [
@@ -4198,7 +4214,9 @@
       "affects": "Integrations that read monitorAudience from the session settings returned by POST /scan/staff.",
       "before": "Session settings in the staff sign-in response carried monitorAudience.",
       "after": "Session settings no longer carry it; it stays on scanner settings and device overrides.",
-      "action": ["Stop reading monitorAudience from the session settings in the POST /scan/staff response; read it from scanner or device settings."]
+      "action": [
+        "Stop reading monitorAudience from the session settings in the POST /scan/staff response; read it from scanner or device settings."
+      ]
     }
   ]
 }

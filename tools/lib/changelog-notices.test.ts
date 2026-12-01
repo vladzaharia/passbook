@@ -91,10 +91,22 @@ describe('noticeFailures', () => {
     const one = (n: Partial<BreakingNotice>, c: object = {}) =>
       file({ breaking: [notice(n)], changes: [change(c)] });
     expect(run([one({ reason: undefined })]).join('\n')).toMatch(/everyone needs a reason/);
-    expect(run([one({ reason: 'safety-fix' })]).join('\n')).toMatch(/request-side/);
+    expect(run([one({ reason: 'safety-fix' })]).join('\n')).toMatch(/now refused/);
     expect(
       run([one({ reason: 'safety-fix' }, { change: 'body.t: unknown keys now refused' })]),
     ).toEqual([]);
+    for (const change of [
+      'body.t.id: now required',
+      'body.t.id: input field removed',
+      'POST /a: parameter q now required',
+      'POST /a: request body now required',
+    ])
+      expect(run([one({ reason: 'safety-fix' }, { change })]).join('\n')).toMatch(/now refused/);
+    for (const change of [
+      'body.t.kind: enum value "a" removed',
+      'param q: now restricted to an enum',
+    ])
+      expect(run([one({ reason: 'safety-fix' }, { change })])).toEqual([]);
     expect(run([one({ reason: 'console-only', action: [] })]).join('\n')).toMatch(
       /browser session/,
     );
