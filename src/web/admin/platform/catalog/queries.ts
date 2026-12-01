@@ -1,7 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { z } from 'zod';
 import {
-  CatalogDiffSchema,
   CatalogDraftSchema,
   type CatalogPatchSchema,
   CatalogValidationSchema,
@@ -100,19 +99,6 @@ export function useValidateVersion(version: number | undefined) {
   return useQuery({
     queryKey: catalogKeys.validate(version ?? 0),
     queryFn: () => validateVersion(version as number),
-    enabled: version !== undefined,
-  });
-}
-
-/** The cells that differ from the current published version. */
-export function useCatalogDiff(version: number | undefined) {
-  return useQuery({
-    queryKey: catalogKeys.diff(version ?? 0),
-    queryFn: ({ signal }) =>
-      api.get(`${BASE}/${version}/diff`, CatalogDiffSchema, {
-        query: { against: 'current' },
-        signal,
-      }),
     enabled: version !== undefined,
   });
 }

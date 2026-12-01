@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { type FetchHandler, json, problem, renderApp } from '@/web/lib/test-utils.tsx';
-import { BASE, handlers, versionResponse } from './test-kit.ts';
+import { BASE, detail, handlers, versionResponse } from './test-kit.ts';
 
 const cell = (feature: string, plan: string) =>
   screen.getByRole('button', { name: new RegExp(`^${feature}, ${plan}:`) });
@@ -121,7 +121,7 @@ describe('save flow', () => {
             etag: new Headers(init.headers).get('if-match'),
             body: JSON.parse(String(init.body)),
           });
-          return versionResponse(2, 'draft', 12);
+          return json({ ...detail(2, 'draft', 20), etag: '"v3"' });
         }
         return versionResponse(2, 'draft', 12);
       },
