@@ -97,7 +97,7 @@ export const OPAQUE_ALLOWLIST: Record<string, OpaqueEntry> = {
     reason:
       'org scope and eligibility SQL built in this file; the scope type comes from retention/repo-sweep.ts',
     exprs: ['e.sql'],
-    hash: 'cc5f05743bb9',
+    hash: '497002a50ce5',
   },
   'src/worker/modules/retention/repo-sweep.ts': {
     reason: 'org scope, eligibility and legal-hold SQL built in this file',

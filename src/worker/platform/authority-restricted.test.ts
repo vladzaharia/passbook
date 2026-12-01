@@ -15,6 +15,8 @@ const CREATE = [
   'platform.job.developer_sandbox.create',
 ];
 
+const BILLING_CHANGE = ['org.billing.plan_change', 'org.billing.close', 'platform.billing.close'];
+
 describe('assembled restricted tables', () => {
   it('match the lists before the split', () => {
     expect(RESTRICTED_TABLES).toEqual({
@@ -27,16 +29,41 @@ describe('assembled restricted tables', () => {
         'platform.job.developer_sandbox.create',
         'platform.org.entitlements_set',
         'org.job.entitlement_expiry',
+        'platform.job.catalog_publish',
+        'org.job.billing.projection',
       ],
-      org_entitlement_overrides: ['platform.org.entitlements_set', 'org.job.entitlement_expiry'],
-      entitlement_preset_meta: ['platform.entitlement_preset.update'],
-      entitlement_presets: ['platform.entitlement_preset.update'],
+      org_entitlement_overrides: [
+        'platform.org.entitlements_set',
+        'org.job.entitlement_expiry',
+        'platform.job.catalog_publish',
+      ],
+      org_entitlement_grants: [
+        'org.job.billing.projection',
+        'platform.org.entitlements_set',
+        'org.job.entitlement_expiry',
+        'org.job.catalog_notice',
+        'platform.job.catalog_publish',
+      ],
+      entitlement_value_ranks: [],
+      entitlement_preset_meta: [
+        'platform.entitlement_preset.update',
+        'platform.job.catalog_publish',
+      ],
+      entitlement_presets: ['platform.entitlement_preset.update', 'platform.job.catalog_publish'],
+      catalog_publish_runs: ['platform.catalog.publish', 'platform.job.catalog_publish'],
       ...Object.fromEntries(
         CATALOG_TABLES.map((t) => [t, ['platform.catalog.save', 'platform.catalog.publish']]),
       ),
-      billing_accounts: [...CREATE, 'platform.billing.plan_set'],
-      billing_subscriptions: [...CREATE, 'platform.billing.plan_set'],
-      billing_purchases: ['platform.billing.purchase'],
+      billing_accounts: [
+        ...CREATE,
+        'platform.billing.plan_set',
+        ...BILLING_CHANGE,
+        'org.billing.purchase',
+      ],
+      billing_subscriptions: [...CREATE, 'platform.billing.plan_set', ...BILLING_CHANGE],
+      billing_purchases: ['org.billing.purchase', ...BILLING_CHANGE],
+      event_passes: ['org.billing.event_pass', 'platform.billing.event_pass_start'],
+      event_pass_bindings: ['org.billing.event_pass'],
       nfc_tag_keysets: KEYSET,
       nfc_tag_keys: KEYSET,
     });
