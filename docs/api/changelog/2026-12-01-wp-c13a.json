@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-01",
+  "changes": [
+    {
+      "key": "GET /api/v1/platform/orgs/{id}/billing/overlay new operation",
+      "class": "additive",
+      "operationId": "billing.getPlatformOrgsByIdBillingOverlay",
+      "op": "GET /api/v1/platform/orgs/{id}/billing/overlay",
+      "change": "new operation",
+      "note": "Read an org's Enterprise custom plan; needs the money scope, as terms are prices."
+    },
+    {
+      "key": "POST /api/v1/platform/orgs/{id}/billing/overlay new operation",
+      "class": "additive",
+      "operationId": "billing.postPlatformOrgsByIdBillingOverlay",
+      "op": "POST /api/v1/platform/orgs/{id}/billing/overlay",
+      "change": "new operation",
+      "note": "Accept an Enterprise custom plan; same terms twice make one subscription; values apply at the next projection."
+    }
+  ]
+}

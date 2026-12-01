@@ -316,6 +316,24 @@ func newPlatformOrgsBillingResource(c *core) *PlatformOrgsBillingResource {
 	}
 }
 
+// AcceptOverlay Accept negotiated Enterprise terms: they replace the subscription, and the same terms again change nothing `POST /api/v1/platform/orgs/{id}/billing/overlay`
+func (r *PlatformOrgsBillingResource) AcceptOverlay(ctx context.Context, id string, body *PlatformOrgsBillingAcceptOverlayBody, opts ...RequestOption) (*PlatformOrgsBillingAcceptOverlayResult, error) {
+	var out PlatformOrgsBillingAcceptOverlayResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/orgs/" + pathEscape(id) + "/billing/overlay", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// RetrieveOverlay Read an organization's Enterprise custom plan `GET /api/v1/platform/orgs/{id}/billing/overlay`
+func (r *PlatformOrgsBillingResource) RetrieveOverlay(ctx context.Context, id string, opts ...RequestOption) (*PlatformOrgsBillingRetrieveOverlayResult, error) {
+	var out PlatformOrgsBillingRetrieveOverlayResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/platform/orgs/" + pathEscape(id) + "/billing/overlay"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // SetPlan Move an organization to a plan of the newest catalog, from now `POST /api/v1/platform/orgs/{id}/billing/plan`
 func (r *PlatformOrgsBillingResource) SetPlan(ctx context.Context, id string, body *PlatformOrgsBillingSetPlanBody, opts ...RequestOption) (*PlatformOrgsBillingSetPlanResult, error) {
 	var out PlatformOrgsBillingSetPlanResult

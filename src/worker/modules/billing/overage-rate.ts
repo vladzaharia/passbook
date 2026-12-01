@@ -1,8 +1,12 @@
 import { rateMonth } from '../../../shared/billing/rate/rate-month.ts';
 import type { RateResult } from '../../../shared/billing/rate/types.ts';
 import type { PlanId } from '../../../shared/catalog/types.ts';
+import { resolveOrgTimeZone } from '../../../shared/time-zone.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { getOrgSettings } from '../settings/service.ts';
 import { readUsage } from '../usage/read.ts';
+import { annualTerm } from './plan-change-input.ts';
+import { overlayRateInput } from './rate-overlay.ts';
 import { accountRow, activeSubscription, standingPurchases } from './repo-accounts.ts';
 import { getVersionRow, loadCatalog } from './repo-catalog.ts';
 import { overageRow } from './repo-overage.ts';
@@ -43,10 +47,16 @@ export async function rateCurrentMonth(
     standingPurchases(db, orgId),
   ]);
   const used = (meter: string) => usage.meters.find((m) => m.meter === meter)?.value ?? 0;
+  const zone = resolveOrgTimeZone((await getOrgSettings(ctx, orgId))['org.timeZone']);
+  const overlayInput = await overlayRateInput(db, orgId, sub);
   const result = rateMonth({
     catalog,
     plan: plan.id,
     interval: 'month',
+    ...overlayInput,
+    ...(overlayInput.interval === 'year'
+      ? { term: annualTerm(sub, { startMs: usage.startMs }, zone) }
+      : {}),
     days: Math.max(1, Math.round((usage.endMs - usage.startMs) / DAY_MS)),
     usage: {
       live_passes: used('live_passes'),

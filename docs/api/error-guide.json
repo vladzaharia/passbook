@@ -4882,5 +4882,23 @@
     "when": "The event pass has already started and cannot change.",
     "fix": "Buy another pass for the new dates.",
     "retryable": false
+  },
+  "OVERLAY_NOT_FOUND": {
+    "title": "No custom plan",
+    "when": "The organization has no accepted custom plan.",
+    "fix": "Accept the terms first.",
+    "retryable": false
+  },
+  "OVERLAY_BELOW_FLOOR": {
+    "title": "Below the plan floor",
+    "when": "The price is under the Enterprise floor and no note was given.",
+    "fix": "Add a note that explains the exception, or raise the price.",
+    "retryable": false
+  },
+  "OVERLAY_VALUE_INVALID": {
+    "title": "Value not allowed",
+    "when": "An entitlement value in the terms is not one the plan can hold.",
+    "fix": "Use a listed value for each key.",
+    "retryable": false
   }
 }

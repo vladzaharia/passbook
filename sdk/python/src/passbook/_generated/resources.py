@@ -310,6 +310,23 @@ class PlatformOrgsBillingResource:
     def __init__(self, core: Core) -> None:
         self._core = core
 
+    def accept_overlay(
+        self,
+        id: str,
+        body: m.PlatformOrgsBillingAcceptOverlayBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformOrgsBillingAcceptOverlayResult:
+        """Accept negotiated Enterprise terms: they replace the subscription, and the same terms again change nothing `POST /api/v1/platform/orgs/{id}/billing/overlay`"""
+        return self._core.request("POST", f"/api/v1/platform/orgs/{_p(id)}/billing/overlay", body=body, result=m.PlatformOrgsBillingAcceptOverlayResult, **opts)
+
+    def retrieve_overlay(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformOrgsBillingRetrieveOverlayResult:
+        """Read an organization's Enterprise custom plan `GET /api/v1/platform/orgs/{id}/billing/overlay`"""
+        return self._core.request("GET", f"/api/v1/platform/orgs/{_p(id)}/billing/overlay", result=m.PlatformOrgsBillingRetrieveOverlayResult, **opts)
+
     def set_plan(
         self,
         id: str,

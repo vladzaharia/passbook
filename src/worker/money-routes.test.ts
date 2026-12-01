@@ -15,6 +15,7 @@ const MONEY_CLASS: Record<string, 'money' | 'none'> = {
   'POST /api/v1/platform/billing/linkage/:id/combine': 'money',
   'POST /api/v1/platform/billing/linkage/:id/dismiss': 'money',
   'POST /api/v1/platform/orgs/:id/billing/plan': 'money',
+  'POST /api/v1/platform/orgs/:id/billing/overlay': 'money',
   'POST /api/v1/orgs/:id/billing/plan-change': 'money',
   'POST /api/v1/orgs/:id/billing/plan-change/undo': 'money',
   'DELETE /api/v1/orgs/:id/billing/scheduled-change': 'money',

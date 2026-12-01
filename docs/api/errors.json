@@ -40,7 +40,12 @@
     {
       "code": "ADDON_NOT_FOUND",
       "statuses": [
-        404
+        404,
+        422
+      ],
+      "primary": [
+        404,
+        422
       ],
       "modules": [
         "billing"
@@ -4938,6 +4943,33 @@
       ],
       "modules": [
         "passes"
+      ]
+    },
+    {
+      "code": "OVERLAY_BELOW_FLOOR",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "OVERLAY_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "OVERLAY_VALUE_INVALID",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
       ]
     },
     {
