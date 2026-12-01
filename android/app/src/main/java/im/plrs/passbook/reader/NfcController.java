@@ -120,7 +120,7 @@ public final class NfcController {
         });
     }
 
-    private NdefReader.Tag readTag(Tag tag, IsoDep isoDep, NfcA nfcA, int current) {
+    private NdefReader.Tag readTag(Tag tag, IsoDep isoDep, NfcA nfcA, int current) throws IOException {
         byte[] id = tag.getId();
         if (id == null || !enabled || current != generation) return null;
         // FeliCa and ISO 15693 UIDs are 8 bytes, which the web contract cannot carry.
