@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import { vi } from 'vitest';
 import type { ScanSession } from '../../../../shared/contracts/scan-session.ts';
 import { ThemeProvider } from '../../../lib/theme.tsx';
@@ -30,7 +31,14 @@ const row = (passId: string, title: string) => ({
   lastScanAt: null,
 });
 
-export function setup(over: { lookup?: ScanApi['lookup']; items?: unknown[] } = {}) {
+export function setup(
+  over: {
+    lookup?: ScanApi['lookup'];
+    items?: unknown[];
+    state?: ReturnType<typeof states.ready>;
+    scanCard?: ReactNode;
+  } = {},
+) {
   const lookup = vi.fn(
     over.lookup ??
       (async ({ q }: { q: string }) => ({
@@ -76,10 +84,12 @@ export function setup(over: { lookup?: ScanApi['lookup']; items?: unknown[] } = 
     override: async () => fixtureOutcome('ok'),
     undo: async () => fixtureOutcome('ok'),
   } as unknown as ScanApi;
-  const store = createScanStore(fakeDeps().deps, states.ready());
+  const store = createScanStore(fakeDeps().deps, over.state ?? states.ready());
   const fields = new WedgeFields();
   const emitted: unknown[] = [];
+  const resume = vi.fn();
   const runtime = {
+    resume,
     emit: (read: unknown) => emitted.push(read),
     checkIn: () => undefined,
     fields,
@@ -109,7 +119,7 @@ export function setup(over: { lookup?: ScanApi['lookup']; items?: unknown[] } = 
             chips={null}
             testing={null}
             menu={null}
-            scanCard={null}
+            scanCard={over.scanCard ?? null}
             announcement={{ text: 'No visits left.', polite: false, n: 1 }}
             onTitle={() => undefined}
           />
@@ -117,7 +127,7 @@ export function setup(over: { lookup?: ScanApi['lookup']; items?: unknown[] } = 
       </ScanStoreContext.Provider>
     </ThemeProvider>,
   );
-  return { api, lookup, resolve, emitted, store };
+  return { api, lookup, resolve, emitted, store, resume };
 }
 
 export const field = () =>

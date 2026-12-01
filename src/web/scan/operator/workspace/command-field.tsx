@@ -6,7 +6,7 @@ import { RESULT_LIST_ID } from '../lists/search-results.tsx';
 
 const C = OPERATOR_COPY;
 
-export type Readiness = 'ready' | 'paused' | 'offline';
+export type Readiness = 'ready' | 'blurred' | 'offline';
 
 export function Kbd({ children }: { children: ReactNode }) {
   return <kbd className="op-kbd">{children}</kbd>;
@@ -29,7 +29,6 @@ export function CommandField({
   activeId: string | undefined;
 }) {
   const offline = readiness === 'offline';
-  const line = offline ? C.ready.offline : readiness === 'paused' ? C.ready.paused : null;
   return (
     <search className="op-command" aria-label={C.landmark.search}>
       <div className="op-field" data-filled={value ? '' : undefined}>
@@ -60,9 +59,9 @@ export function CommandField({
       <p className="op-ready" data-state={readiness}>
         <span className="op-ready-live">
           <span className="op-pulse" aria-hidden />
-          {offline ? C.status.offline : C.ready.line}
+          {offline ? C.status.offline : readiness === 'blurred' ? C.ready.blurred : C.ready.line}
         </span>
-        <span>{line}</span>
+        {offline ? <span>{C.ready.offline}</span> : null}
       </p>
     </search>
   );

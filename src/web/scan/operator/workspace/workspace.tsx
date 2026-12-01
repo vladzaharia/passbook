@@ -26,7 +26,7 @@ import { searching } from '../operator-model.ts';
 import { passIdOf, RecordPass, RecordScan } from '../record/record.tsx';
 import { RecordPreview } from '../record/record-preview.tsx';
 import { useOperator } from '../use-operator.ts';
-import { CommandField, Kbd, type Readiness } from './command-field.tsx';
+import { CommandField, Kbd } from './command-field.tsx';
 import { HelpSheet, shortcutsFor } from './help-sheet.tsx';
 import { hintsOf } from './hints.ts';
 import { IdleView } from './idle-view.tsx';
@@ -36,6 +36,7 @@ import { recordContext } from './record-context.ts';
 import { inNowOf, sessionChip } from './session-state.ts';
 import { StatusBar } from './status-bar.tsx';
 import { TopBar } from './top-bar.tsx';
+import { useWedgeReadiness } from './use-wedge-readiness.ts';
 import { useWorkspaceInput } from './use-workspace-input.ts';
 import { panelId, tabId, ViewTabs } from './view-tabs.tsx';
 import './top-bar.css';
@@ -106,13 +107,10 @@ export function OperatorWorkspace(props: WorkspaceProps) {
   const isSearching = searching(ui);
   const timeZone = session.workspace?.session.timeZone ?? session.scanner?.timeZone;
   const chip = sessionChip(session);
-  const readiness: Readiness = !state.online
-    ? 'offline'
-    : !state.focused || state.loop.s === 'paused'
-      ? 'paused'
-      : 'ready';
-  // A boot or paused card is a record too: on one column it must show over the list.
-  const recordOpen = op.recordOpen || Boolean(props.scanCard);
+  const { readiness, hideCard, refocus } = useWedgeReadiness(state, runtime);
+  const scanCard = hideCard ? null : props.scanCard;
+  // A boot or blocked card is a record too: on one column it must show over the list.
+  const recordOpen = op.recordOpen || Boolean(scanCard);
   // One polite region (design 12): a refusal must not interrupt a busy desk. The verdict word comes first.
   const polite = useMemo(
     () => (props.announcement ? { ...props.announcement, polite: true } : null),
@@ -153,9 +151,9 @@ export function OperatorWorkspace(props: WorkspaceProps) {
     buddy: result ? scanView.buddy : null,
     result,
   });
-  const record = props.scanCard ? (
+  const record = scanCard ? (
     <div className="op-scan-card">
-      {props.scanCard}
+      {scanCard}
       {props.dock}
     </div>
   ) : op.live ? (
@@ -221,6 +219,7 @@ export function OperatorWorkspace(props: WorkspaceProps) {
         data-surface="operator"
         data-record={recordOpen ? 'open' : 'closed'}
         style={scanBrandStyle(props.branding)}
+        onPointerDown={(e) => refocus(e.target)}
       >
         <TopBar
           session={session}
@@ -275,7 +274,7 @@ export function OperatorWorkspace(props: WorkspaceProps) {
             data-operator-record
             aria-label={OPERATOR_COPY.landmark.record}
           >
-            {recordOpen ? (
+            {recordOpen && !scanCard ? (
               <>
                 <button type="button" className="op-back" onClick={op.close}>
                   <ArrowLeft aria-hidden /> Back

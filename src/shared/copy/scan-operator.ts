@@ -17,7 +17,7 @@ export const OPERATOR_COPY = {
   ready: {
     line: 'Ready to scan',
     offline: 'Name search needs a connection',
-    paused: 'Scanning is paused',
+    blurred: 'Click to scan',
   },
   tabs: {
     activity: 'Activity',

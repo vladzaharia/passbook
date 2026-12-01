@@ -133,6 +133,7 @@ export async function createRuntime(
   });
   // The hardware panel's Test: every source's reads go nowhere while it is open.
   let held = false;
+  let autoStarted = false;
   const idle = ({ state: s } = store.getSnapshot()) => !s.started || s.block || document.hidden;
   const emit = (read: RawRead) => {
     if (held || idle()) return null;
@@ -184,6 +185,7 @@ export async function createRuntime(
     if (!document.hidden) {
       const current = store.getSnapshot().state;
       if (current.started && !current.block && current.loop.s !== 'paused') native?.start();
+      if (current.started && autoStarted && !wakeLock.held()) wakeLock.requestQuiet();
     }
     if (document.hidden) {
       camera.stop();
@@ -260,6 +262,14 @@ export async function createRuntime(
       store.dispatch({ type: 'start' });
       native?.start();
     },
+    /** The operator view opens on load: no Start card, no gesture. Audio unlocks on the first one. */
+    startOperator() {
+      autoStarted = true;
+      store.dispatch({ type: 'start', auto: true });
+      if (!document.hidden) wakeLock.requestQuiet();
+      native?.start();
+    },
+    unlockAudio: sound.unlock,
     resume() {
       store.dispatch({ type: 'resume' });
       native?.start();
