@@ -6,6 +6,7 @@ import '../../../generated/search-kit.css';
 import './search.css';
 import { SearchPalette } from './palette.tsx';
 
+let seeder: ((text: string) => void) | null = null;
 let toggle: ((seed?: string) => void) | null = null;
 
 /** Mounted by the first ⌘K, so it starts open. */
@@ -14,6 +15,7 @@ function Host({ seed: first }: { seed?: string }) {
   const [seed, setSeed] = useState(first);
   const from = useRef<HTMLElement | null>(null);
   useEffect(() => {
+    seeder = setSeed;
     toggle = (next) => {
       setSeed(next);
       if (document.activeElement instanceof HTMLElement) from.current = document.activeElement;
@@ -50,4 +52,9 @@ export function toggleSearch(seed?: string): void {
     return;
   }
   toggle(seed);
+}
+
+/** Replaces the palette's text (what was typed in the bar's field while it mounted). */
+export function seedSearch(text: string): void {
+  seeder?.(text);
 }

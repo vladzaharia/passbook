@@ -11,10 +11,7 @@ export interface SearchField {
   take(): string;
 }
 
-export function initSearchField(
-  root: HTMLElement,
-  handOff: (text: string) => void,
-): SearchField | null {
+export function initSearchField(root: HTMLElement, handOff: () => void): SearchField | null {
   const field = root.querySelector<HTMLElement>('[data-search-field]');
   const button = field?.querySelector<HTMLElement>('[data-search-open]');
   const box = field?.querySelector<HTMLElement>('.wl-msf-box');
@@ -42,7 +39,7 @@ export function initSearchField(
 
   button.addEventListener('click', expand);
   input.addEventListener('input', () => {
-    if (input.value.trim()) handOff(input.value);
+    if (input.value.trim()) handOff();
   });
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
@@ -52,7 +49,7 @@ export function initSearchField(
       button.focus();
     } else if (e.key === 'Enter' || e.key === 'ArrowDown') {
       e.preventDefault();
-      handOff(input.value);
+      handOff();
     }
   });
   field.addEventListener('focusout', (e) => {
