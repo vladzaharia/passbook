@@ -9448,8 +9448,40 @@
   ],
   "status get /incidents": [],
   "status get /workflows": [],
-  "status post /incidents": [],
+  "status patch /incidents/{id}": [
+    "INCIDENT_AUDIENCE_FIXED",
+    "INCIDENT_EDIT_CLOSED",
+    "INCIDENT_NAMES_ORG",
+    "INCIDENT_NOT_FOUND",
+    "ORG_NOT_FOUND",
+    "VALIDATION"
+  ],
+  "status patch /incidents/{id}/updates/{updateId}": [
+    "INCIDENT_EDIT_CLOSED",
+    "INCIDENT_NAMES_ORG",
+    "INCIDENT_NOT_FOUND",
+    "INCIDENT_UPDATE_NOT_FOUND"
+  ],
+  "status post /incidents": [
+    "INCIDENT_NAMES_ORG",
+    "INCIDENT_NOT_FOUND",
+    "ORG_NOT_FOUND"
+  ],
   "status post /incidents/{id}/resolve": [
+    "INCIDENT_NAMES_ORG",
+    "INCIDENT_NOT_FOUND",
+    "INCIDENT_RESOLVED",
+    "INCIDENT_UPDATES_FULL",
+    "INCIDENT_WITHDRAWN"
+  ],
+  "status post /incidents/{id}/updates": [
+    "INCIDENT_NAMES_ORG",
+    "INCIDENT_NOT_FOUND",
+    "INCIDENT_RESOLVED",
+    "INCIDENT_UPDATES_FULL",
+    "INCIDENT_WITHDRAWN"
+  ],
+  "status post /incidents/{id}/withdraw": [
     "INCIDENT_NOT_FOUND"
   ],
   "templates delete /{id}": [

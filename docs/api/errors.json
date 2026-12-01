@@ -3502,9 +3502,72 @@
       ]
     },
     {
+      "code": "INCIDENT_AUDIENCE_FIXED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "status"
+      ]
+    },
+    {
+      "code": "INCIDENT_EDIT_CLOSED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "status"
+      ]
+    },
+    {
+      "code": "INCIDENT_NAMES_ORG",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "status"
+      ]
+    },
+    {
       "code": "INCIDENT_NOT_FOUND",
       "statuses": [
         404
+      ],
+      "modules": [
+        "status"
+      ]
+    },
+    {
+      "code": "INCIDENT_RESOLVED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "status"
+      ]
+    },
+    {
+      "code": "INCIDENT_UPDATES_FULL",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "status"
+      ]
+    },
+    {
+      "code": "INCIDENT_UPDATE_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "status"
+      ]
+    },
+    {
+      "code": "INCIDENT_WITHDRAWN",
+      "statuses": [
+        409
       ],
       "modules": [
         "status"
@@ -4524,7 +4587,8 @@
     {
       "code": "ORG_NOT_FOUND",
       "statuses": [
-        404
+        404,
+        422
       ],
       "modules": [
         "api-keys",
@@ -4542,6 +4606,7 @@
         "scan",
         "scan-agreements",
         "settings",
+        "status",
         "templates",
         "usage",
         "wallet-providers",
@@ -7958,6 +8023,7 @@
       "modules": [
         "passes",
         "platform",
+        "status",
         "templates"
       ]
     },
