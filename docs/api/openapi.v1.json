@@ -14394,6 +14394,16 @@
                   null
                 ]
               },
+              "allowedSurfaces": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "phone",
+                    "operator"
+                  ]
+                }
+              },
               "ownership": {
                 "type": "string",
                 "enum": [
@@ -15493,10 +15503,11 @@
                         "ndef",
                         "wallet-vas",
                         "tag-uid",
-                        "tag-sun"
+                        "tag-sun",
+                        "tag-write"
                       ]
                     },
-                    "maxItems": 4
+                    "maxItems": 5
                   }
                 },
                 "required": [
@@ -24024,6 +24035,16 @@
               null
             ]
           },
+          "allowedSurfaces": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "phone",
+                "operator"
+              ]
+            }
+          },
           "ownership": {
             "type": "string",
             "enum": [
@@ -24252,6 +24273,16 @@
               "operator",
               null
             ]
+          },
+          "allowedSurfaces": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "phone",
+                "operator"
+              ]
+            }
           },
           "ownership": {
             "type": "string",
@@ -83224,7 +83255,7 @@
             "properties": {
               "uid": {
                 "type": "string",
-                "pattern": "^(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{14}|[0-9a-fA-F]{20})$"
+                "pattern": "^(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{14}|[0-9a-fA-F]{16}|[0-9a-fA-F]{20})$"
               },
               "uidRandom": {
                 "type": "boolean"
@@ -83235,8 +83266,37 @@
                   "a",
                   "b",
                   "isodep",
+                  "v",
+                  "f",
                   "unknown"
                 ]
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "type2",
+                  "type3",
+                  "type4",
+                  "type5",
+                  "classic",
+                  "unknown"
+                ]
+              },
+              "chip": {
+                "type": "string",
+                "maxLength": 40,
+                "pattern": "^[\\x20-\\x7E]*$"
+              },
+              "ndefWritable": {
+                "type": "boolean"
+              },
+              "capacity": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 65535
+              },
+              "locked": {
+                "type": "boolean"
               },
               "ndef": {
                 "type": "object",
@@ -83388,7 +83448,7 @@
                     "properties": {
                       "uid": {
                         "type": "string",
-                        "pattern": "^(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{14}|[0-9a-fA-F]{20})$"
+                        "pattern": "^(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{14}|[0-9a-fA-F]{16}|[0-9a-fA-F]{20})$"
                       },
                       "uidRandom": {
                         "type": "boolean"
@@ -83399,8 +83459,37 @@
                           "a",
                           "b",
                           "isodep",
+                          "v",
+                          "f",
                           "unknown"
                         ]
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "type2",
+                          "type3",
+                          "type4",
+                          "type5",
+                          "classic",
+                          "unknown"
+                        ]
+                      },
+                      "chip": {
+                        "type": "string",
+                        "maxLength": 40,
+                        "pattern": "^[\\x20-\\x7E]*$"
+                      },
+                      "ndefWritable": {
+                        "type": "boolean"
+                      },
+                      "capacity": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 65535
+                      },
+                      "locked": {
+                        "type": "boolean"
                       },
                       "ndef": {
                         "type": "object",
@@ -83572,7 +83661,7 @@
                     "properties": {
                       "uid": {
                         "type": "string",
-                        "pattern": "^(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{14}|[0-9a-fA-F]{20})$"
+                        "pattern": "^(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{14}|[0-9a-fA-F]{16}|[0-9a-fA-F]{20})$"
                       },
                       "uidRandom": {
                         "type": "boolean"
@@ -83583,8 +83672,37 @@
                           "a",
                           "b",
                           "isodep",
+                          "v",
+                          "f",
                           "unknown"
                         ]
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "type2",
+                          "type3",
+                          "type4",
+                          "type5",
+                          "classic",
+                          "unknown"
+                        ]
+                      },
+                      "chip": {
+                        "type": "string",
+                        "maxLength": 40,
+                        "pattern": "^[\\x20-\\x7E]*$"
+                      },
+                      "ndefWritable": {
+                        "type": "boolean"
+                      },
+                      "capacity": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 65535
+                      },
+                      "locked": {
+                        "type": "boolean"
                       },
                       "ndef": {
                         "type": "object",
@@ -95853,6 +95971,7 @@
               "TAG_TYPE_SCOPE",
               "TAG_TYPED_OFF",
               "TAG_TYPE_CHOOSE",
+              "TAG_MISMATCH",
               null
             ]
           },
@@ -96107,6 +96226,7 @@
               "TAG_TYPE_SCOPE",
               "TAG_TYPED_OFF",
               "TAG_TYPE_CHOOSE",
+              "TAG_MISMATCH",
               null
             ]
           },
@@ -96361,6 +96481,7 @@
               "TAG_TYPE_SCOPE",
               "TAG_TYPED_OFF",
               "TAG_TYPE_CHOOSE",
+              "TAG_MISMATCH",
               null
             ]
           },
@@ -176093,7 +176214,7 @@
                     "properties": {
                       "uid": {
                         "type": "string",
-                        "pattern": "^(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{14}|[0-9a-fA-F]{20})$"
+                        "pattern": "^(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{14}|[0-9a-fA-F]{16}|[0-9a-fA-F]{20})$"
                       },
                       "uidRandom": {
                         "type": "boolean"
@@ -176104,8 +176225,37 @@
                           "a",
                           "b",
                           "isodep",
+                          "v",
+                          "f",
                           "unknown"
                         ]
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "type2",
+                          "type3",
+                          "type4",
+                          "type5",
+                          "classic",
+                          "unknown"
+                        ]
+                      },
+                      "chip": {
+                        "type": "string",
+                        "maxLength": 40,
+                        "pattern": "^[\\x20-\\x7E]*$"
+                      },
+                      "ndefWritable": {
+                        "type": "boolean"
+                      },
+                      "capacity": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 65535
+                      },
+                      "locked": {
+                        "type": "boolean"
                       },
                       "ndef": {
                         "type": "object",
@@ -176335,7 +176485,7 @@
                     "properties": {
                       "uid": {
                         "type": "string",
-                        "pattern": "^(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{14}|[0-9a-fA-F]{20})$"
+                        "pattern": "^(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{14}|[0-9a-fA-F]{16}|[0-9a-fA-F]{20})$"
                       },
                       "uidRandom": {
                         "type": "boolean"
@@ -176346,8 +176496,37 @@
                           "a",
                           "b",
                           "isodep",
+                          "v",
+                          "f",
                           "unknown"
                         ]
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "type2",
+                          "type3",
+                          "type4",
+                          "type5",
+                          "classic",
+                          "unknown"
+                        ]
+                      },
+                      "chip": {
+                        "type": "string",
+                        "maxLength": 40,
+                        "pattern": "^[\\x20-\\x7E]*$"
+                      },
+                      "ndefWritable": {
+                        "type": "boolean"
+                      },
+                      "capacity": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 65535
+                      },
+                      "locked": {
+                        "type": "boolean"
                       },
                       "ndef": {
                         "type": "object",
@@ -177198,7 +177377,7 @@
                     "properties": {
                       "uid": {
                         "type": "string",
-                        "pattern": "^(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{14}|[0-9a-fA-F]{20})$"
+                        "pattern": "^(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{14}|[0-9a-fA-F]{16}|[0-9a-fA-F]{20})$"
                       },
                       "uidRandom": {
                         "type": "boolean"
@@ -177209,8 +177388,37 @@
                           "a",
                           "b",
                           "isodep",
+                          "v",
+                          "f",
                           "unknown"
                         ]
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "type2",
+                          "type3",
+                          "type4",
+                          "type5",
+                          "classic",
+                          "unknown"
+                        ]
+                      },
+                      "chip": {
+                        "type": "string",
+                        "maxLength": 40,
+                        "pattern": "^[\\x20-\\x7E]*$"
+                      },
+                      "ndefWritable": {
+                        "type": "boolean"
+                      },
+                      "capacity": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 65535
+                      },
+                      "locked": {
+                        "type": "boolean"
                       },
                       "ndef": {
                         "type": "object",
@@ -179176,7 +179384,7 @@
                                 "properties": {
                                   "uid": {
                                     "type": "string",
-                                    "pattern": "^(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{14}|[0-9a-fA-F]{20})$"
+                                    "pattern": "^(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{14}|[0-9a-fA-F]{16}|[0-9a-fA-F]{20})$"
                                   },
                                   "uidRandom": {
                                     "type": "boolean"
@@ -179187,8 +179395,37 @@
                                       "a",
                                       "b",
                                       "isodep",
+                                      "v",
+                                      "f",
                                       "unknown"
                                     ]
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "type2",
+                                      "type3",
+                                      "type4",
+                                      "type5",
+                                      "classic",
+                                      "unknown"
+                                    ]
+                                  },
+                                  "chip": {
+                                    "type": "string",
+                                    "maxLength": 40,
+                                    "pattern": "^[\\x20-\\x7E]*$"
+                                  },
+                                  "ndefWritable": {
+                                    "type": "boolean"
+                                  },
+                                  "capacity": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 65535
+                                  },
+                                  "locked": {
+                                    "type": "boolean"
                                   },
                                   "ndef": {
                                     "type": "object",
@@ -183738,10 +183975,11 @@
                                     "ndef",
                                     "wallet-vas",
                                     "tag-uid",
-                                    "tag-sun"
+                                    "tag-sun",
+                                    "tag-write"
                                   ]
                                 },
-                                "maxItems": 4
+                                "maxItems": 5
                               }
                             },
                             "required": [
