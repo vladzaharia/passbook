@@ -2,7 +2,11 @@ import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
 import { makeSession, makeUser } from '../../../test/helpers/index.ts';
 import { grant } from './authority.ts';
-import { PERSONAL_ORG_PURPOSE, PERSONAL_ORG_TABLES } from './authority-personal.ts';
+import {
+  CREATOR_ORG_PURPOSE,
+  PERSONAL_ORG_PURPOSE,
+  PERSONAL_ORG_TABLES,
+} from './authority-personal.ts';
 import { setupGrant } from './authority-test-fixtures.ts';
 import { first } from './db.ts';
 import { AppError } from './errors.ts';
@@ -11,11 +15,15 @@ import { sha256Hex } from './ids.ts';
 const ORG_COLUMNS = ['id', 'slug', 'name', 'created_at', 'updated_at', 'personal_user_id'];
 
 /** A grant for `userId`'s admin or plain session, naming a new org. */
-async function personalGrant(label: string, roles: ('admin' | 'user')[]) {
+async function personalGrant(
+  label: string,
+  roles: ('admin' | 'user' | 'personal')[],
+  amr: 'oidc' | 'magic_link' = 'oidc',
+) {
   const { s, route } = await setupGrant(label);
   const user = await makeUser(s.f);
   const other = await makeUser(s.f);
-  const session = await makeSession(s.f, { userId: user.id, roles });
+  const session = await makeSession(s.f, { userId: user.id, roles, amr });
   const orgId = s.f.ids.id();
   const g = grant(route, {
     purpose: PERSONAL_ORG_PURPOSE,
@@ -27,7 +35,7 @@ async function personalGrant(label: string, roles: ('admin' | 'user')[]) {
     target: orgId,
     tables: PERSONAL_ORG_TABLES,
   });
-  return { g, user, other, orgId, s };
+  return { g, user, other, orgId, s, route };
 }
 
 const invitation = (
@@ -39,6 +47,82 @@ const invitation = (
   ['id', 'org_id', 'email', 'roles', 'token_hash', 'created_at', 'expires_at', 'accepted_at'],
   [id, orgId, email, roles, `${id}-hash`, 1, 1, 1],
 ];
+
+const writeOwnOrg = (
+  g: Awaited<ReturnType<typeof personalGrant>>['g'],
+  user: { id: string; primaryEmail: string },
+  orgId: string,
+  tag: string,
+) => {
+  g.insertSelect('orgs', ORG_COLUMNS, [orgId, `p-${tag}`, 'Own', 1, 1, user.id]);
+  g.insertSelect('org_entitlements', ['org_id', 'preset', 'updated_at'], [orgId, 'legacy', 1]);
+  const [cols, vals] = invitation(`inv-${tag}`, orgId, '["org_admin"]', user.primaryEmail);
+  g.insertSelect('org_invitations', cols as string[], vals as never);
+  g.insertSelect(
+    'org_memberships',
+    ['id', 'org_id', 'user_id', 'invitation_id', 'roles', 'created_at'],
+    [`mem-${tag}`, orgId, user.id, `inv-${tag}`, '["org_admin"]', 1],
+  );
+};
+
+describe('platform.org.personal for a personal holder', () => {
+  it("writes only the holder's own org for a strong session with the personal role", async () => {
+    const { g, user, orgId } = await personalGrant('personal-holder', ['user', 'personal']);
+    writeOwnOrg(g, user, orgId, 'holder');
+    await g.commit();
+    expect(
+      await first(env.DB, 'SELECT id FROM orgs WHERE personal_user_id = ?', [user.id]),
+    ).toMatchObject({ id: orgId });
+  });
+
+  it('is refused for an email-link session that carries the role', async () => {
+    const { g, user, orgId } = await personalGrant(
+      'personal-holder-mail',
+      ['user', 'personal'],
+      'magic_link',
+    );
+    writeOwnOrg(g, user, orgId, 'mail');
+    await expect(g.commit()).rejects.toBeInstanceOf(AppError);
+    expect(
+      await first(env.DB, 'SELECT id FROM orgs WHERE personal_user_id = ?', [user.id]),
+    ).toBeNull();
+  });
+
+  it("cannot write another user's personal org or membership", async () => {
+    const { g, other, orgId } = await personalGrant('personal-holder-other', ['user', 'personal']);
+    expect(() => g.insertSelect('orgs', ORG_COLUMNS, [orgId, 'p-o', 'O', 1, 1, other.id])).toThrow(
+      /grant principal/,
+    );
+  });
+
+  it('does not open org creation or a platform grant', async () => {
+    const creator = await personalGrant('personal-holder-create', ['user', 'personal']);
+    const { route } = creator;
+    const principal = {
+      kind: 'platform' as const,
+      userId: creator.user.id,
+      sessionIdHash: await sha256Hex(
+        (await makeSession(creator.s.f, { userId: creator.user.id, roles: ['user', 'personal'] }))
+          .cookieValue,
+      ),
+    };
+    const create = grant(route, {
+      purpose: CREATOR_ORG_PURPOSE,
+      principal,
+      target: creator.orgId,
+      tables: PERSONAL_ORG_TABLES,
+    });
+    create.insertSelect(
+      'orgs',
+      ['id', 'slug', 'name', 'created_at', 'updated_at'],
+      [creator.orgId, 'c-x', 'X', 1, 1],
+    );
+    await expect(create.commit()).rejects.toBeInstanceOf(AppError);
+    const platform = grant(route, { purpose: 'platform.org.create', principal });
+    await expect(platform.commit()).rejects.toBeInstanceOf(AppError);
+    expect(await first(env.DB, 'SELECT id FROM orgs WHERE id = ?', [creator.orgId])).toBeNull();
+  });
+});
 
 describe('platform.org.personal', () => {
   it('writes the org, its entitlements, an accepted invitation and the membership for the principal', async () => {
