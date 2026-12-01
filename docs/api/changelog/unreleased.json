@@ -230,7 +230,7 @@
     "operationId": "pass-imports.deletePassImportsMappings",
     "op": "DELETE /api/v1/pass-imports/mappings",
     "change": "200.saved[].plan.externalId.direction: field added",
-    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
+    "note": ""
   },
   {
     "key": "DELETE /api/v1/pass-imports/mappings 200.saved[].plan.externalId.master: field added",
@@ -238,7 +238,7 @@
     "operationId": "pass-imports.deletePassImportsMappings",
     "op": "DELETE /api/v1/pass-imports/mappings",
     "change": "200.saved[].plan.externalId.master: field added",
-    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
+    "note": ""
   },
   {
     "key": "DELETE /api/v1/pass-imports/mappings 200.saved[].plan.holderEmail.direction: field added",
@@ -246,7 +246,7 @@
     "operationId": "pass-imports.deletePassImportsMappings",
     "op": "DELETE /api/v1/pass-imports/mappings",
     "change": "200.saved[].plan.holderEmail.direction: field added",
-    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
+    "note": ""
   },
   {
     "key": "DELETE /api/v1/pass-imports/mappings 200.saved[].plan.holderEmail.master: field added",
@@ -254,7 +254,7 @@
     "operationId": "pass-imports.deletePassImportsMappings",
     "op": "DELETE /api/v1/pass-imports/mappings",
     "change": "200.saved[].plan.holderEmail.master: field added",
-    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
+    "note": ""
   },
   {
     "key": "DELETE /api/v1/pass-imports/mappings new operation",
@@ -1492,7 +1492,7 @@
     "operationId": "connections.getConnectionsByIdConflicts",
     "op": "GET /api/v1/connections/{id}/conflicts",
     "change": "new operation",
-    "note": "GET lists the field conflicts of a connection."
+    "note": ""
   },
   {
     "key": "GET /api/v1/connections/{id}/files new operation",
@@ -4076,12 +4076,12 @@
     "note": "The plan's api.rateTier, the fastest tier a key may hold."
   },
   {
-    "key": "GET /api/v1/orgs/{id}/plan 200.subscription: field removed",
-    "class": "breaking",
+    "key": "GET /api/v1/orgs/{id}/plan 200.subscription: field added",
+    "class": "additive",
     "operationId": "entitlements.getOrgsByIdPlan",
     "op": "GET /api/v1/orgs/{id}/plan",
-    "change": "200.subscription: field removed",
-    "note": ""
+    "change": "200.subscription: field added",
+    "note": "New subscription: plan, interval, start day, and price and meters of the catalog version it was sold on. Null with no subscription."
   },
   {
     "key": "GET /api/v1/orgs/{id}/plan new operation",
@@ -4225,7 +4225,7 @@
     "operationId": "pass-imports.getPassImports",
     "op": "GET /api/v1/pass-imports",
     "change": "200.items[].mapping.fields[].entry.direction: field added",
-    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
+    "note": ""
   },
   {
     "key": "GET /api/v1/pass-imports 200.items[].mapping.fields[].entry.master: field added",
@@ -4233,7 +4233,7 @@
     "operationId": "pass-imports.getPassImports",
     "op": "GET /api/v1/pass-imports",
     "change": "200.items[].mapping.fields[].entry.master: field added",
-    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
+    "note": ""
   },
   {
     "key": "GET /api/v1/pass-imports 200.items[].plan.externalId.direction: field added",
@@ -4241,7 +4241,7 @@
     "operationId": "pass-imports.getPassImports",
     "op": "GET /api/v1/pass-imports",
     "change": "200.items[].plan.externalId.direction: field added",
-    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
+    "note": ""
   },
   {
     "key": "GET /api/v1/pass-imports 200.items[].plan.externalId.master: field added",
@@ -4249,7 +4249,7 @@
     "operationId": "pass-imports.getPassImports",
     "op": "GET /api/v1/pass-imports",
     "change": "200.items[].plan.externalId.master: field added",
-    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
+    "note": ""
   },
   {
     "key": "GET /api/v1/pass-imports 200.items[].plan.holderEmail.direction: field added",
@@ -4257,7 +4257,7 @@
     "operationId": "pass-imports.getPassImports",
     "op": "GET /api/v1/pass-imports",
     "change": "200.items[].plan.holderEmail.direction: field added",
-    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
+    "note": ""
   },
   {
     "key": "GET /api/v1/pass-imports 200.items[].plan.holderEmail.master: field added",
@@ -4265,7 +4265,7 @@
     "operationId": "pass-imports.getPassImports",
     "op": "GET /api/v1/pass-imports",
     "change": "200.items[].plan.holderEmail.master: field added",
-    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
+    "note": ""
   },
   {
     "key": "GET /api/v1/pass-imports/{id} 200.mapping.fields[].entry.direction: field added",
@@ -4273,7 +4273,7 @@
     "operationId": "pass-imports.getPassImportsById",
     "op": "GET /api/v1/pass-imports/{id}",
     "change": "200.mapping.fields[].entry.direction: field added",
-    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
+    "note": ""
   },
   {
     "key": "GET /api/v1/pass-imports/{id} 200.mapping.fields[].entry.master: field added",
@@ -4281,7 +4281,7 @@
     "operationId": "pass-imports.getPassImportsById",
     "op": "GET /api/v1/pass-imports/{id}",
     "change": "200.mapping.fields[].entry.master: field added",
-    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
+    "note": ""
   },
   {
     "key": "GET /api/v1/pass-imports/{id} 200.plan.externalId.direction: field added",
@@ -4289,7 +4289,7 @@
     "operationId": "pass-imports.getPassImportsById",
     "op": "GET /api/v1/pass-imports/{id}",
     "change": "200.plan.externalId.direction: field added",
-    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
+    "note": ""
   },
   {
     "key": "GET /api/v1/pass-imports/{id} 200.plan.externalId.master: field added",
@@ -4297,7 +4297,7 @@
     "operationId": "pass-imports.getPassImportsById",
     "op": "GET /api/v1/pass-imports/{id}",
     "change": "200.plan.externalId.master: field added",
-    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
+    "note": ""
   },
   {
     "key": "GET /api/v1/pass-imports/{id} 200.plan.holderEmail.direction: field added",
@@ -4305,7 +4305,7 @@
     "operationId": "pass-imports.getPassImportsById",
     "op": "GET /api/v1/pass-imports/{id}",
     "change": "200.plan.holderEmail.direction: field added",
-    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
+    "note": ""
   },
   {
     "key": "GET /api/v1/pass-imports/{id} 200.plan.holderEmail.master: field added",
@@ -4313,7 +4313,7 @@
     "operationId": "pass-imports.getPassImportsById",
     "op": "GET /api/v1/pass-imports/{id}",
     "change": "200.plan.holderEmail.master: field added",
-    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
+    "note": ""
   },
   {
     "key": "GET /api/v1/pass-imports/{id} 200.problems[].label: field added",
@@ -4361,7 +4361,7 @@
     "operationId": "pass-imports.getPassImportsMappings",
     "op": "GET /api/v1/pass-imports/mappings",
     "change": "200.saved[].plan.externalId.direction: field added",
-    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
+    "note": ""
   },
   {
     "key": "GET /api/v1/pass-imports/mappings 200.saved[].plan.externalId.master: field added",
@@ -4369,7 +4369,7 @@
     "operationId": "pass-imports.getPassImportsMappings",
     "op": "GET /api/v1/pass-imports/mappings",
     "change": "200.saved[].plan.externalId.master: field added",
-    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
+    "note": ""
   },
   {
     "key": "GET /api/v1/pass-imports/mappings 200.saved[].plan.holderEmail.direction: field added",
@@ -4377,7 +4377,7 @@
     "operationId": "pass-imports.getPassImportsMappings",
     "op": "GET /api/v1/pass-imports/mappings",
     "change": "200.saved[].plan.holderEmail.direction: field added",
-    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
+    "note": ""
   },
   {
     "key": "GET /api/v1/pass-imports/mappings 200.saved[].plan.holderEmail.master: field added",
@@ -4385,7 +4385,7 @@
     "operationId": "pass-imports.getPassImportsMappings",
     "op": "GET /api/v1/pass-imports/mappings",
     "change": "200.saved[].plan.holderEmail.master: field added",
-    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
+    "note": ""
   },
   {
     "key": "GET /api/v1/pass-imports/mappings new operation",
@@ -4737,7 +4737,7 @@
     "operationId": "catalog.getPlatformCatalogVersionsByIdPublishStatus",
     "op": "GET /api/v1/platform/catalog/versions/{id}/publish-status",
     "change": "new operation",
-    "note": "Progress of the latest publish or retire of a catalog version. Needs platform:catalog."
+    "note": ""
   },
   {
     "key": "GET /api/v1/platform/entitlement-presets new operation",
@@ -5085,12 +5085,12 @@
     "note": "Days scans are kept: a plan limit, 30 to 3650."
   },
   {
-    "key": "GET /api/v1/platform/orgs/{id}/plan operation removed",
-    "class": "breaking",
+    "key": "GET /api/v1/platform/orgs/{id}/plan new operation",
+    "class": "additive",
     "operationId": "entitlements.getPlatformOrgsByIdPlan",
     "op": "GET /api/v1/platform/orgs/{id}/plan",
-    "change": "operation removed",
-    "note": ""
+    "change": "new operation",
+    "note": "Reads an organization's plan with the subscription's terms."
   },
   {
     "key": "GET /api/v1/platform/orgs/{id}/usage new operation",
@@ -11012,7 +11012,7 @@
     "operationId": "connections.postConnectionsByIdBackfill",
     "op": "POST /api/v1/connections/{id}/backfill",
     "change": "new operation",
-    "note": "Starts a sync run for a window of at most a year; the window is validated and audited."
+    "note": ""
   },
   {
     "key": "POST /api/v1/connections/{id}/conflicts/{cid}/resolve new operation",
@@ -11020,7 +11020,7 @@
     "operationId": "connections.postConnectionsByIdConflictsByCidResolve",
     "op": "POST /api/v1/connections/{id}/conflicts/{cid}/resolve",
     "change": "new operation",
-    "note": "POST resolves a conflict, keeping the platform or the external value."
+    "note": ""
   },
   {
     "key": "POST /api/v1/connections/{id}/files new operation",
@@ -11060,7 +11060,7 @@
     "operationId": "connections.postConnectionsByIdHooksByAction",
     "op": "POST /api/v1/connections/{id}/hooks/{action}",
     "change": "new operation",
-    "note": "Registers or removes the connector's vendor webhooks for a connection in webhook mode."
+    "note": ""
   },
   {
     "key": "POST /api/v1/connections/{id}/links new operation",
@@ -12055,7 +12055,7 @@
     "operationId": "pass-imports.postPassImports",
     "op": "POST /api/v1/pass-imports",
     "change": "201.mapping.fields[].entry.direction: field added",
-    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
+    "note": ""
   },
   {
     "key": "POST /api/v1/pass-imports 201.mapping.fields[].entry.master: field added",
@@ -12063,7 +12063,7 @@
     "operationId": "pass-imports.postPassImports",
     "op": "POST /api/v1/pass-imports",
     "change": "201.mapping.fields[].entry.master: field added",
-    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
+    "note": ""
   },
   {
     "key": "POST /api/v1/pass-imports 201.plan.externalId.direction: field added",
@@ -12071,7 +12071,7 @@
     "operationId": "pass-imports.postPassImports",
     "op": "POST /api/v1/pass-imports",
     "change": "201.plan.externalId.direction: field added",
-    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
+    "note": ""
   },
   {
     "key": "POST /api/v1/pass-imports 201.plan.externalId.master: field added",
@@ -12079,7 +12079,7 @@
     "operationId": "pass-imports.postPassImports",
     "op": "POST /api/v1/pass-imports",
     "change": "201.plan.externalId.master: field added",
-    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
+    "note": ""
   },
   {
     "key": "POST /api/v1/pass-imports 201.plan.holderEmail.direction: field added",
@@ -12087,7 +12087,7 @@
     "operationId": "pass-imports.postPassImports",
     "op": "POST /api/v1/pass-imports",
     "change": "201.plan.holderEmail.direction: field added",
-    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
+    "note": ""
   },
   {
     "key": "POST /api/v1/pass-imports 201.plan.holderEmail.master: field added",
@@ -12095,7 +12095,7 @@
     "operationId": "pass-imports.postPassImports",
     "op": "POST /api/v1/pass-imports",
     "change": "201.plan.holderEmail.master: field added",
-    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
+    "note": ""
   },
   {
     "key": "POST /api/v1/pass-imports body.plan.externalId.direction: optional input field added",
@@ -12103,7 +12103,7 @@
     "operationId": "pass-imports.postPassImports",
     "op": "POST /api/v1/pass-imports",
     "change": "body.plan.externalId.direction: optional input field added",
-    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
+    "note": ""
   },
   {
     "key": "POST /api/v1/pass-imports body.plan.externalId.master: optional input field added",
@@ -12111,7 +12111,7 @@
     "operationId": "pass-imports.postPassImports",
     "op": "POST /api/v1/pass-imports",
     "change": "body.plan.externalId.master: optional input field added",
-    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
+    "note": ""
   },
   {
     "key": "POST /api/v1/pass-imports body.plan.holderEmail.direction: optional input field added",
@@ -12119,7 +12119,7 @@
     "operationId": "pass-imports.postPassImports",
     "op": "POST /api/v1/pass-imports",
     "change": "body.plan.holderEmail.direction: optional input field added",
-    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
+    "note": ""
   },
   {
     "key": "POST /api/v1/pass-imports body.plan.holderEmail.master: optional input field added",
@@ -12127,7 +12127,7 @@
     "operationId": "pass-imports.postPassImports",
     "op": "POST /api/v1/pass-imports",
     "change": "body.plan.holderEmail.master: optional input field added",
-    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
+    "note": ""
   },
   {
     "key": "POST /api/v1/pass-imports request.mapping: field added",
@@ -12143,7 +12143,7 @@
     "operationId": "pass-imports.postPassImportsByIdCheck",
     "op": "POST /api/v1/pass-imports/{id}/check",
     "change": "200.mapping.fields[].entry.direction: field added",
-    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
+    "note": ""
   },
   {
     "key": "POST /api/v1/pass-imports/{id}/check 200.mapping.fields[].entry.master: field added",
@@ -12151,7 +12151,7 @@
     "operationId": "pass-imports.postPassImportsByIdCheck",
     "op": "POST /api/v1/pass-imports/{id}/check",
     "change": "200.mapping.fields[].entry.master: field added",
-    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
+    "note": ""
   },
   {
     "key": "POST /api/v1/pass-imports/{id}/check 200.plan.externalId.direction: field added",
@@ -12159,7 +12159,7 @@
     "operationId": "pass-imports.postPassImportsByIdCheck",
     "op": "POST /api/v1/pass-imports/{id}/check",
     "change": "200.plan.externalId.direction: field added",
-    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
+    "note": ""
   },
   {
     "key": "POST /api/v1/pass-imports/{id}/check 200.plan.externalId.master: field added",
@@ -12167,7 +12167,7 @@
     "operationId": "pass-imports.postPassImportsByIdCheck",
     "op": "POST /api/v1/pass-imports/{id}/check",
     "change": "200.plan.externalId.master: field added",
-    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
+    "note": ""
   },
   {
     "key": "POST /api/v1/pass-imports/{id}/check 200.plan.holderEmail.direction: field added",
@@ -12175,7 +12175,7 @@
     "operationId": "pass-imports.postPassImportsByIdCheck",
     "op": "POST /api/v1/pass-imports/{id}/check",
     "change": "200.plan.holderEmail.direction: field added",
-    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
+    "note": ""
   },
   {
     "key": "POST /api/v1/pass-imports/{id}/check 200.plan.holderEmail.master: field added",
@@ -12183,7 +12183,7 @@
     "operationId": "pass-imports.postPassImportsByIdCheck",
     "op": "POST /api/v1/pass-imports/{id}/check",
     "change": "200.plan.holderEmail.master: field added",
-    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
+    "note": ""
   },
   {
     "key": "POST /api/v1/pass-imports/{id}/check body.plan.externalId.direction: optional input field added",
@@ -12191,7 +12191,7 @@
     "operationId": "pass-imports.postPassImportsByIdCheck",
     "op": "POST /api/v1/pass-imports/{id}/check",
     "change": "body.plan.externalId.direction: optional input field added",
-    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
+    "note": ""
   },
   {
     "key": "POST /api/v1/pass-imports/{id}/check body.plan.externalId.master: optional input field added",
@@ -12199,7 +12199,7 @@
     "operationId": "pass-imports.postPassImportsByIdCheck",
     "op": "POST /api/v1/pass-imports/{id}/check",
     "change": "body.plan.externalId.master: optional input field added",
-    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
+    "note": ""
   },
   {
     "key": "POST /api/v1/pass-imports/{id}/check body.plan.holderEmail.direction: optional input field added",
@@ -12207,7 +12207,7 @@
     "operationId": "pass-imports.postPassImportsByIdCheck",
     "op": "POST /api/v1/pass-imports/{id}/check",
     "change": "body.plan.holderEmail.direction: optional input field added",
-    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
+    "note": ""
   },
   {
     "key": "POST /api/v1/pass-imports/{id}/check body.plan.holderEmail.master: optional input field added",
@@ -12215,7 +12215,7 @@
     "operationId": "pass-imports.postPassImportsByIdCheck",
     "op": "POST /api/v1/pass-imports/{id}/check",
     "change": "body.plan.holderEmail.master: optional input field added",
-    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
+    "note": ""
   },
   {
     "key": "POST /api/v1/pass-imports/{id}/check request.plan.overrides: field added",
@@ -12231,7 +12231,7 @@
     "operationId": "pass-imports.postPassImportsByIdCommit",
     "op": "POST /api/v1/pass-imports/{id}/commit",
     "change": "200.mapping.fields[].entry.direction: field added",
-    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
+    "note": ""
   },
   {
     "key": "POST /api/v1/pass-imports/{id}/commit 200.mapping.fields[].entry.master: field added",
@@ -12239,7 +12239,7 @@
     "operationId": "pass-imports.postPassImportsByIdCommit",
     "op": "POST /api/v1/pass-imports/{id}/commit",
     "change": "200.mapping.fields[].entry.master: field added",
-    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
+    "note": ""
   },
   {
     "key": "POST /api/v1/pass-imports/{id}/commit 200.plan.externalId.direction: field added",
@@ -12247,7 +12247,7 @@
     "operationId": "pass-imports.postPassImportsByIdCommit",
     "op": "POST /api/v1/pass-imports/{id}/commit",
     "change": "200.plan.externalId.direction: field added",
-    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
+    "note": ""
   },
   {
     "key": "POST /api/v1/pass-imports/{id}/commit 200.plan.externalId.master: field added",
@@ -12255,7 +12255,7 @@
     "operationId": "pass-imports.postPassImportsByIdCommit",
     "op": "POST /api/v1/pass-imports/{id}/commit",
     "change": "200.plan.externalId.master: field added",
-    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
+    "note": ""
   },
   {
     "key": "POST /api/v1/pass-imports/{id}/commit 200.plan.holderEmail.direction: field added",
@@ -12263,7 +12263,7 @@
     "operationId": "pass-imports.postPassImportsByIdCommit",
     "op": "POST /api/v1/pass-imports/{id}/commit",
     "change": "200.plan.holderEmail.direction: field added",
-    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
+    "note": ""
   },
   {
     "key": "POST /api/v1/pass-imports/{id}/commit 200.plan.holderEmail.master: field added",
@@ -12271,7 +12271,7 @@
     "operationId": "pass-imports.postPassImportsByIdCommit",
     "op": "POST /api/v1/pass-imports/{id}/commit",
     "change": "200.plan.holderEmail.master: field added",
-    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
+    "note": ""
   },
   {
     "key": "POST /api/v1/pass-imports/{id}/commit body.email.holdMs: maximum raised to 86400000",
@@ -12735,7 +12735,7 @@
     "operationId": "catalog.postPlatformCatalogVersionsByIdPublish",
     "op": "POST /api/v1/platform/catalog/versions/{id}/publish",
     "change": "new operation",
-    "note": "Publishes a draft catalog version and moves the plans in a background job; send it again to resume a failed run. Needs platform:catalog."
+    "note": ""
   },
   {
     "key": "POST /api/v1/platform/catalog/versions/{id}/retire new operation",
@@ -12743,7 +12743,7 @@
     "operationId": "catalog.postPlatformCatalogVersionsByIdRetire",
     "op": "POST /api/v1/platform/catalog/versions/{id}/retire",
     "change": "new operation",
-    "note": "Retires an older published catalog version. Needs platform:catalog."
+    "note": ""
   },
   {
     "key": "POST /api/v1/platform/catalog/versions/{id}/validate new operation",
@@ -17639,7 +17639,7 @@
     "operationId": "pass-imports.putPassImportsMappings",
     "op": "PUT /api/v1/pass-imports/mappings",
     "change": "200.saved[].plan.externalId.direction: field added",
-    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
+    "note": ""
   },
   {
     "key": "PUT /api/v1/pass-imports/mappings 200.saved[].plan.externalId.master: field added",
@@ -17647,7 +17647,7 @@
     "operationId": "pass-imports.putPassImportsMappings",
     "op": "PUT /api/v1/pass-imports/mappings",
     "change": "200.saved[].plan.externalId.master: field added",
-    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
+    "note": ""
   },
   {
     "key": "PUT /api/v1/pass-imports/mappings 200.saved[].plan.holderEmail.direction: field added",
@@ -17655,7 +17655,7 @@
     "operationId": "pass-imports.putPassImportsMappings",
     "op": "PUT /api/v1/pass-imports/mappings",
     "change": "200.saved[].plan.holderEmail.direction: field added",
-    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
+    "note": ""
   },
   {
     "key": "PUT /api/v1/pass-imports/mappings 200.saved[].plan.holderEmail.master: field added",
@@ -17663,7 +17663,7 @@
     "operationId": "pass-imports.putPassImportsMappings",
     "op": "PUT /api/v1/pass-imports/mappings",
     "change": "200.saved[].plan.holderEmail.master: field added",
-    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
+    "note": ""
   },
   {
     "key": "PUT /api/v1/pass-imports/mappings body.plan.externalId.direction: optional input field added",
@@ -17671,7 +17671,7 @@
     "operationId": "pass-imports.putPassImportsMappings",
     "op": "PUT /api/v1/pass-imports/mappings",
     "change": "body.plan.externalId.direction: optional input field added",
-    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
+    "note": ""
   },
   {
     "key": "PUT /api/v1/pass-imports/mappings body.plan.externalId.master: optional input field added",
@@ -17679,7 +17679,7 @@
     "operationId": "pass-imports.putPassImportsMappings",
     "op": "PUT /api/v1/pass-imports/mappings",
     "change": "body.plan.externalId.master: optional input field added",
-    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
+    "note": ""
   },
   {
     "key": "PUT /api/v1/pass-imports/mappings body.plan.holderEmail.direction: optional input field added",
@@ -17687,7 +17687,7 @@
     "operationId": "pass-imports.putPassImportsMappings",
     "op": "PUT /api/v1/pass-imports/mappings",
     "change": "body.plan.holderEmail.direction: optional input field added",
-    "note": "Mapping entries take an optional direction (in, out or both); absent reads as in."
+    "note": ""
   },
   {
     "key": "PUT /api/v1/pass-imports/mappings body.plan.holderEmail.master: optional input field added",
@@ -17695,7 +17695,7 @@
     "operationId": "pass-imports.putPassImportsMappings",
     "op": "PUT /api/v1/pass-imports/mappings",
     "change": "body.plan.holderEmail.master: optional input field added",
-    "note": "A both-way mapping entry names its master, platform or external, the side that wins when both changed."
+    "note": ""
   },
   {
     "key": "PUT /api/v1/pass-imports/mappings new operation",

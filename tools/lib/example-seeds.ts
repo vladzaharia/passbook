@@ -41,6 +41,32 @@ import { API, hex, IDS, IMPORT, IMPORT_PLAN, PASS, T, TEMPLATE } from './example
 const uuid = (seed: string): string => `0193a1b2-7c00-7000-8000-${hex(seed, 12)}`;
 const GRACE = uuid('pass-grace');
 const scope = { orgId: IDS.org, eventId: IDS.event, timeZone: 'America/Los_Angeles' };
+
+const PLAN_EXAMPLE = {
+  orgId: IDS.org,
+  preset: 'standard',
+  label: null,
+  limits: [
+    { key: 'passes.live', limit: 5000, used: 3214 },
+    { key: 'members', limit: 25, used: 2 },
+    { key: 'email.perDay', limit: 500, used: null },
+  ],
+  features: [
+    { key: 'apple', level: null },
+    { key: 'nfc', level: 'basic' },
+  ],
+  footer: 'quiet',
+  subscription: {
+    planId: 'standard',
+    interval: 'month',
+    catalogVersion: 1,
+    startsOn: '2026-09-01',
+    priceMinor: 14900,
+    meters: {
+      passes_issued: { kind: 'blocks', included: 2000, blockSize: 1000, blockMinor: 1500 },
+    },
+  },
+};
 const scanRequest = {
   idempotencyKey: IDS.idem,
   input: SCAN_INPUT,
@@ -736,21 +762,8 @@ export const SEEDS: Record<string, unknown> = {
       { key: 'nfc', value: 0, source: 'preset' },
     ],
   },
-  'entitlements.getOrgsByIdPlan response': {
-    orgId: IDS.org,
-    preset: 'standard',
-    label: null,
-    limits: [
-      { key: 'passes.live', limit: 5000, used: 3214 },
-      { key: 'members', limit: 25, used: 2 },
-      { key: 'email.perDay', limit: 500, used: null },
-    ],
-    features: [
-      { key: 'apple', level: null },
-      { key: 'nfc', level: 'basic' },
-    ],
-    footer: 'quiet',
-  },
+  'entitlements.getOrgsByIdPlan response': PLAN_EXAMPLE,
+  'entitlements.getPlatformOrgsByIdPlan response': PLAN_EXAMPLE,
   'pass-imports.getPassImportsMappings response': { saved: [SAVED_MAPPING] },
   'pass-imports.putPassImportsMappings request': {
     name: SAVED_MAPPING.name,

@@ -1,3 +1,4 @@
+import { isMonitorRole } from '../../../shared/scan-roles.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { type LiveAttachment, liveRecipient } from './live-auth.ts';
 import { watches } from './live-render.ts';
@@ -23,7 +24,7 @@ export async function prepareLivePhoto(
 ): Promise<PreparedLivePhoto | null> {
   const read = async () => {
     const recipient = await liveRecipient(ctx, attachment);
-    if (recipient?.actor.scanner?.deviceRole !== 'monitor' || isPublicMonitor(recipient))
+    if (!isMonitorRole(recipient?.actor.scanner?.deviceRole) || isPublicMonitor(recipient))
       return null;
     const { actor } = recipient;
     const role = actor.role ?? entry.sourceRole;

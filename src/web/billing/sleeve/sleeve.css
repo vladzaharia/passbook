@@ -1,0 +1,16 @@
+/* Sleeve: lays out the plan ticket and, from 52rem, the add-on pockets beside it. */
+.sl-sleeve {
+  container: sleeve / inline-size;
+  display: grid;
+  gap: 1rem;
+}
+.sl-main,
+.sl-pockets {
+  min-width: 0;
+}
+@container sleeve (min-width: 52rem) {
+  .sl-sleeve.has-pockets {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}

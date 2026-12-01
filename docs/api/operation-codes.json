@@ -2451,6 +2451,13 @@
     "ORG_PERSONAL",
     "UNAUTHENTICATED"
   ],
+  "entitlements get /orgs/{id}/plan": [
+    "FORBIDDEN",
+    "MISSING_SCOPE",
+    "ORG_NOT_FOUND",
+    "ORG_PERSONAL",
+    "UNAUTHENTICATED"
+  ],
   "entitlements get /{id}/entitlements": [
     "FORBIDDEN",
     "NOT_FOUND",

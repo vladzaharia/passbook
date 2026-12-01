@@ -6624,7 +6624,15 @@
     }
    ],
    "footer": "full",
-   "rateTier": "t60"
+   "rateTier": "t60",
+   "subscription": {
+    "planId": "x",
+    "interval": "month",
+    "catalogVersion": 0,
+    "startsOn": "x",
+    "priceMinor": 0,
+    "meters": {}
+   }
   }
  },
  {
@@ -11652,6 +11660,63 @@
      "values": {}
     }
    ]
+  }
+ },
+ {
+  "id": "entitlements.getPlatformOrgsByIdPlan",
+  "call": "platform.orgs.plan.retrieve",
+  "published": false,
+  "http": "GET",
+  "path": "/api/v1/platform/orgs/{id}/plan",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "orgId": "x",
+   "preset": "x",
+   "label": "x",
+   "limits": [
+    {
+     "key": "templates",
+     "limit": 0,
+     "used": 0
+    }
+   ],
+   "meters": [
+    {
+     "key": "templates",
+     "meter": "passes_issued",
+     "limit": 0,
+     "used": 0,
+     "period": "x",
+     "resetsAt": 0
+    }
+   ],
+   "features": [
+    {
+     "key": "apple",
+     "level": "x"
+    }
+   ],
+   "footer": "full",
+   "rateTier": "t60",
+   "subscription": {
+    "planId": "x",
+    "interval": "month",
+    "catalogVersion": 0,
+    "startsOn": "x",
+    "priceMinor": 0,
+    "meters": {}
+   }
   }
  },
  {
