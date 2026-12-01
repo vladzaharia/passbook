@@ -14243,6 +14243,66 @@
                 "enum": [
                   true
                 ]
+              },
+              "assurance": {
+                "type": "object",
+                "properties": {
+                  "level": {
+                    "type": "string",
+                    "enum": [
+                      "low",
+                      "medium",
+                      "high",
+                      "top"
+                    ]
+                  },
+                  "via": {
+                    "type": "object",
+                    "properties": {
+                      "factor": {
+                        "type": "string",
+                        "enum": [
+                          "static",
+                          "printed",
+                          "rolling",
+                          "basic-nfc",
+                          "secure-nfc",
+                          "staff-pin",
+                          "polaris"
+                        ]
+                      },
+                      "pin": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "enum": [
+                          "personal",
+                          "staff",
+                          null
+                        ]
+                      }
+                    },
+                    "required": [
+                      "factor",
+                      "pin"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "stepLevel": {
+                    "type": "string",
+                    "enum": [
+                      "low",
+                      "medium",
+                      "high",
+                      "top"
+                    ]
+                  }
+                },
+                "required": [
+                  "level",
+                  "via"
+                ]
               }
             },
             "required": [
@@ -14250,6 +14310,44 @@
               "name",
               "role"
             ]
+          },
+          "levels": {
+            "type": "object",
+            "properties": {
+              "signIn": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "top"
+                ]
+              },
+              "approve": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "top"
+                ]
+              },
+              "access": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium"
+                ]
+              }
+            },
+            "required": [
+              "signIn",
+              "approve",
+              "access"
+            ]
+          },
+          "badges": {
+            "type": "boolean"
           },
           "staffEnded": {
             "type": [
@@ -16317,6 +16415,10 @@
               "channel_off",
               "print_replaced",
               "print_voided",
+              "code_expired",
+              "code_used",
+              "level_too_low",
+              "rolling_failed",
               "already_done",
               "cooldown",
               "not_yet_valid",
@@ -16388,6 +16490,52 @@
               "name",
               "startsAt"
             ]
+          },
+          "credential": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "factor": {
+                "type": "string",
+                "enum": [
+                  "static",
+                  "printed",
+                  "rolling",
+                  "basic-nfc",
+                  "secure-nfc",
+                  "staff-pin",
+                  "polaris"
+                ]
+              },
+              "pin": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "personal",
+                  "staff",
+                  null
+                ]
+              },
+              "level": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "top"
+                ]
+              }
+            },
+            "required": [
+              "factor",
+              "pin",
+              "level"
+            ],
+            "additionalProperties": false
           },
           "template": {
             "$ref": "#/components/schemas/ScanTemplateRef"
@@ -20354,6 +20502,10 @@
               "channel_off",
               "print_replaced",
               "print_voided",
+              "code_expired",
+              "code_used",
+              "level_too_low",
+              "rolling_failed",
               "already_done",
               "cooldown",
               "not_yet_valid",
@@ -20767,6 +20919,10 @@
                     "channel_off",
                     "print_replaced",
                     "print_voided",
+                    "code_expired",
+                    "code_used",
+                    "level_too_low",
+                    "rolling_failed",
                     "already_done",
                     "cooldown",
                     "not_yet_valid",
@@ -20893,6 +21049,10 @@
                     "channel_off",
                     "print_replaced",
                     "print_voided",
+                    "code_expired",
+                    "code_used",
+                    "level_too_low",
+                    "rolling_failed",
                     "already_done",
                     "cooldown",
                     "not_yet_valid",
@@ -23901,6 +24061,10 @@
                     "channel_off",
                     "print_replaced",
                     "print_voided",
+                    "code_expired",
+                    "code_used",
+                    "level_too_low",
+                    "rolling_failed",
                     "already_done",
                     "cooldown",
                     "not_yet_valid",
@@ -24680,6 +24844,12 @@
               "at",
               "scannerName"
             ]
+          },
+          "badges": {
+            "type": "integer"
+          },
+          "badgePinSet": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -24748,6 +24918,10 @@
               "channel_off",
               "print_replaced",
               "print_voided",
+              "code_expired",
+              "code_used",
+              "level_too_low",
+              "rolling_failed",
               "already_done",
               "cooldown",
               "not_yet_valid",
@@ -25112,6 +25286,10 @@
               "channel_off",
               "print_replaced",
               "print_voided",
+              "code_expired",
+              "code_used",
+              "level_too_low",
+              "rolling_failed",
               "already_done",
               "cooldown",
               "not_yet_valid",
@@ -88840,6 +89018,41 @@
                     "escalated"
                   ]
                 },
+                "needsLevel": {
+                  "type": "string",
+                  "enum": [
+                    "low",
+                    "medium",
+                    "high",
+                    "top"
+                  ]
+                },
+                "decidedLevel": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "low",
+                    "medium",
+                    "high",
+                    "top",
+                    null
+                  ]
+                },
+                "comingName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "extendedAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
                 "raisedAt": {
                   "type": "integer",
                   "minimum": 0
@@ -88918,6 +89131,7 @@
                     "auto",
                     "admin",
                     "requester",
+                    "on_device",
                     null
                   ]
                 },
@@ -89141,6 +89355,41 @@
               "escalated"
             ]
           },
+          "needsLevel": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "top"
+            ]
+          },
+          "decidedLevel": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "top",
+              null
+            ]
+          },
+          "comingName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "extendedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
           "raisedAt": {
             "type": "integer",
             "minimum": 0
@@ -89219,6 +89468,7 @@
               "auto",
               "admin",
               "requester",
+              "on_device",
               null
             ]
           },
@@ -178868,6 +179118,10 @@
                               "channel_off",
                               "print_replaced",
                               "print_voided",
+                              "code_expired",
+                              "code_used",
+                              "level_too_low",
+                              "rolling_failed",
                               "already_done",
                               "cooldown",
                               "not_yet_valid",
@@ -180070,6 +180324,41 @@
                             "escalated"
                           ]
                         },
+                        "needsLevel": {
+                          "type": "string",
+                          "enum": [
+                            "low",
+                            "medium",
+                            "high",
+                            "top"
+                          ]
+                        },
+                        "decidedLevel": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "enum": [
+                            "low",
+                            "medium",
+                            "high",
+                            "top",
+                            null
+                          ]
+                        },
+                        "comingName": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "extendedAt": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 0
+                        },
                         "raisedAt": {
                           "type": "integer",
                           "minimum": 0
@@ -180148,6 +180437,7 @@
                             "auto",
                             "admin",
                             "requester",
+                            "on_device",
                             null
                           ]
                         },
@@ -180522,6 +180812,41 @@
                               "escalated"
                             ]
                           },
+                          "needsLevel": {
+                            "type": "string",
+                            "enum": [
+                              "low",
+                              "medium",
+                              "high",
+                              "top"
+                            ]
+                          },
+                          "decidedLevel": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "low",
+                              "medium",
+                              "high",
+                              "top",
+                              null
+                            ]
+                          },
+                          "comingName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "extendedAt": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "minimum": 0
+                          },
                           "raisedAt": {
                             "type": "integer",
                             "minimum": 0
@@ -180600,6 +180925,7 @@
                               "auto",
                               "admin",
                               "requester",
+                              "on_device",
                               null
                             ]
                           },
@@ -180923,6 +181249,41 @@
                             "escalated"
                           ]
                         },
+                        "needsLevel": {
+                          "type": "string",
+                          "enum": [
+                            "low",
+                            "medium",
+                            "high",
+                            "top"
+                          ]
+                        },
+                        "decidedLevel": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "enum": [
+                            "low",
+                            "medium",
+                            "high",
+                            "top",
+                            null
+                          ]
+                        },
+                        "comingName": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "extendedAt": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 0
+                        },
                         "raisedAt": {
                           "type": "integer",
                           "minimum": 0
@@ -181001,6 +181362,7 @@
                             "auto",
                             "admin",
                             "requester",
+                            "on_device",
                             null
                           ]
                         },
@@ -181367,6 +181729,41 @@
                         "escalated"
                       ]
                     },
+                    "needsLevel": {
+                      "type": "string",
+                      "enum": [
+                        "low",
+                        "medium",
+                        "high",
+                        "top"
+                      ]
+                    },
+                    "decidedLevel": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "low",
+                        "medium",
+                        "high",
+                        "top",
+                        null
+                      ]
+                    },
+                    "comingName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "extendedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
                     "raisedAt": {
                       "type": "integer",
                       "minimum": 0
@@ -181445,6 +181842,7 @@
                         "auto",
                         "admin",
                         "requester",
+                        "on_device",
                         null
                       ]
                     },
@@ -181773,6 +182171,41 @@
                         "escalated"
                       ]
                     },
+                    "needsLevel": {
+                      "type": "string",
+                      "enum": [
+                        "low",
+                        "medium",
+                        "high",
+                        "top"
+                      ]
+                    },
+                    "decidedLevel": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "low",
+                        "medium",
+                        "high",
+                        "top",
+                        null
+                      ]
+                    },
+                    "comingName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "extendedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
                     "raisedAt": {
                       "type": "integer",
                       "minimum": 0
@@ -181851,6 +182284,7 @@
                         "auto",
                         "admin",
                         "requester",
+                        "on_device",
                         null
                       ]
                     },
@@ -182022,7 +182456,8 @@
                     "enum": [
                       "approved",
                       "denied",
-                      "handled"
+                      "handled",
+                      "come_here"
                     ]
                   },
                   "denyReason": {
@@ -182037,6 +182472,135 @@
                   "pin": {
                     "type": "string",
                     "pattern": "^\\d{6}$"
+                  },
+                  "stepUp": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "pin": {
+                            "type": "string",
+                            "pattern": "^\\d{6}$"
+                          }
+                        },
+                        "required": [
+                          "pin"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "read": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "code": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 1024
+                                  },
+                                  "method": {
+                                    "type": "string",
+                                    "enum": [
+                                      "camera",
+                                      "wedge",
+                                      "nfc"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "code",
+                                  "method"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "tag": {
+                                    "type": "object",
+                                    "properties": {
+                                      "uid": {
+                                        "type": "string",
+                                        "pattern": "^(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{14}|[0-9a-fA-F]{20})$"
+                                      },
+                                      "uidRandom": {
+                                        "type": "boolean"
+                                      },
+                                      "tech": {
+                                        "type": "string",
+                                        "enum": [
+                                          "a",
+                                          "b",
+                                          "isodep",
+                                          "unknown"
+                                        ]
+                                      },
+                                      "ndef": {
+                                        "type": "object",
+                                        "properties": {
+                                          "type": {
+                                            "type": "string",
+                                            "enum": [
+                                              "U",
+                                              "T"
+                                            ]
+                                          },
+                                          "value": {
+                                            "type": "string",
+                                            "minLength": 1
+                                          }
+                                        },
+                                        "required": [
+                                          "type",
+                                          "value"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      "source": {
+                                        "type": "string",
+                                        "enum": [
+                                          "native",
+                                          "webnfc",
+                                          "reader",
+                                          "keyboard"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "tech",
+                                      "source"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "method": {
+                                    "type": "string",
+                                    "enum": [
+                                      "nfc"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "tag",
+                                  "method"
+                                ],
+                                "additionalProperties": false
+                              }
+                            ]
+                          },
+                          "pin": {
+                            "type": "string",
+                            "pattern": "^\\d{6}$"
+                          }
+                        },
+                        "required": [
+                          "read"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
                   },
                   "version": {
                     "type": "integer",
@@ -182221,6 +182785,41 @@
                         "escalated"
                       ]
                     },
+                    "needsLevel": {
+                      "type": "string",
+                      "enum": [
+                        "low",
+                        "medium",
+                        "high",
+                        "top"
+                      ]
+                    },
+                    "decidedLevel": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "low",
+                        "medium",
+                        "high",
+                        "top",
+                        null
+                      ]
+                    },
+                    "comingName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "extendedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
                     "raisedAt": {
                       "type": "integer",
                       "minimum": 0
@@ -182299,6 +182898,7 @@
                         "auto",
                         "admin",
                         "requester",
+                        "on_device",
                         null
                       ]
                     },
@@ -182627,6 +183227,41 @@
                         "escalated"
                       ]
                     },
+                    "needsLevel": {
+                      "type": "string",
+                      "enum": [
+                        "low",
+                        "medium",
+                        "high",
+                        "top"
+                      ]
+                    },
+                    "decidedLevel": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "low",
+                        "medium",
+                        "high",
+                        "top",
+                        null
+                      ]
+                    },
+                    "comingName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "extendedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
                     "raisedAt": {
                       "type": "integer",
                       "minimum": 0
@@ -182705,6 +183340,7 @@
                         "auto",
                         "admin",
                         "requester",
+                        "on_device",
                         null
                       ]
                     },
@@ -192067,6 +192703,41 @@
                         "escalated"
                       ]
                     },
+                    "needsLevel": {
+                      "type": "string",
+                      "enum": [
+                        "low",
+                        "medium",
+                        "high",
+                        "top"
+                      ]
+                    },
+                    "decidedLevel": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "low",
+                        "medium",
+                        "high",
+                        "top",
+                        null
+                      ]
+                    },
+                    "comingName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "extendedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
                     "raisedAt": {
                       "type": "integer",
                       "minimum": 0
@@ -192145,6 +192816,7 @@
                         "auto",
                         "admin",
                         "requester",
+                        "on_device",
                         null
                       ]
                     },
@@ -192430,6 +193102,10 @@
                               "channel_off",
                               "print_replaced",
                               "print_voided",
+                              "code_expired",
+                              "code_used",
+                              "level_too_low",
+                              "rolling_failed",
                               "already_done",
                               "cooldown",
                               "not_yet_valid",
@@ -198621,6 +199297,10 @@
                 "channel_off",
                 "print_replaced",
                 "print_voided",
+                "code_expired",
+                "code_used",
+                "level_too_low",
+                "rolling_failed",
                 "already_done",
                 "cooldown",
                 "not_yet_valid",
@@ -198915,6 +199595,10 @@
                 "channel_off",
                 "print_replaced",
                 "print_voided",
+                "code_expired",
+                "code_used",
+                "level_too_low",
+                "rolling_failed",
                 "already_done",
                 "cooldown",
                 "not_yet_valid",
