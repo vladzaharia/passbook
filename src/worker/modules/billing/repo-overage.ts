@@ -1,4 +1,14 @@
-import { all, first, run } from '../../platform/db.ts';
+import { grant, jobGrant } from '../../platform/authority.ts';
+import {
+  BILLING_OVERAGE_CAP_PURPOSE,
+  BILLING_OVERAGE_JOB_PURPOSE,
+} from '../../platform/authority-restricted/billing-overage.ts';
+import { all, first } from '../../platform/db.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import { grantedAudit } from '../audit/repo-granted.ts';
+import type { AuditEntry } from '../audit/types.ts';
+import type { TenantPassWrite } from '../passes/http.ts';
+import { capabilityChecks, tenantPrincipal } from '../passes/repo-authority.ts';
 
 export interface OverageRow {
   org_id: string;
@@ -44,64 +54,94 @@ export interface OverageFigures {
   paused: boolean;
 }
 
+const jobGrantOf = (ctx: ServiceContext, orgId: string, tables: readonly string[]) =>
+  jobGrant(ctx, { purpose: BILLING_OVERAGE_JOB_PURPOSE, job: 'billing-overage', orgId, tables });
+
 /** Stores a recompute's figures, keeping the org's custom cap and alert preference. */
-export const writeFigures = (db: D1Database, orgId: string, f: OverageFigures, now: number) =>
-  run(
-    db,
-    `INSERT INTO billing_overage (org_id, period_start, period_end, extras_minor, effective_cap_minor, paused, computed_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-     ON CONFLICT (org_id) DO UPDATE SET period_start = excluded.period_start, period_end = excluded.period_end,
-       extras_minor = excluded.extras_minor, effective_cap_minor = excluded.effective_cap_minor,
-       paused = excluded.paused, computed_at = excluded.computed_at`,
+export async function writeFigures(
+  ctx: ServiceContext,
+  orgId: string,
+  f: OverageFigures,
+  now: number,
+): Promise<void> {
+  const g = jobGrantOf(ctx, orgId, ['billing_overage']);
+  g.upsert(
+    'billing_overage',
     [
-      orgId,
-      f.periodStart,
-      f.periodEnd,
-      f.extrasMinor,
-      f.effectiveCapMinor,
-      f.paused ? 1 : 0,
-      now,
-      now,
+      'period_start',
+      'period_end',
+      'extras_minor',
+      'effective_cap_minor',
+      'paused',
+      'computed_at',
+      'updated_at',
     ],
+    [f.periodStart, f.periodEnd, f.extrasMinor, f.effectiveCapMinor, f.paused ? 1 : 0, now, now],
+    {
+      update: [
+        'period_start',
+        'period_end',
+        'extras_minor',
+        'effective_cap_minor',
+        'paused',
+        'computed_at',
+      ],
+    },
   );
+  await g.commit();
+}
 
 /** Starts the back-off of an org the recompute could not rate: it is tried again in an hour. */
-export const markOverage = (db: D1Database, orgId: string, now: number) =>
-  run(
-    db,
-    `INSERT INTO billing_overage (org_id, computed_at, updated_at) VALUES (?, ?, ?)
-     ON CONFLICT (org_id) DO UPDATE SET computed_at = excluded.computed_at`,
-    [orgId, now, now],
-  );
+export async function markOverage(ctx: ServiceContext, orgId: string, now: number): Promise<void> {
+  const g = jobGrantOf(ctx, orgId, ['billing_overage']);
+  g.upsert('billing_overage', ['computed_at', 'updated_at'], [now, now], {
+    update: ['computed_at'],
+  });
+  await g.commit();
+}
 
-export const writeSettings = (
-  db: D1Database,
-  orgId: string,
+/** The custom cap and alert preference, written with its audit row in one batch. */
+export async function writeSettings(
+  ctx: ServiceContext,
+  authority: TenantPassWrite,
   s: { capMinor: number | null; alerts: boolean },
   now: number,
-) =>
-  run(
-    db,
-    `INSERT INTO billing_overage (org_id, cap_minor, alerts, updated_at) VALUES (?, ?, ?, ?)
-     ON CONFLICT (org_id) DO UPDATE SET cap_minor = excluded.cap_minor, alerts = excluded.alerts,
-       updated_at = excluded.updated_at`,
-    [orgId, s.capMinor, s.alerts ? 1 : 0, now],
+  audit: AuditEntry,
+): Promise<void> {
+  const g = grant(ctx, {
+    purpose: BILLING_OVERAGE_CAP_PURPOSE,
+    principal: tenantPrincipal(authority),
+    checks: capabilityChecks(authority),
+    target: authority.orgId,
+    tables: ['billing_overage'],
+  });
+  g.upsert(
+    'billing_overage',
+    ['cap_minor', 'alerts', 'updated_at'],
+    [s.capMinor, s.alerts ? 1 : 0, now],
+    { update: ['cap_minor', 'alerts', 'updated_at'] },
   );
+  grantedAudit(g, ctx, audit);
+  await g.commit();
+}
 
 /** Claims one alert of the period; true only for the call that inserted it. */
 export async function claimAlert(
-  db: D1Database,
+  ctx: ServiceContext,
   orgId: string,
   periodStart: number,
   threshold: number,
   now: number,
 ): Promise<boolean> {
-  const { changes } = await run(
-    db,
-    'INSERT OR IGNORE INTO billing_overage_alerts (org_id, period_start, threshold, sent_at) VALUES (?, ?, ?, ?)',
-    [orgId, periodStart, threshold, now],
+  const g = jobGrantOf(ctx, orgId, ['billing_overage_alerts']);
+  g.upsert(
+    'billing_overage_alerts',
+    ['period_start', 'threshold', 'sent_at'],
+    [periodStart, threshold, now],
+    { doNothing: true, returning: ['threshold'] },
   );
-  return changes === 1;
+  const [claim] = await g.commit();
+  return (claim?.results?.length ?? 0) === 1;
 }
 
 /** The highest alert sent this period; 0 when none. */

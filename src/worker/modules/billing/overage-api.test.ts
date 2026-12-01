@@ -31,6 +31,13 @@ const db = () => rk.kit.env.DB;
 const ctx = () => jobCtxOf(rk.kit);
 const actor = { type: 'system' as const, id: null };
 let seq = 0;
+const authorities = new Map<string, Awaited<ReturnType<RetentionKit['org']>>['authority']>();
+
+const authorityOf = (orgId: string) => {
+  const authority = authorities.get(orgId);
+  if (!authority) throw new Error('Org fixture missing');
+  return authority;
+};
 
 beforeEach(() => {
   const wall = Date.now();
@@ -41,7 +48,8 @@ beforeEach(() => {
 });
 
 async function starterOrg() {
-  const { orgId } = await rk.org(['org_admin']);
+  const { orgId, authority } = await rk.org(['org_admin']);
+  authorities.set(orgId, authority);
   await run(db(), 'UPDATE org_entitlements SET preset = ?, updated_at = ? WHERE org_id = ?', [
     'starter',
     rk.kit.clock.now(),
@@ -72,10 +80,16 @@ describe('overage cap api', () => {
       paused: true,
       planId: 'starter',
     });
-    const raised = await setOverageCap(ctx(), actor, orgId, { capMinor: 30_000, alerts: true });
+    const raised = await setOverageCap(ctx(), actor, authorityOf(orgId), {
+      capMinor: 30_000,
+      alerts: true,
+    });
     expect(raised).toMatchObject({ capMinor: 30_000, effectiveCapMinor: 30_000, paused: false });
     expect(raised.extrasMinor).toBe(20_000);
-    const lowered = await setOverageCap(ctx(), actor, orgId, { capMinor: null, alerts: false });
+    const lowered = await setOverageCap(ctx(), actor, authorityOf(orgId), {
+      capMinor: null,
+      alerts: false,
+    });
     expect(lowered).toMatchObject({ paused: true, alerts: false });
   });
 
@@ -93,7 +107,8 @@ describe('overage cap api', () => {
   });
 
   it('is empty for a non-billable org', async () => {
-    const { orgId } = await rk.org(['org_admin']);
+    const { orgId, authority } = await rk.org(['org_admin']);
+    authorities.set(orgId, authority);
     expect(await readBillingProjection(ctx(), orgId)).toMatchObject({
       planId: null,
       totalMinor: 0,

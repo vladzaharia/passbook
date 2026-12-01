@@ -6,7 +6,8 @@ import type {
 } from '../../../shared/contracts/billing-overage.ts';
 import type { Actor } from '../../platform/context.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { auditActor, recordAudit } from '../audit/service.ts';
+import { auditActor } from '../audit/service.ts';
+import type { TenantPassWrite } from '../passes/http.ts';
 import { computeOverage } from './overage.ts';
 import { percentOf } from './overage-percent.ts';
 import { rateCurrentMonth } from './overage-rate.ts';
@@ -37,12 +38,12 @@ export async function readOverageCap(ctx: ServiceContext, orgId: string): Promis
 export async function setOverageCap(
   ctx: ServiceContext,
   actor: Actor,
-  orgId: string,
+  authority: TenantPassWrite,
   input: z.infer<typeof SetOverageCapSchema>,
 ): Promise<OverageCap> {
+  const orgId = authority.orgId;
   const before = await overageRow(ctx.env.DB, orgId);
-  await writeSettings(ctx.env.DB, orgId, input, ctx.clock.now());
-  await recordAudit(ctx, {
+  await writeSettings(ctx, authority, input, ctx.clock.now(), {
     ...auditActor(actor),
     orgId,
     action: 'org.billing_cap_set',

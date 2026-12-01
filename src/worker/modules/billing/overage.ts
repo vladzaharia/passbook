@@ -52,13 +52,13 @@ export async function computeOverage(
   const prev = await overageRow(ctx.env.DB, orgId);
   const month = await ratedAfterHooks(ctx, orgId);
   if (!month) {
-    await markOverage(ctx.env.DB, orgId, now);
+    await markOverage(ctx, orgId, now);
     return null;
   }
   const { extrasMinor, capMinor } = month.result.evidence;
   const paused = capReached(extrasMinor, capMinor);
   await writeFigures(
-    ctx.env.DB,
+    ctx,
     orgId,
     {
       periodStart: month.periodStart,
@@ -93,7 +93,7 @@ export async function overageTick(ctx: ServiceContext): Promise<void> {
       await computeOverage(counted, orgId);
     } catch (error) {
       ctx.log.error('billing.overage_failed', { orgId, code: 'BILLING_OVERAGE_FAILED', error });
-      await markOverage(ctx.env.DB, orgId, now).catch((e) =>
+      await markOverage(ctx, orgId, now).catch((e) =>
         ctx.log.error('billing.overage_failed', {
           orgId,
           code: 'BILLING_OVERAGE_FAILED',
