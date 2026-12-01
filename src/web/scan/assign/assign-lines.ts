@@ -38,6 +38,8 @@ export function errorLine(e: AssignError, ctx: { org: string; wait?: number | nu
         headline: c.unreadable.headline,
         sub: e.web ? `${c.unreadable.sub} ${c.unreadableWeb}` : c.unreadable.sub,
       };
+    case 'incomplete':
+      return { ...c.incomplete };
     case 'random_id':
       return { ...c.randomId };
     case 'not_assigned':

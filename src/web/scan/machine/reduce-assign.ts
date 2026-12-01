@@ -7,6 +7,7 @@
 import { SCAN_TAG_COPY } from '../../../shared/copy/scan-tags.ts';
 import { WEDGE_UID } from '../assign/tag-reader.ts';
 import type { TagRead } from '../assign/types.ts';
+import { isCompleteRead } from '../input/reader/read-tag.ts';
 import type { ScanInput } from '../input/types.ts';
 import {
   ASSIGN_TIMING,
@@ -143,6 +144,11 @@ export function assignRead(s: MachineState, input: ScanInput, env: Env): Out {
       note: null,
       waiting: false,
     };
+    if (!empty && !isCompleteRead(tag))
+      return put(s, { ...next, step: 'error', error: { kind: 'incomplete' } }, env, [
+        { c: 'sound', tone: 'refused' },
+        { c: 'beat', beat: 'shake' },
+      ]);
     if (empty)
       return put(
         s,
