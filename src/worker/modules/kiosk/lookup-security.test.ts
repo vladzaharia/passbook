@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { run } from '../../platform/db.ts';
 import { type ScanKit, setupScanKit } from '../scan/test-kit.ts';
+import { pairKiosk } from './lookup-test-fixtures.ts';
 
 let kit: ScanKit;
 let templateId: string;
@@ -15,7 +16,7 @@ beforeEach(async () => {
   templateId = await kit.scanTemplate('Gym', {
     actions: [{ id: 'enter', label: 'Check in', kind: 'check_in' }],
   });
-  const k = await kit.scanner({ deviceRole: 'kiosk', templateIds: [templateId] });
+  const k = await pairKiosk(kit, templateId);
   kiosk = k.headers;
   kioskId = k.id;
 });

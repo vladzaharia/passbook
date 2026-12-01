@@ -4,6 +4,7 @@ import { type ScanKit, setupScanKit } from '../scan/test-kit.ts';
 import { clearSettingsCache } from '../settings/service.ts';
 import { LOCK_MS, LOOKUPS_PER_WINDOW } from './device-lock.ts';
 import { HANDLE_TTL_MS } from './handles.ts';
+import { pairKiosk } from './lookup-test-fixtures.ts';
 
 let kit: ScanKit;
 let templateId: string;
@@ -17,8 +18,7 @@ const byEmail = (value: string, extra: object = {}) => ({ kind: 'email', value, 
 const miss = () => lookup(byEmail('nobody@example.com'));
 
 async function newKiosk(options: Parameters<ScanKit['scanner']>[0] = {}) {
-  const k = await kit.scanner({ deviceRole: 'kiosk', templateIds: [templateId], ...options });
-  return k;
+  return pairKiosk(kit, templateId, {}, options);
 }
 
 beforeEach(async () => {

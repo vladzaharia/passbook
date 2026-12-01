@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { run } from '../../platform/db.ts';
 import type { ScanActor } from '../scan/guard.ts';
 import { type ScanKit, setupScanKit } from '../scan/test-kit.ts';
+import { pairKiosk } from './lookup-test-fixtures.ts';
 
 const seen: Pick<ScanActor, 'staff'>[] = [];
 vi.mock('./lookup.ts', async (importOriginal) => {
@@ -27,11 +28,7 @@ describe('kiosk principal (K-D4)', () => {
     const templateId = await kit.scanTemplate('Gym', {
       actions: [{ id: 'enter', label: 'Check in', kind: 'check_in' }],
     });
-    const k = await kit.scanner({
-      deviceRole: 'kiosk',
-      templateIds: [templateId],
-      settings: { staffSignIn: true },
-    });
+    const k = await pairKiosk(kit, templateId, {}, { settings: { staffSignIn: true } });
     const boss = await kit.staff('manager');
     const now = kit.clock.now();
     await run(

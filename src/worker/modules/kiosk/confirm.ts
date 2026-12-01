@@ -10,6 +10,7 @@ import { cloneObservedScanActor } from '../scan/scanning-workspace-observation.t
 import { spendHandles } from './handles.ts';
 import { greetName } from './lookup.ts';
 import { withFloor } from './lookup-floor.ts';
+import { confirmOffered, kioskSettingsOf, requireSelfCheckIn } from './lookup-gate.ts';
 import type { HandlePurpose, UsedHandle } from './repo-handles.ts';
 import { passRowsByIds } from './repo-lookup.ts';
 
@@ -52,11 +53,15 @@ function approvalHolds(used: readonly UsedHandle[], body: Body): boolean {
 /** Confirm the people a guest chose: spends the handles, runs the act, answers a view with no reasons. */
 export function kioskConfirm(ctx: ServiceContext, actor: ScanActor, body: Body): Promise<View> {
   return withFloor(ctx, async () => {
+    await requireSelfCheckIn(ctx, actor);
     const used = await spendHandles(ctx, actor, body.handles, CONFIRMABLE);
     if (!used || !approvalHolds(used, body)) return SEE_DESK;
     const leaving = used.some((u) => u.purpose === 'leave');
     // One direction per confirm: a leave handle beside a find handle is not a request this kiosk makes.
     if (leaving && used.some((u) => u.purpose !== 'leave')) return SEE_DESK;
+    if (used.some((u) => u.purpose === 'find' || u.purpose === 'leave')) {
+      if (!confirmOffered(kioskSettingsOf(actor), leaving)) return SEE_DESK;
+    }
     const passes = await passRowsByIds(
       ctx.env.DB,
       actor.orgId,

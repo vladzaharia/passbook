@@ -17,6 +17,7 @@ import {
 import { issueHandles } from './handles.ts';
 import { admissible } from './lookup-eligible.ts';
 import { withFloor } from './lookup-floor.ts';
+import { findMeOffered, kioskSettingsOf, requireSelfCheckIn } from './lookup-gate.ts';
 import { firstNameOf, inputKey } from './lookup-keys.ts';
 import { type KioskPassRow, keyedPassIds, memberPassIds, passRowsByIds } from './repo-lookup.ts';
 import { refundSharedMiss, reserveSharedMiss } from './shared-miss.ts';
@@ -48,14 +49,17 @@ async function candidateIds(ctx: ServiceContext, actor: ScanActor, body: Body): 
   return key ? keyedPassIds(db, actor.orgId, actor.mode, body.kind, key) : [];
 }
 
-/** The org's hourly lookup budget and the platform's per-actor rate limit, as the staff lookup spends them. */
+/** The platform's per-device rate limit and the org's hourly lookup budget, shared by all its kiosks. */
 async function spendHourly(ctx: ServiceContext, actor: ScanActor): Promise<void> {
   await enforceRateLimit(ctx.env, 'RL_SCAN_LOOKUP', actor.actorKey);
   const now = ctx.clock.now();
   const hour = now - (now % 3_600_000);
   const [settings, counter] = await ctx.env.DB.batch<Record<string, unknown>>([
     platformSettingsStmt(ctx.env.DB),
-    bumpIfStmt(ctx.env.DB, `scan:lk:${actor.actorKey}`, hour, { sql: '1', params: [] }),
+    bumpIfStmt(ctx.env.DB, `scan:lk:org:${actor.orgId}:${actor.mode}`, hour, {
+      sql: '1',
+      params: [],
+    }),
   ]);
   if (!settings) throw new Error('Missing lookup settings result');
   const count = counter?.results?.[0]?.count;
@@ -84,6 +88,9 @@ async function admissibleOrNot(
 /** Find me. Exact match only; up to four first names with a serial tail, each under a single-use handle. */
 export function kioskLookup(ctx: ServiceContext, actor: ScanActor, body: Body): Promise<View> {
   return withFloor(ctx, async () => {
+    await requireSelfCheckIn(ctx, actor);
+    if (!findMeOffered(kioskSettingsOf(actor), body.kind, body.direction === 'out'))
+      return SEE_DESK;
     if ((await kioskLockState(ctx, actor)).state !== 'open') return { screen: 'locked' };
     await countKioskLookup(ctx, actor);
     await spendHourly(ctx, actor);

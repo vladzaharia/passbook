@@ -9,6 +9,7 @@ import type { ScanActor } from '../scan/guard.ts';
 import { lookup as staffLookup } from '../scan/lookup.ts';
 import { issueHandles } from './handles.ts';
 import { MAX_ROWS, serialTail } from './lookup.ts';
+import { requireSelfCheckIn } from './lookup-gate.ts';
 import { firstNameOf, lastNameOf } from './lookup-keys.ts';
 import { type KioskPassRow, passRowsByIds } from './repo-lookup.ts';
 
@@ -32,6 +33,7 @@ export async function kioskStaffLookup(
   body: z.infer<typeof KioskStaffLookupSchema>,
 ): Promise<Result> {
   if (!actor.staff) throw new ForbiddenError('Sign in with a PIN first.', 'STAFF_SIGN_IN_REQUIRED');
+  await requireSelfCheckIn(ctx, actor);
   const found = await staffLookup(ctx, actor, body.q);
   const active = found.items.filter((i) => i.status === 'active').slice(0, MAX_ROWS);
   const passes = await passRowsByIds(
