@@ -1,6 +1,6 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { notice } from '../../lib/notice-fixtures.ts';
 import { resetOutageAlert } from '../../lib/notices.ts';
 import { json, membershipFixture, renderApp } from '../../lib/test-utils.tsx';
@@ -34,7 +34,10 @@ const run = (items: unknown[], seen?: string[], path = '/admin/o/org-a') =>
     handlers: handlers(items, seen),
   });
 
-afterEach(() => resetOutageAlert());
+afterEach(() => {
+  resetOutageAlert();
+  vi.unstubAllGlobals();
+});
 
 describe('notice banner', () => {
   it('shows the pick with a View action and a dismiss for a degraded note', async () => {
@@ -57,7 +60,23 @@ describe('notice banner', () => {
     expect(within(bar).queryByRole('button', { name: 'Dismiss' })).toBeNull();
   });
 
-  it('dismisses at once', async () => {
+  it('collapses on dismiss, then unmounts when the transition ends', async () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({
+      matches: false,
+      media: q,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+    await run([notice('n1', { title: 'Slow exports' })]);
+    const title = await screen.findByText('Slow exports');
+    await userEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    const wrap = title.closest('.grid') as HTMLElement;
+    await waitFor(() => expect(wrap.className).toContain('grid-rows-[0fr]'));
+    fireEvent.transitionEnd(wrap);
+    await waitFor(() => expect(screen.queryByText('Slow exports')).toBeNull());
+  });
+
+  it('unmounts at once under reduced motion (the test default)', async () => {
     await run([notice('n1', { title: 'Slow exports' })]);
     await screen.findByText('Slow exports');
     await userEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
