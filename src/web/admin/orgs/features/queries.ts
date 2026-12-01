@@ -45,6 +45,7 @@ export function useSetFeatures(orgId: string, revision: number) {
       client.setQueryData(featureKeys.org(orgId), next);
       // The audit log and the directory read the same org.
       void client.invalidateQueries({ queryKey: ['audit'] });
+      void client.invalidateQueries({ queryKey: ['platform', 'orgs', orgId] });
     },
     onError: (cause) => {
       if (isApiError(cause) && cause.isConflict)
