@@ -20,6 +20,7 @@ import {
 import { landingFor } from './landing.ts';
 import { MAGIC_TTL_MS } from './magic-service.ts';
 import { finishNativeCallback } from './native-callback.ts';
+import { nativeErrorResponse } from './native-guard.ts';
 import { type NativeRefusal, nativeRefusalPage } from './native-pages.ts';
 import { safeNext } from './next.ts';
 import { OIDC_SCOPE, oidcRedirectUri, usesCimd } from './oidc-cimd.ts';
@@ -151,6 +152,16 @@ export async function startOidc(c: Context<AppBindings>) {
 }
 
 export async function callbackOidc(c: Context<AppBindings>) {
+  try {
+    return await runCallback(c);
+  } catch (error) {
+    // A native flow's failure never reaches the generic error page, which links to web sign-in.
+    if (c.req.query('state')?.startsWith(NATIVE_STATE_PREFIX)) return nativeErrorResponse(c, error);
+    throw error;
+  }
+}
+
+async function runCallback(c: Context<AppBindings>) {
   await enforceRateLimit(c.env, 'RL_LOGIN', `oidc:${clientRatePrefix(c)}`);
   const ctx = serviceContext(c);
   const { code, state, iss, error } = c.req.query();

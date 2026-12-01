@@ -14,6 +14,7 @@ import { createRouter, register } from '../../platform/openapi.ts';
 import { breakglassForm, breakglassSignIn } from './breakglass-handlers.ts';
 import { confirmMagic, consumeMagic, requestMagic } from './magic-handlers.ts';
 import { resendMagic } from './magic-resend.ts';
+import { nativeGuard } from './native-guard.ts';
 import { exchangeNative, returnNative, startNative } from './native-handlers.ts';
 import { clientMetadataDocument } from './oidc-cimd.ts';
 import { callbackOidc, noAccess, startOidc } from './oidc-handlers.ts';
@@ -27,6 +28,7 @@ authRoutes.use('/magic/*', limitBody(16 * 1024));
 authRoutes.use('/breakglass', sameOriginOnly);
 authRoutes.use('/breakglass', limitBody(4 * 1024));
 // Not same-origin: the app's own load has no Origin. The handler's guards take its place.
+authRoutes.use('/native/*', nativeGuard);
 authRoutes.use('/native/exchange', limitBody(2 * 1024));
 register(
   authRoutes,

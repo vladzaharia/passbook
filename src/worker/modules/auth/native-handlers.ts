@@ -108,8 +108,9 @@ export async function exchangeNative(c: Ctx) {
         previousCookie: readCookie(c, SESSION_COOKIE),
       },
     );
+    const to = await landingFor(ctx, result.userId, result.roles, result.next, true);
     setSessionCookie(c, result.session.cookieValue, result.session.maxAgeSeconds);
-    return c.redirect(await landingFor(ctx, result.userId, result.roles, result.next, true), 303);
+    return c.redirect(to, 303);
   } catch (cause) {
     if (!(cause instanceof AppError)) throw cause;
     if (isNativeRefusal(cause.code)) return refusalPage(c, cause.code);
