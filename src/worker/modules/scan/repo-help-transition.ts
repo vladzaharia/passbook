@@ -43,7 +43,7 @@ function transitionStmt(
               AND decided_by_staff_id IS ? AND decided_by_user_id IS ?)
               + (${APPROVE_AS_COUNT_SQL}) < ?`
          : ''
-     }`,
+     } RETURNING id`,
     [
       ...columns.map((c) => set[c]),
       at.id,
@@ -77,8 +77,9 @@ export async function transitionHelp(
   at: HelpAt,
   set: Record<string, SqlValue>,
 ): Promise<boolean> {
-  const done = await transitionStmt(db, at, set, null).run();
-  return done.meta.changes === 1;
+  const done = await transitionStmt(db, at, set, null).all();
+  // Counted from RETURNING: D1's `changes` also counts the feed row a trigger writes.
+  return (done.results?.length ?? 0) === 1;
 }
 
 /**
@@ -113,7 +114,7 @@ export async function decideHelp(
   const statements = [transitionStmt(db, at, set, cap)];
   if (audit) statements.push(...[audit(applied)].flat());
   const [done] = await batch(db, statements);
-  return done?.meta.changes === 1;
+  return (done?.results?.length ?? 0) === 1;
 }
 
 /** Approvals one approver (a staff member, or an admin) decided since `since`; a staff member's Approve as counts with them (D16, D29). */

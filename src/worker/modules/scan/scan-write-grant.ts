@@ -7,7 +7,7 @@ import { grantedAudit } from '../audit/repo-granted.ts';
 import { scanActorChecks, scanCapabilityChecks, scanPrincipal } from './authority-checks.ts';
 import type { ScanActor } from './guard.ts';
 import { approveAsFences } from './repo-approve-as-fence.ts';
-import { redeemCheck, redeemSpentPart, type ScanRedeem } from './repo-redeem-grant.ts';
+import { redeemCheck, type ScanRedeem, spendRedeem } from './repo-redeem-grant.ts';
 import { credentialRefChecks } from './repo-scan-checks.ts';
 import type { ScanEventRow } from './repo-scope.ts';
 import { onlyApproverCheck } from './repo-staff.ts';
@@ -135,7 +135,7 @@ export function scanWriteGrant(ctx: ServiceContext, actor: ScanActor, i: ScanWri
       ...i.codes,
     },
   });
-  if (i.approver?.redeem) g.include(redeemSpentPart(i.approver.redeem, i.now));
+  if (i.approver?.redeem) spendRedeem(g, i.approver.redeem, i.now);
   // The audit row commits with the scan: nothing records the approval without the grant holding.
   if (i.approver?.sole)
     g.add(
