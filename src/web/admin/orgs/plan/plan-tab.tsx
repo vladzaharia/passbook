@@ -22,13 +22,19 @@ import { EmptyFeatures } from '../features/empty-features.tsx';
 import { OverrideDialog } from '../features/override-dialog.tsx';
 import { useOrgFeatures, useSetFeatures } from '../features/queries.ts';
 import { type OverrideDraft, type OverrideMap, resolved, valuesOf } from '../features/values.ts';
+import { useChangePlan } from './change-plan.ts';
 import { ChangedCard } from './changed-card.tsx';
 import { changedRows } from './changed-rows.ts';
 import { liveOverridesOf, useRefetchAtExpiry } from './live-overrides.ts';
 import { OverridePicker } from './override-picker.tsx';
 import { PlanAside } from './plan-aside.tsx';
 import { PlanChangeDialog } from './plan-change-dialog.tsx';
-import { usePlatformOrgPlan, usePlatformOrgUsage, usePlatformOrgUsageDaily } from './queries.ts';
+import {
+  usePlatformOrgPlan,
+  usePlatformOrgUsage,
+  usePlatformOrgUsageDaily,
+  usePublishedCatalogPlans,
+} from './queries.ts';
 
 /** A change to one override awaiting its confirm: `draft` null removes it. */
 interface Pending {
@@ -62,6 +68,9 @@ function PlanBody({
   const save = useSetFeatures(orgId, state.revision);
   const timeZone = useOrgTimeZone(orgId);
   const plan = usePlatformOrgPlan(orgId);
+  const published = usePublishedCatalogPlans();
+  const catalog = published.plans;
+  const change = useChangePlan(orgId, state, plan.data, catalog);
   const loaded = plan.data !== undefined;
   const usage = usePlatformOrgUsage(orgId, loaded);
   const daily = usePlatformOrgUsageDaily(orgId, 'live_passes', loaded);
@@ -173,7 +182,23 @@ function PlanBody({
               preset={preset}
               presetLabel={presetLabel}
               plan={plan.data}
-              actions={<Button onClick={() => setChanging(true)}>Change plan</Button>}
+              actions={
+                published.isError && !catalog && plan.data?.subscription ? (
+                  <QueryFailed
+                    error={published.error}
+                    subject="plans"
+                    onRetry={published.retry}
+                    compact
+                  />
+                ) : (
+                  <Button
+                    disabled={!plan.data || (plan.data.subscription !== null && !catalog)}
+                    onClick={() => setChanging(true)}
+                  >
+                    Change plan
+                  </Button>
+                )
+              }
             />
           </div>
           <div className="flex min-w-0 flex-col gap-6 max-xl:order-4">
@@ -182,15 +207,20 @@ function PlanBody({
           </div>
         </aside>
       </div>
-      {changing ? (
+      {changing && plan.data ? (
         <PlanChangeDialog
           state={ready}
           orgName={orgName}
           overrides={overrides}
-          onClose={() => setChanging(false)}
+          plan={plan.data}
+          catalog={catalog}
+          onClose={() => {
+            change.reset();
+            setChanging(false);
+          }}
           onApply={async (next) => {
-            const saved = await save.mutateAsync({ preset: next, overrides: live() });
-            toast.success(`${saved.presetLabel} applied`);
+            const label = await change.mutateAsync({ preset: next, overrides: live() });
+            toast.success(`${label} applied`);
           }}
         />
       ) : null}
