@@ -14888,6 +14888,62 @@
                       "staff",
                       "manager"
                     ]
+                  },
+                  "chooseSeconds": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "enum": [
+                          0
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          3
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          5
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          10
+                        ]
+                      }
+                    ]
+                  },
+                  "offlineRecordMaxAge": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "enum": [
+                          30
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          120
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          480
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          1440
+                        ]
+                      }
+                    ]
                   }
                 }
               },
@@ -15354,6 +15410,62 @@
                   "none",
                   "staff",
                   "manager"
+                ]
+              },
+              "chooseSeconds": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "enum": [
+                      0
+                    ]
+                  },
+                  {
+                    "type": "number",
+                    "enum": [
+                      3
+                    ]
+                  },
+                  {
+                    "type": "number",
+                    "enum": [
+                      5
+                    ]
+                  },
+                  {
+                    "type": "number",
+                    "enum": [
+                      10
+                    ]
+                  }
+                ]
+              },
+              "offlineRecordMaxAge": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "enum": [
+                      30
+                    ]
+                  },
+                  {
+                    "type": "number",
+                    "enum": [
+                      120
+                    ]
+                  },
+                  {
+                    "type": "number",
+                    "enum": [
+                      480
+                    ]
+                  },
+                  {
+                    "type": "number",
+                    "enum": [
+                      1440
+                    ]
+                  }
                 ]
               }
             }
@@ -16962,6 +17074,60 @@
               "assurance",
               "scope"
             ]
+          },
+          "choose": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "choose"
+                ]
+              },
+              "scanId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "candidates": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "index": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 7
+                    },
+                    "templateName": {
+                      "type": "string",
+                      "maxLength": 80
+                    }
+                  },
+                  "required": [
+                    "index",
+                    "templateName"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 2,
+                "maxItems": 8
+              },
+              "autoPickAt": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "kind",
+              "scanId",
+              "candidates",
+              "autoPickAt"
+            ],
+            "additionalProperties": false
           },
           "occupancy": {
             "type": [
@@ -20629,6 +20795,100 @@
           "sig": {
             "type": "string",
             "maxLength": 64
+          },
+          "keys": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kid": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 255
+                },
+                "use": {
+                  "type": "string",
+                  "enum": [
+                    "sign",
+                    "seal"
+                  ]
+                },
+                "alg": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2
+                },
+                "x": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{87}$"
+                }
+              },
+              "required": [
+                "kid",
+                "use",
+                "alg",
+                "x"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 64
+          },
+          "subjects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "k": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "r": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{16}$"
+                },
+                "until": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "p": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "h": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{32}$"
+                      },
+                      "t": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 255
+                      }
+                    },
+                    "required": [
+                      "h",
+                      "t"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "maxItems": 8
+                }
+              },
+              "required": [
+                "k",
+                "r",
+                "until",
+                "p"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "subjectsEnded": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
           }
         },
         "required": [
@@ -22858,6 +23118,62 @@
                                 "staff",
                                 "manager"
                               ]
+                            },
+                            "chooseSeconds": {
+                              "anyOf": [
+                                {
+                                  "type": "number",
+                                  "enum": [
+                                    0
+                                  ]
+                                },
+                                {
+                                  "type": "number",
+                                  "enum": [
+                                    3
+                                  ]
+                                },
+                                {
+                                  "type": "number",
+                                  "enum": [
+                                    5
+                                  ]
+                                },
+                                {
+                                  "type": "number",
+                                  "enum": [
+                                    10
+                                  ]
+                                }
+                              ]
+                            },
+                            "offlineRecordMaxAge": {
+                              "anyOf": [
+                                {
+                                  "type": "number",
+                                  "enum": [
+                                    30
+                                  ]
+                                },
+                                {
+                                  "type": "number",
+                                  "enum": [
+                                    120
+                                  ]
+                                },
+                                {
+                                  "type": "number",
+                                  "enum": [
+                                    480
+                                  ]
+                                },
+                                {
+                                  "type": "number",
+                                  "enum": [
+                                    1440
+                                  ]
+                                }
+                              ]
                             }
                           }
                         },
@@ -23556,6 +23872,62 @@
                       "none",
                       "staff",
                       "manager"
+                    ]
+                  },
+                  "chooseSeconds": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "enum": [
+                          0
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          3
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          5
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          10
+                        ]
+                      }
+                    ]
+                  },
+                  "offlineRecordMaxAge": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "enum": [
+                          30
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          120
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          480
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          1440
+                        ]
+                      }
                     ]
                   }
                 }
@@ -24700,6 +25072,30 @@
       "ScanRecord": {
         "type": "object",
         "properties": {
+          "decidedLevel": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "basic",
+              "secure",
+              null
+            ]
+          },
+          "sunCheck": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "verified",
+              "replayed",
+              "bad",
+              "missing",
+              null
+            ]
+          },
           "id": {
             "type": "string",
             "minLength": 1,
@@ -83319,6 +83715,12 @@
                 ],
                 "additionalProperties": false
               },
+              "record": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "pattern": "^[A-Za-z0-9_-]+$"
+              },
               "source": {
                 "type": "string",
                 "enum": [
@@ -83512,6 +83914,12 @@
                         ],
                         "additionalProperties": false
                       },
+                      "record": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200,
+                        "pattern": "^[A-Za-z0-9_-]+$"
+                      },
                       "source": {
                         "type": "string",
                         "enum": [
@@ -83538,6 +83946,16 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 64
+                  },
+                  "chooseOf": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "choice": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 7
                   }
                 },
                 "required": [
@@ -83725,6 +84143,12 @@
                         ],
                         "additionalProperties": false
                       },
+                      "record": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200,
+                        "pattern": "^[A-Za-z0-9_-]+$"
+                      },
                       "source": {
                         "type": "string",
                         "enum": [
@@ -83751,6 +84175,16 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 64
+                  },
+                  "chooseOf": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "choice": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 7
                   }
                 },
                 "required": [
@@ -84261,6 +84695,62 @@
                       "staff",
                       "manager"
                     ]
+                  },
+                  "chooseSeconds": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "enum": [
+                          0
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          3
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          5
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          10
+                        ]
+                      }
+                    ]
+                  },
+                  "offlineRecordMaxAge": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "enum": [
+                          30
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          120
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          480
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          1440
+                        ]
+                      }
+                    ]
                   }
                 }
               },
@@ -84564,6 +85054,62 @@
                       "none",
                       "staff",
                       "manager"
+                    ]
+                  },
+                  "chooseSeconds": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "enum": [
+                          0
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          3
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          5
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          10
+                        ]
+                      }
+                    ]
+                  },
+                  "offlineRecordMaxAge": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "enum": [
+                          30
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          120
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          480
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          1440
+                        ]
+                      }
                     ]
                   }
                 }
@@ -85332,6 +85878,62 @@
                       "none",
                       "staff",
                       "manager"
+                    ]
+                  },
+                  "chooseSeconds": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "enum": [
+                          0
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          3
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          5
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          10
+                        ]
+                      }
+                    ]
+                  },
+                  "offlineRecordMaxAge": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "enum": [
+                          30
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          120
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          480
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          1440
+                        ]
+                      }
                     ]
                   }
                 }
@@ -86264,6 +86866,62 @@
                       "none",
                       "staff",
                       "manager"
+                    ]
+                  },
+                  "chooseSeconds": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "enum": [
+                          0
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          3
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          5
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          10
+                        ]
+                      }
+                    ]
+                  },
+                  "offlineRecordMaxAge": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "enum": [
+                          30
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          120
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          480
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          1440
+                        ]
+                      }
                     ]
                   }
                 }
@@ -87301,6 +87959,62 @@
                             "staff",
                             "manager"
                           ]
+                        },
+                        "chooseSeconds": {
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "enum": [
+                                0
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                3
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                5
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                10
+                              ]
+                            }
+                          ]
+                        },
+                        "offlineRecordMaxAge": {
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "enum": [
+                                30
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                120
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                480
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                1440
+                              ]
+                            }
+                          ]
                         }
                       }
                     },
@@ -87676,6 +88390,62 @@
                       "none",
                       "staff",
                       "manager"
+                    ]
+                  },
+                  "chooseSeconds": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "enum": [
+                          0
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          3
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          5
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          10
+                        ]
+                      }
+                    ]
+                  },
+                  "offlineRecordMaxAge": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "enum": [
+                          30
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          120
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          480
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          1440
+                        ]
+                      }
                     ]
                   }
                 }
@@ -88108,6 +88878,62 @@
                       "none",
                       "staff",
                       "manager"
+                    ]
+                  },
+                  "chooseSeconds": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "enum": [
+                          0
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          3
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          5
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          10
+                        ]
+                      }
+                    ]
+                  },
+                  "offlineRecordMaxAge": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "enum": [
+                          30
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          120
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          480
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          1440
+                        ]
+                      }
                     ]
                   }
                 }
@@ -176278,6 +177104,12 @@
                         ],
                         "additionalProperties": false
                       },
+                      "record": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200,
+                        "pattern": "^[A-Za-z0-9_-]+$"
+                      },
                       "source": {
                         "type": "string",
                         "enum": [
@@ -176548,6 +177380,12 @@
                           "value"
                         ],
                         "additionalProperties": false
+                      },
+                      "record": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200,
+                        "pattern": "^[A-Za-z0-9_-]+$"
                       },
                       "source": {
                         "type": "string",
@@ -177441,6 +178279,12 @@
                         ],
                         "additionalProperties": false
                       },
+                      "record": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200,
+                        "pattern": "^[A-Za-z0-9_-]+$"
+                      },
                       "source": {
                         "type": "string",
                         "enum": [
@@ -177835,6 +178679,25 @@
                             "unverified",
                             "refused"
                           ]
+                        },
+                        "tag": {
+                          "type": "object",
+                          "properties": {
+                            "sealed": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 4096
+                            },
+                            "entryHash": {
+                              "type": "string",
+                              "pattern": "^[0-9a-f]{32}$"
+                            }
+                          },
+                          "required": [
+                            "sealed",
+                            "entryHash"
+                          ],
+                          "additionalProperties": false
                         }
                       },
                       "required": [
@@ -179448,6 +180311,12 @@
                                     ],
                                     "additionalProperties": false
                                   },
+                                  "record": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 200,
+                                    "pattern": "^[A-Za-z0-9_-]+$"
+                                  },
                                   "source": {
                                     "type": "string",
                                     "enum": [
@@ -179474,6 +180343,16 @@
                                 "type": "string",
                                 "minLength": 1,
                                 "maxLength": 64
+                              },
+                              "chooseOf": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "choice": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 7
                               }
                             },
                             "required": [

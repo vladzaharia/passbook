@@ -14776,6 +14776,7 @@ type ScanOutcome struct {
 	Access              map[string]any      `json:"access,omitempty"`
 	Admit               map[string]any      `json:"admit,omitempty"`
 	Tag                 map[string]any      `json:"tag,omitempty"`
+	Choose              map[string]any      `json:"choose,omitempty"`
 	Occupancy           map[string]any      `json:"occupancy,omitempty"`
 	Display             map[string]any      `json:"display"`
 }
@@ -14808,6 +14809,8 @@ type ScanRecentItemsItem struct {
 }
 
 type ScanRecord struct {
+	DecidedLevel *string         `json:"decidedLevel,omitempty"`
+	SunCheck     *string         `json:"sunCheck,omitempty"`
 	ID           string          `json:"id"`
 	At           int64           `json:"at"`
 	Outcome      string          `json:"outcome"`
@@ -14850,11 +14853,14 @@ type ScanRecordActor struct {
 }
 
 type ScanRoster struct {
-	Entries    []ScanRosterEntriesItem `json:"entries"`
-	Cursor     *string                 `json:"cursor"`
-	AsOf       int64                   `json:"asOf"`
-	ValidUntil int64                   `json:"validUntil"`
-	Sig        *string                 `json:"sig,omitempty"`
+	Entries       []ScanRosterEntriesItem  `json:"entries"`
+	Cursor        *string                  `json:"cursor"`
+	AsOf          int64                    `json:"asOf"`
+	ValidUntil    int64                    `json:"validUntil"`
+	Sig           *string                  `json:"sig,omitempty"`
+	Keys          []ScanRosterKeysItem     `json:"keys,omitempty"`
+	Subjects      []ScanRosterSubjectsItem `json:"subjects,omitempty"`
+	SubjectsEnded []string                 `json:"subjectsEnded,omitempty"`
 }
 
 type ScanRosterEntriesItem struct {
@@ -14863,6 +14869,25 @@ type ScanRosterEntriesItem struct {
 	State  *string `json:"state"`
 	Day    *bool   `json:"day,omitempty"`
 	G      *string `json:"g,omitempty"`
+}
+
+type ScanRosterKeysItem struct {
+	Kid int64  `json:"kid"`
+	Use string `json:"use"`
+	Alg int64  `json:"alg"`
+	X   string `json:"x"`
+}
+
+type ScanRosterSubjectsItem struct {
+	K     string                        `json:"k"`
+	R     string                        `json:"r"`
+	Until int64                         `json:"until"`
+	P     []ScanRosterSubjectsItemPItem `json:"p"`
+}
+
+type ScanRosterSubjectsItemPItem struct {
+	H string `json:"h"`
+	T int64  `json:"t"`
 }
 
 type ScanSession struct {
@@ -15143,11 +15168,13 @@ type ScanSetupAnswer2SessionsItemSettingsCustomer struct {
 }
 
 type ScanSetupAnswer2SessionsItemSettingsTags struct {
-	Assign       *string  `json:"assign,omitempty"`
-	AssignAll    *string  `json:"assignAll,omitempty"`
-	Level        *string  `json:"level,omitempty"`
-	Types        []string `json:"types,omitempty"`
-	ConfirmBasic *string  `json:"confirmBasic,omitempty"`
+	Assign              *string  `json:"assign,omitempty"`
+	AssignAll           *string  `json:"assignAll,omitempty"`
+	Level               *string  `json:"level,omitempty"`
+	Types               []string `json:"types,omitempty"`
+	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
+	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
+	OfflineRecordMaxAge *int64   `json:"offlineRecordMaxAge,omitempty"`
 }
 
 type ScanSetupAnswer2SessionsItemZonesItem1 struct {
@@ -15239,11 +15266,13 @@ type ScanSetupsCreateParamsSettingsCheckIn struct {
 }
 
 type ScanSetupsCreateParamsSettingsTags struct {
-	Assign       *string  `json:"assign,omitempty"`
-	AssignAll    *string  `json:"assignAll,omitempty"`
-	Level        *string  `json:"level,omitempty"`
-	Types        []string `json:"types,omitempty"`
-	ConfirmBasic *string  `json:"confirmBasic,omitempty"`
+	Assign              *string  `json:"assign,omitempty"`
+	AssignAll           *string  `json:"assignAll,omitempty"`
+	Level               *string  `json:"level,omitempty"`
+	Types               []string `json:"types,omitempty"`
+	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
+	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
+	OfflineRecordMaxAge *int64   `json:"offlineRecordMaxAge,omitempty"`
 }
 
 type ScanSetupsCreateResponse struct {
@@ -15464,11 +15493,13 @@ type ScanSetupsUpdateParamsSettingsCheckIn struct {
 }
 
 type ScanSetupsUpdateParamsSettingsTags struct {
-	Assign       *string  `json:"assign,omitempty"`
-	AssignAll    *string  `json:"assignAll,omitempty"`
-	Level        *string  `json:"level,omitempty"`
-	Types        []string `json:"types,omitempty"`
-	ConfirmBasic *string  `json:"confirmBasic,omitempty"`
+	Assign              *string  `json:"assign,omitempty"`
+	AssignAll           *string  `json:"assignAll,omitempty"`
+	Level               *string  `json:"level,omitempty"`
+	Types               []string `json:"types,omitempty"`
+	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
+	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
+	OfflineRecordMaxAge *int64   `json:"offlineRecordMaxAge,omitempty"`
 }
 
 type ScanSetupsUpdateResponse struct {
@@ -16014,11 +16045,13 @@ type ScannerSettingsCheckIn struct {
 }
 
 type ScannerSettingsTags struct {
-	Assign       *string  `json:"assign,omitempty"`
-	AssignAll    *string  `json:"assignAll,omitempty"`
-	Level        *string  `json:"level,omitempty"`
-	Types        []string `json:"types,omitempty"`
-	ConfirmBasic *string  `json:"confirmBasic,omitempty"`
+	Assign              *string  `json:"assign,omitempty"`
+	AssignAll           *string  `json:"assignAll,omitempty"`
+	Level               *string  `json:"level,omitempty"`
+	Types               []string `json:"types,omitempty"`
+	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
+	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
+	OfflineRecordMaxAge *int64   `json:"offlineRecordMaxAge,omitempty"`
 }
 
 type ScannersCreateBody = ScannersCreateParams
@@ -16074,11 +16107,13 @@ type ScannersCreateParamsSettingsCheckIn struct {
 }
 
 type ScannersCreateParamsSettingsTags struct {
-	Assign       *string  `json:"assign,omitempty"`
-	AssignAll    *string  `json:"assignAll,omitempty"`
-	Level        *string  `json:"level,omitempty"`
-	Types        []string `json:"types,omitempty"`
-	ConfirmBasic *string  `json:"confirmBasic,omitempty"`
+	Assign              *string  `json:"assign,omitempty"`
+	AssignAll           *string  `json:"assignAll,omitempty"`
+	Level               *string  `json:"level,omitempty"`
+	Types               []string `json:"types,omitempty"`
+	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
+	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
+	OfflineRecordMaxAge *int64   `json:"offlineRecordMaxAge,omitempty"`
 }
 
 type ScannersCreateResult = CreatedScanner
@@ -16194,11 +16229,13 @@ type ScannersUpdateParamsSettingsCheckIn struct {
 }
 
 type ScannersUpdateParamsSettingsTags struct {
-	Assign       *string  `json:"assign,omitempty"`
-	AssignAll    *string  `json:"assignAll,omitempty"`
-	Level        *string  `json:"level,omitempty"`
-	Types        []string `json:"types,omitempty"`
-	ConfirmBasic *string  `json:"confirmBasic,omitempty"`
+	Assign              *string  `json:"assign,omitempty"`
+	AssignAll           *string  `json:"assignAll,omitempty"`
+	Level               *string  `json:"level,omitempty"`
+	Types               []string `json:"types,omitempty"`
+	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
+	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
+	OfflineRecordMaxAge *int64   `json:"offlineRecordMaxAge,omitempty"`
 }
 
 type ScannersUpdateResult = Scanner
@@ -16377,11 +16414,13 @@ type ScanningSessionDetailSettingsCustomer struct {
 }
 
 type ScanningSessionDetailSettingsTags struct {
-	Assign       *string  `json:"assign,omitempty"`
-	AssignAll    *string  `json:"assignAll,omitempty"`
-	Level        *string  `json:"level,omitempty"`
-	Types        []string `json:"types,omitempty"`
-	ConfirmBasic *string  `json:"confirmBasic,omitempty"`
+	Assign              *string  `json:"assign,omitempty"`
+	AssignAll           *string  `json:"assignAll,omitempty"`
+	Level               *string  `json:"level,omitempty"`
+	Types               []string `json:"types,omitempty"`
+	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
+	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
+	OfflineRecordMaxAge *int64   `json:"offlineRecordMaxAge,omitempty"`
 }
 
 type ScanningSessionDetailWindow struct {
@@ -16434,11 +16473,13 @@ type ScanningSessionSettingsCustomer struct {
 }
 
 type ScanningSessionSettingsTags struct {
-	Assign       *string  `json:"assign,omitempty"`
-	AssignAll    *string  `json:"assignAll,omitempty"`
-	Level        *string  `json:"level,omitempty"`
-	Types        []string `json:"types,omitempty"`
-	ConfirmBasic *string  `json:"confirmBasic,omitempty"`
+	Assign              *string  `json:"assign,omitempty"`
+	AssignAll           *string  `json:"assignAll,omitempty"`
+	Level               *string  `json:"level,omitempty"`
+	Types               []string `json:"types,omitempty"`
+	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
+	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
+	OfflineRecordMaxAge *int64   `json:"offlineRecordMaxAge,omitempty"`
 }
 
 type ScanningSessionWindow struct {
@@ -16514,11 +16555,13 @@ type ScanningSessionsCreateParamsSettingsCustomer struct {
 }
 
 type ScanningSessionsCreateParamsSettingsTags struct {
-	Assign       *string  `json:"assign,omitempty"`
-	AssignAll    *string  `json:"assignAll,omitempty"`
-	Level        *string  `json:"level,omitempty"`
-	Types        []string `json:"types,omitempty"`
-	ConfirmBasic *string  `json:"confirmBasic,omitempty"`
+	Assign              *string  `json:"assign,omitempty"`
+	AssignAll           *string  `json:"assignAll,omitempty"`
+	Level               *string  `json:"level,omitempty"`
+	Types               []string `json:"types,omitempty"`
+	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
+	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
+	OfflineRecordMaxAge *int64   `json:"offlineRecordMaxAge,omitempty"`
 }
 
 type ScanningSessionsDevicesCreateBody = ScanningSessionsDevicesCreateParams
@@ -16702,11 +16745,13 @@ type ScanningSessionsSetupParamsDoorsItemMoreCustomer struct {
 }
 
 type ScanningSessionsSetupParamsDoorsItemMoreTags struct {
-	Assign       *string  `json:"assign,omitempty"`
-	AssignAll    *string  `json:"assignAll,omitempty"`
-	Level        *string  `json:"level,omitempty"`
-	Types        []string `json:"types,omitempty"`
-	ConfirmBasic *string  `json:"confirmBasic,omitempty"`
+	Assign              *string  `json:"assign,omitempty"`
+	AssignAll           *string  `json:"assignAll,omitempty"`
+	Level               *string  `json:"level,omitempty"`
+	Types               []string `json:"types,omitempty"`
+	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
+	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
+	OfflineRecordMaxAge *int64   `json:"offlineRecordMaxAge,omitempty"`
 }
 
 type ScanningSessionsSetupParamsDoorsItemScanners1 struct {
@@ -16835,11 +16880,13 @@ type ScanningSessionsUpdateParamsSettingsCustomer struct {
 }
 
 type ScanningSessionsUpdateParamsSettingsTags struct {
-	Assign       *string  `json:"assign,omitempty"`
-	AssignAll    *string  `json:"assignAll,omitempty"`
-	Level        *string  `json:"level,omitempty"`
-	Types        []string `json:"types,omitempty"`
-	ConfirmBasic *string  `json:"confirmBasic,omitempty"`
+	Assign              *string  `json:"assign,omitempty"`
+	AssignAll           *string  `json:"assignAll,omitempty"`
+	Level               *string  `json:"level,omitempty"`
+	Types               []string `json:"types,omitempty"`
+	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
+	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
+	OfflineRecordMaxAge *int64   `json:"offlineRecordMaxAge,omitempty"`
 }
 
 type ScanningSessionsUpdateResult = ScanningSessionDetail
@@ -18607,9 +18654,11 @@ type TerminalActParamsInput2 struct {
 }
 
 type TerminalActParamsInput3 struct {
-	Tag    TerminalActParamsInput3Tag `json:"tag"`
-	Method string                     `json:"method"`
-	PassID *string                    `json:"passId,omitempty"`
+	Tag      TerminalActParamsInput3Tag `json:"tag"`
+	Method   string                     `json:"method"`
+	PassID   *string                    `json:"passId,omitempty"`
+	ChooseOf *string                    `json:"chooseOf,omitempty"`
+	Choice   *int64                     `json:"choice,omitempty"`
 }
 
 type TerminalActParamsInput3Tag struct {
@@ -18622,6 +18671,7 @@ type TerminalActParamsInput3Tag struct {
 	Capacity     *int64                          `json:"capacity,omitempty"`
 	Locked       *bool                           `json:"locked,omitempty"`
 	Ndef         *TerminalActParamsInput3TagNdef `json:"ndef,omitempty"`
+	Record       *string                         `json:"record,omitempty"`
 	Source       string                          `json:"source"`
 }
 
@@ -18661,9 +18711,11 @@ type TerminalResolveParamsInput2 struct {
 }
 
 type TerminalResolveParamsInput3 struct {
-	Tag    TerminalResolveParamsInput3Tag `json:"tag"`
-	Method string                         `json:"method"`
-	PassID *string                        `json:"passId,omitempty"`
+	Tag      TerminalResolveParamsInput3Tag `json:"tag"`
+	Method   string                         `json:"method"`
+	PassID   *string                        `json:"passId,omitempty"`
+	ChooseOf *string                        `json:"chooseOf,omitempty"`
+	Choice   *int64                         `json:"choice,omitempty"`
 }
 
 type TerminalResolveParamsInput3Tag struct {
@@ -18676,6 +18728,7 @@ type TerminalResolveParamsInput3Tag struct {
 	Capacity     *int64                              `json:"capacity,omitempty"`
 	Locked       *bool                               `json:"locked,omitempty"`
 	Ndef         *TerminalResolveParamsInput3TagNdef `json:"ndef,omitempty"`
+	Record       *string                             `json:"record,omitempty"`
 	Source       string                              `json:"source"`
 }
 
@@ -18744,6 +18797,7 @@ type TerminalSignOutEverywhereParamsRead struct {
 	Capacity     *int64                                   `json:"capacity,omitempty"`
 	Locked       *bool                                    `json:"locked,omitempty"`
 	Ndef         *TerminalSignOutEverywhereParamsReadNdef `json:"ndef,omitempty"`
+	Record       *string                                  `json:"record,omitempty"`
 	Source       string                                   `json:"source"`
 }
 

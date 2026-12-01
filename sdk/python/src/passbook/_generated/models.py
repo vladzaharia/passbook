@@ -2030,6 +2030,9 @@ __all__ = [
     "ScanRecordActor",
     "ScanRoster",
     "ScanRosterEntriesItem",
+    "ScanRosterKeysItem",
+    "ScanRosterSubjectsItem",
+    "ScanRosterSubjectsItemPItem",
     "ScanSession",
     "ScanSessionStaffListItem",
     "ScanSessionTemplatesItem",
@@ -14613,6 +14616,7 @@ class ScanOutcome(_Model):
     access: _Dict[str, _Any] | None = None
     admit: _Dict[str, _Any] | None = None
     tag: _Dict[str, _Any] | None = None
+    choose: _Dict[str, _Any] | None = None
     occupancy: _Dict[str, _Any] | None = None
     display: _Dict[str, _Any] | None
 
@@ -14639,6 +14643,8 @@ class ScanRecentItemsItem(_Model):
     undoable: bool
 
 class ScanRecord(_Model):
+    decidedLevel: _Literal["basic", "secure", None] | str = None
+    sunCheck: _Literal["verified", "replayed", "bad", "missing", None] | str = None
     id: str
     at: int
     outcome: _Literal["ok", "heads_up", "refused"] | str
@@ -14684,6 +14690,9 @@ class ScanRoster(_Model):
     asOf: int
     validUntil: int
     sig: str | None = None
+    keys: _List[ScanRosterKeysItem] | None = None
+    subjects: _List[ScanRosterSubjectsItem] | None = None
+    subjectsEnded: _List[str] | None = None
 
 class ScanRosterEntriesItem(_Model):
     h: str
@@ -14691,6 +14700,22 @@ class ScanRosterEntriesItem(_Model):
     state: _Literal["in", "out", None] | str
     day: bool | None = None
     g: str | None = None
+
+class ScanRosterKeysItem(_Model):
+    kid: int
+    use: _Literal["sign", "seal"] | str
+    alg: int
+    x: str
+
+class ScanRosterSubjectsItem(_Model):
+    k: str
+    r: str
+    until: int
+    p: _List[ScanRosterSubjectsItemPItem]
+
+class ScanRosterSubjectsItemPItem(_Model):
+    h: str
+    t: int
 
 class ScanSession(_Model):
     workspace: ScanWorkspace | None = None
@@ -14939,6 +14964,8 @@ class ScanSetupAnswer2SessionsItemSettingsTags(_Model):
     level: _Literal["off", "basic", "secure"] | str | None = None
     types: _List[str | _Literal["standard"] | str] | None = None
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
+    chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
+    offlineRecordMaxAge: _Literal[30] | _Literal[120] | _Literal[480] | _Literal[1440] | None = None
 
 class ScanSetupAnswer2SessionsItemZonesItem1(_Model):
     ref: str
@@ -15023,6 +15050,8 @@ class ScanSetupsCreateParamsSettingsTags(_Model):
     level: _Literal["off", "basic", "secure"] | str | None = None
     types: _List[str | _Literal["standard"] | str] | None = None
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
+    chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
+    offlineRecordMaxAge: _Literal[30] | _Literal[120] | _Literal[480] | _Literal[1440] | None = None
 
 class ScanSetupsCreateResponse(_Model):
     id: str
@@ -15215,6 +15244,8 @@ class ScanSetupsUpdateParamsSettingsTags(_Model):
     level: _Literal["off", "basic", "secure"] | str | None = None
     types: _List[str | _Literal["standard"] | str] | None = None
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
+    chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
+    offlineRecordMaxAge: _Literal[30] | _Literal[120] | _Literal[480] | _Literal[1440] | None = None
 
 class ScanSetupsUpdateResponse(_Model):
     id: str
@@ -15672,6 +15703,8 @@ class ScannerSettingsTags(_Model):
     level: _Literal["off", "basic", "secure"] | str | None = None
     types: _List[str | _Literal["standard"] | str] | None = None
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
+    chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
+    offlineRecordMaxAge: _Literal[30] | _Literal[120] | _Literal[480] | _Literal[1440] | None = None
 
 class ScannersCreateParams(_Model):
     orgId: str
@@ -15724,6 +15757,8 @@ class ScannersCreateParamsSettingsTags(_Model):
     level: _Literal["off", "basic", "secure"] | str | None = None
     types: _List[str | _Literal["standard"] | str] | None = None
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
+    chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
+    offlineRecordMaxAge: _Literal[30] | _Literal[120] | _Literal[480] | _Literal[1440] | None = None
 
 class ScannersCreateSamplePassResponse(_Model):
     passId: str
@@ -15806,6 +15841,8 @@ class ScannersUpdateParamsSettingsTags(_Model):
     level: _Literal["off", "basic", "secure"] | str | None = None
     types: _List[str | _Literal["standard"] | str] | None = None
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
+    chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
+    offlineRecordMaxAge: _Literal[30] | _Literal[120] | _Literal[480] | _Literal[1440] | None = None
 
 class ScanningDevice(_Model):
     id: str
@@ -15972,6 +16009,8 @@ class ScanningSessionDetailSettingsTags(_Model):
     level: _Literal["off", "basic", "secure"] | str | None = None
     types: _List[str | _Literal["standard"] | str] | None = None
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
+    chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
+    offlineRecordMaxAge: _Literal[30] | _Literal[120] | _Literal[480] | _Literal[1440] | None = None
 
 class ScanningSessionDetailWindow(_Model):
     open: bool
@@ -16024,6 +16063,8 @@ class ScanningSessionSettingsTags(_Model):
     level: _Literal["off", "basic", "secure"] | str | None = None
     types: _List[str | _Literal["standard"] | str] | None = None
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
+    chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
+    offlineRecordMaxAge: _Literal[30] | _Literal[120] | _Literal[480] | _Literal[1440] | None = None
 
 class ScanningSessionWindow(_Model):
     open: bool
@@ -16095,6 +16136,8 @@ class ScanningSessionsCreateParamsSettingsTags(_Model):
     level: _Literal["off", "basic", "secure"] | str | None = None
     types: _List[str | _Literal["standard"] | str] | None = None
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
+    chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
+    offlineRecordMaxAge: _Literal[30] | _Literal[120] | _Literal[480] | _Literal[1440] | None = None
 
 class ScanningSessionsDevicesCreateParams(_Model):
     name: str | None = None
@@ -16242,6 +16285,8 @@ class ScanningSessionsSetupParamsDoorsItemMoreTags(_Model):
     level: _Literal["off", "basic", "secure"] | str | None = None
     types: _List[str | _Literal["standard"] | str] | None = None
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
+    chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
+    offlineRecordMaxAge: _Literal[30] | _Literal[120] | _Literal[480] | _Literal[1440] | None = None
 
 class ScanningSessionsSetupParamsDoorsItemScanners1(_Model):
     by: _Literal["anyone"] | str
@@ -16351,6 +16396,8 @@ class ScanningSessionsUpdateParamsSettingsTags(_Model):
     level: _Literal["off", "basic", "secure"] | str | None = None
     types: _List[str | _Literal["standard"] | str] | None = None
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
+    chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
+    offlineRecordMaxAge: _Literal[30] | _Literal[120] | _Literal[480] | _Literal[1440] | None = None
 
 class ScansListResponse1(_Model):
     items: _List[ScanRecord]
@@ -17779,6 +17826,8 @@ class TerminalActParamsInput3(_Model):
     tag: TerminalActParamsInput3Tag
     method: _Literal["nfc"] | str
     passId: str | None = None
+    chooseOf: str | None = None
+    choice: int | None = None
 
 class TerminalActParamsInput3Tag(_Model):
     uid: str | None = None
@@ -17790,6 +17839,7 @@ class TerminalActParamsInput3Tag(_Model):
     capacity: int | None = None
     locked: bool | None = None
     ndef: TerminalActParamsInput3TagNdef | None = None
+    record: str | None = None
     source: _Literal["native", "webnfc", "reader", "keyboard"] | str
 
 class TerminalActParamsInput3TagNdef(_Model):
@@ -17822,6 +17872,8 @@ class TerminalResolveParamsInput3(_Model):
     tag: TerminalResolveParamsInput3Tag
     method: _Literal["nfc"] | str
     passId: str | None = None
+    chooseOf: str | None = None
+    choice: int | None = None
 
 class TerminalResolveParamsInput3Tag(_Model):
     uid: str | None = None
@@ -17833,6 +17885,7 @@ class TerminalResolveParamsInput3Tag(_Model):
     capacity: int | None = None
     locked: bool | None = None
     ndef: TerminalResolveParamsInput3TagNdef | None = None
+    record: str | None = None
     source: _Literal["native", "webnfc", "reader", "keyboard"] | str
 
 class TerminalResolveParamsInput3TagNdef(_Model):
@@ -17884,6 +17937,7 @@ class TerminalSignOutEverywhereParamsRead(_Model):
     capacity: int | None = None
     locked: bool | None = None
     ndef: TerminalSignOutEverywhereParamsReadNdef | None = None
+    record: str | None = None
     source: _Literal["native", "webnfc", "reader", "keyboard"] | str
 
 class TerminalSignOutEverywhereParamsReadNdef(_Model):

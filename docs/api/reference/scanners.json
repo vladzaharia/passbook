@@ -114,7 +114,9 @@
           "assignAll": "desk",
           "level": "off",
           "types": ["generic"],
-          "confirmBasic": "staff"
+          "confirmBasic": "staff",
+          "chooseSeconds": 0,
+          "offlineRecordMaxAge": 30
         },
         "appearance": "system",
         "monitorAudience": "public",
@@ -169,7 +171,9 @@
           "assignAll": "desk",
           "level": "off",
           "types": ["generic"],
-          "confirmBasic": "staff"
+          "confirmBasic": "staff",
+          "chooseSeconds": 0,
+          "offlineRecordMaxAge": 30
         },
         "appearance": "system",
         "monitorAudience": "public",
@@ -228,7 +232,9 @@
           "assignAll": "desk",
           "level": "off",
           "types": ["generic"],
-          "confirmBasic": "staff"
+          "confirmBasic": "staff",
+          "chooseSeconds": 0,
+          "offlineRecordMaxAge": 30
         },
         "appearance": "system",
         "monitorAudience": "public",
@@ -292,7 +298,9 @@
           "assignAll": "desk",
           "level": "off",
           "types": ["generic"],
-          "confirmBasic": "staff"
+          "confirmBasic": "staff",
+          "chooseSeconds": 0,
+          "offlineRecordMaxAge": 30
         },
         "appearance": "system",
         "monitorAudience": "public",
@@ -375,7 +383,9 @@
               "assignAll": "desk",
               "level": "off",
               "types": ["generic"],
-              "confirmBasic": "staff"
+              "confirmBasic": "staff",
+              "chooseSeconds": 0,
+              "offlineRecordMaxAge": 30
             },
             "appearance": "system",
             "monitorAudience": "public",
@@ -444,7 +454,9 @@
           "assignAll": "desk",
           "level": "off",
           "types": ["generic"],
-          "confirmBasic": "staff"
+          "confirmBasic": "staff",
+          "chooseSeconds": 0,
+          "offlineRecordMaxAge": 30
         },
         "appearance": "system",
         "monitorAudience": "public",
@@ -512,7 +524,9 @@
               "assignAll": "desk",
               "level": "off",
               "types": ["generic"],
-              "confirmBasic": "staff"
+              "confirmBasic": "staff",
+              "chooseSeconds": 0,
+              "offlineRecordMaxAge": 30
             },
             "appearance": "system",
             "monitorAudience": "public",
@@ -576,7 +590,9 @@
           "assignAll": "desk",
           "level": "off",
           "types": ["generic"],
-          "confirmBasic": "staff"
+          "confirmBasic": "staff",
+          "chooseSeconds": 0,
+          "offlineRecordMaxAge": 30
         },
         "appearance": "system",
         "monitorAudience": "public",
@@ -631,7 +647,9 @@
               "assignAll": "desk",
               "level": "off",
               "types": ["generic"],
-              "confirmBasic": "staff"
+              "confirmBasic": "staff",
+              "chooseSeconds": 0,
+              "offlineRecordMaxAge": 30
             },
             "appearance": "system",
             "monitorAudience": "public",
@@ -769,7 +787,9 @@
           "assignAll": "desk",
           "level": "off",
           "types": ["generic"],
-          "confirmBasic": "staff"
+          "confirmBasic": "staff",
+          "chooseSeconds": 0,
+          "offlineRecordMaxAge": 30
         },
         "appearance": "system",
         "monitorAudience": "public",
@@ -824,7 +844,9 @@
               "assignAll": "desk",
               "level": "off",
               "types": ["generic"],
-              "confirmBasic": "staff"
+              "confirmBasic": "staff",
+              "chooseSeconds": 0,
+              "offlineRecordMaxAge": 30
             },
             "appearance": "system",
             "monitorAudience": "public",
@@ -963,7 +985,9 @@
           "assignAll": "desk",
           "level": "off",
           "types": ["generic"],
-          "confirmBasic": "staff"
+          "confirmBasic": "staff",
+          "chooseSeconds": 0,
+          "offlineRecordMaxAge": 30
         },
         "appearance": "system",
         "monitorAudience": "public",
@@ -1021,7 +1045,9 @@
               "assignAll": "desk",
               "level": "off",
               "types": ["generic"],
-              "confirmBasic": "staff"
+              "confirmBasic": "staff",
+              "chooseSeconds": 0,
+              "offlineRecordMaxAge": 30
             },
             "appearance": "system",
             "monitorAudience": "public",
@@ -1156,7 +1182,9 @@
           "assignAll": "desk",
           "level": "off",
           "types": ["generic"],
-          "confirmBasic": "staff"
+          "confirmBasic": "staff",
+          "chooseSeconds": 0,
+          "offlineRecordMaxAge": 30
         },
         "appearance": "system",
         "monitorAudience": "public",
@@ -1290,7 +1318,9 @@
           "assignAll": "desk",
           "level": "off",
           "types": ["generic"],
-          "confirmBasic": "staff"
+          "confirmBasic": "staff",
+          "chooseSeconds": 0,
+          "offlineRecordMaxAge": 30
         },
         "appearance": "system",
         "monitorAudience": "public",
@@ -1427,7 +1457,9 @@
           "assignAll": "desk",
           "level": "off",
           "types": ["generic"],
-          "confirmBasic": "staff"
+          "confirmBasic": "staff",
+          "chooseSeconds": 0,
+          "offlineRecordMaxAge": 30
         },
         "appearance": "system",
         "monitorAudience": "public",
@@ -1483,7 +1515,9 @@
               "assignAll": "desk",
               "level": "off",
               "types": ["generic"],
-              "confirmBasic": "staff"
+              "confirmBasic": "staff",
+              "chooseSeconds": 0,
+              "offlineRecordMaxAge": 30
             },
             "appearance": "system",
             "monitorAudience": "public",
@@ -1556,7 +1590,9 @@
           "assignAll": "desk",
           "level": "off",
           "types": ["generic"],
-          "confirmBasic": "staff"
+          "confirmBasic": "staff",
+          "chooseSeconds": 0,
+          "offlineRecordMaxAge": 30
         },
         "appearance": "system",
         "monitorAudience": "public",
@@ -1629,7 +1665,9 @@
           "assignAll": "desk",
           "level": "off",
           "types": ["generic"],
-          "confirmBasic": "staff"
+          "confirmBasic": "staff",
+          "chooseSeconds": 0,
+          "offlineRecordMaxAge": 30
         },
         "appearance": "system",
         "monitorAudience": "public",
@@ -1711,7 +1749,9 @@
           "assignAll": "desk",
           "level": "off",
           "types": ["generic"],
-          "confirmBasic": "staff"
+          "confirmBasic": "staff",
+          "chooseSeconds": 0,
+          "offlineRecordMaxAge": 30
         },
         "appearance": "system",
         "monitorAudience": "public",
@@ -1766,7 +1806,9 @@
               "assignAll": "desk",
               "level": "off",
               "types": ["generic"],
-              "confirmBasic": "staff"
+              "confirmBasic": "staff",
+              "chooseSeconds": 0,
+              "offlineRecordMaxAge": 30
             },
             "appearance": "system",
             "monitorAudience": "public",
@@ -2033,7 +2075,9 @@
           "assignAll": "desk",
           "level": "off",
           "types": ["generic"],
-          "confirmBasic": "staff"
+          "confirmBasic": "staff",
+          "chooseSeconds": 0,
+          "offlineRecordMaxAge": 30
         },
         "appearance": "system",
         "monitorAudience": "public",

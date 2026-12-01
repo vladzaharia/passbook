@@ -345,6 +345,22 @@
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
+    "key": "DELETE /api/v1/scan/staff 200.scanner.settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scan.deleteScanStaff",
+    "op": "DELETE /api/v1/scan/staff",
+    "change": "200.scanner.settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "DELETE /api/v1/scan/staff 200.scanner.settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scan.deleteScanStaff",
+    "op": "DELETE /api/v1/scan/staff",
+    "change": "200.scanner.settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
+  },
+  {
     "key": "DELETE /api/v1/scan/staff 200.staff.pinResetRequired: field added",
     "class": "additive",
     "operationId": "scan.deleteScanStaff",
@@ -577,6 +593,22 @@
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
+    "key": "DELETE /api/v1/scan/staff 200.workspace.device.settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scan.deleteScanStaff",
+    "op": "DELETE /api/v1/scan/staff",
+    "change": "200.workspace.device.settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "DELETE /api/v1/scan/staff 200.workspace.device.settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scan.deleteScanStaff",
+    "op": "DELETE /api/v1/scan/staff",
+    "change": "200.workspace.device.settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
+  },
+  {
     "key": "DELETE /api/v1/scan/staff 200.workspace.device.signInCeiling: field added",
     "class": "additive",
     "operationId": "scan.deleteScanStaff",
@@ -647,6 +679,22 @@
     "op": "DELETE /api/v1/scan/staff",
     "change": "200.workspace.session.settings.sound: field added",
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
+    "key": "DELETE /api/v1/scan/staff 200.workspace.session.settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scan.deleteScanStaff",
+    "op": "DELETE /api/v1/scan/staff",
+    "change": "200.workspace.session.settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "DELETE /api/v1/scan/staff 200.workspace.session.settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scan.deleteScanStaff",
+    "op": "DELETE /api/v1/scan/staff",
+    "change": "200.workspace.session.settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
   },
   {
     "key": "DELETE /api/v1/users/{id}/emails/{email} 200.lastRoles[]: enum value \"console\" added",
@@ -5117,6 +5165,22 @@
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
+    "key": "GET /api/v1/scan-setups 200.items[].settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scanners.getScanSetups",
+    "op": "GET /api/v1/scan-setups",
+    "change": "200.items[].settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "GET /api/v1/scan-setups 200.items[].settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scanners.getScanSetups",
+    "op": "GET /api/v1/scan-setups",
+    "change": "200.items[].settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
+  },
+  {
     "key": "GET /api/v1/scan-setups 200.items[].staff.name, items[].adminUser.name: now nullable",
     "class": "notable",
     "operationId": "scanners.getScanSetups",
@@ -5163,6 +5227,22 @@
     "op": "GET /api/v1/scan-setups/{id}",
     "change": "200.settings.sound: field added",
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
+    "key": "GET /api/v1/scan-setups/{id} 200.settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scanners.getScanSetupsById",
+    "op": "GET /api/v1/scan-setups/{id}",
+    "change": "200.settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "GET /api/v1/scan-setups/{id} 200.settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scanners.getScanSetupsById",
+    "op": "GET /api/v1/scan-setups/{id}",
+    "change": "200.settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
   },
   {
     "key": "GET /api/v1/scan-setups/{id} 200.staff.name, adminUser.name: now nullable",
@@ -5341,6 +5421,30 @@
     "note": "Roster entries of one pass share an opaque g; a door admits them as one."
   },
   {
+    "key": "GET /api/v1/scan/roster 200.keys: field added",
+    "class": "additive",
+    "operationId": "scan.getScanRoster",
+    "op": "GET /api/v1/scan/roster",
+    "change": "200.keys: field added",
+    "note": "The offline roster gains record verify keys, tag subject entries and the keys of ended ones."
+  },
+  {
+    "key": "GET /api/v1/scan/roster 200.subjects: field added",
+    "class": "additive",
+    "operationId": "scan.getScanRoster",
+    "op": "GET /api/v1/scan/roster",
+    "change": "200.subjects: field added",
+    "note": "The offline roster gains record verify keys, tag subject entries and the keys of ended ones."
+  },
+  {
+    "key": "GET /api/v1/scan/roster 200.subjectsEnded: field added",
+    "class": "additive",
+    "operationId": "scan.getScanRoster",
+    "op": "GET /api/v1/scan/roster",
+    "change": "200.subjectsEnded: field added",
+    "note": "The offline roster gains record verify keys, tag subject entries and the keys of ended ones."
+  },
+  {
     "key": "GET /api/v1/scan/session 200.pausedBy: field added",
     "class": "additive",
     "operationId": "scan.getScanSession",
@@ -5387,6 +5491,22 @@
     "op": "GET /api/v1/scan/session",
     "change": "200.scanner.settings.sound: field added",
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
+    "key": "GET /api/v1/scan/session 200.scanner.settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scan.getScanSession",
+    "op": "GET /api/v1/scan/session",
+    "change": "200.scanner.settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "GET /api/v1/scan/session 200.scanner.settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scan.getScanSession",
+    "op": "GET /api/v1/scan/session",
+    "change": "200.scanner.settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
   },
   {
     "key": "GET /api/v1/scan/session 200.staff.pinResetRequired: field added",
@@ -5621,6 +5741,22 @@
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
+    "key": "GET /api/v1/scan/session 200.workspace.device.settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scan.getScanSession",
+    "op": "GET /api/v1/scan/session",
+    "change": "200.workspace.device.settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "GET /api/v1/scan/session 200.workspace.device.settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scan.getScanSession",
+    "op": "GET /api/v1/scan/session",
+    "change": "200.workspace.device.settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
+  },
+  {
     "key": "GET /api/v1/scan/session 200.workspace.device.signInCeiling: field added",
     "class": "additive",
     "operationId": "scan.getScanSession",
@@ -5693,6 +5829,22 @@
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
+    "key": "GET /api/v1/scan/session 200.workspace.session.settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scan.getScanSession",
+    "op": "GET /api/v1/scan/session",
+    "change": "200.workspace.session.settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "GET /api/v1/scan/session 200.workspace.session.settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scan.getScanSession",
+    "op": "GET /api/v1/scan/session",
+    "change": "200.workspace.session.settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
+  },
+  {
     "key": "GET /api/v1/scan/visitors operation removed",
     "class": "breaking",
     "operationId": "scan.getScanVisitors",
@@ -5741,6 +5893,22 @@
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
+    "key": "GET /api/v1/scanners 200.items[].settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scanners.getScanners",
+    "op": "GET /api/v1/scanners",
+    "change": "200.items[].settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "GET /api/v1/scanners 200.items[].settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scanners.getScanners",
+    "op": "GET /api/v1/scanners",
+    "change": "200.items[].settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
+  },
+  {
     "key": "GET /api/v1/scanners 200.items[].staff.name: now nullable",
     "class": "notable",
     "operationId": "scanners.getScanners",
@@ -5787,6 +5955,22 @@
     "op": "GET /api/v1/scanners/{id}",
     "change": "200.settings.sound: field added",
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
+    "key": "GET /api/v1/scanners/{id} 200.settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scanners.getScannersById",
+    "op": "GET /api/v1/scanners/{id}",
+    "change": "200.settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "GET /api/v1/scanners/{id} 200.settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scanners.getScannersById",
+    "op": "GET /api/v1/scanners/{id}",
+    "change": "200.settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
   },
   {
     "key": "GET /api/v1/scanners/{id} 200.staff.name: now nullable",
@@ -5843,6 +6027,22 @@
     "op": "GET /api/v1/scanning-sessions",
     "change": "200.items[].settings.sound: field added",
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
+    "key": "GET /api/v1/scanning-sessions 200.items[].settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scanners.getScanningSessions",
+    "op": "GET /api/v1/scanning-sessions",
+    "change": "200.items[].settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "GET /api/v1/scanning-sessions 200.items[].settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scanners.getScanningSessions",
+    "op": "GET /api/v1/scanning-sessions",
+    "change": "200.items[].settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
   },
   {
     "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].alerts: field added",
@@ -6069,6 +6269,22 @@
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
+    "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scanners.getScanningSessionsById",
+    "op": "GET /api/v1/scanning-sessions/{id}",
+    "change": "200.devices[].settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scanners.getScanningSessionsById",
+    "op": "GET /api/v1/scanning-sessions/{id}",
+    "change": "200.devices[].settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
+  },
+  {
     "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].signInCeiling: field added",
     "class": "additive",
     "operationId": "scanners.getScanningSessionsById",
@@ -6141,6 +6357,46 @@
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
+    "key": "GET /api/v1/scanning-sessions/{id} 200.settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scanners.getScanningSessionsById",
+    "op": "GET /api/v1/scanning-sessions/{id}",
+    "change": "200.settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "GET /api/v1/scanning-sessions/{id} 200.settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scanners.getScanningSessionsById",
+    "op": "GET /api/v1/scanning-sessions/{id}",
+    "change": "200.settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
+  },
+  {
+    "key": "GET /api/v1/scans 200|0.items[].decidedLevel: field added",
+    "class": "additive",
+    "operationId": "scans.getScans",
+    "op": "GET /api/v1/scans",
+    "change": "200|0.items[].decidedLevel: field added",
+    "note": "A tag scan row says whether the decision was made at basic or secure strength."
+  },
+  {
+    "key": "GET /api/v1/scans 200|0.items[].sunCheck: field added",
+    "class": "additive",
+    "operationId": "scans.getScans",
+    "op": "GET /api/v1/scans",
+    "change": "200|0.items[].sunCheck: field added",
+    "note": "An offline tag read from a Secure tag gets its SUN check at reconcile: verified, replayed, bad or missing."
+  },
+  {
+    "key": "GET /api/v1/scans/{id} 200.decidedLevel: field added",
+    "class": "additive",
+    "operationId": "scans.getScansById",
+    "op": "GET /api/v1/scans/{id}",
+    "change": "200.decidedLevel: field added",
+    "note": "A tag scan row says whether the decision was made at basic or secure strength."
+  },
+  {
     "key": "GET /api/v1/scans/{id} 200.late: field added",
     "class": "additive",
     "operationId": "scans.getScansById",
@@ -6155,6 +6411,14 @@
     "op": "GET /api/v1/scans/{id}",
     "change": "200.passState: field added",
     "note": "Scans report passState (voided, expired or suspended) when a tap-out was recorded for a pass in that state."
+  },
+  {
+    "key": "GET /api/v1/scans/{id} 200.sunCheck: field added",
+    "class": "additive",
+    "operationId": "scans.getScansById",
+    "op": "GET /api/v1/scans/{id}",
+    "change": "200.sunCheck: field added",
+    "note": "An offline tag read from a Secure tag gets its SUN check at reconcile: verified, replayed, bad or missing."
   },
   {
     "key": "GET /api/v1/session 200|0.authTime: field added",
@@ -7908,6 +8172,22 @@
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
+    "key": "PATCH /api/v1/scan-setups/{id} 200.settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scanners.patchScanSetupsById",
+    "op": "PATCH /api/v1/scan-setups/{id}",
+    "change": "200.settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "PATCH /api/v1/scan-setups/{id} 200.settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scanners.patchScanSetupsById",
+    "op": "PATCH /api/v1/scan-setups/{id}",
+    "change": "200.settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
+  },
+  {
     "key": "PATCH /api/v1/scan-setups/{id} 200.staff.name, adminUser.name: now nullable",
     "class": "notable",
     "operationId": "scanners.patchScanSetupsById",
@@ -7946,6 +8226,22 @@
     "op": "PATCH /api/v1/scan-setups/{id}",
     "change": "body.settings.sound: optional input field added",
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
+    "key": "PATCH /api/v1/scan-setups/{id} body.settings.tags.chooseSeconds: optional input field added",
+    "class": "additive",
+    "operationId": "scanners.patchScanSetupsById",
+    "op": "PATCH /api/v1/scan-setups/{id}",
+    "change": "body.settings.tags.chooseSeconds: optional input field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "PATCH /api/v1/scan-setups/{id} body.settings.tags.offlineRecordMaxAge: optional input field added",
+    "class": "additive",
+    "operationId": "scanners.patchScanSetupsById",
+    "op": "PATCH /api/v1/scan-setups/{id}",
+    "change": "body.settings.tags.offlineRecordMaxAge: optional input field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
   },
   {
     "key": "PATCH /api/v1/scan-staff/{id} 200.pinLockedToday: field added",
@@ -8020,6 +8316,22 @@
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
+    "key": "PATCH /api/v1/scanners/{id} 200.settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scanners.patchScannersById",
+    "op": "PATCH /api/v1/scanners/{id}",
+    "change": "200.settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "PATCH /api/v1/scanners/{id} 200.settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scanners.patchScannersById",
+    "op": "PATCH /api/v1/scanners/{id}",
+    "change": "200.settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
+  },
+  {
     "key": "PATCH /api/v1/scanners/{id} 200.staff.name: now nullable",
     "class": "notable",
     "operationId": "scanners.patchScannersById",
@@ -8066,6 +8378,22 @@
     "op": "PATCH /api/v1/scanners/{id}",
     "change": "body.settings.sound: optional input field added",
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
+    "key": "PATCH /api/v1/scanners/{id} body.settings.tags.chooseSeconds: optional input field added",
+    "class": "additive",
+    "operationId": "scanners.patchScannersById",
+    "op": "PATCH /api/v1/scanners/{id}",
+    "change": "body.settings.tags.chooseSeconds: optional input field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "PATCH /api/v1/scanners/{id} body.settings.tags.offlineRecordMaxAge: optional input field added",
+    "class": "additive",
+    "operationId": "scanners.patchScannersById",
+    "op": "PATCH /api/v1/scanners/{id}",
+    "change": "body.settings.tags.offlineRecordMaxAge: optional input field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].alerts: field added",
@@ -8292,6 +8620,22 @@
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
+    "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scanners.patchScanningSessionsById",
+    "op": "PATCH /api/v1/scanning-sessions/{id}",
+    "change": "200.devices[].settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scanners.patchScanningSessionsById",
+    "op": "PATCH /api/v1/scanning-sessions/{id}",
+    "change": "200.devices[].settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
+  },
+  {
     "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].signInCeiling: field added",
     "class": "additive",
     "operationId": "scanners.patchScanningSessionsById",
@@ -8364,6 +8708,22 @@
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
+    "key": "PATCH /api/v1/scanning-sessions/{id} 200.settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scanners.patchScanningSessionsById",
+    "op": "PATCH /api/v1/scanning-sessions/{id}",
+    "change": "200.settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "PATCH /api/v1/scanning-sessions/{id} 200.settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scanners.patchScanningSessionsById",
+    "op": "PATCH /api/v1/scanning-sessions/{id}",
+    "change": "200.settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
+  },
+  {
     "key": "PATCH /api/v1/scanning-sessions/{id} 422 SCAN_MODE_MISMATCH for another mode's event: now 404 EVENT_NOT_FOUND",
     "class": "notable",
     "operationId": "scanners.patchScanningSessionsById",
@@ -8418,6 +8778,22 @@
     "op": "PATCH /api/v1/scanning-sessions/{id}",
     "change": "body.settings.sound: optional input field added",
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
+    "key": "PATCH /api/v1/scanning-sessions/{id} body.settings.tags.chooseSeconds: optional input field added",
+    "class": "additive",
+    "operationId": "scanners.patchScanningSessionsById",
+    "op": "PATCH /api/v1/scanning-sessions/{id}",
+    "change": "body.settings.tags.chooseSeconds: optional input field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "PATCH /api/v1/scanning-sessions/{id} body.settings.tags.offlineRecordMaxAge: optional input field added",
+    "class": "additive",
+    "operationId": "scanners.patchScanningSessionsById",
+    "op": "PATCH /api/v1/scanning-sessions/{id}",
+    "change": "body.settings.tags.offlineRecordMaxAge: optional input field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.alerts: field added",
@@ -8642,6 +9018,22 @@
     "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
     "change": "200.settings.sound: field added",
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
+    "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+    "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+    "change": "200.settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+    "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+    "change": "200.settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.signInCeiling: field added",
@@ -12706,6 +13098,22 @@
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
+    "key": "POST /api/v1/scan-setups 201.settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanSetups",
+    "op": "POST /api/v1/scan-setups",
+    "change": "201.settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "POST /api/v1/scan-setups 201.settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanSetups",
+    "op": "POST /api/v1/scan-setups",
+    "change": "201.settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
+  },
+  {
     "key": "POST /api/v1/scan-setups body.settings.appearance: optional input field added",
     "class": "additive",
     "operationId": "scanners.postScanSetups",
@@ -12736,6 +13144,22 @@
     "op": "POST /api/v1/scan-setups",
     "change": "body.settings.sound: optional input field added",
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
+    "key": "POST /api/v1/scan-setups body.settings.tags.chooseSeconds: optional input field added",
+    "class": "additive",
+    "operationId": "scanners.postScanSetups",
+    "op": "POST /api/v1/scan-setups",
+    "change": "body.settings.tags.chooseSeconds: optional input field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "POST /api/v1/scan-setups body.settings.tags.offlineRecordMaxAge: optional input field added",
+    "class": "additive",
+    "operationId": "scanners.postScanSetups",
+    "op": "POST /api/v1/scan-setups",
+    "change": "body.settings.tags.offlineRecordMaxAge: optional input field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
   },
   {
     "key": "POST /api/v1/scan-staff 201.pin: now nullable",
@@ -12810,6 +13234,14 @@
     "note": "Admins ask everyone whose PIN predates PIN tags for a new PIN with POST /scan-staff/reset-untagged."
   },
   {
+    "key": "POST /api/v1/scan/actions 200.choose: field added",
+    "class": "additive",
+    "operationId": "scan.postScanActions",
+    "op": "POST /api/v1/scan/actions",
+    "change": "200.choose: field added",
+    "note": "A tag with two or more admitting passes can answer choose with the candidate templates; the follow-up names the scan and the choice."
+  },
+  {
     "key": "POST /api/v1/scan/actions 200.exitAllowed: field added",
     "class": "additive",
     "operationId": "scan.postScanActions",
@@ -12850,6 +13282,22 @@
     "note": "Approval is carried by the approval grant, not by staffId, pin or alone."
   },
   {
+    "key": "POST /api/v1/scan/actions body.input|2.choice: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanActions",
+    "op": "POST /api/v1/scan/actions",
+    "change": "body.input|2.choice: optional input field added",
+    "note": "The follow-up to a choose answer: chooseOf is the choose scan id, choice a candidate index."
+  },
+  {
+    "key": "POST /api/v1/scan/actions body.input|2.chooseOf: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanActions",
+    "op": "POST /api/v1/scan/actions",
+    "change": "body.input|2.chooseOf: optional input field added",
+    "note": "The follow-up to a choose answer: chooseOf is the choose scan id, choice a candidate index."
+  },
+  {
     "key": "POST /api/v1/scan/actions body.input|2.tag.capacity: optional input field added",
     "class": "additive",
     "operationId": "scan.postScanActions",
@@ -12880,6 +13328,14 @@
     "op": "POST /api/v1/scan/actions",
     "change": "body.input|2.tag.ndefWritable: optional input field added",
     "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
+    "key": "POST /api/v1/scan/actions body.input|2.tag.record: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanActions",
+    "op": "POST /api/v1/scan/actions",
+    "change": "body.input|2.tag.record: optional input field added",
+    "note": "A tag read can carry the on-tag record (base64url); write start returns the signed record to write."
   },
   {
     "key": "POST /api/v1/scan/actions body.input|2.tag.source: enum value \"keyboard\" added",
@@ -12922,6 +13378,14 @@
     "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
   },
   {
+    "key": "POST /api/v1/scan/batch 200.items[].outcome.choose: field added",
+    "class": "additive",
+    "operationId": "scan.postScanBatch",
+    "op": "POST /api/v1/scan/batch",
+    "change": "200.items[].outcome.choose: field added",
+    "note": "A tag with two or more admitting passes can answer choose with the candidate templates; the follow-up names the scan and the choice."
+  },
+  {
     "key": "POST /api/v1/scan/batch 200.items[].outcome.exitAllowed: field added",
     "class": "additive",
     "operationId": "scan.postScanBatch",
@@ -12936,6 +13400,14 @@
     "op": "POST /api/v1/scan/batch",
     "change": "200.items[].outcome.requestHash: field added",
     "note": "Added by the SD0 scan help and Staff device contract."
+  },
+  {
+    "key": "POST /api/v1/scan/batch body.items[].tag: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanBatch",
+    "op": "POST /api/v1/scan/batch",
+    "change": "body.items[].tag: optional input field added",
+    "note": "An offline batch item can carry sealed tag evidence and the chosen pass entry."
   },
   {
     "key": "POST /api/v1/scan/device 200.device.alerts: field added",
@@ -13154,6 +13626,22 @@
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
+    "key": "POST /api/v1/scan/device 200.device.settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scan.postScanDevice",
+    "op": "POST /api/v1/scan/device",
+    "change": "200.device.settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "POST /api/v1/scan/device 200.device.settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scan.postScanDevice",
+    "op": "POST /api/v1/scan/device",
+    "change": "200.device.settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
+  },
+  {
     "key": "POST /api/v1/scan/device 200.device.signInCeiling: field added",
     "class": "additive",
     "operationId": "scan.postScanDevice",
@@ -13224,6 +13712,22 @@
     "op": "POST /api/v1/scan/device",
     "change": "200.session.settings.sound: field added",
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
+    "key": "POST /api/v1/scan/device 200.session.settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scan.postScanDevice",
+    "op": "POST /api/v1/scan/device",
+    "change": "200.session.settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "POST /api/v1/scan/device 200.session.settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scan.postScanDevice",
+    "op": "POST /api/v1/scan/device",
+    "change": "200.session.settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
   },
   {
     "key": "POST /api/v1/scan/device body.capabilities.draftFailures: optional input field added",
@@ -13322,6 +13826,22 @@
     "note": "A manager's scanner device can sign out another device in its session; the target sees who ended it."
   },
   {
+    "key": "POST /api/v1/scan/help body.act.input|2.choice: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanHelp",
+    "op": "POST /api/v1/scan/help",
+    "change": "body.act.input|2.choice: optional input field added",
+    "note": "The follow-up to a choose answer: chooseOf is the choose scan id, choice a candidate index."
+  },
+  {
+    "key": "POST /api/v1/scan/help body.act.input|2.chooseOf: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanHelp",
+    "op": "POST /api/v1/scan/help",
+    "change": "body.act.input|2.chooseOf: optional input field added",
+    "note": "The follow-up to a choose answer: chooseOf is the choose scan id, choice a candidate index."
+  },
+  {
     "key": "POST /api/v1/scan/help body.act.input|2.tag.capacity: optional input field added",
     "class": "additive",
     "operationId": "scan.postScanHelp",
@@ -13352,6 +13872,14 @@
     "op": "POST /api/v1/scan/help",
     "change": "body.act.input|2.tag.ndefWritable: optional input field added",
     "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
+    "key": "POST /api/v1/scan/help body.act.input|2.tag.record: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanHelp",
+    "op": "POST /api/v1/scan/help",
+    "change": "body.act.input|2.tag.record: optional input field added",
+    "note": "A tag read can carry the on-tag record (base64url); write start returns the signed record to write."
   },
   {
     "key": "POST /api/v1/scan/help body.act.input|2.tag.tech: enum value \"f\" added",
@@ -13418,6 +13946,14 @@
     "note": "Scanner devices resolve a help request."
   },
   {
+    "key": "POST /api/v1/scan/mark-out 200.choose: field added",
+    "class": "additive",
+    "operationId": "scan.postScanMarkOut",
+    "op": "POST /api/v1/scan/mark-out",
+    "change": "200.choose: field added",
+    "note": "A tag with two or more admitting passes can answer choose with the candidate templates; the follow-up names the scan and the choice."
+  },
+  {
     "key": "POST /api/v1/scan/mark-out 200.exitAllowed: field added",
     "class": "additive",
     "operationId": "scan.postScanMarkOut",
@@ -13432,6 +13968,14 @@
     "op": "POST /api/v1/scan/mark-out",
     "change": "200.requestHash: field added",
     "note": "Added by the SD0 scan help and Staff device contract."
+  },
+  {
+    "key": "POST /api/v1/scan/overrides 200.choose: field added",
+    "class": "additive",
+    "operationId": "scan.postScanOverrides",
+    "op": "POST /api/v1/scan/overrides",
+    "change": "200.choose: field added",
+    "note": "A tag with two or more admitting passes can answer choose with the candidate templates; the follow-up names the scan and the choice."
   },
   {
     "key": "POST /api/v1/scan/overrides 200.exitAllowed: field added",
@@ -13496,6 +14040,22 @@
     "op": "POST /api/v1/scan/pair",
     "change": "200.scanner.settings.sound: field added",
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
+    "key": "POST /api/v1/scan/pair 200.scanner.settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scan.postScanPair",
+    "op": "POST /api/v1/scan/pair",
+    "change": "200.scanner.settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "POST /api/v1/scan/pair 200.scanner.settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scan.postScanPair",
+    "op": "POST /api/v1/scan/pair",
+    "change": "200.scanner.settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
   },
   {
     "key": "POST /api/v1/scan/pair 200.staff.pinResetRequired: field added",
@@ -13730,6 +14290,22 @@
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
+    "key": "POST /api/v1/scan/pair 200.workspace.device.settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scan.postScanPair",
+    "op": "POST /api/v1/scan/pair",
+    "change": "200.workspace.device.settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "POST /api/v1/scan/pair 200.workspace.device.settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scan.postScanPair",
+    "op": "POST /api/v1/scan/pair",
+    "change": "200.workspace.device.settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
+  },
+  {
     "key": "POST /api/v1/scan/pair 200.workspace.device.signInCeiling: field added",
     "class": "additive",
     "operationId": "scan.postScanPair",
@@ -13802,6 +14378,22 @@
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
+    "key": "POST /api/v1/scan/pair 200.workspace.session.settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scan.postScanPair",
+    "op": "POST /api/v1/scan/pair",
+    "change": "200.workspace.session.settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "POST /api/v1/scan/pair 200.workspace.session.settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scan.postScanPair",
+    "op": "POST /api/v1/scan/pair",
+    "change": "200.workspace.session.settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
+  },
+  {
     "key": "POST /api/v1/scan/pair/preview 200.sessionName: field added",
     "class": "additive",
     "operationId": "scan.postScanPairPreview",
@@ -13818,6 +14410,14 @@
     "note": "An image over the size limit is now 413 ASSET_SIZE, not 422. An empty body is 422 ASSET_NOT_PNG."
   },
   {
+    "key": "POST /api/v1/scan/resolve 200.choose: field added",
+    "class": "additive",
+    "operationId": "scan.postScanResolve",
+    "op": "POST /api/v1/scan/resolve",
+    "change": "200.choose: field added",
+    "note": "A tag with two or more admitting passes can answer choose with the candidate templates; the follow-up names the scan and the choice."
+  },
+  {
     "key": "POST /api/v1/scan/resolve 200.exitAllowed: field added",
     "class": "additive",
     "operationId": "scan.postScanResolve",
@@ -13832,6 +14432,22 @@
     "op": "POST /api/v1/scan/resolve",
     "change": "200.requestHash: field added",
     "note": "Added by the SD0 scan help and Staff device contract."
+  },
+  {
+    "key": "POST /api/v1/scan/resolve body.input|2.choice: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanResolve",
+    "op": "POST /api/v1/scan/resolve",
+    "change": "body.input|2.choice: optional input field added",
+    "note": "The follow-up to a choose answer: chooseOf is the choose scan id, choice a candidate index."
+  },
+  {
+    "key": "POST /api/v1/scan/resolve body.input|2.chooseOf: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanResolve",
+    "op": "POST /api/v1/scan/resolve",
+    "change": "body.input|2.chooseOf: optional input field added",
+    "note": "The follow-up to a choose answer: chooseOf is the choose scan id, choice a candidate index."
   },
   {
     "key": "POST /api/v1/scan/resolve body.input|2.tag.capacity: optional input field added",
@@ -13864,6 +14480,14 @@
     "op": "POST /api/v1/scan/resolve",
     "change": "body.input|2.tag.ndefWritable: optional input field added",
     "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
+    "key": "POST /api/v1/scan/resolve body.input|2.tag.record: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanResolve",
+    "op": "POST /api/v1/scan/resolve",
+    "change": "body.input|2.tag.record: optional input field added",
+    "note": "A tag read can carry the on-tag record (base64url); write start returns the signed record to write."
   },
   {
     "key": "POST /api/v1/scan/resolve body.input|2.tag.source: enum value \"keyboard\" added",
@@ -13952,6 +14576,22 @@
     "op": "POST /api/v1/scan/role",
     "change": "200.scanner.settings.sound: field added",
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
+    "key": "POST /api/v1/scan/role 200.scanner.settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scan.postScanRole",
+    "op": "POST /api/v1/scan/role",
+    "change": "200.scanner.settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "POST /api/v1/scan/role 200.scanner.settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scan.postScanRole",
+    "op": "POST /api/v1/scan/role",
+    "change": "200.scanner.settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
   },
   {
     "key": "POST /api/v1/scan/role 200.staff.pinResetRequired: field added",
@@ -14186,6 +14826,22 @@
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
+    "key": "POST /api/v1/scan/role 200.workspace.device.settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scan.postScanRole",
+    "op": "POST /api/v1/scan/role",
+    "change": "200.workspace.device.settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "POST /api/v1/scan/role 200.workspace.device.settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scan.postScanRole",
+    "op": "POST /api/v1/scan/role",
+    "change": "200.workspace.device.settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
+  },
+  {
     "key": "POST /api/v1/scan/role 200.workspace.device.signInCeiling: field added",
     "class": "additive",
     "operationId": "scan.postScanRole",
@@ -14256,6 +14912,30 @@
     "op": "POST /api/v1/scan/role",
     "change": "200.workspace.session.settings.sound: field added",
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
+    "key": "POST /api/v1/scan/role 200.workspace.session.settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scan.postScanRole",
+    "op": "POST /api/v1/scan/role",
+    "change": "200.workspace.session.settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "POST /api/v1/scan/role 200.workspace.session.settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scan.postScanRole",
+    "op": "POST /api/v1/scan/role",
+    "change": "200.workspace.session.settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
+  },
+  {
+    "key": "POST /api/v1/scan/scans/{scanId}/undo 200.choose: field added",
+    "class": "additive",
+    "operationId": "scan.postScanScansByScanIdUndo",
+    "op": "POST /api/v1/scan/scans/{scanId}/undo",
+    "change": "200.choose: field added",
+    "note": "A tag with two or more admitting passes can answer choose with the candidate templates; the follow-up names the scan and the choice."
   },
   {
     "key": "POST /api/v1/scan/scans/{scanId}/undo 200.exitAllowed: field added",
@@ -14344,6 +15024,14 @@
     "op": "POST /api/v1/scan/sign-out",
     "change": "body.read.ndefWritable: optional input field added",
     "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
+    "key": "POST /api/v1/scan/sign-out body.read.record: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanSignOut",
+    "op": "POST /api/v1/scan/sign-out",
+    "change": "body.read.record: optional input field added",
+    "note": "A tag read can carry the on-tag record (base64url); write start returns the signed record to write."
   },
   {
     "key": "POST /api/v1/scan/sign-out body.read.source: enum value \"keyboard\" added",
@@ -14440,6 +15128,22 @@
     "op": "POST /api/v1/scan/staff",
     "change": "200.scanner.settings.sound: field added",
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
+    "key": "POST /api/v1/scan/staff 200.scanner.settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaff",
+    "op": "POST /api/v1/scan/staff",
+    "change": "200.scanner.settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "POST /api/v1/scan/staff 200.scanner.settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaff",
+    "op": "POST /api/v1/scan/staff",
+    "change": "200.scanner.settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
   },
   {
     "key": "POST /api/v1/scan/staff 200.staff.pinResetRequired: field added",
@@ -14674,6 +15378,22 @@
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
+    "key": "POST /api/v1/scan/staff 200.workspace.device.settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaff",
+    "op": "POST /api/v1/scan/staff",
+    "change": "200.workspace.device.settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "POST /api/v1/scan/staff 200.workspace.device.settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaff",
+    "op": "POST /api/v1/scan/staff",
+    "change": "200.workspace.device.settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
+  },
+  {
     "key": "POST /api/v1/scan/staff 200.workspace.device.signInCeiling: field added",
     "class": "additive",
     "operationId": "scan.postScanStaff",
@@ -14754,6 +15474,22 @@
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
+    "key": "POST /api/v1/scan/staff 200.workspace.session.settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaff",
+    "op": "POST /api/v1/scan/staff",
+    "change": "200.workspace.session.settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "POST /api/v1/scan/staff 200.workspace.session.settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaff",
+    "op": "POST /api/v1/scan/staff",
+    "change": "200.workspace.session.settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
+  },
+  {
     "key": "POST /api/v1/scan/staff/extend 200.pausedBy: field added",
     "class": "additive",
     "operationId": "scan.postScanStaffExtend",
@@ -14768,6 +15504,22 @@
     "op": "POST /api/v1/scan/staff/extend",
     "change": "200.scanner.settings.sound: field added",
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/extend 200.scanner.settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaffExtend",
+    "op": "POST /api/v1/scan/staff/extend",
+    "change": "200.scanner.settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/extend 200.scanner.settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaffExtend",
+    "op": "POST /api/v1/scan/staff/extend",
+    "change": "200.scanner.settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
   },
   {
     "key": "POST /api/v1/scan/staff/extend 200.staffEnded: field added",
@@ -14802,6 +15554,22 @@
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
+    "key": "POST /api/v1/scan/staff/extend 200.workspace.device.settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaffExtend",
+    "op": "POST /api/v1/scan/staff/extend",
+    "change": "200.workspace.device.settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/extend 200.workspace.device.settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaffExtend",
+    "op": "POST /api/v1/scan/staff/extend",
+    "change": "200.workspace.device.settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
+  },
+  {
     "key": "POST /api/v1/scan/staff/extend 200.workspace.session.remoteApprovals: field added",
     "class": "additive",
     "operationId": "scan.postScanStaffExtend",
@@ -14816,6 +15584,22 @@
     "op": "POST /api/v1/scan/staff/extend",
     "change": "200.workspace.session.settings.sound: field added",
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/extend 200.workspace.session.settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaffExtend",
+    "op": "POST /api/v1/scan/staff/extend",
+    "change": "200.workspace.session.settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/extend 200.workspace.session.settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaffExtend",
+    "op": "POST /api/v1/scan/staff/extend",
+    "change": "200.workspace.session.settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
   },
   {
     "key": "POST /api/v1/scan/staff/extend new operation",
@@ -14872,6 +15656,22 @@
     "op": "POST /api/v1/scan/staff/pin",
     "change": "200.session.scanner.settings.sound: field added",
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/pin 200.session.scanner.settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaffPin",
+    "op": "POST /api/v1/scan/staff/pin",
+    "change": "200.session.scanner.settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/pin 200.session.scanner.settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaffPin",
+    "op": "POST /api/v1/scan/staff/pin",
+    "change": "200.session.scanner.settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
   },
   {
     "key": "POST /api/v1/scan/staff/pin 200.session.staffEnded: field added",
@@ -15090,6 +15890,22 @@
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
+    "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaffPin",
+    "op": "POST /api/v1/scan/staff/pin",
+    "change": "200.session.workspace.device.settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaffPin",
+    "op": "POST /api/v1/scan/staff/pin",
+    "change": "200.session.workspace.device.settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
+  },
+  {
     "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.signInCeiling: field added",
     "class": "additive",
     "operationId": "scan.postScanStaffPin",
@@ -15162,6 +15978,22 @@
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
+    "key": "POST /api/v1/scan/staff/pin 200.session.workspace.session.settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaffPin",
+    "op": "POST /api/v1/scan/staff/pin",
+    "change": "200.session.workspace.session.settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/pin 200.session.workspace.session.settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaffPin",
+    "op": "POST /api/v1/scan/staff/pin",
+    "change": "200.session.workspace.session.settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
+  },
+  {
     "key": "POST /api/v1/scan/staff/pin new operation",
     "class": "additive",
     "operationId": "scan.postScanStaffPin",
@@ -15200,6 +16032,14 @@
     "op": "POST /api/v1/scan/tag-enrollments/{id}/complete",
     "change": "body.tag.ndefWritable: optional input field added",
     "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
+    "key": "POST /api/v1/scan/tag-enrollments/{id}/complete body.tag.record: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanTagEnrollmentsByIdComplete",
+    "op": "POST /api/v1/scan/tag-enrollments/{id}/complete",
+    "change": "body.tag.record: optional input field added",
+    "note": "A tag read can carry the on-tag record (base64url); write start returns the signed record to write."
   },
   {
     "key": "POST /api/v1/scan/tag-enrollments/{id}/complete body.tag.source: enum value \"keyboard\" added",
@@ -15290,6 +16130,14 @@
     "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
   },
   {
+    "key": "POST /api/v1/scan/tags/bind body.tag.record: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanTagsBind",
+    "op": "POST /api/v1/scan/tags/bind",
+    "change": "body.tag.record: optional input field added",
+    "note": "A tag read can carry the on-tag record (base64url); write start returns the signed record to write."
+  },
+  {
     "key": "POST /api/v1/scan/tags/bind body.tag.source: enum value \"keyboard\" added",
     "class": "additive",
     "operationId": "scan.postScanTagsBind",
@@ -15368,6 +16216,14 @@
     "op": "POST /api/v1/scan/tags/inspect",
     "change": "body.tag.ndefWritable: optional input field added",
     "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
+  },
+  {
+    "key": "POST /api/v1/scan/tags/inspect body.tag.record: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanTagsInspect",
+    "op": "POST /api/v1/scan/tags/inspect",
+    "change": "body.tag.record: optional input field added",
+    "note": "A tag read can carry the on-tag record (base64url); write start returns the signed record to write."
   },
   {
     "key": "POST /api/v1/scan/tags/inspect body.tag.source: enum value \"keyboard\" added",
@@ -15458,6 +16314,22 @@
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
+    "key": "POST /api/v1/scanners 201.settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanners",
+    "op": "POST /api/v1/scanners",
+    "change": "201.settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "POST /api/v1/scanners 201.settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanners",
+    "op": "POST /api/v1/scanners",
+    "change": "201.settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
+  },
+  {
     "key": "POST /api/v1/scanners 422 SCAN_MODE_MISMATCH for another mode's event: now 404 EVENT_NOT_FOUND",
     "class": "notable",
     "operationId": "scanners.postScanners",
@@ -15496,6 +16368,22 @@
     "op": "POST /api/v1/scanners",
     "change": "body.settings.sound: optional input field added",
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
+    "key": "POST /api/v1/scanners body.settings.tags.chooseSeconds: optional input field added",
+    "class": "additive",
+    "operationId": "scanners.postScanners",
+    "op": "POST /api/v1/scanners",
+    "change": "body.settings.tags.chooseSeconds: optional input field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "POST /api/v1/scanners body.settings.tags.offlineRecordMaxAge: optional input field added",
+    "class": "additive",
+    "operationId": "scanners.postScanners",
+    "op": "POST /api/v1/scanners",
+    "change": "body.settings.tags.offlineRecordMaxAge: optional input field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
   },
   {
     "key": "POST /api/v1/scanners callable by scanning:admin and scanning:write keys",
@@ -15546,6 +16434,22 @@
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
+    "key": "POST /api/v1/scanners/{id}/mode 200.settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scanners.postScannersByIdMode",
+    "op": "POST /api/v1/scanners/{id}/mode",
+    "change": "200.settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "POST /api/v1/scanners/{id}/mode 200.settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scanners.postScannersByIdMode",
+    "op": "POST /api/v1/scanners/{id}/mode",
+    "change": "200.settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
+  },
+  {
     "key": "POST /api/v1/scanners/{id}/mode 200.staff.name: now nullable",
     "class": "notable",
     "operationId": "scanners.postScannersByIdMode",
@@ -15592,6 +16496,22 @@
     "op": "POST /api/v1/scanners/{id}/pair-here",
     "change": "200.settings.sound: field added",
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
+    "key": "POST /api/v1/scanners/{id}/pair-here 200.settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scanners.postScannersByIdPairHere",
+    "op": "POST /api/v1/scanners/{id}/pair-here",
+    "change": "200.settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "POST /api/v1/scanners/{id}/pair-here 200.settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scanners.postScannersByIdPairHere",
+    "op": "POST /api/v1/scanners/{id}/pair-here",
+    "change": "200.settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
   },
   {
     "key": "POST /api/v1/scanners/{id}/pair-here 200.staff.name: now nullable",
@@ -15656,6 +16576,22 @@
     "op": "POST /api/v1/scanners/{id}/revoke",
     "change": "200.settings.sound: field added",
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
+    "key": "POST /api/v1/scanners/{id}/revoke 200.settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scanners.postScannersByIdRevoke",
+    "op": "POST /api/v1/scanners/{id}/revoke",
+    "change": "200.settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "POST /api/v1/scanners/{id}/revoke 200.settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scanners.postScannersByIdRevoke",
+    "op": "POST /api/v1/scanners/{id}/revoke",
+    "change": "200.settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
   },
   {
     "key": "POST /api/v1/scanners/{id}/revoke 200.staff.name: now nullable",
@@ -15922,6 +16858,22 @@
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
+    "key": "POST /api/v1/scanning-sessions 201.devices[].settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessions",
+    "op": "POST /api/v1/scanning-sessions",
+    "change": "201.devices[].settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions 201.devices[].settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessions",
+    "op": "POST /api/v1/scanning-sessions",
+    "change": "201.devices[].settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
+  },
+  {
     "key": "POST /api/v1/scanning-sessions 201.devices[].signInCeiling: field added",
     "class": "additive",
     "operationId": "scanners.postScanningSessions",
@@ -15994,6 +16946,22 @@
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
+    "key": "POST /api/v1/scanning-sessions 201.settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessions",
+    "op": "POST /api/v1/scanning-sessions",
+    "change": "201.settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions 201.settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessions",
+    "op": "POST /api/v1/scanning-sessions",
+    "change": "201.settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
+  },
+  {
     "key": "POST /api/v1/scanning-sessions 422 SCAN_MODE_MISMATCH for another mode's event: now 404 EVENT_NOT_FOUND",
     "class": "notable",
     "operationId": "scanners.postScanningSessions",
@@ -16032,6 +17000,22 @@
     "op": "POST /api/v1/scanning-sessions",
     "change": "body.settings.sound: optional input field added",
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions body.settings.tags.chooseSeconds: optional input field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessions",
+    "op": "POST /api/v1/scanning-sessions",
+    "change": "body.settings.tags.chooseSeconds: optional input field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions body.settings.tags.offlineRecordMaxAge: optional input field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessions",
+    "op": "POST /api/v1/scanning-sessions",
+    "change": "body.settings.tags.offlineRecordMaxAge: optional input field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/devices 201.alerts: field added",
@@ -16256,6 +17240,22 @@
     "op": "POST /api/v1/scanning-sessions/{id}/devices",
     "change": "201.settings.sound: field added",
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/{id}/devices 201.settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsByIdDevices",
+    "op": "POST /api/v1/scanning-sessions/{id}/devices",
+    "change": "201.settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/{id}/devices 201.settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsByIdDevices",
+    "op": "POST /api/v1/scanning-sessions/{id}/devices",
+    "change": "201.settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/devices 201.signInCeiling: field added",
@@ -16610,6 +17610,22 @@
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
+    "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsByIdHold",
+    "op": "POST /api/v1/scanning-sessions/{id}/hold",
+    "change": "200.devices[].settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsByIdHold",
+    "op": "POST /api/v1/scanning-sessions/{id}/hold",
+    "change": "200.devices[].settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
+  },
+  {
     "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].signInCeiling: field added",
     "class": "additive",
     "operationId": "scanners.postScanningSessionsByIdHold",
@@ -16680,6 +17696,22 @@
     "op": "POST /api/v1/scanning-sessions/{id}/hold",
     "change": "200.settings.sound: field added",
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/{id}/hold 200.settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsByIdHold",
+    "op": "POST /api/v1/scanning-sessions/{id}/hold",
+    "change": "200.settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/{id}/hold 200.settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsByIdHold",
+    "op": "POST /api/v1/scanning-sessions/{id}/hold",
+    "change": "200.settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
   },
   {
     "key": "POST /api/v1/scanning-sessions/setup 200|1.preset: enum value \"capacity\" added",
@@ -16802,6 +17834,22 @@
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
+    "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].settings.tags.chooseSeconds: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsSetup",
+    "op": "POST /api/v1/scanning-sessions/setup",
+    "change": "200|1.sessions[].settings.tags.chooseSeconds: field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].settings.tags.offlineRecordMaxAge: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsSetup",
+    "op": "POST /api/v1/scanning-sessions/setup",
+    "change": "200|1.sessions[].settings.tags.offlineRecordMaxAge: field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
+  },
+  {
     "key": "POST /api/v1/scanning-sessions/setup body.doors[].more.appearance: optional input field added",
     "class": "additive",
     "operationId": "scanners.postScanningSessionsSetup",
@@ -16832,6 +17880,22 @@
     "op": "POST /api/v1/scanning-sessions/setup",
     "change": "body.doors[].more.sound: optional input field added",
     "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/setup body.doors[].more.tags.chooseSeconds: optional input field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsSetup",
+    "op": "POST /api/v1/scanning-sessions/setup",
+    "change": "body.doors[].more.tags.chooseSeconds: optional input field added",
+    "note": "Scanner tag setting: seconds before the first of a tag's passes commits (0, 3, 5 or 10; absent means 5)."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/setup body.doors[].more.tags.offlineRecordMaxAge: optional input field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsSetup",
+    "op": "POST /api/v1/scanning-sessions/setup",
+    "change": "body.doors[].more.tags.offlineRecordMaxAge: optional input field added",
+    "note": "Scanner tag setting: how old the roster may be, in minutes, for a door to use on-tag records offline (30, 120, 480 or 1440; absent means 120)."
   },
   {
     "key": "POST /api/v1/scanning-sessions/setup body.preset: enum value \"capacity\" added",
@@ -16888,6 +17952,14 @@
     "op": "POST /api/v1/scanning-sessions/setup",
     "change": "new operation",
     "note": "Set up scanning in one call: places, events, staff, sessions and devices."
+  },
+  {
+    "key": "POST /api/v1/scans/{id}/undo 200.choose: field added",
+    "class": "additive",
+    "operationId": "scans.postScansByIdUndo",
+    "op": "POST /api/v1/scans/{id}/undo",
+    "change": "200.choose: field added",
+    "note": "A tag with two or more admitting passes can answer choose with the candidate templates; the follow-up names the scan and the choice."
   },
   {
     "key": "POST /api/v1/scans/{id}/undo 200.exitAllowed: field added",
