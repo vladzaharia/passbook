@@ -225,6 +225,38 @@
     "note": "Developer invitations: invite, list and revoke by organization (members:manage, or a Live key naming members:write), and list and remove developers."
   },
   {
+    "key": "DELETE /api/v1/pass-imports/mappings 200.saved[].plan.externalId.direction: field added",
+    "class": "additive",
+    "operationId": "pass-imports.deletePassImportsMappings",
+    "op": "DELETE /api/v1/pass-imports/mappings",
+    "change": "200.saved[].plan.externalId.direction: field added",
+    "note": ""
+  },
+  {
+    "key": "DELETE /api/v1/pass-imports/mappings 200.saved[].plan.externalId.master: field added",
+    "class": "additive",
+    "operationId": "pass-imports.deletePassImportsMappings",
+    "op": "DELETE /api/v1/pass-imports/mappings",
+    "change": "200.saved[].plan.externalId.master: field added",
+    "note": ""
+  },
+  {
+    "key": "DELETE /api/v1/pass-imports/mappings 200.saved[].plan.holderEmail.direction: field added",
+    "class": "additive",
+    "operationId": "pass-imports.deletePassImportsMappings",
+    "op": "DELETE /api/v1/pass-imports/mappings",
+    "change": "200.saved[].plan.holderEmail.direction: field added",
+    "note": ""
+  },
+  {
+    "key": "DELETE /api/v1/pass-imports/mappings 200.saved[].plan.holderEmail.master: field added",
+    "class": "additive",
+    "operationId": "pass-imports.deletePassImportsMappings",
+    "op": "DELETE /api/v1/pass-imports/mappings",
+    "change": "200.saved[].plan.holderEmail.master: field added",
+    "note": ""
+  },
+  {
     "key": "DELETE /api/v1/pass-imports/mappings new operation",
     "class": "additive",
     "operationId": "pass-imports.deletePassImportsMappings",
@@ -1453,6 +1485,14 @@
     "op": "GET /api/v1/connections/{id}",
     "change": "200.warning: field added",
     "note": "Connections carry warning: stale_deliveries while the provider keeps sending events older than its window."
+  },
+  {
+    "key": "GET /api/v1/connections/{id}/conflicts new operation",
+    "class": "additive",
+    "operationId": "connections.getConnectionsByIdConflicts",
+    "op": "GET /api/v1/connections/{id}/conflicts",
+    "change": "new operation",
+    "note": ""
   },
   {
     "key": "GET /api/v1/connections/{id}/files new operation",
@@ -3450,6 +3490,22 @@
     "note": "Reads the org billing account, active subscription and purchases, with dates in the org time zone."
   },
   {
+    "key": "GET /api/v1/orgs/{id}/billing/overage-cap new operation",
+    "class": "additive",
+    "operationId": "billing.getOrgsByIdBillingOverageCap",
+    "op": "GET /api/v1/orgs/{id}/billing/overage-cap",
+    "change": "new operation",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/billing/projection new operation",
+    "class": "additive",
+    "operationId": "billing.getOrgsByIdBillingProjection",
+    "op": "GET /api/v1/orgs/{id}/billing/projection",
+    "change": "new operation",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/orgs/{id}/developer-invitations new operation",
     "class": "additive",
     "operationId": "developer-invitations.getOrgsByIdDeveloperInvitations",
@@ -4156,6 +4212,102 @@
     "note": "A new capability, logs:read, is granted with integrations:read (org admin, integration admin, read only)."
   },
   {
+    "key": "GET /api/v1/pass-imports 200.items[].mapping.fields[].entry.direction: field added",
+    "class": "additive",
+    "operationId": "pass-imports.getPassImports",
+    "op": "GET /api/v1/pass-imports",
+    "change": "200.items[].mapping.fields[].entry.direction: field added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/pass-imports 200.items[].mapping.fields[].entry.master: field added",
+    "class": "additive",
+    "operationId": "pass-imports.getPassImports",
+    "op": "GET /api/v1/pass-imports",
+    "change": "200.items[].mapping.fields[].entry.master: field added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/pass-imports 200.items[].plan.externalId.direction: field added",
+    "class": "additive",
+    "operationId": "pass-imports.getPassImports",
+    "op": "GET /api/v1/pass-imports",
+    "change": "200.items[].plan.externalId.direction: field added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/pass-imports 200.items[].plan.externalId.master: field added",
+    "class": "additive",
+    "operationId": "pass-imports.getPassImports",
+    "op": "GET /api/v1/pass-imports",
+    "change": "200.items[].plan.externalId.master: field added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/pass-imports 200.items[].plan.holderEmail.direction: field added",
+    "class": "additive",
+    "operationId": "pass-imports.getPassImports",
+    "op": "GET /api/v1/pass-imports",
+    "change": "200.items[].plan.holderEmail.direction: field added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/pass-imports 200.items[].plan.holderEmail.master: field added",
+    "class": "additive",
+    "operationId": "pass-imports.getPassImports",
+    "op": "GET /api/v1/pass-imports",
+    "change": "200.items[].plan.holderEmail.master: field added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/pass-imports/{id} 200.mapping.fields[].entry.direction: field added",
+    "class": "additive",
+    "operationId": "pass-imports.getPassImportsById",
+    "op": "GET /api/v1/pass-imports/{id}",
+    "change": "200.mapping.fields[].entry.direction: field added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/pass-imports/{id} 200.mapping.fields[].entry.master: field added",
+    "class": "additive",
+    "operationId": "pass-imports.getPassImportsById",
+    "op": "GET /api/v1/pass-imports/{id}",
+    "change": "200.mapping.fields[].entry.master: field added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/pass-imports/{id} 200.plan.externalId.direction: field added",
+    "class": "additive",
+    "operationId": "pass-imports.getPassImportsById",
+    "op": "GET /api/v1/pass-imports/{id}",
+    "change": "200.plan.externalId.direction: field added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/pass-imports/{id} 200.plan.externalId.master: field added",
+    "class": "additive",
+    "operationId": "pass-imports.getPassImportsById",
+    "op": "GET /api/v1/pass-imports/{id}",
+    "change": "200.plan.externalId.master: field added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/pass-imports/{id} 200.plan.holderEmail.direction: field added",
+    "class": "additive",
+    "operationId": "pass-imports.getPassImportsById",
+    "op": "GET /api/v1/pass-imports/{id}",
+    "change": "200.plan.holderEmail.direction: field added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/pass-imports/{id} 200.plan.holderEmail.master: field added",
+    "class": "additive",
+    "operationId": "pass-imports.getPassImportsById",
+    "op": "GET /api/v1/pass-imports/{id}",
+    "change": "200.plan.holderEmail.master: field added",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/pass-imports/{id} 200.problems[].label: field added",
     "class": "additive",
     "operationId": "pass-imports.getPassImportsById",
@@ -4194,6 +4346,38 @@
     "op": "GET /api/v1/pass-imports/{id}/rows",
     "change": "200.items[].wouldBe: field added",
     "note": "Each import row shows the fields it changes and what the pass would look like (changes, wouldBe)."
+  },
+  {
+    "key": "GET /api/v1/pass-imports/mappings 200.saved[].plan.externalId.direction: field added",
+    "class": "additive",
+    "operationId": "pass-imports.getPassImportsMappings",
+    "op": "GET /api/v1/pass-imports/mappings",
+    "change": "200.saved[].plan.externalId.direction: field added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/pass-imports/mappings 200.saved[].plan.externalId.master: field added",
+    "class": "additive",
+    "operationId": "pass-imports.getPassImportsMappings",
+    "op": "GET /api/v1/pass-imports/mappings",
+    "change": "200.saved[].plan.externalId.master: field added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/pass-imports/mappings 200.saved[].plan.holderEmail.direction: field added",
+    "class": "additive",
+    "operationId": "pass-imports.getPassImportsMappings",
+    "op": "GET /api/v1/pass-imports/mappings",
+    "change": "200.saved[].plan.holderEmail.direction: field added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/pass-imports/mappings 200.saved[].plan.holderEmail.master: field added",
+    "class": "additive",
+    "operationId": "pass-imports.getPassImportsMappings",
+    "op": "GET /api/v1/pass-imports/mappings",
+    "change": "200.saved[].plan.holderEmail.master: field added",
+    "note": ""
   },
   {
     "key": "GET /api/v1/pass-imports/mappings new operation",
@@ -10799,6 +10983,22 @@
     "note": "An unknown defaultTemplateId or orgId is now 404 TEMPLATE_NOT_FOUND or ORG_NOT_FOUND, not 422. The problem body keeps the field in issues."
   },
   {
+    "key": "POST /api/v1/connections/{id}/backfill new operation",
+    "class": "additive",
+    "operationId": "connections.postConnectionsByIdBackfill",
+    "op": "POST /api/v1/connections/{id}/backfill",
+    "change": "new operation",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/connections/{id}/conflicts/{cid}/resolve new operation",
+    "class": "additive",
+    "operationId": "connections.postConnectionsByIdConflictsByCidResolve",
+    "op": "POST /api/v1/connections/{id}/conflicts/{cid}/resolve",
+    "change": "new operation",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/connections/{id}/files new operation",
     "class": "additive",
     "operationId": "connections.postConnectionsByIdFiles",
@@ -10829,6 +11029,14 @@
     "op": "POST /api/v1/connections/{id}/files/{fileId}/apply",
     "change": "ORG_INACTIVE: now 403",
     "note": "A connection of a suspended or deleted organization now answers 403 ORG_INACTIVE, not 409."
+  },
+  {
+    "key": "POST /api/v1/connections/{id}/hooks/{action} new operation",
+    "class": "additive",
+    "operationId": "connections.postConnectionsByIdHooksByAction",
+    "op": "POST /api/v1/connections/{id}/hooks/{action}",
+    "change": "new operation",
+    "note": ""
   },
   {
     "key": "POST /api/v1/connections/{id}/links new operation",
@@ -11810,6 +12018,86 @@
     "note": "Memberships carry testOnly: true for a developer sandbox, which never holds Live."
   },
   {
+    "key": "POST /api/v1/pass-imports 201.mapping.fields[].entry.direction: field added",
+    "class": "additive",
+    "operationId": "pass-imports.postPassImports",
+    "op": "POST /api/v1/pass-imports",
+    "change": "201.mapping.fields[].entry.direction: field added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/pass-imports 201.mapping.fields[].entry.master: field added",
+    "class": "additive",
+    "operationId": "pass-imports.postPassImports",
+    "op": "POST /api/v1/pass-imports",
+    "change": "201.mapping.fields[].entry.master: field added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/pass-imports 201.plan.externalId.direction: field added",
+    "class": "additive",
+    "operationId": "pass-imports.postPassImports",
+    "op": "POST /api/v1/pass-imports",
+    "change": "201.plan.externalId.direction: field added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/pass-imports 201.plan.externalId.master: field added",
+    "class": "additive",
+    "operationId": "pass-imports.postPassImports",
+    "op": "POST /api/v1/pass-imports",
+    "change": "201.plan.externalId.master: field added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/pass-imports 201.plan.holderEmail.direction: field added",
+    "class": "additive",
+    "operationId": "pass-imports.postPassImports",
+    "op": "POST /api/v1/pass-imports",
+    "change": "201.plan.holderEmail.direction: field added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/pass-imports 201.plan.holderEmail.master: field added",
+    "class": "additive",
+    "operationId": "pass-imports.postPassImports",
+    "op": "POST /api/v1/pass-imports",
+    "change": "201.plan.holderEmail.master: field added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/pass-imports body.plan.externalId.direction: optional input field added",
+    "class": "additive",
+    "operationId": "pass-imports.postPassImports",
+    "op": "POST /api/v1/pass-imports",
+    "change": "body.plan.externalId.direction: optional input field added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/pass-imports body.plan.externalId.master: optional input field added",
+    "class": "additive",
+    "operationId": "pass-imports.postPassImports",
+    "op": "POST /api/v1/pass-imports",
+    "change": "body.plan.externalId.master: optional input field added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/pass-imports body.plan.holderEmail.direction: optional input field added",
+    "class": "additive",
+    "operationId": "pass-imports.postPassImports",
+    "op": "POST /api/v1/pass-imports",
+    "change": "body.plan.holderEmail.direction: optional input field added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/pass-imports body.plan.holderEmail.master: optional input field added",
+    "class": "additive",
+    "operationId": "pass-imports.postPassImports",
+    "op": "POST /api/v1/pass-imports",
+    "change": "body.plan.holderEmail.master: optional input field added",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/pass-imports request.mapping: field added",
     "class": "additive",
     "operationId": "pass-imports.postPassImports",
@@ -11818,12 +12106,140 @@
     "note": "Send mapping: auto with no plan to map the file from the template. Create and commit take an Idempotency-Key."
   },
   {
+    "key": "POST /api/v1/pass-imports/{id}/check 200.mapping.fields[].entry.direction: field added",
+    "class": "additive",
+    "operationId": "pass-imports.postPassImportsByIdCheck",
+    "op": "POST /api/v1/pass-imports/{id}/check",
+    "change": "200.mapping.fields[].entry.direction: field added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/pass-imports/{id}/check 200.mapping.fields[].entry.master: field added",
+    "class": "additive",
+    "operationId": "pass-imports.postPassImportsByIdCheck",
+    "op": "POST /api/v1/pass-imports/{id}/check",
+    "change": "200.mapping.fields[].entry.master: field added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/pass-imports/{id}/check 200.plan.externalId.direction: field added",
+    "class": "additive",
+    "operationId": "pass-imports.postPassImportsByIdCheck",
+    "op": "POST /api/v1/pass-imports/{id}/check",
+    "change": "200.plan.externalId.direction: field added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/pass-imports/{id}/check 200.plan.externalId.master: field added",
+    "class": "additive",
+    "operationId": "pass-imports.postPassImportsByIdCheck",
+    "op": "POST /api/v1/pass-imports/{id}/check",
+    "change": "200.plan.externalId.master: field added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/pass-imports/{id}/check 200.plan.holderEmail.direction: field added",
+    "class": "additive",
+    "operationId": "pass-imports.postPassImportsByIdCheck",
+    "op": "POST /api/v1/pass-imports/{id}/check",
+    "change": "200.plan.holderEmail.direction: field added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/pass-imports/{id}/check 200.plan.holderEmail.master: field added",
+    "class": "additive",
+    "operationId": "pass-imports.postPassImportsByIdCheck",
+    "op": "POST /api/v1/pass-imports/{id}/check",
+    "change": "200.plan.holderEmail.master: field added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/pass-imports/{id}/check body.plan.externalId.direction: optional input field added",
+    "class": "additive",
+    "operationId": "pass-imports.postPassImportsByIdCheck",
+    "op": "POST /api/v1/pass-imports/{id}/check",
+    "change": "body.plan.externalId.direction: optional input field added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/pass-imports/{id}/check body.plan.externalId.master: optional input field added",
+    "class": "additive",
+    "operationId": "pass-imports.postPassImportsByIdCheck",
+    "op": "POST /api/v1/pass-imports/{id}/check",
+    "change": "body.plan.externalId.master: optional input field added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/pass-imports/{id}/check body.plan.holderEmail.direction: optional input field added",
+    "class": "additive",
+    "operationId": "pass-imports.postPassImportsByIdCheck",
+    "op": "POST /api/v1/pass-imports/{id}/check",
+    "change": "body.plan.holderEmail.direction: optional input field added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/pass-imports/{id}/check body.plan.holderEmail.master: optional input field added",
+    "class": "additive",
+    "operationId": "pass-imports.postPassImportsByIdCheck",
+    "op": "POST /api/v1/pass-imports/{id}/check",
+    "change": "body.plan.holderEmail.master: optional input field added",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/pass-imports/{id}/check request.plan.overrides: field added",
     "class": "additive",
     "operationId": "pass-imports.postPassImportsByIdCheck",
     "op": "POST /api/v1/pass-imports/{id}/check",
     "change": "request.plan.overrides: field added",
     "note": "A plan can carry overrides: cell fixes by row and column, at most 200."
+  },
+  {
+    "key": "POST /api/v1/pass-imports/{id}/commit 200.mapping.fields[].entry.direction: field added",
+    "class": "additive",
+    "operationId": "pass-imports.postPassImportsByIdCommit",
+    "op": "POST /api/v1/pass-imports/{id}/commit",
+    "change": "200.mapping.fields[].entry.direction: field added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/pass-imports/{id}/commit 200.mapping.fields[].entry.master: field added",
+    "class": "additive",
+    "operationId": "pass-imports.postPassImportsByIdCommit",
+    "op": "POST /api/v1/pass-imports/{id}/commit",
+    "change": "200.mapping.fields[].entry.master: field added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/pass-imports/{id}/commit 200.plan.externalId.direction: field added",
+    "class": "additive",
+    "operationId": "pass-imports.postPassImportsByIdCommit",
+    "op": "POST /api/v1/pass-imports/{id}/commit",
+    "change": "200.plan.externalId.direction: field added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/pass-imports/{id}/commit 200.plan.externalId.master: field added",
+    "class": "additive",
+    "operationId": "pass-imports.postPassImportsByIdCommit",
+    "op": "POST /api/v1/pass-imports/{id}/commit",
+    "change": "200.plan.externalId.master: field added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/pass-imports/{id}/commit 200.plan.holderEmail.direction: field added",
+    "class": "additive",
+    "operationId": "pass-imports.postPassImportsByIdCommit",
+    "op": "POST /api/v1/pass-imports/{id}/commit",
+    "change": "200.plan.holderEmail.direction: field added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/pass-imports/{id}/commit 200.plan.holderEmail.master: field added",
+    "class": "additive",
+    "operationId": "pass-imports.postPassImportsByIdCommit",
+    "op": "POST /api/v1/pass-imports/{id}/commit",
+    "change": "200.plan.holderEmail.master: field added",
+    "note": ""
   },
   {
     "key": "POST /api/v1/pass-imports/{id}/commit body.email.holdMs: maximum raised to 86400000",
@@ -17130,6 +17546,14 @@
     "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
   },
   {
+    "key": "PUT /api/v1/orgs/{id}/billing/overage-cap new operation",
+    "class": "additive",
+    "operationId": "billing.putOrgsByIdBillingOverageCap",
+    "op": "PUT /api/v1/orgs/{id}/billing/overage-cap",
+    "change": "new operation",
+    "note": ""
+  },
+  {
     "key": "PUT /api/v1/orgs/{id}/branding/{slot} 200.kind: field added",
     "class": "additive",
     "operationId": "orgs.putOrgsByIdBrandingBySlot",
@@ -17168,6 +17592,70 @@
     "op": "PUT /api/v1/orgs/{orgId}/wallet-credentials",
     "change": "200.provenance: field added",
     "note": "Wallet credentials report provenance."
+  },
+  {
+    "key": "PUT /api/v1/pass-imports/mappings 200.saved[].plan.externalId.direction: field added",
+    "class": "additive",
+    "operationId": "pass-imports.putPassImportsMappings",
+    "op": "PUT /api/v1/pass-imports/mappings",
+    "change": "200.saved[].plan.externalId.direction: field added",
+    "note": ""
+  },
+  {
+    "key": "PUT /api/v1/pass-imports/mappings 200.saved[].plan.externalId.master: field added",
+    "class": "additive",
+    "operationId": "pass-imports.putPassImportsMappings",
+    "op": "PUT /api/v1/pass-imports/mappings",
+    "change": "200.saved[].plan.externalId.master: field added",
+    "note": ""
+  },
+  {
+    "key": "PUT /api/v1/pass-imports/mappings 200.saved[].plan.holderEmail.direction: field added",
+    "class": "additive",
+    "operationId": "pass-imports.putPassImportsMappings",
+    "op": "PUT /api/v1/pass-imports/mappings",
+    "change": "200.saved[].plan.holderEmail.direction: field added",
+    "note": ""
+  },
+  {
+    "key": "PUT /api/v1/pass-imports/mappings 200.saved[].plan.holderEmail.master: field added",
+    "class": "additive",
+    "operationId": "pass-imports.putPassImportsMappings",
+    "op": "PUT /api/v1/pass-imports/mappings",
+    "change": "200.saved[].plan.holderEmail.master: field added",
+    "note": ""
+  },
+  {
+    "key": "PUT /api/v1/pass-imports/mappings body.plan.externalId.direction: optional input field added",
+    "class": "additive",
+    "operationId": "pass-imports.putPassImportsMappings",
+    "op": "PUT /api/v1/pass-imports/mappings",
+    "change": "body.plan.externalId.direction: optional input field added",
+    "note": ""
+  },
+  {
+    "key": "PUT /api/v1/pass-imports/mappings body.plan.externalId.master: optional input field added",
+    "class": "additive",
+    "operationId": "pass-imports.putPassImportsMappings",
+    "op": "PUT /api/v1/pass-imports/mappings",
+    "change": "body.plan.externalId.master: optional input field added",
+    "note": ""
+  },
+  {
+    "key": "PUT /api/v1/pass-imports/mappings body.plan.holderEmail.direction: optional input field added",
+    "class": "additive",
+    "operationId": "pass-imports.putPassImportsMappings",
+    "op": "PUT /api/v1/pass-imports/mappings",
+    "change": "body.plan.holderEmail.direction: optional input field added",
+    "note": ""
+  },
+  {
+    "key": "PUT /api/v1/pass-imports/mappings body.plan.holderEmail.master: optional input field added",
+    "class": "additive",
+    "operationId": "pass-imports.putPassImportsMappings",
+    "op": "PUT /api/v1/pass-imports/mappings",
+    "change": "body.plan.holderEmail.master: optional input field added",
+    "note": ""
   },
   {
     "key": "PUT /api/v1/pass-imports/mappings new operation",

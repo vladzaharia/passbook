@@ -21,6 +21,9 @@ export const overageRow = (db: D1Database, orgId: string) =>
     [orgId],
   );
 
+export const orgName = (db: D1Database, orgId: string) =>
+  first<{ name: string }>(db, 'SELECT name FROM orgs WHERE id = ?', [orgId]);
+
 /** Orgs with an active subscription whose figures are older than `before`, oldest first. */
 export const dueForOverage = (db: D1Database, before: number, limit: number) =>
   all<{ org_id: string }>(

@@ -1,11 +1,10 @@
 import { billingAlertEmail } from '../../email/billing-alert.ts';
-import { first } from '../../platform/db.ts';
 import { baseUrl } from '../../platform/env.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { createEmailBindingMailer } from '../delivery/mailer.ts';
 import { readOrgAdminEmails } from '../retention/repo.ts';
 import { percentOf } from './overage-percent.ts';
-import { claimAlert, type OverageRow } from './repo-overage.ts';
+import { claimAlert, type OverageRow, orgName } from './repo-overage.ts';
 
 export const THRESHOLDS = [50, 80, 100] as const;
 
@@ -42,9 +41,7 @@ export async function sendOverageAlerts(
   for (const suppress of ALERT_SUPPRESSORS)
     if (await suppress(ctx, { orgId: row.org_id, threshold: fresh, periodStart: row.period_start }))
       return;
-  const org = await first<{ name: string }>(ctx.env.DB, 'SELECT name FROM orgs WHERE id = ?', [
-    row.org_id,
-  ]);
+  const org = await orgName(ctx.env.DB, row.org_id);
   if (!org) return;
   const base = baseUrl(ctx.env);
   const mail = billingAlertEmail({
