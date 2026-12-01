@@ -289,6 +289,14 @@
     "note": "Remove this device's Web Push subscription."
   },
   {
+    "key": "DELETE /api/v1/scan/staff 200.pausedBy: field added",
+    "class": "additive",
+    "operationId": "scan.deleteScanStaff",
+    "op": "DELETE /api/v1/scan/staff",
+    "change": "200.pausedBy: field added",
+    "note": "The session names who paused the device by role (door, desk, manager or admin). Absent when it is not paused."
+  },
+  {
     "key": "DELETE /api/v1/scan/staff 200.scanner.deviceRole: enum value \"kiosk\" added",
     "class": "notable",
     "operationId": "scan.deleteScanStaff",
@@ -319,6 +327,14 @@
     "op": "DELETE /api/v1/scan/staff",
     "change": "200.scanner.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "DELETE /api/v1/scan/staff 200.scanner.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.deleteScanStaff",
+    "op": "DELETE /api/v1/scan/staff",
+    "change": "200.scanner.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
     "key": "DELETE /api/v1/scan/staff 200.staff.pinResetRequired: field added",
@@ -529,6 +545,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "DELETE /api/v1/scan/staff 200.workspace.device.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.deleteScanStaff",
+    "op": "DELETE /api/v1/scan/staff",
+    "change": "200.workspace.device.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "DELETE /api/v1/scan/staff 200.workspace.device.signInCeiling: field added",
     "class": "additive",
     "operationId": "scan.deleteScanStaff",
@@ -591,6 +615,14 @@
     "op": "DELETE /api/v1/scan/staff",
     "change": "200.workspace.session.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "DELETE /api/v1/scan/staff 200.workspace.session.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.deleteScanStaff",
+    "op": "DELETE /api/v1/scan/staff",
+    "change": "200.workspace.session.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
     "key": "DELETE /api/v1/users/{id}/emails/{email} 200.lastRoles[]: enum value \"console\" added",
@@ -5101,6 +5133,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "GET /api/v1/scan-setups 200.items[].settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.getScanSetups",
+    "op": "GET /api/v1/scan-setups",
+    "change": "200.items[].settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "GET /api/v1/scan-setups 200.items[].staff.name, items[].adminUser.name: now nullable",
     "class": "notable",
     "operationId": "scanners.getScanSetups",
@@ -5139,6 +5179,14 @@
     "op": "GET /api/v1/scan-setups/{id}",
     "change": "200.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "GET /api/v1/scan-setups/{id} 200.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.getScanSetupsById",
+    "op": "GET /api/v1/scan-setups/{id}",
+    "change": "200.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
     "key": "GET /api/v1/scan-setups/{id} 200.staff.name, adminUser.name: now nullable",
@@ -5317,6 +5365,14 @@
     "note": "Roster entries of one pass share an opaque g; a door admits them as one."
   },
   {
+    "key": "GET /api/v1/scan/session 200.pausedBy: field added",
+    "class": "additive",
+    "operationId": "scan.getScanSession",
+    "op": "GET /api/v1/scan/session",
+    "change": "200.pausedBy: field added",
+    "note": "The session names who paused the device by role (door, desk, manager or admin). Absent when it is not paused."
+  },
+  {
     "key": "GET /api/v1/scan/session 200.scanner.deviceRole: enum value \"kiosk\" added",
     "class": "notable",
     "operationId": "scan.getScanSession",
@@ -5347,6 +5403,14 @@
     "op": "GET /api/v1/scan/session",
     "change": "200.scanner.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "GET /api/v1/scan/session 200.scanner.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.getScanSession",
+    "op": "GET /api/v1/scan/session",
+    "change": "200.scanner.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
     "key": "GET /api/v1/scan/session 200.staff.pinResetRequired: field added",
@@ -5557,6 +5621,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "GET /api/v1/scan/session 200.workspace.device.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.getScanSession",
+    "op": "GET /api/v1/scan/session",
+    "change": "200.workspace.device.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "GET /api/v1/scan/session 200.workspace.device.signInCeiling: field added",
     "class": "additive",
     "operationId": "scan.getScanSession",
@@ -5621,6 +5693,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "GET /api/v1/scan/session 200.workspace.session.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.getScanSession",
+    "op": "GET /api/v1/scan/session",
+    "change": "200.workspace.session.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "GET /api/v1/scan/visitors operation removed",
     "class": "breaking",
     "operationId": "scan.getScanVisitors",
@@ -5661,6 +5741,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "GET /api/v1/scanners 200.items[].settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.getScanners",
+    "op": "GET /api/v1/scanners",
+    "change": "200.items[].settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "GET /api/v1/scanners 200.items[].staff.name: now nullable",
     "class": "notable",
     "operationId": "scanners.getScanners",
@@ -5699,6 +5787,14 @@
     "op": "GET /api/v1/scanners/{id}",
     "change": "200.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "GET /api/v1/scanners/{id} 200.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.getScannersById",
+    "op": "GET /api/v1/scanners/{id}",
+    "change": "200.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
     "key": "GET /api/v1/scanners/{id} 200.staff.name: now nullable",
@@ -5747,6 +5843,14 @@
     "op": "GET /api/v1/scanning-sessions",
     "change": "200.items[].settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "GET /api/v1/scanning-sessions 200.items[].settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.getScanningSessions",
+    "op": "GET /api/v1/scanning-sessions",
+    "change": "200.items[].settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
     "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].alerts: field added",
@@ -5949,6 +6053,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.getScanningSessionsById",
+    "op": "GET /api/v1/scanning-sessions/{id}",
+    "change": "200.devices[].settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].signInCeiling: field added",
     "class": "additive",
     "operationId": "scanners.getScanningSessionsById",
@@ -6011,6 +6123,14 @@
     "op": "GET /api/v1/scanning-sessions/{id}",
     "change": "200.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "GET /api/v1/scanning-sessions/{id} 200.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.getScanningSessionsById",
+    "op": "GET /api/v1/scanning-sessions/{id}",
+    "change": "200.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
     "key": "GET /api/v1/scans/{id} 200.late: field added",
@@ -7780,6 +7900,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "PATCH /api/v1/scan-setups/{id} 200.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.patchScanSetupsById",
+    "op": "PATCH /api/v1/scan-setups/{id}",
+    "change": "200.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "PATCH /api/v1/scan-setups/{id} 200.staff.name, adminUser.name: now nullable",
     "class": "notable",
     "operationId": "scanners.patchScanSetupsById",
@@ -7810,6 +7938,14 @@
     "op": "PATCH /api/v1/scan-setups/{id}",
     "change": "body.settings.monitorAudience: optional input field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "PATCH /api/v1/scan-setups/{id} body.settings.sound: optional input field added",
+    "class": "additive",
+    "operationId": "scanners.patchScanSetupsById",
+    "op": "PATCH /api/v1/scan-setups/{id}",
+    "change": "body.settings.sound: optional input field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
     "key": "PATCH /api/v1/scan-staff/{id} 200.pinLockedToday: field added",
@@ -7876,6 +8012,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "PATCH /api/v1/scanners/{id} 200.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.patchScannersById",
+    "op": "PATCH /api/v1/scanners/{id}",
+    "change": "200.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "PATCH /api/v1/scanners/{id} 200.staff.name: now nullable",
     "class": "notable",
     "operationId": "scanners.patchScannersById",
@@ -7914,6 +8058,14 @@
     "op": "PATCH /api/v1/scanners/{id}",
     "change": "body.settings.monitorAudience: optional input field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "PATCH /api/v1/scanners/{id} body.settings.sound: optional input field added",
+    "class": "additive",
+    "operationId": "scanners.patchScannersById",
+    "op": "PATCH /api/v1/scanners/{id}",
+    "change": "body.settings.sound: optional input field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].alerts: field added",
@@ -8116,6 +8268,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.patchScanningSessionsById",
+    "op": "PATCH /api/v1/scanning-sessions/{id}",
+    "change": "200.devices[].settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].signInCeiling: field added",
     "class": "additive",
     "operationId": "scanners.patchScanningSessionsById",
@@ -8180,6 +8340,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "PATCH /api/v1/scanning-sessions/{id} 200.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.patchScanningSessionsById",
+    "op": "PATCH /api/v1/scanning-sessions/{id}",
+    "change": "200.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "PATCH /api/v1/scanning-sessions/{id} 422 SCAN_MODE_MISMATCH for another mode's event: now 404 EVENT_NOT_FOUND",
     "class": "notable",
     "operationId": "scanners.patchScanningSessionsById",
@@ -8226,6 +8394,14 @@
     "op": "PATCH /api/v1/scanning-sessions/{id}",
     "change": "body.settings.monitorAudience: optional input field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "PATCH /api/v1/scanning-sessions/{id} body.settings.sound: optional input field added",
+    "class": "additive",
+    "operationId": "scanners.patchScanningSessionsById",
+    "op": "PATCH /api/v1/scanning-sessions/{id}",
+    "change": "body.settings.sound: optional input field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.alerts: field added",
@@ -8426,6 +8602,14 @@
     "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
     "change": "200.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+    "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+    "change": "200.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.signInCeiling: field added",
@@ -12514,6 +12698,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "POST /api/v1/scan-setups 201.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanSetups",
+    "op": "POST /api/v1/scan-setups",
+    "change": "201.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "POST /api/v1/scan-setups body.settings.appearance: optional input field added",
     "class": "additive",
     "operationId": "scanners.postScanSetups",
@@ -12536,6 +12728,14 @@
     "op": "POST /api/v1/scan-setups",
     "change": "body.settings.monitorAudience: optional input field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scan-setups body.settings.sound: optional input field added",
+    "class": "additive",
+    "operationId": "scanners.postScanSetups",
+    "op": "POST /api/v1/scan-setups",
+    "change": "body.settings.sound: optional input field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
     "key": "POST /api/v1/scan-staff 201.pin: now nullable",
@@ -12874,6 +13074,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "POST /api/v1/scan/device 200.device.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.postScanDevice",
+    "op": "POST /api/v1/scan/device",
+    "change": "200.device.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "POST /api/v1/scan/device 200.device.signInCeiling: field added",
     "class": "additive",
     "operationId": "scan.postScanDevice",
@@ -12936,6 +13144,14 @@
     "op": "POST /api/v1/scan/device",
     "change": "200.session.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scan/device 200.session.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.postScanDevice",
+    "op": "POST /api/v1/scan/device",
+    "change": "200.session.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
     "key": "POST /api/v1/scan/device body.capabilities.draftFailures: optional input field added",
@@ -13098,6 +13314,14 @@
     "note": "Added by the SD0 scan help and Staff device contract."
   },
   {
+    "key": "POST /api/v1/scan/pair 200.pausedBy: field added",
+    "class": "additive",
+    "operationId": "scan.postScanPair",
+    "op": "POST /api/v1/scan/pair",
+    "change": "200.pausedBy: field added",
+    "note": "The session names who paused the device by role (door, desk, manager or admin). Absent when it is not paused."
+  },
+  {
     "key": "POST /api/v1/scan/pair 200.scanner.deviceRole: enum value \"kiosk\" added",
     "class": "notable",
     "operationId": "scan.postScanPair",
@@ -13128,6 +13352,14 @@
     "op": "POST /api/v1/scan/pair",
     "change": "200.scanner.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scan/pair 200.scanner.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.postScanPair",
+    "op": "POST /api/v1/scan/pair",
+    "change": "200.scanner.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
     "key": "POST /api/v1/scan/pair 200.staff.pinResetRequired: field added",
@@ -13338,6 +13570,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "POST /api/v1/scan/pair 200.workspace.device.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.postScanPair",
+    "op": "POST /api/v1/scan/pair",
+    "change": "200.workspace.device.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "POST /api/v1/scan/pair 200.workspace.device.signInCeiling: field added",
     "class": "additive",
     "operationId": "scan.postScanPair",
@@ -13402,6 +13642,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "POST /api/v1/scan/pair 200.workspace.session.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.postScanPair",
+    "op": "POST /api/v1/scan/pair",
+    "change": "200.workspace.session.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "POST /api/v1/scan/pair/preview 200.sessionName: field added",
     "class": "additive",
     "operationId": "scan.postScanPairPreview",
@@ -13450,6 +13698,14 @@
     "note": "A tag read from an external NFC reader is sent with source reader."
   },
   {
+    "key": "POST /api/v1/scan/role 200.pausedBy: field added",
+    "class": "additive",
+    "operationId": "scan.postScanRole",
+    "op": "POST /api/v1/scan/role",
+    "change": "200.pausedBy: field added",
+    "note": "The session names who paused the device by role (door, desk, manager or admin). Absent when it is not paused."
+  },
+  {
     "key": "POST /api/v1/scan/role 200.scanner.deviceRole: enum value \"kiosk\" added",
     "class": "notable",
     "operationId": "scan.postScanRole",
@@ -13480,6 +13736,14 @@
     "op": "POST /api/v1/scan/role",
     "change": "200.scanner.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scan/role 200.scanner.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.postScanRole",
+    "op": "POST /api/v1/scan/role",
+    "change": "200.scanner.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
     "key": "POST /api/v1/scan/role 200.staff.pinResetRequired: field added",
@@ -13690,6 +13954,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "POST /api/v1/scan/role 200.workspace.device.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.postScanRole",
+    "op": "POST /api/v1/scan/role",
+    "change": "200.workspace.device.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "POST /api/v1/scan/role 200.workspace.device.signInCeiling: field added",
     "class": "additive",
     "operationId": "scan.postScanRole",
@@ -13752,6 +14024,14 @@
     "op": "POST /api/v1/scan/role",
     "change": "200.workspace.session.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scan/role 200.workspace.session.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.postScanRole",
+    "op": "POST /api/v1/scan/role",
+    "change": "200.workspace.session.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
     "key": "POST /api/v1/scan/scans/{scanId}/undo 200.exitAllowed: field added",
@@ -13834,6 +14114,14 @@
     "note": "A scans:write key naming a Desk terminal in x-passbook-device may sign a person out, as for /scan/actions."
   },
   {
+    "key": "POST /api/v1/scan/staff 200.pausedBy: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaff",
+    "op": "POST /api/v1/scan/staff",
+    "change": "200.pausedBy: field added",
+    "note": "The session names who paused the device by role (door, desk, manager or admin). Absent when it is not paused."
+  },
+  {
     "key": "POST /api/v1/scan/staff 200.scanner.deviceRole: enum value \"kiosk\" added",
     "class": "notable",
     "operationId": "scan.postScanStaff",
@@ -13864,6 +14152,14 @@
     "op": "POST /api/v1/scan/staff",
     "change": "200.scanner.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scan/staff 200.scanner.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaff",
+    "op": "POST /api/v1/scan/staff",
+    "change": "200.scanner.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
     "key": "POST /api/v1/scan/staff 200.staff.pinResetRequired: field added",
@@ -14074,6 +14370,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "POST /api/v1/scan/staff 200.workspace.device.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaff",
+    "op": "POST /api/v1/scan/staff",
+    "change": "200.workspace.device.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "POST /api/v1/scan/staff 200.workspace.device.signInCeiling: field added",
     "class": "additive",
     "operationId": "scan.postScanStaff",
@@ -14146,12 +14450,44 @@
     "note": "200.workspace.session.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
+    "key": "POST /api/v1/scan/staff 200.workspace.session.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaff",
+    "op": "POST /api/v1/scan/staff",
+    "change": "200.workspace.session.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/extend 200.pausedBy: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaffExtend",
+    "op": "POST /api/v1/scan/staff/extend",
+    "change": "200.pausedBy: field added",
+    "note": "The session names who paused the device by role (door, desk, manager or admin). Absent when it is not paused."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/extend 200.scanner.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaffExtend",
+    "op": "POST /api/v1/scan/staff/extend",
+    "change": "200.scanner.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "POST /api/v1/scan/staff/extend 200.staffEnded: field added",
     "class": "additive",
     "operationId": "scan.postScanStaffExtend",
     "op": "POST /api/v1/scan/staff/extend",
     "change": "200.staffEnded: field added",
     "note": "staffEnded says who signed this device's staff out remotely, and when."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/extend 200.workspace.device.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaffExtend",
+    "op": "POST /api/v1/scan/staff/extend",
+    "change": "200.workspace.device.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
     "key": "POST /api/v1/scan/staff/extend 200.workspace.session.remoteApprovals: field added",
@@ -14162,12 +14498,28 @@
     "note": "Sessions carry remoteApprovals: whether devices may ask for remote approval. Turning it on needs scanning.approvals in Live."
   },
   {
+    "key": "POST /api/v1/scan/staff/extend 200.workspace.session.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaffExtend",
+    "op": "POST /api/v1/scan/staff/extend",
+    "change": "200.workspace.session.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "POST /api/v1/scan/staff/extend new operation",
     "class": "additive",
     "operationId": "scan.postScanStaffExtend",
     "op": "POST /api/v1/scan/staff/extend",
     "change": "new operation",
     "note": "Scanner devices extend a staff sign-in."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/pin 200.session.pausedBy: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaffPin",
+    "op": "POST /api/v1/scan/staff/pin",
+    "change": "200.session.pausedBy: field added",
+    "note": "The session names who paused the device by role (door, desk, manager or admin). Absent when it is not paused."
   },
   {
     "key": "POST /api/v1/scan/staff/pin 200.session.scanner.deviceRole: enum value \"kiosk\" added",
@@ -14200,6 +14552,14 @@
     "op": "POST /api/v1/scan/staff/pin",
     "change": "200.session.scanner.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/pin 200.session.scanner.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaffPin",
+    "op": "POST /api/v1/scan/staff/pin",
+    "change": "200.session.scanner.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
     "key": "POST /api/v1/scan/staff/pin 200.session.staffEnded: field added",
@@ -14394,6 +14754,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaffPin",
+    "op": "POST /api/v1/scan/staff/pin",
+    "change": "200.session.workspace.device.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.signInCeiling: field added",
     "class": "additive",
     "operationId": "scan.postScanStaffPin",
@@ -14456,6 +14824,14 @@
     "op": "POST /api/v1/scan/staff/pin",
     "change": "200.session.workspace.session.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/pin 200.session.workspace.session.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaffPin",
+    "op": "POST /api/v1/scan/staff/pin",
+    "change": "200.session.workspace.session.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
     "key": "POST /api/v1/scan/staff/pin new operation",
@@ -14578,6 +14954,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "POST /api/v1/scanners 201.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanners",
+    "op": "POST /api/v1/scanners",
+    "change": "201.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "POST /api/v1/scanners 422 SCAN_MODE_MISMATCH for another mode's event: now 404 EVENT_NOT_FOUND",
     "class": "notable",
     "operationId": "scanners.postScanners",
@@ -14608,6 +14992,14 @@
     "op": "POST /api/v1/scanners",
     "change": "body.settings.monitorAudience: optional input field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scanners body.settings.sound: optional input field added",
+    "class": "additive",
+    "operationId": "scanners.postScanners",
+    "op": "POST /api/v1/scanners",
+    "change": "body.settings.sound: optional input field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
     "key": "POST /api/v1/scanners callable by scanning:admin and scanning:write keys",
@@ -14650,6 +15042,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "POST /api/v1/scanners/{id}/mode 200.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.postScannersByIdMode",
+    "op": "POST /api/v1/scanners/{id}/mode",
+    "change": "200.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "POST /api/v1/scanners/{id}/mode 200.staff.name: now nullable",
     "class": "notable",
     "operationId": "scanners.postScannersByIdMode",
@@ -14688,6 +15088,14 @@
     "op": "POST /api/v1/scanners/{id}/pair-here",
     "change": "200.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scanners/{id}/pair-here 200.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.postScannersByIdPairHere",
+    "op": "POST /api/v1/scanners/{id}/pair-here",
+    "change": "200.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
     "key": "POST /api/v1/scanners/{id}/pair-here 200.staff.name: now nullable",
@@ -14744,6 +15152,14 @@
     "op": "POST /api/v1/scanners/{id}/revoke",
     "change": "200.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scanners/{id}/revoke 200.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.postScannersByIdRevoke",
+    "op": "POST /api/v1/scanners/{id}/revoke",
+    "change": "200.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
     "key": "POST /api/v1/scanners/{id}/revoke 200.staff.name: now nullable",
@@ -14986,6 +15402,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "POST /api/v1/scanning-sessions 201.devices[].settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessions",
+    "op": "POST /api/v1/scanning-sessions",
+    "change": "201.devices[].settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "POST /api/v1/scanning-sessions 201.devices[].signInCeiling: field added",
     "class": "additive",
     "operationId": "scanners.postScanningSessions",
@@ -15050,6 +15474,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "POST /api/v1/scanning-sessions 201.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessions",
+    "op": "POST /api/v1/scanning-sessions",
+    "change": "201.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "POST /api/v1/scanning-sessions 422 SCAN_MODE_MISMATCH for another mode's event: now 404 EVENT_NOT_FOUND",
     "class": "notable",
     "operationId": "scanners.postScanningSessions",
@@ -15080,6 +15512,14 @@
     "op": "POST /api/v1/scanning-sessions",
     "change": "body.settings.monitorAudience: optional input field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions body.settings.sound: optional input field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessions",
+    "op": "POST /api/v1/scanning-sessions",
+    "change": "body.settings.sound: optional input field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/devices 201.alerts: field added",
@@ -15280,6 +15720,14 @@
     "op": "POST /api/v1/scanning-sessions/{id}/devices",
     "change": "201.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/{id}/devices 201.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsByIdDevices",
+    "op": "POST /api/v1/scanning-sessions/{id}/devices",
+    "change": "201.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/devices 201.signInCeiling: field added",
@@ -15610,6 +16058,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsByIdHold",
+    "op": "POST /api/v1/scanning-sessions/{id}/hold",
+    "change": "200.devices[].settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].signInCeiling: field added",
     "class": "additive",
     "operationId": "scanners.postScanningSessionsByIdHold",
@@ -15672,6 +16128,14 @@
     "op": "POST /api/v1/scanning-sessions/{id}/hold",
     "change": "200.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/{id}/hold 200.settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsByIdHold",
+    "op": "POST /api/v1/scanning-sessions/{id}/hold",
+    "change": "200.settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
     "key": "POST /api/v1/scanning-sessions/setup 200|1.preset: enum value \"capacity\" added",
@@ -15786,6 +16250,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].settings.sound: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsSetup",
+    "op": "POST /api/v1/scanning-sessions/setup",
+    "change": "200|1.sessions[].settings.sound: field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
+  },
+  {
     "key": "POST /api/v1/scanning-sessions/setup body.doors[].more.appearance: optional input field added",
     "class": "additive",
     "operationId": "scanners.postScanningSessionsSetup",
@@ -15808,6 +16280,14 @@
     "op": "POST /api/v1/scanning-sessions/setup",
     "change": "body.doors[].more.monitorAudience: optional input field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/setup body.doors[].more.sound: optional input field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsSetup",
+    "op": "POST /api/v1/scanning-sessions/setup",
+    "change": "body.doors[].more.sound: optional input field added",
+    "note": "Device settings take sound (boolean). Absent means off: a Screen plays cues only when it is on."
   },
   {
     "key": "POST /api/v1/scanning-sessions/setup body.preset: enum value \"capacity\" added",

@@ -21,6 +21,8 @@ const DisplayMessage = z.strictObject({
   status: DisplayStatus,
   revision: z.number().int().nonnegative(),
   branding: DisplayBranding.nullable().optional(),
+  /** The station's Sound setting (`ScannerSettings.sound`); absent keeps the last value, off at first. */
+  sound: z.boolean().optional(),
 });
 type NativeStatus = z.infer<typeof DisplayStatus>;
 type NativeBranding = z.infer<typeof DisplayBranding> | null;
@@ -28,6 +30,7 @@ interface CustomerDisplayBridge {
   status: NativeStatus;
   revision: number;
   branding?: NativeBranding;
+  sound?: boolean;
   onmessage: ((event: { data: string }) => void) | null;
 }
 
@@ -42,10 +45,12 @@ export function CustomerDisplayPage() {
     status: NativeStatus;
     revision: number;
     branding: NativeBranding;
+    sound: boolean;
   }>({
     status: 'ready',
     revision: 0,
     branding: null,
+    sound: false,
   });
   useEffect(() => {
     const bridge = window.PassBookCustomerDisplay;
@@ -57,6 +62,7 @@ export function CustomerDisplayPage() {
           setDisplay((current) => ({
             ...parsed.data,
             branding: parsed.data.branding === undefined ? current.branding : parsed.data.branding,
+            sound: parsed.data.sound ?? current.sound,
           }));
       } catch {
         // The accessory sends only this small status record.
@@ -67,14 +73,20 @@ export function CustomerDisplayPage() {
       status: bridge.status,
       revision: bridge.revision,
       branding: bridge.branding ?? null,
+      sound: bridge.sound ?? false,
     });
-    if (initial.success) setDisplay({ ...initial.data, branding: initial.data.branding ?? null });
+    if (initial.success)
+      setDisplay({
+        ...initial.data,
+        branding: initial.data.branding ?? null,
+        sound: initial.data.sound ?? false,
+      });
     return () => {
       if (bridge.onmessage === receive) bridge.onmessage = null;
     };
   }, []);
 
-  useScreenCue(display.status, display.revision);
+  useScreenCue(display.status, display.revision, display.sound);
   const brandName = display.branding?.name ?? 'PassBook';
   const logoUrl = display.branding?.logoSha
     ? `/api/v1/scan/branding/logo?v=${display.branding.logoSha}`

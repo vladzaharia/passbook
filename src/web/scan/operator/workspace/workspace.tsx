@@ -1,5 +1,5 @@
 import { ArrowLeft } from 'lucide-react';
-import { type ReactNode, useMemo, useState } from 'react';
+import { type ReactNode, useMemo } from 'react';
 import type { ScanCounts } from '../../../../shared/contracts/scan.ts';
 import type { ScanBranding, ScanSession } from '../../../../shared/contracts/scan-session.ts';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
@@ -60,8 +60,6 @@ export interface WorkspaceProps {
   dock?: ReactNode;
   announcement: Announcement | null;
   onTitle: () => void;
-  /** When this shift began: the floor's totals start here. */
-  shiftStart?: number;
   /** Open the hub connection. Off in the gallery and in tests, which have no hub. */
   live?: boolean;
 }
@@ -87,8 +85,6 @@ export function OperatorWorkspace(props: WorkspaceProps) {
   const { state, ui, results } = op;
   const view = ui.view;
   const wide = useMediaQuery('(min-width: 1280px)');
-  const [opened] = useState(Date.now);
-  const shiftStart = props.shiftStart ?? opened;
   const floor = useFloor({
     api,
     runtime,
@@ -98,7 +94,6 @@ export function OperatorWorkspace(props: WorkspaceProps) {
     tracks,
     wide,
     view,
-    shiftStart,
     onBlocked: (info) => machine({ type: 'fail', key: '', ...info }),
   });
   const controls = useRollControls();
@@ -293,7 +288,6 @@ export function OperatorWorkspace(props: WorkspaceProps) {
           floor={floor}
           online={state.online}
           counts={counts}
-          shiftStart={shiftStart}
           now={op.clock}
           timeZone={timeZone}
           controls={controls}

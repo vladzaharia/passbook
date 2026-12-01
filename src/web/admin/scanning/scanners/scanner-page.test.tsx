@@ -211,6 +211,37 @@ describe('Scanner page', () => {
     expect(patch?.settings).toMatchObject({ flow: 'auto', letInAgain: 'anyone' });
   });
 
+  it('saves the Screen Sound toggle, off by default', async () => {
+    let patch: Record<string, unknown> | undefined;
+    await renderApp('/admin/scanning/scanners/s1', {
+      session: 'admin',
+      memberships: [northwind],
+      selectedOrg: 'o1',
+      handlers: {
+        ...base,
+        '/api/v1/scan-setups/s1': (_u, init) => {
+          if (init?.method === 'PATCH') {
+            patch = JSON.parse(String(init.body));
+            return new Response(null, { status: 204 });
+          }
+          return json(
+            s({
+              deviceRole: 'customer',
+              accepts: null,
+              watch: { scannerIds: ['s2'], allOrg: false },
+            }),
+          );
+        },
+      },
+    });
+    const user = userEvent.setup();
+    const sound = await screen.findByRole('switch', { name: 'Sound' });
+    expect(sound).not.toBeChecked();
+    await user.click(sound);
+    await user.click(await screen.findByRole('button', { name: /Save/ }));
+    await waitFor(() => expect(patch?.settings).toMatchObject({ sound: true }));
+  });
+
   it('enables staff PIN sign-in and explains the organization-wide accounts', async () => {
     let patch: Record<string, unknown> | undefined;
     await renderApp('/admin/scanning/scanners/s1', {
