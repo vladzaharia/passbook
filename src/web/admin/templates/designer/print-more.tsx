@@ -6,6 +6,7 @@ import {
   type PaperKind,
   type PaperSheet,
   sheetApplies,
+  sheetFits,
   supportsCode128,
   withKind,
 } from '@/passkit/template/paper.ts';
@@ -68,13 +69,13 @@ export function PrintBasics({ saved, kind, onEdit }: Props) {
           onValueChange={(v: PaperBarcode) => onEdit({ barcode: v })}
         />
       ) : null}
-      {sheetApplies(saved.size) ? (
+      {sheetApplies(saved.size) && sheetFits(saved.size, 'letter') ? (
         <FormField label={PRINT_SIZE_COPY.sheetLabel}>
           {(c) => (
             <Select
               {...c}
-              options={SHEETS}
-              value={saved.sheet ?? OWN}
+              options={SHEETS.filter((o) => o.value === OWN || sheetFits(saved.size, o.value as PaperSheet))}
+              value={!saved.sheet || saved.sheet === 'letter' ? OWN : saved.sheet}
               onValueChange={(v) => onEdit({ sheet: v === OWN ? null : (v as PaperSheet) })}
               className="w-full sm:w-64"
             />

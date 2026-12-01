@@ -47,7 +47,7 @@ export type PaperPatch = null | {
  * Writes the block with the same shape paper.ts validates: schema 1, size and barcode always, and
  * the rest (`fields`, `terms`, `holder: false`, `kind`, `ink: mono`, `fold: false`, `bring`, `buddy: true`)
  * only when set. A patch on a derived layout starts from the
- * defaults (A4, QR).
+ * defaults (Letter, QR).
  */
 export function setPaper(doc: DesignDoc, patch: PaperPatch): DesignDoc {
   const next = copy(doc);

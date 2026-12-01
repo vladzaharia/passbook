@@ -54,3 +54,15 @@ describe('print basics', () => {
     expect(onEdit).toHaveBeenLastCalledWith({ fields: ['seat', 'row'] });
   });
 });
+
+describe('holder sheet', () => {
+  it('shows a saved Letter sheet as Letter, and offers none to a slip that cannot clear the margin', () => {
+    const { unmount } = render(
+      <PrintBasics saved={saved({ size: 'cr80', sheet: 'letter' })} kind="admission" onEdit={vi.fn()} />,
+    );
+    expect(screen.getByRole('combobox', { name: /Holder sheet/ })).toHaveTextContent('Letter');
+    unmount();
+    render(<PrintBasics saved={saved({ size: 'third-letter' })} kind="admission" onEdit={vi.fn()} />);
+    expect(screen.queryByRole('combobox', { name: /Holder sheet/ })).toBeNull();
+  });
+});

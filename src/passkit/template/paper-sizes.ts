@@ -199,9 +199,15 @@ export type PaperSheet = (typeof PAPER_SHEETS)[number];
 export const sheetApplies = (size: PaperSize): boolean =>
   PAPER_SPECS[size].layout === 'card' || PAPER_SPECS[size].layout === 'strip';
 
-/** The card or strip is no wider than the sheet; a Letter slip (215.9 mm) does not go on A4. */
+/** The clear side margin a home sheet keeps for cut marks (mark gap 1.5 mm + mark 4 mm). */
+export const SHEET_MARGIN_MM = 5.5;
+
+/**
+ * The card or strip, with a cut-mark margin on both sides, fits the sheet's width: a Letter slip
+ * (215.9 mm) and a DL insert (210 mm) go on no home sheet and print at their own size.
+ */
 export const sheetFits = (size: PaperSize, sheet: PaperSheet): boolean =>
-  PAPER_SPECS[size].widthMm <= PAPER_SPECS[sheet].widthMm;
+  PAPER_SPECS[size].widthMm + 2 * SHEET_MARGIN_MM <= PAPER_SPECS[sheet].widthMm;
 
 /** The sheet a design prints on: its home sheet when it has one, else its own size. */
 export const pageSizeOf = (design: {

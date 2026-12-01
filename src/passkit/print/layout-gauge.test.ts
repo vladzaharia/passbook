@@ -41,6 +41,30 @@ describe('gaugeSpans', () => {
       [0, 3 / 12],
     ]);
   });
+  it('clock: a time at 00:00Z is 4 pm in a Pacific org, not midnight', () => {
+    const g = gaugeSpans('clock', at('2026-11-20T00:00:00Z'), at('2026-11-20T02:00:00Z'), ZONE);
+    expect(g?.spans).toEqual([[4 / 12, 6 / 12]]);
+  });
+  it('clock: the end is the start plus the time elapsed across spring-forward and fall-back', () => {
+    // 00:30 PST to 04:30 PDT on 8 Mar 2026 is three hours, not four.
+    const spring = gaugeSpans('clock', at('2026-03-08T08:30:00Z'), at('2026-03-08T11:30:00Z'), ZONE);
+    expect(spring?.spans).toEqual([[0.5 / 12, 3.5 / 12]]);
+    // 00:30 PDT to 03:30 PST on 1 Nov 2026 is four hours, not three.
+    const fall = gaugeSpans('clock', at('2026-11-01T07:30:00Z'), at('2026-11-01T11:30:00Z'), ZONE);
+    expect(fall?.spans).toEqual([[0.5 / 12, 4.5 / 12]]);
+  });
+  it('clock: a slot crossing midnight wraps the dial', () => {
+    const g = gaugeSpans('clock', at('2026-11-20T07:00:00Z'), at('2026-11-20T09:00:00Z'), ZONE);
+    expect(g?.spans).toEqual([
+      [11 / 12, 1],
+      [0, 1 / 12],
+    ]);
+  });
+  it('month: calendar dates stored at midnight UTC cross a month boundary', () => {
+    const g = gaugeSpans('month', at('2026-11-28T00:00:00Z'), at('2026-12-02T00:00:00Z'), ZONE);
+    expect(g?.cells).toBe(30);
+    expect(g?.spans).toEqual([[27 / 30, 1]]);
+  });
   it('clock: a span of 12 hours or more is a full turn; an empty one is nothing', () => {
     expect(gaugeSpans('clock', 0, 13 * 3_600_000, ZONE)?.spans).toEqual([[0, 1]]);
     expect(gaugeSpans('clock', 5, 5, ZONE)).toBeUndefined();
@@ -108,5 +132,30 @@ describe('gauge', () => {
     );
     expect(strokes.length).toBeGreaterThan(0);
     expect(new Set(strokes)).toEqual(new Set(['#000000']));
+  });
+});
+
+describe('ledger', () => {
+  it('lays a page frame out as Tabloid and turns it onto the landscape sheet', async () => {
+    const { PrintDesignSchema } = await import('./schema.ts');
+    const design = PrintDesignSchema.parse({
+      id: 'fixture-page',
+      name: 'Page',
+      fits: { kinds: ['admission'] },
+      formats: {
+        page: {
+          front: {
+            slots: [{ id: 'ground', type: 'fill', role: 'paper', box: { l: 0, t: 0, r: 0, b: 0 } }],
+          },
+        },
+      },
+    } as never);
+    const input = drawnInput(cardWith([]), { size: 'ledger', design });
+    const page = layoutScene(input).pages[0];
+    expect([page?.wMm, page?.hMm]).toEqual([431.8, 279.4]);
+    expect(page?.items[0]).toMatchObject({ type: 'group', x: 431.8, y: 0, rotate: 90 });
+    const inner = page?.items[0];
+    const rect = inner?.type === 'group' ? inner.items.find((i) => i.type === 'rect') : undefined;
+    expect(rect).toMatchObject({ w: 279.4, h: 431.8 });
   });
 });

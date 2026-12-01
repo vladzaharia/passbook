@@ -11,7 +11,7 @@ import {
 } from './paper.ts';
 import { overlaps, paperBoxes, QR_QUIET_MODULES, sheetLayout } from './paper-geometry.ts';
 import { halfFit } from './paper-geometry-sizes.ts';
-import { forAudience, regionSheet, usesLetter, withRegionSize } from './paper-region.ts';
+import { forAudience, regionSheet, withRegionSize } from './paper-region.ts';
 
 const NEW: PaperSize[] = [
   'cr80p',
@@ -63,13 +63,13 @@ describe('new sizes', () => {
     expect(resolvePaper({ schema: 1, size: 'a4', barcode: 'qr' }).size).toBe('a4');
   });
 
-  it('keeps a Letter slip off a sheet it is wider than', () => {
+  it('keeps a Letter slip off every sheet: no room for cut marks', () => {
     expect(
       resolvePaper({ schema: 1, size: 'third-letter', barcode: 'qr', sheet: 'a4' }).sheet,
     ).toBe(undefined);
     expect(
       resolvePaper({ schema: 1, size: 'third-letter', barcode: 'qr', sheet: 'letter' }).sheet,
-    ).toBe('letter');
+    ).toBe(undefined);
   });
 
   it.each(PAPER_SIZES)(
@@ -257,7 +257,6 @@ describe('region default', () => {
     expect(withRegionSize(derived, 'Europe/Berlin').size).toBe('letter');
     expect(withRegionSize(derived, 'America/Sao_Paulo').size).toBe('letter');
     expect(withRegionSize(derived, undefined).size).toBe('letter');
-    expect(usesLetter('Pacific/Honolulu')).toBe(true);
   });
 
   it('never overrides a size the template chose', () => {
@@ -284,25 +283,30 @@ describe('region aliases and audience', () => {
     'america/new_york',
     'AMERICA/CHICAGO',
   ])('%s is a Letter zone', (zone) => {
-    expect(usesLetter(zone)).toBe(true);
     expect(regionSheet(zone)).toBe('letter');
   });
 
   it.each(['Europe/London', 'Pacific/Auckland', 'America/Mexico_City', 'Not/AZone', ''])(
     '%s is not',
     (zone) => {
-      expect(usesLetter(zone)).toBe(false);
       expect(regionSheet(zone)).toBe('letter');
     },
   );
 
   it('a holder gets every card and strip on the region sheet, staff the exact page', () => {
-    for (const size of ['cr80', 'cr80p', 'stub', 'atb', 'a6', 'dl'] as const) {
+    for (const size of ['cr80', 'cr80p', 'stub', 'atb', 'a6'] as const) {
       const d = resolvePaper({ schema: 1, size, barcode: 'qr' });
       expect(forAudience(d, 'holder', 'America/Denver').sheet).toBe('letter');
       expect(forAudience(d, 'holder', 'Europe/Berlin').sheet).toBe('letter');
       expect(forAudience(d, 'staff', 'America/Denver').sheet).toBeUndefined();
     }
+  });
+
+  it('a strip too wide for the sheet prints at its own size', () => {
+    const d = resolvePaper({ schema: 1, size: 'third-letter', barcode: 'qr' });
+    expect(forAudience(d, 'holder', 'America/Denver').sheet).toBeUndefined();
+    const dl = resolvePaper({ schema: 1, size: 'dl', barcode: 'qr' });
+    expect(forAudience(dl, 'holder', 'Europe/Berlin').sheet).toBeUndefined();
   });
 
   it('an explicit sheet overrides the region for the holder; staff still print exact', () => {

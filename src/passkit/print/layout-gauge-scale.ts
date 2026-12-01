@@ -17,10 +17,13 @@ interface Wall {
   minutes: number;
 }
 
-/** A calendar date stored as midnight UTC reads as that day in every zone; other instants read in the zone. */
-function wall(ms: number, zone: string): Wall | undefined {
+/**
+ * An instant read in the zone. On the month scale a calendar date stored as midnight UTC reads as
+ * that day in every zone; on the clock 00:00Z is an hour of the day like any other.
+ */
+function wall(ms: number, zone: string, dateOnly: boolean): Wall | undefined {
   const date = new Date(ms);
-  const tz = isCalendarMidnight(date.toISOString()) ? 'UTC' : zone;
+  const tz = dateOnly && isCalendarMidnight(date.toISOString()) ? 'UTC' : zone;
   let parts: Intl.DateTimeFormatPart[];
   try {
     parts = new Intl.DateTimeFormat('en-US', {
@@ -63,11 +66,15 @@ export function gaugeSpans(
   if (from === undefined || to === undefined || !Number.isFinite(from + to) || to < from)
     return undefined;
   const tz = zone ?? DEFAULT_TIME_ZONE;
-  const [a, b] = [wall(from, tz), wall(to, tz)];
+  const month = scale === 'month';
+  const [a, b] = [wall(from, tz, month), wall(to, tz, month)];
   if (!a || !b) return undefined;
   if (scale === 'clock') {
     if (to - from >= HALF_DAY * 60_000) return { spans: [[0, 1]], cells: 12 };
-    const [s, e] = [(a.minutes % HALF_DAY) / HALF_DAY, (b.minutes % HALF_DAY) / HALF_DAY];
+    // The end is the start plus the time elapsed, so a daylight-saving change inside the span
+    // cannot move it: the wall clock of the end is not read.
+    const end = a.minutes + (to - from) / 60_000;
+    const [s, e] = [(a.minutes % HALF_DAY) / HALF_DAY, (end % HALF_DAY) / HALF_DAY];
     if (s === e) return undefined;
     return {
       spans:

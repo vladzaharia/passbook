@@ -5,6 +5,7 @@ import {
   PAPER_SHEETS,
   PAPER_SIZES,
   PAPER_SPECS,
+  SHEET_MARGIN_MM,
   sheetApplies,
   sheetFits,
 } from '../template/paper-sizes.ts';
@@ -54,8 +55,10 @@ const text = (items: SceneItem[]): string[] =>
         : [],
   );
 
-describe.each(PAPER_SIZES.filter(sheetApplies))('%s', (size) => {
-  it.each(PAPER_SHEETS)('on %s equals sheetLayout', (sheet) => {
+const HOMED = PAPER_SIZES.filter((z) => sheetApplies(z) && PAPER_SHEETS.some((s) => sheetFits(z, s)));
+
+describe.each(HOMED)('%s', (size) => {
+  it.each(PAPER_SHEETS.filter((s) => sheetFits(size, s)))('on %s equals sheetLayout', (sheet) => {
     const layout = sheetLayout(size, sheet);
     const page = compose(size, sheet);
     expect([page.wMm, page.hMm]).toEqual([layout.page.w, layout.page.h]);
@@ -83,7 +86,7 @@ describe.each(PAPER_SIZES.filter(sheetApplies))('%s', (size) => {
   });
 });
 
-describe.each(PAPER_SIZES.filter(sheetApplies))('%s scissors', (size) => {
+describe.each(HOMED)('%s scissors', (size) => {
   it.each(PAPER_SHEETS.filter((s) => sheetFits(size, s)))(
     'on %s touch no face or bleed and stay on the sheet',
     (sheet) => {
@@ -106,6 +109,24 @@ describe.each(PAPER_SIZES.filter(sheetApplies))('%s scissors', (size) => {
       }
     },
   );
+});
+
+describe.each(HOMED)('%s margins', (size) => {
+  it.each(PAPER_SHEETS.filter((s) => sheetFits(size, s)))(
+    'on %s keep faces, bleed and cut marks clear of the edge',
+    (sheet) => {
+      const { page, faces, cuts } = sheetLayout(size, sheet);
+      for (const { box, bleed } of faces) {
+        expect(box.x - bleed.left).toBeGreaterThanOrEqual(SHEET_MARGIN_MM - 1e-9);
+        expect(page.w - (box.x + box.w + bleed.right)).toBeGreaterThanOrEqual(SHEET_MARGIN_MM - 1e-9);
+      }
+      for (const [x1, , x2] of cuts) {
+        expect(Math.min(x1, x2)).toBeGreaterThan(0);
+        expect(Math.max(x1, x2)).toBeLessThan(page.w);
+      }
+    },
+  );
+
 });
 
 describe('composer', () => {
