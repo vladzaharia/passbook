@@ -56,7 +56,7 @@ const authorities = new Map<string, Awaited<ReturnType<RetentionKit['org']>>['au
 const setCap = (orgId: string, input: { capMinor: number | null; alerts: boolean }) => {
   const authority = authorities.get(orgId);
   if (!authority) throw new Error('Org fixture missing');
-  return writeSettings(ctx(), authority, input, rk.kit.clock.now(), {
+  return writeSettings(ctx(), authority, input, null, rk.kit.clock.now(), {
     actorType: 'system',
     orgId,
     action: 'org.billing_cap_set',

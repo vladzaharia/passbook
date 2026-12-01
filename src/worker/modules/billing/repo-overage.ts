@@ -55,7 +55,7 @@ export interface OverageFigures {
 }
 
 const jobGrantOf = (ctx: ServiceContext, orgId: string, tables: readonly string[]) =>
-  jobGrant(ctx, { purpose: BILLING_OVERAGE_JOB_PURPOSE, job: 'billing-overage', orgId, tables });
+  jobGrant(ctx, { purpose: BILLING_OVERAGE_JOB_PURPOSE, job: 'billing.overage', orgId, tables });
 
 /** Stores a recompute's figures, keeping the org's custom cap and alert preference. */
 export async function writeFigures(
@@ -100,11 +100,16 @@ export async function markOverage(ctx: ServiceContext, orgId: string, now: numbe
   await g.commit();
 }
 
-/** The custom cap and alert preference, written with its audit row in one batch. */
+/**
+ * The custom cap and alert preference, the figures rated on them and the audit row, in one batch. The row is left
+ * due (`computed_at` 0) and its `paused` as it was: the next recompute raises or lifts the pause through the
+ * projection, which only the job may write.
+ */
 export async function writeSettings(
   ctx: ServiceContext,
   authority: TenantPassWrite,
   s: { capMinor: number | null; alerts: boolean },
+  figures: OverageFigures | null,
   now: number,
   audit: AuditEntry,
 ): Promise<void> {
@@ -115,11 +120,29 @@ export async function writeSettings(
     target: authority.orgId,
     tables: ['billing_overage'],
   });
+  const fig = figures
+    ? {
+        columns: [
+          'period_start',
+          'period_end',
+          'extras_minor',
+          'effective_cap_minor',
+          'computed_at',
+        ],
+        values: [
+          figures.periodStart,
+          figures.periodEnd,
+          figures.extrasMinor,
+          figures.effectiveCapMinor,
+          0,
+        ],
+      }
+    : { columns: [], values: [] };
   g.upsert(
     'billing_overage',
-    ['cap_minor', 'alerts', 'updated_at'],
-    [s.capMinor, s.alerts ? 1 : 0, now],
-    { update: ['cap_minor', 'alerts', 'updated_at'] },
+    ['cap_minor', 'alerts', 'updated_at', ...fig.columns],
+    [s.capMinor, s.alerts ? 1 : 0, now, ...fig.values],
+    { update: ['cap_minor', 'alerts', 'updated_at', ...fig.columns] },
   );
   grantedAudit(g, ctx, audit);
   await g.commit();
