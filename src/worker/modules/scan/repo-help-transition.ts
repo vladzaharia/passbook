@@ -62,7 +62,8 @@ export async function transitionHelp(
   set: Record<string, SqlValue>,
 ): Promise<boolean> {
   const done = await transitionStmt(db, at, set, null).run();
-  return done.meta.changes === 1;
+  // The update is keyed by id and version, so at most one row; D1 also counts the feed row a trigger writes.
+  return done.meta.changes >= 1;
 }
 
 /**
@@ -92,7 +93,7 @@ export async function decideHelp(
   const statements = [transitionStmt(db, at, set, cap)];
   if (audit) statements.push(audit(applied));
   const [done] = await batch(db, statements);
-  return done?.meta.changes === 1;
+  return (done?.meta.changes ?? 0) >= 1;
 }
 
 /** Approvals one approver (a staff member, or an admin) decided since `since`. */

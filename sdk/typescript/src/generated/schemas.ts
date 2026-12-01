@@ -1056,6 +1056,9 @@ export type ConnectionConflictEvent = {
     id: string;
     connectorType: string;
   };
+  helpRequest?: {
+    id: string;
+  };
   data: {
     passId: string;
     object: string;
@@ -1086,6 +1089,9 @@ export type ConnectionHealthChangedEvent = {
     id: string;
     connectorType: string;
   };
+  helpRequest?: {
+    id: string;
+  };
   data: {
     from: string;
     to: string;
@@ -1113,6 +1119,9 @@ export type ConnectionOpFailedEvent = {
   connection?: {
     id: string;
     connectorType: string;
+  };
+  helpRequest?: {
+    id: string;
   };
   data: {
     opId: string;
@@ -1181,6 +1190,9 @@ export type ConnectionRunFailedEvent = {
   connection?: {
     id: string;
     connectorType: string;
+  };
+  helpRequest?: {
+    id: string;
   };
   data: {
     runId: string;
@@ -2767,6 +2779,9 @@ export type EmailFailedEvent = {
     id: string;
     connectorType: string;
   };
+  helpRequest?: {
+    id: string;
+  };
   data: {
     code?: string | null;
   };
@@ -2784,7 +2799,7 @@ export type EventPage = {
 export type EventsListDeliveriesResponse = {
   items: Array<{
     eventId: string;
-    type: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "webhook.test";
+    type: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed" | "webhook.test";
     passId: string;
     externalId: string | null;
     state: "pending" | "delivered" | "failed" | "cancelled";
@@ -2798,6 +2813,153 @@ export type EventsListDeliveriesResponse = {
     endpointId: string;
     target: "url" | "capture";
   }>;
+};
+
+export type HelpRequestEscalatedEvent = {
+  id: string;
+  type: "help_request.escalated";
+  apiVersion: "2026-12-01" | "2026-11-20" | "2026-12-02";
+  createdAt: number;
+  orgId: string;
+  mode: "live" | "test";
+  pass: null;
+  links?: Array<{
+    connectionId: string;
+    objectType: string;
+    externalId: string;
+    role: "primary" | "secondary";
+  }>;
+  connection?: {
+    id: string;
+    connectorType: string;
+  };
+  helpRequest?: {
+    id: string;
+  };
+  data: {
+    requestId: string;
+    sessionId: string;
+    scannerId: string;
+    requesterClass: "scan" | "kiosk";
+    kind: "approval" | "help";
+    topic: "act" | "let_in_again" | "cooldown" | "capacity" | "access" | "tag_confirm" | "undo" | "kiosk_admit" | "kiosk_help" | "scanner_help" | "approve_as_review";
+    level: "escalated";
+    raisedAt: number;
+  };
+  requestId?: string;
+  sample?: true;
+  simulated?: true;
+};
+
+export type HelpRequestExpiredEvent = {
+  id: string;
+  type: "help_request.expired";
+  apiVersion: "2026-12-01" | "2026-11-20" | "2026-12-02";
+  createdAt: number;
+  orgId: string;
+  mode: "live" | "test";
+  pass: null;
+  links?: Array<{
+    connectionId: string;
+    objectType: string;
+    externalId: string;
+    role: "primary" | "secondary";
+  }>;
+  connection?: {
+    id: string;
+    connectorType: string;
+  };
+  helpRequest?: {
+    id: string;
+  };
+  data: {
+    requestId: string;
+    sessionId: string;
+    scannerId: string;
+    requesterClass: "scan" | "kiosk";
+    kind: "approval" | "help";
+    topic: "act" | "let_in_again" | "cooldown" | "capacity" | "access" | "tag_confirm" | "undo" | "kiosk_admit" | "kiosk_help" | "scanner_help" | "approve_as_review";
+    level: "normal" | "escalated";
+    raisedAt: number;
+    stage: "request" | "grant";
+  };
+  requestId?: string;
+  sample?: true;
+  simulated?: true;
+};
+
+export type HelpRequestOpenedEvent = {
+  id: string;
+  type: "help_request.opened";
+  apiVersion: "2026-12-01" | "2026-11-20" | "2026-12-02";
+  createdAt: number;
+  orgId: string;
+  mode: "live" | "test";
+  pass: null;
+  links?: Array<{
+    connectionId: string;
+    objectType: string;
+    externalId: string;
+    role: "primary" | "secondary";
+  }>;
+  connection?: {
+    id: string;
+    connectorType: string;
+  };
+  helpRequest?: {
+    id: string;
+  };
+  data: {
+    requestId: string;
+    sessionId: string;
+    scannerId: string;
+    requesterClass: "scan" | "kiosk";
+    kind: "approval" | "help";
+    topic: "act" | "let_in_again" | "cooldown" | "capacity" | "access" | "tag_confirm" | "undo" | "kiosk_admit" | "kiosk_help" | "scanner_help" | "approve_as_review";
+    level: "normal" | "escalated";
+    raisedAt: number;
+  };
+  requestId?: string;
+  sample?: true;
+  simulated?: true;
+};
+
+export type HelpRequestResolvedEvent = {
+  id: string;
+  type: "help_request.resolved";
+  apiVersion: "2026-12-01" | "2026-11-20" | "2026-12-02";
+  createdAt: number;
+  orgId: string;
+  mode: "live" | "test";
+  pass: null;
+  links?: Array<{
+    connectionId: string;
+    objectType: string;
+    externalId: string;
+    role: "primary" | "secondary";
+  }>;
+  connection?: {
+    id: string;
+    connectorType: string;
+  };
+  helpRequest?: {
+    id: string;
+  };
+  data: {
+    requestId: string;
+    sessionId: string;
+    scannerId: string;
+    requesterClass: "scan" | "kiosk";
+    kind: "approval" | "help";
+    topic: "act" | "let_in_again" | "cooldown" | "capacity" | "access" | "tag_confirm" | "undo" | "kiosk_admit" | "kiosk_help" | "scanner_help" | "approve_as_review";
+    level: "normal" | "escalated";
+    raisedAt: number;
+    outcome: "approved" | "denied" | "handled" | "cancelled";
+    resolvedBy: "responder" | "pin" | "auto" | "admin" | "requester";
+  };
+  requestId?: string;
+  sample?: true;
+  simulated?: true;
 };
 
 export type HoldersAssignParams = {
@@ -5649,6 +5811,9 @@ export type PassChannelsChangedEvent = {
     id: string;
     connectorType: string;
   };
+  helpRequest?: {
+    id: string;
+  };
   data: {
     channel: "mobile" | "apple" | "google" | "samsung" | "paper" | "nfc";
     from: "on" | "off";
@@ -6754,6 +6919,9 @@ export type PassInstalledEvent = {
     id: string;
     connectorType: string;
   };
+  helpRequest?: {
+    id: string;
+  };
   data: {
     wallet: "apple";
     device: string | null;
@@ -6784,6 +6952,9 @@ export type PassIssuedEvent = {
   connection?: {
     id: string;
     connectorType: string;
+  };
+  helpRequest?: {
+    id: string;
   };
   data: {
     version?: number;
@@ -6818,6 +6989,9 @@ export type PassPrintVoidedEvent = {
     id: string;
     connectorType: string;
   };
+  helpRequest?: {
+    id: string;
+  };
   data: {
     printId: string;
     cause?: string | null;
@@ -6844,6 +7018,9 @@ export type PassPrintedEvent = {
   connection?: {
     id: string;
     connectorType: string;
+  };
+  helpRequest?: {
+    id: string;
   };
   data: {
     printId: string;
@@ -6873,6 +7050,9 @@ export type PassRemovedEvent = {
     id: string;
     connectorType: string;
   };
+  helpRequest?: {
+    id: string;
+  };
   data: {
     version?: number;
     message?: boolean;
@@ -6901,6 +7081,9 @@ export type PassReplacedEvent = {
     id: string;
     connectorType: string;
   };
+  helpRequest?: {
+    id: string;
+  };
   data: {
     replacedBy: string;
   };
@@ -6927,6 +7110,9 @@ export type PassRestoredEvent = {
     id: string;
     connectorType: string;
   };
+  helpRequest?: {
+    id: string;
+  };
   data: {
     version?: number;
   };
@@ -6952,6 +7138,9 @@ export type PassScanRefusedEvent = {
   connection?: {
     id: string;
     connectorType: string;
+  };
+  helpRequest?: {
+    id: string;
   };
   data: {
     scanId?: string | null;
@@ -6984,6 +7173,9 @@ export type PassScanUndoneEvent = {
     id: string;
     connectorType: string;
   };
+  helpRequest?: {
+    id: string;
+  };
   data: {
     scanId?: string | null;
     scannerId?: string | null;
@@ -7011,6 +7203,9 @@ export type PassScannedEvent = {
   connection?: {
     id: string;
     connectorType: string;
+  };
+  helpRequest?: {
+    id: string;
   };
   data: {
     scanId?: string | null;
@@ -7516,6 +7711,9 @@ export type PassUninstalledEvent = {
     id: string;
     connectorType: string;
   };
+  helpRequest?: {
+    id: string;
+  };
   data: {
     wallet: "apple";
     device: string | null;
@@ -7548,6 +7746,9 @@ export type PassUnvoidedEvent = {
     id: string;
     connectorType: string;
   };
+  helpRequest?: {
+    id: string;
+  };
   data: {
     actorType?: string | null;
   };
@@ -7573,6 +7774,9 @@ export type PassUpdatedEvent = {
   connection?: {
     id: string;
     connectorType: string;
+  };
+  helpRequest?: {
+    id: string;
   };
   data: {
     version?: number;
@@ -7632,6 +7836,9 @@ export type PassVoidedEvent = {
   connection?: {
     id: string;
     connectorType: string;
+  };
+  helpRequest?: {
+    id: string;
   };
   data: {
     actorType?: string | null;
@@ -11030,6 +11237,9 @@ export type PushFailedEvent = {
     id: string;
     connectorType: string;
   };
+  helpRequest?: {
+    id: string;
+  };
   data: {
     version?: number;
     status?: number;
@@ -13727,6 +13937,38 @@ export type ScannerSettings = {
   monitorAudience?: "public" | "staff";
 };
 
+export type ScannerStatusChangedEvent = {
+  id: string;
+  type: "scanner.status_changed";
+  apiVersion: "2026-12-01" | "2026-11-20" | "2026-12-02";
+  createdAt: number;
+  orgId: string;
+  mode: "live" | "test";
+  pass: null;
+  links?: Array<{
+    connectionId: string;
+    objectType: string;
+    externalId: string;
+    role: "primary" | "secondary";
+  }>;
+  connection?: {
+    id: string;
+    connectorType: string;
+  };
+  helpRequest?: {
+    id: string;
+  };
+  data: {
+    scannerId: string;
+    sessionId: string;
+    deviceRole: "scan" | "customer" | "monitor" | "kiosk";
+    status: "offline" | "online" | "paused" | "resumed" | "lookup_locked" | "network_refused";
+  };
+  requestId?: string;
+  sample?: true;
+  simulated?: true;
+};
+
 export type ScannersCreateParams = {
   orgId: string;
   name: string;
@@ -16334,7 +16576,7 @@ export type WebhookCapture = {
   id: string;
   endpointId: string;
   eventId: string;
-  type: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "webhook.test";
+  type: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed" | "webhook.test";
   trigger: "event" | "replay" | "test";
   status: number;
   durationMs: number;
@@ -16350,7 +16592,7 @@ export type WebhookCapturePage = {
 
 export type WebhookDeliveryDetail = {
   eventId: string;
-  type: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "webhook.test";
+  type: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed" | "webhook.test";
   passId: string;
   externalId: string | null;
   state: "pending" | "delivered" | "failed" | "cancelled";
@@ -16375,7 +16617,7 @@ export type WebhookDeliveryDetail = {
 export type WebhookDeliveryPage = {
   items: Array<{
     eventId: string;
-    type: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "webhook.test";
+    type: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed" | "webhook.test";
     passId: string;
     externalId: string | null;
     state: "pending" | "delivered" | "failed" | "cancelled";
@@ -16397,7 +16639,7 @@ export type WebhookEndpoint = {
   url: string | null;
   urlMasked: string;
   description: string;
-  eventTypes: Array<"pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed">;
+  eventTypes: Array<"pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed">;
   templateIds: Array<string> | null;
   apiVersion: "2026-12-01" | "2026-11-20" | "2026-12-02";
   status: "active" | "paused" | "disabled";
@@ -16426,7 +16668,7 @@ export type WebhookEndpointsCreateParams = {
   orgId?: string;
   url: string;
   description?: string;
-  eventTypes: Array<"pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed">;
+  eventTypes: Array<"pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed">;
   templateIds?: Array<string> | null;
 };
 
@@ -16452,7 +16694,7 @@ export type WebhookEndpointsDeliveriesReplayResponse = {
 
 export type WebhookEndpointsEnsureCaptureParams = {
   orgId?: string;
-  eventTypes?: Array<"pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed">;
+  eventTypes?: Array<"pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed">;
 };
 
 export type WebhookEndpointsRotateSecretParams = {
@@ -16464,7 +16706,7 @@ export type WebhookEndpointsRotateSecretResponse = {
 };
 
 export type WebhookEndpointsSendTestParams = {
-  type?: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "webhook.test";
+  type?: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed" | "webhook.test";
 };
 
 export type WebhookEndpointsSetupRetrieveResponse = {
@@ -16539,13 +16781,13 @@ export type WebhookEndpointsSetupRetrieveResponse = {
 export type WebhookEndpointsUpdateParams = {
   url?: string;
   description?: "" | string;
-  eventTypes?: Array<"pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed">;
+  eventTypes?: Array<"pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed">;
   templateIds?: Array<string> | null;
   status?: "active" | "paused";
   apiVersion?: "2026-12-01" | "2026-11-20" | "2026-12-02";
 };
 
-export type WebhookEvent = PassIssuedEvent | PassUpdatedEvent | PassVoidedEvent | PassUnvoidedEvent | PassRemovedEvent | PassRestoredEvent | PassInstalledEvent | PassUninstalledEvent | PassScannedEvent | PassScanRefusedEvent | PassScanUndoneEvent | PassChannelsChangedEvent | PassPrintedEvent | PassPrintVoidedEvent | PassReplacedEvent | PushFailedEvent | EmailFailedEvent | ConnectionRunFailedEvent | ConnectionHealthChangedEvent | ConnectionConflictEvent | ConnectionOpFailedEvent | WebhookTestEvent;
+export type WebhookEvent = PassIssuedEvent | PassUpdatedEvent | PassVoidedEvent | PassUnvoidedEvent | PassRemovedEvent | PassRestoredEvent | PassInstalledEvent | PassUninstalledEvent | PassScannedEvent | PassScanRefusedEvent | PassScanUndoneEvent | PassChannelsChangedEvent | PassPrintedEvent | PassPrintVoidedEvent | PassReplacedEvent | PushFailedEvent | EmailFailedEvent | ConnectionRunFailedEvent | ConnectionHealthChangedEvent | ConnectionConflictEvent | ConnectionOpFailedEvent | HelpRequestOpenedEvent | HelpRequestEscalatedEvent | HelpRequestResolvedEvent | HelpRequestExpiredEvent | ScannerStatusChangedEvent | WebhookTestEvent;
 
 export type WebhookPassRef = {
   id: string;
@@ -16556,7 +16798,7 @@ export type WebhookPassRef = {
 export type WebhookTestAttemptPage = {
   items: Array<{
     id: string;
-    type: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "webhook.test";
+    type: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed" | "webhook.test";
     ok: boolean;
     status: number | null;
     errorCode: string | null;
@@ -16582,6 +16824,9 @@ export type WebhookTestEvent = {
   connection?: {
     id: string;
     connectorType: string;
+  };
+  helpRequest?: {
+    id: string;
   };
   data: Record<string, unknown>;
   requestId?: string;

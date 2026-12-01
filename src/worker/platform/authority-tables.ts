@@ -274,6 +274,7 @@ export const TRIGGER_WRITES_GUARDED: readonly string[] = [
   'cli_sessions',
   'connection_ops',
   'request_log',
+  'scan_help_requests',
 ];
 
 export {
