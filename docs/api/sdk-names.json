@@ -135,6 +135,18 @@
     "sdk": false,
     "reason": "Browser sign-in flow."
   },
+  "auth.getAuthNativeReturn": {
+    "resource": "auth.native",
+    "method": "callback",
+    "sdk": false,
+    "reason": "Browser sign-in flow."
+  },
+  "auth.getAuthNativeStart": {
+    "resource": "auth.native",
+    "method": "start",
+    "sdk": false,
+    "reason": "Browser sign-in flow."
+  },
   "auth.getAuthNoAccess": {
     "resource": "auth",
     "method": "retrieveNoAccessPage",
@@ -186,6 +198,12 @@
   "auth.postAuthMagicResend": {
     "resource": "auth.magicLinks",
     "method": "resend",
+    "sdk": false,
+    "reason": "Browser sign-in flow."
+  },
+  "auth.postAuthNativeExchange": {
+    "resource": "auth.native",
+    "method": "create",
     "sdk": false,
     "reason": "Browser sign-in flow."
   },
