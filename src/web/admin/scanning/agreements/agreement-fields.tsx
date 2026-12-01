@@ -69,9 +69,11 @@ export function AgreementFields({
       ) : null}
       {withReaccept ? (
         <div className="grid gap-2">
-          <span className="text-sm font-medium text-fg-strong">New version</span>
+          <span className="text-sm font-medium text-fg-strong">
+            {AGREEMENT_COPY.reaccept.label}
+          </span>
           <SegmentedControl
-            label="New version"
+            label={AGREEMENT_COPY.reaccept.label}
             options={[
               { value: 'ask', label: AGREEMENT_COPY.reaccept.ask, disabled },
               { value: 'never', label: AGREEMENT_COPY.reaccept.never, disabled },
@@ -91,10 +93,26 @@ export function AgreementFields({
               disabled={disabled}
               onChange={(event) => set({ body: event.target.value })}
             />
-            <BodyCount length={draft.body.length} />
+            <BodyCount length={draft.body.trim().length} />
           </>
         )}
       </FormField>
     </>
+  );
+}
+
+/** A member who cannot manage reads the words; there is no form to look broken. */
+export function AgreementReadOnly({ draft }: { draft: AgreementDraft }) {
+  return (
+    <dl className="grid gap-4">
+      <div className="grid gap-1">
+        <dt className="text-sm font-medium text-fg-strong">Title</dt>
+        <dd className="text-sm text-fg">{draft.title}</dd>
+      </div>
+      <div className="grid gap-1">
+        <dt className="text-sm font-medium text-fg-strong">{AGREEMENT_COPY.readOnlyText}</dt>
+        <dd className="whitespace-pre-wrap text-sm text-fg">{draft.body}</dd>
+      </div>
+    </dl>
   );
 }

@@ -39,7 +39,7 @@ export function draftErrors(d: AgreementDraft): { title?: string; body?: string 
     ...(title === '' || title.length > 80 ? { title: AGREEMENT_COPY.titleError } : {}),
     ...(body === ''
       ? { body: AGREEMENT_COPY.bodyEmpty }
-      : d.body.length > AGREEMENT_BODY_MAX
+      : body.length > AGREEMENT_BODY_MAX
         ? { body: AGREEMENT_COPY.bodyOver }
         : {}),
   };
@@ -47,6 +47,6 @@ export function draftErrors(d: AgreementDraft): { title?: string; body?: string 
 
 export const versionBody = (d: AgreementDraft): z.input<typeof AgreementVersionCreateSchema> => ({
   title: d.title.trim(),
-  body: d.body,
+  body: d.body.trim(),
   requiresReaccept: d.requiresReaccept,
 });

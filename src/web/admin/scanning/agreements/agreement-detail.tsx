@@ -17,16 +17,17 @@ import {
   toast,
   useFormErrors,
 } from '@/web/ui/index.ts';
-import { AgreementFields } from './agreement-fields.tsx';
+import { AgreementFields, AgreementReadOnly } from './agreement-fields.tsx';
+import { AgreementSettings } from './agreement-settings.tsx';
 import { useAddVersion, useEditVersion, usePatchAgreement, usePublishVersion } from './api.ts';
 import { AGREEMENT_COPY } from './copy.ts';
 import { type AgreementDraft, draftErrors, draftOf, versionBody } from './draft.ts';
 import { VersionList } from './version-list.tsx';
 
+// The server trims title and text, so compare them trimmed: a trailing newline is not a change.
 const same = (a: AgreementDraft, b: AgreementDraft) =>
-  a.title === b.title &&
-  a.minors === b.minors &&
-  a.body === b.body &&
+  a.title.trim() === b.title.trim() &&
+  a.body.trim() === b.body.trim() &&
   a.requiresReaccept === b.requiresReaccept;
 
 /**
@@ -53,6 +54,7 @@ export function AgreementDetail({
   const [draft, setDraft] = useState(initial);
   const [failure, setFailure] = useState('');
   const [publishing, setPublishing] = useState(false);
+  const [settings, setSettings] = useState(false);
   const add = useAddVersion(id);
   const edit = useEditVersion(id);
   const patch = usePatchAgreement();
@@ -65,14 +67,10 @@ export function AgreementDetail({
   const dirty = !same(draft, initial);
   const hasDraft = versions.some((v) => v.publishedAt === null);
   const busy = add.isPending || edit.isPending || patch.isPending || publish.isPending;
-  const next = (version?.version ?? 0) + (published ? 1 : 0);
+  const next = version ? version.version + (published ? 1 : 0) : 1;
 
-  /** Writes the agreement's title and minors, then the draft's text; returns its version number. */
+  /** Writes the draft's title and text only: the agreement itself is never touched. Returns the version number. */
   async function save(): Promise<number> {
-    const title = draft.title.trim();
-    if (title !== agreement.title || draft.minors !== agreement.minors) {
-      await patch.mutateAsync({ id, body: { title, minors: draft.minors } });
-    }
     const body = versionBody(draft);
     if (version && !published) {
       if (dirty) await edit.mutateAsync({ version: version.version, body });
@@ -102,6 +100,11 @@ export function AgreementDetail({
   }
 
   const title = agreement.title;
+  const settingsButton = (
+    <Button variant="outline" disabled={busy} onClick={() => setSettings(true)}>
+      {AGREEMENT_COPY.settings}
+    </Button>
+  );
   return (
     <>
       <PageHeader
@@ -137,13 +140,17 @@ export function AgreementDetail({
               Restore
             </Button>
           ) : published ? (
-            hasDraft ? undefined : (
-              <Button loading={add.isPending} onClick={() => void startVersion()}>
-                {AGREEMENT_COPY.newVersion}
-              </Button>
-            )
+            <>
+              {settingsButton}
+              {hasDraft ? undefined : (
+                <Button loading={add.isPending} onClick={() => void startVersion()}>
+                  {AGREEMENT_COPY.newVersion}
+                </Button>
+              )}
+            </>
           ) : (
             <>
+              {settingsButton}
               <Button
                 variant="secondary"
                 loading={busy && !publishing}
@@ -180,21 +187,31 @@ export function AgreementDetail({
           <CardHeader title={published ? `Version ${version?.version}` : 'Edit'} />
           <CardBody className="grid gap-4">
             {failure ? <Callout tone="danger">{failure}</Callout> : null}
-            {published || archived ? (
-              <p className="text-sm text-fg-muted">
-                {archived ? AGREEMENT_COPY.archived : AGREEMENT_COPY.published}
-              </p>
-            ) : null}
-            <AgreementFields
-              draft={draft}
-              onChange={setDraft}
-              errors={check.errors}
-              disabled={readOnly}
-              withReaccept
-            />
+            {!canManage ? (
+              <AgreementReadOnly draft={draft} />
+            ) : (
+              <>
+                {published || archived ? (
+                  <p className="text-sm text-fg-muted">
+                    {archived ? AGREEMENT_COPY.archived : AGREEMENT_COPY.published}
+                  </p>
+                ) : null}
+                <AgreementFields
+                  draft={draft}
+                  onChange={setDraft}
+                  errors={check.errors}
+                  disabled={readOnly}
+                  withMinors={false}
+                  withReaccept={(version?.version ?? 1) > 1}
+                />
+              </>
+            )}
           </CardBody>
         </Card>
       </TwoPane>
+      {settings ? (
+        <AgreementSettings agreement={agreement} onClose={() => setSettings(false)} />
+      ) : null}
       {publishing ? (
         <ConfirmDialog
           open

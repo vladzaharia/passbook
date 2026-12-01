@@ -19,3 +19,13 @@ export function publishAgreementConfirm(title: string, version: number): Confirm
     typed: false,
   };
 }
+
+/** Title and minors belong to the agreement, not a version: kiosks use the change at once. */
+export function agreementSettingsConfirm(title: string): ConfirmCopy {
+  return {
+    title: `Change ${title}?`,
+    confirmLabel: 'Save',
+    description: 'Kiosks use the change now. It does not wait for a published version.',
+    typed: false,
+  };
+}

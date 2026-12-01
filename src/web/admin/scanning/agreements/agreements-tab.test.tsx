@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { resetModeForTests, setMode } from '@/web/lib/mode.ts';
-import { json, problem, renderApp } from '@/web/lib/test-utils.tsx';
+import { json, membershipFixture, problem, renderApp } from '@/web/lib/test-utils.tsx';
 import { agreementsApi, northwind, waiver } from './test-fixtures.ts';
 
 afterEach(() => resetModeForTests());
@@ -176,5 +176,36 @@ describe('Agreements tab', () => {
     await open({ ...api.handlers, ...lacking });
     expect(await screen.findByRole('table', { name: 'Agreements' })).toBeInTheDocument();
     expect(screen.queryByText(/Included from/)).toBeNull();
+  });
+
+  it('gives a member without scanning:manage no New button and no actions column', async () => {
+    const api = agreementsApi();
+    await renderApp('/admin/scanning?tab=agreements&orgId=o1', {
+      session: 'admin',
+      memberships: [membershipFixture('o1', { capabilities: ['org:read', 'scanning:read'] })],
+      selectedOrg: 'o1',
+      handlers: api.handlers,
+    });
+    const table = await screen.findByRole('table', { name: 'Agreements' });
+    expect(within(table).getByText('Guest waiver')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'New agreement' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Actions for/ })).toBeNull();
+  });
+
+  it('gives a member the empty state without a create button', async () => {
+    await renderApp('/admin/scanning?tab=agreements&orgId=o1', {
+      session: 'admin',
+      memberships: [membershipFixture('o1', { capabilities: ['org:read', 'scanning:read'] })],
+      selectedOrg: 'o1',
+      handlers: agreementsApi({ agreements: [] }).handlers,
+    });
+    expect(await screen.findByText('No agreements yet')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'New agreement' })).toBeNull();
+  });
+
+  it('puts a Plus icon on the empty-state button', async () => {
+    await open(agreementsApi({ agreements: [] }).handlers);
+    const button = await screen.findByRole('button', { name: 'New agreement' });
+    expect(button.querySelector('svg')).not.toBeNull();
   });
 });

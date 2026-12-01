@@ -2,14 +2,11 @@ import { Link, useNavigate } from '@tanstack/react-router';
 import { ArchiveRestore, FileSignature, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import type { Agreement } from '@/shared/contracts/scan-agreements.ts';
-import { ENTITLEMENT_LABEL } from '@/shared/copy/entitlements/labels.ts';
-import { PRESET_LABEL } from '@/shared/copy/entitlements/text.ts';
 import { useOrgTimeZone } from '@/web/admin/settings/use-org-time-zone.ts';
 import { archiveAgreementConfirm } from '@/web/lib/confirms-agreements.ts';
 import { formatShortDateIn } from '@/web/lib/format.ts';
 import { useOrgScope } from '@/web/lib/org-filter.tsx';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
-import { IncludedFromView } from '@/web/ui/included-from.tsx';
 import {
   Badge,
   Button,
@@ -25,10 +22,10 @@ import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { gatedFeature } from '@/web/ui/query-failure.ts';
 import { useEntitled } from '../plan-gate.ts';
 import { AgreementDialog } from './agreement-dialog.tsx';
+import { AgreementsIncluded, AGREEMENT_KEY as KEY } from './agreement-gate.tsx';
 import { useAgreements, usePatchAgreement } from './api.ts';
 import { AGREEMENT_COPY } from './copy.ts';
 
-const KEY = 'scanning.kioskWalkIn';
 const status = (a: Agreement) => (a.archivedAt ? 'archived' : a.current ? 'live' : 'draft');
 
 export function AgreementsTab() {
@@ -63,14 +60,7 @@ function OrgAgreements({
   const [archiving, setArchiving] = useState<Agreement>();
   const included = !entitled || gatedFeature(list.error) === KEY;
   if (included) {
-    return (
-      <IncludedFromView
-        plan={{ id: 'business', name: PRESET_LABEL.business }}
-        line={`${ENTITLEMENT_LABEL[KEY]}.`}
-        canManage={canPlan}
-        planHref={`/admin/o/${orgId}/plan`}
-      />
-    );
+    return <AgreementsIncluded orgId={orgId} caps={canPlan ? ['org:manage'] : []} />;
   }
   if (list.isError) {
     return <QueryFailed error={list.error} subject="Agreements" onRetry={() => list.refetch()} />;
@@ -184,7 +174,9 @@ function OrgAgreements({
             title={AGREEMENT_COPY.empty}
             action={
               canManage ? (
-                <Button onClick={() => setCreating(true)}>{AGREEMENT_COPY.newAgreement}</Button>
+                <Button iconStart={<Plus aria-hidden />} onClick={() => setCreating(true)}>
+                  {AGREEMENT_COPY.newAgreement}
+                </Button>
               ) : undefined
             }
           />
