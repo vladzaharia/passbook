@@ -3104,6 +3104,30 @@ export type CreatedScanningDevice = {
   surface: "auto" | "phone" | "operator" | null;
   effectiveSurface: "phone" | "operator" | null;
   allowedSurfaces?: Array<"phone" | "operator">;
+  type?: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+  view?: {
+    type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+    suspended?: {
+      key: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
+      includedFrom: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | null;
+    };
+  };
+  allowedTypes?: Array<{
+    type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+    allowed: boolean;
+    fallback?: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+    reason?: "plan" | "operator-too-small" | "no-input" | "capability-unknown";
+    key?: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
+    includedFrom?: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | null;
+    addonId?: string;
+  }>;
+  typeStatus?: {
+    state: "pending" | "applied" | "failed";
+    requestedAt: number;
+    appliedAt: number | null;
+    reason: "unknown-type" | "unsupported" | "error" | null;
+    refusedOffline?: number;
+  } | null;
   input?: "auto" | "touch" | "keys" | null;
   ownership?: "shared" | "personal";
   personalStaffId?: string | null;
@@ -13024,6 +13048,7 @@ export type ScanDeviceCapabilities = {
       formats: Array<"ndef" | "wallet-vas" | "tag-uid" | "tag-sun" | "tag-write">;
     };
     haptics?: boolean;
+    lock?: "none" | "manual" | "pinned" | "managed";
     vas: {
       deviceSupported: boolean;
       available: boolean;
@@ -13758,6 +13783,14 @@ export type ScanSession = {
     orgName: string;
     timeZone: string;
     settings: ScannerSettings;
+    type?: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+    view?: {
+      type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+      suspended?: {
+        key: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
+        includedFrom: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | null;
+      };
+    };
   } | null;
   admin: {
     name: string;
@@ -14482,6 +14515,30 @@ export type ScanWorkspace = {
     surface: "auto" | "phone" | "operator" | null;
     effectiveSurface: "phone" | "operator" | null;
     allowedSurfaces?: Array<"phone" | "operator">;
+    type?: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+    view?: {
+      type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+      suspended?: {
+        key: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
+        includedFrom: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | null;
+      };
+    };
+    allowedTypes?: Array<{
+      type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+      allowed: boolean;
+      fallback?: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+      reason?: "plan" | "operator-too-small" | "no-input" | "capability-unknown";
+      key?: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
+      includedFrom?: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | null;
+      addonId?: string;
+    }>;
+    typeStatus?: {
+      state: "pending" | "applied" | "failed";
+      requestedAt: number;
+      appliedAt: number | null;
+      reason: "unknown-type" | "unsupported" | "error" | null;
+      refusedOffline?: number;
+    } | null;
     input?: "auto" | "touch" | "keys" | null;
     ownership?: "shared" | "personal";
     personalStaffId?: string | null;
@@ -14985,6 +15042,30 @@ export type ScanningDevice = {
   surface: "auto" | "phone" | "operator" | null;
   effectiveSurface: "phone" | "operator" | null;
   allowedSurfaces?: Array<"phone" | "operator">;
+  type?: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+  view?: {
+    type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+    suspended?: {
+      key: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
+      includedFrom: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | null;
+    };
+  };
+  allowedTypes?: Array<{
+    type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+    allowed: boolean;
+    fallback?: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+    reason?: "plan" | "operator-too-small" | "no-input" | "capability-unknown";
+    key?: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
+    includedFrom?: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | null;
+    addonId?: string;
+  }>;
+  typeStatus?: {
+    state: "pending" | "applied" | "failed";
+    requestedAt: number;
+    appliedAt: number | null;
+    reason: "unknown-type" | "unsupported" | "error" | null;
+    refusedOffline?: number;
+  } | null;
   input?: "auto" | "touch" | "keys" | null;
   ownership?: "shared" | "personal";
   personalStaffId?: string | null;

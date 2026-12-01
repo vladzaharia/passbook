@@ -681,6 +681,7 @@
                 "formats": ["ndef"]
               },
               "haptics": false,
+              "lock": "manual",
               "vas": {
                 "deviceSupported": false,
                 "available": false,
@@ -878,6 +879,7 @@
                 "formats": ["ndef"]
               },
               "haptics": false,
+              "lock": "manual",
               "vas": {
                 "deviceSupported": false,
                 "available": false,
@@ -1079,6 +1081,7 @@
                 "formats": ["ndef"]
               },
               "haptics": false,
+              "lock": "manual",
               "vas": {
                 "deviceSupported": false,
                 "available": false,
@@ -1216,6 +1219,7 @@
             "formats": ["ndef"]
           },
           "haptics": false,
+          "lock": "manual",
           "vas": {
             "deviceSupported": false,
             "available": false,
@@ -1352,6 +1356,7 @@
             "formats": ["ndef"]
           },
           "haptics": false,
+          "lock": "manual",
           "vas": {
             "deviceSupported": false,
             "available": false,
@@ -1840,6 +1845,7 @@
                 "formats": ["ndef"]
               },
               "haptics": false,
+              "lock": "manual",
               "vas": {
                 "deviceSupported": false,
                 "available": false,

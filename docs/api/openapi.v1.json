@@ -15434,6 +15434,70 @@
               },
               "settings": {
                 "$ref": "#/components/schemas/ScannerSettings"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "scanner",
+                  "operator",
+                  "customer",
+                  "kiosk",
+                  "monitor"
+                ]
+              },
+              "view": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "scanner",
+                      "operator",
+                      "customer",
+                      "kiosk",
+                      "monitor"
+                    ]
+                  },
+                  "suspended": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string",
+                        "enum": [
+                          "scanning.desk",
+                          "scanning.display",
+                          "scanning.selfCheckIn"
+                        ]
+                      },
+                      "includedFrom": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "enum": [
+                          "trial",
+                          "starter",
+                          "standard",
+                          "business",
+                          "premium",
+                          "enterprise",
+                          "legacy",
+                          "developer",
+                          null
+                        ]
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "includedFrom"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "type"
+                ],
+                "additionalProperties": false
               }
             },
             "required": [
@@ -15901,6 +15965,196 @@
                     "operator"
                   ]
                 }
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "scanner",
+                  "operator",
+                  "customer",
+                  "kiosk",
+                  "monitor"
+                ]
+              },
+              "view": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "scanner",
+                      "operator",
+                      "customer",
+                      "kiosk",
+                      "monitor"
+                    ]
+                  },
+                  "suspended": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string",
+                        "enum": [
+                          "scanning.desk",
+                          "scanning.display",
+                          "scanning.selfCheckIn"
+                        ]
+                      },
+                      "includedFrom": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "enum": [
+                          "trial",
+                          "starter",
+                          "standard",
+                          "business",
+                          "premium",
+                          "enterprise",
+                          "legacy",
+                          "developer",
+                          null
+                        ]
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "includedFrom"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "type"
+                ],
+                "additionalProperties": false
+              },
+              "allowedTypes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "scanner",
+                        "operator",
+                        "customer",
+                        "kiosk",
+                        "monitor"
+                      ]
+                    },
+                    "allowed": {
+                      "type": "boolean"
+                    },
+                    "fallback": {
+                      "type": "string",
+                      "enum": [
+                        "scanner",
+                        "operator",
+                        "customer",
+                        "kiosk",
+                        "monitor"
+                      ]
+                    },
+                    "reason": {
+                      "type": "string",
+                      "enum": [
+                        "plan",
+                        "operator-too-small",
+                        "no-input",
+                        "capability-unknown"
+                      ]
+                    },
+                    "key": {
+                      "type": "string",
+                      "enum": [
+                        "scanning.desk",
+                        "scanning.display",
+                        "scanning.selfCheckIn"
+                      ]
+                    },
+                    "includedFrom": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "trial",
+                        "starter",
+                        "standard",
+                        "business",
+                        "premium",
+                        "enterprise",
+                        "legacy",
+                        "developer",
+                        null
+                      ]
+                    },
+                    "addonId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "allowed"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxItems": 5
+              },
+              "typeStatus": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "pending",
+                      "applied",
+                      "failed"
+                    ]
+                  },
+                  "requestedAt": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "appliedAt": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "reason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "unknown-type",
+                      "unsupported",
+                      "error",
+                      null
+                    ]
+                  },
+                  "refusedOffline": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "state",
+                  "requestedAt",
+                  "appliedAt",
+                  "reason"
+                ],
+                "additionalProperties": false
               },
               "input": {
                 "type": [
@@ -17148,6 +17402,15 @@
               },
               "haptics": {
                 "type": "boolean"
+              },
+              "lock": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "manual",
+                  "pinned",
+                  "managed"
+                ]
               },
               "vas": {
                 "type": "object",
@@ -26034,6 +26297,196 @@
               ]
             }
           },
+          "type": {
+            "type": "string",
+            "enum": [
+              "scanner",
+              "operator",
+              "customer",
+              "kiosk",
+              "monitor"
+            ]
+          },
+          "view": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "scanner",
+                  "operator",
+                  "customer",
+                  "kiosk",
+                  "monitor"
+                ]
+              },
+              "suspended": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "enum": [
+                      "scanning.desk",
+                      "scanning.display",
+                      "scanning.selfCheckIn"
+                    ]
+                  },
+                  "includedFrom": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "trial",
+                      "starter",
+                      "standard",
+                      "business",
+                      "premium",
+                      "enterprise",
+                      "legacy",
+                      "developer",
+                      null
+                    ]
+                  }
+                },
+                "required": [
+                  "key",
+                  "includedFrom"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          "allowedTypes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "scanner",
+                    "operator",
+                    "customer",
+                    "kiosk",
+                    "monitor"
+                  ]
+                },
+                "allowed": {
+                  "type": "boolean"
+                },
+                "fallback": {
+                  "type": "string",
+                  "enum": [
+                    "scanner",
+                    "operator",
+                    "customer",
+                    "kiosk",
+                    "monitor"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "plan",
+                    "operator-too-small",
+                    "no-input",
+                    "capability-unknown"
+                  ]
+                },
+                "key": {
+                  "type": "string",
+                  "enum": [
+                    "scanning.desk",
+                    "scanning.display",
+                    "scanning.selfCheckIn"
+                  ]
+                },
+                "includedFrom": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "trial",
+                    "starter",
+                    "standard",
+                    "business",
+                    "premium",
+                    "enterprise",
+                    "legacy",
+                    "developer",
+                    null
+                  ]
+                },
+                "addonId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "required": [
+                "type",
+                "allowed"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 5
+          },
+          "typeStatus": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "state": {
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "applied",
+                  "failed"
+                ]
+              },
+              "requestedAt": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "appliedAt": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "unknown-type",
+                  "unsupported",
+                  "error",
+                  null
+                ]
+              },
+              "refusedOffline": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "state",
+              "requestedAt",
+              "appliedAt",
+              "reason"
+            ],
+            "additionalProperties": false
+          },
           "input": {
             "type": [
               "string",
@@ -26291,6 +26744,196 @@
                 "operator"
               ]
             }
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "scanner",
+              "operator",
+              "customer",
+              "kiosk",
+              "monitor"
+            ]
+          },
+          "view": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "scanner",
+                  "operator",
+                  "customer",
+                  "kiosk",
+                  "monitor"
+                ]
+              },
+              "suspended": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "enum": [
+                      "scanning.desk",
+                      "scanning.display",
+                      "scanning.selfCheckIn"
+                    ]
+                  },
+                  "includedFrom": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "trial",
+                      "starter",
+                      "standard",
+                      "business",
+                      "premium",
+                      "enterprise",
+                      "legacy",
+                      "developer",
+                      null
+                    ]
+                  }
+                },
+                "required": [
+                  "key",
+                  "includedFrom"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          "allowedTypes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "scanner",
+                    "operator",
+                    "customer",
+                    "kiosk",
+                    "monitor"
+                  ]
+                },
+                "allowed": {
+                  "type": "boolean"
+                },
+                "fallback": {
+                  "type": "string",
+                  "enum": [
+                    "scanner",
+                    "operator",
+                    "customer",
+                    "kiosk",
+                    "monitor"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "plan",
+                    "operator-too-small",
+                    "no-input",
+                    "capability-unknown"
+                  ]
+                },
+                "key": {
+                  "type": "string",
+                  "enum": [
+                    "scanning.desk",
+                    "scanning.display",
+                    "scanning.selfCheckIn"
+                  ]
+                },
+                "includedFrom": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "trial",
+                    "starter",
+                    "standard",
+                    "business",
+                    "premium",
+                    "enterprise",
+                    "legacy",
+                    "developer",
+                    null
+                  ]
+                },
+                "addonId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "required": [
+                "type",
+                "allowed"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 5
+          },
+          "typeStatus": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "state": {
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "applied",
+                  "failed"
+                ]
+              },
+              "requestedAt": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "appliedAt": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "unknown-type",
+                  "unsupported",
+                  "error",
+                  null
+                ]
+              },
+              "refusedOffline": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "state",
+              "requestedAt",
+              "appliedAt",
+              "reason"
+            ],
+            "additionalProperties": false
           },
           "input": {
             "type": [
@@ -181106,6 +181749,7 @@
                             ]
                           },
                           "haptics": false,
+                          "lock": "manual",
                           "vas": {
                             "deviceSupported": false,
                             "available": false,
@@ -181225,6 +181869,14 @@
                       "appearance": "system",
                       "monitorAudience": "public",
                       "sound": false
+                    },
+                    "type": "scanner",
+                    "view": {
+                      "type": "scanner",
+                      "suspended": {
+                        "key": "scanning.desk",
+                        "includedFrom": "standard"
+                      }
                     }
                   },
                   "admin": {
@@ -181593,6 +182245,7 @@
                             ]
                           },
                           "haptics": false,
+                          "lock": "manual",
                           "vas": {
                             "deviceSupported": false,
                             "available": false,
@@ -181712,6 +182365,14 @@
                       "appearance": "system",
                       "monitorAudience": "public",
                       "sound": false
+                    },
+                    "type": "scanner",
+                    "view": {
+                      "type": "scanner",
+                      "suspended": {
+                        "key": "scanning.desk",
+                        "includedFrom": "standard"
+                      }
                     }
                   },
                   "admin": {
@@ -182164,6 +182825,7 @@
                             ]
                           },
                           "haptics": false,
+                          "lock": "manual",
                           "vas": {
                             "deviceSupported": false,
                             "available": false,
@@ -182283,6 +182945,14 @@
                       "appearance": "system",
                       "monitorAudience": "public",
                       "sound": false
+                    },
+                    "type": "scanner",
+                    "view": {
+                      "type": "scanner",
+                      "suspended": {
+                        "key": "scanning.desk",
+                        "includedFrom": "standard"
+                      }
                     }
                   },
                   "admin": {
@@ -182588,6 +183258,7 @@
                             ]
                           },
                           "haptics": false,
+                          "lock": "manual",
                           "vas": {
                             "deviceSupported": false,
                             "available": false,
@@ -182707,6 +183378,14 @@
                       "appearance": "system",
                       "monitorAudience": "public",
                       "sound": false
+                    },
+                    "type": "scanner",
+                    "view": {
+                      "type": "scanner",
+                      "suspended": {
+                        "key": "scanning.desk",
+                        "includedFrom": "standard"
+                      }
                     }
                   },
                   "admin": {
@@ -183025,6 +183704,7 @@
                               ]
                             },
                             "haptics": false,
+                            "lock": "manual",
                             "vas": {
                               "deviceSupported": false,
                               "available": false,
@@ -183144,6 +183824,14 @@
                         "appearance": "system",
                         "monitorAudience": "public",
                         "sound": false
+                      },
+                      "type": "scanner",
+                      "view": {
+                        "type": "scanner",
+                        "suspended": {
+                          "key": "scanning.desk",
+                          "includedFrom": "standard"
+                        }
                       }
                     },
                     "admin": {
@@ -183475,6 +184163,7 @@
                             ]
                           },
                           "haptics": false,
+                          "lock": "manual",
                           "vas": {
                             "deviceSupported": false,
                             "available": false,
@@ -183594,6 +184283,14 @@
                       "appearance": "system",
                       "monitorAudience": "public",
                       "sound": false
+                    },
+                    "type": "scanner",
+                    "view": {
+                      "type": "scanner",
+                      "suspended": {
+                        "key": "scanning.desk",
+                        "includedFrom": "standard"
+                      }
                     }
                   },
                   "admin": {
@@ -186801,7 +187498,8 @@
                     ],
                     "additionalProperties": false
                   }
-                ]
+                ],
+                "deprecated": true
               },
               "example": {
                 "role": "customer"
@@ -186957,6 +187655,7 @@
                             ]
                           },
                           "haptics": false,
+                          "lock": "manual",
                           "vas": {
                             "deviceSupported": false,
                             "available": false,
@@ -187076,6 +187775,14 @@
                       "appearance": "system",
                       "monitorAudience": "public",
                       "sound": false
+                    },
+                    "type": "scanner",
+                    "view": {
+                      "type": "scanner",
+                      "suspended": {
+                        "key": "scanning.desk",
+                        "includedFrom": "standard"
+                      }
                     }
                   },
                   "admin": {
@@ -196616,6 +197323,15 @@
                           "haptics": {
                             "type": "boolean"
                           },
+                          "lock": {
+                            "type": "string",
+                            "enum": [
+                              "none",
+                              "manual",
+                              "pinned",
+                              "managed"
+                            ]
+                          },
                           "vas": {
                             "type": "object",
                             "properties": {
@@ -197011,6 +197727,53 @@
                       "setupId",
                       "timeZone"
                     ]
+                  },
+                  "applied": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "scanner",
+                          "operator",
+                          "customer",
+                          "kiosk",
+                          "monitor"
+                        ]
+                      },
+                      "configEpoch": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "ok": {
+                        "type": "boolean"
+                      },
+                      "fallback": {
+                        "type": "string",
+                        "enum": [
+                          "scanner",
+                          "operator",
+                          "customer",
+                          "kiosk",
+                          "monitor"
+                        ]
+                      },
+                      "reason": {
+                        "type": "string",
+                        "enum": [
+                          "operator-too-small",
+                          "unknown-type",
+                          "unsupported",
+                          "error"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "configEpoch",
+                      "ok"
+                    ],
+                    "additionalProperties": false
                   }
                 },
                 "required": [
@@ -197046,6 +197809,7 @@
                       ]
                     },
                     "haptics": false,
+                    "lock": "manual",
                     "vas": {
                       "deviceSupported": false,
                       "available": false,
@@ -197060,15 +197824,6 @@
                       "supported": false,
                       "available": false,
                       "active": true
-                    },
-                    "layout": {
-                      "posture": "folded",
-                      "division": {
-                        "x": 38,
-                        "y": 19,
-                        "width": 320,
-                        "height": 100
-                      }
                     }
                   },
                   "hardware": [
@@ -197089,6 +197844,13 @@
                   "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
                   "setupId": "0193a1b2-7c00-7000-8000-6a0c8550bcda",
                   "timeZone": "America/Los_Angeles"
+                },
+                "applied": {
+                  "type": "scanner",
+                  "configEpoch": 3,
+                  "ok": true,
+                  "fallback": "scanner",
+                  "reason": "operator-too-small"
                 }
               }
             }
@@ -197241,6 +198003,7 @@
                           ]
                         },
                         "haptics": false,
+                        "lock": "manual",
                         "vas": {
                           "deviceSupported": false,
                           "available": false,
@@ -202595,6 +203358,7 @@
                             ]
                           },
                           "haptics": false,
+                          "lock": "manual",
                           "vas": {
                             "deviceSupported": false,
                             "available": false,
@@ -202902,6 +203666,7 @@
                             ]
                           },
                           "haptics": false,
+                          "lock": "manual",
                           "vas": {
                             "deviceSupported": false,
                             "available": false,
@@ -203198,6 +203963,7 @@
                             ]
                           },
                           "haptics": false,
+                          "lock": "manual",
                           "vas": {
                             "deviceSupported": false,
                             "available": false,
@@ -203519,6 +204285,7 @@
                             ]
                           },
                           "haptics": false,
+                          "lock": "manual",
                           "vas": {
                             "deviceSupported": false,
                             "available": false,
@@ -203765,6 +204532,7 @@
                         ]
                       },
                       "haptics": false,
+                      "lock": "manual",
                       "vas": {
                         "deviceSupported": false,
                         "available": false,
@@ -204009,6 +204777,7 @@
                         ]
                       },
                       "haptics": false,
+                      "lock": "manual",
                       "vas": {
                         "deviceSupported": false,
                         "available": false,

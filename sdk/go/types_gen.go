@@ -4012,35 +4012,49 @@ type CreatedScannerAccepts3 struct {
 }
 
 type CreatedScanningDevice struct {
-	ID               string                         `json:"id"`
-	SessionID        string                         `json:"sessionId"`
-	Name             string                         `json:"name"`
-	DeviceRole       string                         `json:"deviceRole"`
-	Surface          *string                        `json:"surface"`
-	EffectiveSurface *string                        `json:"effectiveSurface"`
-	AllowedSurfaces  []string                       `json:"allowedSurfaces,omitempty"`
-	Input            *string                        `json:"input,omitempty"`
-	Ownership        *string                        `json:"ownership,omitempty"`
-	PersonalStaffID  *string                        `json:"personalStaffId,omitempty"`
-	SignInCeiling    *string                        `json:"signInCeiling,omitempty"`
-	Alerts           *string                        `json:"alerts,omitempty"`
-	Coverage         []string                       `json:"coverage,omitempty"`
-	Overrides        CreatedScanningDeviceOverrides `json:"overrides"`
-	Settings         ScannerSettings                `json:"settings"`
-	Kiosk            map[string]any                 `json:"kiosk,omitempty"`
-	Capabilities     ScanDeviceCapabilities         `json:"capabilities"`
-	NFCReader        *NfcReaderSettings             `json:"nfcReader,omitempty"`
-	NFCReaderStatus  NfcReaderStatus                `json:"nfcReaderStatus,omitempty"`
-	ReportedAt       *int64                         `json:"reportedAt"`
-	Paired           bool                           `json:"paired"`
-	Online           bool                           `json:"online"`
-	Revoked          bool                           `json:"revoked"`
-	LastSeenAt       *int64                         `json:"lastSeenAt"`
-	UpdatedAt        int64                          `json:"updatedAt"`
-	ConfigRevision   int64                          `json:"configRevision"`
-	SignIn           string                         `json:"signIn"`
-	AdminName        *string                        `json:"adminName"`
-	Pairing          map[string]any                 `json:"pairing"`
+	ID               string                                  `json:"id"`
+	SessionID        string                                  `json:"sessionId"`
+	Name             string                                  `json:"name"`
+	DeviceRole       string                                  `json:"deviceRole"`
+	Surface          *string                                 `json:"surface"`
+	EffectiveSurface *string                                 `json:"effectiveSurface"`
+	AllowedSurfaces  []string                                `json:"allowedSurfaces,omitempty"`
+	Type             *string                                 `json:"type,omitempty"`
+	View             *CreatedScanningDeviceView              `json:"view,omitempty"`
+	AllowedTypes     []CreatedScanningDeviceAllowedTypesItem `json:"allowedTypes,omitempty"`
+	TypeStatus       map[string]any                          `json:"typeStatus,omitempty"`
+	Input            *string                                 `json:"input,omitempty"`
+	Ownership        *string                                 `json:"ownership,omitempty"`
+	PersonalStaffID  *string                                 `json:"personalStaffId,omitempty"`
+	SignInCeiling    *string                                 `json:"signInCeiling,omitempty"`
+	Alerts           *string                                 `json:"alerts,omitempty"`
+	Coverage         []string                                `json:"coverage,omitempty"`
+	Overrides        CreatedScanningDeviceOverrides          `json:"overrides"`
+	Settings         ScannerSettings                         `json:"settings"`
+	Kiosk            map[string]any                          `json:"kiosk,omitempty"`
+	Capabilities     ScanDeviceCapabilities                  `json:"capabilities"`
+	NFCReader        *NfcReaderSettings                      `json:"nfcReader,omitempty"`
+	NFCReaderStatus  NfcReaderStatus                         `json:"nfcReaderStatus,omitempty"`
+	ReportedAt       *int64                                  `json:"reportedAt"`
+	Paired           bool                                    `json:"paired"`
+	Online           bool                                    `json:"online"`
+	Revoked          bool                                    `json:"revoked"`
+	LastSeenAt       *int64                                  `json:"lastSeenAt"`
+	UpdatedAt        int64                                   `json:"updatedAt"`
+	ConfigRevision   int64                                   `json:"configRevision"`
+	SignIn           string                                  `json:"signIn"`
+	AdminName        *string                                 `json:"adminName"`
+	Pairing          map[string]any                          `json:"pairing"`
+}
+
+type CreatedScanningDeviceAllowedTypesItem struct {
+	Type         string  `json:"type"`
+	Allowed      bool    `json:"allowed"`
+	Fallback     *string `json:"fallback,omitempty"`
+	Reason       *string `json:"reason,omitempty"`
+	Key          *string `json:"key,omitempty"`
+	IncludedFrom *string `json:"includedFrom,omitempty"`
+	AddonID      *string `json:"addonId,omitempty"`
 }
 
 type CreatedScanningDeviceOverrides struct {
@@ -4052,6 +4066,16 @@ type CreatedScanningDeviceOverrides struct {
 	MonitorAudience *string  `json:"monitorAudience,omitempty"`
 	Appearance      *string  `json:"appearance,omitempty"`
 	Follows         []string `json:"follows,omitempty"`
+}
+
+type CreatedScanningDeviceView struct {
+	Type      string                              `json:"type"`
+	Suspended *CreatedScanningDeviceViewSuspended `json:"suspended,omitempty"`
+}
+
+type CreatedScanningDeviceViewSuspended struct {
+	Key          string  `json:"key"`
+	IncludedFrom *string `json:"includedFrom"`
 }
 
 type CurrentBulkRun struct {
@@ -17339,34 +17363,48 @@ type ScannersUpdateParamsSettingsTags struct {
 type ScannersUpdateResult = Scanner
 
 type ScanningDevice struct {
-	ID               string                  `json:"id"`
-	SessionID        string                  `json:"sessionId"`
-	Name             string                  `json:"name"`
-	DeviceRole       string                  `json:"deviceRole"`
-	Surface          *string                 `json:"surface"`
-	EffectiveSurface *string                 `json:"effectiveSurface"`
-	AllowedSurfaces  []string                `json:"allowedSurfaces,omitempty"`
-	Input            *string                 `json:"input,omitempty"`
-	Ownership        *string                 `json:"ownership,omitempty"`
-	PersonalStaffID  *string                 `json:"personalStaffId,omitempty"`
-	SignInCeiling    *string                 `json:"signInCeiling,omitempty"`
-	Alerts           *string                 `json:"alerts,omitempty"`
-	Coverage         []string                `json:"coverage,omitempty"`
-	Overrides        ScanningDeviceOverrides `json:"overrides"`
-	Settings         ScannerSettings         `json:"settings"`
-	Kiosk            map[string]any          `json:"kiosk,omitempty"`
-	Capabilities     ScanDeviceCapabilities  `json:"capabilities"`
-	NFCReader        *NfcReaderSettings      `json:"nfcReader,omitempty"`
-	NFCReaderStatus  NfcReaderStatus         `json:"nfcReaderStatus,omitempty"`
-	ReportedAt       *int64                  `json:"reportedAt"`
-	Paired           bool                    `json:"paired"`
-	Online           bool                    `json:"online"`
-	Revoked          bool                    `json:"revoked"`
-	LastSeenAt       *int64                  `json:"lastSeenAt"`
-	UpdatedAt        int64                   `json:"updatedAt"`
-	ConfigRevision   int64                   `json:"configRevision"`
-	SignIn           string                  `json:"signIn"`
-	AdminName        *string                 `json:"adminName"`
+	ID               string                           `json:"id"`
+	SessionID        string                           `json:"sessionId"`
+	Name             string                           `json:"name"`
+	DeviceRole       string                           `json:"deviceRole"`
+	Surface          *string                          `json:"surface"`
+	EffectiveSurface *string                          `json:"effectiveSurface"`
+	AllowedSurfaces  []string                         `json:"allowedSurfaces,omitempty"`
+	Type             *string                          `json:"type,omitempty"`
+	View             *ScanningDeviceView              `json:"view,omitempty"`
+	AllowedTypes     []ScanningDeviceAllowedTypesItem `json:"allowedTypes,omitempty"`
+	TypeStatus       map[string]any                   `json:"typeStatus,omitempty"`
+	Input            *string                          `json:"input,omitempty"`
+	Ownership        *string                          `json:"ownership,omitempty"`
+	PersonalStaffID  *string                          `json:"personalStaffId,omitempty"`
+	SignInCeiling    *string                          `json:"signInCeiling,omitempty"`
+	Alerts           *string                          `json:"alerts,omitempty"`
+	Coverage         []string                         `json:"coverage,omitempty"`
+	Overrides        ScanningDeviceOverrides          `json:"overrides"`
+	Settings         ScannerSettings                  `json:"settings"`
+	Kiosk            map[string]any                   `json:"kiosk,omitempty"`
+	Capabilities     ScanDeviceCapabilities           `json:"capabilities"`
+	NFCReader        *NfcReaderSettings               `json:"nfcReader,omitempty"`
+	NFCReaderStatus  NfcReaderStatus                  `json:"nfcReaderStatus,omitempty"`
+	ReportedAt       *int64                           `json:"reportedAt"`
+	Paired           bool                             `json:"paired"`
+	Online           bool                             `json:"online"`
+	Revoked          bool                             `json:"revoked"`
+	LastSeenAt       *int64                           `json:"lastSeenAt"`
+	UpdatedAt        int64                            `json:"updatedAt"`
+	ConfigRevision   int64                            `json:"configRevision"`
+	SignIn           string                           `json:"signIn"`
+	AdminName        *string                          `json:"adminName"`
+}
+
+type ScanningDeviceAllowedTypesItem struct {
+	Type         string  `json:"type"`
+	Allowed      bool    `json:"allowed"`
+	Fallback     *string `json:"fallback,omitempty"`
+	Reason       *string `json:"reason,omitempty"`
+	Key          *string `json:"key,omitempty"`
+	IncludedFrom *string `json:"includedFrom,omitempty"`
+	AddonID      *string `json:"addonId,omitempty"`
 }
 
 type ScanningDeviceOverrides struct {
@@ -17378,6 +17416,16 @@ type ScanningDeviceOverrides struct {
 	MonitorAudience *string  `json:"monitorAudience,omitempty"`
 	Appearance      *string  `json:"appearance,omitempty"`
 	Follows         []string `json:"follows,omitempty"`
+}
+
+type ScanningDeviceView struct {
+	Type      string                       `json:"type"`
+	Suspended *ScanningDeviceViewSuspended `json:"suspended,omitempty"`
+}
+
+type ScanningDeviceViewSuspended struct {
+	Key          string  `json:"key"`
+	IncludedFrom *string `json:"includedFrom"`
 }
 
 type ScanningSession struct {

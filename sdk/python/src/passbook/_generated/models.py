@@ -562,7 +562,10 @@ __all__ = [
     "CreatedScannerAccepts2",
     "CreatedScannerAccepts3",
     "CreatedScanningDevice",
+    "CreatedScanningDeviceAllowedTypesItem",
     "CreatedScanningDeviceOverrides",
+    "CreatedScanningDeviceView",
+    "CreatedScanningDeviceViewSuspended",
     "CurrentBulkRun",
     "DeliveriesListResponse",
     "DeliveriesListResponseItemsItem",
@@ -2357,7 +2360,10 @@ __all__ = [
     "ScannersUpdateParamsSettingsTags",
     "ScannersUpdateResult",
     "ScanningDevice",
+    "ScanningDeviceAllowedTypesItem",
     "ScanningDeviceOverrides",
+    "ScanningDeviceView",
+    "ScanningDeviceViewSuspended",
     "ScanningSession",
     "ScanningSessionAccepts1",
     "ScanningSessionAccepts2",
@@ -6077,6 +6083,10 @@ class CreatedScanningDevice(_Model):
     surface: _Literal["auto", "phone", "operator", None] | str
     effectiveSurface: _Literal["phone", "operator", None] | str
     allowedSurfaces: _List[_Literal["phone", "operator"] | str] | None = None
+    type: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str | None = None
+    view: CreatedScanningDeviceView | None = None
+    allowedTypes: _List[CreatedScanningDeviceAllowedTypesItem] | None = None
+    typeStatus: _Dict[str, _Any] | None = None
     input: _Literal["auto", "touch", "keys", None] | str = None
     ownership: _Literal["shared", "personal"] | str | None = None
     personalStaffId: str | None = None
@@ -6100,6 +6110,15 @@ class CreatedScanningDevice(_Model):
     adminName: str | None
     pairing: _Dict[str, _Any] | None
 
+class CreatedScanningDeviceAllowedTypesItem(_Model):
+    type: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str
+    allowed: bool
+    fallback: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str | None = None
+    reason: _Literal["plan", "operator-too-small", "no-input", "capability-unknown"] | str | None = None
+    key: _Literal["scanning.desk", "scanning.display", "scanning.selfCheckIn"] | str | None = None
+    includedFrom: _Literal["trial", "starter", "standard", "business", "premium", "enterprise", "legacy", "developer", None] | str = None
+    addonId: str | None = None
+
 class CreatedScanningDeviceOverrides(_Model):
     flow: _Literal["auto", "choose"] | str | None = None
     reader: _Literal["none", "barcode", "nfc"] | str | None = None
@@ -6109,6 +6128,14 @@ class CreatedScanningDeviceOverrides(_Model):
     monitorAudience: _Literal["public", "staff"] | str | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     follows: _List[str] | None = None
+
+class CreatedScanningDeviceView(_Model):
+    type: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str
+    suspended: CreatedScanningDeviceViewSuspended | None = None
+
+class CreatedScanningDeviceViewSuspended(_Model):
+    key: _Literal["scanning.desk", "scanning.display", "scanning.selfCheckIn"] | str
+    includedFrom: _Literal["trial", "starter", "standard", "business", "premium", "enterprise", "legacy", "developer", None] | str
 
 class CurrentBulkRun(_Model):
     run: BulkRun | None = None
@@ -16918,6 +16945,10 @@ class ScanningDevice(_Model):
     surface: _Literal["auto", "phone", "operator", None] | str
     effectiveSurface: _Literal["phone", "operator", None] | str
     allowedSurfaces: _List[_Literal["phone", "operator"] | str] | None = None
+    type: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str | None = None
+    view: ScanningDeviceView | None = None
+    allowedTypes: _List[ScanningDeviceAllowedTypesItem] | None = None
+    typeStatus: _Dict[str, _Any] | None = None
     input: _Literal["auto", "touch", "keys", None] | str = None
     ownership: _Literal["shared", "personal"] | str | None = None
     personalStaffId: str | None = None
@@ -16940,6 +16971,15 @@ class ScanningDevice(_Model):
     signIn: _Literal["paired", "admin"] | str
     adminName: str | None
 
+class ScanningDeviceAllowedTypesItem(_Model):
+    type: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str
+    allowed: bool
+    fallback: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str | None = None
+    reason: _Literal["plan", "operator-too-small", "no-input", "capability-unknown"] | str | None = None
+    key: _Literal["scanning.desk", "scanning.display", "scanning.selfCheckIn"] | str | None = None
+    includedFrom: _Literal["trial", "starter", "standard", "business", "premium", "enterprise", "legacy", "developer", None] | str = None
+    addonId: str | None = None
+
 class ScanningDeviceOverrides(_Model):
     flow: _Literal["auto", "choose"] | str | None = None
     reader: _Literal["none", "barcode", "nfc"] | str | None = None
@@ -16949,6 +16989,14 @@ class ScanningDeviceOverrides(_Model):
     monitorAudience: _Literal["public", "staff"] | str | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     follows: _List[str] | None = None
+
+class ScanningDeviceView(_Model):
+    type: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str
+    suspended: ScanningDeviceViewSuspended | None = None
+
+class ScanningDeviceViewSuspended(_Model):
+    key: _Literal["scanning.desk", "scanning.display", "scanning.selfCheckIn"] | str
+    includedFrom: _Literal["trial", "starter", "standard", "business", "premium", "enterprise", "legacy", "developer", None] | str
 
 class ScanningSession(_Model):
     id: str
