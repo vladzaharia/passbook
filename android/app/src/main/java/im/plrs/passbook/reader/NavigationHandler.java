@@ -26,21 +26,25 @@ final class NavigationHandler implements BridgeHandler {
         probe.getSettings().setJavaScriptEnabled(false);
         probe.getSettings().setAllowFileAccess(false);
         probe.getSettings().setAllowContentAccess(false);
+        java.util.concurrent.atomic.AtomicBoolean routed = new java.util.concurrent.atomic.AtomicBoolean();
+        Runnable discard = () -> { probe.stopLoading(); probe.destroy(); };
+        // The probe only learns the target URL: its own request is answered empty so nothing is fetched here.
         probe.setWebViewClient(new WebViewClient() {
-            private boolean routed;
+            @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                if (request.isForMainFrame()) route(request.getUrl());
+                return new android.webkit.WebResourceResponse("text/plain", "utf-8", new java.io.ByteArrayInputStream(new byte[0]));
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 route(request.getUrl());
                 return true;
             }
-            @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap icon) {
-                if (url != null && !url.startsWith("about:")) route(Uri.parse(url));
-            }
             private void route(Uri url) {
-                if (routed) return;
-                routed = true;
-                ctx.handler.post(() -> { open(url); probe.stopLoading(); probe.destroy(); });
+                if (!routed.compareAndSet(false, true)) return;
+                ctx.handler.post(() -> { open(url); discard.run(); });
             }
         });
+        // A popup that never navigates must not leak its WebView.
+        ctx.handler.postDelayed(() -> { if (routed.compareAndSet(false, true)) discard.run(); }, 10000);
         transport.setWebView(probe);
         result.sendToTarget();
         return true;

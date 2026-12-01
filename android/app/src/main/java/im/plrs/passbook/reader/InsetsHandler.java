@@ -1,5 +1,6 @@
 package im.plrs.passbook.reader;
 
+import android.os.SystemClock;
 import android.view.View;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -16,6 +17,9 @@ final class InsetsHandler implements BridgeHandler {
     private View root;
     private InsetsSnapshot last;
     private InsetsSnapshot sent;
+    private long lastSentAt = -1;
+    private boolean pending;
+    private final Runnable flush = () -> { pending = false; flushNow(); };
 
     InsetsHandler(ReaderContext ctx) { this.ctx = ctx; }
 
@@ -34,25 +38,40 @@ final class InsetsHandler implements BridgeHandler {
                 emit();
                 return windowInsets;
             }
-            target.setPadding(0, 0, 0, ime.bottom);
-            if (ime.bottom <= 0) return windowInsets;
-            // The WebView now ends at the keyboard, so it has no navigation bar below it to keep clear of.
-            Insets below = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
-            return new WindowInsetsCompat.Builder(windowInsets).setInsets(WindowInsetsCompat.Type.systemBars(),
-                Insets.of(below.left, below.top, below.right, 0)).build();
+            // The page does not take the event: pad natively for bars and cutout, and lift above the keyboard.
+            int[] pad = InsetsPlan.fallbackPadding(bars.left, bars.top, bars.right, bars.bottom, ime.bottom);
+            target.setPadding(pad[0], pad[1], pad[2], pad[3]);
+            return WindowInsetsCompat.CONSUMED;
         });
     }
 
     private void emit() {
+        if (!ctx.feature("insets")) return;
         if (last == null || last.equals(sent) || !ctx.isReady()) return;
-        if (ctx.send(last.event(ctx.version()))) sent = last;
+        long wait = InsetsPlan.delayMs(SystemClock.elapsedRealtime(), lastSentAt);
+        if (wait > 0) {
+            if (!pending) { pending = true; ctx.handler.postDelayed(flush, wait); }
+            return;
+        }
+        flushNow();
+    }
+
+    private void flushNow() {
+        if (!ctx.feature("insets")) return;
+        if (last == null || last.equals(sent) || !ctx.isReady()) return;
+        if (ctx.send(last.event(ctx.version()))) { sent = last; lastSentAt = SystemClock.elapsedRealtime(); }
+    }
+
+    /** A density change (display size, font scale) moves the CSS px values without a window inset change. */
+    @Override public void onConfigurationChanged(android.content.res.Configuration next) {
+        if (root != null) ViewCompat.requestApplyInsets(root);
     }
 
     @Override public void onHello() {
-        sent = null;
+        sent = null; lastSentAt = -1;
         // ready is sent after every onHello: the first event follows it, and the layout is redone for the page's mode.
         ctx.handler.post(() -> { if (root != null) ViewCompat.requestApplyInsets(root); emit(); });
     }
 
-    @Override public void onReset() { sent = null; }
+    @Override public void onReset() { sent = null; lastSentAt = -1; }
 }

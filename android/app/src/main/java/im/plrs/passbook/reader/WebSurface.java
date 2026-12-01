@@ -135,7 +135,7 @@ public final class WebSurface implements BridgeEmitter {
             }
             @Override public void onReceivedHttpError(WebView web, WebResourceRequest request,
                                                       WebResourceResponse response) {
-                if (request.isForMainFrame() && !(response.getStatusCode() >= 200 && response.getStatusCode() < 300)) {
+                if (request.isForMainFrame() && InsetsPlan.httpErrorOverlay(response.getStatusCode())) {
                     invalidate();
                     listener.loadFailed("Verifier unavailable. Check the URL and reload.");
                 }

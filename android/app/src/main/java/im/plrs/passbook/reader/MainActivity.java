@@ -68,7 +68,12 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
     /** Keystrokes from a keyboard-wedge scanner reach the page only while the WebView holds focus. */
     private void focusWeb() { if (web != null) web.view.requestFocus(); }
 
-    private void reload() { rendererLosses = 0; loadFailed = false; views.showLaunch(); web.load(ctx.config); }
+    /** The launch state ends with the first load; if that never happens, the Reload overlay takes over. */
+    private static final long LAUNCH_TIMEOUT_MS = 20000;
+    private final Runnable launchTimeout = () -> { if (views != null && views.launchShown()) loadFailed("Verifier unavailable. Check the connection and reload."); };
+    private void showLaunch() { views.showLaunch(); ctx.handler.removeCallbacks(launchTimeout); ctx.handler.postDelayed(launchTimeout, LAUNCH_TIMEOUT_MS); }
+
+    private void reload() { rendererLosses = 0; loadFailed = false; showLaunch(); web.load(ctx.config); }
 
     private void openSettings() {
         web.send(ctx.message("cancelled"));
@@ -78,7 +83,7 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
             boolean moved = !next.origin().equals(ctx.config.origin());
             handlers.barcode.unregister(); ctx.config = next; handlers.barcode.register();
             if (moved) web.clearSiteData();
-            views.showLaunch(); loadFailed = false;
+            showLaunch(); loadFailed = false;
             web.load(next);
         }, () -> { handlers.scan.settingsClosed(); focusWeb(); });
     }
@@ -102,11 +107,20 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
         if (hasFocus) focusWeb();
     }
     @SuppressLint("RestrictedApi")
-    @Override public boolean dispatchKeyEvent(KeyEvent event) { return router.keyEvent(event) || super.dispatchKeyEvent(event); }
+    @Override public boolean dispatchKeyEvent(KeyEvent event) {
+        // A wedge scanner's Tab suffix can move focus off the WebView; take it back before the key is delivered.
+        if (web != null && !web.view.hasFocus() && !router.keyEvent(event)) web.view.requestFocus();
+        return router.keyEvent(event) || super.dispatchKeyEvent(event);
+    }
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent); router.newIntent(intent);
         ReaderConfig next = startConfig(ctx.config, intent);
-        if (!next.equals(ctx.config)) { ctx.config = next; reload(); }
+        if (!next.equals(ctx.config)) {
+            boolean moved = !next.origin().equals(ctx.config.origin());
+            handlers.barcode.unregister(); ctx.config = next; handlers.barcode.register();
+            if (moved) web.clearSiteData();
+            reload();
+        }
         if (ACTION_OPEN_SETTINGS.equals(intent.getAction())) openSettings();
     }
     @Override protected void onDestroy() {
@@ -130,7 +144,7 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
     @Override public void command(JSONObject json) { router.dispatch(json, ctx); }
 
     @Override public void loadStarted() { loadFailed = false; views.hideError(); }
-    @Override public void loadFinished() { if (!loadFailed) views.hideLaunch(); }
+    @Override public void loadFinished() { if (!loadFailed) { views.hideLaunch(); ctx.handler.removeCallbacks(launchTimeout); } }
     @Override public void loadFailed(String message) { loadFailed = true; views.showError(message); }
 
     /** A killed renderer would otherwise take the whole app with it. Rebuild the surface; after three in a minute, wait for Reload. */
@@ -147,7 +161,7 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
         if (ctx.foreground) web.view.onResume();
         focusWeb();
         if (rendererLosses >= 3) { loadFailed("Verifier keeps stopping. Press Reload."); return; }
-        views.showLaunch(); loadFailed = false;
+        showLaunch(); loadFailed = false;
         web.load(ctx.config);
     }
 
@@ -163,7 +177,6 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
     @Override public void noticeColor(int color) { }
     @Override public void scanLabel(String text) { }
 
-    void barcode(String value) { handlers.barcode.barcode(value); }
     void read(VasReader.Read read) { handlers.nfc.read(read); }
 
     static void put(JSONObject json, String key, Object value) { ReaderContext.put(json, key, value); }

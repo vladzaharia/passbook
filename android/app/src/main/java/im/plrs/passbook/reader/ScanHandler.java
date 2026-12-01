@@ -147,7 +147,7 @@ final class ScanHandler implements BridgeHandler {
 
     /** The settings dialog opened: stop reading until it closes. */
     void settingsOpened() {
-        ctx.configuring = true; endOneShot(); nfc.controller.stop(); gate.reset(); verdicts.clear(); ctx.report.run();
+        ctx.configuring = true; ctx.keepAwake.accept(false); endOneShot(); nfc.controller.stop(); gate.reset(); verdicts.clear(); ctx.report.run();
     }
     void settingsClosed() { ctx.configuring = false; resumeReader(); ctx.report.run(); }
 
@@ -168,7 +168,7 @@ final class ScanHandler implements BridgeHandler {
         if (!ctx.foreground || !ctx.isReady() || ctx.configuring || !(vas || tags)) nfc.controller.stop();
         else nfc.controller.start(ctx.config.passTypeIds(), vas, tags);
         nfc.noteAvailability();
-        ctx.keepAwake.accept(armed && ctx.foreground && ctx.isReady());
+        ctx.keepAwake.accept(InsetsPlan.keepAwake(armed, ctx.foreground, ctx.isReady(), ctx.configuring));
         ctx.ui.scanLabel(armed ? "Pause NFC" : "Start NFC");
         ctx.notice(idleText());
     }

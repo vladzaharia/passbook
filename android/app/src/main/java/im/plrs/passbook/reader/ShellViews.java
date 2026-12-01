@@ -60,6 +60,7 @@ final class ShellViews {
     }
 
     void showLaunch() { launch.setVisibility(View.VISIBLE); error.setVisibility(View.GONE); }
+    boolean launchShown() { return launch.getVisibility() == View.VISIBLE; }
     void hideLaunch() { launch.setVisibility(View.GONE); }
     void hideError() { error.setVisibility(View.GONE); }
     boolean errorShown() { return error.getVisibility() == View.VISIBLE; }
