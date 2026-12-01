@@ -122,7 +122,7 @@ describe('URL-like keys', () => {
     const opaque = new Set<string>();
     const untagged: string[] = [];
     const dir = join(import.meta.dirname, '../schema');
-    for (const file of ['pass-types.ts', 'semantic-types.ts']) {
+    for (const file of ['pass-types.ts', 'pass-types-upcoming.ts', 'semantic-types.ts']) {
       const src = ts.createSourceFile(
         file,
         readFileSync(join(dir, file), 'utf8'),
