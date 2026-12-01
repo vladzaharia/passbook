@@ -13,7 +13,7 @@ async function pair(page: Page, code: string, sha: string) {
   );
   await pairScanner(page, code);
   await expect(
-    page.locator('.scan-capsule-logo, .scan-live-logo, .cstage-brand-logo'),
+    page.locator('.scan-capsule-logo, .scan-live-logo, .cstage-brand-logo, .op-org-logo'),
   ).toBeVisible();
   const image = await logoResponse;
   expect(image.headers()['content-type']).toBe('image/png');
@@ -61,7 +61,7 @@ test('paired scanner, operator and customer surfaces use authenticated org brand
       contexts.push(context);
       const page = await context.newPage();
       await pair(page, device.pairing?.code ?? '', sha);
-      const surface = page.locator('.cstage, .scan-shell');
+      const surface = page.locator('.cstage, .scan-shell, [data-testid="operator-workspace"]');
       await expect
         .poll(() =>
           surface.evaluate((element) =>
@@ -71,7 +71,7 @@ test('paired scanner, operator and customer surfaces use authenticated org brand
         .toBe('#0f766e');
       // The customer stage names the org in text beside the logo, so its logo alt is generic.
       await expect(
-        page.locator('.scan-capsule-logo, .scan-live-logo, .cstage-brand-logo'),
+        page.locator('.scan-capsule-logo, .scan-live-logo, .cstage-brand-logo, .op-org-logo'),
       ).toHaveAttribute('alt', customer ? 'Organization logo' : `${org.name} logo`);
       return page;
     };
