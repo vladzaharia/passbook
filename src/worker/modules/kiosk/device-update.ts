@@ -24,27 +24,30 @@ export async function updateSessionDevice(
   const session = await loadScanningSession(ctx, sessionId);
   const device = await scanningDeviceRow(ctx.env.DB, session.org_id, id);
   const isKiosk = device?.device_role === 'kiosk';
-  if (input.kiosk !== undefined) {
-    if (device && !isKiosk)
-      throw new ValidationError(
-        'Only a kiosk has kiosk settings.',
-        [{ path: 'kiosk', message: 'Only a kiosk has kiosk settings.' }],
-        'KIOSK_SETTINGS_NOT_KIOSK',
-      );
+  if (input.kiosk !== undefined && device && !isKiosk)
+    throw new ValidationError(
+      'Only a kiosk has kiosk settings.',
+      [{ path: 'kiosk', message: 'Only a kiosk has kiosk settings.' }],
+      'KIOSK_SETTINGS_NOT_KIOSK',
+    );
+  if (
+    (isKiosk || input.kiosk !== undefined) &&
+    Object.keys(input).some((k) => k !== 'name' && k !== 'revision' && k !== 'kiosk')
+  )
+    throw new ValidationError(
+      'A kiosk takes its name and kiosk settings.',
+      [],
+      'KIOSK_FIELDS_UNAVAILABLE',
+    );
+  // A rename-only edit of a kiosk takes the same gates as any other edit of it.
+  if (isKiosk || input.kiosk !== undefined)
     return updateKioskDevice(
       ctx,
       userId,
       sessionId,
       id,
-      { ...input, kiosk: input.kiosk },
+      { ...input, kiosk: input.kiosk ?? {} },
       authority,
-    );
-  }
-  if (isKiosk && Object.keys(input).some((k) => k !== 'name' && k !== 'revision'))
-    throw new ValidationError(
-      'A kiosk takes its name and kiosk settings.',
-      [],
-      'KIOSK_FIELDS_UNAVAILABLE',
     );
   const { kiosk: _none, ...rest } = input;
   return updateScanningDevice(

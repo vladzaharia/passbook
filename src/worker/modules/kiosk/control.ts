@@ -49,7 +49,8 @@ export async function setKioskPaused(
 ): Promise<KioskControlResult> {
   const { device, session } = await kioskOf(ctx, sessionId, id);
   const { org_id: orgId, mode } = session;
-  await requireKioskGates(ctx, orgId, mode, null);
+  // Pausing stays allowed after a downgrade; resuming needs the plan again.
+  if (!paused) await requireKioskGates(ctx, orgId, mode, null);
   const current = await pausedAtOf(ctx.env.DB, orgId, mode, id);
   const now = ctx.clock.now();
   if ((current !== null) === paused) return { scannerId: id, paused, at: current ?? now };
@@ -127,7 +128,7 @@ export async function reloadKiosk(
     userId,
     authority,
     orgId,
-    [scannerEpoch(id, scanner.configEpoch)],
+    [scannerEpoch(id, scanner.configEpoch), exactlyOne('scanners', { id, revoked_at: null })],
     CODES,
     id,
   );

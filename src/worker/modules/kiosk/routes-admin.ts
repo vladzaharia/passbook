@@ -41,7 +41,8 @@ const control = (action: 'pause' | 'resume' | 'reload') => ({
   method: 'post' as const,
   path: `/{id}/devices/{deviceId}/${action}`,
   summary: `${action[0]?.toUpperCase()}${action.slice(1)} a kiosk`,
-  auth: WRITE,
+  // Pausing needs no plan: an admin can always stop a kiosk.
+  auth: action === 'pause' ? { scope: WRITE.scope, capability: WRITE.capability } : WRITE,
   params: KioskDeviceParamsSchema,
   response: ScanDevicePauseSchema,
 });
