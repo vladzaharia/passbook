@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { WebhookEventSchema } from '../../../shared/contracts/webhooks.ts';
-import { all, run } from '../../platform/db.ts';
+import { all, run, type SqlValue } from '../../platform/db.ts';
 import { buildEnvelope } from '../webhooks/payload.ts';
 import { feedRowOf } from '../webhooks/repo-feed.ts';
 import { deliveriesOf, type FeedRowOut, seedEndpoint } from '../webhooks/webhooks-test-fixtures.ts';
@@ -179,7 +179,7 @@ describe('scanner.status_changed', () => {
   });
 });
 
-const sql = (q: string, ...a: unknown[]) => run(kit.env.DB, q, a);
+const sql = (q: string, ...a: SqlValue[]) => run(kit.env.DB, q, a);
 const types = async (id: string) =>
   (await feed('help_request.opened', id)).length +
   (await feed('help_request.escalated', id)).length +
