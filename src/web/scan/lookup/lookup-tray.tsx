@@ -8,6 +8,7 @@ import { Tray } from '../ui/tray.tsx';
 import { LookupConfirm } from './lookup-confirm.tsx';
 import type { LookupPanelProps } from './lookup-panel.tsx';
 import { LookupResults } from './lookup-results.tsx';
+import { useCodeField } from './use-code-field.ts';
 import { useLookup } from './use-lookup.ts';
 import './lookup.css';
 
@@ -32,6 +33,7 @@ export function LookupTray({
   const { q, picked, busy, seconds, error, result } = lookup;
   const [letters, setLetters] = useState(false);
   const field = useRef<HTMLInputElement>(null);
+  const onField = useCodeField(lookup, field);
   const editing = Boolean(q || picked);
   // Matches, or a line about them, list above the keys: the tray is as tall as its content.
   const grows = allowPeople
@@ -100,7 +102,7 @@ export function LookupTray({
                 aria-label={allowPeople ? COPY.field : COPY.fieldCode}
                 className="scan-code-field"
                 value={lookup.shown}
-                onChange={(e) => lookup.change(e.target.value)}
+                onChange={onField}
                 onValueRestore={lookup.change}
                 inputMode={letters ? 'text' : 'none'}
                 enterKeyHint="search"

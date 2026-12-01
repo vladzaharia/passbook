@@ -1,39 +1,51 @@
 import { groupPrintCode } from '../../../shared/copy/print.ts';
-import { normalisePrintCode, PRINT_CODE_LENGTH } from '../../../shared/print-code.ts';
+import {
+  normalisePrintCode,
+  PRINT_CODE_ALPHABET,
+  PRINT_CODE_LENGTH,
+} from '../../../shared/print-code.ts';
 
-const flat = (raw: string) =>
-  raw
-    .normalize('NFKC')
-    .toUpperCase()
-    .replace(/[\s\-._]/g, '');
+/** Characters a print code can be typed with: the alphabet plus its look-alike aliases. */
+const CODE_CHARS = new RegExp(`^[${PRINT_CODE_ALPHABET}BSZGNUY]+$`);
 
-/** A line that is shaped like a print code (current or the retired `P` form), checked or not. */
-const printShaped = (s: string) =>
-  /^[A-Z0-9]+$/.test(s) && (s.length === PRINT_CODE_LENGTH || /^P[A-Z2-7]{26}$/.test(s));
+const squeeze = (raw: string) => raw.normalize('NFKC').replace(/[\s-]/g, '');
 
-/** The canonical code, `'bad'` for print-code-shaped input that fails the check, else null (a name, email or other code). */
+/**
+ * The canonical code for typed text that is exactly 32 code characters (spaces and hyphens ignored) with a
+ * good check, `'bad'` when the check fails, else null: the text is not a print code and is handled as before.
+ */
 export function typedCode(raw: string): { code: string } | 'bad' | null {
-  if (!printShaped(flat(raw))) return null;
-  const n = normalisePrintCode(raw);
+  const s = squeeze(raw).toUpperCase();
+  if (s.length !== PRINT_CODE_LENGTH || !CODE_CHARS.test(s)) return null;
+  const n = normalisePrintCode(s);
   return 'code' in n ? n : 'bad';
 }
 
-/** Typed text that could be a print code still being entered: every character is in or aliases the alphabet. */
+/** The text without spaces and hyphens when it looks like a print code in progress, else null. */
 function entering(raw: string): string | null {
-  const s = flat(raw);
-  if (s.length < 9 || !(/[A-Z]/.test(s) || s.length >= PRINT_CODE_LENGTH)) return null;
-  const n = normalisePrintCode(s);
-  return 'error' in n && n.error === 'char' ? null : s;
+  const s = squeeze(raw);
+  if (s.length < 9 || s.length > PRINT_CODE_LENGTH) return null;
+  const u = s.toUpperCase();
+  return CODE_CHARS.test(u) && /[0-9]/.test(u) && /[A-Z]/.test(u) ? s : null;
 }
 
-/** The value kept for a field: a code being typed stops at 32 characters. */
-export function capCode(raw: string): string {
-  const s = entering(raw);
-  return s && s.length > PRINT_CODE_LENGTH ? s.slice(0, PRINT_CODE_LENGTH) : raw;
-}
-
-/** What the field shows: a code in groups of four. The kept value stays flat. */
+/** What the field shows: a code in progress in groups of four, anything else as typed. The kept text is never changed. */
 export function shownCode(raw: string): string {
   const s = entering(raw);
-  return s ? groupPrintCode(s.slice(0, PRINT_CODE_LENGTH)) : raw;
+  return s ? groupPrintCode(s) : raw;
+}
+
+/** The text of a field the display grouped, after an edit: the separators the display added are dropped. */
+export function ungroup(edited: string): string {
+  return edited.replace(/[\s-]/g, '');
+}
+
+/** The position in `shown` after `count` characters that are not separators. */
+export function caretAt(shown: string, count: number): number {
+  let seen = 0;
+  for (let i = 0; i < shown.length; i++) {
+    if (seen === count) return i;
+    if (shown.charAt(i) !== ' ') seen++;
+  }
+  return shown.length;
 }

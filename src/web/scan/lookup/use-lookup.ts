@@ -8,7 +8,7 @@ import { errorMessage } from '../../lib/errors.ts';
 import { ScanApiError } from '../api/errors.ts';
 import type { ScanApi } from '../api/scan-api.ts';
 import { scanId } from '../platform/id.ts';
-import { capCode, shownCode, typedCode } from './typed-code.ts';
+import { shownCode, typedCode } from './typed-code.ts';
 
 type Results = z.infer<typeof ScanLookupResultSchema>;
 const searchable = (q: string) =>
@@ -177,7 +177,7 @@ export function useLookup(
     submit,
     change(value: string) {
       cancel();
-      setQ(capCode(value));
+      setQ(value);
       setResult(null);
       setError('');
       setBusy(false);

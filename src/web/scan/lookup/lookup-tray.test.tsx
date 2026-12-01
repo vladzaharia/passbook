@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import '../../lib/test-utils.tsx';
 import { DEMO_PRINT_CODE } from '../../../shared/print-code.ts';
@@ -106,18 +107,46 @@ describe('typed pass code', () => {
   it.each([
     ['a wrong character', typo],
     ['a transposition', swapped],
-    ['a retired P code', 'PK7QM3XRTWA2D5HJN6BV4CEYLZG'],
   ])('rejects %s before any lookup', (_name, value) => {
+    vi.useFakeTimers();
     const { resolve, lookup, onCode } = submitWith(value);
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
+    vi.useRealTimers();
     expect(screen.getByRole('alert').textContent).toContain('Code not recognised');
     expect(resolve).not.toHaveBeenCalled();
     expect(lookup).not.toHaveBeenCalled();
     expect(onCode).not.toHaveBeenCalled();
   });
 
-  it('shows the code in groups of four and stops at 32 characters', () => {
-    setup();
-    fireEvent.change(field(), { target: { value: `${GOOD}CCCC` } });
-    expect((field() as HTMLInputElement).value).toBe(GOOD.match(/.{4}/g)?.join(' '));
+  it('shows a code in groups of four but keeps the typed text', async () => {
+    const { resolve } = setup();
+    const lower = GOOD.toLowerCase();
+    fireEvent.change(field(), { target: { value: lower } });
+    expect((field() as HTMLInputElement).value).toBe(lower.match(/.{4}/g)?.join(' '));
+    fireEvent.submit(field().closest('form') as HTMLFormElement);
+    await waitFor(() => expect(resolve).toHaveBeenCalled());
+    expect(resolve.mock.calls[0]?.[0].input).toMatchObject({ code: GOOD });
+  });
+
+  it('searches a name made of code letters as typed', async () => {
+    vi.useFakeTimers();
+    const { lookup } = setup();
+    fireEvent.change(field(), { target: { value: 'Chung Hung' } });
+    expect((field() as HTMLInputElement).value).toBe('Chung Hung');
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5000);
+    });
+    vi.useRealTimers();
+    expect(lookup).toHaveBeenCalledWith({ q: 'Chung Hung' }, expect.anything());
+  });
+
+  it('keeps a member number as typed when it is looked up', async () => {
+    const { resolve } = setup();
+    fireEvent.change(field(), { target: { value: 'MC2345678' } });
+    fireEvent.submit(field().closest('form') as HTMLFormElement);
+    await waitFor(() => expect(resolve).toHaveBeenCalled());
+    expect(resolve.mock.calls[0]?.[0].input).toMatchObject({ code: 'MC2345678' });
   });
 });

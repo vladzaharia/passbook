@@ -7,6 +7,7 @@ import type { ScanApi } from '../api/scan-api.ts';
 import { ScanTextField } from '../input/wedge-field.tsx';
 import { LookupConfirm } from './lookup-confirm.tsx';
 import { LookupResults } from './lookup-results.tsx';
+import { useCodeField } from './use-code-field.ts';
 import { useLookup } from './use-lookup.ts';
 import './lookup.css';
 
@@ -52,6 +53,7 @@ export function LookupPanel({
   );
   const { q, picked, busy, seconds, error, result } = lookup;
   const field = useRef<HTMLInputElement>(null);
+  const onField = useCodeField(lookup, field);
   useEffect(() => {
     if (!picked && open && !inline) field.current?.focus();
   }, [picked, open, inline]);
@@ -99,7 +101,7 @@ export function LookupPanel({
                 data-scan-code
                 data-operator-search={inline || undefined}
                 value={lookup.shown}
-                onChange={(e) => lookup.change(e.target.value)}
+                onChange={onField}
                 onValueRestore={lookup.change}
                 autoComplete="off"
                 spellCheck={false}

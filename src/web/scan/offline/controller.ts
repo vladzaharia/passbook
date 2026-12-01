@@ -142,8 +142,8 @@ export function createOfflineController(d: OfflineDeps) {
         d.emit.outcome(key, localOutcome('system', 'network', d.counts()));
         return;
       }
-      // A paper code that fails its check is a typo: refuse it without a roster lookup.
-      if (typedCode(code) === 'bad') {
+      // A typed paper code that fails its check is a typo: refuse it without a roster lookup. Reads are never refused.
+      if (input.method === 'manual' && typedCode(code) === 'bad') {
         d.emit.outcome(key, localOutcome('refused', 'not_found', d.counts()));
         return;
       }

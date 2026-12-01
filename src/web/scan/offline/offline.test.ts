@@ -248,8 +248,8 @@ function harness(
   };
 }
 
-const input = (code: string) =>
-  ({ id: 'i', at: NOW, sig: `c:${code}`, method: 'camera', code }) as never;
+const input = (code: string, method = 'camera') =>
+  ({ id: 'i', at: NOW, sig: `c:${code}`, method, code }) as never;
 
 describe('controller', () => {
   it('decides a listed code offline, queues it, and survives a reload', async () => {
@@ -423,7 +423,7 @@ describe('prints offline', () => {
     expect(t.outcomes.at(-1)?.[1]).toMatchObject({ kind: 'queued' });
   });
 
-  it('refuses a mistyped paper code without a roster lookup', async () => {
+  it('refuses a mistyped paper code, typed by hand, without a roster lookup', async () => {
     const paper = await rosterHash(PRINT);
     const t = harness('list', [{ h: paper, status: 'active', state: null }]);
     const c = t.make();
@@ -431,8 +431,31 @@ describe('prints offline', () => {
     await c.start();
     t.setOnline(false);
     const typo = `${PRINT.slice(0, 31)}${PRINT.endsWith('2') ? '3' : '2'}`;
-    await c.decide('k1', input(typo), false);
+    await c.decide('k1', input(typo, 'manual'), false);
     expect(t.outcomes.at(-1)?.[1]).toMatchObject({ kind: 'refused', reason: 'not_found' });
+  });
+
+  it('a scanned 32-character non-print barcode still reaches the roster', async () => {
+    const barcode = 'd41d8cd98f00b204e9800998ecf8427e';
+    const h = await rosterHash(barcode);
+    const t = harness('list', [{ h, status: 'active', state: null }]);
+    const c = t.make();
+    t.setOnline(true);
+    await c.start();
+    t.setOnline(false);
+    await c.decide('k1', input(barcode), false);
+    expect(t.outcomes.at(-1)?.[1]).toMatchObject({ kind: 'queued' });
+  });
+
+  it('a scanned mistyped print code goes to staff in decide mode, not refused', async () => {
+    const t = harness('decide', []);
+    const c = t.make();
+    t.setOnline(true);
+    await c.start();
+    t.setOnline(false);
+    const typo = `${PRINT.slice(0, 31)}${PRINT.endsWith('2') ? '3' : '2'}`;
+    await c.decide('k1', input(typo), false);
+    expect(t.outcomes.at(-1)?.[1]).not.toMatchObject({ kind: 'refused', reason: 'not_found' });
   });
 
   it('a delta after a reprint replaces the siblings of the phone entry', async () => {
