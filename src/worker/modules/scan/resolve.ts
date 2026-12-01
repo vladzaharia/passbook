@@ -10,6 +10,7 @@ import {
   type ResolvedScanManifest,
   scanOf,
 } from '../../../shared/scan-defaults.ts';
+import { isCustomerRole, isMonitorRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { type Entitlements, entitlementsOf, isEntitled } from '../../platform/entitlements.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { isNotFound } from '../passes/builder.ts';
@@ -149,8 +150,8 @@ export function candidateInScope(actor: ScanActor, candidate: Candidate): boolea
     (actor.scanningSession && actor.scanningSession.status !== 'active') ||
     (actor.principal === 'scanner' && !scanner) ||
     (actor.scanningSession && !scanner) ||
-    scanner?.deviceRole === 'customer' ||
-    (actor.role === null && scanner?.deviceRole !== 'monitor') ||
+    isCustomerRole(scanner?.deviceRole) ||
+    (actor.role === null && !isMonitorRole(scanner?.deviceRole)) ||
     (scanner &&
       (scanner.orgId !== actor.orgId ||
         scanner.mode !== actor.mode ||
@@ -164,11 +165,11 @@ export function candidateInScope(actor: ScanActor, candidate: Candidate): boolea
     return false;
   if (actor.templateIds.length > 0 && !actor.templateIds.includes(candidate.pass.templateId))
     return false;
-  if (actor.templateIds.length === 0 && actor.scanningSession && scanner?.deviceRole === 'monitor')
+  if (actor.templateIds.length === 0 && actor.scanningSession && isMonitorRole(scanner?.deviceRole))
     return false;
   if (
     actor.templateIds.length === 0 &&
-    scanner?.deviceRole === 'scan' &&
+    isStaffDeviceRole(scanner?.deviceRole) &&
     !actor.settings.acceptAllTemplates
   )
     return false;

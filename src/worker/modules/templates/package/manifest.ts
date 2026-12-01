@@ -270,7 +270,12 @@ export function validateManifest(
       passJson: pass,
       ...(options.assetNames ? { assetNames: options.assetNames } : {}),
     }),
-    ...paperManifestIssues(manifest, { passJson: pass }),
+    ...paperManifestIssues(manifest, {
+      passJson: pass,
+      ...(options.assetNames
+        ? { images: options.assetNames.flatMap((n) => [n, n.replace(/\.png$/, '')]) }
+        : {}),
+    }),
   );
 
   for (const [i, use] of (manifest.behaviors ?? []).entries()) {
