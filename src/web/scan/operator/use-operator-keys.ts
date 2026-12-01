@@ -42,6 +42,11 @@ export interface KeysOptions {
   onHardware?: () => void;
 }
 
+/** Commands that change who is in or out: a slow reader's keys must never reach them. */
+const CHANGES_STATE = new Set(['out', 'safe', 'gone']);
+/** They wait out the slow reader's gap, not the standard one, and any key behind them cancels them. */
+const STATE_WAIT_MS = WEDGE_SLOW.maxGapMs + 1;
+
 const ARROWS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 const hardwareOnly = (k: KeyInput): boolean =>
   k.ctrl || k.meta || k.alt || ARROWS.has(k.key) || k.key === 'Escape' || k.key === 'Tab';
@@ -83,6 +88,8 @@ export function useOperatorKeys(
       const t = timeOf(e);
       // How long the keyboard was quiet before this key: a shortcut needs a quiet lead-in.
       const quietBefore = gate.sinceLast(t);
+      // Any key right behind a waiting O, S or X means a run: the letter was a reader's, not a request.
+      if (isPrintable(input) || e.key === 'Tab' || e.key === 'Enter') gate.cancel();
       // A slow reader's code ends in Tab or Enter: that key is part of the scan, not a keyboard's.
       const ended = (e.key === 'Tab' || e.key === 'Enter') && judge.ends(t);
       if (isPrintable(input)) {
@@ -126,10 +133,13 @@ export function useOperatorKeys(
       const typed = isPrintable(input) && zone === 'record';
       if (resolved.deferred) {
         gate.hold(input.key, replay);
-        gate.defer(() => {
-          if (typed) judge.start(t);
-          latest.current.run(command);
-        });
+        gate.defer(
+          () => {
+            if (typed) judge.start(t);
+            latest.current.run(command);
+          },
+          CHANGES_STATE.has(command.c) ? STATE_WAIT_MS : undefined,
+        );
       } else {
         gate.drop();
         latest.current.run(command);
