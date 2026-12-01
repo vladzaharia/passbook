@@ -90,6 +90,8 @@ export async function builtLinks(
 export async function holdUnconfirmed(ctx: ServiceContext, scope: ToolScope): Promise<string[]> {
   const draft = await loadDraft(ctx.env.DB, scope.orgId, scope.runId);
   if (!draft) return [];
+  // A pass draft was gated when `check_pass_change` stored it; the links it held are on the draft.
+  if ('passId' in draft.base) return draft.links ?? [];
   const links = await builtLinks(ctx, scope, await buildDraft(ctx, scope, draft));
   if (links.length > 0)
     await saveDraft(ctx.env.DB, scope.orgId, scope.runId, { ...draft, links }, ctx.clock.now());

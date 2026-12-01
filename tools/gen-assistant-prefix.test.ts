@@ -27,13 +27,15 @@ describe('assistant prefix', () => {
     expect(text).not.toMatch(/\{\{\s*(?:org|run|thread|now|date|today|clock|id)\b/i);
   });
 
-  it('carries the five strict tools and the 23-blueprint catalog', async () => {
+  it('carries the seven strict tools and the 23-blueprint catalog', async () => {
     const { system, tools } = await buildAssistantPrefix();
     expect((tools as { name: string; strict: boolean }[]).map((t) => [t.name, t.strict])).toEqual([
       ['get_blueprint', true],
       ['get_template', true],
       ['check_draft', true],
       ['set_test_input', true],
+      ['get_pass', true],
+      ['check_pass_change', true],
       ['finish', true],
     ]);
     expect(system).toContain('Blueprint catalog (23)');

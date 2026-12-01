@@ -17,6 +17,7 @@
   "assistant.deleteAssistantThreadsById",
   "assistant.getAssistantRunsById",
   "assistant.getAssistantStatus",
+  "assistant.getAssistantTemplatesByIdHistory",
   "assistant.getAssistantThreadsById",
   "assistant.getPlatformAssistantBudget",
   "assistant.postAssistantImages",
