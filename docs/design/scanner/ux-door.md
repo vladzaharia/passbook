@@ -271,9 +271,9 @@ Transform and opacity only, with tokens from `motion.css`.
 | t | What |
 | --- | --- |
 | T0 (response) | The wash goes opacity 0 → 1 in 80 ms (`--wl-dur-press`). Icon, headline and sub are in the same frame, with no stagger. The tone starts at T0. |
-| T0 to 300 | The icon scales .8 → 1 on `--wl-ease-bounce` (300 ms). |
-| T0 to 200 | The result card rises 8 px with opacity (`--wl-dur-enter`). |
-| T0 + 150 to 750 | The buddy beat (section 6). |
+| T0 | **Motion never delays the verdict.** Band, colour, icon, word and holder name are fully painted at T0, with no delay or stagger on any text. The sound plays at T0. |
+| T0 to 120 | The card fades and scales .97 → 1 (a flourish, at most 120 ms, non-blocking). |
+| T0 to 550 | The buddy beat (section 6), alongside the verdict, never before it. |
 | Hold | A 2 px hold rail along the bottom edge runs `scaleX(1 → 0)`, linear, for the hold time (ok and refused only). |
 | Exit | The wash fades out in 120 ms (`--wl-dur-exit`) and the frozen video resumes. |
 | Replace | A new verdict swaps content at once (no exit). The buddy beat restarts through its `replay` counter. |
