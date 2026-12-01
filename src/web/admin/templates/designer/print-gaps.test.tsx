@@ -8,7 +8,10 @@ const printSample = vi.hoisted(() => vi.fn());
 const hostRef = vi.hoisted(() => ({ withSample: true }));
 vi.mock('./host.tsx', async (original) => ({
   ...(await original<typeof import('./host.tsx')>()),
-  useDesignerHost: () => ({ printSample: hostRef.withSample ? printSample : undefined }),
+  useDesignerHost: () => ({
+    printSample: hostRef.withSample ? printSample : undefined,
+    saveBlob: vi.fn(),
+  }),
 }));
 
 import { DERIVED_PAPER } from '@/passkit/template/paper.ts';
@@ -59,7 +62,9 @@ describe('preview edits', () => {
 
 describe('sample pdf', () => {
   const look = printLook({}, null, null);
-  const button = () => <PrintSampleButton orgId="o1" design="d1" size="cr80" look={look} />;
+  const button = () => (
+    <PrintSampleButton orgId="o1" design="d1" size="cr80" look={look} paper={{}} />
+  );
 
   it('asks the host for the sample with the draft choices', async () => {
     printSample.mockResolvedValue(new Blob(['x'], { type: 'application/pdf' }));

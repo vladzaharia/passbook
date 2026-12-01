@@ -111,7 +111,11 @@ describe('colours and back', () => {
     await userEvent
       .setup()
       .click(screen.getAllByRole('button', { name: /Add block/ })[0] as HTMLElement);
-    expect(onChange).toHaveBeenCalledWith([{ text: 'Text' }]);
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.getByLabelText(/Text/)).toHaveValue('');
+    await userEvent.setup().type(screen.getByLabelText(/Text/), 'Hello');
+    await userEvent.setup().tab();
+    expect(onChange).toHaveBeenLastCalledWith([{ text: 'Hello' }]);
     rerender(<PrintBack blocks={six} onChange={onChange} />);
     for (const b of screen.getAllByRole('button', { name: /Add block/ })) expect(b).toBeDisabled();
   });

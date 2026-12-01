@@ -5,6 +5,7 @@ import { printContext, resolveId } from '@/passkit/print/registry.ts';
 import type { PrintMotif } from '@/passkit/print/schema.ts';
 import { formatOf, isCard } from '@/passkit/print/schema-base.ts';
 import type { PaperSize } from '@/passkit/template/paper-sizes.ts';
+import { PRINT_STOCK_COPY as STOCK } from '@/shared/copy/print-stock.ts';
 import { toSvg } from '@/shared/pass-view/barcode-svg.ts';
 import {
   SAMPLE_CODE,
@@ -62,10 +63,16 @@ export function PrintScene({
         credentials: { printCode: SAMPLE_CODE },
         parts: printContext().parts,
       });
-    } catch {
-      return null;
+    } catch (e) {
+      return e instanceof Error ? e : new Error(String(e));
     }
   }, [designId, size, look]);
+  if (scene instanceof Error)
+    return (
+      <p role="alert" className="text-sm text-fg-muted" data-testid="print-scene-failed">
+        {STOCK.sceneFailed}
+      </p>
+    );
   if (!scene) return null;
   return (
     <div className="pds-scene" data-testid="print-scene">

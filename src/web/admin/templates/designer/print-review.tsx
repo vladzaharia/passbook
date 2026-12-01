@@ -2,7 +2,7 @@ import type { SlotEdit } from '@/passkit/template/paper-extras.ts';
 import type { PaperSize } from '@/passkit/template/paper-sizes.ts';
 import type { PrintDesignDetail } from '@/shared/contracts/print-designs.ts';
 import { PRINT_DESIGNER_COPY as COPY } from '@/shared/copy/print-designer.ts';
-import { printLabel } from '@/shared/copy/print-stock.ts';
+import { printLabel, PRINT_STOCK_COPY as STOCK } from '@/shared/copy/print-stock.ts';
 import { WizardReview, type WizardReviewSection } from '../../../ui/index.ts';
 import { paperSizeLabel } from './paper-size-label.ts';
 import { PrintIssues } from './print-issues.tsx';
@@ -37,7 +37,9 @@ export function PrintReview({
   onEdit: (step: PrintStep) => void;
 }) {
   const custom = (paper.custom ?? {}) as { slots?: Record<string, SlotEdit>; options?: Dict };
-  const edits = Object.entries(custom.slots ?? {});
+  // Edits for a slot the design does not draw are orphans from an earlier design: not counted.
+  const offered = detail ? new Set(detail.slots.map((x) => x.id)) : undefined;
+  const edits = Object.entries(custom.slots ?? {}).filter(([id]) => !offered || offered.has(id));
   const hidden = edits.filter(([, e]) => e.hide).map(([id]) => id);
   const blocks = Array.isArray(paper.back) ? paper.back.length : 0;
   const palette =
@@ -67,9 +69,10 @@ export function PrintReview({
               },
             ]
           : []),
-        { label: COPY.ink, value: look.ink === 'mono' ? 'Mono' : 'Colour' },
+        { label: COPY.ink, value: look.ink === 'mono' ? STOCK.mono : STOCK.colour },
         { label: COPY.logo, value: look.logo === 'hide' ? COPY.logoHide : COPY.logoShow },
         ...(card ? [{ label: COPY.punch, value: word(paper.punch === true) }] : []),
+        { label: COPY.addToPhone, value: word(paper.add === true) },
       ],
     },
     {
@@ -96,6 +99,7 @@ export function PrintReview({
         design={typeof paper.design === 'string' ? paper.design : undefined}
         size={size}
         look={look}
+        paper={paper}
       />
     </div>
   );

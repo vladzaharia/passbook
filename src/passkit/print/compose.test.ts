@@ -55,7 +55,9 @@ const text = (items: SceneItem[]): string[] =>
         : [],
   );
 
-const HOMED = PAPER_SIZES.filter((z) => sheetApplies(z) && PAPER_SHEETS.some((s) => sheetFits(z, s)));
+const HOMED = PAPER_SIZES.filter(
+  (z) => sheetApplies(z) && PAPER_SHEETS.some((s) => sheetFits(z, s)),
+);
 
 describe.each(HOMED)('%s', (size) => {
   it.each(PAPER_SHEETS.filter((s) => sheetFits(size, s)))('on %s equals sheetLayout', (sheet) => {
@@ -118,7 +120,9 @@ describe.each(HOMED)('%s margins', (size) => {
       const { page, faces, cuts } = sheetLayout(size, sheet);
       for (const { box, bleed } of faces) {
         expect(box.x - bleed.left).toBeGreaterThanOrEqual(SHEET_MARGIN_MM - 1e-9);
-        expect(page.w - (box.x + box.w + bleed.right)).toBeGreaterThanOrEqual(SHEET_MARGIN_MM - 1e-9);
+        expect(page.w - (box.x + box.w + bleed.right)).toBeGreaterThanOrEqual(
+          SHEET_MARGIN_MM - 1e-9,
+        );
       }
       for (const [x1, , x2] of cuts) {
         expect(Math.min(x1, x2)).toBeGreaterThan(0);
@@ -126,7 +130,6 @@ describe.each(HOMED)('%s margins', (size) => {
       }
     },
   );
-
 });
 
 describe('composer', () => {

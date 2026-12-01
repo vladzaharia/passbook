@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { SlotEdit } from '@/passkit/template/paper-extras.ts';
 import { PRINT_DESIGNER_COPY as COPY } from '@/shared/copy/print-designer.ts';
 import { Input, Select } from '../../../ui/index.ts';
+import { useCommit } from './print-commit.ts';
 
 type Bind = 'role' | 'field' | 'text' | 'expr';
 const DEFAULT = 'default';
@@ -11,6 +12,38 @@ const MAX = { field: 64, text: 500, expr: 1000 } as const;
 
 export const kindOf = (e: SlotEdit | undefined): Kind | undefined =>
   KINDS.find((k) => e?.[k] !== undefined);
+
+function BindText({
+  id,
+  kind,
+  value,
+  disabled,
+  onBind,
+}: {
+  id: string;
+  kind: Kind;
+  value: string;
+  disabled: boolean;
+  onBind: (bind: Partial<Pick<SlotEdit, Bind>>) => void;
+}) {
+  const { props, nonce } = useCommit((v) => {
+    const next = v.trim();
+    if (next && next !== value) onBind({ [kind]: next });
+    return undefined;
+  });
+  return (
+    <Input
+      {...props}
+      aria-label={`${COPY.bindKind[kind]} ${id}`}
+      className="min-w-0 flex-1"
+      disabled={disabled}
+      placeholder={COPY.bindKind[kind]}
+      maxLength={MAX[kind]}
+      key={`${kind}:${value}:${nonce}`}
+      defaultValue={value}
+    />
+  );
+}
 
 /** What a slot shows: the design's own, a role, a template field, fixed text or an expression. */
 export function SlotBind({
@@ -34,7 +67,7 @@ export function SlotBind({
     <>
       <Select
         aria-label={`${COPY.bind} ${id}`}
-        className="w-40"
+        className="w-40 shrink-0"
         disabled={disabled}
         options={[
           { value: DEFAULT, label: COPY.bindDefault },
@@ -51,19 +84,7 @@ export function SlotBind({
         }}
       />
       {kind ? (
-        <Input
-          aria-label={`${COPY.bindKind[kind]} ${id}`}
-          className="w-44"
-          disabled={disabled}
-          placeholder={COPY.bindKind[kind]}
-          maxLength={MAX[kind]}
-          key={`${kind}:${value}`}
-          defaultValue={value}
-          onBlur={(e) => {
-            const next = e.target.value.trim();
-            if (next && next !== value) onBind({ [kind]: next });
-          }}
-        />
+        <BindText id={id} kind={kind} value={value} disabled={disabled} onBind={onBind} />
       ) : null}
     </>
   );

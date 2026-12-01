@@ -1,6 +1,7 @@
 import { PRINT_DESIGNER_COPY as COPY } from '@/shared/copy/print-designer.ts';
 import { Input, SegmentedControl } from '../../../ui/index.ts';
 import { parseColor, toHex } from './contrast.ts';
+import { useCommit } from './print-commit.ts';
 import type { PrintLook } from './print-look.ts';
 
 type Palette = 'pass' | 'brand' | { bg: string; fg: string; accent: string };
@@ -24,6 +25,12 @@ function Swatch({
   onChange: (hex: string) => void;
 }) {
   const ok = parseColor(value) !== null;
+  const { props, nonce } = useCommit((v) => {
+    const rgb = parseColor(v);
+    if (!rgb) return false;
+    if (toHex(rgb) !== value) onChange(toHex(rgb));
+    return undefined;
+  });
   return (
     <div className="flex items-center gap-2">
       <input
@@ -36,14 +43,10 @@ function Swatch({
       <Input
         aria-label={label}
         className="w-28 font-mono"
-        key={value}
+        {...props}
+        key={`${value}:${nonce}`}
         defaultValue={value}
         maxLength={7}
-        onBlur={(e) => {
-          const rgb = parseColor(e.target.value);
-          if (rgb) onChange(toHex(rgb));
-          else e.target.value = value;
-        }}
       />
     </div>
   );

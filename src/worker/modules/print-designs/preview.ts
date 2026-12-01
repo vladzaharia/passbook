@@ -1,5 +1,5 @@
 import { PRINT_DESIGNS } from '../../../generated/print-designs.ts';
-import { frameFor, hasFrame } from '../../../passkit/print/frames.ts';
+import { facesOf, frameFor, hasFrame } from '../../../passkit/print/frames.ts';
 import { layoutScene } from '../../../passkit/print/layout.ts';
 import { printContext } from '../../../passkit/print/registry.ts';
 import type { PrintDesign } from '../../../passkit/print/schema.ts';
@@ -14,6 +14,8 @@ import type { SceneDrawing } from '../prints/pdf-scene-code.ts';
 import { findDesign } from './catalogue.ts';
 import { SAMPLE_CODE, sampleContent } from './preview-sample.ts';
 
+/** The door code and its typed form: never edited. */
+const LOCKED = new Set(['code', 'typed']);
 const BLUE = { bg: '#1d3557', fg: '#ffffff', accent: '#e63946' };
 
 /** A sample print of a design as a PDF: made-up content, a made-up code, no pass behind it. */
@@ -39,13 +41,36 @@ export async function previewPdf(
       [{ path: 'face', message: 'No back face.', code: 'PRINT_DESIGN_FACE' }],
       'PRINT_DESIGN_FACE',
     );
+  const locked = new Set(
+    facesOf(design).flatMap((f) =>
+      (f.frame.slots ?? []).filter((x) => LOCKED.has(x.type)).map((x) => x.id),
+    ),
+  );
+  const refused = Object.keys(body.edits ?? {}).filter((id) => locked.has(id));
+  if (refused.length > 0)
+    throw new ValidationError(
+      'The door code takes no edits.',
+      refused.map((id) => ({
+        path: `edits.${id}`,
+        message: 'Locked slot.',
+        code: 'PRINT_SLOT_LOCKED',
+      })),
+      'PRINT_SLOT_LOCKED',
+    );
+  const base = sampleContent();
+  const content = {
+    ...base,
+    ...(body.fields ? { fields: body.fields } : {}),
+    ...(body.back?.length ? { roles: { ...base.roles, back: body.back } } : {}),
+  };
   const colours = body.palette ?? BLUE;
   const scene = layoutScene<SceneDrawing>({
     design,
     size: body.size,
     faces: card ? (body.faces ?? 'both') : undefined,
-    content: sampleContent(),
+    content,
     options: body.options,
+    ...(body.edits ? { edits: new Map(Object.entries(body.edits)) } : {}),
     colours: { pass: { bg: colours.bg, fg: colours.fg, label: colours.accent } },
     mode: 'live',
     ink: body.mono ? 'mono' : 'colour',

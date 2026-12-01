@@ -47,7 +47,12 @@ describe('gaugeSpans', () => {
   });
   it('clock: the end is the start plus the time elapsed across spring-forward and fall-back', () => {
     // 00:30 PST to 04:30 PDT on 8 Mar 2026 is three hours, not four.
-    const spring = gaugeSpans('clock', at('2026-03-08T08:30:00Z'), at('2026-03-08T11:30:00Z'), ZONE);
+    const spring = gaugeSpans(
+      'clock',
+      at('2026-03-08T08:30:00Z'),
+      at('2026-03-08T11:30:00Z'),
+      ZONE,
+    );
     expect(spring?.spans).toEqual([[0.5 / 12, 3.5 / 12]]);
     // 00:30 PDT to 03:30 PST on 1 Nov 2026 is four hours, not three.
     const fall = gaugeSpans('clock', at('2026-11-01T07:30:00Z'), at('2026-11-01T11:30:00Z'), ZONE);

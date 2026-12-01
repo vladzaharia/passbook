@@ -4,6 +4,7 @@ import { MAX_CUSTOM_SLOTS, type SlotEdit } from '@/passkit/template/paper-extras
 import type { PrintDesignDetail } from '@/shared/contracts/print-designs.ts';
 import { PRINT_DESIGNER_COPY as COPY } from '@/shared/copy/print-designer.ts';
 import { Badge, Input, Switch } from '../../../ui/index.ts';
+import { useCommit } from './print-commit.ts';
 import { SlotBind } from './print-slot-bind.tsx';
 
 type Slot = PrintDesignDetail['slots'][number];
@@ -64,6 +65,37 @@ function LockedRow({ slot }: { slot: Slot }) {
   );
 }
 
+function LabelField({
+  id,
+  edit,
+  disabled,
+  onChange,
+}: {
+  id: string;
+  edit: SlotEdit | undefined;
+  disabled: boolean;
+  onChange: (next: SlotEdit | null) => void;
+}) {
+  const { props, nonce } = useCommit((value) => {
+    const label = value.trim();
+    if (label !== (edit?.label ?? ''))
+      onChange(nextEdit(edit, label ? { label } : { unlabel: true }));
+    return undefined;
+  });
+  return (
+    <Input
+      {...props}
+      aria-label={`${COPY.label} ${id}`}
+      className="w-36"
+      disabled={disabled}
+      placeholder={COPY.label}
+      maxLength={40}
+      key={`${edit?.label ?? ''}:${nonce}`}
+      defaultValue={edit?.label ?? ''}
+    />
+  );
+}
+
 function SlotRow({
   slot,
   edit,
@@ -79,41 +111,36 @@ function SlotRow({
   if (isLocked(slot)) return <LockedRow slot={slot} />;
   const roles = rolesFor(slot.type);
   const blocked = full && !edit;
+  const labelled = LABELLED.has(slot.type);
+  const bindable = roles.length > 0 && slot.bind !== null;
   return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2">
-      <Switch
-        aria-label={`${COPY.show} ${slot.id}`}
-        checked={edit?.hide !== true}
-        disabled={blocked}
-        onCheckedChange={(on) => onChange(nextEdit(edit, on ? { unhide: true } : { hide: true }))}
-      />
-      <span className="min-w-0 flex-1 basis-24 truncate text-sm text-fg-strong">{slot.id}</span>
-      {roles.length > 0 && slot.bind !== null ? (
-        <SlotBind
-          id={slot.id}
-          edit={edit}
-          roles={roles}
+    <li className="flex flex-col gap-2 py-2">
+      <div className="flex items-center gap-3">
+        <Switch
+          aria-label={`${COPY.show} ${slot.id}`}
+          checked={edit?.hide !== true}
           disabled={blocked}
-          onBind={(bind) =>
-            onChange(nextEdit(edit, bind ? { unbind: true, ...bind } : { unbind: true }))
-          }
+          onCheckedChange={(on) => onChange(nextEdit(edit, on ? { unhide: true } : { hide: true }))}
         />
-      ) : null}
-      {LABELLED.has(slot.type) ? (
-        <Input
-          aria-label={`${COPY.label} ${slot.id}`}
-          className="w-36"
-          disabled={blocked}
-          placeholder={COPY.label}
-          maxLength={40}
-          key={edit?.label ?? ''}
-          defaultValue={edit?.label ?? ''}
-          onBlur={(e) => {
-            const label = e.target.value.trim();
-            if (label !== (edit?.label ?? ''))
-              onChange(nextEdit(edit, label ? { label } : { unlabel: true }));
-          }}
-        />
+        <span className="min-w-0 flex-1 truncate text-sm text-fg-strong">{slot.id}</span>
+      </div>
+      {bindable || labelled ? (
+        <div className="flex items-center gap-2">
+          {bindable ? (
+            <SlotBind
+              id={slot.id}
+              edit={edit}
+              roles={roles}
+              disabled={blocked}
+              onBind={(bind) =>
+                onChange(nextEdit(edit, bind ? { unbind: true, ...bind } : { unbind: true }))
+              }
+            />
+          ) : null}
+          {labelled ? (
+            <LabelField id={slot.id} edit={edit} disabled={blocked} onChange={onChange} />
+          ) : null}
+        </div>
       ) : null}
     </li>
   );
@@ -130,7 +157,9 @@ export function PrintSlots({
   onEdit: (slot: string, next: SlotEdit | null) => void;
 }) {
   if (slots.length === 0) return <p className="text-sm text-fg-muted">{COPY.noSlots}</p>;
-  const full = Object.keys(edits).length >= MAX_CUSTOM_SLOTS;
+  // Edits for slots this design does not draw do not count toward the cap.
+  const ids = new Set(slots.map((x) => x.id));
+  const full = Object.keys(edits).filter((id) => ids.has(id)).length >= MAX_CUSTOM_SLOTS;
   return (
     <div className="flex flex-col gap-4">
       {FACES.map(({ id, faces }) => {

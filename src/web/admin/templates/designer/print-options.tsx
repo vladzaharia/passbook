@@ -1,6 +1,7 @@
 import type { PaperKind } from '@/passkit/template/paper-schema.ts';
 import type { PrintDesignDetail } from '@/shared/contracts/print-designs.ts';
 import { PRINT_DESIGNER_COPY as COPY } from '@/shared/copy/print-designer.ts';
+import { PRINT_STOCK_COPY as STOCK } from '@/shared/copy/print-stock.ts';
 import type { PaperPatch } from '@/shared/designer-ops/apply-paper.ts';
 import {
   FormField,
@@ -66,8 +67,8 @@ export function PrintOptions({
         label={COPY.ink}
         value={paper.ink === 'mono' ? 'mono' : 'colour'}
         options={[
-          { value: 'colour', label: 'Colour' },
-          { value: 'mono', label: 'Mono' },
+          { value: 'colour', label: STOCK.colour },
+          { value: 'mono', label: STOCK.mono },
         ]}
         onValueChange={(v) => onEdit({ ink: v })}
       />

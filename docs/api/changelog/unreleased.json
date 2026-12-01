@@ -4100,6 +4100,46 @@
     "note": "Read an organization's brand, channels and accounts in one call, with the chain of levels that stops each channel. Needs org:read or brand:manage."
   },
   {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs 200.designs[].sizes[]: enum value \"ledger\" added",
+    "class": "notable",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesigns",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs",
+    "change": "200.designs[].sizes[]: enum value \"ledger\" added",
+    "note": "Print designs take the ledger paper size."
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs 200.designs[].sizes[]: enum value \"legal\" added",
+    "class": "notable",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesigns",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs",
+    "change": "200.designs[].sizes[]: enum value \"legal\" added",
+    "note": "Print designs take the legal paper size."
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs 200.designs[].sizes[]: enum value \"postcard\" added",
+    "class": "notable",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesigns",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs",
+    "change": "200.designs[].sizes[]: enum value \"postcard\" added",
+    "note": "Print designs take the postcard paper size."
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs 200.designs[].sizes[]: enum value \"tabloid\" added",
+    "class": "notable",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesigns",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs",
+    "change": "200.designs[].sizes[]: enum value \"tabloid\" added",
+    "note": "Print designs take the tabloid paper size."
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs 200.designs[].sizes[]: enum value \"third-letter\" added",
+    "class": "notable",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesigns",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs",
+    "change": "200.designs[].sizes[]: enum value \"third-letter\" added",
+    "note": "Print designs take the third-letter paper size."
+  },
+  {
     "key": "GET /api/v1/orgs/{orgId}/print-designs new operation",
     "class": "additive",
     "operationId": "print-designs.getOrgsByOrgIdPrintDesigns",
@@ -4108,12 +4148,132 @@
     "note": "Lists the print designs that fit a ticket kind and size, best first. Needs staff who can print passes, or a key with passes:write."
   },
   {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs param query:size: enum value \"ledger\" added",
+    "class": "additive",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesigns",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs",
+    "change": "param query:size: enum value \"ledger\" added",
+    "note": "Print designs take the ledger paper size."
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs param query:size: enum value \"legal\" added",
+    "class": "additive",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesigns",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs",
+    "change": "param query:size: enum value \"legal\" added",
+    "note": "Print designs take the legal paper size."
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs param query:size: enum value \"postcard\" added",
+    "class": "additive",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesigns",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs",
+    "change": "param query:size: enum value \"postcard\" added",
+    "note": "Print designs take the postcard paper size."
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs param query:size: enum value \"tabloid\" added",
+    "class": "additive",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesigns",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs",
+    "change": "param query:size: enum value \"tabloid\" added",
+    "note": "Print designs take the tabloid paper size."
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs param query:size: enum value \"third-letter\" added",
+    "class": "additive",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesigns",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs",
+    "change": "param query:size: enum value \"third-letter\" added",
+    "note": "Print designs take the third-letter paper size."
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.sizes[]: enum value \"ledger\" added",
+    "class": "notable",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+    "change": "200.sizes[]: enum value \"ledger\" added",
+    "note": "Print designs take the ledger paper size."
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.sizes[]: enum value \"legal\" added",
+    "class": "notable",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+    "change": "200.sizes[]: enum value \"legal\" added",
+    "note": "Print designs take the legal paper size."
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.sizes[]: enum value \"postcard\" added",
+    "class": "notable",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+    "change": "200.sizes[]: enum value \"postcard\" added",
+    "note": "Print designs take the postcard paper size."
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.sizes[]: enum value \"tabloid\" added",
+    "class": "notable",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+    "change": "200.sizes[]: enum value \"tabloid\" added",
+    "note": "Print designs take the tabloid paper size."
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.sizes[]: enum value \"third-letter\" added",
+    "class": "notable",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+    "change": "200.sizes[]: enum value \"third-letter\" added",
+    "note": "Print designs take the third-letter paper size."
+  },
+  {
     "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} new operation",
     "class": "additive",
     "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
     "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
     "change": "new operation",
     "note": "Returns one print design by id or alias. With size it lists the slots each face draws there, the ids paper-slot edits."
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} param query:size: enum value \"ledger\" added",
+    "class": "additive",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+    "change": "param query:size: enum value \"ledger\" added",
+    "note": "Print designs take the ledger paper size."
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} param query:size: enum value \"legal\" added",
+    "class": "additive",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+    "change": "param query:size: enum value \"legal\" added",
+    "note": "Print designs take the legal paper size."
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} param query:size: enum value \"postcard\" added",
+    "class": "additive",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+    "change": "param query:size: enum value \"postcard\" added",
+    "note": "Print designs take the postcard paper size."
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} param query:size: enum value \"tabloid\" added",
+    "class": "additive",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+    "change": "param query:size: enum value \"tabloid\" added",
+    "note": "Print designs take the tabloid paper size."
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} param query:size: enum value \"third-letter\" added",
+    "class": "additive",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+    "change": "param query:size: enum value \"third-letter\" added",
+    "note": "Print designs take the third-letter paper size."
   },
   {
     "key": "GET /api/v1/orgs/{orgId}/print-designs/calibration.pdf new operation",
@@ -11800,6 +11960,46 @@
     "op": "POST /api/v1/orgs/{orgId}/identities/apple",
     "change": "new operation",
     "note": "Starts provisioning a managed Apple identity."
+  },
+  {
+    "key": "POST /api/v1/orgs/{orgId}/print-designs/preview body.size: enum value \"ledger\" added",
+    "class": "additive",
+    "operationId": "print-designs.postOrgsByOrgIdPrintDesignsPreview",
+    "op": "POST /api/v1/orgs/{orgId}/print-designs/preview",
+    "change": "body.size: enum value \"ledger\" added",
+    "note": "Print designs take the ledger paper size."
+  },
+  {
+    "key": "POST /api/v1/orgs/{orgId}/print-designs/preview body.size: enum value \"legal\" added",
+    "class": "additive",
+    "operationId": "print-designs.postOrgsByOrgIdPrintDesignsPreview",
+    "op": "POST /api/v1/orgs/{orgId}/print-designs/preview",
+    "change": "body.size: enum value \"legal\" added",
+    "note": "Print designs take the legal paper size."
+  },
+  {
+    "key": "POST /api/v1/orgs/{orgId}/print-designs/preview body.size: enum value \"postcard\" added",
+    "class": "additive",
+    "operationId": "print-designs.postOrgsByOrgIdPrintDesignsPreview",
+    "op": "POST /api/v1/orgs/{orgId}/print-designs/preview",
+    "change": "body.size: enum value \"postcard\" added",
+    "note": "Print designs take the postcard paper size."
+  },
+  {
+    "key": "POST /api/v1/orgs/{orgId}/print-designs/preview body.size: enum value \"tabloid\" added",
+    "class": "additive",
+    "operationId": "print-designs.postOrgsByOrgIdPrintDesignsPreview",
+    "op": "POST /api/v1/orgs/{orgId}/print-designs/preview",
+    "change": "body.size: enum value \"tabloid\" added",
+    "note": "Print designs take the tabloid paper size."
+  },
+  {
+    "key": "POST /api/v1/orgs/{orgId}/print-designs/preview body.size: enum value \"third-letter\" added",
+    "class": "additive",
+    "operationId": "print-designs.postOrgsByOrgIdPrintDesignsPreview",
+    "op": "POST /api/v1/orgs/{orgId}/print-designs/preview",
+    "change": "body.size: enum value \"third-letter\" added",
+    "note": "Print designs take the third-letter paper size."
   },
   {
     "key": "POST /api/v1/orgs/{orgId}/print-designs/preview new operation",

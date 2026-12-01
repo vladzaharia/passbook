@@ -1,5 +1,6 @@
 import { FileDown } from 'lucide-react';
 import { useState } from 'react';
+import type { BackBlock } from '@/passkit/template/paper-extras.ts';
 import type { PaperSize } from '@/passkit/template/paper-sizes.ts';
 import { PRINT_DESIGNER_COPY as COPY } from '@/shared/copy/print-designer.ts';
 import { Button, toast } from '../../../ui/index.ts';
@@ -13,15 +14,18 @@ export function PrintSampleButton({
   design,
   size,
   look,
+  paper,
 }: {
   orgId: string | undefined;
   design: string | undefined;
   size: PaperSize;
   look: PrintLook;
+  /** The `paper` block: its back blocks go with the sample. */
+  paper: Record<string, unknown>;
 }) {
-  const { printSample } = useDesignerHost();
+  const { printSample, saveBlob } = useDesignerHost();
   const [busy, setBusy] = useState(false);
-  if (!printSample || !orgId) return null;
+  if (!printSample || !saveBlob || !orgId) return null;
   return (
     <Button
       variant="outline"
@@ -31,13 +35,11 @@ export function PrintSampleButton({
         if (!design) return;
         setBusy(true);
         try {
-          const blob = await printSample(orgId, sampleBody(design, size, look));
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = 'print-sample.pdf';
-          a.click();
-          setTimeout(() => URL.revokeObjectURL(url), 0);
+          const back = (Array.isArray(paper.back) ? paper.back : []) as BackBlock[];
+          saveBlob(
+            await printSample(orgId, sampleBody(design, size, look, back)),
+            'print-sample.pdf',
+          );
         } catch (error) {
           toast.error(error, COPY.sampleFailed);
         } finally {

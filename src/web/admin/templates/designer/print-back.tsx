@@ -1,9 +1,32 @@
 import { Plus, Trash2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { type BackBlock, MAX_BACK_BLOCKS, MAX_BACK_TEXT } from '@/passkit/template/paper-extras.ts';
 import { PRINT_DESIGNER_COPY as COPY } from '@/shared/copy/print-designer.ts';
 import { Button, FormField, IconButton, Input, Textarea } from '../../../ui/index.ts';
+import { useCommit } from './print-commit.ts';
 
 const keys = (b: BackBlock) => ('fields' in b ? b.fields.join(', ') : '');
+
+/** A block with nothing in it is a draft: it is held here and never saved. */
+const filled = (b: BackBlock) => ('fields' in b ? b.fields.length > 0 : b.text.trim() !== '');
+
+function Committed({
+  value,
+  commit,
+  multiline,
+  ...rest
+}: {
+  value: string;
+  commit: (v: string) => void;
+  multiline?: boolean;
+} & Record<string, unknown>) {
+  const { props, nonce } = useCommit((v) => {
+    if (v !== value) commit(v);
+    return undefined;
+  });
+  const shared = { ...rest, ...props, key: `${value}:${nonce}`, defaultValue: value };
+  return multiline ? <Textarea rows={3} {...shared} /> : <Input {...shared} />;
+}
 
 function Block({
   block,
@@ -22,14 +45,13 @@ function Block({
       <div className="flex items-end gap-2">
         <FormField label={COPY.blockTitle} className="min-w-0 flex-1">
           {(c) => (
-            <Input
+            <Committed
               {...c}
               maxLength={40}
-              key={block.title ?? ''}
-              defaultValue={block.title ?? ''}
-              onBlur={(e) => {
+              value={block.title ?? ''}
+              commit={(v) => {
                 const rest = 'fields' in block ? { fields: block.fields } : { text: block.text };
-                onChange({ ...title(e.target.value), ...rest } as BackBlock);
+                onChange({ ...title(v), ...rest } as BackBlock);
               }}
             />
           )}
@@ -44,34 +66,31 @@ function Block({
       {'fields' in block ? (
         <FormField label={COPY.blockFields}>
           {(c) => (
-            <Input
+            <Committed
               {...c}
               placeholder={COPY.blockFieldsHint}
-              key={keys(block)}
-              defaultValue={keys(block)}
-              onBlur={(e) => {
-                const fields = e.target.value
-                  .split(',')
-                  .map((s) => s.trim())
-                  .filter(Boolean);
-                if (fields.length > 0) onChange({ ...title(block.title ?? ''), fields });
-              }}
+              value={keys(block)}
+              commit={(v) =>
+                onChange({
+                  ...title(block.title ?? ''),
+                  fields: v
+                    .split(',')
+                    .map((x) => x.trim())
+                    .filter(Boolean),
+                })
+              }
             />
           )}
         </FormField>
       ) : (
         <FormField label={COPY.blockText}>
           {(c) => (
-            <Textarea
+            <Committed
               {...c}
-              rows={3}
+              multiline
               maxLength={MAX_BACK_TEXT}
-              key={block.text}
-              defaultValue={block.text}
-              onBlur={(e) => {
-                if (e.target.value.trim())
-                  onChange({ ...title(block.title ?? ''), text: e.target.value });
-              }}
+              value={block.text}
+              commit={(v) => onChange({ ...title(block.title ?? ''), text: v })}
             />
           )}
         </FormField>
@@ -88,18 +107,29 @@ export function PrintBack({
   blocks: readonly BackBlock[];
   onChange: (next: BackBlock[]) => void;
 }) {
-  const set = (i: number, b: BackBlock) => onChange(blocks.map((x, j) => (j === i ? b : x)));
+  const [draft, setDraft] = useState<BackBlock[]>(() => [...blocks]);
+  // A change from outside (another design, undo) replaces the draft; a draft's empty blocks stay.
+  useEffect(() => {
+    setDraft((d) =>
+      JSON.stringify(d.filter(filled)) === JSON.stringify(blocks) ? d : [...blocks],
+    );
+  }, [blocks]);
+  const apply = (next: BackBlock[]) => {
+    setDraft(next);
+    onChange(next.filter(filled));
+  };
+  const set = (i: number, b: BackBlock) => apply(draft.map((x, j) => (j === i ? b : x)));
   return (
     <div className="flex flex-col gap-3">
       <ul className="flex list-none flex-col gap-2 p-0" aria-label={COPY.step.back}>
-        {blocks.map((b, i) => (
+        {draft.map((b, i) => (
           <Block
             // biome-ignore lint/suspicious/noArrayIndexKey: blocks have no id; the list is edited in place
             key={i}
             block={b}
             index={i}
             onChange={(next) => set(i, next)}
-            onRemove={() => onChange(blocks.filter((_, j) => j !== i))}
+            onRemove={() => apply(draft.filter((_, j) => j !== i))}
           />
         ))}
       </ul>
@@ -109,10 +139,8 @@ export function PrintBack({
             key={kind}
             variant="outline"
             size="sm"
-            disabled={blocks.length >= MAX_BACK_BLOCKS}
-            onClick={() =>
-              onChange([...blocks, kind === 'text' ? { text: 'Text' } : { fields: ['field'] }])
-            }
+            disabled={draft.length >= MAX_BACK_BLOCKS}
+            onClick={() => setDraft([...draft, kind === 'text' ? { text: '' } : { fields: [] }])}
           >
             <Plus aria-hidden />
             {COPY.addBlock}: {COPY.blockKinds[kind].toLowerCase()}

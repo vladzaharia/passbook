@@ -5179,6 +5179,15 @@
       ]
     },
     {
+      "code": "PRINT_SLOT_LOCKED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "print-designs"
+      ]
+    },
+    {
       "code": "PRINT_STAFF_ONLY",
       "statuses": [
         403

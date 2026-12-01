@@ -104,7 +104,10 @@ export function PrintCustomise({
     open,
     onFinish: () => onOpenChange(false),
   });
-  const slots = ((paper.custom as Dict | undefined)?.slots ?? {}) as Record<string, SlotEdit>;
+  const allEdits = ((paper.custom as Dict | undefined)?.slots ?? {}) as Record<string, SlotEdit>;
+  // Edits for slots this design does not draw are left out: they do not count and do not show.
+  const offered = new Set((detail?.slots ?? []).map((x) => x.id));
+  const slots = Object.fromEntries(Object.entries(allEdits).filter(([id]) => offered.has(id)));
   const blocks = (Array.isArray(paper.back) ? paper.back : []) as BackBlock[];
   const inDialog = Boolean(useDesignerMaybe());
   const body = {
@@ -164,7 +167,7 @@ export function PrintCustomise({
       wizard={wizard}
       finishLabel={COPY.done}
     >
-      <div className="flex min-h-[30rem] flex-col gap-4 @[34rem]:flex-row @[34rem]:gap-6">
+      <div className="flex flex-col gap-4 @[34rem]:flex-row @[34rem]:gap-6 @[43.5rem]:h-[36rem] @[43.5rem]:overflow-y-auto">
         {designId ? <Preview designId={designId} size={size} look={look} card={card} /> : null}
         <div className="min-w-0 flex-1">{body[wizard.id]}</div>
       </div>

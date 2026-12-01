@@ -12,6 +12,7 @@ import {
 } from '@/passkit/template/paper.ts';
 import { PRINT_COPY } from '@/shared/copy/print.ts';
 import { PRINT_SIZE_COPY } from '@/shared/copy/print-sizes.ts';
+import { PRINT_STOCK_COPY as STOCK } from '@/shared/copy/print-stock.ts';
 import type { PaperPatch } from '@/shared/designer-ops/apply-paper.ts';
 import {
   CheckboxField,
@@ -63,7 +64,7 @@ export function PrintBasics({ saved, kind, onEdit }: Props) {
       </FormField>
       {supportsCode128(saved.size) ? (
         <SegmentedControl
-          label="Barcode"
+          label={STOCK.barcode}
           options={BARCODES}
           value={saved.barcode}
           onValueChange={(v: PaperBarcode) => onEdit({ barcode: v })}
@@ -74,7 +75,9 @@ export function PrintBasics({ saved, kind, onEdit }: Props) {
           {(c) => (
             <Select
               {...c}
-              options={SHEETS.filter((o) => o.value === OWN || sheetFits(saved.size, o.value as PaperSheet))}
+              options={SHEETS.filter(
+                (o) => o.value === OWN || sheetFits(saved.size, o.value as PaperSheet),
+              )}
               value={!saved.sheet || saved.sheet === 'letter' ? OWN : saved.sheet}
               onValueChange={(v) => onEdit({ sheet: v === OWN ? null : (v as PaperSheet) })}
               className="w-full sm:w-64"
@@ -95,7 +98,7 @@ export function PrintBasics({ saved, kind, onEdit }: Props) {
         />
       ) : null}
       <CheckboxField
-        label="Holders can print"
+        label={STOCK.holders}
         checked={withKind(saved, kind).holder}
         onCheckedChange={(on) => onEdit({ holder: on === true, effectiveKind: kind })}
       />
@@ -115,18 +118,18 @@ export function PrintTexts({ saved, onEdit }: Pick<Props, 'saved' | 'onEdit'>) {
   const bring = typeof saved.bring === 'string' ? saved.bring.split('\n').join('; ') : '';
   return (
     <div className="flex flex-col gap-3">
-      <FormField label="Fields">
+      <FormField label={STOCK.fields}>
         {(c) => (
           <Input
             {...c}
-            placeholder="seat, section"
+            placeholder={STOCK.fieldsHint}
             key={saved.fields.join(',')}
             defaultValue={saved.fields.join(', ')}
             onBlur={(e) => onEdit({ fields: list(e.target.value, ',') })}
           />
         )}
       </FormField>
-      <FormField label="Terms">
+      <FormField label={STOCK.terms}>
         {(c) => (
           <Input
             {...c}

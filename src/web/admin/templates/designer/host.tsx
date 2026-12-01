@@ -112,6 +112,8 @@ export interface DesignerHost {
   issueTest?: (input: IssueTestInput) => Promise<PassDetailDto>;
   /** A sample print of a design as a PDF; the host adds its own credentials. None: the action is hidden. */
   printSample?: (orgId: string, body: PrintDesignPreview, signal?: AbortSignal) => Promise<Blob>;
+  /** Hands a blob to the browser as a download; the sample PDF goes through it. */
+  saveBlob?: (blob: Blob, name: string) => void;
   /** Wallets the platform has not released in this host's mode: they have no tab, tile or mode. */
   unreleased?: ReadonlySet<'google' | 'samsung'>;
   extras?: DesignerExtras;

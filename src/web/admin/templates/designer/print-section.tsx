@@ -48,8 +48,8 @@ export function PrintSection({
   const [open, setOpen] = useState(false);
   const designer = useDesignerMaybe();
   const brand = useOrgBrand(orgId);
-  const paper = (manifest.paper ?? {}) as Dict;
-  const lookups = (manifest.lookups ?? {}) as Dict;
+  const paper = useMemo(() => (manifest.paper ?? {}) as Dict, [manifest.paper]);
+  const lookups = useMemo(() => (manifest.lookups ?? {}) as Dict, [manifest.lookups]);
   const look = useMemo(
     () => printLook(paper, passJson, brand.colors, lookups),
     [paper, passJson, brand.colors, lookups],
@@ -84,7 +84,7 @@ export function PrintSection({
         <Button variant="outline" disabled={!ready} onClick={() => setOpen(true)}>
           {COPY.customise}
         </Button>
-        <PrintSampleButton orgId={orgId} design={design} size={size} look={look} />
+        <PrintSampleButton orgId={orgId} design={design} size={size} look={look} paper={paper} />
         <Button variant="ghost" onClick={() => onEdit(null)}>
           {PRINT_COPY.useDerived}
         </Button>
