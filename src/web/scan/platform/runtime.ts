@@ -22,7 +22,7 @@ import { sound } from '../sound/player.ts';
 import type { Announcement } from '../ui/live-announcer.tsx';
 import { cameraDisabledFor } from './camera-disabled.ts';
 import { chipText } from './chip-text.ts';
-import { customerBrandingOf } from './customer-branding.ts';
+import { customerBrandingOf, customerSoundOf } from './customer-branding.ts';
 import { loadDevicePrefs } from './device-prefs.ts';
 import { draftPortOf } from './draft-port.ts';
 import { focusTarget } from './focus-target.ts';
@@ -251,7 +251,7 @@ export async function createRuntime(
       return () => void tagEnded.delete(listener);
     },
     update(next: ScanSession) {
-      native?.customerBranding(customerBrandingOf(next));
+      native?.customerBranding(customerBrandingOf(next), customerSoundOf(next));
       pending = next;
       applyPending();
       offline?.rescope();
