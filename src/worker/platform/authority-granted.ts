@@ -127,7 +127,7 @@ export function grantInsert(
   limitedRefused = false,
 ): BuiltStatement {
   const b = new Binds(input.principal.kind === 'api_key');
-  const actor = actorSql(input.principal, now, b);
+  const actor = actorSql(input.principal, now, b, input.purpose);
   const idP = b.bind(id);
   const scopeP = b.bind(scope);
   const label = b.bind(principalLabel(input.principal));

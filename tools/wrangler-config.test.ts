@@ -23,6 +23,7 @@ describe('wrangler.jsonc', () => {
       'OIDC_PLATFORM_ADMIN_GROUP',
       'OIDC_ADMIN_GROUP',
       'OIDC_DEVELOPER_GROUP',
+      'OIDC_PERSONAL_GROUP',
       'OIDC_USER_GROUP',
     ].flatMap((key) => String(wrangler.vars?.[key]).split(','));
     for (const name of names) expect(name).toMatch(/^[a-z0-9_]+$/);

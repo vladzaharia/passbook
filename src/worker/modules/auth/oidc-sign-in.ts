@@ -135,8 +135,8 @@ export async function signInOidc(
   }
 
   const result = await startSession(ctx, user.id, roles, 'oidc', claims.name ?? null, sign);
-  // Every platform admin has one personal org; a failure to make it never fails the sign-in.
-  if (roles.includes('admin'))
+  // Every platform admin and personal-group holder has one personal org; a failure to make it never fails the sign-in.
+  if (roles.includes('admin') || roles.includes('personal'))
     await ensurePersonalOrg(ctx, { userId: user.id, sessionId: result.session.idHash });
   if (claims.emailVerified === true && verified) {
     await attachWaitingPassesForEmail(ctx, user.id, email);
