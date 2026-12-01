@@ -6,13 +6,19 @@ import im.plrs.passbook.reader.protocol.ApduAllowList.Options;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 
 /**
  * One tag session: arm, hold the first tag, relay allow-listed APDUs, end. Pure: the NFC stack sits behind
- * {@link Link} and {@link Out}, so the JVM tests drive it with fakes. The session id is the {@code tagSession} op id.
- * The native layer bounds the window itself: {@code write} and {@code program} need a hold and an {@code expiresAt}
- * inside {@link ApduAllowList#programArmWindowOk}, and nothing is relayed after it. The page's hold is not checked
- * here (the server does that). APDUs and their responses are never logged.
+ * {@link Link} and {@link Out}, and time behind {@link Clock}, so the JVM tests drive it with fakes. Until a tag is held the
+ * session is known by the {@code tagSession} op id; once held, by a minted id. The native layer bounds the window itself: {@code write} and {@code program} need a
+ * hold and an {@code expiresAt} inside {@link ApduAllowList#programArmWindowOk}, and nothing is relayed after it.
+ * The page's hold is not checked here (the server does that). APDUs and their responses are never logged.
+ * <p>
+ * Threads: state changes are synchronized and {@link #apdus} may run on an IO thread. The tag exchange runs outside
+ * the lock, so {@link #cancel}, {@link #end} and {@link #expire} never wait on a slow tag; each ends the session and
+ * the relay in flight notices after its current exchange, checks before every APDU, and stops without a reply.
+ * {@link Out} is called from whichever thread ended the session; the caller marshals it.
  */
 public final class TagSession {
     public enum State { IDLE, WAITING, HELD }
@@ -20,93 +26,143 @@ public final class TagSession {
     /** The held tag's transport; null when the tag has none an APDU can use (not ISO-DEP). */
     public interface Link { byte[] exchange(byte[] apdu) throws IOException; }
 
+    /** Monotonic milliseconds (SystemClock.elapsedRealtime): a wall-clock change cannot stretch or end a window. */
+    public interface Clock { long now(); }
+
     public interface Out {
-        void tag(String session, NdefReader.Tag tag);
+        /** A tag is held. {@code opId} is the {@code tagSession} op id; {@code session} is the id minted for it. */
+        void tag(String opId, String session, NdefReader.Tag tag);
         void apdu(String id, String session, List<String> responses, boolean refused);
         /** The session ended without a usable tag, or the tag went away, or the window closed. */
         void lost(String session);
         /** Reader mode should run for this session (true) or may stop (false). */
         void reader(boolean on);
-        /** Call {@link #expire} at this time (ms, the clock {@code start} uses); -1 cancels. */
+        /** Call {@link #expire} at this time on the {@link Clock}; -1 cancels. */
         void deadline(long atMs);
     }
 
     private final Out out;
+    private final Clock clock;
     private State state = State.IDLE;
     private String session;
+    private String opId;
+    private final Supplier<String> ids;
     private Intent intent;
-    private boolean lock;
-    private long expiresAt;
     private long timeoutMs;
     private long deadline;
+    private long windowEnd;
+    private long generation;
     private Link link;
     private String chip = "unknown";
     private Integer ccSize;
     private Gate gate = Gate.fresh();
 
-    public TagSession(Out out) { this.out = out; }
+    public TagSession(Out out, Clock clock, Supplier<String> ids) { this.out = out; this.clock = clock; this.ids = ids; }
 
-    public State state() { return state; }
+    public synchronized State state() { return state; }
 
-    /** Arms a session. False (after {@code lost}) when refused: another is open, or a write or program window is wrong. */
-    public boolean start(String id, String intentName, String hold, Long expires, boolean wantLock, long timeout, long now) {
+    /**
+     * Arms a session. {@code wallNow} is the epoch time that {@code expires} is measured against; the deadline itself
+     * runs on the {@link Clock}. False when refused: another session is open (the live session's own id is refused
+     * silently, so the page and the shell cannot disagree about it), or a write or program window is wrong (after
+     * {@code lost}). The page's {@code lock} request is never honoured: only a server hold fetched with the device
+     * credential may allow it, and that fetch does not exist yet.
+     */
+    public synchronized boolean start(String id, String intentName, String hold, Long expires, boolean wantLock, long timeout, long wallNow) {
+        if (state != State.IDLE && (id.equals(session) || id.equals(opId))) return false;
         Intent wanted = intentName == null ? Intent.READ : Intent.of(intentName);
         boolean windowed = wanted != null && wanted != Intent.READ;
         if (state != State.IDLE || wanted == null || timeout < 1
-            || (windowed && (hold == null || hold.isEmpty() || expires == null || !ApduAllowList.programArmWindowOk(expires, now)))) {
+            || (windowed && (hold == null || hold.isEmpty() || expires == null || !ApduAllowList.programArmWindowOk(expires, wallNow)))) {
             out.lost(id);
             return false;
         }
-        state = State.WAITING; session = id; intent = wanted; lock = wantLock && wanted == Intent.WRITE;
-        expiresAt = windowed ? expires : 0; timeoutMs = timeout; link = null; chip = "unknown"; ccSize = null; gate = Gate.fresh();
-        deadline = windowed ? Math.min(now + timeout, expiresAt) : now + timeout;
+        state = State.WAITING; session = id; opId = id; intent = wanted; generation++;
+        timeoutMs = timeout; link = null; chip = "unknown"; ccSize = null; gate = Gate.fresh();
+        long wait = windowed ? Math.min(timeout, expires - wallNow) : timeout;
+        deadline = clock.now() + wait;
+        windowEnd = windowed ? clock.now() + (expires - wallNow) : 0;
         out.reader(true);
         out.deadline(deadline);
         return true;
     }
 
-    /** The first tag arrived. {@code link} may be null for a tag APDUs cannot reach. */
-    public void found(NdefReader.Tag tag, Link held, String tagChip, Integer cc, long now) {
-        if (state != State.WAITING) return;
-        if (expired(now)) { finish(true); return; }
+    /** The first tag arrived. {@code link} may be null for a tag APDUs cannot reach. False when it was not taken. */
+    public synchronized boolean found(NdefReader.Tag tag, Link held, String tagChip, Integer cc) {
+        if (state != State.WAITING) return false;
+        if (expired()) { finish(true); return false; }
         state = State.HELD; link = held; chip = tagChip == null ? "unknown" : tagChip; ccSize = cc;
-        deadline = intent == Intent.READ ? now + timeoutMs : expiresAt;
+        // A read holds for its timeout; a write or program holds until the window the page armed.
+        deadline = intent == Intent.READ ? clock.now() + timeoutMs : windowEnd;
+        session = ids.get();
         out.deadline(deadline);
-        out.tag(session, tag);
+        out.tag(opId, session, tag);
+        return true;
     }
 
-    /** Sends the APDUs in order; stops at the first one refused, failed, or answered outside 9000 and 9100. */
-    public void apdus(String id, String forSession, List<String> apdus, long now) {
+    /** Sends the APDUs in order; stops at the first one refused, failed, expired, or answered outside 9000 and 9100. */
+    public void apdus(String id, String forSession, List<String> apdus) {
         List<String> responses = new ArrayList<>();
-        if (state == State.HELD && expired(now)) finish(true);
-        if (state != State.HELD || !forSession.equals(session) || link == null) { out.apdu(id, forSession, responses, true); return; }
+        long mine;
+        synchronized (this) {
+            if (state == State.HELD && expired()) { String ended = session; finish(false); out.apdu(id, forSession, responses, true); out.lost(ended); return; }
+            if (state != State.HELD || !forSession.equals(session) || link == null) { out.apdu(id, forSession, responses, true); return; }
+            mine = generation;
+        }
         for (String apdu : apdus) {
-            Options options = new Options(false, chip, ccSize, lock, gate);
-            if (!ApduAllowList.isApduAllowed(apdu, intent, options)) { out.apdu(id, forSession, responses, true); return; }
+            byte[] frame;
+            Link use;
+            Options options;
+            synchronized (this) {
+                if (generation != mine || state != State.HELD) { out.apdu(id, forSession, responses, true); return; }
+                if (expired()) { String ended = session; finish(false); out.apdu(id, forSession, responses, true); out.lost(ended); return; }
+                options = new Options(false, chip, ccSize, false, gate);
+                if (!ApduAllowList.isApduAllowed(apdu, intent, options)) { out.apdu(id, forSession, responses, true); return; }
+                frame = bytes(apdu); use = link;
+            }
             String response;
-            try { response = ApduAllowList.hex(link.exchange(bytes(apdu))); }
-            catch (IOException | RuntimeException failure) { finish(true); return; }
-            responses.add(response);
-            gate = ApduAllowList.observe(gate, apdu, response);
+            try { response = ApduAllowList.hex(use.exchange(frame)); }
+            catch (IOException | RuntimeException failure) {
+                synchronized (this) {
+                    if (generation != mine || state != State.HELD) { out.apdu(id, forSession, responses, true); return; }
+                    String ended = session;
+                    finish(false);
+                    out.apdu(id, forSession, responses, false);
+                    out.lost(ended);
+                    return;
+                }
+            }
+            synchronized (this) {
+                if (generation != mine || state != State.HELD) { out.apdu(id, forSession, responses, true); return; }
+                responses.add(response);
+                gate = ApduAllowList.observe(gate, apdu, response);
+            }
             if (!response.endsWith("9000") && !response.endsWith("9100")) break;
         }
-        out.apdu(id, forSession, responses, false);
+        synchronized (this) {
+            if (generation != mine || state != State.HELD) { out.apdu(id, forSession, responses, true); return; }
+            out.apdu(id, forSession, responses, false);
+        }
     }
 
     /** The page ended it ({@code tagSessionEnd}). Another session's id is ignored. */
-    public void end(String forSession) { if (state != State.IDLE && forSession.equals(session)) finish(false); }
+    public synchronized void end(String forSession) { if (state != State.IDLE && forSession.equals(session)) finish(false); }
 
     /** The activity paused, the page went away, or the app is closing. Tells the page nothing: it is gone. */
-    public void cancel() { if (state != State.IDLE) finish(false); }
+    public synchronized void cancel() { if (state != State.IDLE) finish(false); }
 
-    /** The deadline passed. Tells the page. */
-    public void expire(long now) { if (expired(now)) finish(true); }
+    /** The timer fired. Ends the session when the deadline passed (and tells the page), else sets the timer again. */
+    public synchronized void expire() {
+        if (state == State.IDLE) return;
+        if (expired()) finish(true);
+        else out.deadline(deadline);
+    }
 
-    private boolean expired(long now) { return state != State.IDLE && now >= deadline; }
+    private boolean expired() { return state != State.IDLE && clock.now() >= deadline; }
 
     private void finish(boolean notify) {
         String ended = session;
-        state = State.IDLE; session = null; link = null; gate = Gate.fresh();
+        state = State.IDLE; session = null; opId = null; link = null; gate = Gate.fresh(); generation++;
         out.deadline(-1);
         out.reader(false);
         if (notify) out.lost(ended);

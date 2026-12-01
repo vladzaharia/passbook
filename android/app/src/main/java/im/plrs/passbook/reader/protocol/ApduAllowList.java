@@ -61,12 +61,19 @@ public final class ApduAllowList {
         return expiresAt > nowMs && expiresAt - nowMs <= PROGRAM_MAX_AHEAD_MS;
     }
 
+    /** ASCII hex digits only, like the TypeScript {@code [0-9a-fA-F]}; {@code Character.digit} also takes fullwidth digits. */
+    private static int digit(char c) {
+        if (c >= '0' && c <= '9') return c - '0';
+        int lower = c | 0x20;
+        return c < 128 && lower >= 'a' && lower <= 'f' ? lower - 'a' + 10 : -1;
+    }
+
     /** Null when the string is not even-length hex of at most 520 characters. */
     public static int[] toBytes(String hex) {
         if (hex == null || hex.isEmpty() || hex.length() > 520 || hex.length() % 2 != 0) return null;
         int[] out = new int[hex.length() / 2];
         for (int i = 0; i < out.length; i++) {
-            int high = Character.digit(hex.charAt(2 * i), 16), low = Character.digit(hex.charAt(2 * i + 1), 16);
+            int high = digit(hex.charAt(2 * i)), low = digit(hex.charAt(2 * i + 1));
             if (high < 0 || low < 0) return null;
             out[i] = high << 4 | low;
         }
@@ -95,6 +102,16 @@ public final class ApduAllowList {
         StringBuilder out = new StringBuilder();
         for (int i = u.length() - 2; i >= 0; i -= 2) out.append(u, i, i + 2);
         return out.toString();
+    }
+
+    /**
+     * The ID as the bridge carries it, from {@code Tag.getId()}. Android gives an ISO 15693 ID LSB-first: it is reversed
+     * to MSB-first and must then start {@code E0}, else null (no uid is sent). Other techs keep the platform's order, lower case.
+     */
+    public static String nativeUid(String hexFromGetId, String tech) {
+        if (!tech.equals("v")) return hexFromGetId;
+        String msb = canonicalTagUid(hexFromGetId, tech, "lsb");
+        return msb.length() == 16 && msb.startsWith("E0") ? msb : null;
     }
 
     // Type 2

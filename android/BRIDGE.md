@@ -120,7 +120,7 @@ sends every later message with that version.
   `prompt`. Android arms reader mode for one tag. `tagCancel` ends it.
 - `start` and `stop` take `formats` for continuous reading (Android). Without
   `formats` they mean `['wallet-vas']`, as in v1.
-- `uid` is hex, 4, 7, 8 or 10 bytes (8: ISO 15693, MSB-first so it starts `E0`, or a FeliCa IDm). `type` is `type2`, `type3`, `type4`, `type5` or `classic`; `chip` is set for a Type 2 tag that answers `GET_VERSION`. `ndefWritable`, `capacity` and `locked` are not reported on Android (reader mode skips the NDEF check). `uidRandom` is true when the tag shows a random
+- `uid` is hex, 4, 7, 8 or 10 bytes (8: ISO 15693, reversed from Android's LSB-first `getId()` to MSB-first, and sent only if it then starts `E0`; or a FeliCa IDm). `type` is `type4` only after the NDEF application was read (a program or write session does not read it, so IsoDep reports no type there), else `type2`, `type3`, `type4`, `type5` or `classic`; `chip` is set for a Type 2 tag that answers `GET_VERSION`. `ndefWritable`, `capacity` and `locked` are not reported on Android (reader mode skips the NDEF check). `uidRandom` is true when the tag shows a random
   ID (4 bytes, first byte `0x08`); the server refuses it. `ndef.value` is at most
   1024 bytes. A read carries `uid` or `ndef`, never neither.
 - The `scan` event is acknowledged with `result` as in v1. A tag scan is not
@@ -140,8 +140,10 @@ sends every later message with that version.
 
 Offered when the device has NFC. Ops `tagSession`, `apdu`, `tagSessionEnd`; events `tagSession`, `apdu`, `tagLost`. `tagCommand` and `tagWrite` belong to the tag writer.
 
-- `tagSession{id, prompt, timeoutMs, intent, hold, expiresAt, lock}` arms reader mode for one tag and holds it. `id` is the session id. `intent` is `read` (default), `write` or `program`; `write` and `program` need `hold` and an `expiresAt` in the future and within 5 minutes, else the app answers `tagLost{session:id}`. The app bounds the window itself and relays nothing after it. One session at a time; a second is answered `tagLost`.
-- `apdu{id, session, apdus}` relays up to 32 hex APDUs, in order, to the held tag. Each is checked against the shell's allow-list (`test/vectors/reader-allow-list.json`) whatever the page asks. A refused APDU, or an error status other than `9000`/`9100`, stops the relay; the reply is `apdu{id, session, responses, refused?:'APDU_REFUSED'}` with the responses so far. Built-in NFC never passes `FF 00 00 00` pass-through frames.
+- `tagSession{id, prompt, timeoutMs, intent, hold, expiresAt, lock}` arms reader mode for one tag and holds it. `id` is the op id. `intent` is `read` (default), `write` or `program`; `write` and `program` need `hold` and an `expiresAt` in the future and within 5 minutes, else the app answers `tagLost{session:id}`. `lock` is ignored until the device-credential hold fetch exists. The app bounds the window itself and relays nothing after it. One session at a time; a second is answered `tagLost`.
+- When a tag is held the app mints a random session id (UUID) and sends `tagSession{id, session, tag}`; `apdu`, `tagSessionEnd` and later `tagLost` use it. Until then every end, refusal or timeout is `tagLost{session: <op id>}`; a `tagSession` that reuses the live session's id is ignored.
+- Exchanges run off the main thread; the window is checked before each APDU, on a monotonic clock.
+- `apdu{id, session, apdus}` relays up to 32 hex APDUs, in order, to the held tag. Each is checked against the shell's allow-list (`test/vectors/reader-allow-list.json`) whatever the page asks. A refused APDU, or an error status other than `9000`/`9100`, stops the relay; the reply is `apdu{id, session, responses, refused?:'APDU_REFUSED'}` with the responses so far. Every `apdu` op gets exactly one reply, for a stale or unknown session too (`responses: []`, refused). A tag error or expiry mid-batch sends the responses so far, then `tagLost`. Built-in NFC never passes `FF 00 00 00` pass-through frames.
 - `tagLost{session}` is sent when the tag leaves, the window or `timeoutMs` ends, or the session is refused. `tagSessionEnd{session}` ends it quietly.
 - Reader mode belongs to the session while it lasts, and to the resumed activity: pause, a new page or a renderer loss ends it.
 - `frames`, `apdus` and `responses` are never logged or put in crash reports.

@@ -145,11 +145,11 @@ public final class NfcController {
             finally {
                 if (connection != null) {
                     try { connection.close(); }
-                    catch (IOException exception) { if (failure == null) failure = "NFC_CLOSE_FAILED"; }
+                    catch (IOException | RuntimeException exception) { if (failure == null) failure = "NFC_CLOSE_FAILED"; }
                 }
                 if (nfcA != null) {
                     try { nfcA.close(); }
-                    catch (IOException exception) { if (failure == null) failure = "NFC_CLOSE_FAILED"; }
+                    catch (IOException | RuntimeException exception) { if (failure == null) failure = "NFC_CLOSE_FAILED"; }
                 }
                 active = null;
                 reading.set(false);
@@ -186,13 +186,13 @@ public final class NfcController {
         }
         String uid = NdefReader.uidReportable(id) ? canonicalUid(id, tech) : null;
         if (uid == null && ndef == null) throw new VasReader.ReadException("UNSUPPORTED_TAG");
-        String type = NdefReader.tagType(isoDep != null, nfcA == null ? -1 : nfcA.getSak(), nfcV, nfcF);
+        String type = NdefReader.tagType(isoDep != null && ndef != null, nfcA == null ? -1 : nfcA.getSak(), nfcV, nfcF);
         return new NdefReader.Tag(uid, NdefReader.isRandomUid(id), tech, ndef, type, null, null, null, null);
     }
 
     /** ISO 15693 IDs are MSB-first in the contract and {@code getId} is LSB-first; other techs keep the platform's order. */
     static String canonicalUid(byte[] id, String tech) {
-        return tech.equals("v") ? ApduAllowList.canonicalTagUid(NdefReader.hex(id), tech, "lsb") : NdefReader.hex(id);
+        return ApduAllowList.nativeUid(NdefReader.hex(id), tech);
     }
 
     /** Scanning no longer wants reader mode. A session in progress keeps it. */

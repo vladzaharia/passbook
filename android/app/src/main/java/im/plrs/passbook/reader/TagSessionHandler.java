@@ -2,11 +2,15 @@ package im.plrs.passbook.reader;
 
 import android.nfc.Tag;
 import android.os.Handler;
+import android.os.SystemClock;
 import im.plrs.passbook.reader.protocol.NdefReader;
 import im.plrs.passbook.reader.protocol.TagSession;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -22,11 +26,13 @@ final class TagSessionHandler implements BridgeHandler, TagSession.Out {
 
     private final ReaderContext ctx;
     private final NfcController nfc;
-    private final TagSession session = new TagSession(this);
+    private final TagSession session = new TagSession(this, SystemClock::elapsedRealtime, () -> UUID.randomUUID().toString());
+    /** One at a time: a relay never overlaps another, and the main thread never waits on a tag. */
+    private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final Handler handler;
     private boolean readNdef;
     private TagSessionIo.Held held;
-    private final Runnable expiry = () -> session.expire(System.currentTimeMillis());
+    private final Runnable expiry = session::expire;
 
     TagSessionHandler(ReaderContext ctx, NfcController nfc) {
         this.ctx = ctx; this.nfc = nfc; handler = ctx.handler;
@@ -64,9 +70,10 @@ final class TagSessionHandler implements BridgeHandler, TagSession.Out {
         JSONArray array = message.optJSONArray("apdus");
         List<String> apdus = new ArrayList<>();
         for (int i = 0; array != null && i < array.length() && i <= 32; i++) apdus.add(array.optString(i));
-        if (!validId(id) || !validId(forSession)) return;
-        if (apdus.isEmpty() || apdus.size() > 32) { apdu(id, forSession, List.of(), true); return; }
-        session.apdus(id, forSession, apdus, System.currentTimeMillis());
+        if (!validId(id)) return;
+        // Every apdu op gets exactly one reply, a stale or unknown session included.
+        if (!validId(forSession) || apdus.isEmpty() || apdus.size() > 32) { apdu(id, validId(forSession) ? forSession : id, List.of(), true); return; }
+        io.execute(() -> session.apdus(id, forSession, apdus));
     }
 
     private static boolean validId(String id) { return !id.isEmpty() && id.length() <= ID_MAX; }
@@ -77,9 +84,9 @@ final class TagSessionHandler implements BridgeHandler, TagSession.Out {
         TagSessionIo.Held opened = TagSessionIo.open(tag, ndef);
         if (opened == null) return;
         handler.post(() -> {
-            held = opened;
-            session.found(opened.info, opened.link, opened.chip, opened.ccSize, System.currentTimeMillis());
-            if (session.state() != TagSession.State.HELD && held == opened) closeHeld();
+            // A second tag, or one that arrives after the session ended, is closed and never replaces the held one.
+            if (session.found(opened.info, opened.link, opened.chip, opened.ccSize)) held = opened;
+            else opened.close();
         });
     }
 
@@ -91,15 +98,21 @@ final class TagSessionHandler implements BridgeHandler, TagSession.Out {
 
     // TagSession.Out
 
-    @Override public void tag(String id, NdefReader.Tag tag) {
+    @Override public void tag(String opId, String sessionId, NdefReader.Tag tag) { handler.post(() -> sendTag(opId, sessionId, tag)); }
+
+    private void sendTag(String id, String sessionId, NdefReader.Tag tag) {
         JSONObject read = NfcHandler.tagJson(tag);
         ReaderContext.put(read, "source", "native");
         JSONObject event = ctx.message("tagSession");
-        ReaderContext.put(event, "id", id); ReaderContext.put(event, "session", id); ReaderContext.put(event, "tag", read);
+        ReaderContext.put(event, "id", id); ReaderContext.put(event, "session", sessionId); ReaderContext.put(event, "tag", read);
         ctx.send(event);
     }
 
     @Override public void apdu(String id, String forSession, List<String> responses, boolean refused) {
+        handler.post(() -> sendApdu(id, forSession, responses, refused));
+    }
+
+    private void sendApdu(String id, String forSession, List<String> responses, boolean refused) {
         JSONObject event = ctx.message("apdu");
         ReaderContext.put(event, "id", id); ReaderContext.put(event, "session", forSession);
         ReaderContext.put(event, "responses", new JSONArray(responses));
@@ -107,7 +120,7 @@ final class TagSessionHandler implements BridgeHandler, TagSession.Out {
         ctx.send(event);
     }
 
-    @Override public void lost(String id) { sendLost(id); }
+    @Override public void lost(String id) { handler.post(() -> sendLost(id)); }
 
     private void sendLost(String id) {
         JSONObject event = ctx.message("tagLost");
@@ -116,14 +129,18 @@ final class TagSessionHandler implements BridgeHandler, TagSession.Out {
     }
 
     @Override public void reader(boolean on) {
-        if (on) { nfc.hold(this::onTag); return; }
-        closeHeld();
-        nfc.release();
+        handler.post(() -> {
+            if (on) { nfc.hold(this::onTag); return; }
+            closeHeld();
+            nfc.release();
+        });
     }
 
     @Override public void deadline(long atMs) {
-        handler.removeCallbacks(expiry);
-        if (atMs >= 0) handler.postDelayed(expiry, Math.max(0, atMs - System.currentTimeMillis()) + 1);
+        handler.post(() -> {
+            handler.removeCallbacks(expiry);
+            if (atMs >= 0) handler.postDelayed(expiry, Math.max(0, atMs - SystemClock.elapsedRealtime()) + 1);
+        });
     }
 
     // Lifecycle: reader mode belongs to the resumed activity and the current page.
@@ -132,5 +149,5 @@ final class TagSessionHandler implements BridgeHandler, TagSession.Out {
     @Override public void onReset() { session.cancel(); }
     @Override public void onPause() { session.cancel(); }
     @Override public void onRendererGone(boolean crashed) { session.cancel(); }
-    @Override public void onDestroy() { session.cancel(); }
+    @Override public void onDestroy() { session.cancel(); io.shutdownNow(); }
 }

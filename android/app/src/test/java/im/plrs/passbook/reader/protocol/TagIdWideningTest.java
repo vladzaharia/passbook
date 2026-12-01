@@ -2,6 +2,7 @@ package im.plrs.passbook.reader.protocol;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
@@ -45,5 +46,21 @@ public class TagIdWideningTest {
     @Test public void chipNamesAreContractNames() {
         assertEquals("NTAG216", ApduAllowList.chipName("ntag216"));
         assertNull(ApduAllowList.chipName("unknown"));
+    }
+
+    @Test public void nativeUidReversesIso15693AndRequiresE0() {
+        // getId() is LSB-first: the reversed ID must start E0, else no uid is sent.
+        assertEquals("E0040100A1B2C3D4", ApduAllowList.nativeUid("d4c3b2a1000104e0", "v"));
+        assertNull(ApduAllowList.nativeUid("e0040100a1b2c3d4", "v")); // already MSB-first by mistake: starts D4 once reversed
+        assertNull(ApduAllowList.nativeUid("0102030405060708", "v"));
+        assertEquals("04aabbcc", ApduAllowList.nativeUid("04aabbcc", "a"));
+        assertEquals("0102030405060708", ApduAllowList.nativeUid("0102030405060708", "f"));
+    }
+
+    @Test public void hexIsAsciiOnly() {
+        assertNotNull(ApduAllowList.toBytes("00a4"));
+        assertNull(ApduAllowList.toBytes("\uFF10\uFF10"));
+        assertNull(ApduAllowList.toBytes("0\u0661"));
+        assertFalse(ApduAllowList.isApduAllowed("\uFF10\uFF10A4040007D276000085010100", ApduAllowList.Intent.WRITE, ApduAllowList.Options.of(false)));
     }
 }
