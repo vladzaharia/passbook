@@ -3,7 +3,7 @@ import { expectProblem } from '../../../../test/helpers/denial.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { scanningSessionsFixture } from '../scan/scanning-sessions-test-fixtures.ts';
 import { KIOSK_PRESETS } from './presets.ts';
-import { insertTemplate } from './refs-test-helpers.ts';
+import { insertTemplate } from './refs-test-fixtures.ts';
 
 const fx = scanningSessionsFixture();
 const preset = KIOSK_PRESETS[0];

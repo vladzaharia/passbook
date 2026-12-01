@@ -4,7 +4,7 @@ import { makeOrg } from '../../../../test/helpers/index.ts';
 import { run } from '../../platform/db.ts';
 import { scanningSessionsFixture } from '../scan/scanning-sessions-test-fixtures.ts';
 import { KIOSK_PRESETS } from './presets.ts';
-import { insertAgreement, insertTemplate } from './refs-test-helpers.ts';
+import { insertAgreement, insertTemplate } from './refs-test-fixtures.ts';
 
 const fx = scanningSessionsFixture();
 const preset = KIOSK_PRESETS[0];

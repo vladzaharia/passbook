@@ -2730,6 +2730,7 @@ export type CreatedScanningDevice = {
     follows?: Array<string>;
   };
   settings: ScannerSettings;
+  kiosk?: Record<string, unknown> | null;
   capabilities: ScanDeviceCapabilities;
   nfcReader?: NfcReaderSettings;
   nfcReaderStatus?: NfcReaderStatus;
@@ -13884,6 +13885,7 @@ export type ScanWorkspace = {
       appearance?: "system" | "light" | "dark";
     };
     settings: ScannerSettings;
+    kiosk?: Record<string, unknown> | null;
     capabilities: ScanDeviceCapabilities;
     nfcReader?: NfcReaderSettings;
     nfcReaderStatus?: NfcReaderStatus;
@@ -14381,6 +14383,7 @@ export type ScanningDevice = {
     follows?: Array<string>;
   };
   settings: ScannerSettings;
+  kiosk?: Record<string, unknown> | null;
   capabilities: ScanDeviceCapabilities;
   nfcReader?: NfcReaderSettings;
   nfcReaderStatus?: NfcReaderStatus;

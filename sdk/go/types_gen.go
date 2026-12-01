@@ -3520,6 +3520,7 @@ type CreatedScanningDevice struct {
 	Coverage         []string                       `json:"coverage,omitempty"`
 	Overrides        CreatedScanningDeviceOverrides `json:"overrides"`
 	Settings         ScannerSettings                `json:"settings"`
+	Kiosk            map[string]any                 `json:"kiosk,omitempty"`
 	Capabilities     ScanDeviceCapabilities         `json:"capabilities"`
 	NFCReader        *NfcReaderSettings             `json:"nfcReader,omitempty"`
 	NFCReaderStatus  NfcReaderStatus                `json:"nfcReaderStatus,omitempty"`
@@ -16638,6 +16639,7 @@ type ScanningDevice struct {
 	Coverage         []string                `json:"coverage,omitempty"`
 	Overrides        ScanningDeviceOverrides `json:"overrides"`
 	Settings         ScannerSettings         `json:"settings"`
+	Kiosk            map[string]any          `json:"kiosk,omitempty"`
 	Capabilities     ScanDeviceCapabilities  `json:"capabilities"`
 	NFCReader        *NfcReaderSettings      `json:"nfcReader,omitempty"`
 	NFCReaderStatus  NfcReaderStatus         `json:"nfcReaderStatus,omitempty"`

@@ -41,7 +41,7 @@ import {
   type ScanEventRow,
 } from './repo-scope.ts';
 import { readValidEventScopes } from './repo-scope-events.ts';
-import { hash53 } from './scan-epochs.ts';
+import { deviceConfigRevision, kioskOf } from './scanning-device-revision.ts';
 import { activeHold, sessionWindow, storedHours } from './session-hours.ts';
 
 /**
@@ -217,28 +217,6 @@ export function projectedDeviceSettings(
   return scope.restricted ? { ...settings, acceptAllTemplates: false } : settings;
 }
 
-/** A digest of what an admin edits (name, surface, overrides): a device's own writes (staff sign-in, heartbeat) never move it. */
-export const deviceConfigRevision = (row: ScanningDeviceRow): number =>
-  hash53(
-    JSON.stringify([
-      row.name,
-      row.surface,
-      row.overrides,
-      row.input_mode,
-      ...(row.device_role === 'kiosk' ? [kioskOf(row)] : []),
-    ]),
-  );
-
-/** A kiosk's stored `settings.kiosk`, as stored; null when it has none. */
-const kioskOf = (row: ScanningDeviceRow): Record<string, unknown> | null => {
-  try {
-    const stored = (JSON.parse(row.settings) as { kiosk?: Record<string, unknown> }).kiosk;
-    return stored ?? null;
-  } catch {
-    return null;
-  }
-};
-
 export const deviceDto = (row: ScanningDeviceRow, now: number, settings?: ScannerSettings) =>
   ScanningDeviceSchema.parse({
     id: row.scanner_id,
@@ -345,3 +323,5 @@ export function sessionDeviceViews(
     }),
   );
 }
+
+export { deviceConfigRevision };

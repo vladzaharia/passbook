@@ -5591,6 +5591,7 @@ class CreatedScanningDevice(_Model):
     coverage: _List[str] | None = None
     overrides: CreatedScanningDeviceOverrides
     settings: ScannerSettings
+    kiosk: _Dict[str, _Any] | None = None
     capabilities: ScanDeviceCapabilities
     nfcReader: NfcReaderSettings | None = None
     nfcReaderStatus: NfcReaderStatus | None = None
@@ -16265,6 +16266,7 @@ class ScanningDevice(_Model):
     coverage: _List[str] | None = None
     overrides: ScanningDeviceOverrides
     settings: ScannerSettings
+    kiosk: _Dict[str, _Any] | None = None
     capabilities: ScanDeviceCapabilities
     nfcReader: NfcReaderSettings | None = None
     nfcReaderStatus: NfcReaderStatus | None = None
