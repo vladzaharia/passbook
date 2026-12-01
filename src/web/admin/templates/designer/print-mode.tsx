@@ -119,6 +119,7 @@ export function PrintMode({
     <DesignerLayout
       templateId={templateId}
       readOnly={readOnly}
+      wideStage
       structure={
         !designId || (ready && !editable) ? (
           <Callout tone="info">{COPY.noRegion}</Callout>
@@ -139,7 +140,7 @@ export function PrintMode({
       }
       preview={
         designId ? (
-          <div className="mx-auto w-full max-w-md overflow-hidden rounded-md border border-border bg-white [&_svg]:block [&_svg]:h-auto [&_svg]:w-full">
+          <div className="w-full overflow-hidden rounded-md border border-border bg-white [&_svg]:mx-auto [&_svg]:block [&_svg]:max-h-[calc(100dvh-9rem)] [&_svg]:w-full">
             <PrintScene
               designId={designId}
               size={size}
