@@ -961,10 +961,7 @@
             },
             "appearance": "system",
             "monitorAudience": "public",
-            "sound": false,
-            "display": {
-              "arrangement": "operator-customer"
-            }
+            "sound": false
           },
           "capabilities": {
             "width": 320,
@@ -1314,10 +1311,7 @@
             },
             "appearance": "system",
             "monitorAudience": "public",
-            "sound": false,
-            "display": {
-              "arrangement": "operator-customer"
-            }
+            "sound": false
           },
           "capabilities": {
             "width": 320,
@@ -1688,10 +1682,7 @@
             },
             "appearance": "system",
             "monitorAudience": "public",
-            "sound": false,
-            "display": {
-              "arrangement": "operator-customer"
-            }
+            "sound": false
           },
           "capabilities": {
             "width": 320,
@@ -2041,10 +2032,7 @@
             },
             "appearance": "system",
             "monitorAudience": "public",
-            "sound": false,
-            "display": {
-              "arrangement": "operator-customer"
-            }
+            "sound": false
           },
           "capabilities": {
             "width": 320,
@@ -2396,10 +2384,7 @@
               },
               "appearance": "system",
               "monitorAudience": "public",
-              "sound": false,
-              "display": {
-                "arrangement": "operator-customer"
-              }
+              "sound": false
             },
             "capabilities": {
               "width": 320,
@@ -3536,10 +3521,7 @@
             },
             "appearance": "system",
             "monitorAudience": "public",
-            "sound": false,
-            "display": {
-              "arrangement": "operator-customer"
-            }
+            "sound": false
           },
           "capabilities": {
             "width": 320,
@@ -4486,10 +4468,7 @@
           },
           "appearance": "system",
           "monitorAudience": "public",
-          "sound": false,
-          "display": {
-            "arrangement": "operator-customer"
-          }
+          "sound": false
         },
         "capabilities": {
           "width": 320,
@@ -5377,10 +5356,7 @@
             },
             "appearance": "system",
             "monitorAudience": "public",
-            "sound": false,
-            "display": {
-              "arrangement": "operator-customer"
-            }
+            "sound": false
           },
           "capabilities": {
             "width": 320,

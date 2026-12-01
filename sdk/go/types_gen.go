@@ -3519,7 +3519,7 @@ type CreatedScanningDevice struct {
 	Alerts           *string                        `json:"alerts,omitempty"`
 	Coverage         []string                       `json:"coverage,omitempty"`
 	Overrides        CreatedScanningDeviceOverrides `json:"overrides"`
-	Settings         ScannerSettings                `json:"settings"`
+	Settings         CreatedScanningDeviceSettings  `json:"settings"`
 	Capabilities     ScanDeviceCapabilities         `json:"capabilities"`
 	NFCReader        *NfcReaderSettings             `json:"nfcReader,omitempty"`
 	NFCReaderStatus  NfcReaderStatus                `json:"nfcReaderStatus,omitempty"`
@@ -3544,6 +3544,47 @@ type CreatedScanningDeviceOverrides struct {
 	MonitorAudience *string  `json:"monitorAudience,omitempty"`
 	Appearance      *string  `json:"appearance,omitempty"`
 	Follows         []string `json:"follows,omitempty"`
+}
+
+type CreatedScanningDeviceSettings struct {
+	CheckIn            *CreatedScanningDeviceSettingsCheckIn `json:"checkIn,omitempty"`
+	Direction          *string                               `json:"direction,omitempty"`
+	ShowPhoto          *bool                                 `json:"showPhoto,omitempty"`
+	AcceptAllTemplates *bool                                 `json:"acceptAllTemplates,omitempty"`
+	Flow               string                                `json:"flow"`
+	DefaultActionID    *string                               `json:"defaultActionId"`
+	RoleWithoutSignIn  string                                `json:"roleWithoutSignIn"`
+	StaffSignIn        bool                                  `json:"staffSignIn"`
+	LetInAgain         string                                `json:"letInAgain"`
+	Reader             string                                `json:"reader"`
+	Lookup             bool                                  `json:"lookup"`
+	Offline            bool                                  `json:"offline"`
+	WhenOffline        *string                               `json:"whenOffline,omitempty"`
+	DailyAmount        *int64                                `json:"dailyAmount"`
+	HardLimit          *bool                                 `json:"hardLimit,omitempty"`
+	Approvals          *string                               `json:"approvals,omitempty"`
+	Tags               *CreatedScanningDeviceSettingsTags    `json:"tags,omitempty"`
+	Appearance         *string                               `json:"appearance,omitempty"`
+	MonitorAudience    *string                               `json:"monitorAudience,omitempty"`
+	Sound              *bool                                 `json:"sound,omitempty"`
+}
+
+type CreatedScanningDeviceSettingsCheckIn struct {
+	Mode            *string `json:"mode,omitempty"`
+	EventID         *string `json:"eventId,omitempty"`
+	ValidFrom       *int64  `json:"validFrom,omitempty"`
+	ValidUntil      *int64  `json:"validUntil,omitempty"`
+	DurationMinutes *int64  `json:"durationMinutes,omitempty"`
+	DurationFrom    *string `json:"durationFrom,omitempty"`
+	Days            *int64  `json:"days,omitempty"`
+}
+
+type CreatedScanningDeviceSettingsTags struct {
+	Assign       *string  `json:"assign,omitempty"`
+	AssignAll    *string  `json:"assignAll,omitempty"`
+	Level        *string  `json:"level,omitempty"`
+	Types        []string `json:"types,omitempty"`
+	ConfirmBasic *string  `json:"confirmBasic,omitempty"`
 }
 
 type CurrentBulkRun struct {
@@ -16662,7 +16703,7 @@ type ScanningDevice struct {
 	Alerts           *string                 `json:"alerts,omitempty"`
 	Coverage         []string                `json:"coverage,omitempty"`
 	Overrides        ScanningDeviceOverrides `json:"overrides"`
-	Settings         ScannerSettings         `json:"settings"`
+	Settings         ScanningDeviceSettings  `json:"settings"`
 	Capabilities     ScanDeviceCapabilities  `json:"capabilities"`
 	NFCReader        *NfcReaderSettings      `json:"nfcReader,omitempty"`
 	NFCReaderStatus  NfcReaderStatus         `json:"nfcReaderStatus,omitempty"`
@@ -16686,6 +16727,47 @@ type ScanningDeviceOverrides struct {
 	MonitorAudience *string  `json:"monitorAudience,omitempty"`
 	Appearance      *string  `json:"appearance,omitempty"`
 	Follows         []string `json:"follows,omitempty"`
+}
+
+type ScanningDeviceSettings struct {
+	CheckIn            *ScanningDeviceSettingsCheckIn `json:"checkIn,omitempty"`
+	Direction          *string                        `json:"direction,omitempty"`
+	ShowPhoto          *bool                          `json:"showPhoto,omitempty"`
+	AcceptAllTemplates *bool                          `json:"acceptAllTemplates,omitempty"`
+	Flow               string                         `json:"flow"`
+	DefaultActionID    *string                        `json:"defaultActionId"`
+	RoleWithoutSignIn  string                         `json:"roleWithoutSignIn"`
+	StaffSignIn        bool                           `json:"staffSignIn"`
+	LetInAgain         string                         `json:"letInAgain"`
+	Reader             string                         `json:"reader"`
+	Lookup             bool                           `json:"lookup"`
+	Offline            bool                           `json:"offline"`
+	WhenOffline        *string                        `json:"whenOffline,omitempty"`
+	DailyAmount        *int64                         `json:"dailyAmount"`
+	HardLimit          *bool                          `json:"hardLimit,omitempty"`
+	Approvals          *string                        `json:"approvals,omitempty"`
+	Tags               *ScanningDeviceSettingsTags    `json:"tags,omitempty"`
+	Appearance         *string                        `json:"appearance,omitempty"`
+	MonitorAudience    *string                        `json:"monitorAudience,omitempty"`
+	Sound              *bool                          `json:"sound,omitempty"`
+}
+
+type ScanningDeviceSettingsCheckIn struct {
+	Mode            *string `json:"mode,omitempty"`
+	EventID         *string `json:"eventId,omitempty"`
+	ValidFrom       *int64  `json:"validFrom,omitempty"`
+	ValidUntil      *int64  `json:"validUntil,omitempty"`
+	DurationMinutes *int64  `json:"durationMinutes,omitempty"`
+	DurationFrom    *string `json:"durationFrom,omitempty"`
+	Days            *int64  `json:"days,omitempty"`
+}
+
+type ScanningDeviceSettingsTags struct {
+	Assign       *string  `json:"assign,omitempty"`
+	AssignAll    *string  `json:"assignAll,omitempty"`
+	Level        *string  `json:"level,omitempty"`
+	Types        []string `json:"types,omitempty"`
+	ConfirmBasic *string  `json:"confirmBasic,omitempty"`
 }
 
 type ScanningSession struct {

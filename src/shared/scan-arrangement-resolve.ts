@@ -1,0 +1,203 @@
+/** The arrangement resolver (native-apps design §9). Pure; it reads `PRESETS` and `ROLES` and names neither. */
+import {
+  ALIASES,
+  type ArrangementPreset,
+  DEFAULT_ARRANGEMENT,
+  type DeviceKind,
+  type DisplayRole,
+  PRESETS,
+  type RegionPlan,
+  type RegionReason,
+  ROLES,
+  type RoleSpec,
+  type RoleWith,
+  type SecondaryRole,
+  type Size,
+} from './scan-arrangements.ts';
+
+export type Posture = 'unknown' | 'folded' | 'unfolded' | 'half-folded';
+export type RegionId = 'main' | 'outer' | 'external';
+type SecondaryId = Exclude<RegionId, 'main'>;
+export interface RegionAvailability extends Size {
+  available: boolean;
+  /** Why not; `needsCamera` keeps the region pending instead of off. */
+  reason?: RegionReason;
+}
+/** CSS px sizes; an unknown `main` size means the Operator floor is not met. */
+export type AvailableRegions = Partial<Record<RegionId, RegionAvailability>>;
+/** The fold as the shell reports it (never guessed): the two pane boxes, or the hinge line across `main`. */
+export type Division =
+  | { panes: [Size, Size] }
+  /** `axis: 'x'` is a vertical hinge at `at` px from the left, `'y'` a horizontal one from the top; `gap` is its width. */
+  | { axis: 'x' | 'y'; at: number; gap?: number };
+export type MainAssignment =
+  | { mode: 'whole'; role: DisplayRole }
+  /** Two roles side by side, or on either side of the hinge; the layout sets the proportions. */
+  | { mode: 'panes'; paneA: DisplayRole; paneB: DisplayRole }
+  /** One role across both panes of a hinged screen; the layout keeps content off `division`. */
+  | { mode: 'span'; role: DisplayRole; division: Division | null };
+export type FallbackReason =
+  | 'unknown-preset'
+  | `${RoleWith<'needs'>}-not-allowed`
+  | `${RoleWith<'min'>}-too-small`
+  | `${SecondaryId}-unavailable`
+  | `${SecondaryId}-needs-camera`;
+/** `pending`: the OS offers the display only once the shell starts the camera; the renderer shows the tile and the shell re-reports. */
+export interface ResolvedRegion {
+  role: SecondaryRole;
+  state: 'active' | 'pending' | 'off';
+}
+export interface ResolvedArrangement {
+  key: string;
+  main: MainAssignment;
+  outer: ResolvedRegion;
+  external: ResolvedRegion;
+  /** Every refusal, per region; `preset` holds `unknown-preset`. */
+  reasons: Partial<Record<RegionId | 'preset', FallbackReason[]>>;
+}
+export interface ResolveContext {
+  /** The fold separates content. `true` is a hinge with unknown geometry. Default: true when half-folded. */
+  division?: boolean | Division;
+  /** The plan includes `scanning.display`. Default true. */
+  customerAllowed?: boolean;
+  /** Default `PRESETS`. */
+  presets?: readonly ArrangementPreset[];
+  /** Default `ALIASES`. */
+  aliases?: Readonly<Record<string, string>>;
+}
+
+const OFF_REGION: ResolvedRegion = { role: 'off', state: 'off' };
+const fits = (box: Size, min: { width: number; height: number }) =>
+  box.width !== undefined &&
+  box.height !== undefined &&
+  box.width >= min.width &&
+  box.height >= min.height;
+
+export function resolveArrangement(
+  preset: string | null | undefined,
+  posture: Posture,
+  availableRegions: AvailableRegions,
+  allowedSurfaces: readonly string[],
+  deviceKind: DeviceKind,
+  ctx: ResolveContext = {},
+): ResolvedArrangement {
+  const registry = ctx.presets ?? PRESETS;
+  const aliases = ctx.aliases ?? ALIASES;
+  const wanted = preset != null && Object.hasOwn(aliases, preset) ? aliases[preset] : preset;
+  const known = registry.find((p) => p.key === wanted);
+  const p: ArrangementPreset =
+    known ??
+    registry.find((q) => q.key === DEFAULT_ARRANGEMENT) ??
+    (registry[0] as ArrangementPreset);
+  const reasons: ResolvedArrangement['reasons'] = {};
+  const note = (region: RegionId | 'preset', r: FallbackReason) => {
+    const list = reasons[region] ?? [];
+    if (!list.includes(r)) reasons[region] = [...list, r];
+  };
+  if (preset != null && !known) note('preset', 'unknown-preset');
+
+  const granted = new Set<string>(allowedSurfaces);
+  if (ctx.customerAllowed ?? true) granted.add('display');
+  const reported = ctx.division ?? posture === 'half-folded';
+  const hinged = reported !== false;
+  const geometry = typeof reported === 'object' ? reported : null;
+  const main: Size = availableRegions.main ?? {};
+
+  // One gate for every placement: the role's grant, then its size floor in the box it lands in.
+  const gate = (role: DisplayRole, box: Size, region: RegionId): DisplayRole => {
+    const spec: RoleSpec = ROLES[role];
+    const fallback = spec.fallback ?? 'off';
+    if (spec.needs && !granted.has(spec.needs)) {
+      note(region, `${role as RoleWith<'needs'>}-not-allowed`);
+      return fallback;
+    }
+    if (spec.min && spec.fallback && !fits(box, spec.min)) {
+      note(region, `${role as RoleWith<'min'>}-too-small`);
+      return fallback;
+    }
+    return role;
+  };
+  const paneBoxes = (): [Size, Size] => {
+    if (!geometry) return [{}, {}];
+    if ('panes' in geometry) return geometry.panes;
+    const { width, height } = main;
+    if (width === undefined || height === undefined) return [{}, {}];
+    const { axis, at, gap = 0 } = geometry;
+    return axis === 'x'
+      ? [
+          { width: at, height },
+          { width: width - at - gap, height },
+        ]
+      : [
+          { width, height: at },
+          { width, height: height - at - gap },
+        ];
+  };
+  const panes = (a: DisplayRole, b: DisplayRole): MainAssignment => {
+    if (hinged) {
+      const [boxA, boxB] = paneBoxes();
+      return { mode: 'panes', paneA: gate(a, boxA, 'main'), paneB: gate(b, boxB, 'main') };
+    }
+    // Seamless: each role must fit beside the other's minimum; proportions are the layout's job.
+    const beside = (other: DisplayRole): Size => ({
+      width:
+        main.width === undefined
+          ? undefined
+          : main.width - ((ROLES[other] as RoleSpec).min?.width ?? 0),
+      height: main.height,
+    });
+    return {
+      mode: 'panes',
+      paneA: gate(a, beside(b), 'main'),
+      paneB: gate(b, beside(a), 'main'),
+    };
+  };
+  const place = (plan: { role: DisplayRole; span?: boolean }): MainAssignment => {
+    const { role } = plan;
+    if (!hinged) return { mode: 'whole', role: gate(role, main, 'main') };
+    const spec: RoleSpec = ROLES[role];
+    const [boxA] = paneBoxes();
+    const allowed = !spec.needs || granted.has(spec.needs);
+    if (plan.span && allowed && spec.min && !fits(boxA, spec.min) && fits(main, spec.min))
+      return { mode: 'span', role, division: geometry };
+    // Across the hinge nothing else spans: the role takes paneA and paneB shows nothing.
+    return panes(role, 'off');
+  };
+
+  let assignment: MainAssignment;
+  if (posture === 'folded') assignment = { mode: 'whole', role: gate(p.folded, main, 'main') };
+  else if (p.handheldKinds?.includes(deviceKind)) assignment = { mode: 'whole', role: 'scanner' };
+  else if ('panes' in p.main && (p.main.when === 'always' || hinged)) {
+    const a = panes(p.main.panes[0], p.main.panes[1]);
+    // Both panes fell back to one role: it takes the whole main, with no empty pane.
+    assignment =
+      a.mode === 'panes' && a.paneA === a.paneB && a.paneA !== 'off'
+        ? { mode: 'whole', role: a.paneA }
+        : a;
+  } else assignment = place('panes' in p.main ? { role: p.main.else } : p.main);
+
+  const secondary = (id: SecondaryId, plan: RegionPlan): ResolvedRegion => {
+    const spec: RoleSpec = ROLES[plan.role];
+    if (plan.role === 'off' || spec.interactive || (id === 'outer' && posture === 'folded'))
+      return OFF_REGION;
+    const region = availableRegions[id];
+    const pending = !region?.available && region?.reason === 'needsCamera';
+    if (!region?.available && !pending) {
+      if (plan.required) note(id, `${id}-unavailable`);
+      return OFF_REGION;
+    }
+    if (spec.needs && !granted.has(spec.needs)) {
+      note(id, `${plan.role as RoleWith<'needs'>}-not-allowed`);
+      return OFF_REGION;
+    }
+    if (pending) note(id, `${id}-needs-camera`);
+    return { role: plan.role, state: pending ? 'pending' : 'active' };
+  };
+  return {
+    key: p.key,
+    main: assignment,
+    outer: secondary('outer', p.outer),
+    external: secondary('external', p.external),
+    reasons,
+  };
+}

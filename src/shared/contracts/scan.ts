@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { isArrangementKey } from '../scan-arrangements.ts';
+import { acceptsArrangementKey } from '../scan-arrangements.ts';
 import { ScanCredentialSchema } from './assurance.ts';
 import { ChannelSchema } from './channels.ts';
 import { CheckInPolicySchema, CheckInStateSchema, SetupDirectionSchema } from './check-in.ts';
@@ -103,7 +103,7 @@ export const ScannerSettingsWriteSchema = ScannerSettingsSchema.extend({
   display: z
     .object({
       arrangement: ArrangementKeyReadSchema.refine(
-        (key): boolean => isArrangementKey(key),
+        (key): boolean => acceptsArrangementKey(key),
         'Unknown arrangement',
       ).optional(),
     })

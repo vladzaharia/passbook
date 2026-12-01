@@ -15963,7 +15963,244 @@
                 "additionalProperties": false
               },
               "settings": {
-                "$ref": "#/components/schemas/ScannerSettings"
+                "type": "object",
+                "properties": {
+                  "checkIn": {
+                    "type": "object",
+                    "properties": {
+                      "mode": {
+                        "type": "string",
+                        "enum": [
+                          "single",
+                          "daily",
+                          "unlimited",
+                          "in_out"
+                        ]
+                      },
+                      "eventId": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "validFrom": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 0
+                      },
+                      "validUntil": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 0
+                      },
+                      "durationMinutes": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 1,
+                        "maximum": 5256000
+                      },
+                      "durationFrom": {
+                        "type": "string",
+                        "enum": [
+                          "first_scan",
+                          "issued"
+                        ]
+                      },
+                      "days": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 1,
+                        "maximum": 366
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "in",
+                      "out",
+                      "both"
+                    ]
+                  },
+                  "showPhoto": {
+                    "type": "boolean"
+                  },
+                  "acceptAllTemplates": {
+                    "type": "boolean"
+                  },
+                  "flow": {
+                    "type": "string",
+                    "enum": [
+                      "auto",
+                      "choose"
+                    ]
+                  },
+                  "defaultActionId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 32
+                  },
+                  "roleWithoutSignIn": {
+                    "type": "string",
+                    "enum": [
+                      "door",
+                      "desk"
+                    ]
+                  },
+                  "staffSignIn": {
+                    "type": "boolean"
+                  },
+                  "letInAgain": {
+                    "type": "string",
+                    "enum": [
+                      "anyone",
+                      "manager",
+                      "never"
+                    ]
+                  },
+                  "reader": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "barcode",
+                      "nfc"
+                    ]
+                  },
+                  "lookup": {
+                    "type": "boolean"
+                  },
+                  "offline": {
+                    "type": "boolean"
+                  },
+                  "whenOffline": {
+                    "type": "string",
+                    "enum": [
+                      "stop",
+                      "decide",
+                      "list"
+                    ]
+                  },
+                  "dailyAmount": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 1,
+                    "maximum": 10000000
+                  },
+                  "hardLimit": {
+                    "type": "boolean"
+                  },
+                  "approvals": {
+                    "type": "string",
+                    "enum": [
+                      "managers",
+                      "desk"
+                    ]
+                  },
+                  "tags": {
+                    "type": "object",
+                    "properties": {
+                      "assign": {
+                        "type": "string",
+                        "enum": [
+                          "desk",
+                          "manager",
+                          "never"
+                        ],
+                        "default": "desk"
+                      },
+                      "assignAll": {
+                        "type": "string",
+                        "enum": [
+                          "desk",
+                          "manager",
+                          "never"
+                        ],
+                        "default": "manager"
+                      },
+                      "level": {
+                        "type": "string",
+                        "enum": [
+                          "off",
+                          "basic",
+                          "secure"
+                        ]
+                      },
+                      "types": {
+                        "type": "array",
+                        "items": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "standard"
+                              ]
+                            }
+                          ]
+                        },
+                        "minItems": 1,
+                        "maxItems": 12
+                      },
+                      "confirmBasic": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "staff",
+                          "manager"
+                        ]
+                      }
+                    }
+                  },
+                  "appearance": {
+                    "type": "string",
+                    "enum": [
+                      "system",
+                      "light",
+                      "dark"
+                    ]
+                  },
+                  "monitorAudience": {
+                    "type": "string",
+                    "enum": [
+                      "public",
+                      "staff"
+                    ]
+                  },
+                  "sound": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "flow",
+                  "defaultActionId",
+                  "roleWithoutSignIn",
+                  "staffSignIn",
+                  "letInAgain",
+                  "reader",
+                  "lookup",
+                  "offline",
+                  "dailyAmount"
+                ]
               },
               "capabilities": {
                 "$ref": "#/components/schemas/ScanDeviceCapabilities"
@@ -16612,256 +16849,6 @@
           "deviceCount",
           "onlineCount",
           "today"
-        ]
-      },
-      "ScannerSettings": {
-        "type": "object",
-        "properties": {
-          "checkIn": {
-            "type": "object",
-            "properties": {
-              "mode": {
-                "type": "string",
-                "enum": [
-                  "single",
-                  "daily",
-                  "unlimited",
-                  "in_out"
-                ]
-              },
-              "eventId": {
-                "type": [
-                  "string",
-                  "null"
-                ],
-                "minLength": 1,
-                "maxLength": 64
-              },
-              "validFrom": {
-                "type": [
-                  "integer",
-                  "null"
-                ],
-                "minimum": 0
-              },
-              "validUntil": {
-                "type": [
-                  "integer",
-                  "null"
-                ],
-                "minimum": 0
-              },
-              "durationMinutes": {
-                "type": [
-                  "integer",
-                  "null"
-                ],
-                "minimum": 1,
-                "maximum": 5256000
-              },
-              "durationFrom": {
-                "type": "string",
-                "enum": [
-                  "first_scan",
-                  "issued"
-                ]
-              },
-              "days": {
-                "type": [
-                  "integer",
-                  "null"
-                ],
-                "minimum": 1,
-                "maximum": 366
-              }
-            },
-            "additionalProperties": false
-          },
-          "direction": {
-            "type": "string",
-            "enum": [
-              "in",
-              "out",
-              "both"
-            ]
-          },
-          "showPhoto": {
-            "type": "boolean"
-          },
-          "acceptAllTemplates": {
-            "type": "boolean"
-          },
-          "flow": {
-            "type": "string",
-            "enum": [
-              "auto",
-              "choose"
-            ]
-          },
-          "defaultActionId": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "minLength": 1,
-            "maxLength": 32
-          },
-          "roleWithoutSignIn": {
-            "type": "string",
-            "enum": [
-              "door",
-              "desk"
-            ]
-          },
-          "staffSignIn": {
-            "type": "boolean"
-          },
-          "letInAgain": {
-            "type": "string",
-            "enum": [
-              "anyone",
-              "manager",
-              "never"
-            ]
-          },
-          "reader": {
-            "type": "string",
-            "enum": [
-              "none",
-              "barcode",
-              "nfc"
-            ]
-          },
-          "lookup": {
-            "type": "boolean"
-          },
-          "offline": {
-            "type": "boolean"
-          },
-          "whenOffline": {
-            "type": "string",
-            "enum": [
-              "stop",
-              "decide",
-              "list"
-            ]
-          },
-          "dailyAmount": {
-            "type": [
-              "integer",
-              "null"
-            ],
-            "minimum": 1,
-            "maximum": 10000000
-          },
-          "hardLimit": {
-            "type": "boolean"
-          },
-          "approvals": {
-            "type": "string",
-            "enum": [
-              "managers",
-              "desk"
-            ]
-          },
-          "tags": {
-            "type": "object",
-            "properties": {
-              "assign": {
-                "type": "string",
-                "enum": [
-                  "desk",
-                  "manager",
-                  "never"
-                ],
-                "default": "desk"
-              },
-              "assignAll": {
-                "type": "string",
-                "enum": [
-                  "desk",
-                  "manager",
-                  "never"
-                ],
-                "default": "manager"
-              },
-              "level": {
-                "type": "string",
-                "enum": [
-                  "off",
-                  "basic",
-                  "secure"
-                ]
-              },
-              "types": {
-                "type": "array",
-                "items": {
-                  "anyOf": [
-                    {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 64
-                    },
-                    {
-                      "type": "string",
-                      "enum": [
-                        "standard"
-                      ]
-                    }
-                  ]
-                },
-                "minItems": 1,
-                "maxItems": 12
-              },
-              "confirmBasic": {
-                "type": "string",
-                "enum": [
-                  "none",
-                  "staff",
-                  "manager"
-                ]
-              }
-            }
-          },
-          "appearance": {
-            "type": "string",
-            "enum": [
-              "system",
-              "light",
-              "dark"
-            ]
-          },
-          "monitorAudience": {
-            "type": "string",
-            "enum": [
-              "public",
-              "staff"
-            ]
-          },
-          "sound": {
-            "type": "boolean"
-          },
-          "display": {
-            "type": "object",
-            "properties": {
-              "arrangement": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 40
-              }
-            }
-          }
-        },
-        "required": [
-          "flow",
-          "defaultActionId",
-          "roleWithoutSignIn",
-          "staffSignIn",
-          "letInAgain",
-          "reader",
-          "lookup",
-          "offline",
-          "dailyAmount"
         ]
       },
       "ScanDeviceCapabilities": {
@@ -17640,6 +17627,256 @@
           "logo"
         ],
         "additionalProperties": false
+      },
+      "ScannerSettings": {
+        "type": "object",
+        "properties": {
+          "checkIn": {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "single",
+                  "daily",
+                  "unlimited",
+                  "in_out"
+                ]
+              },
+              "eventId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "validFrom": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "validUntil": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "durationMinutes": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 5256000
+              },
+              "durationFrom": {
+                "type": "string",
+                "enum": [
+                  "first_scan",
+                  "issued"
+                ]
+              },
+              "days": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 366
+              }
+            },
+            "additionalProperties": false
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "in",
+              "out",
+              "both"
+            ]
+          },
+          "showPhoto": {
+            "type": "boolean"
+          },
+          "acceptAllTemplates": {
+            "type": "boolean"
+          },
+          "flow": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "choose"
+            ]
+          },
+          "defaultActionId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "roleWithoutSignIn": {
+            "type": "string",
+            "enum": [
+              "door",
+              "desk"
+            ]
+          },
+          "staffSignIn": {
+            "type": "boolean"
+          },
+          "letInAgain": {
+            "type": "string",
+            "enum": [
+              "anyone",
+              "manager",
+              "never"
+            ]
+          },
+          "reader": {
+            "type": "string",
+            "enum": [
+              "none",
+              "barcode",
+              "nfc"
+            ]
+          },
+          "lookup": {
+            "type": "boolean"
+          },
+          "offline": {
+            "type": "boolean"
+          },
+          "whenOffline": {
+            "type": "string",
+            "enum": [
+              "stop",
+              "decide",
+              "list"
+            ]
+          },
+          "dailyAmount": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 10000000
+          },
+          "hardLimit": {
+            "type": "boolean"
+          },
+          "approvals": {
+            "type": "string",
+            "enum": [
+              "managers",
+              "desk"
+            ]
+          },
+          "tags": {
+            "type": "object",
+            "properties": {
+              "assign": {
+                "type": "string",
+                "enum": [
+                  "desk",
+                  "manager",
+                  "never"
+                ],
+                "default": "desk"
+              },
+              "assignAll": {
+                "type": "string",
+                "enum": [
+                  "desk",
+                  "manager",
+                  "never"
+                ],
+                "default": "manager"
+              },
+              "level": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "basic",
+                  "secure"
+                ]
+              },
+              "types": {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    {
+                      "type": "string",
+                      "enum": [
+                        "standard"
+                      ]
+                    }
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 12
+              },
+              "confirmBasic": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "staff",
+                  "manager"
+                ]
+              }
+            }
+          },
+          "appearance": {
+            "type": "string",
+            "enum": [
+              "system",
+              "light",
+              "dark"
+            ]
+          },
+          "monitorAudience": {
+            "type": "string",
+            "enum": [
+              "public",
+              "staff"
+            ]
+          },
+          "sound": {
+            "type": "boolean"
+          },
+          "display": {
+            "type": "object",
+            "properties": {
+              "arrangement": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              }
+            }
+          }
+        },
+        "required": [
+          "flow",
+          "defaultActionId",
+          "roleWithoutSignIn",
+          "staffSignIn",
+          "letInAgain",
+          "reader",
+          "lookup",
+          "offline",
+          "dailyAmount"
+        ]
       },
       "ScanCounts": {
         "type": "object",
@@ -25799,7 +26036,244 @@
             "additionalProperties": false
           },
           "settings": {
-            "$ref": "#/components/schemas/ScannerSettings"
+            "type": "object",
+            "properties": {
+              "checkIn": {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "single",
+                      "daily",
+                      "unlimited",
+                      "in_out"
+                    ]
+                  },
+                  "eventId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "validFrom": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "validUntil": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "durationMinutes": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 1,
+                    "maximum": 5256000
+                  },
+                  "durationFrom": {
+                    "type": "string",
+                    "enum": [
+                      "first_scan",
+                      "issued"
+                    ]
+                  },
+                  "days": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 1,
+                    "maximum": 366
+                  }
+                },
+                "additionalProperties": false
+              },
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "in",
+                  "out",
+                  "both"
+                ]
+              },
+              "showPhoto": {
+                "type": "boolean"
+              },
+              "acceptAllTemplates": {
+                "type": "boolean"
+              },
+              "flow": {
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "choose"
+                ]
+              },
+              "defaultActionId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 32
+              },
+              "roleWithoutSignIn": {
+                "type": "string",
+                "enum": [
+                  "door",
+                  "desk"
+                ]
+              },
+              "staffSignIn": {
+                "type": "boolean"
+              },
+              "letInAgain": {
+                "type": "string",
+                "enum": [
+                  "anyone",
+                  "manager",
+                  "never"
+                ]
+              },
+              "reader": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "barcode",
+                  "nfc"
+                ]
+              },
+              "lookup": {
+                "type": "boolean"
+              },
+              "offline": {
+                "type": "boolean"
+              },
+              "whenOffline": {
+                "type": "string",
+                "enum": [
+                  "stop",
+                  "decide",
+                  "list"
+                ]
+              },
+              "dailyAmount": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 10000000
+              },
+              "hardLimit": {
+                "type": "boolean"
+              },
+              "approvals": {
+                "type": "string",
+                "enum": [
+                  "managers",
+                  "desk"
+                ]
+              },
+              "tags": {
+                "type": "object",
+                "properties": {
+                  "assign": {
+                    "type": "string",
+                    "enum": [
+                      "desk",
+                      "manager",
+                      "never"
+                    ],
+                    "default": "desk"
+                  },
+                  "assignAll": {
+                    "type": "string",
+                    "enum": [
+                      "desk",
+                      "manager",
+                      "never"
+                    ],
+                    "default": "manager"
+                  },
+                  "level": {
+                    "type": "string",
+                    "enum": [
+                      "off",
+                      "basic",
+                      "secure"
+                    ]
+                  },
+                  "types": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "standard"
+                          ]
+                        }
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 12
+                  },
+                  "confirmBasic": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "staff",
+                      "manager"
+                    ]
+                  }
+                }
+              },
+              "appearance": {
+                "type": "string",
+                "enum": [
+                  "system",
+                  "light",
+                  "dark"
+                ]
+              },
+              "monitorAudience": {
+                "type": "string",
+                "enum": [
+                  "public",
+                  "staff"
+                ]
+              },
+              "sound": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "flow",
+              "defaultActionId",
+              "roleWithoutSignIn",
+              "staffSignIn",
+              "letInAgain",
+              "reader",
+              "lookup",
+              "offline",
+              "dailyAmount"
+            ]
           },
           "capabilities": {
             "$ref": "#/components/schemas/ScanDeviceCapabilities"
@@ -26050,7 +26524,244 @@
             "additionalProperties": false
           },
           "settings": {
-            "$ref": "#/components/schemas/ScannerSettings"
+            "type": "object",
+            "properties": {
+              "checkIn": {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "single",
+                      "daily",
+                      "unlimited",
+                      "in_out"
+                    ]
+                  },
+                  "eventId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "validFrom": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "validUntil": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "durationMinutes": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 1,
+                    "maximum": 5256000
+                  },
+                  "durationFrom": {
+                    "type": "string",
+                    "enum": [
+                      "first_scan",
+                      "issued"
+                    ]
+                  },
+                  "days": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 1,
+                    "maximum": 366
+                  }
+                },
+                "additionalProperties": false
+              },
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "in",
+                  "out",
+                  "both"
+                ]
+              },
+              "showPhoto": {
+                "type": "boolean"
+              },
+              "acceptAllTemplates": {
+                "type": "boolean"
+              },
+              "flow": {
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "choose"
+                ]
+              },
+              "defaultActionId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 32
+              },
+              "roleWithoutSignIn": {
+                "type": "string",
+                "enum": [
+                  "door",
+                  "desk"
+                ]
+              },
+              "staffSignIn": {
+                "type": "boolean"
+              },
+              "letInAgain": {
+                "type": "string",
+                "enum": [
+                  "anyone",
+                  "manager",
+                  "never"
+                ]
+              },
+              "reader": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "barcode",
+                  "nfc"
+                ]
+              },
+              "lookup": {
+                "type": "boolean"
+              },
+              "offline": {
+                "type": "boolean"
+              },
+              "whenOffline": {
+                "type": "string",
+                "enum": [
+                  "stop",
+                  "decide",
+                  "list"
+                ]
+              },
+              "dailyAmount": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 10000000
+              },
+              "hardLimit": {
+                "type": "boolean"
+              },
+              "approvals": {
+                "type": "string",
+                "enum": [
+                  "managers",
+                  "desk"
+                ]
+              },
+              "tags": {
+                "type": "object",
+                "properties": {
+                  "assign": {
+                    "type": "string",
+                    "enum": [
+                      "desk",
+                      "manager",
+                      "never"
+                    ],
+                    "default": "desk"
+                  },
+                  "assignAll": {
+                    "type": "string",
+                    "enum": [
+                      "desk",
+                      "manager",
+                      "never"
+                    ],
+                    "default": "manager"
+                  },
+                  "level": {
+                    "type": "string",
+                    "enum": [
+                      "off",
+                      "basic",
+                      "secure"
+                    ]
+                  },
+                  "types": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "standard"
+                          ]
+                        }
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 12
+                  },
+                  "confirmBasic": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "staff",
+                      "manager"
+                    ]
+                  }
+                }
+              },
+              "appearance": {
+                "type": "string",
+                "enum": [
+                  "system",
+                  "light",
+                  "dark"
+                ]
+              },
+              "monitorAudience": {
+                "type": "string",
+                "enum": [
+                  "public",
+                  "staff"
+                ]
+              },
+              "sound": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "flow",
+              "defaultActionId",
+              "roleWithoutSignIn",
+              "staffSignIn",
+              "letInAgain",
+              "reader",
+              "lookup",
+              "offline",
+              "dailyAmount"
+            ]
           },
           "capabilities": {
             "$ref": "#/components/schemas/ScanDeviceCapabilities"

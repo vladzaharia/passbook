@@ -26,14 +26,6 @@
       "note": "A device report may list its displays (kind and size)."
     },
     {
-      "key": "DELETE /api/v1/scan/staff 200.workspace.device.settings.display: field added",
-      "class": "additive",
-      "operationId": "scan.deleteScanStaff",
-      "op": "DELETE /api/v1/scan/staff",
-      "change": "200.workspace.device.settings.display: field added",
-      "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
-    },
-    {
       "key": "GET /api/v1/scan-setups 200.items[].settings.display: field added",
       "class": "additive",
       "operationId": "scanners.getScanSetups",
@@ -74,14 +66,6 @@
       "note": "A device report may list its displays (kind and size)."
     },
     {
-      "key": "GET /api/v1/scan/session 200.workspace.device.settings.display: field added",
-      "class": "additive",
-      "operationId": "scan.getScanSession",
-      "op": "GET /api/v1/scan/session",
-      "change": "200.workspace.device.settings.display: field added",
-      "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
-    },
-    {
       "key": "GET /api/v1/scanners 200.items[].settings.display: field added",
       "class": "additive",
       "operationId": "scanners.getScanners",
@@ -112,14 +96,6 @@
       "op": "GET /api/v1/scanning-sessions/{id}",
       "change": "200.devices[].capabilities.displays: field added",
       "note": "A device report may list its displays (kind and size)."
-    },
-    {
-      "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].settings.display: field added",
-      "class": "additive",
-      "operationId": "scanners.getScanningSessionsById",
-      "op": "GET /api/v1/scanning-sessions/{id}",
-      "change": "200.devices[].settings.display: field added",
-      "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
     },
     {
       "key": "PATCH /api/v1/scan-setups/{id} 200.settings.display: field added",
@@ -170,14 +146,6 @@
       "note": "A device report may list its displays (kind and size)."
     },
     {
-      "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].settings.display: field added",
-      "class": "additive",
-      "operationId": "scanners.patchScanningSessionsById",
-      "op": "PATCH /api/v1/scanning-sessions/{id}",
-      "change": "200.devices[].settings.display: field added",
-      "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
-    },
-    {
       "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.capabilities.arrangement: field added",
       "class": "additive",
       "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
@@ -192,14 +160,6 @@
       "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
       "change": "200.capabilities.displays: field added",
       "note": "A device report may list its displays (kind and size)."
-    },
-    {
-      "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.settings.display: field added",
-      "class": "additive",
-      "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
-      "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
-      "change": "200.settings.display: field added",
-      "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
     },
     {
       "key": "POST /api/v1/scan-setups 201.settings.display: field added",
@@ -232,14 +192,6 @@
       "op": "POST /api/v1/scan/device",
       "change": "200.device.capabilities.displays: field added",
       "note": "A device report may list its displays (kind and size)."
-    },
-    {
-      "key": "POST /api/v1/scan/device 200.device.settings.display: field added",
-      "class": "additive",
-      "operationId": "scan.postScanDevice",
-      "op": "POST /api/v1/scan/device",
-      "change": "200.device.settings.display: field added",
-      "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
     },
     {
       "key": "POST /api/v1/scan/device body.capabilities.arrangement: optional input field added",
@@ -282,14 +234,6 @@
       "note": "A device report may list its displays (kind and size)."
     },
     {
-      "key": "POST /api/v1/scan/pair 200.workspace.device.settings.display: field added",
-      "class": "additive",
-      "operationId": "scan.postScanPair",
-      "op": "POST /api/v1/scan/pair",
-      "change": "200.workspace.device.settings.display: field added",
-      "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
-    },
-    {
       "key": "POST /api/v1/scan/role 200.scanner.settings.display: field added",
       "class": "additive",
       "operationId": "scan.postScanRole",
@@ -312,14 +256,6 @@
       "op": "POST /api/v1/scan/role",
       "change": "200.workspace.device.capabilities.displays: field added",
       "note": "A device report may list its displays (kind and size)."
-    },
-    {
-      "key": "POST /api/v1/scan/role 200.workspace.device.settings.display: field added",
-      "class": "additive",
-      "operationId": "scan.postScanRole",
-      "op": "POST /api/v1/scan/role",
-      "change": "200.workspace.device.settings.display: field added",
-      "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
     },
     {
       "key": "POST /api/v1/scan/staff 200.scanner.settings.display: field added",
@@ -346,14 +282,6 @@
       "note": "A device report may list its displays (kind and size)."
     },
     {
-      "key": "POST /api/v1/scan/staff 200.workspace.device.settings.display: field added",
-      "class": "additive",
-      "operationId": "scan.postScanStaff",
-      "op": "POST /api/v1/scan/staff",
-      "change": "200.workspace.device.settings.display: field added",
-      "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
-    },
-    {
       "key": "POST /api/v1/scan/staff/extend 200.scanner.settings.display: field added",
       "class": "additive",
       "operationId": "scan.postScanStaffExtend",
@@ -378,14 +306,6 @@
       "note": "A device report may list its displays (kind and size)."
     },
     {
-      "key": "POST /api/v1/scan/staff/extend 200.workspace.device.settings.display: field added",
-      "class": "additive",
-      "operationId": "scan.postScanStaffExtend",
-      "op": "POST /api/v1/scan/staff/extend",
-      "change": "200.workspace.device.settings.display: field added",
-      "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
-    },
-    {
       "key": "POST /api/v1/scan/staff/pin 200.session.scanner.settings.display: field added",
       "class": "additive",
       "operationId": "scan.postScanStaffPin",
@@ -408,14 +328,6 @@
       "op": "POST /api/v1/scan/staff/pin",
       "change": "200.session.workspace.device.capabilities.displays: field added",
       "note": "A device report may list its displays (kind and size)."
-    },
-    {
-      "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.settings.display: field added",
-      "class": "additive",
-      "operationId": "scan.postScanStaffPin",
-      "op": "POST /api/v1/scan/staff/pin",
-      "change": "200.session.workspace.device.settings.display: field added",
-      "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
     },
     {
       "key": "POST /api/v1/scanners 201.settings.display: field added",
@@ -474,14 +386,6 @@
       "note": "A device report may list its displays (kind and size)."
     },
     {
-      "key": "POST /api/v1/scanning-sessions 201.devices[].settings.display: field added",
-      "class": "additive",
-      "operationId": "scanners.postScanningSessions",
-      "op": "POST /api/v1/scanning-sessions",
-      "change": "201.devices[].settings.display: field added",
-      "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
-    },
-    {
       "key": "POST /api/v1/scanning-sessions/{id}/devices 201.capabilities.arrangement: field added",
       "class": "additive",
       "operationId": "scanners.postScanningSessionsByIdDevices",
@@ -498,14 +402,6 @@
       "note": "A device report may list its displays (kind and size)."
     },
     {
-      "key": "POST /api/v1/scanning-sessions/{id}/devices 201.settings.display: field added",
-      "class": "additive",
-      "operationId": "scanners.postScanningSessionsByIdDevices",
-      "op": "POST /api/v1/scanning-sessions/{id}/devices",
-      "change": "201.settings.display: field added",
-      "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
-    },
-    {
       "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].capabilities.arrangement: field added",
       "class": "additive",
       "operationId": "scanners.postScanningSessionsByIdHold",
@@ -520,14 +416,6 @@
       "op": "POST /api/v1/scanning-sessions/{id}/hold",
       "change": "200.devices[].capabilities.displays: field added",
       "note": "A device report may list its displays (kind and size)."
-    },
-    {
-      "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].settings.display: field added",
-      "class": "additive",
-      "operationId": "scanners.postScanningSessionsByIdHold",
-      "op": "POST /api/v1/scanning-sessions/{id}/hold",
-      "change": "200.devices[].settings.display: field added",
-      "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
     }
   ]
 }

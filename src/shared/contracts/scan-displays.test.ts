@@ -9,6 +9,7 @@ import {
 } from './scan-displays.ts';
 import {
   CreateScanningDeviceSchema,
+  ScanningDeviceSchema,
   ScanningSessionSettingsSchema,
   UpdateScanningDeviceSchema,
 } from './scanning-sessions.ts';
@@ -60,6 +61,7 @@ describe('display arrangement contract', () => {
   it('keeps display out of session settings and takes no device arrangement write', () => {
     const parsed = ScanningSessionSettingsSchema.partial().parse({ display: { arrangement: 'x' } });
     expect('display' in parsed).toBe(false);
+    expect('display' in ScanningDeviceSchema.shape.settings.shape).toBe(false);
     expect(UpdateScanningDeviceSchema.safeParse({ arrangement: 'inside' }).success).toBe(false);
     expect(CreateScanningDeviceSchema.safeParse({ arrangement: 'inside' }).success).toBe(false);
   });

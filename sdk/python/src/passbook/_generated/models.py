@@ -491,6 +491,9 @@ __all__ = [
     "CreatedScannerAccepts3",
     "CreatedScanningDevice",
     "CreatedScanningDeviceOverrides",
+    "CreatedScanningDeviceSettings",
+    "CreatedScanningDeviceSettingsCheckIn",
+    "CreatedScanningDeviceSettingsTags",
     "CurrentBulkRun",
     "DeliveriesListResponse",
     "DeliveriesListResponseItemsItem",
@@ -2264,6 +2267,9 @@ __all__ = [
     "ScannersUpdateResult",
     "ScanningDevice",
     "ScanningDeviceOverrides",
+    "ScanningDeviceSettings",
+    "ScanningDeviceSettingsCheckIn",
+    "ScanningDeviceSettingsTags",
     "ScanningSession",
     "ScanningSessionAccepts1",
     "ScanningSessionAccepts2",
@@ -5566,7 +5572,7 @@ class CreatedScanningDevice(_Model):
     alerts: _Literal["ring", "badge", "off"] | str | None = None
     coverage: _List[str] | None = None
     overrides: CreatedScanningDeviceOverrides
-    settings: ScannerSettings
+    settings: CreatedScanningDeviceSettings
     capabilities: ScanDeviceCapabilities
     nfcReader: NfcReaderSettings | None = None
     nfcReaderStatus: NfcReaderStatus | None = None
@@ -5590,6 +5596,44 @@ class CreatedScanningDeviceOverrides(_Model):
     monitorAudience: _Literal["public", "staff"] | str | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     follows: _List[str] | None = None
+
+class CreatedScanningDeviceSettings(_Model):
+    checkIn: CreatedScanningDeviceSettingsCheckIn | None = None
+    direction: _Literal["in", "out", "both"] | str | None = None
+    showPhoto: bool | None = None
+    acceptAllTemplates: bool | None = None
+    flow: _Literal["auto", "choose"] | str
+    defaultActionId: str | None
+    roleWithoutSignIn: _Literal["door", "desk"] | str
+    staffSignIn: bool
+    letInAgain: _Literal["anyone", "manager", "never"] | str
+    reader: _Literal["none", "barcode", "nfc"] | str
+    lookup: bool
+    offline: bool
+    whenOffline: _Literal["stop", "decide", "list"] | str | None = None
+    dailyAmount: int | None
+    hardLimit: bool | None = None
+    approvals: _Literal["managers", "desk"] | str | None = None
+    tags: CreatedScanningDeviceSettingsTags | None = None
+    appearance: _Literal["system", "light", "dark"] | str | None = None
+    monitorAudience: _Literal["public", "staff"] | str | None = None
+    sound: bool | None = None
+
+class CreatedScanningDeviceSettingsCheckIn(_Model):
+    mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
+    eventId: str | None = None
+    validFrom: int | None = None
+    validUntil: int | None = None
+    durationMinutes: int | None = None
+    durationFrom: _Literal["first_scan", "issued"] | str | None = None
+    days: int | None = None
+
+class CreatedScanningDeviceSettingsTags(_Model):
+    assign: _Literal["desk", "manager", "never"] | str | None = None
+    assignAll: _Literal["desk", "manager", "never"] | str | None = None
+    level: _Literal["off", "basic", "secure"] | str | None = None
+    types: _List[str | _Literal["standard"] | str] | None = None
+    confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
 
 class CurrentBulkRun(_Model):
     run: BulkRun | None = None
@@ -16260,7 +16304,7 @@ class ScanningDevice(_Model):
     alerts: _Literal["ring", "badge", "off"] | str | None = None
     coverage: _List[str] | None = None
     overrides: ScanningDeviceOverrides
-    settings: ScannerSettings
+    settings: ScanningDeviceSettings
     capabilities: ScanDeviceCapabilities
     nfcReader: NfcReaderSettings | None = None
     nfcReaderStatus: NfcReaderStatus | None = None
@@ -16283,6 +16327,44 @@ class ScanningDeviceOverrides(_Model):
     monitorAudience: _Literal["public", "staff"] | str | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     follows: _List[str] | None = None
+
+class ScanningDeviceSettings(_Model):
+    checkIn: ScanningDeviceSettingsCheckIn | None = None
+    direction: _Literal["in", "out", "both"] | str | None = None
+    showPhoto: bool | None = None
+    acceptAllTemplates: bool | None = None
+    flow: _Literal["auto", "choose"] | str
+    defaultActionId: str | None
+    roleWithoutSignIn: _Literal["door", "desk"] | str
+    staffSignIn: bool
+    letInAgain: _Literal["anyone", "manager", "never"] | str
+    reader: _Literal["none", "barcode", "nfc"] | str
+    lookup: bool
+    offline: bool
+    whenOffline: _Literal["stop", "decide", "list"] | str | None = None
+    dailyAmount: int | None
+    hardLimit: bool | None = None
+    approvals: _Literal["managers", "desk"] | str | None = None
+    tags: ScanningDeviceSettingsTags | None = None
+    appearance: _Literal["system", "light", "dark"] | str | None = None
+    monitorAudience: _Literal["public", "staff"] | str | None = None
+    sound: bool | None = None
+
+class ScanningDeviceSettingsCheckIn(_Model):
+    mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
+    eventId: str | None = None
+    validFrom: int | None = None
+    validUntil: int | None = None
+    durationMinutes: int | None = None
+    durationFrom: _Literal["first_scan", "issued"] | str | None = None
+    days: int | None = None
+
+class ScanningDeviceSettingsTags(_Model):
+    assign: _Literal["desk", "manager", "never"] | str | None = None
+    assignAll: _Literal["desk", "manager", "never"] | str | None = None
+    level: _Literal["off", "basic", "secure"] | str | None = None
+    types: _List[str | _Literal["standard"] | str] | None = None
+    confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
 
 class ScanningSession(_Model):
     id: str

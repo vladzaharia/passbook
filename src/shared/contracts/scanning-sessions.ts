@@ -217,7 +217,8 @@ export const ScanningDeviceSchema = z.object({
   input: ScanInputPinSchema.nullable().optional(),
   ...StaffDeviceFieldsSchema.shape,
   overrides: ScanDeviceOverridesSchema,
-  settings: ScannerSettingsSchema,
+  /** No `display` here: a session device has no setup-default level (NX14 adds it). */
+  settings: ScannerSettingsSchema.omit({ display: true }),
   capabilities: ScanDeviceCapabilitiesSchema.nullable(),
   /** The external NFC reader setting and its last report (NR8 fills them); absent until the server sends them. */
   nfcReader: NfcReaderSettingsSchema.optional(),
