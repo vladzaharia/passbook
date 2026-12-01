@@ -12,12 +12,7 @@ import { issueHandles } from './handles.ts';
 import { admissible } from './lookup-eligible.ts';
 import { withFloor } from './lookup-floor.ts';
 import { firstNameOf, inputKey } from './lookup-keys.ts';
-import {
-  keyedPassIds,
-  type KioskPassRow,
-  memberPassIds,
-  passRowsByIds,
-} from './repo-lookup.ts';
+import { type KioskPassRow, keyedPassIds, memberPassIds, passRowsByIds } from './repo-lookup.ts';
 
 type View = z.infer<typeof KioskViewSchema>;
 type Body = z.infer<typeof KioskLookupSchema>;
@@ -74,7 +69,11 @@ export function kioskLookup(ctx: ServiceContext, actor: ScanActor, body: Body): 
     const rows: KioskPassRow[] = [];
     for (const pass of passes) {
       if (rows.length === MAX_ROWS) break;
-      if (pass.status === 'active' && pass.removedAt === null && (await admissible(ctx, actor, pass.id, out)))
+      if (
+        pass.status === 'active' &&
+        pass.removedAt === null &&
+        (await admissible(ctx, actor, pass.id, out))
+      )
         rows.push(pass);
     }
     if (rows.length === 0) {

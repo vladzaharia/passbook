@@ -28,7 +28,11 @@ function kioskActor(c: Parameters<typeof scanActorOf>[0]): ScanActor {
 
 /** Find me and its confirm, and the staff menu's "Check someone in" lookup. */
 export function registerKioskLookupRoutes(scanRoutes: OpenAPIHono<AppBindings>): void {
-  const device = requireScanActor({ capability: 'passes:operate', staffOptional: true, help: true });
+  const device = requireScanActor({
+    capability: 'passes:operate',
+    staffOptional: true,
+    help: true,
+  });
   const staff = requireScanActor({ capability: 'passes:operate', help: true });
   scanRoutes.use('/kiosk/lookup', device);
   scanRoutes.use('/kiosk/confirm', device);

@@ -99,7 +99,8 @@ export async function memberPassIds(
   return rows.map((r) => r.id);
 }
 
-const PASS_COLUMNS = 'p.id, p.mode, p.serial, p.personalization, p.holder_email, p.status, p.removed_at';
+const PASS_COLUMNS =
+  'p.id, p.mode, p.serial, p.personalization, p.holder_email, p.status, p.removed_at';
 
 export async function passRowsByIds(
   db: D1Database,

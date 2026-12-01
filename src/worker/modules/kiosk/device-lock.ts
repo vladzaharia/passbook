@@ -1,8 +1,8 @@
 import { bump } from '../../platform/counters.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { MISSES_PER_WINDOW } from '../scan/misses.ts';
 import type { ScanActor } from '../scan/guard.ts';
+import { MISSES_PER_WINDOW } from '../scan/misses.ts';
 import { countSince, latestStart } from './repo-lookup-limits.ts';
 
 export const LOCK_AFTER_MISSES = 3;
@@ -10,7 +10,9 @@ export const LOCK_MS = 60_000;
 export const HIDE_MS = 10 * 60_000;
 export const LOOKUPS_PER_WINDOW = 60;
 
-export type KioskLockState = { state: 'open' } | { state: 'locked' | 'hidden'; retryAfterS: number };
+export type KioskLockState =
+  | { state: 'open' }
+  | { state: 'locked' | 'hidden'; retryAfterS: number };
 
 const keys = (scannerId: string) => ({
   miss: `kiosk:miss:${scannerId}`,
@@ -25,7 +27,10 @@ function scannerIdOf(actor: ScanActor): string {
 }
 
 /** Whether Find me and code entry are open on this device: 3 misses lock for 60 s, 30 in 10 min hide for 10 min. */
-export async function kioskLockState(ctx: ServiceContext, actor: ScanActor): Promise<KioskLockState> {
+export async function kioskLockState(
+  ctx: ServiceContext,
+  actor: ScanActor,
+): Promise<KioskLockState> {
   const now = ctx.clock.now();
   const k = keys(scannerIdOf(actor));
   const [hiddenAt, lockedAt] = await Promise.all([

@@ -7,7 +7,10 @@ import { passPageAfter, replaceKeyStmts } from './repo-lookup.ts';
 const PAGE = 100;
 
 /** Starts the backfill of an org's Find me keys: when a kiosk is first enabled, and after a key rotation. */
-export async function enqueueKioskLookupBackfill(ctx: ServiceContext, orgId: string): Promise<void> {
+export async function enqueueKioskLookupBackfill(
+  ctx: ServiceContext,
+  orgId: string,
+): Promise<void> {
   await ctx.env.JOBS.send({ kind: 'kiosk.lookup_backfill', orgId, after: '' });
 }
 

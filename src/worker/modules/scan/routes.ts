@@ -1,4 +1,3 @@
-import { registerKioskLookupRoutes } from '../kiosk/routes-lookup.ts';
 import { z } from 'zod';
 import {
   ScanActRequestSchema,
@@ -25,6 +24,7 @@ import {
 import { createRouter, register } from '../../platform/openapi.ts';
 import { ownUse } from '../../platform/router-scope.ts';
 import { serviceContext } from '../../platform/service-context.ts';
+import { registerKioskLookupRoutes } from '../kiosk/routes-lookup.ts';
 import { approvalOf } from './approval.ts';
 import { deepFreeze } from './freeze.ts';
 import { actGroup, undoGroup, withBundle } from './group.ts';

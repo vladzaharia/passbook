@@ -11,7 +11,11 @@ export async function countSince(db: D1Database, key: string, since: number): Pr
 }
 
 /** The latest start among a key's rows, or null: when a lock began. */
-export async function latestStart(db: D1Database, key: string, since: number): Promise<number | null> {
+export async function latestStart(
+  db: D1Database,
+  key: string,
+  since: number,
+): Promise<number | null> {
   const row = await first<{ at: number | null }>(
     db,
     'SELECT MAX(window_start) AS at FROM counters WHERE key = ? AND window_start > ?',

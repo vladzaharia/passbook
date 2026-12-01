@@ -17,7 +17,8 @@ type Result = z.infer<typeof KioskStaffLookupResultSchema>;
 function namesOf(pass: KioskPassRow, title: string): { firstName: string; lastInitial: string } {
   const words = title.trim().split(/\s+/);
   const first = firstNameOf(pass.personalization) ?? words[0] ?? 'Guest';
-  const last = lastNameOf(pass.personalization) ?? (words.length > 1 ? words.at(-1) : null) ?? first;
+  const last =
+    lastNameOf(pass.personalization) ?? (words.length > 1 ? words.at(-1) : null) ?? first;
   return {
     firstName: first.slice(0, 24),
     lastInitial: [...last][0]?.toUpperCase() ?? first.charAt(0).toUpperCase(),

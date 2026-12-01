@@ -80,7 +80,10 @@ export async function keysOfPass(
   const name = last ? nameKey(last) : null;
   const tail = phone ? phoneTail(phone) : null;
   if (name && tail)
-    keys.push({ kind: 'name_phone', key: await digestOf(env, pass.orgId, 'name_phone', `${name}\n${tail}`) });
+    keys.push({
+      kind: 'name_phone',
+      key: await digestOf(env, pass.orgId, 'name_phone', `${name}\n${tail}`),
+    });
   const emails = new Set(
     [pass.holderEmail, textOf(pass.personalization, EMAIL)]
       .map((e) => (e ? strictEmail(e) : null))

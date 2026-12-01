@@ -1,8 +1,8 @@
 import type { z } from 'zod';
 import type { KioskConfirmSchema, KioskViewSchema } from '../../../shared/contracts/scan-kiosk.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { actGroup } from '../scan/group.ts';
 import { deepFreeze } from '../scan/freeze.ts';
+import { actGroup } from '../scan/group.ts';
 import type { ScanActor } from '../scan/guard.ts';
 import { publishScan } from '../scan/live.ts';
 import { capturingContext } from '../scan/scan-capture.ts';
@@ -10,8 +10,8 @@ import { cloneObservedScanActor } from '../scan/scanning-workspace-observation.t
 import { spendHandles } from './handles.ts';
 import { greetName } from './lookup.ts';
 import { withFloor } from './lookup-floor.ts';
-import { passRowsByIds } from './repo-lookup.ts';
 import type { HandlePurpose, UsedHandle } from './repo-handles.ts';
+import { passRowsByIds } from './repo-lookup.ts';
 
 type View = z.infer<typeof KioskViewSchema>;
 type Body = z.infer<typeof KioskConfirmSchema>;
@@ -44,7 +44,9 @@ async function actFor(
 function approvalHolds(used: readonly UsedHandle[], body: Body): boolean {
   const admits = used.filter((u) => u.purpose === 'admit');
   if (admits.length === 0) return true;
-  return admits.every((u) => u.helpRequestId !== null && u.helpRequestId === body.approval?.requestId);
+  return admits.every(
+    (u) => u.helpRequestId !== null && u.helpRequestId === body.approval?.requestId,
+  );
 }
 
 /** Confirm the people a guest chose: spends the handles, runs the act, answers a view with no reasons. */

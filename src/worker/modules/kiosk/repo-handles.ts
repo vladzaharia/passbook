@@ -68,7 +68,11 @@ export async function spendHandle(
     h.now,
     ...h.purposes,
   ];
-  const row = await first<{ pass_id: string; purpose: HandlePurpose; help_request_id: string | null }>(
+  const row = await first<{
+    pass_id: string;
+    purpose: HandlePurpose;
+    help_request_id: string | null;
+  }>(
     db,
     `UPDATE scan_kiosk_handles SET used_at = ?
      WHERE token_hash = ? AND org_id = ? AND mode = ? AND scanner_id = ?
