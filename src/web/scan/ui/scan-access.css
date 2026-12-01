@@ -12,7 +12,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .scan-result[data-phase="rising"] .scan-dir-pill {
-    animation: scan-pill-in 320ms var(--wl-ease-spring, ease-out) 120ms backwards;
+    animation: scan-pill-in 120ms ease-out backwards;
   }
   .scan-dir-label {
     display: inline-block;

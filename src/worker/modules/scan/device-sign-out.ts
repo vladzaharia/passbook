@@ -4,12 +4,12 @@ import { maxNow } from '../../platform/authority-expr.ts';
 import { AppError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
+import { requireDecisionPin } from './approval-pin.ts';
 import { policyActor } from './dto.ts';
 import type { ScanActor } from './guard.ts';
 import { responderOf } from './help-claim.ts';
 import { scanHub } from './live.ts';
 import { RACE_STAFF_UNBIND } from './race-tags.ts';
-import { requireFreshReach } from './reach-fresh.ts';
 import { inActorSession } from './remote-undo.ts';
 import { adminActorOf, adminGrant, audited } from './repo-admin-grant.ts';
 import { getScanner, scannerEpochsOf } from './repo-device.ts';
@@ -113,6 +113,7 @@ export async function signOutDevice(
   ctx: ServiceContext,
   actor: ScanActor,
   targetId: string,
+  pin?: string,
 ): Promise<DeviceSignOutResult> {
   const who = responderOf(actor);
   const device = actor.scanner;
@@ -122,7 +123,7 @@ export async function signOutDevice(
   if (!sameSession) throw new NotFoundError('Device not found.', 'SCANNER_NOT_FOUND');
   if (!scanPolicy(policyActor(actor), { kind: 'remote_sign_out', sameSession }).allow)
     throw new AppError('REACH_FORBIDDEN', 403, 'Only a manager can sign someone out.');
-  requireFreshReach(ctx, actor, 'remote_sign_out');
+  const decision = await requireDecisionPin(ctx, actor, 'remote_sign_out', pin);
   const audit = {
     orgId: actor.orgId,
     actorType: actor.actor.type,
@@ -130,7 +131,7 @@ export async function signOutDevice(
     action: 'scan.device.sign_out',
     targetType: 'scanner',
     targetId: target.id,
-    detail: detail(device.id, who.staffId, target),
+    detail: { ...detail(device.id, who.staffId, target), ...decision },
   };
   const name = actor.staff ? firstName(actor.staff.name) : 'An admin';
   const g =

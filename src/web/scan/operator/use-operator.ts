@@ -3,6 +3,7 @@ import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { useNow } from '../../ui/rel-time.tsx';
 import type { ScanApi } from '../api/scan-api.ts';
 import { useLookup } from '../lookup/use-lookup.ts';
+import type { ScanOutcome } from '../machine/types.ts';
 import { useScanMachine } from '../machine/use-scan-machine.ts';
 import type { ScanRuntime } from '../platform/runtime.ts';
 import type { Command, OperatorView } from './keys.ts';
@@ -10,13 +11,14 @@ import { useProblemActions } from './lists/let-in.ts';
 import { problemsOf } from './lists/problems-model.ts';
 import { useSessionActivity } from './lists/use-session-activity.ts';
 import {
+  checkInActionOf,
   INITIAL,
-  landingFocus,
   type RecordRef,
   reduceOperator,
   searching,
 } from './operator-model.ts';
 import { type KeyFacts, useOperatorKeys } from './use-operator-keys.ts';
+import { useScanFeed } from './use-scan-feed.ts';
 import {
   focusAfterClose,
   focusHeading,
@@ -24,7 +26,7 @@ import {
   focusPanel,
   focusSearch,
   rowKeyOfFocus,
-  zoneOf,
+  searchField,
 } from './workspace/focus.ts';
 import type { InputModeControl } from './workspace/input-mode.ts';
 
@@ -37,6 +39,14 @@ export const scanLive = (loop: { s: string }) =>
   loop.s === 'verdict';
 
 type From = Extract<RecordRef, { kind: 'pass' }>['from'];
+
+/** `primary-if-check-in`: run the pass's open check in at once; otherwise the record just opens. */
+export interface OpenOptions {
+  run?: 'primary-if-check-in';
+}
+
+/** A code a scan could have read: no spaces, a digit in it, four or more characters. */
+const codeLike = (q: string) => /^[^\s@]{4,}$/.test(q) && /\d/.test(q);
 
 /**
  * Everything the workspace decides: which list, what is typed, what is open, and what each key
@@ -73,6 +83,8 @@ export function useOperator({
   /** A roll call in progress: S, X and Enter are its marks, and it answers first. */
   const rollKeys = useRef<{ open: boolean; run: (command: Command) => boolean } | null>(null);
   const live = scanLive(state.loop);
+  // Touch: the keypad shows when asked for, and by default offline or when names cannot be searched.
+  const [padChoice, setPad] = useState<boolean | null>(null);
   const allowPeople = session.scanner?.settings.lookup ?? false;
   const lookup = useLookup(api, true, allowPeople, (code) => {
     setQuery('');
@@ -87,6 +99,7 @@ export function useOperator({
     },
     [change],
   );
+  const pad = touch && (padChoice ?? (!state.online || !allowPeople));
   const found = lookup.result;
   const results = found?.items ?? [];
   const actions = useProblemActions(
@@ -131,12 +144,24 @@ export function useOperator({
   const latest = useRef({ ui, results, undoId });
   latest.current = { ui, results, undoId };
 
-  const open = useCallback((passId: string, from: From) => {
+  const runOnRead = useRef<string | null>(null);
+  const open = useCallback((passId: string, from: From, opts?: OpenOptions) => {
     // Touch has no field to go back to: the row that opened it, or the panel.
     opener.current = from === 'search' && !touchRef.current ? 'search' : rowKeyOfFocus();
     send({ t: 'open', ref: { kind: 'pass', passId, from } });
     requestAnimationFrame(focusHeading);
+    runOnRead.current = opts?.run === 'primary-if-check-in' ? passId : null;
   }, []);
+  // The record's own read decides whether the one tap acts: one /resolve, not two.
+  const resolved = useCallback(
+    (passId: string, outcome: ScanOutcome) => {
+      if (runOnRead.current !== passId) return;
+      runOnRead.current = null;
+      const actionId = checkInActionOf(outcome);
+      if (actionId && outcome.card) runtime.checkIn(outcome.card, actionId);
+    },
+    [runtime],
+  );
   useEffect(() => {
     if (!picked) return;
     const passId = picked.card?.passId;
@@ -193,7 +218,13 @@ export function useOperator({
           break;
         case 'open': {
           const row = found[u.highlight];
-          if (searching(u) && row) open(row.passId, 'search');
+          if (touchRef.current) {
+            const q = u.query.trim();
+            const only = found.length === 1 ? found[0] : undefined;
+            if (codeLike(q) || found.length === 0) submit();
+            else if (only) open(only.passId, 'search');
+            else searchField()?.blur();
+          } else if (searching(u) && row) open(row.passId, 'search');
           else submit();
           break;
         }
@@ -226,37 +257,12 @@ export function useOperator({
   });
   useOperatorKeys(facts, run, { onHardware: input.hardwareKey });
 
-  // A scan lands wherever focus is. Focus moves only when nothing was open, and then to the heading.
-  const wasLive = useRef(false);
-  useEffect(() => {
-    if (live && !wasLive.current) {
-      const focus = landingFocus(latest.current.ui, false);
-      // Someone typing, in the field or a note, keeps their place whatever is open.
-      const typing = zoneOf(document.activeElement) !== 'record';
-      send({ t: 'close' });
-      requestAnimationFrame(() => {
-        // Left where it was, unless that control went with the record it belonged to.
-        if (typing) return;
-        if (focus === 'heading' || focusLost()) focusHeading();
-      });
-    }
-    wasLive.current = live;
-  }, [live]);
-  // An operator console holds a result until it is closed or the next scan replaces it: no 1.2 s timeout.
-  useEffect(() => {
-    machine({ type: 'prefs', prefs: { holdResults: true } });
-  }, [machine]);
-  // This device's own scans and undos show in the list now, not at the next poll.
-  const lastScanId = last?.scanId ?? null;
-  const lastKind = last?.outcome.kind ?? null;
-  const { refresh } = activity;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the newest scan, or its kind, changes
-  useEffect(() => {
-    void refresh();
-  }, [lastScanId, lastKind, refresh]);
+  useScanFeed({ live, latest, send, machine, last, refresh: activity.refresh });
 
   return {
     state,
+    runtime,
+    machine,
     ui,
     send,
     lookup,
@@ -265,6 +271,7 @@ export function useOperator({
     problems,
     actions,
     open,
+    resolved,
     close,
     undo,
     changeView,
@@ -276,6 +283,8 @@ export function useOperator({
     live,
     allowPeople,
     touch,
+    pad,
+    setPad,
     recordKeys,
     rollKeys,
     undoable: undoId !== null,

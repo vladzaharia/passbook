@@ -65,6 +65,9 @@ const PUBLIC = [
   'GET /b/:token/passes.pkpasses',
   // The bundle's one Google save link: the capability token is the credential, rate limited (RL_PUBLIC), private no-store 302.
   'GET /b/:token/wallet/google',
+  // App association files: public by design, canonical host only, 404 while unconfigured.
+  'GET /.well-known/apple-app-site-association',
+  'GET /.well-known/assetlinks.json',
   'GET /health',
   'GET /j/:token',
   'GET /j/:token/card/:name',
@@ -125,6 +128,7 @@ const SCANNER = [
   'DELETE /api/v1/scan/push',
   'DELETE /api/v1/scan/staff',
   'GET /api/v1/scan/activity',
+  'GET /api/v1/scan/approvers',
   'GET /api/v1/scan/branding/logo',
   'GET /api/v1/scan/devices',
   'GET /api/v1/scan/help',
@@ -397,6 +401,7 @@ const PLATFORM_KEY_ROUTES: string[] = [
   'GET /api/v1/platform/catalog/versions',
   'GET /api/v1/platform/catalog/versions/:id',
   'GET /api/v1/platform/catalog/versions/:id/diff',
+  'GET /api/v1/platform/catalog/versions/:id/publish-status',
   'GET /api/v1/platform/closed-orgs',
   'GET /api/v1/platform/entitlement-presets',
   'GET /api/v1/platform/idp',
@@ -409,6 +414,7 @@ const PLATFORM_KEY_ROUTES: string[] = [
   'GET /api/v1/platform/idp/setup',
   'GET /api/v1/platform/invitations',
   'GET /api/v1/platform/orgs/:id/entitlements',
+  'GET /api/v1/platform/orgs/:id/plan',
   'GET /api/v1/platform/orgs/:id/usage',
   'GET /api/v1/platform/orgs/:id/usage/daily',
   'GET /api/v1/platform/orgs/:orgId/retention/holds',
@@ -442,6 +448,8 @@ const PLATFORM_KEY_ROUTES: string[] = [
   'POST /api/v1/identities/:id/rotate',
   'POST /api/v1/orgs',
   'POST /api/v1/platform/catalog/versions',
+  'POST /api/v1/platform/catalog/versions/:id/publish',
+  'POST /api/v1/platform/catalog/versions/:id/retire',
   'POST /api/v1/platform/catalog/versions/:id/validate',
   'POST /api/v1/platform/idp/groups',
   'POST /api/v1/platform/idp/groups/ensure',
@@ -449,6 +457,7 @@ const PLATFORM_KEY_ROUTES: string[] = [
   // AS-4: setup only tightens PassBook's own app and connection; the freeze still stops it.
   'POST /api/v1/platform/idp/scim-token/rotate',
   'POST /api/v1/platform/idp/setup',
+  'POST /api/v1/platform/orgs/:id/billing/event-passes/:pid/start',
   'POST /api/v1/platform/orgs/:id/billing/plan',
   'POST /api/v1/platform/orgs/:orgId/retention/holds',
   'POST /api/v1/platform/orgs/:orgId/wallet-accounts/google/managed',
@@ -458,7 +467,6 @@ const PLATFORM_KEY_ROUTES: string[] = [
   'POST /api/v1/platform/wallet-credentials/migrate',
   'POST /api/v1/status/incidents',
   'POST /api/v1/status/incidents/:id/resolve',
-  'POST /api/v1/users/:id/roles',
   'POST /api/v1/users/:id/sessions/revoke',
   'PUT /api/v1/identities/:id/push-key',
   'PUT /api/v1/platform/entitlement-presets',
@@ -475,6 +483,8 @@ const PLATFORM_KEY_CONDITIONAL: string[] = [
   'POST /api/v1/platform/wallet-release/:provider/:mode/enable-ready',
   // Refused to a key unless it is a dry run (P3: ends memberships, sponsorships, keys and sessions; a loop is a mass lockout).
   'POST /api/v1/users/:id/offboard',
+  // Refused to a key unless it grants developer or support (the personal role entitles a non-admin to an org; a person grants it).
+  'POST /api/v1/users/:id/roles',
   // Refused to a key when it names an auth.* or oidc.* setting (P4: it decides who gets in).
   'PUT /api/v1/platform/settings',
 ];

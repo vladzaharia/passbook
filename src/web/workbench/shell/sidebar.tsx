@@ -40,7 +40,7 @@ export function NavColumn({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       {context ? (
-        <div className="shrink-0 px-3 pt-3 pb-1">
+        <div className={cn('shrink-0 pt-3 pb-1', inSheet ? 'px-5' : 'px-4')}>
           <ContextSwitcher
             context={context}
             contexts={contexts}

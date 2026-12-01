@@ -197,3 +197,24 @@ export async function startRun(
   );
   return changes === 1;
 }
+
+/**
+ * The pass version this run's apply wrote: the audit row joins the pass write's batch, so it is there
+ * exactly when the write landed, and no other writer's revision can be mistaken for it.
+ */
+export async function passVersionWrittenByRun(
+  db: D1Database,
+  orgId: string,
+  passId: string,
+  runId: string,
+): Promise<number | null> {
+  const row = await first<{ revision: number | null }>(
+    db,
+    `SELECT json_extract(detail, '$.revision') AS revision FROM audit_log
+     WHERE org_id = ? AND action = 'assistant.apply' AND target_type = 'pass' AND target_id = ?
+       AND json_extract(detail, '$.runId') = ?
+     ORDER BY id DESC LIMIT 1`,
+    [orgId, passId, runId],
+  );
+  return row?.revision ?? null;
+}

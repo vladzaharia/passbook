@@ -1,16 +1,16 @@
-import { bump } from '../../platform/counters.ts';
 import { chunk } from '../../platform/db.ts';
 import { closeDeveloperSandbox } from '../developer/jobs.ts';
-import { classify, presenceOf } from './classify.ts';
+import { classify, presenceOf, type Verdict } from './classify.ts';
 import { desiredState, targetKeys } from './desired.ts';
 import { failure } from './drain-failure.ts';
+import { holdOrReport } from './drain-hold.ts';
+import { personalStep } from './drain-personal.ts';
 import {
   addedTarget,
   auditEffect,
   closeDrift,
   endSessions,
   failTarget,
-  holdTargetForOwner,
   noteDrift,
   observeTarget,
   removedTarget,
@@ -19,16 +19,9 @@ import {
 } from './effects.ts';
 import { idpCodeOf } from './errors.ts';
 import type { DirtyRow } from './repo-dirty.ts';
-import { type DriftRow, openDriftOfSubject } from './repo-drift.ts';
+import { openDriftOfSubject } from './repo-drift.ts';
 import { statesOfSubject } from './repo-state.ts';
-import {
-  type DrainOutcome,
-  HOLD_CAP,
-  isManaged,
-  type RunEnv,
-  rpcCtx,
-  type Touched,
-} from './run-env.ts';
+import { type DrainOutcome, isManaged, type RunEnv, rpcCtx, type Touched } from './run-env.ts';
 import type { ApplyResult, Target } from './types.ts';
 
 const BATCH = 10;
@@ -96,6 +89,8 @@ async function plan(env: RunEnv, subject: string, touched: Touched): Promise<num
 
   const adds: Target[] = [];
   const removes: Target[] = [];
+  let personal: Verdict | undefined;
+  let personalHeld = false;
   for (const target of [...everyTarget].sort()) {
     const s = states.get(target);
     const facts = {
@@ -108,7 +103,9 @@ async function plan(env: RunEnv, subject: string, touched: Touched): Promise<num
       seen: s?.observed === 1 || confirmedAfter(confirmedAt.get(target), s?.observed_at),
     };
     const presence = presenceOf(facts);
-    switch (classify(facts)) {
+    const verdict = classify(facts);
+    if (target === 'personal') personal = verdict;
+    switch (verdict) {
       case 'ok':
         await observe(target, { present: true, presence }, s);
         await closeDrift(ctx, who, target, open, ['missing', 'unexpected', 'apply_failed'], 'ok');
@@ -124,7 +121,8 @@ async function plan(env: RunEnv, subject: string, touched: Touched): Promise<num
         await closeDrift(ctx, who, target, open, ['missing', 'unexpected'], 'gone');
         break;
       case 'hold':
-        await holdOrReport(env, who, target, open);
+        if ((await holdOrReport(env, who, target, open)) && target === 'personal')
+          personalHeld = true;
         break;
       case 'add':
         if (env.blocked.has(target)) await record(target, 'IDP_BLOCKED');
@@ -161,6 +159,13 @@ async function plan(env: RunEnv, subject: string, touched: Touched): Promise<num
     const closing = !wantsDeveloper && (taking || gone);
     if (closing) await closeSandbox(env, who, pendingClose);
     await settleSponsorships(ctx, who);
+    if (who.userId && !wantsNothing)
+      await personalStep(ctx, subject, who.userId, {
+        wanted: desired.targets.has('personal'),
+        verdict: personal,
+        held: personalHeld,
+        adding: adds.includes('personal'),
+      });
   }
   return everyTarget.size;
 }
@@ -186,29 +191,6 @@ async function closeSandbox(env: RunEnv, who: Who, pending: boolean): Promise<vo
   }
   if (pending)
     await observeTarget(ctx, who, 'developer', { present: false, presence: 'none' }, undefined);
-}
-
-/**
- * The owner took a role PassBook saw: hold it and end its sessions. A dry run, or more removals in the hour than
- * a feed fault would explain (`HOLD_CAP`, counted per hour like the breaker's `ref`, across runs), records the
- * difference and changes nothing.
- */
-export async function holdOrReport(
-  env: RunEnv,
-  who: Who,
-  target: Target,
-  open: readonly DriftRow[],
-): Promise<void> {
-  const { ctx, runId } = env;
-  if (env.dry) return noteDrift(ctx, runId, who, target, 'owner_removed', open);
-  const hour = Math.floor(ctx.clock.now() / 3_600_000);
-  const held = await bump(ctx.env.DB, `idp:holds:${hour}`, hour * 3_600_000);
-  if (held > HOLD_CAP) {
-    if (held === HOLD_CAP + 1)
-      ctx.log.error('idp.hold_breaker', { code: 'IDP_HOLD_BREAKER', limit: HOLD_CAP });
-    return noteDrift(ctx, runId, who, target, 'owner_removed', open);
-  }
-  await holdTargetForOwner(ctx, runId, who, target);
 }
 
 /**

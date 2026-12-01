@@ -14,9 +14,11 @@ import { resolveFilterPasses } from './find.ts';
 import { actorFor, assertOrg, authOf, passScopeOf, svc, tenantAuthorityOf } from './http.ts';
 import { limitKeyReissues } from './key-reissue-limit.ts';
 import { getPass } from './repo-read-pass.ts';
+import { bulkNeedsStepUp, stepUpWhen } from './routes-bulk-step-up.ts';
 
 /** Many-pass actions: void, email or remove a selection, and template-wide reissues. */
 export function registerBulkRoutes(passesRoutes: ReturnType<typeof createRouter>): void {
+  passesRoutes.post('/bulk', stepUpWhen(bulkNeedsStepUp));
   register(
     passesRoutes,
     'passes',

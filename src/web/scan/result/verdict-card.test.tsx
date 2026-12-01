@@ -245,3 +245,21 @@ describe('the checking card', () => {
     expect(screen.getByTestId('scan-result')).toHaveAttribute('aria-busy', 'true');
   });
 });
+
+describe('the rising card', () => {
+  it('has the verdict word and the holder name in the first render, with no timer', () => {
+    vi.useFakeTimers();
+    try {
+      const outcome = fixtureOutcome('ok', null, {
+        card: fixtureCard(),
+        display: fixtureDisplay('ok'),
+      });
+      render(<VerdictCard outcome={outcome} phase="rising" />);
+      expect(screen.getByTestId('scan-result')).toHaveAttribute('data-phase', 'rising');
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Checked in|Add stamp/);
+      expect(screen.getByTestId('scan-verdict')).toHaveTextContent('Anna Popescu');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});

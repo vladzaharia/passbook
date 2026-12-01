@@ -160,6 +160,49 @@ describe('POST /invitations/confirm', () => {
     expect((await accepted(invite.id))?.accepted_at).toBeNull();
   });
 
+  it('a forwarded developer and personal invitation: the stranger gets no grant or group, the invited address still accepts and gets both', async () => {
+    const key = await customGroup(r);
+    const invite = await platformInvite(r, 'guest@agency.test', {
+      groups: [key],
+      developer: true,
+      personal: true,
+    });
+    const stranger = await person(r, 'stranger@elsewhere.test', ['user', 'developer']);
+    await signUp(invite.secret, stranger.subject, r.addr('stranger@elsewhere.test'));
+    const roleGrants = (userId: string) =>
+      rowsOf(r, 'SELECT role FROM platform_role_grants WHERE user_id = ? AND revoked_at IS NULL', [
+        userId,
+      ]);
+    expect(
+      [...r.idp.signups.values()].every(
+        (t) => !t.targets.some((x) => x === 'personal' || x.startsWith('g:')),
+      ),
+    ).toBe(true);
+    expect(r.idp.accounts.get(stranger.subject)?.roles.has(`g:${key}`) ?? false).toBe(false);
+    await expectProblem(
+      await post(r, '/accept', { token: invite.secret }, stranger.session.headers),
+      403,
+      'INVITATION_EMAIL_MISMATCH',
+    );
+    expect(await roleGrants(stranger.user.id)).toEqual([]);
+    await drain();
+    expect(r.idp.accounts.get(stranger.subject)?.roles.has(`g:${key}`) ?? false).toBe(false);
+    expect((await accepted(invite.id))?.accepted_at).toBeNull();
+    expect((await post(r, '/preview', { token: invite.secret })).status).toBe(200);
+
+    r.h.clock.advance(1000);
+    const guest = await person(r, 'guest@agency.test', ['user', 'developer']);
+    await signUp(invite.secret, guest.subject, invite.email);
+    expect((await post(r, '/accept', { token: invite.secret }, guest.session.headers)).status).toBe(
+      200,
+    );
+    expect(await roleGrants(guest.user.id)).toEqual(
+      expect.arrayContaining([{ role: 'developer' }, { role: 'personal' }]),
+    );
+    expect(await members(invite.id)).toMatchObject([{ group_key: key, subject: guest.subject }]);
+    expect(await roleGrants(stranger.user.id)).toEqual([]);
+  });
+
   it('unverified: asks to confirm the email and accepts nothing', async () => {
     const key = await customGroup(r);
     const invite = await platformInvite(r, 'guest@agency.test', { groups: [key] });

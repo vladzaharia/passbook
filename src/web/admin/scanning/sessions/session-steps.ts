@@ -7,6 +7,7 @@ export const SESSION_STEPS = [
   { id: 'access', title: 'Access', heading: 'Set where it scans' },
   { id: 'customer', title: 'Customer screen', heading: 'Set the customer screen' },
   { id: 'defaults', title: 'Device defaults', heading: 'Set device defaults' },
+  { id: 'requests', title: 'Requests', heading: 'Set requests' },
   { id: 'review', title: 'Review', heading: 'Check and create' },
 ] as const;
 export type SessionStepId = (typeof SESSION_STEPS)[number]['id'];

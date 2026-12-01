@@ -251,4 +251,55 @@ describe('audit retention', () => {
     );
     expect(left.map((r) => (now - r.at) / day)).toEqual([364, 1]);
   });
+  describe('legal hold', () => {
+    const day = 86_400_000;
+    const now = 1000 * day;
+    const hold = (orgId: string) =>
+      run(
+        env.DB,
+        "INSERT INTO retention_holds (id, org_id, pass_id, placed_by_kind, placed_by, reason, created_at) VALUES (?, ?, NULL, 'platform', 'p', 'r', 1)",
+        [`hold-${orgId}`, orgId],
+      );
+    async function seed() {
+      const f = fixtures(appEnv);
+      // Stub keeps 365 days, so a 400-day-old row is due.
+      const held = await makeOrg(f, { preset: 'trial' });
+      const other = await makeOrg(f, { preset: 'trial' });
+      for (const org of [held.id, other.id, null]) {
+        await run(
+          env.DB,
+          "INSERT INTO audit_log (at, org_id, actor_type, action) VALUES (?, ?, 'system', 'old.row')",
+          [now - 400 * day, org],
+        );
+      }
+      return { held, other };
+    }
+    const remaining = async () =>
+      (
+        await all<{ org_id: string | null }>(
+          env.DB,
+          "SELECT org_id FROM audit_log WHERE action = 'old.row'",
+        )
+      ).map((r) => r.org_id);
+    const sweep = () => minuteAudit(createServiceContext(appEnv, { clock: new ManualClock(now) }));
+
+    it('keeps the rows of a held org and deletes the rest', async () => {
+      const { held } = await seed();
+      await hold(held.id);
+      await sweep();
+      expect(await remaining()).toEqual([held.id]);
+    });
+
+    it('deletes them once the hold is released', async () => {
+      const { held } = await seed();
+      await hold(held.id);
+      await run(
+        env.DB,
+        "UPDATE retention_holds SET released_at = 2, released_by = 'p' WHERE org_id = ?",
+        [held.id],
+      );
+      await sweep();
+      expect(await remaining()).toEqual([]);
+    });
+  });
 });

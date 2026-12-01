@@ -54,7 +54,7 @@ describe('Look up from the assign card', () => {
     expect(onPass).toHaveBeenCalledWith(card.passId);
     expect(resolve).not.toHaveBeenCalled();
     expect(onCheckIn).not.toHaveBeenCalled();
-    expect(screen.queryByRole('button', { name: 'Check in' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Check in / })).toBeNull();
   });
 
   it('a typed code that names several passes does not go round as a code', async () => {

@@ -155,6 +155,26 @@ describe('a Platform key on the routes that take one', () => {
     );
   });
 
+  it('refuses a key the personal role, grant and revoke, and still grants developer', async () => {
+    const key = await platformKey(['platform:users']);
+    const t = await person(f(), { link: true });
+    rig.idp.addAccount(t.subject, { class: 'linked' });
+    const roles = `/api/v1/users/${t.id}/roles`;
+    for (const grant of [true, false])
+      await expectProblem(
+        await start(roles, 'POST', key.headers, { role: 'personal', grant }),
+        403,
+        'PERSON_REQUIRED',
+      );
+    expect(
+      (await start(roles, 'POST', key.headers, { role: 'developer', grant: true })).status,
+    ).toBe(200);
+    const a = await admin();
+    expect((await start(roles, 'POST', a.headers, { role: 'personal', grant: true })).status).toBe(
+      200,
+    );
+  });
+
   it('never reaches a platform admin claims, and writes a user claims as the key', async () => {
     const key = await platformKey(['platform:claims']);
     const boss = await person(f(), { link: true, lastRoles: ['admin', 'user'] });

@@ -146,7 +146,9 @@ export async function attemptDelivery(
   const { feed } = due;
   if (
     !endpoint.eventTypes.includes(feed.type) ||
-    (endpoint.templateIds !== null && !endpoint.templateIds.includes(feed.templateId ?? ''))
+    (endpoint.templateIds !== null &&
+      feed.passId !== null &&
+      !endpoint.templateIds.includes(feed.templateId ?? ''))
   )
     return cancel('UNSUBSCRIBED');
   if (!due.orgActive) return cancel('ORG_INACTIVE');

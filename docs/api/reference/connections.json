@@ -169,7 +169,12 @@
           "lastErrorAt": null,
           "webhookUrl": null,
           "createdAt": 1794362400000,
-          "updatedAt": 1795399200000
+          "updatedAt": 1795399200000,
+          "voidHold": {
+            "heldAt": 1795570500000,
+            "planned": 30,
+            "live": 8
+          }
         }
       ],
       "nextCursor": "c1.4812"
@@ -316,6 +321,11 @@
       "webhookUrl": null,
       "createdAt": 1794362400000,
       "updatedAt": 1795399200000,
+      "voidHold": {
+        "heldAt": 1795570500000,
+        "planned": 30,
+        "live": 8
+      },
       "runs": [
         {
           "id": "0193a1b2-7c00-7000-8000-000000000023",
@@ -1467,5 +1477,76 @@
       "revoked": true
     },
     "description": "Disconnects a connection from its vendor: revokes the token at the vendor where it can and always deletes the stored tokens. Needs a recent sign-in. Needs connections:write."
+  },
+  "connections.postConnectionsByIdVoidHold": {
+    "description": "Confirms or discards a sync held because it would void too many passes. `action` is `confirm` (the held voids run) or `discard` (they are dropped). Confirming needs a person with a fresh step-up; an API key cannot confirm. Live mode only.",
+    "request": {
+      "action": "confirm"
+    },
+    "response": {
+      "ok": true
+    }
+  },
+  "connections.getConnectionsByIdConflicts": {
+    "description": "Lists the field conflicts of a connection, newest first. A conflict is a field both sides changed, or one under a manual lock; the winner is applied and the other value is kept here. Filter with status: open or resolved. Needs connections:read.",
+    "response": {
+      "items": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-8fa9905fb2be",
+          "connectionId": "0193a1b2-7c00-7000-8000-000000000051",
+          "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+          "objectType": "invoice",
+          "field": "tier",
+          "platformValue": null,
+          "externalValue": null,
+          "winner": "platform",
+          "rule": "master",
+          "state": "open",
+          "kept": "platform",
+          "createdAt": 1794362400000,
+          "resolvedAt": 1795570500000
+        }
+      ],
+      "nextCursor": "c1.4812"
+    }
+  },
+  "connections.postConnectionsByIdConflictsByCidResolve": {
+    "description": "Resolves a conflict by naming the side to keep. platform locks the field on our side; external lifts any lock so the next sync applies the other value. A replay with the same side changes nothing; the other side is refused with 409. Needs connections:write.",
+    "request": {
+      "keep": "platform"
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-4f21f8a41b68",
+      "connectionId": "0193a1b2-7c00-7000-8000-000000000051",
+      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "objectType": "invoice",
+      "field": "tier",
+      "platformValue": null,
+      "externalValue": null,
+      "winner": "platform",
+      "rule": "master",
+      "state": "open",
+      "kept": "platform",
+      "createdAt": 1794362400000,
+      "resolvedAt": 1795570500000
+    }
+  },
+  "connections.postConnectionsByIdBackfill": {
+    "request": {
+      "from": 1795485600000,
+      "to": 1795572000000
+    },
+    "response": {
+      "runId": "0193a1b2-7c00-7000-8000-000000000023",
+      "operationId": "0193a1b2-7c00-7000-8000-e917429a1622"
+    },
+    "description": "Replays a window of the source (epoch milliseconds, at most a year, not in the future) as a sync run of its own. The run is chained at the sync engine's write limit and resumes like any other. Live connections whose connector lists records. Needs connections:write."
+  },
+  "connections.postConnectionsByIdHooksByAction": {
+    "response": {
+      "registered": 15,
+      "expiresAt": 1798790399999
+    },
+    "description": "Registers or unregisters the vendor-side webhooks of a connector that manages them; `action` is `register` or `unregister`. Register replaces earlier registrations; a vendor refusal on unregister keeps them so the call can be repeated. The connection must be in webhook mode. Needs connections:write."
   }
 }

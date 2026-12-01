@@ -18,7 +18,7 @@ describe('secret overlap options', () => {
 });
 
 describe('event quick picks', () => {
-  it('offers seven sets', () => {
+  it('offers nine sets', () => {
     expect(EVENT_SETS.map((s) => s.label)).toEqual([
       'All',
       'Pass changes',
@@ -26,6 +26,8 @@ describe('event quick picks', () => {
       'Scans',
       'Delivery',
       'Connections',
+      'Help requests',
+      'Device status',
       'Printing',
     ]);
   });

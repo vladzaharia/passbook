@@ -1,4 +1,5 @@
-import { Button, EmptyState, Skeleton } from '@/web/ui/index.ts';
+import { Button, Skeleton } from '@/web/ui/index.ts';
+import { StateView } from '@/web/ui/state-view.tsx';
 
 const ROWS = 14;
 
@@ -37,9 +38,9 @@ export function NoRows({
 }) {
   const searching = query.trim() !== '';
   return (
-    <EmptyState
+    <StateView
+      size="inline"
       art="passes"
-      inline
       title={
         searching
           ? `No feature matches “${query.trim()}”.`

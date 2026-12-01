@@ -190,8 +190,15 @@ describe('scan actor authority: epochs and grant checks', () => {
       await runOne(env.DB, "UPDATE scan_staff SET role = 'door' WHERE id = ?", [staff.id]);
       expect(await first.refused()).toEqual([409, 'SCAN_STAFF_CHANGED']);
       expect(await authority(first.actor)).toBe(false);
-      // a fresh request re-reads the role: the device is still signed in, as a door
-      const again = await act(s.headers);
+      // a fresh request finds the sign-in ended: the epoch moved with the role
+      expect((await get(app, env, '/capture-read', s.headers)).status).toBe(403);
+      // a device signed in again under the new epoch acts as a door
+      const s2 = await makeScanner(f, {
+        orgId,
+        settings: { staffSignIn: true },
+        staffId: staff.id,
+      });
+      const again = await act(s2.headers);
       expect(again.actor.role).toBe('door');
       expect(await again.refused()).toBe('ok');
       await runOne(env.DB, "UPDATE scan_staff SET pin_hash = 'new' WHERE id = ?", [staff.id]);
@@ -226,8 +233,8 @@ describe('scan actor authority: epochs and grant checks', () => {
       const other = await makeScanner(f, { orgId, settings: { staffSignIn: true } });
       await runOne(
         env.DB,
-        'UPDATE scanners SET staff_id = ?, staff_since = ?, staff_seen_at = ? WHERE id = ?',
-        [staff.id, clock.now(), clock.now(), other.id],
+        'UPDATE scanners SET staff_id = ?, staff_since = ?, staff_auth_epoch = (SELECT auth_epoch FROM scan_staff WHERE id = ?), staff_seen_at = ? WHERE id = ?',
+        [staff.id, clock.now(), staff.id, clock.now(), other.id],
       );
       await runOne(env.DB, 'UPDATE scanners SET staff_seen_at = ? WHERE id = ?', [
         clock.now(),

@@ -1,4 +1,5 @@
 import type { Group } from '@/shared/contracts/idp-access.ts';
+import { IDP_COPY } from '@/shared/copy/idp.ts';
 import { GROUP_COPY, GROUP_FLAG } from '@/shared/copy/idp-platform.ts';
 import { StatusPill } from '@/web/ui/index.ts';
 
@@ -8,7 +9,7 @@ export const GroupKindPill = ({ kind }: { kind: Group['kind'] }) => (
 
 /** The group's own name, else its key: roles have no friendly name until set. */
 export const groupLabel = (g: Pick<Group, 'friendlyName' | 'name' | 'key'>): string =>
-  g.friendlyName ?? g.name ?? g.key;
+  g.friendlyName ?? (IDP_COPY.role as Record<string, string>)[g.key] ?? g.name ?? g.key;
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 

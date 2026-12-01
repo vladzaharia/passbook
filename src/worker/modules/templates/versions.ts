@@ -35,10 +35,12 @@ export async function saveVersion(
   body: Body,
   images: ImageTools = imagesFromBinding(ctx.env.IMAGES, ctx.log),
   freshAfter?: string,
+  /** The caller already charged the budget (the ops route does, before its own gates). */
+  budgetCharged = false,
 ): Promise<Response> {
   const row = await loadTemplate(ctx, auth, id);
   const author = await authorizeTemplateWrite(ctx, auth, row.orgId, 'templates:author');
-  await enforceTemplateBudget(ctx, auth, row.orgId);
+  if (!budgetCharged) await enforceTemplateBudget(ctx, auth, row.orgId);
   if (row.origin === 'baked')
     throw new ForbiddenError(
       'Built-in templates cannot be changed. Duplicate it first.',

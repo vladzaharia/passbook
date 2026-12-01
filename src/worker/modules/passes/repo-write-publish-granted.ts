@@ -55,6 +55,8 @@ export interface GrantedPublish {
   /** A staged removal also pins the claim it made. */
   removalClaim?: boolean;
   extraChecks?: readonly Check[] | undefined;
+  /** Adds rows after the pass write (an audit row), so they commit or roll back with it. Runs once per attempt. */
+  alsoCommit?: ((g: Grant, version: number) => void) | undefined;
   /** A new scan code: its mark is written before the update, in the same batch. */
   rotation?: ScanCodeRotation | undefined;
 }
@@ -140,6 +142,7 @@ export async function casGranted(ctx: ServiceContext, w: GrantedPublish): Promis
       if (!written) throw new PublishDeclined();
       return written.version;
     }
+    w.alsoCommit?.(g, w.expectedVersion + 1);
     const result = (await g.commit())[g.indexOf(update)];
     const row = (result?.results as { version: number }[] | undefined)?.[0];
     return row?.version ?? null;

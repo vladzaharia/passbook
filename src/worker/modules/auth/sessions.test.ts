@@ -114,19 +114,19 @@ describe('session store', () => {
       expect(await store.resolve(session.cookieValue)).toBeNull();
     });
 
-    it('Polaris ID sessions of non-admins: 7 day idle window slides, 30 day absolute limit holds', async () => {
+    it('Polaris ID sessions of non-admins: 8 hour idle window slides, 7 day absolute limit holds', async () => {
       const { session, store } = await open(['user']);
-      for (let i = 0; i < 4; i++) {
-        clock.advance(6 * DAY);
+      for (let i = 0; i < 23; i++) {
+        clock.advance(7 * HOUR);
         expect(await store.resolve(session.cookieValue)).not.toBeNull();
       }
-      clock.advance(7 * DAY);
+      clock.advance(7 * HOUR + MIN);
       expect(await store.resolve(session.cookieValue)).toBeNull();
     });
 
-    it('Polaris ID sessions expire after 7 idle days', async () => {
+    it('Polaris ID sessions expire after 8 idle hours', async () => {
       const { session, store } = await open(['user']);
-      clock.advance(7 * DAY + 1);
+      clock.advance(8 * HOUR + 1);
       expect(await store.resolve(session.cookieValue)).toBeNull();
     });
 
@@ -147,6 +147,32 @@ describe('session store', () => {
       clock.advance(31 * MIN);
       expect(await store.resolve(session.cookieValue)).toBeNull();
     });
+  });
+
+  it('refuses a Polaris ID row older than the shortened lifetimes despite its stored expiries', async () => {
+    const legacy = async (age: number, idle: number) => {
+      const user = await makeUser(fixtures(h.env));
+      const cookieValue = `legacy-${age}-${idle}`;
+      const now = clock.now();
+      await run(
+        h.env.DB,
+        `INSERT INTO sessions (id_hash, user_id, amr, auth_time, roles, csrf_secret, created_at, last_seen_at, idle_expires_at, expires_at)
+         VALUES (?, ?, 'oidc', ?, '["user"]', 'csrf', ?, ?, ?, ?)`,
+        [
+          await sha256Hex(cookieValue),
+          user.id,
+          now,
+          now - age,
+          now - idle,
+          now + 7 * DAY,
+          now + 30 * DAY,
+        ],
+      );
+      return createSessionStore(h.env, clock).resolve(cookieValue);
+    };
+    expect(await legacy(8 * DAY, HOUR)).toBeNull();
+    expect(await legacy(2 * DAY, 9 * HOUR)).toBeNull();
+    expect(await legacy(2 * DAY, HOUR)).not.toBeNull();
   });
 
   it('throttles last_seen writes', async () => {

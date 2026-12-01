@@ -5,4 +5,6 @@ export const AI_COPY = {
   daily: 'Daily assistant limit reached. Try again tomorrow.',
   runActive: 'The assistant is already working. Wait for it to finish.',
   proposalStale: 'The template changed since this proposal. Ask again.',
+  privacy:
+    'Your request, any image you add and the template it works on are sent to Anthropic to produce the result. Holder details are not sent. Anthropic does not train on it.',
 } as const;

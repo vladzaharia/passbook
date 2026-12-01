@@ -1,0 +1,113 @@
+/* The collapsible search (kit MenubarSearch `collapsible`, driven by shell/search-field.ts). The slot
+   keeps the collapsed button's size; the box overlays to its left, so nothing in the bar moves. */
+.wl-msf {
+  position: relative;
+  flex: none;
+}
+.wl-msf-kbd {
+  display: none;
+}
+.wl-msf-box {
+  position: absolute;
+  inset-block: 0;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 32px;
+  padding-inline: 9px;
+  overflow: hidden;
+  border: 1px solid var(--pk-border-strong);
+  border-radius: 6px;
+  background: var(--pk-surface-raised);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    width 160ms var(--wl-ease-move, ease-out),
+    opacity 120ms ease-out,
+    visibility 0s linear 160ms;
+}
+.wl-msf[data-open="true"] .wl-msf-box {
+  width: min(320px, calc(100vw - 2 * var(--wl-gutter, 16px) - 108px));
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    width 160ms var(--wl-ease-move, ease-out),
+    opacity 120ms ease-out,
+    visibility 0s;
+}
+.wl-msf[data-open="true"] .wl-msf-btn {
+  visibility: hidden;
+}
+.wl-msf-box:has(.wl-msf-input:focus-visible) {
+  outline: 2px solid var(--pk-focus, var(--pk-accent));
+  outline-offset: 2px;
+}
+[data-menubar] .wl-msf-input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.wl-msf-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  outline: none;
+  font: inherit;
+  font-size: 14px;
+  color: var(--pk-text-strong);
+}
+.wl-msf-input::placeholder {
+  color: var(--wl-placeholder, var(--pk-text-muted));
+}
+/* The bar's controls are one height: the Workbench button, the account and this are 32 px. */
+[data-menubar] .wl-msf-btn {
+  height: 32px;
+  width: 32px;
+  padding: 0;
+  justify-content: center;
+}
+@media (min-width: 1181px) {
+  [data-menubar] .wl-msf-btn {
+    width: auto;
+    padding-inline: 12px;
+  }
+  .wl-msf-kbd {
+    display: inline;
+  }
+}
+@media (max-width: 719px) {
+  /* The bar's own width: the field covers it. */
+  .wl-msf {
+    position: static;
+  }
+  .wl-msf-box {
+    inset-block: auto;
+    top: calc(env(safe-area-inset-top, 0px) + 11px);
+    height: 32px;
+    left: var(--wl-gutter, 16px);
+    right: var(--wl-gutter, 16px);
+    width: auto;
+    opacity: 0;
+  }
+  .wl-msf[data-open="true"] .wl-msf-box {
+    width: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wl-msf-box,
+  .wl-msf[data-open="true"] .wl-msf-box {
+    transition: none;
+  }
+}
+@media (pointer: coarse) {
+  .wl-msf-box {
+    min-height: 44px;
+  }
+}

@@ -62,7 +62,7 @@ export async function sweepHelp(ctx: ServiceContext): Promise<void> {
     const help = { id: row.id, expiresAt: row.expires_at, level: 'escalated' };
     if (row.level === 'normal') {
       const at = { ...to, id: row.id, from: ['open'] as const, version: row.version, now };
-      if (await transitionHelp(ctx.env.DB, at, { level: 'escalated' })) {
+      if (await transitionHelp(ctx.env.DB, at, { level: 'escalated', escalated_at: now })) {
         await ringHelp(ctx, to, { sessionId: row.session_id }, help);
         await pushHelp(ctx, ringAt(row), row.id);
       }

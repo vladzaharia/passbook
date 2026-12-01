@@ -255,7 +255,10 @@ export async function acceptPlatformInvite(
   const db = ctx.env.DB;
   const subjects = await subjectsOfUser(db, session.userId);
   const outcome = (): InvitationAccept => ({
-    outcome: hasDeveloperAccess(session.roles) ? 'joined' : 'refresh',
+    outcome:
+      hasDeveloperAccess(session.roles) && (!invite.personal || session.roles.includes('personal'))
+        ? 'joined'
+        : 'refresh',
     kind: 'platform',
     orgName: null,
     membership: null,

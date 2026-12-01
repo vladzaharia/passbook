@@ -116,7 +116,7 @@ describe('paper-slot and paper-back through POST /templates/{id}/ops', () => {
 });
 
 describe('paper op that changes the design', () => {
-  it('drops the slot edits and back blocks the new design does not offer', async () => {
+  it('drops every slot edit and the back blocks the new design does not offer', async () => {
     const t = await fresh();
     const first = await send(t, [
       paper('wide-card'),
@@ -133,7 +133,21 @@ describe('paper op that changes the design', () => {
       manifest: { paper: { design: string; custom?: { slots?: object }; back?: unknown } };
     };
     expect(detail.manifest.paper.design).toBe('slim-card');
-    expect(detail.manifest.paper.custom?.slots).toEqual({ s1: { text: 'Kept' } });
+    expect(detail.manifest.paper.custom?.slots).toBeUndefined();
     expect(detail.manifest.paper).not.toHaveProperty('back');
+  });
+
+  it('leaves paper undefined for a null patch after a slot edit', async () => {
+    const t = await fresh();
+    const first = await send(t, [paper('wide-card'), slot('s0', { text: 'Gone' })]);
+    expect(first.status).toBe(200);
+    const saved = (await first.json()) as { version: string };
+    const second = await send({ id: t.id, base: saved.version }, [{ op: 'paper', patch: null }]);
+    expect(second.status).toBe(200);
+    const version = ((await second.json()) as { version: string }).version;
+    const detail = (await (await kit.call(`/${t.id}/versions/${version}`)).json()) as {
+      manifest: { paper?: unknown };
+    };
+    expect(detail.manifest.paper).toBeUndefined();
   });
 });

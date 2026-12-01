@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import type { ScanSession } from '../../../../shared/contracts/scan-session.ts';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
 import { Callout } from '../../../ui/callout.tsx';
@@ -36,6 +37,7 @@ import { useRunAct } from './use-run-act.ts';
 import './record.css';
 import './record-band.css';
 import './record-body.css';
+import './record-touch.css';
 
 const R = OPERATOR_COPY.record;
 
@@ -72,6 +74,8 @@ export interface RecordContext {
   /** Open the person's own record, or search for them by name, ending the scan card first. */
   showPass: (passId: string) => void;
   lookUp: (q: string) => void;
+  /** A pass opened from a list was read; a one-tap check in acts on it here. */
+  resolved?: (passId: string, outcome: ScanOutcome) => void;
 }
 
 type Desk = PinDesk & PickerDesk;
@@ -139,7 +143,7 @@ function RecordView({
     markOut: mark.markOut,
     ask: () => setPin(true),
     photo: photoInput,
-    note: () => setNoteSignal((n) => n + 1),
+    note: () => flushSync(() => setNoteSignal((n) => n + 1)),
   });
   const keys = ctx.keys;
   const wait = useQuietShortcut(ctx.type, ctx.quiet);
@@ -263,6 +267,10 @@ export function RecordPass({
   const { outcome, failed } = useResolved(ctx.api, record.passId, 0);
   // The heading exists once the pass has loaded; focus waiting on the pane goes there.
   const loaded = outcome !== null;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: once per read
+  useEffect(() => {
+    if (outcome) ctx.resolved?.(record.passId, outcome);
+  }, [outcome]);
   useEffect(() => {
     if (loaded && document.activeElement?.hasAttribute('data-operator-record')) focusHeading();
   }, [loaded]);
