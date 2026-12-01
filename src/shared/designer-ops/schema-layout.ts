@@ -3,7 +3,9 @@ import {
   BrandPartSchema,
   Dict,
   DraftAssetSchema,
+  PaperBackSchema,
   PaperPatchSchema,
+  PaperSlotSchema,
   PassStyleSchema,
   SourceSchema,
   TargetSchema,
@@ -43,6 +45,8 @@ export const LayoutSchemas = {
     items: z.array(Dict),
   }),
   paper: z.strictObject({ op: z.literal('paper'), patch: PaperPatchSchema }),
+  'paper-slot': PaperSlotSchema,
+  'paper-back': PaperBackSchema,
   image: z.strictObject({
     op: z.literal('image'),
     slot: z.string(),

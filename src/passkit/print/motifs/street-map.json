@@ -1,0 +1,32 @@
+{
+  "id": "street-map",
+  "paths": [
+    {
+      "d": "M0 28 H100 M0 52 H100 M0 76 H100 M24 0 V100 M54 0 V100 M80 0 V100",
+      "role": "fg",
+      "fill": false,
+      "stroke": 3
+    },
+    {
+      "d": "M0 14 L38 40 L62 66 L100 90",
+      "role": "ink",
+      "fill": false,
+      "stroke": 1.2
+    },
+    {
+      "d": "M0 88 C20 70 30 66 44 56 S72 40 100 16",
+      "role": "accent",
+      "fill": false,
+      "stroke": 6
+    },
+    {
+      "id": "pin",
+      "d": "M66 22 C66 14 72 10 78 10 C84 10 90 14 90 22 C90 30 78 44 78 44 C78 44 66 30 66 22 Z",
+      "role": "accent"
+    },
+    {
+      "d": "M78 18 A4 4 0 1 1 78 26 A4 4 0 1 1 78 18 Z",
+      "role": "paper"
+    }
+  ]
+}

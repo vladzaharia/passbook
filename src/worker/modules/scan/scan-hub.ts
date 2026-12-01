@@ -6,6 +6,7 @@ import {
   ScanLiveResolvedSchema,
   type ScanLiveSnapshotSchema,
 } from '../../../shared/contracts/scan-setups.ts';
+import { isMonitorRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import type { AppEnv } from '../../platform/env.ts';
 import { createDetachedContext, type ServiceContext } from '../../platform/service-context.ts';
 import { openLiveAttachment } from './live-attachment.ts';
@@ -85,7 +86,7 @@ export class ScanHub extends DurableObject<AppEnv> {
       !source ||
       source.orgId !== orgId ||
       source.mode !== mode ||
-      (source.deviceRole !== 'scan' && source.deviceRole !== 'monitor') ||
+      (!isStaffDeviceRole(source.deviceRole) && !isMonitorRole(source.deviceRole)) ||
       source.revokedAt !== null
     )
       return false;

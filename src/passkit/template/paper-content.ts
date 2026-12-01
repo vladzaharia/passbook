@@ -23,12 +23,13 @@ import {
   type PaperDay,
   withBindings,
 } from './paper-content-bind.ts';
-import { ART_ORDER, wantsPhoto } from './paper-content-util.ts';
+import { ART_ORDER, plainOnly, wantsPhoto } from './paper-content-util.ts';
 import { checkInOnce, declaredTimes, printZone } from './paper-declared.ts';
 import { designSlots } from './paper-design-slots.ts';
 import { type PaperColors, paperInk } from './paper-ink.ts';
 import { type Info, ISO, type Kinded, kindContent, kindOf } from './paper-kinds.ts';
 import { dedupeAddress, idFlagged, paperRoles } from './paper-roles.ts';
+import { planOf, scheduleOf } from './paper-schedule.ts';
 
 export type PaperArt = 'artwork' | 'background' | 'thumbnail' | 'strip';
 export interface PaperFact {
@@ -88,6 +89,7 @@ export interface PaperContent {
   stops?: string[];
   days?: PaperDay[];
   mrz?: [string, string];
+  schedule?: boolean[][];
   /** Values by binding key (`role:start`, `field:seat`); no snapshot roles, no credentials. */
   bound?: Record<string, PaperBound>;
   /** The org's back-of-card blocks, resolved. */
@@ -155,9 +157,10 @@ export function paperContent(input: PaperContentInput): PaperContent {
     manifest.wallets?.roles,
     evalExpr,
   );
+  const evalPaper = plainOnly(evalExpr);
   const evalText = (e: Expr): string | undefined => {
     try {
-      return plain(evalExpr(e));
+      return plain(evalPaper(e));
     } catch (error) {
       // A bad expression is the author's data problem: nothing printed. Anything else is a bug.
       if (!(error instanceof ExprError)) throw error;
@@ -279,6 +282,7 @@ export function paperContent(input: PaperContentInput): PaperContent {
   );
   const room = parts.room && parts.room !== venue ? parts.room : undefined;
   const address = dedupeAddress(room, dedupeAddress(venue, parts.address));
+  const schedule = scheduleOf(planOf(manifest.scan?.access, scope.input));
   const content: PaperContent = {
     brand: passJson.organizationName,
     kind,
@@ -296,6 +300,7 @@ export function paperContent(input: PaperContentInput): PaperContent {
     ...(parts.validFrom ? { validFrom: parts.validFrom } : {}),
     ...(parts.validUntil ? { validUntil: parts.validUntil } : {}),
     ...(zone ? { zone } : {}),
+    ...(schedule ? { schedule } : {}),
     zoneNamed,
     ...(venue ? { venue } : {}),
     ...(address ? { address } : {}),
@@ -316,7 +321,7 @@ export function paperContent(input: PaperContentInput): PaperContent {
   };
   return withBindings(content, {
     field,
-    evalExpr,
+    evalExpr: evalPaper,
     credentials,
     orgZone: input.orgTimeZone,
     slots: input.slots ?? designSlots(design, kind),

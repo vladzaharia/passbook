@@ -1,6 +1,7 @@
 // What a Desk monitor's watch reaches (SA D28): the rows, places and scans of its station, zone or event.
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { ScanWatchSchema } from '../../../shared/contracts/scan-setups.ts';
+import { isMonitorRole } from '../../../shared/scan-roles.ts';
 import { first } from '../../platform/db.ts';
 import { orgZoneRows } from './repo-zones.ts';
 
@@ -30,7 +31,7 @@ export async function loadWatchCover(
   db: D1Database,
   actor: Scoped & { scanner: { id: string; deviceRole: string } | null },
 ): Promise<WatchCover | null> {
-  if (actor.scanner?.deviceRole !== 'monitor') return null;
+  if (!isMonitorRole(actor.scanner?.deviceRole)) return null;
   const row = await first<{ watch: string | null }>(
     db,
     'SELECT watch FROM scanner_setups WHERE scanner_id = ? AND org_id = ?',

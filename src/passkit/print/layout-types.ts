@@ -4,16 +4,21 @@ import type { Rect } from './box.ts';
 import type { StockClass } from './check-types.ts';
 import type { Placed } from './frames.ts';
 import type { Credentials } from './guard.ts';
+import type { SlotEdits } from './layout-edits.ts';
 import type { Palette, PaletteSource } from './palette.ts';
 import type { SceneItem } from './scene.ts';
-import type { Face, PrintDesign, PrintPart } from './schema.ts';
+import type { Face, PrintDesign, PrintMotif, PrintPart } from './schema.ts';
 
 /** Display strings, already formatted by the content builder. */
 export interface LayoutContent {
   roles: Readonly<Record<string, string | readonly string[] | undefined>>;
   fields?: Readonly<Record<string, string | readonly string[] | undefined>>;
+  /** Cell states by role, one token per cell or chip, row-major (`layout-state.ts`). */
+  states?: Readonly<Record<string, readonly string[] | undefined>>;
   /** The org name: logo initials. */
   brand: string;
+  /** Time roles as epoch ms, for gauges (the display strings in `roles` cannot be subtracted). */
+  times?: Readonly<Record<string, number>>;
 }
 
 export interface CodeDrawing<D> {
@@ -32,7 +37,15 @@ export interface LayoutInput<D = unknown> {
   /** Chosen design options; absent ones take the design's default. */
   options?: Readonly<Record<string, string>>;
   colours: PaletteSource;
-  mode?: 'colour' | 'mono';
+  ink?: 'colour' | 'mono';
+  /** Required, so a Test print without its watermark cannot come from leaving a flag out. */
+  mode: 'live' | 'test';
+  /** The org's edits to the design's slots by id: hide, rebind, retitle. */
+  edits?: SlotEdits;
+  /** `hide` leaves the logo slot out. */
+  logo?: 'show' | 'hide';
+  /** Overrides the focal point of every art slot, as fractions of the image. */
+  artFocus?: readonly [number, number];
   /** Image refs the pens resolve: the logo, the holder photo, art by slot name. */
   images?: { logo?: string; photo?: string; art?: Readonly<Record<string, string>> };
   /** The print code and its drawing per symbology. */
@@ -42,6 +55,18 @@ export interface LayoutInput<D = unknown> {
   credit?: string;
   credentials: Credentials;
   parts?: ReadonlyMap<string, PrintPart>;
+  /** Motif drawings by id; `glyph:blueprint` is the template's `display.icon`, resolved by the caller. */
+  motifs?: ReadonlyMap<string, PrintMotif>;
+  /** Secondary codes (`barcode`): the symbol of any value; undefined when the symbology cannot carry it. */
+  second?: {
+    draw: (symbology: 'qr' | 'code39' | 'code128', value: string) => CodeDrawing<D> | undefined;
+  };
+  /**
+   * Public origins for `link` barcodes: the org's site, and where the claim page `/a` lives. Set
+   * `claimBase` only when this print may carry a claim (paper `add` on and a holder-printable
+   * kind, 4.3/3): the engine draws a claim QR whenever it is given.
+   */
+  links?: { orgSite?: string; claimBase?: string };
   /** Copy overrides by key; the rest come from `PRINT_LABELS`. */
   labels?: Readonly<Record<string, string>>;
 }
@@ -60,6 +85,8 @@ export interface FaceCtx<D = unknown> {
   slots: ReadonlyMap<string, Placed>;
   /** Records a slot the guard emptied. */
   blank: (id: string) => void;
+  /** Records something the scene cannot draw (a link with no origin, a glyph with no art), so a caller can refuse. */
+  undraw: (what: string) => void;
   /** Records a character set as `?` or its base letter. */
   lossy: (flag: boolean) => void;
 }
