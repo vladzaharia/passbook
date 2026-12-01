@@ -24,8 +24,6 @@ const CODES = { config: 'SCAN_DEVICE_CHANGED', lineage: 'SCAN_DEVICE_CHANGED' } 
 
 export type DevicePauseResult = z.infer<typeof ScanDevicePauseSchema>;
 
-const firstName = (name: string): string => name.trim().split(/\s+/)[0] ?? name;
-
 /**
  * The internal record of `scanner.status_changed` (kiosks only in v1). The webhook mapping needs
  * billing X5's nullable `pass` on the event feed, so it is SD3b's: this validates the payload SD3b
@@ -101,7 +99,7 @@ export async function setDevicePaused(
   g.update('scanners', {
     set: {
       paused_at: paused ? now : null,
-      paused_by: paused ? (actor.staff ? firstName(actor.staff.name) : 'An admin') : null,
+      paused_by: paused ? (actor.staff ? actor.staff.role : 'admin') : null,
       updated_at: maxNow(now),
     },
     where: { id: target.id, paused_at: current },

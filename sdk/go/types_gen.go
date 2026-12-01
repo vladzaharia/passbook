@@ -339,9 +339,27 @@ type AssistantRetrieveStatusResponseCredits struct {
 
 type AssistantRetrieveStatusResult = AssistantRetrieveStatusResponse
 
+type AssistantRetrieveTemplateHistoryResponse struct {
+	HeadVersion *string                                                `json:"headVersion"`
+	Versions    []AssistantRetrieveTemplateHistoryResponseVersionsItem `json:"versions"`
+}
+
+type AssistantRetrieveTemplateHistoryResponseVersionsItem struct {
+	Version   string  `json:"version"`
+	RunID     *string `json:"runId"`
+	Prompt    *string `json:"prompt"`
+	Credits   *int64  `json:"credits"`
+	Restored  bool    `json:"restored"`
+	AppliedAt *int64  `json:"appliedAt"`
+}
+
+type AssistantRetrieveTemplateHistoryResult = AssistantRetrieveTemplateHistoryResponse
+
 type AssistantRunsApplyResponse struct {
-	TemplateID string `json:"templateId"`
-	Version    string `json:"version"`
+	TemplateID *string `json:"templateId,omitempty"`
+	Version    *string `json:"version,omitempty"`
+	PassID     *string `json:"passId,omitempty"`
+	Revision   *int64  `json:"revision,omitempty"`
 }
 
 type AssistantRunsApplyResult = AssistantRunsApplyResponse
@@ -425,6 +443,11 @@ type AssistantRunsStartParamsTarget1 struct {
 }
 
 type AssistantRunsStartParamsTarget2 struct {
+	Kind string `json:"kind"`
+	ID   string `json:"id"`
+}
+
+type AssistantRunsStartParamsTarget3 struct {
 	Kind string `json:"kind"`
 	ID   string `json:"id"`
 }
@@ -14713,6 +14736,7 @@ type ScanSession struct {
 	Principal         string                     `json:"principal"`
 	State             string                     `json:"state"`
 	Branding          *ScanBranding              `json:"branding,omitempty"`
+	PausedBy          *string                    `json:"pausedBy,omitempty"`
 	Scanner           map[string]any             `json:"scanner"`
 	Admin             map[string]any             `json:"admin"`
 	Event             map[string]any             `json:"event"`
@@ -14962,6 +14986,7 @@ type ScanSetupAnswer2SessionsItemSettings struct {
 	Tags               *ScanSetupAnswer2SessionsItemSettingsTags     `json:"tags,omitempty"`
 	Appearance         *string                                       `json:"appearance,omitempty"`
 	MonitorAudience    *string                                       `json:"monitorAudience,omitempty"`
+	Sound              *bool                                         `json:"sound,omitempty"`
 	Customer           *ScanSetupAnswer2SessionsItemSettingsCustomer `json:"customer,omitempty"`
 }
 
@@ -15066,6 +15091,7 @@ type ScanSetupsCreateParamsSettings struct {
 	Tags               *ScanSetupsCreateParamsSettingsTags    `json:"tags,omitempty"`
 	Appearance         *string                                `json:"appearance,omitempty"`
 	MonitorAudience    *string                                `json:"monitorAudience,omitempty"`
+	Sound              *bool                                  `json:"sound,omitempty"`
 }
 
 type ScanSetupsCreateParamsSettingsCheckIn struct {
@@ -15290,6 +15316,7 @@ type ScanSetupsUpdateParamsSettings struct {
 	Tags               *ScanSetupsUpdateParamsSettingsTags    `json:"tags,omitempty"`
 	Appearance         *string                                `json:"appearance,omitempty"`
 	MonitorAudience    *string                                `json:"monitorAudience,omitempty"`
+	Sound              *bool                                  `json:"sound,omitempty"`
 }
 
 type ScanSetupsUpdateParamsSettingsCheckIn struct {
@@ -15839,6 +15866,7 @@ type ScannerSettings struct {
 	Tags               *ScannerSettingsTags    `json:"tags,omitempty"`
 	Appearance         *string                 `json:"appearance,omitempty"`
 	MonitorAudience    *string                 `json:"monitorAudience,omitempty"`
+	Sound              *bool                   `json:"sound,omitempty"`
 }
 
 type ScannerSettingsCheckIn struct {
@@ -15898,6 +15926,7 @@ type ScannersCreateParamsSettings struct {
 	Tags               *ScannersCreateParamsSettingsTags    `json:"tags,omitempty"`
 	Appearance         *string                              `json:"appearance,omitempty"`
 	MonitorAudience    *string                              `json:"monitorAudience,omitempty"`
+	Sound              *bool                                `json:"sound,omitempty"`
 }
 
 type ScannersCreateParamsSettingsCheckIn struct {
@@ -16017,6 +16046,7 @@ type ScannersUpdateParamsSettings struct {
 	Tags               *ScannersUpdateParamsSettingsTags    `json:"tags,omitempty"`
 	Appearance         *string                              `json:"appearance,omitempty"`
 	MonitorAudience    *string                              `json:"monitorAudience,omitempty"`
+	Sound              *bool                                `json:"sound,omitempty"`
 }
 
 type ScannersUpdateParamsSettingsCheckIn struct {
@@ -16189,6 +16219,7 @@ type ScanningSessionDetailSettings struct {
 	Tags               *ScanningSessionDetailSettingsTags     `json:"tags,omitempty"`
 	Appearance         *string                                `json:"appearance,omitempty"`
 	MonitorAudience    *string                                `json:"monitorAudience,omitempty"`
+	Sound              *bool                                  `json:"sound,omitempty"`
 	Customer           *ScanningSessionDetailSettingsCustomer `json:"customer,omitempty"`
 }
 
@@ -16245,6 +16276,7 @@ type ScanningSessionSettings struct {
 	Tags               *ScanningSessionSettingsTags     `json:"tags,omitempty"`
 	Appearance         *string                          `json:"appearance,omitempty"`
 	MonitorAudience    *string                          `json:"monitorAudience,omitempty"`
+	Sound              *bool                            `json:"sound,omitempty"`
 	Customer           *ScanningSessionSettingsCustomer `json:"customer,omitempty"`
 }
 
@@ -16324,6 +16356,7 @@ type ScanningSessionsCreateParamsSettings struct {
 	Tags               *ScanningSessionsCreateParamsSettingsTags     `json:"tags,omitempty"`
 	Appearance         *string                                       `json:"appearance,omitempty"`
 	MonitorAudience    *string                                       `json:"monitorAudience,omitempty"`
+	Sound              *bool                                         `json:"sound,omitempty"`
 	Customer           *ScanningSessionsCreateParamsSettingsCustomer `json:"customer,omitempty"`
 }
 
@@ -16511,6 +16544,7 @@ type ScanningSessionsSetupParamsDoorsItemMore struct {
 	Tags               *ScanningSessionsSetupParamsDoorsItemMoreTags     `json:"tags,omitempty"`
 	Appearance         *string                                           `json:"appearance,omitempty"`
 	MonitorAudience    *string                                           `json:"monitorAudience,omitempty"`
+	Sound              *bool                                             `json:"sound,omitempty"`
 	Customer           *ScanningSessionsSetupParamsDoorsItemMoreCustomer `json:"customer,omitempty"`
 }
 
@@ -16643,6 +16677,7 @@ type ScanningSessionsUpdateParamsSettings struct {
 	Tags               *ScanningSessionsUpdateParamsSettingsTags     `json:"tags,omitempty"`
 	Appearance         *string                                       `json:"appearance,omitempty"`
 	MonitorAudience    *string                                       `json:"monitorAudience,omitempty"`
+	Sound              *bool                                         `json:"sound,omitempty"`
 	Customer           *ScanningSessionsUpdateParamsSettingsCustomer `json:"customer,omitempty"`
 }
 
