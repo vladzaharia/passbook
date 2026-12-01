@@ -23,8 +23,12 @@ final class ScannerViewController: UIViewController, WKNavigationDelegate, WKUID
     private let customerDisplay = CustomerDisplayModel()
     private var customerRegistration: AnyObject?
     private var loadErrorView: UIView?
-    private var pathMonitor: NWPathMonitor?
+    private nonisolated(unsafe) var pathMonitor: NWPathMonitor?
+    private nonisolated(unsafe) var activeObserver: NSObjectProtocol?
     private var wasOnline: Bool?
+    private var autoReloaded = false
+    private var cameraCard: UIView?
+    private var cameraCardDismissedFor: AVAuthorizationStatus?
 
     override func loadView() {
         let content = WKUserContentController()
@@ -55,7 +59,76 @@ final class ScannerViewController: UIViewController, WKNavigationDelegate, WKUID
         super.viewDidLoad()
         view.backgroundColor = .systemBackground
         registerCustomerDisplay()
+        activeObserver = NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in self?.recheckCamera() }
+        }
         loadScanner()
+    }
+
+    deinit {
+        pathMonitor?.cancel()
+        if let activeObserver { NotificationCenter.default.removeObserver(activeObserver) }
+    }
+
+    /// Access granted in Settings: drop the card and reload. A changed status re-arms a dismissed card.
+    private func recheckCamera() {
+        let status = AVCaptureDevice.authorizationStatus(for: .video)
+        if cameraCardDismissedFor != status { cameraCardDismissedFor = nil }
+        guard cameraCard != nil, status == .authorized else { return }
+        hideCameraCard()
+        loadScanner()
+    }
+
+    private func hideCameraCard() {
+        cameraCard?.removeFromSuperview()
+        cameraCard = nil
+    }
+
+    private func showCameraCard() {
+        let status = AVCaptureDevice.authorizationStatus(for: .video)
+        guard cameraCard == nil, cameraCardDismissedFor != status else { return }
+        let label = UILabel()
+        label.text = "Camera is off for PassBook Scanner."
+        label.font = UIFontMetrics(forTextStyle: .body).scaledFont(for: .systemFont(ofSize: 15))
+        label.adjustsFontForContentSizeCategory = true
+        label.numberOfLines = 0
+        let settings = UIButton(type: .system)
+        settings.setTitle("Open Settings", for: .normal)
+        settings.accessibilityIdentifier = "scannerOpenSettings"
+        settings.addAction(UIAction { _ in
+            if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+        }, for: .touchUpInside)
+        let dismiss = UIButton(type: .system)
+        dismiss.setTitle("Dismiss", for: .normal)
+        dismiss.accessibilityIdentifier = "scannerCameraDismiss"
+        dismiss.addAction(UIAction { [weak self] _ in
+            self?.cameraCardDismissedFor = AVCaptureDevice.authorizationStatus(for: .video)
+            self?.hideCameraCard()
+        }, for: .touchUpInside)
+        let buttons = UIStackView(arrangedSubviews: [settings, dismiss])
+        buttons.spacing = 24
+        let stack = UIStackView(arrangedSubviews: [label, buttons])
+        stack.axis = .vertical
+        stack.alignment = .leading
+        stack.spacing = 8
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        let card = UIView()
+        card.backgroundColor = .secondarySystemBackground
+        card.layer.cornerRadius = 12
+        card.accessibilityIdentifier = "scannerCameraCard"
+        card.translatesAutoresizingMaskIntoConstraints = false
+        card.addSubview(stack)
+        view.addSubview(card)
+        NSLayoutConstraint.activate([
+            stack.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 16),
+            stack.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -16),
+            stack.topAnchor.constraint(equalTo: card.topAnchor, constant: 12),
+            stack.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -12),
+            card.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 16),
+            card.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -16),
+            card.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -16),
+        ])
+        cameraCard = card
     }
 
     private func loadScanner() {
@@ -426,9 +499,11 @@ final class ScannerViewController: UIViewController, WKNavigationDelegate, WKUID
             let online = path.status == .satisfied
             Task { @MainActor in
                 guard let self else { return }
-                let regained = self.wasOnline == false && online
+                let reload = ReloadOnReconnect.shouldReload(wasOnline: self.wasOnline, online: online,
+                                                            overlayShowing: self.loadErrorView != nil, alreadyReloaded: self.autoReloaded)
                 self.wasOnline = online
-                guard regained, self.loadErrorView != nil else { return }
+                guard reload else { return }
+                self.autoReloaded = true
                 self.loadScanner()
             }
         }
@@ -436,8 +511,9 @@ final class ScannerViewController: UIViewController, WKNavigationDelegate, WKUID
         pathMonitor = monitor
     }
 
-    private func showLoadError(message: String = "Could not load the scanner. Check your connection.", openSettings: Bool = false) {
+    private func showLoadError(message: String = "Could not load the scanner. Check your connection.") {
         guard loadErrorView == nil else { return }
+        autoReloaded = false
 
         let label = UILabel()
         label.text = message
@@ -456,19 +532,7 @@ final class ScannerViewController: UIViewController, WKNavigationDelegate, WKUID
             self?.loadScanner()
         }, for: .touchUpInside)
 
-        var buttons = [retryButton]
-        if openSettings {
-            let settingsButton = UIButton(type: .system)
-            settingsButton.setTitle("Open Settings", for: .normal)
-            settingsButton.titleLabel?.font = retryButton.titleLabel?.font
-            settingsButton.titleLabel?.adjustsFontForContentSizeCategory = true
-            settingsButton.accessibilityIdentifier = "scannerOpenSettings"
-            settingsButton.addAction(UIAction { _ in
-                if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
-            }, for: .touchUpInside)
-            buttons.insert(settingsButton, at: 0)
-        }
-        let stack = UIStackView(arrangedSubviews: [label] + buttons)
+        let stack = UIStackView(arrangedSubviews: [label, retryButton])
         stack.axis = .vertical
         stack.alignment = .center
         stack.spacing = 16
@@ -492,7 +556,7 @@ final class ScannerViewController: UIViewController, WKNavigationDelegate, WKUID
             stack.centerYAnchor.constraint(equalTo: overlay.centerYAnchor),
         ])
         loadErrorView = overlay
-        if !openSettings { retryWhenOnline() }
+        retryWhenOnline()
     }
 
     func webView(_ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin, initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType, decisionHandler: @escaping @MainActor @Sendable (WKPermissionDecision) -> Void) {
@@ -506,7 +570,7 @@ final class ScannerViewController: UIViewController, WKNavigationDelegate, WKUID
             }
             decisionHandler(granted ? .grant : .deny)
             if !granted, AVCaptureDevice.authorizationStatus(for: .video) != .notDetermined {
-                self.showLoadError(message: "Camera is off for PassBook Scanner.", openSettings: true)
+                self.showCameraCard()
             }
         }
     }

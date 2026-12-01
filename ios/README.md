@@ -16,7 +16,7 @@ xcodebuild -project PassBookScanner.xcodeproj -scheme PassBookScanner \
 
 Signed device builds need provisioning for `mobile.passbook.scanner` and your Apple Developer team. Run on physical iPhone/iPad devices to validate camera, NFC and keyboard behavior. Validate Duo folding, hinge-safe layout and outside customer display on iPhone Duo; the outside display is system-managed and only appears when it is available during active camera capture. Simulator has no camera and cannot verify this flow.
 
-If the startup network load fails, the app reloads when connectivity returns, or tap **Reload scanner**; the overlay clears after the page loads. If camera access is denied, the overlay also offers **Open Settings**.
+If the startup network load fails, the app reloads when connectivity returns, or tap **Reload scanner**; the overlay clears after the page loads. If camera access is denied, a dismissible card offers **Open Settings**; the scanner stays usable, and granting access in Settings reloads it.
 
 ## TestFlight
 
@@ -49,7 +49,7 @@ Scripts in `ios/scripts/` (no fastlane): `build.sh` (xcodegen, archive, export),
 
 - Camera: WKWebView uses the existing `getUserMedia` scanner. Native code grants capture only to the trusted `https://passbook.mobile` main frame while foregrounded.
 - Reader: USB/Bluetooth HID keyboard wedges are handled by iOS and received by the web scanner. iOS reports a hardware keyboard through GameController (`GCKeyboard`) but no other HID presence; this app does not claim generic USB serial, Bluetooth SPP, or ExternalAccessory access.
-- Tags (bridge wire v2): the desk **Tap to read** button sends `tagRead`. The app opens one `NFCTagReaderSession` (ISO 14443, ISO 15693, FeliCa system codes 12FC and FE00) and reports UID, tech, `uidRandom` and the first NDEF text or URI record as an `nfc-tag` scan. One sheet per read, at most 60 s, no continuous reading: iPhone and iPad are desk readers, not door readers. ISO 15693 and FeliCa tags report tech `unknown` and an NDEF record only (their 8 byte IDs are outside the UID contract). See `android/BRIDGE.md`.
+- Tags (bridge wire v2): the desk **Tap to read** button sends `tagRead`. The app opens one `NFCTagReaderSession` (ISO 14443, ISO 15693, FeliCa system codes 12FC and FE00) and reports UID, tech, `uidRandom` and the first NDEF text or URI record as an `nfc-tag` scan. One sheet per read, at most 60 s, no continuous reading: iPhone and iPad are desk readers, not door readers. ISO 15693 and FeliCa tags: NDEF records only, no tag ID (their 8 byte IDs are outside the UID contract); tech is `unknown`, and a tag with no NDEF record is refused as unsupported. See `android/BRIDGE.md`.
 - NFC: Core NFC reads user-started NDEF text/URI tags, `nfcRead` reads one NDEF text or URI record, and this does not read Apple Wallet passes. Apple documents Wallet VAS reading through ProximityReader/Tap to Pay with the required entitlement and PSP token; server-side verification is also needed before accepting a pass.
 - iPhone Duo: UIKit preserves active and inactive reserved-region geometry. The inside keeps the camera and actionable Operator pane separate. The outside camera-capture accessory loads `/scan?customer-display=1` and shows the shared Buddy, generic status, and display-only org name/accent/logo hash. Only display branding and status cross the customer-display bridge; pass/person data and credentials do not. The logo uses the authenticated scan endpoint and falls back to the org initial if unavailable.
 

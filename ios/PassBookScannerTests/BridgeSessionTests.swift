@@ -219,4 +219,14 @@ final class NavigationPolicyTests: XCTestCase {
         XCTAssertEqual(decide("https://example.com", main: false, nilTarget: true, tap: true), .openExternally)
         XCTAssertEqual(decide("https://example.com", main: false, nilTarget: true), .cancel)
     }
+
+    func testReloadOnReconnectOnlyAfterALossOncePerOverlay() {
+        let go = ReloadOnReconnect.shouldReload
+        XCTAssertTrue(go(false, true, true, false))
+        XCTAssertFalse(go(nil, true, true, false), "first update is not a regain")
+        XCTAssertFalse(go(true, true, true, false))
+        XCTAssertFalse(go(false, false, true, false))
+        XCTAssertFalse(go(false, true, false, false), "no overlay")
+        XCTAssertFalse(go(false, true, true, true), "already reloaded for this overlay")
+    }
 }

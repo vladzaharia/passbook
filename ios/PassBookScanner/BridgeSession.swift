@@ -125,3 +125,10 @@ struct CrashPolicy {
 
     mutating func reset() { times = [] }
 }
+
+/// Reload the scanner once per load-error overlay, only when connectivity returns after a loss.
+enum ReloadOnReconnect {
+    static func shouldReload(wasOnline: Bool?, online: Bool, overlayShowing: Bool, alreadyReloaded: Bool) -> Bool {
+        overlayShowing && !alreadyReloaded && wasOnline == false && online
+    }
+}
