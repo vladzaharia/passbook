@@ -136,7 +136,6 @@ describe('changelog model', () => {
     const ids = new Set(site.breaking.map((b) => b.id));
     for (const e of site.changelog.filter((x) => x.breaking))
       expect(ids.has(e.notice ?? '')).toBe(true);
-    expect(site.versions.find((v) => v.date === '2026-11-29')?.gate).toBe(false);
   });
 
   it('badges the operation a changelog entry names', () => {
@@ -160,9 +159,11 @@ describe('Atom feed', () => {
     expect(text(feed, 'updated')).toMatch(/^\d{4}-\d\d-\d\dT00:00:00Z$/);
   });
 
-  it('has one entry per change, each with a unique id, a title, a date and content', () => {
+  it('has one entry per line and per notice, each with a unique id, a title, a date and content', () => {
     const entries = [...xml.getElementsByTagName('entry')];
-    expect(entries).toHaveLength(site.changelog.length);
+    const byId = new Set(site.breaking.map((n) => n.id));
+    const lines = site.changelog.filter((e) => !(e.notice && byId.has(e.notice))).length;
+    expect(entries).toHaveLength(lines + site.breaking.length);
     const ids = entries.map((e) => text(e, 'id'));
     expect(new Set(ids).size).toBe(ids.length);
     for (const e of entries) {
@@ -172,11 +173,26 @@ describe('Atom feed', () => {
     }
   });
 
+  it('carries a notice as one entry; Breaking only when versioned', () => {
+    const titles = [...xml.getElementsByTagName('entry')].map((e) => [
+      text(e, 'title'),
+      text(e, 'content'),
+    ]);
+    const gated = site.breaking.find((n) => n.reach === 'opt-in');
+    const pre = site.breaking.find((n) => n.reach !== 'opt-in' && n.reason !== 'sunset');
+    const g = titles.find(([t]) => t === `Breaking: ${gated?.title}`);
+    expect(g?.[1]).toContain(`Before: ${gated?.before}`);
+    expect(g?.[1]).toContain('What to do:\n1. ');
+    expect(titles.some(([t]) => t === pre?.title)).toBe(true);
+    expect(titles.some(([t]) => t === `Breaking: ${pre?.title}`)).toBe(false);
+  });
+
   it('escapes markup in a title', () => {
     const odd = {
       ...site,
-      changelog: [{ ...(site.changelog[0] as object), text: 'a <b> & "c"' }],
-    } as typeof site;
+      breaking: [],
+      changelog: [{ ...(site.changelog[0] as object), text: 'a <b> & "c"', notice: null }],
+    } as unknown as typeof site;
     const doc = new DOMParser().parseFromString(atomFeed(odd, ORIGIN), 'application/xml');
     expect(doc.getElementsByTagName('parsererror')).toHaveLength(0);
     expect(doc.getElementsByTagName('title')[1]?.textContent).toBe('a <b> & "c"');
@@ -190,9 +206,29 @@ describe('changelog page', () => {
       expect(html).toContain(`id="k-${k}"`);
     expect(html).toContain('data-area-filter');
     expect(html).toContain('PassBook-Version: 2026-11-20');
-    expect(html).not.toContain('PassBook-Version: 2026-11-29');
     expect(html).toContain('href="/developers/changelog.atom"');
-    expect(html).toContain('data-breaking="1"');
+    expect(html).toContain('data-gated="1"');
+  });
+  it('folds the pre-launch notices in one closed group, without warning styling', () => {
+    expect(html).toMatch(/<details class="card cl-fold cl-pre mt4" id="pre-launch">/);
+    const group = html.slice(html.indexOf('id="pre-launch"'));
+    expect(group).not.toContain('pill warn">Breaking');
+    for (const n of site.breaking.filter((x) => x.reach !== 'opt-in')) {
+      expect(html).toContain(`id="${n.id}"`);
+    }
+    expect(group).toContain('No action for API clients');
+  });
+  it('shows a gated notice with steps and operation links, and the sunset', () => {
+    const n = site.breaking.find((x) => x.reach === 'opt-in');
+    expect(html).toContain(`id="${n?.id}"`);
+    expect(html).toContain('What to do');
+    expect(html).toContain('href="/developers/reference/');
+    expect(html).toContain(`id="version-${site.versions[0]?.date}"`);
+    expect(html).toContain('Released ');
+  });
+  it('links a line to its notice and pills it', () => {
+    expect(html).toMatch(/<a class="pill warn" href="#[a-z0-9-]+">Breaking<\/a>/);
+    expect(html).toMatch(/<a class="pill neutral" href="#[a-z0-9-]+">Pre-launch<\/a>/);
   });
   it('shows the version in the footer chip', () => {
     expect(renderToStaticMarkup(<Footer site={site} />)).toContain(`#version-${latest}`);

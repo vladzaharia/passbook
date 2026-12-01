@@ -1,5 +1,6 @@
 import { PATHS } from '../../../shared/developers.ts';
 import { escapeHtml } from '../../../shared/html.ts';
+import { noticeClass, noticeIndex } from './notices.ts';
 import type {
   ChangeEntry,
   ChangeKind,
@@ -126,23 +127,59 @@ function hash(text: string): string {
   return (h >>> 0).toString(36);
 }
 
-/** The Atom feed of the changelog: one entry per line, dated at midnight UTC. */
+const feedEntry = (
+  title: string,
+  date: string,
+  key: string,
+  kind: string,
+  href: string,
+  content: string,
+) =>
+  `<entry><title>${escapeHtml(title)}</title>` +
+  `<id>tag:passbook.mobile,${date}:${hash(key)}</id>` +
+  `<updated>${date}T00:00:00Z</updated>` +
+  `<category term="${escapeHtml(kind)}"/>` +
+  `<link rel="alternate" href="${href}"/><content type="text">${escapeHtml(content)}</content></entry>`;
+
+/** A notice as text: who is affected, before, after and the steps. */
+function noticeText(n: SiteNotice): string {
+  const steps =
+    n.reason === 'console-only' || n.action.length === 0
+      ? 'No action for API clients'
+      : n.action.map((a, i) => `${i + 1}. ${a}`).join('\n');
+  return `Affects: ${n.affects}\nBefore: ${n.before}\nAfter: ${n.after}\nWhat to do:\n${steps}`;
+}
+
+/**
+ * The Atom feed of the changelog, dated at midnight: one entry per line; a notice is one entry
+ * (titled "Breaking: " only when it is versioned), and its lines are not repeated.
+ */
 export function atomFeed(site: Site, origin: string): string {
   const stamp = (date: string) => `${date}T00:00:00Z`;
   const updated = site.changelog[0]?.date ?? '2026-11-20';
-  const entries = site.changelog
-    .map((e) => {
-      const title = `${e.breaking ? 'Breaking: ' : ''}${e.text}`;
-      return (
-        `<entry><title>${escapeHtml(title)}</title>` +
-        `<id>tag:passbook.mobile,${e.date}:${hash(e.text)}</id>` +
-        `<updated>${stamp(e.date)}</updated>` +
-        `<category term="${escapeHtml(e.kind)}"/>` +
-        `<link rel="alternate" href="${origin}${PATHS.changelog}"/>` +
-        `<content type="text">${escapeHtml(e.text)}</content></entry>`
-      );
-    })
-    .join('');
+  const page = `${origin}${PATHS.changelog}`;
+  const byId = noticeIndex(site);
+  const parts: string[] = [];
+  for (const n of site.breaking) {
+    const gated = noticeClass(n) === 'gated';
+    parts.push(
+      feedEntry(
+        `${gated ? 'Breaking: ' : ''}${n.title}`,
+        n.date,
+        `notice:${n.id}`,
+        'Changed',
+        `${page}#${n.id}`,
+        noticeText(n),
+      ),
+    );
+  }
+  for (const e of site.changelog) {
+    if (e.notice && byId.has(e.notice)) continue;
+    parts.push(
+      feedEntry(`${e.breaking ? 'Breaking: ' : ''}${e.text}`, e.date, e.text, e.kind, page, e.text),
+    );
+  }
+  const entries = parts.join('');
   return (
     '<?xml version="1.0" encoding="utf-8"?>' +
     '<feed xmlns="http://www.w3.org/2005/Atom"><title>PassBook API changelog</title>' +
