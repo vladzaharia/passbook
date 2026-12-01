@@ -64,6 +64,21 @@ describe('pass link gate on the rendered pass', () => {
     expect(links.some((l) => l.includes('evil.example'))).toBe(true);
   });
 
+  it('catches a path appended to a host through a pointer binding', () => {
+    template = {
+      ...template,
+      manifest: {
+        ...template.manifest,
+        bindings: [
+          ...(template.manifest.bindings ?? []),
+          { to: { pointer: '/directionsInformationURL' }, value: 'https://brand.example{{path}}' },
+        ],
+      },
+    } as ResolvedTemplate;
+    const links = gate(base, [{ field: 'path', before: null, after: '.evil.com/x' }]);
+    expect(links).toContain('https://brand.example.evil.com/x');
+  });
+
   it('passes a plain change and a link the member wrote', () => {
     expect(
       gate(base, [{ field: 'memberName', before: 'Alex Morgan', after: 'Sam Rivera' }]),

@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { actionableValues, canonicalTargets, slotTargets } from './actionable.ts';
+import { actionableValues, canonicalTargets, LINK_KEYS, slotTargets } from './actionable.ts';
 
 describe('canonicalTargets', () => {
   it('lowercases scheme and host, keeps the path, drops a trailing slash', () => {
@@ -65,9 +66,33 @@ describe('URL-like keys', () => {
       slotTargets({ generic: { appLaunchURL: 'acme.example/open' } }).map((s) => s.slot),
     ).toEqual(['action']);
   });
-  it('keeps a lookalike suffix apart from the literal host', () => {
-    expect(
-      actionableValues({ directionsInformationURL: 'https://acme.example.evil.com/m' }),
-    ).not.toEqual(actionableValues({ directionsInformationURL: 'https://acme.example/m' }));
+  it.each([...LINK_KEYS])('walks %s at the top level and under URLs', (key) => {
+    const value = /Email$/.test(key)
+      ? 'a@evil.example'
+      : /PhoneNumber$/.test(key)
+        ? '+15550100199'
+        : 'https://evil.example/x';
+    for (const pass of [
+      { [key]: value },
+      { upcomingPassInformation: [{ URLs: { [key]: value } }] },
+    ])
+      expect(slotTargets(pass).map((s) => s.slot)).toEqual(['action']);
+  });
+  it('classifies every link-bearing key of the schema types', () => {
+    const dir = new URL('../schema/', import.meta.url);
+    const named = new Set<string>();
+    for (const file of ['pass-types.ts', 'semantic-types.ts']) {
+      const src = readFileSync(new URL(file, dir), 'utf8');
+      for (const m of src.matchAll(
+        /['"]?([A-Za-z]*(?:URL|Url|Website|Email|Phone)[A-Za-z]*)['"]?\??:/g,
+      ))
+        named.add(m[1] as string);
+      for (const m of src.matchAll(/'([A-Za-z]*(?:URL|Website|Email|PhoneNumber))'/g))
+        named.add(m[1] as string);
+    }
+    // Not tappable targets: a name's phonetic spelling, the remote image container and its own url.
+    const other = new Set(['phoneticRepresentation', 'URL', 'URLs', 'url']);
+    const unclassified = [...named].filter((k) => !LINK_KEYS.has(k) && !other.has(k));
+    expect(unclassified).toEqual([]);
   });
 });
