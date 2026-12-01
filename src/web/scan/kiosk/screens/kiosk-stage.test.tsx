@@ -102,7 +102,7 @@ describe('kiosk screens', () => {
       const slate = container.querySelector('[data-signal="slate"]');
       expect(slate, name).not.toBeNull();
       expect(slate?.querySelectorAll('h1')).toHaveLength(1);
-      expect(slate?.querySelector('.cstage-hint')).toBeNull();
+      expect(slate?.querySelector('.kview-sub')).toBeNull();
       unmount();
     }
   });
@@ -113,7 +113,7 @@ describe('kiosk screens', () => {
       const { container, unmount } = show(state);
       expect(dimmed(state)).toBe(true);
       expect(container.querySelector('[data-dim]')).not.toBeNull();
-      expect(container.querySelector('.kiosk-actions')).toBeNull();
+      expect(container.querySelector('.kview-actions')).toBeNull();
       expect(text(container)).not.toMatch(/Maya|@|Hi,/);
       unmount();
     }

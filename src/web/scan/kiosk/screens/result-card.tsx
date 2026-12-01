@@ -1,4 +1,4 @@
-import { Check, DoorOpen, Smartphone } from 'lucide-react';
+import { Check, DoorOpen, Gift, Smartphone } from 'lucide-react';
 import type { KioskView } from '../../../../shared/contracts/scan-kiosk.ts';
 import { CUSTOMER_COPY } from '../../../../shared/copy/scan-customer.ts';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
@@ -32,26 +32,47 @@ export function ResultCard({
   const Icon = out ? DoorOpen : Check;
   return (
     <main
-      className="cstage kiosk-result"
+      className="kview kiosk-result"
       data-testid="kiosk-result"
       data-kiosk-screen={view.screen}
       data-signal={out ? 'info' : 'success'}
     >
       <KioskBrand brand={brand} />
-      <section aria-live="polite" className="cstage-copy">
-        <span className="cstage-badge" aria-hidden>
-          <Icon strokeWidth={2.5} />
-        </span>
-        <p className="cstage-eyebrow">{out ? KIOSK_COPY.pass.out : KIOSK_COPY.pass.in}</p>
-        <h1>{title}</h1>
+      <h1 className="kview-title" aria-live="polite">
+        {title}
+      </h1>
+      <section className="kview-stage">
+        <div className="kpass">
+          <p className="kpass-band">
+            <Icon aria-hidden strokeWidth={2.75} />
+            {out ? KIOSK_COPY.pass.out : KIOSK_COPY.pass.in}
+          </p>
+          <div className="kpass-body">
+            <p>{brand.name}</p>
+            {name ? <strong>{name}</strong> : null}
+          </div>
+        </div>
+        <KioskBuddy status={out ? 'checkedOut' : 'accepted'} />
+      </section>
+      <div className="kview-actions">
         {view.reward?.ready ? (
-          <p className="cstage-hint kiosk-reward">{CUSTOMER_COPY.rewardReady}</p>
+          <p className="kview-note kiosk-reward">
+            <span aria-hidden className="kview-note-icon">
+              <Gift />
+            </span>
+            {CUSTOMER_COPY.rewardReady}
+          </p>
         ) : null}
-        <KioskButton hold={OK_HOLD} onClick={() => dispatch({ type: 'done' })} testId="kiosk-done">
+        <KioskButton
+          full
+          tone="quiet"
+          hold={OK_HOLD}
+          onClick={() => dispatch({ type: 'done' })}
+          testId="kiosk-done"
+        >
           {KIOSK_COPY.handoff.done}
         </KioskButton>
-      </section>
-      <KioskBuddy status={out ? 'checkedOut' : 'accepted'} />
+      </div>
     </main>
   );
 }
@@ -59,15 +80,15 @@ export function ResultCard({
 /** "Opened on your phone": the guest took the handoff. */
 export function OpenedCard({ brand }: { brand: Brand }) {
   return (
-    <main className="cstage kiosk-result" data-testid="kiosk-opened" data-signal="success">
+    <main className="kview kiosk-result" data-testid="kiosk-opened" data-signal="success" data-calm>
       <KioskBrand brand={brand} />
-      <section aria-live="polite" className="cstage-copy">
-        <span className="cstage-badge" aria-hidden>
+      <section aria-live="polite" className="kview-stage">
+        <span className="kview-badge" aria-hidden>
           <Smartphone strokeWidth={2.5} />
         </span>
-        <h1>{KIOSK_COPY.handoff.opened}</h1>
+        <h1 className="kview-title">{KIOSK_COPY.handoff.opened}</h1>
+        <KioskBuddy status="accepted" />
       </section>
-      <KioskBuddy status="accepted" />
     </main>
   );
 }

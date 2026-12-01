@@ -15,9 +15,9 @@
 .kiosk-idle-card {
   display: grid;
   justify-items: center;
-  gap: 20px;
-  max-width: 560px;
-  padding: clamp(24px, 4vw, 48px);
+  gap: 1em;
+  width: min(100%, 28em);
+  padding: 1.6em;
   border: 1px solid var(--pk-border-strong);
   border-radius: 32px;
   background: var(--pk-surface-raised);
@@ -25,18 +25,24 @@
 }
 .kiosk-idle-card h2 {
   color: var(--pk-text-strong);
-  font-size: clamp(32px, 4vw, 56px);
+  font-size: 2em;
   font-weight: 750;
 }
-.kiosk-idle-card .kbtn {
-  margin-top: 0;
+.kiosk-idle-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7em;
+  width: 100%;
+}
+.kiosk-idle-actions .kbtn {
+  padding-inline: 0.8em;
 }
 .kiosk-idle-ring {
   --left: var(--kiosk-left, 1);
   position: relative;
   display: grid;
   place-items: center;
-  width: 112px;
+  width: 5.6em;
   aspect-ratio: 1;
 }
 .kiosk-idle-ring::before {
@@ -48,12 +54,12 @@
     var(--pk-accent) calc(var(--left) * 360deg),
     var(--pk-border-subtle) 0
   );
-  mask: radial-gradient(circle, transparent 38px, #000 39px);
+  mask: radial-gradient(circle, transparent 1.9em, #000 1.95em);
 }
 .kiosk-idle-ring b {
   position: relative;
   color: var(--pk-text-strong);
-  font-size: 40px;
+  font-size: 2em;
 }
 @keyframes kiosk-fade {
   from {
@@ -69,8 +75,12 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0ms !important;
   }
-  .kbtn-ring,
+  .kbtn-ring {
+    display: none;
+  }
   .kstage-buddy,
+  .kview-stage,
+  .kview-title,
   .kiosk-finder-bracket {
     animation: none !important;
   }
@@ -85,7 +95,9 @@
   animation-iteration-count: 1 !important;
   transition-duration: 0ms !important;
 }
-[data-motion="less"] .kbtn-ring,
+[data-motion="less"] .kbtn-ring {
+  display: none;
+}
 [data-motion="less"] .kstage-buddy,
 [data-motion="less"] .kiosk-finder-bracket {
   animation: none !important;

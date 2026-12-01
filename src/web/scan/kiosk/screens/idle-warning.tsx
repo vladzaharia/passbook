@@ -18,11 +18,11 @@ export function IdleWarning({ state, dispatch }: { state: KioskState; dispatch: 
           <b>{shown}</b>
         </span>
         <h2>{KIOSK_COPY.state.still}</h2>
-        <div className="kiosk-actions">
-          <KioskButton tone="quiet" onClick={() => dispatch({ type: 'done' })}>
+        <div className="kiosk-idle-actions">
+          <KioskButton full tone="quiet" onClick={() => dispatch({ type: 'done' })}>
             {KIOSK_COPY.state.startOver}
           </KioskButton>
-          <KioskButton onClick={() => dispatch({ type: 'touch' })} testId="kiosk-keep-going">
+          <KioskButton full onClick={() => dispatch({ type: 'touch' })} testId="kiosk-keep-going">
             {KIOSK_COPY.state.keepGoing}
           </KioskButton>
         </div>

@@ -40,42 +40,52 @@ export function SlateCard({
   note?: string | null | undefined;
 }) {
   const { Icon, buddy } = LOOK[kind];
+  const refused = kind === 'refused';
+  const heading = (
+    <>
+      <h1 className="kview-title">{title}</h1>
+      {note ? <p className="kview-sub">{note}</p> : null}
+    </>
+  );
   return (
     <main
-      className="cstage kiosk-slate"
+      className="kview kiosk-slate"
       data-testid="kiosk-slate"
       data-kiosk-screen={kind}
       data-signal="slate"
+      data-calm={refused ? undefined : ''}
     >
       <KioskBrand brand={brand} />
-      <section aria-live="polite" className="cstage-copy">
-        <span className="cstage-badge" aria-hidden>
+      {refused ? <div className="kview-head">{heading}</div> : null}
+      <section aria-live="polite" className="kview-stage">
+        <span className="kview-badge" aria-hidden>
           <Icon strokeWidth={2.5} />
         </span>
-        <h1>{title}</h1>
-        {note ? <p className="cstage-hint">{note}</p> : null}
-        {kind === 'refused' ? (
-          <div className="kiosk-actions">
-            {panels.help ? (
-              <KioskButton
-                onClick={() => dispatch({ type: 'open', to: 'help' })}
-                testId="kiosk-help"
-              >
-                {KIOSK_COPY.home.help}
-              </KioskButton>
-            ) : null}
-            <KioskButton
-              tone="quiet"
-              hold={OK_HOLD}
-              onClick={() => dispatch({ type: 'done' })}
-              testId="kiosk-done"
-            >
-              {KIOSK_COPY.handoff.done}
-            </KioskButton>
-          </div>
-        ) : null}
+        <KioskBuddy status={buddy} />
+        {refused ? null : <div className="kview-head">{heading}</div>}
       </section>
-      <KioskBuddy status={buddy} />
+      {refused ? (
+        <div className="kview-actions" data-pair>
+          {panels.help ? (
+            <KioskButton
+              full
+              onClick={() => dispatch({ type: 'open', to: 'help' })}
+              testId="kiosk-help"
+            >
+              {KIOSK_COPY.home.help}
+            </KioskButton>
+          ) : null}
+          <KioskButton
+            full
+            tone="quiet"
+            hold={OK_HOLD}
+            onClick={() => dispatch({ type: 'done' })}
+            testId="kiosk-done"
+          >
+            {KIOSK_COPY.handoff.done}
+          </KioskButton>
+        </div>
+      ) : null}
     </main>
   );
 }

@@ -1,6 +1,7 @@
-import { DoorOpen, Hash, HelpCircle, Search, UserPlus } from 'lucide-react';
+import { ArrowUp, DoorOpen, Hash, HelpCircle, Search, UserPlus, WifiOff } from 'lucide-react';
 import type { ReactNode, RefObject } from 'react';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
+import { SCAN_HANDHELD_COPY } from '../../../../shared/copy/scan-handheld.ts';
 import { CustomerBuddy } from '../../live/customer-buddy.tsx';
 import type { CameraStatus } from '../../machine/types.ts';
 import { entriesOf } from '../reduce.ts';
@@ -66,6 +67,7 @@ export function Attract({
       data-testid="kiosk-attract"
       data-kiosk-screen="attract"
       data-checking={checking ? '' : undefined}
+      data-actions={anyAction ? '' : undefined}
     >
       <KioskBrand brand={brand} />
       <section className="kstage-copy">
@@ -79,12 +81,19 @@ export function Attract({
         </h1>
         {offline ? (
           <p className="kiosk-chip" role="status">
+            <WifiOff aria-hidden />
             {KIOSK_COPY.failure.reconnecting}
           </p>
         ) : null}
       </section>
       {entries.pass ? (
         <div className="kstage-finder">
+          {nfc ? null : (
+            <span aria-hidden className="kiosk-lens">
+              <ArrowUp />
+              {SCAN_HANDHELD_COPY.queue.method.camera}
+            </span>
+          )}
           <Finder video={video} park={park} status={camera} nfc={nfc} />
           <div aria-hidden className="kstage-buddy">
             <CustomerBuddy

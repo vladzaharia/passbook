@@ -38,14 +38,23 @@ export const KIOSK_CASES: Record<string, () => KioskState> = {
 const noop = () => undefined;
 const controller = { dispatch: noop, read: noop };
 
+const ALL = { lookup: true, code: true, walkin: true, help: true };
+/** `attract-none`, `-one` and `-three`: the home screen with fewer panels built. */
+const PANEL_SETS: Record<string, typeof ALL> = {
+  none: { lookup: false, code: false, walkin: false, help: false },
+  one: { lookup: false, code: true, walkin: false, help: false },
+  three: { lookup: true, code: true, walkin: true, help: false },
+};
+
 export function KioskVisual({ name }: { name: string }) {
-  const state = (KIOSK_CASES[name] ?? KIOSK_CASES.attract)?.() ?? fresh();
+  const [base = 'attract', set] = name.split('.');
+  const state = (KIOSK_CASES[base] ?? KIOSK_CASES.attract)?.() ?? fresh();
   return (
     <KioskStage
       state={state}
       controller={controller}
       brand={{ name: 'Rain City Fit', logoUrl: null }}
-      panels={{ lookup: true, code: true, walkin: true, help: true }}
+      panels={(set && PANEL_SETS[set]) || ALL}
     />
   );
 }

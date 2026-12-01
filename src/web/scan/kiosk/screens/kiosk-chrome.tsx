@@ -14,13 +14,13 @@ export interface Brand {
 
 export function KioskBrand({ brand }: { brand: Brand }) {
   return (
-    <header className="cstage-brand">
-      <span className="cstage-brand-mark">
+    <header className="kbrand">
+      <span className="kbrand-mark">
         <ScanOrgLogo
-          className="cstage-brand-logo"
+          className="kbrand-logo"
           src={brand.logoUrl}
           name=""
-          fallback={<span aria-hidden>{brand.name.charAt(0) || 'P'}</span>}
+          fallback={<span aria-hidden>{brand.name.charAt(0).toUpperCase() || 'P'}</span>}
         />
       </span>
       <p>{brand.name}</p>
@@ -36,7 +36,7 @@ export function KioskBuddy({
   replay?: number;
 }) {
   return (
-    <div aria-hidden="true" className="cstage-buddy">
+    <div aria-hidden="true" className="kview-buddy">
       <CustomerBuddy className="cstage-buddy-art" status={status} replay={replay} />
     </div>
   );
@@ -49,6 +49,7 @@ export function KioskButton({
   tone = 'primary',
   hold,
   testId,
+  full,
 }: {
   children: ReactNode;
   onClick: () => void;
@@ -56,12 +57,15 @@ export function KioskButton({
   /** Ms the button drains over before the screen ends itself. */
   hold?: number;
   testId?: string;
+  /** Fills the row. */
+  full?: boolean;
 }) {
   return (
     <button
       type="button"
       className="kbtn"
       data-tone={tone}
+      data-full={full ? '' : undefined}
       data-hold={hold ? '' : undefined}
       style={hold ? ({ '--kiosk-hold': `${hold}ms` } as React.CSSProperties) : undefined}
       data-testid={testId}

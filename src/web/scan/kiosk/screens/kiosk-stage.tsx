@@ -15,6 +15,7 @@ import { useBurnIn } from './use-burn-in.ts';
 import { nfcWired, useKioskInput } from './use-kiosk-input.ts';
 import './kiosk-screens.css';
 import './kiosk-home.css';
+import './kiosk-view.css';
 import './kiosk-idle.css';
 
 /** Closed and paused stand dim, so a screen nobody uses does not print into the panel. */

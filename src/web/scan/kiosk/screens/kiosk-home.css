@@ -1,13 +1,14 @@
-/* Home. */
+/* Home: title, finder, actions. */
 .kstage {
   --signal: var(--scan-org-accent, var(--pk-accent));
   --signal-on: var(--pk-accent-on);
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
-  gap: clamp(16px, 2.4dvh, 40px);
-  min-height: 100dvh;
-  padding: clamp(20px, 4vw, 72px);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  row-gap: 1em;
+  height: 100dvh;
+  padding: clamp(16px, calc(1.6vw + 1.6vh), 64px);
   background:
     radial-gradient(
       ellipse at 70% 40%,
@@ -16,31 +17,69 @@
     ),
     color-mix(in oklab, var(--signal) 6%, var(--pk-surface-page));
 }
-.kstage .cstage-brand {
+.kstage[data-actions] {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+.kstage > .kbrand {
   grid-column: 1 / -1;
 }
+.kstage-copy {
+  min-width: 0;
+  text-align: center;
+}
 .kstage-copy h1 {
-  margin-top: 0.1em;
+  margin: 0.1em auto 0;
+  max-width: 16ch;
   color: var(--pk-text-strong);
-  font-size: clamp(40px, min(7.4vw, 8dvh), 112px);
+  font-size: 2.4em;
   font-weight: 750;
-  line-height: 1;
+  line-height: 1.05;
   text-wrap: balance;
 }
+.kiosk-chip {
+  position: absolute;
+  top: clamp(16px, calc(1.6vw + 1.6vh), 64px);
+  right: clamp(16px, calc(1.6vw + 1.6vh), 64px);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-height: 2.4em;
+  padding: 0 1em;
+  border-radius: 999px;
+  background: var(--pk-surface-raised);
+  box-shadow: 0 0 0 1px var(--pk-border-subtle);
+  color: var(--pk-text-default);
+  font-size: 0.9em;
+  font-weight: 650;
+}
+.kiosk-chip svg {
+  width: 1.2em;
+  height: 1.2em;
+}
+
+/* The finder: a dark glass square with a brand glow; the buddy stands outside its corner. */
 .kstage-finder {
   position: relative;
   align-self: center;
   justify-self: center;
-  width: min(72vw, 46dvh);
+  height: calc(100% - 5.2em);
+  max-width: 82%;
   aspect-ratio: 1;
+  margin-block: 2.4em 2.8em;
 }
 .kiosk-finder {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  border-radius: clamp(20px, 2.4vw, 40px);
-  background: #0c1220;
-  box-shadow: 0 0 0 1px color-mix(in oklab, var(--signal) 40%, transparent);
+  border-radius: 12%;
+  background: light-dark(
+    color-mix(in oklab, var(--signal) 26%, var(--pk-text-strong)),
+    color-mix(in oklab, var(--signal) 20%, var(--pk-surface-raised))
+  );
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--signal) 45%, transparent),
+    0 0 4em color-mix(in oklab, var(--signal) 38%, transparent),
+    inset 0 0 5em color-mix(in oklab, var(--signal) 22%, transparent);
 }
 .kiosk-finder-video {
   width: 100%;
@@ -61,25 +100,25 @@
 .kiosk-finder-bracket[data-corner="tl"] {
   top: 9%;
   left: 9%;
-  border-width: 5px 0 0 5px;
+  border-width: 0.3em 0 0 0.3em;
   border-top-left-radius: 14px;
 }
 .kiosk-finder-bracket[data-corner="tr"] {
   top: 9%;
   right: 9%;
-  border-width: 5px 5px 0 0;
+  border-width: 0.3em 0.3em 0 0;
   border-top-right-radius: 14px;
 }
 .kiosk-finder-bracket[data-corner="bl"] {
   bottom: 9%;
   left: 9%;
-  border-width: 0 0 5px 5px;
+  border-width: 0 0 0.3em 0.3em;
   border-bottom-left-radius: 14px;
 }
 .kiosk-finder-bracket[data-corner="br"] {
   right: 9%;
   bottom: 9%;
-  border-width: 0 5px 5px 0;
+  border-width: 0 0.3em 0.3em 0;
   border-bottom-right-radius: 14px;
 }
 @keyframes kiosk-pulse {
@@ -90,26 +129,46 @@
 }
 .kiosk-finder-chip {
   position: absolute;
-  top: 5%;
+  bottom: 4%;
   left: 50%;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 2.2em;
+  height: 2.2em;
   translate: -50% 0;
   border-radius: 999px;
-  background: color-mix(in oklab, #fff 14%, transparent);
-  color: #fff;
+  background: var(--pk-surface-raised);
+  color: var(--pk-text-strong);
 }
 .kiosk-finder-chip svg {
-  width: 22px;
-  height: 22px;
+  width: 1.2em;
+  height: 1.2em;
+}
+.kiosk-lens {
+  position: absolute;
+  bottom: calc(100% + 0.6em);
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  min-height: 2em;
+  padding: 0 0.9em;
+  translate: -50% 0;
+  border-radius: 999px;
+  background: var(--signal);
+  color: var(--signal-on);
+  font-size: 0.85em;
+  font-weight: 700;
+}
+.kiosk-lens svg {
+  width: 1.1em;
+  height: 1.1em;
 }
 .kstage-buddy {
   position: absolute;
-  right: -14%;
-  bottom: -10%;
-  width: 46%;
+  right: -7%;
+  bottom: -17%;
+  width: 24%;
   pointer-events: none;
   animation: kiosk-breathe 4.5s ease-in-out infinite;
 }
@@ -128,26 +187,33 @@
     translate: 0 -2px;
   }
 }
+
+/* Actions: tiles in a row, wide rows below. Rendered only when the entries exist. */
 .kstage-actions {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7em;
+  width: min(100%, 44em);
+  justify-self: center;
 }
 .kiosk-action {
   display: flex;
+  flex: 1 1 calc((100% - 1.4em) / 3);
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-height: 96px;
-  padding: 14px 18px;
+  gap: 0.4em;
+  min-width: 0;
+  min-height: max(56px, 4.6em);
+  padding: 0.7em 0.9em;
   border: 1px solid var(--pk-border-strong);
-  border-radius: 24px;
+  border-radius: 1em;
   background: var(--pk-surface-raised);
   color: var(--pk-text-strong);
   font: inherit;
-  font-size: clamp(18px, 2vw, 28px);
+  font-size: 1em;
   font-weight: 650;
+  text-align: center;
   transition:
     scale var(--wl-dur-press, 120ms) var(--wl-ease-move, ease),
     border-color var(--wl-dur-hover, 150ms) var(--wl-ease-move, ease);
@@ -155,15 +221,19 @@
 .kiosk-action:active {
   scale: 0.97;
 }
+.kiosk-action[data-action="leaving"],
 .kiosk-action[data-action="help"] {
-  grid-column: 1 / -1;
+  flex: 1 1 100%;
   flex-direction: row;
-  min-height: 64px;
+  min-height: max(56px, 3.4em);
+}
+.kiosk-action[data-action="help"] {
   background: transparent;
 }
 .kiosk-action-icon svg {
-  width: 32px;
-  height: 32px;
+  display: block;
+  width: 1.6em;
+  height: 1.6em;
   color: var(--signal);
 }
 @media (hover: hover) {
@@ -172,55 +242,42 @@
   }
 }
 
-/* Landscape: finder left, copy and actions stacked right. */
+/* Landscape: finder left under the title, actions on the right. */
 @media (min-aspect-ratio: 1 / 1) {
   .kstage {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-rows: auto auto minmax(0, 1fr);
-    align-items: center;
+    column-gap: 3em;
   }
   .kstage-copy {
-    grid-column: 2;
+    grid-column: 1 / -1;
     grid-row: 2;
   }
   .kstage-finder {
     grid-column: 1;
-    grid-row: 2 / 4;
-    width: min(40vw, 62dvh);
+    grid-row: 3;
+    max-width: 100%;
+  }
+  .kstage:not([data-actions]) .kstage-finder {
+    grid-column: 1 / -1;
   }
   .kstage-actions {
     grid-column: 2;
     grid-row: 3;
-    align-self: start;
-    grid-template-columns: minmax(0, 1fr);
+    align-self: center;
+    flex-direction: column;
+    width: 100%;
   }
   .kiosk-action {
+    flex: 0 0 auto;
     flex-direction: row;
     justify-content: flex-start;
-    min-height: 64px;
-  }
-  .kstage:not(:has(.kstage-finder)) .kstage-copy,
-  .kstage:not(:has(.kstage-finder)) .kstage-actions {
-    grid-column: 1 / -1;
+    min-height: max(56px, 3em);
+    text-align: left;
   }
 }
 @media (max-width: 520px) {
-  .kstage {
-    gap: 12px;
-    padding: 16px;
-  }
-  .kstage-finder {
-    width: min(64vw, 34dvh);
-  }
-  .kstage-actions {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .kiosk-action {
-    min-height: 72px;
-    font-size: 17px;
-  }
-  .kstage-buddy {
-    right: -6%;
-    width: 38%;
+    padding-inline: 0.4em;
   }
 }
