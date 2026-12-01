@@ -18,7 +18,7 @@ export const IDP_CODES = [
 ] as const;
 export type IdpCode = (typeof IDP_CODES)[number];
 
-export const WRITABLE_ROLES = ['console', 'developer', 'support'] as const;
+export const WRITABLE_ROLES = ['console', 'developer', 'support', 'personal'] as const;
 export type WritableRole = (typeof WRITABLE_ROLES)[number];
 export type Role = WritableRole | 'platform_admin' | 'users';
 

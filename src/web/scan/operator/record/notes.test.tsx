@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { PassNote } from '../../../../shared/contracts/scan-history.ts';
 import { ApiError } from '../../../lib/errors.ts';
@@ -54,7 +55,10 @@ describe('staff notes on the record', () => {
     );
     expect(onAdded).toHaveBeenCalled();
     expect(screen.queryByLabelText('Note')).toBeNull();
-    await waitFor(() => expect(document.activeElement).toBe(screen.getByTestId('op-note-add')));
+    // A saved note takes focus (the keyboard hides); Cancel goes back to the button.
+    await waitFor(() =>
+      expect(document.activeElement).toBe(document.querySelector('.op-staff-note')),
+    );
   });
 
   it('keeps the same key when a failed save is sent again, and a new one for new text', async () => {
@@ -192,5 +196,87 @@ describe('staff notes on the record', () => {
     type('One more');
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await screen.findByText(/all it can to this person today/);
+  });
+});
+
+describe('the note form on a touch screen', () => {
+  it('sets the field up for the keyboard and marks the pane while it is open', async () => {
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    const { rerender } = render(
+      <div className="op-record-pane">
+        <Notes api={apiOf()} passId="p1" openSignal={0} manager={false} onAdded={() => undefined} />
+      </div>,
+    );
+    await screen.findByText('Waiver unsigned');
+    rerender(
+      <div className="op-record-pane">
+        <Notes api={apiOf()} passId="p1" openSignal={1} manager={false} onAdded={() => undefined} />
+      </div>,
+    );
+    const field = await screen.findByLabelText('Note');
+    expect(field).toHaveAttribute('enterkeyhint', 'done');
+    expect(field).toHaveAttribute('autocapitalize', 'sentences');
+    expect(scroll).toHaveBeenCalledWith({ block: 'start' });
+    expect(document.querySelector('.op-record-pane')).toHaveAttribute('data-editing');
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await waitFor(() =>
+      expect(document.querySelector('.op-record-pane')).not.toHaveAttribute('data-editing'),
+    );
+  });
+
+  it('saves on a plain Enter', async () => {
+    const api = apiOf();
+    render(view(api));
+    fireEvent.click(await screen.findByTestId('op-note-add'));
+    type('Ask Maya');
+    await userEvent.setup().type(screen.getByLabelText('Note'), '{Enter}');
+    await waitFor(() => expect(api.addNote).toHaveBeenCalledTimes(1));
+  });
+
+  it('does not save on the Enter that ends an IME composition', async () => {
+    const api = apiOf();
+    render(view(api));
+    fireEvent.click(await screen.findByTestId('op-note-add'));
+    type('Ask Maya');
+    // user-event cannot raise a composing key, so this one is fired by hand.
+    fireEvent.keyDown(screen.getByLabelText('Note'), { key: 'Enter', keyCode: 229 });
+    expect(api.addNote).not.toHaveBeenCalled();
+    expect(screen.getByLabelText('Note')).toBeInTheDocument();
+  });
+
+  it('Cancel returns focus to the control that opened the form', async () => {
+    const api = apiOf();
+    const { rerender } = render(
+      <div>
+        <button type="button" data-testid="scan-action-note">
+          Note
+        </button>
+        {view(api)}
+      </div>,
+    );
+    const opener = screen.getByTestId('scan-action-note');
+    opener.focus();
+    await screen.findByText('Waiver unsigned');
+    rerender(
+      <div>
+        <button type="button" data-testid="scan-action-note">
+          Note
+        </button>
+        {view(api, { openSignal: 1 })}
+      </div>,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(document.activeElement).toBe(opener));
+  });
+
+  it('puts focus on the new note after a save', async () => {
+    render(view(apiOf()));
+    fireEvent.click(await screen.findByTestId('op-note-add'));
+    type('Ask Maya');
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    // Not toHaveTextContent alone: <body> holds the new note's text too before focus moves.
+    await waitFor(() => expect(document.activeElement).toHaveClass('op-staff-note'));
+    expect(document.activeElement).toHaveTextContent('Ask Maya');
   });
 });

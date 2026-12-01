@@ -4,6 +4,7 @@ import {
   googleFetch,
   googleHttpError,
   isGoogleNotifyQuota,
+  isGoogleRateLimit,
 } from './google-errors.ts';
 import {
   type DerivedGoogleId,
@@ -62,10 +63,10 @@ export function clearGoogleRestMemo(): void {
 
 const MAX_ERROR_BYTES = 8 * 1024;
 
-async function isQuotaResponse(response: Response): Promise<boolean> {
+async function readErrorBody(response: Response): Promise<string> {
   try {
     const reader = response.body?.getReader();
-    if (!reader) return false;
+    if (!reader) return '';
     const chunks: Uint8Array[] = [];
     let size = 0;
     while (size < MAX_ERROR_BYTES) {
@@ -81,9 +82,9 @@ async function isQuotaResponse(response: Response): Promise<boolean> {
       bytes.set(c, at);
       at += c.byteLength;
     }
-    return isGoogleNotifyQuota(response.status, new TextDecoder().decode(bytes));
+    return new TextDecoder().decode(bytes);
   } catch {
-    return false;
+    return '';
   }
 }
 
@@ -117,13 +118,21 @@ export async function request(
   if (!response.ok) {
     if (response.status === 401) ctx.onUnauthorized?.();
     // The body is read for the quota check only; it is never kept, logged or put in the error.
-    if (action === 'addMessage' && (await isQuotaResponse(response)))
-      throw new GoogleWalletError(
-        'quota_exceeded',
-        operation,
-        response.status,
-        googleHttpError(operation, response.status, response.headers, ctx.now?.()).retryAfterMs,
-      );
+    const body =
+      response.status === 400 || response.status === 403 || response.status === 429
+        ? await readErrorBody(response)
+        : '';
+    const retryAfterMs = googleHttpError(
+      operation,
+      response.status,
+      response.headers,
+      ctx.now?.(),
+    ).retryAfterMs;
+    if (action === 'addMessage' && isGoogleNotifyQuota(response.status, body))
+      throw new GoogleWalletError('quota_exceeded', operation, response.status, retryAfterMs);
+    // A quota or rate-limit reason on a 400 or 403 is rate limiting, so a revoke is retried, not failed for good.
+    if (isGoogleRateLimit(response.status, body))
+      throw new GoogleWalletError('rate_limited', operation, response.status, retryAfterMs);
     throw googleHttpError(
       operation,
       response.status,

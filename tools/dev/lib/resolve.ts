@@ -115,6 +115,10 @@ const SOURCES: Record<string, (ctx: Ctx) => Promise<string | undefined>> = {
   importId: (c) => firstInOrgs(c, '/api/v1/pass-imports'),
   bundleToken: (c) => firstInOrgs(c, '/api/v1/bundles', (r) => last(r.url)),
   joinToken,
+  versionId: async (c) => {
+    const row = (await list(await c.platform(), '/api/v1/platform/catalog/versions?limit=1'))[0];
+    return row?.id == null ? undefined : String(row.id);
+  },
   userId: async (c) => id((await list(await c.platform(), '/api/v1/users?limit=1'))[0]),
   groupKey: async (c) => {
     const res = await (await c.platform()).get('/api/v1/platform/idp/groups');

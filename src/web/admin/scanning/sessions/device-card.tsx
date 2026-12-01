@@ -1,5 +1,6 @@
 import { Settings2, SlidersHorizontal } from 'lucide-react';
 import type { ScanningDevice } from '@/shared/contracts/scanning-sessions.ts';
+import { SCAN_HELP_COPY } from '@/shared/copy/scan-help.ts';
 import { DEVICE_KIND_LABELS, SCAN_SURFACE_LABELS } from '@/shared/scan-surfaces.ts';
 import { Badge, Button, Card, CardBody, StatusPill } from '@/web/ui/index.ts';
 import { RelTime, useNow } from '../../../ui/rel-time.tsx';
@@ -9,12 +10,15 @@ export function DeviceCard({
   device,
   stopped = false,
   canManage,
+  ownerName,
   onConfigure,
 }: {
   device: ScanningDevice;
   /** The session ended: its devices no longer scan, whatever they last reported. */
   stopped?: boolean;
   canManage: boolean;
+  /** Who a Personal device belongs to. */
+  ownerName?: string;
   onConfigure: () => void;
 }) {
   const Icon =
@@ -83,6 +87,14 @@ export function DeviceCard({
                     ? 'Offline'
                     : 'Needs pairing'}
           </StatusPill>
+          <Badge>{SCAN_HELP_COPY.kind[device.deviceRole]}</Badge>
+          {device.deviceRole === 'scan' ? (
+            <Badge>
+              {device.ownership === 'personal'
+                ? `${SCAN_HELP_COPY.ownership.personal} · ${ownerName ?? ''}`.replace(/ · $/, '')
+                : SCAN_HELP_COPY.ownership.shared}
+            </Badge>
+          ) : null}
           {device.signIn === 'admin' ? (
             <Badge>Admin · {device.adminName ?? 'Administrator'}</Badge>
           ) : null}

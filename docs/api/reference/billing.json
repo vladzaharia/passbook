@@ -71,5 +71,384 @@
         }
       ]
     }
+  },
+  "billing.getOrgsByIdBillingPlanChangePreview": {
+    "description": "Returns what a plan change costs, which add-ons it ends and which it keeps, as it would be applied. Dates are in the organization time zone.",
+    "response": {
+      "kind": "upgrade",
+      "plan": "Day pass",
+      "interval": "month",
+      "effectiveAt": 1795570500000,
+      "effectiveOn": "2026-12-01",
+      "timeZone": "America/Los_Angeles",
+      "lines": [
+        {
+          "kind": "plan",
+          "amountMinor": 8,
+          "plan": "Day pass",
+          "to": "ada@example.com",
+          "addonId": "0193a1b2-7c00-7000-8000-eb3e1fb3aa9f",
+          "meter": "live_passes",
+          "quantity": 13
+        }
+      ],
+      "totalMinor": 128,
+      "deltaMinor": 21,
+      "prorationMinor": 5,
+      "ends": [
+        {
+          "addonId": "0193a1b2-7c00-7000-8000-0f01d9b399fb",
+          "creditMinor": 3
+        }
+      ],
+      "keep": [
+        {
+          "addonId": "0193a1b2-7c00-7000-8000-e9f2db772499",
+          "inUse": 30,
+          "priceMinor": 30,
+          "requires": ["require"],
+          "ticked": false
+        }
+      ],
+      "allowances": [
+        {
+          "meter": "live_passes",
+          "from": 1795485600000,
+          "to": 1795572000000
+        }
+      ],
+      "holdEnds": "2026-12-01",
+      "annualCreditMinor": 2
+    }
+  },
+  "billing.postOrgsByIdBillingPlanChange": {
+    "description": "Changes the plan: an upgrade starts now, a downgrade at the next period start. Needs billing:write on a key, or a fresh sign-in on a session. Returns the preview that was applied.",
+    "request": {
+      "plan": "Day pass",
+      "interval": "month",
+      "keepAddonIds": ["0193a1b2-7c00-7000-8000-4b9c8343121f"]
+    },
+    "response": {
+      "kind": "upgrade",
+      "state": "applied",
+      "subscriptionId": "0193a1b2-7c00-7000-8000-74be93f80797",
+      "effectiveAt": 1795570500000,
+      "effectiveOn": "2026-12-01",
+      "preview": {
+        "kind": "upgrade",
+        "plan": "Day pass",
+        "interval": "month",
+        "effectiveAt": 1795570500000,
+        "effectiveOn": "2026-12-01",
+        "timeZone": "America/Los_Angeles",
+        "lines": [
+          {
+            "kind": "plan",
+            "amountMinor": 8,
+            "plan": "Day pass",
+            "to": "ada@example.com",
+            "addonId": "0193a1b2-7c00-7000-8000-ee0f0316cca9",
+            "meter": "live_passes",
+            "quantity": 13
+          }
+        ],
+        "totalMinor": 128,
+        "deltaMinor": 21,
+        "prorationMinor": 5,
+        "ends": [
+          {
+            "addonId": "0193a1b2-7c00-7000-8000-ffc529a50d0c",
+            "creditMinor": 3
+          }
+        ],
+        "keep": [
+          {
+            "addonId": "0193a1b2-7c00-7000-8000-3ffab075f60c",
+            "inUse": 30,
+            "priceMinor": 30,
+            "requires": ["require"],
+            "ticked": false
+          }
+        ],
+        "allowances": [
+          {
+            "meter": "live_passes",
+            "from": 1795485600000,
+            "to": 1795572000000
+          }
+        ],
+        "holdEnds": "2026-12-01",
+        "annualCreditMinor": 2
+      }
+    }
+  },
+  "billing.postOrgsByIdBillingPlanChangeUndo": {
+    "description": "Undoes an upgrade chosen in the last 7 days of the same period. Restores the add-ons it ended and reverses their credit.",
+    "response": {
+      "subscriptionId": "0193a1b2-7c00-7000-8000-edd3bbd42bb2",
+      "restoredAddonIds": ["0193a1b2-7c00-7000-8000-791802c4a0c6"]
+    }
+  },
+  "billing.deleteOrgsByIdBillingScheduledChange": {
+    "description": "Drops the scheduled downgrade. Returns removed false when none was scheduled.",
+    "response": {
+      "removed": false
+    }
+  },
+  "billing.postOrgsByIdBillingClose": {
+    "description": "Ends the subscription and its add-ons now and creates the final statement. Needs billing:write on a key, or a fresh sign-in on a session.",
+    "response": {
+      "closedAt": 1795570500000,
+      "finalStatement": {
+        "lines": [
+          {
+            "kind": "plan",
+            "amountMinor": 8,
+            "plan": "Day pass",
+            "to": "ada@example.com",
+            "addonId": "0193a1b2-7c00-7000-8000-e0d3b73aa6b9",
+            "meter": "live_passes",
+            "quantity": 13
+          }
+        ],
+        "totalMinor": 128,
+        "period": "2026-11"
+      }
+    }
+  },
+  "billing.getOrgsByIdBillingProjection": {
+    "description": "Returns the month so far rated on the organization's plan: each line, the total, the extras and the percent of the overage cap. Amounts are in minor units.",
+    "response": {
+      "planId": "admit-one",
+      "periodStart": 1764575400000,
+      "periodEnd": 1767253800000,
+      "lines": [
+        {
+          "kind": "plan",
+          "amountMinor": 3900
+        },
+        {
+          "kind": "extra",
+          "amountMinor": 14000,
+          "meter": "emails",
+          "quantity": 70000
+        }
+      ],
+      "totalMinor": 17900,
+      "extrasMinor": 14000,
+      "capMinor": 14900,
+      "percent": 93,
+      "paused": false
+    }
+  },
+  "billing.getOrgsByIdBillingOverageCap": {
+    "description": "Returns the overage cap, the cap in force, the extras so far this month and whether new passes are paused.",
+    "response": {
+      "capMinor": 33,
+      "effectiveCapMinor": 31,
+      "alerts": false,
+      "extrasMinor": 23,
+      "percent": 4,
+      "alertLevel": 22,
+      "paused": false,
+      "planId": "0193a1b2-7c00-7000-8000-73a89d9f0bd7",
+      "periodStart": 7,
+      "periodEnd": 2592000007
+    }
+  },
+  "billing.putOrgsByIdBillingOverageCap": {
+    "description": "Sets the overage cap and whether alerts are sent at 50, 80 and 100 percent. A null cap follows the plan's default. Raising the cap lifts the pause.",
+    "request": {
+      "capMinor": 33,
+      "alerts": false
+    },
+    "response": {
+      "capMinor": 33,
+      "effectiveCapMinor": 31,
+      "alerts": false,
+      "extrasMinor": 23,
+      "percent": 4,
+      "alertLevel": 22,
+      "paused": false,
+      "planId": "0193a1b2-7c00-7000-8000-0ae6f142cdde",
+      "periodStart": 7,
+      "periodEnd": 2592000007
+    }
+  },
+  "billing.getOrgsByIdBillingAddons": {
+    "description": "Lists the add-ons and packs sold on the organization's plan, with the add-ons each one needs.",
+    "response": {
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "planId": "starter",
+      "includedIds": ["webhooks"],
+      "addons": [
+        {
+          "id": "extra-scanners",
+          "name": "Extra scanners",
+          "kind": "pack",
+          "iconKey": "scanner",
+          "priceMinor": 1900,
+          "perUnit": false,
+          "needs": [],
+          "held": 1
+        }
+      ],
+      "eventPassDefinition": "event-pass"
+    }
+  },
+  "billing.postOrgsByIdBillingPurchasesPreview": {
+    "description": "Prices an add-on together with the add-ons it needs, and says what the next plan would save. Nothing is charged.",
+    "request": {
+      "addonId": "extra-scanners",
+      "quantity": 1
+    },
+    "response": {
+      "buys": [
+        {
+          "addonId": "extra-scanners",
+          "quantity": 1,
+          "required": false
+        }
+      ],
+      "lines": [
+        {
+          "kind": "addon",
+          "amountMinor": 1900,
+          "timing": "advance",
+          "addonId": "extra-scanners",
+          "quantity": 1
+        }
+      ],
+      "totalMinor": 5800,
+      "deltaMinor": 1900,
+      "nudge": null,
+      "autoUpInstead": null
+    }
+  },
+  "billing.postOrgsByIdBillingPurchases": {
+    "description": "Buys an add-on with the add-ons it needs. Send an Idempotency-Key; a changed preview is refused with PREVIEW_CHANGED.",
+    "request": {
+      "addonId": "extra-scanners",
+      "quantity": 1,
+      "acceptedTotalMinor": 5800
+    },
+    "response": {
+      "purchases": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-0000000000c1",
+          "addonId": "extra-scanners",
+          "quantity": 1,
+          "status": "active",
+          "renews": true,
+          "requiredBy": null,
+          "acceptedTotalMinor": 5800,
+          "startsAt": 1796112000000,
+          "startsOn": "2026-12-01",
+          "endsAt": null,
+          "endsOn": null
+        }
+      ]
+    }
+  },
+  "billing.getOrgsByIdBillingPurchases": {
+    "description": "Lists the add-ons the organization holds or has coming.",
+    "response": {
+      "purchases": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-0000000000c1",
+          "addonId": "extra-scanners",
+          "quantity": 1,
+          "status": "active",
+          "renews": true,
+          "requiredBy": null,
+          "acceptedTotalMinor": 5800,
+          "startsAt": 1796112000000,
+          "startsOn": "2026-12-01",
+          "endsAt": null,
+          "endsOn": null
+        }
+      ]
+    }
+  },
+  "billing.deleteOrgsByIdBillingPurchasesByPid": {
+    "description": "Removes an add-on at the end of the period. Pass both=true to remove the add-ons that need it as well.",
+    "response": {
+      "purchases": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-0000000000c1",
+          "addonId": "extra-scanners",
+          "quantity": 1,
+          "status": "active",
+          "renews": true,
+          "requiredBy": null,
+          "acceptedTotalMinor": 5800,
+          "startsAt": 1796112000000,
+          "startsOn": "2026-12-01",
+          "endsAt": 1798790400000,
+          "endsOn": "2026-12-31"
+        }
+      ]
+    }
+  },
+  "billing.postOrgsByIdBillingEventPasses": {
+    "description": "Buys an event pass: a size, its templates and up to 10 door days. Send an Idempotency-Key.",
+    "request": {
+      "size": "M",
+      "templateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
+      "onSaleFrom": "2026-12-01",
+      "doorDays": ["2026-12-12", "2026-12-13"],
+      "acceptedTotalMinor": 4900
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "size": "M",
+      "status": "pending",
+      "timeZone": "America/Los_Angeles",
+      "onSaleFrom": "2026-12-01",
+      "templateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
+      "doorDays": ["2026-12-12", "2026-12-13"],
+      "releasedDoorDays": [],
+      "feeMinor": 4900,
+      "acceptedTotalMinor": 4900,
+      "startsAt": null,
+      "endsAt": 1797000000000
+    }
+  },
+  "billing.getOrgsByIdBillingEventPassesByPid": {
+    "description": "Returns an event pass with its templates, door days and charge.",
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "size": "M",
+      "status": "pending",
+      "timeZone": "America/Los_Angeles",
+      "onSaleFrom": "2026-12-01",
+      "templateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
+      "doorDays": ["2026-12-12", "2026-12-13"],
+      "releasedDoorDays": [],
+      "feeMinor": 4900,
+      "acceptedTotalMinor": 4900,
+      "startsAt": null,
+      "endsAt": 1797000000000
+    }
+  },
+  "billing.postPlatformOrgsByIdBillingEventPassesByPidStart": {
+    "description": "Starts a pending event pass on terms. Platform billing only.",
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "size": "M",
+      "status": "active",
+      "timeZone": "America/Los_Angeles",
+      "onSaleFrom": "2026-12-01",
+      "templateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
+      "doorDays": ["2026-12-12", "2026-12-13"],
+      "releasedDoorDays": [],
+      "feeMinor": 4900,
+      "acceptedTotalMinor": 4900,
+      "startsAt": 1796112000000,
+      "endsAt": 1797000000000
+    }
   }
 }

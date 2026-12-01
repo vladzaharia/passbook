@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { z } from 'zod';
 import type { ConnectionSummarySchema } from '@/shared/contracts/connections.ts';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
-import { connectorIcon } from '../../lib/entities.ts';
+import { connectorIcon } from '../../lib/connector-icons.ts';
 import { formatDateTime } from '../../lib/format.ts';
 import { useMode } from '../../lib/mode.ts';
 import { useOrgScope } from '../../lib/org-filter.tsx';
@@ -117,7 +117,10 @@ export function ConnectionsListPage({
           const line = healthLine(row.original, now, { omitSynced: true });
           return (
             <div className="flex min-w-0 max-w-64 flex-col items-start gap-0.5">
-              <HealthPill health={row.original.enabled ? row.original.health : 'disabled'} />
+              <HealthPill
+                health={row.original.enabled ? row.original.health : 'disabled'}
+                held={row.original.voidHold !== null}
+              />
               {line ? (
                 <span
                   className="block max-w-full truncate text-xs leading-3 text-fg-muted"

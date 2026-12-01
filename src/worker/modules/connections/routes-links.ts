@@ -29,6 +29,8 @@ import { authorizeConnection, authorizeStoredConnection } from './access.ts';
 import { bindLink, findLinks, listConnectionLinks, unbindLink } from './links.ts';
 import { connectionListOrg } from './list-routes.ts';
 import { listConnectionOps, retryConnectionOp, setConnectionOutbound } from './ops-api.ts';
+import { registerConnectionConflictRoutes } from './routes-conflicts.ts';
+import { registerConnectionVoidHoldRoute } from './routes-void-hold.ts';
 import { requireConnection } from './service-shared.ts';
 
 type C = Context<AppBindings>;
@@ -170,6 +172,8 @@ export function registerConnectionOpRoutes(router: OpenAPIHono<AppBindings>): vo
       );
     },
   );
+  registerConnectionVoidHoldRoute(router);
+  registerConnectionConflictRoutes(router);
 }
 
 /** /api/v1/links */

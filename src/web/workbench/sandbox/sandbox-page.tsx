@@ -15,7 +15,7 @@ import {
 import { mintKey } from '../console/sandbox-actions.ts';
 import type { Sandbox } from '../console/session.ts';
 import { fetchHome } from '../home/api.ts';
-import { dropToken } from '../host/token.ts';
+import { dropToken, keysChanged } from '../host/token.ts';
 import { useToolHost } from '../host/tool-host.tsx';
 import { useSandboxBusy } from './busy.ts';
 import { KeyReveal } from './key-reveal.tsx';
@@ -86,7 +86,10 @@ function Running({ id, csrf, onClose }: { id: string; csrf: string; onClose: () 
     if (done?.kind !== 'sandbox.reset' || told.current === done.id) return;
     told.current = done.id;
     dropToken(context.orgId);
-    void mintKey(csrf).then(setSecret, () => undefined);
+    void mintKey(csrf)
+      .then(setSecret, () => undefined)
+      // The refusal cached before the new key is stale: readers on this page read again with it.
+      .finally(() => keysChanged(context.orgId));
   }, [done, csrf, context.orgId]);
   if (!operation) return null;
   return (

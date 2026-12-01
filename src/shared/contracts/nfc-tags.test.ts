@@ -13,6 +13,7 @@ import {
   TagEndCauseSchema,
   TagReadSchema,
   TagSchema,
+  TagTierSchema,
 } from './nfc-tags.ts';
 import {
   SCAN_HEADS_UP_REASONS,
@@ -32,11 +33,42 @@ const key = '01890f47-0000-7000-8000-000000000001';
 
 describe('TagRead', () => {
   it('takes a UID of 4, 7 or 10 bytes, or an NDEF record', () => {
-    for (const uid of ['04A1B2C3', '04A1B2C3D4E5F6', '04A1B2C3D4E5F6A7B8C9']) {
+    for (const uid of ['04A1B2C3', '04A1B2C3D4E5F6', 'E0040100A1B2C3D4', '04A1B2C3D4E5F6A7B8C9']) {
       expect(TagReadSchema.safeParse({ ...read, uid }).success).toBe(true);
     }
     const ndef = { type: 'U', value: 'https://x.test/t/abcd2345?p=00&m=00' };
     expect(TagReadSchema.safeParse({ tech: 'isodep', source: 'webnfc', ndef }).success).toBe(true);
+  });
+
+  it('refuses a 5, 6 or 9 byte UID', () => {
+    for (const uid of ['04A1B2C3D4', '04A1B2C3D4E5', '04A1B2C3D4E5F6A7B8'])
+      expect(TagReadSchema.safeParse({ ...read, uid }).success).toBe(false);
+  });
+
+  it('takes ISO 15693 and FeliCa reads with the chip facts', () => {
+    const full = {
+      uid: 'E0040100A1B2C3D4',
+      tech: 'v',
+      type: 'type5',
+      chip: 'ICODE SLIX',
+      ndefWritable: true,
+      capacity: 112,
+      locked: false,
+      source: 'native',
+    } as const;
+    expect(TagReadSchema.safeParse(full).success).toBe(true);
+    expect(TagReadSchema.safeParse({ ...full, tech: 'f', type: 'type3' }).success).toBe(true);
+    expect(TagReadSchema.safeParse({ ...full, tech: 'x' }).success).toBe(false);
+    expect(TagReadSchema.safeParse({ ...full, type: 'type9' }).success).toBe(false);
+    expect(TagReadSchema.safeParse({ ...full, chip: 'x'.repeat(41) }).success).toBe(false);
+    expect(TagReadSchema.safeParse({ ...full, chip: 'caf\u00e9' }).success).toBe(false);
+    expect(TagReadSchema.safeParse({ ...full, capacity: -1 }).success).toBe(false);
+    expect(TagReadSchema.safeParse({ ...full, extra: 1 }).success).toBe(false);
+  });
+
+  it('names the tiers and the mismatch code', () => {
+    expect(TagTierSchema.options).toEqual(['basic', 'secure']);
+    expect(TAG_ERROR_CODES).toContain('TAG_MISMATCH');
   });
 
   it('takes the reader and keyboard sources, and a typed UID carries no NDEF', () => {
@@ -136,6 +168,15 @@ describe('old fixtures and stored settings parse', () => {
     expect(
       base.safeParse({ ...nfc, formats: ['ndef', 'wallet-vas', 'tag-uid', 'tag-sun', 'x'] })
         .success,
+    ).toBe(false);
+  });
+
+  it('lists tag-write as a fifth NFC format', () => {
+    const formats = ['ndef', 'wallet-vas', 'tag-uid', 'tag-sun', 'tag-write'];
+    const nfc = NativeScannerCapabilitiesSchema.shape.nfc;
+    expect(nfc.safeParse({ available: true, reading: true, formats }).success).toBe(true);
+    expect(
+      nfc.safeParse({ available: true, reading: true, formats: [...formats, 'ndef'] }).success,
     ).toBe(false);
   });
 

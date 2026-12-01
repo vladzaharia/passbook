@@ -144,7 +144,7 @@ export interface WebhookEvent {
 
 export type ChangeKind = 'Added' | 'Changed' | 'Fixed' | 'Removed';
 
-/** A line from docs/api/changelog/<date>.json, newest file first. */
+/** A line from docs/api/changelog/<date>.json. */
 export interface RawChangeFile {
   date: string;
   entries: {
@@ -153,7 +153,36 @@ export interface RawChangeFile {
     ops?: string[];
     breaking?: boolean;
     version?: string;
+    notice?: string;
   }[];
+  breaking?: BreakingNotice[];
+}
+
+/** One breaking change described once (mirrors tools/lib/changelog-notices.ts). */
+export interface BreakingNotice {
+  id: string;
+  title: string;
+  reach: 'opt-in' | 'everyone';
+  version?: string;
+  reason?: 'safety-fix' | 'pre-ga' | 'console-only' | 'sunset';
+  affects: string;
+  before: string;
+  after: string;
+  action: string[];
+}
+
+/** One machine change with its note, from a fragment docs/api/changelog/<date>-<slug>.json. */
+export interface RawFragmentChange {
+  class: 'additive' | 'notable' | 'breaking';
+  operationId: string;
+  change: string;
+  note: string;
+  notice?: string;
+}
+export interface RawFragment {
+  date: string;
+  changes: RawFragmentChange[];
+  breaking?: BreakingNotice[];
 }
 
 export interface ChangeEntry {
@@ -167,13 +196,26 @@ export interface ChangeEntry {
   breaking: boolean;
   /** The `PassBook-Version` that carries it. */
   version: string | null;
+  /** The id of the breaking notice that describes it. */
+  notice: string | null;
 }
+
+/** A breaking notice with the day it shipped and what it touches. */
+export type SiteNotice = BreakingNotice & {
+  date: string;
+  ops: string[];
+  areas: string[];
+  /** `METHOD /path` for each of `ops` the document knows. */
+  opLabels: Record<string, string>;
+};
 
 /** docs/api/versions.json. */
 export interface ApiVersion {
   date: string;
   summary: string;
   migration: string;
+  /** `YYYY-MM-DD`: the day the behaviour from before this version ends. Set on every version. */
+  sunset?: string;
 }
 
 /** What last changed an operation: its page shows "Changed in <date>". */
@@ -208,6 +250,8 @@ export interface Site {
   protocols: ProtocolOp[];
   webhookEvents: WebhookEvent[];
   changelog: ChangeEntry[];
+  /** Breaking notices, newest first. */
+  breaking: SiteNotice[];
   /** Dated `PassBook-Version`s, newest first. */
   versions: ApiVersion[];
   errors: ErrorEntry[];

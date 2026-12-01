@@ -10,7 +10,7 @@ import { useIdpStatus } from '../../idp/status-queries.ts';
 import { groupColumns } from './group-columns.tsx';
 import { DeleteGroupDialog, RenameGroupDialog } from './group-dialogs.tsx';
 import { GroupWizard } from './group-wizard.tsx';
-import { useGroupActions, useGroups } from './queries.ts';
+import { type RoleKey, useGroupActions, useGroups } from './queries.ts';
 
 /** Groups hide while the Polaris ID binding is absent: a page nobody can use shows nothing. */
 export function GroupsPage() {
@@ -53,7 +53,7 @@ function GroupsList() {
           }),
         onCreate: async (g) => {
           try {
-            const sent = await ensure.mutateAsync(g.key as 'console' | 'developer' | 'support');
+            const sent = await ensure.mutateAsync(g.key as RoleKey);
             toast.success(sent.dryRun ? IDP_COPY.dryRun : 'Group created in Polaris ID');
           } catch (cause) {
             toast.error(cause, 'Could not create the group');

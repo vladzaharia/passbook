@@ -145,13 +145,27 @@ describe('native scanner adapter', () => {
       version: 1,
       op: 'customerBranding',
       branding,
+      sound: false,
     });
     expect(s.client?.customerBranding({ ...branding, holder: 'Private pass data' })).toBe(false);
     expect(s.sent.at(-1)).toEqual({
       version: 1,
       op: 'customerBranding',
       branding,
+      sound: false,
     });
+  });
+  it('sends the Screen sound setting as an explicit boolean on every branding update', () => {
+    const s = setup();
+    const branding = { name: 'Northwind', accent: null, logoSha: null };
+    s.event({
+      event: 'ready',
+      capabilities: { customerDisplay: { supported: true, available: true, active: true } },
+    });
+    expect(s.client?.customerBranding(branding, true)).toBe(true);
+    expect(s.sent.at(-1)).toMatchObject({ op: 'customerBranding', sound: true });
+    expect(s.client?.customerBranding(branding, false)).toBe(true);
+    expect(s.sent.at(-1)).toMatchObject({ op: 'customerBranding', sound: false });
   });
   it('reports capabilities and preserves NFC as a distinct scan method', () => {
     const s = setup();

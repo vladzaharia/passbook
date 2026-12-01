@@ -10,6 +10,7 @@ export interface PlatformInvite {
   late: boolean;
   groups: string[];
   developer: boolean;
+  personal: boolean;
 }
 
 export function platformInviteOf(row: PlatformRow, now: number): PlatformInvite | null {
@@ -35,6 +36,7 @@ export function platformInviteOf(row: PlatformRow, now: number): PlatformInvite 
     late: state === 'pending' && now >= row.expires_at,
     groups,
     developer: row.developer === 1,
+    personal: row.personal === 1,
   };
 }
 

@@ -69,6 +69,8 @@ import { Route as AdminPlatformApiKeysIndexRouteImport } from './routes/admin/pl
 import { Route as AdminPlatformApiKeysKeyIdRouteImport } from './routes/admin/platform/api-keys/$keyId'
 import { Route as AdminPlatformAssistantIndexRouteImport } from './routes/admin/platform/assistant/index'
 import { Route as AdminPlatformAuditIndexRouteImport } from './routes/admin/platform/audit/index'
+import { Route as AdminPlatformCatalogIndexRouteImport } from './routes/admin/platform/catalog/index'
+import { Route as AdminPlatformCatalogVersionIdRouteImport } from './routes/admin/platform/catalog/$versionId'
 import { Route as AdminPlatformGroupsIndexRouteImport } from './routes/admin/platform/groups/index'
 import { Route as AdminPlatformGroupsKeyRouteImport } from './routes/admin/platform/groups/$key'
 import { Route as AdminPlatformOrgsIndexRouteImport } from './routes/admin/platform/orgs/index'
@@ -454,6 +456,18 @@ const AdminPlatformAuditIndexRoute = AdminPlatformAuditIndexRouteImport.update({
   path: '/audit/',
   getParentRoute: () => AdminPlatformRouteRoute,
 } as any)
+const AdminPlatformCatalogIndexRoute =
+  AdminPlatformCatalogIndexRouteImport.update({
+    id: '/catalog/',
+    path: '/catalog/',
+    getParentRoute: () => AdminPlatformRouteRoute,
+  } as any)
+const AdminPlatformCatalogVersionIdRoute =
+  AdminPlatformCatalogVersionIdRouteImport.update({
+    id: '/catalog/$versionId',
+    path: '/catalog/$versionId',
+    getParentRoute: () => AdminPlatformRouteRoute,
+  } as any)
 const AdminPlatformGroupsIndexRoute =
   AdminPlatformGroupsIndexRouteImport.update({
     id: '/groups/',
@@ -916,6 +930,7 @@ export interface FileRoutesByFullPath {
   '/admin/connections/webhooks/new': typeof AdminConnectionsWebhooksNewRoute
   '/admin/passes/import/$importId': typeof AdminPassesImportImportIdRoute
   '/admin/platform/api-keys/$keyId': typeof AdminPlatformApiKeysKeyIdRoute
+  '/admin/platform/catalog/$versionId': typeof AdminPlatformCatalogVersionIdRoute
   '/admin/platform/groups/$key': typeof AdminPlatformGroupsKeyRoute
   '/admin/platform/orgs/$orgId': typeof AdminPlatformOrgsOrgIdRoute
   '/admin/platform/users/$userId': typeof AdminPlatformUsersUserIdRoute
@@ -940,6 +955,7 @@ export interface FileRoutesByFullPath {
   '/admin/platform/api-keys/': typeof AdminPlatformApiKeysIndexRoute
   '/admin/platform/assistant/': typeof AdminPlatformAssistantIndexRoute
   '/admin/platform/audit/': typeof AdminPlatformAuditIndexRoute
+  '/admin/platform/catalog/': typeof AdminPlatformCatalogIndexRoute
   '/admin/platform/groups/': typeof AdminPlatformGroupsIndexRoute
   '/admin/platform/orgs/': typeof AdminPlatformOrgsIndexRoute
   '/admin/platform/retention/': typeof AdminPlatformRetentionIndexRoute
@@ -1044,6 +1060,7 @@ export interface FileRoutesByTo {
   '/admin/connections/webhooks/new': typeof AdminConnectionsWebhooksNewRoute
   '/admin/passes/import/$importId': typeof AdminPassesImportImportIdRoute
   '/admin/platform/api-keys/$keyId': typeof AdminPlatformApiKeysKeyIdRoute
+  '/admin/platform/catalog/$versionId': typeof AdminPlatformCatalogVersionIdRoute
   '/admin/platform/groups/$key': typeof AdminPlatformGroupsKeyRoute
   '/admin/platform/orgs/$orgId': typeof AdminPlatformOrgsOrgIdRoute
   '/admin/platform/users/$userId': typeof AdminPlatformUsersUserIdRoute
@@ -1068,6 +1085,7 @@ export interface FileRoutesByTo {
   '/admin/platform/api-keys': typeof AdminPlatformApiKeysIndexRoute
   '/admin/platform/assistant': typeof AdminPlatformAssistantIndexRoute
   '/admin/platform/audit': typeof AdminPlatformAuditIndexRoute
+  '/admin/platform/catalog': typeof AdminPlatformCatalogIndexRoute
   '/admin/platform/groups': typeof AdminPlatformGroupsIndexRoute
   '/admin/platform/orgs': typeof AdminPlatformOrgsIndexRoute
   '/admin/platform/retention': typeof AdminPlatformRetentionIndexRoute
@@ -1179,6 +1197,7 @@ export interface FileRoutesById {
   '/admin/connections/webhooks/new': typeof AdminConnectionsWebhooksNewRoute
   '/admin/passes/import/$importId': typeof AdminPassesImportImportIdRoute
   '/admin/platform/api-keys/$keyId': typeof AdminPlatformApiKeysKeyIdRoute
+  '/admin/platform/catalog/$versionId': typeof AdminPlatformCatalogVersionIdRoute
   '/admin/platform/groups/$key': typeof AdminPlatformGroupsKeyRoute
   '/admin/platform/orgs/$orgId': typeof AdminPlatformOrgsOrgIdRoute
   '/admin/platform/users/$userId': typeof AdminPlatformUsersUserIdRoute
@@ -1203,6 +1222,7 @@ export interface FileRoutesById {
   '/admin/platform/api-keys/': typeof AdminPlatformApiKeysIndexRoute
   '/admin/platform/assistant/': typeof AdminPlatformAssistantIndexRoute
   '/admin/platform/audit/': typeof AdminPlatformAuditIndexRoute
+  '/admin/platform/catalog/': typeof AdminPlatformCatalogIndexRoute
   '/admin/platform/groups/': typeof AdminPlatformGroupsIndexRoute
   '/admin/platform/orgs/': typeof AdminPlatformOrgsIndexRoute
   '/admin/platform/retention/': typeof AdminPlatformRetentionIndexRoute
@@ -1315,6 +1335,7 @@ export interface FileRouteTypes {
     | '/admin/connections/webhooks/new'
     | '/admin/passes/import/$importId'
     | '/admin/platform/api-keys/$keyId'
+    | '/admin/platform/catalog/$versionId'
     | '/admin/platform/groups/$key'
     | '/admin/platform/orgs/$orgId'
     | '/admin/platform/users/$userId'
@@ -1339,6 +1360,7 @@ export interface FileRouteTypes {
     | '/admin/platform/api-keys/'
     | '/admin/platform/assistant/'
     | '/admin/platform/audit/'
+    | '/admin/platform/catalog/'
     | '/admin/platform/groups/'
     | '/admin/platform/orgs/'
     | '/admin/platform/retention/'
@@ -1443,6 +1465,7 @@ export interface FileRouteTypes {
     | '/admin/connections/webhooks/new'
     | '/admin/passes/import/$importId'
     | '/admin/platform/api-keys/$keyId'
+    | '/admin/platform/catalog/$versionId'
     | '/admin/platform/groups/$key'
     | '/admin/platform/orgs/$orgId'
     | '/admin/platform/users/$userId'
@@ -1467,6 +1490,7 @@ export interface FileRouteTypes {
     | '/admin/platform/api-keys'
     | '/admin/platform/assistant'
     | '/admin/platform/audit'
+    | '/admin/platform/catalog'
     | '/admin/platform/groups'
     | '/admin/platform/orgs'
     | '/admin/platform/retention'
@@ -1577,6 +1601,7 @@ export interface FileRouteTypes {
     | '/admin/connections/webhooks/new'
     | '/admin/passes/import/$importId'
     | '/admin/platform/api-keys/$keyId'
+    | '/admin/platform/catalog/$versionId'
     | '/admin/platform/groups/$key'
     | '/admin/platform/orgs/$orgId'
     | '/admin/platform/users/$userId'
@@ -1601,6 +1626,7 @@ export interface FileRouteTypes {
     | '/admin/platform/api-keys/'
     | '/admin/platform/assistant/'
     | '/admin/platform/audit/'
+    | '/admin/platform/catalog/'
     | '/admin/platform/groups/'
     | '/admin/platform/orgs/'
     | '/admin/platform/retention/'
@@ -2088,6 +2114,20 @@ declare module '@tanstack/react-router' {
       path: '/audit'
       fullPath: '/admin/platform/audit/'
       preLoaderRoute: typeof AdminPlatformAuditIndexRouteImport
+      parentRoute: typeof AdminPlatformRouteRoute
+    }
+    '/admin/platform/catalog/': {
+      id: '/admin/platform/catalog/'
+      path: '/catalog'
+      fullPath: '/admin/platform/catalog/'
+      preLoaderRoute: typeof AdminPlatformCatalogIndexRouteImport
+      parentRoute: typeof AdminPlatformRouteRoute
+    }
+    '/admin/platform/catalog/$versionId': {
+      id: '/admin/platform/catalog/$versionId'
+      path: '/catalog/$versionId'
+      fullPath: '/admin/platform/catalog/$versionId'
+      preLoaderRoute: typeof AdminPlatformCatalogVersionIdRouteImport
       parentRoute: typeof AdminPlatformRouteRoute
     }
     '/admin/platform/groups/': {
@@ -2614,6 +2654,7 @@ const AdminAllRouteRouteWithChildren = AdminAllRouteRoute._addFileChildren(
 interface AdminPlatformRouteRouteChildren {
   AdminPlatformIndexRoute: typeof AdminPlatformIndexRoute
   AdminPlatformApiKeysKeyIdRoute: typeof AdminPlatformApiKeysKeyIdRoute
+  AdminPlatformCatalogVersionIdRoute: typeof AdminPlatformCatalogVersionIdRoute
   AdminPlatformGroupsKeyRoute: typeof AdminPlatformGroupsKeyRoute
   AdminPlatformOrgsOrgIdRoute: typeof AdminPlatformOrgsOrgIdRoute
   AdminPlatformUsersUserIdRoute: typeof AdminPlatformUsersUserIdRoute
@@ -2621,6 +2662,7 @@ interface AdminPlatformRouteRouteChildren {
   AdminPlatformApiKeysIndexRoute: typeof AdminPlatformApiKeysIndexRoute
   AdminPlatformAssistantIndexRoute: typeof AdminPlatformAssistantIndexRoute
   AdminPlatformAuditIndexRoute: typeof AdminPlatformAuditIndexRoute
+  AdminPlatformCatalogIndexRoute: typeof AdminPlatformCatalogIndexRoute
   AdminPlatformGroupsIndexRoute: typeof AdminPlatformGroupsIndexRoute
   AdminPlatformOrgsIndexRoute: typeof AdminPlatformOrgsIndexRoute
   AdminPlatformRetentionIndexRoute: typeof AdminPlatformRetentionIndexRoute
@@ -2633,6 +2675,7 @@ interface AdminPlatformRouteRouteChildren {
 const AdminPlatformRouteRouteChildren: AdminPlatformRouteRouteChildren = {
   AdminPlatformIndexRoute: AdminPlatformIndexRoute,
   AdminPlatformApiKeysKeyIdRoute: AdminPlatformApiKeysKeyIdRoute,
+  AdminPlatformCatalogVersionIdRoute: AdminPlatformCatalogVersionIdRoute,
   AdminPlatformGroupsKeyRoute: AdminPlatformGroupsKeyRoute,
   AdminPlatformOrgsOrgIdRoute: AdminPlatformOrgsOrgIdRoute,
   AdminPlatformUsersUserIdRoute: AdminPlatformUsersUserIdRoute,
@@ -2641,6 +2684,7 @@ const AdminPlatformRouteRouteChildren: AdminPlatformRouteRouteChildren = {
   AdminPlatformApiKeysIndexRoute: AdminPlatformApiKeysIndexRoute,
   AdminPlatformAssistantIndexRoute: AdminPlatformAssistantIndexRoute,
   AdminPlatformAuditIndexRoute: AdminPlatformAuditIndexRoute,
+  AdminPlatformCatalogIndexRoute: AdminPlatformCatalogIndexRoute,
   AdminPlatformGroupsIndexRoute: AdminPlatformGroupsIndexRoute,
   AdminPlatformOrgsIndexRoute: AdminPlatformOrgsIndexRoute,
   AdminPlatformRetentionIndexRoute: AdminPlatformRetentionIndexRoute,

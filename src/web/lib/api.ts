@@ -62,6 +62,7 @@ export function createApiClient(deps: ApiClientDeps) {
     path: string,
     body: unknown,
     opts: RequestOptions,
+    onHeaders?: (headers: Headers) => void,
   ): Promise<unknown> {
     // Capture before awaiting CSRF: a write can outlive a principal change even before fetch.
     const getSessionPrincipal = deps.getSessionPrincipal;
@@ -133,6 +134,7 @@ export function createApiClient(deps: ApiClientDeps) {
       }
       throw error;
     }
+    onHeaders?.(res.headers);
     return data;
   }
 
@@ -155,6 +157,18 @@ export function createApiClient(deps: ApiClientDeps) {
       opts: RequestOptions = {},
     ): Promise<z.infer<S>> {
       return parse(schema, await send('GET', path, undefined, opts), path);
+    },
+    /** GET that also returns the response headers (an etag the body does not carry). */
+    async getWithHeaders<S extends z.ZodType>(
+      path: string,
+      schema: S,
+      opts: RequestOptions = {},
+    ): Promise<{ data: z.infer<S>; headers: Headers }> {
+      let headers = new Headers();
+      const body = await send('GET', path, undefined, opts, (h) => {
+        headers = h;
+      });
+      return { data: parse(schema, body, path), headers };
     },
     async post<S extends z.ZodType>(
       path: string,

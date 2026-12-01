@@ -1,5 +1,5 @@
 import { runOp } from '../../workbench/console/run-spec.ts';
-import { buildChangelog } from './changelog.ts';
+import { buildBreaking, buildChangelog } from './changelog.ts';
 import { errorStatuses, errorStatusLabels } from './error-status.ts';
 import { minimalExample } from './example.ts';
 import { GROUP_ORDER, groupOf, labelOf, slugOf } from './resources.ts';
@@ -19,6 +19,7 @@ import {
   type ProtocolOp,
   type RawChangeFile,
   type RawDoc,
+  type RawFragment,
   type RawOp,
   type ReferenceEntry,
   type ResourcePage,
@@ -30,6 +31,8 @@ export interface Inputs {
   doc: RawDoc;
   reference: Record<string, ReferenceEntry>;
   changelog: RawChangeFile[];
+  /** docs/api/changelog/<date>-<slug>.json. */
+  fragments?: RawFragment[];
   versions: ApiVersion[];
   /** docs/api/errors.json (PX4): `{codes: [{code,statuses}]}`, `[{code,status}]` or `{code: {status}}`. Absent until PX4. */
   errors?: unknown;
@@ -216,7 +219,7 @@ export function buildSite(inputs: Inputs): Site {
       if (item[m]?.operationId && sdk)
         areas.set(item[m].operationId, labelOf(sdk.resource.split('.')[0] ?? ''));
     }
-  const changelog = buildChangelog(inputs.changelog, areas);
+  const changelog = buildChangelog(inputs.changelog, areas, inputs.fragments);
   const changed = new Map<string, ChangedIn>();
   for (const e of changelog)
     for (const id of e.ops)
@@ -280,6 +283,7 @@ export function buildSite(inputs: Inputs): Site {
     protocols,
     webhookEvents: webhookEvents(doc),
     changelog,
+    breaking: buildBreaking(inputs.changelog, areas, inputs.fragments, entries),
     versions: [...inputs.versions].sort((a, b) => b.date.localeCompare(a.date)),
     errors: errorEntries(sorted, status, inputs),
     opCount,
