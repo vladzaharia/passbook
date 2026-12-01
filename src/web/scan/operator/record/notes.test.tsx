@@ -54,7 +54,10 @@ describe('staff notes on the record', () => {
     );
     expect(onAdded).toHaveBeenCalled();
     expect(screen.queryByLabelText('Note')).toBeNull();
-    await waitFor(() => expect(document.activeElement).toBe(screen.getByTestId('op-note-add')));
+    // A saved note takes focus (the keyboard hides); Cancel goes back to the button.
+    await waitFor(() =>
+      expect(document.activeElement).toBe(document.querySelector('.op-staff-note')),
+    );
   });
 
   it('keeps the same key when a failed save is sent again, and a new one for new text', async () => {
@@ -192,5 +195,52 @@ describe('staff notes on the record', () => {
     type('One more');
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await screen.findByText(/all it can to this person today/);
+  });
+});
+
+describe('the note form on a touch screen', () => {
+  it('sets the field up for the keyboard and marks the pane while it is open', async () => {
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    const { rerender } = render(
+      <div className="op-record-pane">
+        <Notes api={apiOf()} passId="p1" openSignal={0} manager={false} onAdded={() => undefined} />
+      </div>,
+    );
+    await screen.findByText('Waiver unsigned');
+    rerender(
+      <div className="op-record-pane">
+        <Notes api={apiOf()} passId="p1" openSignal={1} manager={false} onAdded={() => undefined} />
+      </div>,
+    );
+    const field = await screen.findByLabelText('Note');
+    expect(field).toHaveAttribute('enterkeyhint', 'done');
+    expect(field).toHaveAttribute('autocapitalize', 'sentences');
+    expect(scroll).toHaveBeenCalledWith({ block: 'start' });
+    expect(document.querySelector('.op-record-pane')).toHaveAttribute('data-editing');
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await waitFor(() =>
+      expect(document.querySelector('.op-record-pane')).not.toHaveAttribute('data-editing'),
+    );
+  });
+
+  it('does not save on the Enter that ends an IME composition', async () => {
+    const api = apiOf();
+    render(view(api, { openSignal: 0 }));
+    fireEvent.click(await screen.findByTestId('op-note-add'));
+    const field = await screen.findByLabelText('Note');
+    type('Ask Maya');
+    fireEvent.keyDown(field, { key: 'Enter', keyCode: 229 });
+    expect(api.addNote).not.toHaveBeenCalled();
+  });
+
+  it('puts focus on the new note after a save', async () => {
+    render(view(apiOf()));
+    fireEvent.click(await screen.findByTestId('op-note-add'));
+    type('Ask Maya');
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(document.activeElement).toBe(document.querySelector('.op-staff-note')),
+    );
   });
 });

@@ -1,15 +1,51 @@
-import { Layers, Siren } from 'lucide-react';
+import { Layers, Siren, Undo2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { ScanCounts } from '../../../../shared/contracts/scan.ts';
 import type { ScanSession } from '../../../../shared/contracts/scan-session.ts';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
 import { plural } from '../../../../shared/plural.ts';
 import { CountUp } from '../../../ui/count-up.tsx';
+import type { Recent } from '../../machine/types.ts';
 import { ScanOrgLogo } from '../../platform/scan-branding.tsx';
 import { initialsOf } from '../lists/person-avatar.tsx';
+import { useCurrentInputMode } from './input-mode.ts';
 import { admitNames, inNowOf, type SessionChip } from './session-state.ts';
 
 const T = OPERATOR_COPY.top;
+const T_INPUT = OPERATOR_COPY.input;
+
+export interface TopUndo {
+  run: () => void;
+  what: string;
+}
+
+/** The newest scan's Undo, while it can be undone: the same one as Cmd+Z. */
+export function undoOf(op: {
+  undoable: boolean;
+  state: { recent: Recent[] };
+  undo: (scanId: string) => void;
+}): TopUndo | null {
+  const last = op.state.recent[0];
+  if (!op.undoable || !last?.scanId) return null;
+  const scanId = last.scanId;
+  const what = last.outcome.display?.identity.holder ?? last.outcome.card?.title ?? '';
+  return { run: () => op.undo(scanId), what };
+}
+
+/** Touch only: there is no Cmd+Z, so the last scan's Undo is one tap in the top bar. */
+function UndoPill({ undo }: { undo: TopUndo }) {
+  return (
+    <button
+      type="button"
+      className="op-top-undo"
+      data-testid="op-top-undo"
+      aria-label={T_INPUT.undoLastLabel.replace('{what}', undo.what).trim()}
+      onClick={undo.run}
+    >
+      <Undo2 aria-hidden /> {T_INPUT.undoLast}
+    </button>
+  );
+}
 
 /** `hideToday`: the device's own count chip already says Today, so the fallback would repeat it. */
 function InNowChip({ counts, hideToday }: { counts: ScanCounts; hideToday: boolean }) {
@@ -58,6 +94,7 @@ export function TopBar({
   testing,
   onStaff,
   rollCall,
+  undo,
 }: {
   session: ScanSession;
   chip: SessionChip;
@@ -70,7 +107,9 @@ export function TopBar({
   onStaff: () => void;
   /** A roll call is open: how far it is. */
   rollCall?: { done: number; total: number } | null | undefined;
+  undo?: TopUndo | null | undefined;
 }) {
+  const touch = useCurrentInputMode() === 'touch';
   const org = session.scanner?.orgName ?? session.admin?.orgs[0]?.name ?? '';
   const name = session.workspace?.session.name ?? session.scanner?.name ?? 'Scan';
   const types = admitNames(session);
@@ -122,6 +161,7 @@ export function TopBar({
           </span>
         ) : null}
         {chips}
+        {touch && undo ? <UndoPill undo={undo} /> : null}
         <InNowChip counts={counts} hideToday={Boolean(chips)} />
         {staff ? (
           <button type="button" className="op-staff" onClick={onStaff}>

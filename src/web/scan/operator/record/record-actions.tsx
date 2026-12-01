@@ -13,10 +13,11 @@ import {
   Users,
   Zap,
 } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
 import { Button } from '../../../ui/button.tsx';
 import { Kbd } from '../workspace/command-field.tsx';
+import { useCurrentInputMode } from '../workspace/input-mode.ts';
 import type { Act, Actions } from './record-model.ts';
 
 const ICON: Record<Act['icon'], ReactNode> = {
@@ -39,12 +40,15 @@ function ActButton({
   primary,
   busy,
   onRun,
+  onLocked,
 }: {
   act: Act;
   primary: boolean;
   busy: boolean;
   onRun: (act: Act) => void;
+  onLocked?: (() => void) | undefined;
 }) {
+  const touch = useCurrentInputMode() === 'touch';
   const locked = act.lock === 'role' || act.lock === 'max';
   return (
     <Button
@@ -55,11 +59,12 @@ function ActButton({
       aria-disabled={locked || busy || undefined}
       aria-keyshortcuts={act.key === 'Enter' ? 'Enter' : act.key}
       onClick={() => {
-        if (!locked && !busy) onRun(act);
+        if (locked) onLocked?.();
+        else if (!busy) onRun(act);
       }}
     >
       {act.label}
-      {act.key ? (
+      {act.key && !touch ? (
         <span className="op-keycap" aria-hidden>
           <Kbd>{KEY[act.key]}</Kbd>
         </span>
@@ -73,10 +78,13 @@ export function RecordActions({
   actions,
   busy,
   onRun,
+  onLocked,
 }: {
   actions: Actions;
   busy: boolean;
   onRun: (act: Act) => void;
+  /** A locked action was tapped: ask for a Manager's PIN. */
+  onLocked?: () => void;
 }) {
   if (actions.viewOnly)
     return (
@@ -90,10 +98,13 @@ export function RecordActions({
   return (
     <div className="op-actions">
       {actions.primary ? (
-        <ActButton act={actions.primary} primary busy={busy} onRun={onRun} />
+        <ActButton act={actions.primary} primary busy={busy} onRun={onRun} onLocked={onLocked} />
       ) : null}
       {actions.others.map((act) => (
-        <ActButton key={act.id} act={act} primary={false} busy={busy} onRun={onRun} />
+        <Fragment key={act.id}>
+          {act.id === 'out' ? <span className="op-act-gap" aria-hidden /> : null}
+          <ActButton act={act} primary={false} busy={busy} onRun={onRun} onLocked={onLocked} />
+        </Fragment>
       ))}
       {actions.reason ? <p className="op-actions-reason">{actions.reason}</p> : null}
     </div>

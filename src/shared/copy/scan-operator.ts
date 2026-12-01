@@ -259,4 +259,5 @@ export const OPERATOR_COPY = {
     lapsedPile: 'Not confirmed out',
   },
   groups: { find: 'Find', record: 'Person', lists: 'Lists', anywhere: 'Anywhere' },
+  input: { undoLast: 'Undo', undoLastLabel: 'Undo {what}' },
 } as const;
