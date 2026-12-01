@@ -112,7 +112,7 @@ describe('0347 revokes only keys a Workbench token cannot be made from', () => {
     await apply();
     expect(await revokedOf(live.key.id)).toBeNull();
     expect(await revokedOf(other.key.id)).toBeNull();
-    expect(await revokedOf(inRegular)).not.toBe(1796000000000);
+    expect(await revokedOf(inRegular)).toBeNull();
   });
 
   it('a real reset, then a mint: 409 and no key made', async () => {

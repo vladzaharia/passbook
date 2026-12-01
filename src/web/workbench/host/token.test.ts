@@ -53,3 +53,33 @@ describe('a refused mint', () => {
     expect(takeFreshKey('sbx')).toBeNull();
   });
 });
+
+describe('a mint that overlaps a key change', () => {
+  it('the old mint does not clear the new one: two calls, one request each', async () => {
+    let release: (() => void) | undefined;
+    const gate = new Promise<void>((r) => {
+      release = r;
+    });
+    const ok = () =>
+      Response.json({
+        token: 't',
+        orgId: 'org',
+        mode: 'test',
+        subject: 'member',
+        expiresAt: Date.now() + 900_000,
+      });
+    const fetchMock = vi.fn(async () => {
+      await gate;
+      return ok();
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const first = workbenchToken('org', 'csrf');
+    keysChanged('org');
+    const second = workbenchToken('org', 'csrf');
+    const third = workbenchToken('org', 'csrf');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    release?.();
+    await Promise.all([first, second, third]);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+});

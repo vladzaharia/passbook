@@ -155,8 +155,12 @@ export function workbenchToken(orgId: string, csrf: string, force = false): Prom
   if (!force && current && Date.now() < current.renewAt) return Promise.resolve(current.value);
   let pending = inflight.get(orgId);
   if (!pending) {
-    pending = mint(orgId, csrf).finally(() => inflight.delete(orgId));
-    inflight.set(orgId, pending);
+    const own: Promise<string> = mint(orgId, csrf).finally(() => {
+      // A key change may have started a newer mint: only this call's own entry goes.
+      if (inflight.get(orgId) === own) inflight.delete(orgId);
+    });
+    pending = own;
+    inflight.set(orgId, own);
   }
   return pending;
 }

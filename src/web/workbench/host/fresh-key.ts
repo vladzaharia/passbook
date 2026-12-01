@@ -7,26 +7,39 @@ const held = new Map<string, { secret: string; at: number }>();
 const KEEP_MS = 60_000;
 const live = (orgId: string): string | null => {
   const k = held.get(orgId);
-  if (k && Date.now() - k.at > KEEP_MS) held.delete(orgId);
+  if (k && Date.now() - k.at > KEEP_MS) drop(orgId);
   return held.get(orgId)?.secret ?? null;
+};
+const timers = new Map<string, ReturnType<typeof setTimeout>>();
+const drop = (orgId: string) => {
+  held.delete(orgId);
+  clearTimeout(timers.get(orgId));
+  timers.delete(orgId);
 };
 const subs = new Set<() => void>();
 
 export function holdFreshKey(orgId: string, secret: string): void {
   held.set(orgId, { secret, at: Date.now() });
+  clearTimeout(timers.get(orgId));
+  timers.set(
+    orgId,
+    setTimeout(() => drop(orgId), KEEP_MS),
+  );
   for (const sub of subs) sub();
 }
 
 /** The secret, once: a second call answers null. */
 export function takeFreshKey(orgId: string): string | null {
   const secret = live(orgId);
-  held.delete(orgId);
+  drop(orgId);
   return secret;
 }
 
 export const hasFreshKey = (orgId: string): boolean => live(orgId) !== null;
 
-export const forgetFreshKeys = (): void => held.clear();
+export const forgetFreshKeys = (): void => {
+  for (const orgId of [...held.keys()]) drop(orgId);
+};
 
 export function onFreshKey(fn: () => void): () => void {
   subs.add(fn);
