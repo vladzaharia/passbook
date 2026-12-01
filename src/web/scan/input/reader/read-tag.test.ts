@@ -4,7 +4,7 @@ import { TagReadSchema } from '../../../../shared/contracts/nfc-tag-read.ts';
 import { atrInfo } from './atr.ts';
 import { type CardSession, toBytes } from './card-link.ts';
 import { firstNdefRecord } from './ndef.ts';
-import { readTag } from './read-tag.ts';
+import { isCompleteRead, readTag } from './read-tag.ts';
 import { ReaderError } from './reader-error.ts';
 import { type TagReadVectors, tagReadVectorMismatches } from './vectors.ts';
 
@@ -45,7 +45,9 @@ describe('readTag shared vectors', () => {
 
 describe('readTag', () => {
   it('ends the session on success and on error', async () => {
-    const a = card('3B8F8001804F0CA0000003060B001400000000', () => 'D4C3B2A1000104E09000');
+    const a = card('3B8F8001804F0CA0000003060B001400000000', () => 'D4C3B2A1000104E09000', {
+      uidOrder: 'lsb',
+    });
     await readTag(a.session);
     expect(a.done()).toBe(1);
     const b = card('3B8F8001804F0CA0000003060300030000000068', () => '6300');
@@ -63,18 +65,16 @@ describe('readTag', () => {
     expect(new ReaderError('CARD_LOST').code).toBe('CARD_LOST');
   });
 
-  it('reads no ID from a wrong-length answer', async () => {
-    const c = card('3B8F8001804F0CA0000003060B00140000000000', () => 'AABBCC9000');
-    expect(await readTag(c.session)).toEqual({ tech: 'v', type: 'type5', source: 'reader' });
-  });
-
-  it('fails the read when a 6A81 card needs pass-through on old firmware', async () => {
+  it('marks a read that stopped early and tells it from a complete one', async () => {
     const c = card(
       '3B8F8001804F0CA0000003060300030000000068',
       (a) => (a === 'FFCA000000' ? '04A1B2C3D4E5F69000' : '6A81'),
       { passThrough: false },
     );
-    await expect(readTag(c.session)).rejects.toMatchObject({ code: 'READER_UNSUPPORTED' });
+    const tag = await readTag(c.session);
+    expect(tag).toMatchObject({ uid: '04A1B2C3D4E5F6', incomplete: true });
+    expect(isCompleteRead(tag)).toBe(false);
+    expect(isCompleteRead({ tech: 'a', source: 'reader', uid: '04A1B2C3' })).toBe(true);
     expect(c.sent).toEqual(['FFCA000000', 'FFB0000010']);
   });
 });
@@ -94,20 +94,17 @@ describe('atrInfo', () => {
 
 describe('firstNdefRecord', () => {
   const h = (hex: string) => toBytes(hex);
-  it('reads a URI with its prefix and skips a leading unknown record', () => {
-    expect(firstNdefRecord(h('D1010355046162'))).toEqual({ type: 'U', value: 'https://ab' });
-    expect(firstNdefRecord(h('9101014D0051010355046162'))).toEqual({
-      type: 'U',
-      value: 'https://ab',
+  it('reads a URI with its prefix and only looks at the first record', () => {
+    expect(firstNdefRecord(h('D1010355046162'))).toEqual({
+      record: { type: 'U', value: 'https://ab' },
     });
+    expect(firstNdefRecord(h('9101014D0051010355046162'))).toEqual({});
   });
-  it('reads UTF-16 text and refuses malformed input', () => {
-    expect(firstNdefRecord(h('D1010754826 56E00480069'.replace(' ', '')))).toEqual({
-      type: 'T',
-      value: 'Hi',
+  it('reads UTF-16 text and flags malformed input', () => {
+    expect(firstNdefRecord(h('D101075482656E00480069'))).toEqual({
+      record: { type: 'T', value: 'Hi' },
     });
-    expect(firstNdefRecord(h('D10155'))).toBeUndefined();
-    expect(firstNdefRecord(h('D1010F5504'))).toBeUndefined();
-    expect(firstNdefRecord(h('D1010255FF41'))).toBeUndefined();
+    for (const bad of ['', 'D10155', 'D1010F5504', 'D1010255FF41', 'B1010355046162', '5101035504'])
+      expect(firstNdefRecord(h(bad)), bad).toEqual({ malformed: true });
   });
 });

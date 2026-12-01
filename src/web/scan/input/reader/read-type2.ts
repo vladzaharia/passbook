@@ -7,8 +7,7 @@ import {
 } from '../../../../shared/contracts/reader-allow-write.ts';
 import { CARD_NAME } from './atr.ts';
 import { type CardSession, ok, send, toHex } from './card-link.ts';
-import { firstNdefRecord, NDEF_MAX_BYTES } from './ndef.ts';
-import { ReaderError } from './reader-error.ts';
+import { applyNdef, NDEF_MAX_BYTES } from './ndef.ts';
 
 const CHIP_NAME: Record<string, string> = {
   ntag213: 'NTAG213',
@@ -19,52 +18,57 @@ const CHIP_NAME: Record<string, string> = {
   mf0ulc: 'Ultralight C',
 };
 
-type Type2Facts = Pick<TagRead, 'chip' | 'ndef' | 'ndefWritable' | 'capacity' | 'locked'>;
+type PageReader = (n: number) => Promise<Uint8Array | null>;
 
-/** Type 2: GET_VERSION for the chip, the CC for capacity and write access, lock bits, then the NDEF TLV from page 4. */
+/**
+ * Type 2 into `tag`: page 0 (static lock bytes, the CC), the NDEF TLV from page 4, then `GET_VERSION` for the
+ * chip, which a plain Ultralight NAKs, so it goes last, then the page with the dynamic lock bytes and config.
+ * Whatever was read stays on `tag` if the card leaves.
+ */
 export async function readType2(
   card: CardSession,
   cardName: number | undefined,
-): Promise<Type2Facts> {
+  tag: TagRead,
+): Promise<void> {
   const passThrough = card.passThrough ?? true;
   let viaPass = false;
-  const page = async (n: number): Promise<Uint8Array | null> => {
+  const page: PageReader = async (n) => {
+    const hex = n.toString(16).padStart(2, '0');
     if (!viaPass) {
-      const r = await send(card, `FFB000${n.toString(16).padStart(2, '0')}10`);
+      const r = await send(card, `FFB000${hex}10`);
       if (ok(r) && r.data.length === 16) return r.data;
-      if (r.sw !== 0x6a81) return null;
-      if (!passThrough) throw new ReaderError('READER_UNSUPPORTED');
+      if (r.sw !== 0x6a81 || !passThrough) return null;
       viaPass = true;
     }
-    const r = await send(card, `FF0000000230${n.toString(16).padStart(2, '0')}`);
+    const r = await send(card, `FF0000000230${hex}`);
     return ok(r) && r.data.length === 16 ? r.data : null;
   };
 
   const head = await page(0);
-  if (!head) return {};
-  const chip = await chipOf(card, cardName, passThrough);
-  const facts: Type2Facts = {
-    chip: chip === 'unknown' ? 'unknown' : (CHIP_NAME[chip] ?? 'unknown'),
-  };
-  const cc = head.subarray(12, 16);
-  if (cc[0] !== 0xe1) return facts;
-
-  const staticLocked = ((head[10] ?? 0) & 0xf0) !== 0 || (head[11] ?? 0) !== 0;
-  const row: Type2ChipRow | undefined = chip === 'unknown' ? undefined : TYPE2_CHIPS[chip];
-  const cfg = row?.cfg;
-  const config = cfg ? await page(cfg.cfg0) : null;
-  const authLocked = config !== null && (config[3] ?? 0xff) <= 0x04;
-  const locked = (cc[3] ?? 0) !== 0 || staticLocked || authLocked;
-  facts.capacity = (cc[2] ?? 0) * 8;
-  facts.locked = locked;
-  facts.ndefWritable = !locked;
-  const readProtected = authLocked && ((config?.[4] ?? 0) & 0x80) !== 0;
-  if (!readProtected) {
-    const message = await readTlv(page, facts.capacity);
-    const ndef = message && message.length <= NDEF_MAX_BYTES ? firstNdefRecord(message) : undefined;
-    if (ndef) facts.ndef = ndef;
+  if (!head) {
+    tag.incomplete = true;
+    return;
   }
-  return facts;
+  const cc = head.subarray(12, 16);
+  const formatted = cc[0] === 0xe1;
+  if (formatted) {
+    const area = (cc[2] ?? 0) * 8;
+    tag.capacity = Math.max(0, area - (area - 3 > 254 ? 5 : 3));
+    const found = await readTlv(page, area);
+    if (found === 'bad') tag.incomplete = true;
+    else if (found) applyNdef(tag, found);
+  }
+
+  const chip = await chipOf(card, cardName, passThrough);
+  tag.chip = CHIP_NAME[chip] ?? 'unknown';
+  if (!formatted) return;
+  const dynamic = await lockEvidence(page, chip);
+  const staticLocked = ((head[10] ?? 0) & 0xf0) !== 0 || (head[11] ?? 0) !== 0;
+  const locked = (cc[3] ?? 0) !== 0 || staticLocked || dynamic.locked;
+  if (locked || dynamic.complete) {
+    tag.locked = locked;
+    tag.ndefWritable = !locked;
+  }
 }
 
 async function chipOf(
@@ -78,11 +82,31 @@ async function chipOf(
   return ok(r) ? type2ChipFromVersion(toHex(r.data)) : 'unknown';
 }
 
-/** The NDEF message of the first NDEF TLV, or undefined (none, empty, malformed or past the data area). */
-async function readTlv(
-  page: (n: number) => Promise<Uint8Array | null>,
-  area: number,
-): Promise<Uint8Array | undefined> {
+/**
+ * The chip's dynamic lock bytes and AUTH0 from one page read: the lock page, then CFG0, follow each other on
+ * NTAG and MF0UL21; the MF0UL11 has CFG0 alone; Ultralight C has lock bytes but its AUTH0 is not read, so
+ * it never proves a tag is unlocked.
+ */
+async function lockEvidence(
+  page: PageReader,
+  chip: Type2Chip,
+): Promise<{ locked: boolean; complete: boolean }> {
+  const row: Type2ChipRow | undefined = chip === 'unknown' ? undefined : TYPE2_CHIPS[chip];
+  const at = row?.lock ?? row?.cfg?.cfg0;
+  const d = at === undefined ? null : await page(at);
+  if (!row || !d) return { locked: false, complete: false };
+  const dynamic = row.lock !== undefined && ((d[0] ?? 0) | (d[1] ?? 0) | (d[2] ?? 0)) !== 0;
+  if (!row.cfg) return { locked: dynamic, complete: false };
+  const cfg0 = row.lock !== undefined ? 4 : 0;
+  const authLocked = (d[cfg0 + 3] ?? 0xff) <= 0x04;
+  return { locked: dynamic || authLocked, complete: true };
+}
+
+/**
+ * The NDEF message of the first NDEF TLV; `undefined` when the tag has none (terminator, or a zero length);
+ * `bad` when the read failed, the length runs past the data area or is over 1024 bytes.
+ */
+async function readTlv(page: PageReader, area: number): Promise<Uint8Array | 'bad' | undefined> {
   const buf: number[] = [];
   const ensure = async (n: number): Promise<boolean> => {
     if (n > area) return false;
@@ -95,22 +119,24 @@ async function readTlv(
   };
   let pos = 0;
   while (pos < area) {
-    if (!(await ensure(pos + 1))) return undefined;
+    if (!(await ensure(pos + 1))) return 'bad';
     const tag = buf[pos] ?? 0;
     if (tag === 0x00) {
       pos += 1;
       continue;
     }
-    if (tag === 0xfe || !(await ensure(pos + 2))) return undefined;
+    if (tag === 0xfe) return undefined;
+    if (!(await ensure(pos + 2))) return 'bad';
     let len = buf[pos + 1] ?? 0;
     let hdr = 2;
     if (len === 0xff) {
-      if (!(await ensure(pos + 4))) return undefined;
+      if (!(await ensure(pos + 4))) return 'bad';
       len = ((buf[pos + 2] ?? 0) << 8) | (buf[pos + 3] ?? 0);
       hdr = 4;
     }
     if (tag === 0x03) {
-      if (len === 0 || len > NDEF_MAX_BYTES || !(await ensure(pos + hdr + len))) return undefined;
+      if (len === 0) return undefined;
+      if (len > NDEF_MAX_BYTES || !(await ensure(pos + hdr + len))) return 'bad';
       return Uint8Array.from(buf.slice(pos + hdr, pos + hdr + len));
     }
     pos += hdr + len;

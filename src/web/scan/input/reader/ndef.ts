@@ -44,34 +44,45 @@ export const NDEF_MAX_BYTES = 1024;
 
 export type NdefRecord = NonNullable<TagRead['ndef']>;
 
-/** First URI or Text record of an NDEF message; undefined when none, or when the message is malformed. */
-export function firstNdefRecord(msg: Uint8Array): NdefRecord | undefined {
-  let pos = 0;
-  while (pos < msg.length) {
-    const head = msg[pos++] ?? 0;
-    if ((head & 0x20) !== 0) return undefined; // chunked records are not read
-    const typeLen = msg[pos++];
-    let payloadLen: number | undefined;
-    if ((head & 0x10) !== 0) payloadLen = msg[pos++];
-    else if (pos + 4 <= msg.length) {
-      payloadLen = new DataView(msg.buffer, msg.byteOffset + pos, 4).getUint32(0);
-      pos += 4;
-    }
-    const idLen = (head & 0x08) !== 0 ? msg[pos++] : 0;
-    if (typeLen === undefined || payloadLen === undefined || idLen === undefined) return undefined;
-    const typeAt = pos;
-    pos += typeLen + idLen;
-    if (pos + payloadLen > msg.length) return undefined;
-    const payload = msg.subarray(pos, pos + payloadLen);
-    pos += payloadLen;
-    if ((head & 0x07) === 1 && typeLen === 1) {
-      const kind = msg[typeAt];
-      const value = kind === 0x55 ? uriOf(payload) : kind === 0x54 ? textOf(payload) : undefined;
-      if (value) return { type: kind === 0x55 ? 'U' : 'T', value };
-    }
-    if ((head & 0x40) !== 0) return undefined;
+/** `record` is the message's first record when it is a URI or Text record; `malformed` when it cannot be read. */
+export interface NdefResult {
+  record?: NdefRecord;
+  malformed?: true;
+}
+
+/**
+ * The first record of an NDEF message. A first record that is not a well-known URI or Text record gives
+ * neither field; a later one is never looked at. Chunked, truncated or undecodable gives `malformed`.
+ */
+export function firstNdefRecord(msg: Uint8Array): NdefResult {
+  const head = msg[0];
+  if (head === undefined || (head & 0x80) === 0 || (head & 0x20) !== 0) return { malformed: true };
+  let pos = 1;
+  const typeLen = msg[pos++];
+  let payloadLen: number | undefined;
+  if ((head & 0x10) !== 0) payloadLen = msg[pos++];
+  else if (pos + 4 <= msg.length) {
+    payloadLen = new DataView(msg.buffer, msg.byteOffset + pos, 4).getUint32(0);
+    pos += 4;
   }
-  return undefined;
+  const idLen = (head & 0x08) !== 0 ? msg[pos++] : 0;
+  if (typeLen === undefined || payloadLen === undefined || idLen === undefined)
+    return { malformed: true };
+  const typeAt = pos;
+  pos += typeLen + idLen;
+  if (pos + payloadLen > msg.length) return { malformed: true };
+  const kind = msg[typeAt];
+  if ((head & 0x07) !== 1 || typeLen !== 1 || (kind !== 0x55 && kind !== 0x54)) return {};
+  const payload = msg.subarray(pos, pos + payloadLen);
+  const value = kind === 0x55 ? uriOf(payload) : textOf(payload);
+  return value ? { record: { type: kind === 0x55 ? 'U' : 'T', value } } : { malformed: true };
+}
+
+/** Puts the first record on the read, or marks it `incomplete` when the message cannot be read. */
+export function applyNdef(tag: TagRead, msg: Uint8Array): void {
+  const r = firstNdefRecord(msg);
+  if (r.malformed) tag.incomplete = true;
+  else if (r.record) tag.ndef = r.record;
 }
 
 function uriOf(payload: Uint8Array): string | undefined {
