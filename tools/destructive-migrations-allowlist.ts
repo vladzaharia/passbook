@@ -52,4 +52,23 @@ export const DESTRUCTIVE_ALLOWLIST: readonly DestructiveAllowance[] = [
     table: 'idp_drift',
     reason: 'Rebuild keeps rows via _keep_ copies: widens the Polaris ID personal-group checks.',
   },
+  {
+    file: '0314_identities_brands.sql',
+    kind: 'table-rebuild',
+    table: 'identity_runs',
+    reason: 'Rebuild keeps rows via a _keep_ copy: adds brand_id to identity_runs.',
+  },
+  {
+    file: '0317_wallet_brands.sql',
+    kind: 'table-rebuild',
+    table: 'wallet_provider_accounts',
+    reason: 'Rebuild keeps rows via a _keep_ copy: adds brand_id and the per-brand uniqueness.',
+  },
+  {
+    file: '0346_google_signer_ref.sql',
+    kind: 'update-no-where',
+    table: 'wallet_credential_versions',
+    reason:
+      "Backfill copies each version's signer_ref from its credential; every row is the target.",
+  },
 ];

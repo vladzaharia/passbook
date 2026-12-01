@@ -151,11 +151,8 @@ function view(
     ? (exampleOf(asDict(ok[1]).content as Dict) ?? testMode(ref?.response))
     : undefined;
   const scopes = [...new Set((op.security ?? []).flatMap((s) => s.apiKey ?? []))];
-  // A credential scope never works in Test, so its example keeps mode "live".
-  const rawRequest = (asDict(body).example as Json | undefined) ?? ref?.request;
-  const requestExample = scopes.some((s) => (CREDENTIAL_SCOPES as readonly string[]).includes(s))
-    ? rawRequest
-    : testMode(rawRequest);
+  const raw = (asDict(body).example as Json | undefined) ?? ref?.request;
+  const requestExample = CREDENTIAL_SCOPES.some((c) => scopes.includes(c)) ? raw : testMode(raw); // a credential scope never works in Test
   const idempotent = /Idempotency-Key/.test(summary);
   const base: Omit<OpView, 'run'> = {
     anchor: sub ? `${sub}-${sdk.method}` : sdk.method,
