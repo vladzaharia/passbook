@@ -78,7 +78,7 @@ describe('buildBootstrap Stub orgs', () => {
       'owner@example.com',
       1_000,
     );
-    const text = sql.join('\n');
+    const text = sql;
     expect(text).toContain("'o1'");
     expect(text).not.toContain("'o2'");
     expect(text).toContain("'o3'");
@@ -91,7 +91,7 @@ describe('buildBootstrap Stub orgs', () => {
       'owner@example.com',
       1_000,
     );
-    const text = sql.join('\n');
+    const text = sql;
     expect(text).not.toContain("'o1'");
     expect(text).not.toContain("'o2'");
     expect(text).toContain("'o3'");
