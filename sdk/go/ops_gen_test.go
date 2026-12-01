@@ -481,6 +481,35 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"connections.backfill", "POST", "/api/v1/connections/id1/backfill", false,
+		`{"from":0,"to":0}`, `{"runId":"x","operationId":"x"}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b ConnectionsBackfillBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Connections.Backfill(ctx, "id1", &b)
+		},
+	},
+	{
+		"connections.conflicts.list", "GET", "/api/v1/connections/id1/conflicts", false,
+		"", `{"items":[{"id":"x","connectionId":"x","passId":"x","objectType":"x","field":"x","winner":"platform","rule":"master","state":"open","kept":"platform","createdAt":0,"resolvedAt":0}],"nextCursor":null}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Connections.Conflicts.List(ctx, "id1", nil).All(ctx)
+		},
+	},
+	{
+		"connections.conflicts.resolve", "POST", "/api/v1/connections/id1/conflicts/id2/resolve", false,
+		`{"keep":"platform"}`, `{"id":"x","connectionId":"x","passId":"x","objectType":"x","field":"x","winner":"platform","rule":"master","state":"open","kept":"platform","createdAt":0,"resolvedAt":0}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b ConnectionsConflictsResolveBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Connections.Conflicts.Resolve(ctx, "id1", "id2", &b)
+		},
+	},
+	{
 		"connections.files.list", "GET", "/api/v1/connections/id1/files", false,
 		"", `{"items":[{"id":"x","connectionId":"x","revision":0,"state":"draft","name":"x","format":"csv","sheet":"x","bytes":0,"rows":0,"skipped":{"noId":0,"duplicate":0},"diff":{"added":0,"changed":0,"removed":0,"examples":{"added":["x"],"changed":["x"],"removed":["x"]}},"applied":false,"createdBy":"x","createdByName":"x","createdAt":0,"expiresAt":0,"supersededAt":0}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
@@ -510,6 +539,13 @@ var generatedOps = []opCase{
 		"", `{"file":{"id":"x","connectionId":"x","revision":0,"state":"draft","name":"x","format":"csv","sheet":"x","bytes":0,"rows":0,"skipped":{"noId":0,"duplicate":0},"diff":{"added":0,"changed":0,"removed":0,"examples":{"added":["x"],"changed":["x"],"removed":["x"]}},"applied":false,"createdBy":"x","createdByName":"x","createdAt":0,"expiresAt":0,"supersededAt":0},"runId":"x","workflowInstanceId":"x"}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Connections.Files.Apply(ctx, "id1", "id2")
+		},
+	},
+	{
+		"connections.setHooks", "POST", "/api/v1/connections/id1/hooks/id2", false,
+		"", `{"registered":0,"expiresAt":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Connections.SetHooks(ctx, "id1", "id2")
 		},
 	},
 	{
@@ -1276,6 +1312,131 @@ var generatedOps = []opCase{
 		"", `{"orgId":"x","payerOrgId":"x","billable":false,"timeZone":"x","subscription":{"id":"x","planId":"x","interval":"month","status":"active","catalogVersion":0,"changeKind":"new","startsAt":0,"startsOn":"x","endsAt":0,"endsOn":"x"},"purchases":[{"id":"x","addonId":"x","quantity":0,"status":"active","renews":false,"startsAt":0,"startsOn":"x","endsAt":0,"endsOn":"x"}]}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Billing.Retrieve(ctx, "id1")
+		},
+	},
+	{
+		"billing.listAddons", "GET", "/api/v1/orgs/id1/billing/addons", false,
+		"", `{"orgId":"x","planId":"x","includedIds":["x"],"addons":[{"id":"x","name":"x","kind":"pack","iconKey":"x","priceMinor":0,"perUnit":false,"needs":["x"],"held":0}],"eventPassDefinition":"x"}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Billing.ListAddons(ctx, "id1")
+		},
+	},
+	{
+		"billing.close", "POST", "/api/v1/orgs/id1/billing/close", false,
+		"", `{"closedAt":0,"finalStatement":{"lines":[{"kind":"plan","amountMinor":0}],"totalMinor":0,"period":"x"}}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Billing.Close(ctx, "id1")
+		},
+	},
+	{
+		"billing.createEventPass", "POST", "/api/v1/orgs/id1/billing/event-passes", false,
+		`{"size":"S","templateIds":["x"],"onSaleFrom":"x","doorDays":["x"]}`, `{"id":"x","orgId":"x","size":"x","status":"pending","timeZone":"x","onSaleFrom":"x","templateIds":["x"],"doorDays":["x"],"releasedDoorDays":["x"],"feeMinor":0,"acceptedTotalMinor":0,"startsAt":0,"endsAt":0}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b BillingCreateEventPassBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Billing.CreateEventPass(ctx, "id1", &b)
+		},
+	},
+	{
+		"billing.retrieveEventPass", "GET", "/api/v1/orgs/id1/billing/event-passes/id2", false,
+		"", `{"id":"x","orgId":"x","size":"x","status":"pending","timeZone":"x","onSaleFrom":"x","templateIds":["x"],"doorDays":["x"],"releasedDoorDays":["x"],"feeMinor":0,"acceptedTotalMinor":0,"startsAt":0,"endsAt":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Billing.RetrieveEventPass(ctx, "id1", "id2")
+		},
+	},
+	{
+		"billing.overageCap.retrieve", "GET", "/api/v1/orgs/id1/billing/overage-cap", false,
+		"", `{"capMinor":0,"effectiveCapMinor":0,"alerts":false,"extrasMinor":0,"percent":0,"alertLevel":0,"paused":false,"planId":"x","periodStart":0,"periodEnd":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Billing.OverageCap.Retrieve(ctx, "id1")
+		},
+	},
+	{
+		"billing.overageCap.update", "PUT", "/api/v1/orgs/id1/billing/overage-cap", false,
+		`{"capMinor":0,"alerts":false}`, `{"capMinor":0,"effectiveCapMinor":0,"alerts":false,"extrasMinor":0,"percent":0,"alertLevel":0,"paused":false,"planId":"x","periodStart":0,"periodEnd":0}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b BillingOverageCapUpdateBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Billing.OverageCap.Update(ctx, "id1", &b)
+		},
+	},
+	{
+		"billing.setPlan", "POST", "/api/v1/orgs/id1/billing/plan-change", false,
+		`{"plan":"x","interval":"month"}`, `{"kind":"upgrade","state":"applied","subscriptionId":"x","effectiveAt":0,"effectiveOn":"x","preview":{"kind":"upgrade","plan":"x","interval":"month","effectiveAt":0,"effectiveOn":"x","timeZone":"x","lines":[{"kind":"plan","amountMinor":0}],"totalMinor":0,"deltaMinor":0,"prorationMinor":0,"ends":[{"addonId":"x","creditMinor":0}],"keep":[{"addonId":"x","inUse":0,"priceMinor":0,"requires":["x"],"ticked":false}],"allowances":[{"meter":"live_passes","from":0,"to":0}],"holdEnds":"x","annualCreditMinor":0}}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b BillingSetPlanBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Billing.SetPlan(ctx, "id1", &b)
+		},
+	},
+	{
+		"billing.previewPlanChange", "GET", "/api/v1/orgs/id1/billing/plan-change/preview", false,
+		"", `{"kind":"upgrade","plan":"x","interval":"month","effectiveAt":0,"effectiveOn":"x","timeZone":"x","lines":[{"kind":"plan","amountMinor":0}],"totalMinor":0,"deltaMinor":0,"prorationMinor":0,"ends":[{"addonId":"x","creditMinor":0}],"keep":[{"addonId":"x","inUse":0,"priceMinor":0,"requires":["x"],"ticked":false}],"allowances":[{"meter":"live_passes","from":0,"to":0}],"holdEnds":"x","annualCreditMinor":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Billing.PreviewPlanChange(ctx, "id1", nil)
+		},
+	},
+	{
+		"billing.undoPlanChange", "POST", "/api/v1/orgs/id1/billing/plan-change/undo", false,
+		"", `{"subscriptionId":"x","restoredAddonIds":["x"]}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Billing.UndoPlanChange(ctx, "id1")
+		},
+	},
+	{
+		"billing.projection.retrieve", "GET", "/api/v1/orgs/id1/billing/projection", false,
+		"", `{"planId":"x","periodStart":0,"periodEnd":0,"lines":[{"kind":"x","amountMinor":0}],"totalMinor":0,"extrasMinor":0,"capMinor":0,"percent":0,"paused":false}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Billing.Projection.Retrieve(ctx, "id1")
+		},
+	},
+	{
+		"billing.listPurchases", "GET", "/api/v1/orgs/id1/billing/purchases", false,
+		"", `{"purchases":[{"id":"x","addonId":"x","quantity":0,"status":"active","renews":false,"requiredBy":"x","acceptedTotalMinor":0,"startsAt":0,"startsOn":"x","endsAt":0,"endsOn":"x"}]}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Billing.ListPurchases(ctx, "id1")
+		},
+	},
+	{
+		"billing.createPurchase", "POST", "/api/v1/orgs/id1/billing/purchases", false,
+		`{"addonId":"x"}`, `{"purchases":[{"id":"x","addonId":"x","quantity":0,"status":"active","renews":false,"requiredBy":"x","acceptedTotalMinor":0,"startsAt":0,"startsOn":"x","endsAt":0,"endsOn":"x"}]}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b BillingCreatePurchaseBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Billing.CreatePurchase(ctx, "id1", &b)
+		},
+	},
+	{
+		"billing.previewPurchase", "POST", "/api/v1/orgs/id1/billing/purchases/preview", false,
+		`{"addonId":"x"}`, `{"buys":[{"addonId":"x","quantity":0,"required":false}],"lines":[{"kind":"x","amountMinor":0,"timing":"advance"}],"totalMinor":0,"deltaMinor":0,"nudge":{"plan":"x","reason":"extras","savesMinor":0,"actions":["turn_on_autoup"]},"autoUpInstead":{"plan":"x","gapMinor":0}}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b BillingPreviewPurchaseBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Billing.PreviewPurchase(ctx, "id1", &b)
+		},
+	},
+	{
+		"billing.removePurchase", "DELETE", "/api/v1/orgs/id1/billing/purchases/id2", false,
+		"", `{"purchases":[{"id":"x","addonId":"x","quantity":0,"status":"active","renews":false,"requiredBy":"x","acceptedTotalMinor":0,"startsAt":0,"startsOn":"x","endsAt":0,"endsOn":"x"}]}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Billing.RemovePurchase(ctx, "id1", "id2", nil)
+		},
+	},
+	{
+		"billing.cancelScheduledChange", "DELETE", "/api/v1/orgs/id1/billing/scheduled-change", false,
+		"", `{"removed":false}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Billing.CancelScheduledChange(ctx, "id1")
 		},
 	},
 	{
@@ -2108,7 +2269,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"platform.catalog.retrieveVersion", "GET", "/api/v1/platform/catalog/versions/1", false,
-		"", `{"version":0,"status":"draft","createdAt":0,"publishedAt":0,"plans":[{"id":"x","name":"x","rank":0,"monthlyMinor":0,"annualMinor":0,"sellable":false,"quoted":false,"billable":false,"iconKey":"x","meters":{},"quoteFloorMinor":0}],"planValues":{},"addons":[{"id":"x","name":"x","kind":"pack","grants":[{"key":"x","add":0}],"includedFrom":"x","requires":["x"],"discountable":false,"sellable":false,"listed":false,"perUnit":false,"iconKey":"x","plans":{}}],"eventPass":{"sizes":[{"id":"x","priceMinor":0,"attendees":0,"scanners":0,"staff":0,"emails":0,"extraPer100Minor":0}],"doorDays":0,"plans":["x"],"doorFeaturesOf":"x","discountable":false,"annual":false,"iconKey":"x"},"groups":[{"id":"x","label":"x","iconKey":"x"}],"rows":[{"group":"x","label":"x","iconKey":"x","cells":{},"listed":false}],"switches":{},"terms":{"overageCap":{"default":"next_plan_price","alertsPct":[0]},"discountClass":{"pct":0,"onPlan":true,"onAddons":true,"onExtras":false,"withAnnual":false},"hold":{"months":0,"undoDays":0}}}`,
+		"", `{"version":0,"status":"draft","createdAt":0,"publishedAt":0,"plans":[{"id":"x","name":"x","rank":0,"monthlyMinor":0,"annualMinor":0,"sellable":false,"quoted":false,"billable":false,"iconKey":"x","meters":{},"quoteFloorMinor":0}],"planValues":{},"addons":[{"id":"x","name":"x","kind":"pack","grants":[{"key":"x","add":0}],"includedFrom":"x","requires":["x"],"discountable":false,"sellable":false,"listed":false,"perUnit":false,"iconKey":"x","plans":{}}],"eventPass":{"sizes":[{"id":"x","priceMinor":0,"attendees":0,"scanners":0,"staff":0,"emails":0,"extraPer100Minor":0}],"doorDays":0,"plans":["x"],"doorFeaturesOf":"x","discountable":false,"annual":false,"iconKey":"x"},"groups":[{"id":"x","label":"x","iconKey":"x"}],"rows":[{"group":"x","label":"x","iconKey":"x","cells":{},"listed":false}],"switches":{},"terms":{"overageCap":{"default":"next_plan_price","alertsPct":[0]},"discountClass":{"pct":0,"onPlan":true,"onAddons":true,"onExtras":false,"withAnnual":false},"hold":{"months":0,"undoDays":0}},"etag":"x"}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Platform.Catalog.RetrieveVersion(ctx, int64(1))
 		},
@@ -2129,6 +2290,31 @@ var generatedOps = []opCase{
 		"", `{"version":0,"against":0,"changes":[{"path":"x"}]}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Platform.Catalog.DiffVersion(ctx, int64(1), nil)
+		},
+	},
+	{
+		"platform.catalog.publishVersion", "POST", "/api/v1/platform/catalog/versions/1/publish", false,
+		`{"movePrices":"none","noticeDays":0}`, `{"runId":"x","version":0,"kind":"publish","status":"running","movePrices":"none","noticeDays":0,"presetsTotal":0,"presetsDone":0,"current":"x","orgsMoved":0,"notices":0,"errorCode":"x","startedAt":0,"finishedAt":0}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b PlatformCatalogPublishVersionBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Platform.Catalog.PublishVersion(ctx, int64(1), &b)
+		},
+	},
+	{
+		"platform.catalog.publishStatus", "GET", "/api/v1/platform/catalog/versions/1/publish-status", false,
+		"", `{"runId":"x","version":0,"kind":"publish","status":"running","movePrices":"none","noticeDays":0,"presetsTotal":0,"presetsDone":0,"current":"x","orgsMoved":0,"notices":0,"errorCode":"x","startedAt":0,"finishedAt":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Platform.Catalog.PublishStatus(ctx, int64(1))
+		},
+	},
+	{
+		"platform.catalog.retireVersion", "POST", "/api/v1/platform/catalog/versions/1/retire", false,
+		"", `{"runId":"x","version":0,"kind":"publish","status":"running","movePrices":"none","noticeDays":0,"presetsTotal":0,"presetsDone":0,"current":"x","orgsMoved":0,"notices":0,"errorCode":"x","startedAt":0,"finishedAt":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Platform.Catalog.RetireVersion(ctx, int64(1))
 		},
 	},
 	{
@@ -2308,6 +2494,13 @@ var generatedOps = []opCase{
 		"", `{"items":[{"id":"x","email":"x","groups":["x"],"developer":false,"personal":false,"state":"pending","createdAt":0,"expiresAt":0,"acceptedAt":0,"revokedAt":0,"createdBy":{"kind":"user","id":"x","name":"x"}}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Platform.Invitations.List(ctx, nil).All(ctx)
+		},
+	},
+	{
+		"platform.orgs.billing.startEventPass", "POST", "/api/v1/platform/orgs/id1/billing/event-passes/id2/start", false,
+		"", `{"id":"x","orgId":"x","size":"x","status":"pending","timeZone":"x","onSaleFrom":"x","templateIds":["x"],"doorDays":["x"],"releasedDoorDays":["x"],"feeMinor":0,"acceptedTotalMinor":0,"startsAt":0,"endsAt":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Platform.Orgs.Billing.StartEventPass(ctx, "id1", "id2")
 		},
 	},
 	{

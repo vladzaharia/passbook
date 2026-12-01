@@ -68,4 +68,21 @@ export const CATALOG_TABLES: Readonly<
     platform: { rows: true, columns: ['group_id', 'label', 'icon_key', 'cells', 'listed'] },
   },
   catalog_switches: { org: null, platform: { rows: true, columns: ['value'] } },
+  // Publish runs (0273): the job's place in a version's publish; platform-written.
+  catalog_publish_runs: {
+    org: null,
+    platform: {
+      rows: true,
+      columns: [
+        'status',
+        'presets_done',
+        'current_preset',
+        'orgs_moved',
+        'notices',
+        'error_code',
+        'updated_at',
+        'finished_at',
+      ],
+    },
+  },
 };

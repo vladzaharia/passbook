@@ -11,6 +11,8 @@ export interface PassOrg {
   branding: unknown;
   /** A personal org: its passes keep the template's own issuer name. */
   personal: boolean;
+  /** A developer org: its passes are built unsigned. */
+  previewOnly: boolean;
 }
 
 export async function getOrg(db: D1Database, orgId: string): Promise<PassOrg | null> {
@@ -34,6 +36,7 @@ export function mapPassOrg(row: OrgForPassRow | null): PassOrg | null {
     defaultIdentityId: row.default_identity_id,
     branding,
     personal: row.personal === 1,
+    previewOnly: row.preview_only === 1,
   };
 }
 
