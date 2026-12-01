@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { actionableValues, canonicalTargets, LINK_KEYS, slotTargets } from './actionable.ts';
 
@@ -80,10 +80,9 @@ describe('URL-like keys', () => {
       expect(slotTargets(pass).map((s) => s.slot)).toEqual(['action']);
   });
   it('classifies every link-bearing key of the schema types', () => {
-    const dir = new URL('../schema/', import.meta.url);
     const named = new Set<string>();
     for (const file of ['pass-types.ts', 'semantic-types.ts']) {
-      const src = readFileSync(fileURLToPath(new URL(file, dir)), 'utf8');
+      const src = readFileSync(join(import.meta.dirname, '../schema', file), 'utf8');
       for (const m of src.matchAll(
         /['"]?([A-Za-z]*(?:URL|Url|Website|Email|Phone)[A-Za-z]*)['"]?\??:/g,
       ))
