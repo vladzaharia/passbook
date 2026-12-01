@@ -15,8 +15,8 @@ import java.security.NoSuchAlgorithmException;
 
 /**
  * Verified App Links, from a cold start and through {@code onNewIntent}. The manifest claims only
- * {@code https://passbook.mobile} {@code /scan} and {@code /auth/native/return}; anything else that reaches the activity
- * goes to the browser. The sign-in return is handed to {@link SignInHandler}, which ignores it unless it started one.
+ * {@code https://passbook.mobile} {@code /scan}, {@code /scan/*} and {@code /auth/native/return} (a debug build also its
+ * dev origin's return path); anything else that reaches the activity goes to the browser. The sign-in return is handed to {@link SignInHandler}, which ignores it unless it started one.
  */
 final class LinkRouter implements BridgeHandler {
     enum Route { SIGN_IN_RETURN, LOAD, BROWSER, IGNORE }
@@ -27,7 +27,6 @@ final class LinkRouter implements BridgeHandler {
         void browser(String url);
     }
 
-    static final String LINK_HOST = "https://passbook.mobile";
     private static final String PAIR_SEEN = "managedPair";
 
     private final ReaderContext ctx;
@@ -45,14 +44,17 @@ final class LinkRouter implements BridgeHandler {
     }
 
     /** The routing table. {@code configuredOrigin} is the origin the WebView is on. */
-    static Route route(String url, String configuredOrigin) {
+    static Route route(String url, String configuredOrigin) { return route(url, configuredOrigin, BuildConfig.DEV_ORIGIN); }
+
+    /** Only a trusted origin (production, or the debug build's dev origin) is ever routed into the app. */
+    static Route route(String url, String configuredOrigin, String devOrigin) {
         if (url == null) return Route.IGNORE;
         String origin = ReaderConfig.originOf(url);
         if (origin.isEmpty()) return Route.IGNORE;
         String path;
         try { path = new URI(url).getPath(); }
         catch (URISyntaxException bad) { return Route.IGNORE; }
-        if (path == null || !origin.equals(LINK_HOST)) return Route.BROWSER;
+        if (path == null || !TrustedOrigin.isTrusted(origin, devOrigin)) return Route.BROWSER;
         if (path.equals(SignInHandler.RETURN_PATH)) return origin.equals(configuredOrigin) ? Route.SIGN_IN_RETURN : Route.IGNORE;
         if (path.equals("/scan") || path.startsWith("/scan/")) return origin.equals(configuredOrigin) ? Route.LOAD : Route.BROWSER;
         return Route.BROWSER;
@@ -100,7 +102,7 @@ final class LinkRouter implements BridgeHandler {
     }
 
     /** The browser the system would not send back here: a Custom Tabs package, named explicitly. */
-    private void openInBrowser(String url) {
+    void openInBrowser(String url) {
         String browser = CustomTabsClient.getPackageName(ctx.activity, null);
         if (browser == null) { Log.w("PassBook", "link.no_browser"); return; }
         try {

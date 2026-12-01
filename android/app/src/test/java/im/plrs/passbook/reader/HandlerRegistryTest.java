@@ -116,6 +116,21 @@ public final class HandlerRegistryTest {
         assertFalse(ready.optBoolean("ecp"));
     }
 
+    @Test public void everyHelloGetsItsOwnReady() {
+        router.dispatch(op("hello"), ctx);
+        router.dispatch(op("hello"), ctx);
+        assertEquals(2, page.sent.size());
+        assertEquals("ready", page.sent.get(0).optString("event"));
+        assertEquals("ready", page.sent.get(1).optString("event"));
+    }
+
+    @Test public void nativeSignInIsOnlyListedWhereItCanComplete() {
+        ctx.config = new ReaderConfig("https://wallet.plrs.im/scan", List.of("pass.im.plrs.wallet"), "", "");
+        assertEquals(List.of("scanAck", "scanSettle", "insets"), router.features());
+        ctx.config = new ReaderConfig("https://passbook.mobile/scan", List.of("pass.im.plrs.wallet"), "", "");
+        assertEquals(List.of("scanAck", "scanSettle", "nativeSignIn", "insets"), router.features());
+    }
+
     @Test public void helloIsServedWhileTheActivityIsPaused() {
         ctx.foreground = false;
         router.dispatch(op("hello"), ctx);

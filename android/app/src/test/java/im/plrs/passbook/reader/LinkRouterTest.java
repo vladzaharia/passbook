@@ -38,6 +38,22 @@ public final class LinkRouterTest {
         assertEquals(LinkRouter.Route.BROWSER, route("https://passbook.mobile:8443/scan"));
     }
 
+    @Test public void scanLookAlikePathsAreNotScannerLinks() {
+        for (String path : new String[] {"/scanner", "/scans", "/scanfoo", "/scan.html"}) {
+            assertEquals(path, LinkRouter.Route.BROWSER, route("https://passbook.mobile" + path));
+        }
+    }
+
+    @Test public void onlyTheDebugDevOriginIsRoutedBesideProduction() {
+        String dev = "https://10.0.2.2:8443";
+        assertEquals(LinkRouter.Route.LOAD, LinkRouter.route(dev + "/scan#pair=A", dev, dev));
+        assertEquals(LinkRouter.Route.SIGN_IN_RETURN, LinkRouter.route(dev + "/auth/native/return?code=a&state=b", dev, dev));
+        assertEquals(LinkRouter.Route.BROWSER, LinkRouter.route(dev + "/scan", PROD, dev));
+        assertEquals(LinkRouter.Route.BROWSER, LinkRouter.route(dev + "/scan", dev, ""));
+        assertEquals(LinkRouter.Route.IGNORE, LinkRouter.route(dev + "/auth/native/return?code=a&state=b", PROD, dev));
+        assertEquals(LinkRouter.Route.BROWSER, LinkRouter.route("https://10.0.2.2:9000/scan", "https://10.0.2.2:9000", dev));
+    }
+
     @Test public void nonHttpsAndMalformedLinksAreIgnored() {
         assertEquals(LinkRouter.Route.IGNORE, route(null));
         assertEquals(LinkRouter.Route.IGNORE, route(""));

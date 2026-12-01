@@ -9,14 +9,14 @@ import java.util.regex.Pattern;
 
 /**
  * Managed configuration (res/xml/app_restrictions.xml). Every value is checked against PassBook's hosts; one that fails
- * is dropped and the saved setting stays. {@code dedicated} is read for the dedicated-device mode.
+ * is dropped and the saved setting stays.
  */
-record ManagedConfig(String startUrl, String pairUrl, boolean dedicated) {
-    static final ManagedConfig NONE = new ManagedConfig(null, null, false);
+record ManagedConfig(String startUrl, String pairUrl) {
+    static final ManagedConfig NONE = new ManagedConfig(null, null);
     private static final Pattern PAIR = Pattern.compile("pair=[A-Za-z0-9_-]{1,64}");
 
-    static ManagedConfig of(String startUrl, String pairUrl, boolean dedicated) {
-        return new ManagedConfig(validStart(startUrl), validPair(pairUrl), dedicated);
+    static ManagedConfig of(String startUrl, String pairUrl) {
+        return new ManagedConfig(validStart(startUrl), validPair(pairUrl));
     }
 
     static ManagedConfig read(Context context) {
@@ -24,7 +24,7 @@ record ManagedConfig(String startUrl, String pairUrl, boolean dedicated) {
             RestrictionsManager manager = (RestrictionsManager) context.getSystemService(Context.RESTRICTIONS_SERVICE);
             Bundle bundle = manager == null ? null : manager.getApplicationRestrictions();
             if (bundle == null) return NONE;
-            return of(bundle.getString("startUrl"), bundle.getString("pairUrl"), bundle.getBoolean("dedicated", false));
+            return of(bundle.getString("startUrl"), bundle.getString("pairUrl"));
         } catch (RuntimeException unreadable) { return NONE; }
     }
 

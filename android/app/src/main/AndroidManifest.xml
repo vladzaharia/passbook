@@ -45,7 +45,8 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" />
                 <data android:host="passbook.mobile" />
-                <data android:pathPrefix="/scan" />
+                <data android:path="/scan" />
+                <data android:pathPrefix="/scan/" />
                 <data android:path="/auth/native/return" />
             </intent-filter>
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
