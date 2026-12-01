@@ -201,6 +201,7 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   billing_accounts: { org: 'org_id' },
   billing_subscriptions: { org: 'org_id' },
   billing_purchases: { org: 'org_id' },
+  catalog_overlays: { org: 'org_id' },
   // Event passes (0274): bought with the org's purchase grant; the platform starts one on terms.
   event_passes: { org: 'org_id' },
   event_pass_bindings: { org: 'org_id' },

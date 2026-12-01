@@ -8,13 +8,14 @@ import {
 import type { EntitlementValues } from '../../../shared/entitlement-impact.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { overageGrants } from './projection-overage.ts';
+import { overlayGrants } from './projection-overlay.ts';
 import { type ProjectedGrant, packGrants } from './projection-packs.ts';
 import { type GrantRow, storedGrants, valueRanks } from './repo-projection.ts';
 
 type Rows = readonly Pick<GrantRow, 'key' | 'kind' | 'value' | 'expires_at' | 'held'>[];
 
 /** The projection's sources, in order. Each returns the grants it wants now; `projection-packs.ts` is the first. */
-const SOURCES = [packGrants, overageGrants] as const;
+const SOURCES = [packGrants, overageGrants, overlayGrants] as const;
 
 const parse = (key: string, text: string): EntitlementValue | undefined => {
   try {

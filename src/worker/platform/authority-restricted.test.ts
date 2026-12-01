@@ -57,10 +57,17 @@ describe('assembled restricted tables', () => {
       billing_accounts: [
         ...CREATE,
         'platform.billing.plan_set',
+        'platform.billing.overlay_accept',
         ...BILLING_CHANGE,
         'org.billing.purchase',
       ],
-      billing_subscriptions: [...CREATE, 'platform.billing.plan_set', ...BILLING_CHANGE],
+      billing_subscriptions: [
+        ...CREATE,
+        'platform.billing.plan_set',
+        'platform.billing.overlay_accept',
+        ...BILLING_CHANGE,
+      ],
+      catalog_overlays: ['platform.billing.overlay_accept'],
       billing_purchases: ['org.billing.purchase', ...BILLING_CHANGE],
       event_passes: ['org.billing.event_pass', 'platform.billing.event_pass_start'],
       event_pass_bindings: ['org.billing.event_pass'],

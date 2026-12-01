@@ -128,6 +128,8 @@ const TENANT_KEY_ALLOWLIST: Record<string, string> = {
     "a platform-scope grant makes the signing-in admin's personal org in one batch: its invitation and membership name the org the same batch inserts; the builder pins every row to the grant's org and user (authority-personal.ts)",
   'src/worker/modules/billing/repo-accounts.ts':
     'a platform money grant moves one org to a plan: it names the org it ends, starts and updates rows for (a platform grant pins no tenant), guarded by the subscription and account revisions the service read',
+  'src/worker/modules/billing/repo-overlay.ts':
+    'a platform money grant accepts a custom plan for one org: it names the org it ends, starts and updates rows for (a platform grant pins no tenant), guarded by the subscription and account revisions the service read',
   'src/worker/platform/entitlements.ts':
     'the entitlements row of a new org names the org the same batch just inserted; the one helper every org-insert path calls',
 };

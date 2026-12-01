@@ -129,6 +129,7 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   inOrg('billing_overage'),
   inOrg('billing_overage_alerts'),
   inOrg('billing_purchases'),
+  inOrg('catalog_overlays'),
   inOrg('billing_subscriptions'),
   inOrg('billing_accounts'),
   inOrg('data_requests'),

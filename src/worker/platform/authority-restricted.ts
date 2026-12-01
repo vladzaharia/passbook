@@ -1,5 +1,6 @@
 import { billingAccountsRestricted } from './authority-restricted/billing-accounts.ts';
 import { billingCatalogRestricted } from './authority-restricted/billing-catalog.ts';
+import { billingOverlaysRestricted } from './authority-restricted/billing-overlays.ts';
 import { billingProjectionRestricted } from './authority-restricted/billing-projection.ts';
 import { billingPurchasesRestricted } from './authority-restricted/billing-purchases.ts';
 import { entitlementsRestricted } from './authority-restricted/entitlements.ts';
@@ -14,6 +15,7 @@ const AREAS: readonly RestrictedEntries[] = [
   nfcRestricted,
   billingCatalogRestricted,
   billingAccountsRestricted,
+  billingOverlaysRestricted,
   billingProjectionRestricted,
   billingPurchasesRestricted,
 ];

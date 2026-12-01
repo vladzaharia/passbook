@@ -3,6 +3,8 @@ import type { RestrictedEntries } from './types.ts';
 
 /** A platform admin sets an org's plan (C5). */
 export const BILLING_PLAN_SET_PURPOSE = 'platform.billing.plan_set';
+/** A platform admin accepts an Enterprise overlay: it replaces the subscription and stores the terms (C13a). */
+export const BILLING_OVERLAY_ACCEPT_PURPOSE = 'platform.billing.overlay_accept';
 /** An org's billing manager changes the plan, undoes an upgrade or drops a scheduled change (C7). */
 export const BILLING_PLAN_CHANGE_PURPOSE = 'org.billing.plan_change';
 /** Close ends the subscription and its add-ons: by the org's billing manager or owner, or a platform admin closing the org (C7). */
@@ -32,10 +34,16 @@ export const billingAccountsRestricted: RestrictedEntries = {
     billing_accounts: [
       ...CREATE_PURPOSES,
       BILLING_PLAN_SET_PURPOSE,
+      BILLING_OVERLAY_ACCEPT_PURPOSE,
       ...CHANGE_PURPOSES,
       BILLING_ADDON_PURPOSE,
     ],
-    billing_subscriptions: [...CREATE_PURPOSES, BILLING_PLAN_SET_PURPOSE, ...CHANGE_PURPOSES],
+    billing_subscriptions: [
+      ...CREATE_PURPOSES,
+      BILLING_PLAN_SET_PURPOSE,
+      BILLING_OVERLAY_ACCEPT_PURPOSE,
+      ...CHANGE_PURPOSES,
+    ],
   },
   // Creating an org opens the account and first subscription; it never changes them.
   insertOnly: {

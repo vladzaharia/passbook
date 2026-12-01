@@ -450,5 +450,197 @@
       "startsAt": 1796112000000,
       "endsAt": 1797000000000
     }
+  },
+  "billing.getPlatformOrgsByIdBillingOverlay": {
+    "description": "Returns the Enterprise custom plan in force for an organization: its price, meters, included add-ons, entitlement values and contract terms. Needs platform:catalog on a key.",
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-a040ccb00936",
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "catalogVersion": 3,
+      "basePlan": "enterprise",
+      "subscriptionId": "0193a1b2-7c00-7000-8000-d10c07c4e818",
+      "terms": {
+        "interval": "month",
+        "priceMinor": 30,
+        "termMonths": 16,
+        "netDays": 12,
+        "meters": {
+          "live_passes": {
+            "kind": "hard",
+            "included": 36
+          },
+          "passes_issued": {
+            "kind": "hard",
+            "included": 36
+          },
+          "emails": {
+            "kind": "hard",
+            "included": 36
+          },
+          "pass_updates": {
+            "kind": "hard",
+            "included": 36
+          },
+          "scans": {
+            "kind": "hard",
+            "included": 36
+          },
+          "api_calls": {
+            "kind": "hard",
+            "included": 36
+          },
+          "webhook_deliveries": {
+            "kind": "hard",
+            "included": 36
+          }
+        },
+        "includedAddons": [
+          {
+            "addonId": "0193a1b2-7c00-7000-8000-ceb6db850812",
+            "quantity": 13
+          }
+        ],
+        "values": {
+          "tier": 8
+        },
+        "contract": {
+          "uptimePct": 34,
+          "credits": [
+            {
+              "belowPct": 37,
+              "creditPct": 20
+            }
+          ],
+          "namedContact": false
+        }
+      },
+      "note": "Pilot pricing through March.",
+      "acceptedAt": 1795570500000
+    }
+  },
+  "billing.postPlatformOrgsByIdBillingOverlay": {
+    "description": "Accepts negotiated Enterprise terms. They replace the organization's subscription from now, and their entitlement values follow. Below the plan floor a note is required. Repeating the same terms changes nothing. Needs platform:catalog and platform:billing.money on a key.",
+    "request": {
+      "terms": {
+        "interval": "month",
+        "priceMinor": 30,
+        "termMonths": 16,
+        "netDays": 12,
+        "meters": {
+          "live_passes": {
+            "kind": "hard",
+            "included": 36
+          },
+          "passes_issued": {
+            "kind": "hard",
+            "included": 36
+          },
+          "emails": {
+            "kind": "hard",
+            "included": 36
+          },
+          "pass_updates": {
+            "kind": "hard",
+            "included": 36
+          },
+          "scans": {
+            "kind": "hard",
+            "included": 36
+          },
+          "api_calls": {
+            "kind": "hard",
+            "included": 36
+          },
+          "webhook_deliveries": {
+            "kind": "hard",
+            "included": 36
+          }
+        },
+        "includedAddons": [
+          {
+            "addonId": "0193a1b2-7c00-7000-8000-f7f7e9812252",
+            "quantity": 13
+          }
+        ],
+        "values": {
+          "tier": 8
+        },
+        "contract": {
+          "uptimePct": 34,
+          "credits": [
+            {
+              "belowPct": 37,
+              "creditPct": 20
+            }
+          ],
+          "namedContact": false
+        }
+      },
+      "note": "Pilot pricing through March."
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-994c8ee722a6",
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "catalogVersion": 3,
+      "basePlan": "enterprise",
+      "subscriptionId": "0193a1b2-7c00-7000-8000-54c2516c0bf8",
+      "terms": {
+        "interval": "month",
+        "priceMinor": 30,
+        "termMonths": 16,
+        "netDays": 12,
+        "meters": {
+          "live_passes": {
+            "kind": "hard",
+            "included": 36
+          },
+          "passes_issued": {
+            "kind": "hard",
+            "included": 36
+          },
+          "emails": {
+            "kind": "hard",
+            "included": 36
+          },
+          "pass_updates": {
+            "kind": "hard",
+            "included": 36
+          },
+          "scans": {
+            "kind": "hard",
+            "included": 36
+          },
+          "api_calls": {
+            "kind": "hard",
+            "included": 36
+          },
+          "webhook_deliveries": {
+            "kind": "hard",
+            "included": 36
+          }
+        },
+        "includedAddons": [
+          {
+            "addonId": "0193a1b2-7c00-7000-8000-f7f7e9812252",
+            "quantity": 13
+          }
+        ],
+        "values": {
+          "tier": 8
+        },
+        "contract": {
+          "uptimePct": 34,
+          "credits": [
+            {
+              "belowPct": 37,
+              "creditPct": 20
+            }
+          ],
+          "namedContact": false
+        }
+      },
+      "note": "Pilot pricing through March.",
+      "acceptedAt": 1795570500000
+    }
   }
 }

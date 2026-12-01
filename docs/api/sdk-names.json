@@ -3356,5 +3356,13 @@
   "billing.postPlatformOrgsByIdBillingEventPassesByPidStart": {
     "resource": "platform.orgs.billing",
     "method": "startEventPass"
+  },
+  "billing.getPlatformOrgsByIdBillingOverlay": {
+    "resource": "platform.orgs.billing",
+    "method": "retrieveOverlay"
+  },
+  "billing.postPlatformOrgsByIdBillingOverlay": {
+    "resource": "platform.orgs.billing",
+    "method": "acceptOverlay"
   }
 }
