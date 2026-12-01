@@ -44,11 +44,9 @@ export async function kioskLockState(
   return { state: 'open' };
 }
 
-/** A Find me or code miss. K4b calls this for a wrong guest code too: one count per device, both paths. */
-export async function recordKioskMiss(ctx: ServiceContext, actor: ScanActor): Promise<void> {
-  const now = ctx.clock.now();
-  const k = keys(scannerIdOf(actor));
-  await bump(ctx.env.DB, k.miss, now);
+/** Locks at 3 misses in 60 s and hides at 30 in 10 min: the marks that `kioskLockState` reads. */
+async function settleMisses(ctx: ServiceContext, scannerId: string, now: number): Promise<void> {
+  const k = keys(scannerId);
   const [recent, window, locked, hidden] = await Promise.all([
     countSince(ctx.env.DB, k.miss, now - LOCK_MS),
     countSince(ctx.env.DB, k.miss, now - HIDE_MS),
@@ -59,13 +57,68 @@ export async function recordKioskMiss(ctx: ServiceContext, actor: ScanActor): Pr
   if (window >= MISSES_PER_WINDOW && hidden === null) await bump(ctx.env.DB, k.hide, now);
 }
 
-/** Every lookup counts, a hit too: 60 per 10 minutes. */
+/** A Find me or code miss. K4b calls this for a wrong guest code too: one count per device, both paths. */
+export async function recordKioskMiss(ctx: ServiceContext, actor: ScanActor): Promise<void> {
+  const now = ctx.clock.now();
+  const id = scannerIdOf(actor);
+  await bump(ctx.env.DB, keys(id).miss, now);
+  await settleMisses(ctx, id, now);
+}
+
+export interface MissReservation {
+  /** Over a limit: the lookup does not run and the reservation is already given back. */
+  refused: boolean;
+  at: number;
+}
+
+/**
+ * Takes a miss before the lookup so parallel lookups each count and none passes the limits: more than
+ * 3 in 60 s or 30 in 10 min refuse. A hit gives it back (`refundKioskMiss`); a miss keeps it.
+ */
+export async function reserveKioskMiss(
+  ctx: ServiceContext,
+  actor: ScanActor,
+): Promise<MissReservation> {
+  const now = ctx.clock.now();
+  const id = scannerIdOf(actor);
+  const k = keys(id);
+  await bump(ctx.env.DB, k.miss, now);
+  const [recent, window] = await Promise.all([
+    countSince(ctx.env.DB, k.miss, now - LOCK_MS),
+    countSince(ctx.env.DB, k.miss, now - HIDE_MS),
+  ]);
+  if (recent > LOCK_AFTER_MISSES || window > MISSES_PER_WINDOW) {
+    await bump(ctx.env.DB, k.miss, now, -1);
+    return { refused: true, at: now };
+  }
+  return { refused: false, at: now };
+}
+
+export async function refundKioskMiss(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  at: number,
+): Promise<void> {
+  await bump(ctx.env.DB, keys(scannerIdOf(actor)).miss, at, -1);
+}
+
+/** The reservation stands as a miss: lock and hide marks follow. */
+export async function settleKioskMiss(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  at: number,
+): Promise<void> {
+  await settleMisses(ctx, scannerIdOf(actor), at);
+}
+
+/** Every lookup counts, a hit too: 60 in any 10 minutes (a sliding window, one row per instant). */
 export async function countKioskLookup(ctx: ServiceContext, actor: ScanActor): Promise<void> {
   const now = ctx.clock.now();
-  const window = now - (now % HIDE_MS);
-  const n = await bump(ctx.env.DB, keys(scannerIdOf(actor)).lookups, window);
+  const key = keys(scannerIdOf(actor)).lookups;
+  await bump(ctx.env.DB, key, now);
+  const n = await countSince(ctx.env.DB, key, now - HIDE_MS);
   if (n > LOOKUPS_PER_WINDOW)
     throw new AppError('KIOSK_TOO_MANY_LOOKUPS', 429, 'Please see the desk.', {
-      headers: { 'retry-after': String(Math.ceil((window + HIDE_MS - now) / 1000)) },
+      headers: { 'retry-after': String(Math.ceil(HIDE_MS / 1000)) },
     });
 }

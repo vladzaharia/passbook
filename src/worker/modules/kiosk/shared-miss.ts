@@ -1,5 +1,4 @@
 import { bump } from '../../platform/counters.ts';
-import { first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from '../scan/guard.ts';
 import { refuseOverCap } from '../scan/misses.ts';
@@ -11,20 +10,26 @@ const WINDOW_MS = 10 * 60_000;
 const windowOf = (now: number) => now - (now % WINDOW_MS);
 
 /**
- * The device's scan miss counter, which Find me shares: past 30 in the window the answer is the scan's
- * own 429, before any lookup, so a hit and a miss cannot be told apart by it.
+ * Takes a miss on the device's scan counter, which Find me shares, before any lookup. Past the scan's
+ * cap the answer is its own 429 whether the guest exists or not; the miss is given back first.
  */
-export async function refuseOverMissCap(ctx: ServiceContext, actor: ScanActor): Promise<void> {
+export async function reserveSharedMiss(ctx: ServiceContext, actor: ScanActor): Promise<void> {
   const now = ctx.clock.now();
-  const row = await first<{ count: number }>(
-    ctx.env.DB,
-    'SELECT count FROM counters WHERE key = ? AND window_start = ?',
-    [missCounterKey(actor), windowOf(now)],
-  );
-  refuseOverCap(row, now);
+  const key = missCounterKey(actor);
+  const count = await bump(ctx.env.DB, key, windowOf(now));
+  try {
+    refuseOverCap({ count: count - 1 }, now);
+  } catch (error) {
+    await bump(ctx.env.DB, key, windowOf(now), -1);
+    throw error;
+  }
 }
 
-/** A Find me miss counts on the same counter as a scan miss. */
-export async function countSharedMiss(ctx: ServiceContext, actor: ScanActor): Promise<void> {
-  await bump(ctx.env.DB, missCounterKey(actor), windowOf(ctx.clock.now()));
+/** A hit gives the reservation back. */
+export async function refundSharedMiss(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  at: number,
+): Promise<void> {
+  await bump(ctx.env.DB, missCounterKey(actor), windowOf(at), -1);
 }

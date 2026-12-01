@@ -7,13 +7,19 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { lookupHashOf } from '../scan/codes.ts';
 import type { ScanActor } from '../scan/guard.ts';
 import { decodePlatformSettings, platformSettingsStmt } from '../settings/service.ts';
-import { countKioskLookup, kioskLockState, recordKioskMiss } from './device-lock.ts';
+import {
+  countKioskLookup,
+  kioskLockState,
+  refundKioskMiss,
+  reserveKioskMiss,
+  settleKioskMiss,
+} from './device-lock.ts';
 import { issueHandles } from './handles.ts';
 import { admissible } from './lookup-eligible.ts';
 import { withFloor } from './lookup-floor.ts';
 import { firstNameOf, inputKey } from './lookup-keys.ts';
 import { type KioskPassRow, keyedPassIds, memberPassIds, passRowsByIds } from './repo-lookup.ts';
-import { countSharedMiss, refuseOverMissCap } from './shared-miss.ts';
+import { refundSharedMiss, reserveSharedMiss } from './shared-miss.ts';
 
 type View = z.infer<typeof KioskViewSchema>;
 type Body = z.infer<typeof KioskLookupSchema>;
@@ -79,9 +85,14 @@ async function admissibleOrNot(
 export function kioskLookup(ctx: ServiceContext, actor: ScanActor, body: Body): Promise<View> {
   return withFloor(ctx, async () => {
     if ((await kioskLockState(ctx, actor)).state !== 'open') return { screen: 'locked' };
-    await refuseOverMissCap(ctx, actor);
     await countKioskLookup(ctx, actor);
     await spendHourly(ctx, actor);
+    const reserved = await reserveKioskMiss(ctx, actor);
+    if (reserved.refused) return { screen: 'locked' };
+    await reserveSharedMiss(ctx, actor).catch(async (error) => {
+      await refundKioskMiss(ctx, actor, reserved.at);
+      throw error;
+    });
     const out = body.direction === 'out';
     const ids = await candidateIds(ctx, actor, body);
     // Re-read each pass: an index row is a hint, the pass and the door's own rules decide.
@@ -97,10 +108,11 @@ export function kioskLookup(ctx: ServiceContext, actor: ScanActor, body: Body): 
         rows.push(pass);
     }
     if (rows.length === 0) {
-      await countSharedMiss(ctx, actor);
-      await recordKioskMiss(ctx, actor);
+      await settleKioskMiss(ctx, actor, reserved.at);
       return SEE_DESK;
     }
+    await refundKioskMiss(ctx, actor, reserved.at);
+    await refundSharedMiss(ctx, actor, reserved.at);
     const handles = await issueHandles(
       ctx,
       actor,

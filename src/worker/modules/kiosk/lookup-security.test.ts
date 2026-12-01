@@ -49,3 +49,34 @@ describe('shared miss cap', () => {
     expect((await lookup(byEmail('nobody@example.com'))).status).toBe(429);
   });
 });
+
+describe('reserved misses', () => {
+  it('lets at most 3 of parallel misses through the lock', async () => {
+    const views = await Promise.all(
+      Array.from({ length: 8 }, async () => (await lookup(byEmail('nobody@example.com'))).json()),
+    );
+    const open = views.filter((v) => (v as { screen: string }).screen === 'see_desk');
+    expect(open.length).toBeLessThanOrEqual(3);
+    expect(views.filter((v) => (v as { screen: string }).screen === 'locked').length).toBe(
+      8 - open.length,
+    );
+  });
+
+  it('does not count a hit as a miss', async () => {
+    await kit.scanPass(templateId, {}, { holderEmail: 'anna@example.com' });
+    for (let i = 0; i < 5; i++)
+      expect(
+        ((await (await lookup(byEmail('anna@example.com'))).json()) as { screen: string }).screen,
+      ).toBe('choose');
+  });
+
+  it('counts the 60 lookups over any 10 minutes, not per fixed window', async () => {
+    await kit.scanPass(templateId, {}, { holderEmail: 'anna@example.com' });
+    const now = kit.clock.now();
+    kit.clock.advance(600_000 - (now % 600_000) - 2_000);
+    for (let i = 0; i < 60; i++)
+      expect((await lookup(byEmail('anna@example.com'))).status).toBe(200);
+    kit.clock.advance(4_000);
+    expect((await lookup(byEmail('anna@example.com'))).status).toBe(429);
+  });
+});
