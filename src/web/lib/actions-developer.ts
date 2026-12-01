@@ -26,6 +26,7 @@ export const DEVELOPER_ACTIONS = {
   'developer_sandbox.reopen': a('Developer sandbox reopened', Unlock, 'success'),
   'developer_sandbox.reset': a('Developer sandbox reset', RotateCcw, 'warning'),
   'developer_sandbox.try_revoke': a('Try it sessions ended', ENTITY.apiKey.icon, 'warning'),
+  'assistant.apply': a('Assistant change applied', CircleCheck, 'success'),
   'platform.assistant.budget': a('Assistant budget threshold reached', Gauge, 'warning'),
   ...CLI_ACTIONS,
   ...DEV_ACCESS_ACTIONS,

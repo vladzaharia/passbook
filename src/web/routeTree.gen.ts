@@ -67,6 +67,7 @@ import { Route as AdminPassesImportIndexRouteImport } from './routes/admin/passe
 import { Route as AdminPassesImportImportIdRouteImport } from './routes/admin/passes/import/$importId'
 import { Route as AdminPlatformApiKeysIndexRouteImport } from './routes/admin/platform/api-keys/index'
 import { Route as AdminPlatformApiKeysKeyIdRouteImport } from './routes/admin/platform/api-keys/$keyId'
+import { Route as AdminPlatformAssistantIndexRouteImport } from './routes/admin/platform/assistant/index'
 import { Route as AdminPlatformAuditIndexRouteImport } from './routes/admin/platform/audit/index'
 import { Route as AdminPlatformGroupsIndexRouteImport } from './routes/admin/platform/groups/index'
 import { Route as AdminPlatformGroupsKeyRouteImport } from './routes/admin/platform/groups/$key'
@@ -118,6 +119,7 @@ import { Route as AdminOOrgIdScanningSetupRouteImport } from './routes/admin/o/$
 import { Route as AdminOOrgIdSettingsIndexRouteImport } from './routes/admin/o/$orgId/settings/index'
 import { Route as AdminOOrgIdTemplatesIndexRouteImport } from './routes/admin/o/$orgId/templates/index'
 import { Route as AdminOOrgIdTemplatesTemplateIdRouteImport } from './routes/admin/o/$orgId/templates/$templateId'
+import { Route as AdminOOrgIdTemplatesDescribeRouteImport } from './routes/admin/o/$orgId/templates/describe'
 import { Route as AdminOOrgIdTemplatesNewRouteImport } from './routes/admin/o/$orgId/templates/new'
 import { Route as AdminOOrgIdTemplatesUploadRouteImport } from './routes/admin/o/$orgId/templates/upload'
 import { Route as AdminOOrgIdTestInboxIndexRouteImport } from './routes/admin/o/$orgId/test-inbox/index'
@@ -441,6 +443,12 @@ const AdminPlatformApiKeysKeyIdRoute =
     path: '/api-keys/$keyId',
     getParentRoute: () => AdminPlatformRouteRoute,
   } as any)
+const AdminPlatformAssistantIndexRoute =
+  AdminPlatformAssistantIndexRouteImport.update({
+    id: '/assistant/',
+    path: '/assistant/',
+    getParentRoute: () => AdminPlatformRouteRoute,
+  } as any)
 const AdminPlatformAuditIndexRoute = AdminPlatformAuditIndexRouteImport.update({
   id: '/audit/',
   path: '/audit/',
@@ -722,6 +730,12 @@ const AdminOOrgIdTemplatesTemplateIdRoute =
     path: '/templates/$templateId',
     getParentRoute: () => AdminOOrgIdRouteRoute,
   } as any)
+const AdminOOrgIdTemplatesDescribeRoute =
+  AdminOOrgIdTemplatesDescribeRouteImport.update({
+    id: '/templates/describe',
+    path: '/templates/describe',
+    getParentRoute: () => AdminOOrgIdRouteRoute,
+  } as any)
 const AdminOOrgIdTemplatesNewRoute = AdminOOrgIdTemplatesNewRouteImport.update({
   id: '/templates/new',
   path: '/templates/new',
@@ -924,6 +938,7 @@ export interface FileRoutesByFullPath {
   '/admin/passes/change/': typeof AdminPassesChangeIndexRoute
   '/admin/passes/import/': typeof AdminPassesImportIndexRoute
   '/admin/platform/api-keys/': typeof AdminPlatformApiKeysIndexRoute
+  '/admin/platform/assistant/': typeof AdminPlatformAssistantIndexRoute
   '/admin/platform/audit/': typeof AdminPlatformAuditIndexRoute
   '/admin/platform/groups/': typeof AdminPlatformGroupsIndexRoute
   '/admin/platform/orgs/': typeof AdminPlatformOrgsIndexRoute
@@ -945,6 +960,7 @@ export interface FileRoutesByFullPath {
   '/admin/o/$orgId/passes/photos': typeof AdminOOrgIdPassesPhotosRoute
   '/admin/o/$orgId/scanning/setup': typeof AdminOOrgIdScanningSetupRoute
   '/admin/o/$orgId/templates/$templateId': typeof AdminOOrgIdTemplatesTemplateIdRoute
+  '/admin/o/$orgId/templates/describe': typeof AdminOOrgIdTemplatesDescribeRoute
   '/admin/o/$orgId/templates/new': typeof AdminOOrgIdTemplatesNewRoute
   '/admin/o/$orgId/templates/upload': typeof AdminOOrgIdTemplatesUploadRoute
   '/workbench/o/$orgId/design/$templateId': typeof WorkbenchOOrgIdDesignTemplateIdRoute
@@ -1050,6 +1066,7 @@ export interface FileRoutesByTo {
   '/admin/passes/change': typeof AdminPassesChangeIndexRoute
   '/admin/passes/import': typeof AdminPassesImportIndexRoute
   '/admin/platform/api-keys': typeof AdminPlatformApiKeysIndexRoute
+  '/admin/platform/assistant': typeof AdminPlatformAssistantIndexRoute
   '/admin/platform/audit': typeof AdminPlatformAuditIndexRoute
   '/admin/platform/groups': typeof AdminPlatformGroupsIndexRoute
   '/admin/platform/orgs': typeof AdminPlatformOrgsIndexRoute
@@ -1071,6 +1088,7 @@ export interface FileRoutesByTo {
   '/admin/o/$orgId/passes/photos': typeof AdminOOrgIdPassesPhotosRoute
   '/admin/o/$orgId/scanning/setup': typeof AdminOOrgIdScanningSetupRoute
   '/admin/o/$orgId/templates/$templateId': typeof AdminOOrgIdTemplatesTemplateIdRoute
+  '/admin/o/$orgId/templates/describe': typeof AdminOOrgIdTemplatesDescribeRoute
   '/admin/o/$orgId/templates/new': typeof AdminOOrgIdTemplatesNewRoute
   '/admin/o/$orgId/templates/upload': typeof AdminOOrgIdTemplatesUploadRoute
   '/workbench/o/$orgId/design/$templateId': typeof WorkbenchOOrgIdDesignTemplateIdRoute
@@ -1183,6 +1201,7 @@ export interface FileRoutesById {
   '/admin/passes/change/': typeof AdminPassesChangeIndexRoute
   '/admin/passes/import/': typeof AdminPassesImportIndexRoute
   '/admin/platform/api-keys/': typeof AdminPlatformApiKeysIndexRoute
+  '/admin/platform/assistant/': typeof AdminPlatformAssistantIndexRoute
   '/admin/platform/audit/': typeof AdminPlatformAuditIndexRoute
   '/admin/platform/groups/': typeof AdminPlatformGroupsIndexRoute
   '/admin/platform/orgs/': typeof AdminPlatformOrgsIndexRoute
@@ -1204,6 +1223,7 @@ export interface FileRoutesById {
   '/admin/o/$orgId/passes/photos': typeof AdminOOrgIdPassesPhotosRoute
   '/admin/o/$orgId/scanning/setup': typeof AdminOOrgIdScanningSetupRoute
   '/admin/o/$orgId/templates/$templateId': typeof AdminOOrgIdTemplatesTemplateIdRoute
+  '/admin/o/$orgId/templates/describe': typeof AdminOOrgIdTemplatesDescribeRoute
   '/admin/o/$orgId/templates/new': typeof AdminOOrgIdTemplatesNewRoute
   '/admin/o/$orgId/templates/upload': typeof AdminOOrgIdTemplatesUploadRoute
   '/workbench/o/$orgId/design/$templateId': typeof WorkbenchOOrgIdDesignTemplateIdRoute
@@ -1317,6 +1337,7 @@ export interface FileRouteTypes {
     | '/admin/passes/change/'
     | '/admin/passes/import/'
     | '/admin/platform/api-keys/'
+    | '/admin/platform/assistant/'
     | '/admin/platform/audit/'
     | '/admin/platform/groups/'
     | '/admin/platform/orgs/'
@@ -1338,6 +1359,7 @@ export interface FileRouteTypes {
     | '/admin/o/$orgId/passes/photos'
     | '/admin/o/$orgId/scanning/setup'
     | '/admin/o/$orgId/templates/$templateId'
+    | '/admin/o/$orgId/templates/describe'
     | '/admin/o/$orgId/templates/new'
     | '/admin/o/$orgId/templates/upload'
     | '/workbench/o/$orgId/design/$templateId'
@@ -1443,6 +1465,7 @@ export interface FileRouteTypes {
     | '/admin/passes/change'
     | '/admin/passes/import'
     | '/admin/platform/api-keys'
+    | '/admin/platform/assistant'
     | '/admin/platform/audit'
     | '/admin/platform/groups'
     | '/admin/platform/orgs'
@@ -1464,6 +1487,7 @@ export interface FileRouteTypes {
     | '/admin/o/$orgId/passes/photos'
     | '/admin/o/$orgId/scanning/setup'
     | '/admin/o/$orgId/templates/$templateId'
+    | '/admin/o/$orgId/templates/describe'
     | '/admin/o/$orgId/templates/new'
     | '/admin/o/$orgId/templates/upload'
     | '/workbench/o/$orgId/design/$templateId'
@@ -1575,6 +1599,7 @@ export interface FileRouteTypes {
     | '/admin/passes/change/'
     | '/admin/passes/import/'
     | '/admin/platform/api-keys/'
+    | '/admin/platform/assistant/'
     | '/admin/platform/audit/'
     | '/admin/platform/groups/'
     | '/admin/platform/orgs/'
@@ -1596,6 +1621,7 @@ export interface FileRouteTypes {
     | '/admin/o/$orgId/passes/photos'
     | '/admin/o/$orgId/scanning/setup'
     | '/admin/o/$orgId/templates/$templateId'
+    | '/admin/o/$orgId/templates/describe'
     | '/admin/o/$orgId/templates/new'
     | '/admin/o/$orgId/templates/upload'
     | '/workbench/o/$orgId/design/$templateId'
@@ -2050,6 +2076,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminPlatformApiKeysKeyIdRouteImport
       parentRoute: typeof AdminPlatformRouteRoute
     }
+    '/admin/platform/assistant/': {
+      id: '/admin/platform/assistant/'
+      path: '/assistant'
+      fullPath: '/admin/platform/assistant/'
+      preLoaderRoute: typeof AdminPlatformAssistantIndexRouteImport
+      parentRoute: typeof AdminPlatformRouteRoute
+    }
     '/admin/platform/audit/': {
       id: '/admin/platform/audit/'
       path: '/audit'
@@ -2407,6 +2440,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminOOrgIdTemplatesTemplateIdRouteImport
       parentRoute: typeof AdminOOrgIdRouteRoute
     }
+    '/admin/o/$orgId/templates/describe': {
+      id: '/admin/o/$orgId/templates/describe'
+      path: '/templates/describe'
+      fullPath: '/admin/o/$orgId/templates/describe'
+      preLoaderRoute: typeof AdminOOrgIdTemplatesDescribeRouteImport
+      parentRoute: typeof AdminOOrgIdRouteRoute
+    }
     '/admin/o/$orgId/templates/new': {
       id: '/admin/o/$orgId/templates/new'
       path: '/templates/new'
@@ -2579,6 +2619,7 @@ interface AdminPlatformRouteRouteChildren {
   AdminPlatformUsersUserIdRoute: typeof AdminPlatformUsersUserIdRoute
   AdminPlatformWalletAccountsIdentityIdRoute: typeof AdminPlatformWalletAccountsIdentityIdRoute
   AdminPlatformApiKeysIndexRoute: typeof AdminPlatformApiKeysIndexRoute
+  AdminPlatformAssistantIndexRoute: typeof AdminPlatformAssistantIndexRoute
   AdminPlatformAuditIndexRoute: typeof AdminPlatformAuditIndexRoute
   AdminPlatformGroupsIndexRoute: typeof AdminPlatformGroupsIndexRoute
   AdminPlatformOrgsIndexRoute: typeof AdminPlatformOrgsIndexRoute
@@ -2598,6 +2639,7 @@ const AdminPlatformRouteRouteChildren: AdminPlatformRouteRouteChildren = {
   AdminPlatformWalletAccountsIdentityIdRoute:
     AdminPlatformWalletAccountsIdentityIdRoute,
   AdminPlatformApiKeysIndexRoute: AdminPlatformApiKeysIndexRoute,
+  AdminPlatformAssistantIndexRoute: AdminPlatformAssistantIndexRoute,
   AdminPlatformAuditIndexRoute: AdminPlatformAuditIndexRoute,
   AdminPlatformGroupsIndexRoute: AdminPlatformGroupsIndexRoute,
   AdminPlatformOrgsIndexRoute: AdminPlatformOrgsIndexRoute,
@@ -2624,6 +2666,7 @@ interface AdminOOrgIdRouteRouteChildren {
   AdminOOrgIdPassesPhotosRoute: typeof AdminOOrgIdPassesPhotosRoute
   AdminOOrgIdScanningSetupRoute: typeof AdminOOrgIdScanningSetupRoute
   AdminOOrgIdTemplatesTemplateIdRoute: typeof AdminOOrgIdTemplatesTemplateIdRoute
+  AdminOOrgIdTemplatesDescribeRoute: typeof AdminOOrgIdTemplatesDescribeRoute
   AdminOOrgIdTemplatesNewRoute: typeof AdminOOrgIdTemplatesNewRoute
   AdminOOrgIdTemplatesUploadRoute: typeof AdminOOrgIdTemplatesUploadRoute
   AdminOOrgIdApiKeysIndexRoute: typeof AdminOOrgIdApiKeysIndexRoute
@@ -2672,6 +2715,7 @@ const AdminOOrgIdRouteRouteChildren: AdminOOrgIdRouteRouteChildren = {
   AdminOOrgIdPassesPhotosRoute: AdminOOrgIdPassesPhotosRoute,
   AdminOOrgIdScanningSetupRoute: AdminOOrgIdScanningSetupRoute,
   AdminOOrgIdTemplatesTemplateIdRoute: AdminOOrgIdTemplatesTemplateIdRoute,
+  AdminOOrgIdTemplatesDescribeRoute: AdminOOrgIdTemplatesDescribeRoute,
   AdminOOrgIdTemplatesNewRoute: AdminOOrgIdTemplatesNewRoute,
   AdminOOrgIdTemplatesUploadRoute: AdminOOrgIdTemplatesUploadRoute,
   AdminOOrgIdApiKeysIndexRoute: AdminOOrgIdApiKeysIndexRoute,
