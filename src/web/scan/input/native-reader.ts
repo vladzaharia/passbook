@@ -1,6 +1,11 @@
 import { z } from 'zod';
 import type { TagRead } from '../../../shared/contracts/nfc-tags.ts';
 import {
+  createNativeShell,
+  type NativeShellHooks,
+  PAGE_SHELL_FEATURES,
+} from '../platform/native-shell.ts';
+import {
   createNativeSettle,
   type DropReason,
   type ReaderOutcome,
@@ -12,7 +17,7 @@ import type { RawRead } from './types.ts';
 export const BRIDGE_VERSIONS = [1, 2] as const;
 export const TAG_READ_MAX_MS = 60_000;
 /** Additive `hello` features. Both sides ignore ones they do not know; the wire stays v2. */
-export const BRIDGE_FEATURES = ['scanAck', 'scanSettle'] as const;
+export const BRIDGE_FEATURES = ['scanAck', 'scanSettle', ...PAGE_SHELL_FEATURES] as const;
 
 interface Bridge {
   postMessage(message: string): void;
@@ -79,6 +84,7 @@ export function connectNativeReader(
     settleReady?(on: boolean, haptic: (pattern: number[]) => void): void;
     /** A one-shot `tagRead` ended without a tag (sheet cancelled or timed out). */
     tagEnded?(why: 'cancelled' | 'timeout'): void;
+    shell?: NativeShellHooks;
   },
   bridge = (globalThis as { PassBookNative?: Bridge }).PassBookNative,
 ) {
@@ -94,6 +100,7 @@ export function connectNativeReader(
   let tagPending: string | null = null;
   const send = (message: object) => bridge.postMessage(JSON.stringify({ version, ...message }));
   const haptic = (pattern: number[]) => send({ op: 'haptic', pattern });
+  const shell = createNativeShell(send, options.shell);
   let customerDisplayAvailable = false;
   let lastCustomerStatus: {
     status: CustomerDisplayStatus;
@@ -139,6 +146,8 @@ export function connectNativeReader(
     // A message newer than the handshake is not from the app we agreed a version with.
     if (message.version > version) return;
     if (message.event === 'ready' || message.event === 'capabilities') {
+      shell.setFeatures(version >= 2 ? message.features : []);
+      if (message.event === 'ready') shell.clear();
       if (Array.isArray(message.features)) {
         appAcks = message.features.includes('scanAck');
         appSettles = message.features.includes('scanSettle');
@@ -170,6 +179,7 @@ export function connectNativeReader(
       }
       return;
     }
+    if (shell.handle(message)) return;
     if (message.event !== 'scan') return;
     const parsed = Scan.safeParse(message);
     if (!parsed.success) return;
@@ -212,6 +222,8 @@ export function connectNativeReader(
   send({ op: 'stop' });
   const formats = () => (version >= 2 && tagFormats ? { formats: ['wallet-vas', 'tag'] } : {});
   return {
+    /** Sign-in, settings, windows, lock task and crash-report acks; no-ops the app did not advertise. */
+    shell,
     /** The app speaks v2: tags can be read. */
     tags: () => version >= 2,
     /** Continuous tag reading with `start`/`stop` (Android). Takes effect on the next `start`. */
@@ -277,6 +289,7 @@ export function connectNativeReader(
     },
     dispose: () => {
       if (bridge.onmessage !== onMessage) return;
+      shell.clear();
       cancel();
       send({ op: 'stop', ...formats() });
       bridge.onmessage = null;
