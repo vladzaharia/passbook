@@ -1,5 +1,7 @@
 import type { z } from 'zod';
 import type { OpDto, OpListQuerySchema } from '../../../shared/contracts/connections-ops.ts';
+import { connectors } from '../../connectors/registry.ts';
+import type { AnyConnector } from '../../connectors/types.ts';
 import type { Actor } from '../../platform/context.ts';
 import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -9,6 +11,42 @@ import { getOp, listOps, type OpListRow, opTotals, reviveOp } from './repo-ops-q
 import { auditActor, requireConnection } from './service-shared.ts';
 
 type Query = z.infer<typeof OpListQuerySchema>;
+
+/** Outbound needs a connector that writes and maps events; deleting needs one that declares a delete. */
+export function assertOutboundRules(
+  def: AnyConnector | undefined,
+  rules: { enabled?: boolean | undefined; deleteOnVoid?: boolean | undefined },
+): void {
+  const caps = def?.capabilities;
+  if (rules.enabled && !(caps?.write && caps.outbound && def?.mapEvent))
+    throw new ValidationError('This connector sends nothing upstream.', [
+      { path: 'outbound', message: 'Not supported.' },
+    ]);
+  const deletes = Object.values(caps?.write?.objects ?? {}).some((ops) => ops.includes('delete'));
+  if (rules.deleteOnVoid && !deletes)
+    throw new ValidationError('This connector deletes no upstream record.', [
+      { path: 'deleteOnVoid', message: 'Not supported.' },
+    ]);
+}
+
+/** connection_outbound is not a guarded table, so it cannot ride the create grant; the rules were validated first. */
+export async function saveCreateOutbound(
+  ctx: ServiceContext,
+  row: { id: string; orgId: string; updatedAt: number },
+  input: { outbound?: boolean | undefined; deleteOnVoid?: boolean | undefined },
+): Promise<{ enabled: boolean; deleteOnVoid: boolean }> {
+  const rules = { enabled: input.outbound === true, deleteOnVoid: input.deleteOnVoid === true };
+  if (rules.enabled || rules.deleteOnVoid)
+    await setOutbound(
+      ctx.env.DB,
+      row.orgId,
+      row.id,
+      rules.enabled,
+      row.updatedAt,
+      rules.deleteOnVoid,
+    );
+  return rules;
+}
 
 const opNotFound = () => new NotFoundError('Operation not found.', 'CONNECTION_OP_NOT_FOUND');
 
@@ -89,10 +127,13 @@ export async function setConnectionOutbound(
   actor: Actor,
   connectionId: string,
   enabled: boolean,
+  deleteOnVoid?: boolean,
 ) {
   const conn = await requireConnection(ctx, connectionId);
+  assertOutboundRules(connectors.get(conn.connectorType), { enabled, deleteOnVoid });
   const before = await getOutbound(ctx.env.DB, conn.orgId, connectionId);
-  await setOutbound(ctx.env.DB, conn.orgId, connectionId, enabled, ctx.clock.now());
+  await setOutbound(ctx.env.DB, conn.orgId, connectionId, enabled, ctx.clock.now(), deleteOnVoid);
+  const after = await getOutbound(ctx.env.DB, conn.orgId, connectionId);
   if ((before?.enabled === 1) !== enabled) {
     await recordAudit(ctx, {
       orgId: conn.orgId,
@@ -103,5 +144,19 @@ export async function setConnectionOutbound(
       detail: { enabled },
     });
   }
-  return { enabled, ...(await opTotals(ctx.env.DB, conn.orgId, connectionId)) };
+  if ((before?.delete_on_void === 1) !== (after?.delete_on_void === 1)) {
+    await recordAudit(ctx, {
+      orgId: conn.orgId,
+      ...auditActor(actor),
+      action: 'connection.outbound',
+      targetType: 'connection',
+      targetId: connectionId,
+      detail: { deleteOnVoid: after?.delete_on_void === 1 },
+    });
+  }
+  return {
+    enabled,
+    deleteOnVoid: after?.delete_on_void === 1,
+    ...(await opTotals(ctx.env.DB, conn.orgId, connectionId)),
+  };
 }

@@ -1586,6 +1586,9 @@
        "op": "in"
       }
      ],
+     "objects": [
+      "x"
+     ],
      "webhookPrevUntil": 0,
      "mode": "poll",
      "intervalSeconds": 0,
@@ -1656,6 +1659,9 @@
      "from": "x",
      "op": "in"
     }
+   ],
+   "objects": [
+    "x"
    ],
    "webhookPrevUntil": 0,
    "mode": "poll",
@@ -2075,6 +2081,9 @@
      "op": "in"
     }
    ],
+   "objects": [
+    "x"
+   ],
    "webhookPrevUntil": 0,
    "mode": "poll",
    "intervalSeconds": 0,
@@ -2169,6 +2178,9 @@
      "from": "x",
      "op": "in"
     }
+   ],
+   "objects": [
+    "x"
    ],
    "webhookPrevUntil": 0,
    "mode": "poll",
@@ -2803,6 +2815,7 @@
   "cursor": null,
   "result": {
    "enabled": false,
+   "deleteOnVoid": false,
    "pending": 0,
    "dead": 0
   }
@@ -3336,6 +3349,9 @@
      "op": "in"
     }
    ],
+   "objects": [
+    "x"
+   ],
    "webhookPrevUntil": 0,
    "mode": "poll",
    "intervalSeconds": 0,
@@ -3398,6 +3414,9 @@
      "from": "x",
      "op": "in"
     }
+   ],
+   "objects": [
+    "x"
    ],
    "webhookPrevUntil": 0,
    "mode": "poll",
@@ -3571,6 +3590,35 @@
     "timeoutMs": 0
    },
    "entitled": false
+  }
+ },
+ {
+  "id": "connectors.getConnectorsByTypeObjects",
+  "call": "connectors.objects.list",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/connectors/{type}/objects",
+  "pathParams": [
+   {
+    "name": "type",
+    "py": "type",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "items": [
+    {
+     "key": "x",
+     "label": "x",
+     "required": false,
+     "scope": "x"
+    }
+   ]
   }
  },
  {

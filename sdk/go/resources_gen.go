@@ -2154,15 +2154,36 @@ func (r *ConnectorsRecipeSetupResource) Retrieve(ctx context.Context, recipe str
 	return &out, nil
 }
 
+type ConnectorsObjectsResource struct {
+	c *core
+}
+
+func newConnectorsObjectsResource(c *core) *ConnectorsObjectsResource {
+	return &ConnectorsObjectsResource{
+		c: c,
+	}
+}
+
+// List List what a connector type can sync `GET /api/v1/connectors/{type}/objects`
+func (r *ConnectorsObjectsResource) List(ctx context.Context, type_ string, opts ...RequestOption) (*ConnectorsObjectsListResult, error) {
+	var out ConnectorsObjectsListResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/connectors/" + pathEscape(type_) + "/objects"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type ConnectorsResource struct {
 	c           *core
 	RecipeSetup *ConnectorsRecipeSetupResource
+	Objects     *ConnectorsObjectsResource
 }
 
 func newConnectorsResource(c *core) *ConnectorsResource {
 	return &ConnectorsResource{
 		c:           c,
 		RecipeSetup: newConnectorsRecipeSetupResource(c),
+		Objects:     newConnectorsObjectsResource(c),
 	}
 }
 

@@ -442,6 +442,7 @@ export const CONNECTION = {
   autoEmail: true,
   onMissing: 'keep',
   voidWhen: [],
+  objects: ['records'],
   webhookPrevUntil: null,
   mode: 'poll',
   intervalSeconds: 900,

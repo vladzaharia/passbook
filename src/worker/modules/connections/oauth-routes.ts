@@ -114,7 +114,7 @@ export function registerOAuthCallbackRoute(router: OpenAPIHono<AppBindings>): vo
       if (!session || !def?.oauth) throw refuse();
       const done = await finishOAuth(serviceContext(c), def, session, c.req.valid('query'));
       const back = `${baseUrl(c.env)}/admin/connections/${encodeURIComponent(done.connectionId)}`;
-      return c.redirect(`${back}?oauth=${done.connected ? 'connected' : 'failed'}`, 302);
+      return c.redirect(`${back}?oauth=${done.outcome}`, 302);
     },
   );
 }

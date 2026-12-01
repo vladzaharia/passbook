@@ -581,6 +581,10 @@
     "resource": "connectors",
     "method": "retrieve"
   },
+  "connectors.getConnectorsByTypeObjects": {
+    "resource": "connectors.objects",
+    "method": "list"
+  },
   "connectors.getConnectorsWebhookPushRecipesByRecipeSetup": {
     "resource": "connectors.recipeSetup",
     "method": "retrieve"

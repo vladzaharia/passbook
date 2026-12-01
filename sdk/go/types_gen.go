@@ -2133,6 +2133,9 @@ type ConnectionsCreateParams struct {
 	AutoEmail         *bool                                          `json:"autoEmail,omitempty"`
 	OnMissing         *string                                        `json:"onMissing,omitempty"`
 	VoidWhen          []ConnectionsCreateParamsVoidWhenItem          `json:"voidWhen,omitempty"`
+	Objects           []string                                       `json:"objects,omitempty"`
+	Outbound          *bool                                          `json:"outbound,omitempty"`
+	DeleteOnVoid      *bool                                          `json:"deleteOnVoid,omitempty"`
 	Mode              *string                                        `json:"mode,omitempty"`
 	IntervalSeconds   *int64                                         `json:"intervalSeconds,omitempty"`
 	MaxConcurrency    *int64                                         `json:"maxConcurrency,omitempty"`
@@ -2174,6 +2177,7 @@ type ConnectionsCreateResponse struct {
 	AutoEmail              bool                                             `json:"autoEmail"`
 	OnMissing              string                                           `json:"onMissing"`
 	VoidWhen               []ConnectionsCreateResponseVoidWhenItem          `json:"voidWhen"`
+	Objects                []string                                         `json:"objects"`
 	WebhookPrevUntil       *int64                                           `json:"webhookPrevUntil"`
 	Mode                   string                                           `json:"mode"`
 	IntervalSeconds        *int64                                           `json:"intervalSeconds"`
@@ -2193,6 +2197,7 @@ type ConnectionsCreateResponse struct {
 	WebhookURL             *string                                          `json:"webhookUrl"`
 	CreatedAt              int64                                            `json:"createdAt"`
 	UpdatedAt              int64                                            `json:"updatedAt"`
+	Outbound               *ConnectionsCreateResponseOutbound               `json:"outbound,omitempty"`
 	WebhookSecret          *string                                          `json:"webhookSecret,omitempty"`
 }
 
@@ -2206,6 +2211,11 @@ type ConnectionsCreateResponseMappingValue struct {
 type ConnectionsCreateResponseMappingValueTransform struct {
 	Kind    string         `json:"kind"`
 	Options map[string]any `json:"options,omitempty"`
+}
+
+type ConnectionsCreateResponseOutbound struct {
+	Enabled      bool `json:"enabled"`
+	DeleteOnVoid bool `json:"deleteOnVoid"`
 }
 
 type ConnectionsCreateResponseVoidWhenItem struct {
@@ -2487,6 +2497,7 @@ type ConnectionsListItem struct {
 	AutoEmail              bool                                       `json:"autoEmail"`
 	OnMissing              string                                     `json:"onMissing"`
 	VoidWhen               []ConnectionsListItemVoidWhenItem          `json:"voidWhen"`
+	Objects                []string                                   `json:"objects"`
 	WebhookPrevUntil       *int64                                     `json:"webhookPrevUntil"`
 	Mode                   string                                     `json:"mode"`
 	IntervalSeconds        *int64                                     `json:"intervalSeconds"`
@@ -2556,6 +2567,7 @@ type ConnectionsListResponseItemsItem struct {
 	AutoEmail              bool                                                    `json:"autoEmail"`
 	OnMissing              string                                                  `json:"onMissing"`
 	VoidWhen               []ConnectionsListResponseItemsItemVoidWhenItem          `json:"voidWhen"`
+	Objects                []string                                                `json:"objects"`
 	WebhookPrevUntil       *int64                                                  `json:"webhookPrevUntil"`
 	Mode                   string                                                  `json:"mode"`
 	IntervalSeconds        *int64                                                  `json:"intervalSeconds"`
@@ -2658,13 +2670,15 @@ type ConnectionsOpsRetryResult = ConnectionsOpsRetryResponse
 type ConnectionsOutboundSetBody = ConnectionsOutboundSetParams
 
 type ConnectionsOutboundSetParams struct {
-	Enabled bool `json:"enabled"`
+	Enabled      bool  `json:"enabled"`
+	DeleteOnVoid *bool `json:"deleteOnVoid,omitempty"`
 }
 
 type ConnectionsOutboundSetResponse struct {
-	Enabled bool  `json:"enabled"`
-	Pending int64 `json:"pending"`
-	Dead    int64 `json:"dead"`
+	Enabled      bool  `json:"enabled"`
+	DeleteOnVoid bool  `json:"deleteOnVoid"`
+	Pending      int64 `json:"pending"`
+	Dead         int64 `json:"dead"`
 }
 
 type ConnectionsOutboundSetResult = ConnectionsOutboundSetResponse
@@ -2757,6 +2771,7 @@ type ConnectionsRetrieveResponse struct {
 	AutoEmail              bool                                               `json:"autoEmail"`
 	OnMissing              string                                             `json:"onMissing"`
 	VoidWhen               []ConnectionsRetrieveResponseVoidWhenItem          `json:"voidWhen"`
+	Objects                []string                                           `json:"objects"`
 	WebhookPrevUntil       *int64                                             `json:"webhookPrevUntil"`
 	Mode                   string                                             `json:"mode"`
 	IntervalSeconds        *int64                                             `json:"intervalSeconds"`
@@ -2867,6 +2882,7 @@ type ConnectionsRevokePreviousWebhookSecretResponse struct {
 	AutoEmail              bool                                                                  `json:"autoEmail"`
 	OnMissing              string                                                                `json:"onMissing"`
 	VoidWhen               []ConnectionsRevokePreviousWebhookSecretResponseVoidWhenItem          `json:"voidWhen"`
+	Objects                []string                                                              `json:"objects"`
 	WebhookPrevUntil       *int64                                                                `json:"webhookPrevUntil"`
 	Mode                   string                                                                `json:"mode"`
 	IntervalSeconds        *int64                                                                `json:"intervalSeconds"`
@@ -2928,6 +2944,7 @@ type ConnectionsRotateWebhookSecretResponse struct {
 	AutoEmail              bool                                                          `json:"autoEmail"`
 	OnMissing              string                                                        `json:"onMissing"`
 	VoidWhen               []ConnectionsRotateWebhookSecretResponseVoidWhenItem          `json:"voidWhen"`
+	Objects                []string                                                      `json:"objects"`
 	WebhookPrevUntil       *int64                                                        `json:"webhookPrevUntil"`
 	Mode                   string                                                        `json:"mode"`
 	IntervalSeconds        *int64                                                        `json:"intervalSeconds"`
@@ -2947,6 +2964,7 @@ type ConnectionsRotateWebhookSecretResponse struct {
 	WebhookURL             *string                                                       `json:"webhookUrl"`
 	CreatedAt              int64                                                         `json:"createdAt"`
 	UpdatedAt              int64                                                         `json:"updatedAt"`
+	Outbound               *ConnectionsRotateWebhookSecretResponseOutbound               `json:"outbound,omitempty"`
 	WebhookSecret          *string                                                       `json:"webhookSecret,omitempty"`
 }
 
@@ -2960,6 +2978,11 @@ type ConnectionsRotateWebhookSecretResponseMappingValue struct {
 type ConnectionsRotateWebhookSecretResponseMappingValueTransform struct {
 	Kind    string         `json:"kind"`
 	Options map[string]any `json:"options,omitempty"`
+}
+
+type ConnectionsRotateWebhookSecretResponseOutbound struct {
+	Enabled      bool `json:"enabled"`
+	DeleteOnVoid bool `json:"deleteOnVoid"`
 }
 
 type ConnectionsRotateWebhookSecretResponseVoidWhenItem struct {
@@ -3269,6 +3292,7 @@ type ConnectionsUpdateParams struct {
 	AutoEmail         *bool                                          `json:"autoEmail,omitempty"`
 	OnMissing         *string                                        `json:"onMissing,omitempty"`
 	VoidWhen          []ConnectionsUpdateParamsVoidWhenItem          `json:"voidWhen,omitempty"`
+	Objects           []string                                       `json:"objects,omitempty"`
 	Mode              *string                                        `json:"mode,omitempty"`
 	IntervalSeconds   *int64                                         `json:"intervalSeconds,omitempty"`
 	MaxConcurrency    *int64                                         `json:"maxConcurrency,omitempty"`
@@ -3311,6 +3335,7 @@ type ConnectionsUpdateResponse struct {
 	AutoEmail              bool                                             `json:"autoEmail"`
 	OnMissing              string                                           `json:"onMissing"`
 	VoidWhen               []ConnectionsUpdateResponseVoidWhenItem          `json:"voidWhen"`
+	Objects                []string                                         `json:"objects"`
 	WebhookPrevUntil       *int64                                           `json:"webhookPrevUntil"`
 	Mode                   string                                           `json:"mode"`
 	IntervalSeconds        *int64                                           `json:"intervalSeconds"`
@@ -3330,6 +3355,7 @@ type ConnectionsUpdateResponse struct {
 	WebhookURL             *string                                          `json:"webhookUrl"`
 	CreatedAt              int64                                            `json:"createdAt"`
 	UpdatedAt              int64                                            `json:"updatedAt"`
+	Outbound               *ConnectionsUpdateResponseOutbound               `json:"outbound,omitempty"`
 	WebhookSecret          *string                                          `json:"webhookSecret,omitempty"`
 }
 
@@ -3343,6 +3369,11 @@ type ConnectionsUpdateResponseMappingValue struct {
 type ConnectionsUpdateResponseMappingValueTransform struct {
 	Kind    string         `json:"kind"`
 	Options map[string]any `json:"options,omitempty"`
+}
+
+type ConnectionsUpdateResponseOutbound struct {
+	Enabled      bool `json:"enabled"`
+	DeleteOnVoid bool `json:"deleteOnVoid"`
 }
 
 type ConnectionsUpdateResponseVoidWhenItem struct {
@@ -3576,6 +3607,7 @@ type ConnectorsListItem struct {
 	SecretSchema any                                            `json:"secretSchema,omitempty"`
 	OutputFields map[string]ConnectorsListItemOutputFieldsValue `json:"outputFields"`
 	Defaults     ConnectorsListItemDefaults                     `json:"defaults"`
+	OauthScopes  []string                                       `json:"oauthScopes,omitempty"`
 	Recipes      []ConnectorsListItemRecipesItem                `json:"recipes,omitempty"`
 	Entitled     bool                                           `json:"entitled"`
 }
@@ -3685,6 +3717,7 @@ type ConnectorsListResponseItemsItem struct {
 	SecretSchema any                                                         `json:"secretSchema,omitempty"`
 	OutputFields map[string]ConnectorsListResponseItemsItemOutputFieldsValue `json:"outputFields"`
 	Defaults     ConnectorsListResponseItemsItemDefaults                     `json:"defaults"`
+	OauthScopes  []string                                                    `json:"oauthScopes,omitempty"`
 	Recipes      []ConnectorsListResponseItemsItemRecipesItem                `json:"recipes,omitempty"`
 	Entitled     bool                                                        `json:"entitled"`
 }
@@ -3772,6 +3805,19 @@ type ConnectorsListResponseItemsItemRecipesItemVoidWhenItem struct {
 	Op     string `json:"op"`
 	Values []any  `json:"values,omitempty"`
 }
+
+type ConnectorsObjectsListResponse struct {
+	Items []ConnectorsObjectsListResponseItemsItem `json:"items"`
+}
+
+type ConnectorsObjectsListResponseItemsItem struct {
+	Key      string  `json:"key"`
+	Label    string  `json:"label"`
+	Required bool    `json:"required"`
+	Scope    *string `json:"scope"`
+}
+
+type ConnectorsObjectsListResult = ConnectorsObjectsListResponse
 
 type ConnectorsRecipeSetupRetrieveResponse struct {
 	Direction       string                                             `json:"direction"`
@@ -3884,6 +3930,7 @@ type ConnectorsRetrieveResponse struct {
 	SecretSchema any                                                    `json:"secretSchema,omitempty"`
 	OutputFields map[string]ConnectorsRetrieveResponseOutputFieldsValue `json:"outputFields"`
 	Defaults     ConnectorsRetrieveResponseDefaults                     `json:"defaults"`
+	OauthScopes  []string                                               `json:"oauthScopes,omitempty"`
 	Recipes      []ConnectorsRetrieveResponseRecipesItem                `json:"recipes,omitempty"`
 	Entitled     bool                                                   `json:"entitled"`
 }

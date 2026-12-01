@@ -830,6 +830,9 @@ export const SEEDS: Record<string, unknown> = {
   },
   'connectors.getConnectors response': { items: [CSV_CONNECTOR], nextCursor: null },
   'connectors.getConnectorsByType response': CSV_CONNECTOR,
+  'connectors.getConnectorsByTypeObjects response': {
+    items: [{ key: 'records', label: 'Records', required: true, scope: null }],
+  },
   'webhooks.patchWebhookEndpointsById response': {
     ...WEBHOOK_ENDPOINT,
     eventTypes: ['pass.issued', 'pass.scanned', 'pass.voided'],

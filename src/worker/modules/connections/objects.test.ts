@@ -44,16 +44,21 @@ const objects = async (type: string) =>
   (await (await call('GET', `/api/v1/connectors/${type}/objects?orgId=${kit.org.id}`)).json()) as {
     items: { key: string; label: string; required: boolean; scope: string | null }[];
   };
-const createStripe = (extra: Record<string, unknown> = {}) =>
-  call('POST', '/api/v1/connections', {
-    orgId: kit.org.id,
-    connectorType: 'stripe',
-    name: `Stripe ${++n}`,
-    config: { recipe: 'stripe-subscriptions' },
-    mode: 'webhook',
-    webhookSecret: `whsec_${crypto.randomUUID()}`,
-    ...extra,
-  });
+const createStripe = (extra: Record<string, unknown> = {}, headers: Record<string, string> = {}) =>
+  call(
+    'POST',
+    '/api/v1/connections',
+    {
+      orgId: kit.org.id,
+      connectorType: 'stripe',
+      name: `Stripe ${++n}`,
+      config: { recipe: 'stripe-subscriptions' },
+      mode: 'webhook',
+      webhookSecret: `whsec_${crypto.randomUUID()}`,
+      ...extra,
+    },
+    headers,
+  );
 
 describe('connector objects', () => {
   it('every registered connector declares objects, and several need objectOf', () => {
@@ -142,6 +147,47 @@ describe('connection objects', () => {
       objects: string[];
     };
     expect(read.objects).toEqual(['subscriptions']);
+  });
+});
+
+describe('objects refusals', () => {
+  it('refuses an unknown key on update with 422 at objects.N and keeps the stored objects', async () => {
+    const dto = (await (await createStripe()).json()) as { id: string };
+    const res = await call('PATCH', `/api/v1/connections/${dto.id}`, {
+      objects: ['payments', 'orders'],
+    });
+    expect(res.status).toBe(422);
+    const body = (await res.json()) as { issues?: { path: string }[] };
+    expect(body.issues?.map((e) => e.path)).toEqual(['objects.1']);
+    const read = (await (await call('GET', `/api/v1/connections/${dto.id}`)).json()) as {
+      objects: string[];
+    };
+    expect(read.objects).toEqual(['subscriptions']);
+  });
+
+  it('refuses create with objects from a Test-mode caller and stores nothing', async () => {
+    const res = await createStripe({ objects: ['payments'] }, { 'x-passbook-mode': 'test' });
+    expect(res.status).toBe(404);
+    expect(
+      await first(kit.env.DB, 'SELECT id FROM connections WHERE name = ?', [`Stripe ${n}`]),
+    ).toBeNull();
+  });
+
+  it('refuses update with objects from a Test-mode caller and leaves them unchanged', async () => {
+    const dto = (await (await createStripe()).json()) as { id: string };
+    const res = await call(
+      'PATCH',
+      `/api/v1/connections/${dto.id}`,
+      { objects: ['payments'] },
+      { 'x-passbook-mode': 'test' },
+    );
+    expect(res.status).toBe(404);
+    const stored = await first<{ objects: string }>(
+      kit.env.DB,
+      'SELECT objects FROM connections WHERE id = ?',
+      [dto.id],
+    );
+    expect(JSON.parse(stored?.objects ?? 'null')).toEqual(['subscriptions']);
   });
 });
 

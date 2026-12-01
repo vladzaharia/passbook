@@ -1,3 +1,4 @@
+import type { OAuthOutcome } from '../../../shared/contracts/connections-oauth.ts';
 import { type ConnectorDefinition, ConnectorError } from '../../connectors/types.ts';
 import type { SessionAuth } from '../../platform/auth-types.ts';
 import {
@@ -16,7 +17,7 @@ import { clearReconnect } from './oauth-reconnect.ts';
 import { exchangeCode, oauthHostAllowed, redirectUri } from './oauth-token-call.ts';
 import { oauthClient, sealTokens } from './oauth-tokens.ts';
 import { type ConnectionRow, getConnection } from './repo.ts';
-import { consumeFlow, insertFlow, storeConnectedTokens } from './repo-oauth.ts';
+import { consumeFlow, insertFlow, lapsedFlow, storeConnectedTokens } from './repo-oauth.ts';
 
 /** A flow lives ten minutes. */
 export const OAUTH_FLOW_TTL_MS = 10 * 60_000;
@@ -92,7 +93,8 @@ export async function startOAuth(
 
 const refused = () => new NotFoundError('Not found.', 'NOT_FOUND');
 
-export type CallbackResult = { connectionId: string; connected: boolean };
+/** `refused`: the person declined at the vendor. `expired`: the state or the code outlived its window. */
+export type CallbackResult = { connectionId: string; outcome: OAuthOutcome };
 
 /**
  * Completes a flow. Every refusal (unknown, replayed, expired, another user, session, org or connector
@@ -113,14 +115,31 @@ export async function finishOAuth(
     connectorType: def.type,
     now,
   });
-  if (!flow || !def.oauth) throw refused();
+  if (!def.oauth) throw refused();
+  if (!flow) {
+    // Only the flow's own user and session learn that it ran out; any other mismatch stays a 404.
+    const lapsed = await lapsedFlow(ctx.env.DB, {
+      stateHash,
+      userId: auth.userId,
+      sessionId: auth.sessionId,
+      connectorType: def.type,
+      now,
+    });
+    if (!lapsed) throw refused();
+    return { connectionId: lapsed.connectionId, outcome: 'expired' };
+  }
   // The person must still be allowed to manage connections, not just belong to the org.
   try {
     await authorizeConnection(ctx, auth, flow.orgId, 'integrations:manage');
   } catch {
     throw refused();
   }
-  if (query.error || !query.code) return { connectionId: flow.connectionId, connected: false };
+  if (query.error || !query.code) {
+    return {
+      connectionId: flow.connectionId,
+      outcome: query.error === 'access_denied' ? 'refused' : 'failed',
+    };
+  }
   const ring: KekRing = await loadKekRing(ctx.env);
   const verifier = flow.verifier
     ? await decryptSecretText(ring, flow.verifier, verifierAad(stateHash, flow.orgId))
@@ -144,7 +163,11 @@ export async function finishOAuth(
       connectionId: flow.connectionId,
       code: 'OAUTH_EXCHANGE_FAILED',
     });
-    return { connectionId: flow.connectionId, connected: false };
+    // `invalid_grant` is a code that was spent or has lapsed; any other refusal is not the person's to fix.
+    return {
+      connectionId: flow.connectionId,
+      outcome: error.code === 'AUTH' ? 'expired' : 'failed',
+    };
   }
   await storeConnectedTokens(ctx.env.DB, {
     connectionId: flow.connectionId,
@@ -160,5 +183,5 @@ export async function finishOAuth(
     orgId: flow.orgId,
     connectionId: flow.connectionId,
   });
-  return { connectionId: flow.connectionId, connected: true };
+  return { connectionId: flow.connectionId, outcome: 'connected' };
 }

@@ -11,7 +11,10 @@ import { advanceRefVersion } from './repo-ref-versions.ts';
 import { matchesVoidWhen } from './void-when.ts';
 
 /**
- * Decisions on a present record before it is mapped, in this order: no pass and not allowed to
+ * Decisions on a present record before it is mapped, in this order: the connection's object is off
+ * (its stored selection leaves out the object the records belong to) -> unlinked, nothing applied or
+ * created, and the run's cursor or the webhook's dedupe still advances so it is not offered again;
+ * no pass and not allowed to
  * create (or the record only voids) -> unlinked; an older record than the last applied for the ref
  * -> skipped (RECORD_STALE); a void rule matches -> void the pass. Null: apply it as usual.
  * A void with no pass records its version as a tombstone, so an older create that arrives later is

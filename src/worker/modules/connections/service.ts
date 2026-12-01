@@ -18,6 +18,7 @@ import { assertMayIssue, createIssues } from './issuing.ts';
 import { validateMapping } from './mapping.ts';
 import { revokeOAuth } from './oauth-tokens.ts';
 import { resolveObjects } from './objects.ts';
+import { assertOutboundRules, saveCreateOutbound } from './ops-api.ts';
 import { type ConnectionRow, deleteConnection, insertConnection } from './repo.ts';
 import { fileIdsOf } from './repo-files.ts';
 import { listConnections } from './repo-list.ts';
@@ -145,6 +146,7 @@ export async function create(
   validateMapping(input.mapping);
   if (input.voidWhen) validateVoidWhen(input.voidWhen);
   assertPointer(input.holderEmailField, 'holderEmailField');
+  assertOutboundRules(def, { enabled: input.outbound, deleteOnVoid: input.deleteOnVoid });
   if (input.defaultTemplateId)
     await assertTemplateUsable(sctx, input.orgId, input.defaultTemplateId);
   if (input.autoCreate && !input.defaultTemplateId) {
@@ -169,6 +171,7 @@ export async function create(
       ? (input.webhookSecret ?? (pending ? null : newWebhookSecret(sctx)))
       : null;
   const newCredentials: string[] = [];
+  let outbound = { enabled: false, deleteOnVoid: false };
 
   const row: ConnectionRow = {
     id,
@@ -242,6 +245,7 @@ export async function create(
       await assertSecretFree(sctx, row.webhookSecretFp, null, { orgId: input.orgId, config });
     }
     await insertConnection(sctx, row, { orgId: row.orgId, authority, issuing: issues }, bind);
+    outbound = await saveCreateOutbound(sctx, row, input);
   } catch (error) {
     await dropCredentials(sctx, newCredentials);
     return rethrowSecretReuse(sctx, error);
@@ -256,6 +260,7 @@ export async function create(
   });
   return {
     ...toDto(sctx.env, row, NO_ARRIVALS),
+    outbound,
     ...(webhookSecret && !input.webhookSecret ? { webhookSecret } : {}),
   };
 }

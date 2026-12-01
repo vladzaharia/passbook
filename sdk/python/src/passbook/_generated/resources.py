@@ -1947,10 +1947,24 @@ class ConnectorsRecipeSetupResource:
         return self._core.request("GET", f"/api/v1/connectors/webhook-push/recipes/{_p(recipe)}/setup", result=m.ConnectorsRecipeSetupRetrieveResult, **opts)
 
 
+class ConnectorsObjectsResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def list(
+        self,
+        type: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ConnectorsObjectsListResult:
+        """List what a connector type can sync `GET /api/v1/connectors/{type}/objects`"""
+        return self._core.request("GET", f"/api/v1/connectors/{_p(type)}/objects", result=m.ConnectorsObjectsListResult, **opts)
+
+
 class ConnectorsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
         self.recipe_setup = ConnectorsRecipeSetupResource(core)
+        self.objects = ConnectorsObjectsResource(core)
 
     def list(
         self,

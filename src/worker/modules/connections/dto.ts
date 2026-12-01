@@ -116,6 +116,16 @@ function jsonSchemaOf(schema: z.ZodType): Json {
   return z.toJSONSchema(schema, { io: 'input', unrepresentable: 'any' }) as Json;
 }
 
+/** What the vendor sign-in asks for; the scopes of a connector that varies them by config show as empty. */
+function scopesOf(def: AnyConnector): string[] {
+  if (!def.oauth) return [];
+  try {
+    return def.oauth.scopes(new Proxy({}, { get: () => 'probe.invalid' }) as never);
+  } catch {
+    return [];
+  }
+}
+
 export function connectorInfo(def: AnyConnector): z.infer<typeof ConnectorInfoSchema> {
   const caps = def.capabilities;
   return {
@@ -152,6 +162,7 @@ export function connectorInfo(def: AnyConnector): z.infer<typeof ConnectorInfoSc
     secretSchema: def.secretSchema ? jsonSchemaOf(def.secretSchema) : null,
     outputFields: def.outputFields,
     defaults: def.defaults,
+    oauthScopes: scopesOf(def),
     recipes: (def.recipes ?? []).map((r) => ({ ...r, entitled: true })),
     entitled: true,
   };
