@@ -39,6 +39,25 @@ it('lists only routes that exist, each in one class', () => {
   expect(new Set(listed).size).toBe(listed.length);
 });
 
+it('puts no route in both the allowed and the step-up list', () => {
+  const both = APP_ALLOWED_ROUTES.filter((route) => APP_STEP_UP_ROUTES.includes(route));
+  expect(both).toEqual([]);
+});
+
+it('gives every registered route exactly one verdict: allow, step-up or deny', () => {
+  const counts = { allow: 0, 'step-up': 0, deny: 0 };
+  for (const route of registered) {
+    const verdict = appSessionVerdict([route]);
+    counts[verdict] += 1;
+    expect(['allow', 'step-up', 'deny']).toContain(verdict);
+    expect(APP_ALLOWED_ROUTES.includes(route)).toBe(verdict === 'allow');
+    expect(APP_STEP_UP_ROUTES.includes(route)).toBe(verdict === 'step-up');
+  }
+  expect(counts.allow).toBe(APP_ALLOWED_ROUTES.length);
+  expect(counts['step-up']).toBe(APP_STEP_UP_ROUTES.length);
+  expect(counts.allow + counts['step-up'] + counts.deny).toBe(registered.length);
+});
+
 it('never puts a step-up route in a never-reachable group', () => {
   const reached = APP_STEP_UP_ROUTES.filter((route) =>
     APP_NEVER_GROUPS.some((group) => inGroup(route, group)),
