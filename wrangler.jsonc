@@ -68,6 +68,8 @@
     // May use the console; which orgs is decided by membership in PassBook.
     "OIDC_ADMIN_GROUP": "wallet_org_admins,passbook_console",
     "OIDC_DEVELOPER_GROUP": "passbook_developers",
+    // Entitles a signed-in console, developer or user account to its own personal org; alone it grants no access.
+    "OIDC_PERSONAL_GROUP": "passbook_personal",
     // "true": org console access also needs OIDC_ADMIN_GROUP (or platform admin). See docs/operations.md.
     "OIDC_CONSOLE_GROUP_REQUIRED": "false",
     "OIDC_USER_GROUP": "wallet_users,passbook_users",

@@ -82,6 +82,7 @@ export const configuredNames = (env: object, variable: string) => csv(envString(
 const GROUP_VARIABLES = [
   'OIDC_USER_GROUP',
   'OIDC_DEVELOPER_GROUP',
+  'OIDC_PERSONAL_GROUP',
   'OIDC_ADMIN_GROUP',
   'OIDC_PLATFORM_ADMIN_GROUP',
 ] as const;
@@ -93,6 +94,7 @@ const GROUP_VARIABLES = [
  * role among them and logs `GROUP_CONFIGURED_TWICE`. If Polaris ID normalises a group's name in the
  * claim (`passbook_developers`), set the variable to that name. Unset variables grant nothing.
  *
+ * The personal group adds `personal` only beside console, developer or user; alone it grants nothing.
  * Platform admins get everything. The admin group carries `console` (it opens the console where
  * `OIDC_CONSOLE_GROUP_REQUIRED` is on; which orgs is in-app membership). While
  * `OIDC_PLATFORM_ADMIN_SUBJECTS` is not empty, platform admin also needs `subject` on that list;
@@ -145,6 +147,7 @@ export function rolesFromGroups(
   roles.push('user');
   if (developer) roles.push('developer');
   if (console) roles.push('console');
+  if (has('OIDC_PERSONAL_GROUP')) roles.push('personal');
   return roles;
 }
 

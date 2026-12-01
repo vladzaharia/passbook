@@ -491,6 +491,7 @@ export const JOB_FACTORY_IMPORTERS: Record<string, string | string[]> = {
     'src/worker/modules/developer/repo-grants.ts',
     'src/worker/modules/developer/repo-grants-reset.ts',
   ],
+  'personal-org': 'src/worker/modules/orgs/repo-personal-lapse.ts',
   'wallet-first-tap': 'src/worker/modules/wallet-providers/offers-google.ts',
   'webhook-ingress': [
     'src/worker/modules/connections/repo-grants.ts',

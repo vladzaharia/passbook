@@ -1,6 +1,17 @@
 import { env } from 'cloudflare:workers';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { ctx, ledger, NOW, resetLedger, rows, seedGrant, setup, userCtx } from './harness.ts';
+import { parseRegistry } from '../../workers/polaris-binding/src/registry.ts';
+import {
+  baseEnv,
+  ctx,
+  ledger,
+  NOW,
+  resetLedger,
+  rows,
+  seedGrant,
+  setup,
+  userCtx,
+} from './harness.ts';
 
 beforeEach(resetLedger);
 
@@ -8,6 +19,14 @@ const SUPPORT = JSON.stringify({
   console: { id: 'g-console', name: 'passbook_console' },
   developer: { id: 'g-dev', name: 'passbook_developers' },
   support: { name: 'passbook_support', friendlyName: 'PassBook support' },
+  platform_admin: { id: 'g-admins', name: 'passbook_platform_admins', protected: true },
+  users: { id: 'g-users', name: 'passbook_users', protected: true },
+});
+
+const PERSONAL = JSON.stringify({
+  console: { id: 'g-console', name: 'passbook_console' },
+  developer: { id: 'g-dev', name: 'passbook_developers' },
+  personal: { name: 'passbook_personal', friendlyName: 'PassBook personal org' },
   platform_admin: { id: 'g-admins', name: 'passbook_platform_admins', protected: true },
   users: { id: 'g-users', name: 'passbook_users', protected: true },
 });
@@ -223,6 +242,79 @@ describe('role groups', () => {
       /^IDP_CONFLICT/,
     );
     expect(s.pocket.writes()).toHaveLength(0);
+  });
+});
+
+describe('personal role group', () => {
+  it('creates the group with its friendly name, then applies add and remove', async () => {
+    const { api, pocket } = setup('v2', { GROUPS: PERSONAL });
+    await expect(api.ensureRoleGroup('personal', ctx())).resolves.toEqual({ key: 'personal' });
+    const post = pocket.writes().find((w) => w.method === 'POST');
+    expect(post?.body).toMatchObject({
+      name: 'passbook_personal',
+      friendlyName: 'PassBook personal org',
+    });
+    expect(await rows('idp_groups')).toMatchObject([
+      { key: 'personal', kind: 'role', state: 'live' },
+    ]);
+    pocket.addUser('u1');
+    await expect(api.apply('u1', { add: ['personal'] }, ctx({ ref: 'r2' }))).resolves.toMatchObject(
+      {
+        added: ['personal'],
+      },
+    );
+    await env.DB.prepare('UPDATE idp_grants SET confirmed_at = ? WHERE subject = ?')
+      .bind(NOW, 'u1')
+      .run();
+    await expect(
+      api.apply('u1', { remove: ['personal'] }, ctx({ ref: 'r3' })),
+    ).resolves.toMatchObject({ removed: ['personal'] });
+  });
+
+  it('apply add and remove in dry run write nothing and report the plan', async () => {
+    const { api, pocket } = setup('v2', { GROUPS: PERSONAL });
+    await api.ensureRoleGroup('personal', ctx());
+    pocket.addUser('u1');
+    let before = pocket.writes().length;
+    await expect(
+      api.apply('u1', { add: ['personal'] }, ctx({ ref: 'd1', dryRun: true })),
+    ).resolves.toEqual({ added: ['personal'], removed: [], skipped: [], dryRun: true });
+    expect(pocket.writes()).toHaveLength(before);
+    expect(await rows('idp_grants')).toEqual([]);
+    await api.apply('u1', { add: ['personal'] }, ctx({ ref: 'a1' }));
+    await env.DB.prepare('UPDATE idp_grants SET confirmed_at = ? WHERE subject = ?')
+      .bind(NOW, 'u1')
+      .run();
+    before = pocket.writes().length;
+    await expect(
+      api.apply('u1', { remove: ['personal'] }, ctx({ ref: 'd2', dryRun: true })),
+    ).resolves.toMatchObject({ removed: ['personal'], dryRun: true });
+    expect(pocket.writes()).toHaveLength(before);
+    expect(await rows('idp_grants')).toMatchObject([{ subject: 'u1', removed_at: null }]);
+    expect(
+      (await ledger()).filter((r) => r.phase === 'dry_run').map((r) => [r.method, r.delta]),
+    ).toEqual([
+      ['apply', '+personal'],
+      ['apply', '-personal'],
+    ]);
+  });
+
+  it('stays out of custom group keys and refuses unprefixed or admin names', async () => {
+    const { api } = setup('v2', { GROUPS: PERSONAL });
+    await expect(api.createGroup('personal', 'X', ctx())).rejects.toThrow(/^IDP_REFUSED/);
+    const protectedRoles = {
+      platform_admin: { id: 'g-admins', name: 'passbook_platform_admins', protected: true },
+      users: { id: 'g-users', name: 'passbook_users', protected: true },
+    };
+    for (const [name, reason] of [
+      ['personal_org', 'env_group_prefix'],
+      ['passbook_admins', 'group_admin_name'],
+      ['passbook_personal_admin', 'group_admin_name'],
+      ['passbook_users', 'group_protected'],
+    ] as const) {
+      const g = JSON.stringify({ personal: { name }, ...protectedRoles });
+      expect(parseRegistry({ ...baseEnv(), GROUPS: g }).reasons).toContain(reason);
+    }
   });
 });
 

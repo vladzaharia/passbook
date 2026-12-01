@@ -11596,6 +11596,7 @@ type PlatformInvitationsCreateParams struct {
 	Email     string   `json:"email"`
 	Groups    []string `json:"groups,omitempty"`
 	Developer *bool    `json:"developer,omitempty"`
+	Personal  *bool    `json:"personal,omitempty"`
 }
 
 type PlatformInvitationsCreateResponse struct {
@@ -11603,6 +11604,7 @@ type PlatformInvitationsCreateResponse struct {
 	Email      string                                     `json:"email"`
 	Groups     []string                                   `json:"groups"`
 	Developer  bool                                       `json:"developer"`
+	Personal   bool                                       `json:"personal"`
 	State      string                                     `json:"state"`
 	CreatedAt  int64                                      `json:"createdAt"`
 	ExpiresAt  int64                                      `json:"expiresAt"`
@@ -11623,6 +11625,7 @@ type PlatformInvitationsListItem struct {
 	Email      string                               `json:"email"`
 	Groups     []string                             `json:"groups"`
 	Developer  bool                                 `json:"developer"`
+	Personal   bool                                 `json:"personal"`
 	State      string                               `json:"state"`
 	CreatedAt  int64                                `json:"createdAt"`
 	ExpiresAt  int64                                `json:"expiresAt"`
@@ -11651,6 +11654,7 @@ type PlatformInvitationsListResponseItemsItem struct {
 	Email      string                                            `json:"email"`
 	Groups     []string                                          `json:"groups"`
 	Developer  bool                                              `json:"developer"`
+	Personal   bool                                              `json:"personal"`
 	State      string                                            `json:"state"`
 	CreatedAt  int64                                             `json:"createdAt"`
 	ExpiresAt  int64                                             `json:"expiresAt"`
@@ -11670,6 +11674,7 @@ type PlatformInvitationsResendResponse struct {
 	Email      string                                     `json:"email"`
 	Groups     []string                                   `json:"groups"`
 	Developer  bool                                       `json:"developer"`
+	Personal   bool                                       `json:"personal"`
 	State      string                                     `json:"state"`
 	CreatedAt  int64                                      `json:"createdAt"`
 	ExpiresAt  int64                                      `json:"expiresAt"`

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { frozenFailures } from './migrations-frozen.ts';
+import { baseMigrationFiles, frozenFailures } from './migrations-frozen.ts';
 
 const base = new Map([
   ['migrations/0001_a.sql', 'CREATE TABLE a (id TEXT);\n'],
@@ -26,5 +26,21 @@ describe('frozen migrations', () => {
     expect(frozenFailures({ base, read })).toEqual([
       'migrations/0001_a.sql: deleted, but it is on the base ref (add a new migration instead)',
     ]);
+  });
+
+  it('treats a worker folder new on the head as empty and still catches an edited root migration', () => {
+    const files = baseMigrationFiles(['migrations', 'workers/x/migrations'], (dir) =>
+      dir === 'migrations' ? ['migrations/0001_a.sql', 'migrations/0002_b.sql'] : null,
+    );
+    expect(files).toEqual(['migrations/0001_a.sql', 'migrations/0002_b.sql']);
+    const read = (f: string) =>
+      f === 'migrations/0001_a.sql' ? 'CHANGED;\n' : (base.get(f) ?? null);
+    expect(frozenFailures({ base, read })).toHaveLength(1);
+  });
+
+  it('fails when the root migrations folder cannot be listed on the base ref', () => {
+    expect(() => baseMigrationFiles(['migrations', 'workers/x/migrations'], () => null)).toThrow(
+      'cannot list migrations',
+    );
   });
 });

@@ -11793,7 +11793,7 @@ class PlatformGroupsDeleteResponse(_Model):
     dryRun: bool
 
 class PlatformGroupsEnsureParams(_Model):
-    role: _Literal["console", "developer", "support"] | str
+    role: _Literal["console", "developer", "support", "personal"] | str
 
 class PlatformGroupsEnsureResponse(_Model):
     key: str
@@ -12160,12 +12160,14 @@ class PlatformInvitationsCreateParams(_Model):
     email: str
     groups: _List[str] | None = None
     developer: bool | None = None
+    personal: bool | None = None
 
 class PlatformInvitationsCreateResponse(_Model):
     id: str
     email: str
     groups: _List[str]
     developer: bool
+    personal: bool
     state: _Literal["pending", "accepted", "expired", "revoked"] | str
     createdAt: int
     expiresAt: int
@@ -12184,6 +12186,7 @@ class PlatformInvitationsListItem(_Model):
     email: str
     groups: _List[str]
     developer: bool
+    personal: bool
     state: _Literal["pending", "accepted", "expired", "revoked"] | str
     createdAt: int
     expiresAt: int
@@ -12205,6 +12208,7 @@ class PlatformInvitationsListResponseItemsItem(_Model):
     email: str
     groups: _List[str]
     developer: bool
+    personal: bool
     state: _Literal["pending", "accepted", "expired", "revoked"] | str
     createdAt: int
     expiresAt: int
@@ -12222,6 +12226,7 @@ class PlatformInvitationsResendResponse(_Model):
     email: str
     groups: _List[str]
     developer: bool
+    personal: bool
     state: _Literal["pending", "accepted", "expired", "revoked"] | str
     createdAt: int
     expiresAt: int
@@ -12959,7 +12964,7 @@ class PlatformUsersAccessRetrieveResponseAccount(_Model):
     disabledInIdp: bool | None
 
 class PlatformUsersAccessRetrieveResponseRolesItem(_Model):
-    role: _Literal["console", "developer", "support"] | str
+    role: _Literal["console", "developer", "support", "personal"] | str
     wanted: bool
     present: bool | None
     presence: _Literal["none", "passbook", "external"] | str
@@ -13249,13 +13254,13 @@ class PlatformUsersOffboardResponsePlan(_Model):
     memberships: _List[PlatformUsersOffboardResponsePlanMembershipsItem]
     kept: _List[PlatformUsersOffboardResponsePlanKeptItem]
     sponsorships: _List[PlatformUsersOffboardResponsePlanSponsorshipsItem]
-    grants: _List[_Literal["developer", "support"] | str]
+    grants: _List[_Literal["developer", "support", "personal"] | str]
     personalKeys: int
     platformKeys: _List[str]
     sessions: int
     sandboxOrgId: str | None
-    removes: _List[_Literal["console", "developer", "support"] | str]
-    external: _List[_Literal["console", "developer", "support"] | str]
+    removes: _List[_Literal["console", "developer", "support", "personal"] | str]
+    external: _List[_Literal["console", "developer", "support", "personal"] | str]
     blockers: _List[PlatformUsersOffboardResponsePlanBlockersItem]
 
 class PlatformUsersOffboardResponsePlanBlockersItem(_Model):
@@ -13387,7 +13392,7 @@ class PlatformUsersRolesRemoveExternalResponseAccount(_Model):
     disabledInIdp: bool | None
 
 class PlatformUsersRolesRemoveExternalResponseRolesItem(_Model):
-    role: _Literal["console", "developer", "support"] | str
+    role: _Literal["console", "developer", "support", "personal"] | str
     wanted: bool
     present: bool | None
     presence: _Literal["none", "passbook", "external"] | str
@@ -13429,7 +13434,7 @@ class PlatformUsersRolesSetResponseAccount(_Model):
     disabledInIdp: bool | None
 
 class PlatformUsersRolesSetResponseRolesItem(_Model):
-    role: _Literal["console", "developer", "support"] | str
+    role: _Literal["console", "developer", "support", "personal"] | str
     wanted: bool
     present: bool | None
     presence: _Literal["none", "passbook", "external"] | str

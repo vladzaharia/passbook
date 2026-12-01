@@ -5,6 +5,13 @@ const roleName = (role: string): string => (IDP_COPY.role as Record<string, stri
 
 /** Revoking a platform grant; the sync takes the role away in Polaris ID. */
 export function revokeRoleConfirm(role: string, person: string): ConfirmCopy {
+  if (role === 'personal')
+    return {
+      title: 'Revoke personal org?',
+      confirmLabel: 'Revoke',
+      description: 'Their org is suspended.',
+      typed: false,
+    };
   return {
     title: `Revoke ${roleName(role)} access?`,
     confirmLabel: 'Revoke',
