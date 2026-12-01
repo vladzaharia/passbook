@@ -201,9 +201,11 @@ test('customer screens stay pass-agnostic and legible across sizes', async ({ pa
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
       await page.emulateMedia({ colorScheme: viewport.scheme, reducedMotion: 'no-preference' });
       await page.goto(`/scan?visual=1&surface=customer&pass=${pass}`);
+      // The first load of a cold preview server takes about 5 s to render the lazy gallery.
       await expect(page.getByTestId('duo-customer-display')).toHaveAttribute(
         'data-status',
         'accepted',
+        { timeout: 20_000 },
       );
       await expect(page.getByRole('heading', { name: 'Checked in' })).toBeVisible();
       await expect(page.getByText('Hi, Sam')).toBeVisible();
