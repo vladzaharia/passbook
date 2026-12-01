@@ -57,6 +57,11 @@ export function SlateCard({
   ) : null;
   const heading = (
     <>
+      {refused ? (
+        <p className="cstage-eyebrow kview-eyebrow" aria-hidden>
+          &nbsp;
+        </p>
+      ) : null}
       <h1 className="kview-title">{title}</h1>
       {note ? <p className="kview-sub">{note}</p> : null}
     </>

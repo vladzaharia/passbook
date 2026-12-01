@@ -38,9 +38,14 @@ export function ResultCard({
       data-signal={out ? 'info' : 'success'}
     >
       <KioskBrand brand={brand} />
-      <h1 className="kview-title" aria-live="polite">
-        {title}
-      </h1>
+      <div className="kview-head">
+        <p className="cstage-eyebrow kview-eyebrow" aria-hidden>
+          &nbsp;
+        </p>
+        <h1 className="kview-title" aria-live="polite">
+          {title}
+        </h1>
+      </div>
       <section className="kview-stage">
         <div className="kpass">
           <p className="kpass-band">

@@ -36,6 +36,11 @@
   line-height: 1.05;
   text-wrap: balance;
 }
+@media (max-width: 480px) {
+  .kstage-copy h1 {
+    min-height: 2.1em;
+  }
+}
 .kiosk-chip {
   position: absolute;
   top: clamp(16px, calc(1.6vw + 1.6vh), 64px);

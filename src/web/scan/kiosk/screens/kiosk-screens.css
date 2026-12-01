@@ -92,9 +92,6 @@
   isolation: isolate;
   transition: scale var(--wl-dur-press, 120ms) var(--wl-ease-move, ease);
 }
-.kbtn {
-  gap: 0.5em;
-}
 .kbtn svg {
   width: 1.2em;
   height: 1.2em;
@@ -117,6 +114,9 @@
   outline-offset: 3px;
 }
 .kbtn-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
   position: relative;
   z-index: 1;
 }
