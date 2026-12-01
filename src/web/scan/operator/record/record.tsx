@@ -72,6 +72,8 @@ export interface RecordContext {
   /** Open the person's own record, or search for them by name, ending the scan card first. */
   showPass: (passId: string) => void;
   lookUp: (q: string) => void;
+  /** A pass opened from a list was read; a one-tap check in acts on it here. */
+  resolved?: (passId: string, outcome: ScanOutcome) => void;
 }
 
 type Desk = PinDesk & PickerDesk;
@@ -263,6 +265,10 @@ export function RecordPass({
   const { outcome, failed } = useResolved(ctx.api, record.passId, 0);
   // The heading exists once the pass has loaded; focus waiting on the pane goes there.
   const loaded = outcome !== null;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: once per read
+  useEffect(() => {
+    if (outcome) ctx.resolved?.(record.passId, outcome);
+  }, [outcome]);
   useEffect(() => {
     if (loaded && document.activeElement?.hasAttribute('data-operator-record')) focusHeading();
   }, [loaded]);

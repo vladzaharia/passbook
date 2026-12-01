@@ -497,6 +497,14 @@
     "note": "The surface is null for a device that has only a deviceRole."
   },
   {
+    "key": "DELETE /api/v1/scan/staff 200.workspace.device.input: field added",
+    "class": "additive",
+    "operationId": "scan.deleteScanStaff",
+    "op": "DELETE /api/v1/scan/staff",
+    "change": "200.workspace.device.input: field added",
+    "note": "Devices carry input (auto, touch or keys): the admin pin for the operator console. Null on a Screen."
+  },
+  {
     "key": "DELETE /api/v1/scan/staff 200.workspace.device.nfcReader: field added",
     "class": "additive",
     "operationId": "scan.deleteScanStaff",
@@ -5901,6 +5909,14 @@
     "note": "The surface is null for a device that has only a deviceRole."
   },
   {
+    "key": "GET /api/v1/scan/session 200.workspace.device.input: field added",
+    "class": "additive",
+    "operationId": "scan.getScanSession",
+    "op": "GET /api/v1/scan/session",
+    "change": "200.workspace.device.input: field added",
+    "note": "Devices carry input (auto, touch or keys): the admin pin for the operator console. Null on a Screen."
+  },
+  {
     "key": "GET /api/v1/scan/session 200.workspace.device.nfcReader: field added",
     "class": "additive",
     "operationId": "scan.getScanSession",
@@ -6371,6 +6387,14 @@
     "op": "GET /api/v1/scanning-sessions/{id}",
     "change": "200.devices[].effectiveSurface: enum value null added",
     "note": "The surface is null for a device that has only a deviceRole."
+  },
+  {
+    "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].input: field added",
+    "class": "additive",
+    "operationId": "scanners.getScanningSessionsById",
+    "op": "GET /api/v1/scanning-sessions/{id}",
+    "change": "200.devices[].input: field added",
+    "note": "Devices carry input (auto, touch or keys): the admin pin for the operator console. Null on a Screen."
   },
   {
     "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].nfcReader: field added",
@@ -9020,6 +9044,14 @@
     "note": "The surface is null for a device that has only a deviceRole."
   },
   {
+    "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].input: field added",
+    "class": "additive",
+    "operationId": "scanners.patchScanningSessionsById",
+    "op": "PATCH /api/v1/scanning-sessions/{id}",
+    "change": "200.devices[].input: field added",
+    "note": "Devices carry input (auto, touch or keys): the admin pin for the operator console. Null on a Screen."
+  },
+  {
     "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].nfcReader: field added",
     "class": "additive",
     "operationId": "scanners.patchScanningSessionsById",
@@ -9372,6 +9404,14 @@
     "note": "The surface is null for a device that has only a deviceRole."
   },
   {
+    "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.input: field added",
+    "class": "additive",
+    "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+    "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+    "change": "200.input: field added",
+    "note": "Devices carry input (auto, touch or keys): the admin pin for the operator console. Null on a Screen."
+  },
+  {
     "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.nfcReader: field added",
     "class": "additive",
     "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
@@ -9506,6 +9546,14 @@
     "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
     "change": "body.coverage: optional input field added",
     "note": "Optional input for the SD0 approval contract."
+  },
+  {
+    "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} body.input: optional input field added",
+    "class": "additive",
+    "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+    "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+    "change": "body.input: optional input field added",
+    "note": "Staff-device updates take input (auto, touch or keys): pins the console to Touch or Keyboard. Absent: auto."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} body.overrides.appearance: optional input field added",
@@ -14130,6 +14178,14 @@
     "note": "The surface is null for a device that has only a deviceRole."
   },
   {
+    "key": "POST /api/v1/scan/device 200.device.input: field added",
+    "class": "additive",
+    "operationId": "scan.postScanDevice",
+    "op": "POST /api/v1/scan/device",
+    "change": "200.device.input: field added",
+    "note": "Devices carry input (auto, touch or keys): the admin pin for the operator console. Null on a Screen."
+  },
+  {
     "key": "POST /api/v1/scan/device 200.device.nfcReader: field added",
     "class": "additive",
     "operationId": "scan.postScanDevice",
@@ -14706,6 +14762,14 @@
     "note": "The surface is null for a device that has only a deviceRole."
   },
   {
+    "key": "POST /api/v1/scan/pair 200.workspace.device.input: field added",
+    "class": "additive",
+    "operationId": "scan.postScanPair",
+    "op": "POST /api/v1/scan/pair",
+    "change": "200.workspace.device.input: field added",
+    "note": "Devices carry input (auto, touch or keys): the admin pin for the operator console. Null on a Screen."
+  },
+  {
     "key": "POST /api/v1/scan/pair 200.workspace.device.nfcReader: field added",
     "class": "additive",
     "operationId": "scan.postScanPair",
@@ -15160,6 +15224,14 @@
     "op": "POST /api/v1/scan/role",
     "change": "200.workspace.device.effectiveSurface: enum value null added",
     "note": "The surface is null for a device that has only a deviceRole."
+  },
+  {
+    "key": "POST /api/v1/scan/role 200.workspace.device.input: field added",
+    "class": "additive",
+    "operationId": "scan.postScanRole",
+    "op": "POST /api/v1/scan/role",
+    "change": "200.workspace.device.input: field added",
+    "note": "Devices carry input (auto, touch or keys): the admin pin for the operator console. Null on a Screen."
   },
   {
     "key": "POST /api/v1/scan/role 200.workspace.device.nfcReader: field added",
@@ -15650,6 +15722,14 @@
     "note": "The surface is null for a device that has only a deviceRole."
   },
   {
+    "key": "POST /api/v1/scan/staff 200.workspace.device.input: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaff",
+    "op": "POST /api/v1/scan/staff",
+    "change": "200.workspace.device.input: field added",
+    "note": "Devices carry input (auto, touch or keys): the admin pin for the operator console. Null on a Screen."
+  },
+  {
     "key": "POST /api/v1/scan/staff 200.workspace.device.nfcReader: field added",
     "class": "additive",
     "operationId": "scan.postScanStaff",
@@ -15848,6 +15928,14 @@
     "op": "POST /api/v1/scan/staff/extend",
     "change": "200.workspace.device.capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
     "note": "Devices may report tag-write for native NFC tag writes."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/extend 200.workspace.device.input: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaffExtend",
+    "op": "POST /api/v1/scan/staff/extend",
+    "change": "200.workspace.device.input: field added",
+    "note": "Devices carry input (auto, touch or keys): the admin pin for the operator console. Null on a Screen."
   },
   {
     "key": "POST /api/v1/scan/staff/extend 200.workspace.device.settings.sound: field added",
@@ -16064,6 +16152,14 @@
     "op": "POST /api/v1/scan/staff/pin",
     "change": "200.session.workspace.device.effectiveSurface: enum value null added",
     "note": "The surface is null for a device that has only a deviceRole."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.input: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaffPin",
+    "op": "POST /api/v1/scan/staff/pin",
+    "change": "200.session.workspace.device.input: field added",
+    "note": "Devices carry input (auto, touch or keys): the admin pin for the operator console. Null on a Screen."
   },
   {
     "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.nfcReader: field added",
@@ -16954,6 +17050,14 @@
     "note": "The surface is null for a device that has only a deviceRole."
   },
   {
+    "key": "POST /api/v1/scanning-sessions 201.devices[].input: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessions",
+    "op": "POST /api/v1/scanning-sessions",
+    "change": "201.devices[].input: field added",
+    "note": "Devices carry input (auto, touch or keys): the admin pin for the operator console. Null on a Screen."
+  },
+  {
     "key": "POST /api/v1/scanning-sessions 201.devices[].nfcReader: field added",
     "class": "additive",
     "operationId": "scanners.postScanningSessions",
@@ -17290,6 +17394,14 @@
     "note": "The surface is null for a device that has only a deviceRole."
   },
   {
+    "key": "POST /api/v1/scanning-sessions/{id}/devices 201.input: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsByIdDevices",
+    "op": "POST /api/v1/scanning-sessions/{id}/devices",
+    "change": "201.input: field added",
+    "note": "Devices carry input (auto, touch or keys): the admin pin for the operator console. Null on a Screen."
+  },
+  {
     "key": "POST /api/v1/scanning-sessions/{id}/devices 201.nfcReader: field added",
     "class": "additive",
     "operationId": "scanners.postScanningSessionsByIdDevices",
@@ -17432,6 +17544,14 @@
     "op": "POST /api/v1/scanning-sessions/{id}/devices",
     "change": "body.deviceRole: optional input field added",
     "note": "Optional input for the SD0 approval contract."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/{id}/devices body.input: optional input field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsByIdDevices",
+    "op": "POST /api/v1/scanning-sessions/{id}/devices",
+    "change": "body.input: optional input field added",
+    "note": "Optional input pins a new Staff device to touch or keyboard; omit it to let the console decide."
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/devices body.overrides.appearance: optional input field added",
@@ -17640,6 +17760,14 @@
     "op": "POST /api/v1/scanning-sessions/{id}/hold",
     "change": "200.devices[].effectiveSurface: enum value null added",
     "note": "The surface is null for a device that has only a deviceRole."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].input: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsByIdHold",
+    "op": "POST /api/v1/scanning-sessions/{id}/hold",
+    "change": "200.devices[].input: field added",
+    "note": "Devices carry input (auto, touch or keys): the admin pin for the operator console. Null on a Screen."
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].nfcReader: field added",

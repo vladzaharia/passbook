@@ -1,6 +1,6 @@
 import { QrCode, ShieldCheck } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import type { ScanningSession } from '@/shared/contracts/scanning-sessions.ts';
+import type { ScanInputPin, ScanningSession } from '@/shared/contracts/scanning-sessions.ts';
 import { SCAN_HELP_COPY } from '@/shared/copy/scan-help.ts';
 import { isApiError } from '@/web/lib/errors.ts';
 import { IncludedGate } from '@/web/ui/included-gate.tsx';
@@ -10,6 +10,7 @@ import {
   Input,
   QueryFailed,
   RadioGroup,
+  Select,
   useWizard,
   WizardDialog,
   WizardReview,
@@ -174,11 +175,26 @@ export function AddDeviceDialog({
               )}
             </FormField>
             {staffKind ? (
-              <SurfacePicker
-                value={draft.layout}
-                onChange={(v) => v !== 'desk' && v !== 'customer' && set({ layout: v })}
-                staffOnly
-              />
+              <>
+                <SurfacePicker
+                  value={draft.layout}
+                  onChange={(v) => v !== 'desk' && v !== 'customer' && set({ layout: v })}
+                  staffOnly
+                />
+                <FormField label={SCAN_HELP_COPY.input.label}>
+                  {(p) => (
+                    <Select
+                      {...p}
+                      value={draft.input}
+                      onValueChange={(v) => set({ input: v as ScanInputPin })}
+                      options={(['auto', 'touch', 'keys'] as const).map((value) => ({
+                        value,
+                        label: SCAN_HELP_COPY.input[value],
+                      }))}
+                    />
+                  )}
+                </FormField>
+              </>
             ) : (
               <RadioGroup
                 legend="Screen"

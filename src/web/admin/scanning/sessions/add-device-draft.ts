@@ -5,7 +5,10 @@ import type {
   DeviceOwnershipSchema,
   ScanSurfaceChoice,
 } from '@/shared/contracts/scan-device.ts';
-import type { CreateScanningDeviceSchema } from '@/shared/contracts/scanning-sessions.ts';
+import type {
+  CreateScanningDeviceSchema,
+  ScanInputPin,
+} from '@/shared/contracts/scanning-sessions.ts';
 
 export type DeviceKind = 'staff' | 'screen';
 export type ScreenKind = 'customer' | 'monitor';
@@ -14,6 +17,7 @@ export interface AddDeviceDraft {
   kind: DeviceKind;
   name: string;
   layout: ScanSurfaceChoice;
+  input: ScanInputPin;
   screen: ScreenKind;
   ownership: z.infer<typeof DeviceOwnershipSchema>;
   personalStaffId: string;
@@ -28,6 +32,7 @@ export const emptyAddDraft = (name = ''): AddDeviceDraft => ({
   kind: 'staff',
   name,
   layout: 'auto',
+  input: 'auto',
   screen: 'customer',
   ownership: 'shared',
   personalStaffId: '',
@@ -45,6 +50,7 @@ export function addDeviceBody(
     name,
     deviceRole: 'scan',
     surface: d.layout,
+    ...(d.input === 'auto' ? {} : { input: d.input }),
     ...(d.ownership === 'personal'
       ? { ownership: 'personal' as const, personalStaffId: d.personalStaffId }
       : {}),

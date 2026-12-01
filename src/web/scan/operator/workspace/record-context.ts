@@ -32,6 +32,7 @@ export function recordContext({
     clock,
     keys: op.recordKeys,
     machine,
+    resolved: op.resolved,
     release: () => op.send({ t: 'close' }),
     type: (text) => {
       focusSearch(false);

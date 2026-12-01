@@ -292,6 +292,7 @@ export function ScanLoop({
             testing={testChip}
             scanCard={result && s.card && !s.block && !tags.card ? null : cardNode}
             dock={tags.dock}
+            videoRef={videoRef}
             onTitle={() => showPanel('shift')}
           />
         </Suspense>
