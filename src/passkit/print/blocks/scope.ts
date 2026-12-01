@@ -87,24 +87,25 @@ const present = (o: Record<string, Json | undefined>): Record<string, Json> =>
 
 /** What a block can read: the pass's display values, never its codes. Dates are ISO, so a filter can format them. */
 export function printScope(c: LayoutContent): ScanDisplayScope {
-  const when = (role: string): Json | undefined => {
-    const at = c.times?.[role];
-    return at === undefined ? flat(c.roles[role]) : new Date(at).toISOString();
+  const role = (name: string) => c.scope?.[name] ?? flat(c.roles[name]);
+  const when = (name: string): Json | undefined => {
+    const at = c.times?.[name];
+    return at === undefined ? role(name) : new Date(at).toISOString();
   };
   return {
-    holder: present({ name: flat(c.roles.holder) }),
+    holder: present({ name: role('holder') }),
     event: present({
-      title: flat(c.roles.title),
-      venue: flat(c.roles.venue),
-      address: flat(c.roles.address),
-      room: flat(c.roles.room),
+      title: role('title'),
+      venue: role('venue'),
+      address: role('address'),
+      room: role('room'),
       start: when('start'),
       end: when('end'),
       doors: when('doors'),
     }),
     pass: present({
-      type: flat(c.roles.type),
-      seat: flat(c.roles.seat),
+      type: role('type'),
+      seat: role('seat'),
       validFrom: when('validFrom'),
       validUntil: when('validUntil'),
     }),

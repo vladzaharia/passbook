@@ -59,7 +59,16 @@ export function layoutContent(c: PaperContent, zone: string): LayoutInput['conte
     const at = Date.parse(c[role] ?? '');
     if (Number.isFinite(at)) times[role] = at;
   }
-  return { roles, fields, brand: c.brand, times, zone };
+  const scope = {
+    holder: c.holder,
+    title: c.title,
+    venue: c.venue,
+    address: c.address,
+    room: c.room,
+    type: c.type,
+    seat: c.seat?.seat,
+  };
+  return { roles, fields, brand: c.brand, times, zone, scope };
 }
 
 /** The org's slot edits as the engine takes them: a literal or an expression binds as a field key. */
