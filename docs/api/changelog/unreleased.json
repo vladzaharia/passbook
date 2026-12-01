@@ -13570,6 +13570,30 @@
     "note": "Scanner devices resolve a help request."
   },
   {
+    "key": "POST /api/v1/scan/kiosk/confirm new operation",
+    "class": "additive",
+    "operationId": "scan.postScanKioskConfirm",
+    "op": "POST /api/v1/scan/kiosk/confirm",
+    "change": "new operation",
+    "note": "Kiosk devices confirm the people a guest chose with single-use handles."
+  },
+  {
+    "key": "POST /api/v1/scan/kiosk/lookup new operation",
+    "class": "additive",
+    "operationId": "scan.postScanKioskLookup",
+    "op": "POST /api/v1/scan/kiosk/lookup",
+    "change": "new operation",
+    "note": "Kiosk devices find a guest by name and phone, email or member number."
+  },
+  {
+    "key": "POST /api/v1/scan/kiosk/staff/lookup new operation",
+    "class": "additive",
+    "operationId": "scan.postScanKioskStaffLookup",
+    "op": "POST /api/v1/scan/kiosk/staff/lookup",
+    "change": "new operation",
+    "note": "A kiosk under a staff PIN session finds someone to check in."
+  },
+  {
     "key": "POST /api/v1/scan/mark-out 200.exitAllowed: field added",
     "class": "additive",
     "operationId": "scan.postScanMarkOut",

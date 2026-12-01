@@ -417,6 +417,8 @@ export type ErrorCode =
   | 'KEY_IN_BROWSER'
   | 'KEY_OWNER_NEEDS_IDP'
   | 'KEY_TEST_ONLY'
+  | 'KIOSK_ONLY'
+  | 'KIOSK_TOO_MANY_LOOKUPS'
   | 'LAST_EMAIL'
   | 'LAST_ORG_ADMIN'
   | 'LINEAGE_CHANGED'

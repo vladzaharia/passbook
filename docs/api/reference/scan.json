@@ -4564,7 +4564,7 @@
           "subtitle": "Ada Example",
           "templateName": "Day pass",
           "status": "active",
-          "maskedEmail": "ada@example.com",
+          "maskedEmail": "s•••@e•••.com",
           "photoUrl": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ",
           "doorState": "in",
           "lastScanAt": 1795570500000,
@@ -5416,6 +5416,88 @@
       "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
       "paused": false,
       "at": 1795570500000
+    }
+  },
+  "scan.postScanKioskLookup": {
+    "request": {
+      "kind": "name_phone",
+      "value": "Day pass",
+      "direction": "out"
+    },
+    "response": {
+      "screen": "choose",
+      "greet": "Hi Ada",
+      "hostName": "Sam Rivera",
+      "maskedEmail": "s•••@e•••.com",
+      "card": {
+        "band": "in"
+      },
+      "reward": {
+        "ready": true
+      },
+      "rows": [
+        {
+          "handle": "northwind",
+          "firstName": "Sam",
+          "serialTail": "42"
+        }
+      ],
+      "room": 35,
+      "hostNotified": false,
+      "handoff": {
+        "id": "0193a1b2-7c00-7000-8000-a3fbe0d1b167",
+        "url": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ",
+        "expiresAt": 1798790399999
+      }
+    }
+  },
+  "scan.postScanKioskConfirm": {
+    "request": {
+      "handles": ["northwind"],
+      "approval": {
+        "requestId": "0193a1b2-7c00-7000-8000-6b48d917cd76"
+      }
+    },
+    "response": {
+      "screen": "choose",
+      "greet": "Hi Ada",
+      "hostName": "Sam Rivera",
+      "maskedEmail": "s•••@e•••.com",
+      "card": {
+        "band": "in"
+      },
+      "reward": {
+        "ready": true
+      },
+      "rows": [
+        {
+          "handle": "northwind",
+          "firstName": "Sam",
+          "serialTail": "42"
+        }
+      ],
+      "room": 35,
+      "hostNotified": false,
+      "handoff": {
+        "id": "0193a1b2-7c00-7000-8000-d25a29d5420a",
+        "url": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ",
+        "expiresAt": 1798790399999
+      }
+    }
+  },
+  "scan.postScanKioskStaffLookup": {
+    "request": {
+      "q": "ada"
+    },
+    "response": {
+      "items": [
+        {
+          "handle": "northwind",
+          "firstName": "Marcus",
+          "lastInitial": "la",
+          "serialTail": "42"
+        }
+      ]
     }
   }
 }

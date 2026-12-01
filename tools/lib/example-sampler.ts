@@ -444,7 +444,8 @@ const UNSETTLED =
 function pickEnum(values: unknown[], key: string): unknown {
   if (values.includes(null) && /^(reason|milestone|turnaround)$/.test(key)) return null;
   if (values.includes('')) return '';
-  if (key === 'screen') return 'ok';
+  if (key === 'screen')
+    return values.includes('ok') ? 'ok' : (values.find((x) => x === 'choose') ?? values[0]);
   const settled = values.find((x) => typeof x === 'string' && !UNSETTLED.test(x));
   return (
     PREFER.find((p) => values.includes(p)) ?? settled ?? values.find((x) => x !== null) ?? values[0]
@@ -761,6 +762,8 @@ function str(ctx: Ctx, s: Json, key: string, path: string, kind: string): string
         : /accent/i.test(path)
           ? '#ffc400'
           : '#112a4a';
+  if (s.pattern === '^[0-9]{2}$') return '42';
+  if (key === 'maskedEmail') return 's\u2022\u2022\u2022@e\u2022\u2022\u2022.com';
   if (key === 'actionId' || key === 'defaultActionId' || key === 'idempotencyKey')
     return contextString(key, kind, path, ctx) as string;
   if (f === 'date-time')

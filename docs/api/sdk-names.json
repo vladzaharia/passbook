@@ -2333,6 +2333,24 @@
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
+  "scan.postScanKioskConfirm": {
+    "resource": "terminal.kiosk",
+    "method": "confirm",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanKioskLookup": {
+    "resource": "terminal.kiosk",
+    "method": "lookup",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanKioskStaffLookup": {
+    "resource": "terminal.kiosk",
+    "method": "searchStaff",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
   "scan.postScanLookup": {
     "resource": "terminal",
     "method": "lookup",

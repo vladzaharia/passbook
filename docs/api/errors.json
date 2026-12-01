@@ -3832,6 +3832,24 @@
       ]
     },
     {
+      "code": "KIOSK_ONLY",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
+      "code": "KIOSK_TOO_MANY_LOOKUPS",
+      "statuses": [
+        429
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
       "code": "LAST_EMAIL",
       "statuses": [
         409
@@ -6872,9 +6890,15 @@
     {
       "code": "STAFF_SIGN_IN_REQUIRED",
       "statuses": [
+        403,
+        409
+      ],
+      "primary": [
+        403,
         409
       ],
       "modules": [
+        "kiosk",
         "scan"
       ]
     },
