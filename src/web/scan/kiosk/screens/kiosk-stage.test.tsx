@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { KIOSK_CASES } from '../../visual-kiosk.tsx';
 import { CONFIG, fresh } from '../fixtures.ts';
@@ -131,6 +131,27 @@ describe('kiosk screens', () => {
     expect(screen.getByRole('alertdialog')).toBeTruthy();
     fireEvent.click(screen.getByTestId('kiosk-keep-going'));
     expect(controller.dispatch).toHaveBeenCalledWith({ type: 'touch' });
+  });
+
+  it('counts the idle warning down from the injected clock, with no timer of its own', () => {
+    vi.useFakeTimers();
+    const state = KIOSK_CASES.idle?.() as KioskState;
+    const view = render(
+      <KioskStage state={state} controller={{ dispatch: vi.fn(), read: vi.fn() }} brand={brand} />,
+    );
+    const count = () => view.container.querySelector('.kiosk-idle-ring b')?.textContent;
+    expect(count()).toBe('8');
+    act(() => vi.advanceTimersByTime(3000));
+    expect(count()).toBe('8');
+    view.rerender(
+      <KioskStage
+        state={{ ...state, now: state.now + 3000 }}
+        controller={{ dispatch: vi.fn(), read: vi.fn() }}
+        brand={brand}
+      />,
+    );
+    expect(count()).toBe('5');
+    vi.useRealTimers();
   });
 
   it('draws no screen for an unknown halt-free home with no pass entry', () => {

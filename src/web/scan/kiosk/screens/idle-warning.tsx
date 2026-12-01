@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import type { KioskState } from '../types.ts';
 import { type Dispatch, KioskButton } from './kiosk-chrome.tsx';
@@ -6,13 +5,8 @@ import { type Dispatch, KioskButton } from './kiosk-chrome.tsx';
 /** "Still there?" over the blurred stage, with the seconds left until the reset. */
 export function IdleWarning({ state, dispatch }: { state: KioskState; dispatch: Dispatch }) {
   const cfg = state.config?.idle ?? { warnS: 20, resetS: 30 };
-  const [shown, setShown] = useState(() =>
-    Math.max(0, cfg.resetS - Math.floor((state.now - state.idle.lastInputAt) / 1000)),
-  );
-  useEffect(() => {
-    const t = setInterval(() => setShown((v) => Math.max(0, v - 1)), 1000);
-    return () => clearInterval(t);
-  }, []);
+  // The core ticks each second while this shows, so the count follows the injected clock.
+  const shown = Math.max(0, cfg.resetS - Math.floor((state.now - state.idle.lastInputAt) / 1000));
   const total = Math.max(1, cfg.resetS - cfg.warnS);
   return (
     <div className="kiosk-idle" role="alertdialog" aria-label={KIOSK_COPY.state.still}>
