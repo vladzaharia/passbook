@@ -46,6 +46,9 @@ final class SignInHandler: BridgeHandler {
     private weak var port: SignInWebPort?
     private var emitter: BridgeEmitter?
     private var flow: Flow?
+    private var context: BridgeContext?
+    /// The exchange request was loaded and its page has not settled yet.
+    private var exchangeLoading = false
 
     private final class Flow {
         let request: SignInRequest
@@ -56,7 +59,7 @@ final class SignInHandler: BridgeHandler {
         init(request: SignInRequest, secrets: SignInSecrets) { self.request = request; self.secrets = secrets }
     }
 
-    init(auth: AuthSessionRunning, port: SignInWebPort? = nil, endpoints: SignInEndpoints = .canonical,
+    init(auth: AuthSessionRunning, port: SignInWebPort? = nil, endpoints: SignInEndpoints = .active(),
          timeout: Duration = SignInHandler.flowTimeout,
          makeSecrets: @escaping () -> SignInSecrets = { SignInSecrets.generate() }) {
         self.auth = auth
@@ -72,7 +75,10 @@ final class SignInHandler: BridgeHandler {
 
     func bind(port: SignInWebPort) { self.port = port }
 
-    func attach(_ context: BridgeContext) { emitter = context.emitter }
+    func attach(_ context: BridgeContext) {
+        self.context = context
+        emitter = context.emitter
+    }
 
     func handle(_ message: BridgeMessage, reply: BridgeEmitter) {
         guard message.ready else { return }
@@ -83,18 +89,38 @@ final class SignInHandler: BridgeHandler {
         start(request)
     }
 
-    /// A tapped link to `/auth/oidc/start` runs the same flow; the page learns nothing on failure beyond
-    /// the event, so it stays where it was.
+    /// The page the web view shows now; tests replace it.
+    lazy var pageURL: () -> URL? = { [weak self] in self?.context?.webView?.url }
+
     func decidePolicy(for action: WKNavigationAction) -> BridgeNavigationDecision? {
-        guard action.navigationType == .linkActivated || action.navigationType == .formSubmitted,
-              let request = OidcStartLink.request(for: action.request.url) else { return nil }
-        start(request)
+        decide(NavigationInfo(action))
+    }
+
+    /// Any navigation to `/auth/oidc/start` on the bridge origin never loads, whatever started it (link, form,
+    /// script, redirect, new window): the web OIDC flow must not run in this web view, where its session would
+    /// outlive the app's limits. It starts the native flow only when the main frame of a trusted page asked;
+    /// anything else (a subframe, an app subdomain page) is dropped. The page learns nothing on failure beyond
+    /// the `signInEnded` event, so it stays where it was.
+    func decide(_ info: NavigationInfo) -> BridgeNavigationDecision? {
+        guard let request = OidcStartLink.request(for: info.url) else { return nil }
+        if info.sourceIsMainFrame, NavigationPolicy.isBridgeURL(pageURL()) { start(request) }
         return .cancel
     }
 
     func pageStarted() { abandon() }
-    func webContentTerminated() { abandon() }
-    func teardown() { abandon() }
+    func webContentTerminated() { abandon(); settleExchange() }
+    func teardown() { abandon(); settleExchange() }
+    func pageLoaded() { settleExchange() }
+    func pageFailed(_ error: Error) { settleExchange() }
+
+    /// The exchange load came back (any page, any status): the server clears the cookie only on some paths,
+    /// so the app drops it too.
+    private func settleExchange() {
+        guard exchangeLoading else { return }
+        exchangeLoading = false
+        let port = port
+        Task { @MainActor in await port?.clearBindingCookie() }
+    }
 
     /// The return link arrived by universal link instead of through the session (a tap on the return page).
     /// Only an unexpired flow with a matching `state` completes; with none pending the link is ignored, so a
@@ -151,6 +177,7 @@ final class SignInHandler: BridgeHandler {
         let request = endpoints.exchangeRequest(code: code, verifier: flow.secrets.verifier)
         self.flow = nil
         flow.timer?.cancel()
+        exchangeLoading = true
         port?.load(request)
     }
 
@@ -177,7 +204,7 @@ final class SignInHandler: BridgeHandler {
 
     private func end(id: String, _ outcome: Outcome, code: String? = nil) {
         var fields: [String: Any] = ["event": "signInEnded", "outcome": outcome.rawValue]
-        if let code { fields["code"] = code }
+        if let code { fields["code"] = code } else if outcome == .unavailable { fields["code"] = "NO_BROWSER" }
         emitter?.result(id: id, fields: fields)
     }
 }

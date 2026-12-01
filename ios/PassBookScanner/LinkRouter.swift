@@ -17,6 +17,8 @@ enum LinkRoute: Equatable {
         guard url.user == nil, url.password == nil else { return .ignore }
         let canonical = scheme == "https" && url.host?.lowercased() == NavigationPolicy.trustedHost && [nil, 443].contains(url.port)
         guard canonical || debugOrigin?.matches(url) == true else { return .browser(url) }
+        // The association file delivers `/scan` and the return path only. Sub-paths are accepted for managed
+        // start URLs and the debug origin, which do not go through the system's link delivery.
         if url.path == "/scan" || url.path.hasPrefix("/scan/") { return .scanner(url) }
         if url.path == SignInEndpoints.returnPath { return .signInReturn(url) }
         return .browser(url)

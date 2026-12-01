@@ -51,10 +51,16 @@ struct SignInRequest: Equatable {
         guard let id = body["id"] as? String, (1...100).contains(id.count),
               let next = body["next"] as? String, isAppPath(next) else { return nil }
         var stepUp = false
-        if let raw = body["stepUp"] { guard raw as? Bool == true else { return nil }; stepUp = true }
+        if let raw = body["stepUp"] { guard strictBool(raw) == true else { return nil }; stepUp = true }
         var promptLogin = false
         if let raw = body["prompt"] { guard raw as? String == "login" else { return nil }; promptLogin = true }
         return SignInRequest(id: id, next: next, stepUp: stepUp, promptLogin: promptLogin)
+    }
+
+    /// A JSON boolean only: `1` and `0` also bridge to `Bool`, and the contract says boolean.
+    static func strictBool(_ raw: Any) -> Bool? {
+        guard CFGetTypeID(raw as AnyObject) == CFBooleanGetTypeID() else { return nil }
+        return (raw as? NSNumber)?.boolValue
     }
 
     /// An in-app path: no scheme or host, no backslash, space or control byte, no dot segment, never `/auth`.
@@ -72,13 +78,22 @@ struct SignInRequest: Equatable {
 
 /// The two URLs a flow builds and the one it accepts back.
 struct SignInEndpoints {
-    /// Scheme and host the server's links use: `https://passbook.mobile`.
+    /// Scheme, host and port the flow talks to: the web view's own origin, never page input.
     let origin: URL
 
     static let returnPath = "/auth/native/return"
     static let exchangePath = "/auth/native/exchange"
 
     static let canonical = SignInEndpoints(origin: URL(string: "https://\(NavigationPolicy.trustedHost)")!)
+
+    /// The web view's trusted origin: the debug origin in a DEBUG build that has one, else production.
+    static func active(debugOrigin: WebOrigin? = DebugStartURL.origin) -> SignInEndpoints {
+        guard let debugOrigin else { return canonical }
+        let host = debugOrigin.host.contains(":") ? "[\(debugOrigin.host)]" : debugOrigin.host
+        let port = debugOrigin.port.map { ":\($0)" } ?? ""
+        guard let origin = URL(string: "\(debugOrigin.scheme)://\(host)\(port)") else { return canonical }
+        return SignInEndpoints(origin: origin)
+    }
 
     var host: String { origin.host ?? NavigationPolicy.trustedHost }
 
@@ -105,11 +120,15 @@ struct SignInEndpoints {
         case unverified
     }
 
-    /// The handoff link the session ended on: https, our host, exactly the return path, `state` as sent.
+    /// The handoff link the session ended on: our origin, exactly the return path, `state` as sent.
     func parseReturn(_ url: URL, state: String) -> Return {
-        guard url.scheme?.lowercased() == "https", url.host?.lowercased() == host.lowercased(),
-              url.user == nil, url.password == nil, [nil, 443].contains(url.port), url.path == Self.returnPath,
-              let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems else { return .unverified }
+        guard let expected = WebOrigin(url: origin), let actual = WebOrigin(url: url),
+              actual.scheme == expected.scheme, actual.host == expected.host,
+              Self.effectivePort(actual) == Self.effectivePort(expected),
+              url.user == nil, url.password == nil,
+              let parts = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              // `URL.path` drops a trailing slash; the raw path does not.
+              parts.percentEncodedPath == Self.returnPath, let items = parts.queryItems else { return .unverified }
         let values = Dictionary(items.compactMap { item in item.value.map { (item.name, $0) } }) { first, _ in first }
         guard values["state"] == state else { return .stateMismatch }
         guard let code = values["code"], code.count == 43,
@@ -126,6 +145,8 @@ struct SignInEndpoints {
         request.httpBody = Data("code=\(code)&verifier=\(verifier)".utf8)
         return request
     }
+
+    private static func effectivePort(_ origin: WebOrigin) -> Int { origin.port ?? (origin.scheme == "https" ? 443 : 80) }
 
     private static func encode(_ value: String) -> String {
         value.addingPercentEncoding(withAllowedCharacters: .alphanumerics.union(CharacterSet(charactersIn: "-._~"))) ?? ""
