@@ -96,12 +96,18 @@ export async function staffSession(
       !staff.pinResetRequired &&
       staff.disabledAt === null
     ) {
-      if (scannerEpochsOf(scanner).config !== scannerEpochsOf(previous).config)
-        throw new ConflictError(
-          'The scanner or staff member changed. Try again.',
-          'SCAN_STAFF_CHANGED',
-        );
-      await checkSignInFence(ctx, scanner, staff);
+      // A refused retry ends the stale binding now, so the next request does not audit its end.
+      try {
+        if (scannerEpochsOf(scanner).config !== scannerEpochsOf(previous).config)
+          throw new ConflictError(
+            'The scanner or staff member changed. Try again.',
+            'SCAN_STAFF_CHANGED',
+          );
+        await checkSignInFence(ctx, scanner, staff);
+      } catch (error) {
+        await unbindStaff(ctx, scanner);
+        throw error;
+      }
       await bindStaff(
         ctx,
         previous,
