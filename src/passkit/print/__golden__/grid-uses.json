@@ -1,0 +1,120 @@
+{
+  "pages": [
+    {
+      "wMm": 85.6,
+      "hMm": 54,
+      "face": "solo",
+      "items": [
+        {
+          "type": "rect",
+          "x": 2,
+          "y": 2,
+          "w": 7.2,
+          "h": 5.5,
+          "fill": "#db3643"
+        },
+        {
+          "type": "rect",
+          "x": 10.2,
+          "y": 2,
+          "w": 7.2,
+          "h": 5.5,
+          "fill": "#db3643"
+        },
+        {
+          "type": "rect",
+          "x": 18.4,
+          "y": 2,
+          "w": 7.2,
+          "h": 5.5,
+          "fill": "#db3643"
+        },
+        {
+          "type": "rect",
+          "x": 26.6,
+          "y": 2,
+          "w": 7.2,
+          "h": 5.5,
+          "fill": "#ffffff",
+          "stroke": {
+            "width": 0.3,
+            "role": "#000000"
+          }
+        },
+        {
+          "type": "rect",
+          "x": 34.8,
+          "y": 2,
+          "w": 7.2,
+          "h": 5.5,
+          "fill": "#ffffff",
+          "stroke": {
+            "width": 0.3,
+            "role": "#000000"
+          }
+        },
+        {
+          "type": "rect",
+          "x": 2,
+          "y": 8.5,
+          "w": 7.2,
+          "h": 5.5,
+          "fill": "#ffffff",
+          "stroke": {
+            "width": 0.3,
+            "role": "#000000"
+          }
+        },
+        {
+          "type": "rect",
+          "x": 10.2,
+          "y": 8.5,
+          "w": 7.2,
+          "h": 5.5,
+          "fill": "#ffffff",
+          "stroke": {
+            "width": 0.3,
+            "role": "#000000"
+          }
+        },
+        {
+          "type": "rect",
+          "x": 18.4,
+          "y": 8.5,
+          "w": 7.2,
+          "h": 5.5,
+          "fill": "#ffffff",
+          "stroke": {
+            "width": 0.3,
+            "role": "#000000"
+          }
+        },
+        {
+          "type": "rect",
+          "x": 26.6,
+          "y": 8.5,
+          "w": 7.2,
+          "h": 5.5,
+          "fill": "#ffffff",
+          "stroke": {
+            "width": 0.3,
+            "role": "#000000"
+          }
+        },
+        {
+          "type": "rect",
+          "x": 34.8,
+          "y": 8.5,
+          "w": 7.2,
+          "h": 5.5,
+          "fill": "#ffffff",
+          "stroke": {
+            "width": 0.3,
+            "role": "#000000"
+          }
+        }
+      ]
+    }
+  ],
+  "lossy": false
+}

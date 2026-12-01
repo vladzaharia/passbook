@@ -3,6 +3,7 @@ import { moneyText } from '../../../passkit/template/scan-display/format.ts';
 import type { ScanCard } from '../../../shared/contracts/scan.ts';
 import type { ScanDraftRequest } from '../../../shared/contracts/scan-draft.ts';
 import { CUSTOMER_COPY } from '../../../shared/copy/scan-customer.ts';
+import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { ConflictError, ForbiddenError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { pendingCap } from './act-value-guard.ts';
@@ -26,7 +27,7 @@ const stale = () => new ConflictError('That read is over. Scan again.', 'SCAN_DR
 function drafter(actor: ScanActor) {
   const scanner = actor.scanner;
   if (
-    scanner?.deviceRole !== 'scan' ||
+    !isStaffDeviceRole(scanner?.deviceRole) ||
     actor.principal !== 'scanner' ||
     actor.terminal ||
     (!actor.scanningSession && !scanner.hasScreens)

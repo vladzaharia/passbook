@@ -9,3 +9,15 @@ describe('storedSurfaceFor', () => {
     expect(storedSurfaceFor('operator', null)).toBe('operator');
   });
 });
+
+describe('roleOfStoredSurface', () => {
+  it('names no role for an unknown or auto layout', () => {
+    expect(roleOfStoredSurface('auto')).toBeNull();
+    expect(roleOfStoredSurface('kiosk')).toBeNull();
+    expect(roleOfStoredSurface('')).toBeNull();
+  });
+  it('keeps the staff layouts staff', () => {
+    expect(roleOfStoredSurface('phone')).toBe('scan');
+    expect(roleOfStoredSurface('operator')).toBe('scan');
+  });
+});

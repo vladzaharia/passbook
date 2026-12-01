@@ -3,6 +3,7 @@ import type { z } from 'zod';
 import { DEFAULT_TIME_ZONE } from '@/shared/time-zone.ts';
 import type { ScanAdminScopeSchema } from '../../shared/contracts/scan.ts';
 import { SCAN_COPY } from '../../shared/copy/scan.ts';
+import { isCustomerRole, isStaffDeviceRole } from '../../shared/scan-roles.ts';
 import { errorMessage } from '../lib/errors.ts';
 import { buttonVariants } from '../ui/button-variants.ts';
 import { createLazyScanApi } from './api/lazy-api.ts';
@@ -13,7 +14,7 @@ import { useScanManageAccess } from './boot/use-scan-manage-access.ts';
 import { createCsrfHolder, useScanSession } from './boot/use-scan-session.ts';
 import { useWindowEdge } from './boot/use-window-edge.ts';
 import type { ScanState } from './machine/types.ts';
-import { UI_COPY } from './ui/copy.ts';
+import { pausedLine, UI_COPY } from './ui/copy.ts';
 import { ScanShell } from './ui/scan-shell.tsx';
 import { Stage, StageChecking } from './ui/stage.tsx';
 
@@ -131,7 +132,7 @@ function ScanBoot() {
               }
               line={
                 session.session.workspace.session.status === 'paused'
-                  ? UI_COPY.pausedBy
+                  ? pausedLine(session.session.pausedBy)
                   : SCAN_COPY.sessionEnded.line
               }
               {...(session.session.workspace.session.status !== 'paused' && canManage
@@ -151,12 +152,12 @@ function ScanBoot() {
           }
         />
       );
-    if (session.session.scanner?.deviceRole !== 'scan' && session.session.scanner !== null)
+    if (!isStaffDeviceRole(session.session.scanner?.deviceRole) && session.session.scanner !== null)
       return (
         <>
           <LiveScreen session={session.session} refetch={session.refetch} />
           {session.session.scanner?.kind === 'device' &&
-          session.session.scanner.deviceRole === 'customer' ? (
+          isCustomerRole(session.session.scanner.deviceRole) ? (
             <Suspense fallback={null}>
               <RoleUnlock api={api} refetch={session.refetch} />
             </Suspense>

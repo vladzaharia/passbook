@@ -11001,6 +11001,74 @@ export type PlatformWalletReleaseRetrieveResponse = {
   }>;
 };
 
+export type PrintDesignsDownloadPreviewPdfParams = {
+  design: string;
+  size: "a4" | "letter" | "half" | "cr80" | "cr80p" | "stub" | "atb" | "a6" | "dl" | "half-letter";
+  faces?: "both" | "front";
+  face?: "all" | "front" | "back";
+  options?: Record<string, string>;
+  palette?: {
+    bg: string;
+    fg: string;
+    accent: string;
+  };
+  mono?: boolean;
+};
+
+export type PrintDesignsListResponse = {
+  designs: Array<{
+    id: string;
+    aliases: Array<string>;
+    name: string;
+    signature: boolean;
+    kinds: Array<"admission" | "membership" | "permit" | "coupon" | "pickup" | "journey" | "booking" | "stay" | "badge" | "credential">;
+    blueprints: Array<string>;
+    only: boolean;
+    needs: Array<"photo" | "art" | "logo" | "seat" | "schedule" | "sessions" | "days" | "stops" | "mrz" | "stamps" | "balance" | "add">;
+    sizes: Array<"a4" | "letter" | "half" | "cr80" | "cr80p" | "stub" | "atb" | "a6" | "dl" | "half-letter">;
+    offers: Array<string>;
+    options: Array<{
+      id: string;
+      values: Array<string>;
+      default: string;
+    }>;
+    mono: "native" | "derived" | null;
+    rank: number;
+  }>;
+  total: number;
+};
+
+export type PrintDesignsRetrieveResponse = {
+  id: string;
+  aliases: Array<string>;
+  name: string;
+  signature: boolean;
+  kinds: Array<"admission" | "membership" | "permit" | "coupon" | "pickup" | "journey" | "booking" | "stay" | "badge" | "credential">;
+  blueprints: Array<string>;
+  only: boolean;
+  needs: Array<"photo" | "art" | "logo" | "seat" | "schedule" | "sessions" | "days" | "stops" | "mrz" | "stamps" | "balance" | "add">;
+  sizes: Array<"a4" | "letter" | "half" | "cr80" | "cr80p" | "stub" | "atb" | "a6" | "dl" | "half-letter">;
+  offers: Array<string>;
+  options: Array<{
+    id: string;
+    values: Array<string>;
+    default: string;
+  }>;
+  mono: "native" | "derived" | null;
+  rank: number;
+  defaultFor: Array<{
+    kind: "admission" | "membership" | "permit" | "coupon" | "pickup" | "journey" | "booking" | "stay" | "badge" | "credential";
+    format: string;
+  }>;
+  slots: Array<{
+    id: string;
+    type: string;
+    face: "front" | "back" | "solo";
+    bind: Record<string, unknown> | null;
+    editable: boolean;
+  }>;
+};
+
 export type PrintJobsCreateParams = {
   ids: Array<string>;
   orgId: string;
@@ -12745,6 +12813,7 @@ export type ScanSession = {
   principal: "scanner" | "admin";
   state: "ready" | "staff_required" | "not_open" | "closed" | "unassigned";
   branding?: ScanBranding;
+  pausedBy?: "door" | "desk" | "manager" | "admin" | null;
   scanner: {
     id: string;
     name: string;
@@ -12974,6 +13043,7 @@ export type ScanSetupAnswer = {
       };
       appearance?: "system" | "light" | "dark";
       monitorAudience?: "public" | "staff";
+      sound?: boolean;
       customer?: {
         welcome?: string;
         refusedLine?: string;
@@ -13077,6 +13147,7 @@ export type ScanSetupsCreateParams = {
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
+    sound?: boolean;
   };
   timeZone: string;
   watch?: {
@@ -13271,6 +13342,7 @@ export type ScanSetupsUpdateParams = {
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
+    sound?: boolean;
   };
   watch?: {
     scannerIds?: Array<string>;
@@ -13758,6 +13830,7 @@ export type ScannerSettings = {
   };
   appearance?: "system" | "light" | "dark";
   monitorAudience?: "public" | "staff";
+  sound?: boolean;
 };
 
 export type ScannersCreateParams = {
@@ -13803,6 +13876,7 @@ export type ScannersCreateParams = {
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
+    sound?: boolean;
   };
   timeZone: string;
 };
@@ -13892,6 +13966,7 @@ export type ScannersUpdateParams = {
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
+    sound?: boolean;
   };
 };
 
@@ -13981,6 +14056,7 @@ export type ScanningSession = {
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
+    sound?: boolean;
     customer?: {
       welcome?: string;
       refusedLine?: string;
@@ -14069,6 +14145,7 @@ export type ScanningSessionDetail = {
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
+    sound?: boolean;
     customer?: {
       welcome?: string;
       refusedLine?: string;
@@ -14171,6 +14248,7 @@ export type ScanningSessionsCreateParams = {
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
+    sound?: boolean;
     customer?: {
       welcome?: string;
       refusedLine?: string;
@@ -14352,6 +14430,7 @@ export type ScanningSessionsSetupParams = {
       };
       appearance?: "system" | "light" | "dark";
       monitorAudience?: "public" | "staff";
+      sound?: boolean;
       customer?: {
         welcome?: string;
         refusedLine?: string;
@@ -14408,6 +14487,7 @@ export type ScanningSessionsUpdateParams = {
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
+    sound?: boolean;
     customer?: {
       welcome?: string;
       refusedLine?: string;

@@ -5,7 +5,7 @@ import type { PrintNeed } from '../print/roles.ts';
 import type { PrintDesign } from '../print/schema.ts';
 import type { Expr, PassJson, TemplateManifest, ValidationIssue } from '../types.ts';
 import { styleOf } from '../wallets/view-fields.ts';
-import { checkExpr, exprReferences } from './expr.ts';
+import { checkExpr, exprReferences, recodingFilter } from './expr.ts';
 import { designIssues } from './paper-design-issues.ts';
 import { MAX_PAPER_BYTES, parseExtras } from './paper-extras.ts';
 import { paperInk } from './paper-ink.ts';
@@ -116,6 +116,10 @@ export function paperManifestIssues(
     const problem = checkExpr(value);
     if (problem) {
       error('PAPER_EXPR', problem, path);
+      return;
+    }
+    if (recodingFilter(value)) {
+      error('PAPER_EXPR', 'A printed expression cannot use the url or html filter.', path);
       return;
     }
     if (typeof value === 'string' && /\bpass\.scanCode\b/.test(value))
