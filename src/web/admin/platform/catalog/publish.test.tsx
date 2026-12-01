@@ -492,3 +492,21 @@ describe('closing the dialog', () => {
   });
 });
 
+describe('plan icons', () => {
+  it("draws each plan's icon in the changes and the review", async () => {
+    const user = await open({
+      [`${BASE}/2/diff`]: () =>
+        json({
+          version: 2,
+          against: 1,
+          changes: [{ path: 'planValues.starter.templates', before: 10, after: 12 }],
+        }),
+    });
+    const dialog = await openDialog(user);
+    const head = within(dialog).getByRole('region', { name: 'Admit One' });
+    expect(head.querySelector('[data-plan-icon="starter"]')).not.toBeNull();
+    await next(user);
+    await next(user);
+    expect(dialog.querySelector('[data-plan-icon="starter"]')).not.toBeNull();
+  });
+});

@@ -6,6 +6,7 @@ import {
   Skeleton,
   type WizardReviewSection,
 } from '@/web/ui/index.ts';
+import { PlanIcon } from '@/web/ui/plan-icon.tsx';
 import type { MatrixPlan } from './matrix-model.ts';
 import { groupChanges, PublishChanges } from './publish-changes.tsx';
 import type { CatalogDiff } from './publish-queries.ts';
@@ -127,7 +128,12 @@ export function reviewSections(
       title: 'Changes',
       items: groupChanges(changes, plans).map((g) => ({
         label: g.name,
-        value: word(g.items.length, 'change'),
+        value: (
+          <span className="inline-flex items-center gap-2">
+            {g.icon ? <PlanIcon id={g.icon} className="size-5" /> : null}
+            {word(g.items.length, 'change')}
+          </span>
+        ),
       })),
     },
     {
