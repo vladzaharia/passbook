@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { z } from 'zod';
-import { DEMO_PRINT_CODE, encodePrintCode } from '../../../shared/print-code.ts';
 import { ScanRosterSchema } from '../../../shared/contracts/scan-session.ts';
+import { DEMO_PRINT_CODE, encodePrintCode } from '../../../shared/print-code.ts';
 import type { ClockPort } from '../machine/ports.ts';
 import type { ScanOutcome } from '../machine/types.ts';
 import { createOfflineController, type OfflineEmit } from './controller.ts';

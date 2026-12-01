@@ -2,8 +2,9 @@
  * Offline check-in for one scanning session: decides reads while the connection is down, keeps the
  * list fresh and the queue draining while it is up. The machine only sees verdicts and counts.
  */
-import type { OfflineMode } from '../../../shared/scan-offline.ts';
+
 import { normalisePrintCode } from '../../../shared/print-code.ts';
+import type { OfflineMode } from '../../../shared/scan-offline.ts';
 import { todayKey } from '../../lib/format.ts';
 import { typedCode } from '../lookup/typed-code.ts';
 import { localOutcome } from '../machine/outcome.ts';

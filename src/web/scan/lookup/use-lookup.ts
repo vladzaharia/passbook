@@ -2,13 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { z } from 'zod';
 import type { ScanCard, ScanOutcome } from '../../../shared/contracts/scan.ts';
 import type { ScanLookupResultSchema } from '../../../shared/contracts/scan-session.ts';
+import { SCAN_TRAY_COPY } from '../../../shared/copy/scan-tray.ts';
 import { strictEmail } from '../../../shared/email.ts';
 import { errorMessage } from '../../lib/errors.ts';
 import { ScanApiError } from '../api/errors.ts';
 import type { ScanApi } from '../api/scan-api.ts';
 import { scanId } from '../platform/id.ts';
 import { capCode, shownCode, typedCode } from './typed-code.ts';
-import { SCAN_TRAY_COPY } from '../../../shared/copy/scan-tray.ts';
 
 type Results = z.infer<typeof ScanLookupResultSchema>;
 const searchable = (q: string) =>

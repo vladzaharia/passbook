@@ -1,8 +1,8 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import '../../lib/test-utils.tsx';
-import type { ScanApi } from '../api/scan-api.ts';
 import { DEMO_PRINT_CODE } from '../../../shared/print-code.ts';
+import type { ScanApi } from '../api/scan-api.ts';
 import { fixtureOutcome } from '../machine/fixtures.test-support.ts';
 import { LookupTray } from './lookup-tray.tsx';
 
