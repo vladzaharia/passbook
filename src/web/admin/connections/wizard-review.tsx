@@ -50,6 +50,7 @@ export function ReviewStep({
   mappings,
   defaultMinutes,
   upload,
+  rules,
   onEdit,
 }: {
   orgName: string;
@@ -61,6 +62,8 @@ export function ReviewStep({
   defaultMinutes: number | undefined;
   /** A file upload syncs when a file is applied. */
   upload?: boolean;
+  /** The Sync rules card, between Mapping and Issuing. */
+  rules?: ReactNode;
   onEdit: (step: number) => void;
 }) {
   const Icon = connectorIcon(connector?.type ?? '');
@@ -120,6 +123,7 @@ export function ReviewStep({
           />
         </CardBody>
       </Card>
+      {rules}
       <Card>
         <CardHeader title="Issuing" actions={edit(STEP.issuing, 'issuing')} />
         <CardBody>

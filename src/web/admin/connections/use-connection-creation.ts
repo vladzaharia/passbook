@@ -6,6 +6,7 @@ import {
   type CreateConnectionSchema,
   SyncNowResponseSchema,
 } from '@/shared/contracts/connections.ts';
+import { OutboundSchema } from '@/shared/contracts/connections-ops.ts';
 import { api } from '../../lib/api.ts';
 import { toast } from '../../ui/index.ts';
 import type { Mapping } from '../mapping/mapping.ts';
@@ -33,6 +34,7 @@ export function useConnectionCreation({
   shownSecrets,
   mapping,
   fileId,
+  outbound,
   onCreated,
 }: {
   currentScope: RefObject<WizardScope>;
@@ -43,6 +45,8 @@ export function useConnectionCreation({
   mapping: Mapping;
   /** File upload: the draft that becomes the first revision. */
   fileId?: string | undefined;
+  /** Sync rules: send pass changes to the source. Saved right after the connection exists. */
+  outbound?: boolean;
   onCreated: (created: CreatedConnection) => void;
 }) {
   const qc = useQueryClient();
@@ -59,6 +63,16 @@ export function useConnectionCreation({
         ...(fileId ? { fileId } : {}),
       };
       const connection = await api.post('/api/v1/connections', ConnectionCreatedSchema, body);
+      if (outbound) {
+        // Not part of the create body: its own call. If it fails the connection stands, Outbound off.
+        try {
+          await api.put(`/api/v1/connections/${connection.id}/outbound`, OutboundSchema, {
+            enabled: true,
+          });
+        } catch (error) {
+          toast.error(error, 'Outbound is still off. Turn it on from the connection');
+        }
+      }
       let applyError: unknown;
       if (fileId) {
         // Review and Create confirmed the first file: apply it now. If the run cannot start, the new

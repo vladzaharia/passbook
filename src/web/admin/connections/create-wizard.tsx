@@ -4,7 +4,6 @@ import type { RecipeId } from '@/shared/contracts/connections.ts';
 import { isApiError } from '../../lib/errors.ts';
 import { useOrgScope } from '../../lib/org-filter.tsx';
 import { useOrgOptions } from '../../lib/search.ts';
-import { markCreated } from '../../ui/created-callout.tsx';
 import {
   PageHeader,
   UnsavedChangesDialog,
@@ -23,10 +22,10 @@ import { PASSBOOK_STEPS, railSteps, type SecretOrigin, STEP } from './create-wiz
 import { useUploadDraft } from './files/use-upload-draft.ts';
 import { takeConnectionPrefill, wizardStart } from './import-handoff.ts';
 import { type Lifecycle, lifecycleError } from './lifecycle-fields.tsx';
-import { startOAuth } from './oauth-connect.tsx';
 import { useRestSample } from './rest/use-mapping-seed.ts';
 import { useRecipeSetup } from './setup-api.ts';
-import { holdSecret } from './setup-handoff.ts';
+import { readOnly } from './sync-rules-step.tsx';
+import { useAfterCreate } from './use-after-create.ts';
 import { useConnectionCreation } from './use-connection-creation.ts';
 import { useWizardRecipe } from './use-wizard-recipe.ts';
 import { WizardBody } from './wizard-body.tsx';
@@ -71,6 +70,7 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
   });
   const [rows, setRows] = useState<MappingRow[]>(start.rows);
   const [life, setLife] = useState<Lifecycle>(start.life);
+  const [outbound, setOutbound] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
   const [createdResult, setCreated] = useState<{
     id: string;
@@ -174,44 +174,15 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
     shownSecrets,
     mapping: mapped.mapping,
     fileId: isUpload ? upload.file?.id : undefined,
+    outbound: outbound && !readOnly(info),
     onCreated: setCreated,
   });
 
-  // The new connection's page replaces the wizard in history. A webhook goes on to its other side:
-  // PassBook's secret waits in memory for the page that shows it.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: navigate once per creation
-  useEffect(() => {
-    if (!created) return;
-    if (created.secret) holdSecret(created.id, created.secret);
-    if (info?.capabilities.auth === 'oauth2' && !created.secret && !isPush) {
-      // The vendor's sign-in follows; the connection's page offers Connect if it cannot start.
-      // A connector that also has a webhook shows its secret and two-sided setup first: leaving for the
-      // vendor would wipe the held secret.
-      void startOAuth(created.id).catch(() =>
-        navigate({
-          to: '/admin/connections/$connectionId',
-          params: { connectionId: created.id },
-          replace: true,
-        }),
-      );
-      return;
-    }
-    if (isPush) {
-      void navigate({
-        to: '/admin/connections/$connectionId/setup',
-        params: { connectionId: created.id },
-        replace: true,
-      });
-      return;
-    }
-    markCreated(`connection:${created.id}`);
-    void navigate({
-      to: '/admin/connections/$connectionId',
-      params: { connectionId: created.id },
-      ...(created.secret ? { search: { tab: 'webhook' as const } } : {}),
-      replace: true,
-    });
-  }, [created]);
+  const after = useAfterCreate({
+    created,
+    oauth2: info?.capabilities.auth === 'oauth2',
+    isPush,
+  });
 
   const currentCreate = create.variables?.scope === scopeToken;
   const serverFields = currentCreate && isApiError(create.error) ? create.error.fields : {};
@@ -262,7 +233,15 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
         onCancel={() => void navigate({ to: '/admin/connections' })}
         onBack={step > 0 ? () => setStep(step - 1) : undefined}
         onNext={next}
-        nextLabel={step < STEP.review ? 'Next' : noMappings ? 'Create without mappings' : 'Create'}
+        nextLabel={
+          step < STEP.review
+            ? 'Next'
+            : currentCreate && create.isError
+              ? 'Try again'
+              : noMappings
+                ? 'Create without mappings'
+                : 'Create'
+        }
         nextDisabled={(step === 0 && !type) || (step === STEP.review && blockCreate)}
         busy={(currentCreate && create.isPending) || Boolean(created)}
       >
@@ -272,6 +251,12 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
             loading={connectors.isPending}
             type={type}
             recipe={recipeNow}
+            outbound={outbound}
+            onOutbound={setOutbound}
+            afterCreate={after}
+            createdName={created ? draft.name : undefined}
+            creating={currentCreate && create.isPending}
+            onAnother={() => window.location.assign('/admin/connections/new')}
             onPick={pickTile}
             onCommit={next}
             orgs={orgId ? null : orgList}
@@ -321,6 +306,12 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
           upload={upload}
           onSample={setRestSample}
           recipe={recipeNow}
+          outbound={outbound}
+          onOutbound={setOutbound}
+          afterCreate={after}
+          createdName={created ? draft.name : undefined}
+          creating={currentCreate && create.isPending}
+          onAnother={() => window.location.assign('/admin/connections/new')}
           onObject={(id) => tiles.filter((t) => t.key === id).forEach((t) => void pickTile(t))}
         />
       </Wizard>

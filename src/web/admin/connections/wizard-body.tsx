@@ -11,9 +11,11 @@ import { STEP } from './create-wizard-steps.ts';
 import { UploadConfig } from './files/upload-config.tsx';
 import type { UploadDraft } from './files/use-upload-draft.ts';
 import { type Lifecycle, LifecycleFields } from './lifecycle-fields.tsx';
-import { OAuthNote } from './oauth-connect.tsx';
+import { type OAuthState, OAuthStates } from './oauth-states.tsx';
 import { ObjectsStep } from './objects-step.tsx';
 import type { SampleField } from './rest/mapping-seed.ts';
+import { ReviewDone } from './review-done.tsx';
+import { SyncRulesCard } from './review-sync.tsx';
 import { SyncRulesStep } from './sync-rules-step.tsx';
 import type { TestOutcome } from './test-result.tsx';
 import { WizardMapping } from './wizard-mapping.tsx';
@@ -60,6 +62,18 @@ export function WizardBody(p: {
   /** The sender chosen at Source, and a change of it from Objects. */
   recipe: RecipeId | undefined;
   onObject: (id: string) => void;
+  /** Sync rules: send pass changes to the source. */
+  outbound: boolean;
+  onOutbound: (on: boolean) => void;
+  /** After Create: the sign-in's state and the done view's actions. */
+  afterCreate: {
+    oauth: { state: OAuthState; detail?: string } | undefined;
+    retry: () => void;
+    open: () => void;
+  };
+  createdName: string | undefined;
+  creating: boolean;
+  onAnother: () => void;
 }) {
   const { step, info, connector, orgId, orgName, draft, setDraft, showErrors, serverFields } = p;
   const { test, onTested, life, setLife, lifeError, templateOrg } = p;
@@ -78,7 +92,7 @@ export function WizardBody(p: {
           />
         ) : info && orgId && info.capabilities.auth === 'oauth2' ? (
           <div className="flex flex-col gap-4">
-            <OAuthNote name={info.displayName} />
+            <OAuthStates state="ready" name={info.displayName} />
             <ConfigStep
               key={orgId}
               connector={info}
@@ -143,7 +157,9 @@ export function WizardBody(p: {
           dataset={info?.type === 'demo' ? draft.config.dataset : undefined}
         />
       ) : null}
-      {step === STEP.rules ? <SyncRulesStep info={info} /> : null}
+      {step === STEP.rules ? (
+        <SyncRulesStep info={info} outbound={p.outbound} onOutbound={p.onOutbound} />
+      ) : null}
       {step === STEP.issuing ? (
         <LifecycleFields
           value={life}
@@ -153,7 +169,18 @@ export function WizardBody(p: {
           error={showErrors ? lifeError : undefined}
         />
       ) : null}
-      {step === STEP.review ? (
+      {step === STEP.review && (p.creating || p.createdName !== undefined) ? (
+        <ReviewDone
+          name={info?.displayName ?? draft.name}
+          pending={p.creating}
+          oauth={p.afterCreate.oauth?.state}
+          oauthDetail={p.afterCreate.oauth?.detail}
+          onOpen={p.afterCreate.open}
+          onAnother={p.onAnother}
+          onRetry={p.afterCreate.retry}
+        />
+      ) : null}
+      {step === STEP.review && !p.creating && p.createdName === undefined ? (
         <>
           <ReviewStep
             orgName={orgName}
@@ -164,6 +191,14 @@ export function WizardBody(p: {
             mappings={Object.keys(mapped.mapping).length}
             defaultMinutes={defaultMinutes}
             upload={isUpload}
+            rules={
+              <SyncRulesCard
+                info={info}
+                mapping={mapped.mapping}
+                outbound={p.outbound}
+                onEdit={setStep}
+              />
+            }
             onEdit={setStep}
           />
           {p.after ? (

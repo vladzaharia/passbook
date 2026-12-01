@@ -214,6 +214,7 @@ describe('create connection wizard', () => {
     await next(user);
     expect(screen.getByText('Copper card')).toBeInTheDocument();
     await next(user);
+    await user.click(await screen.findByRole('button', { name: 'Open connection' }));
     await waitFor(() =>
       expect(router.state.location.pathname).toMatch(/^\/admin\/o\/[^/]+\/connections\/c9$/),
     );
