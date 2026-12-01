@@ -122105,8 +122105,8 @@
                 "$ref": "#/components/schemas/PlatformCatalogPublishVersionParams"
               },
               "example": {
-                "movePrices": "next_period",
-                "noticeDays": 39
+                "movePrices": "none",
+                "noticeDays": 14
               }
             }
           }
@@ -122120,20 +122120,20 @@
                   "$ref": "#/components/schemas/PlatformCatalogPublishVersionResponse"
                 },
                 "example": {
-                  "runId": "0193a1b2-7c00-7000-8000-000000000023",
+                  "runId": "0193a1b2-7c00-7000-8000-0000000000e1",
                   "version": 3,
                   "kind": "publish",
-                  "status": "done",
-                  "movePrices": "next_period",
-                  "noticeDays": 39,
-                  "presetsTotal": 13,
-                  "presetsDone": 6,
-                  "current": "current",
-                  "orgsMoved": 16,
-                  "notices": 33,
+                  "status": "running",
+                  "movePrices": "none",
+                  "noticeDays": 14,
+                  "presetsTotal": 8,
+                  "presetsDone": 2,
+                  "current": "season",
+                  "orgsMoved": 41,
+                  "notices": 6,
                   "errorCode": null,
-                  "startedAt": 1794362400000,
-                  "finishedAt": 1795570500000
+                  "startedAt": 1796090000000,
+                  "finishedAt": null
                 }
               }
             }
@@ -122219,20 +122219,20 @@
                   "$ref": "#/components/schemas/PlatformCatalogRetireVersionResponse"
                 },
                 "example": {
-                  "runId": "0193a1b2-7c00-7000-8000-000000000023",
+                  "runId": "0193a1b2-7c00-7000-8000-0000000000e1",
                   "version": 3,
-                  "kind": "publish",
+                  "kind": "retire",
                   "status": "done",
-                  "movePrices": "next_period",
-                  "noticeDays": 39,
-                  "presetsTotal": 13,
-                  "presetsDone": 6,
-                  "current": "current",
-                  "orgsMoved": 16,
-                  "notices": 33,
+                  "movePrices": "none",
+                  "noticeDays": 14,
+                  "presetsTotal": 0,
+                  "presetsDone": 0,
+                  "current": null,
+                  "orgsMoved": 0,
+                  "notices": 0,
                   "errorCode": null,
-                  "startedAt": 1794362400000,
-                  "finishedAt": 1795570500000
+                  "startedAt": 1796090000000,
+                  "finishedAt": 1796090001000
                 }
               }
             }
@@ -122324,20 +122324,20 @@
                   "$ref": "#/components/schemas/PlatformCatalogPublishStatusResponse"
                 },
                 "example": {
-                  "runId": "0193a1b2-7c00-7000-8000-000000000023",
+                  "runId": "0193a1b2-7c00-7000-8000-0000000000e1",
                   "version": 3,
                   "kind": "publish",
-                  "status": "done",
-                  "movePrices": "next_period",
-                  "noticeDays": 39,
-                  "presetsTotal": 13,
-                  "presetsDone": 6,
-                  "current": "current",
-                  "orgsMoved": 16,
-                  "notices": 33,
+                  "status": "running",
+                  "movePrices": "none",
+                  "noticeDays": 14,
+                  "presetsTotal": 8,
+                  "presetsDone": 2,
+                  "current": "season",
+                  "orgsMoved": 41,
+                  "notices": 6,
                   "errorCode": null,
-                  "startedAt": 1794362400000,
-                  "finishedAt": 1795570500000
+                  "startedAt": 1796090000000,
+                  "finishedAt": null
                 }
               }
             }
