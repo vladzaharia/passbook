@@ -2,11 +2,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { z } from 'zod';
 import type { ScanCard, ScanOutcome } from '../../../shared/contracts/scan.ts';
 import type { ScanLookupResultSchema } from '../../../shared/contracts/scan-session.ts';
+import { SCAN_TRAY_COPY } from '../../../shared/copy/scan-tray.ts';
 import { strictEmail } from '../../../shared/email.ts';
 import { errorMessage } from '../../lib/errors.ts';
 import { ScanApiError } from '../api/errors.ts';
 import type { ScanApi } from '../api/scan-api.ts';
+import { typedCode } from '../input/typed-print-code.ts';
 import { scanId } from '../platform/id.ts';
+import { shownCode } from './typed-code.ts';
 
 type Results = z.infer<typeof ScanLookupResultSchema>;
 const searchable = (q: string) =>
@@ -92,7 +95,7 @@ export function useLookup(
     }
   }, [open]);
   useEffect(() => {
-    if (open && !picked && allowPeople && searchable(q.trim()) && !retryAt)
+    if (open && !picked && allowPeople && searchable(q.trim()) && !typedCode(q) && !retryAt)
       timer.current = setTimeout(() => {
         void run(async (signal) => {
           const rows = await api.lookup({ q: q.trim() }, { signal });
@@ -123,8 +126,14 @@ export function useLookup(
     else setPicked(selected);
   };
   function submit() {
-    const query = q.trim();
+    const typed = typedCode(q);
+    const query = typed && typed !== 'bad' ? typed.code : q.trim();
     if (!query || retryAt || selecting) return;
+    if (typed === 'bad') {
+      cancel();
+      setError(SCAN_TRAY_COPY.notRecognised);
+      return;
+    }
     if (!allowPeople) {
       cancel();
       onCode(query);
@@ -140,7 +149,7 @@ export function useLookup(
         return;
       }
       if (!searchable(query)) {
-        if (several) setError('More than one pass. Search by name.');
+        if (several) setError(SCAN_TRAY_COPY.several);
         else setPicked(found);
         return;
       }
@@ -159,6 +168,7 @@ export function useLookup(
   }
   return {
     q,
+    shown: shownCode(q),
     result,
     picked,
     error,

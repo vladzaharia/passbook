@@ -1,5 +1,7 @@
 /** Inputs and the per-face context of the layout engine (01 2.5). */
 import type { PaperSize } from '../template/paper-sizes.ts';
+import type { BlockLists } from './blocks/schema.ts';
+import type { FitEvent } from './blocks/types.ts';
 import type { Rect } from './box.ts';
 import type { StockClass } from './check-types.ts';
 import type { Placed } from './frames.ts';
@@ -19,6 +21,8 @@ export interface LayoutContent {
   brand: string;
   /** Time roles as epoch ms, for gauges (the display strings in `roles` cannot be subtracted). */
   times?: Readonly<Record<string, number>>;
+  /** Display values for block text (`holder`, `title`, `venue`, `address`, `room`, `type`, `seat`), whether or not a slot binds them. */
+  scope?: Readonly<Record<string, string | undefined>>;
   /** The org's time zone: the wall clock and the calendar a gauge reads `times` in. */
   zone?: string;
 }
@@ -71,6 +75,8 @@ export interface LayoutInput<D = unknown> {
   links?: { orgSite?: string; claimBase?: string };
   /** Copy overrides by key; the rest come from `PRINT_LABELS`. */
   labels?: Readonly<Record<string, string>>;
+  /** The org's saved block lists by region; a region without one draws the design's own (03 3.7). */
+  blocks?: BlockLists;
 }
 
 export interface FaceCtx<D = unknown> {
@@ -91,6 +97,8 @@ export interface FaceCtx<D = unknown> {
   undraw: (what: string) => void;
   /** Records a character set as `?` or its base letter. */
   lossy: (flag: boolean) => void;
+  /** Records a block fitted: shrunk, dropped, cut short or still too tall. */
+  fit: (event: FitEvent) => void;
 }
 
 /** One slot's output: its items and the height it used from the top of its rect. */

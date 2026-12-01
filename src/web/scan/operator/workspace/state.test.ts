@@ -63,16 +63,32 @@ describe('the session chip', () => {
 });
 
 describe('status bar hints', () => {
-  it('shows the keys for what is open', () => {
-    expect(
-      hintsOf({ searching: true, record: false, undoable: true, views: 2 }).map((h) => h.label),
-    ).toEqual(['Move', 'Open', 'Clear']);
-    const open = hintsOf({ searching: false, record: true, undoable: true, views: 2 }).map(
-      (h) => h.label,
+  const base = { searching: false, record: false, undoable: false, views: 1 } as const;
+  const labels = (f: Parameters<typeof hintsOf>[0]) => hintsOf(f).map((h) => h.label);
+  it('follow where focus is', () => {
+    expect(labels({ ...base, zone: 'search', searching: true, undoable: true, views: 2 })).toEqual([
+      'Move',
+      'Open',
+      'Clear',
+      'Undo',
+      'Lists',
+    ]);
+    expect(labels({ ...base, zone: 'search', searching: true, checkable: true })).toContain(
+      'Check in',
     );
-    expect(open).toEqual(['Search', 'Primary', 'Close', 'Undo last', 'Lists', 'Shortcuts']);
+    expect(labels({ ...base, zone: 'search' })).toEqual(['Look up code', 'Close']);
+    expect(labels({ ...base, zone: 'text' })).toEqual(['Save', 'Cancel']);
+    expect(labels({ ...base, zone: 'record' })).toEqual(['Search']);
+  });
+  it('name the record primary and its keys', () => {
     expect(
-      hintsOf({ searching: false, record: false, undoable: false, views: 1 }).map((h) => h.label),
-    ).toEqual(['Search', 'Shortcuts']);
+      labels({ ...base, zone: 'record', record: true, undoable: true, primaryLabel: 'Check in' }),
+    ).toEqual(['Search', 'Check in', 'Note', 'Mark out', 'Close', 'Undo']);
+    expect(labels({ ...base, zone: 'record', record: true, rollCall: true })).toEqual([
+      'Search',
+      'Safe',
+      'Out',
+      'Close',
+    ]);
   });
 });

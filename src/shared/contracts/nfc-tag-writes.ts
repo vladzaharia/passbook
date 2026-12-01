@@ -3,6 +3,7 @@ import { IdSchema, TimestampSchema } from './common.ts';
 import { TagProgramBindRefusalSchema } from './nfc-tag-programs.ts';
 import { TagReadSchema } from './nfc-tag-read.ts';
 import { TagBindingSchema, TagScopeSchema } from './nfc-tags.ts';
+import { TagRecordRefSchema } from './tag-records.ts';
 
 /**
  * Linking or writing a Basic tag (design `native-apps/design.md` §1.4). The source holds the tag and reports
@@ -73,6 +74,8 @@ export const TagWriteStartedSchema = z.object({
   expiresAt: TimestampSchema,
   /** One NDEF URI record, `https://passbook.mobile/t/<ref>`; never the pass's capability link. */
   payload: z.strictObject({ type: z.literal('U'), value: z.string().max(200) }).nullable(),
+  /** The signed record to write after the link (a native `B` record). Null for the `link` tier, a chip too small, records off or an unreadable UID. */
+  record: TagRecordRefSchema.nullable().optional(),
   lock: TagLockSchema,
   /** For `lock: 'password'`: 4-byte PWD and 2-byte PACK, hex. Sealed at rest; never logged. */
   password: z.strictObject({ pwd: Hex(4), pack: Hex(2) }).nullable(),
