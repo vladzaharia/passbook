@@ -28591,6 +28591,1457 @@
                 "editable"
               ]
             }
+          },
+          "baseline": {
+            "type": "object",
+            "properties": {
+              "lead": {
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "heading"
+                          ]
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "xs",
+                            "s",
+                            "m",
+                            "l",
+                            "xl"
+                          ]
+                        },
+                        "align": {
+                          "type": "string",
+                          "enum": [
+                            "left",
+                            "center",
+                            "right"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "text"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "note"
+                          ]
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "xs",
+                            "s",
+                            "m",
+                            "l",
+                            "xl"
+                          ]
+                        },
+                        "emphasis": {
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "strong",
+                            "accent",
+                            "band"
+                          ]
+                        },
+                        "align": {
+                          "type": "string",
+                          "enum": [
+                            "left",
+                            "center",
+                            "right"
+                          ]
+                        },
+                        "lines": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 6
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "text"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "field"
+                          ]
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "xs",
+                            "s",
+                            "m",
+                            "l",
+                            "xl"
+                          ]
+                        },
+                        "emphasis": {
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "strong",
+                            "accent",
+                            "band"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "label",
+                        "text"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "divider"
+                          ]
+                        },
+                        "weight": {
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "enum": [
+                                1
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                2
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              },
+              "details": {
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "heading"
+                          ]
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "xs",
+                            "s",
+                            "m",
+                            "l",
+                            "xl"
+                          ]
+                        },
+                        "align": {
+                          "type": "string",
+                          "enum": [
+                            "left",
+                            "center",
+                            "right"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "text"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "note"
+                          ]
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "xs",
+                            "s",
+                            "m",
+                            "l",
+                            "xl"
+                          ]
+                        },
+                        "emphasis": {
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "strong",
+                            "accent",
+                            "band"
+                          ]
+                        },
+                        "align": {
+                          "type": "string",
+                          "enum": [
+                            "left",
+                            "center",
+                            "right"
+                          ]
+                        },
+                        "lines": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 6
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "text"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "field"
+                          ]
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "xs",
+                            "s",
+                            "m",
+                            "l",
+                            "xl"
+                          ]
+                        },
+                        "emphasis": {
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "strong",
+                            "accent",
+                            "band"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "label",
+                        "text"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "divider"
+                          ]
+                        },
+                        "weight": {
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "enum": [
+                                1
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                2
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              },
+              "stub": {
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "heading"
+                          ]
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "xs",
+                            "s",
+                            "m",
+                            "l",
+                            "xl"
+                          ]
+                        },
+                        "align": {
+                          "type": "string",
+                          "enum": [
+                            "left",
+                            "center",
+                            "right"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "text"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "note"
+                          ]
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "xs",
+                            "s",
+                            "m",
+                            "l",
+                            "xl"
+                          ]
+                        },
+                        "emphasis": {
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "strong",
+                            "accent",
+                            "band"
+                          ]
+                        },
+                        "align": {
+                          "type": "string",
+                          "enum": [
+                            "left",
+                            "center",
+                            "right"
+                          ]
+                        },
+                        "lines": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 6
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "text"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "field"
+                          ]
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "xs",
+                            "s",
+                            "m",
+                            "l",
+                            "xl"
+                          ]
+                        },
+                        "emphasis": {
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "strong",
+                            "accent",
+                            "band"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "label",
+                        "text"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "divider"
+                          ]
+                        },
+                        "weight": {
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "enum": [
+                                1
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                2
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              },
+              "info": {
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "heading"
+                          ]
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "xs",
+                            "s",
+                            "m",
+                            "l",
+                            "xl"
+                          ]
+                        },
+                        "align": {
+                          "type": "string",
+                          "enum": [
+                            "left",
+                            "center",
+                            "right"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "text"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "note"
+                          ]
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "xs",
+                            "s",
+                            "m",
+                            "l",
+                            "xl"
+                          ]
+                        },
+                        "emphasis": {
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "strong",
+                            "accent",
+                            "band"
+                          ]
+                        },
+                        "align": {
+                          "type": "string",
+                          "enum": [
+                            "left",
+                            "center",
+                            "right"
+                          ]
+                        },
+                        "lines": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 6
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "text"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "field"
+                          ]
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "xs",
+                            "s",
+                            "m",
+                            "l",
+                            "xl"
+                          ]
+                        },
+                        "emphasis": {
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "strong",
+                            "accent",
+                            "band"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "label",
+                        "text"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "divider"
+                          ]
+                        },
+                        "weight": {
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "enum": [
+                                1
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                2
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              },
+              "cutout": {
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "heading"
+                          ]
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "xs",
+                            "s",
+                            "m",
+                            "l",
+                            "xl"
+                          ]
+                        },
+                        "align": {
+                          "type": "string",
+                          "enum": [
+                            "left",
+                            "center",
+                            "right"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "text"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "note"
+                          ]
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "xs",
+                            "s",
+                            "m",
+                            "l",
+                            "xl"
+                          ]
+                        },
+                        "emphasis": {
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "strong",
+                            "accent",
+                            "band"
+                          ]
+                        },
+                        "align": {
+                          "type": "string",
+                          "enum": [
+                            "left",
+                            "center",
+                            "right"
+                          ]
+                        },
+                        "lines": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 6
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "text"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "field"
+                          ]
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "xs",
+                            "s",
+                            "m",
+                            "l",
+                            "xl"
+                          ]
+                        },
+                        "emphasis": {
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "strong",
+                            "accent",
+                            "band"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "label",
+                        "text"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "divider"
+                          ]
+                        },
+                        "weight": {
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "enum": [
+                                1
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                2
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              },
+              "foot": {
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "heading"
+                          ]
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "xs",
+                            "s",
+                            "m",
+                            "l",
+                            "xl"
+                          ]
+                        },
+                        "align": {
+                          "type": "string",
+                          "enum": [
+                            "left",
+                            "center",
+                            "right"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "text"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "note"
+                          ]
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "xs",
+                            "s",
+                            "m",
+                            "l",
+                            "xl"
+                          ]
+                        },
+                        "emphasis": {
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "strong",
+                            "accent",
+                            "band"
+                          ]
+                        },
+                        "align": {
+                          "type": "string",
+                          "enum": [
+                            "left",
+                            "center",
+                            "right"
+                          ]
+                        },
+                        "lines": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 6
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "text"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "field"
+                          ]
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "xs",
+                            "s",
+                            "m",
+                            "l",
+                            "xl"
+                          ]
+                        },
+                        "emphasis": {
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "strong",
+                            "accent",
+                            "band"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "label",
+                        "text"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "divider"
+                          ]
+                        },
+                        "weight": {
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "enum": [
+                                1
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                2
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              }
+            }
           }
         },
         "required": [
@@ -28608,7 +30059,8 @@
           "mono",
           "rank",
           "defaultFor",
-          "slots"
+          "slots",
+          "baseline"
         ]
       },
       "DeveloperInvitationsCreateParams": {
@@ -134877,6 +136329,8 @@
           "ORG_FORBIDDEN",
           "ORG_PERSONAL",
           "ORG_REQUIRED",
+          "PRINT_DESIGN_NOT_FOUND",
+          "PRINT_DESIGN_REQUIRED",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
           "SANDBOX_TEST_ONLY",
@@ -137758,6 +139212,7 @@
           "OP_FAILED",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "PRINT_DESIGN_REQUIRED",
           "RATE_LIMITED",
           "STAMPS_ABOVE_MAX",
           "STAMPS_NONE",
@@ -137957,6 +139412,7 @@
           "OP_FAILED",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "PRINT_DESIGN_REQUIRED",
           "RATE_LIMITED",
           "STAMPS_ABOVE_MAX",
           "STAMPS_NONE",
@@ -154938,6 +156394,8 @@
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "PRINT_DESIGN_NOT_FOUND",
+          "PRINT_DESIGN_REQUIRED",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
           "SANDBOX_TEST_ONLY",
@@ -155222,6 +156680,8 @@
           "PASS_INVALID",
           "PASS_NOT_FOUND",
           "PASS_TRANSFER_PENDING",
+          "PRINT_DESIGN_NOT_FOUND",
+          "PRINT_DESIGN_REQUIRED",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
           "SANDBOX_TEST_ONLY",
@@ -159331,6 +160791,11 @@
                   "webhookUrl": null,
                   "createdAt": 1794362400000,
                   "updatedAt": 1795399200000,
+                  "voidHold": {
+                    "heldAt": 1795570500000,
+                    "planned": 30,
+                    "live": 8
+                  },
                   "runs": [
                     {
                       "id": "0193a1b2-7c00-7000-8000-000000000023",
@@ -159357,11 +160822,6 @@
                     "p95Ms": 2400,
                     "errorRate": 0,
                     "passCount": 3
-                  },
-                  "voidHold": {
-                    "heldAt": 1795570500000,
-                    "planned": 30,
-                    "live": 8
                   }
                 }
               }
@@ -173152,8 +174612,22 @@
                     "id": "0193a1b2-7c00-7000-8000-000000000022",
                     "name": "Sam Rivera",
                     "role": "door",
-                    "pinResetRequired": true
+                    "pinResetRequired": true,
+                    "assurance": {
+                      "level": "low",
+                      "via": {
+                        "factor": "static",
+                        "pin": "personal"
+                      },
+                      "stepLevel": "low"
+                    }
                   },
+                  "levels": {
+                    "signIn": "low",
+                    "approve": "low",
+                    "access": "low"
+                  },
+                  "badges": false,
                   "staffEnded": {
                     "by": "Sam Rivera",
                     "at": 1795570500000
@@ -173619,8 +175093,22 @@
                     "id": "0193a1b2-7c00-7000-8000-000000000022",
                     "name": "Sam Rivera",
                     "role": "door",
-                    "pinResetRequired": true
+                    "pinResetRequired": true,
+                    "assurance": {
+                      "level": "low",
+                      "via": {
+                        "factor": "static",
+                        "pin": "personal"
+                      },
+                      "stepLevel": "low"
+                    }
                   },
+                  "levels": {
+                    "signIn": "low",
+                    "approve": "low",
+                    "access": "low"
+                  },
+                  "badges": false,
                   "staffEnded": {
                     "by": "Sam Rivera",
                     "at": 1795570500000
@@ -174170,8 +175658,22 @@
                     "id": "0193a1b2-7c00-7000-8000-000000000022",
                     "name": "Sam Rivera",
                     "role": "door",
-                    "pinResetRequired": true
+                    "pinResetRequired": true,
+                    "assurance": {
+                      "level": "low",
+                      "via": {
+                        "factor": "static",
+                        "pin": "personal"
+                      },
+                      "stepLevel": "low"
+                    }
                   },
+                  "levels": {
+                    "signIn": "low",
+                    "approve": "low",
+                    "access": "low"
+                  },
+                  "badges": false,
                   "staffEnded": {
                     "by": "Sam Rivera",
                     "at": 1795570500000
@@ -174574,8 +176076,22 @@
                     "id": "0193a1b2-7c00-7000-8000-000000000022",
                     "name": "Sam Rivera",
                     "role": "door",
-                    "pinResetRequired": true
+                    "pinResetRequired": true,
+                    "assurance": {
+                      "level": "low",
+                      "via": {
+                        "factor": "static",
+                        "pin": "personal"
+                      },
+                      "stepLevel": "low"
+                    }
                   },
+                  "levels": {
+                    "signIn": "low",
+                    "approve": "low",
+                    "access": "low"
+                  },
+                  "badges": false,
                   "staffEnded": {
                     "by": "Sam Rivera",
                     "at": 1795570500000
@@ -174990,8 +176506,22 @@
                       "id": "0193a1b2-7c00-7000-8000-000000000022",
                       "name": "Sam Rivera",
                       "role": "door",
-                      "pinResetRequired": true
+                      "pinResetRequired": true,
+                      "assurance": {
+                        "level": "low",
+                        "via": {
+                          "factor": "static",
+                          "pin": "personal"
+                        },
+                        "stepLevel": "low"
+                      }
                     },
+                    "levels": {
+                      "signIn": "low",
+                      "approve": "low",
+                      "access": "low"
+                    },
+                    "badges": false,
                     "staffEnded": {
                       "by": "Sam Rivera",
                       "at": 1795570500000
@@ -175419,8 +176949,22 @@
                     "id": "0193a1b2-7c00-7000-8000-000000000022",
                     "name": "Sam Rivera",
                     "role": "door",
-                    "pinResetRequired": true
+                    "pinResetRequired": true,
+                    "assurance": {
+                      "level": "low",
+                      "via": {
+                        "factor": "static",
+                        "pin": "personal"
+                      },
+                      "stepLevel": "low"
+                    }
                   },
+                  "levels": {
+                    "signIn": "low",
+                    "approve": "low",
+                    "access": "low"
+                  },
+                  "badges": false,
                   "staffEnded": {
                     "by": "Sam Rivera",
                     "at": 1795570500000
@@ -178880,8 +180424,22 @@
                     "id": "0193a1b2-7c00-7000-8000-000000000022",
                     "name": "Sam Rivera",
                     "role": "door",
-                    "pinResetRequired": true
+                    "pinResetRequired": true,
+                    "assurance": {
+                      "level": "low",
+                      "via": {
+                        "factor": "static",
+                        "pin": "personal"
+                      },
+                      "stepLevel": "low"
+                    }
                   },
+                  "levels": {
+                    "signIn": "low",
+                    "approve": "low",
+                    "access": "low"
+                  },
+                  "badges": false,
                   "staffEnded": {
                     "by": "Sam Rivera",
                     "at": 1795570500000
@@ -183042,6 +184600,10 @@
                     "max": 2,
                     "state": "open",
                     "level": "normal",
+                    "needsLevel": "low",
+                    "decidedLevel": "low",
+                    "comingName": "Sam",
+                    "extendedAt": 1795570500000,
                     "raisedAt": 1795570500000,
                     "expiresAt": 1798790399999,
                     "claimedByStaffId": "0193a1b2-7c00-7000-8000-000000000022",
@@ -183535,6 +185097,10 @@
                       "max": 2,
                       "state": "open",
                       "level": "normal",
+                      "needsLevel": "low",
+                      "decidedLevel": "low",
+                      "comingName": "Marcus",
+                      "extendedAt": 1795570500000,
                       "raisedAt": 1795570500000,
                       "expiresAt": 1798790399999,
                       "claimedByStaffId": "0193a1b2-7c00-7000-8000-000000000022",
@@ -183991,6 +185557,10 @@
                     "max": 2,
                     "state": "open",
                     "level": "normal",
+                    "needsLevel": "low",
+                    "decidedLevel": "low",
+                    "comingName": "Sam",
+                    "extendedAt": 1795570500000,
                     "raisedAt": 1795570500000,
                     "expiresAt": 1798790399999,
                     "claimedByStaffId": "0193a1b2-7c00-7000-8000-000000000022",
@@ -184436,6 +186006,10 @@
                   "max": 2,
                   "state": "open",
                   "level": "normal",
+                  "needsLevel": "low",
+                  "decidedLevel": "low",
+                  "comingName": "Sam",
+                  "extendedAt": 1795570500000,
                   "raisedAt": 1795570500000,
                   "expiresAt": 1798790399999,
                   "claimedByStaffId": "0193a1b2-7c00-7000-8000-000000000022",
@@ -184878,6 +186452,10 @@
                   "max": 2,
                   "state": "open",
                   "level": "normal",
+                  "needsLevel": "low",
+                  "decidedLevel": "low",
+                  "comingName": "Sam",
+                  "extendedAt": 1795570500000,
                   "raisedAt": 1795570500000,
                   "expiresAt": 1798790399999,
                   "claimedByStaffId": "0193a1b2-7c00-7000-8000-000000000022",
@@ -185167,6 +186745,9 @@
                 "outcome": "approved",
                 "denyReason": "not_eligible",
                 "pin": "722025",
+                "stepUp": {
+                  "pin": "633409"
+                },
                 "version": 3,
                 "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa"
               }
@@ -185521,6 +187102,10 @@
                   "max": 2,
                   "state": "open",
                   "level": "normal",
+                  "needsLevel": "low",
+                  "decidedLevel": "low",
+                  "comingName": "Sam",
+                  "extendedAt": 1795570500000,
                   "raisedAt": 1795570500000,
                   "expiresAt": 1798790399999,
                   "claimedByStaffId": "0193a1b2-7c00-7000-8000-000000000022",
@@ -185964,6 +187549,10 @@
                   "max": 2,
                   "state": "open",
                   "level": "normal",
+                  "needsLevel": "low",
+                  "decidedLevel": "low",
+                  "comingName": "Sam",
+                  "extendedAt": 1795570500000,
                   "raisedAt": 1795570500000,
                   "expiresAt": 1798790399999,
                   "claimedByStaffId": "0193a1b2-7c00-7000-8000-000000000022",
@@ -195020,6 +196609,10 @@
                       "max": 2,
                       "state": "open",
                       "level": "normal",
+                      "needsLevel": "low",
+                      "decidedLevel": "low",
+                      "comingName": "Lena",
+                      "extendedAt": 1795570500000,
                       "raisedAt": 1795570500000,
                       "expiresAt": 1798790399999,
                       "claimedByStaffId": "0193a1b2-7c00-7000-8000-000000000022",

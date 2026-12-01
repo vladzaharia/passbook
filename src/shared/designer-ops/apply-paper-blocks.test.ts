@@ -255,3 +255,54 @@ describe('baseline blocks', () => {
     expect((d.manifest.paper as { back?: unknown }).back).toBeUndefined();
   });
 });
+
+describe('stock, ids and regions the design does not draw', () => {
+  const info = (d: DesignDoc, ctx = {}) => applyOpWith(d, note(), ctx as never);
+
+  it('upgrades a legacy back into info on paper stock and details on card stock', () => {
+    const back = [{ title: 'Terms', text: 'No refunds.' }];
+    const paper = applyOp(withPaper({ size: 'letter', back }), note());
+    expect(ids(paper, 'info')).toEqual(['back-1', 'note-1']);
+    expect(lists(paper).details).toBeUndefined();
+    expect(paper.manifest.paper).not.toHaveProperty('back');
+    const card = applyOp(withPaper({ back }), {
+      op: 'paper-block-add',
+      region: 'details',
+      block: { kind: 'divider' },
+    });
+    expect(ids(card, 'details')).toEqual(['back-1', 'divider-1']);
+    expect(lists(card).info).toBeUndefined();
+  });
+
+  it('keeps ids unique across regions when a baseline reuses one', () => {
+    const baselines = {
+      details: [{ id: 'note', kind: 'note', text: 'Entry.' }],
+      info: [{ id: 'note', kind: 'note', text: 'Doors.' }],
+    };
+    const stored = withPaper({
+      size: 'letter',
+      blocks: { regions: { details: { blocks: [{ id: 'note', kind: 'note', text: 'Old.' }] } } },
+    });
+    const d = info(stored, { baselines });
+    const all = [...(ids(d, 'details') ?? []), ...(ids(d, 'info') ?? [])];
+    expect(new Set(all).size).toBe(all.length);
+    expect(lists(d).info?.blocks[0]).toMatchObject({ id: 'note-1', from: 'note' });
+    expect(
+      code(() =>
+        applyOpWith(d, { ...note(), block: { id: 'note', kind: 'note', text: 'x' } } as Op),
+      ),
+    ).toBe('BLOCK_ID_TAKEN');
+  });
+
+  it('does not count lists of regions the design does not draw, and keeps them', () => {
+    const hidden = ['lead', 'stub', 'cutout'].map((r, i) => [
+      r,
+      { blocks: Array.from({ length: 8 }, (_, j) => ({ id: `x${i}-${j}`, kind: 'divider' })) },
+    ]);
+    const full = withPaper({ size: 'letter', blocks: { regions: Object.fromEntries(hidden) } });
+    const d = info(full, { baselines: { info: [] } });
+    expect(ids(d, 'info')).toEqual(['note-1']);
+    expect(ids(d, 'lead')).toHaveLength(8);
+    expect(code(() => applyOp(full, note()))).toBe('BLOCK_PRINT_FULL');
+  });
+});

@@ -74,7 +74,10 @@ export function PrintMode({
     string,
     { blocks: Block[] } | undefined
   >;
-  const lists = Object.values(stored).flatMap((l) => l?.blocks ?? []);
+  // Lists for regions this design does not draw stay saved but do not count.
+  const lists = Object.entries(stored).flatMap(([r, l]) =>
+    baselines && !(r in known) ? [] : (l?.blocks ?? []),
+  );
   const printTotal = lists.length + (stored[region] ? 0 : view.blocks.length);
   const keepUsed = (stored[region] ? lists : view.blocks).filter((b) => b.keep).length;
   const look = useMemo(
