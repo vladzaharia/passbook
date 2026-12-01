@@ -678,7 +678,7 @@
     "operationId": "polaris-operations.deleteUsersByIdHoldsByRole",
     "op": "DELETE /api/v1/users/{id}/holds/{role}",
     "change": "param path:role: enum value \"personal\" added",
-    "note": "The personal-org role is a new platform role value."
+    "note": "The personal role is a Polaris ID role that opens a personal org without the console group."
   },
   {
     "key": "DELETE /api/v1/workbench/token new operation",
@@ -4100,22 +4100,6 @@
     "note": "Read an organization's brand, channels and accounts in one call, with the chain of levels that stops each channel. Needs org:read or brand:manage."
   },
   {
-    "key": "GET /api/v1/orgs/{orgId}/print-designs operation removed",
-    "class": "breaking",
-    "operationId": "print-designs.getOrgsByOrgIdPrintDesigns",
-    "op": "GET /api/v1/orgs/{orgId}/print-designs",
-    "change": "operation removed",
-    "note": ""
-  },
-  {
-    "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} operation removed",
-    "class": "breaking",
-    "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
-    "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
-    "change": "operation removed",
-    "note": ""
-  },
-  {
     "key": "GET /api/v1/orgs/{orgId}/print-designs/calibration.pdf new operation",
     "class": "additive",
     "operationId": "print-designs.getOrgsByOrgIdPrintDesignsCalibrationPdf",
@@ -4649,7 +4633,7 @@
     "operationId": "platform-invitations.getPlatformInvitations",
     "op": "GET /api/v1/platform/invitations",
     "change": "200.items[].personal: field added",
-    "note": "Platform invitations can grant the personal-org role. Send personal: true with developer: true."
+    "note": "Platform invitations carry a personal flag: with developer, accepting also grants the personal-org role."
   },
   {
     "key": "GET /api/v1/platform/invitations new operation",
@@ -6514,7 +6498,7 @@
     "operationId": "polaris-access.getUsersByIdAccess",
     "op": "GET /api/v1/users/{id}/access",
     "change": "200.roles[].role: enum value \"personal\" added",
-    "note": "The personal-org role is a new platform role value."
+    "note": "The personal role is a Polaris ID role that opens a personal org without the console group."
   },
   {
     "key": "GET /api/v1/users/{id}/access new operation",
@@ -11746,14 +11730,6 @@
     "note": "Starts provisioning a managed Apple identity."
   },
   {
-    "key": "POST /api/v1/orgs/{orgId}/print-designs/preview operation removed",
-    "class": "breaking",
-    "operationId": "print-designs.postOrgsByOrgIdPrintDesignsPreview",
-    "op": "POST /api/v1/orgs/{orgId}/print-designs/preview",
-    "change": "operation removed",
-    "note": ""
-  },
-  {
     "key": "POST /api/v1/orgs/{orgId}/wallet-accounts/google/managed new operation",
     "class": "additive",
     "operationId": "wallet-credentials.postOrgsByOrgIdWalletAccountsGoogleManaged",
@@ -12399,7 +12375,7 @@
     "operationId": "polaris-groups.postPlatformIdpGroupsEnsure",
     "op": "POST /api/v1/platform/idp/groups/ensure",
     "change": "body.role: enum value \"personal\" added",
-    "note": "The personal-org role is a new platform role value."
+    "note": "The personal role is a Polaris ID role that opens a personal org without the console group."
   },
   {
     "key": "POST /api/v1/platform/idp/groups/ensure new operation",
@@ -12455,7 +12431,7 @@
     "operationId": "platform-invitations.postPlatformInvitations",
     "op": "POST /api/v1/platform/invitations",
     "change": "201.personal: field added",
-    "note": "Platform invitations can grant the personal-org role. Send personal: true with developer: true."
+    "note": "Platform invitations carry a personal flag: with developer, accepting also grants the personal-org role."
   },
   {
     "key": "POST /api/v1/platform/invitations body.personal: optional input field added",
@@ -12463,7 +12439,7 @@
     "operationId": "platform-invitations.postPlatformInvitations",
     "op": "POST /api/v1/platform/invitations",
     "change": "body.personal: optional input field added",
-    "note": "Platform invitations can grant the personal-org role. Send personal: true with developer: true."
+    "note": "Platform invitations carry a personal flag: with developer, accepting also grants the personal-org role."
   },
   {
     "key": "POST /api/v1/platform/invitations new operation",
@@ -12487,7 +12463,7 @@
     "operationId": "platform-invitations.postPlatformInvitationsByIdResend",
     "op": "POST /api/v1/platform/invitations/{id}/resend",
     "change": "201.personal: field added",
-    "note": "Platform invitations can grant the personal-org role. Send personal: true with developer: true."
+    "note": "Platform invitations carry a personal flag: with developer, accepting also grants the personal-org role."
   },
   {
     "key": "POST /api/v1/platform/invitations/{id}/resend new operation",
@@ -16799,7 +16775,7 @@
     "operationId": "polaris-access.postUsersByIdOffboard",
     "op": "POST /api/v1/users/{id}/offboard",
     "change": "202.plan.external[]: enum value \"personal\" added",
-    "note": "The personal-org role is a new platform role value."
+    "note": "The personal role is a Polaris ID role that opens a personal org without the console group."
   },
   {
     "key": "POST /api/v1/users/{id}/offboard 202.plan.grants[]: enum value \"personal\" added",
@@ -16807,7 +16783,7 @@
     "operationId": "polaris-access.postUsersByIdOffboard",
     "op": "POST /api/v1/users/{id}/offboard",
     "change": "202.plan.grants[]: enum value \"personal\" added",
-    "note": "The personal-org role is a new platform role value."
+    "note": "The personal role is a Polaris ID role that opens a personal org without the console group."
   },
   {
     "key": "POST /api/v1/users/{id}/offboard 202.plan.removes[]: enum value \"personal\" added",
@@ -16815,7 +16791,7 @@
     "operationId": "polaris-access.postUsersByIdOffboard",
     "op": "POST /api/v1/users/{id}/offboard",
     "change": "202.plan.removes[]: enum value \"personal\" added",
-    "note": "The personal-org role is a new platform role value."
+    "note": "The personal role is a Polaris ID role that opens a personal org without the console group."
   },
   {
     "key": "POST /api/v1/users/{id}/offboard new operation",
@@ -16831,7 +16807,7 @@
     "operationId": "polaris-access.postUsersByIdRoles",
     "op": "POST /api/v1/users/{id}/roles",
     "change": "200.roles[].role: enum value \"personal\" added",
-    "note": "The personal-org role is a new platform role value."
+    "note": "The personal role is a Polaris ID role that opens a personal org without the console group."
   },
   {
     "key": "POST /api/v1/users/{id}/roles new operation",
@@ -16847,7 +16823,7 @@
     "operationId": "polaris-access.postUsersByIdRolesByRoleRemoveExternal",
     "op": "POST /api/v1/users/{id}/roles/{role}/remove-external",
     "change": "200.roles[].role: enum value \"personal\" added",
-    "note": "The personal-org role is a new platform role value."
+    "note": "The personal role is a Polaris ID role that opens a personal org without the console group."
   },
   {
     "key": "POST /api/v1/users/{id}/roles/{role}/remove-external new operation",
@@ -16863,7 +16839,7 @@
     "operationId": "polaris-access.postUsersByIdRolesByRoleRemoveExternal",
     "op": "POST /api/v1/users/{id}/roles/{role}/remove-external",
     "change": "param path:role: enum value \"personal\" added",
-    "note": "The personal-org role is a new platform role value."
+    "note": "The personal role is a Polaris ID role that opens a personal org without the console group."
   },
   {
     "key": "POST /api/v1/visitors operation removed",
