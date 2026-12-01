@@ -162,4 +162,38 @@ describe('refused Google callbacks for brand objects', () => {
     await expectInvalid(await post(issued, brand.id, 'n-replay', { eventType: 'del' }));
     expect(await counts()).toEqual(before);
   });
+
+  it("refuses brand A's object posted to brand B's callback and stores nothing", async () => {
+    const a = await w.addBrand('neg-a');
+    const b = await w.addBrand('neg-b');
+    const issued = await w.issue('neg-a', a);
+    const before = await counts();
+    await expectInvalid(await post(issued, b.id, 'n-a-to-b'));
+    expect(await counts()).toEqual(before);
+  });
+
+  it("refuses the org's object posted to a brand callback and stores nothing", async () => {
+    const brand = await w.addBrand('neg-org-obj');
+    const issued = await w.issue(null, w.orgAccount);
+    const before = await counts();
+    await expectInvalid(await post(issued, brand.id, 'n-org-to-brand'));
+    expect(await counts()).toEqual(before);
+  });
+
+  it('still records a callback for a held brand account, as for the org: only a revoked account is refused', async () => {
+    const brand = await w.addBrand('neg-held');
+    const issued = await w.issue('neg-held', brand);
+    const hold = (value: number | null) =>
+      withoutTrigger(env.DB, 'wallet_enrolments_step', () =>
+        run(env.DB, 'UPDATE wallet_provider_accounts SET platform_hold_at = ? WHERE id = ?', [
+          value,
+          brand.id,
+        ]),
+      );
+    await hold(1);
+    const before = await counts();
+    expect((await post(issued, brand.id, 'n-held')).status).toBe(204);
+    expect(await counts()).not.toEqual(before);
+    await hold(null);
+  });
 });
