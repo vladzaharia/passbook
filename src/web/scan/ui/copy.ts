@@ -1,7 +1,14 @@
 import { PAUSED_COPY } from '../../../shared/copy/scan-paused.ts';
 /** Boot and Start strings that `SCAN_COPY` does not carry (SD 5.1). Everything else reads SCAN_COPY. */
 export const UI_COPY = {
-  scanPairingCode: 'Scan pairing code',
+  scanPairingCode: 'Scan QR',
+  pairType: 'Type code',
+  pairNotCode: 'Not a pairing code.',
+  pairCameraBlocked: 'Camera is blocked. Allow it in settings, or type the code.',
+  pairCameraNone: 'No camera found. Type the code.',
+  managerSignIn: 'Manager sign-in',
+  manage: 'Manage',
+  signOutPolaris: 'Sign out of Polaris ID',
   confirmTitle: 'Join {session}?',
   confirmLine: '{org} · {mode}',
   paired: 'Paired as {scanner}.',

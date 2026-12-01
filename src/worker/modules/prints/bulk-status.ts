@@ -1,5 +1,6 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
-import type { BulkPrintStatus } from '../../../shared/contracts/prints.ts';
+import type { BulkPrintStatus, PrintFace } from '../../../shared/contracts/prints.ts';
+import type { StoredPart } from './bulk-parts.ts';
 import { bulkKey } from './pdf-store.ts';
 
 /** A pending job older than this has lost its message (the queue gave up): report it failed. */
@@ -8,11 +9,28 @@ const PENDING_LIMIT_MS = 30 * 60_000;
 export const BULK_TTL_MS = 24 * 3_600_000;
 
 /** What R2 holds for a job: the public status plus who asked and which passes it holds. */
-export interface StoredBulkStatus extends BulkPrintStatus {
+export interface StoredBulkStatus extends Omit<BulkPrintStatus, 'parts'> {
   at: number;
   userId: string;
   mode: Mode;
   passIds: string[];
+  /** The faces asked for, so a retry draws the same parts. */
+  face?: PrintFace;
+  /** The PDFs once the job is ready. */
+  parts?: StoredPart[];
+}
+
+/** The record for the user who started the job, in its org and mode; null when missing, expired or not theirs. */
+export async function readOwnBulk(
+  bucket: R2Bucket,
+  who: { orgId: string; userId: string; mode: Mode },
+  jobId: string,
+  now: number,
+): Promise<StoredBulkStatus | null> {
+  const object = await bucket.get(bulkKey(who.orgId, jobId));
+  if (!object) return null;
+  const s = (await object.json()) as StoredBulkStatus;
+  return s.userId !== who.userId || s.mode !== who.mode || now - s.at > BULK_TTL_MS ? null : s;
 }
 
 /** The caller's view of a job; null when it is missing, expired or not theirs (user, org, mode). */
@@ -22,13 +40,19 @@ export async function readBulkStatus(
   jobId: string,
   now: number,
 ): Promise<BulkPrintStatus | null> {
-  const object = await bucket.get(bulkKey(who.orgId, jobId, 'json'));
-  if (!object) return null;
-  const s = (await object.json()) as StoredBulkStatus;
-  if (s.userId !== who.userId || s.mode !== who.mode || now - s.at > BULK_TTL_MS) return null;
+  const s = await readOwnBulk(bucket, who, jobId, now);
+  if (!s) return null;
   const lost = s.state === 'pending' && now - s.at > PENDING_LIMIT_MS;
   const { state, count, skipped, engine, lossy } = s;
-  return { state: lost ? 'failed' : state, count, skipped, lossy, ...(engine ? { engine } : {}) };
+  const parts = (s.parts ?? []).map(({ perTicket: _, ...part }) => part);
+  return {
+    state: lost ? 'failed' : state,
+    count,
+    skipped,
+    lossy,
+    parts,
+    ...(engine ? { engine } : {}),
+  };
 }
 
 /** The stored record, for the job that owns it. */
@@ -37,7 +61,7 @@ export async function readStoredBulk(
   orgId: string,
   jobId: string,
 ): Promise<StoredBulkStatus | null> {
-  const object = await bucket.get(bulkKey(orgId, jobId, 'json'));
+  const object = await bucket.get(bulkKey(orgId, jobId));
   return object ? ((await object.json()) as StoredBulkStatus) : null;
 }
 
@@ -47,7 +71,7 @@ export async function writeBulkStatus(
   jobId: string,
   status: StoredBulkStatus,
 ): Promise<void> {
-  await bucket.put(bulkKey(orgId, jobId, 'json'), JSON.stringify(status), {
+  await bucket.put(bulkKey(orgId, jobId), JSON.stringify(status), {
     httpMetadata: { contentType: 'application/json' },
   });
 }

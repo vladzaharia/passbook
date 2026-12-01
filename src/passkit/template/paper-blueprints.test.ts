@@ -4,10 +4,10 @@ import { blueprintPass, SCAN_CODE } from './paper-blueprint-fixtures.ts';
 import { paperContent } from './paper-content.ts';
 
 const BLUEPRINTS: [string, PaperKind, string][] = [
-  ['starter-event-ticket', 'admission', 'a4'],
-  ['starter-timed-ticket', 'admission', 'a4'],
-  ['starter-day-pass', 'admission', 'a4'],
-  ['starter-guest-pass', 'admission', 'a4'],
+  ['starter-event-ticket', 'admission', 'letter'],
+  ['starter-timed-ticket', 'admission', 'letter'],
+  ['starter-day-pass', 'admission', 'letter'],
+  ['starter-guest-pass', 'admission', 'letter'],
   ['starter-id-card', 'membership', 'cr80'],
   ['starter-monthly-pass', 'membership', 'cr80'],
   ['starter-store-card', 'membership', 'cr80'],
@@ -15,7 +15,7 @@ const BLUEPRINTS: [string, PaperKind, string][] = [
   ['henrys-copper', 'membership', 'cr80'],
   ['starter-permit', 'permit', 'half'],
   ['starter-coupon', 'coupon', 'half'],
-  ['starter-pickup', 'pickup', 'a4'],
+  ['starter-pickup', 'pickup', 'letter'],
   ['starter-access-card', 'badge', 'cr80p'],
   ['starter-staff-badge', 'badge', 'cr80p'],
   ['starter-credential', 'credential', 'cr80'],
@@ -25,8 +25,8 @@ const BLUEPRINTS: [string, PaperKind, string][] = [
   ['starter-booking', 'booking', 'half-letter'],
   ['starter-boarding-pass', 'journey', 'atb'],
   ['starter-transit-ticket', 'journey', 'stub'],
-  ['starter-hotel-stay', 'stay', 'a4'],
-  ['starter-multi-day-pass', 'admission', 'a4'],
+  ['starter-hotel-stay', 'stay', 'letter'],
+  ['starter-multi-day-pass', 'admission', 'letter'],
 ];
 
 const STAFF_ONLY = [

@@ -6,6 +6,8 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { publishPass } from '../passes/publish.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
+import { rotateIfClaimed } from '../prints/claim-rotate.ts';
+import { claimedActivePrintId } from '../prints/repo-claims.ts';
 import { rotatedBy } from './repo-replace.ts';
 import { blockingWindow } from './windows.ts';
 
@@ -60,11 +62,27 @@ export async function rotateCode(
   if (await rotatedBy(ctx.env.DB, passId, actorId)) return 'already';
   const pass = await getPass(ctx.env.DB, passId);
   if (!pass || pass.removedAt !== null || pass.status !== 'active') return 'inactive';
+  // A copy on a phone would take the new code: rotate the credential instead (a system actor when no authority is passed).
+  const actor = { type: 'system' as const, id: actorId };
+  if (await claimedActivePrintId(ctx.env.DB, pass.orgId, passId)) {
+    if (await rotateIfClaimed(ctx, pass, { actor, ...(authority ? { authority } : {}) }))
+      return 'rotated';
+    // A pending transfer or a lost claim: no new code may reach the copy, and the caller retries.
+    ctx.log.error('channels.replace.claimed_rotate_failed', {
+      code: 'CHANNEL_CLAIMED_ROTATE',
+      orgId: pass.orgId,
+      passId,
+    });
+    throw new ConflictError(
+      'The pass has a copy on a phone and its code could not be replaced yet.',
+      'CHANNEL_CLAIMED_ROTATE',
+    );
+  }
   try {
     await publishPass(ctx, {
       passId,
       cause: 'admin',
-      actor: { type: 'system', id: actorId },
+      actor,
       force: true,
       rotateScanCode: true,
       notify: true,

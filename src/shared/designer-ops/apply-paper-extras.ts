@@ -18,9 +18,12 @@ export function carriedExtras(old: Dict, patch: Dict): Dict {
     if (v !== null && v !== undefined) out[key] = v;
   }
   const custom = dictOf(old.custom);
-  const options = 'options' in patch ? patch.options : custom.options;
+  // The registry stays out of the web bundle, so a design change cannot tell what the new design
+  // offers: it drops the slot edits and options the author set for the old one.
+  const changed = 'design' in patch && (patch.design ?? undefined) !== (old.design ?? undefined);
+  const options = 'options' in patch ? patch.options : changed ? undefined : custom.options;
   const next: Dict = {};
-  if (custom.slots !== undefined) next.slots = custom.slots;
+  if (custom.slots !== undefined && !changed) next.slots = custom.slots;
   if (options !== null && options !== undefined) next.options = options;
   if (Object.keys(next).length > 0) out.custom = next;
   return out;
@@ -29,7 +32,8 @@ export function carriedExtras(old: Dict, patch: Dict): Dict {
 function edit(doc: DesignDoc, change: (block: Dict) => void): DesignDoc {
   const next = copy(doc);
   const old = dictOf(next.manifest.paper);
-  const block: Dict = Object.keys(old).length > 0 ? old : { schema: 1, size: 'a4', barcode: 'qr' };
+  const block: Dict =
+    Object.keys(old).length > 0 ? old : { schema: 1, size: 'letter', barcode: 'qr' };
   change(block);
   next.manifest.paper = block;
   return next;

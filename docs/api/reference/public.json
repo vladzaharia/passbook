@@ -1,0 +1,16 @@
+{
+  "public.postPublicPrintClaims": {
+    "request": {
+      "code": "NW7K2Q"
+    },
+    "response": {
+      "buttons": [
+        {
+          "provider": "apple",
+          "href": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ"
+        }
+      ],
+      "expiresAt": 1798790399999
+    }
+  }
+}
