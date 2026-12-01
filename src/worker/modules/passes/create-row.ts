@@ -9,6 +9,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { isPreviewOnlyOrg } from '../developer/fence.ts';
 import { ensurePlatformIdentity } from '../identities/repo.ts';
 import { PLATFORM_IDENTITY_ID } from '../identities/resolver.ts';
+import { withGuestCode } from '../kiosk/guest-code.ts';
 import type { TemplateRelease } from '../templates/releases.ts';
 import { assertAccessInput } from './access-input.ts';
 import { buildArtifact, resolveTemplate } from './builder.ts';
@@ -86,11 +87,11 @@ export async function createPassRowWithRelease(
   // A term that starts at issue is stamped once, here, so no rebuild moves it.
   const issueInput = stampInput(template.manifest, 'issue');
   const issued = issueInput ? p.input[issueInput] : undefined;
-  const input =
+  const stamped =
     issueInput && (issued === undefined || issued === null || issued === '')
       ? { ...p.input, [issueInput]: new Date(ctx.clock.now()).toISOString() }
       : p.input;
-  await assertAccessInput(ctx, p.orgId, template, input);
+  await assertAccessInput(ctx, p.orgId, template, stamped);
   // A developer org's pass row names the platform identity (the foreign key needs one) but never loads it:
   // nothing is signed for it, so no certificate or key is read.
   const identity = (await isPreviewOnlyOrg(db, p.orgId))
@@ -101,6 +102,13 @@ export async function createPassRowWithRelease(
 
   const id = p.reservedPassId ?? p.passId ?? ctx.ids.id();
   const mode = p.mode;
+  const input = await withGuestCode(ctx, {
+    orgId: p.orgId,
+    mode,
+    passId: id,
+    manifest: template.manifest,
+    input: stamped,
+  });
   const scanCode = newScanCode(ctx);
   // A personalizable pass is addressed by serial in Apple's personalize flow, so the caller never picks it.
   // Serials are unique per identity: on an identity shared by orgs they are server-generated, so
