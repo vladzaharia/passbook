@@ -7,6 +7,7 @@ import { DEFAULT_TIME_ZONE } from '../time-zone.ts';
 import { CHANNELS, ChannelSchema } from './channels.ts';
 import { IdSchema, PlainLineSchema } from './common.ts';
 import { TimeZoneSchema } from './scan-base.ts';
+import { ScanApprovalPinModeSchema } from './scan-help.ts';
 
 export {
   SettingEntrySchema,
@@ -181,6 +182,8 @@ export const OrgSettingsSchema = z.object({
     .optional(),
   /** Staff sign-in with a PIN alone on paired scanners. Turned off by the server after repeated wrong PINs; an admin turns it on. */
   'scan.pinOnly': z.boolean().default(true),
+  /** Whether approving on a scanner asks for a PIN (D29): every time, only on Shared devices (default), or never. */
+  'scan.approvalPin': ScanApprovalPinModeSchema.default('shared'),
   /** Holder pages and emails use the pass logo as the web logo. Unset: on while there is no web logo. */
   'branding.webLogoSameAsLogo': z.boolean().optional(),
   /** Opt-in: the buddy sits on the pass email's card, as in the sign-in email. */

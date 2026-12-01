@@ -2127,6 +2127,12 @@
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
+  "scan.getScanApprovers": {
+    "resource": "terminal.approvers",
+    "method": "list",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
   "scan.getScanDevices": {
     "resource": "terminal.devices",
     "method": "list",

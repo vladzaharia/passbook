@@ -1,3 +1,4 @@
+import { approverCapEmail } from '../../email/approver-cap.ts';
 import { pinOrgCapEmail } from '../../email/pin-digest.ts';
 import { pinOnlyOffEmail } from '../../email/pin-only-off.ts';
 import { claim } from '../../platform/counters.ts';
@@ -64,6 +65,34 @@ export async function mailPinOrgCap(ctx: ServiceContext, orgId: string): Promise
   ctx.log[failed ? 'error' : 'info']('scan.pin_org_cap_mail', {
     orgId,
     code: failed ? 'PIN_ORG_CAP_MAIL_FAILED' : 'PIN_ORG_CAP_MAIL',
+    claimed: true,
+    sent,
+    failed,
+  });
+}
+
+/** Tell every org admin an approver hit the hourly cap; once an org a day. */
+export async function mailApproverCap(ctx: ServiceContext, orgId: string): Promise<void> {
+  const db = ctx.env.DB;
+  const now = ctx.clock.now();
+  if (!(await claim(db, `scan:approvercap-mail:${orgId}`, now - (now % DAY)))) return;
+  const org = await orgNameOf(db, orgId);
+  if (!org) return;
+  const mail = approverCapEmail(baseUrl(ctx.env), org.name);
+  const mailer = createEmailBindingMailer(ctx.env);
+  let sent = 0;
+  let failed = 0;
+  for (const to of await readOrgAdminEmails(db, orgId)) {
+    try {
+      await mailer.send({ to, ...mail });
+      sent++;
+    } catch {
+      failed++;
+    }
+  }
+  ctx.log[failed ? 'error' : 'info']('scan.approver_cap_mail', {
+    orgId,
+    code: failed ? 'APPROVER_CAP_MAIL_FAILED' : 'APPROVER_CAP_MAIL',
     claimed: true,
     sent,
     failed,

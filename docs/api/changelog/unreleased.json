@@ -5181,6 +5181,14 @@
     "note": "An org-bound key may omit orgId and acts in its own organization; a session still names one."
   },
   {
+    "key": "GET /api/v1/scan/approvers new operation",
+    "class": "additive",
+    "operationId": "scan.getScanApprovers",
+    "op": "GET /api/v1/scan/approvers",
+    "change": "new operation",
+    "note": "A Staff device lists the people on shift who can approve in its name. Only when the organization setting scan.approvalPin is never."
+  },
+  {
     "key": "GET /api/v1/scan/devices 200.items[].coverage: field added",
     "class": "additive",
     "operationId": "scan.getScanDevices",

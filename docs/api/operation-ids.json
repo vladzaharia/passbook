@@ -476,6 +476,7 @@
   "scan.deleteScanPush",
   "scan.deleteScanStaff",
   "scan.getScanActivity",
+  "scan.getScanApprovers",
   "scan.getScanBrandingLogo",
   "scan.getScanDevices",
   "scan.getScanHelp",

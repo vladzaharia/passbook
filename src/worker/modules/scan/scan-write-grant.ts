@@ -6,6 +6,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
 import { scanActorChecks, scanCapabilityChecks, scanPrincipal } from './authority-checks.ts';
 import type { ScanActor } from './guard.ts';
+import { approveAsFences } from './repo-approve-as-fence.ts';
 import { redeemCheck, redeemSpentPart, type ScanRedeem } from './repo-redeem-grant.ts';
 import { credentialRefChecks } from './repo-scan-checks.ts';
 import type { ScanEventRow } from './repo-scope.ts';
@@ -21,6 +22,23 @@ export interface ScanApprover {
   sole?: { scanId: string };
   /** The approval is a remote one: the approved help request this scan spends. */
   redeem?: ScanRedeem;
+  /** An Approve as (D29): the scan row also records this named person (`approved_for`). */
+  approvedFor?: string;
+  /** What `scan.approval.decided` records for this decision; ids only. */
+  decided?: { scanId: string; detail: ApprovalDecision };
+}
+
+/** The `scan.approval.decided` detail: the mode, how it was decided and who was involved. */
+export interface ApprovalDecision {
+  pinMode: 'always' | 'shared' | 'never';
+  pinEntered: boolean;
+  via: 'pin' | 'approve_as';
+  requesterScannerId: string | null;
+  approverScannerId: string | null;
+  tappedByStaffId: string | null;
+  /** The person whose PIN approved, when it is not the one signed in. */
+  approverStaffId?: string;
+  approveAsStaffId: string | null;
 }
 
 export interface ScanWriteInput {
@@ -69,6 +87,7 @@ export function scanWriteGrant(ctx: ServiceContext, actor: ScanActor, i: ScanWri
       ...credentialRefChecks(i.credentialRefs),
       ...(actor.tag ? [tagBindingCheck(actor.tag)] : []),
       ...(i.checks ?? []),
+      ...(i.approver?.approvedFor ? approveAsFences(actor, i.approver.approvedFor, i.now) : []),
       ...(i.approver?.redeem
         ? [redeemCheck(actor.orgId, actor.mode, i.approver, i.approver.redeem, i.now)]
         : i.approver
@@ -132,6 +151,18 @@ export function scanWriteGrant(ctx: ServiceContext, actor: ScanActor, i: ScanWri
           staffId: i.approver.id,
           role: i.approver.deskOk ? 'desk' : 'manager',
         },
+      }),
+    );
+  if (i.approver?.decided)
+    g.add(
+      grantedAudit(g, ctx, {
+        orgId: actor.orgId,
+        actorType: actor.scanner ? 'scanner' : 'system',
+        actorId: actor.scanner?.id ?? null,
+        action: 'scan.approval.decided',
+        targetType: 'scan',
+        targetId: i.approver.decided.scanId,
+        detail: { ...i.approver.decided.detail },
       }),
     );
   return g;
