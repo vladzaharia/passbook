@@ -64,6 +64,9 @@ const PUBLIC = [
   'GET /b/:token/passes.pkpasses',
   // The bundle's one Google save link: the capability token is the credential, rate limited (RL_PUBLIC), private no-store 302.
   'GET /b/:token/wallet/google',
+  // App association files: public by design, canonical host only, 404 while unconfigured.
+  'GET /.well-known/apple-app-site-association',
+  'GET /.well-known/assetlinks.json',
   'GET /health',
   'GET /j/:token',
   'GET /j/:token/card/:name',

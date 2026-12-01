@@ -680,6 +680,12 @@ Secrets and variables: `ANDROID_READER_KEYSTORE_B64`, `ANDROID_READER_SIGNING_PA
 
 Owner setup: [Play Console Setup](runbooks/play-console-setup.md) and [TestFlight Setup](runbooks/testflight-setup.md). Releases: [Release Android Reader](runbooks/release-android-reader.md), [Release iOS AltStore](runbooks/release-ios-altstore.md), [Release iOS TestFlight](runbooks/release-ios-testflight.md) and [Refresh App Feeds](runbooks/refresh-app-feeds.md).
 
+## Native sign-in and app links
+
+- `vars.APP_LINK_IOS_APP_IDS` (comma list of `TEAMID.bundle.id`) feeds `/.well-known/apple-app-site-association`; empty or malformed answers 404.
+- `vars.APP_LINK_ANDROID` (comma list of SHA-256 signing fingerprints) feeds `/.well-known/assetlinks.json`; it ships empty, so the file 404s. The owner supplies the fingerprints (Play app signing key and the release key). `deploy:check` rejects malformed entries.
+- `/auth/native/*` answers 503 until `OIDC_REQUIRE_AMR` is set (see Day two).
+
 ## Runtime decisions
 
 - **workerd versions**: `npm run test:worker` runs on the pool's miniflare (workerd 1.20260815), dev and prod on the root wrangler (1.20261012). The pool pins its own copy until a release catches up. The Dependabot `cloudflare` group tracks it; when one ships, align versions and drop the `overrides` entries in `package.json`. Stay on vitest 4 until the pool supports 5.
