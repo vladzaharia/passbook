@@ -93,6 +93,8 @@ export async function runView(ctx: ServiceContext, orgId: string, row: Raw): Pro
   const dto = runDto(row);
   if (!row.draft) return dto;
   const draft = JSON.parse(row.draft) as StoredDraft;
+  // A pass run's draft is an input diff, with no template to render.
+  if ('passId' in draft.base) return dto;
   let view: Awaited<ReturnType<typeof viewOf>> = null;
   try {
     view = await viewOf(ctx, orgId, row, draft);

@@ -4,12 +4,15 @@ import { requireCapability } from './authority.ts';
 import { checkDraft, setTestInput } from './draft.ts';
 import {
   CheckDraftInput,
+  CheckPassChangeSchema,
   FinishInputSchema,
   GetBlueprintInput,
   GetTemplateInput,
   SetTestInputInput,
 } from './inputs.ts';
+import { checkPassChange, getPassTool } from './pass.ts';
 import { getBlueprint, getTemplate } from './read.ts';
+import { loadDraft } from './repo-draft.ts';
 import { describeError, toolError } from './results.ts';
 import type { ToolResult, ToolRunner, ToolScope, ToolUse } from './types.ts';
 
@@ -36,11 +39,23 @@ function parse<T>(
       };
 }
 
+const PASS_TOOLS = new Set(['get_pass', 'check_pass_change', 'finish']);
+const isPassTool = (name: string) => name === 'get_pass' || name === 'check_pass_change';
+
 async function dispatch(ctx: ServiceContext, scope: ToolScope, use: ToolUse): Promise<ToolResult> {
+  // A pass run reads and proposes input changes only; a template run never reaches a pass.
+  if (scope.passId ? !PASS_TOOLS.has(use.name) : isPassTool(use.name))
+    return toolError(`UNKNOWN_TOOL: ${use.name} is not a tool for this run.`);
   switch (use.name) {
     case 'get_blueprint': {
       const p = parse(GetBlueprintInput, use);
       return p.ok ? getBlueprint(ctx, scope, p.data.id) : p.result;
+    }
+    case 'get_pass':
+      return getPassTool(ctx, scope);
+    case 'check_pass_change': {
+      const p = parse(CheckPassChangeSchema, use);
+      return p.ok ? checkPassChange(ctx, scope, p.data) : p.result;
     }
     case 'get_template': {
       const p = parse(GetTemplateInput, use);
@@ -59,11 +74,18 @@ async function dispatch(ctx: ServiceContext, scope: ToolScope, use: ToolUse): Pr
       if (!p.ok) return p.result;
       if (p.data.outcome === 'question' && !p.data.question)
         return toolError('INPUT_INVALID: outcome question needs a question.');
+      // A pass proposal with no checked draft behind it (none, or the last check failed) proposes nothing.
+      const outcome =
+        scope.passId &&
+        p.data.outcome === 'proposal' &&
+        !(await loadDraft(ctx.env.DB, scope.orgId, scope.runId))
+          ? 'cannot'
+          : p.data.outcome;
       return {
         content: 'ok',
         isError: false,
         finish: {
-          outcome: p.data.outcome,
+          outcome,
           summary: p.data.summary,
           ...(p.data.question ? { question: p.data.question } : {}),
         },
