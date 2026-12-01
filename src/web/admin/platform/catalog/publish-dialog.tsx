@@ -45,7 +45,7 @@ export function PublishDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const client = useQueryClient();
-  const [options, setOptions] = useState<PublishCatalog>({ movePrices: 'none', noticeDays: 7 });
+  const [options, setOptions] = useState<PublishCatalog>({ movePrices: 'none', noticeDays: 30 });
   const [started, setStarted] = useState(false);
   const [stale, setStale] = useState(false);
   const diff = usePublishDiff(version, open && !started);

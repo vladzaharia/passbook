@@ -104,10 +104,10 @@ describe('publish dialog', () => {
     expect(await within(dialog).findByText('1 change')).toBeInTheDocument();
     expect(within(dialog).getByRole('region', { name: 'Admit One' })).toBeInTheDocument();
     expect(within(dialog).getByRole('radio', { name: 'Keep current prices' })).toBeChecked();
-    expect(within(dialog).getByRole('spinbutton')).toHaveValue(7);
+    expect(within(dialog).getByRole('spinbutton')).toHaveValue(30);
     await user.click(within(dialog).getByRole('radio', { name: 'Move at next period' }));
     await user.click(within(dialog).getByRole('button', { name: 'Publish' }));
-    await waitFor(() => expect(bodies).toEqual([{ movePrices: 'next_period', noticeDays: 7 }]));
+    await waitFor(() => expect(bodies).toEqual([{ movePrices: 'next_period', noticeDays: 30 }]));
     await waitFor(() => expect(polls).toBeGreaterThanOrEqual(2), { timeout: 5000 });
     await user.click(
       await within(dialog).findByRole('button', { name: 'Close' }, { timeout: 5000 }),
