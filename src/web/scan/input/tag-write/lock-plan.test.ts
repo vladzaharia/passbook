@@ -190,9 +190,31 @@ describe('permanent plan', () => {
   });
 
   it('would fail with page 2 before page 3: the simulated tag NAKs the CC write', async () => {
-    const sim = type2Sim('ntag213', { 3: hex(CC) });
+    const sim = type2Sim('mf0ul21', { 3: 'E1101000' });
     expect(await sim.send('A2020000FFFF')).toBe('0A');
-    expect(await sim.send('A203E110120F')).toBeNull();
+    expect(await sim.send('A203E110100F')).toBeNull();
+  });
+
+  it('refuses before any frame when AUTH0 covers the pages it writes, unless authenticated', () => {
+    const ntag = { chip: 'ntag213' as const, lock: 'permanent' as const, cc: CC };
+    const base = { ...ntag, permanentAllowed: true };
+    const prot = { cfg0: [0, 0, 0, 4], cfg1: CFG.cfg1 };
+    expect(planType2Lock({ ...base, cfg: prot })).toEqual({
+      ok: false,
+      reason: 'ALREADY_PROTECTED',
+    });
+    expect(planType2Lock({ ...base, cfg: prot, authenticated: true })).toMatchObject({ ok: true });
+    expect(planType2Lock({ ...base, cfg: { ...prot, cfg0: [0, 0, 0, 0x2b] } })).toMatchObject({
+      ok: true,
+    });
+    expect(planType2Lock({ ...base, cfg: { cfg0: CFG.cfg0, cfg1: [0x40, 0, 0, 0] } })).toEqual({
+      ok: false,
+      reason: 'CONFIG_LOCKED',
+    });
+    expect(planType2Lock({ ...base, cfg: { cfg0: [], cfg1: [] } })).toEqual({
+      ok: false,
+      reason: 'CONFIG_REQUIRED',
+    });
   });
 
   it('stops at a failed frame: nothing after it is attempted', async () => {

@@ -1,6 +1,13 @@
 import type { TagLock } from '../../../../shared/contracts/nfc-tag-writes.ts';
 import { type Type2Chip, type2Row } from '../../../../shared/contracts/reader-allow-write.ts';
-import { hex, knownChip, type ReadBackPlan, readBackPlan, writeFrame } from './write-type2.ts';
+import {
+  hex,
+  knownChip,
+  type ReadBackPlan,
+  readBackPlan,
+  readFrame,
+  writeFrame,
+} from './write-type2.ts';
 
 /**
  * Lock plans for a Basic Type 2 tag, run after the data pages are written and read back.
@@ -58,26 +65,39 @@ export interface Type2LockInput {
 }
 
 const AUTH0_FIRST_PAGE = 4;
-/** ACCESS bits this plan owns: PROT 0x80, CFGLCK 0x40, AUTHLIM 0x07. */
+/**
+ * ACCESS bits this plan owns: PROT 0x80, CFGLCK 0x40, AUTHLIM 0x07. AUTHLIM stays 0 (unlimited tries) on
+ * every tag in v1: a non-zero limit would let any phone burn the counter and block writes for good.
+ */
 const ACCESS_KEEP = 0x38;
 const CFGLCK = 0x40;
 /** Dynamic lock byte 3 always reads `BD`. */
 const DYN_LOCK_BYTE3 = 0xbd;
 
 const bytesOf = (h: string): number[] => (h.match(/../g) ?? []).map((b) => Number.parseInt(b, 16));
+/** A frame that is not a page write, placed before step `before`; `answer` is what it must give. */
+interface Extra {
+  before: number;
+  frame: string;
+  answer: string;
+}
 const done = (
   steps: [number, number[]][],
   lockFlag: boolean,
   readBack: ReadBackPlan | null,
-  auth?: { index: number; pwd: string; pack: string },
+  extras: Extra[] = [],
 ): Type2LockResult => {
-  const frames = steps.map(([p, d]) => writeFrame(p, d));
-  const pages = steps.map(([p]) => p);
+  const frames: string[] = [];
+  const pages: number[] = [];
   const answers: Record<number, string> = {};
-  if (auth) {
-    frames.splice(auth.index, 0, `1B${auth.pwd.toUpperCase()}`);
-    pages.splice(auth.index, 0, -1);
-    answers[auth.index] = auth.pack.toUpperCase();
+  for (const [i, [p, d]] of steps.entries()) {
+    for (const e of extras.filter((x) => x.before === i)) {
+      answers[frames.length] = e.answer;
+      frames.push(e.frame);
+      pages.push(-1);
+    }
+    frames.push(writeFrame(p, d));
+    pages.push(p);
   }
   return { ok: true, plan: { pages, frames, answers, lockFlag, readBack } };
 };
@@ -96,20 +116,30 @@ export function planType2Lock(input: Type2LockInput): Type2LockResult {
     if (input.cfg?.cfg0.length !== 4 || input.cfg.cfg1.length !== 4)
       return { ok: false, reason: 'CONFIG_REQUIRED' };
     if (((input.cfg.cfg1[0] ?? 0) & CFGLCK) !== 0) return { ok: false, reason: 'CONFIG_LOCKED' };
-    if ((input.cfg.cfg0[3] ?? 0xff) <= cfg.pwd && !input.authenticated)
-      return { ok: false, reason: 'ALREADY_PROTECTED' };
+    const protectedNow = (input.cfg.cfg0[3] ?? 0xff) <= cfg.pwd;
+    if (protectedNow && !input.authenticated) return { ok: false, reason: 'ALREADY_PROTECTED' };
     const cfg1 = [(input.cfg.cfg1[0] ?? 0) & ACCESS_KEEP, ...input.cfg.cfg1.slice(1)];
     const cfg0 = [...input.cfg.cfg0.slice(0, 3), AUTH0_FIRST_PAGE];
+    const open = [...input.cfg.cfg0.slice(0, 3), 0xff];
+    const auth = { frame: `1B${pw.pwd.toUpperCase()}`, answer: pw.pack.toUpperCase() };
+    const steps: [number, number[]][] = [
+      [cfg.pwd, bytesOf(pw.pwd)],
+      [cfg.pack, [...bytesOf(pw.pack), 0, 0]],
+      [cfg.cfg1, cfg1],
+      [cfg.cfg0, cfg0],
+    ];
+    // Re-keying: protection comes off (AUTH0 FF, read back) before PWD changes, so a failure anywhere leaves
+    // the tag open or protected under a password that the `1B` step proved.
+    if (protectedNow) steps.unshift([cfg.cfg0, open]);
+    const first = protectedNow ? 1 : 0;
     return done(
-      [
-        [cfg.pwd, bytesOf(pw.pwd)],
-        [cfg.pack, [...bytesOf(pw.pack), 0, 0]],
-        [cfg.cfg1, cfg1],
-        [cfg.cfg0, cfg0],
-      ],
+      steps,
       false,
       readBackPlan(cfg.cfg0, { [cfg.cfg0]: hex(cfg0), [cfg.cfg1]: hex(cfg1) }),
-      { index: 2, pwd: pw.pwd, pack: pw.pack },
+      [
+        { before: first + 2, ...auth },
+        ...(protectedNow ? [{ before: 1, frame: readFrame(cfg.cfg0), answer: hex(open) }] : []),
+      ],
     );
   }
   if (!input.permanentAllowed) return { ok: false, reason: 'PERMANENT_NOT_ALLOWED' };
@@ -117,6 +147,14 @@ export function planType2Lock(input: Type2LockInput): Type2LockResult {
   if (cc?.length !== 4 || cc[0] !== 0xe1 || (cc[1] ?? 0) >> 4 !== 1)
     return { ok: false, reason: 'NOT_FORMATTED' };
   if (row.lock !== undefined && !row.dynLock) return { ok: false, reason: 'NO_LOCK_MASK' };
+  if (cfg) {
+    if (input.cfg?.cfg0.length !== 4 || input.cfg.cfg1.length !== 4)
+      return { ok: false, reason: 'CONFIG_REQUIRED' };
+    if (((input.cfg.cfg1[0] ?? 0) & CFGLCK) !== 0) return { ok: false, reason: 'CONFIG_LOCKED' };
+    // AUTH0 at or below the CFG1 page protects every page this plan writes after page 3.
+    if ((input.cfg.cfg0[3] ?? 0xff) <= cfg.cfg1 && !input.authenticated)
+      return { ok: false, reason: 'ALREADY_PROTECTED' };
+  }
   const cc3 = [cc[0], cc[1] ?? 0, cc[2] ?? 0, (cc[3] ?? 0) | 0x0f];
   const steps: [number, number[]][] = [[3, [0, 0, 0, 0x0f]]];
   const expect: Record<number, string> = { 3: hex(cc3) };
@@ -131,8 +169,7 @@ export function planType2Lock(input: Type2LockInput): Type2LockResult {
     mask[row.lock] = ulc ? 'FFFF0000' : 'FFFFFFFF';
   }
   steps.push([2, [0, 0, 0xff, 0xff]]);
-  if (cfg) {
-    if (input.cfg?.cfg1.length !== 4) return { ok: false, reason: 'CONFIG_REQUIRED' };
+  if (cfg && input.cfg) {
     const cfg1 = [((input.cfg.cfg1[0] ?? 0) & ACCESS_KEEP) | CFGLCK, ...input.cfg.cfg1.slice(1)];
     steps.push([cfg.cfg1, cfg1]);
     expect[cfg.cfg1] = hex(cfg1);

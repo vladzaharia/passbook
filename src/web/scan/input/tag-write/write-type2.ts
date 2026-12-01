@@ -186,8 +186,9 @@ export function compareReadBack(plan: ReadBackPlan, responses: string[]): number
 
 /**
  * Sends frames in order and stops at the first that fails: `send` returns the tag's answer as hex, or `null`
- * on a NAK or lost tag. `answers` maps a frame index to the answer it must give (a `1B` PWD_AUTH returns
- * PACK). No frame after the failed one is attempted.
+ * on a NAK or lost tag. A write must answer `0A`. `answers` maps a frame index to the answer another frame
+ * must give (a `1B` PWD_AUTH returns PACK; a `30` READ must start with the bytes given). No frame after the
+ * failed one is attempted.
  */
 export async function runFrames(
   frames: string[],
@@ -196,9 +197,13 @@ export async function runFrames(
 ): Promise<{ ok: true } | { ok: false; failedAt: number }> {
   for (const [i, frame] of frames.entries()) {
     const got = await send(frame);
-    const want = answers[i];
-    if (got === null || (want !== undefined && got.toUpperCase() !== want.toUpperCase()))
-      return { ok: false, failedAt: i };
+    if (got === null) return { ok: false, failedAt: i };
+    const up = got.toUpperCase();
+    // A write succeeds only on the ACK; any other answer, a NAK nibble included, stops the run.
+    const want = frame.startsWith('A2') ? '0A' : answers[i]?.toUpperCase();
+    // A READ answers 16 bytes and `answers` gives the leading bytes it must have; any other answer is exact.
+    const ok = want === undefined || (frame.startsWith('30') ? up.startsWith(want) : up === want);
+    if (!ok) return { ok: false, failedAt: i };
   }
   return { ok: true };
 }

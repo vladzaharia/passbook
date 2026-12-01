@@ -6,7 +6,8 @@ import { hex, knownChip } from './write-type2.ts';
  * A small memory model of a Type 2 tag, for the vector generator and the tests: it answers the frames the
  * planners emit the way the datasheets say. Page 2 and 3, the dynamic lock page and the lock bits are OR-only;
  * the static lock bits stop writes to the pages they cover (page 3 included, at once); PWD reads as zero;
- * CFGLCK stops writes to CFG0 and CFG1; `1B` answers PACK when the password matches. Dynamic lock bits over
+ * CFGLCK stops writes to CFG0 and CFG1; AUTH0 stops writes from its page up until a `1B` matched the stored
+ * PWD (the session lasts for the sim's life); PACK reads as zero; `1B` answers PACK when the password matches. Dynamic lock bits over
  * user pages 16 and up are not modelled (no plan writes there after locking).
  */
 export interface Type2Sim {
@@ -24,6 +25,7 @@ export function type2Sim(chip: Type2Chip, seed: Record<number, string> = {}): Ty
   const last = row.cfg ? row.cfg.pack : 0x2b;
   const mem = new Map<number, number[]>();
   for (const [p, h] of Object.entries(seed)) mem.set(Number(p), bytesOf(h));
+  let authed = false;
   const page = (p: number): number[] => mem.get(p) ?? [0, 0, 0, 0];
   const lockedByStatic = (p: number): boolean => {
     if (p < 3 || p > 15) return false;
@@ -33,7 +35,7 @@ export function type2Sim(chip: Type2Chip, seed: Record<number, string> = {}): Ty
   const readPage = (p: number): number[] => {
     const q = p > last ? p - last - 1 : p;
     const v = page(q);
-    if (row.cfg && q === row.cfg.pwd) return [0, 0, 0, 0];
+    if (row.cfg && (q === row.cfg.pwd || q === row.cfg.pack)) return [0, 0, 0, 0];
     if (row.cfg && q === row.lock) return [v[0] ?? 0, v[1] ?? 0, v[2] ?? 0, 0xbd];
     return v;
   };
@@ -41,6 +43,9 @@ export function type2Sim(chip: Type2Chip, seed: Record<number, string> = {}): Ty
     const old = page(p);
     const cfg = row.cfg;
     if (p < 2 || p > last) return false;
+    // AUTH0: pages from it up need the password (no PROT-only reads modelled).
+    const auth0 = cfg ? (mem.get(cfg.cfg0)?.[3] ?? 0xff) : 0xff;
+    if (cfg && !authed && p >= 4 && p >= auth0) return false;
     if (p === 2)
       mem.set(2, [
         old[0] ?? 0,
@@ -69,6 +74,7 @@ export function type2Sim(chip: Type2Chip, seed: Record<number, string> = {}): Ty
     if (b[0] === 0x30) return hex([0, 1, 2, 3].flatMap((i) => readPage((b[1] ?? 0) + i)));
     if (b[0] === 0x1b && row.cfg) {
       const same = hex(page(row.cfg.pwd)) === hex(b.slice(1, 5));
+      authed = authed || same;
       return same ? hex(page(row.cfg.pack).slice(0, 2)) : null;
     }
     return null;

@@ -254,4 +254,31 @@ describe('read-back and runner', () => {
     expect(out).toEqual({ ok: false, failedAt: 1 });
     expect(sent).toEqual(['A', 'B']);
   });
+
+  it('counts a write as done only on the ACK 0A, not on any other answer', async () => {
+    for (const answer of ['00', '01', '04', '05', '0B', '0A0A', '']) {
+      const sent: string[] = [];
+      const out = await runFrames(['A2040300FE00', 'A205AABBCCDD'], async (f) => {
+        sent.push(f);
+        return answer;
+      });
+      expect(out, answer).toEqual({ ok: false, failedAt: 0 });
+      expect(sent).toHaveLength(1);
+    }
+    expect(await runFrames(['A205AABBCCDD', '3004'], async () => '0A')).toEqual({ ok: true });
+  });
+
+  it('matches a read on its leading bytes only', async () => {
+    const send = async () => `AABBCCDD${'0'.repeat(24)}`;
+    expect(await runFrames(['3004'], send, { 0: 'AABBCCDD' })).toEqual({ ok: true });
+    expect(await runFrames(['3004'], send, { 0: 'AABBCCDE' })).toEqual({ ok: false, failedAt: 0 });
+  });
+
+  it('allows page 2 only as exactly 00 00 FF FF with the lock flag', () => {
+    const chip = { chip: 'ntag213' as const };
+    expect(isType2FrameAllowed('A2020000FFFF', chip, true)).toBe(true);
+    expect(isType2FrameAllowed('A2020000FFFF', chip, false)).toBe(false);
+    for (const f of ['A2020000FF00', 'A20200000008', 'A2020000FFFE', 'A2020100FFFF'])
+      expect(isType2FrameAllowed(f, chip, true), f).toBe(false);
+  });
 });

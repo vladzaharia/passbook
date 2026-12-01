@@ -21,7 +21,9 @@
  *
  * Page 3 is one-time programmable. The Ultralight chips ship with it all zero, and `format` is the one CC
  * (`E1 10 <format> 00`) that may be written to it without the `lock` flag. The native layer allows that frame
- * only while it has just read page 3 as `00 00 00 00`; NTAG21x ships formatted and has no `format`.
+ * only while it has just read page 3 as `00 00 00 00`; NTAG21x ships formatted and has no `format`. The
+ * matcher cannot see that read, so the planner (`planType2Format`) refuses unless it was given page 3 and it
+ * is all zero, and the native layer checks it again before it forwards the frame.
  */
 export interface Type2ChipRow {
   /** Last user memory page (first is 4). */
@@ -112,7 +114,7 @@ export function type2PageOk(
       mask.every((m, i) => ((data[i] ?? 0) & ~m) === 0)
     );
   }
-  if (page === 2) return lock && data[0] === 0 && data[1] === 0;
+  if (page === 2) return lock && data.join() === '0,0,255,255';
   if (page === 3)
     return (
       (lock && data.join() === '0,0,0,15') ||
