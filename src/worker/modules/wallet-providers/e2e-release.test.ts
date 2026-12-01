@@ -132,10 +132,20 @@ describe('the rollback rehearsal (e2e/73-wallets-journeys.spec.ts)', () => {
     }
   });
 
-  it('refuses any state but draining and released, and any method but POST', async () => {
+  it('reports the state to a GET, so a run can tell an e2e release server from a plain one', async () => {
+    const restore = setWalletReleaseForTest('draining');
+    try {
+      const res = await controlE2eRelease(post(undefined, 'GET'), source());
+      expect(await res.json()).toEqual({ google: 'draining', samsung: 'draining' });
+    } finally {
+      restore();
+    }
+  });
+
+  it('refuses any state but draining and released, and any method but GET and POST', async () => {
     expect((await controlE2eRelease(post({ state: 'dark' }), source())).status).toBe(400);
     expect((await controlE2eRelease(post({}), source())).status).toBe(400);
-    expect((await controlE2eRelease(post(undefined, 'GET'), source())).status).toBe(405);
+    expect((await controlE2eRelease(post(undefined, 'PUT'), source())).status).toBe(405);
     expectDark();
   });
 

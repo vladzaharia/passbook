@@ -1,3 +1,4 @@
+import type { EffectiveChannels } from '../../../shared/contracts/channels.ts';
 import type { WalletProvider } from '../../../shared/contracts/wallet-providers.ts';
 import { revealToken } from '../../platform/capability-token.ts';
 import { AppError, NotFoundError } from '../../platform/errors.ts';
@@ -34,9 +35,10 @@ export const bundleWalletHref = (bundleToken: string, passId: string, provider: 
 export async function bundleWalletProviders(
   ctx: ServiceContext,
   pass: Pass,
+  channels?: EffectiveChannels,
 ): Promise<WalletProvider[]> {
   if (pass.status !== 'active' || pass.removedAt !== null) return [];
-  return (await listWalletOffers(ctx, pass.id)).map((offer) => offer.provider);
+  return (await listWalletOffers(ctx, pass.id, channels)).map((offer) => offer.provider);
 }
 
 /** The provider's save location for one member: the same offer a pass link would issue. */

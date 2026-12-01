@@ -1,6 +1,9 @@
 import { applyD1Migrations } from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
 import { expect, it } from 'vitest';
+import type { Mode } from '../src/shared/contracts/common.ts';
+import type { WalletProvider } from '../src/shared/contracts/wallet-providers.ts';
+import { RELEASE } from '../src/worker/modules/wallet-providers/release.ts';
 
 type Master = { type: string; name: string; sql: string };
 
@@ -38,6 +41,11 @@ it('the snapshot the setup applies equals the real migrations, schema and seed d
       state: string;
       changed_at: number;
     }>();
+  // The shipped constant and the migrated rows are the same release.
+  for (const r of released.results)
+    expect(r.state, `${r.provider} ${r.mode}`).toBe(
+      RELEASE[r.provider as WalletProvider][r.mode as Mode],
+    );
   for (const r of released.results)
     await env.DB.prepare(
       'UPDATE wallet_provider_releases SET state = ?, changed_at = ? WHERE provider = ? AND mode = ?',
