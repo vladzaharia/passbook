@@ -14,12 +14,6 @@ export const OPERATOR_COPY = {
     offline: 'Scan or type a code',
     clear: 'Clear',
   },
-  input: {
-    camera: 'Camera',
-    closeCamera: 'Close',
-    checkInRow: 'Check in {name}',
-    checkIn: 'Check in',
-  },
   ready: {
     line: 'Ready to scan',
     offline: 'Name search needs a connection',
@@ -265,5 +259,11 @@ export const OPERATOR_COPY = {
     lapsedPile: 'Not confirmed out',
   },
   groups: { find: 'Find', record: 'Person', lists: 'Lists', anywhere: 'Anywhere' },
-  input: { undoLast: 'Undo', undoLastLabel: 'Undo {what}' },
+  input: {
+    camera: 'Camera',
+    closeCamera: 'Close',
+    checkInRow: 'Check in {name}',
+    undoLast: 'Undo',
+    undoLastLabel: 'Undo {what}',
+  },
 } as const;

@@ -117,7 +117,7 @@ export function SearchResults({
                       aria-label={OPERATOR_COPY.input.checkInRow.replace('{name}', name)}
                       onClick={() => onCheckIn(row.passId)}
                     >
-                      {OPERATOR_COPY.input.checkIn}
+                      {OPERATOR_COPY.record.checkIn}
                     </button>
                   ) : null}
                 </li>

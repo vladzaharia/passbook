@@ -13,12 +13,12 @@ import { useSessionActivity } from './lists/use-session-activity.ts';
 import {
   checkInActionOf,
   INITIAL,
-  landingFocus,
   type RecordRef,
   reduceOperator,
   searching,
 } from './operator-model.ts';
 import { type KeyFacts, useOperatorKeys } from './use-operator-keys.ts';
+import { useScanFeed } from './use-scan-feed.ts';
 import {
   focusAfterClose,
   focusHeading,
@@ -27,7 +27,6 @@ import {
   focusSearch,
   rowKeyOfFocus,
   searchField,
-  zoneOf,
 } from './workspace/focus.ts';
 import type { InputModeControl } from './workspace/input-mode.ts';
 
@@ -258,34 +257,7 @@ export function useOperator({
   });
   useOperatorKeys(facts, run, { onHardware: input.hardwareKey });
 
-  // A scan lands wherever focus is. Focus moves only when nothing was open, and then to the heading.
-  const wasLive = useRef(false);
-  useEffect(() => {
-    if (live && !wasLive.current) {
-      const focus = landingFocus(latest.current.ui, false);
-      // Someone typing, in the field or a note, keeps their place whatever is open.
-      const typing = zoneOf(document.activeElement) !== 'record';
-      send({ t: 'close' });
-      requestAnimationFrame(() => {
-        // Left where it was, unless that control went with the record it belonged to.
-        if (typing) return;
-        if (focus === 'heading' || focusLost()) focusHeading();
-      });
-    }
-    wasLive.current = live;
-  }, [live]);
-  // An operator console holds a result until it is closed or the next scan replaces it: no 1.2 s timeout.
-  useEffect(() => {
-    machine({ type: 'prefs', prefs: { holdResults: true } });
-  }, [machine]);
-  // This device's own scans and undos show in the list now, not at the next poll.
-  const lastScanId = last?.scanId ?? null;
-  const lastKind = last?.outcome.kind ?? null;
-  const { refresh } = activity;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the newest scan, or its kind, changes
-  useEffect(() => {
-    void refresh();
-  }, [lastScanId, lastKind, refresh]);
+  useScanFeed({ live, latest, send, machine, last, refresh: activity.refresh });
 
   return {
     state,
