@@ -4,6 +4,7 @@ import { type Clock, systemClock } from './clock.ts';
 import type { AppEnv } from './env.ts';
 import { createIds, type Ids } from './ids.ts';
 import { createLogger, type Logger } from './log.ts';
+import { isTimedRoute, type RequestTiming, startTiming } from './request-timing.ts';
 
 export type Actor =
   | { type: 'user'; id: string }
@@ -22,6 +23,8 @@ export interface AppVariables {
   nonce: string;
   stores: AuthStores;
   auth?: AuthContext;
+  /** Set on the timed scan routes only (`request-timing.ts`). */
+  timing?: RequestTiming;
   /** Why the route gate refused a key; `request.done` carries it. */
   refusal?: Record<string, string | null>;
 }
@@ -58,12 +61,25 @@ export function requestContext(options: ContextOptions) {
     c.set('clock', clock);
     c.set('ids', ids);
     c.set('nonce', btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16)))));
+    const timing = isTimedRoute(c.req.method, c.req.path) ? startTiming(clock) : undefined;
+    if (timing) {
+      c.env = timing.wrapEnv(c.env);
+      c.set('timing', timing);
+    }
     c.set('stores', typeof options.stores === 'function' ? options.stores(c.env) : options.stores);
     const base = { requestId, build: c.env.CF_VERSION?.id };
     c.set('log', options.logger ? options.logger(base) : createLogger(base));
     c.header('x-request-id', requestId);
     const started = clock.now();
     await next();
+    if (timing) {
+      const { header, ...numbers } = timing.finish();
+      if (header) c.res.headers.set('server-timing', header);
+      c.var.log.info('scan.timing', {
+        route: c.req.routePath,
+        ...numbers,
+      });
+    }
     const status = c.res.status;
     // Route pattern only, never the URL: paths carry capability tokens. 5xx is logged by the error handler.
     if (status < 500 && (status >= 400 || Math.random() < SUCCESS_SAMPLE))

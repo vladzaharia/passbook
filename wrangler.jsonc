@@ -296,6 +296,10 @@
   "analytics": { "binding": "ANALYTICS_SQL", "remote": true },
   "version_metadata": { "binding": "CF_VERSION" },
 
+  // Smart Placement runs the fetch handler near the D1 primary (a scan makes ~8 round trips). Cron, queues,
+  // workflows and Durable Objects are unaffected; Cloudflare keeps the default location when it finds no gain.
+  "placement": { "mode": "smart" },
+
   "triggers": { "crons": ["* * * * *", "17 3 * * *"] },
 
   // Traces are off until capability URLs (/p/:token in url.full) can be redacted.
