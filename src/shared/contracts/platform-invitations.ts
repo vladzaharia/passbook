@@ -17,8 +17,14 @@ export const CreatePlatformInvitationSchema = z
       .default([]),
     /** Also grants platform developer access, which needs a PassBook sign-in to accept. */
     developer: z.boolean().default(false),
+    /** Also grants the personal-org role at accept; only with `developer`. */
+    personal: z.boolean().default(false),
   })
-  .refine((v) => v.developer || v.groups.length > 0, 'Choose a group or developer access.');
+  .refine((v) => v.developer || v.groups.length > 0, 'Choose a group or developer access.')
+  .refine((v) => !v.personal || v.developer, {
+    message: 'Personal org access needs developer access.',
+    path: ['personal'],
+  });
 export type CreatePlatformInvitation = z.infer<typeof CreatePlatformInvitationSchema>;
 
 export const PlatformInvitationStateSchema = z.enum(['pending', 'accepted', 'expired', 'revoked']);
