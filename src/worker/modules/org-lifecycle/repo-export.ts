@@ -146,8 +146,13 @@ export const EXPORT_ENTITIES: readonly ExportEntity[] = [
   ),
   inOrg(
     'billing_purchases',
-    'id, catalog_version, addon_id, quantity, starts_at, ends_at, status, renews, statement_line_id, created_by, idempotency_key',
+    'id, catalog_version, addon_id, quantity, starts_at, ends_at, status, renews, statement_line_id, created_by, idempotency_key, accepted_total_minor, required_by',
   ),
+  inOrg(
+    'event_passes',
+    'id, catalog_version, size, status, on_sale_from, starts_at, ends_at, fee_minor, accepted_total_minor, created_by, created_at, idempotency_key',
+  ),
+  inOrg('event_pass_bindings', 'event_pass_id, kind, ref'),
   inOrg('org_entitlement_overrides', 'key, value, note, expires_at, updated_at, updated_by'),
   inOrg(
     'broadcasts',

@@ -201,6 +201,9 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   billing_accounts: { org: 'org_id' },
   billing_subscriptions: { org: 'org_id' },
   billing_purchases: { org: 'org_id' },
+  // Event passes (0274): bought with the org's purchase grant; the platform starts one on terms.
+  event_passes: { org: 'org_id' },
+  event_pass_bindings: { org: 'org_id' },
   // A person's developer sandbox (0156): made once with its org, closed by the idle sweep; funnel columns are set once.
   developer_sandboxes: { org: 'org_id' },
   // Developer invitations (0214): written with the org's manager grant; a setup row is reached through its invitation.
