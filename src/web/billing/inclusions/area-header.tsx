@@ -36,7 +36,7 @@ export function AreaHeader({
         <span className="block text-sm font-semibold text-fg-strong sm:w-52 sm:shrink-0">
           {title}
         </span>
-        <span className="block min-w-0 text-sm text-fg-muted sm:truncate">
+        <span className="block min-w-0 text-sm text-fg-muted">
           {s.changed > 0 ? (
             <>
               <span className="font-semibold text-accent-fg">{s.changed} changed</span>
