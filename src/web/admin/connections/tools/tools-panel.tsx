@@ -57,7 +57,7 @@ export function ConnectionTools({
   if (mode !== 'test') return <LiveRefused onTest={onSwitchToTest} />;
   const items = list.data?.items ?? [];
   if (list.isError) return <StateView title="Could not load connections" />;
-  if (list.isSuccess && items.length === 0) return <StateView title="No test connections" />;
+  if (list.isSuccess && items.length === 0) return <StateView title="No connections" />;
   const current = items.find((c) => c.id === picked) ?? items[0];
   const add = (d: ToolDelivery) => setDeliveries((cur) => [d, ...cur].slice(0, 20));
   return (
@@ -76,11 +76,15 @@ export function ConnectionTools({
       <p className="text-sm text-fg-muted">Test mode. Times in {timeZone}</p>
       {current ? (
         <>
-          {tab === 'sample' && (
+          {(tab === 'sample' || tab === 'replay') && !current.webhook && (
+            <StateView title="No webhook on this connection" />
+          )}
+          {tab === 'oauth' && !current.oauth && <StateView title="No OAuth on this connection" />}
+          {tab === 'sample' && current.webhook && (
             <SampleWebhook api={api} connection={current.id} timeZone={timeZone} onDelivery={add} />
           )}
           {tab === 'links' && <LinksOps api={api} connection={current.id} orgId={orgId} />}
-          {tab === 'replay' && (
+          {tab === 'replay' && current.webhook && (
             <Replay
               api={api}
               deliveries={deliveries.filter((d) => d.connection === current.id)}
@@ -88,7 +92,9 @@ export function ConnectionTools({
               onDelivery={add}
             />
           )}
-          {tab === 'oauth' && <OAuthMock api={api} connection={current.id} timeZone={timeZone} />}
+          {tab === 'oauth' && current.oauth && (
+            <OAuthMock api={api} connection={current.id} timeZone={timeZone} />
+          )}
         </>
       ) : null}
     </div>

@@ -4,7 +4,7 @@ import { Badge } from '../../../ui/badge.tsx';
 import { Button } from '../../../ui/button.tsx';
 import { type ConnectionToolsApi, useMutation, useToolQuery } from './api.ts';
 
-/** The twin's links and outbound ops, with a dead op to retry. */
+/** The connection's links and outbound ops, with a dead op to retry. */
 export function LinksOps({
   api,
   connection,

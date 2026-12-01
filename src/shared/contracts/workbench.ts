@@ -101,7 +101,7 @@ export const WORKBENCH_ROUTES: readonly string[] = [
   'GET /api/v1/resolve',
   'GET /api/v1/workbench/summary',
   'GET /api/v1/workbench/contexts',
-  // Connection tools: Test twins of connectors; nothing stored is read or written.
+  // Connection tools: the org's own connections, Test token only.
   'GET /api/v1/workbench/connection-tools/connections',
   'GET /api/v1/workbench/connection-tools/links',
   'GET /api/v1/workbench/connection-tools/ops',

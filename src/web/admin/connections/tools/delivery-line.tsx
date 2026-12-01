@@ -11,6 +11,8 @@ export function DeliveryLine({ d, timeZone }: { d: ToolDelivery; timeZone: strin
       <Badge tone={d.accepted ? 'success' : 'danger'}>
         {d.accepted ? 'Accepted' : (d.code ?? 'Rejected')}
       </Badge>
+      <span className="font-mono text-fg-muted">{d.status}</span>
+      {d.message ? <span className="text-fg-muted">{d.message}</span> : null}
       <span className="text-fg-muted">{formatDateTimeIn(d.receivedAt, timeZone)}</span>
     </div>
   );

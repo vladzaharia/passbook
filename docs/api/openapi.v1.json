@@ -110138,7 +110138,7 @@
             "session": []
           }
         ],
-        "summary": "Test connections the tools can run against",
+        "summary": "Connections the tools can run against",
         "operationId": "workbench.listConnectionTools",
         "tags": [
           "workbench"
@@ -110172,7 +110172,7 @@
                           "id": {
                             "type": "string",
                             "minLength": 1,
-                            "maxLength": 120
+                            "maxLength": 64
                           },
                           "name": {
                             "type": "string"
@@ -110258,7 +110258,7 @@
             "session": []
           }
         ],
-        "summary": "Sample links of a Test connection",
+        "summary": "Links of a connection",
         "operationId": "workbench.listConnectionToolLinks",
         "tags": [
           "workbench"
@@ -110279,7 +110279,7 @@
             "schema": {
               "type": "string",
               "minLength": 1,
-              "maxLength": 120
+              "maxLength": 64
             },
             "required": true,
             "name": "connection",
@@ -110428,7 +110428,7 @@
             "session": []
           }
         ],
-        "summary": "Sample outbound operations of a Test connection",
+        "summary": "Outbound operations of a connection",
         "operationId": "workbench.listConnectionToolOps",
         "tags": [
           "workbench"
@@ -110449,7 +110449,7 @@
             "schema": {
               "type": "string",
               "minLength": 1,
-              "maxLength": 120
+              "maxLength": 64
             },
             "required": true,
             "name": "connection",
@@ -110621,14 +110621,14 @@
         "security": [
           {
             "apiKey": [
-              "connections:read"
+              "connections:write"
             ]
           },
           {
             "session": []
           }
         ],
-        "summary": "Replay a sample outbound operation",
+        "summary": "Retry a dead outbound operation",
         "operationId": "workbench.retryConnectionToolOp",
         "tags": [
           "workbench"
@@ -110648,7 +110648,7 @@
                   "connection": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 120
+                    "maxLength": 64
                   },
                   "opId": {
                     "type": "string",
@@ -110799,12 +110799,13 @@
         "x-codes": [
           "API_KEY_MISSING",
           "CONNECTION_NOT_FOUND",
+          "CONNECTION_OP_DONE",
+          "CONNECTION_OP_NOT_FOUND",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
-          "OP_NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
           "RATE_LIMITED",
@@ -110820,14 +110821,14 @@
         "security": [
           {
             "apiKey": [
-              "connections:read"
+              "connections:write"
             ]
           },
           {
             "session": []
           }
         ],
-        "summary": "Send a signed sample webhook through the real verifier; nothing is stored",
+        "summary": "Send a signed sample webhook through the connection's ingest handler",
         "operationId": "workbench.sendConnectionToolSample",
         "tags": [
           "workbench"
@@ -110847,7 +110848,7 @@
                   "connection": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 120
+                    "maxLength": 64
                   },
                   "event": {
                     "type": "string",
@@ -110915,6 +110916,12 @@
                         "null"
                       ]
                     },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "signed": {
                       "type": "boolean"
                     },
@@ -110935,6 +110942,7 @@
                     "status",
                     "accepted",
                     "code",
+                    "message",
                     "signed",
                     "receivedAt",
                     "durationMs"
@@ -110976,21 +110984,43 @@
         },
         "x-sign-in": "idp",
         "x-codes": [
+          "ACTOR_CHANGED",
           "API_KEY_MISSING",
+          "AUTHORITY_DENIED",
+          "CONNECTION_CONFLICT",
           "CONNECTION_NOT_FOUND",
+          "FEATURE_LIMIT_REACHED",
+          "FEATURE_NOT_INCLUDED",
+          "FILE_CELL_TOO_LONG",
+          "FILE_DAMAGED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
+          "LINEAGE_CHANGED",
           "MISSING_SCOPE",
           "NOT_FOUND",
           "NO_WEBHOOK",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
           "RATE_LIMITED",
+          "RETENTION_CHANGED",
           "SANDBOX_TEST_ONLY",
+          "SCANNER_REPAIR",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "STALE",
+          "TEMPLATE_CONTENT_CHANGED",
+          "TEMPLATE_PROVIDER_UNSUPPORTED",
+          "TEMPLATE_RELEASE_CHANGED",
+          "TEMPLATE_RELEASE_REQUIRED",
+          "TEMPLATE_VERSION_CONTENT_CONFLICT",
           "UNAUTHENTICATED",
+          "UNSAFE_URL",
           "VALIDATION",
+          "WALLET_PROJECTION_UNSUPPORTED",
           "WEBHOOK_PAYLOAD",
+          "WEBHOOK_SIGNATURE",
           "WORKBENCH_TEST_ONLY"
         ]
       }
@@ -111000,14 +111030,14 @@
         "security": [
           {
             "apiKey": [
-              "connections:read"
+              "connections:write"
             ]
           },
           {
             "session": []
           }
         ],
-        "summary": "Replay a delivery with a fixed signature",
+        "summary": "Send a delivery again, correctly signed",
         "operationId": "workbench.replayConnectionToolDelivery",
         "tags": [
           "workbench"
@@ -111027,7 +111057,7 @@
                   "connection": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 120
+                    "maxLength": 64
                   },
                   "event": {
                     "type": "string",
@@ -111090,6 +111120,12 @@
                         "null"
                       ]
                     },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "signed": {
                       "type": "boolean"
                     },
@@ -111110,6 +111146,7 @@
                     "status",
                     "accepted",
                     "code",
+                    "message",
                     "signed",
                     "receivedAt",
                     "durationMs"
@@ -111151,21 +111188,43 @@
         },
         "x-sign-in": "idp",
         "x-codes": [
+          "ACTOR_CHANGED",
           "API_KEY_MISSING",
+          "AUTHORITY_DENIED",
+          "CONNECTION_CONFLICT",
           "CONNECTION_NOT_FOUND",
+          "FEATURE_LIMIT_REACHED",
+          "FEATURE_NOT_INCLUDED",
+          "FILE_CELL_TOO_LONG",
+          "FILE_DAMAGED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
+          "LINEAGE_CHANGED",
           "MISSING_SCOPE",
           "NOT_FOUND",
           "NO_WEBHOOK",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
           "RATE_LIMITED",
+          "RETENTION_CHANGED",
           "SANDBOX_TEST_ONLY",
+          "SCANNER_REPAIR",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "STALE",
+          "TEMPLATE_CONTENT_CHANGED",
+          "TEMPLATE_PROVIDER_UNSUPPORTED",
+          "TEMPLATE_RELEASE_CHANGED",
+          "TEMPLATE_RELEASE_REQUIRED",
+          "TEMPLATE_VERSION_CONTENT_CONFLICT",
           "UNAUTHENTICATED",
+          "UNSAFE_URL",
           "VALIDATION",
+          "WALLET_PROJECTION_UNSUPPORTED",
           "WEBHOOK_PAYLOAD",
+          "WEBHOOK_SIGNATURE",
           "WORKBENCH_TEST_ONLY"
         ]
       }
@@ -111202,7 +111261,7 @@
                   "connection": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 120
+                    "maxLength": 64
                   },
                   "outcome": {
                     "type": "string",
@@ -111327,6 +111386,7 @@
           "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
+          "NO_OAUTH",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
           "RATE_LIMITED",

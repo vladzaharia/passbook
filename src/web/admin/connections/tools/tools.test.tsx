@@ -20,6 +20,7 @@ const delivery = (over: object = {}) => ({
   status: 202,
   accepted: true,
   code: null,
+  message: null,
   signed: true,
   receivedAt: 1_700_000_000_000,
   durationMs: 3,
@@ -68,7 +69,7 @@ describe('connection tools', () => {
   it('shows an empty state with no test connection', async () => {
     const { api } = fakeApi({ [`GET ${B}/connections`]: { items: [] } });
     mount(api, 'test');
-    expect(await screen.findByText('No test connections')).toBeTruthy();
+    expect(await screen.findByText('No connections')).toBeTruthy();
   });
 
   it('sends the sample, then replays it with a fixed signature', async () => {

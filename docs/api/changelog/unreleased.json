@@ -7274,7 +7274,7 @@
     "operationId": "workbench.listConnectionTools",
     "op": "GET /api/v1/workbench/connection-tools/connections",
     "change": "new operation",
-    "note": "Test-only: lists the connector twins the Workbench connection tools run against."
+    "note": "Test-only: lists the org's connections the Workbench connection tools run against."
   },
   {
     "key": "GET /api/v1/workbench/connection-tools/links new operation",
@@ -7282,7 +7282,7 @@
     "operationId": "workbench.listConnectionToolLinks",
     "op": "GET /api/v1/workbench/connection-tools/links",
     "change": "new operation",
-    "note": "Test-only: lists sample links for a connector twin."
+    "note": "Test-only: lists the links of one of the org's connections."
   },
   {
     "key": "GET /api/v1/workbench/connection-tools/ops new operation",
@@ -7290,7 +7290,7 @@
     "operationId": "workbench.listConnectionToolOps",
     "op": "GET /api/v1/workbench/connection-tools/ops",
     "change": "new operation",
-    "note": "Test-only: lists sample outbound ops for a connector twin."
+    "note": "Test-only: lists the outbound ops of one of the org's connections."
   },
   {
     "key": "GET /api/v1/workbench/contexts 200.orgs[].timeZone: field added",
@@ -16847,7 +16847,7 @@
     "operationId": "workbench.retryConnectionToolOp",
     "op": "POST /api/v1/workbench/connection-tools/ops/retry",
     "change": "new operation",
-    "note": "Test-only: retries a dead sample op."
+    "note": "Test-only: retries a dead outbound op, as the connection retry does."
   },
   {
     "key": "POST /api/v1/workbench/connection-tools/replay new operation",
@@ -16855,7 +16855,7 @@
     "operationId": "workbench.replayConnectionToolDelivery",
     "op": "POST /api/v1/workbench/connection-tools/replay",
     "change": "new operation",
-    "note": "Test-only: replays a sample delivery with a good signature."
+    "note": "Test-only: sends a delivery again through the connection's ingest handler, correctly signed."
   },
   {
     "key": "POST /api/v1/workbench/connection-tools/sample new operation",
@@ -16863,7 +16863,7 @@
     "operationId": "workbench.sendConnectionToolSample",
     "op": "POST /api/v1/workbench/connection-tools/sample",
     "change": "new operation",
-    "note": "Test-only: sends a sample webhook through the real signature check."
+    "note": "Test-only: sends a signed sample webhook through the connection's own ingest handler."
   },
   {
     "key": "POST /api/v1/workbench/token new operation",

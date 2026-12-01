@@ -3,9 +3,9 @@ import { IdSchema, TimestampSchema } from './common.ts';
 import { LinkSchema } from './connections-links.ts';
 import { OpSchema } from './connections-ops.ts';
 
-/** A Test twin of a connector: tools run against it, never against a stored connection. */
+/** A stored connection of the org, as the tools offer it. */
 export const ToolConnectionSchema = z.object({
-  id: z.string().min(1).max(120),
+  id: IdSchema,
   name: z.string(),
   webhook: z.boolean(),
   oauth: z.boolean(),
@@ -13,7 +13,7 @@ export const ToolConnectionSchema = z.object({
 export const ToolConnectionListSchema = z.object({ items: z.array(ToolConnectionSchema) });
 
 const OrgScopeSchema = z.object({ orgId: IdSchema.optional() });
-const ConnectionRefSchema = z.string().min(1).max(120);
+const ConnectionRefSchema = IdSchema;
 
 export const ToolConnectionQuerySchema = OrgScopeSchema;
 export const ToolConnectionScopedQuerySchema = OrgScopeSchema.extend({
@@ -35,7 +35,7 @@ export const ReplayBodySchema = OrgScopeSchema.extend({
   payload: z.string().min(1).max(16_000),
 });
 
-/** One signed sample delivery and what the real verifier answered. */
+/** One signed sample delivery and what the connection's ingest handler answered. */
 export const DeliverySchema = z.object({
   id: z.string(),
   connection: z.string(),
@@ -45,6 +45,8 @@ export const DeliverySchema = z.object({
   status: z.number().int(),
   accepted: z.boolean(),
   code: z.string().nullable(),
+  /** The handler's own message when it refused. */
+  message: z.string().nullable(),
   signed: z.boolean(),
   receivedAt: TimestampSchema,
   durationMs: z.number().int(),

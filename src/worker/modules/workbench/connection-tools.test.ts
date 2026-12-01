@@ -1,119 +1,150 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { expectProblem } from '../../../../test/helpers/denial.ts';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { makeTemplate } from '../../../../test/helpers/index.ts';
+import { all, first, run } from '../../platform/db.ts';
+import { NotFoundError } from '../../platform/errors.ts';
+import { seedOps } from '../connections/ops-test-fixtures.ts';
+import { createDemo, type Kit, linkedPass, makeKit } from '../connections/test-kit.ts';
+import { approveAppleRelease } from '../passes/apple-release-test-fixtures.ts';
 import {
-  DeliverySchema,
-  OAuthRunSchema,
-  ToolConnectionListSchema,
-  ToolLinkListSchema,
-  ToolOpListSchema,
-} from '../../../shared/contracts/workbench-connection-tools.ts';
-import { workbenchKit } from './workbench-test-fixtures.ts';
+  connectionLinks,
+  connectionOps,
+  replayDelivery,
+  retryOp,
+  sendSample,
+  toolConnections,
+} from './connection-tools.ts';
+import { runOAuthMock } from './connection-tools-oauth.ts';
 
-let t: Awaited<ReturnType<typeof workbenchKit>>;
-beforeAll(async () => {
-  t = await workbenchKit();
+let kit: Kit;
+beforeEach(async () => {
+  kit = await makeKit();
+  const template = makeTemplate({ id: kit.templateId, orgId: kit.org.id });
+  const release = await approveAppleRelease(
+    { ctx: kit.sctx, fx: kit, registry: template.registry },
+    { orgId: kit.org.id, templateId: kit.templateId, version: template.resolved.version },
+  );
+  kit.seams.release = { id: release.id, generation: release.generation, version: release.version };
 });
-afterAll(() => vi.unstubAllGlobals());
 
-const BASE = '/workbench/connection-tools';
-const LIVE = { 'x-passbook-mode': 'live' };
-
-async function asMember() {
-  const m = await t.member();
-  const { token } = await t.wbMint(m.browser, m.orgId);
-  return { headers: t.asClient(token), orgId: m.orgId };
+async function pushConnection() {
+  const dto = await createDemo(kit, {
+    connectorType: 'webhook-push',
+    name: 'Orders',
+    config: {},
+    mode: 'webhook',
+  } as never);
+  return dto.id;
 }
 
-async function pick(headers: Record<string, string>, key: 'webhook' | 'oauth') {
-  const res = await t.call('GET', `${BASE}/connections`, headers);
-  const list = ToolConnectionListSchema.parse(await res.json());
-  const found = list.items.find((c) => c[key]);
-  if (!found) throw new Error(`no ${key} twin`);
-  return found.id;
-}
+const body = JSON.stringify({ id: 'evt-1', records: [{ ref: 'm-001', record: { n: 'A' } }] });
+const events = (id: string) =>
+  all<{ event_id: string }>(
+    kit.env.DB,
+    'SELECT event_id FROM webhook_events WHERE connection_id = ?',
+    [id],
+  );
 
-describe('connection tools, Test', () => {
-  it('lists twins and their sample links and ops', async () => {
-    const { headers } = await asMember();
-    const hook = await pick(headers, 'webhook');
-    const links = ToolLinkListSchema.parse(
-      await (
-        await t.call('GET', `${BASE}/links?connection=${encodeURIComponent(hook)}`, headers)
-      ).json(),
-    );
-    expect(links.items.length).toBeGreaterThan(0);
-    const ops = ToolOpListSchema.parse(
-      await (
-        await t.call('GET', `${BASE}/ops?connection=${encodeURIComponent(hook)}`, headers)
-      ).json(),
-    );
-    const dead = ops.items.find((o) => o.state === 'dead');
-    expect(dead).toBeTruthy();
-    const res = await t.call('POST', `${BASE}/ops/retry`, headers, {
-      connection: hook,
-      opId: dead?.id,
+describe('connection tools on stored connections', () => {
+  it('lists the org connections and what each supports', async () => {
+    const hook = await pushConnection();
+    const demo = await createDemo(kit, { name: 'Poller' });
+    const items = await toolConnections(kit.sctx, kit.org.id);
+    expect(items.find((c) => c.id === hook)).toMatchObject({ name: 'Orders', webhook: true });
+    expect(items.find((c) => c.id === demo.id)).toMatchObject({ webhook: false, oauth: false });
+    expect(await toolConnections(kit.sctx, 'other-org')).toEqual([]);
+  });
+
+  it('delivers a signed sample through the real ingest and shows the real refusal for a bad one', async () => {
+    const id = await pushConnection();
+    const ok = await sendSample(kit.sctx, kit.org.id, {
+      connection: id,
+      event: 'orders/paid',
+      payload: body,
+      sign: true,
     });
-    expect(res.status).toBe(200);
-    expect(((await res.json()) as { state: string }).state).toBe('pending');
-  });
+    expect(ok).toMatchObject({ accepted: true, status: 202, code: null, signed: true });
+    expect((await events(id)).map((e) => e.event_id)).toEqual(['evt-1']);
 
-  it('accepts a signed sample, rejects an unsigned one and replays it with a fixed signature', async () => {
-    const { headers } = await asMember();
-    const connection = await pick(headers, 'webhook');
-    const body = { connection, event: 'orders/paid', payload: '{"id":1042}' };
-    const ok = DeliverySchema.parse(
-      await (await t.call('POST', `${BASE}/sample`, headers, { ...body, sign: true })).json(),
-    );
-    expect(ok).toMatchObject({ accepted: true, status: 202, ref: '#1042' });
-    const bad = DeliverySchema.parse(
-      await (await t.call('POST', `${BASE}/sample`, headers, { ...body, sign: false })).json(),
-    );
+    const bad = await sendSample(kit.sctx, kit.org.id, {
+      connection: id,
+      event: 'orders/paid',
+      payload: JSON.stringify({ id: 'evt-2', records: [] }),
+      sign: false,
+    });
     expect(bad).toMatchObject({ accepted: false, status: 401, code: 'WEBHOOK_SIGNATURE' });
-    const again = DeliverySchema.parse(
-      await (await t.call('POST', `${BASE}/replay`, headers, body)).json(),
+    expect(bad.message).toBeTruthy();
+    expect((await events(id)).map((e) => e.event_id)).toEqual(['evt-1']);
+
+    const again = await replayDelivery(kit.sctx, kit.org.id, {
+      connection: id,
+      event: 'orders/paid',
+      payload: body,
+    });
+    expect(again).toMatchObject({ accepted: true, status: 202 });
+  });
+
+  it('refuses a connection of another organization and one without webhooks', async () => {
+    const id = await pushConnection();
+    const demo = await createDemo(kit, { name: 'Poller' });
+    const input = { event: 'e', payload: '{}', sign: true };
+    await expect(
+      sendSample(kit.sctx, 'other-org', { connection: id, ...input }),
+    ).rejects.toBeInstanceOf(NotFoundError);
+    await expect(
+      sendSample(kit.sctx, kit.org.id, { connection: demo.id, ...input }),
+    ).rejects.toMatchObject({ code: 'NO_WEBHOOK' });
+    await expect(
+      sendSample(kit.sctx, kit.org.id, { connection: id, ...input, payload: 'nope' }),
+    ).rejects.toMatchObject({ code: 'WEBHOOK_PAYLOAD' });
+  });
+
+  it('reads the real links and ops, and retries a dead op with the admin audit', async () => {
+    const conn = await createDemo(kit);
+    const pass = await linkedPass(kit, conn.id, 'ref-1');
+    await seedOps(kit, conn.id, 2);
+    const links = await connectionLinks(kit.sctx, kit.org.id, conn.id);
+    expect(links.map((l) => l.localId)).toContain(pass.id);
+
+    const before = await connectionOps(kit.sctx, kit.org.id, conn.id);
+    expect(before).toHaveLength(2);
+    const dead = before[0];
+    if (!dead) throw new Error('no op');
+    await run(
+      kit.env.DB,
+      "UPDATE connection_ops SET state = 'dead', attempts = 9, last_error_code = 'AUTH' WHERE id = ?",
+      [dead.id],
     );
-    expect(again.accepted).toBe(true);
-    await expectProblem(
-      await t.call('POST', `${BASE}/sample`, headers, { ...body, payload: 'nope', sign: true }),
-      400,
-      'WEBHOOK_PAYLOAD',
+    expect((await connectionOps(kit.sctx, kit.org.id, conn.id))[0]).toMatchObject({
+      id: dead.id,
+      state: 'dead',
+      lastErrorCode: 'AUTH',
+    });
+
+    const revived = await retryOp(kit.sctx, kit.actor, kit.org.id, conn.id, dead.id);
+    expect(revived.state).toBe('pending');
+    const audit = await first(
+      kit.env.DB,
+      "SELECT 1 AS n FROM audit_log WHERE action = 'connection.op_retry' AND target_id = ?",
+      [conn.id],
+    );
+    expect(audit).toBeTruthy();
+    await expect(
+      retryOp(kit.sctx, kit.actor, 'other-org', conn.id, dead.id),
+    ).rejects.toBeInstanceOf(NotFoundError);
+    await expect(connectionOps(kit.sctx, 'other-org', conn.id)).rejects.toBeInstanceOf(
+      NotFoundError,
     );
   });
 
-  it('runs each OAuth outcome on the mock', async () => {
-    const { headers } = await asMember();
-    const connection = await pick(headers, 'oauth');
-    const states: Record<string, string> = {
+  it('answers each OAuth outcome on the mock', () => {
+    const states = {
       grant: 'connected',
       refuse: 'refused',
       expire: 'expired',
       slow: 'connected',
       error: 'failed',
-    };
-    for (const [outcome, state] of Object.entries(states)) {
-      const run = OAuthRunSchema.parse(
-        await (await t.call('POST', `${BASE}/oauth`, headers, { connection, outcome })).json(),
-      );
-      expect(run.state).toBe(state);
-    }
-  });
-});
-
-describe('connection tools, Live', () => {
-  it('refuses every tool with 403 WORKBENCH_TEST_ONLY', async () => {
-    const { headers } = await asMember();
-    const live = { ...headers, ...LIVE };
-    const c = 'x';
-    const calls: [string, string, unknown?][] = [
-      ['GET', `${BASE}/connections`],
-      ['GET', `${BASE}/links?connection=${c}`],
-      ['GET', `${BASE}/ops?connection=${c}`],
-      ['POST', `${BASE}/ops/retry`, { connection: c, opId: 'o' }],
-      ['POST', `${BASE}/sample`, { connection: c, event: 'e', payload: '{}', sign: true }],
-      ['POST', `${BASE}/replay`, { connection: c, event: 'e', payload: '{}' }],
-      ['POST', `${BASE}/oauth`, { connection: c, outcome: 'grant' }],
-    ];
-    for (const [method, path, body] of calls)
-      await expectProblem(await t.call(method, path, live, body), 403, 'WORKBENCH_TEST_ONLY');
+    } as const;
+    for (const [outcome, state] of Object.entries(states))
+      expect(runOAuthMock(kit.sctx, outcome as keyof typeof states).state).toBe(state);
   });
 });

@@ -4260,6 +4260,15 @@
       ]
     },
     {
+      "code": "NO_OAUTH",
+      "statuses": [
+        400
+      ],
+      "modules": [
+        "workbench"
+      ]
+    },
+    {
       "code": "NO_RECIPIENT",
       "statuses": [
         422
@@ -4478,15 +4487,6 @@
       ],
       "modules": [
         "templates"
-      ]
-    },
-    {
-      "code": "OP_NOT_FOUND",
-      "statuses": [
-        404
-      ],
-      "modules": [
-        "workbench"
       ]
     },
     {

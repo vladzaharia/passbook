@@ -4637,16 +4637,16 @@
     "fix": "Choose a plan for this organization type.",
     "retryable": false
   },
-  "NO_WEBHOOK": {
-    "title": "No webhooks",
-    "when": "The connector takes no webhooks.",
-    "fix": "Pick a connector that sends webhooks.",
+  "NO_OAUTH": {
+    "title": "No OAuth",
+    "when": "The connection does not sign in through OAuth.",
+    "fix": "Pick a connection that uses OAuth.",
     "retryable": false
   },
-  "OP_NOT_FOUND": {
-    "title": "Operation not found",
-    "when": "No operation with this id exists for the connector.",
-    "fix": "List the operations again and use one of those ids.",
+  "NO_WEBHOOK": {
+    "title": "No webhooks",
+    "when": "The connection takes no webhooks, or has no webhook secret.",
+    "fix": "Pick a connection that receives webhooks.",
     "retryable": false
   }
 }
