@@ -83,3 +83,34 @@ export async function proveOwner(
       'AI_KEY_SCOPE_MISSING',
     );
 }
+
+/** The capability a run needs: a pass run takes `passes:operate`, a template run `templates:author`. */
+export const runCapability = (target: 'template' | 'pass' | 'new'): OrgCapability =>
+  target === 'pass' ? 'passes:operate' : 'templates:author';
+
+/**
+ * The caller as owner of a run whose target is not known yet: a member holding either run capability
+ * (a key holds the template one only). The run's own capability is then proved with `proveRunCapability`.
+ */
+export async function ownerOfRun(
+  ctx: ServiceContext,
+  auth: AuthContext,
+  orgId: string,
+): Promise<RunOwner> {
+  try {
+    return await ownerOf(ctx, auth, orgId, 'templates:author');
+  } catch (error) {
+    if (auth.kind !== 'session' || !(error instanceof ForbiddenError)) throw error;
+    return ownerOf(ctx, auth, orgId, 'passes:operate');
+  }
+}
+
+/** The stored run's own capability, checked now: a member who only operates passes cannot touch a template run. */
+export async function proveRunCapability(
+  ctx: ServiceContext,
+  auth: AuthContext,
+  orgId: string,
+  target: 'template' | 'pass' | 'new',
+): Promise<void> {
+  await tenantAuthorityOf(ctx, auth, orgId, runCapability(target));
+}
