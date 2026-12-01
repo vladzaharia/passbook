@@ -3,7 +3,7 @@ import type { ScanSession } from '../../shared/contracts/scan-session.ts';
 import { needsSessionRefetch } from './boot/use-scan-session.ts';
 import { assignOf } from './machine/assign-view.ts';
 import { escapeEvent } from './machine/escape-key.ts';
-import type { ScanEvent, ScanState } from './machine/types.ts';
+import type { ScanState } from './machine/types.ts';
 import { useNativeCapabilities } from './platform/use-native-capabilities.ts';
 
 /** Which layout this device runs: operator workspace, duo panel or handheld, and its reader. */
