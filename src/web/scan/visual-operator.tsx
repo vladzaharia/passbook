@@ -220,7 +220,9 @@ export function OperatorVisual({
     () =>
       createScanStore(
         fakeDeps(fakeClock(GALLERY_NOW)).deps,
-        scenario === 'blurred' ? { ...states.ready(), focused: false } : (recordState(scenario) ?? states.ready()),
+        scenario === 'blurred'
+          ? { ...states.ready(), focused: false }
+          : (recordState(scenario) ?? states.ready()),
       ),
     [scenario],
   );
