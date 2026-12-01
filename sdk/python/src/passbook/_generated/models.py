@@ -10619,7 +10619,7 @@ class PassesPrintsCreateResponse(_Model):
     createdAt: int
     voidedAt: int | None
     voidCause: str | None
-    claimedAt: int | None = None
+    claimedAt: int | None
     size: str | None = None
     code: str
 
@@ -10637,7 +10637,7 @@ class PassesPrintsListResponsePrintsItem(_Model):
     createdAt: int
     voidedAt: int | None
     voidCause: str | None
-    claimedAt: int | None = None
+    claimedAt: int | None
     size: str | None = None
 
 class PassesPrintsMarkDrawnResponse(_Model):
@@ -10650,7 +10650,7 @@ class PassesPrintsMarkDrawnResponse(_Model):
     createdAt: int
     voidedAt: int | None
     voidCause: str | None
-    claimedAt: int | None = None
+    claimedAt: int | None
     size: str | None = None
 
 class PassesPrintsVoidResponse(_Model):
@@ -10663,7 +10663,7 @@ class PassesPrintsVoidResponse(_Model):
     createdAt: int
     voidedAt: int | None
     voidCause: str | None
-    claimedAt: int | None = None
+    claimedAt: int | None
     size: str | None = None
 
 class PassesRefreshResponse(_Model):

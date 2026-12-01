@@ -51582,6 +51582,7 @@
           "createdAt",
           "voidedAt",
           "voidCause",
+          "claimedAt",
           "code"
         ]
       },
@@ -51662,7 +51663,8 @@
                 "stale",
                 "createdAt",
                 "voidedAt",
-                "voidCause"
+                "voidCause",
+                "claimedAt"
               ]
             }
           },
@@ -51746,7 +51748,8 @@
           "stale",
           "createdAt",
           "voidedAt",
-          "voidCause"
+          "voidCause",
+          "claimedAt"
         ]
       },
       "PassesPrintsMarkDrawnResponse": {
@@ -51821,7 +51824,8 @@
           "stale",
           "createdAt",
           "voidedAt",
-          "voidCause"
+          "voidCause",
+          "claimedAt"
         ]
       },
       "PassesActivityListResponse": {
@@ -142782,10 +142786,9 @@
         "operationId": "passes.getPassesByIdPrintArtByName",
         "x-sdk": {
           "resource": "passes.prints",
-          "method": "downloadArt",
-          "sdk": false,
-          "reason": "Image bytes for the staff print page; the page fetches them, integrations do not."
+          "method": "downloadArt"
         },
+        "description": "A print-art image used by the print page, for staff.",
         "security": [
           {
             "apiKey": [

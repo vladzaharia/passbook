@@ -1445,9 +1445,7 @@
   },
   "passes.getPassesByIdPrintArtByName": {
     "resource": "passes.prints",
-    "method": "downloadArt",
-    "sdk": false,
-    "reason": "Image bytes for the staff print page; the page fetches them, integrations do not."
+    "method": "downloadArt"
   },
   "passes.getPassesByIdPrintAssetsByName": {
     "resource": "passes.prints",

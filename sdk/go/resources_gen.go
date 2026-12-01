@@ -3355,6 +3355,11 @@ func (r *PassesPrintsResource) Create(ctx context.Context, id string, opts ...Re
 	return &out, nil
 }
 
+// DownloadArt A print-art image of the print page, for staff `GET /api/v1/passes/{id}/print/art/{name}`
+func (r *PassesPrintsResource) DownloadArt(ctx context.Context, id string, name string, opts ...RequestOption) (*http.Response, error) {
+	return r.c.download(ctx, call{method: "GET", path: "/api/v1/passes/" + pathEscape(id) + "/print/art/" + pathEscape(name)}, opts)
+}
+
 // DownloadAsset A template image of the print page, for staff `GET /api/v1/passes/{id}/print/assets/{name}`
 func (r *PassesPrintsResource) DownloadAsset(ctx context.Context, id string, name string, opts ...RequestOption) (*http.Response, error) {
 	return r.c.download(ctx, call{method: "GET", path: "/api/v1/passes/" + pathEscape(id) + "/print/assets/" + pathEscape(name)}, opts)

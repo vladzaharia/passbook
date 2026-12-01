@@ -9318,6 +9318,30 @@
   "cursor": null
  },
  {
+  "id": "passes.getPassesByIdPrintArtByName",
+  "call": "passes.prints.download_art",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/passes/{id}/print/art/{name}",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   },
+   {
+    "name": "name",
+    "py": "name",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": true,
+  "cursor": null
+ },
+ {
   "id": "passes.getPassesByIdPrintAssetsByName",
   "call": "passes.prints.download_asset",
   "published": true,
@@ -9368,7 +9392,8 @@
    "stale": false,
    "createdAt": 0,
    "voidedAt": 0,
-   "voidCause": "x"
+   "voidCause": "x",
+   "claimedAt": 0
   }
  },
  {
@@ -9419,7 +9444,8 @@
      "stale": false,
      "createdAt": 0,
      "voidedAt": 0,
-     "voidCause": "x"
+     "voidCause": "x",
+     "claimedAt": 0
     }
    ]
   }
@@ -9452,6 +9478,7 @@
    "createdAt": 0,
    "voidedAt": 0,
    "voidCause": "x",
+   "claimedAt": 0,
    "code": "x"
   }
  },
@@ -9487,7 +9514,8 @@
    "stale": false,
    "createdAt": 0,
    "voidedAt": 0,
-   "voidCause": "x"
+   "voidCause": "x",
+   "claimedAt": 0
   }
  },
  {

@@ -3066,6 +3066,15 @@ class PassesPrintsResource:
         """Print a ticket; an earlier print of the pass is voided `POST /api/v1/passes/{id}/prints`"""
         return self._core.request("POST", f"/api/v1/passes/{_p(id)}/prints", result=m.PassesPrintsCreateResult, **opts)
 
+    def download_art(
+        self,
+        id: str,
+        name: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> httpx.Response:
+        """A print-art image of the print page, for staff `GET /api/v1/passes/{id}/print/art/{name}`"""
+        return self._core.request("GET", f"/api/v1/passes/{_p(id)}/print/art/{_p(name)}", raw=True, **opts)
+
     def download_asset(
         self,
         id: str,

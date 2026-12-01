@@ -1973,6 +1973,12 @@
     "fix": "Turn printing on in Admin, then send the request again.",
     "retryable": false
   },
+  "PRINT_CLAIMED": {
+    "title": "Print already claimed",
+    "when": "The ticket was already added to a phone and its code cannot start a transfer.",
+    "fix": "Ask for a new code from the pass, then print again.",
+    "retryable": false
+  },
   "PRINT_CODE_UNAVAILABLE": {
     "title": "Print code unavailable",
     "when": "The pass has no code that can be printed.",

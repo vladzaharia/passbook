@@ -686,7 +686,7 @@
     "operationId": "public.getA",
     "op": "GET /a",
     "change": "new operation",
-    "note": ""
+    "note": "The add-to-phone page a printed ticket QR opens; the code stays in the link fragment."
   },
   {
     "key": "GET /api/v1/api-keys 200.items[].origin: field added",
@@ -4377,7 +4377,7 @@
     "operationId": "passes.getPassesByIdEvents",
     "op": "GET /api/v1/passes/{id}/events",
     "change": "200.items[].kind: enum value \"print.claimed\" added",
-    "note": ""
+    "note": "Pass events include print.claimed, when a printed ticket is used to add the pass to a phone."
   },
   {
     "key": "GET /api/v1/passes/{id}/events 200.items[].kind: enum value \"wallet.messaged\" added",
@@ -4393,7 +4393,7 @@
     "operationId": "passes.getPassesByIdPrintArtByName",
     "op": "GET /api/v1/passes/{id}/print/art/{name}",
     "change": "new operation",
-    "note": ""
+    "note": "A print-art image of the print page, for staff."
   },
   {
     "key": "GET /api/v1/passes/{id}/print/pdf optional parameter query:face added",
@@ -5018,7 +5018,7 @@
     "operationId": "public.getPublicPrintClaimsByGrantGoogle",
     "op": "GET /api/v1/public/print-claims/{grant}/google",
     "change": "new operation",
-    "note": ""
+    "note": "The Google Wallet save link of a print claim; the grant comes from the claim page."
   },
   {
     "key": "GET /api/v1/public/print-claims/{grant}/pass.pkpass new operation",
@@ -5026,7 +5026,7 @@
     "operationId": "public.getPublicPrintClaimsByGrantPassPkpass",
     "op": "GET /api/v1/public/print-claims/{grant}/pass.pkpass",
     "change": "new operation",
-    "note": ""
+    "note": "The Apple Wallet pass of a print claim; the grant comes from the claim page."
   },
   {
     "key": "GET /api/v1/request-logs new operation",
@@ -7458,7 +7458,7 @@
     "operationId": "public.getPreviewByTokenArtByName",
     "op": "GET /preview/{token}/art/{name}",
     "change": "new operation",
-    "note": ""
+    "note": "A print-art image of a preview page, for the holder link."
   },
   {
     "key": "Pass input: required issue path",
@@ -12623,7 +12623,7 @@
     "operationId": "public.postPublicPrintClaims",
     "op": "POST /api/v1/public/print-claims",
     "change": "new operation",
-    "note": ""
+    "note": "Exchanges the code on a printed ticket for a short-lived claim grant; off unless the platform switch is on."
   },
   {
     "key": "POST /api/v1/scan-agreements new operation",
@@ -17207,7 +17207,7 @@
     "operationId": "",
     "op": "Print designs",
     "change": "size: legal, tabloid, ledger, third-letter, postcard added",
-    "note": "Print designs accept US paper sizes (letter, legal, tabloid, ledger, third-letter, postcard). Letter replaces A4 as the default size and home sheet; a4 stays selectable. A gauge slot now needs scale clock or month and reads its from and to times, never the issue time."
+    "note": "Print designs accept US paper sizes; Letter replaces A4 as the default. A gauge slot needs scale clock or month and reads from and to times."
   },
   {
     "key": "PUT /api/v1/brand/web-logo 200.kind: field added",
