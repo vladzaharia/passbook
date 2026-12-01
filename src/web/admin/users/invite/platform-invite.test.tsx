@@ -70,6 +70,7 @@ describe('platform Invite wizard', () => {
                 email: 'new@example.com',
                 groups: ['staff'],
                 developer: false,
+                personal: false,
                 state: 'pending',
                 createdAt: 1,
                 expiresAt: 2,
