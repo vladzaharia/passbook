@@ -2,6 +2,7 @@
 import { settleShown } from './ignore.ts';
 import type { Env, MachineState, Out } from './internal.ts';
 import { out, same } from './internal.ts';
+import { leaveToPipe } from './pipeline.ts';
 import { begin } from './reduce-read.ts';
 import type { Cmd, Draft, ScanEvent } from './types.ts';
 import { recentRow, tuckCard } from './verdict.ts';
@@ -10,6 +11,8 @@ type Of<T extends ScanEvent['type']> = Extract<ScanEvent, { type: T }>;
 
 /** Verdict over, no desk card to keep: back to ready, the card tucks. */
 export function toReady(s: MachineState, env: Env): Out {
+  const piped = leaveToPipe(s, env);
+  if (piped) return piped;
   const tuck = tuckCard(s, env.now);
   return out(
     {
@@ -52,12 +55,16 @@ export function settle(s: MachineState, env: Env): Out {
 export function closeVerdict(s: MachineState, env: Env): Out {
   const l = s.loop;
   if (l.s !== 'verdict') return same(s);
+  const piped = leaveToPipe(s, env);
+  if (piped) return piped;
   return l.next ? begin(s, l.next, env) : toReady(s, env);
 }
 
 export function dismiss(s: MachineState, env: Env): Out {
   const l = s.loop;
   if (l.s === 'verdict') {
+    const piped = leaveToPipe(s, env);
+    if (piped) return piped;
     if (l.next) return begin(s, l.next, env);
     if (l.settleAt !== null && l.card) return settle(s, env);
     return toReady(s, env);
@@ -79,7 +86,7 @@ export function override(s: MachineState, ev: Of<'override'>, env: Env): Out {
       {
         ...s,
         ignore: settleShown(s.ignore, env.now),
-        loop: { s: 'checking', input: l.input, key, since: env.now, slow: false, next: null },
+        loop: { s: 'checking', input: l.input, key, since: env.now, slow: false, next: l.next },
         lastActivity: env.now,
       },
       [{ c: 'offline.decide', key, input: l.input, unverified: true }],
@@ -121,7 +128,7 @@ function resend(
         key,
         since: now,
         slow: false,
-        next: null,
+        next: l.next,
       },
       lastActivity: now,
     },

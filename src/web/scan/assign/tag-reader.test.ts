@@ -36,6 +36,10 @@ describe('tagReaderOf', () => {
     expect(
       ['04A2B3C4', '04a2b3c4d5e6f7', '04a2b3c4d5e6f708aabb'].every((u) => WEDGE_UID.test(u)),
     ).toBe(true);
-    expect(['04A2B3', 'CARD-0001', '04a2b3c4d5'].some((u) => WEDGE_UID.test(u))).toBe(false);
+    expect(
+      ['04A2B3', 'CARD-0001', '04a2b3c4d5', 'E0040100A1B2C3D4', '0102030405060708'].some((u) =>
+        WEDGE_UID.test(u),
+      ),
+    ).toBe(false);
   });
 });

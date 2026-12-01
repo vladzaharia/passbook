@@ -27,6 +27,7 @@ import {
   seed,
   template,
 } from './repo-scans-split-test-fixtures.ts';
+import { expectBindingEnded, rebindStaff } from './staff-rebind-test-fixtures.ts';
 
 describe('scanner recent and summary privacy', () => {
   const scannerGet = (headers: Record<string, string>, path: string) =>
@@ -215,6 +216,8 @@ describe('scanner recent and summary privacy', () => {
       "UPDATE scan_staff SET role = 'door', updated_at = updated_at + 1 WHERE id = ?",
       [staff.id],
     );
+    await expectBindingEnded(() => scannerGet(scanner.headers, '/scans'));
+    await rebindStaff(env, clock, scanner.id, staff.id);
     const doorRecent = await scannerGet(scanner.headers, '/scans');
     expect(doorRecent.status).toBe(200);
     expect(await doorRecent.json()).toMatchObject({
@@ -228,6 +231,8 @@ describe('scanner recent and summary privacy', () => {
       "UPDATE scan_staff SET role = 'manager', updated_at = updated_at + 1 WHERE id = ?",
       [staff.id],
     );
+    await expectBindingEnded(() => scannerGet(scanner.headers, '/scans'));
+    await rebindStaff(env, clock, scanner.id, staff.id);
     const managerRecent = await scannerGet(scanner.headers, '/scans');
     expect(managerRecent.status).toBe(200);
     expect(await managerRecent.json()).toMatchObject({

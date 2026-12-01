@@ -3121,6 +3121,7 @@ export type CreatedScanningDevice = {
     follows?: Array<string>;
   };
   settings: ScannerSettings;
+  kiosk?: Record<string, unknown> | null;
   capabilities: ScanDeviceCapabilities;
   nfcReader?: NfcReaderSettings;
   nfcReaderStatus?: NfcReaderStatus;
@@ -5254,7 +5255,7 @@ export type NfcReaderStatus = {
     low: boolean;
     charging: boolean | null;
   } | null;
-  code: "READER_NOT_FOUND" | "READER_PERMISSION" | "READER_BT_OFF" | "READER_DISCONNECTED" | "READER_NOT_PAIRED" | "READER_AUTH_MODE" | "READER_LOCKED" | "READER_UNSUPPORTED" | "READER_UNENCRYPTED" | "READER_BUSY" | "APDU_REFUSED" | "CARD_LOST" | null;
+  code: "READER_NOT_FOUND" | "READER_PERMISSION" | "READER_BT_OFF" | "READER_DISCONNECTED" | "READER_NOT_PAIRED" | "READER_AUTH_MODE" | "READER_LOCKED" | "READER_UNSUPPORTED" | "READER_UNENCRYPTED" | "READER_BUSY" | "APDU_REFUSED" | "CARD_LOST" | "CARD_NO_STABLE_ID" | null;
   reportedAt: number;
 } | null;
 
@@ -9047,6 +9048,11 @@ export type PassesRetrieveProviderStatusResponse = {
 
 export type PassesRotateCodeResponse = {
   ok: true;
+};
+
+export type PassesRotateGuestCodeResponse = {
+  code: string;
+  expiresAt: number;
 };
 
 export type PassesRotateLinkResponse = {
@@ -13063,7 +13069,7 @@ export type ScanDeviceCapabilities = {
       low: boolean;
       charging: boolean | null;
     } | null;
-    code: "READER_NOT_FOUND" | "READER_PERMISSION" | "READER_BT_OFF" | "READER_DISCONNECTED" | "READER_NOT_PAIRED" | "READER_AUTH_MODE" | "READER_LOCKED" | "READER_UNSUPPORTED" | "READER_UNENCRYPTED" | "READER_BUSY" | "APDU_REFUSED" | "CARD_LOST" | null;
+    code: "READER_NOT_FOUND" | "READER_PERMISSION" | "READER_BT_OFF" | "READER_DISCONNECTED" | "READER_NOT_PAIRED" | "READER_AUTH_MODE" | "READER_LOCKED" | "READER_UNSUPPORTED" | "READER_UNENCRYPTED" | "READER_BUSY" | "APDU_REFUSED" | "CARD_LOST" | "CARD_NO_STABLE_ID" | null;
   };
   draftFailures?: number;
   surfaces: Array<"phone" | "operator">;
@@ -13274,6 +13280,52 @@ export type ScanHelpRetrieveResponse = {
   version: number;
 };
 
+export type ScanHostsCreateParams = {
+  displayName: string;
+  email: string;
+  notify?: boolean;
+};
+
+export type ScanHostsCreateResponse = {
+  id: string;
+  mode: "live" | "test";
+  displayName: string;
+  email: string;
+  notify: boolean;
+  active: boolean;
+  createdAt: number;
+};
+
+export type ScanHostsListResponse = {
+  items: Array<{
+    id: string;
+    mode: "live" | "test";
+    displayName: string;
+    email: string;
+    notify: boolean;
+    active: boolean;
+    createdAt: number;
+  }>;
+  nextCursor: string | null;
+};
+
+export type ScanHostsUpdateParams = {
+  displayName?: string;
+  email?: string;
+  notify?: boolean;
+  active?: boolean;
+};
+
+export type ScanHostsUpdateResponse = {
+  id: string;
+  mode: "live" | "test";
+  displayName: string;
+  email: string;
+  notify: boolean;
+  active: boolean;
+  createdAt: number;
+};
+
 export type ScanLookupRow = {
   passId: string;
   title: string;
@@ -13417,6 +13469,15 @@ export type ScanOutcome = {
       state: "used" | "lets_in" | "refused" | "unchecked" | "not_here";
       reason: string | null;
     }>;
+  } | null;
+  choose?: {
+    kind: "choose";
+    scanId: string;
+    candidates: Array<{
+      index: number;
+      templateName: string;
+    }>;
+    autoPickAt: number;
   } | null;
   occupancy?: {
     place: {
@@ -13610,6 +13671,8 @@ export type ScanRecent = {
 };
 
 export type ScanRecord = {
+  decidedLevel?: "basic" | "secure" | null;
+  sunCheck?: "verified" | "replayed" | "bad" | "missing" | null;
   id: string;
   at: number;
   outcome: "ok" | "heads_up" | "refused";
@@ -13661,6 +13724,22 @@ export type ScanRoster = {
   asOf: number;
   validUntil: number;
   sig?: string;
+  keys?: Array<{
+    kid: number;
+    use: "sign" | "seal";
+    alg: number;
+    x: string;
+  }>;
+  subjects?: Array<{
+    k: string;
+    r: string;
+    until: number;
+    p: Array<{
+      h: string;
+      t: number;
+    }>;
+  }>;
+  subjectsEnded?: Array<string>;
 };
 
 export type ScanSession = {
@@ -13909,6 +13988,8 @@ export type ScanSetupAnswer = {
         level?: "off" | "basic" | "secure";
         types?: Array<string | "standard">;
         confirmBasic?: "none" | "staff" | "manager";
+        chooseSeconds?: 0 | 3 | 5 | 10;
+        offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
       };
       appearance?: "system" | "light" | "dark";
       monitorAudience?: "public" | "staff";
@@ -14013,6 +14094,8 @@ export type ScanSetupsCreateParams = {
       level?: "off" | "basic" | "secure";
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
+      chooseSeconds?: 0 | 3 | 5 | 10;
+      offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
@@ -14214,6 +14297,8 @@ export type ScanSetupsUpdateParams = {
       level?: "off" | "basic" | "secure";
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
+      chooseSeconds?: 0 | 3 | 5 | 10;
+      offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
@@ -14413,6 +14498,7 @@ export type ScanWorkspace = {
       appearance?: "system" | "light" | "dark";
     };
     settings: ScannerSettings;
+    kiosk?: Record<string, unknown> | null;
     capabilities: ScanDeviceCapabilities;
     nfcReader?: NfcReaderSettings;
     nfcReaderStatus?: NfcReaderStatus;
@@ -14710,6 +14796,8 @@ export type ScannerSettings = {
     level?: "off" | "basic" | "secure";
     types?: Array<string | "standard">;
     confirmBasic?: "none" | "staff" | "manager";
+    chooseSeconds?: 0 | 3 | 5 | 10;
+    offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
   };
   appearance?: "system" | "light" | "dark";
   monitorAudience?: "public" | "staff";
@@ -14788,6 +14876,8 @@ export type ScannersCreateParams = {
       level?: "off" | "basic" | "secure";
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
+      chooseSeconds?: 0 | 3 | 5 | 10;
+      offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
@@ -14878,6 +14968,8 @@ export type ScannersUpdateParams = {
       level?: "off" | "basic" | "secure";
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
+      chooseSeconds?: 0 | 3 | 5 | 10;
+      offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
@@ -14910,6 +15002,7 @@ export type ScanningDevice = {
     follows?: Array<string>;
   };
   settings: ScannerSettings;
+  kiosk?: Record<string, unknown> | null;
   capabilities: ScanDeviceCapabilities;
   nfcReader?: NfcReaderSettings;
   nfcReaderStatus?: NfcReaderStatus;
@@ -14970,6 +15063,8 @@ export type ScanningSession = {
       level?: "off" | "basic" | "secure";
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
+      chooseSeconds?: 0 | 3 | 5 | 10;
+      offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
@@ -15059,6 +15154,8 @@ export type ScanningSessionDetail = {
       level?: "off" | "basic" | "secure";
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
+      chooseSeconds?: 0 | 3 | 5 | 10;
+      offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
@@ -15162,6 +15259,8 @@ export type ScanningSessionsCreateParams = {
       level?: "off" | "basic" | "secure";
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
+      chooseSeconds?: 0 | 3 | 5 | 10;
+      offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
@@ -15189,7 +15288,7 @@ export type ScanningSessionsCreateParams = {
 
 export type ScanningSessionsDevicesCreateParams = {
   name?: string;
-  deviceRole?: "scan" | "customer" | "monitor";
+  deviceRole?: "scan" | "customer" | "monitor" | "kiosk";
   surface?: "auto" | "phone" | "operator";
   input?: "auto" | "touch" | "keys";
   ownership?: "shared" | "personal";
@@ -15207,6 +15306,107 @@ export type ScanningSessionsDevicesCreateParams = {
     appearance?: "system" | "light" | "dark";
     follows?: Array<string>;
   };
+  kiosk?: {
+    entries: {
+      pass: boolean;
+      findMe: boolean;
+      code: boolean;
+      walkIn: boolean;
+      leaving: boolean;
+    };
+    findMeKinds: Array<"name_phone" | "email" | "member">;
+    direction: "in" | "out" | "both";
+    hours: {
+      mon?: Array<string>;
+      tue?: Array<string>;
+      wed?: Array<string>;
+      thu?: Array<string>;
+      fri?: Array<string>;
+      sat?: Array<string>;
+      sun?: Array<string>;
+      dates?: Record<string, Array<string>>;
+    } | null;
+    staffedHours: {
+      mon?: Array<string>;
+      tue?: Array<string>;
+      wed?: Array<string>;
+      thu?: Array<string>;
+      fri?: Array<string>;
+      sat?: Array<string>;
+      sun?: Array<string>;
+      dates?: Record<string, Array<string>>;
+    } | null;
+    idle: {
+      warnS: number;
+      resetS: number;
+    };
+    help: {
+      unstaffedText: string;
+    };
+    walkIn: {
+      templateId: string;
+      fields: Array<{
+        key: "firstName" | "lastName" | "email" | "phone" | "company" | "visiting" | "news";
+        required: boolean;
+      }>;
+      agreementIds: Array<string>;
+      emailHost: boolean;
+      handoff: "qr" | "email" | "both";
+    } | null;
+    kioskExitRole: "door" | "desk" | "manager";
+    kioskOverrideRole: "door" | "desk" | "manager";
+    network: {
+      cidrs: Array<string>;
+    };
+    signatureRetentionDays: number | null;
+    presetId: "gym_front_door" | "office_lobby" | "event_entry" | "museum" | "coworking" | "clinic" | "club" | "campus" | "box_office" | null;
+    nfcReader?: NfcReaderSettings;
+  };
+};
+
+export type ScanningSessionsDevicesKioskStatusResponse = {
+  screen: "welcome" | "goodbye" | "choose" | "partial" | "see_desk" | "locked" | "paused" | "closed" | "home" | null;
+  at: number | null;
+  battery: {
+    pct: number;
+    charging: boolean;
+  } | null;
+  camera: "unknown" | "available" | "unavailable" | null;
+  nfcReader: NfcReaderStatus;
+  today: {
+    pass: number;
+    findMe: number;
+    code: number;
+    walkIn: number;
+    group: number;
+    leaving: number;
+  };
+  help: {
+    opened: number;
+    medianAnswerS: number | null;
+  };
+  misses: {
+    today: number;
+    locked: boolean;
+  };
+};
+
+export type ScanningSessionsDevicesPauseResponse = {
+  scannerId: string;
+  paused: boolean;
+  at: number;
+};
+
+export type ScanningSessionsDevicesReloadResponse = {
+  scannerId: string;
+  paused: boolean;
+  at: number;
+};
+
+export type ScanningSessionsDevicesResumeResponse = {
+  scannerId: string;
+  paused: boolean;
+  at: number;
 };
 
 export type ScanningSessionsDevicesUpdateParams = {
@@ -15229,6 +15429,122 @@ export type ScanningSessionsDevicesUpdateParams = {
     follows?: Array<string>;
   };
   revision?: number;
+  kiosk?: {
+    entries?: {
+      pass: boolean;
+      findMe: boolean;
+      code: boolean;
+      walkIn: boolean;
+      leaving: boolean;
+    };
+    findMeKinds?: Array<"name_phone" | "email" | "member">;
+    direction?: "in" | "out" | "both";
+    hours?: {
+      mon?: Array<string>;
+      tue?: Array<string>;
+      wed?: Array<string>;
+      thu?: Array<string>;
+      fri?: Array<string>;
+      sat?: Array<string>;
+      sun?: Array<string>;
+      dates?: Record<string, Array<string>>;
+    } | null;
+    staffedHours?: {
+      mon?: Array<string>;
+      tue?: Array<string>;
+      wed?: Array<string>;
+      thu?: Array<string>;
+      fri?: Array<string>;
+      sat?: Array<string>;
+      sun?: Array<string>;
+      dates?: Record<string, Array<string>>;
+    } | null;
+    idle?: {
+      warnS: number;
+      resetS: number;
+    };
+    help?: {
+      unstaffedText: string;
+    };
+    walkIn?: {
+      templateId: string;
+      fields: Array<{
+        key: "firstName" | "lastName" | "email" | "phone" | "company" | "visiting" | "news";
+        required: boolean;
+      }>;
+      agreementIds: Array<string>;
+      emailHost: boolean;
+      handoff: "qr" | "email" | "both";
+    } | null;
+    kioskExitRole?: "door" | "desk" | "manager";
+    kioskOverrideRole?: "door" | "desk" | "manager";
+    network?: {
+      cidrs: Array<string>;
+    };
+    signatureRetentionDays?: number | null;
+    presetId?: "gym_front_door" | "office_lobby" | "event_entry" | "museum" | "coworking" | "clinic" | "club" | "campus" | "box_office" | null;
+    nfcReader?: NfcReaderSettings;
+  };
+};
+
+export type ScanningSessionsKioskPresetsResponse = {
+  items: Array<{
+    id: "gym_front_door" | "office_lobby" | "event_entry" | "museum" | "coworking" | "clinic" | "club" | "campus" | "box_office";
+    label: string;
+    settings: {
+      entries: {
+        pass: boolean;
+        findMe: boolean;
+        code: boolean;
+        walkIn: boolean;
+        leaving: boolean;
+      };
+      findMeKinds: Array<"name_phone" | "email" | "member">;
+      direction: "in" | "out" | "both";
+      hours: {
+        mon?: Array<string>;
+        tue?: Array<string>;
+        wed?: Array<string>;
+        thu?: Array<string>;
+        fri?: Array<string>;
+        sat?: Array<string>;
+        sun?: Array<string>;
+        dates?: Record<string, Array<string>>;
+      } | null;
+      staffedHours: {
+        mon?: Array<string>;
+        tue?: Array<string>;
+        wed?: Array<string>;
+        thu?: Array<string>;
+        fri?: Array<string>;
+        sat?: Array<string>;
+        sun?: Array<string>;
+        dates?: Record<string, Array<string>>;
+      } | null;
+      idle: {
+        warnS: number;
+        resetS: number;
+      };
+      help: {
+        unstaffedText: string;
+      };
+      kioskExitRole: "door" | "desk" | "manager";
+      kioskOverrideRole: "door" | "desk" | "manager";
+      network: {
+        cidrs: Array<string>;
+      };
+      signatureRetentionDays: number | null;
+      nfcReader?: NfcReaderSettings;
+      walkIn: {
+        fields: Array<{
+          key: "firstName" | "lastName" | "email" | "phone" | "company" | "visiting" | "news";
+          required: boolean;
+        }>;
+        emailHost: boolean;
+        handoff: "qr" | "email" | "both";
+      } | null;
+    };
+  }>;
 };
 
 export type ScanningSessionsListResponse = {
@@ -15346,6 +15662,8 @@ export type ScanningSessionsSetupParams = {
         level?: "off" | "basic" | "secure";
         types?: Array<string | "standard">;
         confirmBasic?: "none" | "staff" | "manager";
+        chooseSeconds?: 0 | 3 | 5 | 10;
+        offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
       };
       appearance?: "system" | "light" | "dark";
       monitorAudience?: "public" | "staff";
@@ -15403,6 +15721,8 @@ export type ScanningSessionsUpdateParams = {
       level?: "off" | "basic" | "secure";
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
+      chooseSeconds?: 0 | 3 | 5 | 10;
+      offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
@@ -16770,10 +17090,14 @@ export type TerminalActParams = {
         type: "U" | "T";
         value: string;
       };
+      incomplete?: boolean;
+      record?: string;
       source: "native" | "webnfc" | "reader" | "keyboard";
     };
     method: "nfc";
     passId?: string;
+    chooseOf?: string;
+    choice?: number;
   };
   clientTs: number;
   dayStart?: number;
@@ -16825,10 +17149,14 @@ export type TerminalResolveParams = {
         type: "U" | "T";
         value: string;
       };
+      incomplete?: boolean;
+      record?: string;
       source: "native" | "webnfc" | "reader" | "keyboard";
     };
     method: "nfc";
     passId?: string;
+    chooseOf?: string;
+    choice?: number;
   };
   clientTs: number;
   dayStart?: number;
@@ -16876,6 +17204,8 @@ export type TerminalSignOutEverywhereParams = {
       type: "U" | "T";
       value: string;
     };
+    incomplete?: boolean;
+    record?: string;
     source: "native" | "webnfc" | "reader" | "keyboard";
   };
   tag?: "returned" | "not_returned" | "none";

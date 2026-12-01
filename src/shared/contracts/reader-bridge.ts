@@ -44,6 +44,7 @@ export const READER_ERROR_CODES = [
   'READER_BUSY',
   'APDU_REFUSED',
   'CARD_LOST',
+  'CARD_NO_STABLE_ID',
 ] as const;
 export const ReaderErrorCodeSchema = z.enum(READER_ERROR_CODES);
 export type ReaderErrorCode = z.infer<typeof ReaderErrorCodeSchema>;

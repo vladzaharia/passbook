@@ -4,6 +4,7 @@ import {
   type ScanHelpResolve,
 } from '../../../shared/contracts/scan-help.ts';
 import type { SqlValue } from '../../platform/db.ts';
+import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditStmtWhere } from '../audit/repo.ts';
 import { type PinDecision, requireDecisionPin } from './approval-pin.ts';
@@ -207,6 +208,17 @@ export async function resolveHelp(
   );
   if (!done) {
     if (approving) await assertUnderCap(ctx, actor, who);
+    // A request that still stands means the approver's own sign-in ended, not that it moved.
+    const standing = who.staffId ? await helpById(ctx.env.DB, row.org_id, row.mode, id) : null;
+    if (
+      standing &&
+      standing.version === row.version &&
+      ['open', 'claimed'].includes(standing.state)
+    )
+      throw new ConflictError(
+        'The scanner or staff member changed. Try again.',
+        'SCAN_STAFF_CHANGED',
+      );
     throw stale();
   }
   const after = await helpById(ctx.env.DB, row.org_id, row.mode, id);

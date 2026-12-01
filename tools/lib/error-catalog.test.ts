@@ -20,6 +20,7 @@ const COMMON: Record<string, number> = {
   SCANNING_SESSION_PAUSED: 409,
   SCANNING_SESSION_SETTINGS_INVALID: 422,
   SCAN_MODE_MISMATCH: 403,
+  STAFF_SIGN_IN_REQUIRED: 403,
   TEMPLATE_ARCHIVED: 409,
   VERSION_INVALID: 409,
   WEBHOOK_STALE_CONTEXT: 503,
@@ -33,6 +34,7 @@ const TIES: Record<string, number[]> = {
   SCANNER_REVOKED: [401, 409],
   SCANNING_SESSION_CLOSED: [403, 409],
   SCAN_MODE_MISMATCH: [403, 422],
+  STAFF_SIGN_IN_REQUIRED: [403, 409],
   WEBHOOK_STALE_CONTEXT: [409, 503],
 };
 
@@ -42,7 +44,7 @@ describe('error catalog statuses', () => {
 
   it('shows a multi-status code with its most common raise site', () => {
     expect(Object.fromEntries(multi.map((c) => [c.code, c.statuses[0]]))).toEqual(COMMON);
-    expect(multi).toHaveLength(15);
+    expect(multi).toHaveLength(16);
   });
 
   it('carries the tied set where raise sites tie', () => {

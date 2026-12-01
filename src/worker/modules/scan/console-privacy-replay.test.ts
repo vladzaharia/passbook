@@ -26,6 +26,7 @@ import {
   templateId,
 } from './console-privacy-test-fixtures.ts';
 import { replayEffects } from './repo-console-privacy-state-test-fixtures.ts';
+import { expectBindingEnded, rebindStaff } from './staff-rebind-test-fixtures.ts';
 import { key, ORIGIN } from './test-kit.ts';
 
 setupPrivacyKit();
@@ -125,6 +126,8 @@ describe('idempotent scanner replay privacy', () => {
       "UPDATE scan_staff SET role = 'door', updated_at = updated_at + 1 WHERE id = ?",
       [staff.id],
     );
+    await expectBindingEnded(send);
+    await rebindStaff(kit.env, kit.clock, scanner.id, staff.id);
     const again = await replay(send);
     expect(again).toMatchObject({ kind: 'ok', replay: true, scanId: original.scanId });
     expect(again).toMatchObject({
@@ -222,6 +225,8 @@ describe('idempotent scanner replay privacy', () => {
       "UPDATE scan_staff SET role = 'door', updated_at = updated_at + 1 WHERE id = ?",
       [staff.id],
     );
+    await expectBindingEnded(send);
+    await rebindStaff(kit.env, kit.clock, scanner.id, staff.id);
     const before = await replayEffects(pass);
     const sourceBefore = await replayEffects(sourcePass);
     const labelReceipt = await replay(send);
@@ -250,6 +255,8 @@ describe('idempotent scanner replay privacy', () => {
       "UPDATE scan_staff SET role = 'door', updated_at = updated_at + 1 WHERE id = ?",
       [staff.id],
     );
+    await expectBindingEnded(send);
+    await rebindStaff(kit.env, kit.clock, scanner.id, staff.id);
     const before = await replayEffects(pass);
     const receipt = await replay(send);
     expectSafeReceipt(receipt, original, pass);
@@ -294,6 +301,8 @@ describe('idempotent scanner replay privacy', () => {
       "UPDATE scan_staff SET role = 'door', updated_at = updated_at + 1 WHERE id = ?",
       [staff.id],
     );
+    await expectBindingEnded(send);
+    await rebindStaff(kit.env, kit.clock, scanner.id, staff.id);
     const before = await replayEffects(pass);
     const doorReceipt = await replay(send);
     expectSafeReceipt(doorReceipt, original, pass);
@@ -302,6 +311,7 @@ describe('idempotent scanner replay privacy', () => {
       "UPDATE scan_staff SET role = 'manager', updated_at = updated_at + 1 WHERE id = ?",
       [staff.id],
     );
+    await rebindStaff(kit.env, kit.clock, scanner.id, staff.id);
     const managerReceipt = await replay(send);
     expect(managerReceipt).toMatchObject({
       kind: 'ok',
@@ -402,6 +412,8 @@ describe('idempotent scanner replay privacy', () => {
       "UPDATE scan_staff SET role = 'door', updated_at = updated_at + 1 WHERE id = ?",
       [staff.id],
     );
+    await expectBindingEnded(send);
+    await rebindStaff(kit.env, kit.clock, scanner.id, staff.id);
     const before = await replayEffects(pass);
     const receipt = await replay(send);
     expectSafeReceipt(receipt, original, pass);

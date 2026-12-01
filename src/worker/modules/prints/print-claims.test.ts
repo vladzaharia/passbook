@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { PrintClaimSchema } from '../../../shared/contracts/print-claims.ts';
+import { printCodeCheck } from '../../../shared/print-code.ts';
 import { all, first } from '../../platform/db.ts';
 import { CLAIM_GRANT_TTL_MS } from './claims.ts';
 import { printCodeGlobalRef } from './codes.ts';
@@ -108,14 +109,17 @@ describe('claiming', () => {
     await admin('POST', `/passes/${voided.pass.id}/prints/${voided.print.id}/void`);
     const used = await printed();
     await claim(used.print.code);
-    const missing = `P${used.print.code.slice(1).split('').reverse().join('')}`;
+    const payload = 'CFHJKMPRTVWX23456789CFHJKMPRTV';
+    const unknown = payload + printCodeCheck(payload);
+    const badCheck = `${unknown.slice(0, 31)}${unknown[31] === '2' ? '3' : '2'}`;
     const answers = await Promise.all(
       [
         off.print.code,
         staffOnly.print.code,
         voided.print.code,
         used.print.code,
-        missing,
+        unknown,
+        badCheck,
         'nope',
         ' ',
         '\u0000',

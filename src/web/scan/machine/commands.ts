@@ -46,6 +46,14 @@ export function createRunner(deps: ScanDeps, host: Host) {
     };
   }
 
+  /** A body stays while its request is on the wire, a retry entry holds it, or a pipelined reply not yet shown may still become one. */
+  const sweep = () => {
+    const state = host.state() as ScanState & { pipe?: { key: string } | null };
+    for (const key of bodies.keys())
+      if (!inflight.has(key) && state.pipe?.key !== key && !state.unsure.some((u) => u.key === key))
+        bodies.delete(key);
+  };
+
   /** Sends one request. Timeout aborts it; the answer or failure becomes an event. */
   function send(
     key: string,
@@ -62,6 +70,7 @@ export function createRunner(deps: ScanDeps, host: Host) {
       inflight.delete(key);
       ac.abort();
       host.dispatch({ type: 'fail', key, error: 'timeout' });
+      sweep();
     }, SCAN_TIMING.LOOKUP_TIMEOUT);
     call(ac.signal).then(
       (outcome) => {
@@ -70,6 +79,7 @@ export function createRunner(deps: ScanDeps, host: Host) {
         inflight.delete(key);
         deps.clock.clearTimeout(timer);
         host.dispatch(onAnswer(outcome as ScanOutcome));
+        sweep();
       },
       (error: unknown) => {
         if (settled) return;
@@ -78,6 +88,7 @@ export function createRunner(deps: ScanDeps, host: Host) {
         deps.clock.clearTimeout(timer);
         const info = deps.toFail(error);
         host.dispatch({ type: 'fail', key, ...info });
+        sweep();
       },
     );
   }
@@ -270,6 +281,10 @@ export function createRunner(deps: ScanDeps, host: Host) {
         case 'celebrate':
           deps.celebrate();
           break;
+        case 'log':
+          // biome-ignore lint/suspicious/noConsole: the scanner has no client log; this is the one stable code
+          console.info(cmd.code);
+          break;
         case 'card.rise':
         case 'card.tuck':
         case 'card.swap':
@@ -308,5 +323,5 @@ export function createRunner(deps: ScanDeps, host: Host) {
     }
   }
 
-  return { run, retryUnsure, inflight };
+  return { run, retryUnsure, inflight, bodyCount: () => bodies.size };
 }

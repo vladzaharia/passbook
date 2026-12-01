@@ -45,6 +45,23 @@ const FEATURE_ROUTES: Record<string, unknown> = {
   'post /api/v1/nfc/keysets': { key: 'nfc', atLeast: 'secure' },
   'post /api/v1/orgs/{orgId}/identities/apple': 'identity.managed',
   'post /api/v1/orgs/{orgId}/wallet-accounts/google/managed': 'identity.managed',
+  // Kiosk self check-in: documented, enforced by the service and its grant.
+  'get /api/v1/scan-hosts': { key: 'scanning.selfCheckIn', testWaived: true },
+  'get /api/v1/scanning-sessions/{id}/devices/{deviceId}/kiosk-status': {
+    key: 'scanning.selfCheckIn',
+    testWaived: true,
+  },
+  'patch /api/v1/scan-hosts/{id}': { key: 'scanning.selfCheckIn', testWaived: true },
+  'post /api/v1/passes/{id}/guest-code': { key: 'scanning.selfCheckIn', testWaived: true },
+  'post /api/v1/scan-hosts': { key: 'scanning.selfCheckIn', testWaived: true },
+  'post /api/v1/scanning-sessions/{id}/devices/{deviceId}/reload': {
+    key: 'scanning.selfCheckIn',
+    testWaived: true,
+  },
+  'post /api/v1/scanning-sessions/{id}/devices/{deviceId}/resume': {
+    key: 'scanning.selfCheckIn',
+    testWaived: true,
+  },
 };
 
 it('writes x-feature on exactly the operations that declare a feature', () => {

@@ -150,6 +150,12 @@ describe('tag, card, preview, scope, bind, undo', () => {
     expect(assignOf(none.state)?.scope).toBe('pass');
   });
 
+  it('refuses an incomplete read without a call, so the staff member taps again', () => {
+    const r = run(opened(), [100, tagReadEvent({ ...tagOf(), incomplete: true })]);
+    expect(() => assignCmd(r.cmds, 'assign.inspect')).toThrow();
+    expect(assignOf(r.state)).toMatchObject({ step: 'error', error: { kind: 'incomplete' } });
+  });
+
   it('drops an answer for another key, and a second tag while a call is out', () => {
     const r = run(opened(), [100, tagReadEvent()]);
     const inspect = assignCmd(r.cmds, 'assign.inspect');

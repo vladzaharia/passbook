@@ -30,6 +30,7 @@ describe('the workspace', () => {
 
   it('shows the search keys once, in the status bar, not again under the field', async () => {
     setup();
+    field().focus();
     fireEvent.change(field(), { target: { value: 'ok' } });
     await waitFor(() => expect(screen.getAllByText('Move').length).toBeGreaterThan(0));
     expect(screen.queryByText(/to move/)).not.toBeInTheDocument();
@@ -92,7 +93,7 @@ describe('the workspace', () => {
     field().focus();
     act(() => store.dispatch({ type: 'read', input: fixtureInput() }));
     await act(async () => {
-      await new Promise((r) => requestAnimationFrame(r));
+      for (let i = 0; i < 4; i += 1) await new Promise((r) => requestAnimationFrame(r));
     });
     expect(document.activeElement).toBe(field());
   });

@@ -4,6 +4,7 @@ import { act, kit } from './act-test-fixtures.ts';
 import { beforeRun } from './help-race-test-fixtures.ts';
 import {
   body,
+  call,
   code,
   makeHelpSession,
   type Req,
@@ -12,6 +13,7 @@ import {
   setupActionFixture,
 } from './help-raise-test-fixtures.ts';
 import { RACE_HELP_TRANSITION } from './race-tags.ts';
+import { rebindStaff } from './staff-rebind-test-fixtures.ts';
 import { codeOf, key } from './test-kit.ts';
 
 beforeAll(setupActionFixture);
@@ -65,10 +67,56 @@ describe('approval and the staff auth epoch', () => {
     );
     expect(fired).toBe(true);
     expect(result.status).toBe(409);
+    expect(await code(result)).toBe('SCAN_STAFF_CHANGED');
     const after = await row(request.id);
     expect(after?.state).toBe('open');
     expect(after?.decided_auth_epoch).toBeNull();
     expect(await audits(request.id)).toBe(0);
+  });
+
+  it('a sign-in that moved on its own (scan_staff untouched) refuses the decision, and a fresh sign-in answers it', async () => {
+    const { answerer, boss, request } = await asked();
+    const { result, fired } = await beforeRun(
+      kit.env,
+      RACE_HELP_TRANSITION,
+      (db) =>
+        run(db, 'UPDATE scanners SET staff_auth_epoch = staff_auth_epoch + 1 WHERE id = ?', [
+          answerer.id,
+        ]),
+      () => resolve(answerer.headers, request.id, 'approved', request.version),
+    );
+    expect(fired).toBe(true);
+    expect(result.status).toBe(409);
+    expect(await code(result)).toBe('SCAN_STAFF_CHANGED');
+    expect((await row(request.id))?.state).toBe('open');
+    expect((await resolve(answerer.headers, request.id, 'approved', request.version)).status).toBe(
+      403,
+    );
+    await rebindStaff(kit.env, kit.clock, answerer.id, boss.id);
+    expect((await resolve(answerer.headers, request.id, 'approved', request.version)).status).toBe(
+      200,
+    );
+  });
+
+  it('an approver who signed out in the window gets SCAN_STAFF_CHANGED; a moved request stays HELP_STALE', async () => {
+    const { answerer, request } = await asked();
+    const out = await beforeRun(
+      kit.env,
+      RACE_HELP_TRANSITION,
+      (db) => run(db, 'UPDATE scanners SET staff_id = NULL WHERE id = ?', [answerer.id]),
+      () => resolve(answerer.headers, request.id, 'approved', request.version),
+    );
+    expect(await code(out.result)).toBe('SCAN_STAFF_CHANGED');
+    const other = await asked();
+    const moved = await beforeRun(
+      kit.env,
+      RACE_HELP_TRANSITION,
+      async () => {
+        await call(other.s.first.headers, other.request.id, 'cancel');
+      },
+      () => resolve(other.answerer.headers, other.request.id, 'approved', other.request.version),
+    );
+    expect(await code(moved.result)).toBe('HELP_STALE');
   });
 
   it('a decision recorded just before a bump is refused at redeem', async () => {

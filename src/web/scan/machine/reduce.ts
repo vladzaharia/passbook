@@ -8,6 +8,7 @@ import { bundleKnown, isBundleEvent } from './bundle-peek.ts';
 import { pruneIgnore } from './ignore.ts';
 import type { Env, MachineState, Out } from './internal.ts';
 import { same } from './internal.ts';
+import { pipeReply, tryPipe } from './pipeline.ts';
 import { resolved, turn } from './reduce-access.ts';
 import { pick } from './reduce-action.ts';
 import { answer, fail } from './reduce-answer.ts';
@@ -30,6 +31,8 @@ import { read, readFate } from './reduce-read.ts';
 import { assignEvent } from './reduce-tags.ts';
 import { tick } from './reduce-tick.ts';
 import type { ReduceResult, ScanMachineDeps, ScanState } from './types.ts';
+
+const BLOCKING = new Set(['revoked', 'suspended', 'signed_out', 'staff_required']);
 
 export function reduce(state: ScanState, event: MachineEvent, deps: ScanMachineDeps): ReduceResult {
   const env: Env = deps;
@@ -56,11 +59,13 @@ function step(s: MachineState, event: MachineEvent, env: Env): Out {
     case 'read':
       return readFate(s, event.input, env.now) === 'assign'
         ? assignRead(s, event.input, env)
-        : read(s, event.input, env);
+        : (tryPipe(s, event.input, env) ?? read(s, event.input, env));
     case 'answer':
-      return answer(s, event, env);
+      return s.pipe?.key === event.key ? pipeReply(s, event, env) : answer(s, event, env);
     case 'fail':
-      return fail(s, event, env);
+      return s.pipe?.key === event.key && !BLOCKING.has(event.error)
+        ? pipeReply(s, event, env)
+        : fail(s, event, env);
     case 'resume':
       return resume(s, env);
     case 'visible':

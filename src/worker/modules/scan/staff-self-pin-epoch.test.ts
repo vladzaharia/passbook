@@ -29,7 +29,8 @@ describe('own PIN and the staff auth epoch', () => {
       () => call('POST', '/scan/staff/pin', scanner.headers),
     );
     expect(fired).toBe(true);
-    expect(result.status).toBeGreaterThanOrEqual(400);
+    expect(result.status).toBe(409);
+    expect(((await result.json()) as { code?: string }).code).toBe('SCAN_STAFF_CHANGED');
     const after = await first<{ pin_hash: string; pin_reset_required: number }>(
       kit.env.DB,
       'SELECT pin_hash, pin_reset_required FROM scan_staff WHERE id = ?',

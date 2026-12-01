@@ -131,6 +131,7 @@ export async function unbindStaff(
           id: scanner.id,
           staff_id: scanner.staffId,
           staff_since: scanner.staffSince,
+          staff_auth_epoch: scanner.staffAuthEpoch,
         }),
       ],
     );

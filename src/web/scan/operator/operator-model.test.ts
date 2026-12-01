@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { fixtureCard, fixtureOutcome } from '../machine/fixture-data.test-support.ts';
 import {
+  canCheckInRow,
   checkInActionOf,
   INITIAL,
   idle,
@@ -46,14 +47,25 @@ describe('operator model', () => {
     expect(reduceOperator(opened, { t: 'close' }).record).toBeNull();
   });
 
-  it('closing the record stops previewing the highlighted result', () => {
+  it('closing the record keeps the highlight, and the next move starts from it', () => {
     const s = play(
       { t: 'query', q: 'mar' },
       { t: 'highlight', index: 1 },
       { t: 'open', ref: { kind: 'pass', passId: 'p', from: 'search' } },
       { t: 'close' },
     );
-    expect(s).toMatchObject({ record: null, highlight: -1, query: 'mar' });
+    expect(s).toMatchObject({ record: null, highlight: 1, query: 'mar' });
+    expect(reduceOperator(s, { t: 'move', by: 1, count: 4 }).highlight).toBe(2);
+  });
+
+  it('touch closes with no highlight left to preview', () => {
+    const s = play(
+      { t: 'query', q: 'mar' },
+      { t: 'highlight', index: 1 },
+      { t: 'open', ref: { kind: 'pass', passId: 'p', from: 'search' } },
+      { t: 'close', resetHighlight: true },
+    );
+    expect(s).toMatchObject({ record: null, highlight: -1 });
   });
 
   it('moving to another hit leaves a record opened from search, and keeps one opened elsewhere', () => {
@@ -123,5 +135,14 @@ describe('checkInActionOf: the one-tap check-in', () => {
   it('opens when the pass is not active or the answer is not a card', () => {
     expect(checkInActionOf(outcome({ status: 'voided' }))).toBeNull();
     expect(checkInActionOf(fixtureOutcome('refused', 'not_found'))).toBeNull();
+  });
+});
+
+describe('canCheckInRow', () => {
+  it('is an active pass that is not already in', () => {
+    expect(canCheckInRow({ status: 'active', doorState: 'out' })).toBe(true);
+    expect(canCheckInRow({ status: 'active' })).toBe(true);
+    expect(canCheckInRow({ status: 'active', doorState: 'in' })).toBe(false);
+    expect(canCheckInRow({ status: 'revoked' })).toBe(false);
   });
 });
