@@ -5,6 +5,7 @@ import { connectors } from '../../connectors/registry.ts';
 import type { AnyConnector } from '../../connectors/types.ts';
 import type { AppEnv } from '../../platform/env.ts';
 import { baseUrl } from '../../platform/env.ts';
+import { defaultObjects } from './objects.ts';
 import type { ConnectionRow } from './repo.ts';
 import type { ArrivalSummary } from './repo-webhook-arrivals.ts';
 
@@ -83,6 +84,7 @@ export function toDto(
     autoEmail: c.autoEmail,
     onMissing: c.onMissing,
     voidWhen: c.voidWhen,
+    objects: c.objects ?? defaultObjects(connectors.get(c.connectorType), shown.config),
     webhookPrevUntil: c.webhookPrevCredentialId ? c.webhookPrevUntil : null,
     mode: c.mode,
     intervalSeconds: c.intervalSeconds,

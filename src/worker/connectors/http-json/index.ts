@@ -2,6 +2,7 @@ import type { Json } from '../../../shared/contracts/common.ts';
 import { strictEmail } from '../../../shared/email.ts';
 import { parseJsonBody } from '../lib/decode.ts';
 import { verifySignedRequest, webhookSecretsOf } from '../lib/hmac.ts';
+import { RECORDS_OBJECT } from '../lib/objects.ts';
 import { getPointer } from '../lib/pointer.ts';
 import {
   type ConnectorDefinition,
@@ -54,6 +55,7 @@ const definition: ConnectorDefinition<Config, Secrets> = {
   displayName: 'REST API',
   description: 'Read records from a REST API.',
   category: 'apis',
+  objects: RECORDS_OBJECT,
   order: 10,
   capabilities: declareCapabilities({
     read: { fetch: true, list: true, delta: true },

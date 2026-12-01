@@ -5,6 +5,7 @@ import { isNamedConnector } from '../../../shared/contracts/connections-mapping.
 import {
   ConnectorInfoSchema,
   ConnectorListSchema,
+  ConnectorObjectListSchema,
   CursorQuerySchema,
   IdSchema,
   RecipeSetupParamSchema,
@@ -21,6 +22,7 @@ import { serviceContext } from '../../platform/service-context.ts';
 import { orgIdOf, requireTenantSessionOrApiKey } from '../passes/http.ts';
 import { authorizeConnection } from './access.ts';
 import { connectorInfo } from './dto.ts';
+import { objectItems } from './objects.ts';
 
 const ConnectionOrgQuerySchema = z.object({ orgId: IdSchema.optional() });
 
@@ -107,6 +109,24 @@ export function registerConnectorCatalogRoutes(router: OpenAPIHono<AppBindings>)
       if (!def) throw new NotFoundError('Connector type not found.', 'CONNECTOR_NOT_FOUND');
       if (orgId === undefined) return c.json(connectorInfo(def));
       return c.json(flagged(await entitlementsOf(serviceContext(c), orgId), def));
+    },
+  );
+  register(
+    router,
+    'connectors',
+    {
+      method: 'get',
+      path: '/{type}/objects',
+      summary: 'List what a connector type can sync',
+      params: z.object({ type: z.string() }),
+      query: ConnectionOrgQuerySchema,
+      response: ConnectorObjectListSchema,
+    },
+    async (c) => {
+      await authorizeCatalog(c, c.req.valid('query').orgId);
+      const def = connectors.get(c.req.valid('param').type);
+      if (!def) throw new NotFoundError('Connector type not found.', 'CONNECTOR_NOT_FOUND');
+      return c.json({ items: objectItems(def) });
     },
   );
   register(

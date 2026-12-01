@@ -140,6 +140,8 @@ export interface ConnectorDefinition<C = unknown, S = unknown>
   capabilities: ConnectorCapabilities;
   /** Upstream objects and their fields; every object in `capabilities.write` must be here. */
   objects?: ObjectCatalog;
+  /** The object a connection's records belong to; required when `objects` has more than one. */
+  objectOf?(config: C): string;
   /** Shared upstream rate budget, e.g. one vendor's API across its connectors. */
   rateClass?: string;
   /** Required for `auth: 'oauth2'`. */

@@ -1,5 +1,7 @@
+import { connectors } from '../../connectors/registry.ts';
 import type { UpstreamRecord } from '../../connectors/types.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { objectSelected } from './objects.ts';
 import { markIncomingSynced, markIncomingVoided } from './record-outcomes.ts';
 import type { Applied, ApplyIncomingOptions } from './records.ts';
 import type { ConnectionRow } from './repo.ts';
@@ -27,6 +29,8 @@ export async function gateRecord(
   now: number,
   nextSyncAt: number,
 ): Promise<Applied | null> {
+  const def = connectors.get(conn.connectorType);
+  if (def && !objectSelected(def, conn.config, conn.objects)) return { outcome: 'unlinked' };
   const voids = matchesVoidWhen(conn.voidWhen, record);
   if (!snapshot && options.createAllowed === false && !voids) return { outcome: 'unlinked' };
   if (options.sourceVersion !== undefined) {

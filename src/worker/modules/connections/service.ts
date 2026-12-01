@@ -17,6 +17,7 @@ import { schedules } from './health.ts';
 import { assertMayIssue, createIssues } from './issuing.ts';
 import { validateMapping } from './mapping.ts';
 import { revokeOAuth } from './oauth-tokens.ts';
+import { resolveObjects } from './objects.ts';
 import { type ConnectionRow, deleteConnection, insertConnection } from './repo.ts';
 import { fileIdsOf } from './repo-files.ts';
 import { listConnections } from './repo-list.ts';
@@ -189,6 +190,7 @@ export async function create(
     autoEmail: input.autoEmail ?? false,
     onMissing: input.onMissing ?? 'flag',
     voidWhen: input.voidWhen ?? [],
+    objects: resolveObjects(def, config, input.objects),
     mode,
     intervalSeconds: input.intervalSeconds ?? null,
     maxConcurrency: input.maxConcurrency ?? null,

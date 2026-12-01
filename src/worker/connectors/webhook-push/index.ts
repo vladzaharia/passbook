@@ -8,6 +8,7 @@ import {
   webhookSecretsOf,
 } from '../lib/hmac.ts';
 import { isAllowedHeaderName } from '../lib/http.ts';
+import { RECORDS_OBJECT } from '../lib/objects.ts';
 import { getPointer, isPointer } from '../lib/pointer.ts';
 import {
   type ConnectorDefinition,
@@ -56,6 +57,7 @@ const definition: ConnectorDefinition<z.infer<typeof config>, undefined> = {
   displayName: 'Webhook push',
   description: 'Your system sends signed records.',
   category: 'apis',
+  objects: RECORDS_OBJECT,
   order: 20,
   capabilities: declareCapabilities({ inbound: { webhook: 'manual' }, auth: 'secret' }),
   egress: () => [],

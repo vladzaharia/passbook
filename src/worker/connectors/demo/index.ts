@@ -1,4 +1,5 @@
 import { localDate } from '../../../shared/zoned.ts';
+import { RECORDS_OBJECT } from '../lib/objects.ts';
 import { type ConnectorDefinition, ConnectorError, declareCapabilities } from '../types.ts';
 import { type Config, config } from './config.ts';
 import { buildClassic, CLASSIC_FIELDS, classicRef } from './datasets/classic.ts';
@@ -74,6 +75,7 @@ const definition: ConnectorDefinition<Config, undefined> = {
   displayName: 'Demo',
   description: 'Sample records to try a sync.',
   category: 'try',
+  objects: RECORDS_OBJECT,
   order: 10,
   capabilities: declareCapabilities({
     read: { fetch: true, list: true, delta: true },
