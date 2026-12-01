@@ -32,6 +32,21 @@ import { grantScanMembership } from './test-kit.ts';
 
 setupScannerFixture();
 
+describe('station sound', () => {
+  it('round-trips through settings, defaulting to absent (off)', async () => {
+    const { body } = await create();
+    expect(body.id).toBeTruthy();
+    const read = async () =>
+      (await (await consoleCall('GET', `/${body.id}`)).json()) as { settings: { sound?: boolean } };
+    expect((await read()).settings.sound).toBeUndefined();
+    const on = await consoleCall('PATCH', `/${body.id}`, { settings: { sound: true } });
+    expect(on.status, await on.clone().text()).toBe(200);
+    expect((await read()).settings.sound).toBe(true);
+    await consoleCall('PATCH', `/${body.id}`, { settings: { sound: false } });
+    expect((await read()).settings.sound).toBe(false);
+  });
+});
+
 describe('revoke and mode', () => {
   it('revoke bites on the next request, keeps the token matching, and Pair again reactivates', async () => {
     const { body } = await create();
