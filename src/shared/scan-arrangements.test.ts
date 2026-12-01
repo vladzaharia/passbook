@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   type AvailableRegions,
-  PRESETS,
   type Posture,
+  PRESETS,
   resolveArrangement,
 } from './scan-arrangements.ts';
 

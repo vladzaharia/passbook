@@ -265,7 +265,12 @@ export const ScanningSessionDetailSchema = ScanningSessionSchema.extend({
   devices: z.array(ScanningDeviceSchema),
   activity: SessionActivitySchema.shape.items.default([]),
 });
-const STAFF_KEYS = ['surface', 'input', 'arrangement', ...Object.keys(StaffDeviceFieldsSchema.shape)];
+const STAFF_KEYS = [
+  'surface',
+  'input',
+  'arrangement',
+  ...Object.keys(StaffDeviceFieldsSchema.shape),
+];
 const staffOnly = (d: Record<string, unknown>) =>
   isStaffDeviceRole(d.deviceRole) || STAFF_KEYS.every((key) => d[key] === undefined);
 const STAFF_ONLY = 'A layout, owner, sign-in ceiling, alerts and coverage are for a Staff device.';
