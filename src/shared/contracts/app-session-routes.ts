@@ -238,4 +238,3 @@ export const APP_ALLOWED_ROUTES: readonly string[] = [
   'GET /api/v1/scans/:id',
   'POST /api/v1/scans/:id/undo',
 ];
-

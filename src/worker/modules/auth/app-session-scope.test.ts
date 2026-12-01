@@ -3,9 +3,9 @@ import { fixtures, makeApiKey, makeUser } from '../../../../test/helpers/index.t
 import { SESSION_COOKIE } from '../../platform/auth.ts';
 import { ManualClock } from '../../platform/clock.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
+import { ANDROID_UA } from './native-test-fixtures.ts';
 import { resetOidcClientCaches } from './oidc-client.ts';
 import { createSession } from './sessions.ts';
-import { ANDROID_UA } from './native-test-fixtures.ts';
 import { harness, ISSUER, type Jar, type TestHarness } from './test-support.ts';
 
 let h: TestHarness;
