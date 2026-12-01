@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PRINT_ENGINE_VERSION } from '../print/version.ts';
+import { withBindings } from './paper-content-bind.ts';
 import { blockListsOf, fieldKeysIn, upgradeBack } from './paper-blocks.ts';
 
 describe('paper.back to blocks', () => {
@@ -27,7 +28,25 @@ describe('paper.back to blocks', () => {
       },
     });
     expect(Object.keys(lists)).toEqual(['info']);
-    expect(fieldKeysIn(lists)).toEqual(['seat']);
+    expect(fieldKeysIn(Object.values(lists))).toEqual(['seat']);
+  });
+});
+
+describe('baseline fields', () => {
+  it('binds fields a region slot baseline reads', () => {
+    const out = withBindings({} as never, {
+      field: (k) => (k === 'section' ? 'B12' : undefined),
+      evalExpr: () => undefined,
+      credentials: new Set(),
+      slots: [
+        {
+          id: 'info',
+          baseline: [{ id: 'b', kind: 'note', text: '{{fields.section}}' }] as never,
+        },
+      ],
+      design: {},
+    });
+    expect(out.bound).toMatchObject({ 'field:section': 'B12' });
   });
 });
 
