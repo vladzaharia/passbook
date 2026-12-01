@@ -133,7 +133,10 @@ export function layoutFaces<D>(raw: LayoutInput<D>): Faces<D> {
   const mono = input.ink === 'mono';
   const palette = derivePalette(input.design, input.colours, input.ink);
   const options = optionValues(input);
-  const page = pageRect(input.size);
+  // Frames are portrait pages. Ledger is Tabloid turned: its faces lay out on the Tabloid page and
+  // are turned a quarter onto the landscape sheet, not stretched across it.
+  const turn = input.size === 'ledger';
+  const page = pageRect(turn ? 'tabloid' : input.size);
   const blanked = new Set<string>();
   const undrawn = new Set<string>();
   let lossy = false;
@@ -182,17 +185,18 @@ export function layoutFaces<D>(raw: LayoutInput<D>): Faces<D> {
       items.push(...drawn.items);
       if (drawn.top) top.push(...drawn.top);
     }
+    const drawn = [
+      ...items,
+      ...(input.mode === 'test' ? testWatermark(page, mono) : []),
+      ...top,
+    ] as SceneItem<D>[];
     faces.push({
       face,
       page: {
-        wMm: page.w,
-        hMm: page.h,
+        wMm: turn ? page.h : page.w,
+        hMm: turn ? page.w : page.h,
         face,
-        items: [
-          ...items,
-          ...(input.mode === 'test' ? testWatermark(page, mono) : []),
-          ...top,
-        ] as SceneItem<D>[],
+        items: turn ? [{ type: 'group', x: page.h, y: 0, rotate: 90, items: drawn }] : drawn,
       },
       slots,
     });
