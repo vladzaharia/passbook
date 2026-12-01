@@ -14394,6 +14394,16 @@
                   null
                 ]
               },
+              "allowedSurfaces": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "phone",
+                    "operator"
+                  ]
+                }
+              },
               "ownership": {
                 "type": "string",
                 "enum": [
@@ -24024,6 +24034,16 @@
               null
             ]
           },
+          "allowedSurfaces": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "phone",
+                "operator"
+              ]
+            }
+          },
           "ownership": {
             "type": "string",
             "enum": [
@@ -24252,6 +24272,16 @@
               "operator",
               null
             ]
+          },
+          "allowedSurfaces": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "phone",
+                "operator"
+              ]
+            }
           },
           "ownership": {
             "type": "string",

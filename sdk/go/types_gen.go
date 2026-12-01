@@ -3474,6 +3474,7 @@ type CreatedScanningDevice struct {
 	DeviceRole       string                         `json:"deviceRole"`
 	Surface          *string                        `json:"surface"`
 	EffectiveSurface *string                        `json:"effectiveSurface"`
+	AllowedSurfaces  []string                       `json:"allowedSurfaces,omitempty"`
 	Ownership        *string                        `json:"ownership,omitempty"`
 	PersonalStaffID  *string                        `json:"personalStaffId,omitempty"`
 	SignInCeiling    *string                        `json:"signInCeiling,omitempty"`
@@ -16209,6 +16210,7 @@ type ScanningDevice struct {
 	DeviceRole       string                  `json:"deviceRole"`
 	Surface          *string                 `json:"surface"`
 	EffectiveSurface *string                 `json:"effectiveSurface"`
+	AllowedSurfaces  []string                `json:"allowedSurfaces,omitempty"`
 	Ownership        *string                 `json:"ownership,omitempty"`
 	PersonalStaffID  *string                 `json:"personalStaffId,omitempty"`
 	SignInCeiling    *string                 `json:"signInCeiling,omitempty"`
