@@ -46,6 +46,7 @@ async function org(plan: string) {
   await persistTemplate(rk.kit.fx, template.resolved);
   return {
     orgId: o.orgId,
+    userId: o.userId,
     templateId: template.resolved.id,
     headers: fake.session({ userId: o.userId, roles: ['user'], authTime: START }),
     base: `/api/v1/orgs/${o.orgId}/billing`,
@@ -91,8 +92,13 @@ describe('event passes', () => {
     expect(again.id).toBe(made.id);
 
     rk.kit.clock.set(Date.UTC(2030, 0, 12, 18));
+    const later = fake.session({
+      userId: o.userId,
+      roles: ['user'],
+      authTime: Date.UTC(2030, 0, 12, 18),
+    });
     const ended = (await (
-      await call('GET', `${o.base}/event-passes/${made.id}`, o.headers)
+      await call('GET', `${o.base}/event-passes/${made.id}`, later)
     ).json()) as EventPassDto;
     expect(ended).toMatchObject({
       status: 'ended',
