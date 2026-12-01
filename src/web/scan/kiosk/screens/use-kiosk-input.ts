@@ -1,0 +1,76 @@
+import { type RefObject, useEffect } from 'react';
+import { createCamera } from '../../camera/controller.ts';
+import { normalizeRead } from '../../input/normalize.ts';
+import type { RawRead } from '../../input/types.ts';
+import { createWebNfcSource } from '../../input/web-nfc-source.ts';
+import { createWedgeSource, WedgeFields } from '../../input/wedge-source.ts';
+import type { CameraStatus } from '../../machine/types.ts';
+import { createWakeLock } from '../../platform/wake-lock.ts';
+import type { KioskController } from '../controller.ts';
+import type { KioskInputMethod } from '../types.ts';
+
+const clock = {
+  now: Date.now,
+  setTimeout: (fn: () => void, ms: number) => setTimeout(fn, ms),
+  clearTimeout: (h: unknown) => clearTimeout(h as ReturnType<typeof setTimeout>),
+};
+
+const FORMATS = () => ['qr' as const];
+const METHOD: Record<string, KioskInputMethod> = { camera: 'camera', wedge: 'hid', nfc: 'nfc' };
+
+/**
+ * What a kiosk can read: a code from the camera or a keyboard wedge, or the link on an NFC tag. A tag
+ * with only a UID, and any read the device itself refuses, is dropped here: the kiosk has no lookup.
+ */
+export function codeOf(raw: RawRead, origins: readonly string[]): string | null {
+  const n = normalizeRead(raw, origins);
+  if (n.local) return null;
+  const code = n.code ?? n.tag?.ndef?.value;
+  return code ? code : null;
+}
+
+/** Wires the camera preview, HID wedge and Web NFC into `controller.read`, and holds the screen awake. */
+export function useKioskInput(
+  controller: KioskController,
+  video: RefObject<HTMLVideoElement | null>,
+  active: boolean,
+  onCamera: (status: CameraStatus) => void,
+) {
+  useEffect(() => {
+    if (!active) return;
+    const origins = [location.origin];
+    const feed = (raw: RawRead) => {
+      const code = codeOf(raw, origins);
+      const method = METHOD[raw.method];
+      if (code && method) controller.read(code, method);
+    };
+    const camera = createCamera(() => video.current, FORMATS, feed, onCamera);
+    const wedge = createWedgeSource({ clock, fields: new WedgeFields(), eventTime: true });
+    const stopWedge = wedge.start(feed);
+    const nfc = createWebNfcSource();
+    const stopNfc = nfc.start(feed);
+    const wake = createWakeLock(() => undefined);
+    const arm = () => void nfc.arm();
+    const show = () => {
+      if (document.visibilityState === 'hidden') {
+        camera.stop();
+        wake.release();
+      } else {
+        camera.start();
+        wake.request();
+      }
+    };
+    camera.start();
+    wake.request();
+    document.addEventListener('visibilitychange', show);
+    window.addEventListener('pointerdown', arm, { once: true });
+    return () => {
+      document.removeEventListener('visibilitychange', show);
+      window.removeEventListener('pointerdown', arm);
+      stopWedge();
+      stopNfc();
+      camera.stop();
+      wake.release();
+    };
+  }, [controller, video, active, onCamera]);
+}

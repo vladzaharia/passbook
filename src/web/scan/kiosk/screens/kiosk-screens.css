@@ -1,0 +1,412 @@
+/* The kiosk stage. Result, slate and closed screens reuse .cstage; home is .kstage. */
+.kiosk {
+  position: relative;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: var(--pk-surface-page);
+  color: var(--pk-text-default);
+  transition: filter 600ms var(--wl-ease-move, ease);
+}
+.kiosk[data-dim] {
+  filter: brightness(0.4);
+}
+.kiosk-shift {
+  min-height: 100dvh;
+  transition: translate 1200ms ease-in-out;
+}
+.kiosk button {
+  cursor: pointer;
+}
+
+/* Buttons: 56 px at least, one focus ring. */
+.kbtn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 64px;
+  min-width: 56px;
+  margin-top: clamp(20px, 2.4vw, 48px);
+  padding: 0 clamp(28px, 3vw, 56px);
+  overflow: hidden;
+  border: 2px solid var(--signal);
+  border-radius: 999px;
+  background: var(--signal);
+  color: var(--signal-on);
+  font: inherit;
+  font-size: clamp(20px, 2vw, 34px);
+  font-weight: 700;
+  isolation: isolate;
+  transition: scale var(--wl-dur-press, 120ms) var(--wl-ease-move, ease);
+}
+.kbtn[data-tone="quiet"] {
+  background: transparent;
+  color: var(--pk-text-strong);
+  border-color: color-mix(in oklab, var(--signal) 45%, var(--pk-border-strong));
+}
+.kbtn:active {
+  scale: 0.97;
+}
+.kbtn:focus-visible,
+.kiosk-action:focus-visible {
+  outline: 3px solid var(--pk-focus);
+  outline-offset: 3px;
+}
+.kbtn-label {
+  position: relative;
+  z-index: 1;
+}
+/* Done drains over the hold: a fill that shrinks to nothing as the screen ends itself. */
+.kbtn-ring {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: color-mix(in oklab, var(--signal-on) 22%, transparent);
+  transform-origin: left center;
+  animation: kiosk-drain var(--kiosk-hold, 4000ms) linear forwards;
+}
+.kbtn[data-tone="quiet"] .kbtn-ring {
+  background: color-mix(in oklab, var(--signal) 18%, transparent);
+}
+@keyframes kiosk-drain {
+  to {
+    transform: scaleX(0);
+  }
+}
+.kiosk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.kiosk-reward {
+  font-weight: 700;
+  color: var(--pk-text-strong);
+}
+.kiosk-chip {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 8px 18px;
+  border: 1px solid var(--pk-border-strong);
+  border-radius: 999px;
+  color: var(--pk-text-muted);
+  font-size: clamp(16px, 1.6vw, 26px);
+}
+
+/* Result and slate: a card rise and a tint, then the buddy. */
+.kiosk-result .cstage-copy,
+.kiosk-slate .cstage-copy {
+  animation: kiosk-rise var(--wl-dur-card, 210ms) var(--wl-ease-card, ease-out) both;
+}
+.kiosk-slate {
+  background: color-mix(in oklab, var(--pk-slate-bg) 92%, var(--pk-surface-page));
+}
+.kiosk-slate .cstage-copy h1 {
+  max-width: 14ch;
+}
+@keyframes kiosk-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+}
+
+/* Home. */
+.kstage {
+  --signal: var(--scan-org-accent, var(--pk-accent));
+  --signal-on: var(--pk-accent-on);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: clamp(16px, 2.4dvh, 40px);
+  min-height: 100dvh;
+  padding: clamp(20px, 4vw, 72px);
+  background:
+    radial-gradient(
+      ellipse at 70% 40%,
+      color-mix(in oklab, var(--signal) 14%, transparent),
+      transparent 60%
+    ),
+    color-mix(in oklab, var(--signal) 6%, var(--pk-surface-page));
+}
+.kstage .cstage-brand {
+  grid-column: 1 / -1;
+}
+.kstage-copy h1 {
+  margin-top: 0.1em;
+  color: var(--pk-text-strong);
+  font-size: clamp(36px, 6vw, 96px);
+  font-weight: 750;
+  line-height: 1;
+  text-wrap: balance;
+}
+.kstage-finder {
+  position: relative;
+  align-self: center;
+  justify-self: center;
+  width: min(72vw, 46dvh);
+  aspect-ratio: 1;
+}
+.kiosk-finder {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: clamp(20px, 2.4vw, 40px);
+  background: #0c1220;
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--signal) 40%, transparent);
+}
+.kiosk-finder-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.kiosk-finder[data-camera="blocked"] .kiosk-finder-video,
+.kiosk-finder[data-camera="unavailable"] .kiosk-finder-video {
+  display: none;
+}
+.kiosk-finder-bracket {
+  position: absolute;
+  width: 16%;
+  height: 16%;
+  border: 0 solid var(--signal);
+  animation: kiosk-pulse 3s ease-in-out infinite;
+}
+.kiosk-finder-bracket[data-corner="tl"] {
+  top: 9%;
+  left: 9%;
+  border-width: 5px 0 0 5px;
+  border-top-left-radius: 14px;
+}
+.kiosk-finder-bracket[data-corner="tr"] {
+  top: 9%;
+  right: 9%;
+  border-width: 5px 5px 0 0;
+  border-top-right-radius: 14px;
+}
+.kiosk-finder-bracket[data-corner="bl"] {
+  bottom: 9%;
+  left: 9%;
+  border-width: 0 0 5px 5px;
+  border-bottom-left-radius: 14px;
+}
+.kiosk-finder-bracket[data-corner="br"] {
+  right: 9%;
+  bottom: 9%;
+  border-width: 0 5px 5px 0;
+  border-bottom-right-radius: 14px;
+}
+@keyframes kiosk-pulse {
+  50% {
+    scale: 1.06;
+    opacity: 0.7;
+  }
+}
+.kiosk-finder-chip {
+  position: absolute;
+  top: 5%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  translate: -50% 0;
+  border-radius: 999px;
+  background: color-mix(in oklab, #fff 14%, transparent);
+  color: #fff;
+}
+.kiosk-finder-chip svg {
+  width: 22px;
+  height: 22px;
+}
+.kstage-buddy {
+  position: absolute;
+  right: -14%;
+  bottom: -10%;
+  width: 46%;
+  pointer-events: none;
+  animation: kiosk-breathe 4.5s ease-in-out infinite;
+}
+.kstage-buddy .wl-art {
+  width: 100%;
+  height: auto;
+}
+@keyframes kiosk-breathe {
+  50% {
+    translate: 0 -2px;
+  }
+}
+.kstage-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px;
+}
+.kiosk-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 96px;
+  padding: 14px 18px;
+  border: 1px solid var(--pk-border-strong);
+  border-radius: 24px;
+  background: var(--pk-surface-raised);
+  color: var(--pk-text-strong);
+  font: inherit;
+  font-size: clamp(18px, 2vw, 28px);
+  font-weight: 650;
+  transition:
+    scale var(--wl-dur-press, 120ms) var(--wl-ease-move, ease),
+    border-color var(--wl-dur-hover, 150ms) var(--wl-ease-move, ease);
+}
+.kiosk-action:active {
+  scale: 0.97;
+}
+.kiosk-action[data-action="help"] {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  min-height: 64px;
+  background: transparent;
+}
+.kiosk-action-icon svg {
+  width: 32px;
+  height: 32px;
+  color: var(--signal);
+}
+@media (hover: hover) {
+  .kiosk-action:hover {
+    border-color: var(--signal);
+  }
+}
+
+/* Landscape: finder left, copy and actions stacked right. */
+@media (min-aspect-ratio: 1 / 1) {
+  .kstage {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    align-items: center;
+  }
+  .kstage-copy {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .kstage-finder {
+    grid-column: 1;
+    grid-row: 2 / 4;
+    width: min(40vw, 62dvh);
+  }
+  .kstage-actions {
+    grid-column: 2;
+    grid-row: 3;
+    align-self: start;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .kiosk-action {
+    flex-direction: row;
+    justify-content: flex-start;
+    min-height: 64px;
+  }
+  .kstage:not(:has(.kstage-finder)) .kstage-copy,
+  .kstage:not(:has(.kstage-finder)) .kstage-actions {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 520px) {
+  .kstage-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .kstage-buddy {
+    right: -6%;
+    width: 38%;
+  }
+}
+
+/* Still there? */
+.kiosk-idle {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: color-mix(in oklab, var(--pk-surface-page) 55%, transparent);
+  backdrop-filter: blur(14px);
+  animation: kiosk-fade 180ms ease-out both;
+}
+.kiosk-idle-card {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  max-width: 560px;
+  padding: clamp(24px, 4vw, 48px);
+  border: 1px solid var(--pk-border-strong);
+  border-radius: 32px;
+  background: var(--pk-surface-raised);
+  text-align: center;
+}
+.kiosk-idle-card h2 {
+  color: var(--pk-text-strong);
+  font-size: clamp(32px, 4vw, 56px);
+  font-weight: 750;
+}
+.kiosk-idle-card .kbtn {
+  margin-top: 0;
+}
+.kiosk-idle-ring {
+  --left: var(--kiosk-left, 1);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 112px;
+  aspect-ratio: 1;
+}
+.kiosk-idle-ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--pk-accent) calc(var(--left) * 360deg),
+    var(--pk-border-subtle) 0
+  );
+  mask: radial-gradient(circle, transparent 38px, #000 39px);
+}
+.kiosk-idle-ring b {
+  position: relative;
+  color: var(--pk-text-strong);
+  font-size: 40px;
+}
+@keyframes kiosk-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Less motion: stills, and a short cross-fade. */
+@media (prefers-reduced-motion: reduce) {
+  .kiosk *,
+  .kiosk *::before {
+    animation-duration: 120ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0ms !important;
+  }
+  .kbtn-ring,
+  .kstage-buddy,
+  .kiosk-finder-bracket {
+    animation: none !important;
+  }
+  .kiosk-shift {
+    transition: none;
+  }
+}
+[data-motion="less"] .kiosk *,
+[data-motion="less"] .kiosk *::before,
+.kiosk[data-motion="less"] * {
+  animation-duration: 120ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0ms !important;
+}
+[data-motion="less"] .kbtn-ring,
+[data-motion="less"] .kstage-buddy,
+[data-motion="less"] .kiosk-finder-bracket {
+  animation: none !important;
+}

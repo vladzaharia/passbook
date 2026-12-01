@@ -1,0 +1,160 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { KIOSK_CASES } from '../../visual-kiosk.tsx';
+import { CONFIG, fresh } from '../fixtures.ts';
+import type { KioskState } from '../types.ts';
+import { dimmed, KioskStage } from './kiosk-stage.tsx';
+import { driftAt } from './use-burn-in.ts';
+import { codeOf } from './use-kiosk-input.ts';
+
+const brand = { name: 'Rain City Fit', logoUrl: null };
+function show(state: KioskState) {
+  const controller = { dispatch: vi.fn(), read: vi.fn() };
+  const view = render(<KioskStage state={state} controller={controller} brand={brand} />);
+  return { controller, ...view };
+}
+const text = (c: HTMLElement) => c.textContent ?? '';
+
+describe('kiosk screens', () => {
+  it('renders every case from a core state', () => {
+    for (const [name, make] of Object.entries(KIOSK_CASES)) {
+      const { container, unmount } = show(make());
+      expect(container.querySelector('main'), name).not.toBeNull();
+      unmount();
+    }
+  });
+
+  it('shows the action row per settings', () => {
+    const all = show(fresh());
+    for (const id of ['findMe', 'code', 'walkIn', 'leaving', 'help'])
+      expect(all.container.querySelector(`[data-action="${id}"]`), id).not.toBeNull();
+    all.unmount();
+    const few = show(KIOSK_CASES.few?.() as KioskState);
+    expect(few.container.querySelector('[data-action="findMe"]')).toBeNull();
+    expect(few.container.querySelector('[data-action="walkIn"]')).toBeNull();
+    expect(few.container.querySelector('[data-action="code"]')).not.toBeNull();
+  });
+
+  it('hides entries that need the network while offline', () => {
+    const { container } = show(KIOSK_CASES.offline?.() as KioskState);
+    expect(container.querySelector('[data-action="findMe"]')).toBeNull();
+    expect(container.querySelector('[data-action="help"]')).not.toBeNull();
+  });
+
+  it('buttons dispatch the core events', () => {
+    const { container, controller } = show(fresh());
+    fireEvent.click(container.querySelector('[data-action="code"]') as Element);
+    expect(controller.dispatch).toHaveBeenCalledWith({ type: 'open', to: 'code' });
+    fireEvent.click(container.querySelector('[data-action="leaving"]') as Element);
+    expect(controller.dispatch).toHaveBeenCalledWith({
+      type: 'open',
+      to: 'lookup',
+      kind: CONFIG.findMeKinds[0],
+      direction: 'out',
+    });
+    fireEvent.pointerDown(container.firstElementChild as Element);
+    expect(controller.dispatch).toHaveBeenCalledWith({ type: 'touch' });
+  });
+
+  it('greets by first name and ends with Done', () => {
+    const { controller } = show(KIOSK_CASES.welcome?.() as KioskState);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Hi, Maya');
+    fireEvent.click(screen.getByTestId('kiosk-done'));
+    expect(controller.dispatch).toHaveBeenCalledWith({ type: 'done' });
+  });
+
+  it('says reward ready only when the view carries it', () => {
+    expect(text(show(KIOSK_CASES.reward?.() as KioskState).container)).toContain('Reward ready');
+    expect(text(show(KIOSK_CASES.welcome?.() as KioskState).container)).not.toContain('Reward');
+  });
+
+  it('a refusal shows one title and no reason', () => {
+    for (const name of ['see-desk', 'locked']) {
+      const { container, unmount } = show(KIOSK_CASES[name]?.() as KioskState);
+      const slate = container.querySelector('[data-signal="slate"]');
+      expect(slate, name).not.toBeNull();
+      expect(slate?.querySelectorAll('h1')).toHaveLength(1);
+      expect(slate?.querySelector('.cstage-hint')).toBeNull();
+      unmount();
+    }
+  });
+
+  it('closed and paused show no personal data and dim', () => {
+    for (const name of ['closed', 'paused']) {
+      const state = KIOSK_CASES[name]?.() as KioskState;
+      const { container, unmount } = show(state);
+      expect(dimmed(state)).toBe(true);
+      expect(container.querySelector('[data-dim]')).not.toBeNull();
+      expect(container.querySelector('.kiosk-actions')).toBeNull();
+      expect(text(container)).not.toMatch(/Maya|@|Hi,/);
+      unmount();
+    }
+    expect(dimmed(fresh())).toBe(false);
+  });
+
+  it('long offline says see the desk', () => {
+    expect(text(show(KIOSK_CASES['offline-desk']?.() as KioskState).container)).toContain(
+      'Please see the desk',
+    );
+  });
+
+  it('warns before the reset and can keep going', () => {
+    const { controller } = show(KIOSK_CASES.idle?.() as KioskState);
+    expect(screen.getByRole('alertdialog')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('kiosk-keep-going'));
+    expect(controller.dispatch).toHaveBeenCalledWith({ type: 'touch' });
+  });
+
+  it('draws no screen for an unknown halt-free home with no pass entry', () => {
+    const { container } = show(
+      fresh({
+        ...CONFIG,
+        entries: { pass: false, findMe: true, code: true, walkIn: false, leaving: false },
+      }),
+    );
+    expect(container.querySelector('[data-testid="kiosk-finder"]')).toBeNull();
+  });
+});
+
+describe('burn-in and input', () => {
+  it('drifts 6 px at most and comes back', () => {
+    const seen = new Set<string>();
+    for (let n = 0; n < 9; n++) {
+      const { x, y } = driftAt(n);
+      expect(Math.abs(x)).toBeLessThanOrEqual(6);
+      expect(Math.abs(y)).toBeLessThanOrEqual(6);
+      seen.add(`${x},${y}`);
+    }
+    expect(seen.size).toBe(9);
+    expect(driftAt(9)).toEqual(driftAt(0));
+  });
+
+  it('reads a code, the link on a tag, and nothing from a bare uid', () => {
+    const o = ['https://x.test'];
+    expect(codeOf({ method: 'camera', code: ' ABC-123 ' }, o)).toBe('ABC-123');
+    expect(
+      codeOf(
+        {
+          method: 'nfc',
+          tag: {
+            tech: 'unknown',
+            source: 'webnfc',
+            ndef: { type: 'url', value: 'https://x.test/p/1' },
+          },
+        },
+        o,
+      ),
+    ).toBe('https://x.test/p/1');
+    expect(
+      codeOf({ method: 'nfc', tag: { tech: 'unknown', source: 'webnfc', uid: '04aabbcc' } }, o),
+    ).toBeNull();
+    expect(codeOf({ method: 'camera', code: '' }, o)).toBeNull();
+  });
+
+  it('stops motion under reduced motion', async () => {
+    const { readFileSync } = await import('node:fs');
+    const css = readFileSync('src/web/scan/kiosk/screens/kiosk-screens.css', 'utf8');
+    expect(css).toMatch(/prefers-reduced-motion: reduce[\s\S]*kiosk-finder-bracket/);
+    expect(css).toMatch(/data-motion="less"/);
+  });
+});

@@ -1,0 +1,77 @@
+import type { ReactNode } from 'react';
+import { CustomerBuddy, type CustomerBuddyStatus } from '../../live/customer-buddy.tsx';
+import { ScanOrgLogo } from '../../platform/scan-branding.tsx';
+import type { KioskController } from '../controller.ts';
+import { KIOSK_TIMING } from '../timing.ts';
+
+export const fill = (text: string, values: Record<string, string>): string =>
+  text.replace(/\{(\w+)\}/g, (m, k: string) => values[k] ?? m);
+
+export interface Brand {
+  name: string;
+  logoUrl: string | null;
+}
+
+export function KioskBrand({ brand }: { brand: Brand }) {
+  return (
+    <header className="cstage-brand">
+      <span className="cstage-brand-mark">
+        <ScanOrgLogo
+          className="cstage-brand-logo"
+          src={brand.logoUrl}
+          name=""
+          fallback={<span aria-hidden>{brand.name.charAt(0) || 'P'}</span>}
+        />
+      </span>
+      <p>{brand.name}</p>
+    </header>
+  );
+}
+
+export function KioskBuddy({
+  status,
+  replay = 0,
+}: {
+  status: CustomerBuddyStatus;
+  replay?: number;
+}) {
+  return (
+    <div aria-hidden="true" className="cstage-buddy">
+      <CustomerBuddy className="cstage-buddy-art" status={status} replay={replay} />
+    </div>
+  );
+}
+
+/** A big touch button. 56 px at least, a pointer cursor and a focus ring come from `.kbtn`. */
+export function KioskButton({
+  children,
+  onClick,
+  tone = 'primary',
+  hold,
+  testId,
+}: {
+  children: ReactNode;
+  onClick: () => void;
+  tone?: 'primary' | 'quiet';
+  /** Ms the button drains over before the screen ends itself. */
+  hold?: number;
+  testId?: string;
+}) {
+  return (
+    <button
+      type="button"
+      className="kbtn"
+      data-tone={tone}
+      data-hold={hold ? '' : undefined}
+      style={hold ? ({ '--kiosk-hold': `${hold}ms` } as React.CSSProperties) : undefined}
+      data-testid={testId}
+      onClick={onClick}
+    >
+      {hold ? <span className="kbtn-ring" aria-hidden /> : null}
+      <span className="kbtn-label">{children}</span>
+    </button>
+  );
+}
+
+export const OK_HOLD = KIOSK_TIMING.OK_HOLD;
+export type Dispatch = KioskController['dispatch'];
