@@ -1,4 +1,4 @@
-// 0317 rebuilds wallet_provider_accounts to add brand_id and swap the inline UNIQUE (org_id, mode, provider) for a
+// 0424 rebuilds wallet_provider_accounts to add brand_id and swap the inline UNIQUE (org_id, mode, provider) for a
 // brand-aware unique index. Everything else must come through unchanged: every trigger, the other index, the
 // UNIQUE (id, org_id, mode, provider) FK target, rows and children.
 import { readdirSync, readFileSync } from 'node:fs';
@@ -10,8 +10,8 @@ const migrations = resolve(import.meta.dirname, '../migrations');
 const OLD_UNIQUE = '  UNIQUE (org_id, mode, provider),\n';
 const NEW_COLUMN = '  brand_id TEXT REFERENCES brands(id),\n';
 
-const before0317 = readdirSync(migrations)
-  .filter((n) => n.endsWith('.sql') && n < '0317')
+const before0424 = readdirSync(migrations)
+  .filter((n) => n.endsWith('.sql') && n < '0424')
   .sort();
 const sql = readFileSync(resolve(migrations, '0424_wallet_brands.sql'), 'utf8');
 const rebuild = /-- rebuild:begin\n([\s\S]*?)-- rebuild:end/.exec(sql)?.[1] ?? '';
@@ -26,7 +26,7 @@ const dump = (db: DatabaseSync) =>
 
 function migrated(): DatabaseSync {
   const db = new DatabaseSync(':memory:');
-  for (const name of before0317) db.exec(readFileSync(resolve(migrations, name), 'utf8'));
+  for (const name of before0424) db.exec(readFileSync(resolve(migrations, name), 'utf8'));
   return db;
 }
 

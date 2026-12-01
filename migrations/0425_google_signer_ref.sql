@@ -24,7 +24,7 @@ WHEN NEW.kind IN ('source', 'enable', 'revoke') AND NOT EXISTS (
 BEGIN SELECT RAISE(ABORT, 'wallet enrolment event does not match its grant'); END;
 
 -- MI1-8c: the signer is per version, so clearing a credential's signer never changes how an older version reads.
--- A signer-referenced version may be resealed once, smaller, to drop a copy of the signer's key; nothing else.
+-- A signer-referenced version may be resealed once, smaller, to drop a copy of the signer's key; a key reseal (0351's marks) stays allowed.
 DROP TRIGGER wallet_credential_versions_no_update;
 -- The backfill copies the credential's signer to its versions. A credential whose signer an own-key save already
 -- cleared leaves its older versions NULL: no stored field tells a managed version from an own one, and marking an
@@ -38,7 +38,11 @@ WHEN NOT (NEW.id IS OLD.id AND NEW.credential_id IS OLD.credential_id AND NEW.id
   AND ((NEW.kek_version > OLD.kek_version AND NEW.wrapped_dek IS NOT OLD.wrapped_dek
       AND NEW.iv IS OLD.iv AND NEW.ciphertext IS OLD.ciphertext)
     OR (OLD.signer_ref IS NOT NULL AND NEW.kek_version >= OLD.kek_version
-      AND length(NEW.ciphertext) < length(OLD.ciphertext))))
+      AND length(NEW.ciphertext) < length(OLD.ciphertext))
+    OR (NEW.kek_version >= OLD.kek_version AND NEW.wrapped_dek IS NOT OLD.wrapped_dek
+      AND NEW.iv IS NOT OLD.iv AND NEW.ciphertext IS NOT OLD.ciphertext
+      AND EXISTS (SELECT 1 FROM key_reseal_marks m
+        WHERE m.place = 'wallet_credential_versions' AND m.pk = NEW.id AND m.ciphertext = NEW.ciphertext))))
 BEGIN SELECT RAISE(ABORT, 'immutable wallet credential version'); END;
 CREATE INDEX wallet_credential_versions_signer ON wallet_credential_versions (signer_ref)
   WHERE signer_ref IS NOT NULL;

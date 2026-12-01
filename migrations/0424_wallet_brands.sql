@@ -49,6 +49,11 @@ BEFORE UPDATE OF hmac_kek_version, hmac_iv, hmac_wrapped_dek, hmac_ciphertext ON
 WHEN OLD.hmac_ciphertext IS NOT NULL AND NOT (NEW.hmac_kek_version > OLD.hmac_kek_version
   AND NEW.hmac_wrapped_dek IS NOT OLD.hmac_wrapped_dek AND NEW.hmac_iv IS OLD.hmac_iv
   AND NEW.hmac_ciphertext IS OLD.hmac_ciphertext)
+  AND NOT (NEW.hmac_kek_version >= OLD.hmac_kek_version
+  AND NEW.hmac_wrapped_dek IS NOT OLD.hmac_wrapped_dek AND NEW.hmac_iv IS NOT OLD.hmac_iv
+  AND NEW.hmac_ciphertext IS NOT OLD.hmac_ciphertext AND NEW.hmac_ciphertext IS NOT NULL
+  AND EXISTS (SELECT 1 FROM key_reseal_marks m
+    WHERE m.place = 'wallet_provider_accounts' AND m.pk = NEW.id AND m.ciphertext = NEW.hmac_ciphertext))
 BEGIN SELECT RAISE(ABORT, 'immutable wallet account hmac key'); END;
 CREATE TRIGGER wallet_provider_accounts_hmac_fresh
 BEFORE UPDATE OF hmac_ciphertext ON wallet_provider_accounts
