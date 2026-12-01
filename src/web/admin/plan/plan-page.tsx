@@ -80,7 +80,12 @@ export function PlanPage({ orgId, membership }: { orgId: string; membership: Org
               {own.isError ? (
                 <QueryFailed error={own.error} subject="Inclusions" onRetry={() => own.refetch()} />
               ) : own.data ? (
-                <InclusionsByArea items={items} mode="customer" included={includedByKey(plan)} />
+                <InclusionsByArea
+                  items={items}
+                  mode="customer"
+                  included={includedByKey(plan)}
+                  footer={plan.footer}
+                />
               ) : (
                 <SkeletonRows label="Loading inclusions" />
               )}

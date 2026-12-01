@@ -31,6 +31,15 @@ describe('InclusionsByArea', () => {
     }
   });
 
+  it('customer: the footer rule is one row at the end of Brand and identity', () => {
+    render(<InclusionsByArea mode="customer" items={items()} footer="quiet" />);
+    const brand = within(screen.getByRole('list', { name: 'Brand and identity' }));
+    const rows = brand.getAllByRole('listitem');
+    expect(rows.filter((li) => li.dataset.rowId === 'footer')).toHaveLength(1);
+    expect(rows.at(-1)?.dataset.rowId).toBe('footer');
+    expect(within(rows.at(-1) as HTMLElement).getByText('Footer')).toBeVisible();
+  });
+
   it('summarises an area: changed first, the dots and N of M; never 0 changed', () => {
     render(<InclusionsByArea mode="admin" items={items({ 'api.keys': 3 })} />);
     const api = area('API');

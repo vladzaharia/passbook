@@ -1,12 +1,12 @@
 import { ChevronsDownUp, ChevronsUpDown } from 'lucide-react';
 import { type ReactNode, useId, useState } from 'react';
+import type { FooterLevel } from '@/shared/plan-facts.ts';
 import { FEATURE_GROUPS } from '@/web/admin/orgs/features/values.ts';
 import { Badge, Button, Card, ListRows } from '@/web/ui/index.ts';
-import { RowIcon } from '@/web/ui/row-icon.tsx';
 import { AreaHeader } from './area-header.tsx';
+import { CustomerArea } from './customer-area.tsx';
 import { FeatureRow } from './feature-row.tsx';
 import { type InclusionItem, isIncluded } from './item.ts';
-import { GROUP_AREA } from './row-icons.ts';
 
 export interface InclusionsProps {
   items: readonly InclusionItem[];
@@ -15,10 +15,14 @@ export interface InclusionsProps {
   renderAction?: (item: InclusionItem) => ReactNode;
   /** Customer: the billed allowance by key (`includedByKey`), shown in place of "No limit". */
   included?: Partial<Record<string, number>>;
+  /** Customer: the footer rule, one pair at the end of the Brand and identity area. */
+  footer?: FooterLevel;
 }
 
+const FOOTER_AREA = 'Brand and identity';
+
 /** The features by area, in FEATURE_GROUPS order. Customers see what is on; admins see one card of collapsed areas. */
-export function InclusionsByArea({ items, mode, renderAction, included }: InclusionsProps) {
+export function InclusionsByArea({ items, mode, renderAction, included, footer }: InclusionsProps) {
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const base = useId();
   const byKey = new Map(items.map((i) => [i.key as string, i]));
@@ -36,28 +40,14 @@ export function InclusionsByArea({ items, mode, renderAction, included }: Inclus
         {groups.map(({ title, all }) => {
           const rows = all.filter((i) => isIncluded(i));
           if (rows.length === 0) return null;
-          const icon = GROUP_AREA[title];
           return (
-            <section
+            <CustomerArea
               key={title}
-              aria-label={title}
-              className="rounded-lg border border-border bg-surface p-4"
-            >
-              <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold text-fg-strong">
-                {icon ? <RowIcon icon={icon} /> : null}
-                {title}
-              </h3>
-              <ListRows label={title}>
-                {rows.map((item) => (
-                  <FeatureRow
-                    key={item.key}
-                    item={item}
-                    group={title}
-                    included={included?.[item.key]}
-                  />
-                ))}
-              </ListRows>
-            </section>
+              title={title}
+              rows={rows}
+              included={included}
+              footer={title === FOOTER_AREA ? footer : undefined}
+            />
           );
         })}
       </div>
