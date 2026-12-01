@@ -98658,6 +98658,12 @@
           }
         },
         "operationId": "auth.getAuthNativeStart",
+        "x-sdk": {
+          "resource": "auth.native",
+          "method": "start",
+          "sdk": false,
+          "reason": "Browser sign-in flow."
+        },
         "security": [],
         "x-public": true,
         "x-codes": [
@@ -98712,6 +98718,12 @@
           }
         },
         "operationId": "auth.getAuthNativeReturn",
+        "x-sdk": {
+          "resource": "auth.native",
+          "method": "callback",
+          "sdk": false,
+          "reason": "Browser sign-in flow."
+        },
         "security": [],
         "x-public": true,
         "x-codes": [
@@ -98742,6 +98754,12 @@
           }
         },
         "operationId": "auth.postAuthNativeExchange",
+        "x-sdk": {
+          "resource": "auth.native",
+          "method": "create",
+          "sdk": false,
+          "reason": "Browser sign-in flow."
+        },
         "security": [],
         "x-public": true,
         "x-codes": [
