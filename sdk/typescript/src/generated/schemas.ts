@@ -13470,6 +13470,15 @@ export type ScanOutcome = {
       reason: string | null;
     }>;
   } | null;
+  choose?: {
+    kind: "choose";
+    scanId: string;
+    candidates: Array<{
+      index: number;
+      templateName: string;
+    }>;
+    autoPickAt: number;
+  } | null;
   occupancy?: {
     place: {
       kind: "zone" | "event";
@@ -13662,6 +13671,8 @@ export type ScanRecent = {
 };
 
 export type ScanRecord = {
+  decidedLevel?: "basic" | "secure" | null;
+  sunCheck?: "verified" | "replayed" | "bad" | "missing" | null;
   id: string;
   at: number;
   outcome: "ok" | "heads_up" | "refused";
@@ -13713,6 +13724,22 @@ export type ScanRoster = {
   asOf: number;
   validUntil: number;
   sig?: string;
+  keys?: Array<{
+    kid: number;
+    use: "sign" | "seal";
+    alg: number;
+    x: string;
+  }>;
+  subjects?: Array<{
+    k: string;
+    r: string;
+    until: number;
+    p: Array<{
+      h: string;
+      t: number;
+    }>;
+  }>;
+  subjectsEnded?: Array<string>;
 };
 
 export type ScanSession = {
@@ -13961,6 +13988,8 @@ export type ScanSetupAnswer = {
         level?: "off" | "basic" | "secure";
         types?: Array<string | "standard">;
         confirmBasic?: "none" | "staff" | "manager";
+        chooseSeconds?: 0 | 3 | 5 | 10;
+        offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
       };
       appearance?: "system" | "light" | "dark";
       monitorAudience?: "public" | "staff";
@@ -14065,6 +14094,8 @@ export type ScanSetupsCreateParams = {
       level?: "off" | "basic" | "secure";
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
+      chooseSeconds?: 0 | 3 | 5 | 10;
+      offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
@@ -14266,6 +14297,8 @@ export type ScanSetupsUpdateParams = {
       level?: "off" | "basic" | "secure";
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
+      chooseSeconds?: 0 | 3 | 5 | 10;
+      offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
@@ -14763,6 +14796,8 @@ export type ScannerSettings = {
     level?: "off" | "basic" | "secure";
     types?: Array<string | "standard">;
     confirmBasic?: "none" | "staff" | "manager";
+    chooseSeconds?: 0 | 3 | 5 | 10;
+    offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
   };
   appearance?: "system" | "light" | "dark";
   monitorAudience?: "public" | "staff";
@@ -14841,6 +14876,8 @@ export type ScannersCreateParams = {
       level?: "off" | "basic" | "secure";
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
+      chooseSeconds?: 0 | 3 | 5 | 10;
+      offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
@@ -14931,6 +14968,8 @@ export type ScannersUpdateParams = {
       level?: "off" | "basic" | "secure";
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
+      chooseSeconds?: 0 | 3 | 5 | 10;
+      offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
@@ -15024,6 +15063,8 @@ export type ScanningSession = {
       level?: "off" | "basic" | "secure";
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
+      chooseSeconds?: 0 | 3 | 5 | 10;
+      offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
@@ -15113,6 +15154,8 @@ export type ScanningSessionDetail = {
       level?: "off" | "basic" | "secure";
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
+      chooseSeconds?: 0 | 3 | 5 | 10;
+      offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
@@ -15216,6 +15259,8 @@ export type ScanningSessionsCreateParams = {
       level?: "off" | "basic" | "secure";
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
+      chooseSeconds?: 0 | 3 | 5 | 10;
+      offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
@@ -15617,6 +15662,8 @@ export type ScanningSessionsSetupParams = {
         level?: "off" | "basic" | "secure";
         types?: Array<string | "standard">;
         confirmBasic?: "none" | "staff" | "manager";
+        chooseSeconds?: 0 | 3 | 5 | 10;
+        offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
       };
       appearance?: "system" | "light" | "dark";
       monitorAudience?: "public" | "staff";
@@ -15674,6 +15721,8 @@ export type ScanningSessionsUpdateParams = {
       level?: "off" | "basic" | "secure";
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
+      chooseSeconds?: 0 | 3 | 5 | 10;
+      offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
@@ -17042,10 +17091,13 @@ export type TerminalActParams = {
         value: string;
       };
       incomplete?: boolean;
+      record?: string;
       source: "native" | "webnfc" | "reader" | "keyboard";
     };
     method: "nfc";
     passId?: string;
+    chooseOf?: string;
+    choice?: number;
   };
   clientTs: number;
   dayStart?: number;
@@ -17098,10 +17150,13 @@ export type TerminalResolveParams = {
         value: string;
       };
       incomplete?: boolean;
+      record?: string;
       source: "native" | "webnfc" | "reader" | "keyboard";
     };
     method: "nfc";
     passId?: string;
+    chooseOf?: string;
+    choice?: number;
   };
   clientTs: number;
   dayStart?: number;
@@ -17150,6 +17205,7 @@ export type TerminalSignOutEverywhereParams = {
       value: string;
     };
     incomplete?: boolean;
+    record?: string;
     source: "native" | "webnfc" | "reader" | "keyboard";
   };
   tag?: "returned" | "not_returned" | "none";
