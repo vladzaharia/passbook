@@ -80857,7 +80857,9 @@
               "type": "object",
               "properties": {
                 "id": {
-                  "type": "string"
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
                 },
                 "title": {
                   "type": "string"
@@ -80877,6 +80879,7 @@
                     "webhooks",
                     "google",
                     "samsung",
+                    "scanning",
                     null
                   ]
                 },
@@ -80888,11 +80891,125 @@
                     "outage"
                   ]
                 },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "investigating",
+                    "identified",
+                    "monitoring",
+                    "resolved"
+                  ]
+                },
                 "startedAt": {
                   "type": "integer",
                   "minimum": 0
                 },
+                "updatedAt": {
+                  "type": "integer",
+                  "minimum": 0
+                },
                 "resolvedAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "titleEditedAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "updates": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "investigating",
+                          "identified",
+                          "monitoring",
+                          "resolved"
+                        ]
+                      },
+                      "impact": {
+                        "type": "string",
+                        "enum": [
+                          "notice",
+                          "degraded",
+                          "outage"
+                        ]
+                      },
+                      "body": {
+                        "type": "string"
+                      },
+                      "postedAt": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "editedAt": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 0
+                      },
+                      "postedBy": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "status",
+                      "impact",
+                      "body",
+                      "postedAt",
+                      "editedAt",
+                      "postedBy"
+                    ]
+                  },
+                  "maxItems": 51
+                },
+                "audience": {
+                  "type": "string",
+                  "enum": [
+                    "all",
+                    "orgs"
+                  ]
+                },
+                "orgs": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name"
+                    ]
+                  }
+                },
+                "withdrawnAt": {
                   "type": [
                     "integer",
                     "null"
@@ -80906,8 +81023,15 @@
                 "note",
                 "component",
                 "impact",
+                "status",
                 "startedAt",
-                "resolvedAt"
+                "updatedAt",
+                "resolvedAt",
+                "titleEditedAt",
+                "updates",
+                "audience",
+                "orgs",
+                "withdrawnAt"
               ]
             }
           },
@@ -80948,6 +81072,7 @@
               "webhooks",
               "google",
               "samsung",
+              "scanning",
               null
             ],
             "default": null
@@ -80959,6 +81084,61 @@
               "degraded",
               "outage"
             ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "investigating",
+              "identified",
+              "monitoring"
+            ],
+            "default": "investigating"
+          },
+          "audience": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "all"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "orgs"
+                    ]
+                  },
+                  "orgIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "minItems": 1,
+                    "maxItems": 50
+                  }
+                },
+                "required": [
+                  "kind",
+                  "orgIds"
+                ]
+              }
+            ],
+            "default": {
+              "kind": "all"
+            }
           }
         },
         "required": [
@@ -80971,7 +81151,9 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
           },
           "title": {
             "type": "string"
@@ -80991,6 +81173,7 @@
               "webhooks",
               "google",
               "samsung",
+              "scanning",
               null
             ]
           },
@@ -81002,11 +81185,125 @@
               "outage"
             ]
           },
+          "status": {
+            "type": "string",
+            "enum": [
+              "investigating",
+              "identified",
+              "monitoring",
+              "resolved"
+            ]
+          },
           "startedAt": {
             "type": "integer",
             "minimum": 0
           },
+          "updatedAt": {
+            "type": "integer",
+            "minimum": 0
+          },
           "resolvedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "titleEditedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "updates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "investigating",
+                    "identified",
+                    "monitoring",
+                    "resolved"
+                  ]
+                },
+                "impact": {
+                  "type": "string",
+                  "enum": [
+                    "notice",
+                    "degraded",
+                    "outage"
+                  ]
+                },
+                "body": {
+                  "type": "string"
+                },
+                "postedAt": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "editedAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "postedBy": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "status",
+                "impact",
+                "body",
+                "postedAt",
+                "editedAt",
+                "postedBy"
+              ]
+            },
+            "maxItems": 51
+          },
+          "audience": {
+            "type": "string",
+            "enum": [
+              "all",
+              "orgs"
+            ]
+          },
+          "orgs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ]
+            }
+          },
+          "withdrawnAt": {
             "type": [
               "integer",
               "null"
@@ -81020,15 +81317,34 @@
           "note",
           "component",
           "impact",
+          "status",
           "startedAt",
-          "resolvedAt"
+          "updatedAt",
+          "resolvedAt",
+          "titleEditedAt",
+          "updates",
+          "audience",
+          "orgs",
+          "withdrawnAt"
         ]
+      },
+      "PlatformStatusResolveIncidentParams": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 600
+          }
+        }
       },
       "PlatformStatusResolveIncidentResponse": {
         "type": "object",
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
           },
           "title": {
             "type": "string"
@@ -81048,6 +81364,7 @@
               "webhooks",
               "google",
               "samsung",
+              "scanning",
               null
             ]
           },
@@ -81059,11 +81376,125 @@
               "outage"
             ]
           },
+          "status": {
+            "type": "string",
+            "enum": [
+              "investigating",
+              "identified",
+              "monitoring",
+              "resolved"
+            ]
+          },
           "startedAt": {
             "type": "integer",
             "minimum": 0
           },
+          "updatedAt": {
+            "type": "integer",
+            "minimum": 0
+          },
           "resolvedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "titleEditedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "updates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "investigating",
+                    "identified",
+                    "monitoring",
+                    "resolved"
+                  ]
+                },
+                "impact": {
+                  "type": "string",
+                  "enum": [
+                    "notice",
+                    "degraded",
+                    "outage"
+                  ]
+                },
+                "body": {
+                  "type": "string"
+                },
+                "postedAt": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "editedAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "postedBy": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "status",
+                "impact",
+                "body",
+                "postedAt",
+                "editedAt",
+                "postedBy"
+              ]
+            },
+            "maxItems": 51
+          },
+          "audience": {
+            "type": "string",
+            "enum": [
+              "all",
+              "orgs"
+            ]
+          },
+          "orgs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ]
+            }
+          },
+          "withdrawnAt": {
             "type": [
               "integer",
               "null"
@@ -81077,8 +81508,15 @@
           "note",
           "component",
           "impact",
+          "status",
           "startedAt",
-          "resolvedAt"
+          "updatedAt",
+          "resolvedAt",
+          "titleEditedAt",
+          "updates",
+          "audience",
+          "orgs",
+          "withdrawnAt"
         ]
       },
       "CatalogRetrieveResponse": {
@@ -167279,7 +167717,7 @@
           }
         ],
         "x-platform-scope": "platform:status",
-        "summary": "Incident notes on the public status page",
+        "summary": "Incident notes, with their updates and target orgs",
         "tags": [
           "status"
         ],
@@ -167368,7 +167806,7 @@
           }
         ],
         "x-platform-scope": "platform:status",
-        "summary": "Open an incident note on the public status page",
+        "summary": "Open an incident note: platform-wide, or for named organizations",
         "tags": [
           "status"
         ],
@@ -167429,8 +167867,298 @@
           "API_KEY_MISSING",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
+          "INCIDENT_NAMES_ORG",
+          "INCIDENT_NOT_FOUND",
           "INVALID_API_KEY",
           "MISSING_SCOPE",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/status/incidents/{id}/updates": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "platform:status"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-platform-scope": "platform:status",
+        "summary": "Post an update on an open incident note",
+        "tags": [
+          "status"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "investigating",
+                      "identified",
+                      "monitoring",
+                      "resolved"
+                    ]
+                  },
+                  "impact": {
+                    "type": "string",
+                    "enum": [
+                      "notice",
+                      "degraded",
+                      "outage"
+                    ]
+                  },
+                  "body": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 600
+                  }
+                },
+                "required": [
+                  "status",
+                  "body"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "note": {
+                      "type": "string"
+                    },
+                    "component": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "api",
+                        "apple_push",
+                        "email",
+                        "webhooks",
+                        "google",
+                        "samsung",
+                        "scanning",
+                        null
+                      ]
+                    },
+                    "impact": {
+                      "type": "string",
+                      "enum": [
+                        "notice",
+                        "degraded",
+                        "outage"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "investigating",
+                        "identified",
+                        "monitoring",
+                        "resolved"
+                      ]
+                    },
+                    "startedAt": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "updatedAt": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "resolvedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "titleEditedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "updates": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "investigating",
+                              "identified",
+                              "monitoring",
+                              "resolved"
+                            ]
+                          },
+                          "impact": {
+                            "type": "string",
+                            "enum": [
+                              "notice",
+                              "degraded",
+                              "outage"
+                            ]
+                          },
+                          "body": {
+                            "type": "string"
+                          },
+                          "postedAt": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "editedAt": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "minimum": 0
+                          },
+                          "postedBy": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "status",
+                          "impact",
+                          "body",
+                          "postedAt",
+                          "editedAt",
+                          "postedBy"
+                        ]
+                      },
+                      "maxItems": 51
+                    },
+                    "audience": {
+                      "type": "string",
+                      "enum": [
+                        "all",
+                        "orgs"
+                      ]
+                    },
+                    "orgs": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ]
+                      }
+                    },
+                    "withdrawnAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "note",
+                    "component",
+                    "impact",
+                    "status",
+                    "startedAt",
+                    "updatedAt",
+                    "resolvedAt",
+                    "titleEditedAt",
+                    "updates",
+                    "audience",
+                    "orgs",
+                    "withdrawnAt"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "status.postStatusIncidentsByIdUpdates",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INCIDENT_NAMES_ORG",
+          "INCIDENT_NOT_FOUND",
+          "INCIDENT_RESOLVED",
+          "INCIDENT_UPDATES_FULL",
+          "INCIDENT_WITHDRAWN",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
           "RATE_LIMITED",
           "UNAUTHENTICATED",
           "VALIDATION"
@@ -167466,6 +168194,16 @@
             "in": "path"
           }
         ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlatformStatusResolveIncidentParams"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Success",
@@ -167502,6 +168240,809 @@
           "resource": "platform.status",
           "method": "resolveIncident"
         },
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INCIDENT_NAMES_ORG",
+          "INCIDENT_NOT_FOUND",
+          "INCIDENT_RESOLVED",
+          "INCIDENT_UPDATES_FULL",
+          "INCIDENT_WITHDRAWN",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/status/incidents/{id}": {
+      "patch": {
+        "security": [
+          {
+            "apiKey": [
+              "platform:status"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-platform-scope": "platform:status",
+        "summary": "Edit an incident note: its title, or the organizations of an open targeted note",
+        "tags": [
+          "status"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "orgIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "minItems": 1,
+                    "maxItems": 50
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "note": {
+                      "type": "string"
+                    },
+                    "component": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "api",
+                        "apple_push",
+                        "email",
+                        "webhooks",
+                        "google",
+                        "samsung",
+                        "scanning",
+                        null
+                      ]
+                    },
+                    "impact": {
+                      "type": "string",
+                      "enum": [
+                        "notice",
+                        "degraded",
+                        "outage"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "investigating",
+                        "identified",
+                        "monitoring",
+                        "resolved"
+                      ]
+                    },
+                    "startedAt": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "updatedAt": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "resolvedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "titleEditedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "updates": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "investigating",
+                              "identified",
+                              "monitoring",
+                              "resolved"
+                            ]
+                          },
+                          "impact": {
+                            "type": "string",
+                            "enum": [
+                              "notice",
+                              "degraded",
+                              "outage"
+                            ]
+                          },
+                          "body": {
+                            "type": "string"
+                          },
+                          "postedAt": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "editedAt": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "minimum": 0
+                          },
+                          "postedBy": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "status",
+                          "impact",
+                          "body",
+                          "postedAt",
+                          "editedAt",
+                          "postedBy"
+                        ]
+                      },
+                      "maxItems": 51
+                    },
+                    "audience": {
+                      "type": "string",
+                      "enum": [
+                        "all",
+                        "orgs"
+                      ]
+                    },
+                    "orgs": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ]
+                      }
+                    },
+                    "withdrawnAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "note",
+                    "component",
+                    "impact",
+                    "status",
+                    "startedAt",
+                    "updatedAt",
+                    "resolvedAt",
+                    "titleEditedAt",
+                    "updates",
+                    "audience",
+                    "orgs",
+                    "withdrawnAt"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "status.patchStatusIncidentsById",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INCIDENT_AUDIENCE_FIXED",
+          "INCIDENT_EDIT_CLOSED",
+          "INCIDENT_NAMES_ORG",
+          "INCIDENT_NOT_FOUND",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/status/incidents/{id}/updates/{updateId}": {
+      "patch": {
+        "security": [
+          {
+            "apiKey": [
+              "platform:status"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-platform-scope": "platform:status",
+        "summary": "Edit the text of an update within a day of posting",
+        "tags": [
+          "status"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "updateId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "body": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 600
+                  }
+                },
+                "required": [
+                  "body"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "note": {
+                      "type": "string"
+                    },
+                    "component": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "api",
+                        "apple_push",
+                        "email",
+                        "webhooks",
+                        "google",
+                        "samsung",
+                        "scanning",
+                        null
+                      ]
+                    },
+                    "impact": {
+                      "type": "string",
+                      "enum": [
+                        "notice",
+                        "degraded",
+                        "outage"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "investigating",
+                        "identified",
+                        "monitoring",
+                        "resolved"
+                      ]
+                    },
+                    "startedAt": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "updatedAt": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "resolvedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "titleEditedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "updates": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "investigating",
+                              "identified",
+                              "monitoring",
+                              "resolved"
+                            ]
+                          },
+                          "impact": {
+                            "type": "string",
+                            "enum": [
+                              "notice",
+                              "degraded",
+                              "outage"
+                            ]
+                          },
+                          "body": {
+                            "type": "string"
+                          },
+                          "postedAt": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "editedAt": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "minimum": 0
+                          },
+                          "postedBy": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "status",
+                          "impact",
+                          "body",
+                          "postedAt",
+                          "editedAt",
+                          "postedBy"
+                        ]
+                      },
+                      "maxItems": 51
+                    },
+                    "audience": {
+                      "type": "string",
+                      "enum": [
+                        "all",
+                        "orgs"
+                      ]
+                    },
+                    "orgs": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ]
+                      }
+                    },
+                    "withdrawnAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "note",
+                    "component",
+                    "impact",
+                    "status",
+                    "startedAt",
+                    "updatedAt",
+                    "resolvedAt",
+                    "titleEditedAt",
+                    "updates",
+                    "audience",
+                    "orgs",
+                    "withdrawnAt"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "status.patchStatusIncidentsByIdUpdatesByUpdateId",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INCIDENT_EDIT_CLOSED",
+          "INCIDENT_NAMES_ORG",
+          "INCIDENT_NOT_FOUND",
+          "INCIDENT_UPDATE_NOT_FOUND",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/status/incidents/{id}/withdraw": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "platform:status"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-platform-scope": "platform:status",
+        "summary": "Withdraw an incident note from every surface. This cannot be undone",
+        "tags": [
+          "status"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "note": {
+                      "type": "string"
+                    },
+                    "component": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "api",
+                        "apple_push",
+                        "email",
+                        "webhooks",
+                        "google",
+                        "samsung",
+                        "scanning",
+                        null
+                      ]
+                    },
+                    "impact": {
+                      "type": "string",
+                      "enum": [
+                        "notice",
+                        "degraded",
+                        "outage"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "investigating",
+                        "identified",
+                        "monitoring",
+                        "resolved"
+                      ]
+                    },
+                    "startedAt": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "updatedAt": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "resolvedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "titleEditedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "updates": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "investigating",
+                              "identified",
+                              "monitoring",
+                              "resolved"
+                            ]
+                          },
+                          "impact": {
+                            "type": "string",
+                            "enum": [
+                              "notice",
+                              "degraded",
+                              "outage"
+                            ]
+                          },
+                          "body": {
+                            "type": "string"
+                          },
+                          "postedAt": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "editedAt": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "minimum": 0
+                          },
+                          "postedBy": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "status",
+                          "impact",
+                          "body",
+                          "postedAt",
+                          "editedAt",
+                          "postedBy"
+                        ]
+                      },
+                      "maxItems": 51
+                    },
+                    "audience": {
+                      "type": "string",
+                      "enum": [
+                        "all",
+                        "orgs"
+                      ]
+                    },
+                    "orgs": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ]
+                      }
+                    },
+                    "withdrawnAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "note",
+                    "component",
+                    "impact",
+                    "status",
+                    "startedAt",
+                    "updatedAt",
+                    "resolvedAt",
+                    "titleEditedAt",
+                    "updates",
+                    "audience",
+                    "orgs",
+                    "withdrawnAt"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "status.postStatusIncidentsByIdWithdraw",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",

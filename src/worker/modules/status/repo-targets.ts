@@ -39,7 +39,7 @@ export const insertTargetStmt = (db: D1Database, incidentId: string, orgId: stri
     [incidentId, orgId, at],
   );
 
-const OPEN_ORGS_NOTE = `EXISTS (SELECT 1 FROM status_incidents WHERE id = ? AND audience = 'orgs'
+export const OPEN_ORGS_NOTE = `EXISTS (SELECT 1 FROM status_incidents WHERE id = ? AND audience = 'orgs'
   AND resolved_at IS NULL AND withdrawn_at IS NULL)`;
 /** The list of an open `orgs` note only; an `all` or closed note changes nothing. */
 export const addTargetStmt = (db: D1Database, incidentId: string, orgId: string, at: number) =>

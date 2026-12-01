@@ -137,6 +137,52 @@ describe('incident updates', () => {
       409,
       'INCIDENT_UPDATES_FULL',
     );
+    // The closing update still fits, by update and by the resolve endpoint.
+    const done = await send('/full/resolve');
+    expect(done.status).toBe(200);
+    expect(await done.json()).toMatchObject({ status: 'resolved' });
+    expect(
+      await all(env.DB, 'SELECT id FROM status_incident_updates WHERE incident_id = ?', ['full']),
+    ).toHaveLength(51);
+  });
+
+  it('resolves with an update at the cap', async () => {
+    await seedNote(env.DB, { id: 'cap', startedAt: 1000 });
+    for (let i = 2; i <= 50; i++)
+      await run(
+        env.DB,
+        `INSERT INTO status_incident_updates (id, incident_id, status, impact, body, posted_at) VALUES (?, 'cap', 'monitoring', 'notice', 'n', ?)`,
+        [`cap-u${String(i).padStart(2, '0')}`, 1000 + i],
+      );
+    const res = await send('/cap/updates', { body: { status: 'resolved', body: 'Fixed.' } });
+    expect(res.status).toBe(201);
+    expect(await res.json()).toMatchObject({ status: 'resolved' });
+  });
+
+  it('resolve takes no body, an empty JSON body, or {}', async () => {
+    const post = (id: string, headers: Record<string, string>, body?: string) =>
+      app.request(
+        `/api/v1/status/incidents/${id}/resolve`,
+        {
+          method: 'POST',
+          headers: { ...fake.admin(), ...headers },
+          ...(body === undefined ? {} : { body }),
+        },
+        base,
+      );
+    const a = await open();
+    expect((await post(a.id, {})).status).toBe(200);
+    const b = await open();
+    expect((await post(b.id, { 'content-type': 'application/json' }, '')).status).toBe(200);
+    const c = await open();
+    const res = await post(c.id, { 'content-type': 'application/json' }, '{}');
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ status: 'resolved' });
+    const d = await open();
+    const named = await post(d.id, { 'content-type': 'application/json' }, '{"body":"Done."}');
+    expect(((await named.json()) as { updates: { body: string }[] }).updates[0]?.body).toBe(
+      'Done.',
+    );
   });
 
   it('the trigger keeps the note equal to its latest update, and aborts an insert on a closed note', async () => {

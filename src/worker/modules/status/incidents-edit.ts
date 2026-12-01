@@ -6,7 +6,7 @@ import type {
 import type { Actor } from '../../platform/context.ts';
 import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { auditStmt, auditStmtWhere } from '../audit/repo.ts';
+import { auditStmtWhere } from '../audit/repo.ts';
 import { auditActor } from '../audit/service.ts';
 import { assertNoOrgNames } from './incidents-guard.ts';
 import { type AdminIncident, requireAdmin } from './incidents-view.ts';
@@ -15,7 +15,7 @@ import { EDIT_WINDOW_MS, editTitleStmt, TITLE_EDITED_CONDITION } from './repo-in
 import {
   addTargetStmt,
   existingOrgIds,
-  MAX_TARGETS,
+  OPEN_ORGS_NOTE,
   removeTargetStmt,
   targetIds,
 } from './repo-targets.ts';
@@ -51,8 +51,6 @@ export async function editIncident(
         'INCIDENT_AUDIENCE_FIXED',
       );
     if (note.resolvedAt !== null) throw closed();
-    if (next.length > MAX_TARGETS)
-      throw new ValidationError('Too many organizations.', [], 'VALIDATION');
     const found = await existingOrgIds(db, next);
     const missing = next.filter((o) => !found.has(o));
     if (missing.length > 0)
@@ -98,11 +96,18 @@ export async function editIncident(
     ...(added.length + removed.length === 0
       ? []
       : [
-          auditStmt(db, ctx, {
-            ...entryOf(actor, id),
-            action: 'status.incident.targets',
-            detail: { added, removed },
-          }),
+          // Only while the note is still open, like the statements it records.
+          auditStmtWhere(
+            db,
+            ctx,
+            {
+              ...entryOf(actor, id),
+              action: 'status.incident.targets',
+              detail: { added, removed },
+            },
+            OPEN_ORGS_NOTE,
+            [id],
+          ),
         ]),
   ]);
   clearPublicStatusMemo(db);

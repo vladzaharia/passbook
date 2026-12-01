@@ -95,6 +95,46 @@ describe('the org-name guard', () => {
     ).toEqual([]);
   });
 
+  it('does not let a common-word org name block an ordinary note', async () => {
+    await makeOrg(f, { name: 'Email' });
+    await makeOrg(f, { name: 'Wallet' });
+    await makeOrg(f, { name: 'Delivery' });
+    const res = await send('', {
+      body: { title: 'Email delivery delayed', note: 'Wallet outage.', impact: 'degraded' },
+    });
+    expect(res.status).toBe(201);
+  });
+
+  it('catches a name through Unicode variants', async () => {
+    await makeOrg(f, { name: "Henry's Gym" });
+    await makeOrg(f, { name: 'Strasse Fit' });
+    await makeOrg(f, { name: 'Istanbul Club' });
+    const cases = [
+      'Henry\u2019s Gym',
+      'Henry\u2019s\u00a0Gym',
+      "Henry's  Gym",
+      "Hen\u200bry's Gym",
+      "Hen\u00adry's Gym",
+      '\uff28enry\u2019s Gym',
+      'Stra\u00dfe Fit',
+      '\u0130stanbul Club',
+      "Cafe\u0301 and henry's gym",
+    ];
+    for (const title of cases)
+      await expectProblem(
+        await send('', { body: { title, note: 'n', impact: 'notice' } }),
+        422,
+        'INCIDENT_NAMES_ORG',
+      );
+    // NFD text against an NFC name.
+    await makeOrg(f, { name: 'Caf\u00e9 Rouge' });
+    await expectProblem(
+      await send('', { body: { title: 'Cafe\u0301 Rouge', note: 'n', impact: 'notice' } }),
+      422,
+      'INCIDENT_NAMES_ORG',
+    );
+  });
+
   it('lets a single-org note name its own org, and no other', async () => {
     const own = await makeOrg(f, { name: 'Maple Fitness' });
     const other = await makeOrg(f, { name: 'Birch Yoga' });

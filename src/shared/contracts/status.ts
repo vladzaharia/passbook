@@ -105,7 +105,7 @@ export const AdminIncidentSchema = PublicIncidentSchema.extend({
   audience: z.enum(['all', 'orgs']),
   orgs: z.array(z.object({ id: IdSchema, name: z.string() })),
   withdrawnAt: TimestampSchema.nullable(),
-  updates: z.array(IncidentUpdateSchema.extend({ postedBy: z.string().nullable() })).max(50),
+  updates: z.array(IncidentUpdateSchema.extend({ postedBy: z.string().nullable() })).max(51),
 });
 export const IncidentAudienceSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('all') }),

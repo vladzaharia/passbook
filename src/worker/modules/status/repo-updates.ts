@@ -2,6 +2,8 @@ import { first, stmt } from '../../platform/db.ts';
 import { EDIT_WINDOW_MS, type IncidentImpact, type IncidentStatus } from './repo-incidents.ts';
 
 export const MAX_UPDATES = 50;
+/** The closing update always fits: a full note can still be resolved. */
+export const MAX_UPDATES_WITH_CLOSE = MAX_UPDATES + 1;
 
 /**
  * Inserts only while the note is open and below the cap, so the normal path never reaches the trigger's abort and
@@ -25,7 +27,7 @@ export const insertUpdateStmt = (
      SELECT ?, ?, ?, ?, ?, ?, ?
      WHERE EXISTS (SELECT 1 FROM status_incidents WHERE id = ? AND resolved_at IS NULL AND withdrawn_at IS NULL
          AND audience IN ('all', 'orgs'))
-       AND (SELECT count(*) FROM status_incident_updates WHERE incident_id = ?) < ${MAX_UPDATES}`,
+       AND (SELECT count(*) FROM status_incident_updates WHERE incident_id = ?) < ${row.status === 'resolved' ? MAX_UPDATES_WITH_CLOSE : MAX_UPDATES}`,
     [
       row.id,
       row.incidentId,

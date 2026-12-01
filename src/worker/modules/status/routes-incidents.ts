@@ -22,6 +22,14 @@ import { purgePublicStatus } from './public-cache.ts';
 
 export const statusIncidentRoutes = createRouter();
 
+/** Clients that always send a JSON content-type may send no body: read it as `{}` before validation. */
+statusIncidentRoutes.use('/incidents/:id/resolve', async (c, next) => {
+  const type = c.req.header('content-type') ?? '';
+  if (type.includes('json') && (await c.req.raw.clone().text()).trim() === '')
+    c.req.raw = new Request(c.req.raw, { body: '{}' });
+  await next();
+});
+
 const auth = { platform: 'platform:status', key: true } as const;
 const TAG = 'status';
 

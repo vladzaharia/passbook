@@ -8,7 +8,12 @@ import { auditActor } from '../audit/service.ts';
 import { assertNoOrgNames } from './incidents-guard.ts';
 import { type AdminIncident, requireAdmin } from './incidents-view.ts';
 import { clearPublicStatusMemo } from './public.ts';
-import { insertUpdateStmt, MAX_UPDATES, UPDATE_EXISTS_CONDITION } from './repo-updates.ts';
+import {
+  insertUpdateStmt,
+  MAX_UPDATES,
+  MAX_UPDATES_WITH_CLOSE,
+  UPDATE_EXISTS_CONDITION,
+} from './repo-updates.ts';
 
 type Input = z.infer<typeof PostIncidentUpdateSchema>;
 
@@ -33,7 +38,8 @@ export async function postUpdate(
 ): Promise<AdminIncident> {
   const db = ctx.env.DB;
   const note = await requireAdmin(db, id);
-  if (note.withdrawnAt !== null || note.resolvedAt !== null || note.updates.length >= MAX_UPDATES)
+  const cap = input.status === 'resolved' ? MAX_UPDATES_WITH_CLOSE : MAX_UPDATES;
+  if (note.withdrawnAt !== null || note.resolvedAt !== null || note.updates.length >= cap)
     return options.tolerateResolved && note.resolvedAt !== null && note.withdrawnAt === null
       ? note
       : refuse(note);
@@ -45,8 +51,8 @@ export async function postUpdate(
   );
   const updateId = ctx.ids.id();
   const impact = input.impact ?? note.impact;
-  // Never before the note's own latest time, so the trigger always applies it.
-  const at = Math.max(ctx.clock.now(), note.updatedAt);
+  // Strictly after the note's latest update, so the trigger applies it and the timeline order agrees.
+  const at = Math.max(ctx.clock.now(), note.updatedAt + 1);
   const resolving = input.status === 'resolved';
   await db.batch([
     insertUpdateStmt(db, {

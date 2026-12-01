@@ -76,5 +76,5 @@ CREATE TRIGGER status_incident_updates_apply AFTER INSERT ON status_incident_upd
 BEGIN
   UPDATE status_incidents SET status = NEW.status, impact = NEW.impact, updated_at = NEW.posted_at,
     resolved_at = CASE WHEN NEW.status = 'resolved' THEN NEW.posted_at END
-  WHERE id = NEW.incident_id AND NEW.posted_at >= updated_at;
+  WHERE id = NEW.incident_id AND NEW.posted_at > updated_at;
 END;
