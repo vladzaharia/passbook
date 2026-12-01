@@ -20,6 +20,7 @@ import {
 import { landingFor } from './landing.ts';
 import { MAGIC_TTL_MS } from './magic-service.ts';
 import { finishNativeCallback } from './native-callback.ts';
+import { type NativeRefusal, nativeRefusalPage } from './native-pages.ts';
 import { safeNext } from './next.ts';
 import { OIDC_SCOPE, oidcRedirectUri, usesCimd } from './oidc-cimd.ts';
 import {
@@ -161,7 +162,13 @@ export async function callbackOidc(c: Context<AppBindings>) {
   const flow = await takeOidcFlow(ctx, await sha256Hex(state), await sha256Hex(binding));
   if (!flow) return errorPage(c, 'expired', 400, null);
   const next = flow.redirect_path;
-  if (error || !code) return errorPage(c, 'cancelled', 400, next);
+  // A native flow never offers a web sign-in: the page only sends the person back to the app.
+  const nativeFail = (refusal: NativeRefusal = 'NATIVE_CODE_INVALID') => {
+    c.header('Cache-Control', 'no-store');
+    const page = nativeRefusalPage(c.var.nonce, refusal, requestTheme(c));
+    return c.html(page.html, page.status);
+  };
+  if (error || !code) return flow.native_id ? nativeFail() : errorPage(c, 'cancelled', 400, next);
 
   let claims: Record<string, unknown>;
   let discovered: Discovered;
@@ -180,11 +187,13 @@ export async function callbackOidc(c: Context<AppBindings>) {
   } catch (cause) {
     if (cause instanceof OidcNetworkError) {
       ctx.log.error('auth.oidc_network', { error: cause });
-      return errorPage(c, 'unavailable', 502, next);
+      return flow.native_id
+        ? nativeFail('NATIVE_UNAVAILABLE')
+        : errorPage(c, 'unavailable', 502, next);
     }
     if (cause instanceof OidcVerifyError || cause instanceof OidcGrantRefusedError) {
       ctx.log.warn('auth.oidc_rejected', { code: 'OIDC_REJECTED', error: cause });
-      return errorPage(c, 'unverified', 400, next);
+      return flow.native_id ? nativeFail() : errorPage(c, 'unverified', 400, next);
     }
     throw cause;
   }
@@ -211,6 +220,7 @@ export async function callbackOidc(c: Context<AppBindings>) {
           ? {}
           : { maxAge: 0 as const, stepUpStartedAt: ctx.clock.now() }),
       });
+    if (flow.native_id) return nativeFail();
     const page = signInErrorPage(c.var.nonce, 'PASSKEY_REQUIRED', { next }, requestTheme(c));
     return c.html(page.html, page.status);
   }
@@ -224,6 +234,7 @@ export async function callbackOidc(c: Context<AppBindings>) {
     )
   ) {
     ctx.log.warn('auth.step_up_not_fresh', { code: 'STEP_UP_NOT_FRESH' });
+    if (flow.native_id) return nativeFail();
     return c.html(stepUpNotFreshPage(c.var.nonce, next, requestTheme(c)), 403);
   }
   const groups = Array.isArray(claims.groups)

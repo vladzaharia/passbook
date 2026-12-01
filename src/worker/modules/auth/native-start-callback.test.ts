@@ -228,7 +228,7 @@ describe('native callback', () => {
     const again = await authorize(h, first_.cb?.headers.get('location') ?? '', user);
     const res = await h.call(again, { cookies: first_.jar });
     expect(res.status).toBe(403);
-    expect(await res.text()).toContain('Use your passkey');
+    expect(await res.text()).toContain('Go back to the app');
     expect(forbidden(res)).toEqual([]);
     expect((await nativeRows(h))[0]?.code_hash).toBeNull();
     expect(await sessionRows(h)).toEqual([]);

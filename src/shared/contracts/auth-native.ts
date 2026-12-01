@@ -21,6 +21,9 @@ const b64url = (min: number, max: number) =>
 /** 32 random bytes, or the SHA-256 of them, as unpadded base64url. */
 const B64_256 = b64url(43, 43);
 
+/** The shape of a binding cookie the app sets: anything else was not issued by a shell. */
+export const isNativeBinding = (v: string | undefined): v is string => B64_256.safeParse(v).success;
+
 export const NativeStartQuerySchema = z.object({
   /** b64url(SHA-256(verifier)). */
   challenge: B64_256,

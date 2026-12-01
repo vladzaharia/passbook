@@ -93,7 +93,7 @@ register(
     method: 'post',
     path: '/native/exchange',
     summary: 'Trade a native sign-in code for a session',
-    status: 302,
+    status: 303,
     public: true,
   },
   exchangeNative,

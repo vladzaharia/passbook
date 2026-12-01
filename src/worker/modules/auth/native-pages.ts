@@ -1,7 +1,6 @@
 /** Script-free pages of the native staff app's sign-in, on the shared hosted shell. */
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
 import { NATIVE_SIGN_IN_COPY as COPY } from '../../../shared/copy/auth-native.ts';
-import { backToSignIn } from '../../ssr/error-page.tsx';
 import type { PageTheme } from '../../ssr/head.ts';
 import { actionHtml, hostedPage } from '../../ssr/hosted.ts';
 import { escapeHtml } from '../../ssr/theme.ts';
@@ -55,7 +54,7 @@ const REFUSALS: Record<
 
 export const isNativeRefusal = (code: string): code is NativeRefusal => code in REFUSALS;
 
-/** A refused native sign-in: one line and a way back to the app's sign-in. */
+/** A refused native sign-in: one line sending the person back to the app. No link: a web sign-in here would skip the app's rules. */
 export function nativeRefusalPage(
   nonce: string,
   code: NativeRefusal,
@@ -70,7 +69,7 @@ export function nativeRefusalPage(
       title,
       art,
       lede: escapeHtml(message),
-      body: actionHtml(backToSignIn()),
+      body: '',
     }),
   };
 }

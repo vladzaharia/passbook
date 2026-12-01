@@ -1,5 +1,9 @@
 import { z } from 'zod';
-import type { NativePlatform, NativeStartQuery } from '../../../shared/contracts/auth-native.ts';
+import {
+  isNativeBinding,
+  type NativePlatform,
+  type NativeStartQuery,
+} from '../../../shared/contracts/auth-native.ts';
 import type { Amr } from '../../platform/auth.ts';
 import {
   credentialAad,
@@ -52,10 +56,28 @@ const SealedClaimsSchema = z.object({
 });
 type SealedClaimSet = z.infer<typeof SealedClaimsSchema>;
 
-/** A same-origin path the app may land on: `safeNext`, and never an `/auth/*` page. */
+/**
+ * A same-origin path the app may land on: `safeNext`, and never an `/auth/*` page. The path is
+ * decoded (until it stops changing, at most four times) before the check; anything that does
+ * not decode, or has a backslash, an empty segment or a dot segment, is refused.
+ */
 export function safeNativeNext(raw: string | null | undefined): string | null {
   const next = safeNext(raw);
-  return next && !/^\/auth(?:[/?#]|$)/i.test(next) ? next : null;
+  if (!next) return null;
+  let path = next.split(/[?#]/, 1)[0] ?? '';
+  try {
+    for (let i = 0; i < 5; i++) {
+      const once = decodeURIComponent(path);
+      if (once === path) break;
+      path = once;
+      if (i === 4) return null;
+    }
+  } catch {
+    return null;
+  }
+  if (path.includes('\\') || path.includes('//')) return null;
+  if (path.split('/').some((s) => s === '.' || s === '..')) return null;
+  return /^\/auth(?:\/|$)/i.test(path) ? null : next;
 }
 
 /** The refusal behind every wrong, expired, used or mismatched code: one answer, the reason only in the log. */
@@ -139,7 +161,10 @@ export async function exchangeNativeCode(
   if (!row) throw refused(ctx, 'NATIVE_CODE_UNKNOWN');
   if (!(await safeEqual(await sha256Base64Url(input.verifier), row.challenge)))
     throw refused(ctx, 'NATIVE_VERIFIER_MISMATCH');
-  if (!input.binding || !(await safeEqual(await sha256Base64Url(input.binding), row.bind_hash)))
+  if (
+    !isNativeBinding(input.binding) ||
+    !(await safeEqual(await sha256Base64Url(input.binding), row.bind_hash))
+  )
     throw refused(ctx, 'NATIVE_BINDING_MISMATCH');
   const provider = SIGN_INS[row.provider];
   if (!provider || provider.amr !== row.amr) throw refused(ctx, 'NATIVE_PROVIDER_UNKNOWN');

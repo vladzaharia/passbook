@@ -98,6 +98,7 @@ export async function exchangeNative(c: Ctx) {
     ctx.log.warn('auth.native_refused', { code: 'NATIVE_GUARD' });
     return refusalPage(c, 'NATIVE_CODE_INVALID');
   }
+  if (site === undefined) ctx.log.info('auth.native_site_absent', { platform });
   try {
     const result = await exchangeNativeCode(
       ctx,

@@ -175,7 +175,7 @@ export async function startSession(
     targetType: 'user',
     targetId: userId,
     ipPrefix: sign.ipPrefix,
-    detail: { amr, roles },
+    detail: { amr, roles, ...(sign.client ? { client: sign.client } : {}) },
   });
   return { userId, roles, session };
 }

@@ -99175,7 +99175,7 @@
           "auth"
         ],
         "responses": {
-          "302": {
+          "303": {
             "description": "Success"
           },
           "default": {

@@ -244,6 +244,7 @@ describe('logs', () => {
       second.pkce.verifier,
       ok.pkce.binding,
       second.pkce.binding,
+      user.email,
     ])
       expect(out).not.toContain(secret ?? 'unreachable');
     expect(out).not.toMatch(/native\/return\?[^"\s]*code=/);
