@@ -102,7 +102,7 @@ export async function createPassRowWithRelease(
 
   const id = p.reservedPassId ?? p.passId ?? ctx.ids.id();
   const mode = p.mode;
-  const input = await withGuestCode(ctx, {
+  const { input, release: releaseCode } = await withGuestCode(ctx, {
     orgId: p.orgId,
     mode,
     passId: id,
@@ -269,7 +269,7 @@ export async function createPassRowWithRelease(
       createRefusal(error) !== null ||
       (error instanceof AppError && error.code === 'OVERAGE_CAP_REACHED')
     )
-      await ctx.env.BUCKET.delete(objectKey);
+      await Promise.all([ctx.env.BUCKET.delete(objectKey), releaseCode()]);
     if (info?.kind === 'unique' && /passes\.(identity_id|download_token)/.test(info.detail))
       throw new ConflictError('That serial is already in use.', 'SERIAL_TAKEN');
     if (info?.kind === 'unique' && /passes\.external_ref/.test(info.detail))

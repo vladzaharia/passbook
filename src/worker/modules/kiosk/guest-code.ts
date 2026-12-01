@@ -4,11 +4,14 @@ import type { Personalization, TemplateManifest } from '../../../passkit/types.t
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { keyedDigest } from '../../platform/crypto.ts';
 import { classifyD1Error } from '../../platform/db.ts';
-import { ConflictError } from '../../platform/errors.ts';
+import { ConflictError, ValidationError } from '../../platform/errors.ts';
 import { fromBase64Url } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { getPassForWrite } from '../passes/pass-access.ts';
+import type { ScopeArg } from '../passes/scope.ts';
+import { resolveTemplate } from '../passes/template-resolve.ts';
 import { readOrgTimeZone } from '../scan/repo-org-clock.ts';
-import { insertGuestCode } from './repo-guest-codes.ts';
+import { deleteGuestCode, insertGuestCode, setGuestCodeExpiry } from './repo-guest-codes.ts';
 
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const TRIES = 8;
@@ -66,7 +69,10 @@ export async function guestCodeSlot(
   return { field, expiresAt: guestUntil(access, plan, merged, q.createdAt, zone) };
 }
 
-/** Issue path: the input with a fresh code in the guest code field, or the input untouched. */
+/**
+ * Issue path: the input with a fresh code in the guest code field (or untouched), and `release`, which
+ * drops that code's row when the pass did not get written.
+ */
 export async function withGuestCode(
   ctx: ServiceContext,
   q: {
@@ -76,10 +82,52 @@ export async function withGuestCode(
     manifest: TemplateManifest;
     input: Personalization;
   },
-): Promise<Personalization> {
-  const now = ctx.clock.now();
-  const slot = await guestCodeSlot(ctx, { ...q, createdAt: now });
-  if (!slot) return q.input;
-  const { code } = await reserveGuestCode(ctx, { ...q, expiresAt: slot.expiresAt });
-  return { ...q.input, [slot.field]: code };
+): Promise<{ input: Personalization; release: () => Promise<void> }> {
+  const slot = await guestCodeSlot(ctx, { ...q, createdAt: ctx.clock.now() });
+  if (!slot) return { input: q.input, release: async () => {} };
+  const { code, digest } = await reserveGuestCode(ctx, { ...q, expiresAt: slot.expiresAt });
+  return {
+    input: { ...q.input, [slot.field]: code },
+    release: async () => {
+      await deleteGuestCode(ctx.env.DB, q.orgId, q.mode, digest);
+    },
+  };
+}
+
+/** Moves the rows of a pass to its new guest window, after a publish changed the window inputs. */
+export async function syncGuestCodeExpiry(
+  ctx: ServiceContext,
+  pass: {
+    id: string;
+    orgId: string;
+    mode: Mode;
+    createdAt: number;
+    personalization: Personalization;
+  },
+  manifest: TemplateManifest,
+): Promise<void> {
+  const slot = await guestCodeSlot(ctx, {
+    orgId: pass.orgId,
+    manifest,
+    input: pass.personalization,
+    createdAt: pass.createdAt,
+  });
+  if (slot) await setGuestCodeExpiry(ctx.env.DB, pass, slot.expiresAt);
+}
+
+/** A guest code is written at issue and by rotate: no edit of the pass may change or clear its field. */
+export async function assertGuestCodeUntouched(
+  ctx: ServiceContext,
+  passId: string,
+  scope: ScopeArg,
+  input: Personalization | undefined,
+): Promise<void> {
+  if (!input || Object.keys(input).length === 0) return;
+  const pass = await getPassForWrite(ctx.env.DB, passId, scope);
+  const template = await resolveTemplate(ctx, pass.orgId, pass.templateId, pass.templateVersion);
+  const field = template.manifest.scan?.roles?.guestCode;
+  if (field && Object.hasOwn(input, field) && input[field] !== pass.personalization[field])
+    throw new ValidationError('The guest code cannot be edited. Rotate it instead.', [
+      { path: `input.${field}`, message: 'Rotate the guest code instead.' },
+    ]);
 }

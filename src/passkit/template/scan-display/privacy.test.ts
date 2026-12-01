@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import type { TemplateManifest } from '../../types.ts';
-import { secretInputs } from './scope.ts';
 import {
   HIDDEN_STOP_LABEL,
   hasContactShape,
@@ -9,6 +8,7 @@ import {
   SECRET_MIN_LENGTH,
   secretSpellings,
 } from './privacy.ts';
+import { secretInputs } from './scope.ts';
 
 describe('isPrivateName', () => {
   it.each([

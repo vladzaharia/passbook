@@ -6,6 +6,7 @@ import type { HolderPrincipal } from '../../platform/authority-principal.ts';
 import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { onChannelsMaybeChanged } from '../channels/capability.ts';
+import { syncGuestCodeExpiry } from '../kiosk/guest-code.ts';
 import { onGuestPlan, queueLentWindow } from '../nfc/lent-window.ts';
 import { ensureCredentialRefKeysetWith, requireCredentialRefKeyset } from './credential-keyset.ts';
 import type { TenantPassWrite } from './http.ts';
@@ -186,8 +187,10 @@ export async function publishPass(
         (was.templateVersion !== result.pass.templateVersion ||
           JSON.stringify(was.personalization) !== JSON.stringify(result.pass.personalization)) &&
         onGuestPlan(prepared.artifact.template.manifest, result.pass.personalization)
-      )
+      ) {
         await queueLentWindow(ctx, result.pass);
+        await syncGuestCodeExpiry(ctx, result.pass, prepared.artifact.template.manifest);
+      }
       return result;
     }
   }

@@ -19,6 +19,26 @@ export const insertGuestCode = (db: D1Database, r: Reservation) =>
     [r.orgId, r.mode, r.digest, r.passId, r.expiresAt, r.now],
   );
 
+export const setGuestCodeExpiry = (
+  db: D1Database,
+  pass: { id: string; orgId: string; mode: Mode },
+  expiresAt: number,
+) =>
+  run(
+    db,
+    'UPDATE pass_guest_codes SET expires_at = ? WHERE pass_id = ? AND org_id = ? AND mode = ?',
+    [expiresAt, pass.id, pass.orgId, pass.mode],
+  );
+
+/** Puts a row back that a racing rotate cleared. */
+export const insertGuestCodeIfMissing = (db: D1Database, r: Reservation) =>
+  run(
+    db,
+    `INSERT OR IGNORE INTO pass_guest_codes (org_id, mode, code_digest, pass_id, expires_at, created_at)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+    [r.orgId, r.mode, r.digest, r.passId, r.expiresAt, r.now],
+  );
+
 export const deleteGuestCode = (db: D1Database, orgId: string, mode: Mode, digest: string) =>
   run(db, 'DELETE FROM pass_guest_codes WHERE org_id = ? AND mode = ? AND code_digest = ?', [
     orgId,

@@ -2,8 +2,10 @@ import {
   KioskHostQuerySchema,
   KioskHostResultSchema,
 } from '../../../shared/contracts/scan-hosts.ts';
+import { featureNotIncluded } from '../../../shared/copy/entitlements.ts';
 import { isKioskRole } from '../../../shared/scan-roles.ts';
-import { ForbiddenError } from '../../platform/errors.ts';
+import { FeatureNotIncludedError, ForbiddenError } from '../../platform/errors.ts';
+import { entitledIn } from '../../platform/feature-guard.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { requireScanActor, scanActorOf } from '../scan/guard.ts';
@@ -32,9 +34,16 @@ register(
     const actor = scanActorOf(c);
     if (!isKioskRole(actor.scanner?.deviceRole))
       throw new ForbiddenError('Only a kiosk can look up hosts.', 'KIOSK_ONLY');
+    const ctx = serviceContext(c);
+    // The device guard cannot carry a feature rule, so the kiosk's plan is checked here on every lookup.
+    if (!(await entitledIn(ctx, actor.orgId, 'scanning.selfCheckIn', actor.mode)))
+      throw new FeatureNotIncludedError(
+        'scanning.selfCheckIn',
+        featureNotIncluded('scanning.selfCheckIn'),
+      );
     c.header('cache-control', 'no-store');
     return c.json(
-      await pickHosts(serviceContext(c), {
+      await pickHosts(ctx, {
         orgId: actor.orgId,
         mode: actor.mode,
         q: c.req.valid('query').q,
