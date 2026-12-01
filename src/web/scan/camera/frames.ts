@@ -2,7 +2,7 @@ import type { CodeFormat, RawRead } from '../input/types.ts';
 import type { createDecoder } from './decoder.ts';
 import { CODE128_SINGLE_READ } from './single-read.ts';
 
-const TWO_D = new Set(['QRCode', 'PDF417', 'Aztec', 'MicroQRCode', 'rMQRCode', 'DataMatrix']);
+const TWO_D = new Set(['QRCode', 'PDF417', 'Aztec']);
 const CHECKED_1D = new Set(['EAN-13', 'EAN-8', 'UPC-A', 'UPC-E']);
 const FORMAT_OF: Record<string, CodeFormat> = {
   QRCode: 'qr',
@@ -29,7 +29,7 @@ export function readsNeeded(
   code: string,
   code128Single = CODE128_SINGLE_READ,
 ): 1 | 2 {
-  if (!symbology || TWO_D.has(symbology) || CHECKED_1D.has(symbology)) return 1;
+  if (symbology && (TWO_D.has(symbology) || CHECKED_1D.has(symbology))) return 1;
   if (symbology === 'ITF') return code.length === 14 && gs1CheckDigitValid(code) ? 1 : 2;
   if (symbology === 'Code128') return code128Single ? 1 : 2;
   return 2;

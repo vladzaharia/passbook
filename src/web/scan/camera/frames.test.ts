@@ -43,6 +43,10 @@ describe('camera frames', () => {
     ['Codabar', 'A123B', 2],
     ['DataBar', '0123', 2],
     ['Weird', 'x', 2],
+    ['DataMatrix', 'x', 2],
+    ['MicroQRCode', 'x', 2],
+    ['rMQRCode', 'x', 2],
+    [undefined, 'x', 2],
   ] as const)('%s needs %i read(s)', (sym, code, n) => {
     expect(readsNeeded(sym, code)).toBe(n);
   });
@@ -125,7 +129,9 @@ describe('camera frames', () => {
       ready: vi.fn(() => true),
       available: vi.fn(() => true),
       close: vi.fn(),
-      read: vi.fn(async (): Promise<CameraHit | null> => ({ code: 'A', linear: false })),
+      read: vi.fn(
+        async (): Promise<CameraHit | null> => ({ code: 'A', linear: false, symbology: 'QRCode' }),
+      ),
     };
     const emit = vi.fn();
     const fail = vi.fn();
@@ -146,7 +152,7 @@ describe('camera frames', () => {
     t.frames.resume();
     await vi.advanceTimersByTimeAsync(0);
     expect(t.ctx.drawImage).toHaveBeenCalledWith(t.video, 0, 0, 1280, 720, 0, 0, 1280, 720);
-    expect(t.emit).toHaveBeenCalledWith({ method: 'camera', code: 'A' });
+    expect(t.emit).toHaveBeenCalledWith({ method: 'camera', code: 'A', format: 'qr' });
     expect(t.live).toHaveBeenCalledOnce();
     t.frames.pause();
     await vi.advanceTimersByTimeAsync(1000);
@@ -192,7 +198,7 @@ describe('camera frames', () => {
   });
   it('discards a frame decoded after pause', async () => {
     const t = setup();
-    let resolve: ((v: { code: string; linear: boolean }) => void) | undefined;
+    let resolve: ((v: CameraHit) => void) | undefined;
     t.decoder.read.mockImplementation(
       () =>
         new Promise((r) => {
@@ -201,7 +207,7 @@ describe('camera frames', () => {
     );
     t.frames.resume();
     t.frames.pause();
-    resolve?.({ code: 'late', linear: false });
+    resolve?.({ code: 'late', linear: false, symbology: 'QRCode' });
     await vi.advanceTimersByTimeAsync(0);
     expect(t.emit).not.toHaveBeenCalled();
   });
