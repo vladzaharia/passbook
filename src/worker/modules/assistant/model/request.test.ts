@@ -109,6 +109,8 @@ describe('buildRequest', () => {
           "get_template strict=true",
           "check_draft strict=true",
           "set_test_input strict=true",
+          "get_pass strict=true",
+          "check_pass_change strict=true",
           "finish strict=true",
         ],
       }

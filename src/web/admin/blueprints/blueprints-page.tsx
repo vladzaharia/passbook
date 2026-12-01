@@ -7,6 +7,7 @@ import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { useArrivalMode } from '../../lib/motion.ts';
 import { useOrgScope } from '../../lib/org-filter.tsx';
 import { Buddy, Button, FilterBar, PageHeader, StateView } from '../../ui/index.ts';
+import { DescribeLink } from '../assistant/describe-link.tsx';
 import { TemplateGallerySkeleton } from '../templates/gallery.tsx';
 import { useBlueprints } from './api.ts';
 import { BlueprintTile } from './blueprint-tile.tsx';
@@ -55,11 +56,14 @@ export function BlueprintsPage() {
         title="Blueprints"
         actions={
           canUpload ? (
-            <Button asChild variant="outline" iconStart={<Upload aria-hidden />}>
-              <Link to="/admin/templates/upload" search={{ orgId }}>
-                Upload template
-              </Link>
-            </Button>
+            <>
+              <DescribeLink />
+              <Button asChild variant="outline" iconStart={<Upload aria-hidden />}>
+                <Link to="/admin/templates/upload" search={{ orgId }}>
+                  Upload template
+                </Link>
+              </Button>
+            </>
           ) : undefined
         }
       />

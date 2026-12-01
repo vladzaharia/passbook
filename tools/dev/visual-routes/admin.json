@@ -206,6 +206,11 @@
   },
   {
     "role": "org",
+    "path": "/admin/o/{orgId}/templates/describe",
+    "name": "admin-template-describe"
+  },
+  {
+    "role": "org",
     "path": "/admin/o/{orgId}/templates/new",
     "name": "admin-template-new"
   },
@@ -283,6 +288,11 @@
     "role": "platform",
     "path": "/admin/platform/api-keys/{platformKeyId}",
     "name": "admin-platform-api-key-detail"
+  },
+  {
+    "role": "platform",
+    "path": "/admin/platform/assistant",
+    "name": "admin-platform-assistant"
   },
   {
     "role": "platform",
