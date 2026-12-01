@@ -1200,9 +1200,27 @@
       ]
     },
     {
+      "code": "CATALOG_CURRENT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "CATALOG_DRAFT_EXISTS",
       "statuses": [
         409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "CATALOG_INVALID",
+      "statuses": [
+        422
       ],
       "modules": [
         "billing"
@@ -1227,9 +1245,45 @@
       ]
     },
     {
+      "code": "CATALOG_NOT_PUBLISHED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "CATALOG_PATCH_UNKNOWN",
       "statuses": [
         422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "CATALOG_PUBLISH_RUNNING",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "CATALOG_RETIRED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "CATALOG_RUN_NOT_FOUND",
+      "statuses": [
+        404
       ],
       "modules": [
         "billing"
@@ -5077,6 +5131,15 @@
       ]
     },
     {
+      "code": "PRESET_MOVE_FAILED",
+      "statuses": [
+        500
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "PRESET_MOVING",
       "statuses": [
         409
@@ -5091,6 +5154,7 @@
         404
       ],
       "modules": [
+        "billing",
         "orgs"
       ]
     },

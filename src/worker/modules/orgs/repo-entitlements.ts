@@ -1,15 +1,17 @@
 // Single-purpose file: every grant here is `platform.org.entitlements_set`, written by a live platform admin.
 // The authority-scope allowlist exempts this file from the "names org_id" lint on that basis; a tenant grant
 // does not belong here.
-import { callerPrincipal, type PlatformCaller } from '../../platform/actor.ts';
-import { grant } from '../../platform/authority.ts';
+import { callerPrincipal } from '../../platform/actor.ts';
+import { grant, jobGrant } from '../../platform/authority.ts';
 import { inList } from '../../platform/authority-expr.ts';
+import { CATALOG_PUBLISH_JOB_PURPOSE } from '../../platform/authority-restricted/billing-catalog.ts';
 import { all, first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
 import type { AuditEntry } from '../audit/types.ts';
 import { writePackGrants } from '../billing/repo-grant-write.ts';
 import type { GrantRow } from '../billing/repo-projection.ts';
+import type { PresetCaller } from './repo-presets.ts';
 
 export interface OrgEntitlementsRow {
   preset: string;
@@ -89,7 +91,7 @@ export const presetValueRows = (db: D1Database) =>
 
 export interface EntitlementsWrite {
   orgId: string;
-  admin: PlatformCaller;
+  admin: PresetCaller;
   /** The user the `updated_by` column names: the admin, or the key's creator. */
   by: string;
   /** The revision read; 0 creates the missing row instead of moving an existing one. */
@@ -118,12 +120,20 @@ export interface EntitlementsWrite {
  */
 export async function writeEntitlements(ctx: ServiceContext, w: EntitlementsWrite): Promise<void> {
   const who = w.by;
-  const g = grant(ctx, {
-    purpose: 'platform.org.entitlements_set',
-    principal: callerPrincipal(w.admin),
-    target: w.orgId,
-    codes: { lineage: 'ENTITLEMENTS_CHANGED' },
-  });
+  const g =
+    'system' in w.admin
+      ? jobGrant(ctx, {
+          purpose: CATALOG_PUBLISH_JOB_PURPOSE,
+          job: 'catalog-publish',
+          orgId: w.orgId,
+          codes: { lineage: 'ENTITLEMENTS_CHANGED' },
+        })
+      : grant(ctx, {
+          purpose: 'platform.org.entitlements_set',
+          principal: callerPrincipal(w.admin),
+          target: w.orgId,
+          codes: { lineage: 'ENTITLEMENTS_CHANGED' },
+        });
   if (w.grants)
     writePackGrants(g, {
       stored: w.storedGrants ?? [],

@@ -169,7 +169,9 @@ export async function grantedValues(
   return {
     was: applyGrants(p.wasBase, stored, ranks, p.now, true),
     after: applyGrants(p.afterBase, [...kept, ...desired], ranks, p.now),
-    grants: same ? null : desired,
+    // An expired notice row is stored again as nothing: the write drops it, so the journal ends it once.
+    grants:
+      same && !kept.some((r) => r.expires_at !== null && r.expires_at <= p.now) ? null : desired,
     desired,
     stored,
   };
