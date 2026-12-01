@@ -110875,18 +110875,17 @@
                   "footer": "quiet",
                   "rateTier": "t60",
                   "subscription": {
-                    "planId": "0193a1b2-7c00-7000-8000-412814521205",
+                    "planId": "standard",
                     "interval": "month",
-                    "catalogVersion": 3,
-                    "startsOn": "2026-12-01",
-                    "priceMinor": 30,
+                    "catalogVersion": 1,
+                    "startsOn": "2026-09-01",
+                    "priceMinor": 14900,
                     "meters": {
-                      "tier": {
-                        "kind": "hard",
-                        "included": 36,
-                        "blockSize": 24576,
-                        "blockMinor": 11,
-                        "upTo": 2
+                      "passes_issued": {
+                        "kind": "blocks",
+                        "included": 2000,
+                        "blockSize": 1000,
+                        "blockMinor": 1500
                       }
                     }
                   }
@@ -126725,12 +126724,22 @@
                 "example": {
                   "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
                   "preset": "standard",
-                  "label": "Scanner sessions",
+                  "label": null,
                   "limits": [
                     {
-                      "key": "templates",
+                      "key": "passes.live",
+                      "limit": 5000,
+                      "used": 3214
+                    },
+                    {
+                      "key": "members",
                       "limit": 25,
-                      "used": 128
+                      "used": 2
+                    },
+                    {
+                      "key": "email.perDay",
+                      "limit": 500,
+                      "used": null
                     }
                   ],
                   "meters": [
@@ -126746,24 +126755,27 @@
                   "features": [
                     {
                       "key": "apple",
-                      "level": "level"
+                      "level": null
+                    },
+                    {
+                      "key": "nfc",
+                      "level": "basic"
                     }
                   ],
-                  "footer": "full",
+                  "footer": "quiet",
                   "rateTier": "t60",
                   "subscription": {
-                    "planId": "0193a1b2-7c00-7000-8000-e52fdc0c6a01",
+                    "planId": "standard",
                     "interval": "month",
-                    "catalogVersion": 3,
-                    "startsOn": "2026-12-01",
-                    "priceMinor": 30,
+                    "catalogVersion": 1,
+                    "startsOn": "2026-09-01",
+                    "priceMinor": 14900,
                     "meters": {
-                      "tier": {
-                        "kind": "hard",
-                        "included": 36,
-                        "blockSize": 24576,
-                        "blockMinor": 11,
-                        "upTo": 2
+                      "passes_issued": {
+                        "kind": "blocks",
+                        "included": 2000,
+                        "blockSize": 1000,
+                        "blockMinor": 1500
                       }
                     }
                   }
@@ -126795,6 +126807,8 @@
           "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
+          "ORG_NOT_FOUND",
+          "ORG_PERSONAL",
           "RATE_LIMITED",
           "UNAUTHENTICATED",
           "VALIDATION"
