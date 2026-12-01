@@ -208,8 +208,8 @@ export interface ApiVersion {
   date: string;
   summary: string;
   migration: string;
-  /** False: the server accepts the date but nothing depends on it. */
-  gate?: boolean;
+  /** `YYYY-MM-DD`: the day the behaviour from before this version ends. Set on every version. */
+  sunset?: string;
 }
 
 /** What last changed an operation: its page shows "Changed in <date>". */

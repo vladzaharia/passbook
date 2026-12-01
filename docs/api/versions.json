@@ -2,25 +2,19 @@
   "versions": [
     {
       "date": "2026-11-20",
+      "sunset": "2026-12-20",
       "summary": "POST /roll-calls answers 201 when it starts a roll call.",
       "migration": "Send PassBook-Version: 2026-11-20 to opt in. POST /roll-calls then returns 201, not 200. Without the header nothing changes."
     },
     {
       "date": "2026-11-22",
+      "sunset": "2026-12-22",
       "summary": "POST /scan/tags/bind answers 422 IDEMPOTENCY_KEY_REUSED when a key is reused with another request.",
       "migration": "Send PassBook-Version: 2026-11-22 to opt in. A reused Idempotency-Key on POST /scan/tags/bind then returns 422 IDEMPOTENCY_KEY_REUSED (a validation error), not 409. The SDKs raise ValidationError, not ConflictError. Without the header nothing changes."
-    },
-    {
-      "date": "2026-11-28",
-      "summary": "Scanning devices carry deviceRole; the desk and customer surface roles are replaced.",
-      "migration": "Not a gate: the change applies to every client, with or without the header. See the notices desk-actions-removed and device-role-replaces-surfaces in the changelog.",
-      "gate": false
-    },
-    {
-      "date": "2026-11-29",
-      "summary": "Scanner and session settings no longer carry deskActions.",
-      "migration": "Not a gate: the change applies to every client, with or without the header. See the notice desk-actions-removed in the changelog.",
-      "gate": false
     }
-  ]
+  ],
+  "aliases": {
+    "2026-11-28": "2026-11-22",
+    "2026-11-29": "2026-11-22"
+  }
 }
