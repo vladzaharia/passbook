@@ -159,6 +159,7 @@ describe('publishing a catalog version', () => {
     rk.kit.clock.advance((held?.expires_at ?? 0) - now + 1);
     await projectOrg(jobCtxOf(rk.kit), orgId);
     expect(await notice(orgId)).toBeNull();
+    rk.kit.clock.set(now);
   });
 
   it('keeps an annual org to its term end', async () => {
