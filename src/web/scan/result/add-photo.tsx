@@ -1,6 +1,7 @@
 import { Camera, Check } from 'lucide-react';
 import { useRef, useState } from 'react';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
+import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { memberPhotoPng } from '../../admin/passes/member-photo-file.ts';
 import { Button } from '../../ui/button.tsx';
 import type { ScanApi } from '../api/scan-api.ts';
@@ -9,7 +10,7 @@ import type { ScanApi } from '../api/scan-api.ts';
 export function canAddPhoto(session: ScanSession): boolean {
   const scanner = session.scanner;
   if (session.principal !== 'scanner' || !scanner) return false;
-  if (scanner.kind === 'terminal' || scanner.deviceRole !== 'scan') return false;
+  if (scanner.kind === 'terminal' || !isStaffDeviceRole(scanner.deviceRole)) return false;
   const role = scanner.settings.staffSignIn
     ? session.staff?.role
     : scanner.settings.roleWithoutSignIn;
