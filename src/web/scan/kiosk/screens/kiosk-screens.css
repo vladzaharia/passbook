@@ -134,7 +134,7 @@
 .kstage-copy h1 {
   margin-top: 0.1em;
   color: var(--pk-text-strong);
-  font-size: clamp(36px, 6vw, 96px);
+  font-size: clamp(40px, min(7.4vw, 8dvh), 112px);
   font-weight: 750;
   line-height: 1;
   text-wrap: balance;
@@ -225,6 +225,12 @@
   pointer-events: none;
   animation: kiosk-breathe 4.5s ease-in-out infinite;
 }
+.kstage-buddy .wl-buddy {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  translate: 0;
+}
 .kstage-buddy .wl-art {
   width: 100%;
   height: auto;
@@ -311,8 +317,19 @@
   }
 }
 @media (max-width: 520px) {
+  .kstage {
+    gap: 12px;
+    padding: 16px;
+  }
+  .kstage-finder {
+    width: min(64vw, 34dvh);
+  }
   .kstage-actions {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .kiosk-action {
+    min-height: 72px;
+    font-size: 17px;
   }
   .kstage-buddy {
     right: -6%;
@@ -322,6 +339,8 @@
 
 /* Still there? */
 .kiosk-idle {
+  --signal: var(--scan-org-accent, var(--pk-accent));
+  --signal-on: var(--pk-accent-on);
   position: absolute;
   inset: 0;
   z-index: 10;

@@ -139,7 +139,7 @@ describe('burn-in and input', () => {
           tag: {
             tech: 'unknown',
             source: 'webnfc',
-            ndef: { type: 'url', value: 'https://x.test/p/1' },
+            ndef: { type: 'U', value: 'https://x.test/p/1' },
           },
         },
         o,
