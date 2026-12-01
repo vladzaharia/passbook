@@ -1,4 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { run } from '../../platform/db.ts';
+import { seedNote } from '../status/incident-test-fixtures.ts';
 import {
   checkIn,
   kit,
@@ -89,5 +91,23 @@ describe('scan door budget', () => {
   it('keeps a session device resolve within its trips and statements', async () => {
     const pass = await kit.scanPass(f.templateId);
     within('session resolve', await measure(resolve(f.sessionHeaders, pass)));
+  });
+
+  it('polls the session in the same trips with and without an open scanner notice', async () => {
+    const poll = () => kit.get(f.freeHeaders, '/session');
+    await run(kit.env.DB, 'DELETE FROM status_incidents');
+    const without = await measure(poll);
+    await seedNote(kit.env.DB, {
+      id: 'budget-notice',
+      component: 'scanning',
+      startedAt: kit.clock.now(),
+    });
+    try {
+      const withNotice = await measure(poll);
+      expect(withNotice.trips).toBe(without.trips);
+      expect(withNotice.stmts).toBe(without.stmts);
+    } finally {
+      await run(kit.env.DB, 'DELETE FROM status_incidents');
+    }
   });
 });

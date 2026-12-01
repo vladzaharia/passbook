@@ -185,4 +185,21 @@ describe('PUT /orgs/{id}/notices/{noticeId}/dismissal', () => {
     );
     expect((await dismiss(orgB, 'pub', 'pub-u2', auth.user())).status).toBe(404);
   });
+
+  it('lists a note resolved 13 days ago and not one resolved 15 days ago', async () => {
+    const day = 86_400_000;
+    await seedNote(rk.kit.env.DB, {
+      id: 'res-13',
+      startedAt: T0 - 20 * day,
+      resolvedAt: T0 - 13 * day,
+    });
+    await seedNote(rk.kit.env.DB, {
+      id: 'res-15',
+      startedAt: T0 - 20 * day,
+      resolvedAt: T0 - 15 * day,
+    });
+    const ids = (await list(orgA, await key(orgA))).items.map((i) => i.id);
+    expect(ids).toContain('res-13');
+    expect(ids).not.toContain('res-15');
+  });
 });
