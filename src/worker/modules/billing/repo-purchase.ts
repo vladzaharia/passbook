@@ -269,7 +269,7 @@ export async function startEventPass(
   });
   g.update('event_passes', {
     set: { status: 'active', starts_at: now },
-    where: { id, org_id: orgId, status: 'pending' },
+    where: { id, status: 'pending' },
     require: 'one',
   });
   grantedAudit(g, ctx, audit);

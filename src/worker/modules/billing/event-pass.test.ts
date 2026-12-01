@@ -43,10 +43,10 @@ async function org(plan: string) {
     [plan, START - 86_400_000, o.orgId],
   );
   const template = makeTemplate({ orgId: o.orgId });
-  await persistTemplate(rk.kit.fx, template);
+  await persistTemplate(rk.kit.fx, template.resolved);
   return {
     orgId: o.orgId,
-    templateId: template.id,
+    templateId: template.resolved.id,
     headers: fake.session({ userId: o.userId, roles: ['user'], authTime: START }),
     base: `/api/v1/orgs/${o.orgId}/billing`,
   };
