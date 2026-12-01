@@ -142070,6 +142070,7 @@
                   "createdAt": 1795572000000,
                   "voidedAt": null,
                   "voidCause": null,
+                  "claimedAt": 1795570500000,
                   "code": "P7QK2XJ4MZ3TBWHN5RVC6DLE4A"
                 }
               }
@@ -142197,8 +142198,8 @@
                       "createdAt": 1794362400000,
                       "voidedAt": null,
                       "voidCause": "refund",
-                      "size": "letter",
-                      "claimedAt": 1795570500000
+                      "claimedAt": 1795570500000,
+                      "size": "letter"
                     }
                   ],
                   "size": "letter"
@@ -142300,7 +142301,8 @@
                   "stale": false,
                   "createdAt": 1795399200000,
                   "voidedAt": 1795572000000,
-                  "voidCause": "manual"
+                  "voidCause": "manual",
+                  "claimedAt": 1795570500000
                 }
               }
             }
@@ -142601,7 +142603,8 @@
                   "stale": false,
                   "createdAt": 1795399200000,
                   "voidedAt": null,
-                  "voidCause": null
+                  "voidCause": null,
+                  "claimedAt": 1795570500000
                 }
               }
             }
