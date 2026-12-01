@@ -76,8 +76,8 @@ const platformOf = (userAgent: string | undefined): NativePlatform | null => {
 
 /**
  * POST /auth/native/exchange: the WebView trades the one-time code for a session. Not covered by
- * the same-origin check (an app load has no Origin): the guards here take its place. Only a load
- * the app made itself carries `Sec-Fetch-Site: none`.
+ * the same-origin check (an app load has no Origin): the guards here take its place. When the
+ * header is present it must be `none`; the binding cookie is what ties the code to this WebView.
  */
 export async function exchangeNative(c: Ctx) {
   await enforceRateLimit(c.env, 'RL_LOGIN', `native-exchange:${clientRatePrefix(c)}`);
@@ -87,9 +87,10 @@ export async function exchangeNative(c: Ctx) {
   clearCookie(c, NATIVE_COOKIE);
   const origin = c.req.header('origin');
   const platform = platformOf(c.req.header('user-agent'));
+  const site = c.req.header('sec-fetch-site');
   const form = NativeExchangeFormSchema.safeParse(await c.req.parseBody().catch(() => ({})));
   if (
-    c.req.header('sec-fetch-site') !== 'none' ||
+    (site !== undefined && site !== 'none') ||
     (origin !== undefined && origin !== 'null') ||
     !platform ||
     !form.success
