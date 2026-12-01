@@ -45,8 +45,13 @@ const RowPatch = z
 export const CatalogPatchSchema = z
   .object({
     plans: z.record(z.string(), PlanPatch),
-    /** Per plan, per entitlement key; null removes the value. */
-    planValues: z.record(z.string(), z.record(z.string(), z.unknown().nullable())),
+    /**
+     * Per plan, per entitlement key, the value to set. It must parse for the key's kind; `null` is the value
+     * null, which is "No limit" for a limit and invalid for any other kind. To drop a value, use `removeValues`.
+     */
+    planValues: z.record(z.string(), z.record(z.string(), z.unknown())),
+    /** Per plan, the entitlement keys whose value is removed (the plan then has none). */
+    removeValues: z.record(z.string(), z.array(z.string())),
     /** Per plan, per meter; null removes the meter's terms. */
     meters: z.record(z.string(), z.record(z.string(), CatalogMeterSchema.nullable())),
     addons: z.record(z.string(), AddonPatch),
@@ -88,3 +93,13 @@ export const CatalogDiffSchema = z.object({
   against: z.number().int(),
   changes: z.array(CatalogChangeSchema),
 });
+
+/** The `code` of each entry in `issues` on a draft PATCH 422; `path` is an RFC 6901 pointer from the patch body root. */
+export const CATALOG_PATCH_ISSUE_CODES = [
+  'unknown_key',
+  'null_not_allowed',
+  'invalid_value',
+  'set_and_removed',
+  'unknown',
+] as const;
+export type CatalogPatchIssueCode = (typeof CATALOG_PATCH_ISSUE_CODES)[number];

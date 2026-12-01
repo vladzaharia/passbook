@@ -2217,6 +2217,110 @@
   }
  },
  {
+  "id": "connections.postConnectionsByIdBackfill",
+  "call": "connections.backfill",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/connections/{id}/backfill",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "from": 0,
+   "to": 0
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "runId": "x",
+   "operationId": "x"
+  }
+ },
+ {
+  "id": "connections.getConnectionsByIdConflicts",
+  "call": "connections.conflicts.list",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/connections/{id}/conflicts",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": "cursor",
+  "result": {
+   "items": [
+    {
+     "id": "x",
+     "connectionId": "x",
+     "passId": "x",
+     "objectType": "x",
+     "field": "x",
+     "winner": "platform",
+     "rule": "master",
+     "state": "open",
+     "kept": "platform",
+     "createdAt": 0,
+     "resolvedAt": 0
+    }
+   ],
+   "nextCursor": null
+  }
+ },
+ {
+  "id": "connections.postConnectionsByIdConflictsByCidResolve",
+  "call": "connections.conflicts.resolve",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/connections/{id}/conflicts/{cid}/resolve",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   },
+   {
+    "name": "cid",
+    "py": "cid",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "keep": "platform"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "connectionId": "x",
+   "passId": "x",
+   "objectType": "x",
+   "field": "x",
+   "winner": "platform",
+   "rule": "master",
+   "state": "open",
+   "kept": "platform",
+   "createdAt": 0,
+   "resolvedAt": 0
+  }
+ },
+ {
   "id": "connections.getConnectionsByIdFiles",
   "call": "connections.files.list",
   "published": true,
@@ -2429,6 +2533,34 @@
    },
    "runId": "x",
    "workflowInstanceId": "x"
+  }
+ },
+ {
+  "id": "connections.postConnectionsByIdHooksByAction",
+  "call": "connections.set_hooks",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/connections/{id}/hooks/{action}",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   },
+   {
+    "name": "action",
+    "py": "action",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "registered": 0,
+   "expiresAt": 0
   }
  },
  {
@@ -4101,6 +4233,67 @@
    "nfcEnabled": false,
    "isDefault": false,
    "createdAt": 0
+  }
+ },
+ {
+  "id": "scanners.getKioskPresets",
+  "call": "scanning_sessions.kiosk_presets",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/kiosk-presets",
+  "pathParams": [],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "items": [
+    {
+     "id": "gym_front_door",
+     "label": "x",
+     "settings": {
+      "entries": {
+       "pass": false,
+       "findMe": false,
+       "code": false,
+       "walkIn": false,
+       "leaving": false
+      },
+      "findMeKinds": [
+       "name_phone"
+      ],
+      "direction": "in",
+      "hours": {},
+      "staffedHours": {},
+      "idle": {
+       "warnS": 0,
+       "resetS": 0
+      },
+      "help": {
+       "unstaffedText": "x"
+      },
+      "kioskExitRole": "door",
+      "kioskOverrideRole": "door",
+      "network": {
+       "cidrs": [
+        "x"
+       ]
+      },
+      "signatureRetentionDays": 0,
+      "walkIn": {
+       "fields": [
+        {
+         "key": "firstName",
+         "required": false
+        }
+       ],
+       "emailHost": false,
+       "handoff": "qr"
+      }
+     }
+    }
+   ]
   }
  },
  {
@@ -6038,6 +6231,636 @@
      "endsOn": "x"
     }
    ]
+  }
+ },
+ {
+  "id": "billing.getOrgsByIdBillingAddons",
+  "call": "billing.list_addons",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/orgs/{id}/billing/addons",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "orgId": "x",
+   "planId": "x",
+   "includedIds": [
+    "x"
+   ],
+   "addons": [
+    {
+     "id": "x",
+     "name": "x",
+     "kind": "pack",
+     "iconKey": "x",
+     "priceMinor": 0,
+     "perUnit": false,
+     "needs": [
+      "x"
+     ],
+     "held": 0
+    }
+   ],
+   "eventPassDefinition": "x"
+  }
+ },
+ {
+  "id": "billing.postOrgsByIdBillingClose",
+  "call": "billing.close",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/orgs/{id}/billing/close",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "closedAt": 0,
+   "finalStatement": {
+    "lines": [
+     {
+      "kind": "plan",
+      "amountMinor": 0
+     }
+    ],
+    "totalMinor": 0,
+    "period": "x"
+   }
+  }
+ },
+ {
+  "id": "billing.postOrgsByIdBillingEventPasses",
+  "call": "billing.create_event_pass",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/orgs/{id}/billing/event-passes",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "size": "S",
+   "templateIds": [
+    "x"
+   ],
+   "onSaleFrom": "x",
+   "doorDays": [
+    "x"
+   ]
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "orgId": "x",
+   "size": "x",
+   "status": "pending",
+   "timeZone": "x",
+   "onSaleFrom": "x",
+   "templateIds": [
+    "x"
+   ],
+   "doorDays": [
+    "x"
+   ],
+   "releasedDoorDays": [
+    "x"
+   ],
+   "feeMinor": 0,
+   "acceptedTotalMinor": 0,
+   "startsAt": 0,
+   "endsAt": 0
+  }
+ },
+ {
+  "id": "billing.getOrgsByIdBillingEventPassesByPid",
+  "call": "billing.retrieve_event_pass",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/orgs/{id}/billing/event-passes/{pid}",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   },
+   {
+    "name": "pid",
+    "py": "pid",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "orgId": "x",
+   "size": "x",
+   "status": "pending",
+   "timeZone": "x",
+   "onSaleFrom": "x",
+   "templateIds": [
+    "x"
+   ],
+   "doorDays": [
+    "x"
+   ],
+   "releasedDoorDays": [
+    "x"
+   ],
+   "feeMinor": 0,
+   "acceptedTotalMinor": 0,
+   "startsAt": 0,
+   "endsAt": 0
+  }
+ },
+ {
+  "id": "billing.getOrgsByIdBillingOverageCap",
+  "call": "billing.overage_cap.retrieve",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/orgs/{id}/billing/overage-cap",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "capMinor": 0,
+   "effectiveCapMinor": 0,
+   "alerts": false,
+   "extrasMinor": 0,
+   "percent": 0,
+   "alertLevel": 0,
+   "paused": false,
+   "planId": "x",
+   "periodStart": 0,
+   "periodEnd": 0
+  }
+ },
+ {
+  "id": "billing.putOrgsByIdBillingOverageCap",
+  "call": "billing.overage_cap.update",
+  "published": true,
+  "http": "PUT",
+  "path": "/api/v1/orgs/{id}/billing/overage-cap",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "capMinor": 0,
+   "alerts": false
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "capMinor": 0,
+   "effectiveCapMinor": 0,
+   "alerts": false,
+   "extrasMinor": 0,
+   "percent": 0,
+   "alertLevel": 0,
+   "paused": false,
+   "planId": "x",
+   "periodStart": 0,
+   "periodEnd": 0
+  }
+ },
+ {
+  "id": "billing.postOrgsByIdBillingPlanChange",
+  "call": "billing.set_plan",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/orgs/{id}/billing/plan-change",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "plan": "x",
+   "interval": "month"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "kind": "upgrade",
+   "state": "applied",
+   "subscriptionId": "x",
+   "effectiveAt": 0,
+   "effectiveOn": "x",
+   "preview": {
+    "kind": "upgrade",
+    "plan": "x",
+    "interval": "month",
+    "effectiveAt": 0,
+    "effectiveOn": "x",
+    "timeZone": "x",
+    "lines": [
+     {
+      "kind": "plan",
+      "amountMinor": 0
+     }
+    ],
+    "totalMinor": 0,
+    "deltaMinor": 0,
+    "prorationMinor": 0,
+    "ends": [
+     {
+      "addonId": "x",
+      "creditMinor": 0
+     }
+    ],
+    "keep": [
+     {
+      "addonId": "x",
+      "inUse": 0,
+      "priceMinor": 0,
+      "requires": [
+       "x"
+      ],
+      "ticked": false
+     }
+    ],
+    "allowances": [
+     {
+      "meter": "live_passes",
+      "from": 0,
+      "to": 0
+     }
+    ],
+    "holdEnds": "x",
+    "annualCreditMinor": 0
+   }
+  }
+ },
+ {
+  "id": "billing.getOrgsByIdBillingPlanChangePreview",
+  "call": "billing.preview_plan_change",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/orgs/{id}/billing/plan-change/preview",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [
+   {
+    "name": "plan",
+    "py": "plan",
+    "value": "x"
+   },
+   {
+    "name": "interval",
+    "py": "interval",
+    "value": "month"
+   }
+  ],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "kind": "upgrade",
+   "plan": "x",
+   "interval": "month",
+   "effectiveAt": 0,
+   "effectiveOn": "x",
+   "timeZone": "x",
+   "lines": [
+    {
+     "kind": "plan",
+     "amountMinor": 0
+    }
+   ],
+   "totalMinor": 0,
+   "deltaMinor": 0,
+   "prorationMinor": 0,
+   "ends": [
+    {
+     "addonId": "x",
+     "creditMinor": 0
+    }
+   ],
+   "keep": [
+    {
+     "addonId": "x",
+     "inUse": 0,
+     "priceMinor": 0,
+     "requires": [
+      "x"
+     ],
+     "ticked": false
+    }
+   ],
+   "allowances": [
+    {
+     "meter": "live_passes",
+     "from": 0,
+     "to": 0
+    }
+   ],
+   "holdEnds": "x",
+   "annualCreditMinor": 0
+  }
+ },
+ {
+  "id": "billing.postOrgsByIdBillingPlanChangeUndo",
+  "call": "billing.undo_plan_change",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/orgs/{id}/billing/plan-change/undo",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "subscriptionId": "x",
+   "restoredAddonIds": [
+    "x"
+   ]
+  }
+ },
+ {
+  "id": "billing.getOrgsByIdBillingProjection",
+  "call": "billing.projection.retrieve",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/orgs/{id}/billing/projection",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "planId": "x",
+   "periodStart": 0,
+   "periodEnd": 0,
+   "lines": [
+    {
+     "kind": "x",
+     "amountMinor": 0
+    }
+   ],
+   "totalMinor": 0,
+   "extrasMinor": 0,
+   "capMinor": 0,
+   "percent": 0,
+   "paused": false
+  }
+ },
+ {
+  "id": "billing.getOrgsByIdBillingPurchases",
+  "call": "billing.list_purchases",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/orgs/{id}/billing/purchases",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "purchases": [
+    {
+     "id": "x",
+     "addonId": "x",
+     "quantity": 0,
+     "status": "active",
+     "renews": false,
+     "requiredBy": "x",
+     "acceptedTotalMinor": 0,
+     "startsAt": 0,
+     "startsOn": "x",
+     "endsAt": 0,
+     "endsOn": "x"
+    }
+   ]
+  }
+ },
+ {
+  "id": "billing.postOrgsByIdBillingPurchases",
+  "call": "billing.create_purchase",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/orgs/{id}/billing/purchases",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "addonId": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "purchases": [
+    {
+     "id": "x",
+     "addonId": "x",
+     "quantity": 0,
+     "status": "active",
+     "renews": false,
+     "requiredBy": "x",
+     "acceptedTotalMinor": 0,
+     "startsAt": 0,
+     "startsOn": "x",
+     "endsAt": 0,
+     "endsOn": "x"
+    }
+   ]
+  }
+ },
+ {
+  "id": "billing.postOrgsByIdBillingPurchasesPreview",
+  "call": "billing.preview_purchase",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/orgs/{id}/billing/purchases/preview",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "addonId": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "buys": [
+    {
+     "addonId": "x",
+     "quantity": 0,
+     "required": false
+    }
+   ],
+   "lines": [
+    {
+     "kind": "x",
+     "amountMinor": 0,
+     "timing": "advance"
+    }
+   ],
+   "totalMinor": 0,
+   "deltaMinor": 0,
+   "nudge": {
+    "plan": "x",
+    "reason": "extras",
+    "savesMinor": 0,
+    "actions": [
+     "turn_on_autoup"
+    ]
+   },
+   "autoUpInstead": {
+    "plan": "x",
+    "gapMinor": 0
+   }
+  }
+ },
+ {
+  "id": "billing.deleteOrgsByIdBillingPurchasesByPid",
+  "call": "billing.remove_purchase",
+  "published": true,
+  "http": "DELETE",
+  "path": "/api/v1/orgs/{id}/billing/purchases/{pid}",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   },
+   {
+    "name": "pid",
+    "py": "pid",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "purchases": [
+    {
+     "id": "x",
+     "addonId": "x",
+     "quantity": 0,
+     "status": "active",
+     "renews": false,
+     "requiredBy": "x",
+     "acceptedTotalMinor": 0,
+     "startsAt": 0,
+     "startsOn": "x",
+     "endsAt": 0,
+     "endsOn": "x"
+    }
+   ]
+  }
+ },
+ {
+  "id": "billing.deleteOrgsByIdBillingScheduledChange",
+  "call": "billing.cancel_scheduled_change",
+  "published": true,
+  "http": "DELETE",
+  "path": "/api/v1/orgs/{id}/billing/scheduled-change",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "removed": false
   }
  },
  {
@@ -9187,6 +10010,29 @@
   }
  },
  {
+  "id": "passes.postPassesByIdGuestCode",
+  "call": "passes.rotate_guest_code",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/passes/{id}/guest-code",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "code": "x",
+   "expiresAt": 0
+  }
+ },
+ {
   "id": "passes.getPassesByIdMemberPhoto",
   "call": "passes.member_photo.retrieve",
   "published": true,
@@ -10492,7 +11338,8 @@
      "months": 0,
      "undoDays": 0
     }
-   }
+   },
+   "etag": "x"
   }
  },
  {
@@ -10650,6 +11497,115 @@
      "path": "x"
     }
    ]
+  }
+ },
+ {
+  "id": "catalog.postPlatformCatalogVersionsByIdPublish",
+  "call": "platform.catalog.publish_version",
+  "published": false,
+  "http": "POST",
+  "path": "/api/v1/platform/catalog/versions/{id}/publish",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": true
+   }
+  ],
+  "query": [],
+  "body": {
+   "movePrices": "none",
+   "noticeDays": 0
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "runId": "x",
+   "version": 0,
+   "kind": "publish",
+   "status": "running",
+   "movePrices": "none",
+   "noticeDays": 0,
+   "presetsTotal": 0,
+   "presetsDone": 0,
+   "current": "x",
+   "orgsMoved": 0,
+   "notices": 0,
+   "errorCode": "x",
+   "startedAt": 0,
+   "finishedAt": 0
+  }
+ },
+ {
+  "id": "catalog.getPlatformCatalogVersionsByIdPublishStatus",
+  "call": "platform.catalog.publish_status",
+  "published": false,
+  "http": "GET",
+  "path": "/api/v1/platform/catalog/versions/{id}/publish-status",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": true
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "runId": "x",
+   "version": 0,
+   "kind": "publish",
+   "status": "running",
+   "movePrices": "none",
+   "noticeDays": 0,
+   "presetsTotal": 0,
+   "presetsDone": 0,
+   "current": "x",
+   "orgsMoved": 0,
+   "notices": 0,
+   "errorCode": "x",
+   "startedAt": 0,
+   "finishedAt": 0
+  }
+ },
+ {
+  "id": "catalog.postPlatformCatalogVersionsByIdRetire",
+  "call": "platform.catalog.retire_version",
+  "published": false,
+  "http": "POST",
+  "path": "/api/v1/platform/catalog/versions/{id}/retire",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": true
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "runId": "x",
+   "version": 0,
+   "kind": "publish",
+   "status": "running",
+   "movePrices": "none",
+   "noticeDays": 0,
+   "presetsTotal": 0,
+   "presetsDone": 0,
+   "current": "x",
+   "orgsMoved": 0,
+   "notices": 0,
+   "errorCode": "x",
+   "startedAt": 0,
+   "finishedAt": 0
   }
  },
  {
@@ -11346,6 +12302,51 @@
     }
    ],
    "nextCursor": null
+  }
+ },
+ {
+  "id": "billing.postPlatformOrgsByIdBillingEventPassesByPidStart",
+  "call": "platform.orgs.billing.start_event_pass",
+  "published": false,
+  "http": "POST",
+  "path": "/api/v1/platform/orgs/{id}/billing/event-passes/{pid}/start",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   },
+   {
+    "name": "pid",
+    "py": "pid",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "orgId": "x",
+   "size": "x",
+   "status": "pending",
+   "timeZone": "x",
+   "onSaleFrom": "x",
+   "templateIds": [
+    "x"
+   ],
+   "doorDays": [
+    "x"
+   ],
+   "releasedDoorDays": [
+    "x"
+   ],
+   "feeMinor": 0,
+   "acceptedTotalMinor": 0,
+   "startsAt": 0,
+   "endsAt": 0
   }
  },
  {
@@ -13448,6 +14449,88 @@
   }
  },
  {
+  "id": "scan-hosts.getScanHosts",
+  "call": "scan_hosts.list",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/scan-hosts",
+  "pathParams": [],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": "cursor",
+  "result": {
+   "items": [
+    {
+     "id": "x",
+     "mode": "live",
+     "displayName": "x",
+     "email": "x",
+     "notify": false,
+     "active": false,
+     "createdAt": 0
+    }
+   ],
+   "nextCursor": null
+  }
+ },
+ {
+  "id": "scan-hosts.postScanHosts",
+  "call": "scan_hosts.create",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/scan-hosts",
+  "pathParams": [],
+  "query": [],
+  "body": {
+   "displayName": "x",
+   "email": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "mode": "live",
+   "displayName": "x",
+   "email": "x",
+   "notify": false,
+   "active": false,
+   "createdAt": 0
+  }
+ },
+ {
+  "id": "scan-hosts.patchScanHostsById",
+  "call": "scan_hosts.update",
+  "published": true,
+  "http": "PATCH",
+  "path": "/api/v1/scan-hosts/{id}",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {},
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "mode": "live",
+   "displayName": "x",
+   "email": "x",
+   "notify": false,
+   "active": false,
+   "createdAt": 0
+  }
+ },
+ {
   "id": "scanners.getScanSetups",
   "call": "scan_setups.list",
   "published": true,
@@ -15503,6 +16586,158 @@
    "configRevision": 0,
    "signIn": "paired",
    "adminName": "x"
+  }
+ },
+ {
+  "id": "scanners.getScanningSessionsByIdDevicesByDeviceIdKioskStatus",
+  "call": "scanning_sessions.devices.kiosk_status",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/scanning-sessions/{id}/devices/{deviceId}/kiosk-status",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   },
+   {
+    "name": "deviceId",
+    "py": "device_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "screen": "welcome",
+   "at": 0,
+   "battery": {
+    "pct": 0,
+    "charging": false
+   },
+   "camera": "unknown",
+   "nfcReader": {
+    "state": "none",
+    "model": "acr1555u",
+    "transport": "usb",
+    "pinned": false,
+    "pinnedBy": "device",
+    "label": "x",
+    "firmware": "x",
+    "battery": {
+     "percent": 0,
+     "low": false,
+     "charging": false
+    },
+    "code": "READER_NOT_FOUND",
+    "reportedAt": 0
+   },
+   "today": {
+    "pass": 0,
+    "findMe": 0,
+    "code": 0,
+    "walkIn": 0,
+    "group": 0,
+    "leaving": 0
+   },
+   "help": {
+    "opened": 0,
+    "medianAnswerS": 0
+   },
+   "misses": {
+    "today": 0,
+    "locked": false
+   }
+  }
+ },
+ {
+  "id": "scanners.postScanningSessionsByIdDevicesByDeviceIdPause",
+  "call": "scanning_sessions.devices.pause",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/scanning-sessions/{id}/devices/{deviceId}/pause",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   },
+   {
+    "name": "deviceId",
+    "py": "device_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "scannerId": "x",
+   "paused": false,
+   "at": 0
+  }
+ },
+ {
+  "id": "scanners.postScanningSessionsByIdDevicesByDeviceIdReload",
+  "call": "scanning_sessions.devices.reload",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/scanning-sessions/{id}/devices/{deviceId}/reload",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   },
+   {
+    "name": "deviceId",
+    "py": "device_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "scannerId": "x",
+   "paused": false,
+   "at": 0
+  }
+ },
+ {
+  "id": "scanners.postScanningSessionsByIdDevicesByDeviceIdResume",
+  "call": "scanning_sessions.devices.resume",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/scanning-sessions/{id}/devices/{deviceId}/resume",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   },
+   {
+    "name": "deviceId",
+    "py": "device_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "scannerId": "x",
+   "paused": false,
+   "at": 0
   }
  },
  {

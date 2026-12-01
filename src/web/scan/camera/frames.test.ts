@@ -1,5 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createFrames, createReadFilter, frameRegion } from './frames.ts';
+import {
+  createFrames,
+  createReadFilter,
+  frameRegion,
+  gs1CheckDigitValid,
+  readsNeeded,
+} from './frames.ts';
+import type { CameraHit } from './protocol.ts';
+import { CODE128_SINGLE_READ } from './single-read.ts';
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => {
@@ -7,16 +15,87 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 describe('camera frames', () => {
-  it('requires two matching linear reads within 600ms and suppresses repeats', () => {
+  it('requires two matching reads for default 1D within 600ms and suppresses repeats', () => {
     const accept = createReadFilter();
-    expect(accept('A', true, 0)).toBe(false);
-    expect(accept('B', true, 100)).toBe(false);
-    expect(accept('B', true, 800)).toBe(false);
-    expect(accept('B', true, 900)).toBe(true);
-    expect(accept('B', true, 1_000)).toBe(false);
-    expect(accept('A', false, 1_100)).toBe(true);
-    expect(accept('A', false, 1_200)).toBe(false);
-    expect(accept('A', false, 2_600)).toBe(true);
+    expect(accept('A', 'Code39', 0)).toBe(false);
+    expect(accept('B', 'Code39', 100)).toBe(false);
+    expect(accept('B', 'Code39', 800)).toBe(false);
+    expect(accept('B', 'Code39', 900)).toBe(true);
+    expect(accept('B', 'Code39', 1_000)).toBe(false);
+    expect(accept('A', 'QRCode', 1_100)).toBe(true);
+    expect(accept('A', 'QRCode', 1_200)).toBe(false);
+    expect(accept('A', 'QRCode', 2_600)).toBe(true);
+  });
+  it('ships with Code 128 single-read off', () => {
+    expect(CODE128_SINGLE_READ).toBe(false);
+  });
+  it.each([
+    ['QRCode', 'x', 1],
+    ['PDF417', 'x', 1],
+    ['Aztec', 'x', 1],
+    ['EAN-13', '4006381333931', 1],
+    ['EAN-8', '96385074', 1],
+    ['UPC-A', '036000291452', 1],
+    ['UPC-E', '01234565', 1],
+    ['ITF', '12345', 2],
+    ['Code128', 'abc', 2],
+    ['Code39', 'ABC', 2],
+    ['Codabar', 'A123B', 2],
+    ['DataBar', '0123', 2],
+    ['Weird', 'x', 2],
+    ['DataMatrix', 'x', 2],
+    ['MicroQRCode', 'x', 2],
+    ['rMQRCode', 'x', 2],
+    [undefined, 'x', 2],
+  ] as const)('%s needs %i read(s)', (sym, code, n) => {
+    expect(readsNeeded(sym, code)).toBe(n);
+  });
+  it('checks the ITF-14 mod-10 digit', () => {
+    expect(gs1CheckDigitValid('10614141000415')).toBe(true);
+    expect(gs1CheckDigitValid('10614141000416')).toBe(false);
+    expect(gs1CheckDigitValid('1061414100041a')).toBe(false);
+    expect(readsNeeded('ITF', '10614141000415')).toBe(1);
+    expect(readsNeeded('ITF', '10614141000416')).toBe(2);
+    expect(readsNeeded('ITF', '0614141000415')).toBe(2);
+  });
+  it('accepts one EAN-13 read and a valid ITF-14 read, but two for a bad ITF-14', () => {
+    const accept = createReadFilter();
+    expect(accept('4006381333931', 'EAN-13', 0)).toBe(true);
+    expect(accept('10614141000415', 'ITF', 10)).toBe(true);
+    expect(accept('10614141000416', 'ITF', 20)).toBe(false);
+    expect(accept('10614141000416', 'ITF', 30)).toBe(true);
+  });
+  it('Code 128 two-read mode by default needs a second read', () => {
+    const accept = createReadFilter(false);
+    expect(accept('C128', 'Code128', 0)).toBe(false);
+    expect(accept('C128', 'Code128', 100)).toBe(true);
+  });
+  it('Code 128 single-read mode submits at once; unknown waits for the second read', () => {
+    const accept = createReadFilter(true);
+    expect(accept('C128', 'Code128', 0)).toBe(true);
+    expect(accept.isConfirmed('C128', 'Code128')).toBe(false);
+    expect(accept('C128', 'Code128', 100)).toBe(true);
+    expect(accept.isConfirmed('C128', 'Code128')).toBe(true);
+    expect(accept.isConfirmed('OTHER', 'Code128')).toBe(false);
+    expect(accept.isConfirmed('OTHER', 'QRCode')).toBe(true);
+  });
+  it('a second read after 600ms does not confirm', () => {
+    const accept = createReadFilter(true);
+    accept('C128', 'Code128', 0);
+    accept('C128', 'Code128', 700);
+    expect(accept.isConfirmed('C128', 'Code128')).toBe(false);
+  });
+  it('passes the symbology through RawRead.format', async () => {
+    const t = setup();
+    t.decoder.read.mockResolvedValue({ code: '4006381333931', linear: true, symbology: 'EAN-13' });
+    t.frames.resume();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(t.emit).toHaveBeenCalledWith({
+      method: 'camera',
+      code: '4006381333931',
+      format: 'ean13',
+    });
+    t.frames.pause();
   });
   it('includes every edge on every frame and caps resolution without a central crop', () => {
     expect(frameRegion(3840, 2160)).toEqual({
@@ -50,7 +129,9 @@ describe('camera frames', () => {
       ready: vi.fn(() => true),
       available: vi.fn(() => true),
       close: vi.fn(),
-      read: vi.fn(async () => ({ code: 'A', linear: false })),
+      read: vi.fn(
+        async (): Promise<CameraHit | null> => ({ code: 'A', linear: false, symbology: 'QRCode' }),
+      ),
     };
     const emit = vi.fn();
     const fail = vi.fn();
@@ -71,7 +152,7 @@ describe('camera frames', () => {
     t.frames.resume();
     await vi.advanceTimersByTimeAsync(0);
     expect(t.ctx.drawImage).toHaveBeenCalledWith(t.video, 0, 0, 1280, 720, 0, 0, 1280, 720);
-    expect(t.emit).toHaveBeenCalledWith({ method: 'camera', code: 'A' });
+    expect(t.emit).toHaveBeenCalledWith({ method: 'camera', code: 'A', format: 'qr' });
     expect(t.live).toHaveBeenCalledOnce();
     t.frames.pause();
     await vi.advanceTimersByTimeAsync(1000);
@@ -117,7 +198,7 @@ describe('camera frames', () => {
   });
   it('discards a frame decoded after pause', async () => {
     const t = setup();
-    let resolve: ((v: { code: string; linear: boolean }) => void) | undefined;
+    let resolve: ((v: CameraHit) => void) | undefined;
     t.decoder.read.mockImplementation(
       () =>
         new Promise((r) => {
@@ -126,7 +207,7 @@ describe('camera frames', () => {
     );
     t.frames.resume();
     t.frames.pause();
-    resolve?.({ code: 'late', linear: false });
+    resolve?.({ code: 'late', linear: false, symbology: 'QRCode' });
     await vi.advanceTimersByTimeAsync(0);
     expect(t.emit).not.toHaveBeenCalled();
   });

@@ -92,7 +92,7 @@ function open(setup: PassSetup, calls: { path: string; body: unknown }[] = []) {
     calls.push({ path, body: init?.body ? JSON.parse(String(init.body)) : null });
     return json({ status: 'held' });
   };
-  return renderApp('/admin/platform/orgs/o1?tab=features', {
+  return renderApp('/admin/platform/orgs/o1?tab=plan', {
     session: 'admin',
     handlers: {
       '/api/v1/orgs/o1': () => json(org),
@@ -113,7 +113,7 @@ const row = async (channel: string) =>
     return el;
   });
 
-describe('Platform org Features: channels and Apple ID', () => {
+describe('Platform org Plan: channels and Apple ID', () => {
   it('draws the chain per channel, with Include on a channel the plan lacks', async () => {
     const user = userEvent.setup();
     await open(view());

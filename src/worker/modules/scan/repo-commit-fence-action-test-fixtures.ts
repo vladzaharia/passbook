@@ -297,8 +297,8 @@ export function registerCommitFenceActions() {
     });
     await run(
       kit.env.DB,
-      'UPDATE scanners SET staff_id = ?, staff_since = ?, staff_seen_at = ? WHERE id = ?',
-      [me.id, kit.clock.now(), kit.clock.now(), scanner.id],
+      'UPDATE scanners SET staff_id = ?, staff_since = ?, staff_auth_epoch = (SELECT auth_epoch FROM scan_staff WHERE id = ?), staff_seen_at = ? WHERE id = ?',
+      [me.id, kit.clock.now(), me.id, kit.clock.now(), scanner.id],
     );
     await expectFencedAction(
       scanner,

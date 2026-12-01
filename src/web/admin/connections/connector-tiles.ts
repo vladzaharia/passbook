@@ -16,7 +16,7 @@ import type {
   ConnectorInfoSchema,
   RecipeId,
 } from '@/shared/contracts/connections.ts';
-import { connectorIcon } from '../../lib/entities.ts';
+import { connectorIcon } from '../../lib/connector-icons.ts';
 
 type Connector = z.infer<typeof ConnectorInfoSchema>;
 

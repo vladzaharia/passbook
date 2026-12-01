@@ -70,10 +70,14 @@ export interface BuildRequest {
   /** Reads the caller already made in a batch; each is used only when it still applies. */
   prefetched?: {
     identityRow: IdentityRow | null;
+    /** The org's developer flag, read with it; skips the fence's own read. */
+    previewOnly?: boolean;
     /** Inputs read for `templateId`; ignored when the template resolves to another id. */
     inputs: BuildInputs;
     /** The sealed copy of `authToken`, read with them; used only while it still names `authToken`. */
     authSeal?: PrefetchedAuthSeal;
+    /** Resolved by the caller (org already checked); used only while it is this `templateId` at this `templateVersion`. */
+    template?: ResolvedTemplate;
   };
 }
 
@@ -193,14 +197,19 @@ async function brandedOverrides(
 /** Resolves, builds, signs and packages one pass. Does not touch R2 or D1 state. */
 export async function buildArtifact(ctx: ServiceContext, req: BuildRequest): Promise<Artifact> {
   const deps = depsOf(ctx.env);
-  const resolved = await resolveTemplate(ctx, req.orgId, req.templateId, req.templateVersion);
+  const held = req.prefetched?.template;
+  const resolved =
+    held && held.id === req.templateId && held.version === req.templateVersion
+      ? held
+      : await resolveTemplate(ctx, req.orgId, req.templateId, req.templateVersion);
   // A developer org's pass is never signed: its identity is a placeholder and no key is ever read.
   const row = req.prefetched?.identityRow;
-  const identity = (await isPreviewOnlyOrg(ctx.env.DB, req.orgId))
-    ? null
-    : row && row.id === req.identityId && deps.identities.byRow
-      ? await deps.identities.byRow(row)
-      : await deps.identities.byId(req.identityId);
+  const identity =
+    (req.prefetched?.previewOnly ?? (await isPreviewOnlyOrg(ctx.env.DB, req.orgId)))
+      ? null
+      : row && row.id === req.identityId && deps.identities.byRow
+        ? await deps.identities.byRow(row)
+        : await deps.identities.byId(req.identityId);
   const branding = appliedBranding(readBranding(req.branding), resolved.manifest);
   const [{ overrides: originalOverrides, photo, artHashes }, contacts, authToken] =
     await Promise.all([

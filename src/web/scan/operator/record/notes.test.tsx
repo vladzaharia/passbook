@@ -289,7 +289,8 @@ describe('the note form on a touch screen', () => {
     fireEvent.click(await screen.findByTestId('op-note-add'));
     type('Ask Maya');
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
-    await waitFor(() => expect(document.activeElement).toHaveTextContent('Ask Maya'));
-    expect(document.activeElement).toHaveClass('op-staff-note');
+    // Not toHaveTextContent alone: <body> holds the new note's text too before focus moves.
+    await waitFor(() => expect(document.activeElement).toHaveClass('op-staff-note'));
+    expect(document.activeElement).toHaveTextContent('Ask Maya');
   });
 });

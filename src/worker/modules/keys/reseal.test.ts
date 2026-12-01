@@ -193,7 +193,11 @@ describe('keys.reseal', () => {
       eager: true,
     }) as Record<string, string>;
     const naming = Object.entries(sources)
-      .filter(([, text]) => text.includes('key_reseal_marks'))
+      .filter(([, text]) =>
+        /\b(INSERT\s+(OR\s+\w+\s+)?INTO|DELETE\s+FROM|UPDATE|REPLACE\s+INTO)\s+key_reseal_marks\b/i.test(
+          text,
+        ),
+      )
       .map(([file]) => file);
     expect(naming).toEqual(['./repo-reseal.ts']);
   });

@@ -1,8 +1,9 @@
 import { type PaperKind, type PaperSize, resolvePaper } from '../../../passkit/template/paper.ts';
 import type { PaperContent } from '../../../passkit/template/paper-content.ts';
+import { DEMO_PRINT_CODE } from '../../../shared/print-code.ts';
 import type { PrintSheet } from './pdf-render.ts';
 
-export const SAMPLE_CODE = 'PK7QM3XRTWA2D5HJN6BV4CEYLZG';
+export const SAMPLE_CODE = DEMO_PRINT_CODE;
 
 /** An event ticket with every part a printed ticket draws. */
 export const ADMISSION: PaperContent = {

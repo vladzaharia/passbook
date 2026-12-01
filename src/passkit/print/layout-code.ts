@@ -107,8 +107,8 @@ function typedFit(
   return undefined;
 }
 
-/** A print code's length: `P` plus 26 base32 characters (02 1.4). */
-const SAMPLE = `P${'A'.repeat(26)}`;
+/** A print code's length: 32 characters (04 3.2). */
+const SAMPLE = '2'.repeat(32);
 
 /** The smallest box that holds the label and two rows (four groups, then the rest) at the floor. */
 export function typedNeed(stock: StockClass): { w: number; h: number } {

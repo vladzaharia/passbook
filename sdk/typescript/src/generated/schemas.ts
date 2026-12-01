@@ -443,6 +443,264 @@ export type AuditEntriesListResponse = {
   nextCursor: string | null;
 };
 
+export type BillingCancelScheduledChangeResponse = {
+  removed: boolean;
+};
+
+export type BillingCloseResponse = {
+  closedAt: number;
+  finalStatement: {
+    lines: Array<{
+      kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry";
+      amountMinor: number;
+      plan?: string;
+      to?: string;
+      addonId?: string;
+      meter?: "live_passes" | "passes_issued" | "emails";
+      quantity?: number;
+    }>;
+    totalMinor: number;
+    period: string;
+  };
+};
+
+export type BillingCreateEventPassParams = {
+  size: "S" | "M" | "L" | "XL";
+  templateIds: Array<string>;
+  onSaleFrom: string;
+  doorDays: Array<string>;
+  acceptedTotalMinor?: number;
+};
+
+export type BillingCreateEventPassResponse = {
+  id: string;
+  orgId: string;
+  size: string;
+  status: "pending" | "active" | "ended";
+  timeZone: string;
+  onSaleFrom: string;
+  templateIds: Array<string>;
+  doorDays: Array<string>;
+  releasedDoorDays: Array<string>;
+  feeMinor: number;
+  acceptedTotalMinor: number;
+  startsAt: number | null;
+  endsAt: number;
+};
+
+export type BillingCreatePurchaseParams = {
+  addonId: string;
+  quantity?: number;
+  acceptedTotalMinor?: number;
+  autoUp?: boolean;
+};
+
+export type BillingCreatePurchaseResponse = {
+  purchases: Array<{
+    id: string;
+    addonId: string;
+    quantity: number;
+    status: "active" | "scheduled" | "ended" | "refunded";
+    renews: boolean;
+    requiredBy: string | null;
+    acceptedTotalMinor: number | null;
+    startsAt: number;
+    startsOn: string;
+    endsAt: number | null;
+    endsOn: string | null;
+  }>;
+};
+
+export type BillingListAddonsResponse = {
+  orgId: string;
+  planId: string;
+  includedIds: Array<string>;
+  addons: Array<{
+    id: string;
+    name: string;
+    kind: "pack" | "feature" | "timeboxed" | "one_off";
+    iconKey: string;
+    priceMinor: number;
+    perUnit: boolean;
+    needs: Array<string>;
+    held: number;
+  }>;
+  eventPassDefinition: string;
+};
+
+export type BillingListPurchasesResponse = {
+  purchases: Array<{
+    id: string;
+    addonId: string;
+    quantity: number;
+    status: "active" | "scheduled" | "ended" | "refunded";
+    renews: boolean;
+    requiredBy: string | null;
+    acceptedTotalMinor: number | null;
+    startsAt: number;
+    startsOn: string;
+    endsAt: number | null;
+    endsOn: string | null;
+  }>;
+};
+
+export type BillingOverageCapRetrieveResponse = {
+  capMinor: number | null;
+  effectiveCapMinor: number | null;
+  alerts: boolean;
+  extrasMinor: number;
+  percent: number;
+  alertLevel: number;
+  paused: boolean;
+  planId: string | null;
+  periodStart: number | null;
+  periodEnd: number | null;
+};
+
+export type BillingOverageCapUpdateParams = {
+  capMinor: number | null;
+  alerts: boolean;
+};
+
+export type BillingOverageCapUpdateResponse = {
+  capMinor: number | null;
+  effectiveCapMinor: number | null;
+  alerts: boolean;
+  extrasMinor: number;
+  percent: number;
+  alertLevel: number;
+  paused: boolean;
+  planId: string | null;
+  periodStart: number | null;
+  periodEnd: number | null;
+};
+
+export type BillingPreviewPlanChangeResponse = {
+  kind: "upgrade" | "downgrade" | "switch";
+  plan: string;
+  interval: "month" | "year";
+  effectiveAt: number;
+  effectiveOn: string;
+  timeZone: string;
+  lines: Array<{
+    kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry";
+    amountMinor: number;
+    plan?: string;
+    to?: string;
+    addonId?: string;
+    meter?: "live_passes" | "passes_issued" | "emails";
+    quantity?: number;
+  }>;
+  totalMinor: number;
+  deltaMinor: number;
+  prorationMinor: number;
+  ends: Array<{
+    addonId: string;
+    creditMinor: number;
+  }>;
+  keep: Array<{
+    addonId: string;
+    inUse: number;
+    priceMinor: number;
+    requires: Array<string>;
+    ticked: boolean;
+  }>;
+  allowances: Array<{
+    meter: "live_passes" | "passes_issued" | "emails";
+    from: number | null;
+    to: number | null;
+  }>;
+  holdEnds: string | null;
+  annualCreditMinor: number;
+};
+
+export type BillingPreviewPurchaseParams = {
+  addonId: string;
+  quantity?: number;
+};
+
+export type BillingPreviewPurchaseResponse = {
+  buys: Array<{
+    addonId: string;
+    quantity: number;
+    required: boolean;
+  }>;
+  lines: Array<{
+    kind: string;
+    amountMinor: number;
+    timing: "advance" | "arrears";
+    plan?: string;
+    to?: string;
+    addonId?: string;
+    meter?: string;
+    quantity?: number;
+    creditId?: string;
+    size?: string;
+  }>;
+  totalMinor: number;
+  deltaMinor: number;
+  nudge: {
+    plan: string;
+    reason: "extras" | "addons";
+    savesMinor: number;
+    actions: Array<"turn_on_autoup" | "upgrade">;
+  } | null;
+  autoUpInstead: {
+    plan: string;
+    gapMinor: number;
+  } | null;
+};
+
+export type BillingProjectionRetrieveResponse = {
+  planId: string | null;
+  periodStart: number | null;
+  periodEnd: number | null;
+  lines: Array<{
+    kind: string;
+    amountMinor: number;
+    meter?: string;
+    addonId?: string;
+    quantity?: number;
+  }>;
+  totalMinor: number;
+  extrasMinor: number;
+  capMinor: number | null;
+  percent: number;
+  paused: boolean;
+};
+
+export type BillingRemovePurchaseResponse = {
+  purchases: Array<{
+    id: string;
+    addonId: string;
+    quantity: number;
+    status: "active" | "scheduled" | "ended" | "refunded";
+    renews: boolean;
+    requiredBy: string | null;
+    acceptedTotalMinor: number | null;
+    startsAt: number;
+    startsOn: string;
+    endsAt: number | null;
+    endsOn: string | null;
+  }>;
+};
+
+export type BillingRetrieveEventPassResponse = {
+  id: string;
+  orgId: string;
+  size: string;
+  status: "pending" | "active" | "ended";
+  timeZone: string;
+  onSaleFrom: string;
+  templateIds: Array<string>;
+  doorDays: Array<string>;
+  releasedDoorDays: Array<string>;
+  feeMinor: number;
+  acceptedTotalMinor: number;
+  startsAt: number | null;
+  endsAt: number;
+};
+
 export type BillingRetrieveResponse = {
   orgId: string;
   payerOrgId: string | null;
@@ -471,6 +729,63 @@ export type BillingRetrieveResponse = {
     endsAt: number | null;
     endsOn: string | null;
   }>;
+};
+
+export type BillingSetPlanParams = {
+  plan: string;
+  interval: "month" | "year";
+  keepAddonIds?: Array<string>;
+};
+
+export type BillingSetPlanResponse = {
+  kind: "upgrade" | "downgrade" | "switch";
+  state: "applied" | "scheduled";
+  subscriptionId: string;
+  effectiveAt: number;
+  effectiveOn: string;
+  preview: {
+    kind: "upgrade" | "downgrade" | "switch";
+    plan: string;
+    interval: "month" | "year";
+    effectiveAt: number;
+    effectiveOn: string;
+    timeZone: string;
+    lines: Array<{
+      kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry";
+      amountMinor: number;
+      plan?: string;
+      to?: string;
+      addonId?: string;
+      meter?: "live_passes" | "passes_issued" | "emails";
+      quantity?: number;
+    }>;
+    totalMinor: number;
+    deltaMinor: number;
+    prorationMinor: number;
+    ends: Array<{
+      addonId: string;
+      creditMinor: number;
+    }>;
+    keep: Array<{
+      addonId: string;
+      inUse: number;
+      priceMinor: number;
+      requires: Array<string>;
+      ticked: boolean;
+    }>;
+    allowances: Array<{
+      meter: "live_passes" | "passes_issued" | "emails";
+      from: number | null;
+      to: number | null;
+    }>;
+    holdEnds: string | null;
+    annualCreditMinor: number;
+  };
+};
+
+export type BillingUndoPlanChangeResponse = {
+  subscriptionId: string;
+  restoredAddonIds: Array<string>;
 };
 
 export type BlueprintsCheckUseParams = {
@@ -1241,6 +1556,55 @@ export type ConnectionRunFailedEvent = {
   simulated?: true;
 };
 
+export type ConnectionsBackfillParams = {
+  from: number;
+  to: number;
+};
+
+export type ConnectionsBackfillResponse = {
+  runId: string;
+  operationId: string | null;
+};
+
+export type ConnectionsConflictsListResponse = {
+  items: Array<{
+    id: string;
+    connectionId: string;
+    passId: string;
+    objectType: string;
+    field: string;
+    platformValue?: unknown;
+    externalValue?: unknown;
+    winner: "platform" | "external";
+    rule: "master" | "lock";
+    state: "open" | "resolved";
+    kept: "platform" | "external" | null;
+    createdAt: number;
+    resolvedAt: number | null;
+  }>;
+  nextCursor: string | null;
+};
+
+export type ConnectionsConflictsResolveParams = {
+  keep: "platform" | "external";
+};
+
+export type ConnectionsConflictsResolveResponse = {
+  id: string;
+  connectionId: string;
+  passId: string;
+  objectType: string;
+  field: string;
+  platformValue?: unknown;
+  externalValue?: unknown;
+  winner: "platform" | "external";
+  rule: "master" | "lock";
+  state: "open" | "resolved";
+  kept: "platform" | "external" | null;
+  createdAt: number;
+  resolvedAt: number | null;
+};
+
 export type ConnectionsCreateParams = {
   orgId: string;
   connectorType: string;
@@ -1254,6 +1618,8 @@ export type ConnectionsCreateParams = {
       kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
       options?: Record<string, unknown>;
     };
+    direction?: "in" | "out" | "both";
+    master?: "platform" | "external";
   }>;
   defaultTemplateId?: string;
   holderEmailField?: string;
@@ -1287,6 +1653,8 @@ export type ConnectionsCreateResponse = {
       kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
       options?: Record<string, unknown>;
     };
+    direction?: "in" | "out" | "both";
+    master?: "platform" | "external";
   }> | null;
   defaultTemplateId: string | null;
   holderEmailField: string | null;
@@ -1514,6 +1882,8 @@ export type ConnectionsListResponse = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     }> | null;
     defaultTemplateId: string | null;
     holderEmailField: string | null;
@@ -1857,6 +2227,8 @@ export type ConnectionsRetrieveResponse = {
       kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
       options?: Record<string, unknown>;
     };
+    direction?: "in" | "out" | "both";
+    master?: "platform" | "external";
   }> | null;
   defaultTemplateId: string | null;
   holderEmailField: string | null;
@@ -1954,6 +2326,8 @@ export type ConnectionsRevokePreviousWebhookSecretResponse = {
       kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
       options?: Record<string, unknown>;
     };
+    direction?: "in" | "out" | "both";
+    master?: "platform" | "external";
   }> | null;
   defaultTemplateId: string | null;
   holderEmailField: string | null;
@@ -2004,6 +2378,8 @@ export type ConnectionsRotateWebhookSecretResponse = {
       kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
       options?: Record<string, unknown>;
     };
+    direction?: "in" | "out" | "both";
+    master?: "platform" | "external";
   }> | null;
   defaultTemplateId: string | null;
   holderEmailField: string | null;
@@ -2061,6 +2437,11 @@ export type ConnectionsRunsListResponse = {
     durationMs: number | null;
   }>;
   nextCursor: string | null;
+};
+
+export type ConnectionsSetHooksResponse = {
+  registered: number;
+  expiresAt: number | null;
 };
 
 export type ConnectionsSetupRetrieveResponse = {
@@ -2159,6 +2540,8 @@ export type ConnectionsTestConfigParams = {
       kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
       options?: Record<string, unknown>;
     };
+    direction?: "in" | "out" | "both";
+    master?: "platform" | "external";
   }>;
   voidWhen?: Array<{
     from: string;
@@ -2234,6 +2617,8 @@ export type ConnectionsUpdateParams = {
       kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
       options?: Record<string, unknown>;
     };
+    direction?: "in" | "out" | "both";
+    master?: "platform" | "external";
   }>;
   defaultTemplateId?: string;
   holderEmailField?: string;
@@ -2268,6 +2653,8 @@ export type ConnectionsUpdateResponse = {
       kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
       options?: Record<string, unknown>;
     };
+    direction?: "in" | "out" | "both";
+    master?: "platform" | "external";
   }> | null;
   defaultTemplateId: string | null;
   holderEmailField: string | null;
@@ -2511,6 +2898,8 @@ export type ConnectorsListResponse = {
           kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
           options?: Record<string, unknown>;
         };
+        direction?: "in" | "out" | "both";
+        master?: "platform" | "external";
       }>;
       holderEmailField: string;
       voidWhen: Array<{
@@ -2656,6 +3045,8 @@ export type ConnectorsRetrieveResponse = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     }>;
     holderEmailField: string;
     voidWhen: Array<{
@@ -2730,6 +3121,7 @@ export type CreatedScanningDevice = {
     follows?: Array<string>;
   };
   settings: ScannerSettings;
+  kiosk?: Record<string, unknown> | null;
   capabilities: ScanDeviceCapabilities;
   nfcReader?: NfcReaderSettings;
   nfcReaderStatus?: NfcReaderStatus;
@@ -4863,7 +5255,7 @@ export type NfcReaderStatus = {
     low: boolean;
     charging: boolean | null;
   } | null;
-  code: "READER_NOT_FOUND" | "READER_PERMISSION" | "READER_BT_OFF" | "READER_DISCONNECTED" | "READER_NOT_PAIRED" | "READER_AUTH_MODE" | "READER_LOCKED" | "READER_UNSUPPORTED" | "READER_UNENCRYPTED" | "READER_BUSY" | "APDU_REFUSED" | "CARD_LOST" | null;
+  code: "READER_NOT_FOUND" | "READER_PERMISSION" | "READER_BT_OFF" | "READER_DISCONNECTED" | "READER_NOT_PAIRED" | "READER_AUTH_MODE" | "READER_LOCKED" | "READER_UNSUPPORTED" | "READER_UNENCRYPTED" | "READER_BUSY" | "APDU_REFUSED" | "CARD_LOST" | "CARD_NO_STABLE_ID" | null;
   reportedAt: number;
 } | null;
 
@@ -6100,6 +6492,8 @@ export type PassImportMappings = {
           kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
           options?: Record<string, unknown>;
         };
+        direction?: "in" | "out" | "both";
+        master?: "platform" | "external";
       }>;
       holderEmail: {
         from: string;
@@ -6107,6 +6501,8 @@ export type PassImportMappings = {
           kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
           options?: Record<string, unknown>;
         };
+        direction?: "in" | "out" | "both";
+        master?: "platform" | "external";
       } | null;
       externalId: {
         from: string;
@@ -6114,6 +6510,8 @@ export type PassImportMappings = {
           kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
           options?: Record<string, unknown>;
         };
+        direction?: "in" | "out" | "both";
+        master?: "platform" | "external";
       } | null;
       match: "externalId" | "email" | "none";
       keepManual?: boolean;
@@ -6145,6 +6543,8 @@ export type PassImportsCheckParams = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     }>;
     holderEmail: {
       from: string;
@@ -6152,6 +6552,8 @@ export type PassImportsCheckParams = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     } | null;
     externalId: {
       from: string;
@@ -6159,6 +6561,8 @@ export type PassImportsCheckParams = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     } | null;
     match: "externalId" | "email" | "none";
     keepManual?: boolean;
@@ -6189,6 +6593,8 @@ export type PassImportsCheckResponse = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     }>;
     holderEmail: {
       from: string;
@@ -6196,6 +6602,8 @@ export type PassImportsCheckResponse = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     } | null;
     externalId: {
       from: string;
@@ -6203,6 +6611,8 @@ export type PassImportsCheckResponse = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     } | null;
     match: "externalId" | "email" | "none";
     keepManual?: boolean;
@@ -6274,6 +6684,8 @@ export type PassImportsCheckResponse = {
           kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
           options?: Record<string, unknown>;
         };
+        direction?: "in" | "out" | "both";
+        master?: "platform" | "external";
       } | null;
       values: Array<{
         value: string;
@@ -6332,6 +6744,8 @@ export type PassImportsCommitResponse = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     }>;
     holderEmail: {
       from: string;
@@ -6339,6 +6753,8 @@ export type PassImportsCommitResponse = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     } | null;
     externalId: {
       from: string;
@@ -6346,6 +6762,8 @@ export type PassImportsCommitResponse = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     } | null;
     match: "externalId" | "email" | "none";
     keepManual?: boolean;
@@ -6417,6 +6835,8 @@ export type PassImportsCommitResponse = {
           kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
           options?: Record<string, unknown>;
         };
+        direction?: "in" | "out" | "both";
+        master?: "platform" | "external";
       } | null;
       values: Array<{
         value: string;
@@ -6460,6 +6880,8 @@ export type PassImportsCreateParams = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     }>;
     holderEmail: {
       from: string;
@@ -6467,6 +6889,8 @@ export type PassImportsCreateParams = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     } | null;
     externalId: {
       from: string;
@@ -6474,6 +6898,8 @@ export type PassImportsCreateParams = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     } | null;
     match: "externalId" | "email" | "none";
     keepManual?: boolean;
@@ -6505,6 +6931,8 @@ export type PassImportsCreateResponse = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     }>;
     holderEmail: {
       from: string;
@@ -6512,6 +6940,8 @@ export type PassImportsCreateResponse = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     } | null;
     externalId: {
       from: string;
@@ -6519,6 +6949,8 @@ export type PassImportsCreateResponse = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     } | null;
     match: "externalId" | "email" | "none";
     keepManual?: boolean;
@@ -6590,6 +7022,8 @@ export type PassImportsCreateResponse = {
           kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
           options?: Record<string, unknown>;
         };
+        direction?: "in" | "out" | "both";
+        master?: "platform" | "external";
       } | null;
       values: Array<{
         value: string;
@@ -6643,6 +7077,8 @@ export type PassImportsListResponse = {
           kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
           options?: Record<string, unknown>;
         };
+        direction?: "in" | "out" | "both";
+        master?: "platform" | "external";
       }>;
       holderEmail: {
         from: string;
@@ -6650,6 +7086,8 @@ export type PassImportsListResponse = {
           kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
           options?: Record<string, unknown>;
         };
+        direction?: "in" | "out" | "both";
+        master?: "platform" | "external";
       } | null;
       externalId: {
         from: string;
@@ -6657,6 +7095,8 @@ export type PassImportsListResponse = {
           kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
           options?: Record<string, unknown>;
         };
+        direction?: "in" | "out" | "both";
+        master?: "platform" | "external";
       } | null;
       match: "externalId" | "email" | "none";
       keepManual?: boolean;
@@ -6728,6 +7168,8 @@ export type PassImportsListResponse = {
             kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
             options?: Record<string, unknown>;
           };
+          direction?: "in" | "out" | "both";
+          master?: "platform" | "external";
         } | null;
         values: Array<{
           value: string;
@@ -6766,6 +7208,8 @@ export type PassImportsMappingsSaveParams = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     }>;
     holderEmail: {
       from: string;
@@ -6773,6 +7217,8 @@ export type PassImportsMappingsSaveParams = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     } | null;
     externalId: {
       from: string;
@@ -6780,6 +7226,8 @@ export type PassImportsMappingsSaveParams = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     } | null;
     match: "externalId" | "email" | "none";
     keepManual?: boolean;
@@ -6824,6 +7272,8 @@ export type PassImportsRetrieveResponse = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     }>;
     holderEmail: {
       from: string;
@@ -6831,6 +7281,8 @@ export type PassImportsRetrieveResponse = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     } | null;
     externalId: {
       from: string;
@@ -6838,6 +7290,8 @@ export type PassImportsRetrieveResponse = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     } | null;
     match: "externalId" | "email" | "none";
     keepManual?: boolean;
@@ -6909,6 +7363,8 @@ export type PassImportsRetrieveResponse = {
           kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
           options?: Record<string, unknown>;
         };
+        direction?: "in" | "out" | "both";
+        master?: "platform" | "external";
       } | null;
       values: Array<{
         value: string;
@@ -8594,6 +9050,11 @@ export type PassesRotateCodeResponse = {
   ok: true;
 };
 
+export type PassesRotateGuestCodeResponse = {
+  code: string;
+  expiresAt: number;
+};
+
 export type PassesRotateLinkResponse = {
   downloadUrl: string;
   publicUrl: string;
@@ -9020,6 +9481,62 @@ export type PlatformCatalogListVersionsResponse = {
   nextCursor: string | null;
 };
 
+export type PlatformCatalogPublishStatusResponse = {
+  runId: string;
+  version: number;
+  kind: "publish" | "retire";
+  status: "running" | "done" | "failed";
+  movePrices: "none" | "next_period";
+  noticeDays: number;
+  presetsTotal: number;
+  presetsDone: number;
+  current: string | null;
+  orgsMoved: number;
+  notices: number;
+  errorCode: string | null;
+  startedAt: number;
+  finishedAt: number | null;
+};
+
+export type PlatformCatalogPublishVersionParams = {
+  movePrices: "none" | "next_period";
+  noticeDays: number;
+};
+
+export type PlatformCatalogPublishVersionResponse = {
+  runId: string;
+  version: number;
+  kind: "publish" | "retire";
+  status: "running" | "done" | "failed";
+  movePrices: "none" | "next_period";
+  noticeDays: number;
+  presetsTotal: number;
+  presetsDone: number;
+  current: string | null;
+  orgsMoved: number;
+  notices: number;
+  errorCode: string | null;
+  startedAt: number;
+  finishedAt: number | null;
+};
+
+export type PlatformCatalogRetireVersionResponse = {
+  runId: string;
+  version: number;
+  kind: "publish" | "retire";
+  status: "running" | "done" | "failed";
+  movePrices: "none" | "next_period";
+  noticeDays: number;
+  presetsTotal: number;
+  presetsDone: number;
+  current: string | null;
+  orgsMoved: number;
+  notices: number;
+  errorCode: string | null;
+  startedAt: number;
+  finishedAt: number | null;
+};
+
 export type PlatformCatalogRetrieveVersionResponse = {
   version: number;
   status: "draft" | "published";
@@ -9117,6 +9634,7 @@ export type PlatformCatalogRetrieveVersionResponse = {
       undoDays: number;
     };
   };
+  etag: string;
 };
 
 export type PlatformCatalogUpdateVersionParams = {
@@ -9131,6 +9649,7 @@ export type PlatformCatalogUpdateVersionParams = {
     quoteFloorMinor?: number | null;
   }>;
   planValues?: Record<string, Record<string, unknown>>;
+  removeValues?: Record<string, Array<string>>;
   meters?: Record<string, Record<string, {
     kind: "hard" | "blocks" | "review" | "agreed";
     included?: number;
@@ -9936,6 +10455,22 @@ export type PlatformOrgsBillingSetPlanResponse = {
     endsAt: number | null;
     endsOn: string | null;
   }>;
+};
+
+export type PlatformOrgsBillingStartEventPassResponse = {
+  id: string;
+  orgId: string;
+  size: string;
+  status: "pending" | "active" | "ended";
+  timeZone: string;
+  onSaleFrom: string;
+  templateIds: Array<string>;
+  doorDays: Array<string>;
+  releasedDoorDays: Array<string>;
+  feeMinor: number;
+  acceptedTotalMinor: number;
+  startsAt: number | null;
+  endsAt: number;
 };
 
 export type PlatformOrgsCreateParams = {
@@ -12534,7 +13069,7 @@ export type ScanDeviceCapabilities = {
       low: boolean;
       charging: boolean | null;
     } | null;
-    code: "READER_NOT_FOUND" | "READER_PERMISSION" | "READER_BT_OFF" | "READER_DISCONNECTED" | "READER_NOT_PAIRED" | "READER_AUTH_MODE" | "READER_LOCKED" | "READER_UNSUPPORTED" | "READER_UNENCRYPTED" | "READER_BUSY" | "APDU_REFUSED" | "CARD_LOST" | null;
+    code: "READER_NOT_FOUND" | "READER_PERMISSION" | "READER_BT_OFF" | "READER_DISCONNECTED" | "READER_NOT_PAIRED" | "READER_AUTH_MODE" | "READER_LOCKED" | "READER_UNSUPPORTED" | "READER_UNENCRYPTED" | "READER_BUSY" | "APDU_REFUSED" | "CARD_LOST" | "CARD_NO_STABLE_ID" | null;
   };
   draftFailures?: number;
   surfaces: Array<"phone" | "operator">;
@@ -12745,6 +13280,52 @@ export type ScanHelpRetrieveResponse = {
   version: number;
 };
 
+export type ScanHostsCreateParams = {
+  displayName: string;
+  email: string;
+  notify?: boolean;
+};
+
+export type ScanHostsCreateResponse = {
+  id: string;
+  mode: "live" | "test";
+  displayName: string;
+  email: string;
+  notify: boolean;
+  active: boolean;
+  createdAt: number;
+};
+
+export type ScanHostsListResponse = {
+  items: Array<{
+    id: string;
+    mode: "live" | "test";
+    displayName: string;
+    email: string;
+    notify: boolean;
+    active: boolean;
+    createdAt: number;
+  }>;
+  nextCursor: string | null;
+};
+
+export type ScanHostsUpdateParams = {
+  displayName?: string;
+  email?: string;
+  notify?: boolean;
+  active?: boolean;
+};
+
+export type ScanHostsUpdateResponse = {
+  id: string;
+  mode: "live" | "test";
+  displayName: string;
+  email: string;
+  notify: boolean;
+  active: boolean;
+  createdAt: number;
+};
+
 export type ScanLookupRow = {
   passId: string;
   title: string;
@@ -12888,6 +13469,15 @@ export type ScanOutcome = {
       state: "used" | "lets_in" | "refused" | "unchecked" | "not_here";
       reason: string | null;
     }>;
+  } | null;
+  choose?: {
+    kind: "choose";
+    scanId: string;
+    candidates: Array<{
+      index: number;
+      templateName: string;
+    }>;
+    autoPickAt: number;
   } | null;
   occupancy?: {
     place: {
@@ -13081,6 +13671,8 @@ export type ScanRecent = {
 };
 
 export type ScanRecord = {
+  decidedLevel?: "basic" | "secure" | null;
+  sunCheck?: "verified" | "replayed" | "bad" | "missing" | null;
   id: string;
   at: number;
   outcome: "ok" | "heads_up" | "refused";
@@ -13132,6 +13724,22 @@ export type ScanRoster = {
   asOf: number;
   validUntil: number;
   sig?: string;
+  keys?: Array<{
+    kid: number;
+    use: "sign" | "seal";
+    alg: number;
+    x: string;
+  }>;
+  subjects?: Array<{
+    k: string;
+    r: string;
+    until: number;
+    p: Array<{
+      h: string;
+      t: number;
+    }>;
+  }>;
+  subjectsEnded?: Array<string>;
 };
 
 export type ScanSession = {
@@ -13380,6 +13988,8 @@ export type ScanSetupAnswer = {
         level?: "off" | "basic" | "secure";
         types?: Array<string | "standard">;
         confirmBasic?: "none" | "staff" | "manager";
+        chooseSeconds?: 0 | 3 | 5 | 10;
+        offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
       };
       appearance?: "system" | "light" | "dark";
       monitorAudience?: "public" | "staff";
@@ -13484,6 +14094,8 @@ export type ScanSetupsCreateParams = {
       level?: "off" | "basic" | "secure";
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
+      chooseSeconds?: 0 | 3 | 5 | 10;
+      offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
@@ -13685,6 +14297,8 @@ export type ScanSetupsUpdateParams = {
       level?: "off" | "basic" | "secure";
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
+      chooseSeconds?: 0 | 3 | 5 | 10;
+      offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
@@ -13884,6 +14498,7 @@ export type ScanWorkspace = {
       appearance?: "system" | "light" | "dark";
     };
     settings: ScannerSettings;
+    kiosk?: Record<string, unknown> | null;
     capabilities: ScanDeviceCapabilities;
     nfcReader?: NfcReaderSettings;
     nfcReaderStatus?: NfcReaderStatus;
@@ -14181,6 +14796,8 @@ export type ScannerSettings = {
     level?: "off" | "basic" | "secure";
     types?: Array<string | "standard">;
     confirmBasic?: "none" | "staff" | "manager";
+    chooseSeconds?: 0 | 3 | 5 | 10;
+    offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
   };
   appearance?: "system" | "light" | "dark";
   monitorAudience?: "public" | "staff";
@@ -14259,6 +14876,8 @@ export type ScannersCreateParams = {
       level?: "off" | "basic" | "secure";
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
+      chooseSeconds?: 0 | 3 | 5 | 10;
+      offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
@@ -14349,6 +14968,8 @@ export type ScannersUpdateParams = {
       level?: "off" | "basic" | "secure";
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
+      chooseSeconds?: 0 | 3 | 5 | 10;
+      offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
@@ -14381,6 +15002,7 @@ export type ScanningDevice = {
     follows?: Array<string>;
   };
   settings: ScannerSettings;
+  kiosk?: Record<string, unknown> | null;
   capabilities: ScanDeviceCapabilities;
   nfcReader?: NfcReaderSettings;
   nfcReaderStatus?: NfcReaderStatus;
@@ -14441,6 +15063,8 @@ export type ScanningSession = {
       level?: "off" | "basic" | "secure";
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
+      chooseSeconds?: 0 | 3 | 5 | 10;
+      offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
@@ -14530,6 +15154,8 @@ export type ScanningSessionDetail = {
       level?: "off" | "basic" | "secure";
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
+      chooseSeconds?: 0 | 3 | 5 | 10;
+      offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
@@ -14633,6 +15259,8 @@ export type ScanningSessionsCreateParams = {
       level?: "off" | "basic" | "secure";
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
+      chooseSeconds?: 0 | 3 | 5 | 10;
+      offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
@@ -14660,7 +15288,7 @@ export type ScanningSessionsCreateParams = {
 
 export type ScanningSessionsDevicesCreateParams = {
   name?: string;
-  deviceRole?: "scan" | "customer" | "monitor";
+  deviceRole?: "scan" | "customer" | "monitor" | "kiosk";
   surface?: "auto" | "phone" | "operator";
   input?: "auto" | "touch" | "keys";
   ownership?: "shared" | "personal";
@@ -14678,6 +15306,107 @@ export type ScanningSessionsDevicesCreateParams = {
     appearance?: "system" | "light" | "dark";
     follows?: Array<string>;
   };
+  kiosk?: {
+    entries: {
+      pass: boolean;
+      findMe: boolean;
+      code: boolean;
+      walkIn: boolean;
+      leaving: boolean;
+    };
+    findMeKinds: Array<"name_phone" | "email" | "member">;
+    direction: "in" | "out" | "both";
+    hours: {
+      mon?: Array<string>;
+      tue?: Array<string>;
+      wed?: Array<string>;
+      thu?: Array<string>;
+      fri?: Array<string>;
+      sat?: Array<string>;
+      sun?: Array<string>;
+      dates?: Record<string, Array<string>>;
+    } | null;
+    staffedHours: {
+      mon?: Array<string>;
+      tue?: Array<string>;
+      wed?: Array<string>;
+      thu?: Array<string>;
+      fri?: Array<string>;
+      sat?: Array<string>;
+      sun?: Array<string>;
+      dates?: Record<string, Array<string>>;
+    } | null;
+    idle: {
+      warnS: number;
+      resetS: number;
+    };
+    help: {
+      unstaffedText: string;
+    };
+    walkIn: {
+      templateId: string;
+      fields: Array<{
+        key: "firstName" | "lastName" | "email" | "phone" | "company" | "visiting" | "news";
+        required: boolean;
+      }>;
+      agreementIds: Array<string>;
+      emailHost: boolean;
+      handoff: "qr" | "email" | "both";
+    } | null;
+    kioskExitRole: "door" | "desk" | "manager";
+    kioskOverrideRole: "door" | "desk" | "manager";
+    network: {
+      cidrs: Array<string>;
+    };
+    signatureRetentionDays: number | null;
+    presetId: "gym_front_door" | "office_lobby" | "event_entry" | "museum" | "coworking" | "clinic" | "club" | "campus" | "box_office" | null;
+    nfcReader?: NfcReaderSettings;
+  };
+};
+
+export type ScanningSessionsDevicesKioskStatusResponse = {
+  screen: "welcome" | "goodbye" | "choose" | "partial" | "see_desk" | "locked" | "paused" | "closed" | "home" | null;
+  at: number | null;
+  battery: {
+    pct: number;
+    charging: boolean;
+  } | null;
+  camera: "unknown" | "available" | "unavailable" | null;
+  nfcReader: NfcReaderStatus;
+  today: {
+    pass: number;
+    findMe: number;
+    code: number;
+    walkIn: number;
+    group: number;
+    leaving: number;
+  };
+  help: {
+    opened: number;
+    medianAnswerS: number | null;
+  };
+  misses: {
+    today: number;
+    locked: boolean;
+  };
+};
+
+export type ScanningSessionsDevicesPauseResponse = {
+  scannerId: string;
+  paused: boolean;
+  at: number;
+};
+
+export type ScanningSessionsDevicesReloadResponse = {
+  scannerId: string;
+  paused: boolean;
+  at: number;
+};
+
+export type ScanningSessionsDevicesResumeResponse = {
+  scannerId: string;
+  paused: boolean;
+  at: number;
 };
 
 export type ScanningSessionsDevicesUpdateParams = {
@@ -14700,6 +15429,122 @@ export type ScanningSessionsDevicesUpdateParams = {
     follows?: Array<string>;
   };
   revision?: number;
+  kiosk?: {
+    entries?: {
+      pass: boolean;
+      findMe: boolean;
+      code: boolean;
+      walkIn: boolean;
+      leaving: boolean;
+    };
+    findMeKinds?: Array<"name_phone" | "email" | "member">;
+    direction?: "in" | "out" | "both";
+    hours?: {
+      mon?: Array<string>;
+      tue?: Array<string>;
+      wed?: Array<string>;
+      thu?: Array<string>;
+      fri?: Array<string>;
+      sat?: Array<string>;
+      sun?: Array<string>;
+      dates?: Record<string, Array<string>>;
+    } | null;
+    staffedHours?: {
+      mon?: Array<string>;
+      tue?: Array<string>;
+      wed?: Array<string>;
+      thu?: Array<string>;
+      fri?: Array<string>;
+      sat?: Array<string>;
+      sun?: Array<string>;
+      dates?: Record<string, Array<string>>;
+    } | null;
+    idle?: {
+      warnS: number;
+      resetS: number;
+    };
+    help?: {
+      unstaffedText: string;
+    };
+    walkIn?: {
+      templateId: string;
+      fields: Array<{
+        key: "firstName" | "lastName" | "email" | "phone" | "company" | "visiting" | "news";
+        required: boolean;
+      }>;
+      agreementIds: Array<string>;
+      emailHost: boolean;
+      handoff: "qr" | "email" | "both";
+    } | null;
+    kioskExitRole?: "door" | "desk" | "manager";
+    kioskOverrideRole?: "door" | "desk" | "manager";
+    network?: {
+      cidrs: Array<string>;
+    };
+    signatureRetentionDays?: number | null;
+    presetId?: "gym_front_door" | "office_lobby" | "event_entry" | "museum" | "coworking" | "clinic" | "club" | "campus" | "box_office" | null;
+    nfcReader?: NfcReaderSettings;
+  };
+};
+
+export type ScanningSessionsKioskPresetsResponse = {
+  items: Array<{
+    id: "gym_front_door" | "office_lobby" | "event_entry" | "museum" | "coworking" | "clinic" | "club" | "campus" | "box_office";
+    label: string;
+    settings: {
+      entries: {
+        pass: boolean;
+        findMe: boolean;
+        code: boolean;
+        walkIn: boolean;
+        leaving: boolean;
+      };
+      findMeKinds: Array<"name_phone" | "email" | "member">;
+      direction: "in" | "out" | "both";
+      hours: {
+        mon?: Array<string>;
+        tue?: Array<string>;
+        wed?: Array<string>;
+        thu?: Array<string>;
+        fri?: Array<string>;
+        sat?: Array<string>;
+        sun?: Array<string>;
+        dates?: Record<string, Array<string>>;
+      } | null;
+      staffedHours: {
+        mon?: Array<string>;
+        tue?: Array<string>;
+        wed?: Array<string>;
+        thu?: Array<string>;
+        fri?: Array<string>;
+        sat?: Array<string>;
+        sun?: Array<string>;
+        dates?: Record<string, Array<string>>;
+      } | null;
+      idle: {
+        warnS: number;
+        resetS: number;
+      };
+      help: {
+        unstaffedText: string;
+      };
+      kioskExitRole: "door" | "desk" | "manager";
+      kioskOverrideRole: "door" | "desk" | "manager";
+      network: {
+        cidrs: Array<string>;
+      };
+      signatureRetentionDays: number | null;
+      nfcReader?: NfcReaderSettings;
+      walkIn: {
+        fields: Array<{
+          key: "firstName" | "lastName" | "email" | "phone" | "company" | "visiting" | "news";
+          required: boolean;
+        }>;
+        emailHost: boolean;
+        handoff: "qr" | "email" | "both";
+      } | null;
+    };
+  }>;
 };
 
 export type ScanningSessionsListResponse = {
@@ -14817,6 +15662,8 @@ export type ScanningSessionsSetupParams = {
         level?: "off" | "basic" | "secure";
         types?: Array<string | "standard">;
         confirmBasic?: "none" | "staff" | "manager";
+        chooseSeconds?: 0 | 3 | 5 | 10;
+        offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
       };
       appearance?: "system" | "light" | "dark";
       monitorAudience?: "public" | "staff";
@@ -14874,6 +15721,8 @@ export type ScanningSessionsUpdateParams = {
       level?: "off" | "basic" | "secure";
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
+      chooseSeconds?: 0 | 3 | 5 | 10;
+      offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
@@ -16241,10 +17090,14 @@ export type TerminalActParams = {
         type: "U" | "T";
         value: string;
       };
+      incomplete?: boolean;
+      record?: string;
       source: "native" | "webnfc" | "reader" | "keyboard";
     };
     method: "nfc";
     passId?: string;
+    chooseOf?: string;
+    choice?: number;
   };
   clientTs: number;
   dayStart?: number;
@@ -16296,10 +17149,14 @@ export type TerminalResolveParams = {
         type: "U" | "T";
         value: string;
       };
+      incomplete?: boolean;
+      record?: string;
       source: "native" | "webnfc" | "reader" | "keyboard";
     };
     method: "nfc";
     passId?: string;
+    chooseOf?: string;
+    choice?: number;
   };
   clientTs: number;
   dayStart?: number;
@@ -16347,6 +17204,8 @@ export type TerminalSignOutEverywhereParams = {
       type: "U" | "T";
       value: string;
     };
+    incomplete?: boolean;
+    record?: string;
     source: "native" | "webnfc" | "reader" | "keyboard";
   };
   tag?: "returned" | "not_returned" | "none";

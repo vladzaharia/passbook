@@ -1,10 +1,12 @@
 import { z } from 'zod';
 import { TimestampSchema } from './common.ts';
 import { TagReadSchema } from './nfc-tag-read.ts';
+import { TagRecordBytesSchema } from './tag-records.ts';
 
 /**
  * The `tagProgram` bridge feature (wire v2, additive like `scanAck`): the app holds one tag session open and
- * relays APDUs from the page. `tagWrite` adds Type 2 command relay and NDEF writes for Basic tags. Both sides
+ * relays APDUs from the page. `tagWrite` adds Type 2 command relay and NDEF writes for Basic tags; a `B`
+ * record is a TNF unknown record with an empty type and the base64url body as payload (`tag-records.ts`). Both sides
  * list a feature in `features`; neither sends its messages otherwise.
  */
 /**
@@ -13,6 +15,8 @@ import { TagReadSchema } from './nfc-tag-read.ts';
  */
 export const TAG_PROGRAM_FEATURE = 'tagProgram';
 export const TAG_WRITE_FEATURE = 'tagWrite';
+/** The shell can write a `B` record. The page sends `B` only when the shell lists this in `features`; an older shell gets the link alone. */
+export const TAG_WRITE_RECORD_FEATURE = 'tagWriteRecord';
 
 const Hex = z
   .string()
@@ -70,7 +74,14 @@ export const TagProgramOpSchema = z.discriminatedUnion('op', [
     id: Id,
     session: Id,
     ndef: z
-      .array(z.strictObject({ type: z.enum(['U', 'T']), value: z.string().min(1).max(1024) }))
+      .array(
+        z
+          .strictObject({ type: z.enum(['U', 'T', 'B']), value: z.string().min(1).max(1024) })
+          .refine(
+            (r) => r.type !== 'B' || TagRecordBytesSchema.safeParse(r.value).success,
+            'A B record is base64url of at most 200 characters.',
+          ),
+      )
       .min(1)
       .max(4),
     /** The page's `lock` flag is a request. The native layer honours it only after fetching the hold from the server with the device credential and seeing `lock` allowed there. */
