@@ -265,9 +265,23 @@ export type AssistantRetrieveStatusResponse = {
   banner: "budget_low" | "credits_out" | null;
 };
 
+export type AssistantRetrieveTemplateHistoryResponse = {
+  headVersion: string | null;
+  versions: Array<{
+    version: string;
+    runId: string | null;
+    prompt: string | null;
+    credits: number | null;
+    restored: boolean;
+    appliedAt: number | null;
+  }>;
+};
+
 export type AssistantRunsApplyResponse = {
-  templateId: string;
-  version: string;
+  templateId?: string;
+  version?: string;
+  passId?: string;
+  revision?: number;
 };
 
 export type AssistantRunsCancelResponse = {
@@ -284,9 +298,17 @@ export type AssistantRunsCancelResponse = {
     charged: number;
   };
   proposal: {
-    templateId: string;
-    baseVersion: string;
-    ops: Array<Record<string, unknown>>;
+    kind: "template" | "pass";
+    templateId?: string;
+    baseVersion?: string;
+    ops?: Array<Record<string, unknown>>;
+    passId?: string;
+    baseRevision?: number;
+    changes?: Array<{
+      field: string;
+      before?: unknown;
+      after?: unknown;
+    }>;
   } | null;
   links: Array<string>;
   resultTemplateId: string | null;
@@ -318,9 +340,17 @@ export type AssistantRunsRetrieveResponse = {
     charged: number;
   };
   proposal: {
-    templateId: string;
-    baseVersion: string;
-    ops: Array<Record<string, unknown>>;
+    kind: "template" | "pass";
+    templateId?: string;
+    baseVersion?: string;
+    ops?: Array<Record<string, unknown>>;
+    passId?: string;
+    baseRevision?: number;
+    changes?: Array<{
+      field: string;
+      before?: unknown;
+      after?: unknown;
+    }>;
   } | null;
   links: Array<string>;
   resultTemplateId: string | null;
@@ -344,6 +374,9 @@ export type AssistantRunsStartParams = {
     kind: "new";
   } | {
     kind: "template";
+    id: string;
+  } | {
+    kind: "pass";
     id: string;
   };
   threadId?: string;
@@ -12852,6 +12885,7 @@ export type ScanSession = {
   principal: "scanner" | "admin";
   state: "ready" | "staff_required" | "not_open" | "closed" | "unassigned";
   branding?: ScanBranding;
+  pausedBy?: "door" | "desk" | "manager" | "admin" | null;
   scanner: {
     id: string;
     name: string;
@@ -13081,6 +13115,7 @@ export type ScanSetupAnswer = {
       };
       appearance?: "system" | "light" | "dark";
       monitorAudience?: "public" | "staff";
+      sound?: boolean;
       customer?: {
         welcome?: string;
         refusedLine?: string;
@@ -13184,6 +13219,7 @@ export type ScanSetupsCreateParams = {
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
+    sound?: boolean;
   };
   timeZone: string;
   watch?: {
@@ -13378,6 +13414,7 @@ export type ScanSetupsUpdateParams = {
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
+    sound?: boolean;
   };
   watch?: {
     scannerIds?: Array<string>;
@@ -13865,6 +13902,7 @@ export type ScannerSettings = {
   };
   appearance?: "system" | "light" | "dark";
   monitorAudience?: "public" | "staff";
+  sound?: boolean;
 };
 
 export type ScannersCreateParams = {
@@ -13910,6 +13948,7 @@ export type ScannersCreateParams = {
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
+    sound?: boolean;
   };
   timeZone: string;
 };
@@ -13999,6 +14038,7 @@ export type ScannersUpdateParams = {
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
+    sound?: boolean;
   };
 };
 
@@ -14088,6 +14128,7 @@ export type ScanningSession = {
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
+    sound?: boolean;
     customer?: {
       welcome?: string;
       refusedLine?: string;
@@ -14176,6 +14217,7 @@ export type ScanningSessionDetail = {
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
+    sound?: boolean;
     customer?: {
       welcome?: string;
       refusedLine?: string;
@@ -14278,6 +14320,7 @@ export type ScanningSessionsCreateParams = {
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
+    sound?: boolean;
     customer?: {
       welcome?: string;
       refusedLine?: string;
@@ -14459,6 +14502,7 @@ export type ScanningSessionsSetupParams = {
       };
       appearance?: "system" | "light" | "dark";
       monitorAudience?: "public" | "staff";
+      sound?: boolean;
       customer?: {
         welcome?: string;
         refusedLine?: string;
@@ -14515,6 +14559,7 @@ export type ScanningSessionsUpdateParams = {
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
+    sound?: boolean;
     customer?: {
       welcome?: string;
       refusedLine?: string;

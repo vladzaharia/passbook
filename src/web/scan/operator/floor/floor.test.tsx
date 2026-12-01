@@ -85,7 +85,6 @@ function setup(over: { role?: 'door' | 'desk'; roll?: boolean } = {}) {
         },
       ],
     }),
-    summary: async () => ({ ok: 7, refused: 1, headsUp: 0, undone: 0 }),
     rollCall: async () => ({ rollCall: current }),
     rollCallMarks: async (
       _id: string,
@@ -174,12 +173,12 @@ describe('the floor and its views', () => {
     ).toEqual(['Activity', 'Problems', 'Who’s in'.replace('’', "'")]);
   });
 
-  it('shows a Door only Activity and Problems, and no floor cards beyond its count and shift', async () => {
+  it('shows a Door only Activity and Problems, and no floor cards beyond its count', async () => {
     setup({ role: 'door', roll: false });
     expect(within(screen.getByRole('tablist')).getAllByRole('tab')).toHaveLength(2);
     const floor = await screen.findByRole('complementary', { name: 'Floor' });
     expect(within(floor).queryByRole('region', { name: 'Devices' })).toBeNull();
-    expect(await within(floor).findByRole('region', { name: 'Your shift' })).toBeTruthy();
+    expect(within(floor).queryByRole('region', { name: 'Your shift' })).toBeNull();
   });
 
   it('lists the session’s devices with how long one has been gone', async () => {

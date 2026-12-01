@@ -15,6 +15,7 @@ import {
   StatusPill,
   Tooltip,
 } from '../../ui/index.ts';
+import { ChangeIt } from '../assistant/change-link.tsx';
 import { TemplateOtherModeCount } from '../passes/other-mode-hint.tsx';
 import { originLabel } from './gallery.tsx';
 import { isPrimary, nextAction } from './releases/next-action.ts';
@@ -151,6 +152,7 @@ export function TemplateDetailHeader({
               </Link>
             </Button>
           ) : null}
+          {archived || baked || !canEdit ? null : <ChangeIt template={t} />}
           {archived || !canDesign || primary?.kind === 'design' ? null : (
             <Button
               asChild

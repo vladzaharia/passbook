@@ -46,6 +46,9 @@ __all__ = [
     "AssistantRetrieveStatusResponse",
     "AssistantRetrieveStatusResponseCredits",
     "AssistantRetrieveStatusResult",
+    "AssistantRetrieveTemplateHistoryResponse",
+    "AssistantRetrieveTemplateHistoryResponseVersionsItem",
+    "AssistantRetrieveTemplateHistoryResult",
     "AssistantRunsApplyResponse",
     "AssistantRunsApplyResult",
     "AssistantRunsCancelResponse",
@@ -60,6 +63,7 @@ __all__ = [
     "AssistantRunsStartParams",
     "AssistantRunsStartParamsTarget1",
     "AssistantRunsStartParamsTarget2",
+    "AssistantRunsStartParamsTarget3",
     "AssistantRunsStartResponse",
     "AssistantRunsStartResult",
     "AssistantRunsUploadImageBody",
@@ -2957,9 +2961,23 @@ class AssistantRetrieveStatusResponseCredits(_Model):
     resetsAt: int
     timeZone: str
 
-class AssistantRunsApplyResponse(_Model):
-    templateId: str
+class AssistantRetrieveTemplateHistoryResponse(_Model):
+    headVersion: str | None
+    versions: _List[AssistantRetrieveTemplateHistoryResponseVersionsItem]
+
+class AssistantRetrieveTemplateHistoryResponseVersionsItem(_Model):
     version: str
+    runId: str | None
+    prompt: str | None
+    credits: int | None
+    restored: bool
+    appliedAt: int | None
+
+class AssistantRunsApplyResponse(_Model):
+    templateId: str | None = None
+    version: str | None = None
+    passId: str | None = None
+    revision: int | None = None
 
 class AssistantRunsCancelResponse(_Model):
     id: str
@@ -3017,7 +3035,7 @@ class AssistantRunsRetrieveResponseSummaryItem(_Model):
 
 class AssistantRunsStartParams(_Model):
     orgId: str | None = None
-    target: AssistantRunsStartParamsTarget1 | AssistantRunsStartParamsTarget2
+    target: AssistantRunsStartParamsTarget1 | AssistantRunsStartParamsTarget2 | AssistantRunsStartParamsTarget3
     threadId: str | None = None
     message: str
     imageAssetIds: _List[str] | None = None
@@ -3027,6 +3045,10 @@ class AssistantRunsStartParamsTarget1(_Model):
 
 class AssistantRunsStartParamsTarget2(_Model):
     kind: _Literal["template"] | str
+    id: str
+
+class AssistantRunsStartParamsTarget3(_Model):
+    kind: _Literal["pass"] | str
     id: str
 
 class AssistantRunsStartResponse(_Model):
@@ -14669,6 +14691,7 @@ class ScanSession(_Model):
     principal: _Literal["scanner", "admin"] | str
     state: _Literal["ready", "staff_required", "not_open", "closed", "unassigned"] | str
     branding: ScanBranding | None = None
+    pausedBy: _Literal["door", "desk", "manager", "admin", None] | str = None
     scanner: _Dict[str, _Any] | None
     admin: _Dict[str, _Any] | None
     event: _Dict[str, _Any] | None
@@ -14885,6 +14908,7 @@ class ScanSetupAnswer2SessionsItemSettings(_Model):
     tags: ScanSetupAnswer2SessionsItemSettingsTags | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
+    sound: bool | None = None
     customer: ScanSetupAnswer2SessionsItemSettingsCustomer | None = None
 
 class ScanSetupAnswer2SessionsItemSettingsCheckIn(_Model):
@@ -14976,6 +15000,7 @@ class ScanSetupsCreateParamsSettings(_Model):
     tags: ScanSetupsCreateParamsSettingsTags | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
+    sound: bool | None = None
 
 class ScanSetupsCreateParamsSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -15167,6 +15192,7 @@ class ScanSetupsUpdateParamsSettings(_Model):
     tags: ScanSetupsUpdateParamsSettingsTags | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
+    sound: bool | None = None
 
 class ScanSetupsUpdateParamsSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -15623,6 +15649,7 @@ class ScannerSettings(_Model):
     tags: ScannerSettingsTags | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
+    sound: bool | None = None
 
 class ScannerSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -15674,6 +15701,7 @@ class ScannersCreateParamsSettings(_Model):
     tags: ScannersCreateParamsSettingsTags | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
+    sound: bool | None = None
 
 class ScannersCreateParamsSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -15755,6 +15783,7 @@ class ScannersUpdateParamsSettings(_Model):
     tags: ScannersUpdateParamsSettingsTags | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
+    sound: bool | None = None
 
 class ScannersUpdateParamsSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -15911,6 +15940,7 @@ class ScanningSessionDetailSettings(_Model):
     tags: ScanningSessionDetailSettingsTags | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
+    sound: bool | None = None
     customer: ScanningSessionDetailSettingsCustomer | None = None
 
 class ScanningSessionDetailSettingsCheckIn(_Model):
@@ -15962,6 +15992,7 @@ class ScanningSessionSettings(_Model):
     tags: ScanningSessionSettingsTags | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
+    sound: bool | None = None
     customer: ScanningSessionSettingsCustomer | None = None
 
 class ScanningSessionSettingsCheckIn(_Model):
@@ -16032,6 +16063,7 @@ class ScanningSessionsCreateParamsSettings(_Model):
     tags: ScanningSessionsCreateParamsSettingsTags | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
+    sound: bool | None = None
     customer: ScanningSessionsCreateParamsSettingsCustomer | None = None
 
 class ScanningSessionsCreateParamsSettingsCheckIn(_Model):
@@ -16178,6 +16210,7 @@ class ScanningSessionsSetupParamsDoorsItemMore(_Model):
     tags: ScanningSessionsSetupParamsDoorsItemMoreTags | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
+    sound: bool | None = None
     customer: ScanningSessionsSetupParamsDoorsItemMoreCustomer | None = None
 
 class ScanningSessionsSetupParamsDoorsItemMoreCheckIn(_Model):
@@ -16286,6 +16319,7 @@ class ScanningSessionsUpdateParamsSettings(_Model):
     tags: ScanningSessionsUpdateParamsSettingsTags | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
+    sound: bool | None = None
     customer: ScanningSessionsUpdateParamsSettingsCustomer | None = None
 
 class ScanningSessionsUpdateParamsSettingsCheckIn(_Model):
@@ -18632,6 +18666,8 @@ ApiKeysRotateCurrentResult = ApiKeyRotation
 ApiKeysRotateResult = ApiKeyRotation
 
 AssistantRetrieveStatusResult = AssistantRetrieveStatusResponse
+
+AssistantRetrieveTemplateHistoryResult = AssistantRetrieveTemplateHistoryResponse
 
 AssistantRunsApplyResult = AssistantRunsApplyResponse
 

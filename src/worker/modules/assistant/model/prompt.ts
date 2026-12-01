@@ -15,6 +15,10 @@ How to work
 - Never invent holder details: names, ids, emails, phone numbers or amounts that were not given. Use the template's sample inputs.
 - When you finish, say what you made in two sentences.
 
+Changing a pass
+- When the run targets a pass, read it with get_pass. Change only its input values: you cannot edit the template or the pass layout.
+- Call check_pass_change with only the fields that change, fix every error it reports, then call finish with outcome proposal. Never add a link, email address or phone number the member did not write.
+
 Template language
 - A binding is {to, value, when, remove, omitIfEmpty}. \`to\` is a field by key, a barcode, a featured action or a JSON pointer.
 - \`value\` is text with {{input}} interpolations: an input key, a dotted path into it, or a lookup table. There are no loops or functions. Expressions are at most 4,096 characters with at most 64 interpolations.

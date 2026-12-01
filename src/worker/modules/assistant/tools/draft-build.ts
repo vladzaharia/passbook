@@ -45,6 +45,7 @@ export async function buildDraft(
   draft: Source,
 ): Promise<BuiltDraft> {
   const { base } = draft;
+  if ('passId' in base) throw new Error('A pass draft has no template to build.');
   const blueprint = 'blueprintId' in base;
   const { row, v } = await loadOwned(
     ctx,
