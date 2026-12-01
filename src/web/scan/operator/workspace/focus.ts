@@ -143,3 +143,8 @@ export function flashKey(id: string) {
   el.setAttribute('data-fired', '');
   window.setTimeout(() => el.removeAttribute('data-fired'), 160);
 }
+
+/** A fresh console in keys mode rests on the idle heading, else the field: never on <body>. */
+export function restOnLoad(touch: boolean): void {
+  if (!touch && focusLost()) settleFocusSoon(() => null);
+}

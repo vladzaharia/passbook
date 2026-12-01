@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { fakeClock } from '../../machine/store.test-support.ts';
 import { useOperatorKeys } from '../use-operator-keys.ts';
-import { actOnFocusedRow, focusedRowList } from './row-keys.ts';
+import { actOnFocusedRow, actOnRowCommand, focusedRowList } from './row-keys.ts';
 
 afterEach(() => {
   document.body.replaceChildren();
@@ -102,9 +102,7 @@ describe('bare o, s and x on a focused row', () => {
           rowList: focusedRowList(),
           undoable: false,
         }),
-        (c) => {
-          if (c.c === 'out' || c.c === 'safe' || c.c === 'gone') actOnFocusedRow(c.c);
-        },
+        (c) => void actOnRowCommand(c.c),
         options,
       );
       return <Rows onMark={(m) => marks.push(m)} />;

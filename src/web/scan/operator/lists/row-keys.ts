@@ -43,3 +43,7 @@ export function actOnFocusedRow(command: RowCommand): boolean {
   next.focus();
   return true;
 }
+
+/** The run step for O, S and X: acts on a focused row. False for any other command or focus. */
+export const actOnRowCommand = (command: string): boolean =>
+  (command === 'out' || command === 'safe' || command === 'gone') && actOnFocusedRow(command);
