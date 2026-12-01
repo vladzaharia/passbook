@@ -106,9 +106,7 @@
           "addonId": "0193a1b2-7c00-7000-8000-e9f2db772499",
           "inUse": 30,
           "priceMinor": 30,
-          "requires": [
-            "require"
-          ],
+          "requires": ["require"],
           "ticked": false
         }
       ],
@@ -128,9 +126,7 @@
     "request": {
       "plan": "Day pass",
       "interval": "month",
-      "keepAddonIds": [
-        "0193a1b2-7c00-7000-8000-4b9c8343121f"
-      ]
+      "keepAddonIds": ["0193a1b2-7c00-7000-8000-4b9c8343121f"]
     },
     "response": {
       "kind": "upgrade",
@@ -170,9 +166,7 @@
             "addonId": "0193a1b2-7c00-7000-8000-3ffab075f60c",
             "inUse": 30,
             "priceMinor": 30,
-            "requires": [
-              "require"
-            ],
+            "requires": ["require"],
             "ticked": false
           }
         ],
@@ -192,9 +186,7 @@
     "description": "Undoes an upgrade chosen in the last 7 days of the same period. Restores the add-ons it ended and reverses their credit.",
     "response": {
       "subscriptionId": "0193a1b2-7c00-7000-8000-edd3bbd42bb2",
-      "restoredAddonIds": [
-        "0193a1b2-7c00-7000-8000-791802c4a0c6"
-      ]
+      "restoredAddonIds": ["0193a1b2-7c00-7000-8000-791802c4a0c6"]
     }
   },
   "billing.deleteOrgsByIdBillingScheduledChange": {
