@@ -94,6 +94,20 @@ const SETUP_VIEW = {
 };
 
 export const HEADLINE: Record<string, unknown> = {
+  'billing.getOrgsByIdBillingProjection response': {
+    planId: 'admit-one',
+    periodStart: 1_764_575_400_000,
+    periodEnd: 1_767_253_800_000,
+    lines: [
+      { kind: 'plan', amountMinor: 3900 },
+      { kind: 'extra', amountMinor: 14000, meter: 'emails', quantity: 70000 },
+    ],
+    totalMinor: 17900,
+    extrasMinor: 14000,
+    capMinor: 14900,
+    percent: 93,
+    paused: false,
+  },
   'cli.postSessions request': {
     client: { name: 'passbook-cli', version: '0.2.0', os: 'macOS' },
     accountHint: IDS.user,

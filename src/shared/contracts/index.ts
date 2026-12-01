@@ -16,6 +16,8 @@ export * from './connection-preview.ts';
 export * from './connection-probe.ts';
 export * from './connection-setup.ts';
 export * from './connections.ts';
+export * from './connections-conflicts.ts';
+export * from './connections-hooks.ts';
 export * from './connections-links.ts';
 export * from './connections-oauth.ts';
 export * from './connections-void-hold.ts';

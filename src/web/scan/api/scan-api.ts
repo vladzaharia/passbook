@@ -310,6 +310,8 @@ export function createScanApi(deps: ScanApiDeps) {
         { png, includeInPass: false },
         call,
       ),
+    /** The one request function, for device-role clients that add their own endpoints (the kiosk's). */
+    request,
     ...personCalls(request),
     ...helpCalls(request),
     ...pushCalls(request),
