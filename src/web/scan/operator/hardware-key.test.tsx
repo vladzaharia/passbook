@@ -87,6 +87,15 @@ describe('a key only a keyboard sends flips the mode', () => {
   });
 });
 
+describe('a real keyboard Tab after a quiet spell', () => {
+  it('flips, with the field idle', () => {
+    const h = setup();
+    h.clock.advance(500);
+    h.key({ key: 'Tab' });
+    expect(h.hardware).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('what never flips it', () => {
   it('a wedge burst, with its Tab suffix', () => {
     const h = setup();
@@ -100,6 +109,35 @@ describe('what never flips it', () => {
     h.clock.advance(1000);
     expect(h.hardware).not.toHaveBeenCalled();
     expect(h.commands).toEqual([]);
+  });
+
+  it.each([
+    ['Enter', 10],
+    ['Tab', 10],
+  ])('a wedge burst with a %s suffix at %s ms gaps', (suffix, gap) => {
+    const h = setup();
+    h.clock.advance(500);
+    for (const ch of 'OABC1234') {
+      h.key({ key: ch });
+      h.clock.advance(gap);
+    }
+    h.key({ key: suffix });
+    window.dispatchEvent(new Event(WEDGE_SCAN_EVENT));
+    h.clock.advance(1000);
+    expect(h.hardware).not.toHaveBeenCalled();
+  });
+
+  it.each(['Enter', 'Tab'])('a slow reader (120 ms) ends with %s without flipping', (suffix) => {
+    const h = setup();
+    const field = document.querySelector('input') as HTMLInputElement;
+    field.focus();
+    h.clock.advance(500);
+    h.key({ key: 'A' }, field);
+    h.clock.advance(120);
+    h.key({ key: suffix }, field);
+    window.dispatchEvent(new Event(WEDGE_SCAN_EVENT));
+    h.clock.advance(1000);
+    expect(h.hardware).not.toHaveBeenCalled();
   });
 
   it('letters typed into a field, which an on-screen keyboard sends too', () => {

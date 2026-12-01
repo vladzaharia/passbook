@@ -8,7 +8,12 @@ import {
   useInputMode,
 } from './input-mode.ts';
 
-const KEYS: ModeEvent = { t: 'hardware-key' };
+const KEYS: ModeEvent = { t: 'hardware-key', inset: 0, textFocus: false };
+const keysAt = (inset: number, textFocus: boolean): ModeEvent => ({
+  t: 'hardware-key',
+  inset,
+  textFocus,
+});
 const inset = (px: number, textFocus: boolean): ModeEvent => ({ t: 'inset', px, textFocus });
 
 describe('the mode table', () => {
@@ -36,6 +41,12 @@ describe('the mode table', () => {
     ['no text field has focus', inset(400, false)],
   ])('%s leaves keys alone', (_name, event) => {
     expect(reduceMode('keys', event)).toBe('keys');
+  });
+
+  it("the on-screen keyboard's own key, with its inset up and a field focused, is not hardware", () => {
+    expect(reduceMode('touch', keysAt(DOCKED_KEYBOARD_PX + 1, true))).toBe('touch');
+    expect(reduceMode('touch', keysAt(0, true))).toBe('keys');
+    expect(reduceMode('touch', keysAt(400, false))).toBe('keys');
   });
 
   it('a tap does nothing, in either mode', () => {
@@ -90,6 +101,20 @@ describe('useInputMode', () => {
     input.focus();
     act(() => result.current.inset(420));
     expect(result.current.mode).toBe('touch');
+  });
+
+  it('a hardware Tab flips only once the keyboard is gone, using the last inset', () => {
+    media(true);
+    const input = document.createElement('input');
+    document.body.append(input);
+    input.focus();
+    const { result } = renderHook(() => useInputMode());
+    act(() => result.current.inset(420));
+    act(() => result.current.hardwareKey());
+    expect(result.current.mode).toBe('touch');
+    act(() => result.current.inset(0));
+    act(() => result.current.hardwareKey());
+    expect(result.current.mode).toBe('keys');
   });
 
   it('a pin holds against signals', () => {

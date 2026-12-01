@@ -90,9 +90,8 @@ export function useOperatorKeys(
           return;
         }
       } else if (e.key === 'Enter' && zone === 'record' && gate.terminates(t)) return;
-      // A wedge's Tab suffix lands inside the gap of its burst: that is a scanner, not a keyboard.
-      if (hardwareOnly(input) && quietBefore > WEDGE_STANDARD.maxGapMs)
-        latest.current.onHardware?.();
+      // A wedge's Tab suffix lands inside the gap of its burst, even a slow reader's: a scanner, not a keyboard.
+      if (hardwareOnly(input) && quietBefore > WEDGE_SLOW.maxGapMs) latest.current.onHardware?.();
       if (e.defaultPrevented || dialogOpen()) return;
       if (e.repeat && e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
       const resolved = resolveKey(input, {

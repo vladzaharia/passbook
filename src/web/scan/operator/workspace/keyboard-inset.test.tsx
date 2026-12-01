@@ -78,6 +78,41 @@ describe('useKeyboardInset', () => {
     expect(el().style.getPropertyValue('--kb')).toBe('0px');
   });
 
+  it('with both, the larger inset wins', () => {
+    stubFrames();
+    const vk = Object.assign(new EventTarget(), { boundingRect: { height: 0 } });
+    Object.defineProperty(navigator, 'virtualKeyboard', { value: vk, configurable: true });
+    const vv = Object.assign(new EventTarget(), { height: 820, offsetTop: 0, scale: 1 });
+    Object.defineProperty(window, 'visualViewport', { value: vv, configurable: true });
+    vi.stubGlobal('innerHeight', 820);
+    const { el } = setup();
+    vv.height = 420;
+    vv.dispatchEvent(new Event('resize'));
+    flush();
+    expect(el().style.getPropertyValue('--kb')).toBe('400px');
+    vk.boundingRect.height = 450;
+    vk.dispatchEvent(new Event('geometrychange'));
+    expect(el().style.getPropertyValue('--kb')).toBe('450px');
+    vk.boundingRect.height = 100;
+    vk.dispatchEvent(new Event('geometrychange'));
+    expect(el().style.getPropertyValue('--kb')).toBe('400px');
+  });
+
+  it('pinch-zoom is not a keyboard', () => {
+    stubFrames();
+    const vv = Object.assign(new EventTarget(), { height: 820, offsetTop: 0, scale: 1 });
+    Object.defineProperty(window, 'visualViewport', { value: vv, configurable: true });
+    vi.stubGlobal('innerHeight', 820);
+    const seen: number[] = [];
+    const { el } = setup((px) => seen.push(px));
+    vv.height = 547;
+    vv.scale = 1.5;
+    vv.dispatchEvent(new Event('resize'));
+    flush();
+    expect(el().style.getPropertyValue('--kb')).toBe('0px');
+    expect(seen.at(-1)).toBe(0);
+  });
+
   it('with neither API the inset is 0', () => {
     Object.defineProperty(window, 'visualViewport', { value: null, configurable: true });
     const { el } = setup();

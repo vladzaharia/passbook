@@ -30,13 +30,13 @@ import { CommandField, Kbd, type Readiness } from './command-field.tsx';
 import { HelpSheet, shortcutsFor } from './help-sheet.tsx';
 import { hintsOf } from './hints.ts';
 import { IdleView } from './idle-view.tsx';
-import { InputModeContext, useInputMode } from './input-mode.ts';
-import { useKeyboardInset } from './keyboard-inset.ts';
+import { InputModeContext } from './input-mode.ts';
 import { ListBody } from './list-body.tsx';
 import { recordContext } from './record-context.ts';
 import { inNowOf, sessionChip } from './session-state.ts';
 import { StatusBar } from './status-bar.tsx';
 import { TopBar } from './top-bar.tsx';
+import { useWorkspaceInput } from './use-workspace-input.ts';
 import { panelId, tabId, ViewTabs } from './view-tabs.tsx';
 import './top-bar.css';
 import './command.css';
@@ -76,9 +76,8 @@ export function OperatorWorkspace(props: WorkspaceProps) {
   const tracks = desk && trackedPlace(counts, session.event) !== null;
   const views = useMemo(() => viewsFor({ tracks }), [tracks]);
   const hub = useHub(props.live ?? true);
-  const input = useInputMode();
   const appRef = useRef<HTMLDivElement>(null);
-  useKeyboardInset(appRef, input.inset);
+  const input = useWorkspaceInput(session, appRef);
   const op = useOperator({
     api,
     runtime,

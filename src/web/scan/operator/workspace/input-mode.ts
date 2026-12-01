@@ -8,8 +8,16 @@ export type InputMode = 'touch' | 'keys';
 export const DOCKED_KEYBOARD_PX = 120;
 
 export type ModeEvent =
-  /** A key only a hardware keyboard sends, already told apart from a wedge's burst. */
-  { t: 'hardware-key' } | { t: 'inset'; px: number; textFocus: boolean } | { t: 'tap' };
+  /**
+   * A key only a hardware keyboard sends, already told apart from a wedge's burst. With the
+   * on-screen keyboard up and a field focused, its own Tab or arrow is not a hardware key.
+   */
+  | { t: 'hardware-key'; inset: number; textFocus: boolean }
+  | { t: 'inset'; px: number; textFocus: boolean }
+  | { t: 'tap' };
+
+const keyboardUp = (px: number, textFocus: boolean): boolean =>
+  px > DOCKED_KEYBOARD_PX && textFocus;
 
 /** Touch only when the primary pointer is coarse and no fine pointer exists. */
 export const initialMode = (coarse: boolean, anyFine: boolean): InputMode =>
@@ -23,9 +31,9 @@ export function reduceMode(mode: InputMode, event: ModeEvent, pinned?: InputMode
   if (pinned) return pinned;
   switch (event.t) {
     case 'hardware-key':
-      return 'keys';
+      return keyboardUp(event.inset, event.textFocus) ? mode : 'keys';
     case 'inset':
-      return event.px > DOCKED_KEYBOARD_PX && event.textFocus ? 'touch' : mode;
+      return keyboardUp(event.px, event.textFocus) ? 'touch' : mode;
     case 'tap':
       return mode;
   }
@@ -56,9 +64,16 @@ export function useInputMode(pinned?: InputMode): InputModeControl {
     (event: ModeEvent) => setSignalled((m) => reduceMode(m, event, pin.current)),
     [],
   );
-  const hardwareKey = useCallback(() => step({ t: 'hardware-key' }), [step]);
+  const lastInset = useRef(0);
+  const hardwareKey = useCallback(
+    () => step({ t: 'hardware-key', inset: lastInset.current, textFocus: textFocused() }),
+    [step],
+  );
   const inset = useCallback(
-    (px: number) => step({ t: 'inset', px, textFocus: textFocused() }),
+    (px: number) => {
+      lastInset.current = px;
+      step({ t: 'inset', px, textFocus: textFocused() });
+    },
     [step],
   );
   const mode = pinned ?? signalled;
