@@ -73,7 +73,7 @@ export function PrintBlocks({
             <Callout tone="danger">{error}</Callout>
           </div>
         ) : null}
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-2 gap-2">
           {KINDS.map((kind) => (
             <Button
               key={kind}
