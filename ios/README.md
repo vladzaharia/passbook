@@ -4,7 +4,7 @@ Native iPhone/iPad shell for the shared `/scan` web application. Camera decoding
 
 ## Build and run
 
-Requires current Xcode and XcodeGen. The app targets iOS 17; iOS 27.1+ is required for iPhone Duo reserved-region and camera-capture accessory APIs.
+Requires current Xcode and XcodeGen. The app targets iOS 17.4; iOS 27.1+ is required for iPhone Duo reserved-region and camera-capture accessory APIs.
 
 ```sh
 cd ios
@@ -73,6 +73,22 @@ Unit tests need no device:
 
     xcodebuild test -project PassBookScanner.xcodeproj -scheme PassBookScanner \
       -destination 'platform=iOS Simulator,name=iPhone 18 Pro' CODE_SIGNING_ALLOWED=NO
+
+## Navigation, user agent, cold start
+
+- The web view's user agent ends with `PassBookStaff/<CFBundleShortVersionString> (ios)`; the server parses it with `parseNativeUserAgent`.
+- Main frame: `passbook.mobile`, its subdomains and `wallet.plrs.im` (so its 308 is followed in place) load in the app, also for `target=_blank` and `window.open`. Other https links open in the system browser; non-https to PassBook hosts is refused. The bridge still answers only `https://passbook.mobile`.
+- App-Bound Domains: `WKAppBoundDomains` lists both hosts, but `limitsNavigationsToAppBoundDomains` stays off. Turnstile's frame on `challenges.cloudflare.com` and the debug origin are not app-bound, and the flag cannot be checked against them without a device.
+- Audio: `AVAudioSession` playback (no mixing) is active while the scanner runs, so sounds play with the ringer switch off.
+- Cold start: the app colour and mark cover the web view until the page says hello or finishes loading. A non-2xx main-frame response shows Reload scanner.
+
+### Local origin (DEBUG builds only)
+
+Run the dev Worker with `PUBLIC_BASE_URL` set to the origin (else it answers 421 `HOST_UNKNOWN`), pair a device in a dev org, then:
+
+    SIMCTL_CHILD_PASSBOOK_DEBUG_START_URL=http://localhost:5391 xcrun simctl launch booted mobile.passbook.scanner
+
+A launch argument works too: `-PASSBOOK_DEBUG_START_URL http://localhost:5391`. Only `localhost`, `127.0.0.1` and `::1` are accepted, and only that one origin is allowed through navigation and the bridge. Release builds ignore it.
 
 ## Bridge behaviour
 

@@ -4,6 +4,7 @@ struct BridgeKit {
     let scan: ScanHandler
     let customerDisplay: CustomerDisplayHandler
     let capabilities: CapabilitiesHandler
+    let ready: LoadReadyHandler
 }
 
 /// One place that builds the handler list, for the view controller and for tests.
@@ -22,6 +23,8 @@ enum BridgeFactory {
         router.register(customerDisplay)
         router.registerPlaceholders()
         router.register(capabilities)
-        return BridgeKit(router: router, scan: scan, customerDisplay: customerDisplay, capabilities: capabilities)
+        let ready = LoadReadyHandler()
+        router.register(ready)
+        return BridgeKit(router: router, scan: scan, customerDisplay: customerDisplay, capabilities: capabilities, ready: ready)
     }
 }

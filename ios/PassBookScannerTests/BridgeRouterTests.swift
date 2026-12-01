@@ -119,7 +119,7 @@ final class BridgeRouterTests: XCTestCase {
         let emitter = RecordingEmitter()
         let kit = BridgeFactory.make(hardware: ScannerHardware(), state: BridgeState(), context: BridgeContext(emitter: emitter))
         XCTAssertEqual(kit.router.features, ["scanAck", "scanSettle"])
-        XCTAssertEqual(kit.router.handlers.count, 14)
+        XCTAssertEqual(kit.router.handlers.count, 15)
     }
 
     func testRegisteringHandlersAttachesTheContext() {

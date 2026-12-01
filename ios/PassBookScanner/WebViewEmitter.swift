@@ -10,7 +10,7 @@ final class WebViewEmitter: BridgeEmitter {
     init(state: BridgeState) { self.state = state }
 
     func emit(_ fields: [String: Any]) {
-        guard let webView, webView.url?.host == NavigationPolicy.trustedHost, webView.url?.scheme == "https" else { return }
+        guard let webView, NavigationPolicy.isBridgeURL(webView.url) else { return }
         var event = fields
         event["version"] = state.handshake.wireVersion
         guard let data = try? JSONSerialization.data(withJSONObject: event),

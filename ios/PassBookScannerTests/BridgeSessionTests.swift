@@ -195,7 +195,7 @@ final class NavigationPolicyTests: XCTestCase {
         XCTAssertEqual(decide("https://passbook.mobile/scan"), .allow)
         XCTAssertEqual(decide("https://evil.example/scan"), .openExternally)
         XCTAssertEqual(decide("https://passbook.mobile.evil.example/"), .openExternally)
-        XCTAssertEqual(decide("http://passbook.mobile/scan"), .openExternally)
+        XCTAssertEqual(decide("http://passbook.mobile/scan"), .cancel)
         XCTAssertEqual(decide("mailto:a@b.example"), .openExternally)
         XCTAssertEqual(decide("javascript:alert(1)"), .cancel)
         XCTAssertEqual(decide("file:///etc/passwd"), .cancel)

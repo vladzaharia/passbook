@@ -1,27 +1,74 @@
 import Foundation
 
-/// Where the scanner's web view may go. The main frame stays on PassBook; everything else opens outside the
-/// app, so the scanner is always one Reload away. Subframes are limited to an explicit allowlist.
+/// Where the scanner's web view may go. The main frame stays on PassBook hosts; everything else opens outside
+/// the app, so the scanner is always one Reload away. Subframes are limited to an explicit allowlist.
+/// The bridge answers a narrower set than navigation allows: see `isBridgeOrigin`.
 enum NavigationPolicy {
     enum Decision: Equatable { case allow, openExternally, cancel }
 
     static let trustedHost = "passbook.mobile"
+    /// Redirects to the canonical host with a 308; allowed so the redirect is followed in place.
+    static let redirectHost = "wallet.plrs.im"
     /// Turnstile's challenge frame on /login.
     static let frameHosts: Set<String> = ["challenges.cloudflare.com"]
 
-    static func decide(url: URL?, isMainFrame: Bool, isTargetFrameNil: Bool = false, isLinkTap: Bool = false) -> Decision {
+    /// A PassBook page: the canonical host, its subdomains, or the redirecting host. Whole labels only.
+    static func isAppHost(_ host: String) -> Bool {
+        host == trustedHost || host.hasSuffix("." + trustedHost) || host == redirectHost
+    }
+
+    /// Only the canonical host on https may talk to the bridge (plus the debug origin in DEBUG builds).
+    static func isBridgeOrigin(scheme: String?, host: String?, port: Int?, debugOrigin: WebOrigin? = DebugStartURL.origin) -> Bool {
+        guard let scheme = scheme?.lowercased(), let host = host?.lowercased() else { return false }
+        if let debugOrigin, debugOrigin.scheme == scheme, debugOrigin.host == host, (debugOrigin.port ?? 0) == (port ?? 0) {
+            return true
+        }
+        return scheme == "https" && host == trustedHost && [nil, 0, 443].contains(port)
+    }
+
+    static func isBridgeURL(_ url: URL?) -> Bool {
+        guard let url else { return false }
+        return url.user == nil && isBridgeOrigin(scheme: url.scheme, host: url.host, port: url.port)
+    }
+
+    static func decide(url: URL?, isMainFrame: Bool, isTargetFrameNil: Bool = false, isLinkTap: Bool = false,
+                       debugOrigin: WebOrigin? = DebugStartURL.origin) -> Decision {
         guard let url, let scheme = url.scheme?.lowercased() else { return .cancel }
         if isMainFrame {
-            if scheme == "https", url.host?.lowercased() == trustedHost { return .allow }
+            if isInApp(url, debugOrigin: debugOrigin) { return .allow }
+            if scheme == "http", let host = url.host?.lowercased(), isAppHost(host) { return .cancel }
             return externallyOpenable(scheme) ? .openExternally : .cancel
         }
         if isTargetFrameNil { return externallyOpenable(scheme) && isLinkTap ? .openExternally : .cancel }
         if scheme == "about" { return .allow }
+        if let debugOrigin, debugOrigin.matches(url) { return .allow }
         guard scheme == "https", let host = url.host?.lowercased() else { return .cancel }
         return host == trustedHost || frameHosts.contains(host) ? .allow : .cancel
+    }
+
+    /// A new window (`target=_blank`, `window.open`): PassBook pages load in the same web view.
+    static func decideNewWindow(url: URL?, isLinkTap: Bool, debugOrigin: WebOrigin? = DebugStartURL.origin) -> Decision {
+        switch decide(url: url, isMainFrame: true, debugOrigin: debugOrigin) {
+        case .allow: return .allow
+        case .cancel: return .cancel
+        case .openExternally: break
+        }
+        return decide(url: url, isMainFrame: false, isTargetFrameNil: true, isLinkTap: isLinkTap, debugOrigin: debugOrigin)
+    }
+
+    private static func isInApp(_ url: URL, debugOrigin: WebOrigin?) -> Bool {
+        if let debugOrigin, debugOrigin.matches(url) { return true }
+        guard url.scheme?.lowercased() == "https", url.user == nil, url.password == nil,
+              [nil, 443].contains(url.port), let host = url.host?.lowercased() else { return false }
+        return isAppHost(host)
     }
 
     private static func externallyOpenable(_ scheme: String) -> Bool {
         ["https", "http", "mailto", "tel", "sms"].contains(scheme)
     }
+}
+
+/// A main-frame response that is not a success is shown as a load error, not as the server's error page.
+enum ResponsePolicy {
+    static func isFailure(statusCode: Int) -> Bool { !(200...299).contains(statusCode) }
 }
