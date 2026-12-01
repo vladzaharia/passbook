@@ -1,6 +1,7 @@
 import type { Dispatch, SetStateAction } from 'react';
 import type { z } from 'zod';
 import type { ConnectorInfoSchema, RecipeId } from '@/shared/contracts/connections.ts';
+import type { ConnectorObject } from '@/shared/contracts/connections-objects.ts';
 import { errorMessage } from '../../lib/errors.ts';
 import { SkeletonKeyValue } from '../../ui/index.ts';
 import { QueryFailed } from '../../ui/query-failed.tsx';
@@ -65,6 +66,9 @@ export function WizardBody(p: {
   /** Sync rules: send pass changes to the source. */
   outbound: boolean;
   onOutbound: (on: boolean) => void;
+  objectItems: ConnectorObject[];
+  objects: string[];
+  onObjects: (keys: string[]) => void;
   /** After Create: the sign-in's state and the done view's actions. */
   afterCreate: {
     oauth: { state: OAuthState; detail?: string } | undefined;
@@ -137,7 +141,14 @@ export function WizardBody(p: {
         )
       ) : null}
       {step === STEP.objects ? (
-        <ObjectsStep info={info} recipe={p.recipe} onChoose={p.onObject} />
+        <ObjectsStep
+          info={info}
+          recipe={p.recipe}
+          onChoose={p.onObject}
+          items={p.objectItems}
+          selected={p.objects}
+          onSelected={p.onObjects}
+        />
       ) : null}
       {step === STEP.mapping ? (
         <WizardMapping

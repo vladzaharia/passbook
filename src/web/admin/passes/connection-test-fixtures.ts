@@ -13,6 +13,7 @@ export function connection(over: Record<string, unknown> = {}) {
     mapping: { name: { from: '/member/name', transform: { kind: 'trim' } } },
     defaultTemplateId: 'tpl1',
     holderEmailField: '/member/email',
+    objects: [],
     autoCreate: false,
     autoEmail: false,
     onMissing: 'flag',

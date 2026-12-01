@@ -51,6 +51,13 @@ function handlers(calls: Call[], startFails = false) {
     ...Object.fromEntries(ALL.map((c) => [`/api/v1/connectors/${c.type}`, () => json(c)])),
     '/api/v1/templates': () => json({ items: [templateSummary()], nextCursor: null }),
     '/api/v1/templates/tpl1': () => json(templateDetail()),
+    '/api/v1/connectors/http-json/objects': () =>
+      json({
+        items: [
+          { key: 'customers', label: 'Customers', required: true, scope: null },
+          { key: 'orders', label: 'Orders', required: false, scope: 'Read orders' },
+        ],
+      }),
     '/api/v1/connections': (_u: URL, init?: RequestInit) => {
       if (method(init) !== 'POST') return json({ items: [], nextCursor: null });
       const body = JSON.parse(String(init?.body)) as Call['body'];
@@ -78,7 +85,13 @@ type User = ReturnType<typeof userEvent.setup>;
 const next = (user: User) =>
   user.click(screen.getByRole('button', { name: /^(Next|Create( without mappings)?|Try again)$/ }));
 
-async function toMapping(user: User, name: RegExp, calls: Call[], startFails = false) {
+async function toMapping(
+  user: User,
+  name: RegExp,
+  calls: Call[],
+  startFails = false,
+  onObjects?: () => Promise<void>,
+) {
   await renderApp('/admin/connections/new', {
     session: 'admin',
     memberships: [membership],
@@ -89,7 +102,10 @@ async function toMapping(user: User, name: RegExp, calls: Call[], startFails = f
   await next(user);
   await user.type(await screen.findByLabelText(/^Name/), 'Flow');
   await next(user);
-  expect(await screen.findByRole('radio', { name })).toBeChecked();
+  if (name.test('Feed'))
+    expect(await screen.findByRole('checkbox', { name: 'Customers' })).toBeChecked();
+  else expect(await screen.findByRole('radio', { name })).toBeChecked();
+  await onObjects?.();
   await next(user);
   await user.click(await screen.findByRole('combobox', { name: 'Template' }));
   await user.click(await screen.findByRole('option', { name: 'Copper card' }));
@@ -125,6 +141,19 @@ describe('wizard walk, all seven steps', () => {
       expect.objectContaining({ direction: 'both', master: 'external' }),
     );
     expect(calls.find((c) => c.path === 'outbound')?.body).toEqual({ enabled: true });
+  });
+
+  it('http-json: objects come from the endpoint and are sent on create', async () => {
+    const user = userEvent.setup();
+    const calls: Call[] = [];
+    await toMapping(user, /Feed/, calls, false, async () => {
+      expect(await screen.findByText('Needs Read orders')).toBeVisible();
+      expect(screen.getByRole('checkbox', { name: 'Customers' })).toBeDisabled();
+      await user.click(screen.getByRole('checkbox', { name: 'Orders' }));
+    });
+    for (let i = 0; i < 4; i++) await next(user);
+    await screen.findByRole('button', { name: 'Open connection' });
+    expect(calls.find((c) => c.path === 'create')?.body?.objects).toEqual(['customers', 'orders']);
   });
 
   it('keeps outbound off by default and sends no outbound call', async () => {

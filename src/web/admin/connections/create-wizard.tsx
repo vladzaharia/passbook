@@ -22,6 +22,7 @@ import { PASSBOOK_STEPS, railSteps, type SecretOrigin, STEP } from './create-wiz
 import { useUploadDraft } from './files/use-upload-draft.ts';
 import { takeConnectionPrefill, wizardStart } from './import-handoff.ts';
 import { type Lifecycle, lifecycleError } from './lifecycle-fields.tsx';
+import { useWizardObjects } from './objects-step.tsx';
 import { useRestSample } from './rest/use-mapping-seed.ts';
 import { useRecipeSetup } from './setup-api.ts';
 import { readOnly } from './sync-rules-step.tsx';
@@ -99,6 +100,7 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
   const guard = useUnsavedChangesGuard(dirty);
 
   const info = connector.data;
+  const picks = useWizardObjects(type === OUTBOUND ? undefined : type, orgId, info);
   const isUpload = info?.capabilities.upload === true;
   const { cfgErrors, secErrors, shownSecrets } = useWizardConfig(info, draft);
   const isPush = type === 'webhook-push';
@@ -136,6 +138,7 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
     if (tile.key === tileKey(type, recipeNow)) return;
     const hadSender = tileKey(type, recipeNow) !== type;
     setType(tile.type);
+    picks.reset();
     setRestSample([]);
     setDraft((d) => ({
       ...d,
@@ -175,6 +178,7 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
     mapping: mapped.mapping,
     fileId: isUpload ? upload.file?.id : undefined,
     outbound: outbound && !readOnly(info),
+    objects: picks.objects,
     onCreated: setCreated,
   });
 
@@ -251,12 +255,6 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
             loading={connectors.isPending}
             type={type}
             recipe={recipeNow}
-            outbound={outbound}
-            onOutbound={setOutbound}
-            afterCreate={after}
-            createdName={created ? draft.name : undefined}
-            creating={currentCreate && create.isPending}
-            onAnother={() => window.location.assign('/admin/connections/new')}
             onPick={pickTile}
             onCommit={next}
             orgs={orgId ? null : orgList}
@@ -307,6 +305,9 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
           onSample={setRestSample}
           recipe={recipeNow}
           outbound={outbound}
+          objectItems={picks.items}
+          objects={picks.objects ?? []}
+          onObjects={picks.onObjects}
           onOutbound={setOutbound}
           afterCreate={after}
           createdName={created ? draft.name : undefined}

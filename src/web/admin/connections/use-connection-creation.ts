@@ -35,6 +35,7 @@ export function useConnectionCreation({
   mapping,
   fileId,
   outbound,
+  objects,
   onCreated,
 }: {
   currentScope: RefObject<WizardScope>;
@@ -47,6 +48,8 @@ export function useConnectionCreation({
   fileId?: string | undefined;
   /** Sync rules: send pass changes to the source. Saved right after the connection exists. */
   outbound?: boolean;
+  /** Objects step: the keys to sync, when the connector lists its objects. */
+  objects?: string[] | undefined;
   onCreated: (created: CreatedConnection) => void;
 }) {
   const qc = useQueryClient();
@@ -59,6 +62,7 @@ export function useConnectionCreation({
         config: nestValues(cleanValues(draft.config)) as CreateBody['config'],
         ...(Object.keys(shownSecrets).length ? { secrets: shownSecrets } : {}),
         ...(Object.keys(mapping).length > 0 ? { mapping } : {}),
+        ...(objects ? { objects } : {}),
         ...lifecycleToPatch(life),
         ...(fileId ? { fileId } : {}),
       };
