@@ -46,6 +46,7 @@ const PUBLIC = [
   'GET /preview/:token/assets/:name',
   'GET /preview/:token/art/:name',
   'GET /brand/:orgId/:file',
+  'GET /brand/:orgId/:brandId/:file',
   'GET /scan/sw.js',
   'GET /auth/breakglass',
   'GET /auth/magic',
