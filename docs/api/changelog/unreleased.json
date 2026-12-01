@@ -11962,6 +11962,30 @@
     "note": "Starts provisioning a managed Apple identity."
   },
   {
+    "key": "POST /api/v1/orgs/{orgId}/print-designs/preview body.back: optional input field added",
+    "class": "additive",
+    "operationId": "print-designs.postOrgsByOrgIdPrintDesignsPreview",
+    "op": "POST /api/v1/orgs/{orgId}/print-designs/preview",
+    "change": "body.back: optional input field added",
+    "note": "Preview takes back, the text of back blocks to draw."
+  },
+  {
+    "key": "POST /api/v1/orgs/{orgId}/print-designs/preview body.edits: optional input field added",
+    "class": "additive",
+    "operationId": "print-designs.postOrgsByOrgIdPrintDesignsPreview",
+    "op": "POST /api/v1/orgs/{orgId}/print-designs/preview",
+    "change": "body.edits: optional input field added",
+    "note": "Preview takes edits, slot edits by slot id; the door code and its typed form take none."
+  },
+  {
+    "key": "POST /api/v1/orgs/{orgId}/print-designs/preview body.fields: optional input field added",
+    "class": "additive",
+    "operationId": "print-designs.postOrgsByOrgIdPrintDesignsPreview",
+    "op": "POST /api/v1/orgs/{orgId}/print-designs/preview",
+    "change": "body.fields: optional input field added",
+    "note": "Preview takes fields, values for the template fields the edits bind."
+  },
+  {
     "key": "POST /api/v1/orgs/{orgId}/print-designs/preview body.size: enum value \"ledger\" added",
     "class": "additive",
     "operationId": "print-designs.postOrgsByOrgIdPrintDesignsPreview",

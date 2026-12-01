@@ -2003,6 +2003,12 @@
     "fix": "List designs with GET /api/v1/orgs/{orgId}/print-designs, then use an id from that list.",
     "retryable": false
   },
+  "PRINT_SLOT_LOCKED": {
+    "title": "Door code is locked",
+    "when": "A preview edit targeted the code or its typed form.",
+    "fix": "Remove that slot from edits; the door code takes none.",
+    "retryable": false
+  },
   "PRINT_DESIGN_SIZE": {
     "title": "Design has no frame at this size",
     "when": "The design draws nothing at the size you asked for.",
