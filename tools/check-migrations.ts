@@ -1,6 +1,7 @@
 // Fails when a migration that exists on the base ref was edited or deleted. Production applies each
 // migration once by name, so an in-place edit never reaches it. Run in `npm run check:rules`.
 // Base: $MIGRATIONS_BASE, else $OPENAPI_BASE, else origin/main. Without that ref it is skipped locally and fails in CI.
+// Also fails when a file added on the branch is numbered below the base's highest (D1 applies by name; see tools/migration-order-allowlist.ts).
 // Also fails when the wallet release the migrations leave differs from RELEASE (release.ts); that check needs no ref.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -9,8 +10,10 @@ import { RELEASE } from '../src/worker/modules/wallet-providers/release.ts';
 import { missingBaseVerdict, normalizeRef } from './lib/destructive-failures.ts';
 import { showAt } from './lib/git-show.ts';
 import { migrationNumberProblems } from './lib/migration-numbers.ts';
+import { migrationOrderFailures } from './lib/migration-order.ts';
 import { baseMigrationFiles, frozenFailures } from './lib/migrations-frozen.ts';
 import { releaseMirrorProblems } from './lib/wallet-release-sql.ts';
+import { MIGRATION_ORDER_ALLOWLIST } from './migration-order-allowlist.ts';
 
 const root = resolve(import.meta.dirname, '..');
 const ref = normalizeRef(process.env.MIGRATIONS_BASE ?? process.env.OPENAPI_BASE ?? 'origin/main');
@@ -88,6 +91,14 @@ if (files === null) {
       return existsSync(path) ? readFileSync(path, 'utf8') : null;
     },
   });
+  const current = ['migrations', ...workerDirs].flatMap((dir) =>
+    readdirSync(resolve(root, dir))
+      .filter((name) => name.endsWith('.sql'))
+      .map((name) => `${dir}/${name}`),
+  );
+  failures.push(
+    ...migrationOrderFailures({ base: files, current, allowlist: MIGRATION_ORDER_ALLOWLIST }),
+  );
   if (failures.length > 0) {
     console.error(`check-migrations: ${failures.length} failure(s) against ${ref}:`);
     for (const f of failures) console.error(`  ${f}`);
