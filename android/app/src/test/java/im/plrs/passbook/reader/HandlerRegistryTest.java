@@ -95,8 +95,8 @@ public final class HandlerRegistryTest {
         BridgeRouter.requireUniqueOps(all);
     }
 
-    @Test public void featuresAreExactlyScanAckAndScanSettle() {
-        assertEquals(List.of("scanAck", "scanSettle"), router.features());
+    @Test public void featuresAreScanAckScanSettleAndInsets() {
+        assertEquals(List.of("scanAck", "scanSettle", "insets"), router.features());
     }
 
     @Test public void helloTellsEveryHandlerBeforeReadyIsSent() {
@@ -111,7 +111,7 @@ public final class HandlerRegistryTest {
         JSONObject ready = page.last();
         assertEquals("ready", ready.optString("event"));
         assertEquals(2, ready.optInt("version"));
-        assertEquals("[\"scanAck\",\"scanSettle\"]", ready.optJSONArray("features").toString());
+        assertEquals("[\"scanAck\",\"scanSettle\",\"insets\"]", ready.optJSONArray("features").toString());
         assertFalse(ready.optBoolean("diagnostics"));
         assertFalse(ready.optBoolean("ecp"));
     }

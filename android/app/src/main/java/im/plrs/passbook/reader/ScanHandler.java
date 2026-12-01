@@ -55,10 +55,12 @@ final class ScanHandler implements BridgeHandler {
     }
 
     @Override public void onReset() {
+        ctx.keepAwake.accept(false);
         gate.reset(); verdicts.clear(); ctx.handler.removeCallbacks(expiry); endOneShot(); vasOn = true; tagOn = false; nfc.controller.stop();
     }
 
     @Override public void onPause() {
+        ctx.keepAwake.accept(false);
         endOneShot(); nfc.controller.stop(); gate.reset(); verdicts.clear(); ctx.handler.removeCallbacks(expiry);
     }
 
@@ -166,6 +168,7 @@ final class ScanHandler implements BridgeHandler {
         if (!ctx.foreground || !ctx.isReady() || ctx.configuring || !(vas || tags)) nfc.controller.stop();
         else nfc.controller.start(ctx.config.passTypeIds(), vas, tags);
         nfc.noteAvailability();
+        ctx.keepAwake.accept(armed && ctx.foreground && ctx.isReady());
         ctx.ui.scanLabel(armed ? "Pause NFC" : "Start NFC");
         ctx.notice(idleText());
     }
