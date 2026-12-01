@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sessionFixture } from '../boot/session.test-support.ts';
@@ -41,23 +42,25 @@ describe('where the hardware pill shows', () => {
       hold: vi.fn(),
     } as unknown as ScanRuntime;
     render(
-      <LoopMenu
-        s={initialState(Date.now())}
-        session={sessionFixture()}
-        api={{} as never}
-        runtime={runtime}
-        tags={{ menu: null } as never}
-        dispatch={vi.fn()}
-        refetch={async () => undefined}
-        leave={vi.fn()}
-        operator={false}
-        duoLayout={false}
-        readerUsable={false}
-        cameraChoice="back"
-        setCameraChoice={vi.fn()}
-        setCameraError={vi.fn()}
-        showPanel={vi.fn()}
-      />,
+      <QueryClientProvider client={new QueryClient()}>
+        <LoopMenu
+          s={initialState(Date.now())}
+          session={sessionFixture()}
+          api={{} as never}
+          runtime={runtime}
+          tags={{ menu: null } as never}
+          dispatch={vi.fn()}
+          refetch={async () => undefined}
+          leave={vi.fn()}
+          operator={false}
+          duoLayout={false}
+          readerUsable={false}
+          cameraChoice="back"
+          setCameraChoice={vi.fn()}
+          setCameraError={vi.fn()}
+          showPanel={vi.fn()}
+        />
+      </QueryClientProvider>,
     );
     const pill = screen.getByTestId('hardware-pill');
     const menu = screen.getByRole('button', { name: 'Menu' });

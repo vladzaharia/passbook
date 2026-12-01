@@ -14394,6 +14394,16 @@
                   null
                 ]
               },
+              "allowedSurfaces": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "phone",
+                    "operator"
+                  ]
+                }
+              },
               "ownership": {
                 "type": "string",
                 "enum": [
@@ -24027,6 +24037,16 @@
               null
             ]
           },
+          "allowedSurfaces": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "phone",
+                "operator"
+              ]
+            }
+          },
           "ownership": {
             "type": "string",
             "enum": [
@@ -24255,6 +24275,16 @@
               "operator",
               null
             ]
+          },
+          "allowedSurfaces": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "phone",
+                "operator"
+              ]
+            }
           },
           "ownership": {
             "type": "string",
@@ -25922,6 +25952,83 @@
               "t12000",
               null
             ]
+          },
+          "subscription": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "planId": {
+                "type": "string"
+              },
+              "interval": {
+                "type": "string",
+                "enum": [
+                  "month",
+                  "year"
+                ]
+              },
+              "catalogVersion": {
+                "type": "integer"
+              },
+              "startsOn": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "description": "The start day in the org zone."
+              },
+              "priceMinor": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "Price for the interval in that version; null for an unpriced plan."
+              },
+              "meters": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "hard",
+                        "blocks",
+                        "review",
+                        "agreed"
+                      ]
+                    },
+                    "included": {
+                      "type": "number"
+                    },
+                    "blockSize": {
+                      "type": "number"
+                    },
+                    "blockMinor": {
+                      "type": "number"
+                    },
+                    "upTo": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                "description": "Meter terms of the plan in that version; null for an unbilled plan."
+              }
+            },
+            "required": [
+              "planId",
+              "interval",
+              "catalogVersion",
+              "startsOn",
+              "priceMinor",
+              "meters"
+            ]
           }
         },
         "required": [
@@ -25932,7 +26039,8 @@
           "meters",
           "features",
           "footer",
-          "rateTier"
+          "rateTier",
+          "subscription"
         ]
       },
       "BillingRetrieveResponse": {
@@ -39710,6 +39818,364 @@
           "updatedAt",
           "items",
           "presets"
+        ]
+      },
+      "PlatformOrgsPlanRetrieveResponse": {
+        "type": "object",
+        "properties": {
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "preset": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "limits": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "enum": [
+                    "templates",
+                    "templates.uploads",
+                    "templates.stylesBlocked",
+                    "wallet.google",
+                    "wallet.samsung",
+                    "email.perDay",
+                    "brand.mark",
+                    "domains",
+                    "audit.retentionDays",
+                    "audit.export",
+                    "reports.full",
+                    "print",
+                    "passes.locations",
+                    "passes.beacons",
+                    "join.perDay",
+                    "passes.changesPerDay",
+                    "passes.live",
+                    "passes.test",
+                    "passes.issuedPerMonth",
+                    "email.perMonth",
+                    "passes.issuePaused",
+                    "messages.perDay",
+                    "messages.scheduled",
+                    "messages.rules",
+                    "scanning.devices",
+                    "scanning.staff",
+                    "scanning.zones",
+                    "scanning.desk",
+                    "scanning.selfCheckIn",
+                    "scanning.kioskWalkIn",
+                    "scanning.rules",
+                    "scanning.approvals",
+                    "scanning.display",
+                    "scanning.displayCustom",
+                    "scans.retentionDays",
+                    "nfc",
+                    "nfc.tags",
+                    "nfc.lending",
+                    "nfc.wallet",
+                    "members",
+                    "members.developers",
+                    "roles.advanced",
+                    "api",
+                    "api.rateTier",
+                    "api.orgRate",
+                    "api.keys",
+                    "api.ipAllow",
+                    "webhooks",
+                    "webhooks.endpoints",
+                    "identity.own",
+                    "identity.managed",
+                    "bundles",
+                    "connections",
+                    "connectors",
+                    "ai.credits"
+                  ]
+                },
+                "limit": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "description": "Null is no limit."
+                },
+                "used": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "key",
+                "limit",
+                "used"
+              ]
+            }
+          },
+          "meters": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "enum": [
+                    "templates",
+                    "templates.uploads",
+                    "templates.stylesBlocked",
+                    "wallet.google",
+                    "wallet.samsung",
+                    "email.perDay",
+                    "brand.mark",
+                    "domains",
+                    "audit.retentionDays",
+                    "audit.export",
+                    "reports.full",
+                    "print",
+                    "passes.locations",
+                    "passes.beacons",
+                    "join.perDay",
+                    "passes.changesPerDay",
+                    "passes.live",
+                    "passes.test",
+                    "passes.issuedPerMonth",
+                    "email.perMonth",
+                    "passes.issuePaused",
+                    "messages.perDay",
+                    "messages.scheduled",
+                    "messages.rules",
+                    "scanning.devices",
+                    "scanning.staff",
+                    "scanning.zones",
+                    "scanning.desk",
+                    "scanning.selfCheckIn",
+                    "scanning.kioskWalkIn",
+                    "scanning.rules",
+                    "scanning.approvals",
+                    "scanning.display",
+                    "scanning.displayCustom",
+                    "scans.retentionDays",
+                    "nfc",
+                    "nfc.tags",
+                    "nfc.lending",
+                    "nfc.wallet",
+                    "members",
+                    "members.developers",
+                    "roles.advanced",
+                    "api",
+                    "api.rateTier",
+                    "api.orgRate",
+                    "api.keys",
+                    "api.ipAllow",
+                    "webhooks",
+                    "webhooks.endpoints",
+                    "identity.own",
+                    "identity.managed",
+                    "bundles",
+                    "connections",
+                    "connectors",
+                    "ai.credits"
+                  ]
+                },
+                "meter": {
+                  "type": "string",
+                  "enum": [
+                    "passes_issued",
+                    "emails",
+                    "ai_credits"
+                  ]
+                },
+                "limit": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "description": "Null is no limit."
+                },
+                "used": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "period": {
+                  "type": "string",
+                  "description": "The usage period, YYYY-MM."
+                },
+                "resetsAt": {
+                  "type": "integer",
+                  "description": "When the period ends, in ms."
+                }
+              },
+              "required": [
+                "key",
+                "meter",
+                "limit",
+                "used",
+                "period",
+                "resetsAt"
+              ]
+            }
+          },
+          "features": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "enum": [
+                    "apple",
+                    "wallet.google",
+                    "wallet.samsung",
+                    "print",
+                    "nfc",
+                    "api",
+                    "webhooks",
+                    "templates.uploads",
+                    "identity.managed"
+                  ]
+                },
+                "level": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The level, for a feature that has them."
+                }
+              },
+              "required": [
+                "key",
+                "level"
+              ]
+            }
+          },
+          "footer": {
+            "type": "string",
+            "enum": [
+              "full",
+              "quiet",
+              "none"
+            ]
+          },
+          "rateTier": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "t60",
+              "t120",
+              "t600",
+              "t3000",
+              "t6000",
+              "t12000",
+              null
+            ]
+          },
+          "subscription": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "planId": {
+                "type": "string"
+              },
+              "interval": {
+                "type": "string",
+                "enum": [
+                  "month",
+                  "year"
+                ]
+              },
+              "catalogVersion": {
+                "type": "integer"
+              },
+              "startsOn": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "description": "The start day in the org zone."
+              },
+              "priceMinor": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "Price for the interval in that version; null for an unpriced plan."
+              },
+              "meters": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "hard",
+                        "blocks",
+                        "review",
+                        "agreed"
+                      ]
+                    },
+                    "included": {
+                      "type": "number"
+                    },
+                    "blockSize": {
+                      "type": "number"
+                    },
+                    "blockMinor": {
+                      "type": "number"
+                    },
+                    "upTo": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                "description": "Meter terms of the plan in that version; null for an unbilled plan."
+              }
+            },
+            "required": [
+              "planId",
+              "interval",
+              "catalogVersion",
+              "startsOn",
+              "priceMinor",
+              "meters"
+            ]
+          }
+        },
+        "required": [
+          "orgId",
+          "preset",
+          "label",
+          "limits",
+          "meters",
+          "features",
+          "footer",
+          "rateTier",
+          "subscription"
         ]
       },
       "PlatformEntitlementPresetsListResponse": {
@@ -110539,7 +111005,22 @@
                     }
                   ],
                   "footer": "quiet",
-                  "rateTier": "t60"
+                  "rateTier": "t60",
+                  "subscription": {
+                    "planId": "standard",
+                    "interval": "month",
+                    "catalogVersion": 1,
+                    "startsOn": "2026-09-01",
+                    "priceMinor": 14900,
+                    "meters": {
+                      "passes_issued": {
+                        "kind": "blocks",
+                        "included": 2000,
+                        "blockSize": 1000,
+                        "blockMinor": 1500
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -126317,6 +126798,143 @@
           "API_KEY_MISSING",
           "ENTITLEMENTS_CHANGED",
           "FOOTER_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_NOT_FOUND",
+          "ORG_PERSONAL",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/platform/orgs/{id}/plan": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "platform:orgs"
+            ]
+          },
+          {
+            "apiKey": [
+              "platform:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-platform-scope": "platform:orgs",
+        "summary": "Read an organization's plan as its own admins see it, with the subscription's terms",
+        "tags": [
+          "entitlements"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformOrgsPlanRetrieveResponse"
+                },
+                "example": {
+                  "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                  "preset": "standard",
+                  "label": null,
+                  "limits": [
+                    {
+                      "key": "passes.live",
+                      "limit": 5000,
+                      "used": 3214
+                    },
+                    {
+                      "key": "members",
+                      "limit": 25,
+                      "used": 2
+                    },
+                    {
+                      "key": "email.perDay",
+                      "limit": 500,
+                      "used": null
+                    }
+                  ],
+                  "meters": [
+                    {
+                      "key": "templates",
+                      "meter": "passes_issued",
+                      "limit": 25,
+                      "used": 128,
+                      "period": "2026-11",
+                      "resetsAt": 1795570500000
+                    }
+                  ],
+                  "features": [
+                    {
+                      "key": "apple",
+                      "level": null
+                    },
+                    {
+                      "key": "nfc",
+                      "level": "basic"
+                    }
+                  ],
+                  "footer": "quiet",
+                  "rateTier": "t60",
+                  "subscription": {
+                    "planId": "standard",
+                    "interval": "month",
+                    "catalogVersion": 1,
+                    "startsOn": "2026-09-01",
+                    "priceMinor": 14900,
+                    "meters": {
+                      "passes_issued": {
+                        "kind": "blocks",
+                        "included": 2000,
+                        "blockSize": 1000,
+                        "blockMinor": 1500
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "entitlements.getPlatformOrgsByIdPlan",
+        "x-sdk": {
+          "resource": "platform.orgs.plan",
+          "method": "retrieve"
+        },
+        "description": "An organization's plan as its own admins see it, with the subscription's terms: plan, interval, start day, and the price and meters of the catalog version it was sold on.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
