@@ -1,3 +1,4 @@
+import { PDFDocument } from 'pdf-lib';
 import { describe, expect, it, vi } from 'vitest';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { handlePrintsBulk } from './jobs.ts';
@@ -8,7 +9,9 @@ vi.mock('./pdf-render.ts', async (original) => ({
   ...(await original<typeof import('./pdf-render.ts')>()),
   renderPdf: async (_sheets: unknown, options: { onLossy?: () => void }) => {
     options.onLossy?.();
-    return new Uint8Array([37, 80, 68, 70]);
+    const doc = await PDFDocument.create();
+    doc.addPage();
+    return doc.save();
   },
 }));
 
