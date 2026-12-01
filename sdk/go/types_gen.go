@@ -3513,7 +3513,6 @@ type CreatedScanningDevice struct {
 	EffectiveSurface *string                        `json:"effectiveSurface"`
 	AllowedSurfaces  []string                       `json:"allowedSurfaces,omitempty"`
 	Input            *string                        `json:"input,omitempty"`
-	Arrangement      *string                        `json:"arrangement,omitempty"`
 	Ownership        *string                        `json:"ownership,omitempty"`
 	PersonalStaffID  *string                        `json:"personalStaffId,omitempty"`
 	SignInCeiling    *string                        `json:"signInCeiling,omitempty"`
@@ -15487,7 +15486,6 @@ type ScanSetupAnswer2SessionsItemSettings struct {
 	Appearance         *string                                       `json:"appearance,omitempty"`
 	MonitorAudience    *string                                       `json:"monitorAudience,omitempty"`
 	Sound              *bool                                         `json:"sound,omitempty"`
-	Display            *ScanSetupAnswer2SessionsItemSettingsDisplay  `json:"display,omitempty"`
 	Customer           *ScanSetupAnswer2SessionsItemSettingsCustomer `json:"customer,omitempty"`
 }
 
@@ -15507,10 +15505,6 @@ type ScanSetupAnswer2SessionsItemSettingsCustomer struct {
 	Greet       *bool   `json:"greet,omitempty"`
 	ShowReady   *bool   `json:"showReady,omitempty"`
 	ShowDraft   *bool   `json:"showDraft,omitempty"`
-}
-
-type ScanSetupAnswer2SessionsItemSettingsDisplay struct {
-	Arrangement *string `json:"arrangement,omitempty"`
 }
 
 type ScanSetupAnswer2SessionsItemSettingsTags struct {
@@ -16662,7 +16656,6 @@ type ScanningDevice struct {
 	EffectiveSurface *string                 `json:"effectiveSurface"`
 	AllowedSurfaces  []string                `json:"allowedSurfaces,omitempty"`
 	Input            *string                 `json:"input,omitempty"`
-	Arrangement      *string                 `json:"arrangement,omitempty"`
 	Ownership        *string                 `json:"ownership,omitempty"`
 	PersonalStaffID  *string                 `json:"personalStaffId,omitempty"`
 	SignInCeiling    *string                 `json:"signInCeiling,omitempty"`
@@ -16807,7 +16800,6 @@ type ScanningSessionDetailSettings struct {
 	Appearance         *string                                `json:"appearance,omitempty"`
 	MonitorAudience    *string                                `json:"monitorAudience,omitempty"`
 	Sound              *bool                                  `json:"sound,omitempty"`
-	Display            *ScanningSessionDetailSettingsDisplay  `json:"display,omitempty"`
 	Customer           *ScanningSessionDetailSettingsCustomer `json:"customer,omitempty"`
 }
 
@@ -16827,10 +16819,6 @@ type ScanningSessionDetailSettingsCustomer struct {
 	Greet       *bool   `json:"greet,omitempty"`
 	ShowReady   *bool   `json:"showReady,omitempty"`
 	ShowDraft   *bool   `json:"showDraft,omitempty"`
-}
-
-type ScanningSessionDetailSettingsDisplay struct {
-	Arrangement *string `json:"arrangement,omitempty"`
 }
 
 type ScanningSessionDetailSettingsTags struct {
@@ -16869,7 +16857,6 @@ type ScanningSessionSettings struct {
 	Appearance         *string                          `json:"appearance,omitempty"`
 	MonitorAudience    *string                          `json:"monitorAudience,omitempty"`
 	Sound              *bool                            `json:"sound,omitempty"`
-	Display            *ScanningSessionSettingsDisplay  `json:"display,omitempty"`
 	Customer           *ScanningSessionSettingsCustomer `json:"customer,omitempty"`
 }
 
@@ -16889,10 +16876,6 @@ type ScanningSessionSettingsCustomer struct {
 	Greet       *bool   `json:"greet,omitempty"`
 	ShowReady   *bool   `json:"showReady,omitempty"`
 	ShowDraft   *bool   `json:"showDraft,omitempty"`
-}
-
-type ScanningSessionSettingsDisplay struct {
-	Arrangement *string `json:"arrangement,omitempty"`
 }
 
 type ScanningSessionSettingsTags struct {
@@ -16954,7 +16937,6 @@ type ScanningSessionsCreateParamsSettings struct {
 	Appearance         *string                                       `json:"appearance,omitempty"`
 	MonitorAudience    *string                                       `json:"monitorAudience,omitempty"`
 	Sound              *bool                                         `json:"sound,omitempty"`
-	Display            *ScanningSessionsCreateParamsSettingsDisplay  `json:"display,omitempty"`
 	Customer           *ScanningSessionsCreateParamsSettingsCustomer `json:"customer,omitempty"`
 }
 
@@ -16976,10 +16958,6 @@ type ScanningSessionsCreateParamsSettingsCustomer struct {
 	ShowDraft   *bool   `json:"showDraft,omitempty"`
 }
 
-type ScanningSessionsCreateParamsSettingsDisplay struct {
-	Arrangement *string `json:"arrangement,omitempty"`
-}
-
 type ScanningSessionsCreateParamsSettingsTags struct {
 	Assign       *string  `json:"assign,omitempty"`
 	AssignAll    *string  `json:"assignAll,omitempty"`
@@ -16995,7 +16973,6 @@ type ScanningSessionsDevicesCreateParams struct {
 	DeviceRole      *string                                       `json:"deviceRole,omitempty"`
 	Surface         *string                                       `json:"surface,omitempty"`
 	Input           *string                                       `json:"input,omitempty"`
-	Arrangement     *string                                       `json:"arrangement,omitempty"`
 	Ownership       *string                                       `json:"ownership,omitempty"`
 	PersonalStaffID *string                                       `json:"personalStaffId,omitempty"`
 	SignInCeiling   *string                                       `json:"signInCeiling,omitempty"`
@@ -17023,7 +17000,6 @@ type ScanningSessionsDevicesUpdateParams struct {
 	Name            *string                                       `json:"name,omitempty"`
 	Surface         *string                                       `json:"surface,omitempty"`
 	Input           *string                                       `json:"input,omitempty"`
-	Arrangement     *string                                       `json:"arrangement,omitempty"`
 	Ownership       *string                                       `json:"ownership,omitempty"`
 	PersonalStaffID *string                                       `json:"personalStaffId,omitempty"`
 	SignInCeiling   *string                                       `json:"signInCeiling,omitempty"`
@@ -17151,7 +17127,6 @@ type ScanningSessionsSetupParamsDoorsItemMore struct {
 	Appearance         *string                                           `json:"appearance,omitempty"`
 	MonitorAudience    *string                                           `json:"monitorAudience,omitempty"`
 	Sound              *bool                                             `json:"sound,omitempty"`
-	Display            *ScanningSessionsSetupParamsDoorsItemMoreDisplay  `json:"display,omitempty"`
 	Customer           *ScanningSessionsSetupParamsDoorsItemMoreCustomer `json:"customer,omitempty"`
 }
 
@@ -17171,10 +17146,6 @@ type ScanningSessionsSetupParamsDoorsItemMoreCustomer struct {
 	Greet       *bool   `json:"greet,omitempty"`
 	ShowReady   *bool   `json:"showReady,omitempty"`
 	ShowDraft   *bool   `json:"showDraft,omitempty"`
-}
-
-type ScanningSessionsSetupParamsDoorsItemMoreDisplay struct {
-	Arrangement *string `json:"arrangement,omitempty"`
 }
 
 type ScanningSessionsSetupParamsDoorsItemMoreTags struct {
@@ -17289,7 +17260,6 @@ type ScanningSessionsUpdateParamsSettings struct {
 	Appearance         *string                                       `json:"appearance,omitempty"`
 	MonitorAudience    *string                                       `json:"monitorAudience,omitempty"`
 	Sound              *bool                                         `json:"sound,omitempty"`
-	Display            *ScanningSessionsUpdateParamsSettingsDisplay  `json:"display,omitempty"`
 	Customer           *ScanningSessionsUpdateParamsSettingsCustomer `json:"customer,omitempty"`
 }
 
@@ -17309,10 +17279,6 @@ type ScanningSessionsUpdateParamsSettingsCustomer struct {
 	Greet       *bool   `json:"greet,omitempty"`
 	ShowReady   *bool   `json:"showReady,omitempty"`
 	ShowDraft   *bool   `json:"showDraft,omitempty"`
-}
-
-type ScanningSessionsUpdateParamsSettingsDisplay struct {
-	Arrangement *string `json:"arrangement,omitempty"`
 }
 
 type ScanningSessionsUpdateParamsSettingsTags struct {

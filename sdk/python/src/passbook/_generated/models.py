@@ -2115,7 +2115,6 @@ __all__ = [
     "ScanSetupAnswer2SessionsItemSettings",
     "ScanSetupAnswer2SessionsItemSettingsCheckIn",
     "ScanSetupAnswer2SessionsItemSettingsCustomer",
-    "ScanSetupAnswer2SessionsItemSettingsDisplay",
     "ScanSetupAnswer2SessionsItemSettingsTags",
     "ScanSetupAnswer2SessionsItemZonesItem1",
     "ScanSetupAnswer2SessionsItemZonesItem2",
@@ -2277,13 +2276,11 @@ __all__ = [
     "ScanningSessionDetailSettings",
     "ScanningSessionDetailSettingsCheckIn",
     "ScanningSessionDetailSettingsCustomer",
-    "ScanningSessionDetailSettingsDisplay",
     "ScanningSessionDetailSettingsTags",
     "ScanningSessionDetailWindow",
     "ScanningSessionSettings",
     "ScanningSessionSettingsCheckIn",
     "ScanningSessionSettingsCustomer",
-    "ScanningSessionSettingsDisplay",
     "ScanningSessionSettingsTags",
     "ScanningSessionWindow",
     "ScanningSessionsCreateParams",
@@ -2293,7 +2290,6 @@ __all__ = [
     "ScanningSessionsCreateParamsSettings",
     "ScanningSessionsCreateParamsSettingsCheckIn",
     "ScanningSessionsCreateParamsSettingsCustomer",
-    "ScanningSessionsCreateParamsSettingsDisplay",
     "ScanningSessionsCreateParamsSettingsTags",
     "ScanningSessionsDevicesCreateBody",
     "ScanningSessionsDevicesCreateParams",
@@ -2322,7 +2318,6 @@ __all__ = [
     "ScanningSessionsSetupParamsDoorsItemMore",
     "ScanningSessionsSetupParamsDoorsItemMoreCheckIn",
     "ScanningSessionsSetupParamsDoorsItemMoreCustomer",
-    "ScanningSessionsSetupParamsDoorsItemMoreDisplay",
     "ScanningSessionsSetupParamsDoorsItemMoreTags",
     "ScanningSessionsSetupParamsDoorsItemScanners1",
     "ScanningSessionsSetupParamsDoorsItemScanners2",
@@ -2341,7 +2336,6 @@ __all__ = [
     "ScanningSessionsUpdateParamsSettings",
     "ScanningSessionsUpdateParamsSettingsCheckIn",
     "ScanningSessionsUpdateParamsSettingsCustomer",
-    "ScanningSessionsUpdateParamsSettingsDisplay",
     "ScanningSessionsUpdateParamsSettingsTags",
     "ScanningSessionsUpdateResult",
     "ScansListResponse",
@@ -5566,7 +5560,6 @@ class CreatedScanningDevice(_Model):
     effectiveSurface: _Literal["phone", "operator", None] | str
     allowedSurfaces: _List[_Literal["phone", "operator"] | str] | None = None
     input: _Literal["auto", "touch", "keys", None] | str = None
-    arrangement: str | None = None
     ownership: _Literal["shared", "personal"] | str | None = None
     personalStaffId: str | None = None
     signInCeiling: _Literal["door", "desk", "manager"] | str | None = None
@@ -15291,7 +15284,6 @@ class ScanSetupAnswer2SessionsItemSettings(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
-    display: ScanSetupAnswer2SessionsItemSettingsDisplay | None = None
     customer: ScanSetupAnswer2SessionsItemSettingsCustomer | None = None
 
 class ScanSetupAnswer2SessionsItemSettingsCheckIn(_Model):
@@ -15309,9 +15301,6 @@ class ScanSetupAnswer2SessionsItemSettingsCustomer(_Model):
     greet: bool | None = None
     showReady: bool | None = None
     showDraft: bool | None = None
-
-class ScanSetupAnswer2SessionsItemSettingsDisplay(_Model):
-    arrangement: str | None = None
 
 class ScanSetupAnswer2SessionsItemSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
@@ -16265,7 +16254,6 @@ class ScanningDevice(_Model):
     effectiveSurface: _Literal["phone", "operator", None] | str
     allowedSurfaces: _List[_Literal["phone", "operator"] | str] | None = None
     input: _Literal["auto", "touch", "keys", None] | str = None
-    arrangement: str | None = None
     ownership: _Literal["shared", "personal"] | str | None = None
     personalStaffId: str | None = None
     signInCeiling: _Literal["door", "desk", "manager"] | str | None = None
@@ -16399,7 +16387,6 @@ class ScanningSessionDetailSettings(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
-    display: ScanningSessionDetailSettingsDisplay | None = None
     customer: ScanningSessionDetailSettingsCustomer | None = None
 
 class ScanningSessionDetailSettingsCheckIn(_Model):
@@ -16417,9 +16404,6 @@ class ScanningSessionDetailSettingsCustomer(_Model):
     greet: bool | None = None
     showReady: bool | None = None
     showDraft: bool | None = None
-
-class ScanningSessionDetailSettingsDisplay(_Model):
-    arrangement: str | None = None
 
 class ScanningSessionDetailSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
@@ -16455,7 +16439,6 @@ class ScanningSessionSettings(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
-    display: ScanningSessionSettingsDisplay | None = None
     customer: ScanningSessionSettingsCustomer | None = None
 
 class ScanningSessionSettingsCheckIn(_Model):
@@ -16473,9 +16456,6 @@ class ScanningSessionSettingsCustomer(_Model):
     greet: bool | None = None
     showReady: bool | None = None
     showDraft: bool | None = None
-
-class ScanningSessionSettingsDisplay(_Model):
-    arrangement: str | None = None
 
 class ScanningSessionSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
@@ -16530,7 +16510,6 @@ class ScanningSessionsCreateParamsSettings(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
-    display: ScanningSessionsCreateParamsSettingsDisplay | None = None
     customer: ScanningSessionsCreateParamsSettingsCustomer | None = None
 
 class ScanningSessionsCreateParamsSettingsCheckIn(_Model):
@@ -16549,9 +16528,6 @@ class ScanningSessionsCreateParamsSettingsCustomer(_Model):
     showReady: bool | None = None
     showDraft: bool | None = None
 
-class ScanningSessionsCreateParamsSettingsDisplay(_Model):
-    arrangement: str | None = None
-
 class ScanningSessionsCreateParamsSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
     assignAll: _Literal["desk", "manager", "never"] | str | None = None
@@ -16564,7 +16540,6 @@ class ScanningSessionsDevicesCreateParams(_Model):
     deviceRole: _Literal["scan", "customer", "monitor"] | str | None = None
     surface: _Literal["auto", "phone", "operator"] | str | None = None
     input: _Literal["auto", "touch", "keys"] | str | None = None
-    arrangement: _Literal["auto", "split", "operator-customer", "scanner-customer", "inside", "outside", "main-external", None] | str = None
     ownership: _Literal["shared", "personal"] | str | None = None
     personalStaffId: str | None = None
     signInCeiling: _Literal["door", "desk", "manager"] | str | None = None
@@ -16586,7 +16561,6 @@ class ScanningSessionsDevicesUpdateParams(_Model):
     name: str | None = None
     surface: _Literal["auto", "phone", "operator"] | str | None = None
     input: _Literal["auto", "touch", "keys"] | str | None = None
-    arrangement: _Literal["auto", "split", "operator-customer", "scanner-customer", "inside", "outside", "main-external", None] | str = None
     ownership: _Literal["shared", "personal"] | str | None = None
     personalStaffId: str | None = None
     signInCeiling: _Literal["door", "desk", "manager"] | str | None = None
@@ -16685,7 +16659,6 @@ class ScanningSessionsSetupParamsDoorsItemMore(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
-    display: ScanningSessionsSetupParamsDoorsItemMoreDisplay | None = None
     customer: ScanningSessionsSetupParamsDoorsItemMoreCustomer | None = None
 
 class ScanningSessionsSetupParamsDoorsItemMoreCheckIn(_Model):
@@ -16703,9 +16676,6 @@ class ScanningSessionsSetupParamsDoorsItemMoreCustomer(_Model):
     greet: bool | None = None
     showReady: bool | None = None
     showDraft: bool | None = None
-
-class ScanningSessionsSetupParamsDoorsItemMoreDisplay(_Model):
-    arrangement: str | None = None
 
 class ScanningSessionsSetupParamsDoorsItemMoreTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
@@ -16798,7 +16768,6 @@ class ScanningSessionsUpdateParamsSettings(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
-    display: ScanningSessionsUpdateParamsSettingsDisplay | None = None
     customer: ScanningSessionsUpdateParamsSettingsCustomer | None = None
 
 class ScanningSessionsUpdateParamsSettingsCheckIn(_Model):
@@ -16816,9 +16785,6 @@ class ScanningSessionsUpdateParamsSettingsCustomer(_Model):
     greet: bool | None = None
     showReady: bool | None = None
     showDraft: bool | None = None
-
-class ScanningSessionsUpdateParamsSettingsDisplay(_Model):
-    arrangement: str | None = None
 
 class ScanningSessionsUpdateParamsSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None

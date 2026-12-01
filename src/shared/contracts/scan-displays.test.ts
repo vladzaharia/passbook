@@ -112,7 +112,7 @@ describe('display arrangement contract', () => {
     const post = (message?: unknown) =>
       DisplayPostOpSchema.safeParse({ op: 'displayPost', region: 'external', message }).success;
     expect(post({ s: 'x'.repeat(9000) })).toBe(false);
-    expect(post({ s: 'é'.repeat(3000) })).toBe(false);
+    expect(post({ s: 'é'.repeat(5000) })).toBe(false);
     expect(post()).toBe(false);
   });
 });

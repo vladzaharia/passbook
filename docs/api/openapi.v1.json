@@ -15869,14 +15869,6 @@
                   null
                 ]
               },
-              "arrangement": {
-                "type": [
-                  "string",
-                  "null"
-                ],
-                "minLength": 1,
-                "maxLength": 40
-              },
               "ownership": {
                 "type": "string",
                 "enum": [
@@ -16381,16 +16373,6 @@
               },
               "sound": {
                 "type": "boolean"
-              },
-              "display": {
-                "type": "object",
-                "properties": {
-                  "arrangement": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 40
-                  }
-                }
               },
               "customer": {
                 "type": "object",
@@ -17366,12 +17348,12 @@
                   ]
                 },
                 "width": {
-                  "type": "integer",
+                  "type": "number",
                   "minimum": 0,
                   "maximum": 32768
                 },
                 "height": {
-                  "type": "integer",
+                  "type": "number",
                   "minimum": 0,
                   "maximum": 32768
                 }
@@ -24531,16 +24513,6 @@
                         "sound": {
                           "type": "boolean"
                         },
-                        "display": {
-                          "type": "object",
-                          "properties": {
-                            "arrangement": {
-                              "type": "string",
-                              "minLength": 1,
-                              "maxLength": 40
-                            }
-                          }
-                        },
                         "customer": {
                           "type": "object",
                           "properties": {
@@ -25240,16 +25212,6 @@
               "sound": {
                 "type": "boolean"
               },
-              "display": {
-                "type": "object",
-                "properties": {
-                  "arrangement": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 40
-                  }
-                }
-              },
               "customer": {
                 "type": "object",
                 "properties": {
@@ -25733,14 +25695,6 @@
               null
             ]
           },
-          "arrangement": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "minLength": 1,
-            "maxLength": 40
-          },
           "ownership": {
             "type": "string",
             "enum": [
@@ -25991,14 +25945,6 @@
               "keys",
               null
             ]
-          },
-          "arrangement": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "minLength": 1,
-            "maxLength": 40
           },
           "ownership": {
             "type": "string",
@@ -89465,16 +89411,6 @@
                     "sound": {
                       "type": "boolean"
                     },
-                    "display": {
-                      "type": "object",
-                      "properties": {
-                        "arrangement": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 40
-                        }
-                      }
-                    },
                     "customer": {
                       "type": "object",
                       "properties": {
@@ -89850,16 +89786,6 @@
               },
               "sound": {
                 "type": "boolean"
-              },
-              "display": {
-                "type": "object",
-                "properties": {
-                  "arrangement": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 40
-                  }
-                }
               },
               "customer": {
                 "type": "object",
@@ -90293,16 +90219,6 @@
               "sound": {
                 "type": "boolean"
               },
-              "display": {
-                "type": "object",
-                "properties": {
-                  "arrangement": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 40
-                  }
-                }
-              },
               "customer": {
                 "type": "object",
                 "properties": {
@@ -90532,22 +90448,6 @@
               "keys"
             ]
           },
-          "arrangement": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "enum": [
-              "auto",
-              "split",
-              "operator-customer",
-              "scanner-customer",
-              "inside",
-              "outside",
-              "main-external",
-              null
-            ]
-          },
           "ownership": {
             "type": "string",
             "enum": [
@@ -90689,22 +90589,6 @@
               "auto",
               "touch",
               "keys"
-            ]
-          },
-          "arrangement": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "enum": [
-              "auto",
-              "split",
-              "operator-customer",
-              "scanner-customer",
-              "inside",
-              "outside",
-              "main-external",
-              null
             ]
           },
           "ownership": {
@@ -188372,12 +188256,12 @@
                               ]
                             },
                             "width": {
-                              "type": "integer",
+                              "type": "number",
                               "minimum": 0,
                               "maximum": 32768
                             },
                             "height": {
-                              "type": "integer",
+                              "type": "number",
                               "minimum": 0,
                               "maximum": 32768
                             }

@@ -10,14 +10,6 @@
       "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
     },
     {
-      "key": "DELETE /api/v1/scan/staff 200.workspace.device.arrangement: field added",
-      "class": "additive",
-      "operationId": "scan.deleteScanStaff",
-      "op": "DELETE /api/v1/scan/staff",
-      "change": "200.workspace.device.arrangement: field added",
-      "note": "A device may have an `arrangement` that sets the role of each of its screens."
-    },
-    {
       "key": "DELETE /api/v1/scan/staff 200.workspace.device.capabilities.arrangement: field added",
       "class": "additive",
       "operationId": "scan.deleteScanStaff",
@@ -39,14 +31,6 @@
       "operationId": "scan.deleteScanStaff",
       "op": "DELETE /api/v1/scan/staff",
       "change": "200.workspace.device.settings.display: field added",
-      "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
-    },
-    {
-      "key": "DELETE /api/v1/scan/staff 200.workspace.session.settings.display: field added",
-      "class": "additive",
-      "operationId": "scan.deleteScanStaff",
-      "op": "DELETE /api/v1/scan/staff",
-      "change": "200.workspace.session.settings.display: field added",
       "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
     },
     {
@@ -74,14 +58,6 @@
       "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
     },
     {
-      "key": "GET /api/v1/scan/session 200.workspace.device.arrangement: field added",
-      "class": "additive",
-      "operationId": "scan.getScanSession",
-      "op": "GET /api/v1/scan/session",
-      "change": "200.workspace.device.arrangement: field added",
-      "note": "A device may have an `arrangement` that sets the role of each of its screens."
-    },
-    {
       "key": "GET /api/v1/scan/session 200.workspace.device.capabilities.arrangement: field added",
       "class": "additive",
       "operationId": "scan.getScanSession",
@@ -106,14 +82,6 @@
       "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
     },
     {
-      "key": "GET /api/v1/scan/session 200.workspace.session.settings.display: field added",
-      "class": "additive",
-      "operationId": "scan.getScanSession",
-      "op": "GET /api/v1/scan/session",
-      "change": "200.workspace.session.settings.display: field added",
-      "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
-    },
-    {
       "key": "GET /api/v1/scanners 200.items[].settings.display: field added",
       "class": "additive",
       "operationId": "scanners.getScanners",
@@ -128,22 +96,6 @@
       "op": "GET /api/v1/scanners/{id}",
       "change": "200.settings.display: field added",
       "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
-    },
-    {
-      "key": "GET /api/v1/scanning-sessions 200.items[].settings.display: field added",
-      "class": "additive",
-      "operationId": "scanners.getScanningSessions",
-      "op": "GET /api/v1/scanning-sessions",
-      "change": "200.items[].settings.display: field added",
-      "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
-    },
-    {
-      "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].arrangement: field added",
-      "class": "additive",
-      "operationId": "scanners.getScanningSessionsById",
-      "op": "GET /api/v1/scanning-sessions/{id}",
-      "change": "200.devices[].arrangement: field added",
-      "note": "A device may have an `arrangement` that sets the role of each of its screens."
     },
     {
       "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].capabilities.arrangement: field added",
@@ -167,14 +119,6 @@
       "operationId": "scanners.getScanningSessionsById",
       "op": "GET /api/v1/scanning-sessions/{id}",
       "change": "200.devices[].settings.display: field added",
-      "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
-    },
-    {
-      "key": "GET /api/v1/scanning-sessions/{id} 200.settings.display: field added",
-      "class": "additive",
-      "operationId": "scanners.getScanningSessionsById",
-      "op": "GET /api/v1/scanning-sessions/{id}",
-      "change": "200.settings.display: field added",
       "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
     },
     {
@@ -210,14 +154,6 @@
       "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
     },
     {
-      "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].arrangement: field added",
-      "class": "additive",
-      "operationId": "scanners.patchScanningSessionsById",
-      "op": "PATCH /api/v1/scanning-sessions/{id}",
-      "change": "200.devices[].arrangement: field added",
-      "note": "A device may have an `arrangement` that sets the role of each of its screens."
-    },
-    {
       "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].capabilities.arrangement: field added",
       "class": "additive",
       "operationId": "scanners.patchScanningSessionsById",
@@ -240,30 +176,6 @@
       "op": "PATCH /api/v1/scanning-sessions/{id}",
       "change": "200.devices[].settings.display: field added",
       "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
-    },
-    {
-      "key": "PATCH /api/v1/scanning-sessions/{id} 200.settings.display: field added",
-      "class": "additive",
-      "operationId": "scanners.patchScanningSessionsById",
-      "op": "PATCH /api/v1/scanning-sessions/{id}",
-      "change": "200.settings.display: field added",
-      "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
-    },
-    {
-      "key": "PATCH /api/v1/scanning-sessions/{id} body.settings.display: optional input field added",
-      "class": "additive",
-      "operationId": "scanners.patchScanningSessionsById",
-      "op": "PATCH /api/v1/scanning-sessions/{id}",
-      "change": "body.settings.display: optional input field added",
-      "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
-    },
-    {
-      "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.arrangement: field added",
-      "class": "additive",
-      "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
-      "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
-      "change": "200.arrangement: field added",
-      "note": "A device may have an `arrangement` that sets the role of each of its screens."
     },
     {
       "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.capabilities.arrangement: field added",
@@ -290,14 +202,6 @@
       "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
     },
     {
-      "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} body.arrangement: optional input field added",
-      "class": "additive",
-      "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
-      "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
-      "change": "body.arrangement: optional input field added",
-      "note": "A device may have an `arrangement` that sets the role of each of its screens."
-    },
-    {
       "key": "POST /api/v1/scan-setups 201.settings.display: field added",
       "class": "additive",
       "operationId": "scanners.postScanSetups",
@@ -312,14 +216,6 @@
       "op": "POST /api/v1/scan-setups",
       "change": "body.settings.display: optional input field added",
       "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
-    },
-    {
-      "key": "POST /api/v1/scan/device 200.device.arrangement: field added",
-      "class": "additive",
-      "operationId": "scan.postScanDevice",
-      "op": "POST /api/v1/scan/device",
-      "change": "200.device.arrangement: field added",
-      "note": "A device may have an `arrangement` that sets the role of each of its screens."
     },
     {
       "key": "POST /api/v1/scan/device 200.device.capabilities.arrangement: field added",
@@ -343,14 +239,6 @@
       "operationId": "scan.postScanDevice",
       "op": "POST /api/v1/scan/device",
       "change": "200.device.settings.display: field added",
-      "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
-    },
-    {
-      "key": "POST /api/v1/scan/device 200.session.settings.display: field added",
-      "class": "additive",
-      "operationId": "scan.postScanDevice",
-      "op": "POST /api/v1/scan/device",
-      "change": "200.session.settings.display: field added",
       "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
     },
     {
@@ -378,14 +266,6 @@
       "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
     },
     {
-      "key": "POST /api/v1/scan/pair 200.workspace.device.arrangement: field added",
-      "class": "additive",
-      "operationId": "scan.postScanPair",
-      "op": "POST /api/v1/scan/pair",
-      "change": "200.workspace.device.arrangement: field added",
-      "note": "A device may have an `arrangement` that sets the role of each of its screens."
-    },
-    {
       "key": "POST /api/v1/scan/pair 200.workspace.device.capabilities.arrangement: field added",
       "class": "additive",
       "operationId": "scan.postScanPair",
@@ -410,28 +290,12 @@
       "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
     },
     {
-      "key": "POST /api/v1/scan/pair 200.workspace.session.settings.display: field added",
-      "class": "additive",
-      "operationId": "scan.postScanPair",
-      "op": "POST /api/v1/scan/pair",
-      "change": "200.workspace.session.settings.display: field added",
-      "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
-    },
-    {
       "key": "POST /api/v1/scan/role 200.scanner.settings.display: field added",
       "class": "additive",
       "operationId": "scan.postScanRole",
       "op": "POST /api/v1/scan/role",
       "change": "200.scanner.settings.display: field added",
       "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
-    },
-    {
-      "key": "POST /api/v1/scan/role 200.workspace.device.arrangement: field added",
-      "class": "additive",
-      "operationId": "scan.postScanRole",
-      "op": "POST /api/v1/scan/role",
-      "change": "200.workspace.device.arrangement: field added",
-      "note": "A device may have an `arrangement` that sets the role of each of its screens."
     },
     {
       "key": "POST /api/v1/scan/role 200.workspace.device.capabilities.arrangement: field added",
@@ -458,28 +322,12 @@
       "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
     },
     {
-      "key": "POST /api/v1/scan/role 200.workspace.session.settings.display: field added",
-      "class": "additive",
-      "operationId": "scan.postScanRole",
-      "op": "POST /api/v1/scan/role",
-      "change": "200.workspace.session.settings.display: field added",
-      "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
-    },
-    {
       "key": "POST /api/v1/scan/staff 200.scanner.settings.display: field added",
       "class": "additive",
       "operationId": "scan.postScanStaff",
       "op": "POST /api/v1/scan/staff",
       "change": "200.scanner.settings.display: field added",
       "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
-    },
-    {
-      "key": "POST /api/v1/scan/staff 200.workspace.device.arrangement: field added",
-      "class": "additive",
-      "operationId": "scan.postScanStaff",
-      "op": "POST /api/v1/scan/staff",
-      "change": "200.workspace.device.arrangement: field added",
-      "note": "A device may have an `arrangement` that sets the role of each of its screens."
     },
     {
       "key": "POST /api/v1/scan/staff 200.workspace.device.capabilities.arrangement: field added",
@@ -506,28 +354,12 @@
       "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
     },
     {
-      "key": "POST /api/v1/scan/staff 200.workspace.session.settings.display: field added",
-      "class": "additive",
-      "operationId": "scan.postScanStaff",
-      "op": "POST /api/v1/scan/staff",
-      "change": "200.workspace.session.settings.display: field added",
-      "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
-    },
-    {
       "key": "POST /api/v1/scan/staff/extend 200.scanner.settings.display: field added",
       "class": "additive",
       "operationId": "scan.postScanStaffExtend",
       "op": "POST /api/v1/scan/staff/extend",
       "change": "200.scanner.settings.display: field added",
       "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
-    },
-    {
-      "key": "POST /api/v1/scan/staff/extend 200.workspace.device.arrangement: field added",
-      "class": "additive",
-      "operationId": "scan.postScanStaffExtend",
-      "op": "POST /api/v1/scan/staff/extend",
-      "change": "200.workspace.device.arrangement: field added",
-      "note": "A device may have an `arrangement` that sets the role of each of its screens."
     },
     {
       "key": "POST /api/v1/scan/staff/extend 200.workspace.device.capabilities.arrangement: field added",
@@ -554,28 +386,12 @@
       "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
     },
     {
-      "key": "POST /api/v1/scan/staff/extend 200.workspace.session.settings.display: field added",
-      "class": "additive",
-      "operationId": "scan.postScanStaffExtend",
-      "op": "POST /api/v1/scan/staff/extend",
-      "change": "200.workspace.session.settings.display: field added",
-      "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
-    },
-    {
       "key": "POST /api/v1/scan/staff/pin 200.session.scanner.settings.display: field added",
       "class": "additive",
       "operationId": "scan.postScanStaffPin",
       "op": "POST /api/v1/scan/staff/pin",
       "change": "200.session.scanner.settings.display: field added",
       "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
-    },
-    {
-      "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.arrangement: field added",
-      "class": "additive",
-      "operationId": "scan.postScanStaffPin",
-      "op": "POST /api/v1/scan/staff/pin",
-      "change": "200.session.workspace.device.arrangement: field added",
-      "note": "A device may have an `arrangement` that sets the role of each of its screens."
     },
     {
       "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.capabilities.arrangement: field added",
@@ -599,14 +415,6 @@
       "operationId": "scan.postScanStaffPin",
       "op": "POST /api/v1/scan/staff/pin",
       "change": "200.session.workspace.device.settings.display: field added",
-      "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
-    },
-    {
-      "key": "POST /api/v1/scan/staff/pin 200.session.workspace.session.settings.display: field added",
-      "class": "additive",
-      "operationId": "scan.postScanStaffPin",
-      "op": "POST /api/v1/scan/staff/pin",
-      "change": "200.session.workspace.session.settings.display: field added",
       "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
     },
     {
@@ -650,14 +458,6 @@
       "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
     },
     {
-      "key": "POST /api/v1/scanning-sessions 201.devices[].arrangement: field added",
-      "class": "additive",
-      "operationId": "scanners.postScanningSessions",
-      "op": "POST /api/v1/scanning-sessions",
-      "change": "201.devices[].arrangement: field added",
-      "note": "A device may have an `arrangement` that sets the role of each of its screens."
-    },
-    {
       "key": "POST /api/v1/scanning-sessions 201.devices[].capabilities.arrangement: field added",
       "class": "additive",
       "operationId": "scanners.postScanningSessions",
@@ -680,30 +480,6 @@
       "op": "POST /api/v1/scanning-sessions",
       "change": "201.devices[].settings.display: field added",
       "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
-    },
-    {
-      "key": "POST /api/v1/scanning-sessions 201.settings.display: field added",
-      "class": "additive",
-      "operationId": "scanners.postScanningSessions",
-      "op": "POST /api/v1/scanning-sessions",
-      "change": "201.settings.display: field added",
-      "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
-    },
-    {
-      "key": "POST /api/v1/scanning-sessions body.settings.display: optional input field added",
-      "class": "additive",
-      "operationId": "scanners.postScanningSessions",
-      "op": "POST /api/v1/scanning-sessions",
-      "change": "body.settings.display: optional input field added",
-      "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
-    },
-    {
-      "key": "POST /api/v1/scanning-sessions/{id}/devices 201.arrangement: field added",
-      "class": "additive",
-      "operationId": "scanners.postScanningSessionsByIdDevices",
-      "op": "POST /api/v1/scanning-sessions/{id}/devices",
-      "change": "201.arrangement: field added",
-      "note": "A device may have an `arrangement` that sets the role of each of its screens."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/devices 201.capabilities.arrangement: field added",
@@ -730,22 +506,6 @@
       "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
     },
     {
-      "key": "POST /api/v1/scanning-sessions/{id}/devices body.arrangement: optional input field added",
-      "class": "additive",
-      "operationId": "scanners.postScanningSessionsByIdDevices",
-      "op": "POST /api/v1/scanning-sessions/{id}/devices",
-      "change": "body.arrangement: optional input field added",
-      "note": "A device may have an `arrangement` that sets the role of each of its screens."
-    },
-    {
-      "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].arrangement: field added",
-      "class": "additive",
-      "operationId": "scanners.postScanningSessionsByIdHold",
-      "op": "POST /api/v1/scanning-sessions/{id}/hold",
-      "change": "200.devices[].arrangement: field added",
-      "note": "A device may have an `arrangement` that sets the role of each of its screens."
-    },
-    {
       "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].capabilities.arrangement: field added",
       "class": "additive",
       "operationId": "scanners.postScanningSessionsByIdHold",
@@ -767,30 +527,6 @@
       "operationId": "scanners.postScanningSessionsByIdHold",
       "op": "POST /api/v1/scanning-sessions/{id}/hold",
       "change": "200.devices[].settings.display: field added",
-      "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
-    },
-    {
-      "key": "POST /api/v1/scanning-sessions/{id}/hold 200.settings.display: field added",
-      "class": "additive",
-      "operationId": "scanners.postScanningSessionsByIdHold",
-      "op": "POST /api/v1/scanning-sessions/{id}/hold",
-      "change": "200.settings.display: field added",
-      "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
-    },
-    {
-      "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].settings.display: field added",
-      "class": "additive",
-      "operationId": "scanners.postScanningSessionsSetup",
-      "op": "POST /api/v1/scanning-sessions/setup",
-      "change": "200|1.sessions[].settings.display: field added",
-      "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
-    },
-    {
-      "key": "POST /api/v1/scanning-sessions/setup body.doors[].more.display: optional input field added",
-      "class": "additive",
-      "operationId": "scanners.postScanningSessionsSetup",
-      "op": "POST /api/v1/scanning-sessions/setup",
-      "change": "body.doors[].more.display: optional input field added",
       "note": "Scanner settings may set a default display arrangement in `display.arrangement`."
     }
   ]
