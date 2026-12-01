@@ -5,7 +5,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
 
 const dir = resolve(import.meta.dirname, '../migrations');
-const sql0314 = readFileSync(resolve(dir, '0314_identities_brands.sql'), 'utf8');
+const sql0314 = readFileSync(resolve(dir, '0421_identities_brands.sql'), 'utf8');
 const rebuild = /-- rebuild:begin\n([\s\S]*?)-- rebuild:end/.exec(sql0314)?.[1] ?? '';
 const before0314 = readdirSync(dir)
   .filter((n) => n.endsWith('.sql') && n < '0314')

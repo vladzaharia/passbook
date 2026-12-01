@@ -2,7 +2,7 @@
 
 // 0346's backfill, run as written against versions stored before it.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import migration from '../../../../migrations/0346_google_signer_ref.sql?raw';
+import migration from '../../../../migrations/0425_google_signer_ref.sql?raw';
 import { withoutTrigger } from '../../../../test/helpers/triggers.ts';
 import { all, run as sql } from '../../platform/db.ts';
 import { readGoogleSecret, saveSystemCredential } from './credential-system-save.ts';

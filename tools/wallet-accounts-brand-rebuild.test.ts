@@ -13,7 +13,7 @@ const NEW_COLUMN = '  brand_id TEXT REFERENCES brands(id),\n';
 const before0317 = readdirSync(migrations)
   .filter((n) => n.endsWith('.sql') && n < '0317')
   .sort();
-const sql = readFileSync(resolve(migrations, '0317_wallet_brands.sql'), 'utf8');
+const sql = readFileSync(resolve(migrations, '0424_wallet_brands.sql'), 'utf8');
 const rebuild = /-- rebuild:begin\n([\s\S]*?)-- rebuild:end/.exec(sql)?.[1] ?? '';
 
 type Master = { type: string; name: string; tbl_name: string; sql: string | null };
