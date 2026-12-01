@@ -63,7 +63,7 @@ export function Combobox({
         aria-expanded={open}
         aria-haspopup="listbox"
         // The accessible name contains the visible value (WCAG 2.5.3).
-        aria-label={label ? `${label}: ${shown}` : undefined}
+        aria-label={label ? (trigger !== undefined ? label : `${label}: ${shown}`) : undefined}
         disabled={disabled}
         className={
           trigger !== undefined

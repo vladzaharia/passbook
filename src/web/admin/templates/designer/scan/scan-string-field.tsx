@@ -157,7 +157,7 @@ export function StringField({
   const controls = (
     <>
       <Combobox
-        aria-label={`Insert field into ${label}`}
+        aria-label={`Add field to ${label}`}
         options={options}
         disabled={!parsed.parts || atLimit}
         placeholder="Field"

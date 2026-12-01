@@ -43,7 +43,7 @@ describe('one-field text editor', () => {
     const input = screen.getByRole('textbox', { name: 'Label' }) as HTMLInputElement;
     await user.click(input);
     await user.keyboard('{Home}{ArrowRight}{ArrowRight}');
-    await user.click(screen.getByRole('combobox', { name: /Insert field into Label/ }));
+    await user.click(screen.getByRole('combobox', { name: /Add field to Label/ }));
     await user.click(screen.getByRole('option', { name: /inputs tier/i }));
     expect(seen).toHaveBeenLastCalledWith('Se{{inputs.tier}}at ');
     await user.keyboard('X');
@@ -144,7 +144,7 @@ describe('scan binding fields', () => {
       );
     }
     render(<Example />);
-    await user.click(screen.getByRole('combobox', { name: /Insert field into Greeting/ }));
+    await user.click(screen.getByRole('combobox', { name: /Add field to Greeting/ }));
     expect(screen.getByRole('option', { name: /inputs phone Number/i })).toHaveAttribute(
       'aria-disabled',
       'true',
@@ -234,6 +234,20 @@ describe('scan binding fields', () => {
     await openAdvanced(user, 'Title');
     expect(screen.getByLabelText('Title expression')).toHaveValue('');
     expect(screen.getByRole('button', { name: 'Field Unavailable field' })).toBeInTheDocument();
+  });
+
+  it('arrow keys stop in a hidden text run between chips', async () => {
+    const user = userEvent.setup();
+    render(<Harness initial="{{inputs.tier}}person@example.test{{inputs.tier}}" />);
+    const [first, second] = screen.getAllByRole('button', { name: 'Field Tier' });
+    first?.focus();
+    await user.keyboard('{ArrowRight}');
+    const hidden = screen.getByText(/Hidden text/).parentElement;
+    expect(hidden?.closest('span[tabindex]')).toHaveFocus();
+    await user.keyboard('{ArrowRight}');
+    expect(second).toHaveFocus();
+    await user.keyboard('{ArrowLeft}{ArrowLeft}');
+    expect(first).toHaveFocus();
   });
 
   it.each(['person@example.test', '{"secret":"data"}'])(

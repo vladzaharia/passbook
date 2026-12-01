@@ -46,7 +46,7 @@ export function MergeText({
   control,
   invalid,
 }: MergeTextProps) {
-  const runs = useRef(new Map<number, HTMLInputElement>());
+  const runs = useRef(new Map<number, HTMLElement>());
   const chips = useRef(new Map<number, HTMLButtonElement>());
   const pending = useRef<Focus | null>(null);
   const focusAt = (target: Focus) => {
@@ -137,7 +137,31 @@ export function MergeText({
             );
           }
           const hidden = hiddenRun?.(index);
-          if (hidden) return <span key={key}>{hidden}</span>;
+          if (hidden)
+            return (
+              // biome-ignore lint/a11y/noStaticElementInteractions: arrow keys step through the runs
+              <span
+                key={key}
+                tabIndex={-1}
+                ref={(el) => {
+                  if (el) runs.current.set(index, el);
+                  else runs.current.delete(index);
+                }}
+                className="outline-hidden"
+                onKeyDown={(event) => {
+                  if (event.target !== event.currentTarget) return;
+                  if (event.key === 'ArrowLeft' && index > 0) {
+                    event.preventDefault();
+                    focusAt({ kind: 'chip', index: index - 1, at: 'end' });
+                  } else if (event.key === 'ArrowRight' && index < pieces.length - 1) {
+                    event.preventDefault();
+                    focusAt({ kind: 'chip', index: index + 1, at: 'start' });
+                  }
+                }}
+              >
+                {hidden}
+              </span>
+            );
           const last = index === pieces.length - 1;
           return (
             <input
