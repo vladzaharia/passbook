@@ -5,7 +5,12 @@ import { z } from 'zod';
 const NDEF_MAX_BYTES = 1024;
 const utf8Bytes = (value: string): number => new TextEncoder().encode(value).length;
 
-/** A UID is 4, 7, 8 or 10 bytes, as hex. 8 bytes is an ISO 15693 UID or a FeliCa IDm. */
+/**
+ * A UID is 4, 7, 8 or 10 bytes, as hex. 8 bytes is an ISO 15693 UID or a FeliCa IDm. An ISO 15693 UID
+ * (`tech` `v`) is MSB-first, so it starts with `E0`. Android `getId` and ACR `FF CA` answer LSB-first: shells
+ * and readers normalise with `canonicalTagUid` before sending, and the contract refuses the other order, so
+ * one tag never gives two refs.
+ */
 export const TagUidSchema = z
   .string()
   .regex(
@@ -57,8 +62,20 @@ export const TagReadSchema = z
   .refine(
     (read) => read.source !== 'keyboard' || read.ndef === undefined,
     'A typed UID has no NDEF.',
+  )
+  .refine(
+    (read) => read.tech !== 'v' || read.uid === undefined || /^E0/i.test(read.uid),
+    'An ISO 15693 ID starts with E0.',
   );
 export type TagRead = z.infer<typeof TagReadSchema>;
+
+/** An ISO 15693 UID in the contract's order (MSB-first, `E0...`), upper case; other techs are only upper-cased. */
+export function canonicalTagUid(tech: string, uid: string): string {
+  const u = uid.toUpperCase();
+  if (tech !== 'v' || u.length !== 16 || u.startsWith('E0')) return u;
+  const reversed = (u.match(/../g) ?? []).reverse().join('');
+  return reversed.startsWith('E0') ? reversed : u;
+}
 
 export const TagAssuranceSchema = z.enum(['basic', 'secure']);
 /** A tag's tier in UI, API and audit: the assurance names. Basic can be cloned; Secure proves a fresh SUN. */

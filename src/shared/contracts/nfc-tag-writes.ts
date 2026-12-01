@@ -21,6 +21,13 @@ export type TagWriteTier = z.infer<typeof TagWriteTierSchema>;
 /** `password` is the reversible NTAG21x write-protect; `permanent` sets lock bits and is Manager only. */
 export const TagLockSchema = z.enum(['none', 'password', 'permanent']);
 export type TagLock = z.infer<typeof TagLockSchema>;
+const LOCK_RANK: Record<TagLock, number> = { none: 0, password: 1, permanent: 2 };
+/**
+ * `complete` refuses a `lockApplied` stronger than the planned lock (a client cannot claim more than the server
+ * asked for) and stores the reported one. AUTHLIM is always 0 on password locks: bad attempts never lock a tag out.
+ */
+export const lockWithinPlan = (planned: TagLock, applied: TagLock): boolean =>
+  LOCK_RANK[applied] <= LOCK_RANK[planned];
 export const TagWriteStateSchema = z.enum(['started', 'completed', 'aborted', 'expired']);
 
 /** Stable codes of the write service, beside the shared `TAG_*` ones (`TAG_MISMATCH`, `TAG_LOST`). */
@@ -75,7 +82,7 @@ export type TagWriteStarted = z.infer<typeof TagWriteStartedSchema>;
 /** `POST /scan/tags/writes/{id}/complete`: the tag read back after the write and lock. */
 export const TagWriteCompleteSchema = z.strictObject({
   readback: TagReadSchema,
-  /** The lock the source applied, which may be weaker than planned when the chip refused it. */
+  /** The lock the source applied: never stronger than planned (`lockWithinPlan`), stored as reported; weaker when the chip refused it. */
   lockApplied: TagLockSchema,
 });
 export type TagWriteComplete = z.infer<typeof TagWriteCompleteSchema>;

@@ -30,7 +30,7 @@ export const TAG_ERROR_CODES = [
   'TAG_TYPE_SCOPE',
   'TAG_TYPED_OFF',
   'TAG_TYPE_CHOOSE',
-  /** A Basic tag's UID and its `ref` are bound to different tags: the tag was copied. */
+  /** Only when the `ref` resolves in this org and mode to a tag with a different UID: the tag was copied. A ref from another org or mode is the existing "not ours" outcome. */
   'TAG_MISMATCH',
 ] as const;
 export const TagErrorCodeSchema = z.enum(TAG_ERROR_CODES);

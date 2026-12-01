@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { TimestampSchema } from './common.ts';
-import { type2WriteOk, updateBinaryOk } from './reader-allow-write.ts';
+import { type Type4Gate, type4WriteOk } from './reader-allow-type4.ts';
+import { fastReadOk, pageUpdateOk, type Type2Chip, type2WriteOk } from './reader-allow-write.ts';
 
 /**
  * The `nfcReaders` bridge feature (wire v2, additive like `tagProgram`): external NFC readers as reader
@@ -118,9 +119,11 @@ export const ReaderOpSchema = z.discriminatedUnion('op', [
       op: z.literal('readerArm'),
       reader: Id,
       intent: z.literal('write'),
-      /** The server's tag write id (`POST /scan/tags/writes`). */
+      /** The server's tag write id (`POST /scan/tags/writes`). The app cannot verify it: not a control. */
       hold: Id,
       expiresAt: TimestampSchema,
+      /** Adds the permanent steps (`reader-allow-write.ts`). The app sets it only after fetching the hold with its own device credential. */
+      lock: z.boolean().optional(),
     }),
     z.object({
       op: z.literal('readerArm'),
@@ -189,6 +192,8 @@ export const PROGRAM_NATIVE_INS = [0x71, 0xaf, 0x60, 0x64, 0xf5, 0x5f, 0xc4, 0x8
  * also MIFARE Classic key A auth with a longer body, so any other Lc is refused.
  */
 export const PASS_THROUGH_LC = { 48: 2, 58: 3, 96: 1, 60: 2 } as const;
+/** Bridge fields that carry a tag password or card data: shells never log them or put them in crash reports. */
+export const BRIDGE_NEVER_LOG = ['frames', 'apdus', 'responses'] as const;
 export const PASS_THROUGH_NATIVE = Object.keys(PASS_THROUGH_LC).map(Number);
 
 export type ReaderIntent = 'read' | 'write' | 'program';
@@ -202,10 +207,16 @@ export const transportAllows = (intent: ReaderIntent, transport: string): boolea
   (intent === 'write' ? WRITE_TRANSPORTS : PROGRAM_TRANSPORTS).some((t) => t === transport);
 
 /** Raw Type 2 frames for the built-in `tagCommand` op: the `read` commands plus the `write` ones. */
-export function isType2FrameAllowed(hex: string): boolean {
+export function isType2FrameAllowed(
+  hex: string,
+  ctx: { chip: Type2Chip; ccSize?: number } = { chip: 'unknown' },
+  lock = false,
+): boolean {
   const b = toBytes(hex);
   if (!b) return false;
-  return (PASS_THROUGH_LC as Record<number, number>)[b[0] ?? -1] === b.length || type2WriteOk(b);
+  if ((PASS_THROUGH_LC as Record<number, number>)[b[0] ?? -1] === b.length)
+    return b[0] !== 0x3a || fastReadOk(b);
+  return type2WriteOk(b, ctx, lock);
 }
 const toBytes = (hex: string): number[] | null =>
   /^(?:[0-9a-fA-F]{2})+$/.test(hex) && hex.length <= 520
@@ -221,16 +232,25 @@ function bodyWellFormed(b: number[]): boolean {
 }
 
 /**
+ * What the native layer passes in besides the APDU: firmware pass-through, the Type 2 chip it identified itself
+ * (`type2ChipFromVersion`), the CC data size, `lock`, and the Type 4 gate (`reader-allow-type4.ts`).
+ */
+export interface AllowOptions {
+  passThrough: boolean;
+  chip?: Type2Chip;
+  ccSize?: number;
+  lock?: boolean;
+  type4?: Type4Gate;
+}
+const ctxOf = (o: AllowOptions) => ({ chip: o.chip ?? 'unknown', ccSize: o.ccSize });
+
+/**
  * The APDU allow-list as data plus one matcher; Java and Swift copy it with the shared vectors.
  * `read`: UID and ATS reads (`FF CA`), `FF B0` read binary, `FF 00 00 00` pass-through with a read
  * command (only when `passThrough`), ISO `00 A4` select and `00 B0` read binary. `program` adds the NTAG 424
- * native wraps; `write` adds Type 2 writes and update binary (`reader-allow-write.ts`). Escapes (`6B`), key loads, MIFARE auth, storage writes and every other `FF` are never relayed.
+ * native wraps; `write` adds Type 2 writes (`reader-allow-write.ts`) and Type 4 update binary (`reader-allow-type4.ts`). Escapes (`6B`), key loads, MIFARE auth, storage writes and every other `FF` are never relayed.
  */
-export function isApduAllowed(
-  hex: string,
-  intent: ReaderIntent,
-  options: { passThrough: boolean },
-): boolean {
+export function isApduAllowed(hex: string, intent: ReaderIntent, options: AllowOptions): boolean {
   const b = toBytes(hex);
   if (!b || b.length < 4) return false;
   const [cla, ins, p1, p2] = b as [number, number, number, number];
@@ -240,13 +260,19 @@ export function isApduAllowed(
     if (ins === 0xb0) return b.length === 5 && p1 === 0x00;
     if (ins === 0x00 && p1 === 0x00 && p2 === 0x00 && options.passThrough) {
       const want = (PASS_THROUGH_LC as Record<number, number>)[b[5] ?? -1];
-      if (want !== undefined && b[4] === want && b.length === 5 + want) return true;
-      return intent === 'write' && b[4] === b.length - 5 && type2WriteOk(b.slice(5));
+      if (want !== undefined && b[4] === want && b.length === 5 + want)
+        return b[5] !== 0x3a || fastReadOk(b.slice(5));
+      return (
+        intent === 'write' &&
+        b[4] === b.length - 5 &&
+        type2WriteOk(b.slice(5), ctxOf(options), options.lock)
+      );
     }
-    return intent === 'write' && ins === 0xd6 && updateBinaryOk(b);
+    return intent === 'write' && ins === 0xd6 && pageUpdateOk(b, ctxOf(options), options.lock);
   }
   if (cla === 0x00) {
-    if (intent === 'write' && ins === 0xd6) return updateBinaryOk(b);
+    if (intent === 'write' && ins === 0xd6)
+      return options.type4 !== undefined && type4WriteOk(options.type4, b);
     return (ins === 0xa4 || ins === 0xb0) && bodyWellFormed(b);
   }
   if (intent === 'program' && cla === 0x90 && p1 === 0x00 && p2 === 0x00)

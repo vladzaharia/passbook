@@ -1,33 +1,115 @@
 /**
- * The `write` allow-list as data plus matchers over bytes, for Basic tags (NTAG21x and Ultralight Type 2,
- * NDEF Type 4). `reader-bridge.ts` adds them to the `read` list; Java and Swift copy the data with the
- * shared vectors in `reader-bridge-write.test.ts`.
+ * The Type 2 half of the `write` allow-list, as data plus matchers over bytes, for Basic tags (NTAG21x and
+ * Ultralight). `reader-bridge.ts` adds it to the `read` list; Swift and Java copy the data and run the shared
+ * vectors in `test/vectors/reader-allow-list.json`.
  *
- * `write` = `read` plus: Type 2 `A2` WRITE to pages 4..`last` (user memory through the config pages, so
- * PWD, PACK and AUTH0 can be set; never the UID, lock-bytes or capability container pages 0..3), `1B`
- * PWD_AUTH, `FF D6` update binary of one page, and ISO `00 D6` update binary. Native code allows
- * `00 D6` only after it saw a `00 A4` select of the NDEF file (`E104`) on the same session.
- * Permanent lock bits are written by `A2` to the dynamic lock pages in range; the static lock bytes
- * (page 2) are out of range by design.
+ * What a page may write depends on the chip, so the NATIVE layer sends `GET_VERSION` (`60`) itself, maps the
+ * answer with `type2ChipFromVersion` and passes the chip to the matcher. It never takes the chip from the
+ * page's claim. A chip it cannot name is `unknown`, and then only the data area the capability container
+ * declares (CC byte 2, `ccSize`) is writable.
+ *
+ * `write` = user pages, plus the chip's CFG0, CFG1, PWD and PACK pages with masks: CFG1 ACCESS needs PROT 0
+ * and CFGLCK 0, AUTHLIM 0 (a bad-password counter would lock the tag out for good), CFG0 AUTH0 at least 4.
+ * `lock` is a flag on the `write` intent, never a separate intent, so `read` and `program` messages are
+ * unchanged. It adds the permanent steps: static lock bytes (page 2, bytes 2 and 3), page 3 byte 3 = `0F`,
+ * the chip's dynamic lock page and CFGLCK. The native layer enables `lock` only after it fetched the hold from
+ * the server with its own device credential, and never because the page asked.
+ * Ultralight C has no password lock and its counter, AUTH0/AUTH1 and 3DES key pages (`29` to `2F`) are never
+ * writable. Page 0, 1 and the UID are never writable.
  */
-export const TYPE2_WRITE_PAGES = { first: 0x04, last: 0xe6 } as const;
+export interface Type2ChipRow {
+  /** Last user memory page (first is 4). */
+  userLast: number;
+  /** Dynamic lock bytes page. */
+  lock: number;
+  /** Absent on Ultralight C: no password lock. */
+  cfg?: { cfg0: number; cfg1: number; pwd: number; pack: number };
+}
+
+const ntag = (userLast: number): Type2ChipRow => ({
+  userLast,
+  lock: userLast + 1,
+  cfg: { cfg0: userLast + 2, cfg1: userLast + 3, pwd: userLast + 4, pack: userLast + 5 },
+});
+
+export const TYPE2_CHIPS = {
+  ntag213: ntag(0x27),
+  ntag215: ntag(0x81),
+  ntag216: ntag(0xe1),
+  mf0ul11: ntag(0x0f),
+  mf0ul21: ntag(0x23),
+  mf0ulc: { userLast: 0x27, lock: 0x28 },
+} as const satisfies Record<string, Type2ChipRow>;
+export type Type2Chip = keyof typeof TYPE2_CHIPS | 'unknown';
+
+/** What the native layer knows about the held tag: its chip, and CC byte 2 when it read the CC. */
+export interface Type2Context {
+  chip: Type2Chip;
+  ccSize?: number;
+}
+
+/**
+ * `GET_VERSION` answer (8 bytes, hex, no status word) to a chip. Ultralight C has no `GET_VERSION`: the
+ * native layer names it from the failed `60` plus its 3DES probe, and passes `mf0ulc` itself.
+ */
+export function type2ChipFromVersion(hex: string): Type2Chip {
+  const v = hex.toUpperCase();
+  if (v.length !== 16 || !v.startsWith('0004') || !v.endsWith('03')) return 'unknown';
+  const kind = v.slice(4, 8);
+  const size = v.slice(12, 14);
+  if (kind === '0402')
+    return (
+      ({ '0F': 'ntag213', '11': 'ntag215', '13': 'ntag216' } as const)[size as '0F'] ?? 'unknown'
+    );
+  if (kind === '0301')
+    return ({ '0B': 'mf0ul11', '0E': 'mf0ul21' } as const)[size as '0B'] ?? 'unknown';
+  return 'unknown';
+}
+
 /** Type 2 command byte to exact length of command plus arguments, for writes. */
 export const TYPE2_WRITE_LEN = { 162: 6, 27: 5 } as const;
 
-const pageOk = (page: number | undefined): boolean =>
-  page !== undefined && page >= TYPE2_WRITE_PAGES.first && page <= TYPE2_WRITE_PAGES.last;
+/** Whether `A2 page data` (data is 4 bytes) may write that page. */
+export function type2PageOk(
+  ctx: Type2Context,
+  page: number,
+  data: number[],
+  lock: boolean,
+): boolean {
+  const row: Type2ChipRow | undefined = ctx.chip === 'unknown' ? undefined : TYPE2_CHIPS[ctx.chip];
+  const userLast = row ? row.userLast : ctx.ccSize === undefined ? 3 : 3 + ctx.ccSize * 2;
+  if (page >= 4 && page <= userLast) return true;
+  if (!row) return false;
+  const c: Type2ChipRow['cfg'] = row.cfg;
+  if (page === row.lock) return lock;
+  if (page === 2) return lock && data[0] === 0 && data[1] === 0;
+  if (page === 3) return lock && data.join() === '0,0,0,15';
+  if (c && page === c.cfg0) return (data[3] ?? 0) >= 4;
+  if (c && page === c.cfg1) {
+    const access = data[0] ?? 0;
+    return (access & 0x80) === 0 && (access & 0x07) === 0 && ((access & 0x40) === 0 || lock);
+  }
+  return c !== undefined && (page === c.pwd || page === c.pack);
+}
 
 /** One Type 2 write command (command byte first): `A2 page d0..d3` or `1B pwd0..pwd3`. */
-export function type2WriteOk(cmd: number[]): boolean {
+export function type2WriteOk(cmd: number[], ctx: Type2Context, lock = false): boolean {
   const want = (TYPE2_WRITE_LEN as Record<number, number>)[cmd[0] ?? -1];
   if (want === undefined || cmd.length !== want) return false;
-  return cmd[0] === 0x1b || pageOk(cmd[1]);
+  if (cmd[0] === 0x1b) return ctx.chip !== 'unknown' && ctx.chip !== 'mf0ulc';
+  return type2PageOk(ctx, cmd[1] ?? -1, cmd.slice(2), lock);
 }
 
-/** `FF D6 00 page 04 d0..d3` (PC/SC update binary of one 4-byte page) and ISO `00 D6 P1 P2 Lc data`. */
-export function updateBinaryOk(b: number[]): boolean {
-  const [cla, , p1, p2, lc] = b as [number, number, number, number, number | undefined];
-  if (cla === 0xff) return b.length === 9 && p1 === 0x00 && lc === 0x04 && pageOk(p2);
-  // P1 bit 8 set names a short file ID: only the selected file's offset is allowed.
-  return (p1 & 0x80) === 0 && lc !== undefined && lc > 0 && b.length === 5 + lc;
+/** `FF D6 00 page 04 d0..d3`: PC/SC update binary of one 4-byte page. */
+export function pageUpdateOk(b: number[], ctx: Type2Context, lock = false): boolean {
+  return (
+    b.length === 9 &&
+    b[2] === 0x00 &&
+    b[4] === 0x04 &&
+    type2PageOk(ctx, b[3] ?? -1, b.slice(5), lock)
+  );
 }
+
+/** `3A start end` FAST_READ stays inside the 520-hex response limit: at most 64 pages. */
+export const fastReadOk = (cmd: number[]): boolean =>
+  cmd.length === 3 && (cmd[2] ?? 0) >= (cmd[1] ?? 0) && (cmd[2] ?? 0) - (cmd[1] ?? 0) <= 63;

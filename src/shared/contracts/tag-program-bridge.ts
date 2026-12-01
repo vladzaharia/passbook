@@ -7,6 +7,10 @@ import { TagReadSchema } from './nfc-tag-read.ts';
  * relays APDUs from the page. `tagWrite` adds Type 2 command relay and NDEF writes for Basic tags. Both sides
  * list a feature in `features`; neither sends its messages otherwise.
  */
+/**
+ * `hold` is required but the app cannot verify it: it is not a control. `frames`, `apdus` and `responses` can
+ * carry a tag password, so shells never log them or put them in crash reports (`BRIDGE_NEVER_LOG`).
+ */
 export const TAG_PROGRAM_FEATURE = 'tagProgram';
 export const TAG_WRITE_FEATURE = 'tagWrite';
 
@@ -44,6 +48,8 @@ export const TagProgramOpSchema = z.discriminatedUnion('op', [
       intent: TagSessionIntentSchema.default('read'),
       hold: Id.optional(),
       expiresAt: TimestampSchema.optional(),
+      /** `write` only: adds the permanent lock steps (`reader-allow-write.ts`). Same gate as `tagWrite.lock: 'permanent'`. */
+      lock: z.boolean().optional(),
     })
     .refine(
       (op) => op.intent === 'read' || (op.hold !== undefined && op.expiresAt !== undefined),
@@ -67,6 +73,7 @@ export const TagProgramOpSchema = z.discriminatedUnion('op', [
       .array(z.strictObject({ type: z.enum(['U', 'T']), value: z.string().min(1).max(1024) }))
       .min(1)
       .max(4),
+    /** `permanent` is enabled only after the app fetched the hold with its own device credential, never because the page asked. */
     lock: z.enum(['none', 'permanent']),
   }),
   z.object({
