@@ -10,8 +10,8 @@ import { FEATURE_GROUPS, isOff } from '@/web/admin/orgs/features/values.ts';
 import { formatCell } from './cell-format.ts';
 import type { CatalogDraft } from './queries.ts';
 
-/** A value an edit can set. `null` (No limit) is not one: this editor cannot write it. */
-export type SetValue = Exclude<EntitlementValue, null>;
+/** A value an edit can set; `null` is "No limit", for a limit. */
+export type SetValue = EntitlementValue;
 
 /** An edit that removes the plan's value. Not the same as the value `null`, which is "No limit". */
 export const REMOVE = Object.freeze({ remove: true as const });

@@ -23,6 +23,7 @@ import {
 import { MatrixSaveBar } from './matrix-save-bar.tsx';
 import { NoRows } from './matrix-states.tsx';
 import { MatrixToolbar } from './matrix-toolbar.tsx';
+import { withRefused } from './patch-problems.ts';
 import { type CatalogDraft, catalogKeys, useValidateVersion } from './queries.ts';
 import { ReviewDialog } from './review-dialog.tsx';
 import { useNarrow } from './use-narrow.ts';
@@ -87,8 +88,12 @@ export function MatrixEditor({
     },
   });
   const issues = useMemo(
-    () => withChanged(placeViolations(violations, full).cells, save.changed, edits),
-    [violations, full, save.changed, edits],
+    () =>
+      withRefused(
+        withChanged(placeViolations(violations, full).cells, save.changed, edits),
+        save.refusedCells,
+      ),
+    [violations, full, save.changed, edits, save.refusedCells],
   );
   const items = useMemo(
     () =>
