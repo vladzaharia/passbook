@@ -146,7 +146,8 @@ function check(n: number, deps: RetireDeps): string[] {
   if (!macRoot.includes(n)) {
     const pins = rowsOf(
       deps.query(
-        `SELECT count(*) AS n FROM scan_staff WHERE COALESCE(pin_mac_version, ${EVIDENCE_ROOT}) = ${n}`,
+        `SELECT coalesce(sum((COALESCE(pin_mac_version, ${EVIDENCE_ROOT}) = ${n})
+           + (badge_pin_hash IS NOT NULL AND COALESCE(badge_pin_mac_version, ${EVIDENCE_ROOT}) = ${n})), 0) AS n FROM scan_staff`,
       ),
     );
     const found = pins.length === 1 ? count(pins[0]?.n) : null;
