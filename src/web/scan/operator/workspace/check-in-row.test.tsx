@@ -42,7 +42,7 @@ const lookup = async () => ({
   more: false,
 });
 
-async function searched(card: object) {
+async function searched(card: Record<string, unknown>) {
   const h = setup({ lookup, card });
   field().focus();
   fireEvent.change(field(), { target: { value: 'maya' } });
