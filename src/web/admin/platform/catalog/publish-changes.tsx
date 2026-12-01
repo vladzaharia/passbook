@@ -7,18 +7,23 @@ import type { CatalogDiff } from './publish-queries.ts';
 
 type Change = CatalogDiff['changes'][number];
 
+const keyOf = (path: string): EntitlementKey | undefined => {
+  const parts = path.split('.');
+  const key = parts.slice(2).join('.');
+  return parts[0] === 'planValues' && key in ENTITLEMENT_LABEL ? (key as EntitlementKey) : undefined;
+};
+
 const show = (path: string, v: unknown): string => {
   if (v === null || v === undefined) return 'none';
-  const key = path.split('.')[2] as EntitlementKey | undefined;
-  if (path.startsWith('planValues.') && key && key in ENTITLEMENT_LABEL)
-    return formatCell(key, v as never);
+  const key = keyOf(path);
+  if (key) return formatCell(key, v as never);
   return typeof v === 'object' ? JSON.stringify(v) : String(v);
 };
 
 const labelOf = (path: string): string => {
+  const key = keyOf(path);
+  if (key) return ENTITLEMENT_LABEL[key];
   const parts = path.split('.');
-  const key = parts[2] as EntitlementKey | undefined;
-  if (parts[0] === 'planValues' && key && key in ENTITLEMENT_LABEL) return ENTITLEMENT_LABEL[key];
   return parts.slice(parts[0] === 'plans' || parts[0] === 'planValues' ? 2 : 0).join(' ');
 };
 
