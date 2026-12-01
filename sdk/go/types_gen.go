@@ -10574,6 +10574,70 @@ type PlatformCatalogListVersionsResponseItemsItem struct {
 	PublishedAt *int64 `json:"publishedAt"`
 }
 
+type PlatformCatalogPublishStatusResponse struct {
+	RunID        string  `json:"runId"`
+	Version      int64   `json:"version"`
+	Kind         string  `json:"kind"`
+	Status       string  `json:"status"`
+	MovePrices   string  `json:"movePrices"`
+	NoticeDays   int64   `json:"noticeDays"`
+	PresetsTotal int64   `json:"presetsTotal"`
+	PresetsDone  int64   `json:"presetsDone"`
+	Current      *string `json:"current"`
+	OrgsMoved    int64   `json:"orgsMoved"`
+	Notices      int64   `json:"notices"`
+	ErrorCode    *string `json:"errorCode"`
+	StartedAt    int64   `json:"startedAt"`
+	FinishedAt   *int64  `json:"finishedAt"`
+}
+
+type PlatformCatalogPublishStatusResult = PlatformCatalogPublishStatusResponse
+
+type PlatformCatalogPublishVersionBody = PlatformCatalogPublishVersionParams
+
+type PlatformCatalogPublishVersionParams struct {
+	MovePrices string `json:"movePrices"`
+	NoticeDays int64  `json:"noticeDays"`
+}
+
+type PlatformCatalogPublishVersionResponse struct {
+	RunID        string  `json:"runId"`
+	Version      int64   `json:"version"`
+	Kind         string  `json:"kind"`
+	Status       string  `json:"status"`
+	MovePrices   string  `json:"movePrices"`
+	NoticeDays   int64   `json:"noticeDays"`
+	PresetsTotal int64   `json:"presetsTotal"`
+	PresetsDone  int64   `json:"presetsDone"`
+	Current      *string `json:"current"`
+	OrgsMoved    int64   `json:"orgsMoved"`
+	Notices      int64   `json:"notices"`
+	ErrorCode    *string `json:"errorCode"`
+	StartedAt    int64   `json:"startedAt"`
+	FinishedAt   *int64  `json:"finishedAt"`
+}
+
+type PlatformCatalogPublishVersionResult = PlatformCatalogPublishVersionResponse
+
+type PlatformCatalogRetireVersionResponse struct {
+	RunID        string  `json:"runId"`
+	Version      int64   `json:"version"`
+	Kind         string  `json:"kind"`
+	Status       string  `json:"status"`
+	MovePrices   string  `json:"movePrices"`
+	NoticeDays   int64   `json:"noticeDays"`
+	PresetsTotal int64   `json:"presetsTotal"`
+	PresetsDone  int64   `json:"presetsDone"`
+	Current      *string `json:"current"`
+	OrgsMoved    int64   `json:"orgsMoved"`
+	Notices      int64   `json:"notices"`
+	ErrorCode    *string `json:"errorCode"`
+	StartedAt    int64   `json:"startedAt"`
+	FinishedAt   *int64  `json:"finishedAt"`
+}
+
+type PlatformCatalogRetireVersionResult = PlatformCatalogRetireVersionResponse
+
 type PlatformCatalogRetrieveVersionResponse struct {
 	Version     int64                                              `json:"version"`
 	Status      string                                             `json:"status"`

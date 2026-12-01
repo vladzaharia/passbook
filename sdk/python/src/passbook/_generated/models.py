@@ -1420,6 +1420,14 @@ __all__ = [
     "PlatformCatalogListVersionsResponse",
     "PlatformCatalogListVersionsResponseItemsItem",
     "PlatformCatalogListVersionsResult",
+    "PlatformCatalogPublishStatusResponse",
+    "PlatformCatalogPublishStatusResult",
+    "PlatformCatalogPublishVersionBody",
+    "PlatformCatalogPublishVersionParams",
+    "PlatformCatalogPublishVersionResponse",
+    "PlatformCatalogPublishVersionResult",
+    "PlatformCatalogRetireVersionResponse",
+    "PlatformCatalogRetireVersionResult",
     "PlatformCatalogRetrieveVersionResponse",
     "PlatformCatalogRetrieveVersionResponseAddonsItem",
     "PlatformCatalogRetrieveVersionResponseAddonsItemGrantsItem1",
@@ -11286,6 +11294,58 @@ class PlatformCatalogListVersionsResponseItemsItem(_Model):
     createdAt: int
     publishedAt: int | None
 
+class PlatformCatalogPublishStatusResponse(_Model):
+    runId: str
+    version: int
+    kind: _Literal["publish", "retire"] | str
+    status: _Literal["running", "done", "failed"] | str
+    movePrices: _Literal["none", "next_period"] | str
+    noticeDays: int
+    presetsTotal: int
+    presetsDone: int
+    current: str | None
+    orgsMoved: int
+    notices: int
+    errorCode: str | None
+    startedAt: int
+    finishedAt: int | None
+
+class PlatformCatalogPublishVersionParams(_Model):
+    movePrices: _Literal["none", "next_period"] | str
+    noticeDays: int
+
+class PlatformCatalogPublishVersionResponse(_Model):
+    runId: str
+    version: int
+    kind: _Literal["publish", "retire"] | str
+    status: _Literal["running", "done", "failed"] | str
+    movePrices: _Literal["none", "next_period"] | str
+    noticeDays: int
+    presetsTotal: int
+    presetsDone: int
+    current: str | None
+    orgsMoved: int
+    notices: int
+    errorCode: str | None
+    startedAt: int
+    finishedAt: int | None
+
+class PlatformCatalogRetireVersionResponse(_Model):
+    runId: str
+    version: int
+    kind: _Literal["publish", "retire"] | str
+    status: _Literal["running", "done", "failed"] | str
+    movePrices: _Literal["none", "next_period"] | str
+    noticeDays: int
+    presetsTotal: int
+    presetsDone: int
+    current: str | None
+    orgsMoved: int
+    notices: int
+    errorCode: str | None
+    startedAt: int
+    finishedAt: int | None
+
 class PlatformCatalogRetrieveVersionResponse(_Model):
     version: int
     status: _Literal["draft", "published"] | str
@@ -19347,6 +19407,14 @@ PlatformCatalogCreateVersionResult = PlatformCatalogCreateVersionResponse
 PlatformCatalogDiffVersionResult = PlatformCatalogDiffVersionResponse
 
 PlatformCatalogListVersionsResult = PlatformCatalogListVersionsResponse
+
+PlatformCatalogPublishStatusResult = PlatformCatalogPublishStatusResponse
+
+PlatformCatalogPublishVersionBody = PlatformCatalogPublishVersionParams
+
+PlatformCatalogPublishVersionResult = PlatformCatalogPublishVersionResponse
+
+PlatformCatalogRetireVersionResult = PlatformCatalogRetireVersionResponse
 
 PlatformCatalogRetrieveVersionResult = PlatformCatalogRetrieveVersionResponse
 

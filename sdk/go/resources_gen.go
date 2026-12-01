@@ -607,6 +607,33 @@ func (r *PlatformCatalogResource) ListVersions(ctx context.Context, query *Platf
 	return newPager[PlatformCatalogListVersionsItem](r.c, call{method: "GET", path: "/api/v1/platform/catalog/versions", query: queryValues(query)}, "cursor", opts)
 }
 
+// PublishStatus Progress of the latest publish or retire of a version `GET /api/v1/platform/catalog/versions/{id}/publish-status`
+func (r *PlatformCatalogResource) PublishStatus(ctx context.Context, id int64, opts ...RequestOption) (*PlatformCatalogPublishStatusResult, error) {
+	var out PlatformCatalogPublishStatusResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/platform/catalog/versions/" + pathEscape(id) + "/publish-status"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// PublishVersion Publish a draft and move the plans; send it again to resume a failed run `POST /api/v1/platform/catalog/versions/{id}/publish`
+func (r *PlatformCatalogResource) PublishVersion(ctx context.Context, id int64, body *PlatformCatalogPublishVersionBody, opts ...RequestOption) (*PlatformCatalogPublishVersionResult, error) {
+	var out PlatformCatalogPublishVersionResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/catalog/versions/" + pathEscape(id) + "/publish", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// RetireVersion Retire an older published version `POST /api/v1/platform/catalog/versions/{id}/retire`
+func (r *PlatformCatalogResource) RetireVersion(ctx context.Context, id int64, opts ...RequestOption) (*PlatformCatalogRetireVersionResult, error) {
+	var out PlatformCatalogRetireVersionResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/catalog/versions/" + pathEscape(id) + "/retire"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // RetrieveVersion One catalog version with every row and the per-plan entitlement values `GET /api/v1/platform/catalog/versions/{id}`
 func (r *PlatformCatalogResource) RetrieveVersion(ctx context.Context, id int64, opts ...RequestOption) (*PlatformCatalogRetrieveVersionResult, error) {
 	var out PlatformCatalogRetrieveVersionResult

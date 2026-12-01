@@ -33209,6 +33209,282 @@
           "changes"
         ]
       },
+      "PlatformCatalogPublishVersionParams": {
+        "type": "object",
+        "properties": {
+          "movePrices": {
+            "type": "string",
+            "enum": [
+              "none",
+              "next_period"
+            ]
+          },
+          "noticeDays": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 365
+          }
+        },
+        "required": [
+          "movePrices",
+          "noticeDays"
+        ]
+      },
+      "PlatformCatalogPublishVersionResponse": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "publish",
+              "retire"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "done",
+              "failed"
+            ]
+          },
+          "movePrices": {
+            "type": "string",
+            "enum": [
+              "none",
+              "next_period"
+            ]
+          },
+          "noticeDays": {
+            "type": "integer"
+          },
+          "presetsTotal": {
+            "type": "integer"
+          },
+          "presetsDone": {
+            "type": "integer"
+          },
+          "current": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "orgsMoved": {
+            "type": "integer"
+          },
+          "notices": {
+            "type": "integer"
+          },
+          "errorCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "startedAt": {
+            "type": "integer"
+          },
+          "finishedAt": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "runId",
+          "version",
+          "kind",
+          "status",
+          "movePrices",
+          "noticeDays",
+          "presetsTotal",
+          "presetsDone",
+          "current",
+          "orgsMoved",
+          "notices",
+          "errorCode",
+          "startedAt",
+          "finishedAt"
+        ]
+      },
+      "PlatformCatalogRetireVersionResponse": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "publish",
+              "retire"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "done",
+              "failed"
+            ]
+          },
+          "movePrices": {
+            "type": "string",
+            "enum": [
+              "none",
+              "next_period"
+            ]
+          },
+          "noticeDays": {
+            "type": "integer"
+          },
+          "presetsTotal": {
+            "type": "integer"
+          },
+          "presetsDone": {
+            "type": "integer"
+          },
+          "current": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "orgsMoved": {
+            "type": "integer"
+          },
+          "notices": {
+            "type": "integer"
+          },
+          "errorCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "startedAt": {
+            "type": "integer"
+          },
+          "finishedAt": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "runId",
+          "version",
+          "kind",
+          "status",
+          "movePrices",
+          "noticeDays",
+          "presetsTotal",
+          "presetsDone",
+          "current",
+          "orgsMoved",
+          "notices",
+          "errorCode",
+          "startedAt",
+          "finishedAt"
+        ]
+      },
+      "PlatformCatalogPublishStatusResponse": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "publish",
+              "retire"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "done",
+              "failed"
+            ]
+          },
+          "movePrices": {
+            "type": "string",
+            "enum": [
+              "none",
+              "next_period"
+            ]
+          },
+          "noticeDays": {
+            "type": "integer"
+          },
+          "presetsTotal": {
+            "type": "integer"
+          },
+          "presetsDone": {
+            "type": "integer"
+          },
+          "current": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "orgsMoved": {
+            "type": "integer"
+          },
+          "notices": {
+            "type": "integer"
+          },
+          "errorCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "startedAt": {
+            "type": "integer"
+          },
+          "finishedAt": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "runId",
+          "version",
+          "kind",
+          "status",
+          "movePrices",
+          "noticeDays",
+          "presetsTotal",
+          "presetsDone",
+          "current",
+          "orgsMoved",
+          "notices",
+          "errorCode",
+          "startedAt",
+          "finishedAt"
+        ]
+      },
       "PlatformOrgsBillingSetPlanParams": {
         "type": "object",
         "properties": {
@@ -121375,25 +121651,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "movePrices": {
-                    "type": "string",
-                    "enum": [
-                      "none",
-                      "next_period"
-                    ]
-                  },
-                  "noticeDays": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 365
-                  }
-                },
-                "required": [
-                  "movePrices",
-                  "noticeDays"
-                ]
+                "$ref": "#/components/schemas/PlatformCatalogPublishVersionParams"
               }
             }
           }
@@ -121404,89 +121662,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "runId": {
-                      "type": "string"
-                    },
-                    "version": {
-                      "type": "integer"
-                    },
-                    "kind": {
-                      "type": "string",
-                      "enum": [
-                        "publish",
-                        "retire"
-                      ]
-                    },
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "running",
-                        "done",
-                        "failed"
-                      ]
-                    },
-                    "movePrices": {
-                      "type": "string",
-                      "enum": [
-                        "none",
-                        "next_period"
-                      ]
-                    },
-                    "noticeDays": {
-                      "type": "integer"
-                    },
-                    "presetsTotal": {
-                      "type": "integer"
-                    },
-                    "presetsDone": {
-                      "type": "integer"
-                    },
-                    "current": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "orgsMoved": {
-                      "type": "integer"
-                    },
-                    "notices": {
-                      "type": "integer"
-                    },
-                    "errorCode": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "startedAt": {
-                      "type": "integer"
-                    },
-                    "finishedAt": {
-                      "type": [
-                        "integer",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "runId",
-                    "version",
-                    "kind",
-                    "status",
-                    "movePrices",
-                    "noticeDays",
-                    "presetsTotal",
-                    "presetsDone",
-                    "current",
-                    "orgsMoved",
-                    "notices",
-                    "errorCode",
-                    "startedAt",
-                    "finishedAt"
-                  ]
+                  "$ref": "#/components/schemas/PlatformCatalogPublishVersionResponse"
                 }
               }
             }
@@ -121503,6 +121679,10 @@
           }
         },
         "operationId": "catalog.postPlatformCatalogVersionsByIdPublish",
+        "x-sdk": {
+          "resource": "platform.catalog",
+          "method": "publishVersion"
+        },
         "x-sign-in": "idp",
         "x-step-up": {
           "maxAgeSec": 600,
@@ -121564,89 +121744,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "runId": {
-                      "type": "string"
-                    },
-                    "version": {
-                      "type": "integer"
-                    },
-                    "kind": {
-                      "type": "string",
-                      "enum": [
-                        "publish",
-                        "retire"
-                      ]
-                    },
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "running",
-                        "done",
-                        "failed"
-                      ]
-                    },
-                    "movePrices": {
-                      "type": "string",
-                      "enum": [
-                        "none",
-                        "next_period"
-                      ]
-                    },
-                    "noticeDays": {
-                      "type": "integer"
-                    },
-                    "presetsTotal": {
-                      "type": "integer"
-                    },
-                    "presetsDone": {
-                      "type": "integer"
-                    },
-                    "current": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "orgsMoved": {
-                      "type": "integer"
-                    },
-                    "notices": {
-                      "type": "integer"
-                    },
-                    "errorCode": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "startedAt": {
-                      "type": "integer"
-                    },
-                    "finishedAt": {
-                      "type": [
-                        "integer",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "runId",
-                    "version",
-                    "kind",
-                    "status",
-                    "movePrices",
-                    "noticeDays",
-                    "presetsTotal",
-                    "presetsDone",
-                    "current",
-                    "orgsMoved",
-                    "notices",
-                    "errorCode",
-                    "startedAt",
-                    "finishedAt"
-                  ]
+                  "$ref": "#/components/schemas/PlatformCatalogRetireVersionResponse"
                 }
               }
             }
@@ -121663,6 +121761,10 @@
           }
         },
         "operationId": "catalog.postPlatformCatalogVersionsByIdRetire",
+        "x-sdk": {
+          "resource": "platform.catalog",
+          "method": "retireVersion"
+        },
         "x-sign-in": "idp",
         "x-step-up": {
           "maxAgeSec": 600,
@@ -121730,89 +121832,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "runId": {
-                      "type": "string"
-                    },
-                    "version": {
-                      "type": "integer"
-                    },
-                    "kind": {
-                      "type": "string",
-                      "enum": [
-                        "publish",
-                        "retire"
-                      ]
-                    },
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "running",
-                        "done",
-                        "failed"
-                      ]
-                    },
-                    "movePrices": {
-                      "type": "string",
-                      "enum": [
-                        "none",
-                        "next_period"
-                      ]
-                    },
-                    "noticeDays": {
-                      "type": "integer"
-                    },
-                    "presetsTotal": {
-                      "type": "integer"
-                    },
-                    "presetsDone": {
-                      "type": "integer"
-                    },
-                    "current": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "orgsMoved": {
-                      "type": "integer"
-                    },
-                    "notices": {
-                      "type": "integer"
-                    },
-                    "errorCode": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "startedAt": {
-                      "type": "integer"
-                    },
-                    "finishedAt": {
-                      "type": [
-                        "integer",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "runId",
-                    "version",
-                    "kind",
-                    "status",
-                    "movePrices",
-                    "noticeDays",
-                    "presetsTotal",
-                    "presetsDone",
-                    "current",
-                    "orgsMoved",
-                    "notices",
-                    "errorCode",
-                    "startedAt",
-                    "finishedAt"
-                  ]
+                  "$ref": "#/components/schemas/PlatformCatalogPublishStatusResponse"
                 }
               }
             }
@@ -121829,6 +121849,10 @@
           }
         },
         "operationId": "catalog.getPlatformCatalogVersionsByIdPublishStatus",
+        "x-sdk": {
+          "resource": "platform.catalog",
+          "method": "publishStatus"
+        },
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",

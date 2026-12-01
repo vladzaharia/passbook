@@ -309,6 +309,18 @@
     "resource": "platform.catalog",
     "method": "checkVersion"
   },
+  "catalog.getPlatformCatalogVersionsByIdPublishStatus": {
+    "resource": "platform.catalog",
+    "method": "publishStatus"
+  },
+  "catalog.postPlatformCatalogVersionsByIdPublish": {
+    "resource": "platform.catalog",
+    "method": "publishVersion"
+  },
+  "catalog.postPlatformCatalogVersionsByIdRetire": {
+    "resource": "platform.catalog",
+    "method": "retireVersion"
+  },
   "cli.deleteTokensById": {
     "resource": "apiKeys.cliTokens",
     "method": "revoke"

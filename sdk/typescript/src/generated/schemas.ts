@@ -8913,6 +8913,62 @@ export type PlatformCatalogListVersionsResponse = {
   nextCursor: string | null;
 };
 
+export type PlatformCatalogPublishStatusResponse = {
+  runId: string;
+  version: number;
+  kind: "publish" | "retire";
+  status: "running" | "done" | "failed";
+  movePrices: "none" | "next_period";
+  noticeDays: number;
+  presetsTotal: number;
+  presetsDone: number;
+  current: string | null;
+  orgsMoved: number;
+  notices: number;
+  errorCode: string | null;
+  startedAt: number;
+  finishedAt: number | null;
+};
+
+export type PlatformCatalogPublishVersionParams = {
+  movePrices: "none" | "next_period";
+  noticeDays: number;
+};
+
+export type PlatformCatalogPublishVersionResponse = {
+  runId: string;
+  version: number;
+  kind: "publish" | "retire";
+  status: "running" | "done" | "failed";
+  movePrices: "none" | "next_period";
+  noticeDays: number;
+  presetsTotal: number;
+  presetsDone: number;
+  current: string | null;
+  orgsMoved: number;
+  notices: number;
+  errorCode: string | null;
+  startedAt: number;
+  finishedAt: number | null;
+};
+
+export type PlatformCatalogRetireVersionResponse = {
+  runId: string;
+  version: number;
+  kind: "publish" | "retire";
+  status: "running" | "done" | "failed";
+  movePrices: "none" | "next_period";
+  noticeDays: number;
+  presetsTotal: number;
+  presetsDone: number;
+  current: string | null;
+  orgsMoved: number;
+  notices: number;
+  errorCode: string | null;
+  startedAt: number;
+  finishedAt: number | null;
+};
+
 export type PlatformCatalogRetrieveVersionResponse = {
   version: number;
   status: "draft" | "published";
