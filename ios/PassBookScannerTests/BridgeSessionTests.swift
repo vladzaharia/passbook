@@ -229,4 +229,14 @@ final class NavigationPolicyTests: XCTestCase {
         XCTAssertFalse(go(false, true, false, false), "no overlay")
         XCTAssertFalse(go(false, true, true, true), "already reloaded for this overlay")
     }
+
+    func testCameraRecheckReloadsOnlyWhenAccessIsGainedAfterADenial() {
+        let go = CameraRecheck.shouldReload
+        XCTAssertTrue(go(.denied, .authorized))
+        XCTAssertTrue(go(.restricted, .authorized))
+        XCTAssertFalse(go(.authorized, .authorized))
+        XCTAssertFalse(go(.denied, .denied))
+        XCTAssertFalse(go(.notDetermined, .authorized))
+        XCTAssertFalse(go(.authorized, .denied))
+    }
 }

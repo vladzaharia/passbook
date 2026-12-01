@@ -29,6 +29,7 @@ final class ScannerViewController: UIViewController, WKNavigationDelegate, WKUID
     private var autoReloaded = false
     private var cameraCard: UIView?
     private var cameraCardDismissedFor: AVAuthorizationStatus?
+    private var lastCameraStatus = AVCaptureDevice.authorizationStatus(for: .video)
 
     override func loadView() {
         let content = WKUserContentController()
@@ -74,7 +75,9 @@ final class ScannerViewController: UIViewController, WKNavigationDelegate, WKUID
     private func recheckCamera() {
         let status = AVCaptureDevice.authorizationStatus(for: .video)
         if cameraCardDismissedFor != status { cameraCardDismissedFor = nil }
-        guard cameraCard != nil, status == .authorized else { return }
+        let reload = CameraRecheck.shouldReload(previous: lastCameraStatus, current: status)
+        lastCameraStatus = status
+        guard reload else { return }
         hideCameraCard()
         loadScanner()
     }
@@ -116,6 +119,9 @@ final class ScannerViewController: UIViewController, WKNavigationDelegate, WKUID
         card.backgroundColor = .secondarySystemBackground
         card.layer.cornerRadius = 12
         card.accessibilityIdentifier = "scannerCameraCard"
+        card.isAccessibilityElement = false
+        card.accessibilityLabel = label.text
+        card.accessibilityElements = [label, settings, dismiss]
         card.translatesAutoresizingMaskIntoConstraints = false
         card.addSubview(stack)
         view.addSubview(card)
@@ -569,6 +575,7 @@ final class ScannerViewController: UIViewController, WKNavigationDelegate, WKUID
                 decisionHandler(.deny); return
             }
             decisionHandler(granted ? .grant : .deny)
+            self.lastCameraStatus = AVCaptureDevice.authorizationStatus(for: .video)
             if !granted, AVCaptureDevice.authorizationStatus(for: .video) != .notDetermined {
                 self.showCameraCard()
             }
