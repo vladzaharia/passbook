@@ -35,6 +35,7 @@ import { lookup } from './lookup.ts';
 import { withParentHint } from './occupancy/parent-hint.ts';
 import { resolveOutcome } from './resolve-outcome.ts';
 import { actTag, resolveTag } from './resolve-tag.ts';
+import { registerScanApproverRoutes } from './routes-approvers.ts';
 import { registerScanAssetRoute } from './routes-assets.ts';
 import { registerScanBrandingRoute } from './routes-branding.ts';
 import { registerScanDeviceRoutes } from './routes-devices.ts';
@@ -113,6 +114,7 @@ registerScanPhotoRoute(scanRoutes);
 registerScanHistoryRoutes(scanRoutes);
 registerScanHelpRoutes(scanRoutes);
 registerScanDeviceRoutes(scanRoutes);
+registerScanApproverRoutes(scanRoutes);
 registerScanPushRoutes(scanRoutes);
 
 register(
@@ -211,7 +213,7 @@ register(
     const ctx = capturingContext(serviceContext(c)),
       actor = deepFreeze(cloneObservedScanActor(scanActorOf(c))),
       body = c.req.valid('json'),
-      req = deepFreeze({ ...body, ...approvalOf(body.approval) });
+      req = deepFreeze({ ...body, ...approvalOf(body.approval, { approveAs: true }) });
     const input = req.input;
     const evaluation =
       'tag' in input

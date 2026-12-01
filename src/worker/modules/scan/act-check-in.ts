@@ -2,6 +2,7 @@ import type { ScanOutcome } from '../../../shared/contracts/scan.ts';
 import type { ResolvedScanAction } from '../../../shared/scan-defaults.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { startsVisit } from './access.ts';
+import { type ApprovedInput, approverOf } from './act-approver.ts';
 import { occupancyEffect } from './act-check-in-occupancy.ts';
 import { commitCheckInSuccess } from './act-check-in-success.ts';
 import type { ActRequest } from './act-claim.ts';
@@ -17,12 +18,11 @@ import { gateRule, gateScope, settledAccessGate } from './gate.ts';
 import type { ScanActor } from './guard.ts';
 import type { PreparedPhotoGrant } from './member-photo.ts';
 import type * as gates from './repo-gates.ts';
-import type { ScanRedeem } from './repo-redeem-grant.ts';
 import * as snapshots from './repo-scan-effect.ts';
 import type { Found } from './resolve.ts';
 import type { PinReservation } from './staff-pin.ts';
 
-interface CommitInput {
+interface CommitInput extends ApprovedInput {
   ctx: ServiceContext;
   actor: ScanActor;
   authorityActor: ScanActor;
@@ -40,14 +40,6 @@ interface CommitInput {
   found: Found;
   action: ResolvedScanAction;
   override: Override | null;
-  approvedBy: string | null;
-  /** The verified approver's role: a Desk approver is pinned as such in the grant. */
-  approvedRole?: 'door' | 'desk' | 'manager' | null;
-  approvedAuthEpoch: number | null;
-  /** The requester approved their own request as the only approver. */
-  approvedSole?: boolean;
-  /** The approved help request this scan spends, in place of a PIN. */
-  approvedRedeem?: Omit<ScanRedeem, 'scanId'>;
   reservation: PinReservation | null;
   onFailureCommitted(): void;
 }
@@ -257,16 +249,7 @@ export async function commitCheckIn(input: CommitInput): Promise<ScanOutcome> {
       onFailureCommitted,
     });
   if (action.kind !== 'check_in') {
-    const approver =
-      approvedBy && approvedAuthEpoch !== null
-        ? {
-            id: approvedBy,
-            authEpoch: approvedAuthEpoch,
-            deskOk: input.approvedRole === 'desk',
-            ...(input.approvedSole ? { sole: { scanId } } : {}),
-            ...(input.approvedRedeem ? { redeem: { ...input.approvedRedeem, scanId } } : {}),
-          }
-        : null;
+    const approver = approverOf(input, scanId);
     const outcome = await commitValue({
       ctx,
       actor,
@@ -293,7 +276,12 @@ export async function commitCheckIn(input: CommitInput): Promise<ScanOutcome> {
         action,
         claim,
         originalCandidate,
-        approver: approver && { ...approver, sole: undefined, redeem: undefined },
+        approver: approver && {
+          ...approver,
+          sole: undefined,
+          redeem: undefined,
+          decided: undefined,
+        },
       });
     return outcome;
   }
@@ -313,16 +301,7 @@ export async function commitCheckIn(input: CommitInput): Promise<ScanOutcome> {
     stopAuthority,
     originalCandidate,
     facts,
-    approver:
-      approvedBy && approvedAuthEpoch !== null
-        ? {
-            id: approvedBy,
-            authEpoch: approvedAuthEpoch,
-            deskOk: input.approvedRole === 'desk',
-            ...(input.approvedSole ? { sole: { scanId } } : {}),
-            ...(input.approvedRedeem ? { redeem: { ...input.approvedRedeem, scanId } } : {}),
-          }
-        : null,
+    approver: approverOf(input, scanId),
     onFailureCommitted,
   });
 }

@@ -19,6 +19,8 @@ export type ActRequest = Omit<ActBody, 'input' | 'approval'> & {
   input: ScanCodeInput;
   approval?: Extract<NonNullable<ActBody['approval']>, { pin: string }> | undefined;
   redeem?: string | undefined;
+  /** The staff id Approve as names (`never` mode, Desk-level acts). */
+  approveAs?: string | undefined;
 };
 /** As sent: a tag read becomes an `ActRequest` once it has chosen its pass. */
 export type ActRequestInput = Omit<ActRequest, 'input'> & { input: ScanInput | ScanCodeInput };
@@ -53,6 +55,7 @@ export async function requestHashOf(req: ActRequestInput, tagRef?: string): Prom
       // Only when given, so a request without one hashes as it always did.
       ...(req.expectedVersion === undefined ? [] : [req.expectedVersion]),
       ...(req.approval?.alone ? ['alone'] : []),
+      ...(req.approveAs ? ['as', req.approveAs] : []),
     ]),
   );
 }
