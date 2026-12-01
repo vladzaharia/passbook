@@ -99,7 +99,7 @@ export function LookupTray({
                 data-scan-code
                 aria-label={allowPeople ? COPY.field : COPY.fieldCode}
                 className="scan-code-field"
-                value={q}
+                value={lookup.shown}
                 onChange={(e) => lookup.change(e.target.value)}
                 onValueRestore={lookup.change}
                 inputMode={letters ? 'text' : 'none'}

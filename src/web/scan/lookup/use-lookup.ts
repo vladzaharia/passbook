@@ -7,6 +7,8 @@ import { errorMessage } from '../../lib/errors.ts';
 import { ScanApiError } from '../api/errors.ts';
 import type { ScanApi } from '../api/scan-api.ts';
 import { scanId } from '../platform/id.ts';
+import { capCode, shownCode, typedCode } from './typed-code.ts';
+import { SCAN_TRAY_COPY } from '../../../shared/copy/scan-tray.ts';
 
 type Results = z.infer<typeof ScanLookupResultSchema>;
 const searchable = (q: string) =>
@@ -92,7 +94,7 @@ export function useLookup(
     }
   }, [open]);
   useEffect(() => {
-    if (open && !picked && allowPeople && searchable(q.trim()) && !retryAt)
+    if (open && !picked && allowPeople && searchable(q.trim()) && !typedCode(q) && !retryAt)
       timer.current = setTimeout(() => {
         void run(async (signal) => {
           const rows = await api.lookup({ q: q.trim() }, { signal });
@@ -123,8 +125,14 @@ export function useLookup(
     else setPicked(selected);
   };
   function submit() {
-    const query = q.trim();
+    const typed = typedCode(q);
+    const query = typed && typed !== 'bad' ? typed.code : q.trim();
     if (!query || retryAt || selecting) return;
+    if (typed === 'bad') {
+      cancel();
+      setError(SCAN_TRAY_COPY.notRecognised);
+      return;
+    }
     if (!allowPeople) {
       cancel();
       onCode(query);
@@ -159,6 +167,7 @@ export function useLookup(
   }
   return {
     q,
+    shown: shownCode(q),
     result,
     picked,
     error,
@@ -168,7 +177,7 @@ export function useLookup(
     submit,
     change(value: string) {
       cancel();
-      setQ(value);
+      setQ(capCode(value));
       setResult(null);
       setError('');
       setBusy(false);

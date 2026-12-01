@@ -98,7 +98,7 @@ export function LookupPanel({
                 ref={field}
                 data-scan-code
                 data-operator-search={inline || undefined}
-                value={q}
+                value={lookup.shown}
                 onChange={(e) => lookup.change(e.target.value)}
                 onValueRestore={lookup.change}
                 autoComplete="off"
