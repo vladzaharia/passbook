@@ -33,7 +33,9 @@ describe('gen-print-designs', () => {
     const r = collectPrintDesigns(FIXTURE_ROOTS, repo);
     expect(r.designs.map((d) => d.id)).toEqual(['fixture-alternate', 'fixture-signature']);
     expect(r.designs[0]?.extends).toBeUndefined();
-    expect(r.motifs.map((m) => m.id)).toEqual(['phone-frame', 'rosette']);
+    const motifs = r.motifs.map((m) => m.id);
+    expect(motifs).toEqual([...motifs].sort());
+    expect(motifs).toEqual(expect.arrayContaining(['phone-frame', 'rosette']));
     expect(r.ids.designs['fixture-alternate']).toEqual({
       aliases: ['fixture-old'],
       slots: [

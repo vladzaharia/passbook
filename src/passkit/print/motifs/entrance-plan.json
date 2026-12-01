@@ -1,0 +1,48 @@
+{
+  "id": "entrance-plan",
+  "paths": [
+    {
+      "d": "M20 14 H80 A6 6 0 0 1 86 20 V80 A6 6 0 0 1 80 86 H20 A6 6 0 0 1 14 80 V20 A6 6 0 0 1 20 14 Z",
+      "role": "fg",
+      "fill": false,
+      "stroke": 2
+    },
+    {
+      "d": "M32 28 H68 A4 4 0 0 1 72 32 V68 A4 4 0 0 1 68 72 H32 A4 4 0 0 1 28 68 V32 A4 4 0 0 1 32 28 Z",
+      "role": "fg",
+      "fill": false,
+      "stroke": 1
+    },
+    {
+      "id": "gate-a",
+      "d": "M40 10 H60 V18 H40 Z",
+      "role": "accent"
+    },
+    {
+      "id": "gate-b",
+      "d": "M82 40 H90 V60 H82 Z",
+      "role": "accent"
+    },
+    {
+      "id": "gate-c",
+      "d": "M40 82 H60 V90 H40 Z",
+      "role": "accent"
+    },
+    {
+      "id": "gate-d",
+      "d": "M10 40 H18 V60 H10 Z",
+      "role": "accent"
+    },
+    {
+      "d": "M50 18 V28 M82 50 H72 M50 82 V72 M18 50 H28",
+      "role": "ink",
+      "fill": false,
+      "stroke": 1.5
+    },
+    {
+      "id": "hub",
+      "d": "M50 44 A6 6 0 1 1 50 56 A6 6 0 1 1 50 44 Z",
+      "role": "accent"
+    }
+  ]
+}

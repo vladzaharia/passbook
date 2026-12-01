@@ -110,12 +110,16 @@ export const PAPER_COPY = {
   testMark: 'TEST · NOT VALID',
   permitHow: 'Place face up on the dashboard, readable through the windscreen.',
   fold: 'Fold',
+  more: (n: number) => `+${n} more`,
 } as const;
 
 /** Labels a print design names by copy key (`label` on a text, lines or grid slot). */
 export const PRINT_LABELS: Readonly<Record<string, string>> = {
   'pass-code': 'Pass code',
   'at-print': 'At print',
+  section: 'Section',
+  row: 'Row',
+  seat: 'Seat',
   reprint: 'A reprint cancels this copy.',
 };
 

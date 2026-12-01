@@ -7,6 +7,7 @@ import {
   STAFF_ONLY_KINDS,
   sheetApplies,
 } from '@/passkit/template/paper.ts';
+import { carriedExtras } from '@/shared/designer-ops/apply-paper-extras.ts';
 import { copy } from '@/shared/designer-ops/apply-pass.ts';
 import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
 
@@ -28,6 +29,16 @@ export type PaperPatch = null | {
   /** Extra "Bring" lines, one per line. */
   bring?: string;
   buddy?: boolean;
+  /** Print design keys (01 3.1); `null` removes one. */
+  design?: string | null;
+  faces?: 'both' | 'front' | null;
+  punch?: boolean | null;
+  palette?: 'pass' | 'brand' | { bg: string; fg: string; accent: string } | null;
+  art?: { front?: string; back?: string; focus?: [number, number] } | null;
+  logo?: 'show' | 'hide' | null;
+  add?: boolean | null;
+  /** The design's chosen options by id; `null` clears them. */
+  options?: Record<string, string> | null;
 };
 
 /**
@@ -76,6 +87,7 @@ export function setPaper(doc: DesignDoc, patch: PaperPatch): DesignDoc {
   if (typeof bring === 'string' && bring.trim()) block.bring = bring;
   const buddy = 'buddy' in patch ? patch.buddy : old.buddy;
   if (buddy === true) block.buddy = true;
+  Object.assign(block, carriedExtras(old, patch));
   next.manifest.paper = block;
   return next;
 }

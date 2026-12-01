@@ -1,0 +1,161 @@
+{
+  "pages": [
+    {
+      "wMm": 85.6,
+      "hMm": 54,
+      "face": "solo",
+      "items": [
+        {
+          "type": "rect",
+          "x": 2,
+          "y": 2,
+          "w": 8.006,
+          "h": 4.163,
+          "fill": "#ffffff",
+          "radius": 1,
+          "stroke": {
+            "width": 0.3,
+            "role": "#000000"
+          }
+        },
+        {
+          "type": "text",
+          "x": 3.5,
+          "baseline": 4.823,
+          "width": 5.006,
+          "size": 2.469,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Mon",
+              "face": "Rubik-Medium"
+            }
+          ]
+        },
+        {
+          "type": "rect",
+          "x": 11.006,
+          "y": 2,
+          "w": 7.452,
+          "h": 4.163,
+          "fill": "#ffffff",
+          "radius": 1,
+          "stroke": {
+            "width": 0.3,
+            "role": "#000000"
+          }
+        },
+        {
+          "type": "text",
+          "x": 12.506,
+          "baseline": 4.823,
+          "width": 4.452,
+          "size": 2.469,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Tue",
+              "face": "Rubik-Medium"
+            }
+          ]
+        },
+        {
+          "type": "rect",
+          "x": 19.458,
+          "y": 2,
+          "w": 7.954,
+          "h": 4.163,
+          "fill": "#ffffff",
+          "radius": 1,
+          "stroke": {
+            "width": 0.3,
+            "role": "#000000"
+          }
+        },
+        {
+          "type": "line",
+          "x1": 19.458,
+          "y1": 4.082,
+          "x2": 27.412,
+          "y2": 4.082,
+          "color": "#000000",
+          "width": 0.35
+        },
+        {
+          "type": "text",
+          "x": 20.958,
+          "baseline": 4.823,
+          "width": 4.954,
+          "size": 2.469,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Wed",
+              "face": "Rubik-Medium"
+            }
+          ]
+        },
+        {
+          "type": "rect",
+          "x": 28.412,
+          "y": 2,
+          "w": 7.581,
+          "h": 4.163,
+          "fill": "#ffffff",
+          "radius": 1,
+          "stroke": {
+            "width": 0.3,
+            "role": "#000000"
+          }
+        },
+        {
+          "type": "text",
+          "x": 29.912,
+          "baseline": 4.823,
+          "width": 4.581,
+          "size": 2.469,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Thu",
+              "face": "Rubik-Medium"
+            }
+          ]
+        },
+        {
+          "type": "rect",
+          "x": 36.992,
+          "y": 2,
+          "w": 6.166,
+          "h": 4.163,
+          "fill": "#ffffff",
+          "radius": 1,
+          "stroke": {
+            "width": 0.3,
+            "role": "#000000"
+          }
+        },
+        {
+          "type": "text",
+          "x": 38.492,
+          "baseline": 4.823,
+          "width": 3.166,
+          "size": 2.469,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Fri",
+              "face": "Rubik-Medium"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "lossy": false
+}
