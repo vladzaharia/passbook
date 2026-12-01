@@ -41,7 +41,7 @@ afterEach(() => {
 type Kind = { name: string; roles: ('admin' | 'user')[]; amr: 'oidc' | 'magic_link' };
 const KINDS: Kind[] = [
   { name: 'an admin (1 h idle)', roles: ['admin'], amr: 'oidc' },
-  { name: 'a Polaris ID user (7 d idle)', roles: ['user'], amr: 'oidc' },
+  { name: 'a Polaris ID user (8 h idle)', roles: ['user'], amr: 'oidc' },
   { name: 'an email user (30 d idle)', roles: ['user'], amr: 'magic_link' },
 ];
 
@@ -103,14 +103,14 @@ describe('an app session keeps the D9 limits', () => {
     });
   });
 
-  it('leaves a web session on its role limits (a Polaris ID user keeps 7 days idle, 30 absolute)', async () => {
+  it('leaves a web session on its role limits (a Polaris ID user keeps 8 hours idle, 7 days absolute)', async () => {
     const s = await open({ name: 'web', roles: ['user'], amr: 'oidc' }, 'web');
     const row = await s.row();
     expect([
       (row?.idle_expires_at ?? 0) - clock.now(),
       (row?.expires_at ?? 0) - clock.now(),
-    ]).toEqual([7 * DAY, 30 * DAY]);
-    expect(s.session.maxAgeSeconds).toBe(30 * 86400);
+    ]).toEqual([8 * HOUR, 7 * DAY]);
+    expect(s.session.maxAgeSeconds).toBe(7 * 86400);
   });
 
   it('leaves a web admin on 1 hour idle and 12 hours absolute', async () => {
