@@ -67,10 +67,11 @@ export async function preparePublishAttempt(
     imageGeneration: removalSnapshot.imageGeneration,
   };
   const mutation = options.mutate?.(current) ?? {};
+  const kept = options.allowGuestCode
+    ? { personalization: mutation.personalization ?? current.personalization, template: undefined }
+    : await keepGuestCode(ctx, current, mutation.personalization ?? current.personalization);
   const next = {
-    personalization: options.allowGuestCode
-      ? (mutation.personalization ?? current.personalization)
-      : await keepGuestCode(ctx, current, mutation.personalization ?? current.personalization),
+    personalization: kept.personalization,
     fieldSources: mutation.fieldSources ?? current.fieldSources,
     templateVersion: mutation.templateVersion ?? current.templateVersion,
     status: mutation.status ?? current.status,
@@ -157,6 +158,7 @@ export async function preparePublishAttempt(
       previewOnly: org.previewOnly,
       inputs: reads.inputs,
       authSeal: reads.authSeal,
+      template: kept.template,
     },
   };
   let artifact = await buildArtifact(buildCtx, buildRequest);
