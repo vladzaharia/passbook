@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"os"
 
@@ -16,14 +15,7 @@ func main() {
 		panic(err)
 	}
 
-	var query passbook.ConnectionsConflictsListQuery
-	if err := json.Unmarshal([]byte(`{
-  "limit": 25
-}`), &query); err != nil {
-		panic(err)
-	}
-
-	pager := pb.Connections.Conflicts.List(ctx, "0193a1b2-7c00-7000-8000-0000000000e1", &query)
+	pager := pb.Connections.Conflicts.List(ctx, "0193a1b2-7c00-7000-8000-0000000000e1", nil)
 	for pager.Next(ctx) {
 		fmt.Printf("%+v\n", pager.Item())
 	}

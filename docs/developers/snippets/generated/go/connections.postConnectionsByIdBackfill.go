@@ -18,8 +18,8 @@ func main() {
 
 	var body passbook.ConnectionsBackfillBody
 	if err := json.Unmarshal([]byte(`{
-  "from": 1795485600000,
-  "to": 1795572000000
+  "from": 0,
+  "to": 0
 }`), &body); err != nil {
 		panic(err)
 	}
