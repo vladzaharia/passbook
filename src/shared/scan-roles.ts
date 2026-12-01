@@ -27,7 +27,7 @@ export interface DeviceTypeColumns {
   surface: 'phone' | 'operator' | 'customer' | 'desk';
 }
 
-// A Kiosk ignores `surface`; `phone` means a row whose role is ever changed alone reads as the lesser Scanner.
+// A Kiosk ignores `surface`; `phone` keeps a row whose role alone is changed at the lesser Scanner. Existing kiosk rows with `auto` still read as Kiosk: `typeOf` reads the role first.
 const COLUMNS: Record<DeviceType, DeviceTypeColumns> = {
   scanner: { deviceRole: 'scan', surface: 'phone' },
   operator: { deviceRole: 'scan', surface: 'operator' },
@@ -40,13 +40,13 @@ const COLUMNS: Record<DeviceType, DeviceTypeColumns> = {
 export const columnsOf = (type: DeviceType): DeviceTypeColumns => COLUMNS[type];
 
 /**
- * The type a stored row reads as. A Staff device's `auto` reads as Operator; any other layout is
- * Scanner. Null for a missing or unknown role: fail closed.
+ * The type a stored row reads as. A Staff device reads as Operator only for the explicit `operator`
+ * layout; `auto` and any other layout are Scanner, so a default never yields a gated type. Null for a missing or unknown role: fail closed.
  */
 export function typeOf(role: unknown, surface: unknown): DeviceType | null {
   if (isKioskRole(role)) return 'kiosk';
   if (isCustomerRole(role)) return 'customer';
   if (isMonitorRole(role)) return 'monitor';
   if (!isStaffDeviceRole(role)) return null;
-  return surface === 'operator' || surface === 'auto' ? 'operator' : 'scanner';
+  return surface === 'operator' ? 'operator' : 'scanner';
 }

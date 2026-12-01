@@ -10,7 +10,9 @@ import {
 } from './scan-device-type.ts';
 import {
   DEVICE_TYPE_BULK_MAX,
+  DeviceTypeBulkProblemSchema,
   DeviceTypeBulkSwitchSchema,
+  DeviceTypeRefusalSchema,
   DeviceTypeSwitchSchema,
 } from './scan-device-type-switch.ts';
 
@@ -92,6 +94,15 @@ describe('device type switch contracts', () => {
       { ok: true, fallback: 'scanner' },
       { ok: true, reason: 'operator-too-small' },
     ];
+    expect(
+      AppliedTypeSchema.safeParse({
+        type: 'kiosk',
+        configEpoch: 1,
+        ok: true,
+        fallback: 'monitor',
+        reason: 'operator-too-small',
+      }).success,
+    ).toBe(false);
     for (const b of bad)
       expect(AppliedTypeSchema.safeParse({ type: 'operator', configEpoch: 1, ...b }).success).toBe(
         false,
@@ -115,5 +126,25 @@ describe('device type switch contracts', () => {
       typeStatus: { state: 'pending', requestedAt: 5, appliedAt: null, reason: null },
     });
     expect(DeviceTypeFieldsSchema.parse({})).toEqual({});
+  });
+});
+
+describe('device type refusals', () => {
+  it('names a refused device with its code and the missing plan key', () => {
+    roundTrips(DeviceTypeRefusalSchema, {
+      code: 'DEVICE_TYPE_UNSUPPORTED',
+      plan: 'scanning.display',
+    });
+    roundTrips(DeviceTypeRefusalSchema, { code: 'DEVICE_TYPE_UNSUPPORTED', reason: 'no-input' });
+    expect(DeviceTypeRefusalSchema.safeParse({ code: 'NOPE' }).success).toBe(false);
+    roundTrips(DeviceTypeBulkProblemSchema, {
+      type: 'about:blank',
+      title: 'Unsupported',
+      status: 422,
+      code: 'DEVICE_TYPE_UNSUPPORTED',
+      detail: 'Two devices cannot take Kiosk.',
+      feature: 'scanning.selfCheckIn',
+      devices: [{ id: ID, code: 'DEVICE_TYPE_UNSUPPORTED' }],
+    });
   });
 });

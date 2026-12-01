@@ -1,6 +1,7 @@
 import { z } from 'zod';
-import { IdSchema, TimestampSchema } from './common.ts';
+import { IdSchema, ProblemSchema, TimestampSchema } from './common.ts';
 import {
+  DeviceTypeKeySchema,
   DeviceTypeReasonSchema,
   DeviceTypeSchema,
   DeviceTypeStatusSchema,
@@ -52,6 +53,7 @@ export type DeviceTypeBulkSwitch = z.infer<typeof DeviceTypeBulkSwitchSchema>;
 export const DeviceTypeWarningCodeSchema = z.enum([
   'kiosk-settings-required',
   'kiosk-reference-missing',
+  /** No camera but a reader present; no camera and no reader refuses as `no-input`. */
   'no-camera',
   'network-outside',
   'operator-too-small',
@@ -71,15 +73,40 @@ export const DeviceTypeResolvedSchema = z.object({
   reason: DeviceTypeReasonSchema.nullable(),
 });
 
+/** Why a device cannot take the type. `plan` names the key the plan lacks (`DEVICE_TYPE_UNSUPPORTED` for an arrangement, `FEATURE_NOT_INCLUDED` for a type). */
+export const DeviceTypeRefusalSchema = z.strictObject({
+  code: z.enum([
+    'DEVICE_TYPE_UNSUPPORTED',
+    'KIOSK_SETTINGS_REQUIRED',
+    'KIOSK_SETTINGS_INVALID',
+    'FEATURE_NOT_INCLUDED',
+    'SCANNING_DEVICE_CHANGED',
+  ]),
+  reason: DeviceTypeReasonSchema.optional(),
+  plan: DeviceTypeKeySchema.optional(),
+});
+
 /** A dry run returns the device unchanged with what the switch would resolve to and warn about. */
 export const DeviceTypeSwitchResultSchema = ScanningDeviceSchema.extend({
   typeStatus: DeviceTypeStatusSchema.nullable(),
   resolved: DeviceTypeResolvedSchema,
   warnings: z.array(DeviceTypeWarningSchema).max(16),
+  /** Dry run only: set when the switch would be refused for this device (200); null otherwise. */
+  refusal: DeviceTypeRefusalSchema.nullable(),
 });
 export type DeviceTypeSwitchResult = z.infer<typeof DeviceTypeSwitchResultSchema>;
 
 export const DeviceTypeBulkSwitchResultSchema = z.object({
   dryRun: z.boolean(),
   devices: z.array(DeviceTypeSwitchResultSchema).max(DEVICE_TYPE_BULK_MAX),
+});
+
+/**
+ * A refused bulk switch (4xx) changes nothing and names every refused device. `feature` carries the
+ * missing plan key for `FEATURE_NOT_INCLUDED` and for `DEVICE_TYPE_UNSUPPORTED` on an arrangement.
+ */
+export const DeviceTypeBulkProblemSchema = ProblemSchema.extend({
+  devices: z
+    .array(z.strictObject({ id: IdSchema, code: DeviceTypeRefusalSchema.shape.code }))
+    .max(DEVICE_TYPE_BULK_MAX),
 });

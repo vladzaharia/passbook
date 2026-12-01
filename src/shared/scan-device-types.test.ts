@@ -14,7 +14,7 @@ import {
   LAPSED_TYPE,
   typeView,
 } from './scan-device-types.ts';
-import { DEVICE_TYPES, type DeviceType } from './scan-roles.ts';
+import { DEVICE_TYPES, type DeviceType, typeOf } from './scan-roles.ts';
 import { CONSOLE_MIN_WIDTH } from './scan-surfaces.ts';
 
 const ALL: EntitlementValues = {
@@ -180,5 +180,13 @@ describe('typeView: a lapsed plan never raises trust', () => {
   it('names every type and reason', () => {
     expect(Object.keys(DEVICE_TYPE_COPY.names)).toEqual([...DEVICE_TYPES]);
     expect(DEVICE_TYPE_COPY.names.customer).toBe('Customer screen');
+  });
+});
+
+describe('a default Staff device', () => {
+  it('reads auto as Scanner, never suspended on a plan without scanning.desk', () => {
+    const type = typeOf('scan', 'auto');
+    expect(type).toBe('scanner');
+    expect(typeView(type as DeviceType, NONE, 'live')).toEqual({ type: 'scanner' });
   });
 });

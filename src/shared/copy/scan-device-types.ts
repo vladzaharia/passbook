@@ -13,7 +13,7 @@ export const DEVICE_TYPE_COPY = {
   /** Beside an option; `plan` opens the "Included from <plan>" page instead. */
   reasons: {
     plan: 'Not in your plan.',
-    'operator-too-small': 'Shows Scanner when narrower than a tablet.',
+    'operator-too-small': 'Screen cannot fit Operator; shows Scanner.',
     'no-input': 'No camera or reader.',
     'capability-unknown': 'Not reported yet.',
   } satisfies Record<DeviceTypeReason, string>,

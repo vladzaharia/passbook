@@ -71,7 +71,7 @@ describe('device types', () => {
     );
     expect(table).toEqual({
       scan: {
-        auto: 'operator',
+        auto: 'scanner',
         phone: 'scanner',
         operator: 'operator',
         desk: 'scanner',
@@ -81,6 +81,12 @@ describe('device types', () => {
       monitor: Object.fromEntries(SURFACES.map((s) => [s, 'monitor'])),
       kiosk: Object.fromEntries(SURFACES.map((s) => [s, 'kiosk'])),
     });
+  });
+
+  it('round-trips Kiosk through phone and reads existing kiosk/auto rows as Kiosk', () => {
+    expect(columnsOf('kiosk')).toEqual({ deviceRole: 'kiosk', surface: 'phone' });
+    expect(typeOf('kiosk', 'phone')).toBe('kiosk');
+    expect(typeOf('kiosk', 'auto')).toBe('kiosk');
   });
 
   it('keeps trust in the role: Scanner and Operator are both Staff, a Kiosk never is', () => {

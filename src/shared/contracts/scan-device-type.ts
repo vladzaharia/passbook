@@ -76,7 +76,7 @@ export const AppliedTypeSchema = z
   .refine(
     (a) =>
       a.reason === 'operator-too-small'
-        ? a.ok && a.fallback !== undefined
+        ? a.ok && a.type === 'operator' && a.fallback === 'scanner'
         : a.fallback === undefined && (a.reason === undefined || !a.ok),
     'Only a narrow Operator falls back, and it still applied; a failure is not ok.',
   );
@@ -94,7 +94,7 @@ export const DeviceTypeStatusSchema = z.strictObject({
 
 /** The type a device runs as and what it shows: on the session, the kiosk config and the heartbeat result. */
 export const DeviceTypeStateSchema = z.object({
-  /** Absent from an older server: read `typeOf(deviceRole, surface)`. */
+  /** Absent from an older server: read `typeOf(deviceRole, surface)`. An unknown type shows the closed slate and applies `{ok: false, reason: 'unknown-type'}`. */
   type: DeviceTypeSchema.optional(),
   view: DeviceTypeViewSchema.optional(),
 });
@@ -108,11 +108,16 @@ export const DeviceTypeFieldsSchema = DeviceTypeStateSchema.extend({
  * `GET /scan/device/type`: device cookie only, every type, no CSRF. `type` is the stored type, not
  * the view, so a lapsed Kiosk stays `kiosk` and the native lock holds.
  */
-export const ScanDeviceTypeSchema = z.strictObject({
-  type: DeviceTypeSchema,
-  configEpoch: z.number().int().min(0),
-  suspended: z.boolean(),
-});
+export const ScanDeviceTypeSchema = z
+  .strictObject({
+    type: DeviceTypeSchema,
+    configEpoch: z.number().int().min(0),
+    suspended: z.boolean(),
+  })
+  .meta({
+    description:
+      'Never requires x-scan-type and never answers DEVICE_TYPE_CHANGED: it returns the stored type whatever the header says.',
+  });
 export type ScanDeviceType = z.infer<typeof ScanDeviceTypeSchema>;
 
 /**
@@ -125,7 +130,10 @@ export const DeviceTypeUnauthorizedSchema = ProblemSchema.extend({
 
 /** Every device request, native ones too, names the type it runs as. */
 export const SCAN_TYPE_HEADER = 'x-scan-type';
-export const ScanTypeHeadersSchema = z.object({ 'x-scan-type': DeviceTypeSchema.optional() });
+export const ScanTypeHeadersSchema = z.object({ 'x-scan-type': DeviceTypeSchema.optional() }).meta({
+  description:
+    'Not required on GET /scan/device/type or POST /scan/device, which never answer DEVICE_TYPE_CHANGED.',
+});
 
 /** `DEVICE_TYPE_CHANGED` is a header mismatch or a queued act across a switch: never retried. */
 export const DEVICE_TYPE_ERROR_STATUS = {
