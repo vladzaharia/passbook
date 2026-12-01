@@ -19009,6 +19009,7 @@ class TerminalActParamsInput3Tag(_Model):
     capacity: int | None = None
     locked: bool | None = None
     ndef: TerminalActParamsInput3TagNdef | None = None
+    incomplete: bool | None = None
     source: _Literal["native", "webnfc", "reader", "keyboard"] | str
 
 class TerminalActParamsInput3TagNdef(_Model):
@@ -19052,6 +19053,7 @@ class TerminalResolveParamsInput3Tag(_Model):
     capacity: int | None = None
     locked: bool | None = None
     ndef: TerminalResolveParamsInput3TagNdef | None = None
+    incomplete: bool | None = None
     source: _Literal["native", "webnfc", "reader", "keyboard"] | str
 
 class TerminalResolveParamsInput3TagNdef(_Model):
@@ -19103,6 +19105,7 @@ class TerminalSignOutEverywhereParamsRead(_Model):
     capacity: int | None = None
     locked: bool | None = None
     ndef: TerminalSignOutEverywhereParamsReadNdef | None = None
+    incomplete: bool | None = None
     source: _Literal["native", "webnfc", "reader", "keyboard"] | str
 
 class TerminalSignOutEverywhereParamsReadNdef(_Model):

@@ -17349,6 +17349,7 @@
                   "READER_BUSY",
                   "APDU_REFUSED",
                   "CARD_LOST",
+                  "CARD_NO_STABLE_ID",
                   null
                 ]
               }
@@ -17552,6 +17553,7 @@
               "READER_BUSY",
               "APDU_REFUSED",
               "CARD_LOST",
+              "CARD_NO_STABLE_ID",
               null
             ]
           },
@@ -88118,6 +88120,9 @@
                 ],
                 "additionalProperties": false
               },
+              "incomplete": {
+                "type": "boolean"
+              },
               "source": {
                 "type": "string",
                 "enum": [
@@ -88310,6 +88315,9 @@
                           "value"
                         ],
                         "additionalProperties": false
+                      },
+                      "incomplete": {
+                        "type": "boolean"
                       },
                       "source": {
                         "type": "string",
@@ -88523,6 +88531,9 @@
                           "value"
                         ],
                         "additionalProperties": false
+                      },
+                      "incomplete": {
+                        "type": "boolean"
                       },
                       "source": {
                         "type": "string",
@@ -186633,6 +186644,9 @@
                         ],
                         "additionalProperties": false
                       },
+                      "incomplete": {
+                        "type": "boolean"
+                      },
                       "source": {
                         "type": "string",
                         "enum": [
@@ -186903,6 +186917,9 @@
                           "value"
                         ],
                         "additionalProperties": false
+                      },
+                      "incomplete": {
+                        "type": "boolean"
                       },
                       "source": {
                         "type": "string",
@@ -187795,6 +187812,9 @@
                           "value"
                         ],
                         "additionalProperties": false
+                      },
+                      "incomplete": {
+                        "type": "boolean"
                       },
                       "source": {
                         "type": "string",
@@ -189806,6 +189826,9 @@
                                       "value"
                                     ],
                                     "additionalProperties": false
+                                  },
+                                  "incomplete": {
+                                    "type": "boolean"
                                   },
                                   "source": {
                                     "type": "string",
@@ -195946,6 +195969,7 @@
                               "READER_BUSY",
                               "APDU_REFUSED",
                               "CARD_LOST",
+                              "CARD_NO_STABLE_ID",
                               null
                             ]
                           }

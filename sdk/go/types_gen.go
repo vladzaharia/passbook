@@ -19907,6 +19907,7 @@ type TerminalActParamsInput3Tag struct {
 	Capacity     *int64                          `json:"capacity,omitempty"`
 	Locked       *bool                           `json:"locked,omitempty"`
 	Ndef         *TerminalActParamsInput3TagNdef `json:"ndef,omitempty"`
+	Incomplete   *bool                           `json:"incomplete,omitempty"`
 	Source       string                          `json:"source"`
 }
 
@@ -19961,6 +19962,7 @@ type TerminalResolveParamsInput3Tag struct {
 	Capacity     *int64                              `json:"capacity,omitempty"`
 	Locked       *bool                               `json:"locked,omitempty"`
 	Ndef         *TerminalResolveParamsInput3TagNdef `json:"ndef,omitempty"`
+	Incomplete   *bool                               `json:"incomplete,omitempty"`
 	Source       string                              `json:"source"`
 }
 
@@ -20029,6 +20031,7 @@ type TerminalSignOutEverywhereParamsRead struct {
 	Capacity     *int64                                   `json:"capacity,omitempty"`
 	Locked       *bool                                    `json:"locked,omitempty"`
 	Ndef         *TerminalSignOutEverywhereParamsReadNdef `json:"ndef,omitempty"`
+	Incomplete   *bool                                    `json:"incomplete,omitempty"`
 	Source       string                                   `json:"source"`
 }
 

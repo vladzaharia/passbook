@@ -5255,7 +5255,7 @@ export type NfcReaderStatus = {
     low: boolean;
     charging: boolean | null;
   } | null;
-  code: "READER_NOT_FOUND" | "READER_PERMISSION" | "READER_BT_OFF" | "READER_DISCONNECTED" | "READER_NOT_PAIRED" | "READER_AUTH_MODE" | "READER_LOCKED" | "READER_UNSUPPORTED" | "READER_UNENCRYPTED" | "READER_BUSY" | "APDU_REFUSED" | "CARD_LOST" | null;
+  code: "READER_NOT_FOUND" | "READER_PERMISSION" | "READER_BT_OFF" | "READER_DISCONNECTED" | "READER_NOT_PAIRED" | "READER_AUTH_MODE" | "READER_LOCKED" | "READER_UNSUPPORTED" | "READER_UNENCRYPTED" | "READER_BUSY" | "APDU_REFUSED" | "CARD_LOST" | "CARD_NO_STABLE_ID" | null;
   reportedAt: number;
 } | null;
 
@@ -13069,7 +13069,7 @@ export type ScanDeviceCapabilities = {
       low: boolean;
       charging: boolean | null;
     } | null;
-    code: "READER_NOT_FOUND" | "READER_PERMISSION" | "READER_BT_OFF" | "READER_DISCONNECTED" | "READER_NOT_PAIRED" | "READER_AUTH_MODE" | "READER_LOCKED" | "READER_UNSUPPORTED" | "READER_UNENCRYPTED" | "READER_BUSY" | "APDU_REFUSED" | "CARD_LOST" | null;
+    code: "READER_NOT_FOUND" | "READER_PERMISSION" | "READER_BT_OFF" | "READER_DISCONNECTED" | "READER_NOT_PAIRED" | "READER_AUTH_MODE" | "READER_LOCKED" | "READER_UNSUPPORTED" | "READER_UNENCRYPTED" | "READER_BUSY" | "APDU_REFUSED" | "CARD_LOST" | "CARD_NO_STABLE_ID" | null;
   };
   draftFailures?: number;
   surfaces: Array<"phone" | "operator">;
@@ -17041,6 +17041,7 @@ export type TerminalActParams = {
         type: "U" | "T";
         value: string;
       };
+      incomplete?: boolean;
       source: "native" | "webnfc" | "reader" | "keyboard";
     };
     method: "nfc";
@@ -17096,6 +17097,7 @@ export type TerminalResolveParams = {
         type: "U" | "T";
         value: string;
       };
+      incomplete?: boolean;
       source: "native" | "webnfc" | "reader" | "keyboard";
     };
     method: "nfc";
@@ -17147,6 +17149,7 @@ export type TerminalSignOutEverywhereParams = {
       type: "U" | "T";
       value: string;
     };
+    incomplete?: boolean;
     source: "native" | "webnfc" | "reader" | "keyboard";
   };
   tag?: "returned" | "not_returned" | "none";
