@@ -18,7 +18,9 @@ export function ReleaseCard({ provider }: { provider: WalletProvider }) {
       <CardHeader title={RELEASE_COPY.title} />
       <CardBody className="@container">
         {report.isPending ? (
-          <SkeletonRows rows={3} label="Loading release" />
+          <div className="min-h-64">
+            <SkeletonRows rows={5} label="Loading release" />
+          </div>
         ) : report.isError ? (
           <QueryFailed
             error={report.error}

@@ -9,6 +9,8 @@ import { ApiError } from '@/web/lib/errors.ts';
 export type Headline =
   | 'issuing'
   | 'ready'
+  | 'no_organizations'
+  | 'all_blocked'
   | 'needs_credentials'
   | 'credential_failing'
   | 'credential_unchecked'
@@ -18,6 +20,8 @@ export type Headline =
 export const HEADLINE_WORDS: Record<Headline, string> = {
   issuing: 'Issuing',
   ready: 'Ready',
+  no_organizations: 'No organizations',
+  all_blocked: 'All blocked',
   needs_credentials: 'Needs credentials',
   credential_failing: 'Credential failing',
   credential_unchecked: 'Not checked',
@@ -28,6 +32,8 @@ export const HEADLINE_WORDS: Record<Headline, string> = {
 export const HEADLINE_TONE = {
   issuing: 'success',
   ready: 'success',
+  no_organizations: 'neutral',
+  all_blocked: 'warning',
   needs_credentials: 'warning',
   credential_failing: 'danger',
   credential_unchecked: 'warning',
@@ -42,7 +48,10 @@ export function headlineOf(release: WalletReleaseMode): Headline {
   if (credentials.length === 0) return 'needs_credentials';
   if (credentials.some((c) => c.lastCheck?.ok === false)) return 'credential_failing';
   if (credentials.some((c) => !c.lastCheck)) return 'credential_unchecked';
-  return release.enrolments.some((e) => e.status === 'issuing') ? 'issuing' : 'ready';
+  const { enrolments } = release;
+  if (enrolments.length === 0) return 'no_organizations';
+  if (enrolments.some((e) => e.status === 'issuing')) return 'issuing';
+  return enrolments.some((e) => e.status === 'ready') ? 'ready' : 'all_blocked';
 }
 
 export const BLOCK_WORDS: Record<WalletReleaseBlock, string> = {
@@ -73,6 +82,30 @@ export const RELEASE_COPY = {
   wouldOnceReleased: 'These turn on once it is released.',
   changed:
     'The ready list changed since the dry run, or part of it was already applied. Run the dry run again.',
+} as const;
+
+export const MODE_WORDS = { live: 'Live', test: 'Test' } as const;
+
+export const FACT_WORDS = {
+  credential: 'Credential',
+  templates: 'Templates',
+  copies: 'Copies',
+  organizations: 'Organizations',
+} as const;
+
+export const COUNT_WORDS = {
+  open: 'open',
+  retired: 'retired',
+  openCopies: 'open copies',
+  organization: 'organization',
+  organizations: 'organizations',
+  organizationsReady: 'organizations ready',
+} as const;
+
+export const GROUP_WORDS = {
+  issuing: 'Issuing',
+  ready: 'Ready',
+  blocked: 'Blocked',
 } as const;
 
 export const templateRows = [

@@ -8,9 +8,12 @@ import { checkWords } from './copy.ts';
 import { CheckPill } from './credential-row.tsx';
 import { ReleaseApply } from './release-apply.tsx';
 import {
+  COUNT_WORDS,
+  FACT_WORDS,
   HEADLINE_TONE,
   HEADLINE_WORDS,
   headlineOf,
+  MODE_WORDS,
   RELEASE_COPY,
   templateRows,
 } from './release-copy.ts';
@@ -67,7 +70,7 @@ function Figure({ value, label }: { value: number; label: string }) {
 /** One provider in one mode: a column of the same blocks as its sibling. */
 export function ReleaseMode({ release }: { release: WalletReleaseMode }) {
   const { provider, mode, state } = release;
-  const label = mode === 'live' ? 'Live' : 'Test';
+  const label = MODE_WORDS[mode];
   const headline = headlineOf(release);
   const tone = HEADLINE_TONE[headline];
   const changed = useChangeCount(headline);
@@ -103,17 +106,20 @@ export function ReleaseMode({ release }: { release: WalletReleaseMode }) {
           </p>
           {headline === 'issuing' ? (
             <div className="flex basis-full flex-wrap gap-x-5 gap-y-1 @md:basis-auto">
-              <Figure value={issuing} label={issuing === 1 ? 'organization' : 'organizations'} />
-              <Figure value={release.instances.open} label="open copies" />
+              <Figure
+                value={issuing}
+                label={issuing === 1 ? COUNT_WORDS.organization : COUNT_WORDS.organizations}
+              />
+              <Figure value={release.instances.open} label={COUNT_WORDS.openCopies} />
             </div>
           ) : headline === 'ready' && ready > 0 ? (
-            <Figure value={ready} label="organizations ready" />
+            <Figure value={ready} label={COUNT_WORDS.organizationsReady} />
           ) : null}
         </div>
       </header>
       {empty ? null : (
         <dl className="grid grid-cols-1 content-start gap-x-6 gap-y-0.5 @md:grid-cols-[7.5rem_minmax(0,1fr)] @md:gap-y-2 text-sm">
-          <Fact label="Credential">
+          <Fact label={FACT_WORDS.credential}>
             {release.credentials.length === 0 ? (
               <span className="text-fg-subtle">{RELEASE_COPY.none}</span>
             ) : (
@@ -130,16 +136,16 @@ export function ReleaseMode({ release }: { release: WalletReleaseMode }) {
               </ul>
             )}
           </Fact>
-          <Fact label="Templates">
+          <Fact label={FACT_WORDS.templates}>
             <Counts
               items={templateRows.map(([key, words]) => [words, release.templates[key]] as const)}
             />
           </Fact>
-          <Fact label="Copies">
+          <Fact label={FACT_WORDS.copies}>
             <Counts
               items={[
-                ['open', release.instances.open],
-                ['retired', release.instances.retired],
+                [COUNT_WORDS.open, release.instances.open],
+                [COUNT_WORDS.retired, release.instances.retired],
               ]}
             />
           </Fact>

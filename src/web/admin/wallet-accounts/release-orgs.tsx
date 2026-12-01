@@ -4,16 +4,12 @@ import type { WalletReleaseMode } from '@/shared/contracts/wallet-release.ts';
 import { cn } from '@/web/lib/cn.ts';
 import { formatCount } from '@/web/lib/format.ts';
 import { SegmentedControl } from '@/web/ui/index.ts';
-import { blockedWords, RELEASE_COPY } from './release-copy.ts';
+import { blockedWords, FACT_WORDS, GROUP_WORDS, RELEASE_COPY } from './release-copy.ts';
 
 type Enrolment = WalletReleaseMode['enrolments'][number];
 type Group = Enrolment['status'];
 
-const GROUPS: readonly (readonly [Group, string])[] = [
-  ['issuing', 'Issuing'],
-  ['ready', 'Ready'],
-  ['blocked', 'Blocked'],
-];
+const GROUPS = (Object.keys(GROUP_WORDS) as Group[]).map((g) => [g, GROUP_WORDS[g]] as const);
 
 /** Two soft shadows that show only on the side of the list that has more rows. */
 const SCROLL_SHADOW = [
@@ -59,13 +55,15 @@ export function ReleaseOrgs({ enrolments, label }: { enrolments: Enrolment[]; la
   }));
   const first = counts.find((c) => c.rows.length > 0)?.status ?? 'issuing';
   const [picked, setPicked] = useState<Group | null>(null);
-  const active = picked ?? first;
+  const active = counts.some((c) => c.status === picked && c.rows.length > 0)
+    ? (picked ?? first)
+    : first;
   const rows = enrolments.filter((e) => e.status === active);
   const words = GROUPS.find(([status]) => status === active)?.[1] ?? '';
   if (enrolments.length === 0)
     return (
       <div className="flex gap-4 text-sm">
-        <span className="text-fg-muted @md:w-32">Organizations</span>
+        <span className="text-fg-muted @md:w-32">{FACT_WORDS.organizations}</span>
         <span className="text-fg-subtle">{RELEASE_COPY.none}</span>
       </div>
     );
@@ -77,7 +75,7 @@ export function ReleaseOrgs({ enrolments, label }: { enrolments: Enrolment[]; la
             aria-hidden
             className="size-4 motion-safe:transition-transform group-open:rotate-90"
           />
-          Organizations
+          {FACT_WORDS.organizations}
         </span>
         {counts.map((c) => (
           <span
@@ -93,7 +91,7 @@ export function ReleaseOrgs({ enrolments, label }: { enrolments: Enrolment[]; la
       </summary>
       <div className="mt-3 flex flex-col gap-2 border-t border-border pt-3">
         <SegmentedControl
-          label={`${label} organizations`}
+          label={`${label} ${FACT_WORDS.organizations.toLowerCase()}`}
           block
           value={active}
           onValueChange={setPicked}
@@ -103,7 +101,11 @@ export function ReleaseOrgs({ enrolments, label }: { enrolments: Enrolment[]; la
             disabled: c.rows.length === 0,
           }))}
         />
-        <GroupList rows={rows} status={active} name={`${words} organizations`} />
+        <GroupList
+          rows={rows}
+          status={active}
+          name={`${words} ${FACT_WORDS.organizations.toLowerCase()}`}
+        />
       </div>
     </details>
   );
