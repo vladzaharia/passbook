@@ -154,7 +154,11 @@
 }
 
 /* shortcuts */
+/* The dialog portals out of .op-app: it takes the console tokens itself, so its caps match the rest. */
 .op-help-dialog {
+  --op-raised: var(--pk-surface-raised);
+  --op-line: var(--pk-border-subtle);
+  --op-muted: var(--pk-text-muted);
   width: min(760px, calc(100vw - 32px));
   max-width: none;
 }
