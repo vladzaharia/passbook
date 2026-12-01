@@ -31911,7 +31911,7 @@
               "small",
               "none"
             ],
-            "description": "Refused with BRAND_MARK_NOT_ALLOWED when the plan does not allow it (`markAllowed`)."
+            "description": "PassBook footer: `full` Text, `small` Logo, `none` None. Refused with BRAND_MARK_NOT_ALLOWED when the plan does not allow it (`markAllowed`)."
           },
           "configRevision": {
             "type": "integer"
@@ -117892,8 +117892,6 @@
         "x-codes": [
           "API_KEY_MISSING",
           "CONSOLE_ACCESS_REQUIRED",
-          "ENTITLEMENTS_CHANGED",
-          "FOOTER_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -118001,8 +117999,6 @@
         "x-codes": [
           "API_KEY_MISSING",
           "CONSOLE_ACCESS_REQUIRED",
-          "ENTITLEMENTS_CHANGED",
-          "FOOTER_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",

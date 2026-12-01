@@ -52,7 +52,7 @@ export const BrandOrgQuerySchema = z.object({ orgId: IdSchema.optional() });
 export const UpdateBrandKitSchema = z.object({
   accent: HexColorSchema.nullable().optional(),
   mark: BrandMarkSchema.optional().describe(
-    'Refused with BRAND_MARK_NOT_ALLOWED when the plan does not allow it (`markAllowed`).',
+    'PassBook footer: `full` Text, `small` Logo, `none` None. Refused with BRAND_MARK_NOT_ALLOWED when the plan does not allow it (`markAllowed`).',
   ),
   configRevision: z.number().int().optional(),
 });
