@@ -69,7 +69,7 @@ describe('new sizes render', () => {
     expect((box?.w ?? 0) / PT).toBeGreaterThan(83);
   });
 
-  it.each(['cr80', 'cr80p', 'stub', 'atb', 'a6', 'dl'] as const)(
+  it.each(['cr80', 'cr80p', 'stub', 'atb', 'a6'] as const)(
     '%s on a home sheet: one A4 or Letter page, the code drawn, the typed code as text',
     async (size) => {
       for (const home of ['a4', 'letter'] as const) {
@@ -83,6 +83,12 @@ describe('new sizes render', () => {
       }
     },
   );
+
+  it('dl clears no home sheet and prints at its own size', async () => {
+    const read = await readPdf(await render(sheet('membership', 'dl', { paper: { sheet: 'a4' } })));
+    expect(read).toHaveLength(1);
+    expect(read[0]?.size.h).toBeCloseTo(PAPER_SPECS.dl.heightMm * PT, 0);
+  });
 
   it.each(['cr80', 'cr80p'] as const)(
     '%s on a sheet folds: the fold line is dashed, the landscape back is turned',
