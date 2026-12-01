@@ -6,6 +6,7 @@ import {
   SecretOverlapSchema,
   VoidWhenSchema,
 } from './connections-mapping.ts';
+import { ConnectionObjectKeysSchema } from './connections-objects.ts';
 import { VoidHoldStateSchema } from './connections-void-hold.ts';
 import { OutboundEventTypeSchema } from './webhooks-events.ts';
 
@@ -133,6 +134,8 @@ export const ConnectionSchema = z.object({
   autoEmail: z.boolean(),
   onMissing: z.enum(['keep', 'flag', 'void']),
   voidWhen: VoidWhenSchema,
+  /** The objects the connection syncs; records of any other object are skipped. */
+  objects: ConnectionObjectKeysSchema,
   /** Until when the previous webhook secret is still accepted. */
   webhookPrevUntil: TimestampSchema.nullable(),
   mode: ConnectionModeSchema,
@@ -225,6 +228,8 @@ export const CreateConnectionSchema = z.object({
   autoEmail: z.boolean().optional(),
   onMissing: z.enum(['keep', 'flag', 'void']).optional(),
   voidWhen: VoidWhenSchema.optional(),
+  /** Keys from `GET /connectors/{type}/objects`; required ones are always included. */
+  objects: ConnectionObjectKeysSchema.optional(),
   mode: ConnectionModeSchema.optional(),
   intervalSeconds: z.number().int().min(60).optional(),
   maxConcurrency: z.number().int().min(1).max(20).optional(),
