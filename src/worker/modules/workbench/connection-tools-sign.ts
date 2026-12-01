@@ -22,9 +22,10 @@ const b64 = (b: Uint8Array) => btoa(String.fromCharCode(...b));
 /** Which signing scheme the sender of this connection uses, or null when a sample cannot be signed. */
 export function verifierOf(conn: Pick<ConnectionRow, 'connectorType' | 'config'>): Verifier | null {
   if (conn.connectorType === 'http-json') return 'custom';
-  if (conn.connectorType !== 'webhook-push') return null;
   const recipe = conn.config.recipe;
-  if (recipe === undefined || recipe === 'custom') return 'custom';
+  if (conn.connectorType === 'webhook-push' && (recipe === undefined || recipe === 'custom'))
+    return 'custom';
+  if (typeof recipe !== 'string') return null;
   const found = (RECIPES as Record<string, { verifier: string } | undefined>)[String(recipe)];
   const id = found?.verifier;
   return id === 'shopify' || id === 'stripe' || id === 'calcom' || id === 'woocommerce' ? id : null;
