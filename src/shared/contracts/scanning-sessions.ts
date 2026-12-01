@@ -212,6 +212,8 @@ export const ScanningDeviceSchema = z.object({
   effectiveSurface: ScanSurfaceSchema.nullable(),
   /** A Staff device's pinned input mode; null on every other kind. Absent from an older server: `auto`. */
   input: ScanInputPinSchema.nullable().optional(),
+  /** Layouts the plan allows; input to the arrangement resolver (§9.3), not the arrangement. */
+  allowedSurfaces: z.array(ScanSurfaceSchema).optional(),
   ...StaffDeviceFieldsSchema.shape,
   overrides: ScanDeviceOverridesSchema,
   settings: ScannerSettingsSchema,

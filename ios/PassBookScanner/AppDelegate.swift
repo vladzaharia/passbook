@@ -16,7 +16,9 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         guard let windowScene = scene as? UIWindowScene else { return }
         let window = UIWindow(windowScene: windowScene)
         // One scanner per app: a second window would act as the same paired device and share the NFC readers.
-        window.rootViewController = ScannerViewController.primary == nil ? ScannerViewController() : SecondWindowViewController()
+        let controller: UIViewController = ScannerViewController.primary == nil ? ScannerViewController() : SecondWindowViewController()
+        window.rootViewController = controller
+        (controller as? ScannerViewController)?.sceneConnected(scene)
         window.makeKeyAndVisible()
         self.window = window
     }
@@ -32,7 +34,9 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     func sceneDidDisconnect(_ scene: UIScene) {
-        (window?.rootViewController as? ScannerViewController)?.teardown()
+        let controller = window?.rootViewController as? ScannerViewController
+        controller?.sceneDisconnected(scene)
+        controller?.teardown()
         window = nil
     }
 }

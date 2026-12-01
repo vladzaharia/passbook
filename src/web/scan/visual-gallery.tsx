@@ -247,6 +247,9 @@ function PhotoVisual() {
 }
 
 export function ScanVisualGallery() {
+  useEffect(() => {
+    document.documentElement.dataset.visualReady = '';
+  }, []);
   const params = new URLSearchParams(location.search);
   const surface = params.get('surface') ?? 'scanner';
   const selected =
