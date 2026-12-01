@@ -63,6 +63,7 @@ import {
   MarkOutResultSchema,
 } from '../inside/inside-types.ts';
 import { canReload, ScanApiError } from './errors.ts';
+import { badgeCalls } from './scan-api-badge.ts';
 import { helpCalls } from './scan-api-help.ts';
 import { personCalls } from './scan-api-person.ts';
 import { pushCalls } from './scan-api-push.ts';
@@ -148,6 +149,7 @@ export function createScanApi(deps: ScanApiDeps) {
       scope &&
       body &&
       typeof body === 'object' &&
+      !call.sensitive &&
       !path.startsWith('/pair') &&
       !path.startsWith('/tags')
     )
@@ -155,7 +157,7 @@ export function createScanApi(deps: ScanApiDeps) {
     if (scope && method === 'GET' && !path.includes('orgId='))
       path += `${path.includes('?') ? '&' : '?'}${scopeQuery(scope).slice(1)}`;
     let attempt = await once(method, path, body, call);
-    if (attempt.res.status === 409) {
+    if (attempt.res.status === 409 && !call.sensitive) {
       const code = problemOf(attempt.data)?.code;
       // A scan still being applied by another request: wait as told, once, with the same key.
       if (code === 'SCAN_IN_PROGRESS' || code === 'PASS_CONFLICT') {
@@ -175,6 +177,7 @@ export function createScanApi(deps: ScanApiDeps) {
     }
     const { res, data } = attempt;
     if (!res.ok) {
+      if (call.sensitive) call.errorBody?.(data);
       const problem = problemOf(data);
       const wait = retryAfterMs(res);
       if (problem)
@@ -200,7 +203,9 @@ export function createScanApi(deps: ScanApiDeps) {
       throw new ScanApiError({
         status: 502,
         code: 'invalid_response',
-        detail: `Unexpected response from ${path.split('?')[0]}.`,
+        detail: call.sensitive
+          ? 'Unexpected response.'
+          : `Unexpected response from ${path.split('?')[0]}.`,
       });
     return parsed.data;
   }
@@ -313,6 +318,7 @@ export function createScanApi(deps: ScanApiDeps) {
     request,
     ...personCalls(request),
     ...helpCalls(request),
+    ...badgeCalls(request),
     ...pushCalls(request),
     signOutPerson: (body: z.infer<typeof SignOutRequestSchema>, call?: Call) =>
       request('POST', '/sign-out', SignOutResultSchema, body, call),

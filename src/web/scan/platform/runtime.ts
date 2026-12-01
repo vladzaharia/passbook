@@ -7,6 +7,7 @@ import { TAG_EXTRA_COPY } from '../assign/copy.ts';
 import { tagsPortOf } from '../assign/tags-port.ts';
 import { createCamera } from '../camera/controller.ts';
 import { createBus } from '../input/bus.ts';
+import { createInputClaims } from '../input/claim.ts';
 import type { RawRead } from '../input/types.ts';
 import { createWebNfcSource } from '../input/web-nfc-source.ts';
 import { createWedgeSource, WedgeFields } from '../input/wedge-source.ts';
@@ -133,10 +134,14 @@ export async function createRuntime(
   });
   // The hardware panel's Test: every source's reads go nowhere while it is open.
   let held = false;
+  // A sign-in, step-up or override sheet takes every read while it is open.
+  const claims = createInputClaims({ origins: [location.origin] });
   let autoStarted = false;
   const idle = ({ state: s } = store.getSnapshot()) => !s.started || s.block || document.hidden;
   const emit = (read: RawRead) => {
-    if (held || idle()) return null;
+    if (held) return null;
+    if (claims.route(read)) return null;
+    if (idle()) return null;
     const input = bus.emit(read);
     const loop = store.getSnapshot().state.loop;
     return 'input' in loop && loop.input.id === input.id ? input.id : null;
@@ -158,6 +163,7 @@ export async function createRuntime(
     dispatch: (read) => bus.emit(read),
     now: () => clock.now(),
     held: () => held,
+    claim: (read) => claims.route(read),
     idle: () => Boolean(idle()),
     notice,
     snapshot: store.getSnapshot,
@@ -244,6 +250,7 @@ export async function createRuntime(
       native?.tagCancel();
     },
     announce: notice,
+    claims,
     hold(on: boolean) {
       held = on;
     },
