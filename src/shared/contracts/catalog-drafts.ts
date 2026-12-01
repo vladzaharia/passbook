@@ -93,3 +93,13 @@ export const CatalogDiffSchema = z.object({
   against: z.number().int(),
   changes: z.array(CatalogChangeSchema),
 });
+
+/** The `code` of each entry in `issues` on a draft PATCH 422; `path` is an RFC 6901 pointer from the patch body root. */
+export const CATALOG_PATCH_ISSUE_CODES = [
+  'unknown_key',
+  'null_not_allowed',
+  'invalid_value',
+  'set_and_removed',
+  'unknown',
+] as const;
+export type CatalogPatchIssueCode = (typeof CATALOG_PATCH_ISSUE_CODES)[number];
