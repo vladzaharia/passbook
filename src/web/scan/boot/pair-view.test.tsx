@@ -42,6 +42,20 @@ describe('PairView', () => {
     );
   });
 
+  it('drops Manager sign-in when a Polaris ID session exists', () => {
+    render(<PairView onPair={vi.fn()} hasPolarisSession />);
+    expect(screen.queryByRole('link', { name: 'Manager sign-in' })).toBeNull();
+  });
+
+  it('moves focus between the camera and the code field', () => {
+    render(<PairView onPair={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Scan QR' }));
+    const cancel = screen.getByRole('button', { name: 'Type code' });
+    expect(cancel).toHaveFocus();
+    fireEvent.click(cancel);
+    expect(screen.getByTestId('pair-code').querySelector('input')).toHaveFocus();
+  });
+
   it('drops Manager sign-in when an admin session can scan as admin', () => {
     render(<PairView onPair={vi.fn()} onAdmin={vi.fn()} />);
     expect(screen.queryByRole('link', { name: 'Manager sign-in' })).toBeNull();

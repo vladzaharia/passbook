@@ -1,5 +1,5 @@
 import { KeyRound, ScanLine, ShieldCheck } from 'lucide-react';
-import { type FormEvent, type Ref, useId, useState } from 'react';
+import { type FormEvent, type Ref, useEffect, useId, useRef, useState } from 'react';
 import { SCAN_COPY, scanLine } from '../../../shared/copy/scan.ts';
 import { Button, buttonVariants } from '../../ui/button.tsx';
 import { CodeField } from '../../ui/code-field.tsx';
@@ -20,6 +20,7 @@ export function PairView({
   inputRef,
   onAdmin,
   adminWho,
+  hasPolarisSession = false,
   initialCode = '',
 }: {
   onPair: (code: string) => void;
@@ -31,12 +32,20 @@ export function PairView({
   onAdmin?: () => void;
   /** Who the admin scan would use: their name or email. */
   adminWho?: string | null | undefined;
+  /** A Polaris ID session exists: Manager sign-in has nothing to add. */
+  hasPolarisSession?: boolean;
   /** A code whose preview failed (a link, refused or offline), so Pair can be pressed again. */
   initialCode?: string;
 }) {
   const id = useId();
   const [code, setCode] = useState(initialCode.slice(0, PAIR_LENGTH));
   const [scanning, setScanning] = useState(false);
+  const wasScanning = useRef(false);
+  useEffect(() => {
+    // Back from the camera, the keyboard goes to the code field.
+    if (wasScanning.current && !scanning) document.getElementById(id)?.focus();
+    wasScanning.current = scanning;
+  }, [scanning, id]);
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (code.length === PAIR_LENGTH) onPair(code);
@@ -112,7 +121,7 @@ export function PairView({
             <p className="scan-card-line text-center">{scanLine(b.adminAs, { who: adminWho })}</p>
           ) : null}
         </div>
-      ) : (
+      ) : hasPolarisSession ? null : (
         <div className="flex flex-col gap-3">
           <p className="scan-boot-divider">or</p>
           <a

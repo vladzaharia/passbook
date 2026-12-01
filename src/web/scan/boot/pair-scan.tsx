@@ -22,8 +22,10 @@ export function PairScan({
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [status, setStatus] = useState<CameraStatus>('starting');
   const [junk, setJunk] = useState(false);
+  const cancelRef = useRef<HTMLButtonElement | null>(null);
   const found = useRef(onCode);
   found.current = onCode;
+  useEffect(() => cancelRef.current?.focus(), []);
   useEffect(() => {
     let done = false;
     const camera = createCamera(
@@ -43,8 +45,16 @@ export function PairScan({
       setStatus,
     );
     camera.start();
+    // A hidden page must not hold the camera.
+    const onVisibility = () => {
+      if (done) return;
+      if (document.visibilityState === 'hidden') camera.stop();
+      else camera.start();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
     return () => {
       done = true;
+      document.removeEventListener('visibilitychange', onVisibility);
       camera.stop();
     };
   }, []);
@@ -63,7 +73,14 @@ export function PairScan({
       <p className="scan-card-line scan-pair-line text-center" role="status" aria-live="polite">
         {failed ? '' : junk ? UI_COPY.pairNotCode : status === 'starting' ? UI_COPY.starting : ''}
       </p>
-      <Button type="button" variant="secondary" size="lg" className="w-full" onClick={onCancel}>
+      <Button
+        ref={cancelRef}
+        type="button"
+        variant="secondary"
+        size="lg"
+        className="w-full"
+        onClick={onCancel}
+      >
         {UI_COPY.pairType}
       </Button>
     </div>
