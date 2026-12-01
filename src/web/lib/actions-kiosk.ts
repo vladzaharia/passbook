@@ -11,6 +11,6 @@ export const KIOSK_ACTIONS = {
   'scan.kiosk.create': a('Kiosk added', MonitorSmartphone, 'success'),
   'scan.kiosk.update': a('Kiosk settings changed', Settings2, 'info'),
   'scan.kiosk.reload': a('Kiosk reloaded', RefreshCw, 'info'),
-  'scan.device.pause': a('Kiosk paused', MonitorPause, 'warning'),
-  'scan.device.resume': a('Kiosk resumed', MonitorPlay, 'success'),
+  'scan.device.pause': a('Device paused', MonitorPause, 'warning'),
+  'scan.device.resume': a('Device resumed', MonitorPlay, 'success'),
 };
