@@ -109,6 +109,20 @@ describe('Google brand issuers', () => {
 
     const done = await retireManagedIssuer(m.ctx, owner.auth, org.id, credA.id);
     expect(done).toMatchObject({ credentialId: credA.id, brandId: a });
+    // The audit row is written with the retire, at the time stored on the issuer.
+    const audit = await all<{ at: number; detail: string }>(
+      m.k.env.DB,
+      "SELECT at, detail FROM audit_log WHERE org_id = ? AND action = 'wallet.google_issuer_retired'",
+      [org.id],
+    );
+    const stored = await first<{ retired_at: number }>(
+      m.k.env.DB,
+      'SELECT retired_at FROM wallet_credentials WHERE id = ?',
+      [credA.id],
+    );
+    expect(audit).toHaveLength(1);
+    expect(audit[0]?.at).toBe(stored?.retired_at);
+    expect(done.retiredAt).toBe(stored?.retired_at);
     // The row keeps serving existing objects: retired, not revoked.
     expect(
       await first(
@@ -133,7 +147,17 @@ describe('Google brand issuers', () => {
     const orgRun = await requestManagedIssuer(m.ctx, owner.auth, org.id);
     await runManagedIssuer(m.ctx, orgRun.runId);
     expect(await activeOrgGoogle(m.k.env.DB, org.id, 'live', b)).toMatchObject({ id: credB.id });
-    expect(await activeOrgGoogle(m.k.env.DB, org.id, 'live', null)).not.toBeNull();
+    const orgIssuer = await activeOrgGoogle(m.k.env.DB, org.id, 'live', null);
+    expect(orgIssuer).not.toBeNull();
+    // The org's own issuer never retires: org passes would have nowhere to go.
+    await expect(
+      retireManagedIssuer(m.ctx, owner.auth, org.id, orgIssuer?.id ?? ''),
+    ).rejects.toMatchObject({ status: 409, code: 'CONFLICT' });
+    expect(
+      await first(m.k.env.DB, 'SELECT retired_at FROM wallet_credentials WHERE id = ?', [
+        orgIssuer?.id ?? '',
+      ]),
+    ).toMatchObject({ retired_at: null });
   });
 
   it('refuses another org’s credential and an unknown brand', async () => {
@@ -159,6 +183,9 @@ describe('Google brand issuers', () => {
     const b = await brand(org.id, 'b-test', 'Test Brand');
     const testOwner = await m.k.member(org.id, 'test');
     await expect(requestManagedIssuer(m.ctx, testOwner.auth, org.id, b)).rejects.toMatchObject({
+      code: 'WALLET_MODE_MISMATCH',
+    });
+    await expect(retireManagedIssuer(m.ctx, testOwner.auth, org.id, 'any')).rejects.toMatchObject({
       code: 'WALLET_MODE_MISMATCH',
     });
     const rows = await all(

@@ -3,7 +3,6 @@ import type { GoogleIssuerRun } from '../../../shared/contracts/wallet-providers
 import type { AuthContext, SessionAuth } from '../../platform/auth.ts';
 import { ConflictError, ForbiddenError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { recordAudit } from '../audit/service.ts';
 import { requireManagedSlot } from '../identities/identity-gates.ts';
 import { tenantAuthorityOf } from '../passes/http.ts';
 import { capabilityChecks, tenantPrincipal } from '../passes/repo-authority.ts';
@@ -46,7 +45,7 @@ export async function managedIssuerStatus(
   return { run: await latestManagedRun(ctx, orgId, brandId) };
 }
 
-/** Retires a brand's (or the org's) managed issuer for good: no replacement, existing objects keep updating. */
+/** Retires a brand's managed issuer for good: no replacement, existing objects keep updating. The org's never retires. */
 export async function retireManagedIssuer(
   ctx: ServiceContext,
   auth: AuthContext,
@@ -72,20 +71,18 @@ export async function retireManagedIssuer(
     throw new NotFoundError();
   if (row.retired_at !== null && row.retired_at !== undefined)
     throw new ConflictError('This issuer is already retired.', 'BRAND_ID_RETIRED');
-  await retireGoogleIssuer(
+  // The org enrolment has no other issuer to move to, so only a brand's issuer retires.
+  if (row.brand_id === null || row.brand_id === undefined)
+    throw new ConflictError("Only a brand's issuer can be retired.", 'CONFLICT');
+  const at = await retireGoogleIssuer(
     ctx,
-    { principal: tenantPrincipal(authority), checks: capabilityChecks(authority) },
-    credentialId,
+    {
+      principal: tenantPrincipal(authority),
+      checks: capabilityChecks(authority),
+      actorType: auth.kind === 'session' ? 'user' : 'api_key',
+      actorId: auth.kind === 'session' ? auth.userId : auth.keyId,
+    },
+    { orgId, credentialId, brandId: row.brand_id },
   );
-  const at = ctx.clock.now();
-  await recordAudit(ctx, {
-    actorType: auth.kind === 'session' ? 'user' : 'api_key',
-    actorId: auth.kind === 'session' ? auth.userId : auth.keyId,
-    orgId,
-    action: 'wallet.google_issuer_retired',
-    targetType: 'org',
-    targetId: orgId,
-    detail: { credentialId, brandId: row.brand_id ?? null },
-  });
   return { credentialId, brandId: row.brand_id ?? null, retiredAt: at };
 }

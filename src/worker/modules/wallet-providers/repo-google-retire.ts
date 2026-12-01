@@ -21,12 +21,21 @@ export async function googleIssuerRetired(
   return row !== null;
 }
 
-/** Sets `retired_at` once on a managed, unrevoked org Google issuer, in the caller's tenant grant. */
+/**
+ * Sets `retired_at` once on a managed, unrevoked org Google issuer, in the caller's tenant grant, with its
+ * audit row in the same batch. Returns the stored time.
+ */
 export async function retireGoogleIssuer(
   ctx: ServiceContext,
-  by: { principal: Principal; checks: Check[] },
-  credentialId: string,
-): Promise<void> {
+  by: {
+    principal: Principal;
+    checks: Check[];
+    actorType: 'user' | 'api_key';
+    actorId: string | null;
+  },
+  issuer: { orgId: string; credentialId: string; brandId: string | null },
+): Promise<number> {
+  const { credentialId } = issuer;
   const now = ctx.clock.now();
   const g = grant(ctx, {
     purpose: 'org_mode.wallet.issuer_retire',
@@ -47,9 +56,22 @@ export async function retireGoogleIssuer(
     },
     require: 'one',
   });
+  g.audit({
+    at: now,
+    orgId: issuer.orgId,
+    actorType: by.actorType,
+    actorId: by.actorId,
+    action: 'wallet.google_issuer_retired',
+    targetType: 'org',
+    targetId: issuer.orgId,
+    requestId: ctx.requestId,
+    ipPrefix: null,
+    detail: JSON.stringify({ credentialId, brandId: issuer.brandId }),
+  });
   try {
     await g.commit();
   } catch (error) {
     throw mapWalletWriteError(error);
   }
+  return now;
 }
