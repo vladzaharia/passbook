@@ -23,11 +23,14 @@ describe('canUseSpace', () => {
   it('shows Admin to a personal-group holder with an org even when the group is required, not to an email session', () => {
     const personal = (amr: SignInMethod): SpaceAccess => ({
       ...access(amr, ['user', 'personal'], true),
+      personalOrgMember: true,
       consoleGroupRequired: true,
     });
     expect(usable(personal('oidc'))).toContain('admin');
     expect(usable(personal('magic_link'))).not.toContain('admin');
     expect(usable({ ...personal('oidc'), orgMember: false })).not.toContain('admin');
+    // Membership in a standard org alone is not the personal org.
+    expect(usable({ ...personal('oidc'), personalOrgMember: false })).not.toContain('admin');
   });
 
   it('gives a holder My passes and Account', () => {

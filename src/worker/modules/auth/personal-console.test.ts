@@ -44,6 +44,23 @@ describe('personal holder console (OIDC_CONSOLE_GROUP_REQUIRED on)', () => {
     await expectProblem(await members(standard.id, h.headers), 403, 'CONSOLE_ACCESS_REQUIRED');
   });
 
+  it('is refused on a standard org the body names while the query names their personal org', async () => {
+    const h = await holder();
+    const standard = await makeOrg(t.kit.f);
+    await t.join(h.user.id, standard.id, ['org_admin']);
+    const body = (orgId: string) => ({
+      orgId,
+      kind: 'message',
+      target: { templateIds: [t.kit.f.ids.id()] },
+      patch: { message: 'hi' },
+    });
+    const post = (orgId: string) =>
+      t.call('POST', `/broadcasts?orgId=${h.orgId}`, h.headers, body(orgId));
+    await expectProblem(await post(standard.id), 403, 'CONSOLE_ACCESS_REQUIRED');
+    const own = await post(h.orgId);
+    expect(own.status).not.toBe(403);
+  });
+
   it('is refused on a standard org without membership', async () => {
     const h = await holder();
     const standard = await makeOrg(t.kit.f);

@@ -284,13 +284,13 @@ export function requireCaller(auth: RouteAuth): MiddlewareHandler<AppBindings> {
       throw new IdpSignInRequiredError(signInUrlFor(c));
     }
     if (developer) assertDeveloper(c, session);
-    const consoleAccess = await consoleOf(c, session, ownOnlyAdmitted, sessionKind);
+    const consoleState = await consoleOf(c, session, ownOnlyAdmitted, sessionKind);
     if (sessionKind === 'admin') requireAdminRole(c, session);
     // After the role check: a person who could not do this anyway is not sent through a passkey prompt.
     if (stepUp && (!stepUp.when || (await stepUp.when(c))))
       assertStepUp(c, session, stepUp.maxAgeSec);
     if (sessionKind !== 'plain') {
-      const principal = { ...session, mode: modeFromRequest(c), consoleAccess };
+      const principal = { ...session, mode: modeFromRequest(c), ...consoleState };
       if (capability) capabilityState.set(principal, { capability, proven: false });
       trackFeatures(principal, feature, undefined);
       c.set('auth', principal);

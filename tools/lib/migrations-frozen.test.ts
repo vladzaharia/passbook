@@ -37,4 +37,10 @@ describe('frozen migrations', () => {
       f === 'migrations/0001_a.sql' ? 'CHANGED;\n' : (base.get(f) ?? null);
     expect(frozenFailures({ base, read })).toHaveLength(1);
   });
+
+  it('fails when the root migrations folder cannot be listed on the base ref', () => {
+    expect(() => baseMigrationFiles(['migrations', 'workers/x/migrations'], () => null)).toThrow(
+      'cannot list migrations',
+    );
+  });
 });

@@ -13,6 +13,8 @@ export interface SpaceAccess {
   roles: readonly string[];
   /** The person has an active membership in at least one organization. */
   orgMember: boolean;
+  /** One of those memberships is the person's own personal org (what a personal-group holder's Admin needs). */
+  personalOrgMember?: boolean;
   /** An email session's console grace end (ms), when it has one. */
   consoleUntil?: number | null;
   /** The platform requires the admin group (`console` role) for Admin: Polaris ID sessions only. */
@@ -75,6 +77,10 @@ export function canUseSpace(space: Space, access: SpaceAccess): boolean {
     );
   // A personal-group holder opens the console of their own personal org without the console group.
   if (!consoleGroup)
-    return access.amr === 'oidc' && access.roles.includes('personal') && access.orgMember;
+    return (
+      access.amr === 'oidc' &&
+      access.roles.includes('personal') &&
+      access.personalOrgMember === true
+    );
   return admin || access.orgMember;
 }

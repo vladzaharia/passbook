@@ -154,9 +154,9 @@ describe('drain: personal role', () => {
     await run(env.DB, `UPDATE orgs SET status = 'suspended' WHERE id = ?`, [a.org]);
     await run(
       env.DB,
-      `INSERT INTO audit_log (at, action, target_type, target_id, actor_type, detail)
-       VALUES (?, 'org.suspend', 'org', ?, 'user', '{"reason":"abuse"}')`,
-      [r2.f.clock.now(), a.org],
+      `INSERT INTO audit_log (at, org_id, action, target_type, target_id, actor_type, detail)
+       VALUES (?, ?, 'org.suspend', 'org', ?, 'user', '{"reason":"abuse"}')`,
+      [r2.f.clock.now(), a.org, a.org],
     );
     await revoke(r2, a.p.id);
     await markDirty(env.DB, a.p.subject);

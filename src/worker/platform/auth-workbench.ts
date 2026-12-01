@@ -4,7 +4,7 @@ import { capabilityState } from './auth-capability.ts';
 import type { ApiKeyAuth, AuthContext, SessionAuth, WorkbenchPin } from './auth-types.ts';
 import { type KeyCaller, TRY_TOKEN_PREFIX } from './browser-signals.ts';
 import type { AppBindings } from './context.ts';
-import { NotFoundError } from './errors.ts';
+import { ForbiddenError, NotFoundError } from './errors.ts';
 import { workbenchTestOnly } from './errors-denial.ts';
 import { enforceFeatures, type FeatureRule, trackFeatures } from './feature-guard.ts';
 import { ownPersonalOrgId } from './repo-own-personal.ts';
@@ -29,6 +29,12 @@ export const viaToken = (auth: AuthContext | undefined): boolean =>
 export function assertWorkbenchOrg(auth: AuthContext | undefined, orgId: string | null): void {
   const pin = workbenchPinOf(auth);
   if (pin && orgId !== pin.orgId) throw new NotFoundError();
+  const own = auth?.kind === 'session' ? auth.ownPersonalOrg : undefined;
+  if (own && orgId !== own)
+    throw new ForbiddenError(
+      "You don't have console access. Ask an administrator.",
+      'CONSOLE_ACCESS_REQUIRED',
+    );
 }
 
 /**
@@ -52,13 +58,16 @@ export async function consoleOf(
   session: SessionAuth,
   ownOnlyAdmitted: boolean,
   sessionKind: string,
-): Promise<boolean> {
+): Promise<{ consoleAccess: boolean; ownPersonalOrg?: string }> {
   const orgId = c.req.param('orgId') ?? c.req.param('id') ?? c.req.query('orgId');
   const ownPersonal = await ownPersonalOrgFor(c, session, [orgId]);
   const open = !ownOnlyAdmitted || ownPersonal !== null || hasConsoleAccess(c, session);
   if (sessionKind === 'tenant' && open)
     assertConsoleGroup(c, session, { orgId: orgId ?? '', ownSandbox: null, ownPersonal });
-  return open;
+  // The console-group exemption was used for this org alone: any other org the handler acts on is refused
+  // in `assertWorkbenchOrg` (a body can name an org the query did not).
+  const pinned = ownPersonal !== null && !hasConsoleAccess(c, session);
+  return { consoleAccess: open, ...(pinned ? { ownPersonalOrg: ownPersonal } : {}) };
 }
 
 interface Decl {
