@@ -47,7 +47,12 @@ export const DEV_GUIDES = [
     step: 'change',
   },
   { id: 'pass-lifecycle', title: 'Pass lifecycle', line: 'Void, remove, delete', step: 'change' },
-  { id: 'use-the-assistant', title: 'Use the assistant', line: 'Describe, change, apply', step: 'change' },
+  {
+    id: 'use-the-assistant',
+    title: 'Use the assistant',
+    line: 'Describe, change, apply',
+    step: 'change',
+  },
   {
     id: 'scan-setup',
     title: 'Set up scanning in one call',

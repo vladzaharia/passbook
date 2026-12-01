@@ -13,9 +13,9 @@ import {
   Plug,
   Puzzle,
   Rocket,
-  Sparkles,
   ScanLine,
   ShoppingCart,
+  Sparkles,
   Wand2,
   Webhook,
 } from 'lucide-react';
