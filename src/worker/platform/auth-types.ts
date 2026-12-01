@@ -8,6 +8,8 @@ import type { ScannerAuth } from './scanner-auth.ts';
 
 export type Role = z.infer<typeof RoleSchema>;
 export type Amr = SignInAmr;
+/** Where a session was made: the browser, or the native staff app (shared devices, short limits). `app` only through the native exchange. */
+export type SessionClient = 'web' | 'app';
 export type ApiScope = z.infer<typeof ApiScopeSchema>;
 
 export interface SessionAuth {
@@ -17,6 +19,8 @@ export interface SessionAuth {
   roles: Role[];
   csrfSecret: string;
   amr: Amr;
+  /** Absent on a session built outside the store (tests, Workbench person): never `app`. */
+  client?: SessionClient;
   /** An email session still inside the console grace window: when it ends (ms). Null otherwise. */
   consoleUntil?: number | null;
   /** When the sign-in was last proven (ms); null for an email link or a provider that sent no `auth_time`. */

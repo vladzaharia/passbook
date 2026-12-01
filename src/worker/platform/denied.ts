@@ -16,6 +16,7 @@ export interface DeniedEvent {
     | 'PERSON_REQUIRED'
     | 'KEY_CANNOT_ADMINISTER'
     | 'IDP_PLATFORM_ADMIN'
+    | 'APP_SESSION_SCOPE'
     | 'RATE_LIMITED';
   actorType: 'user' | 'api_key' | 'scanner';
   actorId: string;
