@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import type { ScanSession } from '../../../../shared/contracts/scan-session.ts';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
 import { Callout } from '../../../ui/callout.tsx';
@@ -36,6 +37,7 @@ import { useRunAct } from './use-run-act.ts';
 import './record.css';
 import './record-band.css';
 import './record-body.css';
+import './record-touch.css';
 
 const R = OPERATOR_COPY.record;
 
@@ -141,7 +143,7 @@ function RecordView({
     markOut: mark.markOut,
     ask: () => setPin(true),
     photo: photoInput,
-    note: () => setNoteSignal((n) => n + 1),
+    note: () => flushSync(() => setNoteSignal((n) => n + 1)),
   });
   const keys = ctx.keys;
   const wait = useQuietShortcut(ctx.type, ctx.quiet);

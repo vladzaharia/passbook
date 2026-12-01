@@ -1,7 +1,9 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
+import { makeUser } from '../../../../test/helpers/index.ts';
 import { all } from '../../platform/db.ts';
 import { scanningSessionsFixture } from './scanning-sessions-test-fixtures.ts';
+import { grantScanMembership } from './test-kit.ts';
 
 const fixture = scanningSessionsFixture();
 beforeAll(fixture.setup);
@@ -59,7 +61,7 @@ describe('device input pin', () => {
   });
 
   it('refuses an unknown value, a screen and another org', async () => {
-    const { parent, device, call, userHeaders } = fixture;
+    const { parent, device, call, kit, fake } = fixture;
     const session = await parent('Input checks');
     const made = await device(session.id, 'Console 2', 'operator');
     await expectProblem(await patch(session.id, made.id, { input: 'mouse' }), 422, 'VALIDATION');
@@ -71,9 +73,10 @@ describe('device input pin', () => {
       422,
       'DEVICE_KIND_FIXED',
     );
-    expect([403, 404]).toContain(
-      (await patch(session.id, made.id, { input: 'keys' }, userHeaders)).status,
-    );
+    const user = await makeUser(kit.fx);
+    await grantScanMembership(kit.fx, kit.org.id, user.id, ['pass_operator']);
+    const operator = fake.session({ userId: user.id, roles: ['user'] });
+    expect((await patch(session.id, made.id, { input: 'keys' }, operator)).status).toBe(403);
     await expectProblem(
       await call('POST', `/scanning-sessions/${session.id}/devices`, {
         deviceRole: 'customer',

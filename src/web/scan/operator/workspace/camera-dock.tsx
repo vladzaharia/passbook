@@ -1,5 +1,5 @@
 import { Camera, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
 import { CameraLayer } from '../../ui/camera-layer.tsx';
@@ -27,6 +27,20 @@ export function CameraDock({
     setOpen(false);
     runtime.camera.stop();
   };
+  const { camera } = runtime;
+  const openRef = useRef(false);
+  openRef.current = open;
+  // The camera never outlives the dock: a mode flip unmounts it while open.
+  useEffect(
+    () => () => {
+      if (openRef.current) camera.stop();
+    },
+    [camera],
+  );
+  // biome-ignore lint/correctness/useExhaustiveDependencies: closes when a record opens or the camera goes away
+  useEffect(() => {
+    if (open && (op.ui.record || state.camera === 'disabled')) close();
+  }, [op.ui.record, state.camera]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: closes once, when a scan goes live
   useEffect(() => {
     if (open && live) close();

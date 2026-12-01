@@ -16491,7 +16491,6 @@ class ScanningSessionsDevicesCreateParams(_Model):
     name: str | None = None
     deviceRole: _Literal["scan", "customer", "monitor"] | str | None = None
     surface: _Literal["auto", "phone", "operator"] | str | None = None
-    input: _Literal["auto", "touch", "keys"] | str | None = None
     ownership: _Literal["shared", "personal"] | str | None = None
     personalStaffId: str | None = None
     signInCeiling: _Literal["door", "desk", "manager"] | str | None = None
@@ -16512,7 +16511,6 @@ class ScanningSessionsDevicesCreateParamsOverrides(_Model):
 class ScanningSessionsDevicesUpdateParams(_Model):
     name: str | None = None
     surface: _Literal["auto", "phone", "operator"] | str | None = None
-    input: _Literal["auto", "touch", "keys"] | str | None = None
     ownership: _Literal["shared", "personal"] | str | None = None
     personalStaffId: str | None = None
     signInCeiling: _Literal["door", "desk", "manager"] | str | None = None

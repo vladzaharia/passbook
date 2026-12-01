@@ -72,6 +72,8 @@ export function CommandField({
           {...(touch
             ? {
                 role: 'searchbox',
+                readOnly: readiness === 'paused',
+                'aria-disabled': readiness === 'paused' || undefined,
                 inputMode: pad ? ('none' as const) : ('search' as const),
                 enterKeyHint: 'search' as const,
                 autoCorrect: 'off',

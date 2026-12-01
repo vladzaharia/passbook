@@ -16924,7 +16924,6 @@ type ScanningSessionsDevicesCreateParams struct {
 	Name            *string                                       `json:"name,omitempty"`
 	DeviceRole      *string                                       `json:"deviceRole,omitempty"`
 	Surface         *string                                       `json:"surface,omitempty"`
-	Input           *string                                       `json:"input,omitempty"`
 	Ownership       *string                                       `json:"ownership,omitempty"`
 	PersonalStaffID *string                                       `json:"personalStaffId,omitempty"`
 	SignInCeiling   *string                                       `json:"signInCeiling,omitempty"`
@@ -16951,7 +16950,6 @@ type ScanningSessionsDevicesUpdateBody = ScanningSessionsDevicesUpdateParams
 type ScanningSessionsDevicesUpdateParams struct {
 	Name            *string                                       `json:"name,omitempty"`
 	Surface         *string                                       `json:"surface,omitempty"`
-	Input           *string                                       `json:"input,omitempty"`
 	Ownership       *string                                       `json:"ownership,omitempty"`
 	PersonalStaffID *string                                       `json:"personalStaffId,omitempty"`
 	SignInCeiling   *string                                       `json:"signInCeiling,omitempty"`

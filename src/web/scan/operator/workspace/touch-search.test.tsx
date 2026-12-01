@@ -1,6 +1,16 @@
-import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { fixtureOutcome } from '../../machine/fixture-data.test-support.ts';
 import { PASS, setup } from './workspace.test-support.tsx';
+
+const originals = {
+  matchMedia: Object.getOwnPropertyDescriptor(window, 'matchMedia'),
+  mediaDevices: Object.getOwnPropertyDescriptor(navigator, 'mediaDevices'),
+};
+function restore(target: object, key: string, saved: PropertyDescriptor | undefined) {
+  if (saved) Object.defineProperty(target, key, saved);
+  else Reflect.deleteProperty(target, key);
+}
 
 function touch() {
   Object.defineProperty(window, 'matchMedia', {
@@ -47,7 +57,11 @@ async function search(q: string) {
   await screen.findAllByTestId('op-result');
 }
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  restore(window, 'matchMedia', originals.matchMedia);
+  restore(navigator, 'mediaDevices', originals.mediaDevices);
+});
 
 describe('touch command field', () => {
   it('is a search box with the search keyboard, and Clear keeps focus', async () => {
@@ -119,6 +133,26 @@ describe('touch Enter', () => {
     expect(screen.getAllByTestId('op-result')).toHaveLength(2);
   });
 
+  it('scans a code-like query', async () => {
+    touch();
+    const { emitted, resolve } = setup();
+    resolve.mockResolvedValue(fixtureOutcome('ready'));
+    fireEvent.change(box(), { target: { value: '12345' } });
+    box().focus();
+    fireEvent.keyDown(box(), { key: 'Enter' });
+    await waitFor(() => expect(emitted).toEqual([{ method: 'manual', code: '12345' }]));
+  });
+
+  it('says so when a search finds no one, and scans nothing', async () => {
+    touch();
+    const { emitted } = setup({ lookup: async () => ({ items: [], more: false }) });
+    fireEvent.change(box(), { target: { value: 'zzz' } });
+    box().focus();
+    fireEvent.keyDown(box(), { key: 'Enter' });
+    expect(await screen.findByText('No matches')).toBeInTheDocument();
+    expect(emitted).toEqual([]);
+  });
+
   it('ignores the Enter that ends a composition', async () => {
     touch();
     setup();
@@ -181,13 +215,74 @@ describe('touch results', () => {
   });
 });
 
+describe('keypad when offline or paused', () => {
+  it('offline, ABC is disabled and the keypad stays', async () => {
+    touch();
+    const { store } = setup();
+    act(() => store.dispatch({ type: 'online', online: false }));
+    const abc = within(await screen.findByTestId('scan-keypad')).getByRole('button', {
+      name: 'Letters',
+    });
+    expect(abc).toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(abc);
+    expect(screen.getByTestId('scan-keypad')).toBeInTheDocument();
+  });
+
+  it('paused, the field and keypad are disabled', async () => {
+    touch();
+    const { store } = setup();
+    fireEvent.click(screen.getByRole('button', { name: 'Numbers' }));
+    act(() => store.dispatch({ type: 'focus', focused: false }));
+    expect(box()).toHaveAttribute('aria-disabled', 'true');
+    expect(box()).toHaveAttribute('readonly');
+    fireEvent.click(screen.getByRole('button', { name: '4' }));
+    expect(box().value).toBe('');
+    expect(screen.getByRole('button', { name: '4' })).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('button', { name: 'Look up' })).toBeDisabled();
+  });
+});
+
 describe('camera dock', () => {
-  it('shows with a camera, and opens the camera only on a tap', async () => {
+  const withCamera = () => {
     touch();
     Object.defineProperty(navigator, 'mediaDevices', {
       value: { getUserMedia: vi.fn() },
       configurable: true,
     });
+  };
+
+  it('closes the camera when a result row opens', async () => {
+    withCamera();
+    const { runtime } = setup();
+    fireEvent.change(box(), { target: { value: 'mar' } });
+    await screen.findAllByTestId('op-result');
+    fireEvent.click(screen.getByRole('button', { name: 'Camera' }));
+    expect(screen.getByTestId('op-camera')).toBeInTheDocument();
+    fireEvent.click(document.querySelector('.op-row-main') as HTMLElement);
+    await waitFor(() => expect(screen.queryByTestId('op-camera')).toBeNull());
+    expect(runtime.camera.stop).toHaveBeenCalled();
+  });
+
+  it('stops the camera when the dock unmounts while it is open', async () => {
+    withCamera();
+    const { runtime } = setup();
+    fireEvent.click(screen.getByRole('button', { name: 'Camera' }));
+    expect(runtime.camera.stop).not.toHaveBeenCalled();
+    cleanup();
+    expect(runtime.camera.stop).toHaveBeenCalled();
+  });
+
+  it('closes the camera when it becomes disabled', async () => {
+    withCamera();
+    const { runtime, store } = setup();
+    fireEvent.click(screen.getByRole('button', { name: 'Camera' }));
+    act(() => store.dispatch({ type: 'camera', status: 'disabled' }));
+    expect(screen.queryByTestId('op-camera')).toBeNull();
+    expect(runtime.camera.stop).toHaveBeenCalled();
+  });
+
+  it('shows with a camera, and opens the camera only on a tap', async () => {
+    withCamera();
     const { runtime } = setup();
     expect(screen.queryByTestId('op-camera')).toBeNull();
     expect(runtime.camera.start).not.toHaveBeenCalled();
