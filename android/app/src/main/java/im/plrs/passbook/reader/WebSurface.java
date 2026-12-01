@@ -21,7 +21,6 @@ import androidx.webkit.WebViewCompat;
 import androidx.webkit.WebViewFeature;
 import androidx.webkit.WebMessageCompat;
 import java.util.Set;
-import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -75,10 +74,7 @@ public final class WebSurface implements BridgeEmitter {
     private final Listener listener;
     private final WebViewAssetLoader assets;
     private ReaderConfig config;
-    private JavaScriptReplyProxy reply;
-    private boolean ready;
-    private int version = 1;
-    private Set<String> features = Set.of();
+    private final BridgeSession<JavaScriptReplyProxy> session = new BridgeSession<>();
 
     @SuppressLint("SetJavaScriptEnabled")
     public WebSurface(Activity activity, Listener listener) { this(activity, listener, new Hooks()); }
@@ -119,6 +115,7 @@ public final class WebSurface implements BridgeEmitter {
             }
             @Override public void onPageStarted(WebView web, String url, android.graphics.Bitmap icon) {
                 invalidate();
+                session.pageStarted(trusted(url));
                 allowAutoplay(url);
                 listener.loadStarted();
             }
@@ -210,22 +207,15 @@ public final class WebSurface implements BridgeEmitter {
         WebViewCompat.removeWebMessageListener(view, "PassBookNative");
         WebViewCompat.addWebMessageListener(view, "PassBookNative", Set.of(next.origin()),
             (web, message, origin, mainFrame, proxy) -> {
-                if (!mainFrame || !trusted(origin.toString()) || !trusted(view.getUrl())) return;
+                // The listener is registered for the configured origin only; the frame origin and main-frame flag are
+                // the trust check. The visible URL is not: it lags a commit and would drop an early hello.
+                if (!mainFrame || !trusted(origin.toString())) return;
                 if (message.getType() != WebMessageCompat.TYPE_STRING) return;
                 String data = message.getData();
                 if (data == null || data.length() > 8192) return;
                 try {
                     JSONObject json = new JSONObject(data);
-                    boolean hello = json.optString("op").equals("hello");
-                    int sent = versionOf(json, hello, version);
-                    if (sent != 1 && sent != 2) return;
-                    if (hello) {
-                        reply = proxy;
-                        ready = true;
-                        version = negotiate(sent, json.optJSONArray("versions"));
-                        features = features(json.optJSONArray("features"));
-                    } else if (sent != version && !(sent == 1 && json.optString("op").equals("stop"))) return;
-                    if (ready) listener.command(json);
+                    if (session.accept(json, proxy)) listener.command(json);
                 } catch (JSONException exception) {
                     listener.notice("Verifier sent an invalid reader message.");
                 }
@@ -238,35 +228,10 @@ public final class WebSurface implements BridgeEmitter {
     }
 
     public boolean send(JSONObject message) {
-        if (!ready || reply == null || !trusted(view.getUrl())) return false;
-        if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
-            reply.postMessage(message.toString());
-            return true;
-        }
-        return false;
-    }
-
-    /** The contract makes {@code version} optional: a message without one speaks the negotiated version (v1 for a hello). */
-    static int versionOf(JSONObject json, boolean hello, int negotiated) {
-        return json.has("version") ? json.optInt("version") : (hello ? 1 : negotiated);
-    }
-
-    /** The highest version both sides speak: 2 only when the web offered it; a v1 hello stays v1. */
-    static int negotiate(int sent, JSONArray offered) {
-        if (sent != 2 || offered == null) return 1;
-        for (int index = 0; index < offered.length(); index++) if (offered.optInt(index) == 2) return 2;
-        return 1;
-    }
-
-    /** Additive hello features, for example scanAck. Unknown names are kept and ignored; at most sixteen, 32 characters each. */
-    static Set<String> features(JSONArray offered) {
-        if (offered == null) return Set.of();
-        java.util.HashSet<String> names = new java.util.HashSet<>();
-        for (int index = 0; index < offered.length() && index < 16; index++) {
-            String name = offered.optString(index);
-            if (!name.isEmpty() && name.length() <= 32) names.add(name);
-        }
-        return Set.copyOf(names);
+        JavaScriptReplyProxy reply = session.replyChannel();
+        if (reply == null || !WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) return false;
+        reply.postMessage(message.toString());
+        return true;
     }
 
     /** Forget this device's session with the old origin: cookies, local storage and cache. */
@@ -279,18 +244,15 @@ public final class WebSurface implements BridgeEmitter {
         view.clearHistory();
     }
 
-    public int version() { return version; }
-    public boolean feature(String name) { return features.contains(name); }
+    public int version() { return session.version(); }
+    public boolean feature(String name) { return session.feature(name); }
 
     public void invalidate() {
-        ready = false;
-        version = 1;
-        features = Set.of();
-        reply = null;
+        session.clear();
         listener.reset();
     }
 
-    public boolean isReady() { return ready && trusted(view.getUrl()); }
+    public boolean isReady() { return session.isReady(); }
     public boolean trusted(String url) {
         return config != null && url != null && ReaderConfig.originOf(url).equals(config.origin());
     }
