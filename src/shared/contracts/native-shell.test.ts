@@ -48,13 +48,22 @@ describe('native shell contract', () => {
     expect(NativeShellOpSchema.safeParse({ ...o, extra: 1 }).success).toBe(false);
   });
 
-  it.each(events)('event $event accepts a valid message and refuses an unknown field', (e) => {
+  it.each(events)('event $event accepts a valid message and strips an unknown field', (e) => {
     expect(NativeShellEventSchema.safeParse({ version: 2, ...e }).success).toBe(true);
-    expect(NativeShellEventSchema.safeParse({ ...e, extra: 1 }).success).toBe(false);
+    const out = NativeShellEventSchema.parse({ ...e, extra: 1 });
+    expect(out).not.toHaveProperty('extra');
   });
 
   it('refuses off-site sign-in and window paths', () => {
-    for (const next of ['https://evil.test', '//evil.test', '/\\evil', 'scan']) {
+    for (const next of [
+      'https://evil.test',
+      '//evil.test',
+      '/\\evil',
+      'scan',
+      '/auth/native/start',
+      '/a\\b',
+      '/x/../admin',
+    ]) {
       expect(NativeShellOpSchema.safeParse({ op: 'signIn', id: 'a', next }).success).toBe(false);
     }
   });
@@ -74,6 +83,15 @@ describe('native shell contract', () => {
     expect(CrashReportsSchema.safeParse([{ ...report, detail: 'x'.repeat(201) }]).success).toBe(
       false,
     );
+  });
+
+  it('refuses URLs and emails in crash text', () => {
+    for (const detail of ['https://x.test/a?b=1', 'a@b.test']) {
+      expect(CrashReportsSchema.safeParse([{ ...report, detail }]).success).toBe(false);
+    }
+    expect(
+      CrashReportsSchema.safeParse([{ ...report, detail: 'SIGSEGV #4, code 11' }]).success,
+    ).toBe(true);
   });
 
   it('caps features at 16 names of 32 characters', () => {

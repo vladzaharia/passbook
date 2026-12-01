@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { safeNextPath } from '../next.ts';
+import { TimestampSchema } from './common.ts';
 
 /**
  * Native staff app shell features (wire v2, additive like `scanAck`). Both sides list a feature in
@@ -32,11 +34,11 @@ export function parseNativeUserAgent(ua: string | null | undefined): NativeUserA
 
 const Id = z.string().min(1).max(100);
 const Version = z.literal(2).optional();
-/** An in-app path: one slash, no scheme, no host. */
+/** An in-app path the server's `safeNextPath` accepts, never under `/auth`. */
 const AppPath = z
   .string()
-  .max(2048)
-  .regex(/^\/(?![/\\])[^\s]*$/);
+  .max(512)
+  .refine((p) => safeNextPath(p) !== null && !/^\/auth(\/|$|\?)/.test(p));
 
 /** Web to app. */
 export const NativeShellOpSchema = z.discriminatedUnion('op', [
@@ -71,13 +73,16 @@ export const NativeShellOpSchema = z.discriminatedUnion('op', [
 export type NativeShellOp = z.infer<typeof NativeShellOpSchema>;
 
 export const CRASH_KINDS = ['crash', 'hang', 'webContent', 'anr', 'oom', 'native'] as const;
-export const CrashReportSchema = z.strictObject({
+/** Codes only: no URL, path or address can fit the free-text fields. */
+const Code = /^[A-Za-z0-9_.:,#+\- ]*$/;
+/** Lenient like every app-to-web message: a newer shell may add a field. */
+export const CrashReportSchema = z.object({
   id: Id,
   kind: z.enum(CRASH_KINDS),
-  at: z.number().int().nonnegative(),
-  appVersion: z.string().min(1).max(32),
-  os: z.string().min(1).max(32),
-  detail: z.string().max(200),
+  at: TimestampSchema,
+  appVersion: z.string().min(1).max(32).regex(Code),
+  os: z.string().min(1).max(32).regex(Code),
+  detail: z.string().max(200).regex(Code),
 });
 export type CrashReport = z.infer<typeof CrashReportSchema>;
 export const MAX_CRASH_REPORTS = 20;
@@ -87,21 +92,21 @@ const Inset = z.number().min(0).max(2000);
 
 /** App to web. Success of `signIn` navigates instead of sending an event. */
 export const NativeShellEventSchema = z.discriminatedUnion('event', [
-  z.strictObject({
+  z.object({
     version: Version,
     event: z.literal('signInEnded'),
     id: Id,
     outcome: z.enum(['cancelled', 'failed', 'unavailable']),
     code: z.enum(['NO_BROWSER', 'STATE_MISMATCH', 'LINK_UNVERIFIED']).optional(),
   }),
-  z.strictObject({
+  z.object({
     version: Version,
     event: z.literal('shellResult'),
     id: Id,
     ok: z.boolean(),
-    code: z.string().min(1).max(40).optional(),
+    code: z.enum(['UNSUPPORTED', 'NO_TARGET', 'PATH_REFUSED', 'NO_WINDOW']).optional(),
   }),
-  z.strictObject({
+  z.object({
     version: Version,
     event: z.literal('insets'),
     top: Inset,
@@ -110,12 +115,12 @@ export const NativeShellEventSchema = z.discriminatedUnion('event', [
     left: Inset,
     ime: Inset,
   }),
-  z.strictObject({
+  z.object({
     version: Version,
     event: z.literal('crashReports'),
     reports: CrashReportsSchema,
   }),
-  z.strictObject({
+  z.object({
     version: Version,
     event: z.literal('lockTask'),
     id: Id,
