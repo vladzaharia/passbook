@@ -284,11 +284,18 @@ describe('personal role group', () => {
   it('stays out of custom group keys and refuses unprefixed or admin names', async () => {
     const { api } = setup('v2', { GROUPS: PERSONAL });
     await expect(api.createGroup('personal', 'X', ctx())).rejects.toThrow(/^IDP_REFUSED/);
-    for (const name of ['personal_org', 'passbook_admins', 'passbook_personal_admin']) {
-      const g = JSON.stringify({ personal: { name } });
-      const parsed = parseRegistry({ ...baseEnv(), GROUPS: g });
-      expect(parsed.registry).toBeFalsy();
-      expect(parsed.reasons).toContain('env_groups');
+    const protectedRoles = {
+      platform_admin: { id: 'g-admins', name: 'passbook_platform_admins', protected: true },
+      users: { id: 'g-users', name: 'passbook_users', protected: true },
+    };
+    for (const [name, reason] of [
+      ['personal_org', 'env_group_prefix'],
+      ['passbook_admins', 'group_admin_name'],
+      ['passbook_personal_admin', 'group_admin_name'],
+      ['passbook_users', 'group_protected'],
+    ] as const) {
+      const g = JSON.stringify({ personal: { name }, ...protectedRoles });
+      expect(parseRegistry({ ...baseEnv(), GROUPS: g }).reasons).toContain(reason);
     }
   });
 });

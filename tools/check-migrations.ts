@@ -37,9 +37,9 @@ if (mirror.length > 0) {
   process.exit(1);
 }
 
-function baseFiles(): string[] | null {
+function baseFiles(dir: string): string[] | null {
   try {
-    const out = execFileSync('git', ['ls-tree', '--name-only', `${ref}:migrations`], {
+    const out = execFileSync('git', ['ls-tree', '--name-only', `${ref}:${dir}`], {
       cwd: root,
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'ignore'],
@@ -47,13 +47,19 @@ function baseFiles(): string[] | null {
     return out
       .split('\n')
       .filter((f) => f.endsWith('.sql'))
-      .map((f) => `migrations/${f}`);
+      .map((f) => `${dir}/${f}`);
   } catch {
     return null;
   }
 }
 
-const files = baseFiles();
+const workerDirs = readdirSync(resolve(root, 'workers'), { withFileTypes: true })
+  .filter((d) => d.isDirectory() && existsSync(resolve(root, 'workers', d.name, 'migrations')))
+  .map((d) => `workers/${d.name}/migrations`);
+const files = (() => {
+  const all = [baseFiles('migrations'), ...workerDirs.map(baseFiles)];
+  return all.some((f) => f === null) ? null : all.flatMap((f) => f ?? []);
+})();
 if (files === null) {
   console.log(`check-migrations: ${ref} not available, skipped`);
 } else {
