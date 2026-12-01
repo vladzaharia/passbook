@@ -153,6 +153,7 @@ export type Section =
   | 'scan-actions'
   | 'none'
   | 'scan-display'
+  | 'print-blocks'
   | WalletsSection
   | GroupId;
 
@@ -176,6 +177,7 @@ export const SECTION_LABEL: Record<Exclude<Section, GroupId>, string> = {
   access: 'Access',
   'scan-actions': 'Scan actions',
   'scan-display': 'Scan screen',
+  'print-blocks': 'Blocks',
   'wallets-type': 'Type',
   'wallets-roles': 'Roles',
   'wallets-fields': 'Fields',

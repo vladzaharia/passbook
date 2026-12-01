@@ -1,7 +1,7 @@
 import { PDFDocument } from 'pdf-lib';
 import { describe, expect, it, vi } from 'vitest';
 import { makeOrg } from '../../../../test/helpers/index.ts';
-import { ALTERNATE, SIGNATURE } from '../../../passkit/print/layout-fixtures.ts';
+import { ALTERNATE, EXTRAS, SIGNATURE } from '../../../passkit/print/layout-fixtures.ts';
 import type { PrintDesign } from '../../../passkit/print/schema.ts';
 import { PT } from '../prints/pdf-kit.ts';
 import { pdfKit } from '../prints/pdf-test-fixtures.ts';
@@ -115,6 +115,20 @@ describe('print design get', () => {
       await kit.api(`${base(kit.org.id)}/${SIGNATURE.id}`, { headers: kit.auth.admin() })
     ).json()) as { slots: unknown[] };
     expect(bare.slots).toEqual([]);
+  });
+
+  it('sends the baseline blocks of each region', async () => {
+    const { kit } = await pdfKit();
+    registry.push(EXTRAS);
+    const res = await kit
+      .api(`${base(kit.org.id)}/${EXTRAS.id}?size=cr80`, { headers: kit.auth.admin() })
+      .finally(() => registry.pop());
+    const body = (await res.json()) as { baseline: Record<string, { id: string }[]> };
+    expect(body.baseline.details?.map((b) => b.id)).toEqual(['rule', 'sect', 'note']);
+    const bare = await kit.api(`${base(kit.org.id)}/${SIGNATURE.id}`, {
+      headers: kit.auth.admin(),
+    });
+    expect(((await bare.json()) as { baseline: unknown }).baseline).toEqual({});
   });
 
   it('is a 404 for an unknown design', async () => {

@@ -66,11 +66,13 @@ export function getDesign(
   const d = findDesign(id, designs);
   const { parts } = printContext();
   const slots: PrintDesignDetail['slots'] = [];
+  const baseline: PrintDesignDetail['baseline'] = {};
   if (size)
     for (const face of FACES) {
       const frame = frameFor(d, size, face);
       if (!frame) continue;
-      for (const { slot } of placeSlots(frame, pageRect(size), parts).placed)
+      for (const { slot } of placeSlots(frame, pageRect(size), parts).placed) {
+        if (slot.type === 'region') baseline[slot.region] = [...(slot.baseline ?? [])];
         slots.push({
           id: slot.id,
           type: slot.type,
@@ -78,10 +80,12 @@ export function getDesign(
           bind: 'bind' in slot && slot.bind ? { ...slot.bind } : null,
           editable: slot.type !== 'code' && slot.type !== 'typed',
         });
+      }
     }
   return {
     ...summaryOf(d),
     defaultFor: d.defaultFor,
     slots,
+    baseline,
   };
 }

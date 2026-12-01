@@ -17,6 +17,9 @@ import type { PaperBlockOp } from '@/shared/designer-ops/schema-paper-blocks.ts'
 type Dict = Record<string, unknown>;
 type Lists = Partial<Record<BlockRegion, RegionList>>;
 
+/** The design's own block list per region (03 3.7): where a region's first edit starts from. */
+export type Baselines = Partial<Record<BlockRegion, readonly BlockT[]>>;
+
 /** A refused block op: the message names the limit, `code` is stable for the UI. */
 export type BlockOpCode =
   | 'BLOCK_REGION_FULL'
@@ -82,6 +85,15 @@ function apply(lists: Lists, o: PaperBlockOp): void {
       if (o.block.id !== undefined && ids.has(o.block.id))
         throw new BlockOpError('BLOCK_ID_TAKEN', `Block ${o.block.id} exists.`);
       const block = checkBlock({ ...o.block, id: o.block.id ?? freshId(ids, o.block.kind) });
+      // Restoring a removed baseline block: its tombstone goes with it.
+      if (block.from !== undefined) {
+        const removed = list.removed ?? [];
+        if (!removed.includes(block.from))
+          throw new BlockOpError('BLOCK_INVALID', `Block ${block.from} was not removed.`);
+        const rest = removed.filter((x) => x !== block.from);
+        if (rest.length > 0) list.removed = rest;
+        else delete list.removed;
+      }
       list.blocks.splice(Math.min(o.index ?? list.blocks.length, list.blocks.length), 0, block);
       checkKeep(lists);
       return;
@@ -122,10 +134,37 @@ function apply(lists: Lists, o: PaperBlockOp): void {
 }
 
 /**
- * Applies one block op to `paper.blocks`. A legacy `paper.back` becomes the `details` list first
- * (03 3.8). Throws `BlockOpError` before anything is written, so a refused op leaves the doc as it was.
+ * What a region holds: its stored list, or the list its first edit would store: a legacy
+ * `paper.back` as notes, then the design's baseline, each block tagged `from` its own id.
  */
-export function applyPaperBlockOp(doc: DesignDoc, o: PaperBlockOp): DesignDoc {
+export function regionView(paper: unknown, region: BlockRegion, baselines: Baselines): RegionList {
+  const p = (paper ?? {}) as Dict;
+  const stored = (p.blocks as { regions?: Lists } | undefined)?.regions?.[region];
+  if (stored) return stored;
+  const lead = region === 'details' && Array.isArray(p.back) ? upgradeBack(p.back as never) : [];
+  const tagged = (baselines[region] ?? []).map((b) => ({ ...b, from: b.id }));
+  return { blocks: [...lead, ...tagged].slice(0, MAX_BLOCKS_PER_REGION) };
+}
+
+/** The region the op edits: the one it names, or the one whose baseline holds the block it addresses. */
+function targetRegion(o: PaperBlockOp, baselines: Baselines): BlockRegion | undefined {
+  if (o.op === 'paper-block-add') return o.region;
+  for (const [region, list] of Object.entries(baselines) as [BlockRegion, readonly BlockT[]][])
+    if (list.some((b) => b.id === o.id)) return region;
+  return undefined;
+}
+
+/**
+ * Applies one block op to `paper.blocks`. A legacy `paper.back` becomes the `details` list first
+ * (03 3.8), ahead of the baseline. A region with no stored list starts from the design's baseline,
+ * each block tagged `from` its own id, so removing one leaves a tombstone and adding it back clears it.
+ * Throws `BlockOpError` before anything is written, so a refused op leaves the doc as it was.
+ */
+export function applyPaperBlockOp(
+  doc: DesignDoc,
+  o: PaperBlockOp,
+  baselines: Baselines = {},
+): DesignDoc {
   const next = copy(doc);
   const old = next.manifest.paper;
   const paper: Dict =
@@ -134,9 +173,14 @@ export function applyPaperBlockOp(doc: DesignDoc, o: PaperBlockOp): DesignDoc {
       : { schema: 1, size: 'letter', barcode: 'qr' };
   const blocks = (paper.blocks ?? {}) as { regions?: Lists };
   const lists: Lists = blocks.regions ?? {};
-  if (Array.isArray(paper.back) && !lists.details) {
-    lists.details = { blocks: upgradeBack(paper.back as never) };
-  }
+  const seed = (region: BlockRegion) => {
+    if (lists[region]) return;
+    const view = regionView(paper, region, baselines);
+    if (view.blocks.length > 0) lists[region] = view;
+  };
+  if (Array.isArray(paper.back)) seed('details');
+  const target = targetRegion(o, baselines);
+  if (target) seed(target);
   delete paper.back;
   apply(lists, o);
   paper.blocks = { ...blocks, regions: lists };

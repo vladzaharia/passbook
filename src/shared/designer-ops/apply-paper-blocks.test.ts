@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EVENT_MANIFEST, EVENT_PASS } from '@/passkit/template/paper-fixtures.ts';
-import { applyOp } from '@/shared/designer-ops/apply.ts';
+import { applyOp, applyOpWith } from '@/shared/designer-ops/apply.ts';
 import { BlockOpError } from '@/shared/designer-ops/apply-paper-blocks.ts';
 import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
 import { OpSchema } from '@/shared/designer-ops/index.ts';
@@ -25,7 +25,7 @@ const note = (text = 'Doors at 7.'): Op => ({
   region: 'info',
   block: { kind: 'note', text },
 });
-const run = (d: DesignDoc, ...ops: Op[]) => ops.reduce(applyOp, d);
+const run = (d: DesignDoc, ...ops: Op[]) => ops.reduce((acc, o) => applyOp(acc, o), d);
 const code = (fn: () => unknown) => {
   try {
     fn();
@@ -192,5 +192,66 @@ describe('unrelated state', () => {
     expect(code(() => applyOp(d0, { op: 'paper-block-remove', id: 'x' }))).toBe('BLOCK_NOT_FOUND');
     applyOp(d0, note());
     expect(d0).toEqual(snapshot);
+  });
+});
+
+describe('baseline blocks', () => {
+  const baselines = {
+    info: [
+      { id: 'venue', kind: 'heading', text: '{{event.venue}}' },
+      { id: 'terms', kind: 'note', text: 'No refunds.', keep: true },
+    ],
+  } as const;
+  const ctx = { baselines } as never;
+  const remove = (id: string): Op => ({ op: 'paper-block-remove', id });
+  const apply = (d: DesignDoc, o: Op) => applyOpWith(d, o, ctx);
+
+  it('stores the baseline tagged on the first edit and leaves a tombstone on removal', () => {
+    const d = apply(withPaper(), remove('venue'));
+    expect(ids(d, 'info')).toEqual(['terms']);
+    expect(lists(d).info?.removed).toEqual(['venue']);
+    expect(lists(d).info?.blocks[0]).toMatchObject({ id: 'terms', from: 'terms', keep: true });
+  });
+
+  it('adds after the baseline on a region that was never stored', () => {
+    const d = apply(withPaper(), note());
+    expect(ids(d, 'info')).toEqual(['venue', 'terms', 'note-1']);
+  });
+
+  it('restores a removed baseline block and clears its tombstone', () => {
+    const gone = apply(withPaper(), remove('venue'));
+    const back = apply(gone, {
+      op: 'paper-block-add',
+      region: 'info',
+      index: 0,
+      block: { ...baselines.info[0], from: 'venue' } as never,
+    });
+    expect(ids(back, 'info')).toEqual(['venue', 'terms']);
+    expect(lists(back).info?.removed).toBeUndefined();
+  });
+
+  it('refuses to restore a block that was not removed', () => {
+    expect(
+      code(() =>
+        apply(withPaper(), {
+          op: 'paper-block-add',
+          region: 'info',
+          block: { id: 'other', kind: 'heading', text: 'x', from: 'venue' } as never,
+        }),
+      ),
+    ).toBe('BLOCK_INVALID');
+  });
+
+  it('puts a legacy back ahead of the baseline on the first edit', () => {
+    const d0 = withPaper({ back: [{ title: 'Parking', text: 'Lot B.' }] });
+    const d = applyOpWith(
+      d0,
+      { op: 'paper-block-add', region: 'details', block: { kind: 'divider' } },
+      {
+        baselines: { details: [{ id: 'contact', kind: 'note', text: 'Ask.' }] },
+      },
+    );
+    expect(ids(d, 'details')).toEqual(['back-1', 'contact', 'divider-1']);
+    expect((d.manifest.paper as { back?: unknown }).back).toBeUndefined();
   });
 });

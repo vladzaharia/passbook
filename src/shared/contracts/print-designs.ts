@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { Block, BlockRegionName } from '../../passkit/print/blocks/schema.ts';
 import { PRINT_NEEDS } from '../../passkit/print/roles.ts';
 import { Binding, Id } from '../../passkit/print/schema-base.ts';
 import {
@@ -109,6 +110,8 @@ export const PrintDesignDetailSchema = PrintDesignSummarySchema.extend({
   defaultFor: z.array(z.object({ kind: z.enum(PAPER_KINDS), format: z.string() })),
   /** With `size`: what each face draws there, parts expanded. These are the ids `paper-slot` edits. */
   slots: z.array(PrintDesignSlotSchema),
+  /** With `size`: the design's own block list for each region it draws there (03 3.7). */
+  baseline: z.partialRecord(BlockRegionName, z.array(Block)),
 });
 export type PrintDesignDetail = z.infer<typeof PrintDesignDetailSchema>;
 
