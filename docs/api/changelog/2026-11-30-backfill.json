@@ -71,8 +71,8 @@
       "operationId": "api-keys.getApiKeys",
       "op": "GET /api/v1/api-keys",
       "change": "200.items[].rateTier: enum value \"bulk\" removed",
-      "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
-      "unversioned": true
+      "note": "rateTier is t60 to t12000; standard, high and bulk became t600, t3000 and t12000.",
+      "notice": "rate-tier-values"
     },
     {
       "key": "GET /api/v1/api-keys 200.items[].rateTier: enum value \"high\" removed",
@@ -80,8 +80,8 @@
       "operationId": "api-keys.getApiKeys",
       "op": "GET /api/v1/api-keys",
       "change": "200.items[].rateTier: enum value \"high\" removed",
-      "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
-      "unversioned": true
+      "note": "rateTier is t60 to t12000; standard, high and bulk became t600, t3000 and t12000.",
+      "notice": "rate-tier-values"
     },
     {
       "key": "GET /api/v1/api-keys 200.items[].rateTier: enum value \"standard\" removed",
@@ -89,8 +89,8 @@
       "operationId": "api-keys.getApiKeys",
       "op": "GET /api/v1/api-keys",
       "change": "200.items[].rateTier: enum value \"standard\" removed",
-      "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
-      "unversioned": true
+      "note": "rateTier is t60 to t12000; standard, high and bulk became t600, t3000 and t12000.",
+      "notice": "rate-tier-values"
     },
     {
       "key": "GET /api/v1/api-keys 200.items[].rateTier: enum value \"t120\" added",
@@ -194,8 +194,8 @@
       "operationId": "api-keys.getApiKeysById",
       "op": "GET /api/v1/api-keys/{id}",
       "change": "200.rateTier: enum value \"bulk\" removed",
-      "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
-      "unversioned": true
+      "note": "rateTier is t60 to t12000; standard, high and bulk became t600, t3000 and t12000.",
+      "notice": "rate-tier-values"
     },
     {
       "key": "GET /api/v1/api-keys/{id} 200.rateTier: enum value \"high\" removed",
@@ -203,8 +203,8 @@
       "operationId": "api-keys.getApiKeysById",
       "op": "GET /api/v1/api-keys/{id}",
       "change": "200.rateTier: enum value \"high\" removed",
-      "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
-      "unversioned": true
+      "note": "rateTier is t60 to t12000; standard, high and bulk became t600, t3000 and t12000.",
+      "notice": "rate-tier-values"
     },
     {
       "key": "GET /api/v1/api-keys/{id} 200.rateTier: enum value \"standard\" removed",
@@ -212,8 +212,8 @@
       "operationId": "api-keys.getApiKeysById",
       "op": "GET /api/v1/api-keys/{id}",
       "change": "200.rateTier: enum value \"standard\" removed",
-      "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
-      "unversioned": true
+      "note": "rateTier is t60 to t12000; standard, high and bulk became t600, t3000 and t12000.",
+      "notice": "rate-tier-values"
     },
     {
       "key": "GET /api/v1/api-keys/{id} 200.rateTier: enum value \"t120\" added",
@@ -381,7 +381,8 @@
       "operationId": "assistant.getAssistantRunsById",
       "op": "GET /api/v1/assistant/runs/{id}",
       "change": "200.proposal.baseVersion: field removed",
-      "note": "The proposal is a union on kind: template keeps templateId, baseVersion and ops; pass carries passId, baseRevision and changes."
+      "note": "Assistant proposals are a union on kind: template or pass.",
+      "notice": "assistant-proposal-and-apply"
     },
     {
       "key": "GET /api/v1/assistant/runs/{id} 200.proposal.changes: field added",
@@ -405,7 +406,8 @@
       "operationId": "assistant.getAssistantRunsById",
       "op": "GET /api/v1/assistant/runs/{id}",
       "change": "200.proposal.ops: field removed",
-      "note": "The proposal is a union on kind: template keeps templateId, baseVersion and ops; pass carries passId, baseRevision and changes."
+      "note": "Assistant proposals are a union on kind: template or pass.",
+      "notice": "assistant-proposal-and-apply"
     },
     {
       "key": "GET /api/v1/assistant/runs/{id} 200.proposal.passId: field added",
@@ -421,7 +423,8 @@
       "operationId": "assistant.getAssistantRunsById",
       "op": "GET /api/v1/assistant/runs/{id}",
       "change": "200.proposal.templateId: field removed",
-      "note": "The proposal is a union on kind: template keeps templateId, baseVersion and ops; pass carries passId, baseRevision and changes."
+      "note": "Assistant proposals are a union on kind: template or pass.",
+      "notice": "assistant-proposal-and-apply"
     },
     {
       "key": "GET /api/v1/assistant/runs/{id} new operation",
@@ -637,8 +640,8 @@
       "operationId": "developer.getRail",
       "op": "GET /api/v1/developer/rail",
       "change": "200.tier: enum value \"bulk\" removed",
-      "note": "The sandbox rail's tier is now t60 to t12000.",
-      "unversioned": true
+      "note": "rateTier is t60 to t12000; standard, high and bulk became t600, t3000 and t12000.",
+      "notice": "rate-tier-values"
     },
     {
       "key": "GET /api/v1/developer/rail 200.tier: enum value \"high\" removed",
@@ -646,8 +649,8 @@
       "operationId": "developer.getRail",
       "op": "GET /api/v1/developer/rail",
       "change": "200.tier: enum value \"high\" removed",
-      "note": "The sandbox rail's tier is now t60 to t12000.",
-      "unversioned": true
+      "note": "rateTier is t60 to t12000; standard, high and bulk became t600, t3000 and t12000.",
+      "notice": "rate-tier-values"
     },
     {
       "key": "GET /api/v1/developer/rail 200.tier: enum value \"standard\" removed",
@@ -655,8 +658,8 @@
       "operationId": "developer.getRail",
       "op": "GET /api/v1/developer/rail",
       "change": "200.tier: enum value \"standard\" removed",
-      "note": "The sandbox rail's tier is now t60 to t12000.",
-      "unversioned": true
+      "note": "rateTier is t60 to t12000; standard, high and bulk became t600, t3000 and t12000.",
+      "notice": "rate-tier-values"
     },
     {
       "key": "GET /api/v1/developer/rail 200.tier: enum value \"t120\" added",
@@ -2072,8 +2075,8 @@
       "operationId": "api-keys.postApiKeys",
       "op": "POST /api/v1/api-keys",
       "change": "201.rateTier: enum value \"bulk\" removed",
-      "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
-      "unversioned": true
+      "note": "rateTier is t60 to t12000; standard, high and bulk became t600, t3000 and t12000.",
+      "notice": "rate-tier-values"
     },
     {
       "key": "POST /api/v1/api-keys 201.rateTier: enum value \"high\" removed",
@@ -2081,8 +2084,8 @@
       "operationId": "api-keys.postApiKeys",
       "op": "POST /api/v1/api-keys",
       "change": "201.rateTier: enum value \"high\" removed",
-      "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
-      "unversioned": true
+      "note": "rateTier is t60 to t12000; standard, high and bulk became t600, t3000 and t12000.",
+      "notice": "rate-tier-values"
     },
     {
       "key": "POST /api/v1/api-keys 201.rateTier: enum value \"standard\" removed",
@@ -2090,8 +2093,8 @@
       "operationId": "api-keys.postApiKeys",
       "op": "POST /api/v1/api-keys",
       "change": "201.rateTier: enum value \"standard\" removed",
-      "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
-      "unversioned": true
+      "note": "rateTier is t60 to t12000; standard, high and bulk became t600, t3000 and t12000.",
+      "notice": "rate-tier-values"
     },
     {
       "key": "POST /api/v1/api-keys 201.rateTier: enum value \"t120\" added",
@@ -2259,8 +2262,8 @@
       "operationId": "api-keys.postApiKeysByIdRotate",
       "op": "POST /api/v1/api-keys/{id}/rotate",
       "change": "201.key|0.rateTier: enum value \"bulk\" removed",
-      "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
-      "unversioned": true
+      "note": "rateTier is t60 to t12000; standard, high and bulk became t600, t3000 and t12000.",
+      "notice": "rate-tier-values"
     },
     {
       "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.rateTier: enum value \"high\" removed",
@@ -2268,8 +2271,8 @@
       "operationId": "api-keys.postApiKeysByIdRotate",
       "op": "POST /api/v1/api-keys/{id}/rotate",
       "change": "201.key|0.rateTier: enum value \"high\" removed",
-      "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
-      "unversioned": true
+      "note": "rateTier is t60 to t12000; standard, high and bulk became t600, t3000 and t12000.",
+      "notice": "rate-tier-values"
     },
     {
       "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.rateTier: enum value \"standard\" removed",
@@ -2277,8 +2280,8 @@
       "operationId": "api-keys.postApiKeysByIdRotate",
       "op": "POST /api/v1/api-keys/{id}/rotate",
       "change": "201.key|0.rateTier: enum value \"standard\" removed",
-      "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
-      "unversioned": true
+      "note": "rateTier is t60 to t12000; standard, high and bulk became t600, t3000 and t12000.",
+      "notice": "rate-tier-values"
     },
     {
       "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.rateTier: enum value \"t120\" added",
@@ -2382,8 +2385,8 @@
       "operationId": "api-keys.postApiKeysByIdRotate",
       "op": "POST /api/v1/api-keys/{id}/rotate",
       "change": "201.key|1.rateTier: enum value \"bulk\" removed",
-      "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
-      "unversioned": true
+      "note": "rateTier is t60 to t12000; standard, high and bulk became t600, t3000 and t12000.",
+      "notice": "rate-tier-values"
     },
     {
       "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.rateTier: enum value \"high\" removed",
@@ -2391,8 +2394,8 @@
       "operationId": "api-keys.postApiKeysByIdRotate",
       "op": "POST /api/v1/api-keys/{id}/rotate",
       "change": "201.key|1.rateTier: enum value \"high\" removed",
-      "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
-      "unversioned": true
+      "note": "rateTier is t60 to t12000; standard, high and bulk became t600, t3000 and t12000.",
+      "notice": "rate-tier-values"
     },
     {
       "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.rateTier: enum value \"standard\" removed",
@@ -2400,8 +2403,8 @@
       "operationId": "api-keys.postApiKeysByIdRotate",
       "op": "POST /api/v1/api-keys/{id}/rotate",
       "change": "201.key|1.rateTier: enum value \"standard\" removed",
-      "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
-      "unversioned": true
+      "note": "rateTier is t60 to t12000; standard, high and bulk became t600, t3000 and t12000.",
+      "notice": "rate-tier-values"
     },
     {
       "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.rateTier: enum value \"t120\" added",
@@ -2505,8 +2508,8 @@
       "operationId": "api-keys.postApiKeysByIdRotate",
       "op": "POST /api/v1/api-keys/{id}/rotate",
       "change": "201.previous.rateTier: enum value \"bulk\" removed",
-      "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
-      "unversioned": true
+      "note": "rateTier is t60 to t12000; standard, high and bulk became t600, t3000 and t12000.",
+      "notice": "rate-tier-values"
     },
     {
       "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.rateTier: enum value \"high\" removed",
@@ -2514,8 +2517,8 @@
       "operationId": "api-keys.postApiKeysByIdRotate",
       "op": "POST /api/v1/api-keys/{id}/rotate",
       "change": "201.previous.rateTier: enum value \"high\" removed",
-      "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
-      "unversioned": true
+      "note": "rateTier is t60 to t12000; standard, high and bulk became t600, t3000 and t12000.",
+      "notice": "rate-tier-values"
     },
     {
       "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.rateTier: enum value \"standard\" removed",
@@ -2523,8 +2526,8 @@
       "operationId": "api-keys.postApiKeysByIdRotate",
       "op": "POST /api/v1/api-keys/{id}/rotate",
       "change": "201.previous.rateTier: enum value \"standard\" removed",
-      "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
-      "unversioned": true
+      "note": "rateTier is t60 to t12000; standard, high and bulk became t600, t3000 and t12000.",
+      "notice": "rate-tier-values"
     },
     {
       "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.rateTier: enum value \"t120\" added",
@@ -2628,8 +2631,8 @@
       "operationId": "api-keys.postApiKeysMeRotate",
       "op": "POST /api/v1/api-keys/me/rotate",
       "change": "201.key|0.rateTier: enum value \"bulk\" removed",
-      "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
-      "unversioned": true
+      "note": "rateTier is t60 to t12000; standard, high and bulk became t600, t3000 and t12000.",
+      "notice": "rate-tier-values"
     },
     {
       "key": "POST /api/v1/api-keys/me/rotate 201.key|0.rateTier: enum value \"high\" removed",
@@ -2637,8 +2640,8 @@
       "operationId": "api-keys.postApiKeysMeRotate",
       "op": "POST /api/v1/api-keys/me/rotate",
       "change": "201.key|0.rateTier: enum value \"high\" removed",
-      "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
-      "unversioned": true
+      "note": "rateTier is t60 to t12000; standard, high and bulk became t600, t3000 and t12000.",
+      "notice": "rate-tier-values"
     },
     {
       "key": "POST /api/v1/api-keys/me/rotate 201.key|0.rateTier: enum value \"standard\" removed",
@@ -2646,8 +2649,8 @@
       "operationId": "api-keys.postApiKeysMeRotate",
       "op": "POST /api/v1/api-keys/me/rotate",
       "change": "201.key|0.rateTier: enum value \"standard\" removed",
-      "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
-      "unversioned": true
+      "note": "rateTier is t60 to t12000; standard, high and bulk became t600, t3000 and t12000.",
+      "notice": "rate-tier-values"
     },
     {
       "key": "POST /api/v1/api-keys/me/rotate 201.key|0.rateTier: enum value \"t120\" added",
@@ -2751,8 +2754,8 @@
       "operationId": "api-keys.postApiKeysMeRotate",
       "op": "POST /api/v1/api-keys/me/rotate",
       "change": "201.key|1.rateTier: enum value \"bulk\" removed",
-      "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
-      "unversioned": true
+      "note": "rateTier is t60 to t12000; standard, high and bulk became t600, t3000 and t12000.",
+      "notice": "rate-tier-values"
     },
     {
       "key": "POST /api/v1/api-keys/me/rotate 201.key|1.rateTier: enum value \"high\" removed",
@@ -2760,8 +2763,8 @@
       "operationId": "api-keys.postApiKeysMeRotate",
       "op": "POST /api/v1/api-keys/me/rotate",
       "change": "201.key|1.rateTier: enum value \"high\" removed",
-      "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
-      "unversioned": true
+      "note": "rateTier is t60 to t12000; standard, high and bulk became t600, t3000 and t12000.",
+      "notice": "rate-tier-values"
     },
     {
       "key": "POST /api/v1/api-keys/me/rotate 201.key|1.rateTier: enum value \"standard\" removed",
@@ -2769,8 +2772,8 @@
       "operationId": "api-keys.postApiKeysMeRotate",
       "op": "POST /api/v1/api-keys/me/rotate",
       "change": "201.key|1.rateTier: enum value \"standard\" removed",
-      "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
-      "unversioned": true
+      "note": "rateTier is t60 to t12000; standard, high and bulk became t600, t3000 and t12000.",
+      "notice": "rate-tier-values"
     },
     {
       "key": "POST /api/v1/api-keys/me/rotate 201.key|1.rateTier: enum value \"t120\" added",
@@ -2874,8 +2877,8 @@
       "operationId": "api-keys.postApiKeysMeRotate",
       "op": "POST /api/v1/api-keys/me/rotate",
       "change": "201.previous.rateTier: enum value \"bulk\" removed",
-      "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
-      "unversioned": true
+      "note": "rateTier is t60 to t12000; standard, high and bulk became t600, t3000 and t12000.",
+      "notice": "rate-tier-values"
     },
     {
       "key": "POST /api/v1/api-keys/me/rotate 201.previous.rateTier: enum value \"high\" removed",
@@ -2883,8 +2886,8 @@
       "operationId": "api-keys.postApiKeysMeRotate",
       "op": "POST /api/v1/api-keys/me/rotate",
       "change": "201.previous.rateTier: enum value \"high\" removed",
-      "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
-      "unversioned": true
+      "note": "rateTier is t60 to t12000; standard, high and bulk became t600, t3000 and t12000.",
+      "notice": "rate-tier-values"
     },
     {
       "key": "POST /api/v1/api-keys/me/rotate 201.previous.rateTier: enum value \"standard\" removed",
@@ -2892,8 +2895,8 @@
       "operationId": "api-keys.postApiKeysMeRotate",
       "op": "POST /api/v1/api-keys/me/rotate",
       "change": "201.previous.rateTier: enum value \"standard\" removed",
-      "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
-      "unversioned": true
+      "note": "rateTier is t60 to t12000; standard, high and bulk became t600, t3000 and t12000.",
+      "notice": "rate-tier-values"
     },
     {
       "key": "POST /api/v1/api-keys/me/rotate 201.previous.rateTier: enum value \"t120\" added",
@@ -3029,7 +3032,8 @@
       "operationId": "assistant.postAssistantRunsByIdApply",
       "op": "POST /api/v1/assistant/runs/{id}/apply",
       "change": "200.templateId: field removed",
-      "note": "Apply answers {templateId, version} for a template proposal and {passId, revision} for a pass proposal."
+      "note": "Assistant apply answers per proposal kind: {templateId, version} or {passId, revision}.",
+      "notice": "assistant-proposal-and-apply"
     },
     {
       "key": "POST /api/v1/assistant/runs/{id}/apply 200.version: field removed",
@@ -3037,7 +3041,8 @@
       "operationId": "assistant.postAssistantRunsByIdApply",
       "op": "POST /api/v1/assistant/runs/{id}/apply",
       "change": "200.version: field removed",
-      "note": "Apply answers {templateId, version} for a template proposal and {passId, revision} for a pass proposal."
+      "note": "Assistant apply answers per proposal kind: {templateId, version} or {passId, revision}.",
+      "notice": "assistant-proposal-and-apply"
     },
     {
       "key": "POST /api/v1/assistant/runs/{id}/apply new operation",
@@ -3069,7 +3074,8 @@
       "operationId": "assistant.postAssistantRunsByIdCancel",
       "op": "POST /api/v1/assistant/runs/{id}/cancel",
       "change": "200.proposal.baseVersion: field removed",
-      "note": "The proposal is a union on kind: template keeps templateId, baseVersion and ops; pass carries passId, baseRevision and changes."
+      "note": "Assistant proposals are a union on kind: template or pass.",
+      "notice": "assistant-proposal-and-apply"
     },
     {
       "key": "POST /api/v1/assistant/runs/{id}/cancel 200.proposal.changes: field added",
@@ -3093,7 +3099,8 @@
       "operationId": "assistant.postAssistantRunsByIdCancel",
       "op": "POST /api/v1/assistant/runs/{id}/cancel",
       "change": "200.proposal.ops: field removed",
-      "note": "The proposal is a union on kind: template keeps templateId, baseVersion and ops; pass carries passId, baseRevision and changes."
+      "note": "Assistant proposals are a union on kind: template or pass.",
+      "notice": "assistant-proposal-and-apply"
     },
     {
       "key": "POST /api/v1/assistant/runs/{id}/cancel 200.proposal.passId: field added",
@@ -3109,7 +3116,8 @@
       "operationId": "assistant.postAssistantRunsByIdCancel",
       "op": "POST /api/v1/assistant/runs/{id}/cancel",
       "change": "200.proposal.templateId: field removed",
-      "note": "The proposal is a union on kind: template keeps templateId, baseVersion and ops; pass carries passId, baseRevision and changes."
+      "note": "Assistant proposals are a union on kind: template or pass.",
+      "notice": "assistant-proposal-and-apply"
     },
     {
       "key": "POST /api/v1/assistant/runs/{id}/cancel new operation",
@@ -3533,7 +3541,8 @@
       "operationId": "scan.postScanStaff",
       "op": "POST /api/v1/scan/staff",
       "change": "200.workspace.session.settings.monitorAudience: field removed",
-      "note": "200.workspace.session.settings.monitorAudience: field removed; scanners no longer carry it."
+      "note": "monitorAudience removed from session settings; scanners no longer carry it.",
+      "notice": "monitor-audience-removed"
     },
     {
       "key": "POST /api/v1/scan/staff 200.workspace.session.settings.sound: field added",
@@ -4150,6 +4159,46 @@
       "op": "PUT /api/v1/scan/push",
       "change": "new operation",
       "note": "Save the signed-in person's Web Push subscription on this device."
+    }
+  ],
+  "breaking": [
+    {
+      "id": "rate-tier-values",
+      "title": "rateTier values are t60 to t12000; standard, high and bulk are gone",
+      "reach": "everyone",
+      "reason": "pre-ga",
+      "affects": "Integrations that read or send rateTier on API keys, key rotation or the developer rail.",
+      "before": "rateTier was standard, high or bulk.",
+      "after": "rateTier is t60, t120, t600, t3000, t6000 or t12000 (requests per minute). standard became t600, high t3000, bulk t12000. An organization's keys also share one budget set by the plan key api.orgRate: t120, t240, t1200, t6000 or t12000 a minute.",
+      "action": [
+        "Read rateTier as one of t60, t120, t600, t3000, t6000, t12000.",
+        "Replace standard with t600, high with t3000 and bulk with t12000 wherever you send or compare it.",
+        "Read GET /developer/rail tier with the same values.",
+        "Read api.orgRate from GET /orgs/{id}/plan to see the budget an organization's keys share."
+      ]
+    },
+    {
+      "id": "assistant-proposal-and-apply",
+      "title": "Assistant proposals are a union on kind; apply answers per kind",
+      "reach": "everyone",
+      "reason": "pre-ga",
+      "affects": "Integrations that read proposal from an assistant run or the answer of POST /assistant/runs/{id}/apply.",
+      "before": "proposal always carried templateId, baseVersion and ops; apply always answered templateId and version.",
+      "after": "proposal.kind is template or pass. template keeps templateId, baseVersion and ops; pass carries passId, baseRevision and changes[]. Apply answers {templateId, version} for a template proposal and {passId, revision} for a pass proposal.",
+      "action": [
+        "Branch on proposal.kind before reading proposal fields.",
+        "Read templateId and version from apply only for a template proposal; read passId and revision for a pass proposal."
+      ]
+    },
+    {
+      "id": "monitor-audience-removed",
+      "title": "monitorAudience removed from session settings",
+      "reach": "everyone",
+      "reason": "pre-ga",
+      "affects": "Integrations that read monitorAudience from the session settings returned by POST /scan/staff.",
+      "before": "Session settings in the staff sign-in response carried monitorAudience.",
+      "after": "The field is gone; scanners no longer carry it.",
+      "action": ["Stop reading monitorAudience from the POST /scan/staff response."]
     }
   ]
 }

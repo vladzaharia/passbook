@@ -455,8 +455,8 @@
       "operationId": "broadcasts.patchBroadcastsById",
       "op": "PATCH /api/v1/broadcasts/{id}",
       "change": "body.target: unknown keys now refused",
-      "note": "A target key it does not define (status, holderEmail, templateId, ...) is 422 BROADCAST_UNSUPPORTED_FILTER, not dropped. Safety fix; no version opt-in.",
-      "unversioned": true
+      "note": "Broadcast targets refuse unknown keys with 422 BROADCAST_UNSUPPORTED_FILTER.",
+      "notice": "broadcast-target-unknown-keys"
     },
     {
       "key": "PATCH /api/v1/broadcasts/{id} body.target.expectCount: optional input field added",
@@ -480,8 +480,8 @@
       "operationId": "broadcasts.patchBroadcastsById",
       "op": "PATCH /api/v1/broadcasts/{id}",
       "change": "body.target.match[]|0: unknown keys now refused",
-      "note": "A stray key in a match clause or scan is 422, not dropped. Safety fix: every client, no version opt-in.",
-      "unversioned": true
+      "note": "Broadcast match clauses and scan filters refuse unknown keys with 422.",
+      "notice": "broadcast-target-unknown-keys"
     },
     {
       "key": "PATCH /api/v1/broadcasts/{id} body.target.match[]|1: unknown keys now refused",
@@ -489,8 +489,8 @@
       "operationId": "broadcasts.patchBroadcastsById",
       "op": "PATCH /api/v1/broadcasts/{id}",
       "change": "body.target.match[]|1: unknown keys now refused",
-      "note": "A stray key in a match clause or scan is 422, not dropped. Safety fix: every client, no version opt-in.",
-      "unversioned": true
+      "note": "Broadcast match clauses and scan filters refuse unknown keys with 422.",
+      "notice": "broadcast-target-unknown-keys"
     },
     {
       "key": "PATCH /api/v1/broadcasts/{id} body.target.match[]|2: unknown keys now refused",
@@ -498,8 +498,8 @@
       "operationId": "broadcasts.patchBroadcastsById",
       "op": "PATCH /api/v1/broadcasts/{id}",
       "change": "body.target.match[]|2: unknown keys now refused",
-      "note": "A stray key in a match clause or scan is 422, not dropped. Safety fix: every client, no version opt-in.",
-      "unversioned": true
+      "note": "Broadcast match clauses and scan filters refuse unknown keys with 422.",
+      "notice": "broadcast-target-unknown-keys"
     },
     {
       "key": "PATCH /api/v1/broadcasts/{id} body.target.match[]|3: unknown keys now refused",
@@ -507,8 +507,8 @@
       "operationId": "broadcasts.patchBroadcastsById",
       "op": "PATCH /api/v1/broadcasts/{id}",
       "change": "body.target.match[]|3: unknown keys now refused",
-      "note": "A stray key in a match clause or scan is 422, not dropped. Safety fix: every client, no version opt-in.",
-      "unversioned": true
+      "note": "Broadcast match clauses and scan filters refuse unknown keys with 422.",
+      "notice": "broadcast-target-unknown-keys"
     },
     {
       "key": "PATCH /api/v1/broadcasts/{id} body.target.passIds: optional input field added",
@@ -524,8 +524,8 @@
       "operationId": "broadcasts.patchBroadcastsById",
       "op": "PATCH /api/v1/broadcasts/{id}",
       "change": "body.target.scan|0: unknown keys now refused",
-      "note": "A stray key in a match clause or scan is 422, not dropped. Safety fix: every client, no version opt-in.",
-      "unversioned": true
+      "note": "Broadcast match clauses and scan filters refuse unknown keys with 422.",
+      "notice": "broadcast-target-unknown-keys"
     },
     {
       "key": "PATCH /api/v1/broadcasts/{id} body.target.scan|1: unknown keys now refused",
@@ -533,8 +533,8 @@
       "operationId": "broadcasts.patchBroadcastsById",
       "op": "PATCH /api/v1/broadcasts/{id}",
       "change": "body.target.scan|1: unknown keys now refused",
-      "note": "A stray key in a match clause or scan is 422, not dropped. Safety fix: every client, no version opt-in.",
-      "unversioned": true
+      "note": "Broadcast match clauses and scan filters refuse unknown keys with 422.",
+      "notice": "broadcast-target-unknown-keys"
     },
     {
       "key": "PATCH /api/v1/broadcasts/{id} body.target.version: optional input field added",
@@ -646,8 +646,8 @@
       "operationId": "broadcasts.postBroadcasts",
       "op": "POST /api/v1/broadcasts",
       "change": "body.target: unknown keys now refused",
-      "note": "A target key it does not define (status, holderEmail, templateId, ...) is 422 BROADCAST_UNSUPPORTED_FILTER, not dropped. Safety fix; no version opt-in.",
-      "unversioned": true
+      "note": "Broadcast targets refuse unknown keys with 422 BROADCAST_UNSUPPORTED_FILTER.",
+      "notice": "broadcast-target-unknown-keys"
     },
     {
       "key": "POST /api/v1/broadcasts body.target.expectCount: optional input field added",
@@ -671,8 +671,8 @@
       "operationId": "broadcasts.postBroadcasts",
       "op": "POST /api/v1/broadcasts",
       "change": "body.target.match[]|0: unknown keys now refused",
-      "note": "A stray key in a match clause or scan is 422, not dropped. Safety fix: every client, no version opt-in.",
-      "unversioned": true
+      "note": "Broadcast match clauses and scan filters refuse unknown keys with 422.",
+      "notice": "broadcast-target-unknown-keys"
     },
     {
       "key": "POST /api/v1/broadcasts body.target.match[]|1: unknown keys now refused",
@@ -680,8 +680,8 @@
       "operationId": "broadcasts.postBroadcasts",
       "op": "POST /api/v1/broadcasts",
       "change": "body.target.match[]|1: unknown keys now refused",
-      "note": "A stray key in a match clause or scan is 422, not dropped. Safety fix: every client, no version opt-in.",
-      "unversioned": true
+      "note": "Broadcast match clauses and scan filters refuse unknown keys with 422.",
+      "notice": "broadcast-target-unknown-keys"
     },
     {
       "key": "POST /api/v1/broadcasts body.target.match[]|2: unknown keys now refused",
@@ -689,8 +689,8 @@
       "operationId": "broadcasts.postBroadcasts",
       "op": "POST /api/v1/broadcasts",
       "change": "body.target.match[]|2: unknown keys now refused",
-      "note": "A stray key in a match clause or scan is 422, not dropped. Safety fix: every client, no version opt-in.",
-      "unversioned": true
+      "note": "Broadcast match clauses and scan filters refuse unknown keys with 422.",
+      "notice": "broadcast-target-unknown-keys"
     },
     {
       "key": "POST /api/v1/broadcasts body.target.match[]|3: unknown keys now refused",
@@ -698,8 +698,8 @@
       "operationId": "broadcasts.postBroadcasts",
       "op": "POST /api/v1/broadcasts",
       "change": "body.target.match[]|3: unknown keys now refused",
-      "note": "A stray key in a match clause or scan is 422, not dropped. Safety fix: every client, no version opt-in.",
-      "unversioned": true
+      "note": "Broadcast match clauses and scan filters refuse unknown keys with 422.",
+      "notice": "broadcast-target-unknown-keys"
     },
     {
       "key": "POST /api/v1/broadcasts body.target.passIds: optional input field added",
@@ -715,8 +715,8 @@
       "operationId": "broadcasts.postBroadcasts",
       "op": "POST /api/v1/broadcasts",
       "change": "body.target.scan|0: unknown keys now refused",
-      "note": "A stray key in a match clause or scan is 422, not dropped. Safety fix: every client, no version opt-in.",
-      "unversioned": true
+      "note": "Broadcast match clauses and scan filters refuse unknown keys with 422.",
+      "notice": "broadcast-target-unknown-keys"
     },
     {
       "key": "POST /api/v1/broadcasts body.target.scan|1: unknown keys now refused",
@@ -724,8 +724,8 @@
       "operationId": "broadcasts.postBroadcasts",
       "op": "POST /api/v1/broadcasts",
       "change": "body.target.scan|1: unknown keys now refused",
-      "note": "A stray key in a match clause or scan is 422, not dropped. Safety fix: every client, no version opt-in.",
-      "unversioned": true
+      "note": "Broadcast match clauses and scan filters refuse unknown keys with 422.",
+      "notice": "broadcast-target-unknown-keys"
     },
     {
       "key": "POST /api/v1/broadcasts body.target.version: optional input field added",
@@ -933,8 +933,8 @@
       "operationId": "broadcasts.postBroadcastsPreview",
       "op": "POST /api/v1/broadcasts/preview",
       "change": "body.target: unknown keys now refused",
-      "note": "A target key it does not define (status, holderEmail, templateId, ...) is 422 BROADCAST_UNSUPPORTED_FILTER, not dropped. Safety fix; no version opt-in.",
-      "unversioned": true
+      "note": "Broadcast targets refuse unknown keys with 422 BROADCAST_UNSUPPORTED_FILTER.",
+      "notice": "broadcast-target-unknown-keys"
     },
     {
       "key": "POST /api/v1/broadcasts/preview body.target.expectCount: optional input field added",
@@ -958,8 +958,8 @@
       "operationId": "broadcasts.postBroadcastsPreview",
       "op": "POST /api/v1/broadcasts/preview",
       "change": "body.target.match[]|0: unknown keys now refused",
-      "note": "A stray key in a match clause or scan is 422, not dropped. Safety fix: every client, no version opt-in.",
-      "unversioned": true
+      "note": "Broadcast match clauses and scan filters refuse unknown keys with 422.",
+      "notice": "broadcast-target-unknown-keys"
     },
     {
       "key": "POST /api/v1/broadcasts/preview body.target.match[]|1: unknown keys now refused",
@@ -967,8 +967,8 @@
       "operationId": "broadcasts.postBroadcastsPreview",
       "op": "POST /api/v1/broadcasts/preview",
       "change": "body.target.match[]|1: unknown keys now refused",
-      "note": "A stray key in a match clause or scan is 422, not dropped. Safety fix: every client, no version opt-in.",
-      "unversioned": true
+      "note": "Broadcast match clauses and scan filters refuse unknown keys with 422.",
+      "notice": "broadcast-target-unknown-keys"
     },
     {
       "key": "POST /api/v1/broadcasts/preview body.target.match[]|2: unknown keys now refused",
@@ -976,8 +976,8 @@
       "operationId": "broadcasts.postBroadcastsPreview",
       "op": "POST /api/v1/broadcasts/preview",
       "change": "body.target.match[]|2: unknown keys now refused",
-      "note": "A stray key in a match clause or scan is 422, not dropped. Safety fix: every client, no version opt-in.",
-      "unversioned": true
+      "note": "Broadcast match clauses and scan filters refuse unknown keys with 422.",
+      "notice": "broadcast-target-unknown-keys"
     },
     {
       "key": "POST /api/v1/broadcasts/preview body.target.match[]|3: unknown keys now refused",
@@ -985,8 +985,8 @@
       "operationId": "broadcasts.postBroadcastsPreview",
       "op": "POST /api/v1/broadcasts/preview",
       "change": "body.target.match[]|3: unknown keys now refused",
-      "note": "A stray key in a match clause or scan is 422, not dropped. Safety fix: every client, no version opt-in.",
-      "unversioned": true
+      "note": "Broadcast match clauses and scan filters refuse unknown keys with 422.",
+      "notice": "broadcast-target-unknown-keys"
     },
     {
       "key": "POST /api/v1/broadcasts/preview body.target.passIds: optional input field added",
@@ -1002,8 +1002,8 @@
       "operationId": "broadcasts.postBroadcastsPreview",
       "op": "POST /api/v1/broadcasts/preview",
       "change": "body.target.scan|0: unknown keys now refused",
-      "note": "A stray key in a match clause or scan is 422, not dropped. Safety fix: every client, no version opt-in.",
-      "unversioned": true
+      "note": "Broadcast match clauses and scan filters refuse unknown keys with 422.",
+      "notice": "broadcast-target-unknown-keys"
     },
     {
       "key": "POST /api/v1/broadcasts/preview body.target.scan|1: unknown keys now refused",
@@ -1011,8 +1011,8 @@
       "operationId": "broadcasts.postBroadcastsPreview",
       "op": "POST /api/v1/broadcasts/preview",
       "change": "body.target.scan|1: unknown keys now refused",
-      "note": "A stray key in a match clause or scan is 422, not dropped. Safety fix: every client, no version opt-in.",
-      "unversioned": true
+      "note": "Broadcast match clauses and scan filters refuse unknown keys with 422.",
+      "notice": "broadcast-target-unknown-keys"
     },
     {
       "key": "POST /api/v1/broadcasts/preview body.target.version: optional input field added",
@@ -1356,7 +1356,8 @@
       "operationId": "scan.postScanTagsBind",
       "op": "POST /api/v1/scan/tags/bind",
       "change": "409.IDEMPOTENCY_KEY_REUSED: now 422",
-      "note": "Pinned to 2026-11-22, a reused key answers 422, not 409; the SDKs raise ValidationError, not ConflictError."
+      "note": "A reused Idempotency-Key on POST /scan/tags/bind answers 422 when pinned to 2026-11-22.",
+      "notice": "tag-bind-key-reuse-422"
     },
     {
       "key": "POST /api/v1/scanners 200.staff.name: now nullable",
@@ -1701,6 +1702,36 @@
       "op": "webhook pass.voided",
       "change": "data.runId: field added",
       "note": "pass.voided data carries runId when a bulk run (POST /passes/bulk-runs) made the change."
+    }
+  ],
+  "breaking": [
+    {
+      "id": "tag-bind-key-reuse-422",
+      "title": "Reused key on POST /scan/tags/bind answers 422 when pinned to 2026-11-22",
+      "reach": "opt-in",
+      "version": "2026-11-22",
+      "affects": "Scanner clients of POST /scan/tags/bind that handle a reused Idempotency-Key as a 409, including SDK code that catches ConflictError.",
+      "before": "Reusing an Idempotency-Key with a different request answers 409 IDEMPOTENCY_KEY_REUSED.",
+      "after": "With PassBook-Version: 2026-11-22 (or later) it answers 422 IDEMPOTENCY_KEY_REUSED, a validation error. The SDKs raise ValidationError, not ConflictError. Without the header it still answers 409.",
+      "action": [
+        "Handle 422 IDEMPOTENCY_KEY_REUSED as well as 409 on POST /scan/tags/bind.",
+        "In SDK code, catch ValidationError where you caught ConflictError for this call.",
+        "Send PassBook-Version: 2026-11-22 once both are handled."
+      ]
+    },
+    {
+      "id": "broadcast-target-unknown-keys",
+      "title": "Broadcast targets refuse unknown keys with 422",
+      "reach": "everyone",
+      "reason": "safety-fix",
+      "affects": "Clients of POST /broadcasts, PATCH /broadcasts/{id} and POST /broadcasts/preview that send target keys the target does not define.",
+      "before": "Unknown keys in target, in a match clause or in scan were dropped.",
+      "after": "They are refused. A target key it does not define (status, holderEmail, templateId and similar) is 422 BROADCAST_UNSUPPORTED_FILTER; a stray key in a match clause or scan is 422.",
+      "action": [
+        "Remove keys the target does not define from broadcast bodies.",
+        "Send only the target keys the broadcast schema in the reference lists.",
+        "Handle 422 BROADCAST_UNSUPPORTED_FILTER."
+      ]
     }
   ]
 }

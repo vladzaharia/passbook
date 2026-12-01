@@ -31,8 +31,8 @@
       "operationId": "developer.deleteSandbox",
       "op": "DELETE /api/v1/developer/sandbox",
       "change": "response 200 removed",
-      "note": "Answers 202 with an operation (sandbox.delete); follow it at GET /operations/{id}. A browser session calls it: no version opt-in.",
-      "unversioned": true
+      "note": "Sandbox create, recreate, reset and delete answer 202 with an operation.",
+      "notice": "sandbox-lifecycle-async"
     },
     {
       "key": "DELETE /api/v1/me/passes/{id} 200.operationId: field added",
@@ -1528,8 +1528,8 @@
       "operationId": "developer.postSandbox",
       "op": "POST /api/v1/developer/sandbox",
       "change": "response 201 removed",
-      "note": "Answers 202 with an operation (sandbox.create); mint the key after with POST /developer/sandbox/key. Browser session only: no version opt-in.",
-      "unversioned": true
+      "note": "Sandbox create, recreate, reset and delete answer 202 with an operation.",
+      "notice": "sandbox-lifecycle-async"
     },
     {
       "key": "POST /api/v1/developer/sandbox/key new operation",
@@ -1545,8 +1545,8 @@
       "operationId": "developer.postSandboxRecreate",
       "op": "POST /api/v1/developer/sandbox/recreate",
       "change": "response 201 removed",
-      "note": "Answers 202 with an operation (sandbox.recreate); the key is minted after. Browser session only: no version opt-in.",
-      "unversioned": true
+      "note": "Sandbox create, recreate, reset and delete answer 202 with an operation.",
+      "notice": "sandbox-lifecycle-async"
     },
     {
       "key": "POST /api/v1/developer/sandbox/reset response 200 removed",
@@ -1554,8 +1554,8 @@
       "operationId": "developer.postSandboxReset",
       "op": "POST /api/v1/developer/sandbox/reset",
       "change": "response 200 removed",
-      "note": "Answers 202 with an operation (sandbox.reset); no time budget or `more`. Browser session only: no version opt-in.",
-      "unversioned": true
+      "note": "Sandbox create, recreate, reset and delete answer 202 with an operation.",
+      "notice": "sandbox-lifecycle-async"
     },
     {
       "key": "POST /api/v1/invitations/accept 200.kind: enum value \"platform\" added",
@@ -2228,6 +2228,18 @@
       "op": "Workbench token",
       "change": "template file reads: own rate limit",
       "note": "A Workbench token's template file reads (GET .../assets/{name}) now have their own limit, 600 a minute per session."
+    }
+  ],
+  "breaking": [
+    {
+      "id": "sandbox-lifecycle-async",
+      "title": "Sandbox create, reset, recreate and delete answer 202 with an operation",
+      "reach": "everyone",
+      "reason": "console-only",
+      "affects": "Nobody outside the developer console: these calls take a browser session only.",
+      "before": "POST /developer/sandbox answered 201, reset and DELETE answered 200, and DELETE closed the sandbox.",
+      "after": "Create, recreate, reset and DELETE answer 202 with an operation; follow it at GET /operations/{id}. DELETE /developer/sandbox deletes the sandbox (3 a day); close it with POST /developer/sandbox/close. Mint the key afterwards with POST /developer/sandbox/key.",
+      "action": []
     }
   ]
 }

@@ -31,7 +31,8 @@
       "operationId": "developer.deleteSandbox",
       "op": "DELETE /api/v1/developer/sandbox",
       "change": "behavior changed",
-      "note": "DELETE now deletes the sandbox. A caller that meant close must use POST /developer/sandbox/close. 3 deletes a day."
+      "note": "DELETE /developer/sandbox deletes the sandbox; close it with POST /developer/sandbox/close.",
+      "notice": "sandbox-lifecycle-async"
     },
     {
       "key": "DELETE /api/v1/nfc/bindings/{bindingId} callable by nfc:write key",
@@ -79,7 +80,8 @@
       "operationId": "users.deleteUsersByIdEmailsByEmail",
       "op": "DELETE /api/v1/users/{id}/emails/{email}",
       "change": "200.passes[].title: field removed",
-      "note": "Owned passes no longer carry title (holder personalization); see GET /users/{id}/passes."
+      "note": "Owned passes in user responses no longer carry title.",
+      "notice": "owned-pass-title-removed"
     },
     {
       "key": "GET /api/v1/api-keys 200.items[].scopes[]: enum value \"platform:claims\" added",
@@ -767,7 +769,8 @@
       "operationId": "scan.getScanVisitors",
       "op": "GET /api/v1/scan/visitors",
       "change": "operation removed",
-      "note": "Removed. Action: read who is inside with GET /scan/live/inside."
+      "note": "Visitor endpoints removed; a visitor is a guest pass and host arrival emails stop.",
+      "notice": "visitor-endpoints-removed"
     },
     {
       "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].capabilities.draftFailures: field added",
@@ -831,7 +834,8 @@
       "operationId": "users.getUsersById",
       "op": "GET /api/v1/users/{id}",
       "change": "200.passes[].title: field removed",
-      "note": "Owned passes no longer carry title (holder personalization); see GET /users/{id}/passes."
+      "note": "Owned passes in user responses no longer carry title.",
+      "notice": "owned-pass-title-removed"
     },
     {
       "key": "GET /api/v1/users/{id}/claims new operation",
@@ -855,7 +859,8 @@
       "operationId": "visitors.getVisitors",
       "op": "GET /api/v1/visitors",
       "change": "operation removed",
-      "note": "Removed. Action: list passes with GET /passes (templateId, externalId)."
+      "note": "Visitor endpoints removed; a visitor is a guest pass and host arrival emails stop.",
+      "notice": "visitor-endpoints-removed"
     },
     {
       "key": "GET /api/v1/visitors/hosts operation removed",
@@ -863,7 +868,8 @@
       "operationId": "visitors.getVisitorsHosts",
       "op": "GET /api/v1/visitors/hosts",
       "change": "operation removed",
-      "note": "Removed. Action: keep your own list of hosts."
+      "note": "Visitor endpoints removed; a visitor is a guest pass and host arrival emails stop.",
+      "notice": "visitor-endpoints-removed"
     },
     {
       "key": "GET /api/v1/webhook-endpoints/{id}/captures optional parameter query:passId added",
@@ -1719,7 +1725,8 @@
       "operationId": "users.postUsersByIdEmails",
       "op": "POST /api/v1/users/{id}/emails",
       "change": "202.passes[].title: field removed",
-      "note": "Owned passes no longer carry title (holder personalization); see GET /users/{id}/passes."
+      "note": "Owned passes in user responses no longer carry title.",
+      "notice": "owned-pass-title-removed"
     },
     {
       "key": "POST /api/v1/users/{id}/emails/{email}/primary 200.passes[].title: field removed",
@@ -1727,7 +1734,8 @@
       "operationId": "users.postUsersByIdEmailsByEmailPrimary",
       "op": "POST /api/v1/users/{id}/emails/{email}/primary",
       "change": "200.passes[].title: field removed",
-      "note": "Owned passes no longer carry title (holder personalization); see GET /users/{id}/passes."
+      "note": "Owned passes in user responses no longer carry title.",
+      "notice": "owned-pass-title-removed"
     },
     {
       "key": "POST /api/v1/visitors operation removed",
@@ -1735,7 +1743,8 @@
       "operationId": "visitors.postVisitors",
       "op": "POST /api/v1/visitors",
       "change": "operation removed",
-      "note": "Removed. Action: issue a pass on a guest plan with POST /passes."
+      "note": "Visitor endpoints removed; a visitor is a guest pass and host arrival emails stop.",
+      "notice": "visitor-endpoints-removed"
     },
     {
       "key": "POST /api/v1/visitors/{id}/cancel operation removed",
@@ -1743,7 +1752,8 @@
       "operationId": "visitors.postVisitorsByIdCancel",
       "op": "POST /api/v1/visitors/{id}/cancel",
       "change": "operation removed",
-      "note": "Removed. Action: void the pass with POST /passes/{id}/void."
+      "note": "Visitor endpoints removed; a visitor is a guest pass and host arrival emails stop.",
+      "notice": "visitor-endpoints-removed"
     },
     {
       "key": "POST /api/v1/visitors/{id}/check-out operation removed",
@@ -1751,7 +1761,8 @@
       "operationId": "visitors.postVisitorsByIdCheckOut",
       "op": "POST /api/v1/visitors/{id}/check-out",
       "change": "operation removed",
-      "note": "Removed. Action: sign out with POST /scan/sign-out, or scan an exit."
+      "note": "Visitor endpoints removed; a visitor is a guest pass and host arrival emails stop.",
+      "notice": "visitor-endpoints-removed"
     },
     {
       "key": "POST /api/v1/visitors/{id}/host-email operation removed",
@@ -1759,7 +1770,8 @@
       "operationId": "visitors.postVisitorsByIdHostEmail",
       "op": "POST /api/v1/visitors/{id}/host-email",
       "change": "operation removed",
-      "note": "Removed; host arrival emails are no longer sent. Action: email the host from your system on pass.scanned."
+      "note": "Visitor endpoints removed; a visitor is a guest pass and host arrival emails stop.",
+      "notice": "visitor-endpoints-removed"
     },
     {
       "key": "POST /api/v1/webhook-endpoints/{id}/secret body.overlapHours: values 1 and 168 added",
@@ -1824,6 +1836,39 @@
       "op": "webhook pass.scanned",
       "change": "data.zoneId: field added",
       "note": "pass.scanned data carries zoneId when the scan was at a zone."
+    }
+  ],
+  "breaking": [
+    {
+      "id": "owned-pass-title-removed",
+      "title": "Owned passes in user responses no longer carry title",
+      "reach": "everyone",
+      "reason": "pre-ga",
+      "affects": "Integrations that read passes[].title from GET /users/{id} or the user email routes.",
+      "before": "passes[] on the user and email responses carried the holder personalization title.",
+      "after": "passes[] has no title. GET /users/{id}/passes lists a user's passes (templateName, status, holding, channels, issuedAt, updatedAt).",
+      "action": [
+        "Stop reading passes[].title from user and email responses.",
+        "Use templateName from GET /users/{id}/passes for a label."
+      ]
+    },
+    {
+      "id": "visitor-endpoints-removed",
+      "title": "Visitor endpoints removed; use passes, scan live and webhooks",
+      "reach": "everyone",
+      "reason": "pre-ga",
+      "affects": "Integrations that call /visitors, /visitors/hosts, /visitors/{id}/cancel, /visitors/{id}/check-out, /visitors/{id}/host-email or GET /scan/visitors.",
+      "before": "Visitors were a separate resource with their own list, create, cancel, check-out and host email.",
+      "after": "Those seven operations are gone. A visitor is a guest pass; host arrival emails are no longer sent.",
+      "action": [
+        "Replace GET /visitors with GET /passes (filter templateId, externalId).",
+        "Replace POST /visitors by issuing a pass on a guest plan with POST /passes.",
+        "Replace POST /visitors/{id}/cancel with POST /passes/{id}/void.",
+        "Replace POST /visitors/{id}/check-out with POST /scan/sign-out, or scan an exit.",
+        "Replace GET /scan/visitors with GET /scan/live/inside. It takes scanner tokens only: there is no replacement for API keys.",
+        "Replace GET /visitors/hosts by keeping your own list of hosts.",
+        "Replace POST /visitors/{id}/host-email by emailing the host from your system on the pass.scanned webhook event."
+      ]
     }
   ]
 }

@@ -39,7 +39,8 @@
       "operationId": "scan.deleteScanStaff",
       "op": "DELETE /api/v1/scan/staff",
       "change": "200.scanner.settings.deskActions: field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "DELETE /api/v1/scan/staff 200.scanner.settings.monitorAudience: field added",
@@ -79,7 +80,8 @@
       "operationId": "scan.deleteScanStaff",
       "op": "DELETE /api/v1/scan/staff",
       "change": "200.workspace.device.capabilities.preferred: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "DELETE /api/v1/scan/staff 200.workspace.device.capabilities.preferred: enum value \"desk\" removed",
@@ -87,7 +89,8 @@
       "operationId": "scan.deleteScanStaff",
       "op": "DELETE /api/v1/scan/staff",
       "change": "200.workspace.device.capabilities.preferred: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "DELETE /api/v1/scan/staff 200.workspace.device.capabilities.surfaces[]: enum value \"customer\" removed",
@@ -95,7 +98,8 @@
       "operationId": "scan.deleteScanStaff",
       "op": "DELETE /api/v1/scan/staff",
       "change": "200.workspace.device.capabilities.surfaces[]: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "DELETE /api/v1/scan/staff 200.workspace.device.capabilities.surfaces[]: enum value \"desk\" removed",
@@ -103,7 +107,8 @@
       "operationId": "scan.deleteScanStaff",
       "op": "DELETE /api/v1/scan/staff",
       "change": "200.workspace.device.capabilities.surfaces[]: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "DELETE /api/v1/scan/staff 200.workspace.device.coverage: field added",
@@ -127,7 +132,8 @@
       "operationId": "scan.deleteScanStaff",
       "op": "DELETE /api/v1/scan/staff",
       "change": "200.workspace.device.effectiveSurface: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "DELETE /api/v1/scan/staff 200.workspace.device.effectiveSurface: enum value \"desk\" removed",
@@ -135,7 +141,8 @@
       "operationId": "scan.deleteScanStaff",
       "op": "DELETE /api/v1/scan/staff",
       "change": "200.workspace.device.effectiveSurface: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "DELETE /api/v1/scan/staff 200.workspace.device.effectiveSurface: enum value null added",
@@ -207,7 +214,8 @@
       "operationId": "scan.deleteScanStaff",
       "op": "DELETE /api/v1/scan/staff",
       "change": "200.workspace.device.settings.deskActions: field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "DELETE /api/v1/scan/staff 200.workspace.device.settings.monitorAudience: field added",
@@ -231,7 +239,8 @@
       "operationId": "scan.deleteScanStaff",
       "op": "DELETE /api/v1/scan/staff",
       "change": "200.workspace.device.surface: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "DELETE /api/v1/scan/staff 200.workspace.device.surface: enum value \"desk\" removed",
@@ -239,7 +248,8 @@
       "operationId": "scan.deleteScanStaff",
       "op": "DELETE /api/v1/scan/staff",
       "change": "200.workspace.device.surface: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "DELETE /api/v1/scan/staff 200.workspace.device.surface: enum value null added",
@@ -263,7 +273,8 @@
       "operationId": "scan.deleteScanStaff",
       "op": "DELETE /api/v1/scan/staff",
       "change": "200.workspace.session.settings.deskActions: field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "DELETE /api/v1/scan/staff 200.workspace.session.settings.monitorAudience: field added",
@@ -407,8 +418,8 @@
       "operationId": "entitlements.getOrgsByIdEntitlements",
       "op": "GET /api/v1/orgs/{id}/entitlements",
       "change": "200.items[].key: enum value \"apps\" removed",
-      "note": "The apps entitlement is gone; nothing read it and no organization used it. Unversioned: no API consumers before general availability.",
-      "unversioned": true
+      "note": "The apps entitlement is removed.",
+      "notice": "apps-entitlement-removed"
     },
     {
       "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"ai.credits\" added",
@@ -424,8 +435,8 @@
       "operationId": "entitlements.getOrgsByIdPlan",
       "op": "GET /api/v1/orgs/{id}/plan",
       "change": "200.limits[].key: enum value \"apps\" removed",
-      "note": "The apps entitlement is gone; nothing read it and no organization used it. Unversioned: no API consumers before general availability.",
-      "unversioned": true
+      "note": "The apps entitlement is removed.",
+      "notice": "apps-entitlement-removed"
     },
     {
       "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"ai.credits\" added",
@@ -441,8 +452,8 @@
       "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
       "op": "GET /api/v1/platform/orgs/{id}/entitlements",
       "change": "200.items[].key: enum value \"apps\" removed",
-      "note": "The apps entitlement is gone; nothing read it and no organization used it. Unversioned: no API consumers before general availability.",
-      "unversioned": true
+      "note": "The apps entitlement is removed.",
+      "notice": "apps-entitlement-removed"
     },
     {
       "key": "GET /api/v1/scan-setups 200.items[].deviceRole: enum value \"kiosk\" added",
@@ -466,7 +477,8 @@
       "operationId": "scanners.getScanSetups",
       "op": "GET /api/v1/scan-setups",
       "change": "200.items[].settings.deskActions: field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "GET /api/v1/scan-setups 200.items[].settings.monitorAudience: field added",
@@ -498,7 +510,8 @@
       "operationId": "scanners.getScanSetupsById",
       "op": "GET /api/v1/scan-setups/{id}",
       "change": "200.settings.deskActions: field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "GET /api/v1/scan-setups/{id} 200.settings.monitorAudience: field added",
@@ -514,7 +527,8 @@
       "operationId": "scan.getScanDevices",
       "op": "GET /api/v1/scan/devices",
       "change": "200.items[].surface: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "GET /api/v1/scan/devices 200.items[].surface: enum value \"desk\" removed",
@@ -522,23 +536,8 @@
       "operationId": "scan.getScanDevices",
       "op": "GET /api/v1/scan/devices",
       "change": "200.items[].surface: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
-    },
-    {
-      "key": "GET /api/v1/scan/live 200.rows[].reason: field added",
-      "class": "additive",
-      "operationId": "scan.getScanLive",
-      "op": "GET /api/v1/scan/live",
-      "change": "200.rows[].reason: field added",
-      "note": "Live rows carry the monitor reason for desk roles."
-    },
-    {
-      "key": "GET /api/v1/scan/live 200.rows[].reason: field removed",
-      "class": "breaking",
-      "operationId": "scan.getScanLive",
-      "op": "GET /api/v1/scan/live",
-      "change": "200.rows[].reason: field removed",
-      "note": "Rows no longer carry reason; read the refusal from the outcome."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "GET /api/v1/scan/session 200.scanner.deviceRole: enum value \"kiosk\" added",
@@ -562,7 +561,8 @@
       "operationId": "scan.getScanSession",
       "op": "GET /api/v1/scan/session",
       "change": "200.scanner.settings.deskActions: field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "GET /api/v1/scan/session 200.scanner.settings.monitorAudience: field added",
@@ -602,7 +602,8 @@
       "operationId": "scan.getScanSession",
       "op": "GET /api/v1/scan/session",
       "change": "200.workspace.device.capabilities.preferred: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "GET /api/v1/scan/session 200.workspace.device.capabilities.preferred: enum value \"desk\" removed",
@@ -610,7 +611,8 @@
       "operationId": "scan.getScanSession",
       "op": "GET /api/v1/scan/session",
       "change": "200.workspace.device.capabilities.preferred: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "GET /api/v1/scan/session 200.workspace.device.capabilities.surfaces[]: enum value \"customer\" removed",
@@ -618,7 +620,8 @@
       "operationId": "scan.getScanSession",
       "op": "GET /api/v1/scan/session",
       "change": "200.workspace.device.capabilities.surfaces[]: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "GET /api/v1/scan/session 200.workspace.device.capabilities.surfaces[]: enum value \"desk\" removed",
@@ -626,7 +629,8 @@
       "operationId": "scan.getScanSession",
       "op": "GET /api/v1/scan/session",
       "change": "200.workspace.device.capabilities.surfaces[]: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "GET /api/v1/scan/session 200.workspace.device.coverage: field added",
@@ -650,7 +654,8 @@
       "operationId": "scan.getScanSession",
       "op": "GET /api/v1/scan/session",
       "change": "200.workspace.device.effectiveSurface: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "GET /api/v1/scan/session 200.workspace.device.effectiveSurface: enum value \"desk\" removed",
@@ -658,7 +663,8 @@
       "operationId": "scan.getScanSession",
       "op": "GET /api/v1/scan/session",
       "change": "200.workspace.device.effectiveSurface: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "GET /api/v1/scan/session 200.workspace.device.effectiveSurface: enum value null added",
@@ -730,7 +736,8 @@
       "operationId": "scan.getScanSession",
       "op": "GET /api/v1/scan/session",
       "change": "200.workspace.device.settings.deskActions: field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "GET /api/v1/scan/session 200.workspace.device.settings.monitorAudience: field added",
@@ -754,7 +761,8 @@
       "operationId": "scan.getScanSession",
       "op": "GET /api/v1/scan/session",
       "change": "200.workspace.device.surface: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "GET /api/v1/scan/session 200.workspace.device.surface: enum value \"desk\" removed",
@@ -762,7 +770,8 @@
       "operationId": "scan.getScanSession",
       "op": "GET /api/v1/scan/session",
       "change": "200.workspace.device.surface: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "GET /api/v1/scan/session 200.workspace.device.surface: enum value null added",
@@ -786,7 +795,8 @@
       "operationId": "scan.getScanSession",
       "op": "GET /api/v1/scan/session",
       "change": "200.workspace.session.settings.deskActions: field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "GET /api/v1/scan/session 200.workspace.session.settings.monitorAudience: field added",
@@ -818,7 +828,8 @@
       "operationId": "scanners.getScanners",
       "op": "GET /api/v1/scanners",
       "change": "200.items[].settings.deskActions: field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "GET /api/v1/scanners 200.items[].settings.monitorAudience: field added",
@@ -850,7 +861,8 @@
       "operationId": "scanners.getScannersById",
       "op": "GET /api/v1/scanners/{id}",
       "change": "200.settings.deskActions: field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "GET /api/v1/scanners/{id} 200.settings.monitorAudience: field added",
@@ -874,7 +886,8 @@
       "operationId": "scanners.getScanningSessions",
       "op": "GET /api/v1/scanning-sessions",
       "change": "200.items[].settings.deskActions: field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "GET /api/v1/scanning-sessions 200.items[].settings.monitorAudience: field added",
@@ -914,7 +927,8 @@
       "operationId": "scanners.getScanningSessionsById",
       "op": "GET /api/v1/scanning-sessions/{id}",
       "change": "200.devices[].capabilities.preferred: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].capabilities.preferred: enum value \"desk\" removed",
@@ -922,7 +936,8 @@
       "operationId": "scanners.getScanningSessionsById",
       "op": "GET /api/v1/scanning-sessions/{id}",
       "change": "200.devices[].capabilities.preferred: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].capabilities.surfaces[]: enum value \"customer\" removed",
@@ -930,7 +945,8 @@
       "operationId": "scanners.getScanningSessionsById",
       "op": "GET /api/v1/scanning-sessions/{id}",
       "change": "200.devices[].capabilities.surfaces[]: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].capabilities.surfaces[]: enum value \"desk\" removed",
@@ -938,7 +954,8 @@
       "operationId": "scanners.getScanningSessionsById",
       "op": "GET /api/v1/scanning-sessions/{id}",
       "change": "200.devices[].capabilities.surfaces[]: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].coverage: field added",
@@ -962,7 +979,8 @@
       "operationId": "scanners.getScanningSessionsById",
       "op": "GET /api/v1/scanning-sessions/{id}",
       "change": "200.devices[].effectiveSurface: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].effectiveSurface: enum value \"desk\" removed",
@@ -970,7 +988,8 @@
       "operationId": "scanners.getScanningSessionsById",
       "op": "GET /api/v1/scanning-sessions/{id}",
       "change": "200.devices[].effectiveSurface: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].effectiveSurface: enum value null added",
@@ -1042,7 +1061,8 @@
       "operationId": "scanners.getScanningSessionsById",
       "op": "GET /api/v1/scanning-sessions/{id}",
       "change": "200.devices[].settings.deskActions: field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].settings.monitorAudience: field added",
@@ -1066,7 +1086,8 @@
       "operationId": "scanners.getScanningSessionsById",
       "op": "GET /api/v1/scanning-sessions/{id}",
       "change": "200.devices[].surface: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].surface: enum value \"desk\" removed",
@@ -1074,7 +1095,8 @@
       "operationId": "scanners.getScanningSessionsById",
       "op": "GET /api/v1/scanning-sessions/{id}",
       "change": "200.devices[].surface: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].surface: enum value null added",
@@ -1098,7 +1120,8 @@
       "operationId": "scanners.getScanningSessionsById",
       "op": "GET /api/v1/scanning-sessions/{id}",
       "change": "200.settings.deskActions: field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "GET /api/v1/scanning-sessions/{id} 200.settings.monitorAudience: field added",
@@ -1170,7 +1193,8 @@
       "operationId": "scanners.patchScanSetupsById",
       "op": "PATCH /api/v1/scan-setups/{id}",
       "change": "200.settings.deskActions: field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "PATCH /api/v1/scan-setups/{id} 200.settings.monitorAudience: field added",
@@ -1194,7 +1218,8 @@
       "operationId": "scanners.patchScanSetupsById",
       "op": "PATCH /api/v1/scan-setups/{id}",
       "change": "body.settings.deskActions: input field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "PATCH /api/v1/scan-setups/{id} body.settings.monitorAudience: optional input field added",
@@ -1226,7 +1251,8 @@
       "operationId": "scanners.patchScannersById",
       "op": "PATCH /api/v1/scanners/{id}",
       "change": "200.settings.deskActions: field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "PATCH /api/v1/scanners/{id} 200.settings.monitorAudience: field added",
@@ -1250,7 +1276,8 @@
       "operationId": "scanners.patchScannersById",
       "op": "PATCH /api/v1/scanners/{id}",
       "change": "body.settings.deskActions: input field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "PATCH /api/v1/scanners/{id} body.settings.monitorAudience: optional input field added",
@@ -1290,7 +1317,8 @@
       "operationId": "scanners.patchScanningSessionsById",
       "op": "PATCH /api/v1/scanning-sessions/{id}",
       "change": "200.devices[].capabilities.preferred: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].capabilities.preferred: enum value \"desk\" removed",
@@ -1298,7 +1326,8 @@
       "operationId": "scanners.patchScanningSessionsById",
       "op": "PATCH /api/v1/scanning-sessions/{id}",
       "change": "200.devices[].capabilities.preferred: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].capabilities.surfaces[]: enum value \"customer\" removed",
@@ -1306,7 +1335,8 @@
       "operationId": "scanners.patchScanningSessionsById",
       "op": "PATCH /api/v1/scanning-sessions/{id}",
       "change": "200.devices[].capabilities.surfaces[]: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].capabilities.surfaces[]: enum value \"desk\" removed",
@@ -1314,7 +1344,8 @@
       "operationId": "scanners.patchScanningSessionsById",
       "op": "PATCH /api/v1/scanning-sessions/{id}",
       "change": "200.devices[].capabilities.surfaces[]: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].coverage: field added",
@@ -1338,7 +1369,8 @@
       "operationId": "scanners.patchScanningSessionsById",
       "op": "PATCH /api/v1/scanning-sessions/{id}",
       "change": "200.devices[].effectiveSurface: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].effectiveSurface: enum value \"desk\" removed",
@@ -1346,7 +1378,8 @@
       "operationId": "scanners.patchScanningSessionsById",
       "op": "PATCH /api/v1/scanning-sessions/{id}",
       "change": "200.devices[].effectiveSurface: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].effectiveSurface: enum value null added",
@@ -1418,7 +1451,8 @@
       "operationId": "scanners.patchScanningSessionsById",
       "op": "PATCH /api/v1/scanning-sessions/{id}",
       "change": "200.devices[].settings.deskActions: field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].settings.monitorAudience: field added",
@@ -1442,7 +1476,8 @@
       "operationId": "scanners.patchScanningSessionsById",
       "op": "PATCH /api/v1/scanning-sessions/{id}",
       "change": "200.devices[].surface: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].surface: enum value \"desk\" removed",
@@ -1450,7 +1485,8 @@
       "operationId": "scanners.patchScanningSessionsById",
       "op": "PATCH /api/v1/scanning-sessions/{id}",
       "change": "200.devices[].surface: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].surface: enum value null added",
@@ -1474,7 +1510,8 @@
       "operationId": "scanners.patchScanningSessionsById",
       "op": "PATCH /api/v1/scanning-sessions/{id}",
       "change": "200.settings.deskActions: field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "PATCH /api/v1/scanning-sessions/{id} 200.settings.monitorAudience: field added",
@@ -1498,7 +1535,8 @@
       "operationId": "scanners.patchScanningSessionsById",
       "op": "PATCH /api/v1/scanning-sessions/{id}",
       "change": "body.settings.deskActions: input field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "PATCH /api/v1/scanning-sessions/{id} body.settings.monitorAudience: optional input field added",
@@ -1538,7 +1576,8 @@
       "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
       "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
       "change": "200.capabilities.preferred: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.capabilities.preferred: enum value \"desk\" removed",
@@ -1546,7 +1585,8 @@
       "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
       "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
       "change": "200.capabilities.preferred: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.capabilities.surfaces[]: enum value \"customer\" removed",
@@ -1554,7 +1594,8 @@
       "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
       "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
       "change": "200.capabilities.surfaces[]: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.capabilities.surfaces[]: enum value \"desk\" removed",
@@ -1562,7 +1603,8 @@
       "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
       "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
       "change": "200.capabilities.surfaces[]: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.coverage: field added",
@@ -1586,7 +1628,8 @@
       "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
       "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
       "change": "200.effectiveSurface: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.effectiveSurface: enum value \"desk\" removed",
@@ -1594,7 +1637,8 @@
       "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
       "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
       "change": "200.effectiveSurface: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.effectiveSurface: enum value null added",
@@ -1666,7 +1710,8 @@
       "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
       "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
       "change": "200.settings.deskActions: field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.settings.monitorAudience: field added",
@@ -1690,7 +1735,8 @@
       "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
       "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
       "change": "200.surface: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.surface: enum value \"desk\" removed",
@@ -1698,7 +1744,8 @@
       "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
       "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
       "change": "200.surface: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.surface: enum value null added",
@@ -1770,7 +1817,8 @@
       "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
       "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
       "change": "body.surface: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} body.surface: enum value \"desk\" removed",
@@ -1778,7 +1826,8 @@
       "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
       "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
       "change": "body.surface: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "PATCH /api/v1/templates/{id} 200.headVersion: field added",
@@ -1898,7 +1947,8 @@
       "operationId": "scanners.postScanSetups",
       "op": "POST /api/v1/scan-setups",
       "change": "201.settings.deskActions: field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "POST /api/v1/scan-setups 201.settings.monitorAudience: field added",
@@ -1922,7 +1972,8 @@
       "operationId": "scanners.postScanSetups",
       "op": "POST /api/v1/scan-setups",
       "change": "body.settings.deskActions: input field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "POST /api/v1/scan-setups body.settings.monitorAudience: optional input field added",
@@ -1946,7 +1997,8 @@
       "operationId": "scan.postScanActions",
       "op": "POST /api/v1/scan/actions",
       "change": "body.approval.alone: input field removed",
-      "note": "Approval is carried by the approval grant, not by staffId, pin or alone."
+      "note": "Scan approval takes exactly one form: pin, requestId or approveAs.",
+      "notice": "scan-approval-one-form"
     },
     {
       "key": "POST /api/v1/scan/actions body.approval.pin: input field removed",
@@ -1954,7 +2006,8 @@
       "operationId": "scan.postScanActions",
       "op": "POST /api/v1/scan/actions",
       "change": "body.approval.pin: input field removed",
-      "note": "Approval is carried by the approval grant, not by staffId, pin or alone."
+      "note": "Scan approval takes exactly one form: pin, requestId or approveAs.",
+      "notice": "scan-approval-one-form"
     },
     {
       "key": "POST /api/v1/scan/actions body.approval.staffId: input field removed",
@@ -1962,7 +2015,8 @@
       "operationId": "scan.postScanActions",
       "op": "POST /api/v1/scan/actions",
       "change": "body.approval.staffId: input field removed",
-      "note": "Approval is carried by the approval grant, not by staffId, pin or alone."
+      "note": "Scan approval takes exactly one form: pin, requestId or approveAs.",
+      "notice": "scan-approval-one-form"
     },
     {
       "key": "POST /api/v1/scan/actions body.input|2.tag.source: enum value \"keyboard\" added",
@@ -2018,7 +2072,8 @@
       "operationId": "scan.postScanDevice",
       "op": "POST /api/v1/scan/device",
       "change": "200.device.capabilities.preferred: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scan/device 200.device.capabilities.preferred: enum value \"desk\" removed",
@@ -2026,7 +2081,8 @@
       "operationId": "scan.postScanDevice",
       "op": "POST /api/v1/scan/device",
       "change": "200.device.capabilities.preferred: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scan/device 200.device.capabilities.surfaces[]: enum value \"customer\" removed",
@@ -2034,7 +2090,8 @@
       "operationId": "scan.postScanDevice",
       "op": "POST /api/v1/scan/device",
       "change": "200.device.capabilities.surfaces[]: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scan/device 200.device.capabilities.surfaces[]: enum value \"desk\" removed",
@@ -2042,7 +2099,8 @@
       "operationId": "scan.postScanDevice",
       "op": "POST /api/v1/scan/device",
       "change": "200.device.capabilities.surfaces[]: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scan/device 200.device.coverage: field added",
@@ -2066,7 +2124,8 @@
       "operationId": "scan.postScanDevice",
       "op": "POST /api/v1/scan/device",
       "change": "200.device.effectiveSurface: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scan/device 200.device.effectiveSurface: enum value \"desk\" removed",
@@ -2074,7 +2133,8 @@
       "operationId": "scan.postScanDevice",
       "op": "POST /api/v1/scan/device",
       "change": "200.device.effectiveSurface: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scan/device 200.device.effectiveSurface: enum value null added",
@@ -2146,7 +2206,8 @@
       "operationId": "scan.postScanDevice",
       "op": "POST /api/v1/scan/device",
       "change": "200.device.settings.deskActions: field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "POST /api/v1/scan/device 200.device.settings.monitorAudience: field added",
@@ -2170,7 +2231,8 @@
       "operationId": "scan.postScanDevice",
       "op": "POST /api/v1/scan/device",
       "change": "200.device.surface: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scan/device 200.device.surface: enum value \"desk\" removed",
@@ -2178,7 +2240,8 @@
       "operationId": "scan.postScanDevice",
       "op": "POST /api/v1/scan/device",
       "change": "200.device.surface: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scan/device 200.device.surface: enum value null added",
@@ -2202,7 +2265,8 @@
       "operationId": "scan.postScanDevice",
       "op": "POST /api/v1/scan/device",
       "change": "200.session.settings.deskActions: field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "POST /api/v1/scan/device 200.session.settings.monitorAudience: field added",
@@ -2234,7 +2298,8 @@
       "operationId": "scan.postScanDevice",
       "op": "POST /api/v1/scan/device",
       "change": "body.capabilities.preferred: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scan/device body.capabilities.preferred: enum value \"desk\" removed",
@@ -2242,7 +2307,8 @@
       "operationId": "scan.postScanDevice",
       "op": "POST /api/v1/scan/device",
       "change": "body.capabilities.preferred: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scan/device body.capabilities.surfaces[]: enum value \"customer\" removed",
@@ -2250,7 +2316,8 @@
       "operationId": "scan.postScanDevice",
       "op": "POST /api/v1/scan/device",
       "change": "body.capabilities.surfaces[]: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scan/device body.capabilities.surfaces[]: enum value \"desk\" removed",
@@ -2258,7 +2325,8 @@
       "operationId": "scan.postScanDevice",
       "op": "POST /api/v1/scan/device",
       "change": "body.capabilities.surfaces[]: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scan/mark-out 200.requestHash: field added",
@@ -2298,7 +2366,8 @@
       "operationId": "scan.postScanPair",
       "op": "POST /api/v1/scan/pair",
       "change": "200.scanner.settings.deskActions: field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "POST /api/v1/scan/pair 200.scanner.settings.monitorAudience: field added",
@@ -2338,7 +2407,8 @@
       "operationId": "scan.postScanPair",
       "op": "POST /api/v1/scan/pair",
       "change": "200.workspace.device.capabilities.preferred: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scan/pair 200.workspace.device.capabilities.preferred: enum value \"desk\" removed",
@@ -2346,7 +2416,8 @@
       "operationId": "scan.postScanPair",
       "op": "POST /api/v1/scan/pair",
       "change": "200.workspace.device.capabilities.preferred: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scan/pair 200.workspace.device.capabilities.surfaces[]: enum value \"customer\" removed",
@@ -2354,7 +2425,8 @@
       "operationId": "scan.postScanPair",
       "op": "POST /api/v1/scan/pair",
       "change": "200.workspace.device.capabilities.surfaces[]: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scan/pair 200.workspace.device.capabilities.surfaces[]: enum value \"desk\" removed",
@@ -2362,7 +2434,8 @@
       "operationId": "scan.postScanPair",
       "op": "POST /api/v1/scan/pair",
       "change": "200.workspace.device.capabilities.surfaces[]: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scan/pair 200.workspace.device.coverage: field added",
@@ -2386,7 +2459,8 @@
       "operationId": "scan.postScanPair",
       "op": "POST /api/v1/scan/pair",
       "change": "200.workspace.device.effectiveSurface: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scan/pair 200.workspace.device.effectiveSurface: enum value \"desk\" removed",
@@ -2394,7 +2468,8 @@
       "operationId": "scan.postScanPair",
       "op": "POST /api/v1/scan/pair",
       "change": "200.workspace.device.effectiveSurface: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scan/pair 200.workspace.device.effectiveSurface: enum value null added",
@@ -2466,7 +2541,8 @@
       "operationId": "scan.postScanPair",
       "op": "POST /api/v1/scan/pair",
       "change": "200.workspace.device.settings.deskActions: field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "POST /api/v1/scan/pair 200.workspace.device.settings.monitorAudience: field added",
@@ -2490,7 +2566,8 @@
       "operationId": "scan.postScanPair",
       "op": "POST /api/v1/scan/pair",
       "change": "200.workspace.device.surface: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scan/pair 200.workspace.device.surface: enum value \"desk\" removed",
@@ -2498,7 +2575,8 @@
       "operationId": "scan.postScanPair",
       "op": "POST /api/v1/scan/pair",
       "change": "200.workspace.device.surface: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scan/pair 200.workspace.device.surface: enum value null added",
@@ -2522,7 +2600,8 @@
       "operationId": "scan.postScanPair",
       "op": "POST /api/v1/scan/pair",
       "change": "200.workspace.session.settings.deskActions: field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "POST /api/v1/scan/pair 200.workspace.session.settings.monitorAudience: field added",
@@ -2586,7 +2665,8 @@
       "operationId": "scan.postScanRole",
       "op": "POST /api/v1/scan/role",
       "change": "200.scanner.settings.deskActions: field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "POST /api/v1/scan/role 200.scanner.settings.monitorAudience: field added",
@@ -2626,7 +2706,8 @@
       "operationId": "scan.postScanRole",
       "op": "POST /api/v1/scan/role",
       "change": "200.workspace.device.capabilities.preferred: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scan/role 200.workspace.device.capabilities.preferred: enum value \"desk\" removed",
@@ -2634,7 +2715,8 @@
       "operationId": "scan.postScanRole",
       "op": "POST /api/v1/scan/role",
       "change": "200.workspace.device.capabilities.preferred: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scan/role 200.workspace.device.capabilities.surfaces[]: enum value \"customer\" removed",
@@ -2642,7 +2724,8 @@
       "operationId": "scan.postScanRole",
       "op": "POST /api/v1/scan/role",
       "change": "200.workspace.device.capabilities.surfaces[]: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scan/role 200.workspace.device.capabilities.surfaces[]: enum value \"desk\" removed",
@@ -2650,7 +2733,8 @@
       "operationId": "scan.postScanRole",
       "op": "POST /api/v1/scan/role",
       "change": "200.workspace.device.capabilities.surfaces[]: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scan/role 200.workspace.device.coverage: field added",
@@ -2674,7 +2758,8 @@
       "operationId": "scan.postScanRole",
       "op": "POST /api/v1/scan/role",
       "change": "200.workspace.device.effectiveSurface: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scan/role 200.workspace.device.effectiveSurface: enum value \"desk\" removed",
@@ -2682,7 +2767,8 @@
       "operationId": "scan.postScanRole",
       "op": "POST /api/v1/scan/role",
       "change": "200.workspace.device.effectiveSurface: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scan/role 200.workspace.device.effectiveSurface: enum value null added",
@@ -2754,7 +2840,8 @@
       "operationId": "scan.postScanRole",
       "op": "POST /api/v1/scan/role",
       "change": "200.workspace.device.settings.deskActions: field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "POST /api/v1/scan/role 200.workspace.device.settings.monitorAudience: field added",
@@ -2778,7 +2865,8 @@
       "operationId": "scan.postScanRole",
       "op": "POST /api/v1/scan/role",
       "change": "200.workspace.device.surface: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scan/role 200.workspace.device.surface: enum value \"desk\" removed",
@@ -2786,7 +2874,8 @@
       "operationId": "scan.postScanRole",
       "op": "POST /api/v1/scan/role",
       "change": "200.workspace.device.surface: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scan/role 200.workspace.device.surface: enum value null added",
@@ -2810,7 +2899,8 @@
       "operationId": "scan.postScanRole",
       "op": "POST /api/v1/scan/role",
       "change": "200.workspace.session.settings.deskActions: field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "POST /api/v1/scan/role 200.workspace.session.settings.monitorAudience: field added",
@@ -2834,7 +2924,8 @@
       "operationId": "scan.postScanScansByScanIdUndo",
       "op": "POST /api/v1/scan/scans/{scanId}/undo",
       "change": "body.approval.pin: input field removed",
-      "note": "Approval is carried by the approval grant, not by staffId, pin or alone."
+      "note": "Scan approval takes exactly one form: pin, requestId or approveAs.",
+      "notice": "scan-approval-one-form"
     },
     {
       "key": "POST /api/v1/scan/scans/{scanId}/undo body.approval.staffId: input field removed",
@@ -2842,7 +2933,8 @@
       "operationId": "scan.postScanScansByScanIdUndo",
       "op": "POST /api/v1/scan/scans/{scanId}/undo",
       "change": "body.approval.staffId: input field removed",
-      "note": "Approval is carried by the approval grant, not by staffId, pin or alone."
+      "note": "Scan approval takes exactly one form: pin, requestId or approveAs.",
+      "notice": "scan-approval-one-form"
     },
     {
       "key": "POST /api/v1/scan/sign-out body.read.source: enum value \"keyboard\" added",
@@ -2882,7 +2974,8 @@
       "operationId": "scan.postScanStaff",
       "op": "POST /api/v1/scan/staff",
       "change": "200.scanner.settings.deskActions: field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "POST /api/v1/scan/staff 200.scanner.settings.monitorAudience: field added",
@@ -2922,7 +3015,8 @@
       "operationId": "scan.postScanStaff",
       "op": "POST /api/v1/scan/staff",
       "change": "200.workspace.device.capabilities.preferred: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scan/staff 200.workspace.device.capabilities.preferred: enum value \"desk\" removed",
@@ -2930,7 +3024,8 @@
       "operationId": "scan.postScanStaff",
       "op": "POST /api/v1/scan/staff",
       "change": "200.workspace.device.capabilities.preferred: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scan/staff 200.workspace.device.capabilities.surfaces[]: enum value \"customer\" removed",
@@ -2938,7 +3033,8 @@
       "operationId": "scan.postScanStaff",
       "op": "POST /api/v1/scan/staff",
       "change": "200.workspace.device.capabilities.surfaces[]: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scan/staff 200.workspace.device.capabilities.surfaces[]: enum value \"desk\" removed",
@@ -2946,7 +3042,8 @@
       "operationId": "scan.postScanStaff",
       "op": "POST /api/v1/scan/staff",
       "change": "200.workspace.device.capabilities.surfaces[]: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scan/staff 200.workspace.device.coverage: field added",
@@ -2970,7 +3067,8 @@
       "operationId": "scan.postScanStaff",
       "op": "POST /api/v1/scan/staff",
       "change": "200.workspace.device.effectiveSurface: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scan/staff 200.workspace.device.effectiveSurface: enum value \"desk\" removed",
@@ -2978,7 +3076,8 @@
       "operationId": "scan.postScanStaff",
       "op": "POST /api/v1/scan/staff",
       "change": "200.workspace.device.effectiveSurface: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scan/staff 200.workspace.device.effectiveSurface: enum value null added",
@@ -3050,7 +3149,8 @@
       "operationId": "scan.postScanStaff",
       "op": "POST /api/v1/scan/staff",
       "change": "200.workspace.device.settings.deskActions: field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "POST /api/v1/scan/staff 200.workspace.device.settings.monitorAudience: field added",
@@ -3074,7 +3174,8 @@
       "operationId": "scan.postScanStaff",
       "op": "POST /api/v1/scan/staff",
       "change": "200.workspace.device.surface: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scan/staff 200.workspace.device.surface: enum value \"desk\" removed",
@@ -3082,7 +3183,8 @@
       "operationId": "scan.postScanStaff",
       "op": "POST /api/v1/scan/staff",
       "change": "200.workspace.device.surface: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scan/staff 200.workspace.device.surface: enum value null added",
@@ -3106,7 +3208,8 @@
       "operationId": "scan.postScanStaff",
       "op": "POST /api/v1/scan/staff",
       "change": "200.workspace.session.settings.deskActions: field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "POST /api/v1/scan/staff 200.workspace.session.settings.monitorAudience: field added",
@@ -3138,7 +3241,8 @@
       "operationId": "scan.postScanStaffPin",
       "op": "POST /api/v1/scan/staff/pin",
       "change": "200.session.scanner.settings.deskActions: field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "POST /api/v1/scan/staff/pin 200.session.scanner.settings.monitorAudience: field added",
@@ -3178,7 +3282,8 @@
       "operationId": "scan.postScanStaffPin",
       "op": "POST /api/v1/scan/staff/pin",
       "change": "200.session.workspace.device.capabilities.preferred: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.capabilities.preferred: enum value \"desk\" removed",
@@ -3186,7 +3291,8 @@
       "operationId": "scan.postScanStaffPin",
       "op": "POST /api/v1/scan/staff/pin",
       "change": "200.session.workspace.device.capabilities.preferred: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.capabilities.surfaces[]: enum value \"customer\" removed",
@@ -3194,7 +3300,8 @@
       "operationId": "scan.postScanStaffPin",
       "op": "POST /api/v1/scan/staff/pin",
       "change": "200.session.workspace.device.capabilities.surfaces[]: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.capabilities.surfaces[]: enum value \"desk\" removed",
@@ -3202,7 +3309,8 @@
       "operationId": "scan.postScanStaffPin",
       "op": "POST /api/v1/scan/staff/pin",
       "change": "200.session.workspace.device.capabilities.surfaces[]: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.coverage: field added",
@@ -3226,7 +3334,8 @@
       "operationId": "scan.postScanStaffPin",
       "op": "POST /api/v1/scan/staff/pin",
       "change": "200.session.workspace.device.effectiveSurface: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.effectiveSurface: enum value \"desk\" removed",
@@ -3234,7 +3343,8 @@
       "operationId": "scan.postScanStaffPin",
       "op": "POST /api/v1/scan/staff/pin",
       "change": "200.session.workspace.device.effectiveSurface: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.effectiveSurface: enum value null added",
@@ -3306,7 +3416,8 @@
       "operationId": "scan.postScanStaffPin",
       "op": "POST /api/v1/scan/staff/pin",
       "change": "200.session.workspace.device.settings.deskActions: field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.settings.monitorAudience: field added",
@@ -3330,7 +3441,8 @@
       "operationId": "scan.postScanStaffPin",
       "op": "POST /api/v1/scan/staff/pin",
       "change": "200.session.workspace.device.surface: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.surface: enum value \"desk\" removed",
@@ -3338,7 +3450,8 @@
       "operationId": "scan.postScanStaffPin",
       "op": "POST /api/v1/scan/staff/pin",
       "change": "200.session.workspace.device.surface: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.surface: enum value null added",
@@ -3362,7 +3475,8 @@
       "operationId": "scan.postScanStaffPin",
       "op": "POST /api/v1/scan/staff/pin",
       "change": "200.session.workspace.session.settings.deskActions: field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "POST /api/v1/scan/staff/pin 200.session.workspace.session.settings.monitorAudience: field added",
@@ -3450,7 +3564,8 @@
       "operationId": "scanners.postScanners",
       "op": "POST /api/v1/scanners",
       "change": "201.settings.deskActions: field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "POST /api/v1/scanners 201.settings.monitorAudience: field added",
@@ -3474,7 +3589,8 @@
       "operationId": "scanners.postScanners",
       "op": "POST /api/v1/scanners",
       "change": "body.settings.deskActions: input field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "POST /api/v1/scanners body.settings.monitorAudience: optional input field added",
@@ -3506,7 +3622,8 @@
       "operationId": "scanners.postScannersByIdMode",
       "op": "POST /api/v1/scanners/{id}/mode",
       "change": "200.settings.deskActions: field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "POST /api/v1/scanners/{id}/mode 200.settings.monitorAudience: field added",
@@ -3538,7 +3655,8 @@
       "operationId": "scanners.postScannersByIdPairHere",
       "op": "POST /api/v1/scanners/{id}/pair-here",
       "change": "200.settings.deskActions: field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "POST /api/v1/scanners/{id}/pair-here 200.settings.monitorAudience: field added",
@@ -3570,7 +3688,8 @@
       "operationId": "scanners.postScannersByIdRevoke",
       "op": "POST /api/v1/scanners/{id}/revoke",
       "change": "200.settings.deskActions: field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "POST /api/v1/scanners/{id}/revoke 200.settings.monitorAudience: field added",
@@ -3618,7 +3737,8 @@
       "operationId": "scanners.postScanningSessions",
       "op": "POST /api/v1/scanning-sessions",
       "change": "201.devices[].capabilities.preferred: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scanning-sessions 201.devices[].capabilities.preferred: enum value \"desk\" removed",
@@ -3626,7 +3746,8 @@
       "operationId": "scanners.postScanningSessions",
       "op": "POST /api/v1/scanning-sessions",
       "change": "201.devices[].capabilities.preferred: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scanning-sessions 201.devices[].capabilities.surfaces[]: enum value \"customer\" removed",
@@ -3634,7 +3755,8 @@
       "operationId": "scanners.postScanningSessions",
       "op": "POST /api/v1/scanning-sessions",
       "change": "201.devices[].capabilities.surfaces[]: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scanning-sessions 201.devices[].capabilities.surfaces[]: enum value \"desk\" removed",
@@ -3642,7 +3764,8 @@
       "operationId": "scanners.postScanningSessions",
       "op": "POST /api/v1/scanning-sessions",
       "change": "201.devices[].capabilities.surfaces[]: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scanning-sessions 201.devices[].coverage: field added",
@@ -3666,7 +3789,8 @@
       "operationId": "scanners.postScanningSessions",
       "op": "POST /api/v1/scanning-sessions",
       "change": "201.devices[].effectiveSurface: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scanning-sessions 201.devices[].effectiveSurface: enum value \"desk\" removed",
@@ -3674,7 +3798,8 @@
       "operationId": "scanners.postScanningSessions",
       "op": "POST /api/v1/scanning-sessions",
       "change": "201.devices[].effectiveSurface: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scanning-sessions 201.devices[].effectiveSurface: enum value null added",
@@ -3746,7 +3871,8 @@
       "operationId": "scanners.postScanningSessions",
       "op": "POST /api/v1/scanning-sessions",
       "change": "201.devices[].settings.deskActions: field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "POST /api/v1/scanning-sessions 201.devices[].settings.monitorAudience: field added",
@@ -3770,7 +3896,8 @@
       "operationId": "scanners.postScanningSessions",
       "op": "POST /api/v1/scanning-sessions",
       "change": "201.devices[].surface: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scanning-sessions 201.devices[].surface: enum value \"desk\" removed",
@@ -3778,7 +3905,8 @@
       "operationId": "scanners.postScanningSessions",
       "op": "POST /api/v1/scanning-sessions",
       "change": "201.devices[].surface: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scanning-sessions 201.devices[].surface: enum value null added",
@@ -3802,7 +3930,8 @@
       "operationId": "scanners.postScanningSessions",
       "op": "POST /api/v1/scanning-sessions",
       "change": "201.settings.deskActions: field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "POST /api/v1/scanning-sessions 201.settings.monitorAudience: field added",
@@ -3826,7 +3955,8 @@
       "operationId": "scanners.postScanningSessions",
       "op": "POST /api/v1/scanning-sessions",
       "change": "body.settings.deskActions: input field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "POST /api/v1/scanning-sessions body.settings.monitorAudience: optional input field added",
@@ -3866,7 +3996,8 @@
       "operationId": "scanners.postScanningSessionsByIdDevices",
       "op": "POST /api/v1/scanning-sessions/{id}/devices",
       "change": "201.capabilities.preferred: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/devices 201.capabilities.preferred: enum value \"desk\" removed",
@@ -3874,7 +4005,8 @@
       "operationId": "scanners.postScanningSessionsByIdDevices",
       "op": "POST /api/v1/scanning-sessions/{id}/devices",
       "change": "201.capabilities.preferred: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/devices 201.capabilities.surfaces[]: enum value \"customer\" removed",
@@ -3882,7 +4014,8 @@
       "operationId": "scanners.postScanningSessionsByIdDevices",
       "op": "POST /api/v1/scanning-sessions/{id}/devices",
       "change": "201.capabilities.surfaces[]: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/devices 201.capabilities.surfaces[]: enum value \"desk\" removed",
@@ -3890,7 +4023,8 @@
       "operationId": "scanners.postScanningSessionsByIdDevices",
       "op": "POST /api/v1/scanning-sessions/{id}/devices",
       "change": "201.capabilities.surfaces[]: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/devices 201.coverage: field added",
@@ -3914,7 +4048,8 @@
       "operationId": "scanners.postScanningSessionsByIdDevices",
       "op": "POST /api/v1/scanning-sessions/{id}/devices",
       "change": "201.effectiveSurface: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/devices 201.effectiveSurface: enum value \"desk\" removed",
@@ -3922,7 +4057,8 @@
       "operationId": "scanners.postScanningSessionsByIdDevices",
       "op": "POST /api/v1/scanning-sessions/{id}/devices",
       "change": "201.effectiveSurface: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/devices 201.effectiveSurface: enum value null added",
@@ -3994,7 +4130,8 @@
       "operationId": "scanners.postScanningSessionsByIdDevices",
       "op": "POST /api/v1/scanning-sessions/{id}/devices",
       "change": "201.settings.deskActions: field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/devices 201.settings.monitorAudience: field added",
@@ -4018,7 +4155,8 @@
       "operationId": "scanners.postScanningSessionsByIdDevices",
       "op": "POST /api/v1/scanning-sessions/{id}/devices",
       "change": "201.surface: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/devices 201.surface: enum value \"desk\" removed",
@@ -4026,7 +4164,8 @@
       "operationId": "scanners.postScanningSessionsByIdDevices",
       "op": "POST /api/v1/scanning-sessions/{id}/devices",
       "change": "201.surface: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/devices 201.surface: enum value null added",
@@ -4106,7 +4245,8 @@
       "operationId": "scanners.postScanningSessionsByIdDevices",
       "op": "POST /api/v1/scanning-sessions/{id}/devices",
       "change": "body.surface: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/devices body.surface: enum value \"desk\" removed",
@@ -4114,7 +4254,8 @@
       "operationId": "scanners.postScanningSessionsByIdDevices",
       "op": "POST /api/v1/scanning-sessions/{id}/devices",
       "change": "body.surface: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].alerts: field added",
@@ -4146,7 +4287,8 @@
       "operationId": "scanners.postScanningSessionsByIdHold",
       "op": "POST /api/v1/scanning-sessions/{id}/hold",
       "change": "200.devices[].capabilities.preferred: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].capabilities.preferred: enum value \"desk\" removed",
@@ -4154,7 +4296,8 @@
       "operationId": "scanners.postScanningSessionsByIdHold",
       "op": "POST /api/v1/scanning-sessions/{id}/hold",
       "change": "200.devices[].capabilities.preferred: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].capabilities.surfaces[]: enum value \"customer\" removed",
@@ -4162,7 +4305,8 @@
       "operationId": "scanners.postScanningSessionsByIdHold",
       "op": "POST /api/v1/scanning-sessions/{id}/hold",
       "change": "200.devices[].capabilities.surfaces[]: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].capabilities.surfaces[]: enum value \"desk\" removed",
@@ -4170,7 +4314,8 @@
       "operationId": "scanners.postScanningSessionsByIdHold",
       "op": "POST /api/v1/scanning-sessions/{id}/hold",
       "change": "200.devices[].capabilities.surfaces[]: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].coverage: field added",
@@ -4194,7 +4339,8 @@
       "operationId": "scanners.postScanningSessionsByIdHold",
       "op": "POST /api/v1/scanning-sessions/{id}/hold",
       "change": "200.devices[].effectiveSurface: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].effectiveSurface: enum value \"desk\" removed",
@@ -4202,7 +4348,8 @@
       "operationId": "scanners.postScanningSessionsByIdHold",
       "op": "POST /api/v1/scanning-sessions/{id}/hold",
       "change": "200.devices[].effectiveSurface: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].effectiveSurface: enum value null added",
@@ -4274,7 +4421,8 @@
       "operationId": "scanners.postScanningSessionsByIdHold",
       "op": "POST /api/v1/scanning-sessions/{id}/hold",
       "change": "200.devices[].settings.deskActions: field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].settings.monitorAudience: field added",
@@ -4298,7 +4446,8 @@
       "operationId": "scanners.postScanningSessionsByIdHold",
       "op": "POST /api/v1/scanning-sessions/{id}/hold",
       "change": "200.devices[].surface: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].surface: enum value \"desk\" removed",
@@ -4306,7 +4455,8 @@
       "operationId": "scanners.postScanningSessionsByIdHold",
       "op": "POST /api/v1/scanning-sessions/{id}/hold",
       "change": "200.devices[].surface: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].surface: enum value null added",
@@ -4330,7 +4480,8 @@
       "operationId": "scanners.postScanningSessionsByIdHold",
       "op": "POST /api/v1/scanning-sessions/{id}/hold",
       "change": "200.settings.deskActions: field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/hold 200.settings.monitorAudience: field added",
@@ -4362,7 +4513,8 @@
       "operationId": "scanners.postScanningSessionsSetup",
       "op": "POST /api/v1/scanning-sessions/setup",
       "change": "200|1.sessions[].devices[].surface: enum value \"customer\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].devices[].surface: enum value \"desk\" removed",
@@ -4370,7 +4522,8 @@
       "operationId": "scanners.postScanningSessionsSetup",
       "op": "POST /api/v1/scanning-sessions/setup",
       "change": "200|1.sessions[].devices[].surface: enum value \"desk\" removed",
-      "note": "The desk and customer surface roles are replaced by deviceRole."
+      "note": "Scanning devices carry deviceRole; the desk and customer surfaces are replaced.",
+      "notice": "device-role-replaces-surfaces"
     },
     {
       "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].settings.appearance: field added",
@@ -4386,7 +4539,8 @@
       "operationId": "scanners.postScanningSessionsSetup",
       "op": "POST /api/v1/scanning-sessions/setup",
       "change": "200|1.sessions[].settings.deskActions: field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].settings.monitorAudience: field added",
@@ -4410,7 +4564,8 @@
       "operationId": "scanners.postScanningSessionsSetup",
       "op": "POST /api/v1/scanning-sessions/setup",
       "change": "body.doors[].more.deskActions: input field removed",
-      "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+      "note": "deskActions removed from scanner, session and setup settings; monitors do not act.",
+      "notice": "desk-actions-removed"
     },
     {
       "key": "POST /api/v1/scanning-sessions/setup body.doors[].more.monitorAudience: optional input field added",
@@ -4538,8 +4693,8 @@
       "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
       "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
       "change": "200.items[].key: enum value \"apps\" removed",
-      "note": "The apps entitlement is gone; nothing read it and no organization used it. Unversioned: no API consumers before general availability.",
-      "unversioned": true
+      "note": "The apps entitlement is removed.",
+      "notice": "apps-entitlement-removed"
     },
     {
       "key": "PUT /api/v1/templates/{id}/manifest 200.headVersion: field added",
@@ -4572,6 +4727,62 @@
       "op": "Test mode",
       "change": "403 FEATURE_NOT_INCLUDED: no longer returned in Test mode for Test-waivable features on operations whose x-feature carries testWaived",
       "note": "Test mode passes print and template styles on any plan; limits, NFC, connectors and org-wide features still apply. Go live checks the Live plan."
+    }
+  ],
+  "breaking": [
+    {
+      "id": "device-role-replaces-surfaces",
+      "title": "Scanning devices carry deviceRole; desk and customer surfaces are replaced",
+      "reach": "everyone",
+      "reason": "pre-ga",
+      "affects": "Integrations that read or write a scanning device's surface, effectiveSurface, or capabilities.surfaces and preferred as desk or customer.",
+      "before": "surface, effectiveSurface and capabilities.surfaces/preferred could be desk or customer.",
+      "after": "surface and effectiveSurface are phone or operator (surface also auto). The device kind is deviceRole: scan, customer, monitor or kiosk. A device report that still lists desk or customer is accepted and those entries are ignored.",
+      "action": [
+        "Read deviceRole (scan, customer, monitor, kiosk) to tell what a device is; do not infer it from surface.",
+        "Stop sending desk or customer in capabilities.surfaces and capabilities.preferred; use phone or operator.",
+        "Set the role with deviceRole on POST /scan-setups and PATCH /scan-setups/{id} (scan, customer or monitor), or with POST /scan/role from a scanner (role customer or scan)."
+      ]
+    },
+    {
+      "id": "desk-actions-removed",
+      "title": "deskActions removed from scanner and session settings",
+      "reach": "everyone",
+      "reason": "pre-ga",
+      "affects": "Integrations that read deskActions from scanner, session, setup or device settings, or send it when creating or editing them.",
+      "before": "Scanner, session and setup settings carried deskActions, and monitors could act.",
+      "after": "deskActions is gone from bodies and responses. Monitors do not act. A Desk device approves held scans with an approval grant.",
+      "action": [
+        "Remove deskActions from scanner, session and setup request bodies.",
+        "Stop reading deskActions from responses.",
+        "From an API key, approve a held scan by sending approval { requestId } or { approveAs } on POST /scan/actions or POST /scan/scans/{scanId}/undo; list held requests with GET /scan-help.",
+        "A Desk device resolves a request with POST /scan/help/{id}/resolve (scanner token)."
+      ]
+    },
+    {
+      "id": "apps-entitlement-removed",
+      "title": "The apps entitlement is removed",
+      "reach": "everyone",
+      "reason": "pre-ga",
+      "affects": "Integrations that read an apps entry from organization entitlements or plan limits, or set it.",
+      "before": "Entitlement and plan limit keys included apps.",
+      "after": "apps is not a key. Nothing read it and no organization used it.",
+      "action": [
+        "Stop reading or writing the apps key on /orgs/{id}/entitlements, /orgs/{id}/plan and /platform/orgs/{id}/entitlements."
+      ]
+    },
+    {
+      "id": "scan-approval-one-form",
+      "title": "Scan approval takes exactly one form",
+      "reach": "everyone",
+      "reason": "safety-fix",
+      "affects": "Clients that send approval on POST /scan/actions or POST /scan/scans/{scanId}/undo with fields from more than one form.",
+      "before": "approval was one object with optional pin, staffId and alone.",
+      "after": "approval is one of { pin, staffId? } (alone only on actions), { requestId } or { approveAs }. Mixing forms, such as requestId with pin, is refused. pin, staffId and alone are still accepted.",
+      "action": [
+        "Send one form per request: pin (with staffId when the scanner needs it), requestId, or approveAs.",
+        "Do not send alone on POST /scan/scans/{scanId}/undo."
+      ]
     }
   ]
 }

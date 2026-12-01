@@ -12,13 +12,15 @@
     },
     {
       "date": "2026-11-28",
-      "summary": "Scanning devices carry deviceRole (scan, customer, monitor, kiosk); the surface roles desk and customer are replaced.",
-      "migration": "The change applies to all clients, with or without the header. Scanning-device bodies and responses use deviceRole in place of the desk and customer surfaces. A device report that still lists customer or desk is accepted and those entries are ignored; the kind is set only by deviceRole. Scan approvals are unchanged: a PIN (with optional staffId and alone), a grant or approveAs, as in the scan contract."
+      "summary": "Scanning devices carry deviceRole; the desk and customer surface roles are replaced.",
+      "migration": "Not a gate: the change applies to every client, with or without the header. See the notices desk-actions-removed and device-role-replaces-surfaces in the changelog.",
+      "gate": false
     },
     {
       "date": "2026-11-29",
       "summary": "Scanner and session settings no longer carry deskActions.",
-      "migration": "The change applies to all clients, with or without the header. Remove deskActions from scanner, session and setup bodies; responses no longer include it. Monitors do not act. A Desk device approves held scans through Requests."
+      "migration": "Not a gate: the change applies to every client, with or without the header. See the notice desk-actions-removed in the changelog.",
+      "gate": false
     }
   ]
 }
