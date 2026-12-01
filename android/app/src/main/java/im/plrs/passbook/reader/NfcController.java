@@ -62,6 +62,7 @@ public final class NfcController {
         try {
             adapter.enableReaderMode(activity, tag -> discover(tag, identifiers, vas, tags, current),
                 NfcAdapter.FLAG_READER_NFC_A | NfcAdapter.FLAG_READER_NFC_B
+                    | NfcAdapter.FLAG_READER_NFC_F | NfcAdapter.FLAG_READER_NFC_V
                     | NfcAdapter.FLAG_READER_SKIP_NDEF_CHECK | NfcAdapter.FLAG_READER_NO_PLATFORM_SOUNDS, extras);
         } catch (IllegalStateException | SecurityException | UnsupportedOperationException exception) {
             enabled = false;
@@ -79,6 +80,11 @@ public final class NfcController {
             NfcA nfcA = NfcA.get(tag);
             try {
                 if (!enabled || current != generation) return;
+                byte[] tagId = tag.getId();
+                String access = NdefReader.tagAccess(tags, connection != null, nfcA != null, NfcB.get(tag) != null,
+                    tagId == null ? 0 : tagId.length);
+                if ("IGNORE".equals(access)) return;
+                if (access != null) throw new VasReader.ReadException(access);
                 if (vas && (!tags || (connection != null && !ids.isEmpty()))) {
                     try {
                         if (connection == null) throw new VasReader.ReadException("UNSUPPORTED_CARD");
@@ -119,11 +125,10 @@ public final class NfcController {
         });
     }
 
-    private NdefReader.Tag readTag(Tag tag, IsoDep isoDep, NfcA nfcA, int current) {
+    private NdefReader.Tag readTag(Tag tag, IsoDep isoDep, NfcA nfcA, int current) throws IOException {
         byte[] id = tag.getId();
         if (id == null || !enabled || current != generation) return null;
-        if (id.length != 4 && id.length != 7 && id.length != 10) throw new IllegalArgumentException("uid length");
-        String tech = isoDep != null ? "isodep" : nfcA != null ? "a" : NfcB.get(tag) != null ? "b" : "unknown";
+        String tech = NdefReader.techName(isoDep != null, nfcA != null, NfcB.get(tag) != null);
         NdefReader.Ndef ndef = null;
         try {
             if (isoDep != null) {
@@ -138,7 +143,10 @@ public final class NfcController {
         } catch (IOException | IllegalArgumentException exception) {
             ndef = null; // The tag left mid-read: report what was read, the UID.
         }
-        return new NdefReader.Tag(NdefReader.hex(id), NdefReader.isRandomUid(id), tech, ndef);
+        // The web contract cannot carry an 8-byte UID: a dual-tech tag reports its NDEF only.
+        String uid = NdefReader.uidReportable(id) ? NdefReader.hex(id) : null;
+        if (uid == null && ndef == null) throw new VasReader.ReadException("UNSUPPORTED_TAG");
+        return new NdefReader.Tag(uid, NdefReader.isRandomUid(id), tech, ndef);
     }
 
     public void stop() {

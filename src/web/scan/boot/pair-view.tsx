@@ -1,11 +1,13 @@
-import { ScanLine, ShieldCheck } from 'lucide-react';
-import { type FormEvent, type Ref, useId, useState } from 'react';
+import { KeyRound, ScanLine, ShieldCheck } from 'lucide-react';
+import { type FormEvent, type Ref, useEffect, useId, useRef, useState } from 'react';
 import { SCAN_COPY, scanLine } from '../../../shared/copy/scan.ts';
-import { Button } from '../../ui/button.tsx';
+import { Button, buttonVariants } from '../../ui/button.tsx';
 import { CodeField } from '../../ui/code-field.tsx';
 import { Label } from '../../ui/label.tsx';
 import { UI_COPY } from '../ui/copy.ts';
 import { StageCard } from '../ui/stage-card.tsx';
+import { MANAGER_SIGN_IN_HREF } from './pair-qr.ts';
+import { PairScan } from './pair-scan.tsx';
 
 const PAIR_LENGTH = 10;
 
@@ -18,6 +20,7 @@ export function PairView({
   inputRef,
   onAdmin,
   adminWho,
+  hasPolarisSession = false,
   initialCode = '',
 }: {
   onPair: (code: string) => void;
@@ -29,11 +32,20 @@ export function PairView({
   onAdmin?: () => void;
   /** Who the admin scan would use: their name or email. */
   adminWho?: string | null | undefined;
+  /** A Polaris ID session exists: Manager sign-in has nothing to add. */
+  hasPolarisSession?: boolean;
   /** A code whose preview failed (a link, refused or offline), so Pair can be pressed again. */
   initialCode?: string;
 }) {
   const id = useId();
   const [code, setCode] = useState(initialCode.slice(0, PAIR_LENGTH));
+  const [scanning, setScanning] = useState(false);
+  const wasScanning = useRef(false);
+  useEffect(() => {
+    // Back from the camera, the keyboard goes to the code field.
+    if (wasScanning.current && !scanning) document.getElementById(id)?.focus();
+    wasScanning.current = scanning;
+  }, [scanning, id]);
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (code.length === PAIR_LENGTH) onPair(code);
@@ -46,39 +58,54 @@ export function PairView({
       testId="scan-pair"
       lineError={error ?? undefined}
     >
-      <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor={id}>{b.pairLabel}</Label>
-          <div data-testid="pair-code">
-            <CodeField
-              id={id}
-              value={code}
-              onChange={setCode}
-              length={PAIR_LENGTH}
-              group={5}
-              alphabet="crockford"
-              inputRef={inputRef}
-              invalid={Boolean(error)}
-            />
+      {scanning ? (
+        <PairScan
+          onCode={(found) => {
+            setScanning(false);
+            setCode(found);
+            onPair(found);
+          }}
+          onCancel={() => setScanning(false)}
+        />
+      ) : (
+        <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor={id}>{b.pairLabel}</Label>
+            <div data-testid="pair-code">
+              <CodeField
+                id={id}
+                value={code}
+                onChange={setCode}
+                length={PAIR_LENGTH}
+                group={5}
+                alphabet="crockford"
+                inputRef={inputRef}
+                invalid={Boolean(error)}
+              />
+            </div>
           </div>
-        </div>
-        <Button
-          type="submit"
-          size="lg"
-          className="w-full"
-          loading={busy}
-          disabled={code.length < PAIR_LENGTH}
-        >
-          {SCAN_COPY.actions.pair}
-        </Button>
-        {onScan ? (
-          <Button type="button" variant="secondary" size="lg" className="w-full" onClick={onScan}>
+          <Button
+            type="submit"
+            size="lg"
+            className="w-full"
+            loading={busy}
+            disabled={code.length < PAIR_LENGTH}
+          >
+            {SCAN_COPY.actions.pair}
+          </Button>
+          <Button
+            type="button"
+            variant="secondary"
+            size="lg"
+            className="w-full"
+            onClick={() => (onScan ? onScan() : setScanning(true))}
+          >
             <ScanLine aria-hidden />
             {UI_COPY.scanPairingCode}
           </Button>
-        ) : null}
-      </form>
-      {onAdmin ? (
+        </form>
+      )}
+      {scanning ? null : onAdmin ? (
         <div className="flex flex-col gap-3">
           <p className="scan-boot-divider">or</p>
           <Button
@@ -94,7 +121,18 @@ export function PairView({
             <p className="scan-card-line text-center">{scanLine(b.adminAs, { who: adminWho })}</p>
           ) : null}
         </div>
-      ) : null}
+      ) : hasPolarisSession ? null : (
+        <div className="flex flex-col gap-3">
+          <p className="scan-boot-divider">or</p>
+          <a
+            className={`${buttonVariants({ variant: 'secondary', size: 'lg' })} w-full`}
+            href={MANAGER_SIGN_IN_HREF}
+          >
+            <KeyRound aria-hidden />
+            {UI_COPY.managerSignIn}
+          </a>
+        </div>
+      )}
     </StageCard>
   );
 }

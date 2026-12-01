@@ -1649,6 +1649,11 @@ __all__ = [
     "PlatformOrgsPersonalLabelsListResponse",
     "PlatformOrgsPersonalLabelsListResponseItemsItem",
     "PlatformOrgsPersonalLabelsListResult",
+    "PlatformOrgsPlanRetrieveResponse",
+    "PlatformOrgsPlanRetrieveResponseFeaturesItem",
+    "PlatformOrgsPlanRetrieveResponseLimitsItem",
+    "PlatformOrgsPlanRetrieveResponseMetersItem",
+    "PlatformOrgsPlanRetrieveResult",
     "PlatformOrgsRetentionReceiptsDownloadResponse",
     "PlatformOrgsRetentionReceiptsDownloadResponseReceipt",
     "PlatformOrgsRetentionReceiptsDownloadResult",
@@ -8368,6 +8373,7 @@ class OrgsPlanRetrieveResponse(_Model):
     features: _List[OrgsPlanRetrieveResponseFeaturesItem]
     footer: _Literal["full", "quiet", "none"] | str
     rateTier: _Literal["t60", "t120", "t600", "t3000", "t6000", "t12000", None] | str
+    subscription: _Dict[str, _Any] | None
 
 class OrgsPlanRetrieveResponseFeaturesItem(_Model):
     key: _Literal["apple", "wallet.google", "wallet.samsung", "print", "nfc", "api", "webhooks", "templates.uploads", "identity.managed"] | str
@@ -12576,6 +12582,34 @@ class PlatformOrgsPersonalLabelsListResponse(_Model):
 class PlatformOrgsPersonalLabelsListResponseItemsItem(_Model):
     orgId: str
     label: str
+
+class PlatformOrgsPlanRetrieveResponse(_Model):
+    orgId: str
+    preset: str | None
+    label: str | None
+    limits: _List[PlatformOrgsPlanRetrieveResponseLimitsItem]
+    meters: _List[PlatformOrgsPlanRetrieveResponseMetersItem]
+    features: _List[PlatformOrgsPlanRetrieveResponseFeaturesItem]
+    footer: _Literal["full", "quiet", "none"] | str
+    rateTier: _Literal["t60", "t120", "t600", "t3000", "t6000", "t12000", None] | str
+    subscription: _Dict[str, _Any] | None
+
+class PlatformOrgsPlanRetrieveResponseFeaturesItem(_Model):
+    key: _Literal["apple", "wallet.google", "wallet.samsung", "print", "nfc", "api", "webhooks", "templates.uploads", "identity.managed"] | str
+    level: str | None
+
+class PlatformOrgsPlanRetrieveResponseLimitsItem(_Model):
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
+    limit: int | None
+    used: int | None
+
+class PlatformOrgsPlanRetrieveResponseMetersItem(_Model):
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
+    meter: _Literal["passes_issued", "emails", "ai_credits"] | str
+    limit: int | None
+    used: int
+    period: str
+    resetsAt: int
 
 class PlatformOrgsRetentionReceiptsDownloadResponse(_Model):
     receipt: PlatformOrgsRetentionReceiptsDownloadResponseReceipt
@@ -19663,6 +19697,8 @@ PlatformOrgsListClosedResult = PlatformOrgsListClosedResponse
 PlatformOrgsListResult = PlatformOrgsListResponse
 
 PlatformOrgsPersonalLabelsListResult = PlatformOrgsPersonalLabelsListResponse
+
+PlatformOrgsPlanRetrieveResult = PlatformOrgsPlanRetrieveResponse
 
 PlatformOrgsRetentionReceiptsDownloadResult = PlatformOrgsRetentionReceiptsDownloadResponse
 

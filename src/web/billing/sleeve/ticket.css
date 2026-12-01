@@ -1,0 +1,247 @@
+/*
+ * Plan ticket. Every --sl-* maps to a kit token, so light and dark come from the kit. The accent is
+ * --plan-accent-<id> (src/generated/plan-icons.css), set once per ticket as --sl-a. Only transform and
+ * opacity animate; each moving keyframe has its reduced-motion override below.
+ * Skeleton and loaded parts share these heights so nothing jumps.
+ */
+:root {
+  --sl-surface: var(--pk-surface-raised);
+  --sl-edge: var(--pk-border-subtle);
+  --sl-ink: var(--pk-text-strong);
+  --sl-icon: 5rem;
+  --sl-stamp-h: 1.75rem;
+  --sl-price-h: 3.5rem;
+  --sl-stub-row: 2.5rem;
+  --sl-gap: 0.5rem;
+  --sl-row-h: 2.5rem;
+}
+
+.sl-ticket {
+  container: ticket / inline-size;
+  position: relative;
+  min-width: 0;
+  border: 1px solid color-mix(in oklab, var(--sl-a, var(--pk-accent)) 30%, var(--sl-edge));
+  border-radius: var(--pk-radius-xl);
+  background:
+    radial-gradient(
+      120% 90% at 0 0,
+      color-mix(in oklab, var(--sl-a, var(--pk-accent)) 14%, transparent),
+      transparent 60%
+    ),
+    var(--sl-surface);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+  color: var(--pk-text-default);
+  overflow: hidden;
+}
+.sl-face {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 13rem;
+}
+.sl-body {
+  min-width: 0;
+  padding: 1.25rem 1.5rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.sl-top {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  height: var(--sl-icon);
+}
+.sl-icon {
+  width: var(--sl-icon);
+  height: var(--sl-icon);
+  border-radius: var(--pk-radius-md);
+}
+.sl-name {
+  margin: 0;
+  min-width: 0;
+  font-size: var(--pk-font-size-3xl);
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--sl-ink);
+  hyphens: none;
+  overflow-wrap: normal;
+  word-break: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+.sl-name-skel {
+  width: 11rem;
+  max-width: 60%;
+  height: 2.25rem;
+}
+.sl-meters {
+  display: grid;
+  gap: var(--sl-gap);
+}
+.sl-row-skel {
+  height: var(--sl-row-h);
+}
+
+/* Stub: the money, with a perforated edge. */
+.sl-stubcol {
+  min-width: 0;
+  padding: 1.25rem 1.25rem 1.5rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  border-left: 2px dashed color-mix(in oklab, var(--sl-a, var(--pk-accent)) 40%, var(--sl-edge));
+  background: color-mix(in oklab, var(--sl-a, var(--pk-accent)) 7%, var(--sl-surface));
+}
+.sl-stamp-slot {
+  min-height: var(--sl-stamp-h);
+  display: flex;
+  align-items: center;
+}
+.sl-price {
+  margin: 0;
+  height: var(--sl-price-h);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.sl-price b {
+  font-size: var(--pk-font-size-3xl);
+  line-height: 2.25rem;
+  font-weight: 700;
+  color: var(--sl-ink);
+  font-variant-numeric: tabular-nums;
+}
+.sl-price span {
+  font-size: var(--pk-font-size-sm);
+  line-height: 1.25rem;
+  color: var(--pk-text-muted);
+}
+.sl-price-skel {
+  height: var(--sl-price-h);
+  width: 100%;
+}
+.sl-price-skel.is-empty {
+  display: block;
+}
+.sl-stub-skel {
+  height: var(--sl-stub-row);
+}
+.sl-rows {
+  margin: 0;
+  display: grid;
+  gap: var(--sl-gap);
+}
+.sl-row {
+  min-height: var(--sl-stub-row);
+  min-width: 0;
+}
+.sl-row dt {
+  font-size: var(--pk-font-size-xs);
+  line-height: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--pk-text-muted);
+}
+.sl-row dd {
+  margin: 0;
+  font-size: var(--pk-font-size-sm);
+  line-height: 1.25rem;
+  font-weight: 500;
+  color: var(--sl-ink);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* Under 40rem the stub drops below the body and lays out as a row. */
+@container ticket (max-width: 40rem) {
+  .sl-face {
+    --sl-icon: 3.5rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sl-body {
+    padding: 1rem 1rem 1.25rem;
+    gap: 1rem;
+  }
+  .sl-top {
+    gap: 1rem;
+  }
+  .sl-name {
+    font-size: var(--pk-font-size-2xl);
+  }
+  .sl-stubcol {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "price stamp" "rows rows";
+    align-items: center;
+    column-gap: 1rem;
+    padding: 1rem;
+    border-left: 0;
+    border-top: 2px dashed color-mix(in oklab, var(--sl-a, var(--pk-accent)) 40%, var(--sl-edge));
+  }
+  .sl-stubcol > .sl-stamp-slot {
+    grid-area: stamp;
+    justify-self: end;
+  }
+  .sl-stubcol > .sl-price,
+  .sl-stubcol > .sl-price-skel {
+    grid-area: price;
+  }
+  .sl-stubcol > .sl-rows,
+  .sl-stubcol > .sl-stub-skel {
+    grid-area: rows;
+  }
+}
+@container ticket (max-width: 26rem) {
+  .sl-price b {
+    font-size: var(--pk-font-size-2xl);
+    line-height: 2rem;
+  }
+}
+
+/* Stamp: one status, rotated, in the stub. It plays only on a change. */
+.sl-stamp {
+  display: inline-flex;
+  rotate: -3deg;
+}
+.sl-stamp.is-changed {
+  animation: wl-sl-stamp 260ms var(--pk-ease-spring) both;
+}
+.sl-ticket:not(.is-loading) {
+  animation: wl-sl-arrive 320ms var(--pk-ease-enter) backwards;
+}
+@keyframes wl-sl-arrive {
+  from {
+    transform: translateY(0.75rem);
+    opacity: 0;
+  }
+}
+@keyframes wl-sl-stamp {
+  0% {
+    scale: 1.8;
+    opacity: 0;
+  }
+  60% {
+    scale: 0.94;
+    opacity: 1;
+  }
+  100% {
+    scale: 1;
+  }
+}
+@keyframes wl-sl-fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sl-stamp.is-changed {
+    animation: wl-sl-fade 120ms linear both;
+  }
+  .sl-ticket:not(.is-loading) {
+    animation: wl-sl-fade 120ms linear backwards;
+  }
+}

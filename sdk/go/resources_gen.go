@@ -353,6 +353,25 @@ func (r *PlatformOrgsEntitlementsResource) Update(ctx context.Context, id string
 	return &out, nil
 }
 
+type PlatformOrgsPlanResource struct {
+	c *core
+}
+
+func newPlatformOrgsPlanResource(c *core) *PlatformOrgsPlanResource {
+	return &PlatformOrgsPlanResource{
+		c: c,
+	}
+}
+
+// Retrieve Read an organization's plan as its own admins see it, with the subscription's terms `GET /api/v1/platform/orgs/{id}/plan`
+func (r *PlatformOrgsPlanResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*PlatformOrgsPlanRetrieveResult, error) {
+	var out PlatformOrgsPlanRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/platform/orgs/" + pathEscape(id) + "/plan"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type PlatformOrgsUsageResource struct {
 	c *core
 }
@@ -448,6 +467,7 @@ type PlatformOrgsResource struct {
 	c                 *core
 	Billing           *PlatformOrgsBillingResource
 	Entitlements      *PlatformOrgsEntitlementsResource
+	Plan              *PlatformOrgsPlanResource
 	Usage             *PlatformOrgsUsageResource
 	LegalHolds        *PlatformOrgsLegalHoldsResource
 	RetentionReceipts *PlatformOrgsRetentionReceiptsResource
@@ -459,6 +479,7 @@ func newPlatformOrgsResource(c *core) *PlatformOrgsResource {
 		c:                 c,
 		Billing:           newPlatformOrgsBillingResource(c),
 		Entitlements:      newPlatformOrgsEntitlementsResource(c),
+		Plan:              newPlatformOrgsPlanResource(c),
 		Usage:             newPlatformOrgsUsageResource(c),
 		LegalHolds:        newPlatformOrgsLegalHoldsResource(c),
 		RetentionReceipts: newPlatformOrgsRetentionReceiptsResource(c),

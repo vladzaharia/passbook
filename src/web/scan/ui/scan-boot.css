@@ -129,3 +129,40 @@
   color: var(--sd-muted);
   opacity: 1;
 }
+
+/* Pair view camera: a square frame, one line under it, the reticle in the accent. */
+.scan-pair-frame {
+  position: relative;
+  aspect-ratio: 1;
+  max-height: min(60vh, 22rem);
+  width: 100%;
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid var(--pk-border-subtle);
+  background: var(--pk-surface-sunken);
+}
+.scan-pair-frame .scan-video {
+  object-fit: cover;
+}
+.scan-pair-reticle {
+  position: absolute;
+  inset: 18%;
+  border-radius: 14px;
+  border: 2px solid color-mix(in oklab, var(--scan-org-accent, var(--pk-accent)) 85%, white);
+  box-shadow: 0 0 0 100vmax rgb(4 6 12 / 0.28);
+  pointer-events: none;
+}
+.scan-pair-note {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  text-align: center;
+  color: var(--pk-text-muted);
+  font-size: 14px;
+}
+.scan-pair-line {
+  min-height: 1.25rem;
+}
