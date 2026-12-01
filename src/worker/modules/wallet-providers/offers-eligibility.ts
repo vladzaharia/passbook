@@ -12,7 +12,7 @@ import { getPassLifecycle } from '../passes/repo-remove.ts';
 import { timedOrBuilt } from '../passes/timed-source.ts';
 import { canPresent } from '../public/presentation.ts';
 import { passJsonAtVersion } from '../public/repo.ts';
-import { readWalletPassSnapshot } from './instance.ts';
+import { getWalletInstance, readWalletPassSnapshot } from './instance.ts';
 import { type NativeProvider, projectionPolicy } from './projection-contract.ts';
 import { offersPaused } from './projection-pause.ts';
 import { type ApprovedProjection, getApprovedProjection } from './projection-service.ts';
@@ -60,6 +60,8 @@ export interface EligibleWalletProvider {
   snapshot: OfferPassSnapshot;
   approved: ApprovedProjection;
   runtimeScope: WalletRuntimeScope;
+  /** R9: an issued instance's own account; absent for a new instance, which takes the head's. */
+  instanceAccountId?: string;
 }
 
 /** Keep the complete KEK binding set fixed across asynchronous offer operations. */
@@ -154,10 +156,11 @@ export async function offerStillCurrent(
   },
 ): Promise<boolean> {
   ctx = captureOfferContext(ctx);
-  const { snapshot, approved, runtimeScope } = eligible;
+  const { snapshot, approved, runtimeScope, instanceAccountId } = eligible;
   const pass = snapshot.pass;
   if (!pass.releaseId || !canPresent(pass, snapshot.passJson, ctx.clock.now())) return false;
   const current = await getApprovedProjection(ctx, {
+    ...(instanceAccountId ? { accountId: instanceAccountId } : {}),
     orgId: pass.orgId,
     mode: pass.mode,
     provider: approved.projection.provider,
@@ -223,7 +226,23 @@ export async function eligibleWalletProvider(
   // The one channel gate: platform, org, template and pass levels, and the design's capability.
   if (!(channels ? channels[provider].on : await channelOn(ctx, pass, provider))) return null;
   const policy = projectionPolicy(provider);
+  const instance = await getWalletInstance(ctx.env.DB, {
+    orgId: pass.orgId,
+    mode: pass.mode,
+    provider,
+    passId: pass.id,
+  });
+  // An issued object keeps its own account's release (R9); a new or ready instance takes the head's account.
+  const instanceAccountId =
+    instance &&
+    instance.retirementRequestedAt === null &&
+    (instance.lifecycle === 'active' ||
+      instance.lifecycle === 'revoking' ||
+      instance.lifecycle === 'revoked')
+      ? instance.accountId
+      : undefined;
   const approved = await getApprovedProjection(ctx, {
+    ...(instanceAccountId ? { accountId: instanceAccountId } : {}),
     orgId: pass.orgId,
     mode: pass.mode,
     provider,
@@ -276,6 +295,11 @@ export async function eligibleWalletProvider(
       return null;
     }
   }
-  const result = { snapshot, approved, runtimeScope };
+  const result = {
+    snapshot,
+    approved,
+    runtimeScope,
+    ...(instanceAccountId ? { instanceAccountId } : {}),
+  };
   return (await offerStillCurrent(ctx, result)) ? result : null;
 }

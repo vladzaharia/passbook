@@ -2,6 +2,7 @@ import { effectiveReleaseIdSql } from '../templates/repo-release-heads.ts';
 import { hasCredentialSql } from './account-presence.ts';
 import { GOOGLE_PROJECTION_POLICY, SAMSUNG_PROJECTION_POLICY } from './projection-contract.ts';
 import { approvalStandsSql } from './projection-system-authority.ts';
+import { heldInstanceAccountSql } from './repo-instance-proof.ts';
 import {
   type ProjectionReleaseScopeSql,
   projectionReleaseBindingPredicateSql,
@@ -98,7 +99,10 @@ export function withLegacyProjection(proofSql: string, nowSql: string): string {
     nowSql,
     credentialKeysetCommitmentSql: 'op.credential_keyset_commitment',
   };
-  const current = projectionReleaseBindingPredicateSql(scope);
+  const current = projectionReleaseBindingPredicateSql({
+    ...scope,
+    instanceAccountSql: heldInstanceAccountSql('i'),
+  });
   if (!proofSql.includes(current))
     throw new Error('The proof does not embed the projection fence.');
   return proofSql.replace(current, () => legacyProjectionReleaseBindingPredicateSql(scope));

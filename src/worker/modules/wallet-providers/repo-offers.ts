@@ -39,6 +39,10 @@ export async function walletOfferSnapshotCurrent(
     sourceReleaseIdSql: 'p.release_id',
     nowSql: 'p.req_now',
     credentialKeysetCommitmentSql: 'p.req_keyset',
+    instanceAccountSql: `SELECT live.account_id FROM wallet_provider_instances live
+      WHERE live.pass_id = p.id AND live.org_id = p.org_id AND live.mode = p.mode
+        AND live.provider = p.req_provider AND live.credential_generation = p.credential_generation
+        AND live.lifecycle IN ('active', 'revoking', 'revoked') AND live.retirement_requested_at IS NULL`,
   });
   // Every authority proof stays in the one statement. SQLite counts a cursor per CTE reference, so
   // each CTE is read once, in a chain, and the proofs after the snapshot are correlated on `p`.

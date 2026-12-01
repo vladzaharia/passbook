@@ -5,7 +5,11 @@ import { first, run } from '../../platform/db.ts';
 import { setupWalletOfferKit } from './offers-test-fixtures.ts';
 import { getApprovedProjection } from './projection-service.ts';
 import { setWalletProvidersEnabledForTest } from './provider-policy.ts';
-import { projectionReleaseBindingValid } from './repo-projection.ts';
+import { pinnedKeysetSql } from './repo-keyset-pin.ts';
+import {
+  projectionReleaseBindingPredicateSql,
+  projectionReleaseBindingValid,
+} from './repo-projection.ts';
 import { dropInsertGuards, seedInstance } from './wallet-roundtrip-test-fixtures.ts';
 
 beforeAll(() => {
@@ -100,5 +104,94 @@ describe('getApprovedProjection with an account', () => {
       });
     expect(await binding(w.samsung.id)).toBe(true);
     expect(await binding(w.other.id)).toBe(false);
+  });
+});
+
+type Lookup = Awaited<ReturnType<typeof movedHead>>['lookup'];
+
+/** The instance proof's release term (M4): `account` is the stored instance's account, null for a new one. */
+async function fence(lookup: Lookup, releaseId: string, account: string | null | false) {
+  const predicate = projectionReleaseBindingPredicateSql({
+    ...(account === false ? {} : { instanceAccountSql: 'requested.account_id' }),
+    releaseIdSql: 'requested.release_id',
+    orgIdSql: 'requested.org_id',
+    modeSql: 'requested.mode',
+    providerSql: "'samsung'",
+    templateIdSql: 'requested.template_id',
+    versionSql: 'requested.version',
+    sourceReleaseIdSql: 'requested.source_id',
+    nowSql: 'requested.now_ms',
+    credentialKeysetCommitmentSql: pinnedKeysetSql,
+  });
+  const row = await first<{ ok: number }>(
+    env.DB,
+    `SELECT 1 AS ok FROM (SELECT ? AS release_id, ? AS org_id, ? AS mode, ? AS template_id, ? AS version,
+      ? AS source_id, ? AS now_ms, ? AS account_id) requested WHERE ${predicate}`,
+    [
+      releaseId,
+      lookup.orgId,
+      lookup.mode,
+      lookup.templateId,
+      lookup.templateVersion,
+      lookup.appleReleaseId,
+      Date.now(),
+      account || null,
+    ],
+  );
+  return row !== null;
+}
+const headOnly = (lookup: Lookup, releaseId: string) => fence(lookup, releaseId, false);
+
+describe('M4: the instance proof keeps an issued instance on its own account', () => {
+  it('an existing instance on a superseded account keeps its own release', async () => {
+    const w = await movedHead();
+    const own = w.f.samsungRelease?.id ?? '';
+    expect(await headOnly(w.lookup, own)).toBe(false);
+    expect(await fence(w.lookup, own, w.samsung.id)).toBe(true);
+  });
+
+  it('a new instance gets the head only: no superseded release without an account of its own', async () => {
+    const w = await movedHead();
+    expect(await fence(w.lookup, w.f.samsungRelease?.id ?? '', null)).toBe(false);
+    const fresh = await getApprovedProjection(w.f.kit.ctx, w.lookup);
+    expect(fresh?.release.id).not.toBe(w.f.samsungRelease?.id);
+  });
+
+  it('refuses a superseded release to an instance on another account', async () => {
+    const w = await movedHead();
+    const own = w.f.samsungRelease?.id ?? '';
+    expect(await fence(w.lookup, own, w.other.id)).toBe(false);
+    expect(await fence(w.lookup, own, 'nobody')).toBe(false);
+  });
+
+  it('leaves the head path unchanged, and refuses an older release while the head is on the same account', async () => {
+    const f = await setupWalletOfferKit({ google: 'configured', samsung: 'published' });
+    const samsung = await accountOf(f.pass.orgId, 'samsung');
+    const other = await accountOf(f.pass.orgId, 'google');
+    const lookup: Lookup = {
+      orgId: f.pass.orgId,
+      mode: f.pass.mode,
+      provider: 'samsung',
+      templateId: f.pass.templateId,
+      templateVersion: f.pass.templateVersion,
+      appleReleaseId: f.pass.releaseId ?? '',
+    };
+    const head = f.samsungRelease?.id ?? '';
+    expect(await headOnly(lookup, head)).toBe(true);
+    for (const account of [samsung.id, other.id, null])
+      expect(await fence(lookup, head, account)).toBe(true);
+    // A newer release on the same account becomes the head: the older one is no longer accepted.
+    await dropInsertGuards(env.DB);
+    await seedInstance(
+      f,
+      f.pass,
+      { accountId: samsung.id, revision: samsung.revision },
+      null,
+      2,
+      'samsung',
+    );
+    expect(await headOnly(lookup, head)).toBe(false);
+    for (const account of [samsung.id, other.id, null])
+      expect(await fence(lookup, head, account)).toBe(false);
   });
 });

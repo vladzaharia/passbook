@@ -31,6 +31,30 @@ export interface ProjectionReleaseScopeSql {
    * naming that account; the candidate must be bound to it.
    */
   supersededAccountSql?: string;
+  /**
+   * R9 for an existing instance: trusted SQL naming its account, or NULL for a new one. The head stays accepted;
+   * a non-head release is accepted only on that account, while the head is on another account and no newer
+   * release of that account exists, as `getApprovedProjection` picks it.
+   */
+  instanceAccountSql?: string;
+}
+
+const HEAD_SQL = 'EXISTS (SELECT 1 FROM template_release_heads head WHERE head.release_id = pr.id)';
+
+function headOrOwnSupersededSql(accountSql: string): string {
+  return `(${HEAD_SQL} OR (pc.provider_account_id = (${accountSql})
+    AND EXISTS (SELECT 1 FROM template_release_heads moved
+      JOIN template_releases mr ON mr.id = moved.release_id
+      JOIN template_candidates mc ON mc.id = mr.candidate_id
+      WHERE moved.template_id = pr.template_id AND moved.org_scope = COALESCE(pr.org_id, '')
+        AND moved.mode = pr.mode AND moved.provider = pr.provider AND mr.source = 'approved'
+        AND mr.version = pr.version AND mc.provider_account_id != pc.provider_account_id)
+    AND NOT EXISTS (SELECT 1 FROM template_releases newer
+      JOIN template_candidates nc ON nc.id = newer.candidate_id
+      WHERE newer.template_id = pr.template_id AND newer.org_id IS pr.org_id AND newer.mode = pr.mode
+        AND newer.provider = pr.provider AND newer.generation > pr.generation
+        AND newer.source = 'approved' AND newer.action IN ('release', 'rollback')
+        AND newer.version = pr.version AND nc.provider_account_id = pc.provider_account_id)))`;
 }
 
 /**
@@ -107,7 +131,9 @@ export function projectionReleaseBindingPredicateSql(scope: ProjectionReleaseSco
       'length(pc.provider_identity_hash) = 64',
       scope.supersededAccountSql
         ? `pc.provider_account_id = (${scope.supersededAccountSql})`
-        : 'EXISTS (SELECT 1 FROM template_release_heads head WHERE head.release_id = pr.id)',
+        : scope.instanceAccountSql
+          ? headOrOwnSupersededSql(scope.instanceAccountSql)
+          : HEAD_SQL,
     ])}
   INTERSECT
   SELECT pb.id FROM template_releases pb

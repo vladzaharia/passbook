@@ -29,6 +29,12 @@ function alias(value: string): string {
   return value;
 }
 
+/** R9: only a stored, issued instance keeps its account's superseded release; a new or ready one takes the head. */
+export function heldInstanceAccountSql(instanceAlias: string): string {
+  return `SELECT held.account_id FROM wallet_provider_instances held
+    WHERE held.id = ${alias(instanceAlias)}.id AND held.lifecycle IN ('active', 'revoking', 'revoked')`;
+}
+
 /**
  * The aliases and nowSql are trusted SQL expressions. A revoke-only proof omits the
  * impossible upsert branch while retaining the common and complete revoke fences.
@@ -56,6 +62,7 @@ export function walletInstanceProofSql(
           sourceReleaseIdSql: 'p.release_id',
           nowSql,
           credentialKeysetCommitmentSql: `${op}.credential_keyset_commitment`,
+          instanceAccountSql: heldInstanceAccountSql(i),
         });
   // The generation-fence view retains the settled retirement, keyset and tombstone checks.
   // Separate the correlated proofs to bound D1 depth within the caller's statement snapshot.
