@@ -41,7 +41,7 @@ afterEach(() => {
 type Kind = { name: string; roles: ('admin' | 'user')[]; amr: 'oidc' | 'magic_link' };
 const KINDS: Kind[] = [
   { name: 'an admin (1 h idle)', roles: ['admin'], amr: 'oidc' },
-  { name: 'a Polaris ID user (8 h idle)', roles: ['user'], amr: 'oidc' },
+  { name: 'a Polaris ID user (7 d idle)', roles: ['user'], amr: 'oidc' },
   { name: 'an email user (30 d idle)', roles: ['user'], amr: 'magic_link' },
 ];
 
