@@ -28,7 +28,7 @@ export function formatOpens(at: number, now: number, timeZone: string): string {
   return formatter(timeZone, !sameDay).format(at);
 }
 
-/** "Opens Tue, 9:00 AM" for a closed kiosk, or null when no opening is due (it then says only "Closed"). */
+/** "Opens Tue 9:00 AM" for a closed kiosk, or null when no opening is due (it then says only "Closed"). */
 export function opensLine(
   hours: SessionHours | null | undefined,
   timeZone: string,

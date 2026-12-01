@@ -11,7 +11,7 @@ import type { KioskController } from '../controller.ts';
 import type { KioskInputMethod } from '../types.ts';
 
 const clock = {
-  now: Date.now,
+  now: () => Date.now(),
   setTimeout: (fn: () => void, ms: number) => setTimeout(fn, ms),
   clearTimeout: (h: unknown) => clearTimeout(h as ReturnType<typeof setTimeout>),
 };

@@ -22,7 +22,7 @@ describe('next opening', () => {
     const now = Date.UTC(2026, 2, 10, 0, 30);
     const at = nextOpening(weekdays, LA, now);
     expect(at).toBe(Date.UTC(2026, 2, 10, 16));
-    expect(formatOpens(at as number, now, LA)).toBe('Tue, 9:00 AM');
+    expect(formatOpens(at as number, now, LA)).toBe('Tue 9:00 AM');
     // The same instant is Tue 09:30 in Tokyo, already open there.
     expect(nextOpening(weekdays, 'Asia/Tokyo', now)).toBeNull();
   });
@@ -38,11 +38,11 @@ describe('next opening', () => {
     const now = Date.UTC(2026, 2, 8, 4); // Sat 20:00 PST
     const at = nextOpening(weekdays, LA, now);
     expect(at).toBe(Date.UTC(2026, 2, 9, 16));
-    expect(formatOpens(at as number, now, LA)).toBe('Mon, 9:00 AM');
+    expect(formatOpens(at as number, now, LA)).toBe('Mon 9:00 AM');
   });
 
   it('words the closed line, or says nothing when no opening is due', () => {
-    expect(opensLine(weekdays, LA, Date.UTC(2026, 2, 10, 0, 30))).toBe('Opens Tue, 9:00 AM');
+    expect(opensLine(weekdays, LA, Date.UTC(2026, 2, 10, 0, 30))).toBe('Opens Tue 9:00 AM');
     expect(opensLine(null, LA, Date.UTC(2026, 2, 10, 0, 30))).toBeNull();
   });
 });

@@ -131,7 +131,7 @@ describe('kiosk screens', () => {
     // Mon 17:30 in Los Angeles; the device clock plays no part.
     const evening = Date.UTC(2026, 2, 10, 0, 30);
     const timed = show(closed({ hours }, evening)).container;
-    expect(text(timed)).toContain('Opens Tue, 9:00 AM');
+    expect(text(timed)).toContain('Opens Tue 9:00 AM');
     const none = show(closed({ hours: null }, evening)).container;
     expect(text(none)).toContain('Closed');
     expect(text(none)).not.toContain('Opens');
