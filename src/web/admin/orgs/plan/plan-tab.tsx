@@ -22,6 +22,7 @@ import { EmptyFeatures } from '../features/empty-features.tsx';
 import { OverrideDialog } from '../features/override-dialog.tsx';
 import { useOrgFeatures, useSetFeatures } from '../features/queries.ts';
 import { type OverrideDraft, type OverrideMap, resolved, valuesOf } from '../features/values.ts';
+import { useChangePlan } from './change-plan.ts';
 import { ChangedCard } from './changed-card.tsx';
 import { changedRows } from './changed-rows.ts';
 import { liveOverridesOf, useRefetchAtExpiry } from './live-overrides.ts';
@@ -62,6 +63,7 @@ function PlanBody({
   const save = useSetFeatures(orgId, state.revision);
   const timeZone = useOrgTimeZone(orgId);
   const plan = usePlatformOrgPlan(orgId);
+  const change = useChangePlan(orgId, state, plan.data);
   const loaded = plan.data !== undefined;
   const usage = usePlatformOrgUsage(orgId, loaded);
   const daily = usePlatformOrgUsageDaily(orgId, 'live_passes', loaded);
@@ -189,8 +191,8 @@ function PlanBody({
           overrides={overrides}
           onClose={() => setChanging(false)}
           onApply={async (next) => {
-            const saved = await save.mutateAsync({ preset: next, overrides: live() });
-            toast.success(`${saved.presetLabel} applied`);
+            const label = await change.mutateAsync({ preset: next, overrides: live() });
+            toast.success(`${label} applied`);
           }}
         />
       ) : null}

@@ -74,9 +74,20 @@ const org = {
   countsCapped: false,
 };
 
+const billing = {
+  orgId: 'o1',
+  payerOrgId: null,
+  billable: true,
+  timeZone: 'America/Los_Angeles',
+  subscription: null,
+  purchases: [],
+};
+
 interface Server {
   current: OrgEntitlementsDto;
   puts: Record<string, unknown>[];
+  /** Bodies posted to the billing plan route. */
+  posts?: Record<string, unknown>[];
   conflict?: boolean;
 }
 
@@ -93,6 +104,10 @@ function open(server: Server, plan?: OrgPlanDto) {
     handlers: {
       '/api/v1/orgs/o1': () => json(org),
       ...platform(plan),
+      [`${PLATFORM}/billing/plan`]: (_url, init) => {
+        server.posts?.push(JSON.parse(String(init?.body)));
+        return json(billing);
+      },
       [PATH]: (_url, init) => {
         if (init?.method !== 'PUT') return json(server.current);
         server.puts.push(JSON.parse(String(init.body)));
