@@ -1,0 +1,1389 @@
+{
+  "date": "2026-11-21",
+  "changes": [
+    {
+      "key": "DELETE /api/v1/brand/web-logo 200.kind: field added",
+      "class": "additive",
+      "operationId": "brand.deleteBrandWebLogo",
+      "op": "DELETE /api/v1/brand/web-logo",
+      "change": "200.kind: field added",
+      "note": "Organizations carry kind: standard, or developer for a test-only sandbox. A Live request on a developer org is refused with ORG_TEST_ONLY (409)."
+    },
+    {
+      "key": "DELETE /api/v1/identities/{id}/push-key 200.handle: field added",
+      "class": "additive",
+      "operationId": "identities.deleteIdentitiesByIdPushKey",
+      "op": "DELETE /api/v1/identities/{id}/push-key",
+      "change": "200.handle: field added",
+      "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
+    },
+    {
+      "key": "DELETE /api/v1/identities/{id}/push-key 200.issuing: field added",
+      "class": "additive",
+      "operationId": "identities.deleteIdentitiesByIdPushKey",
+      "op": "DELETE /api/v1/identities/{id}/push-key",
+      "change": "200.issuing: field added",
+      "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
+    },
+    {
+      "key": "DELETE /api/v1/identities/{id}/push-key 200.kind: field added",
+      "class": "additive",
+      "operationId": "identities.deleteIdentitiesByIdPushKey",
+      "op": "DELETE /api/v1/identities/{id}/push-key",
+      "change": "200.kind: field added",
+      "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
+    },
+    {
+      "key": "DELETE /api/v1/identities/{id}/push-key 200.nextRotationAt: field added",
+      "class": "additive",
+      "operationId": "identities.deleteIdentitiesByIdPushKey",
+      "op": "DELETE /api/v1/identities/{id}/push-key",
+      "change": "200.nextRotationAt: field added",
+      "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
+    },
+    {
+      "key": "DELETE /api/v1/identities/{id}/push-key 200.rotation: field added",
+      "class": "additive",
+      "operationId": "identities.deleteIdentitiesByIdPushKey",
+      "op": "DELETE /api/v1/identities/{id}/push-key",
+      "change": "200.rotation: field added",
+      "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
+    },
+    {
+      "key": "DELETE /api/v1/identities/{id}/push-key 200.status: field added",
+      "class": "additive",
+      "operationId": "identities.deleteIdentitiesByIdPushKey",
+      "op": "DELETE /api/v1/identities/{id}/push-key",
+      "change": "200.status: field added",
+      "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
+    },
+    {
+      "key": "DELETE /api/v1/orgs/{id}/branding/{slot} 200.kind: field added",
+      "class": "additive",
+      "operationId": "orgs.deleteOrgsByIdBrandingBySlot",
+      "op": "DELETE /api/v1/orgs/{id}/branding/{slot}",
+      "change": "200.kind: field added",
+      "note": "Organizations carry kind: standard, or developer for a test-only sandbox. A Live request on a developer org is refused with ORG_TEST_ONLY (409)."
+    },
+    {
+      "key": "DELETE /api/v1/pass-imports/mappings new operation",
+      "class": "additive",
+      "operationId": "pass-imports.deletePassImportsMappings",
+      "op": "DELETE /api/v1/pass-imports/mappings",
+      "change": "new operation",
+      "note": "Deletes a saved column mapping by name."
+    },
+    {
+      "key": "DELETE /api/v1/scan/staff 200.staff.pinResetRequired: field added",
+      "class": "additive",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200.staff.pinResetRequired: field added",
+      "note": "The signed-in staff member reports pinResetRequired while they must choose a new PIN."
+    },
+    {
+      "key": "DELETE /api/v1/users/{id}/emails/{email} 200.lastRoles[]: enum value \"console\" added",
+      "class": "notable",
+      "operationId": "users.deleteUsersByIdEmailsByEmail",
+      "op": "DELETE /api/v1/users/{id}/emails/{email}",
+      "change": "200.lastRoles[]: enum value \"console\" added",
+      "note": "Roles can include console: set by the Polaris ID admin group, implied for platform admins."
+    },
+    {
+      "key": "DELETE /api/v1/users/{id}/emails/{email} 200.lastRoles[]: enum value \"developer\" added",
+      "class": "notable",
+      "operationId": "users.deleteUsersByIdEmailsByEmail",
+      "op": "DELETE /api/v1/users/{id}/emails/{email}",
+      "change": "200.lastRoles[]: enum value \"developer\" added",
+      "note": "Roles can include developer: set by the Polaris ID developer group, implied for platform admins."
+    },
+    {
+      "key": "DELETE /api/v1/users/{id}/emails/{email} 200.sessions[].roles[]: enum value \"console\" added",
+      "class": "notable",
+      "operationId": "users.deleteUsersByIdEmailsByEmail",
+      "op": "DELETE /api/v1/users/{id}/emails/{email}",
+      "change": "200.sessions[].roles[]: enum value \"console\" added",
+      "note": "Roles can include console: set by the Polaris ID admin group, implied for platform admins."
+    },
+    {
+      "key": "DELETE /api/v1/users/{id}/emails/{email} 200.sessions[].roles[]: enum value \"developer\" added",
+      "class": "notable",
+      "operationId": "users.deleteUsersByIdEmailsByEmail",
+      "op": "DELETE /api/v1/users/{id}/emails/{email}",
+      "change": "200.sessions[].roles[]: enum value \"developer\" added",
+      "note": "Roles can include developer: set by the Polaris ID developer group, implied for platform admins."
+    },
+    {
+      "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"scan-setup:read\" added",
+      "class": "notable",
+      "operationId": "api-keys.getApiKeysMe",
+      "op": "GET /api/v1/api-keys/me",
+      "change": "200.scopes[]: enum value \"scan-setup:read\" added",
+      "note": "A key can hold scan-setup:read to read the org’s managed scanner and screen setups."
+    },
+    {
+      "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"scan-setup:write\" added",
+      "class": "notable",
+      "operationId": "api-keys.getApiKeysMe",
+      "op": "GET /api/v1/api-keys/me",
+      "change": "200.scopes[]: enum value \"scan-setup:write\" added",
+      "note": "scan-setup:write is reserved: setup writes need a person, so no key route accepts it yet."
+    },
+    {
+      "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"scanning:admin\" added",
+      "class": "notable",
+      "operationId": "api-keys.getApiKeysMe",
+      "op": "GET /api/v1/api-keys/me",
+      "change": "200.scopes[]: enum value \"scanning:admin\" added",
+      "note": "Keys may hold scanning:admin: staff PINs and pairing codes in the one-call setup."
+    },
+    {
+      "key": "GET /api/v1/developer/access new operation",
+      "class": "additive",
+      "operationId": "developer.getAccess",
+      "op": "GET /api/v1/developer/access",
+      "change": "new operation",
+      "note": "GET /developer/access answers yes, none or email, with signInUrl for an email session."
+    },
+    {
+      "key": "GET /api/v1/developer/home new operation",
+      "class": "additive",
+      "operationId": "developer.getHome",
+      "op": "GET /api/v1/developer/home",
+      "change": "new operation",
+      "note": "GET /developer/home: your sandbox, quickstart track, usage, keys, calls, webhooks, passes, Live orgs. GET /developer/logs takes source and after."
+    },
+    {
+      "key": "GET /api/v1/identities 200|0.items[].handle: field added",
+      "class": "additive",
+      "operationId": "identities.getIdentities",
+      "op": "GET /api/v1/identities",
+      "change": "200|0.items[].handle: field added",
+      "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
+    },
+    {
+      "key": "GET /api/v1/identities 200|0.items[].issuing: field added",
+      "class": "additive",
+      "operationId": "identities.getIdentities",
+      "op": "GET /api/v1/identities",
+      "change": "200|0.items[].issuing: field added",
+      "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
+    },
+    {
+      "key": "GET /api/v1/identities 200|0.items[].kind: field added",
+      "class": "additive",
+      "operationId": "identities.getIdentities",
+      "op": "GET /api/v1/identities",
+      "change": "200|0.items[].kind: field added",
+      "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
+    },
+    {
+      "key": "GET /api/v1/identities 200|0.items[].nextRotationAt: field added",
+      "class": "additive",
+      "operationId": "identities.getIdentities",
+      "op": "GET /api/v1/identities",
+      "change": "200|0.items[].nextRotationAt: field added",
+      "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
+    },
+    {
+      "key": "GET /api/v1/identities 200|0.items[].rotation: field added",
+      "class": "additive",
+      "operationId": "identities.getIdentities",
+      "op": "GET /api/v1/identities",
+      "change": "200|0.items[].rotation: field added",
+      "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
+    },
+    {
+      "key": "GET /api/v1/identities 200|0.items[].status: field added",
+      "class": "additive",
+      "operationId": "identities.getIdentities",
+      "op": "GET /api/v1/identities",
+      "change": "200|0.items[].status: field added",
+      "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
+    },
+    {
+      "key": "GET /api/v1/identities/{id} 200.handle: field added",
+      "class": "additive",
+      "operationId": "identities.getIdentitiesById",
+      "op": "GET /api/v1/identities/{id}",
+      "change": "200.handle: field added",
+      "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
+    },
+    {
+      "key": "GET /api/v1/identities/{id} 200.issuing: field added",
+      "class": "additive",
+      "operationId": "identities.getIdentitiesById",
+      "op": "GET /api/v1/identities/{id}",
+      "change": "200.issuing: field added",
+      "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
+    },
+    {
+      "key": "GET /api/v1/identities/{id} 200.kind: field added",
+      "class": "additive",
+      "operationId": "identities.getIdentitiesById",
+      "op": "GET /api/v1/identities/{id}",
+      "change": "200.kind: field added",
+      "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
+    },
+    {
+      "key": "GET /api/v1/identities/{id} 200.nextRotationAt: field added",
+      "class": "additive",
+      "operationId": "identities.getIdentitiesById",
+      "op": "GET /api/v1/identities/{id}",
+      "change": "200.nextRotationAt: field added",
+      "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
+    },
+    {
+      "key": "GET /api/v1/identities/{id} 200.rotation: field added",
+      "class": "additive",
+      "operationId": "identities.getIdentitiesById",
+      "op": "GET /api/v1/identities/{id}",
+      "change": "200.rotation: field added",
+      "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
+    },
+    {
+      "key": "GET /api/v1/identities/{id} 200.status: field added",
+      "class": "additive",
+      "operationId": "identities.getIdentitiesById",
+      "op": "GET /api/v1/identities/{id}",
+      "change": "200.status: field added",
+      "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
+    },
+    {
+      "key": "GET /api/v1/identities/{id}/certificates new operation",
+      "class": "additive",
+      "operationId": "identities.getIdentitiesByIdCertificates",
+      "op": "GET /api/v1/identities/{id}/certificates",
+      "change": "new operation",
+      "note": "Lists an identity's certificate history."
+    },
+    {
+      "key": "GET /api/v1/identity-runs new operation",
+      "class": "additive",
+      "operationId": "identity-runs.getIdentityRuns",
+      "op": "GET /api/v1/identity-runs",
+      "change": "new operation",
+      "note": "Lists provisioning runs."
+    },
+    {
+      "key": "GET /api/v1/identity-runs/{id} new operation",
+      "class": "additive",
+      "operationId": "identity-runs.getIdentityRunsById",
+      "op": "GET /api/v1/identity-runs/{id}",
+      "change": "new operation",
+      "note": "Reads one provisioning run and its steps."
+    },
+    {
+      "key": "GET /api/v1/me/passes 200.items[].readOnly: field added",
+      "class": "additive",
+      "operationId": "me.getMePasses",
+      "op": "GET /api/v1/me/passes",
+      "change": "200.items[].readOnly: field added",
+      "note": "readOnly marks an ended pass that is listed before it is attached to the account: no refresh, remove or download."
+    },
+    {
+      "key": "GET /api/v1/me/passes/{id} 200.readOnly: field added",
+      "class": "additive",
+      "operationId": "me.getMePassesById",
+      "op": "GET /api/v1/me/passes/{id}",
+      "change": "200.readOnly: field added",
+      "note": "readOnly marks an ended pass that is listed before it is attached to the account: no refresh, remove or download."
+    },
+    {
+      "key": "GET /api/v1/metrics/overview 200.setup.releasedTemplates: field added",
+      "class": "additive",
+      "operationId": "metrics.getMetricsOverview",
+      "op": "GET /api/v1/metrics/overview",
+      "change": "200.setup.releasedTemplates: field added",
+      "note": "setup.releasedTemplates counts templates with a Live release. setup.passes and setup.walletPasses now count Test and Live passes."
+    },
+    {
+      "key": "GET /api/v1/metrics/platform/overview 200.setup.releasedTemplates: field added",
+      "class": "additive",
+      "operationId": "metrics.getMetricsPlatformOverview",
+      "op": "GET /api/v1/metrics/platform/overview",
+      "change": "200.setup.releasedTemplates: field added",
+      "note": "setup.releasedTemplates counts templates with a Live release. setup.passes and setup.walletPasses now count Test and Live passes."
+    },
+    {
+      "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"identity.managed\" added",
+      "class": "notable",
+      "operationId": "entitlements.getOrgsByIdEntitlements",
+      "op": "GET /api/v1/orgs/{id}/entitlements",
+      "change": "200.items[].key: enum value \"identity.managed\" added",
+      "note": "New entitlement identity.managed gates managed Apple identities."
+    },
+    {
+      "key": "GET /api/v1/orgs/{id}/workspace 200.kind: field added",
+      "class": "additive",
+      "operationId": "orgs.getOrgsByIdWorkspace",
+      "op": "GET /api/v1/orgs/{id}/workspace",
+      "change": "200.kind: field added",
+      "note": "Organizations carry kind: standard, or developer for a test-only sandbox. A Live request on a developer org is refused with ORG_TEST_ONLY (409)."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup new operation",
+      "class": "additive",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "new operation",
+      "note": "Read an organization's brand, channels and accounts in one call, with the chain of levels that stops each channel. Needs org:read or brand:manage."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/wallet-accounts/google/managed new operation",
+      "class": "additive",
+      "operationId": "wallet-credentials.getOrgsByOrgIdWalletAccountsGoogleManaged",
+      "op": "GET /api/v1/orgs/{orgId}/wallet-accounts/google/managed",
+      "change": "new operation",
+      "note": "Lists the org's managed Google issuers."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/wallet-accounts/google/shared new operation",
+      "class": "additive",
+      "operationId": "wallet-credentials.getOrgsByOrgIdWalletAccountsGoogleShared",
+      "op": "GET /api/v1/orgs/{orgId}/wallet-accounts/google/shared",
+      "change": "new operation",
+      "note": "Lists the org's shared Google issuers."
+    },
+    {
+      "key": "GET /api/v1/pass-imports/{id} 200.problems[].label: field added",
+      "class": "additive",
+      "operationId": "pass-imports.getPassImportsById",
+      "op": "GET /api/v1/pass-imports/{id}",
+      "change": "200.problems[].label: field added",
+      "note": "Each problem carries the field label as the form shows it."
+    },
+    {
+      "key": "GET /api/v1/pass-imports/{id} 200.problems[].value: field added",
+      "class": "additive",
+      "operationId": "pass-imports.getPassImportsById",
+      "op": "GET /api/v1/pass-imports/{id}",
+      "change": "200.problems[].value: field added",
+      "note": "Each problem carries the offending cell as written (value) and the field label, for the operator."
+    },
+    {
+      "key": "GET /api/v1/pass-imports/{id} 200.unrevertable: field added",
+      "class": "additive",
+      "operationId": "pass-imports.getPassImportsById",
+      "op": "GET /api/v1/pass-imports/{id}",
+      "change": "200.unrevertable: field added",
+      "note": "Updated rows an undo cannot restore, because the import kept no earlier values. Also in undo."
+    },
+    {
+      "key": "GET /api/v1/pass-imports/{id}/rows 200.items[].changes: field added",
+      "class": "additive",
+      "operationId": "pass-imports.getPassImportsByIdRows",
+      "op": "GET /api/v1/pass-imports/{id}/rows",
+      "change": "200.items[].changes: field added",
+      "note": "Each import row shows the fields it changes and what the pass would look like (changes, wouldBe)."
+    },
+    {
+      "key": "GET /api/v1/pass-imports/{id}/rows 200.items[].wouldBe: field added",
+      "class": "additive",
+      "operationId": "pass-imports.getPassImportsByIdRows",
+      "op": "GET /api/v1/pass-imports/{id}/rows",
+      "change": "200.items[].wouldBe: field added",
+      "note": "Each import row shows the fields it changes and what the pass would look like (changes, wouldBe)."
+    },
+    {
+      "key": "GET /api/v1/pass-imports/mappings new operation",
+      "class": "additive",
+      "operationId": "pass-imports.getPassImportsMappings",
+      "op": "GET /api/v1/pass-imports/mappings",
+      "change": "new operation",
+      "note": "Lists a template's saved column mappings."
+    },
+    {
+      "key": "GET /api/v1/platform/apple-calls new operation",
+      "class": "additive",
+      "operationId": "wallet-identities.getPlatformAppleCalls",
+      "op": "GET /api/v1/platform/apple-calls",
+      "change": "new operation",
+      "note": "Lists recorded Apple provisioning calls."
+    },
+    {
+      "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"identity.managed\" added",
+      "class": "notable",
+      "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+      "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+      "change": "200.items[].key: enum value \"identity.managed\" added",
+      "note": "New entitlement identity.managed gates managed Apple identities."
+    },
+    {
+      "key": "GET /api/v1/scan-staff 200.items[].pinLockedToday: field added",
+      "class": "additive",
+      "operationId": "scan-staff.getScanStaff",
+      "op": "GET /api/v1/scan-staff",
+      "change": "200.items[].pinLockedToday: field added",
+      "note": "Staff report pinLockedToday: 50 wrong PINs named them today, so named sign-in is locked until tomorrow or an admin unlocks it."
+    },
+    {
+      "key": "GET /api/v1/scan-staff 200.items[].pinResetRequired: field added",
+      "class": "additive",
+      "operationId": "scan-staff.getScanStaff",
+      "op": "GET /api/v1/scan-staff",
+      "change": "200.items[].pinResetRequired: field added",
+      "note": "Staff report pinResetRequired: a shared PIN was seen and the person sets a new one at their next sign-in."
+    },
+    {
+      "key": "GET /api/v1/scan-staff 200.pinOnlyOff: field added",
+      "class": "additive",
+      "operationId": "scan-staff.getScanStaff",
+      "op": "GET /api/v1/scan-staff",
+      "change": "200.pinOnlyOff: field added",
+      "note": "The staff list says pinOnlyOff: true while PIN-only sign-in is off after repeated wrong PINs."
+    },
+    {
+      "key": "GET /api/v1/scan/session 200.staff.pinResetRequired: field added",
+      "class": "additive",
+      "operationId": "scan.getScanSession",
+      "op": "GET /api/v1/scan/session",
+      "change": "200.staff.pinResetRequired: field added",
+      "note": "The signed-in staff member reports pinResetRequired while they must choose a new PIN."
+    },
+    {
+      "key": "GET /api/v1/scans/{id} 200.late: field added",
+      "class": "additive",
+      "operationId": "scans.getScansById",
+      "op": "GET /api/v1/scans/{id}",
+      "change": "200.late: field added",
+      "note": "Scans report late: an offline read dated before its scanner's last contact or list, counted at the time it synced."
+    },
+    {
+      "key": "GET /api/v1/session 200|0.consoleGroupRequired: field added",
+      "class": "additive",
+      "operationId": "session.getSession",
+      "op": "GET /api/v1/session",
+      "change": "200|0.consoleGroupRequired: field added",
+      "note": "The session reports consoleGroupRequired: whether the admin group is required for an org console."
+    },
+    {
+      "key": "GET /api/v1/session 200|0.consoleUntil: field added",
+      "class": "additive",
+      "operationId": "session.getSession",
+      "op": "GET /api/v1/session",
+      "change": "200|0.consoleUntil: field added",
+      "note": "An email-link session still inside the console grace window reports when it ends; null otherwise."
+    },
+    {
+      "key": "GET /api/v1/session 200|0.roles[]: enum value \"console\" added",
+      "class": "notable",
+      "operationId": "session.getSession",
+      "op": "GET /api/v1/session",
+      "change": "200|0.roles[]: enum value \"console\" added",
+      "note": "Roles can include console: set by the Polaris ID admin group, implied for platform admins."
+    },
+    {
+      "key": "GET /api/v1/session 200|0.roles[]: enum value \"developer\" added",
+      "class": "notable",
+      "operationId": "session.getSession",
+      "op": "GET /api/v1/session",
+      "change": "200|0.roles[]: enum value \"developer\" added",
+      "note": "Roles can include developer: set by the Polaris ID developer group, implied for platform admins."
+    },
+    {
+      "key": "GET /api/v1/settings 200.oidc.consoleGroupRequired: field added",
+      "class": "additive",
+      "operationId": "settings.getSettings",
+      "op": "GET /api/v1/settings",
+      "change": "200.oidc.consoleGroupRequired: field added",
+      "note": "Settings oidc reports platformAdminGroup, developerGroup and consoleGroupRequired."
+    },
+    {
+      "key": "GET /api/v1/settings 200.oidc.developerGroup: field added",
+      "class": "additive",
+      "operationId": "settings.getSettings",
+      "op": "GET /api/v1/settings",
+      "change": "200.oidc.developerGroup: field added",
+      "note": "Settings oidc reports platformAdminGroup, developerGroup and consoleGroupRequired."
+    },
+    {
+      "key": "GET /api/v1/settings 200.oidc.platformAdminGroup: field added",
+      "class": "additive",
+      "operationId": "settings.getSettings",
+      "op": "GET /api/v1/settings",
+      "change": "200.oidc.platformAdminGroup: field added",
+      "note": "Settings oidc reports platformAdminGroup, developerGroup and consoleGroupRequired."
+    },
+    {
+      "key": "GET /api/v1/template-reviews new operation",
+      "class": "additive",
+      "operationId": "templates.getTemplateReviews",
+      "op": "GET /api/v1/template-reviews",
+      "change": "new operation",
+      "note": "The reviewer inbox: versions waiting for a peer, newest version only, your own requests left out."
+    },
+    {
+      "key": "GET /api/v1/templates/{id} 200.release: field added",
+      "class": "additive",
+      "operationId": "templates.getTemplatesById",
+      "op": "GET /api/v1/templates/{id}",
+      "change": "200.release: field added",
+      "note": "A template carries its release state: release says which version is current, pending or rolled back."
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/sample.csv new operation",
+      "class": "additive",
+      "operationId": "templates.getTemplatesByIdSampleCsv",
+      "op": "GET /api/v1/templates/{id}/sample.csv",
+      "change": "new operation",
+      "note": "Downloads a sample import file with the template's field labels and one valid row."
+    },
+    {
+      "key": "GET /api/v1/users 200.items[].lastRoles[]: enum value \"console\" added",
+      "class": "notable",
+      "operationId": "users.getUsers",
+      "op": "GET /api/v1/users",
+      "change": "200.items[].lastRoles[]: enum value \"console\" added",
+      "note": "Roles can include console: set by the Polaris ID admin group, implied for platform admins."
+    },
+    {
+      "key": "GET /api/v1/users 200.items[].lastRoles[]: enum value \"developer\" added",
+      "class": "notable",
+      "operationId": "users.getUsers",
+      "op": "GET /api/v1/users",
+      "change": "200.items[].lastRoles[]: enum value \"developer\" added",
+      "note": "Roles can include developer: set by the Polaris ID developer group, implied for platform admins."
+    },
+    {
+      "key": "GET /api/v1/users/{id} 200.lastRoles[]: enum value \"console\" added",
+      "class": "notable",
+      "operationId": "users.getUsersById",
+      "op": "GET /api/v1/users/{id}",
+      "change": "200.lastRoles[]: enum value \"console\" added",
+      "note": "Roles can include console: set by the Polaris ID admin group, implied for platform admins."
+    },
+    {
+      "key": "GET /api/v1/users/{id} 200.lastRoles[]: enum value \"developer\" added",
+      "class": "notable",
+      "operationId": "users.getUsersById",
+      "op": "GET /api/v1/users/{id}",
+      "change": "200.lastRoles[]: enum value \"developer\" added",
+      "note": "Roles can include developer: set by the Polaris ID developer group, implied for platform admins."
+    },
+    {
+      "key": "GET /api/v1/users/{id} 200.sessions[].roles[]: enum value \"console\" added",
+      "class": "notable",
+      "operationId": "users.getUsersById",
+      "op": "GET /api/v1/users/{id}",
+      "change": "200.sessions[].roles[]: enum value \"console\" added",
+      "note": "Roles can include console: set by the Polaris ID admin group, implied for platform admins."
+    },
+    {
+      "key": "GET /api/v1/users/{id} 200.sessions[].roles[]: enum value \"developer\" added",
+      "class": "notable",
+      "operationId": "users.getUsersById",
+      "op": "GET /api/v1/users/{id}",
+      "change": "200.sessions[].roles[]: enum value \"developer\" added",
+      "note": "Roles can include developer: set by the Polaris ID developer group, implied for platform admins."
+    },
+    {
+      "key": "GET /api/v1/wallet-identities new operation",
+      "class": "additive",
+      "operationId": "wallet-identities.getWalletIdentities",
+      "op": "GET /api/v1/wallet-identities",
+      "change": "new operation",
+      "note": "Lists wallet identities across Apple and Google."
+    },
+    {
+      "key": "GET /b/{token}/{passId} new operation",
+      "class": "additive",
+      "operationId": "public.getBByTokenByPassId",
+      "op": "GET /b/{token}/{passId}",
+      "change": "new operation",
+      "note": "A bundle's member page, under the bundle link: no member link, print, resend or sign-in. Peeks on /b open it."
+    },
+    {
+      "key": "PATCH /api/v1/brand 200.kind: field added",
+      "class": "additive",
+      "operationId": "brand.patchBrand",
+      "op": "PATCH /api/v1/brand",
+      "change": "200.kind: field added",
+      "note": "Organizations carry kind: standard, or developer for a test-only sandbox. A Live request on a developer org is refused with ORG_TEST_ONLY (409)."
+    },
+    {
+      "key": "PATCH /api/v1/identities/{id} 200.handle: field added",
+      "class": "additive",
+      "operationId": "identities.patchIdentitiesById",
+      "op": "PATCH /api/v1/identities/{id}",
+      "change": "200.handle: field added",
+      "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
+    },
+    {
+      "key": "PATCH /api/v1/identities/{id} 200.issuing: field added",
+      "class": "additive",
+      "operationId": "identities.patchIdentitiesById",
+      "op": "PATCH /api/v1/identities/{id}",
+      "change": "200.issuing: field added",
+      "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
+    },
+    {
+      "key": "PATCH /api/v1/identities/{id} 200.kind: field added",
+      "class": "additive",
+      "operationId": "identities.patchIdentitiesById",
+      "op": "PATCH /api/v1/identities/{id}",
+      "change": "200.kind: field added",
+      "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
+    },
+    {
+      "key": "PATCH /api/v1/identities/{id} 200.nextRotationAt: field added",
+      "class": "additive",
+      "operationId": "identities.patchIdentitiesById",
+      "op": "PATCH /api/v1/identities/{id}",
+      "change": "200.nextRotationAt: field added",
+      "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
+    },
+    {
+      "key": "PATCH /api/v1/identities/{id} 200.rotation: field added",
+      "class": "additive",
+      "operationId": "identities.patchIdentitiesById",
+      "op": "PATCH /api/v1/identities/{id}",
+      "change": "200.rotation: field added",
+      "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
+    },
+    {
+      "key": "PATCH /api/v1/identities/{id} 200.status: field added",
+      "class": "additive",
+      "operationId": "identities.patchIdentitiesById",
+      "op": "PATCH /api/v1/identities/{id}",
+      "change": "200.status: field added",
+      "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
+    },
+    {
+      "key": "PATCH /api/v1/identities/{id} body.issuing: optional input field added",
+      "class": "additive",
+      "operationId": "identities.patchIdentitiesById",
+      "op": "PATCH /api/v1/identities/{id}",
+      "change": "body.issuing: optional input field added",
+      "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt. PATCH accepts issuing and rotation."
+    },
+    {
+      "key": "PATCH /api/v1/identities/{id} body.rotation: optional input field added",
+      "class": "additive",
+      "operationId": "identities.patchIdentitiesById",
+      "op": "PATCH /api/v1/identities/{id}",
+      "change": "body.rotation: optional input field added",
+      "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt. PATCH accepts issuing and rotation."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{id} 200.kind: field added",
+      "class": "additive",
+      "operationId": "orgs.patchOrgsById",
+      "op": "PATCH /api/v1/orgs/{id}",
+      "change": "200.kind: field added",
+      "note": "Organizations carry kind: standard, or developer for a test-only sandbox. A Live request on a developer org is refused with ORG_TEST_ONLY (409)."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup new operation",
+      "class": "additive",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "new operation",
+      "note": "Change brand, support and allowed channels in one write; ?dryRun=true shows the diff. Needs org:write; brand:manage for the kit; wallet:write for accounts."
+    },
+    {
+      "key": "PATCH /api/v1/scan-staff/{id} 200.pinLockedToday: field added",
+      "class": "additive",
+      "operationId": "scan-staff.patchScanStaffById",
+      "op": "PATCH /api/v1/scan-staff/{id}",
+      "change": "200.pinLockedToday: field added",
+      "note": "Staff report pinLockedToday: 50 wrong PINs named them today, so named sign-in is locked until tomorrow or an admin unlocks it."
+    },
+    {
+      "key": "PATCH /api/v1/scan-staff/{id} 200.pinResetRequired: field added",
+      "class": "additive",
+      "operationId": "scan-staff.patchScanStaffById",
+      "op": "PATCH /api/v1/scan-staff/{id}",
+      "change": "200.pinResetRequired: field added",
+      "note": "Staff report pinResetRequired: a shared PIN was seen and the person sets a new one at their next sign-in."
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id} body.removeDevices: optional input field added",
+      "class": "additive",
+      "operationId": "scanners.patchScanningSessionsById",
+      "op": "PATCH /api/v1/scanning-sessions/{id}",
+      "change": "body.removeDevices: optional input field added",
+      "note": "Ending a session can revoke all its devices with removeDevices: true."
+    },
+    {
+      "key": "PATCH /api/v1/templates/{id} 200.release: field added",
+      "class": "additive",
+      "operationId": "templates.patchTemplatesById",
+      "op": "PATCH /api/v1/templates/{id}",
+      "change": "200.release: field added",
+      "note": "A template carries its release state: release says which version is current, pending or rolled back."
+    },
+    {
+      "key": "PATCH /api/v1/users/{id} 200.lastRoles[]: enum value \"console\" added",
+      "class": "notable",
+      "operationId": "users.patchUsersById",
+      "op": "PATCH /api/v1/users/{id}",
+      "change": "200.lastRoles[]: enum value \"console\" added",
+      "note": "Roles can include console: set by the Polaris ID admin group, implied for platform admins."
+    },
+    {
+      "key": "PATCH /api/v1/users/{id} 200.lastRoles[]: enum value \"developer\" added",
+      "class": "notable",
+      "operationId": "users.patchUsersById",
+      "op": "PATCH /api/v1/users/{id}",
+      "change": "200.lastRoles[]: enum value \"developer\" added",
+      "note": "Roles can include developer: set by the Polaris ID developer group, implied for platform admins."
+    },
+    {
+      "key": "POST /api/v1/api-keys 403: code API_KEY_SCOPE_EXCEEDS_SANDBOX added",
+      "class": "additive",
+      "operationId": "api-keys.createApiKeys",
+      "op": "POST /api/v1/api-keys",
+      "change": "403: code API_KEY_SCOPE_EXCEEDS_SANDBOX added",
+      "note": "A sandbox key may not hold api-keys:write, scans:write or scanning:admin, at mint or roll: 403, scopes in issues."
+    },
+    {
+      "key": "POST /api/v1/api-keys keys: scanning:admin removed from org_admin role tokens",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeys",
+      "op": "POST /api/v1/api-keys",
+      "change": "keys: scanning:admin removed from org_admin role tokens",
+      "note": "scanning:admin is removed from org_admin role tokens, keys with no expiry or over 91 days, and child keys: mint a new compliant key."
+    },
+    {
+      "key": "POST /api/v1/api-keys roles: scanning:admin no longer in a role",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeys",
+      "op": "POST /api/v1/api-keys",
+      "change": "roles: scanning:admin no longer in a role",
+      "note": "Role presets no longer include scanning:admin: name it in scopes (live, one org, expiry within 90 days, org_admin session)."
+    },
+    {
+      "key": "POST /api/v1/identities 201.handle: field added",
+      "class": "additive",
+      "operationId": "identities.postIdentities",
+      "op": "POST /api/v1/identities",
+      "change": "201.handle: field added",
+      "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
+    },
+    {
+      "key": "POST /api/v1/identities 201.issuing: field added",
+      "class": "additive",
+      "operationId": "identities.postIdentities",
+      "op": "POST /api/v1/identities",
+      "change": "201.issuing: field added",
+      "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
+    },
+    {
+      "key": "POST /api/v1/identities 201.kind: field added",
+      "class": "additive",
+      "operationId": "identities.postIdentities",
+      "op": "POST /api/v1/identities",
+      "change": "201.kind: field added",
+      "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
+    },
+    {
+      "key": "POST /api/v1/identities 201.nextRotationAt: field added",
+      "class": "additive",
+      "operationId": "identities.postIdentities",
+      "op": "POST /api/v1/identities",
+      "change": "201.nextRotationAt: field added",
+      "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
+    },
+    {
+      "key": "POST /api/v1/identities 201.rotation: field added",
+      "class": "additive",
+      "operationId": "identities.postIdentities",
+      "op": "POST /api/v1/identities",
+      "change": "201.rotation: field added",
+      "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
+    },
+    {
+      "key": "POST /api/v1/identities 201.status: field added",
+      "class": "additive",
+      "operationId": "identities.postIdentities",
+      "op": "POST /api/v1/identities",
+      "change": "201.status: field added",
+      "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
+    },
+    {
+      "key": "POST /api/v1/identities/{id}/renew new operation",
+      "class": "additive",
+      "operationId": "identities.postIdentitiesByIdRenew",
+      "op": "POST /api/v1/identities/{id}/renew",
+      "change": "new operation",
+      "note": "Starts a certificate renewal run."
+    },
+    {
+      "key": "POST /api/v1/identities/{id}/revoke-certificate new operation",
+      "class": "additive",
+      "operationId": "identities.postIdentitiesByIdRevokeCertificate",
+      "op": "POST /api/v1/identities/{id}/revoke-certificate",
+      "change": "new operation",
+      "note": "Revokes one certificate of an identity."
+    },
+    {
+      "key": "POST /api/v1/identities/{id}/rotate 200.handle: field added",
+      "class": "additive",
+      "operationId": "identities.postIdentitiesByIdRotate",
+      "op": "POST /api/v1/identities/{id}/rotate",
+      "change": "200.handle: field added",
+      "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
+    },
+    {
+      "key": "POST /api/v1/identities/{id}/rotate 200.issuing: field added",
+      "class": "additive",
+      "operationId": "identities.postIdentitiesByIdRotate",
+      "op": "POST /api/v1/identities/{id}/rotate",
+      "change": "200.issuing: field added",
+      "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
+    },
+    {
+      "key": "POST /api/v1/identities/{id}/rotate 200.kind: field added",
+      "class": "additive",
+      "operationId": "identities.postIdentitiesByIdRotate",
+      "op": "POST /api/v1/identities/{id}/rotate",
+      "change": "200.kind: field added",
+      "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
+    },
+    {
+      "key": "POST /api/v1/identities/{id}/rotate 200.nextRotationAt: field added",
+      "class": "additive",
+      "operationId": "identities.postIdentitiesByIdRotate",
+      "op": "POST /api/v1/identities/{id}/rotate",
+      "change": "200.nextRotationAt: field added",
+      "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
+    },
+    {
+      "key": "POST /api/v1/identities/{id}/rotate 200.rotation: field added",
+      "class": "additive",
+      "operationId": "identities.postIdentitiesByIdRotate",
+      "op": "POST /api/v1/identities/{id}/rotate",
+      "change": "200.rotation: field added",
+      "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
+    },
+    {
+      "key": "POST /api/v1/identities/{id}/rotate 200.status: field added",
+      "class": "additive",
+      "operationId": "identities.postIdentitiesByIdRotate",
+      "op": "POST /api/v1/identities/{id}/rotate",
+      "change": "200.status: field added",
+      "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
+    },
+    {
+      "key": "POST /api/v1/identity-runs/{id}/cancel new operation",
+      "class": "additive",
+      "operationId": "identity-runs.postIdentityRunsByIdCancel",
+      "op": "POST /api/v1/identity-runs/{id}/cancel",
+      "change": "new operation",
+      "note": "Cancels an open provisioning run."
+    },
+    {
+      "key": "POST /api/v1/identity-runs/{id}/retry new operation",
+      "class": "additive",
+      "operationId": "identity-runs.postIdentityRunsByIdRetry",
+      "op": "POST /api/v1/identity-runs/{id}/retry",
+      "change": "new operation",
+      "note": "Retries a failed or cancelled provisioning run."
+    },
+    {
+      "key": "POST /api/v1/nfc/passes/{passId}/tags/assign new operation",
+      "class": "additive",
+      "operationId": "nfc-tags.postNfcPassesByPassIdTagsAssign",
+      "op": "POST /api/v1/nfc/passes/{passId}/tags/assign",
+      "change": "new operation",
+      "note": "Assign a typed tag ID or a spare tag to a pass without a scanner."
+    },
+    {
+      "key": "POST /api/v1/orgs 201.kind: field added",
+      "class": "additive",
+      "operationId": "orgs.postOrgs",
+      "op": "POST /api/v1/orgs",
+      "change": "201.kind: field added",
+      "note": "Organizations carry kind: standard, or developer for a test-only sandbox. A Live request on a developer org is refused with ORG_TEST_ONLY (409)."
+    },
+    {
+      "key": "POST /api/v1/orgs body.addMe: optional input field added",
+      "class": "additive",
+      "operationId": "orgs.postOrgs",
+      "op": "POST /api/v1/orgs",
+      "change": "body.addMe: optional input field added",
+      "note": "addMe (default true) makes the creating admin an org_admin of the new org, with the invitation and membership written in the create batch."
+    },
+    {
+      "key": "POST /api/v1/orgs/{orgId}/brand-assets new operation",
+      "class": "additive",
+      "operationId": "pass-setup.postOrgsByOrgIdBrandAssets",
+      "op": "POST /api/v1/orgs/{orgId}/brand-assets",
+      "change": "new operation",
+      "note": "Stage a logo, icon or web logo PNG; it answers the sha and version a pass-setup save names. Unused uploads are deleted later. Needs org:write or brand:manage."
+    },
+    {
+      "key": "POST /api/v1/orgs/{orgId}/identities/apple new operation",
+      "class": "additive",
+      "operationId": "identity-runs.postOrgsByOrgIdIdentitiesApple",
+      "op": "POST /api/v1/orgs/{orgId}/identities/apple",
+      "change": "new operation",
+      "note": "Starts provisioning a managed Apple identity."
+    },
+    {
+      "key": "POST /api/v1/orgs/{orgId}/wallet-accounts/google/managed new operation",
+      "class": "additive",
+      "operationId": "wallet-credentials.postOrgsByOrgIdWalletAccountsGoogleManaged",
+      "op": "POST /api/v1/orgs/{orgId}/wallet-accounts/google/managed",
+      "change": "new operation",
+      "note": "Starts provisioning a managed Google issuer."
+    },
+    {
+      "key": "POST /api/v1/orgs/{orgId}/wallet-accounts/google/shared new operation",
+      "class": "additive",
+      "operationId": "wallet-credentials.postOrgsByOrgIdWalletAccountsGoogleShared",
+      "op": "POST /api/v1/orgs/{orgId}/wallet-accounts/google/shared",
+      "change": "new operation",
+      "note": "Attaches an existing Google issuer shared with the platform."
+    },
+    {
+      "key": "POST /api/v1/orgs/{orgId}/wallet-credentials/{id}/revoke 200.provenance: field added",
+      "class": "additive",
+      "operationId": "wallet-credentials.postOrgsByOrgIdWalletCredentialsByIdRevoke",
+      "op": "POST /api/v1/orgs/{orgId}/wallet-credentials/{id}/revoke",
+      "change": "200.provenance: field added",
+      "note": "Wallet credentials report provenance."
+    },
+    {
+      "key": "POST /api/v1/orgs/invitations/accept 200.testOnly: field added",
+      "class": "additive",
+      "operationId": "organization-memberships.postOrgsInvitationsAccept",
+      "op": "POST /api/v1/orgs/invitations/accept",
+      "change": "200.testOnly: field added",
+      "note": "Memberships carry testOnly: true for a developer sandbox, which never holds Live."
+    },
+    {
+      "key": "POST /api/v1/pass-imports request.mapping: field added",
+      "class": "additive",
+      "operationId": "pass-imports.postPassImports",
+      "op": "POST /api/v1/pass-imports",
+      "change": "request.mapping: field added",
+      "note": "Send mapping: auto with no plan to map the file from the template. Create and commit take an Idempotency-Key."
+    },
+    {
+      "key": "POST /api/v1/pass-imports/{id}/check request.plan.overrides: field added",
+      "class": "additive",
+      "operationId": "pass-imports.postPassImportsByIdCheck",
+      "op": "POST /api/v1/pass-imports/{id}/check",
+      "change": "request.plan.overrides: field added",
+      "note": "A plan can carry overrides: cell fixes by row and column, at most 200."
+    },
+    {
+      "key": "POST /api/v1/pass-imports/{id}/commit request.email: union added",
+      "class": "additive",
+      "operationId": "pass-imports.postPassImportsByIdCommit",
+      "op": "POST /api/v1/pass-imports/{id}/commit",
+      "change": "request.email: union added",
+      "note": "email also takes {send: now} or {send: held, holdMs}; held mail goes out after the wait unless the import is undone."
+    },
+    {
+      "key": "POST /api/v1/pass-imports/{id}/email-rest 200.alreadyQueued: field added",
+      "class": "additive",
+      "operationId": "pass-imports.postPassImportsByIdEmailRest",
+      "op": "POST /api/v1/pass-imports/{id}/email-rest",
+      "change": "200.alreadyQueued: field added",
+      "note": "Held mail a stopped run had already queued is settled and counted here, not in sent."
+    },
+    {
+      "key": "POST /api/v1/pass-imports/{id}/email-rest 409: IMPORT_UNDO_RUNNING added",
+      "class": "additive",
+      "operationId": "pass-imports.postPassImportsByIdEmailRest",
+      "op": "POST /api/v1/pass-imports/{id}/email-rest",
+      "change": "409: IMPORT_UNDO_RUNNING added",
+      "note": "email-rest sends now, also during a hold, and is refused while an undo runs."
+    },
+    {
+      "key": "POST /api/v1/pass-imports/{id}/undo new operation",
+      "class": "additive",
+      "operationId": "pass-imports.postPassImportsByIdUndo",
+      "op": "POST /api/v1/pass-imports/{id}/undo",
+      "change": "new operation",
+      "note": "Undoes an ended import for 24 hours: removes its unedited passes, restores the ones it updated, cancels held mail."
+    },
+    {
+      "key": "POST /api/v1/platform/orgs/{orgId}/wallet-accounts/google/managed new operation",
+      "class": "additive",
+      "operationId": "wallet-platform.postPlatformOrgsByOrgIdWalletAccountsGoogleManaged",
+      "op": "POST /api/v1/platform/orgs/{orgId}/wallet-accounts/google/managed",
+      "change": "new operation",
+      "note": "Starts a managed Google issuer for an org."
+    },
+    {
+      "key": "POST /api/v1/platform/orgs/{orgId}/wallet-accounts/google/managed/complete new operation",
+      "class": "additive",
+      "operationId": "wallet-platform.postPlatformOrgsByOrgIdWalletAccountsGoogleManagedComplete",
+      "op": "POST /api/v1/platform/orgs/{orgId}/wallet-accounts/google/managed/complete",
+      "change": "new operation",
+      "note": "Completes a managed Google issuer once Google has approved it."
+    },
+    {
+      "key": "POST /api/v1/platform/wallet-credentials/{id}/revoke 200.provenance: field added",
+      "class": "additive",
+      "operationId": "wallet-platform.postPlatformWalletCredentialsByIdRevoke",
+      "op": "POST /api/v1/platform/wallet-credentials/{id}/revoke",
+      "change": "200.provenance: field added",
+      "note": "Wallet credentials report provenance."
+    },
+    {
+      "key": "POST /api/v1/platform/wallet-credentials/{id}/rotate-key new operation",
+      "class": "additive",
+      "operationId": "wallet-platform.postPlatformWalletCredentialsByIdRotateKey",
+      "op": "POST /api/v1/platform/wallet-credentials/{id}/rotate-key",
+      "change": "new operation",
+      "note": "Starts a service account key rotation."
+    },
+    {
+      "key": "POST /api/v1/scan-staff 201.staff.pinLockedToday: field added",
+      "class": "additive",
+      "operationId": "scan-staff.postScanStaff",
+      "op": "POST /api/v1/scan-staff",
+      "change": "201.staff.pinLockedToday: field added",
+      "note": "Staff report pinLockedToday: 50 wrong PINs named them today, so named sign-in is locked until tomorrow or an admin unlocks it."
+    },
+    {
+      "key": "POST /api/v1/scan-staff 201.staff.pinResetRequired: field added",
+      "class": "additive",
+      "operationId": "scan-staff.postScanStaff",
+      "op": "POST /api/v1/scan-staff",
+      "change": "201.staff.pinResetRequired: field added",
+      "note": "Staff report pinResetRequired: a shared PIN was seen and the person sets a new one at their next sign-in."
+    },
+    {
+      "key": "POST /api/v1/scan-staff/{id}/unlock-pin new operation",
+      "class": "additive",
+      "operationId": "scan-staff.postScanStaffByIdUnlockPin",
+      "op": "POST /api/v1/scan-staff/{id}/unlock-pin",
+      "change": "new operation",
+      "note": "Admins lift a staff member's daily PIN lock with POST /scan-staff/{id}/unlock-pin."
+    },
+    {
+      "key": "POST /api/v1/scan-staff/reset-untagged new operation",
+      "class": "additive",
+      "operationId": "scan-staff.postScanStaffResetUntagged",
+      "op": "POST /api/v1/scan-staff/reset-untagged",
+      "change": "new operation",
+      "note": "Admins ask everyone whose PIN predates PIN tags for a new PIN with POST /scan-staff/reset-untagged."
+    },
+    {
+      "key": "POST /api/v1/scan/pair 200.staff.pinResetRequired: field added",
+      "class": "additive",
+      "operationId": "scan.postScanPair",
+      "op": "POST /api/v1/scan/pair",
+      "change": "200.staff.pinResetRequired: field added",
+      "note": "The signed-in staff member reports pinResetRequired while they must choose a new PIN."
+    },
+    {
+      "key": "POST /api/v1/scan/pair/preview 200.sessionName: field added",
+      "class": "additive",
+      "operationId": "scan.postScanPairPreview",
+      "op": "POST /api/v1/scan/pair/preview",
+      "change": "200.sessionName: field added",
+      "note": "The pairing preview names the session the device joins."
+    },
+    {
+      "key": "POST /api/v1/scan/role 200.staff.pinResetRequired: field added",
+      "class": "additive",
+      "operationId": "scan.postScanRole",
+      "op": "POST /api/v1/scan/role",
+      "change": "200.staff.pinResetRequired: field added",
+      "note": "The signed-in staff member reports pinResetRequired while they must choose a new PIN."
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200.staff.pinResetRequired: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200.staff.pinResetRequired: field added",
+      "note": "The signed-in staff member reports pinResetRequired while they must choose a new PIN."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/pin new operation",
+      "class": "additive",
+      "operationId": "scan.postScanStaffPin",
+      "op": "POST /api/v1/scan/staff/pin",
+      "change": "new operation",
+      "note": "A flagged staff member gets a new random PIN, returned once with the session, from POST /scan/staff/pin. They never choose it."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/setup new operation",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsSetup",
+      "op": "POST /api/v1/scanning-sessions/setup",
+      "change": "new operation",
+      "note": "Set up scanning in one call: places, events, staff, sessions and devices."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/archive 200.release: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdArchive",
+      "op": "POST /api/v1/templates/{id}/archive",
+      "change": "200.release: field added",
+      "note": "A template carries its release state: release says which version is current, pending or rolled back."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/clone 201.release: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdClone",
+      "op": "POST /api/v1/templates/{id}/clone",
+      "change": "201.release: field added",
+      "note": "A template carries its release state: release says which version is current, pending or rolled back."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/release new operation",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdRelease",
+      "op": "POST /api/v1/templates/{id}/release",
+      "change": "new operation",
+      "note": "Releases a saved version to Test and Live in one call, with dryRun to preview. Test follows Live; Idempotency-Key is required."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/restore 200.release: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdRestore",
+      "op": "POST /api/v1/templates/{id}/restore",
+      "change": "200.release: field added",
+      "note": "A template carries its release state: release says which version is current, pending or rolled back."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/review new operation",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdReview",
+      "op": "POST /api/v1/templates/{id}/review",
+      "change": "new operation",
+      "note": "Approves a requested version in Test and Live; release: true also releases it. Test keys approve Test only. An author may approve own Test work with alone."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/review-requests new operation",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdReviewRequests",
+      "op": "POST /api/v1/templates/{id}/review-requests",
+      "change": "new operation",
+      "note": "Creates or reuses the Test and Live candidates of a version so another reviewer can approve."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/share 200.release: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdShare",
+      "op": "POST /api/v1/templates/{id}/share",
+      "change": "200.release: field added",
+      "note": "A template carries its release state: release says which version is current, pending or rolled back."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/use 201.release: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdUse",
+      "op": "POST /api/v1/templates/{id}/use",
+      "change": "201.release: field added",
+      "note": "A template carries its release state: release says which version is current, pending or rolled back."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/use/check 200.template.release: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdUseCheck",
+      "op": "POST /api/v1/templates/{id}/use/check",
+      "change": "200.template.release: field added",
+      "note": "A template carries its release state: release says which version is current, pending or rolled back."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/versions 200.template.release: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdVersions",
+      "op": "POST /api/v1/templates/{id}/versions",
+      "change": "200.template.release: field added",
+      "note": "A template carries its release state: release says which version is current, pending or rolled back."
+    },
+    {
+      "key": "POST /api/v1/users/{id}/emails 202.lastRoles[]: enum value \"console\" added",
+      "class": "notable",
+      "operationId": "users.postUsersByIdEmails",
+      "op": "POST /api/v1/users/{id}/emails",
+      "change": "202.lastRoles[]: enum value \"console\" added",
+      "note": "Roles can include console: set by the Polaris ID admin group, implied for platform admins."
+    },
+    {
+      "key": "POST /api/v1/users/{id}/emails 202.lastRoles[]: enum value \"developer\" added",
+      "class": "notable",
+      "operationId": "users.postUsersByIdEmails",
+      "op": "POST /api/v1/users/{id}/emails",
+      "change": "202.lastRoles[]: enum value \"developer\" added",
+      "note": "Roles can include developer: set by the Polaris ID developer group, implied for platform admins."
+    },
+    {
+      "key": "POST /api/v1/users/{id}/emails 202.sessions[].roles[]: enum value \"console\" added",
+      "class": "notable",
+      "operationId": "users.postUsersByIdEmails",
+      "op": "POST /api/v1/users/{id}/emails",
+      "change": "202.sessions[].roles[]: enum value \"console\" added",
+      "note": "Roles can include console: set by the Polaris ID admin group, implied for platform admins."
+    },
+    {
+      "key": "POST /api/v1/users/{id}/emails 202.sessions[].roles[]: enum value \"developer\" added",
+      "class": "notable",
+      "operationId": "users.postUsersByIdEmails",
+      "op": "POST /api/v1/users/{id}/emails",
+      "change": "202.sessions[].roles[]: enum value \"developer\" added",
+      "note": "Roles can include developer: set by the Polaris ID developer group, implied for platform admins."
+    },
+    {
+      "key": "POST /api/v1/users/{id}/emails/{email}/primary 200.lastRoles[]: enum value \"console\" added",
+      "class": "notable",
+      "operationId": "users.postUsersByIdEmailsByEmailPrimary",
+      "op": "POST /api/v1/users/{id}/emails/{email}/primary",
+      "change": "200.lastRoles[]: enum value \"console\" added",
+      "note": "Roles can include console: set by the Polaris ID admin group, implied for platform admins."
+    },
+    {
+      "key": "POST /api/v1/users/{id}/emails/{email}/primary 200.lastRoles[]: enum value \"developer\" added",
+      "class": "notable",
+      "operationId": "users.postUsersByIdEmailsByEmailPrimary",
+      "op": "POST /api/v1/users/{id}/emails/{email}/primary",
+      "change": "200.lastRoles[]: enum value \"developer\" added",
+      "note": "Roles can include developer: set by the Polaris ID developer group, implied for platform admins."
+    },
+    {
+      "key": "POST /api/v1/users/{id}/emails/{email}/primary 200.sessions[].roles[]: enum value \"console\" added",
+      "class": "notable",
+      "operationId": "users.postUsersByIdEmailsByEmailPrimary",
+      "op": "POST /api/v1/users/{id}/emails/{email}/primary",
+      "change": "200.sessions[].roles[]: enum value \"console\" added",
+      "note": "Roles can include console: set by the Polaris ID admin group, implied for platform admins."
+    },
+    {
+      "key": "POST /api/v1/users/{id}/emails/{email}/primary 200.sessions[].roles[]: enum value \"developer\" added",
+      "class": "notable",
+      "operationId": "users.postUsersByIdEmailsByEmailPrimary",
+      "op": "POST /api/v1/users/{id}/emails/{email}/primary",
+      "change": "200.sessions[].roles[]: enum value \"developer\" added",
+      "note": "Roles can include developer: set by the Polaris ID developer group, implied for platform admins."
+    },
+    {
+      "key": "PUT /api/v1/brand/web-logo 200.kind: field added",
+      "class": "additive",
+      "operationId": "brand.putBrandWebLogo",
+      "op": "PUT /api/v1/brand/web-logo",
+      "change": "200.kind: field added",
+      "note": "Organizations carry kind: standard, or developer for a test-only sandbox. A Live request on a developer org is refused with ORG_TEST_ONLY (409)."
+    },
+    {
+      "key": "PUT /api/v1/identities/{id}/push-key 200.handle: field added",
+      "class": "additive",
+      "operationId": "identities.putIdentitiesByIdPushKey",
+      "op": "PUT /api/v1/identities/{id}/push-key",
+      "change": "200.handle: field added",
+      "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
+    },
+    {
+      "key": "PUT /api/v1/identities/{id}/push-key 200.issuing: field added",
+      "class": "additive",
+      "operationId": "identities.putIdentitiesByIdPushKey",
+      "op": "PUT /api/v1/identities/{id}/push-key",
+      "change": "200.issuing: field added",
+      "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
+    },
+    {
+      "key": "PUT /api/v1/identities/{id}/push-key 200.kind: field added",
+      "class": "additive",
+      "operationId": "identities.putIdentitiesByIdPushKey",
+      "op": "PUT /api/v1/identities/{id}/push-key",
+      "change": "200.kind: field added",
+      "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
+    },
+    {
+      "key": "PUT /api/v1/identities/{id}/push-key 200.nextRotationAt: field added",
+      "class": "additive",
+      "operationId": "identities.putIdentitiesByIdPushKey",
+      "op": "PUT /api/v1/identities/{id}/push-key",
+      "change": "200.nextRotationAt: field added",
+      "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
+    },
+    {
+      "key": "PUT /api/v1/identities/{id}/push-key 200.rotation: field added",
+      "class": "additive",
+      "operationId": "identities.putIdentitiesByIdPushKey",
+      "op": "PUT /api/v1/identities/{id}/push-key",
+      "change": "200.rotation: field added",
+      "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
+    },
+    {
+      "key": "PUT /api/v1/identities/{id}/push-key 200.status: field added",
+      "class": "additive",
+      "operationId": "identities.putIdentitiesByIdPushKey",
+      "op": "PUT /api/v1/identities/{id}/push-key",
+      "change": "200.status: field added",
+      "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
+    },
+    {
+      "key": "PUT /api/v1/orgs/{id}/branding/{slot} 200.kind: field added",
+      "class": "additive",
+      "operationId": "orgs.putOrgsByIdBrandingBySlot",
+      "op": "PUT /api/v1/orgs/{id}/branding/{slot}",
+      "change": "200.kind: field added",
+      "note": "Organizations carry kind: standard, or developer for a test-only sandbox. A Live request on a developer org is refused with ORG_TEST_ONLY (409)."
+    },
+    {
+      "key": "PUT /api/v1/orgs/{orgId}/wallet-credentials 200.provenance: field added",
+      "class": "additive",
+      "operationId": "wallet-credentials.putOrgsByOrgIdWalletCredentials",
+      "op": "PUT /api/v1/orgs/{orgId}/wallet-credentials",
+      "change": "200.provenance: field added",
+      "note": "Wallet credentials report provenance."
+    },
+    {
+      "key": "PUT /api/v1/pass-imports/mappings new operation",
+      "class": "additive",
+      "operationId": "pass-imports.putPassImportsMappings",
+      "op": "PUT /api/v1/pass-imports/mappings",
+      "change": "new operation",
+      "note": "Saves a named column mapping for a template; the same name replaces it."
+    },
+    {
+      "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"identity.managed\" added",
+      "class": "notable",
+      "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+      "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+      "change": "200.items[].key: enum value \"identity.managed\" added",
+      "note": "New entitlement identity.managed gates managed Apple identities."
+    },
+    {
+      "key": "PUT /api/v1/platform/wallet-credentials 200.provenance: field added",
+      "class": "additive",
+      "operationId": "wallet-platform.putPlatformWalletCredentials",
+      "op": "PUT /api/v1/platform/wallet-credentials",
+      "change": "200.provenance: field added",
+      "note": "Wallet credentials report provenance."
+    },
+    {
+      "key": "PUT /api/v1/settings 200.oidc.consoleGroupRequired: field added",
+      "class": "additive",
+      "operationId": "settings.putSettings",
+      "op": "PUT /api/v1/settings",
+      "change": "200.oidc.consoleGroupRequired: field added",
+      "note": "Settings oidc reports platformAdminGroup, developerGroup and consoleGroupRequired."
+    },
+    {
+      "key": "PUT /api/v1/settings 200.oidc.developerGroup: field added",
+      "class": "additive",
+      "operationId": "settings.putSettings",
+      "op": "PUT /api/v1/settings",
+      "change": "200.oidc.developerGroup: field added",
+      "note": "Settings oidc reports platformAdminGroup, developerGroup and consoleGroupRequired."
+    },
+    {
+      "key": "PUT /api/v1/settings 200.oidc.platformAdminGroup: field added",
+      "class": "additive",
+      "operationId": "settings.putSettings",
+      "op": "PUT /api/v1/settings",
+      "change": "200.oidc.platformAdminGroup: field added",
+      "note": "Settings oidc reports platformAdminGroup, developerGroup and consoleGroupRequired."
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/manifest 200.release: field added",
+      "class": "additive",
+      "operationId": "templates.putTemplatesByIdManifest",
+      "op": "PUT /api/v1/templates/{id}/manifest",
+      "change": "200.release: field added",
+      "note": "A template carries its release state: release says which version is current, pending or rolled back."
+    }
+  ]
+}

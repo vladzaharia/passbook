@@ -1,0 +1,1706 @@
+{
+  "date": "2026-11-22",
+  "changes": [
+    {
+      "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"nfc:keys\" added",
+      "class": "notable",
+      "operationId": "api-keys.getApiKeysMe",
+      "op": "GET /api/v1/api-keys/me",
+      "change": "200.scopes[]: enum value \"nfc:keys\" added",
+      "note": "New scope for secure tag keysets: live keys of one organization, expiry within 90 days, minted by a signed-in org_admin only."
+    },
+    {
+      "key": "GET /api/v1/broadcasts 200.items[].message: field added",
+      "class": "additive",
+      "operationId": "broadcasts.getBroadcasts",
+      "op": "GET /api/v1/broadcasts",
+      "change": "200.items[].message: field added",
+      "note": "A change run's lock-screen text, with its {Label} tokens. Null for a message."
+    },
+    {
+      "key": "GET /api/v1/broadcasts 200.items[].target.version: field added",
+      "class": "additive",
+      "operationId": "broadcasts.getBroadcasts",
+      "op": "GET /api/v1/broadcasts",
+      "change": "200.items[].target.version: field added",
+      "note": "A message can target one template's passes on a given version (or an equivalent build) with target.version."
+    },
+    {
+      "key": "GET /api/v1/broadcasts optional parameter query:kind added",
+      "class": "additive",
+      "operationId": "broadcasts.getBroadcasts",
+      "op": "GET /api/v1/broadcasts",
+      "change": "optional parameter query:kind added",
+      "note": "Only messages or only changes. The console's Messages list asks for messages and shows changes behind a filter."
+    },
+    {
+      "key": "GET /api/v1/broadcasts optional parameter query:parentId added",
+      "class": "additive",
+      "operationId": "broadcasts.getBroadcasts",
+      "op": "GET /api/v1/broadcasts",
+      "change": "optional parameter query:parentId added",
+      "note": "Only the undo run of this change."
+    },
+    {
+      "key": "GET /api/v1/broadcasts optional parameter query:retryOf added",
+      "class": "additive",
+      "operationId": "broadcasts.getBroadcasts",
+      "op": "GET /api/v1/broadcasts",
+      "change": "optional parameter query:retryOf added",
+      "note": "Only the run that resumed this change."
+    },
+    {
+      "key": "GET /api/v1/broadcasts/{id} 200.message: field added",
+      "class": "additive",
+      "operationId": "broadcasts.getBroadcastsById",
+      "op": "GET /api/v1/broadcasts/{id}",
+      "change": "200.message: field added",
+      "note": "A change run's lock-screen text, with its {Label} tokens. Null for a message."
+    },
+    {
+      "key": "GET /api/v1/broadcasts/{id} 200.target.version: field added",
+      "class": "additive",
+      "operationId": "broadcasts.getBroadcastsById",
+      "op": "GET /api/v1/broadcasts/{id}",
+      "change": "200.target.version: field added",
+      "note": "A message can target one template's passes on a given version (or an equivalent build) with target.version."
+    },
+    {
+      "key": "GET /api/v1/connections/{id} 200.runs[].passesCreated: field added",
+      "class": "additive",
+      "operationId": "connections.getConnectionsById",
+      "op": "GET /api/v1/connections/{id}",
+      "change": "200.runs[].passesCreated: field added",
+      "note": "Connection runs report passesCreated, passesVoided and recordsFailed; null on runs from before they were kept."
+    },
+    {
+      "key": "GET /api/v1/connections/{id} 200.runs[].passesVoided: field added",
+      "class": "additive",
+      "operationId": "connections.getConnectionsById",
+      "op": "GET /api/v1/connections/{id}",
+      "change": "200.runs[].passesVoided: field added",
+      "note": "Connection runs report passesCreated, passesVoided and recordsFailed; null on runs from before they were kept."
+    },
+    {
+      "key": "GET /api/v1/connections/{id} 200.runs[].recordsFailed: field added",
+      "class": "additive",
+      "operationId": "connections.getConnectionsById",
+      "op": "GET /api/v1/connections/{id}",
+      "change": "200.runs[].recordsFailed: field added",
+      "note": "Connection runs report passesCreated, passesVoided and recordsFailed; null on runs from before they were kept."
+    },
+    {
+      "key": "GET /api/v1/connections/{id}/runs 200.items[].passesCreated: field added",
+      "class": "additive",
+      "operationId": "connections.getConnectionsByIdRuns",
+      "op": "GET /api/v1/connections/{id}/runs",
+      "change": "200.items[].passesCreated: field added",
+      "note": "Connection runs report passesCreated, passesVoided and recordsFailed; null on runs from before they were kept."
+    },
+    {
+      "key": "GET /api/v1/connections/{id}/runs 200.items[].passesVoided: field added",
+      "class": "additive",
+      "operationId": "connections.getConnectionsByIdRuns",
+      "op": "GET /api/v1/connections/{id}/runs",
+      "change": "200.items[].passesVoided: field added",
+      "note": "Connection runs report passesCreated, passesVoided and recordsFailed; null on runs from before they were kept."
+    },
+    {
+      "key": "GET /api/v1/connections/{id}/runs 200.items[].recordsFailed: field added",
+      "class": "additive",
+      "operationId": "connections.getConnectionsByIdRuns",
+      "op": "GET /api/v1/connections/{id}/runs",
+      "change": "200.items[].recordsFailed: field added",
+      "note": "Connection runs report passesCreated, passesVoided and recordsFailed; null on runs from before they were kept."
+    },
+    {
+      "key": "GET /api/v1/developer/home 200.calls[].client: field added",
+      "class": "additive",
+      "operationId": "developer.getHome",
+      "op": "GET /api/v1/developer/home",
+      "change": "200.calls[].client: field added",
+      "note": "client names the tool that made the call (curl, an SDK), read from its user agent; null when it sent none."
+    },
+    {
+      "key": "GET /api/v1/developer/home 200.keys[].scopes[]: enum value \"nfc:keys\" added",
+      "class": "notable",
+      "operationId": "developer.getHome",
+      "op": "GET /api/v1/developer/home",
+      "change": "200.keys[].scopes[]: enum value \"nfc:keys\" added",
+      "note": "New scope for secure tag keysets: live keys of one organization, expiry within 90 days, minted by a signed-in org_admin only."
+    },
+    {
+      "key": "GET /api/v1/developer/logs optional parameter query:portal added",
+      "class": "additive",
+      "operationId": "developer.getLogs",
+      "op": "GET /api/v1/developer/logs",
+      "change": "optional parameter query:portal added",
+      "note": "hide leaves out the portal's own background reads."
+    },
+    {
+      "key": "GET /api/v1/message-rules/{id}/runs 200.items[].message: field added",
+      "class": "additive",
+      "operationId": "message-rules.getMessageRulesByIdRuns",
+      "op": "GET /api/v1/message-rules/{id}/runs",
+      "change": "200.items[].message: field added",
+      "note": "A change run's lock-screen text, with its {Label} tokens. Null for a message."
+    },
+    {
+      "key": "GET /api/v1/message-rules/{id}/runs 200.items[].target.version: field added",
+      "class": "additive",
+      "operationId": "message-rules.getMessageRulesByIdRuns",
+      "op": "GET /api/v1/message-rules/{id}/runs",
+      "change": "200.items[].target.version: field added",
+      "note": "A message can target one template's passes on a given version (or an equivalent build) with target.version."
+    },
+    {
+      "key": "GET /api/v1/nfc/keysets callable by nfc:keys key",
+      "class": "additive",
+      "operationId": "nfc-keysets.getNfcKeysets",
+      "op": "GET /api/v1/nfc/keysets",
+      "change": "callable by nfc:keys key",
+      "note": "Callable with a live, org-bound nfc:keys key; never key material."
+    },
+    {
+      "key": "GET /api/v1/nfc/keysets query orgId: now optional",
+      "class": "additive",
+      "operationId": "nfc-keysets.getNfcKeysets",
+      "op": "GET /api/v1/nfc/keysets",
+      "change": "query orgId: now optional",
+      "note": "An org-bound key may omit orgId and acts in its own organization; a session still names one."
+    },
+    {
+      "key": "GET /api/v1/nfc/tags optional parameter query:binding added",
+      "class": "additive",
+      "operationId": "nfc-tags.getNfcTags",
+      "op": "GET /api/v1/nfc/tags",
+      "change": "optional parameter query:binding added",
+      "note": "With status=spare and passId: the tag scope the spare is assigned as; defaults to pass."
+    },
+    {
+      "key": "GET /api/v1/nfc/tags optional parameter query:passId added",
+      "class": "additive",
+      "operationId": "nfc-tags.getNfcTags",
+      "op": "GET /api/v1/nfc/tags",
+      "change": "optional parameter query:passId added",
+      "note": "With status=spare: lists only the spare tags this pass takes by its tag-type policy."
+    },
+    {
+      "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"passes.changesPerDay\" added",
+      "class": "notable",
+      "operationId": "entitlements.getOrgsByIdEntitlements",
+      "op": "GET /api/v1/orgs/{id}/entitlements",
+      "change": "200.items[].key: enum value \"passes.changesPerDay\" added",
+      "note": "Change runs per day: its own plan cap, apart from broadcasts per day."
+    },
+    {
+      "key": "GET /api/v1/passes 200.count: field added",
+      "class": "additive",
+      "operationId": "passes.getPasses",
+      "op": "GET /api/v1/passes",
+      "change": "200.count: field added",
+      "note": "count is the number of passes the filters match, when count=true."
+    },
+    {
+      "key": "GET /api/v1/passes 200.items[].matched: field added",
+      "class": "additive",
+      "operationId": "passes.getPasses",
+      "op": "GET /api/v1/passes",
+      "change": "200.items[].matched: field added",
+      "note": "Passes carry matched (input, value) when the list has a match filter."
+    },
+    {
+      "key": "GET /api/v1/passes optional parameter query:count added",
+      "class": "additive",
+      "operationId": "passes.getPasses",
+      "op": "GET /api/v1/passes",
+      "change": "optional parameter query:count added",
+      "note": "count=true adds the number of passes the filters match."
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/channels 200.levels: field added",
+      "class": "additive",
+      "operationId": "passes.getPassesByIdChannels",
+      "op": "GET /api/v1/passes/{id}/channels",
+      "change": "200.levels: field added",
+      "note": "Each channel carries levels: the chain PassBook, Plan, Organization, Template (and This pass on a pass), with the level that stops it."
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/events 200.items[].kind: enum value \"wallet.messaged\" added",
+      "class": "notable",
+      "operationId": "passes.getPassesByIdEvents",
+      "op": "GET /api/v1/passes/{id}/events",
+      "change": "200.items[].kind: enum value \"wallet.messaged\" added",
+      "note": "wallet.messaged records what a wallet did with a change message: notified, updated only (the card changed, no alert) or not accepted."
+    },
+    {
+      "key": "GET /api/v1/passes/bulk-runs/{id} new operation",
+      "class": "additive",
+      "operationId": "passes.getPassesBulkRunsById",
+      "op": "GET /api/v1/passes/bulk-runs/{id}",
+      "change": "new operation",
+      "note": "GET /passes/bulk-runs/{id} reports a bulk run's progress."
+    },
+    {
+      "key": "GET /api/v1/passes/bulk-runs/current new operation",
+      "class": "additive",
+      "operationId": "passes.getPassesBulkRunsCurrent",
+      "op": "GET /api/v1/passes/bulk-runs/current",
+      "change": "new operation",
+      "note": "GET /passes/bulk-runs/current reports the organization's running bulk run, or the last one to end within the hour."
+    },
+    {
+      "key": "GET /api/v1/passes/views new operation",
+      "class": "additive",
+      "operationId": "passes.getPassesViews",
+      "op": "GET /api/v1/passes/views",
+      "change": "new operation",
+      "note": "GET /passes/views lists the saved views of the passes list."
+    },
+    {
+      "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"passes.changesPerDay\" added",
+      "class": "notable",
+      "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+      "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+      "change": "200.items[].key: enum value \"passes.changesPerDay\" added",
+      "note": "Change runs per day: its own plan cap, apart from broadcasts per day."
+    },
+    {
+      "key": "GET /api/v1/scan-setups 200.items[].staff.name, items[].adminUser.name: now nullable",
+      "class": "notable",
+      "operationId": "scanners.getScanSetups",
+      "op": "GET /api/v1/scan-setups",
+      "change": "200.items[].staff.name, items[].adminUser.name: now nullable",
+      "note": "Not additive: these names are now string or null. A key gets ids, not names. Typed clients must accept null."
+    },
+    {
+      "key": "GET /api/v1/scan-setups/{id} 200.staff.name, adminUser.name: now nullable",
+      "class": "notable",
+      "operationId": "scanners.getScanSetupsById",
+      "op": "GET /api/v1/scan-setups/{id}",
+      "change": "200.staff.name, adminUser.name: now nullable",
+      "note": "Not additive: these names are now string or null. A key gets ids, not names. Typed clients must accept null."
+    },
+    {
+      "key": "GET /api/v1/scan-staff callable by scanning:admin key",
+      "class": "additive",
+      "operationId": "scan-staff.getScanStaff",
+      "op": "GET /api/v1/scan-staff",
+      "change": "callable by scanning:admin key",
+      "note": "Callable with a live, org-bound scanning:admin key: plain accounts, no activity or locks."
+    },
+    {
+      "key": "GET /api/v1/scan-staff query orgId: now optional",
+      "class": "additive",
+      "operationId": "scan-staff.getScanStaff",
+      "op": "GET /api/v1/scan-staff",
+      "change": "query orgId: now optional",
+      "note": "An org-bound key may omit orgId and acts in its own organization; a session still names one."
+    },
+    {
+      "key": "GET /api/v1/scanners 200.items[].staff.name: now nullable",
+      "class": "notable",
+      "operationId": "scanners.getScanners",
+      "op": "GET /api/v1/scanners",
+      "change": "200.items[].staff.name: now nullable",
+      "note": "Not additive: these names are now string or null. A key gets ids, not names. Typed clients must accept null."
+    },
+    {
+      "key": "GET /api/v1/scanners/{id} 200.staff.name: now nullable",
+      "class": "notable",
+      "operationId": "scanners.getScannersById",
+      "op": "GET /api/v1/scanners/{id}",
+      "change": "200.staff.name: now nullable",
+      "note": "Not additive: these names are now string or null. A key gets ids, not names. Typed clients must accept null."
+    },
+    {
+      "key": "GET /api/v1/scanners/{id}/pairing callable by scan-setup:read key",
+      "class": "additive",
+      "operationId": "scanners.getScannersByIdPairing",
+      "op": "GET /api/v1/scanners/{id}/pairing",
+      "change": "callable by scan-setup:read key",
+      "note": "Callable with an org-bound scan-setup:read key; the poll never shows the code."
+    },
+    {
+      "key": "GET /api/v1/status/incidents new operation",
+      "class": "additive",
+      "operationId": "status.getStatusIncidents",
+      "op": "GET /api/v1/status/incidents",
+      "change": "new operation",
+      "note": "Lists the incident notes on the public status page. Platform admins only."
+    },
+    {
+      "key": "GET /api/v1/templates 200.items[].openReview: field added",
+      "class": "additive",
+      "operationId": "templates.getTemplates",
+      "op": "GET /api/v1/templates",
+      "change": "200.items[].openReview: field added",
+      "note": "Additive: a template carries openReview, true while a review of its newest version waits for a peer."
+    },
+    {
+      "key": "GET /api/v1/templates/{id} 200.openReview: field added",
+      "class": "additive",
+      "operationId": "templates.getTemplatesById",
+      "op": "GET /api/v1/templates/{id}",
+      "change": "200.openReview: field added",
+      "note": "Additive: a template carries openReview, true while a review of its newest version waits for a peer."
+    },
+    {
+      "key": "GET /api/v1/templates/{id} 200.versions[].report.issues[].fix: field added",
+      "class": "additive",
+      "operationId": "templates.getTemplatesById",
+      "op": "GET /api/v1/templates/{id}",
+      "change": "200.versions[].report.issues[].fix: field added",
+      "note": "A PLATFORM_BRANDING warning carries fix: { action: 'upload_logo' | 'upload_icon' }, one warning per placeholder image."
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/channels 200.levels: field added",
+      "class": "additive",
+      "operationId": "templates.getTemplatesByIdChannels",
+      "op": "GET /api/v1/templates/{id}/channels",
+      "change": "200.levels: field added",
+      "note": "Each channel carries levels: the chain PassBook, Plan, Organization, Template (and This pass on a pass), with the level that stops it."
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/channels 200.overridePasses: field added",
+      "class": "additive",
+      "operationId": "templates.getTemplatesByIdChannels",
+      "op": "GET /api/v1/templates/{id}/channels",
+      "change": "200.overridePasses: field added",
+      "note": "overridePasses counts the passes with at least one choice of their own."
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/channels 200.overrides: field added",
+      "class": "additive",
+      "operationId": "templates.getTemplatesByIdChannels",
+      "op": "GET /api/v1/templates/{id}/channels",
+      "change": "200.overrides: field added",
+      "note": "overrides counts the template's passes with their own choice, per channel."
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/releases/impact 200.passes: count meaning changed",
+      "class": "notable",
+      "operationId": "templates.getTemplatesByIdReleasesImpact",
+      "op": "GET /api/v1/templates/{id}/releases/impact",
+      "change": "200.passes: count meaning changed",
+      "note": "passes.count is now the active passes the rollout would move (another version, different build), not every pass on another version."
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/rollout new operation",
+      "class": "additive",
+      "operationId": "templates.getTemplatesByIdRollout",
+      "op": "GET /api/v1/templates/{id}/rollout",
+      "change": "new operation",
+      "note": "Shows how many of the organization's passes are on the approved release and which could not update."
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/versions/{version} 200.report.issues[].fix: field added",
+      "class": "additive",
+      "operationId": "templates.getTemplatesByIdVersionsByVersion",
+      "op": "GET /api/v1/templates/{id}/versions/{version}",
+      "change": "200.report.issues[].fix: field added",
+      "note": "A PLATFORM_BRANDING warning carries fix: { action: 'upload_logo' | 'upload_icon' }, one warning per placeholder image."
+    },
+    {
+      "key": "GET /api/v1/templates/previews 200.items[].warnings[].fix: field added",
+      "class": "additive",
+      "operationId": "templates.getTemplatesPreviews",
+      "op": "GET /api/v1/templates/previews",
+      "change": "200.items[].warnings[].fix: field added",
+      "note": "A PLATFORM_BRANDING warning carries fix: { action: 'upload_logo' | 'upload_icon' }, one warning per placeholder image."
+    },
+    {
+      "key": "GET /api/v1/templates/uploads/{id} 200.report.issues[].fix: field added",
+      "class": "additive",
+      "operationId": "templates.getTemplatesUploadsById",
+      "op": "GET /api/v1/templates/uploads/{id}",
+      "change": "200.report.issues[].fix: field added",
+      "note": "A PLATFORM_BRANDING warning carries fix: { action: 'upload_logo' | 'upload_icon' }, one warning per placeholder image."
+    },
+    {
+      "key": "GET /api/v1/webhook-endpoints/{id}/tests new operation",
+      "class": "additive",
+      "operationId": "webhooks.getWebhookEndpointsByIdTests",
+      "op": "GET /api/v1/webhook-endpoints/{id}/tests",
+      "change": "new operation",
+      "note": "List the recent test sends of a webhook endpoint (sample event type, status, code and timing, kept 7 days), newest first."
+    },
+    {
+      "key": "PATCH /api/v1/broadcasts/{id} 200.message: field added",
+      "class": "additive",
+      "operationId": "broadcasts.patchBroadcastsById",
+      "op": "PATCH /api/v1/broadcasts/{id}",
+      "change": "200.message: field added",
+      "note": "A change run's lock-screen text, with its {Label} tokens. Null for a message."
+    },
+    {
+      "key": "PATCH /api/v1/broadcasts/{id} 200.target.version: field added",
+      "class": "additive",
+      "operationId": "broadcasts.patchBroadcastsById",
+      "op": "PATCH /api/v1/broadcasts/{id}",
+      "change": "200.target.version: field added",
+      "note": "A message can target one template's passes on a given version (or an equivalent build) with target.version."
+    },
+    {
+      "key": "PATCH /api/v1/broadcasts/{id} body.message: optional input field added",
+      "class": "additive",
+      "operationId": "broadcasts.patchBroadcastsById",
+      "op": "PATCH /api/v1/broadcasts/{id}",
+      "change": "body.message: optional input field added",
+      "note": "A change run's lock-screen text; {Label} tokens read each pass's new value (120 characters). Needs notify."
+    },
+    {
+      "key": "PATCH /api/v1/broadcasts/{id} body.target: unknown keys now refused",
+      "class": "breaking",
+      "operationId": "broadcasts.patchBroadcastsById",
+      "op": "PATCH /api/v1/broadcasts/{id}",
+      "change": "body.target: unknown keys now refused",
+      "note": "A target key it does not define (status, holderEmail, templateId, ...) is 422 BROADCAST_UNSUPPORTED_FILTER, not dropped. Safety fix; no version opt-in.",
+      "unversioned": true
+    },
+    {
+      "key": "PATCH /api/v1/broadcasts/{id} body.target.expectCount: optional input field added",
+      "class": "additive",
+      "operationId": "broadcasts.patchBroadcastsById",
+      "op": "PATCH /api/v1/broadcasts/{id}",
+      "change": "body.target.expectCount: optional input field added",
+      "note": "The count the admin saw. A selection that drifts more than 2% answers 409 SELECTION_CHANGED, and a run that starts far from it applies nothing."
+    },
+    {
+      "key": "PATCH /api/v1/broadcasts/{id} body.target.importId: optional input field added",
+      "class": "additive",
+      "operationId": "broadcasts.patchBroadcastsById",
+      "op": "PATCH /api/v1/broadcasts/{id}",
+      "change": "body.target.importId: optional input field added",
+      "note": "A change run on the passes one import created or updated. Exactly one of templateIds, passIds and importId."
+    },
+    {
+      "key": "PATCH /api/v1/broadcasts/{id} body.target.match[]|0: unknown keys now refused",
+      "class": "breaking",
+      "operationId": "broadcasts.patchBroadcastsById",
+      "op": "PATCH /api/v1/broadcasts/{id}",
+      "change": "body.target.match[]|0: unknown keys now refused",
+      "note": "A stray key in a match clause or scan is 422, not dropped. Safety fix: every client, no version opt-in.",
+      "unversioned": true
+    },
+    {
+      "key": "PATCH /api/v1/broadcasts/{id} body.target.match[]|1: unknown keys now refused",
+      "class": "breaking",
+      "operationId": "broadcasts.patchBroadcastsById",
+      "op": "PATCH /api/v1/broadcasts/{id}",
+      "change": "body.target.match[]|1: unknown keys now refused",
+      "note": "A stray key in a match clause or scan is 422, not dropped. Safety fix: every client, no version opt-in.",
+      "unversioned": true
+    },
+    {
+      "key": "PATCH /api/v1/broadcasts/{id} body.target.match[]|2: unknown keys now refused",
+      "class": "breaking",
+      "operationId": "broadcasts.patchBroadcastsById",
+      "op": "PATCH /api/v1/broadcasts/{id}",
+      "change": "body.target.match[]|2: unknown keys now refused",
+      "note": "A stray key in a match clause or scan is 422, not dropped. Safety fix: every client, no version opt-in.",
+      "unversioned": true
+    },
+    {
+      "key": "PATCH /api/v1/broadcasts/{id} body.target.match[]|3: unknown keys now refused",
+      "class": "breaking",
+      "operationId": "broadcasts.patchBroadcastsById",
+      "op": "PATCH /api/v1/broadcasts/{id}",
+      "change": "body.target.match[]|3: unknown keys now refused",
+      "note": "A stray key in a match clause or scan is 422, not dropped. Safety fix: every client, no version opt-in.",
+      "unversioned": true
+    },
+    {
+      "key": "PATCH /api/v1/broadcasts/{id} body.target.passIds: optional input field added",
+      "class": "additive",
+      "operationId": "broadcasts.patchBroadcastsById",
+      "op": "PATCH /api/v1/broadcasts/{id}",
+      "change": "body.target.passIds: optional input field added",
+      "note": "A change run on up to 5,000 chosen passes of the org and mode. Exactly one of templateIds, passIds and importId."
+    },
+    {
+      "key": "PATCH /api/v1/broadcasts/{id} body.target.scan|0: unknown keys now refused",
+      "class": "breaking",
+      "operationId": "broadcasts.patchBroadcastsById",
+      "op": "PATCH /api/v1/broadcasts/{id}",
+      "change": "body.target.scan|0: unknown keys now refused",
+      "note": "A stray key in a match clause or scan is 422, not dropped. Safety fix: every client, no version opt-in.",
+      "unversioned": true
+    },
+    {
+      "key": "PATCH /api/v1/broadcasts/{id} body.target.scan|1: unknown keys now refused",
+      "class": "breaking",
+      "operationId": "broadcasts.patchBroadcastsById",
+      "op": "PATCH /api/v1/broadcasts/{id}",
+      "change": "body.target.scan|1: unknown keys now refused",
+      "note": "A stray key in a match clause or scan is 422, not dropped. Safety fix: every client, no version opt-in.",
+      "unversioned": true
+    },
+    {
+      "key": "PATCH /api/v1/broadcasts/{id} body.target.version: optional input field added",
+      "class": "additive",
+      "operationId": "broadcasts.patchBroadcastsById",
+      "op": "PATCH /api/v1/broadcasts/{id}",
+      "change": "body.target.version: optional input field added",
+      "note": "A message can target one template's passes on a given version (or an equivalent build) with target.version."
+    },
+    {
+      "key": "PATCH /api/v1/scan-setups/{id} 200.staff.name, adminUser.name: now nullable",
+      "class": "notable",
+      "operationId": "scanners.patchScanSetupsById",
+      "op": "PATCH /api/v1/scan-setups/{id}",
+      "change": "200.staff.name, adminUser.name: now nullable",
+      "note": "Not additive: these names are now string or null. A key gets ids, not names. Typed clients must accept null."
+    },
+    {
+      "key": "PATCH /api/v1/scan-staff/{id} callable by scanning:admin key",
+      "class": "additive",
+      "operationId": "scan-staff.patchScanStaffById",
+      "op": "PATCH /api/v1/scan-staff/{id}",
+      "change": "callable by scanning:admin key",
+      "note": "Callable with a live, org-bound scanning:admin key."
+    },
+    {
+      "key": "PATCH /api/v1/scan-staff/{id} query orgId: now optional",
+      "class": "additive",
+      "operationId": "scan-staff.patchScanStaffById",
+      "op": "PATCH /api/v1/scan-staff/{id}",
+      "change": "query orgId: now optional",
+      "note": "An org-bound key may omit orgId and acts in its own organization; a session still names one."
+    },
+    {
+      "key": "PATCH /api/v1/scanners/{id} 200.staff.name: now nullable",
+      "class": "notable",
+      "operationId": "scanners.patchScannersById",
+      "op": "PATCH /api/v1/scanners/{id}",
+      "change": "200.staff.name: now nullable",
+      "note": "Not additive: these names are now string or null. A key gets ids, not names. Typed clients must accept null."
+    },
+    {
+      "key": "PATCH /api/v1/scanners/{id} 422 SCAN_MODE_MISMATCH for another mode's event: now 404 EVENT_NOT_FOUND",
+      "class": "notable",
+      "operationId": "scanners.patchScannersById",
+      "op": "PATCH /api/v1/scanners/{id}",
+      "change": "422 SCAN_MODE_MISMATCH for another mode's event: now 404 EVENT_NOT_FOUND",
+      "note": "Another mode's event is as good as unknown: no existence oracle."
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id} 422 SCAN_MODE_MISMATCH for another mode's event: now 404 EVENT_NOT_FOUND",
+      "class": "notable",
+      "operationId": "scanners.patchScanningSessionsById",
+      "op": "PATCH /api/v1/scanning-sessions/{id}",
+      "change": "422 SCAN_MODE_MISMATCH for another mode's event: now 404 EVENT_NOT_FOUND",
+      "note": "Another mode's event is as good as unknown: no existence oracle."
+    },
+    {
+      "key": "PATCH /api/v1/templates/{id} 200.openReview: field added",
+      "class": "additive",
+      "operationId": "templates.patchTemplatesById",
+      "op": "PATCH /api/v1/templates/{id}",
+      "change": "200.openReview: field added",
+      "note": "Additive: a template carries openReview, true while a review of its newest version waits for a peer."
+    },
+    {
+      "key": "PATCH /api/v1/templates/{id} 200.versions[].report.issues[].fix: field added",
+      "class": "additive",
+      "operationId": "templates.patchTemplatesById",
+      "op": "PATCH /api/v1/templates/{id}",
+      "change": "200.versions[].report.issues[].fix: field added",
+      "note": "A PLATFORM_BRANDING warning carries fix: { action: 'upload_logo' | 'upload_icon' }, one warning per placeholder image."
+    },
+    {
+      "key": "POST /api/v1/api-keys error code API_KEY_SCANNING_ADMIN_LIVE_ORG renamed",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeys",
+      "op": "POST /api/v1/api-keys",
+      "change": "error code API_KEY_SCANNING_ADMIN_LIVE_ORG renamed",
+      "note": "API_KEY_SCANNING_ADMIN_LIVE_ORG is now API_KEY_CREDENTIAL_LIVE_ORG (unreleased code, same meaning)."
+    },
+    {
+      "key": "POST /api/v1/broadcasts 201.message: field added",
+      "class": "additive",
+      "operationId": "broadcasts.postBroadcasts",
+      "op": "POST /api/v1/broadcasts",
+      "change": "201.message: field added",
+      "note": "A change run's lock-screen text, with its {Label} tokens. Null for a message."
+    },
+    {
+      "key": "POST /api/v1/broadcasts 201.target.version: field added",
+      "class": "additive",
+      "operationId": "broadcasts.postBroadcasts",
+      "op": "POST /api/v1/broadcasts",
+      "change": "201.target.version: field added",
+      "note": "A message can target one template's passes on a given version (or an equivalent build) with target.version."
+    },
+    {
+      "key": "POST /api/v1/broadcasts body.message: optional input field added",
+      "class": "additive",
+      "operationId": "broadcasts.postBroadcasts",
+      "op": "POST /api/v1/broadcasts",
+      "change": "body.message: optional input field added",
+      "note": "A change run's lock-screen text; {Label} tokens read each pass's new value (120 characters). Needs notify."
+    },
+    {
+      "key": "POST /api/v1/broadcasts body.target: unknown keys now refused",
+      "class": "breaking",
+      "operationId": "broadcasts.postBroadcasts",
+      "op": "POST /api/v1/broadcasts",
+      "change": "body.target: unknown keys now refused",
+      "note": "A target key it does not define (status, holderEmail, templateId, ...) is 422 BROADCAST_UNSUPPORTED_FILTER, not dropped. Safety fix; no version opt-in.",
+      "unversioned": true
+    },
+    {
+      "key": "POST /api/v1/broadcasts body.target.expectCount: optional input field added",
+      "class": "additive",
+      "operationId": "broadcasts.postBroadcasts",
+      "op": "POST /api/v1/broadcasts",
+      "change": "body.target.expectCount: optional input field added",
+      "note": "The count the admin saw. A selection that drifts more than 2% answers 409 SELECTION_CHANGED, and a run that starts far from it applies nothing."
+    },
+    {
+      "key": "POST /api/v1/broadcasts body.target.importId: optional input field added",
+      "class": "additive",
+      "operationId": "broadcasts.postBroadcasts",
+      "op": "POST /api/v1/broadcasts",
+      "change": "body.target.importId: optional input field added",
+      "note": "A change run on the passes one import created or updated. Exactly one of templateIds, passIds and importId."
+    },
+    {
+      "key": "POST /api/v1/broadcasts body.target.match[]|0: unknown keys now refused",
+      "class": "breaking",
+      "operationId": "broadcasts.postBroadcasts",
+      "op": "POST /api/v1/broadcasts",
+      "change": "body.target.match[]|0: unknown keys now refused",
+      "note": "A stray key in a match clause or scan is 422, not dropped. Safety fix: every client, no version opt-in.",
+      "unversioned": true
+    },
+    {
+      "key": "POST /api/v1/broadcasts body.target.match[]|1: unknown keys now refused",
+      "class": "breaking",
+      "operationId": "broadcasts.postBroadcasts",
+      "op": "POST /api/v1/broadcasts",
+      "change": "body.target.match[]|1: unknown keys now refused",
+      "note": "A stray key in a match clause or scan is 422, not dropped. Safety fix: every client, no version opt-in.",
+      "unversioned": true
+    },
+    {
+      "key": "POST /api/v1/broadcasts body.target.match[]|2: unknown keys now refused",
+      "class": "breaking",
+      "operationId": "broadcasts.postBroadcasts",
+      "op": "POST /api/v1/broadcasts",
+      "change": "body.target.match[]|2: unknown keys now refused",
+      "note": "A stray key in a match clause or scan is 422, not dropped. Safety fix: every client, no version opt-in.",
+      "unversioned": true
+    },
+    {
+      "key": "POST /api/v1/broadcasts body.target.match[]|3: unknown keys now refused",
+      "class": "breaking",
+      "operationId": "broadcasts.postBroadcasts",
+      "op": "POST /api/v1/broadcasts",
+      "change": "body.target.match[]|3: unknown keys now refused",
+      "note": "A stray key in a match clause or scan is 422, not dropped. Safety fix: every client, no version opt-in.",
+      "unversioned": true
+    },
+    {
+      "key": "POST /api/v1/broadcasts body.target.passIds: optional input field added",
+      "class": "additive",
+      "operationId": "broadcasts.postBroadcasts",
+      "op": "POST /api/v1/broadcasts",
+      "change": "body.target.passIds: optional input field added",
+      "note": "A change run on up to 5,000 chosen passes of the org and mode. Exactly one of templateIds, passIds and importId."
+    },
+    {
+      "key": "POST /api/v1/broadcasts body.target.scan|0: unknown keys now refused",
+      "class": "breaking",
+      "operationId": "broadcasts.postBroadcasts",
+      "op": "POST /api/v1/broadcasts",
+      "change": "body.target.scan|0: unknown keys now refused",
+      "note": "A stray key in a match clause or scan is 422, not dropped. Safety fix: every client, no version opt-in.",
+      "unversioned": true
+    },
+    {
+      "key": "POST /api/v1/broadcasts body.target.scan|1: unknown keys now refused",
+      "class": "breaking",
+      "operationId": "broadcasts.postBroadcasts",
+      "op": "POST /api/v1/broadcasts",
+      "change": "body.target.scan|1: unknown keys now refused",
+      "note": "A stray key in a match clause or scan is 422, not dropped. Safety fix: every client, no version opt-in.",
+      "unversioned": true
+    },
+    {
+      "key": "POST /api/v1/broadcasts body.target.version: optional input field added",
+      "class": "additive",
+      "operationId": "broadcasts.postBroadcasts",
+      "op": "POST /api/v1/broadcasts",
+      "change": "body.target.version: optional input field added",
+      "note": "A message can target one template's passes on a given version (or an equivalent build) with target.version."
+    },
+    {
+      "key": "POST /api/v1/broadcasts clear follow-up covers unchanged passes",
+      "class": "notable",
+      "operationId": "broadcasts.postBroadcasts",
+      "op": "POST /api/v1/broadcasts",
+      "change": "clear follow-up covers unchanged passes",
+      "note": "A message's clearAfter follow-up clears every pass the run updated or found already showing its text."
+    },
+    {
+      "key": "POST /api/v1/broadcasts idempotency-key rollout-tell reserved",
+      "class": "notable",
+      "operationId": "broadcasts.postBroadcasts",
+      "op": "POST /api/v1/broadcasts",
+      "change": "idempotency-key rollout-tell reserved",
+      "note": "Idempotency-Key rollout-tell: is reserved for Tell holders on the active release: other uses are 422, a second sender 409."
+    },
+    {
+      "key": "POST /api/v1/broadcasts optional parameter header:Idempotency-Key added",
+      "class": "additive",
+      "operationId": "broadcasts.postBroadcasts",
+      "op": "POST /api/v1/broadcasts",
+      "change": "optional parameter header:Idempotency-Key added",
+      "note": "A retry with the same key returns the first result instead of creating a second run."
+    },
+    {
+      "key": "POST /api/v1/broadcasts request: Idempotency-Key retry with an extra target key",
+      "class": "notable",
+      "operationId": "broadcasts.postBroadcasts",
+      "op": "POST /api/v1/broadcasts",
+      "change": "request: Idempotency-Key retry with an extra target key",
+      "note": "A retry of an older request that had an extra target key under the same Idempotency-Key is now 422, not the stored result."
+    },
+    {
+      "key": "POST /api/v1/broadcasts request: templates resolve by the key mode release",
+      "class": "notable",
+      "operationId": "broadcasts.postBroadcasts",
+      "op": "POST /api/v1/broadcasts",
+      "change": "request: templates resolve by the key mode release",
+      "note": "A Test key reads templates at their Test release; with no release in the key mode and no active passes it is 404 TEMPLATE_NOT_FOUND."
+    },
+    {
+      "key": "POST /api/v1/broadcasts/{id}/cancel 200.message: field added",
+      "class": "additive",
+      "operationId": "broadcasts.postBroadcastsByIdCancel",
+      "op": "POST /api/v1/broadcasts/{id}/cancel",
+      "change": "200.message: field added",
+      "note": "A change run's lock-screen text, with its {Label} tokens. Null for a message."
+    },
+    {
+      "key": "POST /api/v1/broadcasts/{id}/cancel 200.target.version: field added",
+      "class": "additive",
+      "operationId": "broadcasts.postBroadcastsByIdCancel",
+      "op": "POST /api/v1/broadcasts/{id}/cancel",
+      "change": "200.target.version: field added",
+      "note": "A message can target one template's passes on a given version (or an equivalent build) with target.version."
+    },
+    {
+      "key": "POST /api/v1/broadcasts/{id}/retry 201.message: field added",
+      "class": "additive",
+      "operationId": "broadcasts.postBroadcastsByIdRetry",
+      "op": "POST /api/v1/broadcasts/{id}/retry",
+      "change": "201.message: field added",
+      "note": "A change run's lock-screen text, with its {Label} tokens. Null for a message."
+    },
+    {
+      "key": "POST /api/v1/broadcasts/{id}/retry 201.target.version: field added",
+      "class": "additive",
+      "operationId": "broadcasts.postBroadcastsByIdRetry",
+      "op": "POST /api/v1/broadcasts/{id}/retry",
+      "change": "201.target.version: field added",
+      "note": "A message can target one template's passes on a given version (or an equivalent build) with target.version."
+    },
+    {
+      "key": "POST /api/v1/broadcasts/{id}/retry optional parameter query:expectCount added",
+      "class": "additive",
+      "operationId": "broadcasts.postBroadcastsByIdRetry",
+      "op": "POST /api/v1/broadcasts/{id}/retry",
+      "change": "optional parameter query:expectCount added",
+      "note": "A change run resumes over the passes it never changed: send the count it has left (409 SELECTION_CHANGED when it moved, 422 EXPECT_COUNT_REQUIRED without it)."
+    },
+    {
+      "key": "POST /api/v1/broadcasts/{id}/send 200.message: field added",
+      "class": "additive",
+      "operationId": "broadcasts.postBroadcastsByIdSend",
+      "op": "POST /api/v1/broadcasts/{id}/send",
+      "change": "200.message: field added",
+      "note": "A change run's lock-screen text, with its {Label} tokens. Null for a message."
+    },
+    {
+      "key": "POST /api/v1/broadcasts/{id}/send 200.target.version: field added",
+      "class": "additive",
+      "operationId": "broadcasts.postBroadcastsByIdSend",
+      "op": "POST /api/v1/broadcasts/{id}/send",
+      "change": "200.target.version: field added",
+      "note": "A message can target one template's passes on a given version (or an equivalent build) with target.version."
+    },
+    {
+      "key": "POST /api/v1/broadcasts/{id}/stop 200.target.version: field added",
+      "class": "additive",
+      "operationId": "broadcasts.postBroadcastsByIdStop",
+      "op": "POST /api/v1/broadcasts/{id}/stop",
+      "change": "200.target.version: field added",
+      "note": "A message can target one template's passes on a given version (or an equivalent build) with target.version."
+    },
+    {
+      "key": "POST /api/v1/broadcasts/{id}/stop new operation",
+      "class": "additive",
+      "operationId": "broadcasts.postBroadcastsByIdStop",
+      "op": "POST /api/v1/broadcasts/{id}/stop",
+      "change": "new operation",
+      "note": "Stops a sending run after its current chunk; it ends cancelled with errorCode BROADCAST_STOPPED."
+    },
+    {
+      "key": "POST /api/v1/broadcasts/{id}/undo new operation",
+      "class": "additive",
+      "operationId": "broadcasts.postBroadcastsByIdUndo",
+      "op": "POST /api/v1/broadcasts/{id}/undo",
+      "change": "new operation",
+      "note": "Undoes a change run for 24 hours: restores each input still at the value the run set, silently. Asking again returns the same undo."
+    },
+    {
+      "key": "POST /api/v1/broadcasts/preview 200.blocked: field added",
+      "class": "additive",
+      "operationId": "broadcasts.postBroadcastsPreview",
+      "op": "POST /api/v1/broadcasts/preview",
+      "change": "200.blocked: field added",
+      "note": "Passes the patch cannot change, by reason (NO_VALUE, NOT_A_DATE, NOT_A_NUMBER)."
+    },
+    {
+      "key": "POST /api/v1/broadcasts/preview 200.estimated: field added",
+      "class": "additive",
+      "operationId": "broadcasts.postBroadcastsPreview",
+      "op": "POST /api/v1/broadcasts/preview",
+      "change": "200.estimated: field added",
+      "note": "True when the counts come from the newest 200 passes of a larger target."
+    },
+    {
+      "key": "POST /api/v1/broadcasts/preview 200.notified: field added",
+      "class": "additive",
+      "operationId": "broadcasts.postBroadcastsPreview",
+      "op": "POST /api/v1/broadcasts/preview",
+      "change": "200.notified: field added",
+      "note": "Passes that would get a notification."
+    },
+    {
+      "key": "POST /api/v1/broadcasts/preview 200.samples: field added",
+      "class": "additive",
+      "operationId": "broadcasts.postBroadcastsPreview",
+      "op": "POST /api/v1/broadcasts/preview",
+      "change": "200.samples: field added",
+      "note": "Up to 20 passes with their field changes, for a patch."
+    },
+    {
+      "key": "POST /api/v1/broadcasts/preview 200.silent: field added",
+      "class": "additive",
+      "operationId": "broadcasts.postBroadcastsPreview",
+      "op": "POST /api/v1/broadcasts/preview",
+      "change": "200.silent: field added",
+      "note": "Passes that update silently: at the daily limit, or notify is off."
+    },
+    {
+      "key": "POST /api/v1/broadcasts/preview 200.unchanged: field added",
+      "class": "additive",
+      "operationId": "broadcasts.postBroadcastsPreview",
+      "op": "POST /api/v1/broadcasts/preview",
+      "change": "200.unchanged: field added",
+      "note": "Passes already at the new values."
+    },
+    {
+      "key": "POST /api/v1/broadcasts/preview body.message: optional input field added",
+      "class": "additive",
+      "operationId": "broadcasts.postBroadcastsPreview",
+      "op": "POST /api/v1/broadcasts/preview",
+      "change": "body.message: optional input field added",
+      "note": "Lock-screen text for the preview; it needs notify."
+    },
+    {
+      "key": "POST /api/v1/broadcasts/preview body.notify: optional input field added",
+      "class": "additive",
+      "operationId": "broadcasts.postBroadcastsPreview",
+      "op": "POST /api/v1/broadcasts/preview",
+      "change": "body.notify: optional input field added",
+      "note": "Whether holders would be notified, for the split of notified and silent."
+    },
+    {
+      "key": "POST /api/v1/broadcasts/preview body.patch: optional input field added",
+      "class": "additive",
+      "operationId": "broadcasts.postBroadcastsPreview",
+      "op": "POST /api/v1/broadcasts/preview",
+      "change": "body.patch: optional input field added",
+      "note": "The change to preview: per input a value, or {set}, {clear}, {shift} or {add}."
+    },
+    {
+      "key": "POST /api/v1/broadcasts/preview body.target: unknown keys now refused",
+      "class": "breaking",
+      "operationId": "broadcasts.postBroadcastsPreview",
+      "op": "POST /api/v1/broadcasts/preview",
+      "change": "body.target: unknown keys now refused",
+      "note": "A target key it does not define (status, holderEmail, templateId, ...) is 422 BROADCAST_UNSUPPORTED_FILTER, not dropped. Safety fix; no version opt-in.",
+      "unversioned": true
+    },
+    {
+      "key": "POST /api/v1/broadcasts/preview body.target.expectCount: optional input field added",
+      "class": "additive",
+      "operationId": "broadcasts.postBroadcastsPreview",
+      "op": "POST /api/v1/broadcasts/preview",
+      "change": "body.target.expectCount: optional input field added",
+      "note": "The count the admin saw. A selection that drifts more than 2% answers 409 SELECTION_CHANGED, and a run that starts far from it applies nothing."
+    },
+    {
+      "key": "POST /api/v1/broadcasts/preview body.target.importId: optional input field added",
+      "class": "additive",
+      "operationId": "broadcasts.postBroadcastsPreview",
+      "op": "POST /api/v1/broadcasts/preview",
+      "change": "body.target.importId: optional input field added",
+      "note": "A change run on the passes one import created or updated. Exactly one of templateIds, passIds and importId."
+    },
+    {
+      "key": "POST /api/v1/broadcasts/preview body.target.match[]|0: unknown keys now refused",
+      "class": "breaking",
+      "operationId": "broadcasts.postBroadcastsPreview",
+      "op": "POST /api/v1/broadcasts/preview",
+      "change": "body.target.match[]|0: unknown keys now refused",
+      "note": "A stray key in a match clause or scan is 422, not dropped. Safety fix: every client, no version opt-in.",
+      "unversioned": true
+    },
+    {
+      "key": "POST /api/v1/broadcasts/preview body.target.match[]|1: unknown keys now refused",
+      "class": "breaking",
+      "operationId": "broadcasts.postBroadcastsPreview",
+      "op": "POST /api/v1/broadcasts/preview",
+      "change": "body.target.match[]|1: unknown keys now refused",
+      "note": "A stray key in a match clause or scan is 422, not dropped. Safety fix: every client, no version opt-in.",
+      "unversioned": true
+    },
+    {
+      "key": "POST /api/v1/broadcasts/preview body.target.match[]|2: unknown keys now refused",
+      "class": "breaking",
+      "operationId": "broadcasts.postBroadcastsPreview",
+      "op": "POST /api/v1/broadcasts/preview",
+      "change": "body.target.match[]|2: unknown keys now refused",
+      "note": "A stray key in a match clause or scan is 422, not dropped. Safety fix: every client, no version opt-in.",
+      "unversioned": true
+    },
+    {
+      "key": "POST /api/v1/broadcasts/preview body.target.match[]|3: unknown keys now refused",
+      "class": "breaking",
+      "operationId": "broadcasts.postBroadcastsPreview",
+      "op": "POST /api/v1/broadcasts/preview",
+      "change": "body.target.match[]|3: unknown keys now refused",
+      "note": "A stray key in a match clause or scan is 422, not dropped. Safety fix: every client, no version opt-in.",
+      "unversioned": true
+    },
+    {
+      "key": "POST /api/v1/broadcasts/preview body.target.passIds: optional input field added",
+      "class": "additive",
+      "operationId": "broadcasts.postBroadcastsPreview",
+      "op": "POST /api/v1/broadcasts/preview",
+      "change": "body.target.passIds: optional input field added",
+      "note": "A change run on up to 5,000 chosen passes of the org and mode. Exactly one of templateIds, passIds and importId."
+    },
+    {
+      "key": "POST /api/v1/broadcasts/preview body.target.scan|0: unknown keys now refused",
+      "class": "breaking",
+      "operationId": "broadcasts.postBroadcastsPreview",
+      "op": "POST /api/v1/broadcasts/preview",
+      "change": "body.target.scan|0: unknown keys now refused",
+      "note": "A stray key in a match clause or scan is 422, not dropped. Safety fix: every client, no version opt-in.",
+      "unversioned": true
+    },
+    {
+      "key": "POST /api/v1/broadcasts/preview body.target.scan|1: unknown keys now refused",
+      "class": "breaking",
+      "operationId": "broadcasts.postBroadcastsPreview",
+      "op": "POST /api/v1/broadcasts/preview",
+      "change": "body.target.scan|1: unknown keys now refused",
+      "note": "A stray key in a match clause or scan is 422, not dropped. Safety fix: every client, no version opt-in.",
+      "unversioned": true
+    },
+    {
+      "key": "POST /api/v1/broadcasts/preview body.target.version: optional input field added",
+      "class": "additive",
+      "operationId": "broadcasts.postBroadcastsPreview",
+      "op": "POST /api/v1/broadcasts/preview",
+      "change": "body.target.version: optional input field added",
+      "note": "A message can target one template's passes on a given version (or an equivalent build) with target.version."
+    },
+    {
+      "key": "POST /api/v1/broadcasts/preview request: templates resolve by the key mode release",
+      "class": "notable",
+      "operationId": "broadcasts.postBroadcastsPreview",
+      "op": "POST /api/v1/broadcasts/preview",
+      "change": "request: templates resolve by the key mode release",
+      "note": "Preview resolves templates by the key mode release, as create does."
+    },
+    {
+      "key": "POST /api/v1/connections/{id}/preview new operation",
+      "class": "additive",
+      "operationId": "connections.postConnectionsByIdPreview",
+      "op": "POST /api/v1/connections/{id}/preview",
+      "change": "new operation",
+      "note": "Preview a sync: what the next sync would create, update or skip over 30 days of records. Send arrivalId to preview a kept webhook arrival. Writes nothing."
+    },
+    {
+      "key": "POST /api/v1/connections/test-config 200.columns: field added",
+      "class": "additive",
+      "operationId": "connections.postConnectionsTestConfig",
+      "op": "POST /api/v1/connections/test-config",
+      "change": "200.columns: field added",
+      "note": "With preview=true the response also carries the dry run: records, counts, releaseBlocked, window, samples and columns."
+    },
+    {
+      "key": "POST /api/v1/connections/test-config 200.counts: field added",
+      "class": "additive",
+      "operationId": "connections.postConnectionsTestConfig",
+      "op": "POST /api/v1/connections/test-config",
+      "change": "200.counts: field added",
+      "note": "With preview=true the response also carries the dry run: records, counts, releaseBlocked, window, samples and columns."
+    },
+    {
+      "key": "POST /api/v1/connections/test-config 200.records: field added",
+      "class": "additive",
+      "operationId": "connections.postConnectionsTestConfig",
+      "op": "POST /api/v1/connections/test-config",
+      "change": "200.records: field added",
+      "note": "With preview=true the response also carries the dry run: records, counts, releaseBlocked, window, samples and columns."
+    },
+    {
+      "key": "POST /api/v1/connections/test-config 200.releaseBlocked: field added",
+      "class": "additive",
+      "operationId": "connections.postConnectionsTestConfig",
+      "op": "POST /api/v1/connections/test-config",
+      "change": "200.releaseBlocked: field added",
+      "note": "With preview=true the response also carries the dry run: records, counts, releaseBlocked, window, samples and columns."
+    },
+    {
+      "key": "POST /api/v1/connections/test-config 200.samples: field added",
+      "class": "additive",
+      "operationId": "connections.postConnectionsTestConfig",
+      "op": "POST /api/v1/connections/test-config",
+      "change": "200.samples: field added",
+      "note": "With preview=true the response also carries the dry run: records, counts, releaseBlocked, window, samples and columns."
+    },
+    {
+      "key": "POST /api/v1/connections/test-config 200.window: field added",
+      "class": "additive",
+      "operationId": "connections.postConnectionsTestConfig",
+      "op": "POST /api/v1/connections/test-config",
+      "change": "200.window: field added",
+      "note": "With preview=true the response also carries the dry run: records, counts, releaseBlocked, window, samples and columns."
+    },
+    {
+      "key": "POST /api/v1/connections/test-config body.autoCreate: optional input field added",
+      "class": "additive",
+      "operationId": "connections.postConnectionsTestConfig",
+      "op": "POST /api/v1/connections/test-config",
+      "change": "body.autoCreate: optional input field added",
+      "note": "Used only with preview=true: the mapping, void rules and template the dry run applies."
+    },
+    {
+      "key": "POST /api/v1/connections/test-config body.defaultTemplateId: optional input field added",
+      "class": "additive",
+      "operationId": "connections.postConnectionsTestConfig",
+      "op": "POST /api/v1/connections/test-config",
+      "change": "body.defaultTemplateId: optional input field added",
+      "note": "Used only with preview=true: the mapping, void rules and template the dry run applies."
+    },
+    {
+      "key": "POST /api/v1/connections/test-config body.mapping: optional input field added",
+      "class": "additive",
+      "operationId": "connections.postConnectionsTestConfig",
+      "op": "POST /api/v1/connections/test-config",
+      "change": "body.mapping: optional input field added",
+      "note": "Used only with preview=true: the mapping, void rules and template the dry run applies."
+    },
+    {
+      "key": "POST /api/v1/connections/test-config body.voidWhen: optional input field added",
+      "class": "additive",
+      "operationId": "connections.postConnectionsTestConfig",
+      "op": "POST /api/v1/connections/test-config",
+      "change": "body.voidWhen: optional input field added",
+      "note": "Used only with preview=true: the mapping, void rules and template the dry run applies."
+    },
+    {
+      "key": "POST /api/v1/connections/test-config optional parameter query:preview added",
+      "class": "additive",
+      "operationId": "connections.postConnectionsTestConfig",
+      "op": "POST /api/v1/connections/test-config",
+      "change": "optional parameter query:preview added",
+      "note": "With preview=true, test-config dry-runs the unsaved configuration with the mapping, rules and template given."
+    },
+    {
+      "key": "POST /api/v1/developer/sandbox/reopen new operation",
+      "class": "additive",
+      "operationId": "developer.postSandboxReopen",
+      "op": "POST /api/v1/developer/sandbox/reopen",
+      "change": "new operation",
+      "note": "Reopen your closed developer sandbox inside its 30 days; returns a new key, shown once."
+    },
+    {
+      "key": "POST /api/v1/developer/sandbox/reset new operation",
+      "class": "additive",
+      "operationId": "developer.postSandboxReset",
+      "op": "POST /api/v1/developer/sandbox/reset",
+      "change": "new operation",
+      "note": "Reset your developer sandbox: deletes its test passes, captured webhooks and request log, restarts the quickstart and replaces the key (3 a day)."
+    },
+    {
+      "key": "POST /api/v1/message-rules/{id}/test 201.message: field added",
+      "class": "additive",
+      "operationId": "message-rules.postMessageRulesByIdTest",
+      "op": "POST /api/v1/message-rules/{id}/test",
+      "change": "201.message: field added",
+      "note": "A change run's lock-screen text, with its {Label} tokens. Null for a message."
+    },
+    {
+      "key": "POST /api/v1/message-rules/{id}/test 201.target.version: field added",
+      "class": "additive",
+      "operationId": "message-rules.postMessageRulesByIdTest",
+      "op": "POST /api/v1/message-rules/{id}/test",
+      "change": "201.target.version: field added",
+      "note": "A message can target one template's passes on a given version (or an equivalent build) with target.version."
+    },
+    {
+      "key": "POST /api/v1/nfc/keysets callable by nfc:keys key",
+      "class": "additive",
+      "operationId": "nfc-keysets.postNfcKeysets",
+      "op": "POST /api/v1/nfc/keysets",
+      "change": "callable by nfc:keys key",
+      "note": "Callable with a live, org-bound nfc:keys key; generated keys are in this answer only (null on an Idempotency-Key replay)."
+    },
+    {
+      "key": "POST /api/v1/nfc/keysets query orgId: now optional",
+      "class": "additive",
+      "operationId": "nfc-keysets.postNfcKeysets",
+      "op": "POST /api/v1/nfc/keysets",
+      "change": "query orgId: now optional",
+      "note": "An org-bound key may omit orgId and acts in its own organization; a session still names one."
+    },
+    {
+      "key": "POST /api/v1/nfc/keysets/{id}/disable callable by nfc:keys key",
+      "class": "additive",
+      "operationId": "nfc-keysets.postNfcKeysetsByIdDisable",
+      "op": "POST /api/v1/nfc/keysets/{id}/disable",
+      "change": "callable by nfc:keys key",
+      "note": "Callable with a live, org-bound nfc:keys key."
+    },
+    {
+      "key": "POST /api/v1/nfc/keysets/{id}/import 200.problems[].reason: enum value \"not_on_keyset\" added",
+      "class": "notable",
+      "operationId": "nfc-keysets.postNfcKeysetsByIdImport",
+      "op": "POST /api/v1/nfc/keysets/{id}/import",
+      "change": "200.problems[].reason: enum value \"not_on_keyset\" added",
+      "note": "With replace, a line for a tag that is not on this keyset (or holds no key of its own) is listed as not_on_keyset."
+    },
+    {
+      "key": "POST /api/v1/nfc/keysets/{id}/import body.replace: optional input field added",
+      "class": "additive",
+      "operationId": "nfc-keysets.postNfcKeysetsByIdImport",
+      "op": "POST /api/v1/nfc/keysets/{id}/import",
+      "change": "body.replace: optional input field added",
+      "note": "replace: true swaps keys of tags on the keyset; a console session needs a recent sign-in (not a dry run)."
+    },
+    {
+      "key": "POST /api/v1/nfc/keysets/{id}/import callable by nfc:keys key",
+      "class": "additive",
+      "operationId": "nfc-keysets.postNfcKeysetsByIdImport",
+      "op": "POST /api/v1/nfc/keysets/{id}/import",
+      "change": "callable by nfc:keys key",
+      "note": "Callable with a live, org-bound nfc:keys key; a dry run is free."
+    },
+    {
+      "key": "POST /api/v1/nfc/keysets/{id}/keys/{version}/retire callable by nfc:keys key",
+      "class": "additive",
+      "operationId": "nfc-keysets.postNfcKeysetsByIdKeysByVersionRetire",
+      "op": "POST /api/v1/nfc/keysets/{id}/keys/{version}/retire",
+      "change": "callable by nfc:keys key",
+      "note": "Callable with a live, org-bound nfc:keys key."
+    },
+    {
+      "key": "POST /api/v1/nfc/keysets/{id}/keys/{version}/revoke callable by nfc:keys key",
+      "class": "additive",
+      "operationId": "nfc-keysets.postNfcKeysetsByIdKeysByVersionRevoke",
+      "op": "POST /api/v1/nfc/keysets/{id}/keys/{version}/revoke",
+      "change": "callable by nfc:keys key",
+      "note": "Callable with a live, org-bound nfc:keys key."
+    },
+    {
+      "key": "POST /api/v1/nfc/keysets/{id}/reenrol callable by nfc:keys key",
+      "class": "additive",
+      "operationId": "nfc-keysets.postNfcKeysetsByIdReenrol",
+      "op": "POST /api/v1/nfc/keysets/{id}/reenrol",
+      "change": "callable by nfc:keys key",
+      "note": "Callable with a live, org-bound nfc:keys key."
+    },
+    {
+      "key": "POST /api/v1/nfc/keysets/{id}/rotate callable by nfc:keys key",
+      "class": "additive",
+      "operationId": "nfc-keysets.postNfcKeysetsByIdRotate",
+      "op": "POST /api/v1/nfc/keysets/{id}/rotate",
+      "change": "callable by nfc:keys key",
+      "note": "Callable with a live, org-bound nfc:keys key; generated keys are in this answer only (null on an Idempotency-Key replay)."
+    },
+    {
+      "key": "POST /api/v1/passes idempotency-key reserved prefixes",
+      "class": "notable",
+      "operationId": "passes.postPasses",
+      "op": "POST /api/v1/passes",
+      "change": "idempotency-key reserved prefixes",
+      "note": "Idempotency-Key cannot start with broadcast-create:, bulk-send: or rollout-tell: (422 IDEMPOTENCY_KEY_RESERVED)."
+    },
+    {
+      "key": "POST /api/v1/passes/{id}/remove 200.matched: field added",
+      "class": "additive",
+      "operationId": "passes.postPassesByIdRemove",
+      "op": "POST /api/v1/passes/{id}/remove",
+      "change": "200.matched: field added",
+      "note": "Passes carry matched (input, value) when the list has a match filter."
+    },
+    {
+      "key": "POST /api/v1/passes/{id}/restore 200.matched: field added",
+      "class": "additive",
+      "operationId": "passes.postPassesByIdRestore",
+      "op": "POST /api/v1/passes/{id}/restore",
+      "change": "200.matched: field added",
+      "note": "Passes carry matched (input, value) when the list has a match filter."
+    },
+    {
+      "key": "POST /api/v1/passes/{id}/unvoid 200.matched: field added",
+      "class": "additive",
+      "operationId": "passes.postPassesByIdUnvoid",
+      "op": "POST /api/v1/passes/{id}/unvoid",
+      "change": "200.matched: field added",
+      "note": "Passes carry matched (input, value) when the list has a match filter."
+    },
+    {
+      "key": "POST /api/v1/passes/{id}/void 200.matched: field added",
+      "class": "additive",
+      "operationId": "passes.postPassesByIdVoid",
+      "op": "POST /api/v1/passes/{id}/void",
+      "change": "200.matched: field added",
+      "note": "Passes carry matched (input, value) when the list has a match filter."
+    },
+    {
+      "key": "POST /api/v1/passes/bulk-runs new operation",
+      "class": "additive",
+      "operationId": "passes.postPassesBulkRuns",
+      "op": "POST /api/v1/passes/bulk-runs",
+      "change": "new operation",
+      "note": "POST /passes/bulk-runs voids, emails or removes every pass a filter matches, in the background. expectCount must equal the count, or 409 SELECTION_CHANGED."
+    },
+    {
+      "key": "POST /api/v1/passes/bulk-runs/{id}/stop new operation",
+      "class": "additive",
+      "operationId": "passes.postPassesBulkRunsByIdStop",
+      "op": "POST /api/v1/passes/bulk-runs/{id}/stop",
+      "change": "new operation",
+      "note": "POST /passes/bulk-runs/{id}/stop stops a bulk run after its current chunk."
+    },
+    {
+      "key": "POST /api/v1/scan-setups 200.staff.name, adminUser.name: now nullable",
+      "class": "notable",
+      "operationId": "scanners.postScanSetups",
+      "op": "POST /api/v1/scan-setups",
+      "change": "200.staff.name, adminUser.name: now nullable",
+      "note": "Not additive: these names are now string or null. A key gets ids, not names. Typed clients must accept null."
+    },
+    {
+      "key": "POST /api/v1/scan-staff 201.pin: now nullable",
+      "class": "notable",
+      "operationId": "scan-staff.postScanStaff",
+      "op": "POST /api/v1/scan-staff",
+      "change": "201.pin: now nullable",
+      "note": "Null only on an Idempotency-Key replay: secrets are shown once. Typed clients must accept null."
+    },
+    {
+      "key": "POST /api/v1/scan-staff callable by scanning:admin key",
+      "class": "additive",
+      "operationId": "scan-staff.postScanStaff",
+      "op": "POST /api/v1/scan-staff",
+      "change": "callable by scanning:admin key",
+      "note": "Callable with a live, org-bound scanning:admin key; the secret is in this answer only."
+    },
+    {
+      "key": "POST /api/v1/scan-staff/{id}/reset-pin 200.pin: now nullable",
+      "class": "notable",
+      "operationId": "scan-staff.postScanStaffByIdResetPin",
+      "op": "POST /api/v1/scan-staff/{id}/reset-pin",
+      "change": "200.pin: now nullable",
+      "note": "Null only on an Idempotency-Key replay: secrets are shown once. Typed clients must accept null."
+    },
+    {
+      "key": "POST /api/v1/scan-staff/{id}/reset-pin callable by scanning:admin key",
+      "class": "additive",
+      "operationId": "scan-staff.postScanStaffByIdResetPin",
+      "op": "POST /api/v1/scan-staff/{id}/reset-pin",
+      "change": "callable by scanning:admin key",
+      "note": "Callable with a live, org-bound scanning:admin key; the secret is in this answer only."
+    },
+    {
+      "key": "POST /api/v1/scan-staff/{id}/reset-pin query orgId: now optional",
+      "class": "additive",
+      "operationId": "scan-staff.postScanStaffByIdResetPin",
+      "op": "POST /api/v1/scan-staff/{id}/reset-pin",
+      "change": "query orgId: now optional",
+      "note": "An org-bound key may omit orgId and acts in its own organization; a session still names one."
+    },
+    {
+      "key": "POST /api/v1/scan/tags/bind 200.opensDefault: field added",
+      "class": "additive",
+      "operationId": "scan.postScanTagsBind",
+      "op": "POST /api/v1/scan/tags/bind",
+      "change": "200.opensDefault: field added",
+      "note": "opensDefault says what a new tag opens when nobody chooses: user for a staff template where this scanner and tag type may bind a person, pass otherwise."
+    },
+    {
+      "key": "POST /api/v1/scan/tags/bind 409.IDEMPOTENCY_KEY_REUSED: now 422",
+      "class": "breaking",
+      "operationId": "scan.postScanTagsBind",
+      "op": "POST /api/v1/scan/tags/bind",
+      "change": "409.IDEMPOTENCY_KEY_REUSED: now 422",
+      "note": "Pinned to 2026-11-22, a reused key answers 422, not 409; the SDKs raise ValidationError, not ConflictError."
+    },
+    {
+      "key": "POST /api/v1/scanners 200.staff.name: now nullable",
+      "class": "notable",
+      "operationId": "scanners.postScanners",
+      "op": "POST /api/v1/scanners",
+      "change": "200.staff.name: now nullable",
+      "note": "Not additive: these names are now string or null. A key gets ids, not names. Typed clients must accept null."
+    },
+    {
+      "key": "POST /api/v1/scanners 422 SCAN_MODE_MISMATCH for another mode's event: now 404 EVENT_NOT_FOUND",
+      "class": "notable",
+      "operationId": "scanners.postScanners",
+      "op": "POST /api/v1/scanners",
+      "change": "422 SCAN_MODE_MISMATCH for another mode's event: now 404 EVENT_NOT_FOUND",
+      "note": "Another mode's event is as good as unknown: no existence oracle."
+    },
+    {
+      "key": "POST /api/v1/scanners callable by scanning:admin and scanning:write keys",
+      "class": "additive",
+      "operationId": "scanners.postScanners",
+      "op": "POST /api/v1/scanners",
+      "change": "callable by scanning:admin and scanning:write keys",
+      "note": "Callable with a live scanning:admin key (a device gets its code, once) or a scanning:write key (pairing: null, either mode)."
+    },
+    {
+      "key": "POST /api/v1/scanners/{id}/mode 200.staff.name: now nullable",
+      "class": "notable",
+      "operationId": "scanners.postScannersByIdMode",
+      "op": "POST /api/v1/scanners/{id}/mode",
+      "change": "200.staff.name: now nullable",
+      "note": "Not additive: these names are now string or null. A key gets ids, not names. Typed clients must accept null."
+    },
+    {
+      "key": "POST /api/v1/scanners/{id}/pair-here 200.staff.name: now nullable",
+      "class": "notable",
+      "operationId": "scanners.postScannersByIdPairHere",
+      "op": "POST /api/v1/scanners/{id}/pair-here",
+      "change": "200.staff.name: now nullable",
+      "note": "Not additive: these names are now string or null. A key gets ids, not names. Typed clients must accept null."
+    },
+    {
+      "key": "POST /api/v1/scanners/{id}/pairing 200.code, url: now nullable",
+      "class": "notable",
+      "operationId": "scanners.postScannersByIdPairing",
+      "op": "POST /api/v1/scanners/{id}/pairing",
+      "change": "200.code, url: now nullable",
+      "note": "Null only on an Idempotency-Key replay: secrets are shown once. Typed clients must accept null."
+    },
+    {
+      "key": "POST /api/v1/scanners/{id}/pairing callable by scanning:admin key",
+      "class": "additive",
+      "operationId": "scanners.postScannersByIdPairing",
+      "op": "POST /api/v1/scanners/{id}/pairing",
+      "change": "callable by scanning:admin key",
+      "note": "Callable with a live, org-bound scanning:admin key; the secret is in this answer only."
+    },
+    {
+      "key": "POST /api/v1/scanners/{id}/revoke 200.staff.name: now nullable",
+      "class": "notable",
+      "operationId": "scanners.postScannersByIdRevoke",
+      "op": "POST /api/v1/scanners/{id}/revoke",
+      "change": "200.staff.name: now nullable",
+      "note": "Not additive: these names are now string or null. A key gets ids, not names. Typed clients must accept null."
+    },
+    {
+      "key": "POST /api/v1/scanners/{id}/token 200.token: now nullable",
+      "class": "notable",
+      "operationId": "scanners.postScannersByIdToken",
+      "op": "POST /api/v1/scanners/{id}/token",
+      "change": "200.token: now nullable",
+      "note": "Null only on an Idempotency-Key replay: secrets are shown once. Typed clients must accept null."
+    },
+    {
+      "key": "POST /api/v1/scanners/{id}/token callable by scanning:admin key",
+      "class": "additive",
+      "operationId": "scanners.postScannersByIdToken",
+      "op": "POST /api/v1/scanners/{id}/token",
+      "change": "callable by scanning:admin key",
+      "note": "Callable with a live, org-bound scanning:admin key; the secret is in this answer only."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions 422 SCAN_MODE_MISMATCH for another mode's event: now 404 EVENT_NOT_FOUND",
+      "class": "notable",
+      "operationId": "scanners.postScanningSessions",
+      "op": "POST /api/v1/scanning-sessions",
+      "change": "422 SCAN_MODE_MISMATCH for another mode's event: now 404 EVENT_NOT_FOUND",
+      "note": "Another mode's event is as good as unknown: no existence oracle."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/devices callable by scanning:admin and scanning:write keys",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdDevices",
+      "op": "POST /api/v1/scanning-sessions/{id}/devices",
+      "change": "callable by scanning:admin and scanning:write keys",
+      "note": "Callable with a live scanning:admin key (the code, once) or a scanning:write key (pairing: null, either mode)."
+    },
+    {
+      "key": "POST /api/v1/status/incidents new operation",
+      "class": "additive",
+      "operationId": "status.postStatusIncidents",
+      "op": "POST /api/v1/status/incidents",
+      "change": "new operation",
+      "note": "Opens an incident note on the public status page. Platform admins only."
+    },
+    {
+      "key": "POST /api/v1/status/incidents/{id}/resolve new operation",
+      "class": "additive",
+      "operationId": "status.postStatusIncidentsByIdResolve",
+      "op": "POST /api/v1/status/incidents/{id}/resolve",
+      "change": "new operation",
+      "note": "Resolves an incident note; it stays on the page for 14 days."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/archive 200.openReview: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdArchive",
+      "op": "POST /api/v1/templates/{id}/archive",
+      "change": "200.openReview: field added",
+      "note": "Additive: a template carries openReview, true while a review of its newest version waits for a peer."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/archive 200.versions[].report.issues[].fix: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdArchive",
+      "op": "POST /api/v1/templates/{id}/archive",
+      "change": "200.versions[].report.issues[].fix: field added",
+      "note": "A PLATFORM_BRANDING warning carries fix: { action: 'upload_logo' | 'upload_icon' }, one warning per placeholder image."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/channels/reset-passes new operation",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdChannelsResetPasses",
+      "op": "POST /api/v1/templates/{id}/channels/reset-passes",
+      "change": "new operation",
+      "note": "Resets passes with their own channel choice to the template, a page per call; repeat while remaining is above 0."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/clone 201.openReview: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdClone",
+      "op": "POST /api/v1/templates/{id}/clone",
+      "change": "201.openReview: field added",
+      "note": "Additive: a template carries openReview, true while a review of its newest version waits for a peer."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/clone 201.versions[].report.issues[].fix: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdClone",
+      "op": "POST /api/v1/templates/{id}/clone",
+      "change": "201.versions[].report.issues[].fix: field added",
+      "note": "A PLATFORM_BRANDING warning carries fix: { action: 'upload_logo' | 'upload_icon' }, one warning per placeholder image."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/preview 200.warnings[].fix: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdPreview",
+      "op": "POST /api/v1/templates/{id}/preview",
+      "change": "200.warnings[].fix: field added",
+      "note": "A PLATFORM_BRANDING warning carries fix: { action: 'upload_logo' | 'upload_icon' }, one warning per placeholder image."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/restore 200.openReview: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdRestore",
+      "op": "POST /api/v1/templates/{id}/restore",
+      "change": "200.openReview: field added",
+      "note": "Additive: a template carries openReview, true while a review of its newest version waits for a peer."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/restore 200.versions[].report.issues[].fix: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdRestore",
+      "op": "POST /api/v1/templates/{id}/restore",
+      "change": "200.versions[].report.issues[].fix: field added",
+      "note": "A PLATFORM_BRANDING warning carries fix: { action: 'upload_logo' | 'upload_icon' }, one warning per placeholder image."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/scan-setup 403 for another org's key: now 404 ORG_NOT_FOUND",
+      "class": "notable",
+      "operationId": "templates.postTemplatesByIdScanSetup",
+      "op": "POST /api/v1/templates/{id}/scan-setup",
+      "change": "403 for another org's key: now 404 ORG_NOT_FOUND",
+      "note": "A key bound to another org finds no such org, as on every scanning route."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/share 200.openReview: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdShare",
+      "op": "POST /api/v1/templates/{id}/share",
+      "change": "200.openReview: field added",
+      "note": "Additive: a template carries openReview, true while a review of its newest version waits for a peer."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/share 200.versions[].report.issues[].fix: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdShare",
+      "op": "POST /api/v1/templates/{id}/share",
+      "change": "200.versions[].report.issues[].fix: field added",
+      "note": "A PLATFORM_BRANDING warning carries fix: { action: 'upload_logo' | 'upload_icon' }, one warning per placeholder image."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/use 201.openReview: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdUse",
+      "op": "POST /api/v1/templates/{id}/use",
+      "change": "201.openReview: field added",
+      "note": "Additive: a template carries openReview, true while a review of its newest version waits for a peer."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/use 201.versions[].report.issues[].fix: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdUse",
+      "op": "POST /api/v1/templates/{id}/use",
+      "change": "201.versions[].report.issues[].fix: field added",
+      "note": "A PLATFORM_BRANDING warning carries fix: { action: 'upload_logo' | 'upload_icon' }, one warning per placeholder image."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/use/check 200.report.issues[].fix: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdUseCheck",
+      "op": "POST /api/v1/templates/{id}/use/check",
+      "change": "200.report.issues[].fix: field added",
+      "note": "A PLATFORM_BRANDING warning carries fix: { action: 'upload_logo' | 'upload_icon' }, one warning per placeholder image."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/use/check 200.template.openReview: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdUseCheck",
+      "op": "POST /api/v1/templates/{id}/use/check",
+      "change": "200.template.openReview: field added",
+      "note": "Additive: a template carries openReview, true while a review of its newest version waits for a peer."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/use/check 200.template.versions[].report.issues[].fix: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdUseCheck",
+      "op": "POST /api/v1/templates/{id}/use/check",
+      "change": "200.template.versions[].report.issues[].fix: field added",
+      "note": "A PLATFORM_BRANDING warning carries fix: { action: 'upload_logo' | 'upload_icon' }, one warning per placeholder image."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/versions 200.report.issues[].fix: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdVersions",
+      "op": "POST /api/v1/templates/{id}/versions",
+      "change": "200.report.issues[].fix: field added",
+      "note": "A PLATFORM_BRANDING warning carries fix: { action: 'upload_logo' | 'upload_icon' }, one warning per placeholder image."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/versions 200.template.openReview: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdVersions",
+      "op": "POST /api/v1/templates/{id}/versions",
+      "change": "200.template.openReview: field added",
+      "note": "Additive: a template carries openReview, true while a review of its newest version waits for a peer."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/versions 200.template.versions[].report.issues[].fix: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdVersions",
+      "op": "POST /api/v1/templates/{id}/versions",
+      "change": "200.template.versions[].report.issues[].fix: field added",
+      "note": "A PLATFORM_BRANDING warning carries fix: { action: 'upload_logo' | 'upload_icon' }, one warning per placeholder image."
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/channels 200.levels: field added",
+      "class": "additive",
+      "operationId": "passes.putPassesByIdChannels",
+      "op": "PUT /api/v1/passes/{id}/channels",
+      "change": "200.levels: field added",
+      "note": "Each channel carries levels: the chain PassBook, Plan, Organization, Template (and This pass on a pass), with the level that stops it."
+    },
+    {
+      "key": "PUT /api/v1/passes/views new operation",
+      "class": "additive",
+      "operationId": "passes.putPassesViews",
+      "op": "PUT /api/v1/passes/views",
+      "change": "new operation",
+      "note": "PUT /passes/views replaces the saved views (at most 20)."
+    },
+    {
+      "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"passes.changesPerDay\" added",
+      "class": "notable",
+      "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+      "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+      "change": "200.items[].key: enum value \"passes.changesPerDay\" added",
+      "note": "Change runs per day: its own plan cap, apart from broadcasts per day."
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/channels 200.levels: field added",
+      "class": "additive",
+      "operationId": "templates.putTemplatesByIdChannels",
+      "op": "PUT /api/v1/templates/{id}/channels",
+      "change": "200.levels: field added",
+      "note": "Each channel carries levels: the chain PassBook, Plan, Organization, Template (and This pass on a pass), with the level that stops it."
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/channels 200.overridePasses: field added",
+      "class": "additive",
+      "operationId": "templates.putTemplatesByIdChannels",
+      "op": "PUT /api/v1/templates/{id}/channels",
+      "change": "200.overridePasses: field added",
+      "note": "overridePasses counts the passes with at least one choice of their own."
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/channels 200.overrides: field added",
+      "class": "additive",
+      "operationId": "templates.putTemplatesByIdChannels",
+      "op": "PUT /api/v1/templates/{id}/channels",
+      "change": "200.overrides: field added",
+      "note": "overrides counts the template's passes with their own choice, per channel."
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/manifest 200.openReview: field added",
+      "class": "additive",
+      "operationId": "templates.putTemplatesByIdManifest",
+      "op": "PUT /api/v1/templates/{id}/manifest",
+      "change": "200.openReview: field added",
+      "note": "Additive: a template carries openReview, true while a review of its newest version waits for a peer."
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/manifest 200.versions[].report.issues[].fix: field added",
+      "class": "additive",
+      "operationId": "templates.putTemplatesByIdManifest",
+      "op": "PUT /api/v1/templates/{id}/manifest",
+      "change": "200.versions[].report.issues[].fix: field added",
+      "note": "A PLATFORM_BRANDING warning carries fix: { action: 'upload_logo' | 'upload_icon' }, one warning per placeholder image."
+    },
+    {
+      "key": "webhook pass.removed data.runId: field added",
+      "class": "additive",
+      "operationId": "webhook.pass.removed",
+      "op": "webhook pass.removed",
+      "change": "data.runId: field added",
+      "note": "pass.removed data carries runId when a bulk run (POST /passes/bulk-runs) made the change."
+    },
+    {
+      "key": "webhook pass.voided data.runId: field added",
+      "class": "additive",
+      "operationId": "webhook.pass.voided",
+      "op": "webhook pass.voided",
+      "change": "data.runId: field added",
+      "note": "pass.voided data carries runId when a bulk run (POST /passes/bulk-runs) made the change."
+    }
+  ]
+}
