@@ -1,17 +1,17 @@
 import type { SetupGuide } from '../../../../shared/contracts/connection-setup.ts';
 import type { RecipeId, RecipeInfo } from '../../../../shared/contracts/connections.ts';
+import { calcomBookings } from '../../calcom/calcom-bookings.ts';
 import { decodeJsonStrict } from '../../lib/decode.ts';
 import { BODY_FUTURE_SKEW_MS, VERIFIERS, webhookSecretsOf, withinWindow } from '../../lib/hmac.ts';
+import { shopifyCustomers } from '../../shopify/shopify-customers.ts';
+import { shopifyOrders } from '../../shopify/shopify-orders.ts';
+import { stripePayments } from '../../stripe/stripe-payments.ts';
+import { stripeSubscriptions } from '../../stripe/stripe-subscriptions.ts';
+import { tickettailorTickets } from '../../tickettailor/tickettailor-tickets.ts';
 import { type ConnectorContext, ConnectorError, type WebhookDelivery } from '../../types.ts';
-import { calcomBookings } from './calcom-bookings.ts';
+import { woocommerceOrders } from '../../woocommerce/woocommerce-orders.ts';
 import { customSetup } from './custom.setup.ts';
 import type { Recipe, RecipeConfig } from './shared.ts';
-import { shopifyCustomers } from './shopify-customers.ts';
-import { shopifyOrders } from './shopify-orders.ts';
-import { stripePayments } from './stripe-payments.ts';
-import { stripeSubscriptions } from './stripe-subscriptions.ts';
-import { tickettailorTickets } from './tickettailor-tickets.ts';
-import { woocommerceOrders } from './woocommerce-orders.ts';
 
 export const RECIPES: Readonly<Record<Exclude<RecipeId, 'custom'>, Recipe>> = {
   'shopify-orders': shopifyOrders,

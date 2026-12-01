@@ -62,6 +62,7 @@ export const GROUP_AREA: Record<string, string> = {
   'Passes and people': 'area-use',
   Data: 'area-data',
   'Brand and identity': 'area-brand',
+  'Pass assistant': 'area-templates',
 };
 
 /** The row icon for a key in a group; undefined for an unknown key in an unknown group, never a throw. */

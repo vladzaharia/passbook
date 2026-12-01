@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { OrgEntitlementsDto } from '@/shared/contracts/entitlement-admin.ts';
 import type { PassSetup } from '@/shared/contracts/pass-setup.ts';
-import { changedRows } from './changed-rows.ts';
+import { changedRows, kindLabel } from './changed-rows.ts';
 
 const item = (
   key: string,
@@ -64,6 +64,31 @@ describe('changedRows', () => {
       200,
     );
     expect(row).toMatchObject({ expired: true, expiresAt: 100 });
+  });
+
+  it('sorts expired overrides first, each group in area order', () => {
+    const rows = changedRows(
+      dto([
+        item('api.keys', { source: 'override' }),
+        item('passes.live', { source: 'override', expiresAt: 100 }),
+        item('webhooks', { source: 'override', expiresAt: 100 }),
+      ]),
+      undefined,
+      200,
+    );
+    expect(rows.map((r) => (r.kind === 'override' ? r.key : r.kind))).toEqual([
+      'webhooks',
+      'passes.live',
+      'api.keys',
+    ]);
+  });
+
+  it('words every source kind, and an unknown one reads Changed', () => {
+    for (const kind of ['override', 'hold', 'addon', 'pack', 'doorday', 'overlay', 'notice']) {
+      expect(kindLabel(kind)).not.toBe(kind);
+    }
+    expect(kindLabel('doorday')).toBe('Door day');
+    expect(kindLabel('mystery')).toBe('Changed');
   });
 
   it('is empty with no data or no changes', () => {

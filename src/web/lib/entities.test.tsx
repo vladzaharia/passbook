@@ -6,13 +6,8 @@ import { ART_NAMES } from '../ui/art/index.ts';
 import { EmptyState } from '../ui/empty-state.tsx';
 import { PALETTE_GROUPS } from '../ui/layout/palette.tsx';
 import { ACTIONS, actionOf } from './actions.ts';
-import {
-  CONNECTOR_ICON,
-  connectorIcon,
-  ENTITY,
-  ENTITY_KINDS,
-  type EntityKind,
-} from './entities.ts';
+import { CONNECTOR_ICON, connectorIcon } from './connector-icons.ts';
+import { ENTITY, ENTITY_KINDS, type EntityKind } from './entities.ts';
 import { ORG_NAV, PLATFORM_NAV } from './nav.ts';
 
 const WEB = join(process.cwd(), 'src/web');

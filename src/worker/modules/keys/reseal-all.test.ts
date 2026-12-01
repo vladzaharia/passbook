@@ -97,6 +97,19 @@ async function seedAll(t: Samsung) {
   seeded.plain.push(...(await seedGoogleMessage(t, kek1)));
   seeded.plain.push(await seedPushSubscription(t, kek1, seeded.staff.id));
   seeded.plain.push(await seedOAuthHistory(t, kek1));
+  const flowId = kit.ctx.ids.id();
+  const flow = await encryptSecret(
+    await loadKekRing({ KEK_V1: kek1 }),
+    '{"sub":"native"}',
+    credentialAad(flowId, null, 'native-sign-in'),
+  );
+  await run(
+    db,
+    `INSERT INTO auth_native_flows (id, challenge, state, bind_hash, platform, provider, amr, created_at, expires_at,
+       code_hash, code_expires_at, kek_version, iv, wrapped_dek, ciphertext)
+     VALUES (?, 'c', 's', 'b', 'ios', 'pocketid', 'oidc', 1, 9999999999999, ?, 9999999999999, ?, ?, ?, ?)`,
+    [flowId, `h-${flowId}`, flow.kekVersion, flow.iv, flow.wrappedDek, flow.ciphertext],
+  );
   return { seeded, webhook };
 }
 

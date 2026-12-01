@@ -1,3 +1,4 @@
+import { presetValues } from '../../../shared/contracts/entitlements.ts';
 import { entitlementImpact } from '../../../shared/entitlement-impact.ts';
 import { jobGrant } from '../../platform/authority.ts';
 import { inList, lte } from '../../platform/authority-expr.ts';
@@ -5,6 +6,8 @@ import { ENTITLEMENT_EXPIRY_PURPOSE } from '../../platform/authority-tables.ts';
 import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
+import { grantedValues } from '../billing/grants-effective.ts';
+import { writePackGrants } from '../billing/repo-grant-write.ts';
 import { onEntitlementsChanged } from '../channels/entitlement-apply.ts';
 import { overrideMaps, parseValuesJson } from './preset-values.ts';
 import { loadPresetValues } from './presets-service.ts';
@@ -34,21 +37,28 @@ export async function expireEntitlementOverrides(ctx: ServiceContext): Promise<v
     );
     // An org an earlier preset edit has not moved yet is still on the previous values: its move journals that change.
     const meta = metas.find((m) => m.preset === row.preset);
+    const gap = !!(meta && row.preset_revision < meta.revision - 1);
     const base =
       meta && row.preset_revision < meta.revision
         ? parseValuesJson(ctx, meta.previous_values)
         : (presets.get(row.preset) ?? {});
-    const was = resolve(base, all);
-    const after = resolve(base, standing);
+    const granted = await grantedValues(ctx, orgId, {
+      wasBase: resolve(gap ? presetValues('legacy') : base, all),
+      afterBase: resolve(base, standing),
+      now,
+    });
+    const { was, after } = granted;
     const impact = entitlementImpact(was, after);
     const revision = row.revision + 1;
     const g = jobGrant(ctx, {
       purpose: ENTITLEMENT_EXPIRY_PURPOSE,
       job: 'entitlement-expiry',
       orgId,
-      tables: ['org_entitlements', 'org_entitlement_overrides'],
+      tables: ['org_entitlements', 'org_entitlement_overrides', 'org_entitlement_grants'],
       codes: { lineage: 'ENTITLEMENTS_CHANGED' },
     });
+    if (granted.grants)
+      writePackGrants(g, { stored: granted.stored, desired: granted.grants, now });
     g.update('org_entitlements', {
       set: { updated_at: now, updated_by: null },
       inc: ['revision'],
@@ -66,9 +76,13 @@ export async function expireEntitlementOverrides(ctx: ServiceContext): Promise<v
       targetId: orgId,
       detail: {
         via: 'expiry',
+        ...(gap ? { gap: true } : {}),
         expired,
         changes: Object.fromEntries(
-          impact.changes.map((c) => [c.key, { from: c.from ?? null, to: c.to ?? null }]),
+          impact.changes.map((c) => [
+            c.key,
+            { from: gap ? null : (c.from ?? null), to: c.to ?? null },
+          ]),
         ),
         off: impact.counts.off,
         down: impact.counts.down,
@@ -86,7 +100,7 @@ export async function expireEntitlementOverrides(ctx: ServiceContext): Promise<v
       }
       throw error;
     }
-    await onEntitlementsChanged(ctx, orgId, was, after, 'system', revision);
+    await onEntitlementsChanged(ctx, orgId, was, after, 'system', revision, gap);
     ctx.log.info('org.override_expired', { orgId, count: expired.length });
   }
 }
