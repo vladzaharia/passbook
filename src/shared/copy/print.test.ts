@@ -1,9 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { groupPrintCode, PRINT_COPY } from './print.ts';
+import { DEMO_PRINT_CODE } from '../print-code.ts';
+import { groupPrintCode, PRINT_COPY, printCodeRows, spellPrintCode } from './print.ts';
 
 describe('groupPrintCode', () => {
-  it('groups the print code by 4 with a final group of 3', () => {
-    expect(groupPrintCode('PABCDEFGHIJKLMNOPQRSTUVWXYZ')).toBe('PABC DEFG HIJK LMNO PQRS TUVW XYZ');
+  it('groups the print code into eight groups of 4', () => {
+    expect(groupPrintCode(DEMO_PRINT_CODE)).toBe('H6K3 4V5J W3T8 34MM 494V M3W5 9W3W WK9J');
+  });
+
+  it('never leaves a ragged row', () => {
+    for (const n of [1, 2, 4, 8])
+      for (const row of printCodeRows(DEMO_PRINT_CODE, n)) expect(row.split(' ')).toHaveLength(n);
+    expect(printCodeRows(DEMO_PRINT_CODE, 4)).toEqual([
+      'H6K3 4V5J W3T8 34MM',
+      '494V M3W5 9W3W WK9J',
+    ]);
+  });
+
+  it('spells characters singly and groups as phrases', () => {
+    expect(spellPrintCode(DEMO_PRINT_CODE).startsWith('H 6 K 3, 4 V 5 J, W 3 T 8,')).toBe(true);
   });
 });
 

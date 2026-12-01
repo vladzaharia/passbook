@@ -73,12 +73,15 @@ describe('typed print code', () => {
     expect(typed('page', 'a4', 100, 2).rows).toEqual(TWO);
   });
 
-  it('steps down to the typed floor, then breaks between groups, never mid-group or with an ellipsis', () => {
-    const { rows, texts } = typed('card-landscape', 'cr80', 16, 2, 10, 30);
-    expect(rows.join(' ')).toBe('H6K3 4V5J W3T8 34MM 494V M3W5 9W3W WK9J');
-    expect(rows.length).toBeGreaterThan(2);
+  it('steps down to the typed floor, then four rows of two groups, never ragged or with an ellipsis', () => {
+    const { rows, texts } = typed('card-landscape', 'cr80', 20, 2, 10, 30);
+    expect(rows).toEqual(['H6K3 4V5J', 'W3T8 34MM', '494V M3W5', '9W3W WK9J']);
     for (const r of rows) expect(r).not.toContain('…');
     for (const t of texts.slice(1)) expect(t.size).toBeCloseTo(8 * PT, 6);
+  });
+
+  it('keeps the 4 x 2 block at the floor when nothing fits, for the design check to report', () => {
+    expect(typed('card-landscape', 'cr80', 12, 2, 10, 30).rows).toEqual(TWO);
   });
 
   it('never sets under the stock size, whatever the slot asks', () => {

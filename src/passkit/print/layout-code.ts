@@ -1,5 +1,6 @@
 /** The door code and the typed print code (01 2.7, 02 1.4). */
-import { groupPrintCode, PRINT_LABELS } from '../../shared/copy/print.ts';
+import { DEMO_PRINT_CODE } from '../../shared/print-code.ts';
+import { PRINT_LABELS, printCodeRows } from '../../shared/copy/print.ts';
 import { centred, type Rect } from './box.ts';
 import {
   C128_DOTS,
@@ -76,29 +77,15 @@ export const drawCode: Draw = (ctx, p) => {
   };
 };
 
-/** Typed-code rows: groups break only between groups, never with an ellipsis (02 1.4). */
-export function typedRows(groups: string[], perRow: number): string[] {
-  const rows: string[] = [];
-  for (let i = 0; i < groups.length; i += perRow) rows.push(groups.slice(i, i + perRow).join(' '));
-  return rows;
-}
-
 const TRACK = 0.04;
 const PITCH = 1.3;
 
 const rowWidth = (row: string, mm: number) => textWidth(fontRuns('mono', row).runs, mm, TRACK * mm);
 
 /** Largest step from `max` down to `floor` at which every row fits `w` and the block fits `h`. */
-function typedFit(
-  groups: string[],
-  perRow: number,
-  w: number,
-  h: number,
-  max: number,
-  floor: number,
-) {
+function typedFit(code: string, perRow: number, w: number, h: number, max: number, floor: number) {
   const steps = (STEPS as readonly number[]).filter((s) => s <= max && s >= floor).reverse();
-  const rows = typedRows(groups, perRow);
+  const rows = printCodeRows(code, perRow);
   for (const pt of steps) {
     const mm = pt * PT;
     const blockH = (rows.length - 1) * PITCH * mm + mm;
@@ -107,32 +94,20 @@ function typedFit(
   return undefined;
 }
 
-/** A print code's length: 32 characters (04 3.2). */
-const SAMPLE = '2'.repeat(32);
+const SAMPLE = DEMO_PRINT_CODE;
 
-/** The smallest box that holds the label and two rows (four groups, then the rest) at the floor. */
+/** The smallest box that holds the label and two rows of four groups at the floor. */
 export function typedNeed(stock: StockClass): { w: number; h: number } {
   const mm = TYPED_PT[stock] * PT;
-  const [row = ''] = typedRows(groupPrintCode(SAMPLE).split(' '), 4);
+  const [row = ''] = printCodeRows(SAMPLE, 4);
   return { w: rowWidth(row, mm), h: LABEL_PT[stock] * PT + LABEL_GAP[stock] + PITCH * mm + mm };
 }
 
-/** The rows at the floor when the planned split does not fit: as many groups per row as fit. */
-function greedy(groups: string[], w: number, mm: number): string[] {
-  const rows: string[] = [];
-  for (const g of groups) {
-    const last = rows.at(-1);
-    if (last !== undefined && rowWidth(`${last} ${g}`, mm) <= w + 1e-9)
-      rows[rows.length - 1] = `${last} ${g}`;
-    else rows.push(g);
-  }
-  return rows;
-}
-
 /**
- * The typed print code under its label `Pass code`, never under the stock's size (02 1.1): card and
- * strip in two rows (4 groups, then the rest); half and page in one row when the slot asks for one
- * and it fits at the slot's size, otherwise two rows.
+ * The typed print code under its label `Pass code`, never under the stock's size (02 1.1): one row
+ * of eight when the slot asks for one on a wide stock and it fits at the slot's size, otherwise two
+ * rows of four groups, otherwise four rows of two. Groups never wrap greedily; when no arrangement
+ * fits at the floor the 4 x 2 block is kept and the design check reports it.
  */
 export const drawTyped: Draw = (ctx, p) => {
   const s = p.slot as SlotOf<'typed'>;
@@ -141,7 +116,7 @@ export const drawTyped: Draw = (ctx, p) => {
     ctx.blank(s.id);
     return undefined;
   }
-  const groups = groupPrintCode(value.replace(/\s+/g, '')).split(' ');
+  const code = value.replace(/\s+/g, '');
   // Locked (01 4.2): one word for the code on every print, so no override applies.
   const label = setLabel(ctx, PRINT_LABELS['pass-code'] ?? '', p.rect, 'center');
   const labelH = label ? label.h + LABEL_GAP[ctx.stock] : 0;
@@ -149,12 +124,10 @@ export const drawTyped: Draw = (ctx, p) => {
   const floor = TYPED_PT[ctx.stock];
   const size = Math.max(s.size, floor);
   const wide = (ctx.stock === 'half' || ctx.stock === 'page') && s.lines === 1;
-  const one = wide ? typedFit(groups, groups.length, p.rect.w, room, size, size) : undefined;
+  const one = wide ? typedFit(code, 8, p.rect.w, room, size, size) : undefined;
   const fit = one ??
-    typedFit(groups, 4, p.rect.w, room, size, floor) ?? {
-      pt: floor,
-      rows: greedy(groups, p.rect.w, floor * PT),
-    };
+    typedFit(code, 4, p.rect.w, room, size, floor) ??
+    typedFit(code, 2, p.rect.w, room, size, floor) ?? { pt: floor, rows: printCodeRows(code, 4) };
   const mm = fit.pt * PT;
   const blockH = labelH + (fit.rows.length - 1) * PITCH * mm + mm;
   const top = p.rect.y + Math.max(0, (p.rect.h - blockH) / 2);
