@@ -1,4 +1,11 @@
-import { type PDFFont, setCharacterSpacing } from 'pdf-lib';
+import {
+  type PDFFont,
+  setCharacterSpacing,
+  setLineWidth,
+  setStrokingColor,
+  setTextRenderingMode,
+  TextRenderingMode,
+} from 'pdf-lib';
 import type { SceneFace, SceneText } from '../../../passkit/print/scene.ts';
 import { drawable, type PdfFonts } from './pdf-fonts.ts';
 import { type Pen, PT } from './pdf-kit.ts';
@@ -50,5 +57,12 @@ export function drawSceneText(pen: Pen, item: SceneText): void {
       }
     },
     ...(ls ? [setCharacterSpacing(ls)] : []),
+    ...(item.outline
+      ? [
+          setTextRenderingMode(TextRenderingMode.Outline),
+          setLineWidth(item.outline.width * PT),
+          setStrokingColor(pen.color(item.outline.color)),
+        ]
+      : []),
   );
 }

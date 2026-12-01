@@ -4,7 +4,7 @@ import {
   resolvePaper,
   withKind,
 } from '../../../passkit/template/paper.ts';
-import { bestImage, imageSlots } from '../../../passkit/template/paper-assets.ts';
+import { bestImage, imageSlots, printArtSlot } from '../../../passkit/template/paper-assets.ts';
 import { type PaperContent, paperContent } from '../../../passkit/template/paper-content.ts';
 import { forAudience } from '../../../passkit/template/paper-region.ts';
 import type { PassJson, TemplateManifest } from '../../../passkit/types.ts';
@@ -48,6 +48,39 @@ export interface PaperFiles {
   art?: string;
   /** The sheet leads with the holder's photo (a badge or ID). */
   photo?: true;
+  /** Print art by slot (`print-front`, `print-logo`, ...): file names the engine draws at 300 dpi. */
+  print?: Record<string, string>;
+}
+
+/** The template's print art by slot; `art.front` and `art.back` name another file for that face. */
+export function printFiles(
+  assets: readonly { name: string }[],
+  art?: { front?: string; back?: string },
+): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const a of assets) {
+    const slot = printArtSlot(a.name);
+    if (slot) out[slot] = a.name;
+  }
+  const front = artFile(assets, art?.front);
+  const back = artFile(assets, art?.back);
+  if (front) out['print-front'] = front;
+  if (back) out['print-back'] = back;
+  return out;
+}
+
+/** The file an `art` name points at: the name itself or `<name>.png`. */
+const artFile = (assets: readonly { name: string }[], name: string | undefined) =>
+  name ? assets.find((a) => a.name === name || a.name === `${name}.png`)?.name : undefined;
+
+/** Names in `art` that no file answers to (`print` means the face's own print art). */
+export function missingPrintArt(
+  assets: readonly { name: string }[],
+  art?: { front?: string; back?: string },
+): string[] {
+  return [art?.front, art?.back].filter(
+    (n): n is string => n !== undefined && n !== 'print' && !artFile(assets, n),
+  );
 }
 
 export interface PaperTicket {
@@ -89,12 +122,20 @@ export async function paperTicket(
   const design = { ...withKind(base, content.kind), holder: holderMayPrint(manifest) };
   const logo = bestImage(template.assets, 'logo');
   const art = content.art ? bestImage(template.assets, content.art) : undefined;
+  const print = printFiles(template.assets, design.art);
+  if (missingPrintArt(template.assets, design.art).length > 0)
+    ctx.log.warn('prints.art_missing', {
+      code: 'PRINT_ART_MISSING',
+      orgId: pass.orgId,
+      templateId: pass.templateId,
+    });
   return {
     design,
     content,
     files: {
       ...(logo ? { logo } : {}),
       ...(art ? { art } : {}),
+      ...(Object.keys(print).length > 0 ? { print } : {}),
       ...(content.photo ? { photo: true as const } : {}),
     },
   };

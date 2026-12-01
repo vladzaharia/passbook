@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ScanSession } from '../../shared/contracts/scan-session.ts';
 import type { ScanLiveRow } from '../../shared/contracts/scan-setups.ts';
+import { isCustomerRole } from '../../shared/scan-roles.ts';
 import { PHONE, useMediaQuery } from '../lib/media.ts';
 import type { ScanApi } from './api/scan-api.ts';
 import { sessionFixture } from './boot/session.test-support.ts';
@@ -130,7 +131,7 @@ function LiveVisual({ session, status }: { session: ScanSession; status: string 
   return (
     <>
       <LiveScreen session={session} refetch={async () => undefined} />
-      {session.scanner?.deviceRole === 'customer' ? (
+      {isCustomerRole(session.scanner?.deviceRole) ? (
         <RoleUnlock api={{} as ScanApi} refetch={async () => undefined} />
       ) : null}
     </>

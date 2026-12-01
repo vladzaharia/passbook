@@ -1,5 +1,5 @@
 import { ArrowLeft } from 'lucide-react';
-import { type ReactNode, useMemo } from 'react';
+import { type ReactNode, useMemo, useRef } from 'react';
 import type { ScanCounts } from '../../../../shared/contracts/scan.ts';
 import type { ScanBranding, ScanSession } from '../../../../shared/contracts/scan-session.ts';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
@@ -30,12 +30,14 @@ import { CommandField, Kbd } from './command-field.tsx';
 import { HelpSheet, shortcutsFor } from './help-sheet.tsx';
 import { hintsOf } from './hints.ts';
 import { IdleView } from './idle-view.tsx';
+import { InputModeContext } from './input-mode.ts';
 import { ListBody } from './list-body.tsx';
 import { recordContext } from './record-context.ts';
 import { inNowOf, sessionChip } from './session-state.ts';
 import { StatusBar } from './status-bar.tsx';
 import { TopBar } from './top-bar.tsx';
 import { useWedgeReadiness } from './use-wedge-readiness.ts';
+import { useWorkspaceInput } from './use-workspace-input.ts';
 import { panelId, tabId, ViewTabs } from './view-tabs.tsx';
 import './top-bar.css';
 import './command.css';
@@ -75,12 +77,15 @@ export function OperatorWorkspace(props: WorkspaceProps) {
   const tracks = desk && trackedPlace(counts, session.event) !== null;
   const views = useMemo(() => viewsFor({ tracks }), [tracks]);
   const hub = useHub(props.live ?? true);
+  const appRef = useRef<HTMLDivElement>(null);
+  const input = useWorkspaceInput(session, appRef);
   const op = useOperator({
     api,
     runtime,
     session,
     views,
     poll: { kick: hub.pulses, hubUp: hub.up },
+    input,
   });
   const { dispatch: machine, now, view: scanView } = useScanMachine();
   const { state, ui, results } = op;
@@ -205,107 +210,111 @@ export function OperatorWorkspace(props: WorkspaceProps) {
   const activeResult =
     isSearching && ui.highlight >= 0 && results[ui.highlight] ? resultId(ui.highlight) : undefined;
   return (
-    <div
-      className="op-app"
-      data-testid="operator-workspace"
-      data-surface="operator"
-      data-record={recordOpen ? 'open' : 'closed'}
-      style={scanBrandStyle(props.branding)}
-      onPointerDown={(e) => refocus(e.target)}
-    >
-      <TopBar
-        session={session}
-        chip={chip}
-        counts={counts}
-        logoUrl={props.logoUrl}
-        modeLabel={props.modeLabel}
-        chips={props.chips}
-        testing={props.testing}
-        menu={props.menu}
-        onStaff={props.onTitle}
-        rollCall={
-          call ? { done: call.counts.present + call.counts.out, total: call.counts.total } : null
-        }
-      />
-      <div className="op-body" data-floor>
-        <section className="op-list-pane" aria-label={OPERATOR_COPY.landmark.lists}>
-          <CommandField
-            value={op.lookup.q}
-            onChange={op.setQuery}
-            readiness={readiness}
-            allowPeople={op.allowPeople}
-            searching={isSearching}
-            activeId={activeResult}
-          />
-          {call ? null : (
-            <ViewTabs
-              views={views}
-              view={view}
-              counts={{
-                problems: op.problems.open.length,
-                inside: inNowOf(counts)?.count ?? 0,
-              }}
-              onChange={op.changeView}
-            />
-          )}
-          <div
-            role="tabpanel"
-            id={panelId}
-            aria-labelledby={isSearching || call ? undefined : tabId(view)}
-            aria-label={
-              isSearching ? 'Search results' : call ? OPERATOR_COPY.views.rollTitle : undefined
-            }
-            className="op-panel"
-            data-results={isSearching ? RESULT_LIST_ID : undefined}
-          >
-            {list}
-          </div>
-        </section>
-        <main
-          className="op-record-pane"
-          data-operator-record
-          aria-label={OPERATOR_COPY.landmark.record}
-        >
-          {recordOpen && !scanCard ? (
-            <>
-              <button type="button" className="op-back" onClick={op.close}>
-                <ArrowLeft aria-hidden /> Back
-              </button>
-              <button
-                type="button"
-                className="op-close"
-                onClick={op.close}
-                aria-keyshortcuts="Escape"
-              >
-                Close <Kbd>Esc</Kbd>
-              </button>
-            </>
-          ) : null}
-          {record}
-        </main>
-        <Floor
-          floor={floor}
-          online={state.online}
+    <InputModeContext.Provider value={input.mode}>
+      <div
+        ref={appRef}
+        className="op-app"
+        data-input={input.mode}
+        data-testid="operator-workspace"
+        data-surface="operator"
+        data-record={recordOpen ? 'open' : 'closed'}
+        style={scanBrandStyle(props.branding)}
+        onPointerDown={(e) => refocus(e.target)}
+      >
+        <TopBar
+          session={session}
+          chip={chip}
           counts={counts}
-          now={op.clock}
-          timeZone={timeZone}
+          logoUrl={props.logoUrl}
+          modeLabel={props.modeLabel}
+          chips={props.chips}
+          testing={props.testing}
+          menu={props.menu}
+          onStaff={props.onTitle}
+          rollCall={
+            call ? { done: call.counts.present + call.counts.out, total: call.counts.total } : null
+          }
+        />
+        <div className="op-body" data-floor>
+          <section className="op-list-pane" aria-label={OPERATOR_COPY.landmark.lists}>
+            <CommandField
+              value={op.lookup.q}
+              onChange={op.setQuery}
+              readiness={readiness}
+              allowPeople={op.allowPeople}
+              searching={isSearching}
+              activeId={activeResult}
+            />
+            {call ? null : (
+              <ViewTabs
+                views={views}
+                view={view}
+                counts={{
+                  problems: op.problems.open.length,
+                  inside: inNowOf(counts)?.count ?? 0,
+                }}
+                onChange={op.changeView}
+              />
+            )}
+            <div
+              role="tabpanel"
+              id={panelId}
+              aria-labelledby={isSearching || call ? undefined : tabId(view)}
+              aria-label={
+                isSearching ? 'Search results' : call ? OPERATOR_COPY.views.rollTitle : undefined
+              }
+              className="op-panel"
+              data-results={isSearching ? RESULT_LIST_ID : undefined}
+            >
+              {list}
+            </div>
+          </section>
+          <main
+            className="op-record-pane"
+            data-operator-record
+            aria-label={OPERATOR_COPY.landmark.record}
+          >
+            {recordOpen && !scanCard ? (
+              <>
+                <button type="button" className="op-back" onClick={op.close}>
+                  <ArrowLeft aria-hidden /> Back
+                </button>
+                <button
+                  type="button"
+                  className="op-close"
+                  onClick={op.close}
+                  aria-keyshortcuts="Escape"
+                >
+                  Close <Kbd>Esc</Kbd>
+                </button>
+              </>
+            ) : null}
+            {record}
+          </main>
+          <Floor
+            floor={floor}
+            online={state.online}
+            counts={counts}
+            now={op.clock}
+            timeZone={timeZone}
+            controls={controls}
+          />
+        </div>
+        <StatusBar online={state.online} syncedAt={op.activity.syncedAt} place="" hints={hints} />
+        <HelpSheet
+          open={ui.help}
+          onOpenChange={(open) => op.send({ t: 'help', open })}
+          rows={shortcuts}
+        />
+        <LiveAnnouncer message={polite} />
+        {op.actions.sheet}
+        <Toaster />
+        <RollCallDialogs
+          roll={floor.roll}
           controls={controls}
+          place={floor.inside.state.places.map((p) => p.name).join(', ')}
         />
       </div>
-      <StatusBar online={state.online} syncedAt={op.activity.syncedAt} place="" hints={hints} />
-      <HelpSheet
-        open={ui.help}
-        onOpenChange={(open) => op.send({ t: 'help', open })}
-        rows={shortcuts}
-      />
-      <LiveAnnouncer message={polite} />
-      {op.actions.sheet}
-      <Toaster />
-      <RollCallDialogs
-        roll={floor.roll}
-        controls={controls}
-        place={floor.inside.state.places.map((p) => p.name).join(', ')}
-      />
-    </div>
+    </InputModeContext.Provider>
   );
 }

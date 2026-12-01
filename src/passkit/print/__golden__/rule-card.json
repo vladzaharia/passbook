@@ -1,0 +1,21 @@
+{
+  "pages": [
+    {
+      "wMm": 85.6,
+      "hMm": 54,
+      "face": "solo",
+      "items": [
+        {
+          "type": "line",
+          "x1": 4,
+          "y1": 11,
+          "x2": 64,
+          "y2": 11,
+          "color": "#db3643",
+          "width": 0.5
+        }
+      ]
+    }
+  ],
+  "lossy": false
+}
