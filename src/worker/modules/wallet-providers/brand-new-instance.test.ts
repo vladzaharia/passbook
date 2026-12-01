@@ -10,6 +10,7 @@ import {
   offerPassSnapshot,
   offerStillCurrent,
 } from './offers-eligibility.ts';
+import { newInstanceRoute } from './repo-brand-route.ts';
 import { walletJobCtx } from './wallet-job-ctx-test-fixtures.ts';
 
 afterEach(() => {
@@ -228,5 +229,55 @@ describe('M4: a new instance is routed by its pass brand', () => {
     // The same operation on brand B's head is claimable: only the release's account refused it.
     await setRelease('nb-b-rel');
     expect(await claim()).toBe('claimed');
+  });
+
+  it.each([
+    ['held', 'platform_hold_at = 1'],
+    ['retired', 'enabled_at = NULL'],
+  ])('a %s brand falls back to the org account', async (_name, set) => {
+    const w = await world();
+    const p = await newPass(w, 'nb-a', 6);
+    const route = () =>
+      newInstanceRoute(w.db, { id: p.id, orgId: p.orgId, mode: 'live' }, 'google', w.brandA);
+    expect(await route()).toEqual({ accountId: w.brandA, headRoutes: true });
+    const update = () =>
+      withoutGuards(w.db, 'UPDATE', ['wallet_provider_accounts'], () =>
+        run(w.db, `UPDATE wallet_provider_accounts SET ${set} WHERE id = ?`, [w.brandA]),
+      );
+    await update();
+    try {
+      expect(await route()).toEqual({ accountId: 'nb-org', headRoutes: false });
+    } finally {
+      await withoutGuards(w.db, 'UPDATE', ['wallet_provider_accounts'], () =>
+        run(
+          w.db,
+          'UPDATE wallet_provider_accounts SET platform_hold_at = NULL, enabled_at = 1 WHERE id = ?',
+          [w.brandA],
+        ),
+      );
+    }
+  });
+
+  it('offers nothing when no account is routed and the head fails the brand guard', async () => {
+    const w = await world();
+    const p = await newPass(w, null, 7);
+    // Brand accounts exist but the org has no account here: the route is NULL, and brand B's head is refused.
+    await withoutGuards(w.db, 'UPDATE', ['wallet_provider_accounts'], () =>
+      run(w.db, "UPDATE wallet_provider_accounts SET mode = 'test' WHERE id = 'nb-org'"),
+    );
+    try {
+      const route = await newInstanceRoute(
+        w.db,
+        { id: p.id, orgId: p.orgId, mode: 'live' },
+        'google',
+        'nb-b-acct',
+      );
+      expect(route).toEqual({ accountId: null, headRoutes: false });
+      expect((await eligible(w, p.id)).eligible).toBeNull();
+    } finally {
+      await withoutGuards(w.db, 'UPDATE', ['wallet_provider_accounts'], () =>
+        run(w.db, "UPDATE wallet_provider_accounts SET mode = 'live' WHERE id = 'nb-org'"),
+      );
+    }
   });
 });

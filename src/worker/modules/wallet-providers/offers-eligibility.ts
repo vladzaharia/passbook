@@ -267,7 +267,9 @@ export async function eligibleWalletProvider(
       provider,
       approved?.release.accountId ?? null,
     );
-    if (route.accountId && route.accountId !== approved?.release.accountId) {
+    // No routed account (brand accounts, no org account): the head stays only if the guard admits it.
+    if (!route.accountId && !route.headRoutes) approved = null;
+    else if (route.accountId && route.accountId !== approved?.release.accountId) {
       const own = await getApprovedProjection(ctx, { ...lookup, accountId: route.accountId });
       if (own) accountId = route.accountId;
       if (own || !route.headRoutes) approved = own;

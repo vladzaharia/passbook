@@ -14,6 +14,7 @@ import {
   walletOpReadCurrentSql,
 } from './repo-instance-current.ts';
 import { walletInstanceOperationCurrentSql } from './repo-instance-proof.ts';
+import { walletOfferSnapshotCurrent } from './repo-offers.ts';
 import { projectionReleaseBindingPredicateSql } from './repo-projection.ts';
 
 /**
@@ -125,6 +126,25 @@ describe('expression depth of the largest wallet-provider predicates', () => {
     expect(sqls).toHaveLength(2);
     expect([exprDepth(insert ?? ''), terms(insert ?? '')]).toEqual([60, 247]);
     expect([exprDepth(select ?? ''), terms(select ?? '')]).toEqual([62, 251]);
+  });
+
+  // The offer fence keeps the routed account inside the projection fence, the nesting that took the binding to 101;
+  // it prepares, and the heuristic figures are pinned so any growth fails here first.
+  it('prepares the offer fence, with the routed account, on D1 within its measured depth and terms', async () => {
+    const sqls: string[] = [];
+    const db = {
+      prepare: (sql: string) => {
+        sqls.push(sql);
+        return env.DB.prepare(sql);
+      },
+    } as unknown as D1Database;
+    const pass = { id: 'p', orgId: 'o', mode: 'live', templateId: 't', version: 1, revision: 1 };
+    const offer = { refHash: 'r', instanceId: 'i', version: 1, now: 1, consumed: false };
+    expect(
+      await walletOfferSnapshotCurrent(db, pass as never, 1, 1, '{}', 'google', 'pr', 1, offer),
+    ).toBe(false);
+    const sql = sqls[0] ?? '';
+    expect([exprDepth(sql), terms(sql)]).toEqual([74, 470]);
   });
 
   it('measures the composed grant check and the settle CTE of the epoch queue', async () => {

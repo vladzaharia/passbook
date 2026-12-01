@@ -191,9 +191,12 @@ describe('refused Google callbacks for brand objects', () => {
         ]),
       );
     await hold(1);
-    const before = await counts();
-    expect((await post(issued, brand.id, 'n-held')).status).toBe(204);
-    expect(await counts()).not.toEqual(before);
-    await hold(null);
+    try {
+      const before = await counts();
+      expect((await post(issued, brand.id, 'n-held')).status).toBe(204);
+      expect(await counts()).not.toEqual(before);
+    } finally {
+      await hold(null);
+    }
   });
 });
