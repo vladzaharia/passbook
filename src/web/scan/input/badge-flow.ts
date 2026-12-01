@@ -2,10 +2,15 @@
  * One sign-in, step-up or override by badge, from the sheet opening to its result (design §6, D5).
  *
  * The flow holds the input while it is open, sends a read once, and keeps the read, the challenge
- * and the timers only in this closure. Every end (success, refusal, network error, cancel, timeout)
- * wipes them, aborts what is in flight and releases the input before the result is reported, so no
- * screen state, store, queue or log ever holds a credential. A read is never queued offline and
- * never resent; the person presents the badge again. The PIN is an argument, never a field.
+ * and the timers only in this closure. A 401 that asks for a PIN turns the read into a challenge:
+ * the read is wiped at once and the PIN goes with `{challenge, pin}`; the read is never resent.
+ * Every end (success, refusal, network error, cancel, timeout, reset) wipes everything, aborts what
+ * is in flight and releases the input before the result is reported. A claim cannot outlive its
+ * sheet: listening times out, the runtime resets claims, and no screen callback can strand the flow.
+ * A read is never queued offline and never resent; the person presents the badge again.
+ *
+ * Screens: the PIN field must carry `data-secret-input` (the wedge source then never takes a quick
+ * PIN for a scan), keep the PIN in local state and clear it at `result`.
  */
 import type { z } from 'zod';
 import type {
@@ -19,6 +24,9 @@ import type { ScanApi } from '../api/scan-api.ts';
 import { BadgePinRequired } from '../api/scan-api-badge.ts';
 import type { ClockPort } from '../machine/ports.ts';
 import type { InputClaims } from './claim.ts';
+
+/** A sheet that is open and idle for this long ends as `timeout`. */
+export const BADGE_LISTEN_MS = 60_000;
 
 export type BadgePurpose =
   | { kind: 'sign_in' }
@@ -36,12 +44,15 @@ export type BadgeResult =
   | { kind: 'timeout' }
   | { kind: 'cancelled' };
 
+/** `not_badge`: a read that cannot be one here. `busy`: a read arrived while one is being checked. */
+export type BadgeNotice = 'not_badge' | 'busy';
+
 export interface BadgeUi {
   step(step: BadgeStep, summary?: z.infer<typeof OverrideSummarySchema>): void;
   /** The one end of the flow. The input is released and every read, challenge and PIN is gone. */
   result(result: BadgeResult): void;
-  /** A read that is not a badge (lookup row, own link, portal code). The sheet stays open. */
-  notBadge?(): void;
+  /** A claimed read was refused or swallowed: say so. The sheet stays open. */
+  notice?(why: BadgeNotice): void;
 }
 
 export interface BadgeFlowDeps {
@@ -58,6 +69,17 @@ export interface BadgeFlow {
   submitPin(pin: string): void;
   /** Close, unmount: ends the flow as `cancelled`. */
   cancel(): void;
+  /** Test only: which credentials and timers are still held. All false once the flow ended. */
+  held(): { read: boolean; challenge: boolean; timer: boolean };
+}
+
+/** A screen callback may throw: it must never strand the claim or the flow. */
+function quietly(fn: () => void): void {
+  try {
+    fn();
+  } catch {
+    // The flow's state does not depend on what the screen did with the call.
+  }
 }
 
 export function openBadgeFlow(deps: BadgeFlowDeps, purpose: BadgePurpose, ui: BadgeUi): BadgeFlow {
@@ -66,20 +88,23 @@ export function openBadgeFlow(deps: BadgeFlowDeps, purpose: BadgePurpose, ui: Ba
   let done = false;
   // The only places a credential lives, all wiped in `finish`.
   let read: BadgeRead | undefined;
-  let challenge: string | undefined;
-  let timer: ReturnType<ClockPort['setTimeout']> | undefined;
+  let pinChallenge: string | undefined;
+  let overrideChallenge: string | undefined;
+  let timer: unknown;
+  let release: (() => void) | null = null;
   const ctl = new AbortController();
 
   const finish = (result: BadgeResult) => {
     if (done) return;
     done = true;
     read = undefined;
-    challenge = undefined;
+    pinChallenge = undefined;
+    overrideChallenge = undefined;
     if (timer !== undefined) clock.clearTimeout(timer);
     timer = undefined;
     ctl.abort();
     release?.();
-    ui.result(result);
+    quietly(() => ui.result(result));
   };
   const failed = (e: unknown): BadgeResult =>
     e instanceof ScanApiError && e.code !== 'network'
@@ -90,47 +115,66 @@ export function openBadgeFlow(deps: BadgeFlowDeps, purpose: BadgePurpose, ui: Ba
           ...(e.retryAfterMs !== undefined ? { retryAfterMs: e.retryAfterMs } : {}),
         }
       : { kind: 'network' };
-  const expireAt = (at: number) => {
+  const expireIn = (ms: number) => {
     if (timer !== undefined) clock.clearTimeout(timer);
-    timer = clock.setTimeout(() => finish({ kind: 'timeout' }), Math.max(0, at - clock.now()));
+    timer = clock.setTimeout(() => finish({ kind: 'timeout' }), Math.max(0, ms));
   };
   const setStep = (next: BadgeStep, summary?: z.infer<typeof OverrideSummarySchema>) => {
     step = next;
-    ui.step(next, summary);
+    quietly(() => ui.step(next, summary));
   };
   const call = { signal: ctl.signal };
 
   const send = async (pin: string | undefined) => {
-    setStep('checking');
     try {
-      if (purpose.kind === 'sign_in') {
-        const session =
-          challenge !== undefined && pin !== undefined
-            ? await api.badgePin({ challenge, pin }, call)
-            : read
-              ? await api.badgeSignIn({ read }, call)
-              : undefined;
-        if (session) return finish({ kind: 'session', session });
-      } else if (purpose.kind === 'step_up') {
-        const body = read ? { read, ...(pin !== undefined ? { pin } : {}) } : { pin: pin ?? '' };
-        return finish({ kind: 'session', session: await api.staffStepUp(body, call) });
-      } else if (challenge !== undefined && read) {
-        const grant = await api.overrideConfirm(
-          challenge,
-          { read, ...(pin !== undefined ? { pin } : {}) },
-          call,
-        );
-        return finish({ kind: 'grant', overrideId: grant.overrideId, expiresAt: grant.expiresAt });
+      const sentRead = read;
+      const challenge = pinChallenge;
+      setStep('checking');
+      if (sentRead) {
+        // The read leaves the flow with its one request.
+        read = undefined;
+        if (purpose.kind === 'sign_in')
+          return finish({
+            kind: 'session',
+            session: await api.badgeSignIn({ read: sentRead }, call),
+          });
+        if (purpose.kind === 'step_up')
+          return finish({
+            kind: 'session',
+            session: await api.staffStepUp({ read: sentRead }, call),
+          });
+        if (overrideChallenge !== undefined) {
+          const grant = await api.overrideConfirm(overrideChallenge, { read: sentRead }, call);
+          return finish({
+            kind: 'grant',
+            overrideId: grant.overrideId,
+            expiresAt: grant.expiresAt,
+          });
+        }
+      } else if (pin !== undefined) {
+        if (challenge !== undefined) pinChallenge = undefined;
+        if (purpose.kind === 'step_up')
+          return finish({
+            kind: 'session',
+            session: await api.staffStepUp(challenge ? { challenge, pin } : { pin }, call),
+          });
+        if (challenge !== undefined && purpose.kind === 'sign_in')
+          return finish({ kind: 'session', session: await api.badgePin({ challenge, pin }, call) });
+        if (challenge !== undefined && overrideChallenge !== undefined) {
+          const grant = await api.overrideConfirm(overrideChallenge, { challenge, pin }, call);
+          return finish({
+            kind: 'grant',
+            overrideId: grant.overrideId,
+            expiresAt: grant.expiresAt,
+          });
+        }
       }
     } catch (e) {
       if (done) return;
       if (e instanceof BadgePinRequired && pin === undefined) {
-        // Sign-in turns the read into a challenge; the others keep the read for the PIN.
-        if (purpose.kind === 'sign_in') {
-          challenge = e.challenge;
-          read = undefined;
-        }
-        expireAt(e.expiresAt);
+        // Only the challenge survives; the read is already gone.
+        pinChallenge = e.challenge;
+        expireIn(e.expiresAt - clock.now());
         return setStep('pin');
       }
       return finish(failed(e));
@@ -138,34 +182,37 @@ export function openBadgeFlow(deps: BadgeFlowDeps, purpose: BadgePurpose, ui: Ba
     finish({ kind: 'network' });
   };
 
-  const release = deps.claims.acquire('badge', {
+  release = deps.claims.acquire('badge', {
     read(next) {
-      if (done || step !== 'listening') return;
+      if (done) return;
+      if (step !== 'listening') return quietly(() => ui.notice?.('busy'));
       read = next;
       void send(undefined);
     },
-    refused: () => {
-      if (!done && step === 'listening') ui.notBadge?.();
-    },
+    refused: () => quietly(() => ui.notice?.('not_badge')),
+    reset: () => finish({ kind: 'cancelled' }),
   });
   if (!release) {
     done = true;
-    ui.result({ kind: 'refused', code: 'INPUT_BUSY', status: 0 });
-    return { submitPin: () => undefined, cancel: () => undefined };
+    quietly(() => ui.result({ kind: 'refused', code: 'INPUT_BUSY', status: 0 }));
+    return {
+      submitPin: () => undefined,
+      cancel: () => undefined,
+      held: () => ({ read: false, challenge: false, timer: false }),
+    };
   }
+  expireIn(BADGE_LISTEN_MS);
 
   if (purpose.kind === 'override') {
     api
       .overrideStart(purpose.start, call)
       .then((started) => {
         if (done) return;
-        challenge = started.challenge;
-        expireAt(started.expiresAt);
+        overrideChallenge = started.challenge;
+        expireIn(started.expiresAt - clock.now());
         setStep('listening', started.summary);
       })
-      .catch((e) => {
-        if (!done) finish(failed(e));
-      });
+      .catch((e) => finish(failed(e)));
   }
 
   return {
@@ -174,5 +221,10 @@ export function openBadgeFlow(deps: BadgeFlowDeps, purpose: BadgePurpose, ui: Ba
       if (step === 'pin' || (step === 'listening' && purpose.kind === 'step_up')) void send(pin);
     },
     cancel: () => finish({ kind: 'cancelled' }),
+    held: () => ({
+      read: read !== undefined,
+      challenge: pinChallenge !== undefined || overrideChallenge !== undefined,
+      timer: timer !== undefined,
+    }),
   };
 }

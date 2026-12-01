@@ -77,10 +77,14 @@ export const BadgePinRequiredSchema = z.strictObject({
   expiresAt: TimestampSchema,
 });
 
-/** `POST /scan/staff/step-up`: the personal PIN alone, or a badge with its PIN. */
+/**
+ * `POST /scan/staff/step-up`: the personal PIN alone, a badge read, or the `BADGE_PIN_REQUIRED`
+ * challenge with the PIN. The read is sent once; the PIN step never resends it.
+ */
 export const StaffStepUpSchema = z.union([
   z.strictObject({ pin: ScanPinSchema }),
   z.strictObject({ read: BadgeReadSchema, pin: ScanPinSchema.optional() }),
+  BadgePinSchema,
 ]);
 
 /** What the Manager is asked to approve, rendered by the server from facts it re-derived. */
@@ -116,11 +120,11 @@ export const OverrideChallengeSchema = z.strictObject({
   summary: OverrideSummarySchema,
   expiresAt: TimestampSchema,
 });
-/** `POST /scan/approvals/override/{challenge}`. */
-export const OverrideConfirmSchema = z.strictObject({
-  read: BadgeReadSchema,
-  pin: ScanPinSchema.optional(),
-});
+/** `POST /scan/approvals/override/{challenge}`: the read, then (after a 401) the PIN challenge with the PIN. */
+export const OverrideConfirmSchema = z.union([
+  z.strictObject({ read: BadgeReadSchema, pin: ScanPinSchema.optional() }),
+  BadgePinSchema,
+]);
 export const OverrideGrantSchema = z.strictObject({
   overrideId: IdSchema,
   expiresAt: TimestampSchema,

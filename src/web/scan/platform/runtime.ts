@@ -135,7 +135,17 @@ export async function createRuntime(
   // The hardware panel's Test: every source's reads go nowhere while it is open.
   let held = false;
   // A sign-in, step-up or override sheet takes every read while it is open.
-  const claims = createInputClaims({ origins: [location.origin] });
+  const claims = createInputClaims({ origins: [location.origin], clock });
+  const sessionKey = (s: ScanSession) =>
+    [
+      s.scanner?.id,
+      s.scanner?.settings.flow,
+      s.principal,
+      s.state,
+      s.staff?.id,
+      s.staff?.role,
+    ].join('|');
+  let key = sessionKey(session);
   let autoStarted = false;
   const idle = ({ state: s } = store.getSnapshot()) => !s.started || s.block || document.hidden;
   const emit = (read: RawRead) => {
@@ -237,7 +247,10 @@ export async function createRuntime(
     rollCallQueue: localStores.meta,
     fields,
     emit,
-    checkIn: store.checkIn,
+    /** A held claim owns the screen: a tap cannot check anyone in behind the sheet. */
+    checkIn: (card: Parameters<typeof store.checkIn>[0], actionId: string) => {
+      if (!claims.held()) store.checkIn(card, actionId);
+    },
     camera,
     readNfc() {
       native?.readNfc();
@@ -260,6 +273,9 @@ export async function createRuntime(
       return () => void tagEnded.delete(listener);
     },
     update(next: ScanSession) {
+      const nextKey = sessionKey(next);
+      if (nextKey !== key) claims.reset();
+      key = nextKey;
       native?.customerBranding(customerBrandingOf(next), customerSoundOf(next));
       pending = next;
       applyPending();
@@ -282,6 +298,7 @@ export async function createRuntime(
       native?.start();
     },
     dispose() {
+      claims.reset();
       unsubscribe();
       offline?.dispose();
       stopWedge();

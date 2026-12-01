@@ -167,6 +167,8 @@ export function createWedgeSource(deps: WedgeSourceDeps): InputSource & { badLay
 
     const onKeydown = (e: KeyboardEvent) => {
       const target = e.target instanceof Element ? e.target : document.body;
+      // A PIN field never feeds the scan buffer, however fast the digits come.
+      if (target.closest('[data-secret-input]')) return;
       const registered = deps.fields.has(target);
       // A select or an editable region we do not own keeps its keys; any text field of the app is scan-aware.
       if (isEditable(target) && !registered && !isTextField(target)) return;

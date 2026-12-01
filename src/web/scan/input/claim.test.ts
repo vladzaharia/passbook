@@ -1,8 +1,19 @@
 import { describe, expect, it, vi } from 'vitest';
-import { badgeReadOf, createInputClaims } from './claim.ts';
+import { BADGE_QUIET_MS, badgeReadOf, createInputClaims } from './claim.ts';
 import type { RawRead } from './types.ts';
 
 const origins = ['https://scan.test'];
+function fake() {
+  const timers: { fn: () => void; ms: number; live: boolean }[] = [];
+  return {
+    timers,
+    setTimeout: (fn: () => void, ms: number) => timers.push({ fn, ms, live: true }) - 1,
+    clearTimeout: (h: unknown) => {
+      const t = timers[h as number];
+      if (t) t.live = false;
+    },
+  };
+}
 const sources: RawRead[] = [
   { method: 'camera', code: 'PBR1G-abc', format: 'qr' },
   { method: 'wedge', code: 'PBR1G-abc' },
@@ -12,7 +23,7 @@ const sources: RawRead[] = [
 
 describe('input claims', () => {
   it.each(sources)('routes a $method read to the sheet while it holds the input', (raw) => {
-    const claims = createInputClaims({ origins });
+    const claims = createInputClaims({ origins, clock: fake() });
     const consumer = { read: vi.fn(), refused: vi.fn() };
     const release = claims.acquire('badge', consumer);
     expect(release).not.toBeNull();
@@ -22,13 +33,13 @@ describe('input claims', () => {
   });
 
   it('leaves every read to the door when no sheet holds the input', () => {
-    const claims = createInputClaims({ origins });
+    const claims = createInputClaims({ origins, clock: fake() });
     for (const raw of sources) expect(claims.route(raw)).toBe(false);
     expect(claims.held()).toBe(false);
   });
 
   it('is exclusive: a second acquire fails until the first releases', () => {
-    const claims = createInputClaims({ origins });
+    const claims = createInputClaims({ origins, clock: fake() });
     const a = { read: vi.fn() };
     const b = { read: vi.fn() };
     const release = claims.acquire('badge', a);
@@ -38,7 +49,7 @@ describe('input claims', () => {
   });
 
   it('sends a read after release to the door, and a stale release frees nothing', () => {
-    const claims = createInputClaims({ origins });
+    const claims = createInputClaims({ origins, clock: fake() });
     const a = { read: vi.fn() };
     const release = claims.acquire('badge', a);
     release?.();
@@ -51,7 +62,7 @@ describe('input claims', () => {
   });
 
   it('keeps non-badge reads from the door and from the consumer', () => {
-    const claims = createInputClaims({ origins });
+    const claims = createInputClaims({ origins, clock: fake() });
     const consumer = { read: vi.fn(), refused: vi.fn() };
     claims.acquire('badge', consumer);
     const lookup: RawRead = { method: 'manual', passId: 'p1' };
@@ -69,5 +80,73 @@ describe('input claims', () => {
     });
     const tag = badgeReadOf(sources[3] as RawRead, origins);
     expect(Object.keys(tag ?? {}).sort()).toEqual(['method', 'tag']);
+  });
+});
+
+describe('input claims: refusals', () => {
+  const refused = (raw: RawRead) => {
+    const claims = createInputClaims({ origins, clock: fake() });
+    const consumer = { read: vi.fn(), refused: vi.fn() };
+    claims.acquire('badge', consumer);
+    expect(claims.route(raw)).toBe(true);
+    return consumer;
+  };
+  it.each([
+    [
+      'an own /p/ link in an NDEF value',
+      {
+        method: 'nfc',
+        tag: {
+          ndef: { type: 'url', value: 'https://scan.test/p/abc' },
+          tech: 'unknown',
+          source: 'webnfc',
+        },
+      },
+    ],
+    ['a /b/ link on the public origin', { method: 'camera', code: 'https://wallet.example/b/xyz' }],
+    ['a lowercase portal code', { method: 'wedge', code: 'pbr1w-handle-123456' }],
+    ['an AIM-prefixed portal code', { method: 'camera', code: ']Q1PBR1W-handle-123456' }],
+  ] as [string, RawRead][])('refuses %s', (_name, raw) => {
+    const c = refused(raw);
+    expect(c.read).not.toHaveBeenCalled();
+    expect(c.refused).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('input claims: reset and quiet window', () => {
+  it('reset tells the consumer, frees the input and sends the next read to the door', () => {
+    const claims = createInputClaims({ origins, clock: fake() });
+    const consumer = { read: vi.fn(), reset: vi.fn() };
+    claims.acquire('badge', consumer);
+    claims.reset();
+    expect(consumer.reset).toHaveBeenCalledTimes(1);
+    expect(claims.held()).toBe(false);
+    expect(claims.route(sources[0] as RawRead)).toBe(false);
+  });
+
+  it('swallows the same badge read after release until the window ends, then wipes it', () => {
+    const clock = fake();
+    const claims = createInputClaims({ origins, clock });
+    const release = claims.acquire('badge', { read: vi.fn() });
+    claims.route(sources[1] as RawRead);
+    release?.();
+    expect(clock.timers.filter((t) => t.live).map((t) => t.ms)).toEqual([BADGE_QUIET_MS]);
+    expect(claims.route(sources[1] as RawRead)).toBe(true);
+    expect(claims.route({ method: 'wedge', code: 'PBR1G-other' })).toBe(false);
+    clock.timers.find((t) => t.live)?.fn();
+    expect(claims.route(sources[1] as RawRead)).toBe(false);
+  });
+
+  it('a release without a read, or a reset, leaves no window', () => {
+    const clock = fake();
+    const claims = createInputClaims({ origins, clock });
+    claims.acquire('badge', { read: vi.fn() })?.();
+    expect(clock.timers).toHaveLength(0);
+    const release = claims.acquire('badge', { read: vi.fn() });
+    claims.route(sources[1] as RawRead);
+    release?.();
+    claims.reset();
+    expect(clock.timers.filter((t) => t.live)).toHaveLength(0);
+    expect(claims.route(sources[1] as RawRead)).toBe(false);
   });
 });

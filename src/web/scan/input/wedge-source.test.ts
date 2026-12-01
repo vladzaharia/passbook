@@ -134,6 +134,22 @@ describe('createWedgeSource', () => {
     expect(events.at(-1)?.defaultPrevented).toBe(true);
   });
 
+  it('a fast burst ending in Enter inside [data-secret-input] is never a scan', () => {
+    env = setup();
+    const wrap = document.createElement('div');
+    wrap.setAttribute('data-secret-input', '');
+    const input = document.createElement('input');
+    wrap.append(input);
+    document.body.append(wrap);
+    input.focus();
+    const events = env.burst(input, '482910', 8);
+    env.clock.advance(1000);
+    expect(env.emitted).toEqual([]);
+    expect(events.some((e) => e.defaultPrevented)).toBe(false);
+    expect(input.value).toBe('482910');
+    expect(env.humans).toEqual([]);
+  });
+
   it('a numpad PIN typed at 30 to 60 ms a key arrives whole in a PIN field (N1)', () => {
     env = setup();
     const input = document.createElement('input');

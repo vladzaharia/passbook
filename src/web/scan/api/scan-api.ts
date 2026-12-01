@@ -93,10 +93,12 @@ export function createScanApi(deps: ScanApiDeps) {
     body: unknown,
     call: Call,
   ): Promise<{ res: Response; data: unknown }> {
+    // A read or PIN never carries the admin scope.
+    const adminScope = call.sensitive ? undefined : deps.scope?.();
     const headers: Record<string, string> = {
       accept: 'application/json',
-      ...(deps.scope?.() ? modeHeaders() : {}),
-      ...(deps.scope?.()?.setupId ? { 'x-passbook-scan-admin': '1' } : {}),
+      ...(adminScope ? modeHeaders() : {}),
+      ...(adminScope?.setupId ? { 'x-passbook-scan-admin': '1' } : {}),
     };
     if (method !== 'GET') {
       const token = deps.csrf();
@@ -110,6 +112,7 @@ export function createScanApi(deps: ScanApiDeps) {
         headers,
         body: body === undefined ? undefined : JSON.stringify(body),
         credentials: 'same-origin',
+        ...(call.sensitive ? { cache: 'no-store' as const } : {}),
         signal: call.signal,
       });
     } catch (cause) {
@@ -126,13 +129,13 @@ export function createScanApi(deps: ScanApiDeps) {
     return { res, data };
   }
 
-  /** The original error is what the person must see; a failed cleanup is retried by the next session read. */
+  /** The original error is what the person sees; a failed cleanup is retried by the next session read. */
   async function dropStaffSignIn(): Promise<void> {
     try {
       await once('DELETE', '/staff', undefined, {});
       await deps.refreshConfig?.();
     } catch {
-      // Nothing to add: the staff-changed error is thrown to the caller either way.
+      // The staff-changed error is thrown to the caller either way.
     }
   }
 
@@ -157,22 +160,21 @@ export function createScanApi(deps: ScanApiDeps) {
     if (scope && method === 'GET' && !path.includes('orgId='))
       path += `${path.includes('?') ? '&' : '?'}${scopeQuery(scope).slice(1)}`;
     let attempt = await once(method, path, body, call);
-    if (attempt.res.status === 409 && !call.sensitive) {
+    if (attempt.res.status === 409) {
       const code = problemOf(attempt.data)?.code;
-      // A scan still being applied by another request: wait as told, once, with the same key.
-      if (code === 'SCAN_IN_PROGRESS' || code === 'PASS_CONFLICT') {
+      // A read or PIN is never sent twice; its 409 only runs the side effects below.
+      if (!call.sensitive && (code === 'SCAN_IN_PROGRESS' || code === 'PASS_CONFLICT')) {
         await sleep(retryAfterMs(attempt.res) ?? 1000);
         attempt = await once(method, path, body, call);
       }
-      // The door's configuration moved under this request: reload it and send the same key once more.
-      // Never an unpair: only a 401 means the credential is gone.
-      else if (code === 'SCAN_CONFIG_CHANGED' && canReload(deps, path, call)) {
+      // Config moved: reload and resend with the same key. Never an unpair; only a 401 means that.
+      else if (!call.sensitive && code === 'SCAN_CONFIG_CHANGED' && canReload(deps, path, call)) {
         await deps.refreshConfig?.();
         attempt = await once(method, path, body, call);
       }
-      // The signed-in staff member changed (role, PIN or access): drop the sign-in so the PIN prompt shows.
+      // Staff changed (role, PIN or access): drop the sign-in so the PIN prompt shows.
       else if (code === 'SCAN_STAFF_CHANGED') await dropStaffSignIn();
-      // The hours closed the session under this request: reload it, so the Closed screen shows.
+      // The hours closed the session: reload it, so the Closed screen shows.
       else if (code === 'SCANNING_SESSION_CLOSED') void deps.refreshConfig?.();
     }
     const { res, data } = attempt;
@@ -203,9 +205,7 @@ export function createScanApi(deps: ScanApiDeps) {
       throw new ScanApiError({
         status: 502,
         code: 'invalid_response',
-        detail: call.sensitive
-          ? 'Unexpected response.'
-          : `Unexpected response from ${path.split('?')[0]}.`,
+        detail: `Unexpected response${call.sensitive ? '' : ` from ${path.split('?')[0]}`}.`,
       });
     return parsed.data;
   }
