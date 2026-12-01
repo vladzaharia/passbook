@@ -80,6 +80,11 @@ public final class NfcController {
             NfcA nfcA = NfcA.get(tag);
             try {
                 if (!enabled || current != generation) return;
+                byte[] tagId = tag.getId();
+                String access = NdefReader.tagAccess(tags, connection != null, nfcA != null, NfcB.get(tag) != null,
+                    tagId == null ? 0 : tagId.length);
+                if ("IGNORE".equals(access)) return;
+                if (access != null) throw new VasReader.ReadException(access);
                 if (vas && (!tags || (connection != null && !ids.isEmpty()))) {
                     try {
                         if (connection == null) throw new VasReader.ReadException("UNSUPPORTED_CARD");
@@ -123,8 +128,6 @@ public final class NfcController {
     private NdefReader.Tag readTag(Tag tag, IsoDep isoDep, NfcA nfcA, int current) throws IOException {
         byte[] id = tag.getId();
         if (id == null || !enabled || current != generation) return null;
-        // FeliCa and ISO 15693 UIDs are 8 bytes, which the web contract cannot carry.
-        if (!NdefReader.uidReportable(id)) throw new VasReader.ReadException("UNSUPPORTED_CARD");
         String tech = NdefReader.techName(isoDep != null, nfcA != null, NfcB.get(tag) != null);
         NdefReader.Ndef ndef = null;
         try {
@@ -140,7 +143,10 @@ public final class NfcController {
         } catch (IOException | IllegalArgumentException exception) {
             ndef = null; // The tag left mid-read: report what was read, the UID.
         }
-        return new NdefReader.Tag(NdefReader.hex(id), NdefReader.isRandomUid(id), tech, ndef);
+        // The web contract cannot carry an 8-byte UID: a dual-tech tag reports its NDEF only.
+        String uid = NdefReader.uidReportable(id) ? NdefReader.hex(id) : null;
+        if (uid == null && ndef == null) throw new VasReader.ReadException("UNSUPPORTED_TAG");
+        return new NdefReader.Tag(uid, NdefReader.isRandomUid(id), tech, ndef);
     }
 
     public void stop() {

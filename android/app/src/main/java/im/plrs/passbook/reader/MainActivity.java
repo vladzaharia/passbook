@@ -72,6 +72,7 @@ public final class MainActivity extends Activity implements WebSurface.Listener,
     private CameraManager cameraManager;
     private InputManager inputManager;
     private TextView status;
+    private TextView title;
     private Button scan;
     private boolean foreground;
     private boolean armed = true;
@@ -186,11 +187,14 @@ public final class MainActivity extends Activity implements WebSurface.Listener,
             Insets bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars()
                 | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
             view.setPadding(padding + bars.left, bars.top, padding + bars.right, bars.bottom);
-            return windowInsets;
+            // Consume what the root padded, so the WebView adds no safe-area inset of its own on top.
+            return new WindowInsetsCompat.Builder(windowInsets).setInsets(WindowInsetsCompat.Type.systemBars(), Insets.NONE)
+                .setInsets(WindowInsetsCompat.Type.displayCutout(), Insets.NONE)
+                .setInsets(WindowInsetsCompat.Type.ime(), Insets.NONE).build();
         });
         LinearLayout header = new LinearLayout(this);
         header.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        TextView title = new TextView(this);
+        title = new TextView(this);
         title.setText(R.string.app_name); title.setTextSize(20); title.setTextColor(0xff182136);
         header.addView(title, new LinearLayout.LayoutParams(0, dp(56), 1));
         Button settings = new Button(this);
@@ -277,6 +281,9 @@ public final class MainActivity extends Activity implements WebSurface.Listener,
     }
     @Override public void onConfigurationChanged(android.content.res.Configuration next) {
         super.onConfigurationChanged(next);
+        // fontScale is handled here, so sp sizes are re-applied against the new metrics.
+        if (title != null) title.setTextSize(20);
+        if (status != null) status.setTextSize(16);
         // Rotation or a keyboard being attached no longer recreates the activity; only the hardware list can change.
         hardwareChanged();
     }
@@ -428,7 +435,7 @@ public final class MainActivity extends Activity implements WebSurface.Listener,
         if (web.version() != 2) return;
         JSONObject read = new JSONObject();
         put(read, "uid", tag.uid()); put(read, "uidRandom", tag.uidRandom()); put(read, "tech", tag.tech());
-        String data = tag.uid();
+        String data = tag.uid() == null ? "" : tag.uid();
         if (tag.ndef() != null) {
             JSONObject ndef = new JSONObject();
             put(ndef, "type", tag.ndef().type()); put(ndef, "value", tag.ndef().value());
@@ -482,6 +489,7 @@ public final class MainActivity extends Activity implements WebSurface.Listener,
             case "AUTHENTICATION_REQUIRED" -> "Open Wallet and authenticate, then tap again.";
             case "PASS_NOT_FOUND" -> "No matching pass. Check the configured Pass Type IDs.";
             case "TAP_LOST" -> "Hold the phone steady and tap again.";
+            case "UNSUPPORTED_TAG" -> "This tag type is not supported.";
             case "UNSUPPORTED_CARD", "UNSUPPORTED_WALLET" -> "Present an NFC-enabled Apple Wallet pass.";
             default -> "Reader error (" + code + "). Tap again.";
         });

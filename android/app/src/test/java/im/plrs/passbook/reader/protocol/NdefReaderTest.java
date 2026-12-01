@@ -145,8 +145,18 @@ public class NdefReaderTest {
 
     @Test public void namesTechForContract() {
         assertEquals("isodep", NdefReader.techName(true, true, false));
-        assertEquals("a", NdefReader.techName(false, true, false)); // includes MIFARE Classic
+        assertEquals("a", NdefReader.techName(false, true, false));
         assertEquals("b", NdefReader.techName(false, false, true));
-        assertEquals("unknown", NdefReader.techName(false, false, false)); // NfcF, NfcV
+        assertEquals("unknown", NdefReader.techName(false, false, false));
+    }
+
+    @Test public void decidesTagAccess() {
+        assertNull(NdefReader.tagAccess(true, false, true, false, 4));
+        assertNull(NdefReader.tagAccess(false, true, false, false, 8)); // dual tech still reads
+        assertNull(NdefReader.tagAccess(true, false, true, false, 8));
+        assertNull(NdefReader.tagAccess(true, false, false, true, 7));
+        assertEquals("UNSUPPORTED_TAG", NdefReader.tagAccess(true, false, false, false, 8)); // FeliCa, ISO 15693
+        assertEquals("IGNORE", NdefReader.tagAccess(false, false, false, false, 8)); // pass mode stays silent
+        assertEquals("UNSUPPORTED_TAG", NdefReader.tagAccess(true, false, false, true, 8));
     }
 }

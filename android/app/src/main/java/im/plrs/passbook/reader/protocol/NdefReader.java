@@ -32,6 +32,16 @@ public final class NdefReader {
         return isoDep ? "isodep" : nfcA ? "a" : nfcB ? "b" : "unknown";
     }
 
+    /**
+     * What to do with a tapped tag: null reads it, "IGNORE" drops it silently (a tech that pass mode never polled),
+     * "UNSUPPORTED_TAG" reports it. A tag with IsoDep or NfcA reads whatever its ID length.
+     */
+    public static String tagAccess(boolean tags, boolean isoDep, boolean nfcA, boolean nfcB, int idLength) {
+        boolean idOk = idLength == 4 || idLength == 7 || idLength == 10;
+        if (isoDep || nfcA || (nfcB && idOk)) return null;
+        return tags ? "UNSUPPORTED_TAG" : "IGNORE";
+    }
+
     public static String hex(byte[] bytes) {
         StringBuilder out = new StringBuilder(bytes.length * 2);
         for (byte value : bytes) out.append(Character.forDigit((value >> 4) & 15, 16)).append(Character.forDigit(value & 15, 16));
