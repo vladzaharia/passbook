@@ -59,7 +59,8 @@ export function activitySelector(
     where: `s.scanner_id IN (SELECT a.scanner_id FROM scanning_devices a
         JOIN scanners d ON d.id=a.scanner_id AND d.org_id=a.org_id AND d.mode=a.mode
         WHERE a.org_id=? AND a.session_id=? AND a.mode=?)
-      AND (${scope.sql}) AND s.outcome IS NOT NULL AND ${scanLedgerScopeSql('s')}${only}`,
+      AND (${scope.sql}) AND s.outcome IS NOT NULL
+      AND s.action_kind IS NOT 'undo' AND ${scanLedgerScopeSql('s')}${only}`,
     params: [
       row.org_id,
       row.id,
