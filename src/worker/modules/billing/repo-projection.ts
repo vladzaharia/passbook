@@ -49,6 +49,7 @@ export const dueOrgs = (db: D1Database, now: number, limit: number, after = '') 
   all<{ org_id: string }>(
     db,
     `SELECT DISTINCT d.org_id FROM (
+       SELECT x.org_id FROM (
        SELECT g.org_id FROM org_entitlement_grants g
        WHERE g.source = 'pack' AND ((g.expires_at IS NOT NULL AND g.expires_at <= ?)
          OR (g.source_id NOT LIKE 'event:%' AND NOT EXISTS (SELECT 1 FROM billing_purchases p WHERE p.id = g.source_id
@@ -64,6 +65,7 @@ export const dueOrgs = (db: D1Database, now: number, limit: number, after = '') 
        UNION
        SELECT g.org_id FROM org_entitlement_grants g
        WHERE g.source = 'catalog_notice' AND g.expires_at IS NOT NULL AND g.expires_at <= ?
+       ) x
        UNION
        SELECT p.org_id FROM billing_purchases p
        JOIN catalog_addons a ON a.version = p.catalog_version AND a.id = p.addon_id AND a.grants <> '[]'
