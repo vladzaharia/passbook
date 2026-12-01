@@ -193,9 +193,21 @@
     "resource": "billing",
     "method": "retrieve"
   },
+  "billing.getOrgsByIdBillingOverageCap": {
+    "resource": "billing.overageCap",
+    "method": "retrieve"
+  },
+  "billing.getOrgsByIdBillingProjection": {
+    "resource": "billing.projection",
+    "method": "retrieve"
+  },
   "billing.postPlatformOrgsByIdBillingPlan": {
     "resource": "platform.orgs.billing",
     "method": "setPlan"
+  },
+  "billing.putOrgsByIdBillingOverageCap": {
+    "resource": "billing.overageCap",
+    "method": "update"
   },
   "brand.deleteBrandWebLogo": {
     "resource": "brand.webLogo",

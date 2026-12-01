@@ -8,4 +8,5 @@ export const OPERATION_ACTIONS = {
   'operation.cancelled': a('Stopped an action', Ban, 'warning'),
   'operation.retried': a('Retried an action', RotateCcw, 'info'),
   'org.billing_plan_set': a('Plan changed', Pencil, 'info'),
+  'org.billing_cap_set': a('Overage cap changed', Pencil, 'info'),
 };

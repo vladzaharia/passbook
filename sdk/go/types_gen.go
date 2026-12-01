@@ -546,6 +546,65 @@ type AuditEntriesListResponseItemsItem struct {
 	Detail      any     `json:"detail,omitempty"`
 }
 
+type BillingOverageCapRetrieveResponse struct {
+	CapMinor          *int64  `json:"capMinor"`
+	EffectiveCapMinor *int64  `json:"effectiveCapMinor"`
+	Alerts            bool    `json:"alerts"`
+	ExtrasMinor       int64   `json:"extrasMinor"`
+	Percent           int64   `json:"percent"`
+	AlertLevel        int64   `json:"alertLevel"`
+	Paused            bool    `json:"paused"`
+	PlanID            *string `json:"planId"`
+	PeriodStart       *int64  `json:"periodStart"`
+	PeriodEnd         *int64  `json:"periodEnd"`
+}
+
+type BillingOverageCapRetrieveResult = BillingOverageCapRetrieveResponse
+
+type BillingOverageCapUpdateBody = BillingOverageCapUpdateParams
+
+type BillingOverageCapUpdateParams struct {
+	CapMinor *int64 `json:"capMinor"`
+	Alerts   bool   `json:"alerts"`
+}
+
+type BillingOverageCapUpdateResponse struct {
+	CapMinor          *int64  `json:"capMinor"`
+	EffectiveCapMinor *int64  `json:"effectiveCapMinor"`
+	Alerts            bool    `json:"alerts"`
+	ExtrasMinor       int64   `json:"extrasMinor"`
+	Percent           int64   `json:"percent"`
+	AlertLevel        int64   `json:"alertLevel"`
+	Paused            bool    `json:"paused"`
+	PlanID            *string `json:"planId"`
+	PeriodStart       *int64  `json:"periodStart"`
+	PeriodEnd         *int64  `json:"periodEnd"`
+}
+
+type BillingOverageCapUpdateResult = BillingOverageCapUpdateResponse
+
+type BillingProjectionRetrieveResponse struct {
+	PlanID      *string                                      `json:"planId"`
+	PeriodStart *int64                                       `json:"periodStart"`
+	PeriodEnd   *int64                                       `json:"periodEnd"`
+	Lines       []BillingProjectionRetrieveResponseLinesItem `json:"lines"`
+	TotalMinor  int64                                        `json:"totalMinor"`
+	ExtrasMinor int64                                        `json:"extrasMinor"`
+	CapMinor    *int64                                       `json:"capMinor"`
+	Percent     int64                                        `json:"percent"`
+	Paused      bool                                         `json:"paused"`
+}
+
+type BillingProjectionRetrieveResponseLinesItem struct {
+	Kind        string  `json:"kind"`
+	AmountMinor int64   `json:"amountMinor"`
+	Meter       *string `json:"meter,omitempty"`
+	AddonID     *string `json:"addonId,omitempty"`
+	Quantity    *int64  `json:"quantity,omitempty"`
+}
+
+type BillingProjectionRetrieveResult = BillingProjectionRetrieveResponse
+
 type BillingRetrieveResponse struct {
 	OrgID        string                                 `json:"orgId"`
 	PayerOrgID   *string                                `json:"payerOrgId"`

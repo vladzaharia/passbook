@@ -2682,13 +2682,64 @@ func (r *OperationsResource) Retry(ctx context.Context, id string, opts ...Reque
 	return &out, nil
 }
 
-type BillingResource struct {
+type BillingOverageCapResource struct {
 	c *core
+}
+
+func newBillingOverageCapResource(c *core) *BillingOverageCapResource {
+	return &BillingOverageCapResource{
+		c: c,
+	}
+}
+
+// Retrieve Read the organization's overage cap and where the month stands against it `GET /api/v1/orgs/{id}/billing/overage-cap`
+func (r *BillingOverageCapResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*BillingOverageCapRetrieveResult, error) {
+	var out BillingOverageCapRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(id) + "/billing/overage-cap"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Update Set the organization's overage cap and alerts `PUT /api/v1/orgs/{id}/billing/overage-cap`
+func (r *BillingOverageCapResource) Update(ctx context.Context, id string, body *BillingOverageCapUpdateBody, opts ...RequestOption) (*BillingOverageCapUpdateResult, error) {
+	var out BillingOverageCapUpdateResult
+	if err := r.c.do(ctx, call{method: "PUT", path: "/api/v1/orgs/" + pathEscape(id) + "/billing/overage-cap", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+type BillingProjectionResource struct {
+	c *core
+}
+
+func newBillingProjectionResource(c *core) *BillingProjectionResource {
+	return &BillingProjectionResource{
+		c: c,
+	}
+}
+
+// Retrieve Read the month so far, rated on the organization's plan `GET /api/v1/orgs/{id}/billing/projection`
+func (r *BillingProjectionResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*BillingProjectionRetrieveResult, error) {
+	var out BillingProjectionRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(id) + "/billing/projection"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+type BillingResource struct {
+	c          *core
+	OverageCap *BillingOverageCapResource
+	Projection *BillingProjectionResource
 }
 
 func newBillingResource(c *core) *BillingResource {
 	return &BillingResource{
-		c: c,
+		c:          c,
+		OverageCap: newBillingOverageCapResource(c),
+		Projection: newBillingProjectionResource(c),
 	}
 }
 

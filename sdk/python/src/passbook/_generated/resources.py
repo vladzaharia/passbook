@@ -2452,9 +2452,46 @@ class OperationsResource:
         return self._core.request("POST", f"/api/v1/operations/{_p(id)}/retry", idempotent=True, result=m.OperationsRetryResult, **opts)
 
 
+class BillingOverageCapResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def retrieve(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BillingOverageCapRetrieveResult:
+        """Read the organization's overage cap and where the month stands against it `GET /api/v1/orgs/{id}/billing/overage-cap`"""
+        return self._core.request("GET", f"/api/v1/orgs/{_p(id)}/billing/overage-cap", result=m.BillingOverageCapRetrieveResult, **opts)
+
+    def update(
+        self,
+        id: str,
+        body: m.BillingOverageCapUpdateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BillingOverageCapUpdateResult:
+        """Set the organization's overage cap and alerts `PUT /api/v1/orgs/{id}/billing/overage-cap`"""
+        return self._core.request("PUT", f"/api/v1/orgs/{_p(id)}/billing/overage-cap", body=body, result=m.BillingOverageCapUpdateResult, **opts)
+
+
+class BillingProjectionResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def retrieve(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BillingProjectionRetrieveResult:
+        """Read the month so far, rated on the organization's plan `GET /api/v1/orgs/{id}/billing/projection`"""
+        return self._core.request("GET", f"/api/v1/orgs/{_p(id)}/billing/projection", result=m.BillingProjectionRetrieveResult, **opts)
+
+
 class BillingResource:
     def __init__(self, core: Core) -> None:
         self._core = core
+        self.overage_cap = BillingOverageCapResource(core)
+        self.projection = BillingProjectionResource(core)
 
     def retrieve(
         self,

@@ -13,6 +13,7 @@ const MONEY_CLASS: Record<string, 'money' | 'none'> = {
   'POST /api/v1/platform/catalog/versions': 'none',
   'POST /api/v1/platform/catalog/versions/:id/validate': 'none',
   'POST /api/v1/platform/orgs/:id/billing/plan': 'money',
+  'PUT /api/v1/orgs/:id/billing/overage-cap': 'money',
 };
 
 const AREA =

@@ -1231,6 +1231,31 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"billing.overageCap.retrieve", "GET", "/api/v1/orgs/id1/billing/overage-cap", false,
+		"", `{"capMinor":0,"effectiveCapMinor":0,"alerts":false,"extrasMinor":0,"percent":0,"alertLevel":0,"paused":false,"planId":"x","periodStart":0,"periodEnd":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Billing.OverageCap.Retrieve(ctx, "id1")
+		},
+	},
+	{
+		"billing.overageCap.update", "PUT", "/api/v1/orgs/id1/billing/overage-cap", false,
+		`{"capMinor":0,"alerts":false}`, `{"capMinor":0,"effectiveCapMinor":0,"alerts":false,"extrasMinor":0,"percent":0,"alertLevel":0,"paused":false,"planId":"x","periodStart":0,"periodEnd":0}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b BillingOverageCapUpdateBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Billing.OverageCap.Update(ctx, "id1", &b)
+		},
+	},
+	{
+		"billing.projection.retrieve", "GET", "/api/v1/orgs/id1/billing/projection", false,
+		"", `{"planId":"x","periodStart":0,"periodEnd":0,"lines":[{"kind":"x","amountMinor":0}],"totalMinor":0,"extrasMinor":0,"capMinor":0,"percent":0,"paused":false}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Billing.Projection.Retrieve(ctx, "id1")
+		},
+	},
+	{
 		"developerInvitations.list", "GET", "/api/v1/orgs/id1/developer-invitations", false,
 		"", `{"items":[{"id":"x","orgId":"x","email":"x","roles":["org_admin"],"state":"pending","createdAt":0,"expiresAt":0,"revokedAt":0}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {

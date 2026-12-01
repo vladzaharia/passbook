@@ -76,6 +76,15 @@ __all__ = [
     "AuditEntriesListResponse",
     "AuditEntriesListResponseItemsItem",
     "AuditEntriesListResult",
+    "BillingOverageCapRetrieveResponse",
+    "BillingOverageCapRetrieveResult",
+    "BillingOverageCapUpdateBody",
+    "BillingOverageCapUpdateParams",
+    "BillingOverageCapUpdateResponse",
+    "BillingOverageCapUpdateResult",
+    "BillingProjectionRetrieveResponse",
+    "BillingProjectionRetrieveResponseLinesItem",
+    "BillingProjectionRetrieveResult",
     "BillingRetrieveResponse",
     "BillingRetrieveResponsePurchasesItem",
     "BillingRetrieveResult",
@@ -3099,6 +3108,52 @@ class AuditEntriesListResponseItemsItem(_Model):
     targetLabel: str | None = None
     requestId: str | None
     detail: _Any | None = None
+
+class BillingOverageCapRetrieveResponse(_Model):
+    capMinor: int | None
+    effectiveCapMinor: int | None
+    alerts: bool
+    extrasMinor: int
+    percent: int
+    alertLevel: int
+    paused: bool
+    planId: str | None
+    periodStart: int | None
+    periodEnd: int | None
+
+class BillingOverageCapUpdateParams(_Model):
+    capMinor: int | None
+    alerts: bool
+
+class BillingOverageCapUpdateResponse(_Model):
+    capMinor: int | None
+    effectiveCapMinor: int | None
+    alerts: bool
+    extrasMinor: int
+    percent: int
+    alertLevel: int
+    paused: bool
+    planId: str | None
+    periodStart: int | None
+    periodEnd: int | None
+
+class BillingProjectionRetrieveResponse(_Model):
+    planId: str | None
+    periodStart: int | None
+    periodEnd: int | None
+    lines: _List[BillingProjectionRetrieveResponseLinesItem]
+    totalMinor: int
+    extrasMinor: int
+    capMinor: int | None
+    percent: int
+    paused: bool
+
+class BillingProjectionRetrieveResponseLinesItem(_Model):
+    kind: str
+    amountMinor: int
+    meter: str | None = None
+    addonId: str | None = None
+    quantity: int | None = None
 
 class BillingRetrieveResponse(_Model):
     orgId: str
@@ -18652,6 +18707,14 @@ AssistantThreadsDeleteResult = AssistantThreadsDeleteResponse
 AssistantThreadsRetrieveResult = AssistantThreadsRetrieveResponse
 
 AuditEntriesListResult = AuditEntriesListResponse
+
+BillingOverageCapRetrieveResult = BillingOverageCapRetrieveResponse
+
+BillingOverageCapUpdateBody = BillingOverageCapUpdateParams
+
+BillingOverageCapUpdateResult = BillingOverageCapUpdateResponse
+
+BillingProjectionRetrieveResult = BillingProjectionRetrieveResponse
 
 BillingRetrieveResult = BillingRetrieveResponse
 

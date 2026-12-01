@@ -71,5 +71,58 @@
         }
       ]
     }
+  },
+  "billing.getOrgsByIdBillingProjection": {
+    "response": {
+      "planId": "0193a1b2-7c00-7000-8000-b6185afba258",
+      "periodStart": 7,
+      "periodEnd": 2592000007,
+      "lines": [
+        {
+          "kind": "kind",
+          "amountMinor": 8,
+          "meter": "meter",
+          "addonId": "0193a1b2-7c00-7000-8000-8ae7e56efb92",
+          "quantity": 13
+        }
+      ],
+      "totalMinor": 128,
+      "extrasMinor": 23,
+      "capMinor": 33,
+      "percent": 4,
+      "paused": false
+    }
+  },
+  "billing.getOrgsByIdBillingOverageCap": {
+    "response": {
+      "capMinor": 33,
+      "effectiveCapMinor": 31,
+      "alerts": false,
+      "extrasMinor": 23,
+      "percent": 4,
+      "alertLevel": 22,
+      "paused": false,
+      "planId": "0193a1b2-7c00-7000-8000-73a89d9f0bd7",
+      "periodStart": 7,
+      "periodEnd": 2592000007
+    }
+  },
+  "billing.putOrgsByIdBillingOverageCap": {
+    "request": {
+      "capMinor": 33,
+      "alerts": false
+    },
+    "response": {
+      "capMinor": 33,
+      "effectiveCapMinor": 31,
+      "alerts": false,
+      "extrasMinor": 23,
+      "percent": 4,
+      "alertLevel": 22,
+      "paused": false,
+      "planId": "0193a1b2-7c00-7000-8000-0ae6f142cdde",
+      "periodStart": 7,
+      "periodEnd": 2592000007
+    }
   }
 }

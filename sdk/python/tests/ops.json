@@ -6117,6 +6117,107 @@
   }
  },
  {
+  "id": "billing.getOrgsByIdBillingOverageCap",
+  "call": "billing.overage_cap.retrieve",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/orgs/{id}/billing/overage-cap",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "capMinor": 0,
+   "effectiveCapMinor": 0,
+   "alerts": false,
+   "extrasMinor": 0,
+   "percent": 0,
+   "alertLevel": 0,
+   "paused": false,
+   "planId": "x",
+   "periodStart": 0,
+   "periodEnd": 0
+  }
+ },
+ {
+  "id": "billing.putOrgsByIdBillingOverageCap",
+  "call": "billing.overage_cap.update",
+  "published": true,
+  "http": "PUT",
+  "path": "/api/v1/orgs/{id}/billing/overage-cap",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "capMinor": 0,
+   "alerts": false
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "capMinor": 0,
+   "effectiveCapMinor": 0,
+   "alerts": false,
+   "extrasMinor": 0,
+   "percent": 0,
+   "alertLevel": 0,
+   "paused": false,
+   "planId": "x",
+   "periodStart": 0,
+   "periodEnd": 0
+  }
+ },
+ {
+  "id": "billing.getOrgsByIdBillingProjection",
+  "call": "billing.projection.retrieve",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/orgs/{id}/billing/projection",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "planId": "x",
+   "periodStart": 0,
+   "periodEnd": 0,
+   "lines": [
+    {
+     "kind": "x",
+     "amountMinor": 0
+    }
+   ],
+   "totalMinor": 0,
+   "extrasMinor": 0,
+   "capMinor": 0,
+   "percent": 0,
+   "paused": false
+  }
+ },
+ {
   "id": "developer-invitations.getOrgsByIdDeveloperInvitations",
   "call": "developer_invitations.list",
   "published": true,

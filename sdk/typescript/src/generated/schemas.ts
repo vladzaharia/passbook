@@ -410,6 +410,55 @@ export type AuditEntriesListResponse = {
   nextCursor: string | null;
 };
 
+export type BillingOverageCapRetrieveResponse = {
+  capMinor: number | null;
+  effectiveCapMinor: number | null;
+  alerts: boolean;
+  extrasMinor: number;
+  percent: number;
+  alertLevel: number;
+  paused: boolean;
+  planId: string | null;
+  periodStart: number | null;
+  periodEnd: number | null;
+};
+
+export type BillingOverageCapUpdateParams = {
+  capMinor: number | null;
+  alerts: boolean;
+};
+
+export type BillingOverageCapUpdateResponse = {
+  capMinor: number | null;
+  effectiveCapMinor: number | null;
+  alerts: boolean;
+  extrasMinor: number;
+  percent: number;
+  alertLevel: number;
+  paused: boolean;
+  planId: string | null;
+  periodStart: number | null;
+  periodEnd: number | null;
+};
+
+export type BillingProjectionRetrieveResponse = {
+  planId: string | null;
+  periodStart: number | null;
+  periodEnd: number | null;
+  lines: Array<{
+    kind: string;
+    amountMinor: number;
+    meter?: string;
+    addonId?: string;
+    quantity?: number;
+  }>;
+  totalMinor: number;
+  extrasMinor: number;
+  capMinor: number | null;
+  percent: number;
+  paused: boolean;
+};
+
 export type BillingRetrieveResponse = {
   orgId: string;
   payerOrgId: string | null;

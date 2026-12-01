@@ -26123,6 +26123,254 @@
           "purchases"
         ]
       },
+      "BillingProjectionRetrieveResponse": {
+        "type": "object",
+        "properties": {
+          "planId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "periodStart": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "periodEnd": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "amountMinor": {
+                  "type": "integer"
+                },
+                "meter": {
+                  "type": "string"
+                },
+                "addonId": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "kind",
+                "amountMinor"
+              ]
+            }
+          },
+          "totalMinor": {
+            "type": "integer"
+          },
+          "extrasMinor": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "capMinor": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "percent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "paused": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "planId",
+          "periodStart",
+          "periodEnd",
+          "lines",
+          "totalMinor",
+          "extrasMinor",
+          "capMinor",
+          "percent",
+          "paused"
+        ]
+      },
+      "BillingOverageCapRetrieveResponse": {
+        "type": "object",
+        "properties": {
+          "capMinor": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "effectiveCapMinor": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "alerts": {
+            "type": "boolean"
+          },
+          "extrasMinor": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "percent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "alertLevel": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "paused": {
+            "type": "boolean"
+          },
+          "planId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "periodStart": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "periodEnd": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        },
+        "required": [
+          "capMinor",
+          "effectiveCapMinor",
+          "alerts",
+          "extrasMinor",
+          "percent",
+          "alertLevel",
+          "paused",
+          "planId",
+          "periodStart",
+          "periodEnd"
+        ]
+      },
+      "BillingOverageCapUpdateParams": {
+        "type": "object",
+        "properties": {
+          "capMinor": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "alerts": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "capMinor",
+          "alerts"
+        ],
+        "additionalProperties": false
+      },
+      "BillingOverageCapUpdateResponse": {
+        "type": "object",
+        "properties": {
+          "capMinor": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "effectiveCapMinor": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "alerts": {
+            "type": "boolean"
+          },
+          "extrasMinor": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "percent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "alertLevel": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "paused": {
+            "type": "boolean"
+          },
+          "planId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "periodStart": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "periodEnd": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        },
+        "required": [
+          "capMinor",
+          "effectiveCapMinor",
+          "alerts",
+          "extrasMinor",
+          "percent",
+          "alertLevel",
+          "paused",
+          "planId",
+          "periodStart",
+          "periodEnd"
+        ]
+      },
       "WalletHealthListResponse": {
         "type": "object",
         "properties": {
@@ -110830,6 +111078,296 @@
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
           "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/orgs/{id}/billing/projection": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "billing:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Read the month so far, rated on the organization's plan",
+        "tags": [
+          "billing"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingProjectionRetrieveResponse"
+                },
+                "example": {
+                  "planId": "0193a1b2-7c00-7000-8000-b6185afba258",
+                  "periodStart": 7,
+                  "periodEnd": 2592000007,
+                  "lines": [
+                    {
+                      "kind": "kind",
+                      "amountMinor": 8,
+                      "meter": "meter",
+                      "addonId": "0193a1b2-7c00-7000-8000-8ae7e56efb92",
+                      "quantity": 13
+                    }
+                  ],
+                  "totalMinor": 128,
+                  "extrasMinor": 23,
+                  "capMinor": 33,
+                  "percent": 4,
+                  "paused": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "billing.getOrgsByIdBillingProjection",
+        "x-sdk": {
+          "resource": "billing.projection",
+          "method": "retrieve"
+        },
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "USAGE_PERIOD_NOT_FOUND",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/orgs/{id}/billing/overage-cap": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "billing:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Read the organization's overage cap and where the month stands against it",
+        "tags": [
+          "billing"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingOverageCapRetrieveResponse"
+                },
+                "example": {
+                  "capMinor": 33,
+                  "effectiveCapMinor": 31,
+                  "alerts": false,
+                  "extrasMinor": 23,
+                  "percent": 4,
+                  "alertedAt": 100,
+                  "paused": false,
+                  "planId": "0193a1b2-7c00-7000-8000-73a89d9f0bd7",
+                  "periodStart": 7,
+                  "periodEnd": 2592000007
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "billing.getOrgsByIdBillingOverageCap",
+        "x-sdk": {
+          "resource": "billing.overageCap",
+          "method": "retrieve"
+        },
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "ENTITLEMENTS_CHANGED",
+          "FOOTER_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "USAGE_PERIOD_NOT_FOUND",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      },
+      "put": {
+        "security": [
+          {
+            "apiKey": [
+              "billing:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Set the organization's overage cap and alerts",
+        "tags": [
+          "billing"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillingOverageCapUpdateParams"
+              },
+              "example": {
+                "capMinor": 33,
+                "alerts": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingOverageCapUpdateResponse"
+                },
+                "example": {
+                  "capMinor": 33,
+                  "effectiveCapMinor": 31,
+                  "alerts": false,
+                  "extrasMinor": 23,
+                  "percent": 4,
+                  "alertedAt": 100,
+                  "paused": false,
+                  "planId": "0193a1b2-7c00-7000-8000-0ae6f142cdde",
+                  "periodStart": 7,
+                  "periodEnd": 2592000007
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "billing.putOrgsByIdBillingOverageCap",
+        "x-sdk": {
+          "resource": "billing.overageCap",
+          "method": "update"
+        },
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-money": {
+          "conditional": false
+        },
+        "x-codes": [
+          "API_KEY_MISSING",
+          "ENTITLEMENTS_CHANGED",
+          "FOOTER_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "MONEY_SCOPE_REQUIRED",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "USAGE_PERIOD_NOT_FOUND",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
         ]

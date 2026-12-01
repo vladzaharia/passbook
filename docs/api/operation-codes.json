@@ -548,6 +548,28 @@
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
+  "billing get /{id}/billing/overage-cap": [
+    "ENTITLEMENTS_CHANGED",
+    "FOOTER_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "USAGE_PERIOD_NOT_FOUND",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "billing get /{id}/billing/projection": [
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "USAGE_PERIOD_NOT_FOUND",
+    "WORKBENCH_TEST_ONLY"
+  ],
   "billing post /orgs/{id}/billing/plan": [
     "BILLING_CHANGED",
     "CATALOG_NOT_FOUND",
@@ -558,6 +580,18 @@
     "PLAN_NOT_FOUND",
     "PLAN_ORG_KIND_MISMATCH",
     "UNAUTHENTICATED"
+  ],
+  "billing put /{id}/billing/overage-cap": [
+    "ENTITLEMENTS_CHANGED",
+    "FOOTER_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "USAGE_PERIOD_NOT_FOUND",
+    "WORKBENCH_TEST_ONLY"
   ],
   "brand delete /web-logo": [
     "FORBIDDEN",

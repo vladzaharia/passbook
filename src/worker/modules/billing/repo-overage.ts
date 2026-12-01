@@ -100,3 +100,17 @@ export async function claimAlert(
   );
   return changes === 1;
 }
+
+/** The highest alert sent this period; 0 when none. */
+export async function reachedThreshold(
+  db: D1Database,
+  orgId: string,
+  periodStart: number,
+): Promise<number> {
+  const row = await first<{ top: number | null }>(
+    db,
+    'SELECT MAX(threshold) AS top FROM billing_overage_alerts WHERE org_id = ? AND period_start = ?',
+    [orgId, periodStart],
+  );
+  return row?.top ?? 0;
+}
