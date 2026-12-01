@@ -24,6 +24,7 @@ import { userClaimsRoutes } from './modules/idp/routes-claims.ts';
 import { userHoldRoutes } from './modules/idp/routes-ops.ts';
 import { userAccessRoutes } from './modules/idp/routes-users.ts';
 import { joinLinksRoutes } from './modules/join/routes-admin.ts';
+import { kioskPresetsRoutes } from './modules/kiosk/routes-admin.ts';
 import { meRoutes } from './modules/me/routes.ts';
 import { messageRulesRoutes } from './modules/message-rules/routes.ts';
 import { metricsRoutes } from './modules/metrics/routes.ts';
@@ -165,6 +166,7 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/scan-staff', scanStaffRoutes],
     ['/api/v1/scan-zones', scanZonesRoutes],
     ['/api/v1/scan-agreements', scanAgreementsRoutes],
+    ['/api/v1/kiosk-presets', kioskPresetsRoutes],
     ['/api/v1/scans', scansRoutes],
     ['/api/v1/roll-calls', rollCallRoutes],
     ['/api/v1/scan-display', scanDisplayRoutes],
