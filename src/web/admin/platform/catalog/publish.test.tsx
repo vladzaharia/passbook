@@ -410,3 +410,27 @@ describe('resume publish', () => {
   });
 });
 
+describe('publish progress read', () => {
+  it('shows the failed poll above the last progress and recovers on Retry', async () => {
+    let polls = 0;
+    const user = await open({
+      [`${BASE}/2/publish`]: () => json(run(), 202),
+      [`${BASE}/2/publish-status`]: () => {
+        polls += 1;
+        return polls === 2
+          ? problem(500, 'internal', 'Broken.')
+          : json(run({ presetsDone: polls }));
+      },
+    });
+    await toReview(user);
+    await user.click(publishBtn());
+    const retry = await screen.findByRole('button', { name: /try again/i }, { timeout: 5000 });
+    expect(screen.getAllByText('Moving Admit One').length).toBeGreaterThan(0);
+    const stopped = polls;
+    await new Promise((r) => setTimeout(r, 1500));
+    expect(polls).toBe(stopped);
+    await user.click(retry);
+    await waitFor(() => expect(screen.queryByRole('button', { name: /try again/i })).toBeNull());
+  }, 15000);
+});
+

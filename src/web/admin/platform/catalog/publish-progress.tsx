@@ -30,12 +30,17 @@ export function PublishProgress({
     <Dialog open={open} onOpenChange={(o) => (o || locked ? undefined : onClose())}>
       <DialogContent title={`Publish version ${version}`} footer={null}>
         {run ? (
-          <OperationProgress
-            operation={publishOperation(run)}
-            onRetry={onRetry}
-            retrying={retrying}
-            onClose={onClose}
-          />
+          <div className="flex flex-col gap-3">
+            {error ? (
+              <QueryFailed error={error} subject="the progress" onRetry={onReloadStatus} compact />
+            ) : null}
+            <OperationProgress
+              operation={publishOperation(run)}
+              onRetry={onRetry}
+              retrying={retrying}
+              onClose={onClose}
+            />
+          </div>
         ) : error ? (
           <QueryFailed error={error} subject="the publish" onRetry={onReloadStatus} compact />
         ) : (

@@ -50,7 +50,9 @@ export function usePublishStatus(version: number, enabled: boolean) {
     queryFn: ({ signal }) =>
       api.get(`${BASE}/${version}/publish-status`, CatalogPublishStatusSchema, { signal }),
     enabled,
-    refetchInterval: (q) => (q.state.data?.status === 'running' ? 1000 : false),
+    // A failed read stops the polling; Retry reads again and the polling resumes with it.
+    refetchInterval: (q) =>
+      q.state.status !== 'error' && q.state.data?.status === 'running' ? 1000 : false,
   });
 }
 
