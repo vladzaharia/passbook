@@ -5,9 +5,9 @@
  * Entries are route templates, as the router matched them, like `CLI_ROUTES` for CLI tokens.
  * `app-session-inventory.test.ts` fails on any registered route this file does not classify.
  */
-import { APP_ALLOWED_ROUTES } from './app-session-routes.ts';
+import { APP_ALLOWED_ROUTES, APP_STEP_UP_ROUTES } from './app-session-routes.ts';
 
-export { APP_ALLOWED_ROUTES };
+export { APP_ALLOWED_ROUTES, APP_STEP_UP_ROUTES };
 
 /**
  * Route groups an app session never reaches, whatever else changes here. The inventory test fails if an
@@ -68,6 +68,7 @@ export const APP_DENIED_GROUPS: readonly string[] = [
   '/api/v1/request-logs',
   '/api/v1/resolve',
   '/api/v1/roll-calls',
+  '/api/v1/scan-agreements',
   '/api/v1/scanners',
   '/api/v1/scans',
   '/api/v1/settings',
@@ -102,6 +103,7 @@ export const APP_DENIED_GROUPS: readonly string[] = [
 ];
 
 const ALLOWED = new Set(APP_ALLOWED_ROUTES);
+const STEP_UP = new Set(APP_STEP_UP_ROUTES);
 
 /** True when the route (`METHOD /template`) is in `group` or below it. */
 export const inGroup = (route: string, group: string): boolean => {
@@ -112,3 +114,13 @@ export const inGroup = (route: string, group: string): boolean => {
 /** Every matched route of the request must be allowed; no match at all is a refusal. */
 export const appSessionAllows = (routes: readonly string[]): boolean =>
   routes.length > 0 && routes.every((route) => ALLOWED.has(route));
+
+/**
+ * `allow`, `step-up` (every matched route is allowed or step-up, at least one step-up) or `deny`. A route
+ * in both lists counts as step-up; the inventory test refuses that.
+ */
+export const appSessionVerdict = (routes: readonly string[]): 'allow' | 'step-up' | 'deny' => {
+  if (routes.length === 0) return 'deny';
+  if (!routes.every((route) => ALLOWED.has(route) || STEP_UP.has(route))) return 'deny';
+  return routes.some((route) => STEP_UP.has(route)) ? 'step-up' : 'allow';
+};

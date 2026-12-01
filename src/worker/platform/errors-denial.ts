@@ -9,6 +9,7 @@ import {
 } from '../../shared/copy/sign-in.ts';
 import {
   APP_SESSION_SCOPE_COPY,
+  APP_SESSION_STEP_UP_COPY,
   CLI_TOKEN_NOT_ALLOWED_COPY,
   SANDBOX_TEST_ONLY_COPY,
   WORKBENCH_TEST_ONLY_COPY,
@@ -94,6 +95,10 @@ export const cliTokenNotAllowed = (): ForbiddenError =>
 /** 403 `APP_SESSION_SCOPE`: a session made by the native app asked for a route outside the app's allowlist. */
 export const appSessionScope = (): ForbiddenError =>
   new ForbiddenError(APP_SESSION_SCOPE_COPY, 'APP_SESSION_SCOPE');
+
+/** 403 `APP_SESSION_STEP_UP`: an app session called a step-up route and its last sign-in is not fresh. */
+export const appSessionStepUp = (): ForbiddenError =>
+  new ForbiddenError(APP_SESSION_STEP_UP_COPY, 'APP_SESSION_STEP_UP');
 
 /** Maps a classified grant refusal to the HTTP error. Unknown reasons are a plain 403. */
 export function authorityDenied(

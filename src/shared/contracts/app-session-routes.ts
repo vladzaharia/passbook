@@ -36,32 +36,17 @@ export const APP_ALLOWED_ROUTES: readonly string[] = [
   'GET /api/v1/passes/:id/events',
   'GET /api/v1/passes/:id/member-photo',
   'GET /api/v1/passes/:id/member-photo/image',
-  'PUT /api/v1/passes/:id/member-photo',
-  'PATCH /api/v1/passes/:id/member-photo',
-  'DELETE /api/v1/passes/:id/member-photo',
   'GET /api/v1/passes/:id/print',
   'GET /api/v1/passes/:id/print/art/:name',
   'GET /api/v1/passes/:id/print/assets/:name',
   'GET /api/v1/passes/:id/print/pdf',
-  'POST /api/v1/passes/:id/print/drawn',
   'GET /api/v1/passes/:id/prints',
-  'POST /api/v1/passes/:id/prints',
-  'POST /api/v1/passes/:id/prints/:printId/void',
   'GET /api/v1/passes/:id/versions/:version',
   'GET /api/v1/passes/views',
-  'POST /api/v1/passes/:id/new-code',
   'POST /api/v1/passes/:id/refresh',
   'POST /api/v1/passes/:id/resend-email',
-  'POST /api/v1/passes/:id/stamps',
-  'POST /api/v1/passes/:id/void',
-  'POST /api/v1/passes/:id/unvoid',
-  'POST /api/v1/passes/:id/restore',
   'GET /api/v1/holders',
   'GET /api/v1/holders/:id',
-  'POST /api/v1/holders/assign',
-  'POST /api/v1/holders/reassign',
-  'POST /api/v1/holders/unassign',
-  'POST /api/v1/holders/clear-block',
   'GET /api/v1/roll-calls',
   'POST /api/v1/roll-calls',
   'GET /api/v1/roll-calls/:id',
@@ -170,9 +155,6 @@ export const APP_ALLOWED_ROUTES: readonly string[] = [
   'GET /api/v1/scan-agreements/:id',
   'PATCH /api/v1/scan-agreements/:id',
   'GET /api/v1/scan-agreements/:id/versions',
-  'POST /api/v1/scan-agreements/:id/versions',
-  'PATCH /api/v1/scan-agreements/:id/versions/:v',
-  'POST /api/v1/scan-agreements/:id/versions/:v/publish',
   // scan-display (1)
   'GET /api/v1/scan-display/preview',
   // scan-events (8)
@@ -190,17 +172,13 @@ export const APP_ALLOWED_ROUTES: readonly string[] = [
   'POST /api/v1/scan-help/:id/resolve',
   // scan-setups (5)
   'GET /api/v1/scan-setups',
-  'POST /api/v1/scan-setups',
   'GET /api/v1/scan-setups/:id',
   'PATCH /api/v1/scan-setups/:id',
   'POST /api/v1/scan-setups/admin-session',
   // scan-staff (6)
   'GET /api/v1/scan-staff',
-  'POST /api/v1/scan-staff',
-  'PATCH /api/v1/scan-staff/:id',
   'POST /api/v1/scan-staff/:id/reset-pin',
   'POST /api/v1/scan-staff/:id/unlock-pin',
-  'POST /api/v1/scan-staff/reset-untagged',
   // scan-zones (8)
   'GET /api/v1/scan-zones',
   'POST /api/v1/scan-zones',
@@ -216,9 +194,7 @@ export const APP_ALLOWED_ROUTES: readonly string[] = [
   'GET /api/v1/scanners/:id',
   'PATCH /api/v1/scanners/:id',
   'POST /api/v1/scanners/:id/mode',
-  'POST /api/v1/scanners/:id/pair-here',
   'GET /api/v1/scanners/:id/pairing',
-  'POST /api/v1/scanners/:id/pairing',
   'POST /api/v1/scanners/:id/revoke',
   'POST /api/v1/scanners/:id/sample-pass',
   'POST /api/v1/scanners/:id/sign-out',
@@ -237,4 +213,29 @@ export const APP_ALLOWED_ROUTES: readonly string[] = [
   'GET /api/v1/scans',
   'GET /api/v1/scans/:id',
   'POST /api/v1/scans/:id/undo',
+];
+
+/**
+ * Reachable by an app session only while it holds a fresh step-up (the session's `auth_time` within
+ * `STEP_UP_SECONDS`, as `assertStepUp` reads it); otherwise 403 `APP_SESSION_STEP_UP`. These mint or
+ * change what outlives the session (a device pairing, a staff member, a code, a photo, a print) or
+ * undo a pass. Not here and not in `APP_ALLOWED_ROUTES` means denied.
+ */
+export const APP_STEP_UP_ROUTES: readonly string[] = [
+  'POST /api/v1/passes/:id/void',
+  'POST /api/v1/passes/:id/unvoid',
+  'POST /api/v1/passes/:id/new-code',
+  'POST /api/v1/passes/:id/stamps',
+  'PUT /api/v1/passes/:id/member-photo',
+  'PATCH /api/v1/passes/:id/member-photo',
+  'DELETE /api/v1/passes/:id/member-photo',
+  'POST /api/v1/passes/:id/prints',
+  'POST /api/v1/passes/:id/prints/:printId/void',
+  'POST /api/v1/passes/:id/print/drawn',
+  'POST /api/v1/scanners/:id/pairing',
+  'POST /api/v1/scanners/:id/pair-here',
+  'POST /api/v1/scan-setups',
+  'POST /api/v1/scan-staff',
+  'PATCH /api/v1/scan-staff/:id',
+  'POST /api/v1/scan-staff/reset-untagged',
 ];

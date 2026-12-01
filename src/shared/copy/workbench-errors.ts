@@ -13,3 +13,6 @@ export const CLI_TOKEN_NOT_ALLOWED_COPY = 'A CLI sign-in cannot do this. Use the
 
 /** An app session asked for a route outside what the app may reach (403 `APP_SESSION_SCOPE`). */
 export const APP_SESSION_SCOPE_COPY = 'The app cannot do this. Use the web console for this.';
+
+/** An app session called a step-up route without a fresh sign-in (403 `APP_SESSION_STEP_UP`). */
+export const APP_SESSION_STEP_UP_COPY = 'This needs a fresh sign-in. Sign in to the app again.';

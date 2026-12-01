@@ -66,7 +66,7 @@ const ALLOWED = [
   '/api/v1/scan-help',
   '/api/v1/nfc/tags',
   '/api/v1/templates',
-  '/api/v1/settings',
+  '/api/v1/settings?scope=org:o1',
   '/api/v1/me/sessions',
   '/api/v1/passes',
   '/api/v1/holders',

@@ -4,7 +4,9 @@ import {
   APP_ALLOWED_ROUTES,
   APP_DENIED_GROUPS,
   APP_NEVER_GROUPS,
+  APP_STEP_UP_ROUTES,
   appSessionAllows,
+  appSessionVerdict,
   inGroup,
 } from '../../shared/contracts/app-session-scope.ts';
 import { createApp } from '../app.ts';
@@ -24,15 +26,24 @@ const registered = [
 it('classifies every registered route as app-allowed or app-denied', () => {
   const unclassified = registered.filter(
     (route) =>
-      !appSessionAllows([route]) && !APP_DENIED_GROUPS.some((group) => inGroup(route, group)),
+      appSessionVerdict([route]) === 'deny' &&
+      !APP_DENIED_GROUPS.some((group) => inGroup(route, group)),
   );
   // Name each: add it to APP_ALLOWED_ROUTES, or put its group in APP_DENIED_GROUPS.
   expect(unclassified).toEqual([]);
 });
 
-it('allows only routes that exist', () => {
-  expect(APP_ALLOWED_ROUTES.filter((route) => !registered.includes(route))).toEqual([]);
-  expect(new Set(APP_ALLOWED_ROUTES).size).toBe(APP_ALLOWED_ROUTES.length);
+it('lists only routes that exist, each in one class', () => {
+  const listed = [...APP_ALLOWED_ROUTES, ...APP_STEP_UP_ROUTES];
+  expect(listed.filter((route) => !registered.includes(route))).toEqual([]);
+  expect(new Set(listed).size).toBe(listed.length);
+});
+
+it('never puts a step-up route in a never-reachable group', () => {
+  const reached = APP_STEP_UP_ROUTES.filter((route) =>
+    APP_NEVER_GROUPS.some((group) => inGroup(route, group)),
+  );
+  expect(reached).toEqual([]);
 });
 
 it('never allows platform admin, billing, API keys, SSO, identities, users or audit', () => {
