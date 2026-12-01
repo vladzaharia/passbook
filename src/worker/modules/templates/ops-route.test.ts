@@ -48,6 +48,10 @@ const STORE = 'baked:starter-store-card';
 
 beforeAll(async () => {
   kit = await blueprintKit();
+  // Rejected batches are charged now too, so the file's many requests must not drain the real budget.
+  (kit.env as unknown as Record<string, unknown>).RL_TEMPLATE_UPLOAD = {
+    limit: async () => ({ success: true }),
+  };
 });
 
 describe('POST /templates/{id}/ops', () => {
