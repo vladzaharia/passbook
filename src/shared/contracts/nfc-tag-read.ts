@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { TagRecordBytesSchema } from './tag-records.ts';
 
 /** One tag read from a reader. Split from `nfc-tags.ts` (which re-exports it) to keep files small. */
 
@@ -60,11 +61,13 @@ export const TagReadSchema = z
       })
       .optional(),
     incomplete: z.boolean().optional(),
+    /** The on-tag record body after the link, base64url (`tag-records.ts`). Untrusted until verified. */
+    record: TagRecordBytesSchema.optional(),
     source: TagSourceSchema,
   })
   .refine((read) => read.uid !== undefined || read.ndef !== undefined, 'The read has no tag data.')
   .refine(
-    (read) => read.source !== 'keyboard' || read.ndef === undefined,
+    (read) => read.source !== 'keyboard' || (read.ndef === undefined && read.record === undefined),
     'A typed UID has no NDEF.',
   )
   .refine(
