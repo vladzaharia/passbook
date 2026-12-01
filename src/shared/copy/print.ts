@@ -128,7 +128,7 @@ export const PRINT_LABELS: Readonly<Record<string, string>> = {
   reprint: 'A reprint cancels this copy.',
 };
 
-/** The print code in groups of 4, easier to read and to type: `PABC DEFG ... XYZ`. */
+/** The print code in groups of 4, easier to read and to type: `H6K3 4V5J ... WK9J`. */
 export function groupPrintCode(code: string): string {
   return code.match(/.{1,4}/g)?.join(' ') ?? code;
 }

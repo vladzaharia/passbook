@@ -2,6 +2,7 @@ import { env } from 'cloudflare:test';
 import { vi } from 'vitest';
 import type { PaperDesign } from '../../../passkit/template/paper.ts';
 import type { PaperContent } from '../../../passkit/template/paper-content.ts';
+import { DEMO_PRINT_CODE } from '../../../shared/print-code.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { Pass } from '../passes/repo-map.ts';
 import type { renderSpecPdf } from './pdf-spec.ts';
@@ -38,7 +39,7 @@ export const pass = {
 export const sheet = (title: string, over: Partial<Parameters<typeof renderSpecPdf>[3]> = {}) => ({
   design: paper(),
   content: content(title),
-  code: 'PABCDEFGHIJKLMNOPQRSTUVWXYZ',
+  code: DEMO_PRINT_CODE,
   mark: 'none' as const,
   mode: 'live' as const,
   images: {},

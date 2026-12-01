@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { PAPER_SPECS, type PaperSize, resolvePaper } from '../../passkit/template/paper.ts';
-import { groupPrintCode } from '../../shared/copy/print.ts';
+import { printCodeRows } from '../../shared/copy/print.ts';
 import { toSvg } from '../../shared/pass-view/barcode-svg.ts';
 import { DEMO_PRINT_CODE } from '../../shared/print-code.ts';
 import { ADMISSION } from '../../worker/modules/prints/pdf-render-fixtures.ts';
@@ -33,7 +33,7 @@ describe('new sizes on the print page', () => {
       expect(out).toContain(`--w:${PAPER_SPECS[size].widthMm}`);
       expect(out).toContain('pp-strip');
       expect(out).toContain('Harbour Lights: Night Two');
-      expect(out).toContain(groupPrintCode(CODE));
+      for (const row of printCodeRows(CODE, 4)) expect(out).toContain(row);
       expect(out).toContain('aria-label="QR code.');
     },
   );
@@ -91,7 +91,9 @@ describe('new sizes on the print page', () => {
   it('a dl is as wide as the sheet: no home sheet, it prints at its own size', () => {
     const out = html('dl', { sheet: 'a4' });
     expect(out).toContain('--w:210');
+    expect(out.match(/class="pp-fit"/g)).toHaveLength(1);
     expect(out).toContain('--h:99');
+    expect(out).not.toContain('--h:297');
     expect(out).toContain('pp-strip');
   });
 

@@ -4,7 +4,7 @@ import type { PaperContent } from '../../passkit/template/paper-content.ts';
 import { codeSymbolMm } from '../../passkit/template/paper-geometry-sizes.ts';
 import type { BrandMark } from '../../shared/contracts/orgs.ts';
 import { passbookCredit } from '../../shared/copy/passbook-credit.ts';
-import { groupPrintCode, PAPER_COPY, PRINT_COPY, spellPrintCode } from '../../shared/copy/print.ts';
+import { PAPER_COPY, PRINT_COPY, printCodeRows, spellPrintCode } from '../../shared/copy/print.ts';
 import { codeLabelOf } from '../../shared/copy/print-kinds.ts';
 import type { PaperDrawing } from './drawing.ts';
 import { buddyPose, TicketBuddy } from './ticket-buddy.tsx';
@@ -102,7 +102,13 @@ export function Typed({ p }: { p: TicketProps }) {
   return (
     <div className="pp-typed">
       <span className="pp-lbl">{codeLabel(p.content)}</span>
-      <span className="pp-mono">{groupPrintCode(p.code)}</span>
+      <span className="pp-mono">
+        {printCodeRows(p.code, 4).map((row) => (
+          <span key={row} className="pp-row">
+            {row}{' '}
+          </span>
+        ))}
+      </span>
     </div>
   );
 }

@@ -15,6 +15,7 @@ import { paperContent } from '../../../passkit/template/paper-content.ts';
 import type { ResolvedTemplate } from '../../../passkit/template/registry.ts';
 import type { PassJson, TemplateManifest } from '../../../passkit/types.ts';
 import { toSvg } from '../../../shared/pass-view/barcode-svg.ts';
+import { DEMO_PRINT_CODE } from '../../../shared/print-code.ts';
 import type { OutFile } from '../../developers/model/types.ts';
 import { PAPER_CSS } from '../../paper/css.ts';
 import { drawPaperCode } from '../../paper/drawing.ts';
@@ -23,7 +24,7 @@ import type { BlueprintPreview, BlueprintPreviews } from './model.ts';
 import { planPreview } from './preview-plan.ts';
 
 /** A code of the print code's shape, so the ticket draws a real QR; never a real ticket's. */
-const SAMPLE_CODE = 'PSAMPLEABCDEFGHIJKLMNOPQRST';
+const SAMPLE_CODE = DEMO_PRINT_CODE;
 const PAPER_WIDTH = 520;
 const PAGE_GAP = 28;
 /** The sheet is XML inside the image, so its drawings need their namespace spelled out. */

@@ -2,7 +2,7 @@ import { setGraphicsState } from 'pdf-lib';
 import { PAPER_SPECS, type PaperSpec } from '../../../passkit/template/paper.ts';
 import type { BrandMark } from '../../../shared/contracts/orgs.ts';
 import { passbookCredit } from '../../../shared/copy/passbook-credit.ts';
-import { groupPrintCode, PRINT_COPY } from '../../../shared/copy/print.ts';
+import { PRINT_COPY, printCodeRows } from '../../../shared/copy/print.ts';
 import { codeLabel } from '../../../web/paper/ticket-parts.tsx';
 import { footMeta } from '../../../web/paper/ticket-text.ts';
 import { initialsOf } from '../../../web/paper/ticket-text-base.ts';
@@ -84,22 +84,14 @@ export function typedCode(
   if (options.align === 'left') pen.text(label, cx, top, lbl);
   else pen.text(label, cx - 50, top, lbl, 'center', 100);
   let y = top + pen.lineHeight(lbl) + 0.8;
-  const groups = groupPrintCode(s.code).split(' ');
   // Word spacing between groups: a mono space plus .35em.
   const gap = codeSt.size * (0.6 + (codeSt.ls ?? 0) + 0.35);
-  const lines: string[][] = [];
   const max = options.maxWidth ?? Number.POSITIVE_INFINITY;
-  let row: string[] = [];
   const widthOf = (g: string[]) =>
     g.reduce((n, t) => n + pen.measure(t, codeSt), 0) + gap * Math.max(0, g.length - 1);
-  for (const g of groups) {
-    if (row.length && widthOf([...row, g]) > max) {
-      lines.push(row);
-      row = [];
-    }
-    row.push(g);
-  }
-  lines.push(row);
+  // Even rows only: a row of eight when unbounded, else four groups, else two (never ragged).
+  const rowsOf = (n: number) => printCodeRows(s.code, n).map((r) => r.split(' '));
+  const lines = [8, 4, 2].map(rowsOf).find((rs) => rs.every((r) => widthOf(r) <= max)) ?? rowsOf(2);
   for (const r of lines) {
     let x = options.align === 'left' ? cx : cx - widthOf(r) / 2;
     for (const g of r) x += pen.text(g, x, y, codeSt) + gap;

@@ -20,6 +20,7 @@ import { PRINT_COPY } from '@/shared/copy/print.ts';
 import type { PaperPatch } from '@/shared/designer-ops/apply-paper.ts';
 import type { DraftAsset } from '@/shared/designer-ops/doc.ts';
 import { previewAssetMap } from '@/shared/designer-ops/images.ts';
+import { DEMO_PRINT_CODE } from '../../../../shared/print-code.ts';
 import { FitBox } from '../../../channel-previews/fit-box.tsx';
 import { useToolApi, useToolKey, useToolMode } from '../../../lib/tool-api.tsx';
 import { PAPER_CSS } from '../../../paper/css.ts';
@@ -43,7 +44,7 @@ import { paperSizeLabel } from './paper-size-label.ts';
 import { PrintSection } from './print-section.tsx';
 
 /** A code of the print code's shape, so the preview draws a real QR; never a real ticket's. */
-const SAMPLE_CODE = 'PSAMPLEABCDEFGHIJKLMNOPQRST';
+const SAMPLE_CODE = DEMO_PRINT_CODE;
 
 const SIZE_OPTIONS = PAPER_SIZES.map((size) => ({ value: size, label: paperSizeLabel(size) }));
 

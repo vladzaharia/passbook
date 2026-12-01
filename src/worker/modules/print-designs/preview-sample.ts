@@ -1,8 +1,9 @@
 import type { LayoutContent } from '../../../passkit/print/layout-types.ts';
 import { ROLES } from '../../../passkit/print/roles.ts';
+import { DEMO_PRINT_CODE } from '../../../shared/print-code.ts';
 
 /** A made-up 27 character print code: the preview carries no real credential. */
-export const SAMPLE_CODE = 'SAMPLEPREVIEW2D5HJN6BV4CEYL';
+export const SAMPLE_CODE = DEMO_PRINT_CODE;
 
 const TEXT: Record<string, string> = {
   title: 'Harbour Lights: Night Two',
