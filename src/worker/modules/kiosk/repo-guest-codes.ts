@@ -19,6 +19,13 @@ export const insertGuestCode = (db: D1Database, r: Reservation) =>
     [r.orgId, r.mode, r.digest, r.passId, r.expiresAt, r.now],
   );
 
+export const guestCodeTaken = async (db: D1Database, orgId: string, mode: Mode, digest: string) =>
+  (await first(
+    db,
+    'SELECT 1 AS taken FROM pass_guest_codes WHERE org_id = ? AND mode = ? AND code_digest = ?',
+    [orgId, mode, digest],
+  )) !== null;
+
 export const setGuestCodeExpiry = (
   db: D1Database,
   pass: { id: string; orgId: string; mode: Mode },
@@ -57,20 +64,6 @@ export const deleteOtherGuestCodes = (
     'DELETE FROM pass_guest_codes WHERE pass_id = ? AND org_id = ? AND mode = ? AND code_digest <> ?',
     [pass.id, pass.orgId, pass.mode, keepDigest],
   );
-
-/** The pass a digest names in this org and mode, while the code is unexpired. */
-export async function passIdForDigest(
-  db: D1Database,
-  q: { orgId: string; mode: Mode; digest: string; now: number },
-): Promise<string | null> {
-  const row = await first<{ pass_id: string }>(
-    db,
-    `SELECT pass_id FROM pass_guest_codes
-      WHERE org_id = ? AND mode = ? AND code_digest = ? AND expires_at > ?`,
-    [q.orgId, q.mode, q.digest, q.now],
-  );
-  return row?.pass_id ?? null;
-}
 
 /** Deletes up to `limit` expired rows; the count tells the hook whether to come back. */
 export async function deleteExpiredGuestCodes(

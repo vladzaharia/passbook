@@ -101,10 +101,9 @@ export async function createPassRowWithRelease(
     await ensurePlatformIdentity(ctx.env, ctx.clock.now(), ctx.log);
 
   const id = p.reservedPassId ?? p.passId ?? ctx.ids.id();
-  const mode = p.mode;
-  const { input, release: releaseCode } = await withGuestCode(ctx, {
+  const { input, ...code } = await withGuestCode(ctx, {
     orgId: p.orgId,
-    mode,
+    mode: p.mode,
     passId: id,
     manifest: template.manifest,
     input: stamped,
@@ -139,7 +138,7 @@ export async function createPassRowWithRelease(
   if (p.execution.kind === 'join' && primaryBarcodeMessage(artifact.passJson) !== scanCode)
     throw new ConflictError('This card is not ready for public sign-up.', 'JOIN_NOT_READY');
   const lookupInput = artifact.template.manifest.scan?.lookup?.input;
-  const refs = await credentialReferences(credentialEnv, p.orgId, mode, {
+  const refs = await credentialReferences(credentialEnv, p.orgId, p.mode, {
     scanCode,
     serial,
     barcodeHash: artifact.barcodeHash,
@@ -159,6 +158,7 @@ export async function createPassRowWithRelease(
   let issuedRevision = 0;
   let insertInFlight = false;
   try {
+    await code.hold();
     await assertTenantCreateAuthority(ctx, p);
     if (p.reservedPassId !== undefined && p.retainedClaim === undefined)
       throw new ConflictError(
@@ -212,7 +212,7 @@ export async function createPassRowWithRelease(
       source: p.source,
       actorId: p.actor.id,
       requestId: ctx.requestId,
-      mode,
+      mode: p.mode,
       ...(p.replacement ? { replacement: true } : {}),
       scanCode,
       barcodeHash: artifact.barcodeHash,
@@ -232,7 +232,7 @@ export async function createPassRowWithRelease(
       if (uniqueExternalId && p.externalId) await assertExternalIdFree(db, scope, p.externalId);
       await assertCreateAuthority(ctx, p, connectionGeneration, release);
       await requireCredentialRefKeyset(db, credentialEnv);
-      if (await tombstoneExists(db, p.orgId, mode, credentialRefs))
+      if (await tombstoneExists(db, p.orgId, p.mode, credentialRefs))
         throw new ConflictError(
           'A scanner credential has been retired and cannot be reused.',
           'PASS_REISSUE_REQUIRED',
@@ -248,7 +248,7 @@ export async function createPassRowWithRelease(
           'PASS_CONFLICT',
         );
       if (p.execution.kind === 'deferred' && p.execution.guard) {
-        const taken = await livePassesBy(db, p.orgId, mode, 'external_id', [
+        const taken = await livePassesBy(db, p.orgId, p.mode, 'external_id', [
           p.execution.guard.externalId,
         ]);
         if (taken.length > 0)
@@ -269,7 +269,7 @@ export async function createPassRowWithRelease(
       createRefusal(error) !== null ||
       (error instanceof AppError && error.code === 'OVERAGE_CAP_REACHED')
     )
-      await Promise.all([ctx.env.BUCKET.delete(objectKey), releaseCode()]);
+      await Promise.all([ctx.env.BUCKET.delete(objectKey), code.release()]);
     if (info?.kind === 'unique' && /passes\.(identity_id|download_token)/.test(info.detail))
       throw new ConflictError('That serial is already in use.', 'SERIAL_TAKEN');
     if (info?.kind === 'unique' && /passes\.external_ref/.test(info.detail))
@@ -281,7 +281,7 @@ export async function createPassRowWithRelease(
     orgId: p.orgId,
     templateId: template.id,
     identityId: identity.id,
-    mode,
+    mode: p.mode,
   });
   const sending = Boolean(p.sendEmail && holderEmail);
   if (sending) await scheduleRequiredIssuanceDelivery(ctx, id);
@@ -291,7 +291,7 @@ export async function createPassRowWithRelease(
     holderEmail &&
     !sending &&
     (pass.orgId !== p.orgId ||
-      pass.mode !== mode ||
+      pass.mode !== p.mode ||
       pass.status !== 'active' ||
       pass.removedAt !== null ||
       pass.deletedAt !== null ||

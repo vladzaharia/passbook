@@ -11,7 +11,12 @@ import { getPassForWrite } from '../passes/pass-access.ts';
 import type { ScopeArg } from '../passes/scope.ts';
 import { resolveTemplate } from '../passes/template-resolve.ts';
 import { readOrgTimeZone } from '../scan/repo-org-clock.ts';
-import { deleteGuestCode, insertGuestCode, setGuestCodeExpiry } from './repo-guest-codes.ts';
+import {
+  deleteGuestCode,
+  guestCodeTaken,
+  insertGuestCode,
+  setGuestCodeExpiry,
+} from './repo-guest-codes.ts';
 
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const TRIES = 8;
@@ -70,8 +75,10 @@ export async function guestCodeSlot(
 }
 
 /**
- * Issue path: the input with a fresh code in the guest code field (or untouched), and `release`, which
- * drops that code's row when the pass did not get written.
+ * Issue path: the input with a fresh, unused code in the guest code field (or untouched). Nothing is stored
+ * until `hold`, which the caller runs inside the protected region just before the pass insert; `release`
+ * drops the row again, and does nothing before `hold` has succeeded. The unique digest is the guarantee: a
+ * code taken in the meantime fails `hold`, and the issue is retried.
  */
 export async function withGuestCode(
   ctx: ServiceContext,
@@ -82,14 +89,40 @@ export async function withGuestCode(
     manifest: TemplateManifest;
     input: Personalization;
   },
-): Promise<{ input: Personalization; release: () => Promise<void> }> {
+): Promise<{ input: Personalization; hold: () => Promise<void>; release: () => Promise<void> }> {
+  const none = { input: q.input, hold: async () => {}, release: async () => {} };
   const slot = await guestCodeSlot(ctx, { ...q, createdAt: ctx.clock.now() });
-  if (!slot) return { input: q.input, release: async () => {} };
-  const { code, digest } = await reserveGuestCode(ctx, { ...q, expiresAt: slot.expiresAt });
+  if (!slot) return none;
+  let code = '';
+  let digest = '';
+  for (let attempt = 0; attempt < TRIES; attempt++) {
+    code = newGuestCode(ctx);
+    digest = await guestCodeDigest(ctx.env, q.orgId, q.mode, code);
+    if (!(await guestCodeTaken(ctx.env.DB, q.orgId, q.mode, digest))) break;
+    if (attempt === TRIES - 1)
+      throw new ConflictError('Could not make a guest code. Try again.', 'GUEST_CODE_EXHAUSTED');
+  }
+  let held = false;
   return {
     input: { ...q.input, [slot.field]: code },
+    hold: async () => {
+      try {
+        await insertGuestCode(ctx.env.DB, {
+          orgId: q.orgId,
+          mode: q.mode,
+          passId: q.passId,
+          digest,
+          expiresAt: slot.expiresAt,
+          now: ctx.clock.now(),
+        });
+      } catch (error) {
+        if (classifyD1Error(error)?.kind !== 'unique') throw error;
+        throw new ConflictError('Could not make a guest code. Try again.', 'GUEST_CODE_EXHAUSTED');
+      }
+      held = true;
+    },
     release: async () => {
-      await deleteGuestCode(ctx.env.DB, q.orgId, q.mode, digest);
+      if (held) await deleteGuestCode(ctx.env.DB, q.orgId, q.mode, digest);
     },
   };
 }

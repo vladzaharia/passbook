@@ -3,14 +3,27 @@ import { fakeAuth } from '../../../../test/helpers/fake-auth.ts';
 import { createApp } from '../../app.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
+import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
+import { createPassRow } from '../passes/create.ts';
 import { ACCESS } from '../scan/access-test-fixtures.ts';
 import { CHECK_IN } from '../scan/act-test-fixtures.ts';
 import { createScannerStore } from '../scan/auth-store.ts';
 import { ORIGIN, type ScanKit, setupScanKit } from '../scan/test-kit.ts';
+import { requireApprovedRelease } from '../templates/releases.ts';
 import { guestCodeDigest, withGuestCode } from './guest-code.ts';
 import { sweepGuestCodes } from './jobs.ts';
 
-const flags = vi.hoisted(() => ({ failAfterCommit: false }));
+const flags = vi.hoisted(() => ({ failAfterCommit: false, failBuild: false }));
+vi.mock('../passes/builder.ts', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../passes/builder.ts')>();
+  return {
+    ...real,
+    buildArtifact: (...args: Parameters<typeof real.buildArtifact>) => {
+      if (flags.failBuild) throw new Error('build down');
+      return real.buildArtifact(...args);
+    },
+  };
+});
 vi.mock('../nfc/lent-window.ts', async (importOriginal) => {
   const real = await importOriginal<typeof import('../nfc/lent-window.ts')>();
   return {
@@ -18,6 +31,20 @@ vi.mock('../nfc/lent-window.ts', async (importOriginal) => {
     queueLentWindow: (...args: Parameters<typeof real.queueLentWindow>) => {
       if (flags.failAfterCommit) throw new Error('queue down');
       return real.queueLentWindow(...args);
+    },
+  };
+});
+
+const hook = vi.hoisted(() => ({ beforeDelete: undefined as (() => Promise<void>) | undefined }));
+vi.mock('./repo-guest-codes.ts', async (importOriginal) => {
+  const real = await importOriginal<typeof import('./repo-guest-codes.ts')>();
+  return {
+    ...real,
+    deleteOtherGuestCodes: async (...args: Parameters<typeof real.deleteOtherGuestCodes>) => {
+      const once = hook.beforeDelete;
+      hook.beforeDelete = undefined;
+      await once?.();
+      return real.deleteOtherGuestCodes(...args);
     },
   };
 });
@@ -105,6 +132,20 @@ describe('rotate keeps exactly the code the pass shows', () => {
   });
 });
 
+describe('rotate interleaved with another rotate', () => {
+  it('settles on the code the field holds after the other rotate lands between read and delete', async () => {
+    const pass = await kit.scanPass(tpl, { plan: 'guest' });
+    hook.beforeDelete = async () => {
+      expect((await send(admin(), 'POST', `/passes/${pass.id}/guest-code`)).status).toBe(200);
+    };
+    const rotated = await send(admin(), 'POST', `/passes/${pass.id}/guest-code`);
+    expect(rotated.status).toBe(200);
+    const shown = await fieldOf(pass.id);
+    expect(((await rotated.json()) as { code: string }).code).toBe(shown);
+    expect((await rowsOf(pass.id)).map((r) => r.code_digest)).toEqual([await digestOf(shown)]);
+  });
+});
+
 describe('the code field of a pass', () => {
   it('cannot be edited by a pass update, but the same value may be sent back', async () => {
     const pass = await kit.scanPass(tpl, { plan: 'guest' });
@@ -132,19 +173,46 @@ describe('the code field of a pass', () => {
 });
 
 describe('issue cleanup and sweep', () => {
-  it('release drops the reserved row of a pass that was not written', async () => {
+  it('leaves no row when a step before the insert throws', async () => {
+    const release = await requireApprovedRelease(kit.ctx, tpl, kit.org.id, 'live', 'apple');
+    const issue = (reservedPassId: string, build: boolean) =>
+      createPassRow(jobCtxOf(kit), {
+        orgId: kit.org.id,
+        templateId: tpl,
+        templateVersion: release.version,
+        releaseId: release.id,
+        releaseGeneration: release.generation,
+        input: { memberName: 'Anna', plan: 'guest' } as never,
+        holderEmail: null,
+        mode: 'live',
+        source: 'manual',
+        actor: { type: 'system', id: null },
+        execution: { kind: 'system' },
+        ...(build ? { reservedPassId } : {}),
+      });
+    // Past the reservation, before the pass is written: the retained-claim check refuses.
+    await expect(issue('half-issued', true)).rejects.toMatchObject({ code: 'PASS_CONFLICT' });
+    expect(await rowsOf('half-issued')).toHaveLength(0);
+    // Before the reservation is written at all.
+    flags.failBuild = true;
+    await expect(issue('unused', false)).rejects.toThrow('build down');
+    flags.failBuild = false;
+    expect(
+      await all(kit.env.DB, 'SELECT 1 FROM pass_guest_codes WHERE pass_id = ?', ['unused']),
+    ).toHaveLength(0);
+    // A code that is held and then released, or never held, leaves nothing.
     const template = await kit.registry.resolve(tpl);
-    const ctx = createServiceContext(kit.env);
-    const { input, release } = await withGuestCode(ctx, {
+    const issued = await withGuestCode(createServiceContext(kit.env), {
       orgId: kit.org.id,
       mode: 'live',
       passId: 'never-written',
       manifest: template.manifest,
       input: { plan: 'guest' },
     });
-    expect(typeof input.memberNo).toBe('string');
+    expect(await rowsOf('never-written')).toHaveLength(0);
+    await issued.hold();
     expect(await rowsOf('never-written')).toHaveLength(1);
-    await release();
+    await issued.release();
     expect(await rowsOf('never-written')).toHaveLength(0);
   });
 
