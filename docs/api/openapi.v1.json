@@ -14319,6 +14319,55 @@
           },
           "counts": {
             "$ref": "#/components/schemas/ScanCounts"
+          },
+          "notices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "title": {
+                  "type": "string"
+                },
+                "body": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "investigating",
+                    "identified",
+                    "monitoring",
+                    "resolved"
+                  ]
+                },
+                "impact": {
+                  "type": "string",
+                  "enum": [
+                    "notice",
+                    "degraded",
+                    "outage"
+                  ]
+                },
+                "updatedAt": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "body",
+                "status",
+                "impact",
+                "updatedAt"
+              ]
+            },
+            "maxItems": 3
           }
         },
         "required": [
@@ -26345,6 +26394,184 @@
           "days"
         ],
         "additionalProperties": false
+      },
+      "OrgsNoticesListResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "title": {
+                  "type": "string"
+                },
+                "note": {
+                  "type": "string"
+                },
+                "component": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "api",
+                    "apple_push",
+                    "email",
+                    "webhooks",
+                    "google",
+                    "samsung",
+                    "scanning",
+                    null
+                  ]
+                },
+                "impact": {
+                  "type": "string",
+                  "enum": [
+                    "notice",
+                    "degraded",
+                    "outage"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "investigating",
+                    "identified",
+                    "monitoring",
+                    "resolved"
+                  ]
+                },
+                "startedAt": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "updatedAt": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "resolvedAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "titleEditedAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "updates": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "investigating",
+                          "identified",
+                          "monitoring",
+                          "resolved"
+                        ]
+                      },
+                      "impact": {
+                        "type": "string",
+                        "enum": [
+                          "notice",
+                          "degraded",
+                          "outage"
+                        ]
+                      },
+                      "body": {
+                        "type": "string"
+                      },
+                      "postedAt": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "editedAt": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "status",
+                      "impact",
+                      "body",
+                      "postedAt",
+                      "editedAt"
+                    ]
+                  },
+                  "maxItems": 20
+                },
+                "audience": {
+                  "type": "string",
+                  "enum": [
+                    "platform",
+                    "org"
+                  ]
+                },
+                "dismissed": {
+                  "type": "boolean"
+                },
+                "dismissible": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "note",
+                "component",
+                "impact",
+                "status",
+                "startedAt",
+                "updatedAt",
+                "resolvedAt",
+                "titleEditedAt",
+                "updates",
+                "audience",
+                "dismissed",
+                "dismissible"
+              ]
+            },
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "OrgsNoticesCloseParams": {
+        "type": "object",
+        "properties": {
+          "updateId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "updateId"
+        ]
       },
       "PrintDesignsListResponse": {
         "type": "object",
@@ -112220,6 +112447,195 @@
         ]
       }
     },
+    "/api/v1/orgs/{id}/notices": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "org:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Platform notices for an organization: platform-wide and aimed at it",
+        "tags": [
+          "status"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrgsNoticesListResponse"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-0000000000ab",
+                      "title": "Card scans slow at the front desk",
+                      "note": "Scans answer in 3 to 5 seconds. Investigating.",
+                      "component": "api",
+                      "impact": "degraded",
+                      "status": "investigating",
+                      "startedAt": 1795570500000,
+                      "updatedAt": 1795570500000,
+                      "resolvedAt": null,
+                      "titleEditedAt": null,
+                      "updates": [
+                        {
+                          "id": "0193a1b2-7c00-7000-8000-a3f19c0e5b72",
+                          "status": "investigating",
+                          "impact": "degraded",
+                          "body": "A fix is live. Watching scan times.",
+                          "postedAt": 1795570500000,
+                          "editedAt": null,
+                          "postedBy": null
+                        }
+                      ],
+                      "audience": "platform",
+                      "dismissible": true,
+                      "dismissed": false
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "status.getOrgsByIdNotices",
+        "x-sdk": {
+          "resource": "orgs.notices",
+          "method": "list"
+        },
+        "description": "Lists the platform notices this organization may read: platform-wide notes and notes aimed at it, newest first, with the signed-in person's dismissals. Never cached. Needs org:read.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/orgs/{id}/notices/{noticeId}/dismissal": {
+      "put": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "summary": "Close a notice for you until it has a new update",
+        "tags": [
+          "status"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "noticeId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrgsNoticesCloseParams"
+              },
+              "example": {
+                "updateId": "0193a1b2-7c00-7000-8000-891908f78e0e"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "status.putOrgsByIdNoticesByNoticeIdDismissal",
+        "x-sdk": {
+          "resource": "orgs.notices",
+          "method": "close"
+        },
+        "x-sign-in": "idp",
+        "x-codes": [
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOTICE_CHANGED",
+          "NOTICE_NOT_DISMISSABLE",
+          "NOTICE_NOT_FOUND",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
     "/api/v1/orgs/{orgId}/print-designs/calibration.pdf": {
       "get": {
         "security": [
@@ -171297,7 +171713,17 @@
                     ],
                     "asOf": 1795570500000,
                     "configRev": 7
-                  }
+                  },
+                  "notices": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-77ab51f3cc25",
+                      "title": "Day pass",
+                      "body": "Waiver signed on paper; scan it to the file.",
+                      "status": "investigating",
+                      "impact": "notice",
+                      "updatedAt": 1795399200000
+                    }
+                  ]
                 }
               }
             }
@@ -171764,7 +172190,17 @@
                     ],
                     "asOf": 1795570500000,
                     "configRev": 7
-                  }
+                  },
+                  "notices": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-542803aa3dda",
+                      "title": "Day pass",
+                      "body": "Waiver signed on paper; scan it to the file.",
+                      "status": "investigating",
+                      "impact": "notice",
+                      "updatedAt": 1795399200000
+                    }
+                  ]
                 }
               }
             }
@@ -172315,7 +172751,17 @@
                     ],
                     "asOf": 1795570500000,
                     "configRev": 7
-                  }
+                  },
+                  "notices": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-727b71b12c9e",
+                      "title": "Day pass",
+                      "body": "Waiver signed on paper; scan it to the file.",
+                      "status": "investigating",
+                      "impact": "notice",
+                      "updatedAt": 1795399200000
+                    }
+                  ]
                 }
               }
             }
@@ -172719,7 +173165,17 @@
                     ],
                     "asOf": 1795570500000,
                     "configRev": 7
-                  }
+                  },
+                  "notices": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-134291687957",
+                      "title": "Day pass",
+                      "body": "Waiver signed on paper; scan it to the file.",
+                      "status": "investigating",
+                      "impact": "notice",
+                      "updatedAt": 1795399200000
+                    }
+                  ]
                 }
               }
             }
@@ -173135,7 +173591,17 @@
                       ],
                       "asOf": 1795570500000,
                       "configRev": 7
-                    }
+                    },
+                    "notices": [
+                      {
+                        "id": "0193a1b2-7c00-7000-8000-c0b422ab9aec",
+                        "title": "Evening shift",
+                        "body": "Waiver signed on paper; scan it to the file.",
+                        "status": "investigating",
+                        "impact": "notice",
+                        "updatedAt": 1795399200000
+                      }
+                    ]
                   }
                 }
               }
@@ -173564,7 +174030,17 @@
                     ],
                     "asOf": 1795570500000,
                     "configRev": 7
-                  }
+                  },
+                  "notices": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-783b6ca7339a",
+                      "title": "Day pass",
+                      "body": "Waiver signed on paper; scan it to the file.",
+                      "status": "investigating",
+                      "impact": "notice",
+                      "updatedAt": 1795399200000
+                    }
+                  ]
                 }
               }
             }
@@ -177020,7 +177496,17 @@
                     ],
                     "asOf": 1795570500000,
                     "configRev": 7
-                  }
+                  },
+                  "notices": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-b1bdf5f4e0ba",
+                      "title": "Day pass",
+                      "body": "Waiver signed on paper; scan it to the file.",
+                      "status": "investigating",
+                      "impact": "notice",
+                      "updatedAt": 1795399200000
+                    }
+                  ]
                 }
               }
             }

@@ -1305,6 +1305,13 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"orgs.notices.list", "GET", "/api/v1/orgs/id1/notices", false,
+		"", `{"items":[{"id":"x","title":"x","note":"x","component":"api","impact":"notice","status":"investigating","startedAt":0,"updatedAt":0,"resolvedAt":0,"titleEditedAt":0,"updates":[{"id":"x","status":"investigating","impact":"notice","body":"x","postedAt":0,"editedAt":0}],"audience":"platform","dismissed":false,"dismissible":false}]}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Orgs.Notices.List(ctx, "id1")
+		},
+	},
+	{
 		"orgs.plan.retrieve", "GET", "/api/v1/orgs/id1/plan", false,
 		"", `{"orgId":"x","preset":"x","label":"x","limits":[{"key":"templates","limit":0,"used":0}],"meters":[{"key":"templates","meter":"passes_issued","limit":0,"used":0,"period":"x","resetsAt":0}],"features":[{"key":"apple","level":"x"}],"footer":"full","rateTier":"t60"}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {

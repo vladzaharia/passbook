@@ -19,7 +19,7 @@ export async function listOrgNotices(
   ctx: ServiceContext,
   orgId: string,
   userId: string | null,
-): Promise<{ items: OrgNotice[]; nextCursor: null }> {
+): Promise<{ items: OrgNotice[] }> {
   const { notes, updates, dismissed } = await orgNoticeRows(
     ctx.env.DB,
     orgId,
@@ -38,6 +38,5 @@ export async function listOrgNotices(
         dismissed: v.updates[0] !== undefined && seen.get(v.id) === v.updates[0].id,
       };
     }),
-    nextCursor: null,
   };
 }

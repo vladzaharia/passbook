@@ -2778,6 +2778,25 @@ func (r *OrgsEntitlementsResource) Retrieve(ctx context.Context, id string, opts
 	return &out, nil
 }
 
+type OrgsNoticesResource struct {
+	c *core
+}
+
+func newOrgsNoticesResource(c *core) *OrgsNoticesResource {
+	return &OrgsNoticesResource{
+		c: c,
+	}
+}
+
+// List Platform notices for an organization: platform-wide and aimed at it `GET /api/v1/orgs/{id}/notices`
+func (r *OrgsNoticesResource) List(ctx context.Context, id string, opts ...RequestOption) (*OrgsNoticesListResult, error) {
+	var out OrgsNoticesListResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(id) + "/notices"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type OrgsPlanResource struct {
 	c *core
 }
@@ -2800,6 +2819,7 @@ func (r *OrgsPlanResource) Retrieve(ctx context.Context, id string, opts ...Requ
 type OrgsResource struct {
 	c            *core
 	Entitlements *OrgsEntitlementsResource
+	Notices      *OrgsNoticesResource
 	Plan         *OrgsPlanResource
 }
 
@@ -2807,6 +2827,7 @@ func newOrgsResource(c *core) *OrgsResource {
 	return &OrgsResource{
 		c:            c,
 		Entitlements: newOrgsEntitlementsResource(c),
+		Notices:      newOrgsNoticesResource(c),
 		Plan:         newOrgsPlanResource(c),
 	}
 }

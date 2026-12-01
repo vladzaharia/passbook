@@ -2534,6 +2534,19 @@ class OrgsEntitlementsResource:
         return self._core.request("GET", f"/api/v1/orgs/{_p(id)}/entitlements", result=m.OrgsEntitlementsRetrieveResult, **opts)
 
 
+class OrgsNoticesResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def list(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.OrgsNoticesListResult:
+        """Platform notices for an organization: platform-wide and aimed at it `GET /api/v1/orgs/{id}/notices`"""
+        return self._core.request("GET", f"/api/v1/orgs/{_p(id)}/notices", result=m.OrgsNoticesListResult, **opts)
+
+
 class OrgsPlanResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -2551,6 +2564,7 @@ class OrgsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
         self.entitlements = OrgsEntitlementsResource(core)
+        self.notices = OrgsNoticesResource(core)
         self.plan = OrgsPlanResource(core)
 
     def retrieve_pass_setup(

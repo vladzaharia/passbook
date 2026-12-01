@@ -62,7 +62,7 @@ register(
     summary: 'Close a notice for you until it has a new update',
     params: OrgNoticeParamSchema,
     body: DismissNoticeSchema,
-    response: null,
+    status: 204,
     auth: { human: true },
     codes: ['ORG_NOT_FOUND', 'NOTICE_NOT_FOUND', 'NOTICE_CHANGED', 'NOTICE_NOT_DISMISSABLE'],
   },

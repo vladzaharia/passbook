@@ -5558,6 +5558,36 @@ export type OrgsEntitlementsRetrieveResponse = {
   usage: Record<string, number>;
 };
 
+export type OrgsNoticesCloseParams = {
+  updateId: string;
+};
+
+export type OrgsNoticesListResponse = {
+  items: Array<{
+    id: string;
+    title: string;
+    note: string;
+    component: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | "scanning" | null;
+    impact: "notice" | "degraded" | "outage";
+    status: "investigating" | "identified" | "monitoring" | "resolved";
+    startedAt: number;
+    updatedAt: number;
+    resolvedAt: number | null;
+    titleEditedAt: number | null;
+    updates: Array<{
+      id: string;
+      status: "investigating" | "identified" | "monitoring" | "resolved";
+      impact: "notice" | "degraded" | "outage";
+      body: string;
+      postedAt: number;
+      editedAt: number | null;
+    }>;
+    audience: "platform" | "org";
+    dismissed: boolean;
+    dismissible: boolean;
+  }>;
+};
+
 export type OrgsPlanRetrieveResponse = {
   orgId: string;
   preset: string | null;
@@ -13065,6 +13095,14 @@ export type ScanSession = {
   csrfToken: string | null;
   undoWindowMinutes: number;
   counts: ScanCounts;
+  notices?: Array<{
+    id: string;
+    title: string;
+    body: string;
+    status: "investigating" | "identified" | "monitoring" | "resolved";
+    impact: "notice" | "degraded" | "outage";
+    updatedAt: number;
+  }>;
 };
 
 export type ScanSetupAnswer = {

@@ -154,7 +154,8 @@ export const OrgNoticeSchema = PublicIncidentSchema.extend({
   dismissed: z.boolean(),
   dismissible: z.boolean(),
 });
-export const OrgNoticeListSchema = pageOf(OrgNoticeSchema);
+/** Every open note this organization may read; no cursor, the list is short. */
+export const OrgNoticeListSchema = z.object({ items: z.array(OrgNoticeSchema).max(100) });
 export const OrgNoticesParamSchema = z.strictObject({ id: IdSchema });
 export const OrgNoticeParamSchema = z.strictObject({ id: IdSchema, noticeId: IdSchema });
 export const DismissNoticeSchema = z.object({ updateId: IdSchema });

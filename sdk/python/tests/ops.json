@@ -6447,6 +6447,54 @@
   }
  },
  {
+  "id": "status.getOrgsByIdNotices",
+  "call": "orgs.notices.list",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/orgs/{id}/notices",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "items": [
+    {
+     "id": "x",
+     "title": "x",
+     "note": "x",
+     "component": "api",
+     "impact": "notice",
+     "status": "investigating",
+     "startedAt": 0,
+     "updatedAt": 0,
+     "resolvedAt": 0,
+     "titleEditedAt": 0,
+     "updates": [
+      {
+       "id": "x",
+       "status": "investigating",
+       "impact": "notice",
+       "body": "x",
+       "postedAt": 0,
+       "editedAt": 0
+      }
+     ],
+     "audience": "platform",
+     "dismissed": false,
+     "dismissible": false
+    }
+   ]
+  }
+ },
+ {
   "id": "entitlements.getOrgsByIdPlan",
   "call": "orgs.plan.retrieve",
   "published": true,

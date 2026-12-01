@@ -4212,6 +4212,33 @@
       ]
     },
     {
+      "code": "NOTICE_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "status"
+      ]
+    },
+    {
+      "code": "NOTICE_NOT_DISMISSABLE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "status"
+      ]
+    },
+    {
+      "code": "NOTICE_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "status"
+      ]
+    },
+    {
       "code": "NOT_A_CAPTURE_ENDPOINT",
       "statuses": [
         409

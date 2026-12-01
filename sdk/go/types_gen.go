@@ -6632,6 +6632,42 @@ type OrgsEntitlementsRetrieveResponseItemsItem struct {
 
 type OrgsEntitlementsRetrieveResult = OrgsEntitlementsRetrieveResponse
 
+type OrgsNoticesCloseParams struct {
+	UpdateID string `json:"updateId"`
+}
+
+type OrgsNoticesListResponse struct {
+	Items []OrgsNoticesListResponseItemsItem `json:"items"`
+}
+
+type OrgsNoticesListResponseItemsItem struct {
+	ID            string                                        `json:"id"`
+	Title         string                                        `json:"title"`
+	Note          string                                        `json:"note"`
+	Component     *string                                       `json:"component"`
+	Impact        string                                        `json:"impact"`
+	Status        string                                        `json:"status"`
+	StartedAt     int64                                         `json:"startedAt"`
+	UpdatedAt     int64                                         `json:"updatedAt"`
+	ResolvedAt    *int64                                        `json:"resolvedAt"`
+	TitleEditedAt *int64                                        `json:"titleEditedAt"`
+	Updates       []OrgsNoticesListResponseItemsItemUpdatesItem `json:"updates"`
+	Audience      string                                        `json:"audience"`
+	Dismissed     bool                                          `json:"dismissed"`
+	Dismissible   bool                                          `json:"dismissible"`
+}
+
+type OrgsNoticesListResponseItemsItemUpdatesItem struct {
+	ID       string `json:"id"`
+	Status   string `json:"status"`
+	Impact   string `json:"impact"`
+	Body     string `json:"body"`
+	PostedAt int64  `json:"postedAt"`
+	EditedAt *int64 `json:"editedAt"`
+}
+
+type OrgsNoticesListResult = OrgsNoticesListResponse
+
 type OrgsPlanRetrieveResponse struct {
 	OrgID    string                                 `json:"orgId"`
 	Preset   *string                                `json:"preset"`
@@ -15110,6 +15146,16 @@ type ScanSession struct {
 	CsrfToken         *string                    `json:"csrfToken"`
 	UndoWindowMinutes int64                      `json:"undoWindowMinutes"`
 	Counts            ScanCounts                 `json:"counts"`
+	Notices           []ScanSessionNoticesItem   `json:"notices,omitempty"`
+}
+
+type ScanSessionNoticesItem struct {
+	ID        string `json:"id"`
+	Title     string `json:"title"`
+	Body      string `json:"body"`
+	Status    string `json:"status"`
+	Impact    string `json:"impact"`
+	UpdatedAt int64  `json:"updatedAt"`
 }
 
 type ScanSessionStaffListItem struct {

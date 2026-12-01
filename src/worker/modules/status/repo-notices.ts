@@ -92,7 +92,7 @@ export async function noticeState(
 }
 
 const SERIOUS = `n.component IS NULL OR n.component IN (${SCANNER_NOTICE_RULE.seriousOnly
-  .filter((c): c is string => c !== null)
+  .flatMap((c) => (c === null ? [] : [c]))
   .map((c) => `'${c}'`)
   .join(', ')})`;
 const ANY = SCANNER_NOTICE_RULE.anyImpact.map((c) => `'${c}'`).join(', ');

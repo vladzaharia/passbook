@@ -874,6 +874,11 @@ __all__ = [
     "OrgsEntitlementsRetrieveResponse",
     "OrgsEntitlementsRetrieveResponseItemsItem",
     "OrgsEntitlementsRetrieveResult",
+    "OrgsNoticesCloseParams",
+    "OrgsNoticesListResponse",
+    "OrgsNoticesListResponseItemsItem",
+    "OrgsNoticesListResponseItemsItemUpdatesItem",
+    "OrgsNoticesListResult",
     "OrgsPlanRetrieveResponse",
     "OrgsPlanRetrieveResponseFeaturesItem",
     "OrgsPlanRetrieveResponseLimitsItem",
@@ -2060,6 +2065,7 @@ __all__ = [
     "ScanRoster",
     "ScanRosterEntriesItem",
     "ScanSession",
+    "ScanSessionNoticesItem",
     "ScanSessionStaffListItem",
     "ScanSessionTemplatesItem",
     "ScanSessionTemplatesItemActionsItem",
@@ -8108,6 +8114,36 @@ class OrgsEntitlementsRetrieveResponseItemsItem(_Model):
     key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
     value: float | str | _List[str] | None
     source: _Literal["preset", "override"] | str
+
+class OrgsNoticesCloseParams(_Model):
+    updateId: str
+
+class OrgsNoticesListResponse(_Model):
+    items: _List[OrgsNoticesListResponseItemsItem]
+
+class OrgsNoticesListResponseItemsItem(_Model):
+    id: str
+    title: str
+    note: str
+    component: _Literal["api", "apple_push", "email", "webhooks", "google", "samsung", "scanning", None] | str
+    impact: _Literal["notice", "degraded", "outage"] | str
+    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
+    startedAt: int
+    updatedAt: int
+    resolvedAt: int | None
+    titleEditedAt: int | None
+    updates: _List[OrgsNoticesListResponseItemsItemUpdatesItem]
+    audience: _Literal["platform", "org"] | str
+    dismissed: bool
+    dismissible: bool
+
+class OrgsNoticesListResponseItemsItemUpdatesItem(_Model):
+    id: str
+    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
+    impact: _Literal["notice", "degraded", "outage"] | str
+    body: str
+    postedAt: int
+    editedAt: int | None
 
 class OrgsPlanRetrieveResponse(_Model):
     orgId: str
@@ -14930,6 +14966,15 @@ class ScanSession(_Model):
     csrfToken: str | None
     undoWindowMinutes: int
     counts: ScanCounts
+    notices: _List[ScanSessionNoticesItem] | None = None
+
+class ScanSessionNoticesItem(_Model):
+    id: str
+    title: str
+    body: str
+    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
+    impact: _Literal["notice", "degraded", "outage"] | str
+    updatedAt: int
 
 class ScanSessionStaffListItem(_Model):
     id: str
@@ -19285,6 +19330,8 @@ OperationsRetrieveResult = OperationsRetrieveResponse
 OperationsRetryResult = OperationsRetryResponse
 
 OrgsEntitlementsRetrieveResult = OrgsEntitlementsRetrieveResponse
+
+OrgsNoticesListResult = OrgsNoticesListResponse
 
 OrgsPlanRetrieveResult = OrgsPlanRetrieveResponse
 

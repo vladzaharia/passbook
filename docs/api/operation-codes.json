@@ -9448,6 +9448,15 @@
   ],
   "status get /incidents": [],
   "status get /workflows": [],
+  "status get /{id}/notices": [
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
   "status patch /incidents/{id}": [
     "INCIDENT_AUDIENCE_FIXED",
     "INCIDENT_EDIT_CLOSED",
@@ -9482,6 +9491,18 @@
   ],
   "status post /incidents/{id}/withdraw": [
     "INCIDENT_NOT_FOUND"
+  ],
+  "status put /{id}/notices/{noticeId}/dismissal": [
+    "FORBIDDEN",
+    "NOTICE_CHANGED",
+    "NOTICE_NOT_DISMISSABLE",
+    "NOTICE_NOT_FOUND",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
   ],
   "templates delete /{id}": [
     "FORBIDDEN",

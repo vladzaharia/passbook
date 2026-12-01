@@ -1685,6 +1685,24 @@
     "fix": "Sign in as Desk staff or a manager with the staff PIN.",
     "retryable": false
   },
+  "NOTICE_CHANGED": {
+    "title": "Notice has a newer update",
+    "when": "The notice was updated after the one you dismissed.",
+    "fix": "Read GET /api/v1/orgs/{id}/notices and dismiss the latest update.",
+    "retryable": false
+  },
+  "NOTICE_NOT_DISMISSABLE": {
+    "title": "Outage cannot be dismissed",
+    "when": "An open outage stays on until it is resolved.",
+    "fix": "Wait for the notice to resolve.",
+    "retryable": false
+  },
+  "NOTICE_NOT_FOUND": {
+    "title": "Notice not found",
+    "when": "The notice does not exist, was withdrawn, or is not for this organization.",
+    "fix": "List notices with GET /api/v1/orgs/{id}/notices.",
+    "retryable": false
+  },
   "NOT_A_CAPTURE_ENDPOINT": {
     "title": "Not a capture endpoint",
     "when": "You read captures of an endpoint that sends to a URL.",

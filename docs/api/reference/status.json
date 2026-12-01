@@ -379,5 +379,43 @@
       ],
       "withdrawnAt": 1795570500000
     }
+  },
+  "status.getOrgsByIdNotices": {
+    "description": "Lists the platform notices this organization may read: platform-wide notes and notes aimed at it, newest first, with the signed-in person's dismissals. Never cached. Needs org:read.",
+    "response": {
+      "items": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-0000000000ab",
+          "title": "Card scans slow at the front desk",
+          "note": "Scans answer in 3 to 5 seconds. Investigating.",
+          "component": "api",
+          "impact": "degraded",
+          "status": "investigating",
+          "startedAt": 1795570500000,
+          "updatedAt": 1795570500000,
+          "resolvedAt": null,
+          "titleEditedAt": null,
+          "updates": [
+            {
+              "id": "0193a1b2-7c00-7000-8000-a3f19c0e5b72",
+              "status": "investigating",
+              "impact": "degraded",
+              "body": "A fix is live. Watching scan times.",
+              "postedAt": 1795570500000,
+              "editedAt": null,
+              "postedBy": null
+            }
+          ],
+          "audience": "platform",
+          "dismissible": true,
+          "dismissed": false
+        }
+      ]
+    }
+  },
+  "status.putOrgsByIdNoticesByNoticeIdDismissal": {
+    "request": {
+      "updateId": "0193a1b2-7c00-7000-8000-891908f78e0e"
+    }
   }
 }

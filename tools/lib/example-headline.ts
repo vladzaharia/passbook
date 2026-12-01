@@ -269,6 +269,26 @@ export const HEADLINE: Record<string, unknown> = {
       checkedAt: T.recent,
     })),
   },
+  'status.getOrgsByIdNotices response': {
+    items: [
+      {
+        id: IDS.incident,
+        title: INCIDENT.title,
+        note: INCIDENT.note,
+        component: INCIDENT.component,
+        impact: INCIDENT.impact,
+        status: INCIDENT.status,
+        startedAt: INCIDENT.startedAt,
+        updatedAt: INCIDENT.updatedAt,
+        resolvedAt: null,
+        titleEditedAt: null,
+        updates: INCIDENT.updates,
+        audience: 'platform',
+        dismissible: true,
+        dismissed: false,
+      },
+    ],
+  },
   'status.getStatusIncidents response': {
     items: [
       { ...INCIDENT, id: IDS.incident },
