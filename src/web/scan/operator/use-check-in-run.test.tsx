@@ -35,7 +35,7 @@ describe('the one-tap check in run', () => {
   it('takes one run per pass while its read is pending', () => {
     const { run } = setup();
     expect(run.current.begin('p1', false)).toBe(true);
-    expect(run.current.pending()).toBe(true);
+    expect(run.current.waitingOn('p1')).toBe(true);
     expect(run.current.begin('p1', false)).toBe(false);
     expect(run.current.begin('p2', false)).toBe(true);
   });
@@ -46,7 +46,7 @@ describe('the one-tap check in run', () => {
     act(() => run.current.resolved('p1', outcome()));
     act(() => run.current.resolved('p1', outcome()));
     expect(checkIn).toHaveBeenCalledTimes(1);
-    expect(run.current.pending()).toBe(false);
+    expect(run.current.waitingOn('p1')).toBe(false);
     expect(run.current.begin('p1', false)).toBe(false);
     run.current.reset();
     expect(run.current.begin('p1', false)).toBe(true);
@@ -68,5 +68,42 @@ describe('the one-tap check in run', () => {
     act(() => run.current.resolved('p1', outcome()));
     expect(checkIn).toHaveBeenCalledTimes(1);
     expect(frame).not.toHaveBeenCalled();
+  });
+
+  it('a read that failed or a record that closed frees its pass for another run', () => {
+    const { run, checkIn } = setup();
+    run.current.begin('p1', false);
+    run.current.abandon('p2');
+    expect(run.current.waitingOn('p1')).toBe(true);
+    run.current.abandon('p1');
+    expect(run.current.waitingOn('p1')).toBe(false);
+    expect(run.current.begin('p1', false)).toBe(true);
+    act(() => run.current.resolved('p1', outcome()));
+    expect(checkIn).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the read of an open record, so a repeat chord runs from it, until it is abandoned', () => {
+    const { run } = setup();
+    act(() => run.current.resolved('p1', outcome()));
+    expect(run.current.loadedOf('p1')).not.toBeNull();
+    expect(run.current.loadedOf('p2')).toBeNull();
+    run.current.abandon('p1');
+    expect(run.current.loadedOf('p1')).toBeNull();
+  });
+
+  it('a refused or failed check in frees the pass; a saved one does not', () => {
+    const { run, checkIn } = setup();
+    for (const kind of ['ok', 'queued', 'heads_up']) {
+      run.current.begin('p1', false);
+      act(() => run.current.resolved('p1', outcome()));
+      run.current.settled(kind);
+      expect(run.current.begin('p1', false)).toBe(false);
+    }
+    expect(checkIn).toHaveBeenCalledTimes(1);
+    run.current.settled('refused');
+    expect(run.current.begin('p1', false)).toBe(true);
+    act(() => run.current.resolved('p1', outcome()));
+    run.current.settled('system');
+    expect(run.current.begin('p1', false)).toBe(true);
   });
 });

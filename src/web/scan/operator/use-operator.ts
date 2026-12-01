@@ -17,14 +17,14 @@ import {
   reduceOperator,
   searching,
 } from './operator-model.ts';
-import { codeLike, type From, type OpenOptions, scanLive } from './operator-open.ts';
+import { codeLike, scanLive } from './operator-open.ts';
 import { useCheckInRun } from './use-check-in-run.ts';
-import { type KeyFacts, useOperatorKeys } from './use-operator-keys.ts';
+import { useOpenRecord } from './use-open-record.ts';
+import { type Held, type KeyFacts, useOperatorKeys } from './use-operator-keys.ts';
 import { useScanFeed } from './use-scan-feed.ts';
 import { useUndoFocus } from './use-undo-focus.ts';
 import {
   flashKey,
-  focusAfterClose,
   focusHeading,
   focusSearch,
   restOnLoad,
@@ -33,6 +33,8 @@ import {
   settleFocusSoon,
 } from './workspace/focus.ts';
 import type { InputModeControl } from './workspace/input-mode.ts';
+
+const openPassId = (r: RecordRef | null) => (r?.kind === 'pass' ? r.passId : null);
 
 /**
  * Everything the workspace decides: which list, what is typed, what is open, and what each key
@@ -69,6 +71,7 @@ export function useOperator({
   /** A roll call in progress: S, X and Enter are its marks, and it answers first. */
   const rollKeys = useRef<{ open: boolean; run: (command: Command) => boolean } | null>(null);
   const live = scanLive(state.loop);
+  const last = state.recent[0];
   // Touch: the keypad shows when asked for, and by default offline or when names cannot be searched.
   const [padChoice, setPad] = useState<boolean | null>(null);
   const allowPeople = session.scanner?.settings.lookup ?? false;
@@ -77,7 +80,7 @@ export function useOperator({
     runtime.emit({ method: 'manual', code });
   });
   const { change, submit } = lookup;
-  const checkInRun = useCheckInRun(runtime, touchRef);
+  const checkInRun = useCheckInRun(runtime, touchRef, live, last);
   const setQuery = useCallback(
     (q: string) => {
       change(q);
@@ -103,7 +106,6 @@ export function useOperator({
     return [...byId.values()].sort((a, b) => b.at - a.at);
   }, [activity.items, activity.problemItems]);
   const problems = problemsOf(everything, clock, actions.settled);
-  const last = state.recent[0];
   const undoId =
     last?.scanId && last.undoable && (last.outcome.undoUntil ?? 0) > Date.now()
       ? last.scanId
@@ -136,21 +138,15 @@ export function useOperator({
   const latest = useRef({ ui, results, undoId, busy });
   latest.current = { ui, results, undoId, busy };
 
-  const { begin, cancel, pending, resolved } = checkInRun;
-  const open = useCallback(
-    (passId: string, from: From, opts?: OpenOptions) => {
-      const one = opts?.run === 'primary-if-check-in';
-      // The run is the same pass twice (a double click, a repeated chord): the first one stands.
-      if (one && !begin(passId, latest.current.busy)) return;
-      if (!one) cancel();
-      // Touch has no field to go back to: the row that opened it, or the panel.
-      opener.current = from === 'search' && !touchRef.current ? 'search' : rowKeyOfFocus();
-      send({ t: 'open', ref: { kind: 'pass', passId, from } });
-      // A one-tap run from the field keeps the operator there; its read settles focus.
-      if (!(one && !touchRef.current)) requestAnimationFrame(focusHeading);
-    },
-    [begin, cancel],
-  );
+  const { waitingOn, abandon, resolved } = checkInRun;
+  const { open, close } = useOpenRecord({
+    run: checkInRun,
+    latest,
+    opener,
+    touchRef,
+    send,
+    machine,
+  });
   useEffect(() => {
     if (!picked) return;
     const passId = picked.card?.passId;
@@ -167,13 +163,6 @@ export function useOperator({
     },
     [machine, checkInRun.reset, keepFocusAfterUndo],
   );
-  const close = useCallback(() => {
-    const from = opener.current;
-    opener.current = null;
-    send({ t: 'close', resetHighlight: touchRef.current });
-    machine({ type: 'dismiss' });
-    requestAnimationFrame(() => focusAfterClose(from, touchRef.current));
-  }, [machine]);
   const changeView = useCallback(
     (view: OperatorView) => {
       const onRow = rowKeyOfFocus() !== null;
@@ -186,7 +175,7 @@ export function useOperator({
   );
 
   const run = useCallback(
-    (command: Command) => {
+    (command: Command, held?: Held) => {
       const { ui: u, results: found, undoId: target } = latest.current;
       flashKey(command.c);
       switch (command.c) {
@@ -242,14 +231,20 @@ export function useOperator({
           setQuery(u.query + command.ch);
           break;
         default:
-          if (actOnRowCommand(command.c)) break;
+          if (held?.row && actOnRowCommand(command.c, held.row)) break;
+          if (!held && actOnRowCommand(command.c)) break;
+          if (held?.row && (command.c === 'out' || command.c === 'safe' || command.c === 'gone'))
+            break;
+          // The record it was pressed in is gone or changed: a late O marks no one else out.
+          if (held && command.c === 'out' && held.recordId !== openPassId(u.record)) break;
           // The one tap is still working: a second primary would check the person in again.
-          if (command.c === 'primary' && (pending() || latest.current.busy)) break;
+          if (command.c === 'primary' && (waitingOn(openPassId(u.record)) || latest.current.busy))
+            break;
           if (rollKeys.current?.run(command)) break;
           if (recordKeys.current?.(command) && !touchRef.current) settleFocusSoon(() => null);
       }
     },
-    [close, open, undo, changeView, submit, setQuery, pending],
+    [close, open, undo, changeView, submit, setQuery, waitingOn],
   );
   const facts = (): KeyFacts => ({
     views,
@@ -259,8 +254,9 @@ export function useOperator({
     walkIn: false,
     rowList: focusedRowList(),
     undoable: latest.current.undoId !== null,
+    recordId: openPassId(latest.current.ui.record),
   });
-  useOperatorKeys(facts, run, { onHardware: input.hardwareKey });
+  useOperatorKeys(facts, run, { onHardware: input.hardwareKey, mode: input.mode });
 
   useScanFeed({ live, latest, send, machine, last, refresh: activity.refresh });
 
@@ -277,6 +273,7 @@ export function useOperator({
     actions,
     open,
     resolved,
+    abandon,
     close,
     undo,
     changeView,
