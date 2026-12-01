@@ -4,6 +4,7 @@ import { QS_COPY } from '../../../shared/copy/developers-quickstart.ts';
 import { PATHS } from '../../../shared/developers.ts';
 import { useClaimOperation, useOperation, useOperationParam } from '../../ui/operation/index.ts';
 import { mintKey } from '../console/sandbox-actions.ts';
+import { keysChanged } from '../host/token.ts';
 import { copyToClipboard } from '../playground/copy.ts';
 import { CreatePanel, MakeSandbox } from './make-sandbox.tsx';
 import { envFile, maskKey } from './model.ts';
@@ -113,6 +114,7 @@ function ShowKey({ q }: { q: Quickstart }) {
     setState('working');
     try {
       const secret = await mintKey(q.csrf);
+      keysChanged(sandbox.orgId);
       if (secret) q.sandboxMade(sandbox, secret);
       else setState('gone');
     } catch {
