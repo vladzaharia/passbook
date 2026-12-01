@@ -13,6 +13,7 @@ import type { AppBindings } from '../../platform/context.ts';
 import { ForbiddenError } from '../../platform/errors.ts';
 import { register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
+import { withRole } from '../scan/actor.ts';
 import { requireScanActor, type ScanActor, scanActorOf } from '../scan/guard.ts';
 import { kioskConfirm } from './confirm.ts';
 import { kioskLookup } from './lookup.ts';
@@ -25,6 +26,10 @@ function kioskActor(c: Parameters<typeof scanActorOf>[0]): ScanActor {
     throw new ForbiddenError('This is for a kiosk.', 'KIOSK_ONLY');
   return actor;
 }
+
+/** Find me and its confirm answer as the device, whoever is signed in on it (K-D4): no staff role applies. */
+const kioskPrincipal = (c: Parameters<typeof scanActorOf>[0]): ScanActor =>
+  withRole(kioskActor(c), null);
 
 /** Find me and its confirm, and the staff menu's "Check someone in" lookup. */
 export function registerKioskLookupRoutes(scanRoutes: OpenAPIHono<AppBindings>): void {
@@ -48,7 +53,8 @@ export function registerKioskLookupRoutes(scanRoutes: OpenAPIHono<AppBindings>):
       body: KioskLookupSchema,
       response: KioskViewSchema,
     },
-    async (c) => c.json(await kioskLookup(serviceContext(c), kioskActor(c), c.req.valid('json'))),
+    async (c) =>
+      c.json(await kioskLookup(serviceContext(c), kioskPrincipal(c), c.req.valid('json'))),
   );
 
   register(
@@ -61,7 +67,8 @@ export function registerKioskLookupRoutes(scanRoutes: OpenAPIHono<AppBindings>):
       body: KioskConfirmSchema,
       response: KioskViewSchema,
     },
-    async (c) => c.json(await kioskConfirm(serviceContext(c), kioskActor(c), c.req.valid('json'))),
+    async (c) =>
+      c.json(await kioskConfirm(serviceContext(c), kioskPrincipal(c), c.req.valid('json'))),
   );
 
   register(
