@@ -1,5 +1,4 @@
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
-import type { ScanState } from '../machine/types.ts';
 import { getNativeCapabilities } from './native-capabilities.ts';
 
 /**
@@ -16,15 +15,6 @@ export function cameraDisabledFor(session: ScanSession, scanner: ScanSession['sc
   return scanner?.settings.reader === 'nfc' && (native?.vas.available ?? false);
 }
 
-const isConsole = (s: ScanSession) => s.workspace?.device.effectiveSurface === 'operator';
-
-/** A device switched to the console closes its camera; switched away, it opens it as a Start would. */
-export function consoleCameraTurn(
-  was: ScanSession,
-  next: ScanSession,
-  state: Pick<ScanState, 'started' | 'camera'>,
-): 'start' | 'stop' | null {
-  if (isConsole(was) === isConsole(next) || state.camera === 'disabled') return null;
-  if (isConsole(next)) return 'stop';
-  return state.started && state.camera === 'off' ? 'start' : null;
-}
+/** On the console the camera starts on its Camera tap only: no Start, resume, read or setting does. */
+export const cameraOnTapOnly = (s: ScanSession) =>
+  s.workspace?.device.effectiveSurface === 'operator';

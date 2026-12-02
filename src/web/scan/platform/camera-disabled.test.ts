@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { sessionFixture } from '../boot/session.test-support.ts';
-import { cameraDisabledFor, consoleCameraTurn } from './camera-disabled.ts';
+import { cameraDisabledFor, cameraOnTapOnly } from './camera-disabled.ts';
 import { clearNativeCapabilities } from './native-capabilities.ts';
 
 afterEach(() => clearNativeCapabilities());
@@ -38,18 +38,9 @@ describe('cameraDisabledFor', () => {
   });
 });
 
-describe('consoleCameraTurn', () => {
-  const op = sessionOf('operator', 'none');
-  const phone = sessionOf('scanner', 'none');
-  it('closes the camera on a switch to the console and opens it on a switch away', () => {
-    expect(consoleCameraTurn(phone, op, { started: true, camera: 'live' })).toBe('stop');
-    expect(consoleCameraTurn(op, phone, { started: true, camera: 'off' })).toBe('start');
-    expect(consoleCameraTurn(op, phone, { started: false, camera: 'off' })).toBeNull();
-  });
-
-  it('leaves the camera alone without a switch, or when a reader replaces it', () => {
-    expect(consoleCameraTurn(op, op, { started: true, camera: 'off' })).toBeNull();
-    expect(consoleCameraTurn(phone, phone, { started: true, camera: 'live' })).toBeNull();
-    expect(consoleCameraTurn(phone, op, { started: true, camera: 'disabled' })).toBeNull();
+describe('cameraOnTapOnly', () => {
+  it('holds on the console only', () => {
+    expect(cameraOnTapOnly(sessionOf('operator', 'none'))).toBe(true);
+    expect(cameraOnTapOnly(sessionOf('scanner', 'none'))).toBe(false);
   });
 });

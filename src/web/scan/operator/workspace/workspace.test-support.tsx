@@ -101,6 +101,8 @@ export function setup(
     emit: (read: unknown) => emitted.push(read),
     checkIn,
     camera: { start: vi.fn(), stop: vi.fn() },
+    tapCamera: vi.fn(),
+    closeCamera: vi.fn(),
     fields,
   } as unknown as ScanRuntime;
   const base = sessionFixture();

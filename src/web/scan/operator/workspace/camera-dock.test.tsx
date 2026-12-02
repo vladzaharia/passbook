@@ -32,37 +32,16 @@ function touchWithCamera() {
   });
 }
 
-/** The Console with its camera off, and a resume that runs the real machine. */
-function offConsole() {
-  touchWithCamera();
-  const t = setup({ state: states.camera('off') });
-  t.resume.mockImplementation(() => t.store.dispatch({ type: 'resume' }));
-  return t;
-}
-
 describe('console camera', () => {
-  it('stays off when the loop resumes after the window comes back', () => {
-    const { store, calls, runtime } = offConsole();
+  it('opens through the runtime tap only, and resumes without one', () => {
+    touchWithCamera();
+    const { store, runtime, resume } = setup({ state: states.camera('off') });
+    resume.mockImplementation(() => store.dispatch({ type: 'resume' }));
     act(() => store.dispatch({ type: 'visible', visible: false }));
-    expect(store.getSnapshot().state.loop.s).toBe('ready');
-    expect(store.getSnapshot().state.camera).toBe('off');
-    expect(calls).not.toContain('camera.start');
-    expect(runtime.camera.start).not.toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: 'Camera' })).toBeInTheDocument();
-  });
-
-  it('restarts after the window comes back when it was open', () => {
-    const { store, calls } = offConsole();
+    expect(resume).toHaveBeenCalled();
+    expect(runtime.tapCamera).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Camera' }));
-    act(() => store.dispatch({ type: 'visible', visible: false }));
-    expect(calls).toContain('camera.start');
-  });
-
-  it('stops a camera it did not open', () => {
-    const { store, runtime } = offConsole();
-    act(() => store.dispatch({ type: 'camera', status: 'starting' }));
-    expect(runtime.camera.stop).toHaveBeenCalled();
-    expect(store.getSnapshot().state.camera).toBe('off');
-    expect(screen.queryByTestId('op-camera')).toBeNull();
+    expect(runtime.tapCamera).toHaveBeenCalledOnce();
+    expect(runtime.camera.start).not.toHaveBeenCalled();
   });
 });

@@ -20,8 +20,9 @@ import { hydrateUnsure } from '../offline/unsure-store.ts';
 import { reconcileScope, wipeLocal } from '../offline/wipe.ts';
 import { sound } from '../sound/player.ts';
 import type { Announcement } from '../ui/live-announcer.tsx';
-import { cameraDisabledFor, consoleCameraTurn } from './camera-disabled.ts';
+import { cameraDisabledFor } from './camera-disabled.ts';
 import { chipText } from './chip-text.ts';
+import { consoleCamera } from './console-camera.ts';
 import { customerBrandingOf, customerSoundOf } from './customer-branding.ts';
 import { loadDevicePrefs } from './device-prefs.ts';
 import { draftPortOf } from './draft-port.ts';
@@ -84,12 +85,20 @@ export async function createRuntime(
   const pin = createDirectionPin(clock);
   const notice = (text: string, polite = true) => announce({ text, polite, n: Date.now() });
   const wakeLock = createWakeLock(notice);
-  const camera = createCamera(
-    video,
-    () => (session.formats.length ? session.formats : ['qr']),
-    (read) => emit(read),
-    (s) => store.dispatch({ type: 'camera', status: s }),
+  const tapOnly = consoleCamera(
+    createCamera(
+      video,
+      () => (session.formats.length ? session.formats : ['qr']),
+      (read) => emit(read),
+      (s) => store.dispatch({ type: 'camera', status: s }),
+    ),
+    {
+      session: () => session,
+      state: () => store.getSnapshot().state,
+      dispatch: (event) => store.dispatch(event),
+    },
   );
+  const { camera } = tapOnly;
   const store = createScanStore(
     {
       api,
@@ -211,9 +220,7 @@ export async function createRuntime(
     scanner = next.scanner;
     store.configure(scanner.settings, next.counts);
     syncCameraMode();
-    const turn = consoleCameraTurn(was, next, store.getSnapshot().state);
-    if (turn === 'stop') store.dispatch({ type: 'camera', status: 'off' });
-    if (turn) camera[turn]();
+    tapOnly.turn(was, () => wakeLock.requestQuiet());
   };
   const unsubscribe = store.subscribe(() => {
     applyPending();
@@ -239,6 +246,8 @@ export async function createRuntime(
     emit,
     checkIn: store.checkIn,
     camera,
+    tapCamera: tapOnly.tap,
+    closeCamera: tapOnly.close,
     readNfc() {
       native?.readNfc();
     },
