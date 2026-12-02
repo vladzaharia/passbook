@@ -19,6 +19,7 @@ const STATEMENT_BATCH = [
   'org.billing.close',
   'platform.billing.close',
   'org.billing.purchase',
+  'platform.billing.plan_set',
   'org.billing.event_pass',
   'platform.billing.event_pass_start',
 ];

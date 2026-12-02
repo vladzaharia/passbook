@@ -8,6 +8,7 @@ import { type RetentionKit, retentionKit } from '../retention/retention-test-fix
 import { periodOf } from '../usage/periods.ts';
 import { billableOrg, dueAfter, linesOf, seedUsage, statementsOf } from './close-test-fixtures.ts';
 import { loadChangeContext } from './plan-change-input.ts';
+import { DEFER_MS } from './repo-period-due.ts';
 import { periodRow } from './repo-periods.ts';
 import { creditsHeldBy } from './repo-statement-input.ts';
 import { insertStatement } from './repo-statement-write.ts';
@@ -137,10 +138,12 @@ describe('credits are reserved when a statement is rated (M1)', () => {
         credit,
       ]),
     );
-    expect(await closeOne(ctx(), orgId)).toBe('lost');
+    // The period stays open, so the close parks it for a short retry (fix B) instead of reporting a lost race.
+    expect(await closeOne(ctx(), orgId)).toBe('deferred');
     restore();
     expect(await statementsOf(rk, orgId)).toHaveLength(0);
     expect(await remaining(credit)).toBe(take / 2);
+    rk.kit.clock.set(rk.kit.clock.now() + DEFER_MS + 1);
     expect(await closeOne(ctx(), orgId)).toBe('closed');
     const [m1] = await statementsOf(rk, orgId);
     expect((await creditLines(m1?.id ?? '')).reduce((n, l) => n + l.amount_minor, 0)).toBe(

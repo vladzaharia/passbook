@@ -899,6 +899,12 @@
     "fix": "Mint a key that names the scope, then send the request again.",
     "retryable": false
   },
+  "ONE_OFF_MISMATCH": {
+    "title": "Price changed",
+    "when": "The total you accepted for a one-off charge no longer matches the current price.",
+    "fix": "Review the new total and confirm it again.",
+    "retryable": false
+  },
   "OVERAGE_CAP_REACHED": {
     "title": "Issuing paused",
     "when": "The organization reached its overage cap for the month, so new Live passes are paused. Existing passes keep updating.",
