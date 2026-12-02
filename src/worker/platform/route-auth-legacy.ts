@@ -4,7 +4,6 @@
 import type { Context, MiddlewareHandler } from 'hono';
 import { getCookie } from 'hono/cookie';
 import { createMiddleware } from 'hono/factory';
-import { meterApiCall } from './api-call-meter.ts';
 import {
   type ApiScope,
   type AuthContext,
@@ -83,7 +82,6 @@ export function legacyKeyOrAdmin(scope: Selector): MiddlewareHandler<AppBindings
         noteKeyRefused(c, { code: 'MISSING_SCOPE', keyId: auth.keyId, scope: needed });
         throw new ForbiddenError(`The API key lacks the ${needed} scope.`, 'MISSING_SCOPE');
       }
-      meterApiCall(c, auth);
       c.set('auth', auth);
       return next();
     }
@@ -119,7 +117,6 @@ export function legacyTenantSessionOrApiKey(
         noteKeyRefused(c, { code: 'MISSING_SCOPE', keyId: auth.keyId, scope: null });
         throw new ForbiddenError('The API key lacks a required scope.', 'MISSING_SCOPE');
       }
-      meterApiCall(c, auth);
       const scoped = { ...auth };
       tags.set(scoped, selected);
       c.set('auth', scoped);
