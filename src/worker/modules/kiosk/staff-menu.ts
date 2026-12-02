@@ -133,7 +133,7 @@ export async function kioskStaffPause(
     actor,
     { id: scannerId },
     paused,
-    { pinMode: 'shared', pinEntered: false },
+    { via: 'kiosk_menu' },
     true,
   );
   return { paused: done.paused };

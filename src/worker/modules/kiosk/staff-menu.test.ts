@@ -116,7 +116,11 @@ describe('Pause and resume at the device', () => {
       value: 'a@b.co',
     });
     expect(await codeFrom(again)).not.toBe('KIOSK_PAUSED');
-    expect((await auditsOf(m(), 'scan.device.pause')).length).toBeGreaterThan(0);
+    const [audit] = await auditsOf(m(), 'scan.device.pause');
+    const detail = JSON.parse(audit?.detail ?? '{}');
+    expect(detail).toMatchObject({ via: 'kiosk_menu', status: 'paused' });
+    expect(detail).not.toHaveProperty('pinMode');
+    expect(detail).not.toHaveProperty('pinEntered');
   });
 
   it('needs the exit role', async () => {

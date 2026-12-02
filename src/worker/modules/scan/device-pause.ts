@@ -80,7 +80,7 @@ export async function commitPause(
   actor: ScanActor,
   target: { id: string },
   paused: boolean,
-  decided: PinDecision,
+  decided: PinDecision | { via: 'kiosk_menu' },
   self = false,
 ): Promise<DevicePauseResult> {
   const device = actor.scanner;
