@@ -114,7 +114,12 @@ function setup(over: { role?: 'door' | 'desk'; roll?: boolean } = {}) {
   } as unknown as ScanApi;
   const store = createScanStore(fakeDeps().deps, states.ready());
   const fields = new WedgeFields();
-  const runtime = { emit: vi.fn(), checkIn: () => undefined, fields } as unknown as ScanRuntime;
+  const runtime = {
+    emit: vi.fn(),
+    checkIn: () => undefined,
+    closeCamera: () => undefined,
+    fields,
+  } as unknown as ScanRuntime;
   const base = sessionFixture();
   const session = {
     ...base,
