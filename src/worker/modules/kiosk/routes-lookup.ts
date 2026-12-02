@@ -1,5 +1,6 @@
 import type { OpenAPIHono } from '@hono/zod-openapi';
 import {
+  KioskCodeSchema,
   KioskConfirmSchema,
   KioskLookupSchema,
   KioskViewSchema,
@@ -15,6 +16,7 @@ import { register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { withRole } from '../scan/actor.ts';
 import { requireScanActor, type ScanActor, scanActorOf } from '../scan/guard.ts';
+import { kioskCode } from './code-entry.ts';
 import { kioskConfirm } from './confirm.ts';
 import { kioskLookup } from './lookup.ts';
 import { kioskStaffLookup } from './staff-lookup.ts';
@@ -31,7 +33,7 @@ function kioskActor(c: Parameters<typeof scanActorOf>[0]): ScanActor {
 const kioskPrincipal = (c: Parameters<typeof scanActorOf>[0]): ScanActor =>
   withRole(kioskActor(c), null);
 
-/** Find me and its confirm, and the staff menu's "Check someone in" lookup. */
+/** Find me, guest code and their confirm, and the staff menu's "Check someone in" lookup. */
 export function registerKioskLookupRoutes(scanRoutes: OpenAPIHono<AppBindings>): void {
   const device = requireScanActor({
     capability: 'passes:operate',
@@ -42,6 +44,7 @@ export function registerKioskLookupRoutes(scanRoutes: OpenAPIHono<AppBindings>):
   });
   const staff = requireScanActor({ capability: 'passes:operate', help: true });
   scanRoutes.use('/kiosk/lookup', device);
+  scanRoutes.use('/kiosk/code', device);
   scanRoutes.use('/kiosk/confirm', device);
   scanRoutes.use('/kiosk/staff/lookup', staff);
 
@@ -57,6 +60,19 @@ export function registerKioskLookupRoutes(scanRoutes: OpenAPIHono<AppBindings>):
     },
     async (c) =>
       c.json(await kioskLookup(serviceContext(c), kioskPrincipal(c), c.req.valid('json'))),
+  );
+
+  register(
+    scanRoutes,
+    'scan',
+    {
+      method: 'post',
+      path: '/kiosk/code',
+      summary: 'Guest code: look a guest up by the code on their pass',
+      body: KioskCodeSchema,
+      response: KioskViewSchema,
+    },
+    async (c) => c.json(await kioskCode(serviceContext(c), kioskPrincipal(c), c.req.valid('json'))),
   );
 
   register(

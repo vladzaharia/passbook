@@ -11,7 +11,6 @@ const MAX_ATTEMPTS = 3;
 /**
  * Starts the backfill of an org's Find me keys: when a kiosk is first enabled, and after a key rotation.
  * With `passId` only that pass is re-keyed.
- * @public Called by the kiosk enable path (K4), not yet wired.
  */
 export async function enqueueKioskLookupBackfill(
   ctx: ServiceContext,

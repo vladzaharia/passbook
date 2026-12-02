@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 import type { KioskLookupSchema, KioskViewSchema } from '../../../shared/contracts/scan-kiosk.ts';
 import { bumpIfStmt } from '../../platform/counters.ts';
+import { classifyD1Error } from '../../platform/db.ts';
 import { AppError, RateLimitedError } from '../../platform/errors.ts';
 import { enforceRateLimit } from '../../platform/rate-limit.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -67,8 +68,26 @@ async function spendHourly(ctx: ServiceContext, actor: ScanActor): Promise<void>
     throw new RateLimitedError(Math.ceil((hour + 3_600_000 - now) / 1000));
 }
 
+/** A refusal (AppError) is expected and logs `warn`; a D1 error or anything else is a fault and logs `error`. */
+export function logCandidateFailure(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  event: string,
+  error: unknown,
+): void {
+  if (error instanceof AppError) {
+    ctx.log.warn(event, { orgId: actor.orgId, code: error.code });
+    return;
+  }
+  const d1 = classifyD1Error(error);
+  ctx.log.error(event, {
+    orgId: actor.orgId,
+    code: d1 ? `KIOSK_CANDIDATE_D1_${d1.kind.toUpperCase()}` : 'KIOSK_CANDIDATE_ERROR',
+  });
+}
+
 /** An error on one candidate means it is not admissible: it never changes the answer's shape. */
-async function admissibleOrNot(
+export async function admissibleOrNot(
   ctx: ServiceContext,
   actor: ScanActor,
   passId: string,
@@ -77,10 +96,7 @@ async function admissibleOrNot(
   try {
     return await admissible(ctx, actor, passId, out);
   } catch (error) {
-    ctx.log.warn('kiosk.lookup.candidate_failed', {
-      orgId: actor.orgId,
-      code: error instanceof AppError ? error.code : 'KIOSK_CANDIDATE_ERROR',
-    });
+    logCandidateFailure(ctx, actor, 'kiosk.lookup.candidate_failed', error);
     return false;
   }
 }

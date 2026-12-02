@@ -2,7 +2,7 @@
 import type { BakedTemplate } from '../worker/modules/templates/baked-types.ts';
 
 /** Hash of every template id@version; syncBakedTemplates() runs once per isolate per value. */
-export const BAKED_BUILD_HASH = "d99a25f7be6b378af762a76f4d423583c3b7baf2";
+export const BAKED_BUILD_HASH = "69aa3716764c470fab992e4ca161b5fa3023efeb";
 
 export const bakedTemplates: readonly BakedTemplate[] = [
   {
@@ -3981,7 +3981,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
   {
     "id": "baked:starter-coupon",
     "slug": "starter-coupon",
-    "version": "b020d015d18ece12",
+    "version": "17171d981ad39c0d",
     "name": "Coupon",
     "description": "A single-use offer with an expiry.",
     "org": null,
@@ -4319,7 +4319,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
       "paper": {
         "schema": 1,
         "size": "half",
-        "barcode": "code128",
+        "barcode": "qr",
         "kind": "coupon"
       }
     },
@@ -4425,7 +4425,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "crc32": 3965588232,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-coupon/b020d015d18ece12/en.lproj/pass.strings"
+          "path": "/templates/starter-coupon/17171d981ad39c0d/en.lproj/pass.strings"
         }
       },
       {
@@ -4439,7 +4439,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 76,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-coupon/b020d015d18ece12/icon@2x.png"
+          "path": "/templates/starter-coupon/17171d981ad39c0d/icon@2x.png"
         }
       },
       {
@@ -4453,7 +4453,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 114,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-coupon/b020d015d18ece12/icon@3x.png"
+          "path": "/templates/starter-coupon/17171d981ad39c0d/icon@3x.png"
         }
       },
       {
@@ -4467,7 +4467,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 100,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-coupon/b020d015d18ece12/logo@2x.png"
+          "path": "/templates/starter-coupon/17171d981ad39c0d/logo@2x.png"
         }
       },
       {
@@ -4481,7 +4481,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 150,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-coupon/b020d015d18ece12/logo@3x.png"
+          "path": "/templates/starter-coupon/17171d981ad39c0d/logo@3x.png"
         }
       },
       {
@@ -4495,7 +4495,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 288,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-coupon/b020d015d18ece12/strip@2x.png"
+          "path": "/templates/starter-coupon/17171d981ad39c0d/strip@2x.png"
         }
       },
       {
@@ -4509,7 +4509,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 432,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-coupon/b020d015d18ece12/strip@3x.png"
+          "path": "/templates/starter-coupon/17171d981ad39c0d/strip@3x.png"
         }
       },
       {
@@ -4523,7 +4523,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 660,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-coupon/b020d015d18ece12/wallets/google/logo.png"
+          "path": "/templates/starter-coupon/17171d981ad39c0d/wallets/google/logo.png"
         }
       },
       {
@@ -4537,7 +4537,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 432,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-coupon/b020d015d18ece12/wallets/samsung/main.png"
+          "path": "/templates/starter-coupon/17171d981ad39c0d/wallets/samsung/main.png"
         }
       }
     ],

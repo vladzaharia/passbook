@@ -143,6 +143,10 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'usage.tick', run: usageTick },
   ],
   [DAILY_CRON]: [
+    {
+      name: 'billing.linkage',
+      run: async (ctx) => void (await ctx.env.JOBS.send({ kind: 'billing.linkage' })),
+    },
     { name: 'ai.retention', run: dailyAssistantRetention },
     { name: 'authority.sweep', run: async (ctx) => void (await sweepLeakedGrants(ctx)) },
     { name: 'cli.unclaimed_tokens', run: async (ctx) => void (await endUnclaimedCliTokens(ctx)) },

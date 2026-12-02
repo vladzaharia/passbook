@@ -1063,7 +1063,7 @@ Session only: no API key reaches these routes (an export hands over every holder
 | Call | Does |
 | --- | --- |
 | `GET /api/v1/brand` | the kit: `accent`, `webLogo` (`/brand/{orgId}/{sha}.png`, `w`, `h`), support contacts, `mark` (what holders see), `markChosen`, `markAllowed`, `configRevision` |
-| `PATCH /api/v1/brand` | `accent` (hex, `null` clears) and `mark` (`full`, `small`, `none`). `none` is `403 BRAND_MARK_NOT_ALLOWED` until the org's plan includes it |
+| `PATCH /api/v1/brand` | `accent` (hex, `null` clears) and `mark`: `full` is "Powered by", the PassBook logo and the name, `small` the PassBook logo alone, `none` nothing. `none` is `403 BRAND_MARK_NOT_ALLOWED` until the org's plan includes it |
 | `PUT /api/v1/brand/web-logo` | `{ "png": "<base64>" }`: a still PNG, at most 1024 by 512 px and 512 KB |
 | `DELETE /api/v1/brand/web-logo` | removes it |
 

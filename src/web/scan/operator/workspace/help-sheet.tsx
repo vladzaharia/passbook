@@ -19,6 +19,8 @@ export function shortcutsFor(facts: {
   rollCall: boolean;
   views: number;
   walkIn: boolean;
+  /** One pane at a time: Esc in the person goes back to the list. */
+  compact?: boolean;
 }): SheetRow[] {
   return SHORTCUTS.map((row) => {
     const live =
@@ -27,7 +29,9 @@ export function shortcutsFor(facts: {
       (row.when === 'rollCall' && facts.rollCall) ||
       (row.when === 'views' && facts.views > 1) ||
       (row.when === 'walkIn' && facts.walkIn);
-    const shown = row.id === 'views' ? { ...row, keys: [viewKeys(Math.max(2, facts.views))] } : row;
+    let shown: ShortcutRow = row;
+    if (row.id === 'views') shown = { ...row, keys: [viewKeys(Math.max(2, facts.views))] };
+    if (row.id === 'close' && facts.compact) shown = { ...row, label: H.back };
     return { ...shown, dim: !live };
   }).filter((row) => !(row.when === 'walkIn' && row.dim));
 }

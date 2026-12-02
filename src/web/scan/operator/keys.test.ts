@@ -249,3 +249,36 @@ describe('the sheet lists the check in row', () => {
     expect(SHORTCUTS.find((row) => row.id === 'primary')?.keys).toEqual(['↵', '⌘↵']);
   });
 });
+
+describe('compact: one pane at a time', () => {
+  const compact = (over: Partial<KeyContext> = {}) =>
+    ctx({ compact: true, front: 'record', ...over });
+  const esc = key({ key: 'Escape' });
+
+  it('Esc from the field goes to the person in front, else leaves the field', () => {
+    const field = compact({ zone: 'search' });
+    expect(cmd(esc, field)).toEqual({ c: 'focus-record' });
+    expect(cmd(esc, { ...field, front: 'list' })).toEqual({ c: 'blur-field' });
+    expect(cmd(esc, { ...field, record: false })).toEqual({ c: 'blur-field' });
+    expect(cmd(esc, { ...field, fieldText: true })).toEqual({ c: 'clear' });
+  });
+
+  it('Esc in the record is Back; behind the list it does nothing', () => {
+    expect(cmd(esc, compact())).toEqual({ c: 'close-record' });
+    expect(resolveKey(esc, compact({ front: 'list' }))).toBeNull();
+  });
+
+  it('keys never act on a record that is behind the list', () => {
+    const hidden = compact({ front: 'list' });
+    expect(resolveKey(key({ key: 'Enter' }), hidden)).toBeNull();
+    expect(cmd(key({ key: 'n' }), hidden)).not.toEqual({ c: 'note' });
+    expect(cmd(key({ key: 'Enter', meta: true }), { ...hidden, zone: 'search' })).not.toEqual({
+      c: 'primary',
+    });
+  });
+
+  it('the wide tiers keep the old ladder', () => {
+    expect(cmd(esc, ctx({ zone: 'search' }))).toEqual({ c: 'blur-field' });
+    expect(cmd(esc, ctx())).toEqual({ c: 'close-record' });
+  });
+});

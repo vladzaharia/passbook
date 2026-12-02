@@ -159,6 +159,9 @@ function apiFor(rows: Row[], scenario: string): ScanApi {
   } as unknown as ScanApi;
 }
 
+/** `?input=touch|keys` pins the gallery's input mode; without it the browser decides. */
+const pinnedInput = () => new URLSearchParams(window.location.search).get('input') ?? 'auto';
+
 function sessionOf(): ScanSession {
   const base = sessionFixture({
     staff: { id: ID, name: 'Theo B.', role: 'desk' },
@@ -198,7 +201,7 @@ function sessionOf(): ScanSession {
         timeZone: 'America/New_York',
         window: { open: true, by: 'hours', opensAt: null, closesAt: NOW + 4 * 60 * MIN },
       },
-      device: { effectiveSurface: 'operator' },
+      device: { effectiveSurface: 'operator', input: pinnedInput() },
     },
   } as unknown as ScanSession;
 }

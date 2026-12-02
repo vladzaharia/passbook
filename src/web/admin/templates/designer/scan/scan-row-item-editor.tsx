@@ -4,6 +4,7 @@ import type { ScanRowDoc, ScanText } from '@/passkit/template/scan-display/schem
 import type { ScanRole } from '@/passkit/types.ts';
 import { isRecord } from '@/shared/designer-ops/doc.ts';
 import { Button, SwitchRow } from '../../../../ui/index.ts';
+import { ScanTextField } from '../shared/template-text-field.tsx';
 import { ScanConditionField } from './scan-condition-fields.tsx';
 import { editorKey, useEditorKeys } from './scan-field-keys.ts';
 import {
@@ -14,7 +15,6 @@ import {
   ScanRoleField,
 } from './scan-fields.tsx';
 import { choices, Pick, type RowProps, TONES } from './scan-row-editor-common.tsx';
-import { ScanTextField } from './scan-text-fields.tsx';
 
 type Tone = 'neutral' | 'teal' | 'violet' | 'gold';
 type ItemRow = Extract<ScanRowDoc, { type: 'columns' | 'chips' | 'list' }>;
