@@ -54,10 +54,11 @@ export function useKioskInput(
 ) {
   // The same-code window outlives the effect: a pass still held up does not send a second request.
   const ignore = useRef<Ignore[]>([]);
-  const lastSig = useRef<string | null>(null);
+  // The code of the read in flight: the one a refusal answers, however many sightings came since.
+  const sent = useRef<string | null>(null);
   // The verdict arrived: the code just read is ignored for the refusal window, fixed from now.
   useEffect(() => {
-    const sig = lastSig.current;
+    const sig = sent.current;
     if (refused && sig) {
       ignore.current = addIgnore(ignore.current, refusedIgnore(sig, clock.now(), ''));
     }
@@ -75,9 +76,11 @@ export function useKioskInput(
       // An accepted or in-flight code slides on every sighting; a refused one keeps its fixed window.
       const seen = findIgnore(ignore.current, sig, now);
       if (seen?.why === 'refused') return;
-      lastSig.current = sig;
       ignore.current = addIgnore(ignore.current, acceptedIgnore(sig, now));
-      if (!seen) controller.read(code, method);
+      if (!seen) {
+        sent.current = sig;
+        controller.read(code, method);
+      }
     };
     // A kiosk faces the guest: the front lens, unlike a staff device.
     const camera = createCamera(() => video.current, FORMATS, feed, onCamera, { facing: 'user' });
