@@ -2,7 +2,7 @@ import { generateKeyPairSync, sign } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import { e2ePorts } from '../tools/lib/e2e-ports.ts';
 
-// Google and Samsung issuance is dark in the Worker (provider-policy.ts) and in this run. This covers the
+// Google and Samsung are released in the Worker (provider-policy.ts), but no org here is enrolled. This covers the
 // provider layer against the fake server that tools/e2e-server.ts starts: the REST calls the runtime makes,
 // then a browser opening the save link. Issued passes reach the fake in *-wallets-*.spec.ts, on the e2e
 // release server (playwright.wallets.config.ts).

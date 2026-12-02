@@ -1,5 +1,6 @@
 import type { Context } from 'hono';
 import type { OrgCapability } from '../../../shared/contracts/org-membership.ts';
+import { proveCapability } from '../../platform/auth-capability.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { ForbiddenError, NotFoundError, UnauthenticatedError } from '../../platform/errors.ts';
 import { enforceFeatures } from '../../platform/feature-guard.ts';
@@ -30,10 +31,12 @@ export async function requireOrgAccess(
       // A personal org's identity runs and lists are its owner's; renew and revoke-certificate skip this.
       if (auth.kind === 'session') await requireNotPersonalFor(ctx.env.DB, orgId, auth.userId);
       await enforceFeatures(ctx, auth, orgId);
+      proveCapability(auth, capability);
     }
     return;
   }
-  if (auth.kind !== 'session') throw new UnauthenticatedError();
+  // A key reaches here only through a route that declared its scope; `tenantAuthorityOf` checks the scope against the capability.
+  if (auth.kind !== 'session' && auth.kind !== 'api_key') throw new UnauthenticatedError();
   if (!orgId) throw new ForbiddenError();
   await tenantAuthorityOf(ctx, auth, orgId, capability);
 }

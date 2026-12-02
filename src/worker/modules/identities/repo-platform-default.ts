@@ -67,13 +67,15 @@ export async function switchDefault(
   // The legacy row's checks take the time once; a new default's also take the cut-off for its push probe.
   const readyArgs = legacy ? [now] : [now, now - PROBE_FRESH_MS];
   const isDefault = 'EXISTS (SELECT 1 FROM signing_identities WHERE id = ? AND is_default = 1)';
+  // The batch moves the default only while the target is ready and not yet the default: the audit runs first,
+  // on that condition, so a losing or refused flip writes no row.
+  const moves = `EXISTS (SELECT 1 FROM signing_identities WHERE id = ? AND is_default = 0 AND ${ready})`;
   const results = await batch(db, [
-    stmt(
-      db,
-      `UPDATE signing_identities SET is_default = 0
-       WHERE is_default = 1 AND EXISTS (SELECT 1 FROM signing_identities WHERE id = ? AND ${ready})`,
-      [target.id, ...readyArgs],
-    ),
+    auditStmtWhere(db, ctx, audit, moves, [target.id, ...readyArgs]),
+    stmt(db, `UPDATE signing_identities SET is_default = 0 WHERE is_default = 1 AND ${moves}`, [
+      target.id,
+      ...readyArgs,
+    ]),
     stmt(
       db,
       `UPDATE signing_identities SET is_default = 1, issuing = 1
@@ -90,10 +92,9 @@ export async function switchDefault(
             [target.id],
           ),
         ]),
-    auditStmtWhere(db, ctx, audit, isDefault, [target.id]),
   ]);
   // Triggers on the row add to the count, so any change means the guard held.
-  return (results[1]?.meta.changes ?? 0) > 0;
+  return (results[2]?.meta.changes ?? 0) > 0;
 }
 
 /** The default platform row's pass type and team; the env values while no platform default row exists. */

@@ -144,6 +144,28 @@ describe('setPlatformDefault', () => {
     ).toBe(1);
   });
 
+  it('audits only a real move: a racing flip to the same target writes no row (L)', async () => {
+    const id = await slotRow();
+    await deviceTest(id);
+    const row = await getIdentityRow(kit.env.DB, id);
+    if (!row) throw new Error('missing row');
+    const entry = { actorType: 'system', action: 'identity.platform_default_changed' } as const;
+    const rows = async () =>
+      (
+        await all(
+          kit.env.DB,
+          "SELECT 1 FROM audit_log WHERE action = 'identity.platform_default_changed'",
+        )
+      ).length;
+    // The file shares one database: count from what earlier tests left.
+    const before = await rows();
+    expect(await switchDefault(kit.env.DB, kit.ctx, row, kit.clock.now(), entry)).toBe(true);
+    // The loser read the row before the winner's batch: its own batch finds the target already the default.
+    expect(await switchDefault(kit.env.DB, kit.ctx, row, kit.clock.now(), entry)).toBe(false);
+    expect(await rows()).toBe(before + 1);
+    expect(await flags(id)).toEqual({ is_default: 1, issuing: 1 });
+  });
+
   it('refuses without a healthy push, and writes nothing', async () => {
     for (const health of ['unknown', 'failing']) {
       const id = await slotRow({

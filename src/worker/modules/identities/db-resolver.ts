@@ -2,6 +2,7 @@ import { credentialAad, decryptSecretText, loadKekRing } from '../../platform/cr
 import type { AppEnv } from '../../platform/env.ts';
 import { AppError, ConflictError, NotFoundError, UnavailableError } from '../../platform/errors.ts';
 import { createLogger } from '../../platform/log.ts';
+import { orderedCandidates, requireBrandOf } from './brand-order.ts';
 import {
   envIdentityPresent,
   type IdentityResolver,
@@ -11,13 +12,7 @@ import {
   type ResolvedIdentity,
   readEnvIdentity,
 } from './env-identity.ts';
-import {
-  getCredentialBlob,
-  getDefaultRow,
-  getIdentityRow,
-  type IdentityRow,
-  orgDefaultIdentityId,
-} from './repo.ts';
+import { getCredentialBlob, getDefaultRow, getIdentityRow, type IdentityRow } from './repo.ts';
 
 // Decrypted key PEMs per isolate, keyed by credential and certificate fingerprint.
 // signManifest keeps its own non-extractable CryptoKey cache on top of this.
@@ -223,7 +218,7 @@ export function createDbIdentityResolver(env: AppEnv): IdentityResolver {
     async peekById(id) {
       return peeked(await peekRow(id));
     },
-    async peekForOrg(orgId, identityId, now) {
+    async peekForOrg(orgId, identityId, now, opts) {
       const scoped = async (id: string) => {
         const meta = await peekRow(id);
         if (meta.purpose !== 'passes') throw notFound();
@@ -232,16 +227,16 @@ export function createDbIdentityResolver(env: AppEnv): IdentityResolver {
       };
       if (identityId) {
         const found = await scoped(identityId);
+        await requireBrandOf(env.DB, found.id, opts);
         const refused = await refusal(env, found.id, now);
         if (refused) throw refused;
         return found;
       }
-      const orgDefault = await orgDefaultIdentityId(env.DB, orgId);
-      if (orgDefault) {
-        const refused = await refusal(env, orgDefault, now);
-        if (!refused) return scoped(orgDefault);
+      for (const candidate of await orderedCandidates(env.DB, orgId, opts)) {
+        const refused = await refusal(env, candidate, now);
+        if (!refused) return scoped(candidate);
         if (refused.code !== 'IDENTITY_RETIRED') {
-          await scoped(orgDefault);
+          await scoped(candidate);
           throw refused;
         }
       }
@@ -257,7 +252,7 @@ export function createDbIdentityResolver(env: AppEnv): IdentityResolver {
       if (refused) throw refused;
       return peeked(platformRow);
     },
-    async forOrg(orgId, identityId, now) {
+    async forOrg(orgId, identityId, now, opts) {
       // An org may use its own identities and global ones, never another org's.
       const scoped = async (id: string) => {
         // A platform-only identity (device test) is no org's to use, named or defaulted: refuse before decrypting.
@@ -270,19 +265,19 @@ export function createDbIdentityResolver(env: AppEnv): IdentityResolver {
       // A named identity is refused when it cannot issue; defaults fall through to the next one.
       if (identityId) {
         const identity = await scoped(identityId);
+        await requireBrandOf(env.DB, identity.id, opts);
         const refused = await refusal(env, identity.id, now);
         if (refused) throw refused;
         return identity;
       }
-      const orgDefault = await orgDefaultIdentityId(env.DB, orgId);
-      if (orgDefault) {
+      for (const candidate of await orderedCandidates(env.DB, orgId, opts)) {
         // The refusal comes before the material: a retired legacy row whose env material is gone cannot resolve.
-        const refused = await refusal(env, orgDefault, now);
-        if (!refused) return scoped(orgDefault);
-        // Only a retired default hands over to the next one: a pass never changes identity, so an
-        // expired one must refuse instead of quietly issuing under another pass type.
+        const refused = await refusal(env, candidate, now);
+        if (!refused) return scoped(candidate);
+        // Only a retired one hands over to the next: a pass never changes identity, so an expired
+        // brand or org ID must refuse instead of quietly issuing under another pass type.
         if (refused.code !== 'IDENTITY_RETIRED') {
-          await scoped(orgDefault);
+          await scoped(candidate);
           throw refused;
         }
       }

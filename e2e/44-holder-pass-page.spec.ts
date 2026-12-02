@@ -63,7 +63,7 @@ test.describe('the pass page leads with the way that fits the agent', () => {
   });
 
   for (const id of ['android', 'galaxy'] as const satisfies AgentId[]) {
-    test(`${AGENTS[id].label} leads with Save to this phone while wallets are dark`, async ({
+    test(`${AGENTS[id].label} leads with Save to this phone while no org has wallets on`, async ({
       playwright,
     }) => {
       await withAgent(playwright, id, async (page) => {

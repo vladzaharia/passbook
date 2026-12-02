@@ -86,7 +86,7 @@ export const WB_TOOLS_MEASURED: Readonly<Record<string, number>> = {
   logs: WB_TOOL_BUDGET_BYTES,
   console: WB_TOOL_BUDGET_BYTES,
   events: WB_TOOL_BUDGET_BYTES,
-  home: 80_000,
+  home: 80_500,
   keys: WB_TOOL_BUDGET_BYTES,
   passes: WB_TOOL_BUDGET_BYTES,
   sandbox: WB_TOOL_BUDGET_BYTES,

@@ -19,16 +19,16 @@ interface Ceiling {
   stmts: number | null;
 }
 const CEILING = {
-  // G1 (guard to one batch), A1, A2 lower these.
-  'session check-in': { trips: 14, stmts: 58 },
-  // G1, A1, A2 lower these.
-  'no-session check-in': { trips: 8, stmts: 38 },
-  // G1 and L1 lower these.
-  'session lookup': { trips: 14, stmts: 24 },
-  // G2 (guard cache) and L1 lower this; lookup (9 trips) + check-in (8) on a no-session device.
-  'no-session lookup then check-in': { trips: 17, stmts: null },
-  // G1 lowers these.
-  'session resolve': { trips: 14, stmts: 31 },
+  // A1, A2 lower these.
+  'session check-in': { trips: 6, stmts: 53 },
+  // A1, A2 lower these. G1 raised statements 38 to 42: the guard's one batch carries the session
+  // reads whether or not the device has a session, for 3 fewer trips.
+  'no-session check-in': { trips: 5, stmts: 42 },
+  // L1 lowers these.
+  'session lookup': { trips: 6, stmts: 19 },
+  // G2 (guard cache) and L1 lower this; lookup (6 trips) + check-in (5) on a no-session device.
+  'no-session lookup then check-in': { trips: 11, stmts: null },
+  'session resolve': { trips: 6, stmts: 26 },
 } satisfies Record<string, Ceiling>;
 
 const seen = new Map<string, Measure>();
