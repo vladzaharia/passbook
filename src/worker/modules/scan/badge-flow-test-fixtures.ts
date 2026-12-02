@@ -81,8 +81,10 @@ export async function flowKit() {
     post(d, '/staff/badge/pin', { challenge, pin });
   const stepUp = (d: Device, payload: unknown) => post(d, '/staff/step-up', payload);
   const session = (d: Device) => send(d, 'GET', '/session');
-  /** A poll: the binding is checked but no idle timer moves. */
+  /** A poll: any read. The staff idle clock may move; a step-up's never does. */
   const poll = (d: Device) => send(d, 'GET', '/help');
+  /** A write by the person (refused by validation, after the guard): the one thing that extends a step-up. */
+  const act = (d: Device) => post(d, '/actions', {});
   const signOut = (d: Device) => send(d, 'DELETE', '/staff');
 
   const bound = async (d: Device): Promise<FlowBound> => {
@@ -153,6 +155,7 @@ export async function flowKit() {
     stepUp,
     session,
     poll,
+    act,
     signOut,
     bound,
     scannerRow,

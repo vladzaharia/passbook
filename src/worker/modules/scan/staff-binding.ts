@@ -96,6 +96,8 @@ export async function boundStaff(
   staff: ScanStaffRow | null,
   /** False for a poll: reading is not activity, so it must not push the idle lock back. */
   touch = true,
+  /** True only for a write a person made: a poll or a read never moves a step-up's idle clock. */
+  stepTouch = touch,
 ): Promise<BoundStaff | null> {
   if (!scanner.staffId) return null;
   const now = ctx.clock.now();
@@ -110,7 +112,7 @@ export async function boundStaff(
   }
   if (scanner.staffStepLevel !== null) {
     if (!stepUpLive(scanner, now)) clearStepUp(scanner);
-    else if (touch) await touchStepUp(ctx.env.DB, scanner, now, STAFF_TOUCH_EVERY_MS);
+    else if (stepTouch) await touchStepUp(ctx.env.DB, scanner, now, STAFF_TOUCH_EVERY_MS);
   }
   if (touch && (scanner.staffSeenAt ?? 0) <= now - STAFF_TOUCH_EVERY_MS)
     await touchStaff(ctx.env.DB, scanner, now, STAFF_TOUCH_EVERY_MS);

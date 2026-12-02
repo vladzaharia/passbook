@@ -86,12 +86,22 @@ describe('step-up request', () => {
 
 describe('step-up lifetime', () => {
   it('survives user actions', async () => {
-    const { d } = await raised();
-    for (let i = 0; i < 4; i++) {
+    const { d, read } = await raised();
+    for (let i = 0; i < 2; i++) {
       f.kit.clock.advance(10 * MIN);
+      expect((await f.act(d)).status).toBeLessThan(500);
+    }
+    expect((await f.stepUp(d, { read })).status).toBe(403);
+  });
+
+  it('lapses under 15 minutes of GET polling', async () => {
+    const { d, read } = await raised();
+    for (let i = 0; i < 3; i++) {
+      f.kit.clock.advance(6 * MIN);
       expect((await f.session(d)).status).toBe(200);
     }
-    expect((await f.bound(d)).staff_step_level).toBe('high');
+    const asked = await f.stepUp(d, { read });
+    expect(await asked.json()).toMatchObject({ code: 'BADGE_PIN_REQUIRED' });
   });
 
   it('is not extended by a poll', async () => {
@@ -106,7 +116,7 @@ describe('step-up lifetime', () => {
     const { d } = await raised();
     const seen = (await f.bound(d)).staff_step_seen_at ?? 0;
     f.kit.clock.advance(5 * MIN);
-    await f.session(d);
+    await f.act(d);
     expect((await f.bound(d)).staff_step_seen_at).toBeGreaterThan(seen);
   });
 
