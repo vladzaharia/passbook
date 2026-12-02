@@ -23,6 +23,44 @@ beforeEach(async () => {
 const routePattern = (path: string) =>
   path.replace('/api/v1', '').replace(/:([A-Za-z]+)(?:\{[^}]*\})?/g, '{$1}');
 
+const keys = (which: 'refuse' | 'answer') =>
+  KIOSK_ALLOWED_ENDPOINTS.filter((e) => e.paused === which)
+    .map((e) => `${e.method} ${e.path}`)
+    .sort();
+
+describe('the kiosk allow-list, classified by hand', () => {
+  it('names every refused and every answered endpoint', () => {
+    expect(keys('refuse')).toEqual([
+      'GET /scan/kiosk/hosts',
+      'GET /scan/kiosk/roster',
+      'POST /scan',
+      'POST /scan/help',
+      'POST /scan/kiosk/batch',
+      'POST /scan/kiosk/code',
+      'POST /scan/kiosk/confirm',
+      'POST /scan/kiosk/lookup',
+      'POST /scan/kiosk/walk-in',
+    ]);
+    expect(keys('answer')).toEqual([
+      'DELETE /scan/staff',
+      'GET /scan/device/type',
+      'GET /scan/help/{id}',
+      'GET /scan/kiosk/config',
+      'GET /scan/kiosk/live',
+      'POST /scan/device',
+      'POST /scan/help/{id}/cancel',
+      'POST /scan/kiosk/handoff/{id}/revoke',
+      'POST /scan/kiosk/heartbeat',
+      'POST /scan/kiosk/staff/admit',
+      'POST /scan/kiosk/staff/exit',
+      'POST /scan/kiosk/staff/lookup',
+      'POST /scan/kiosk/staff/pause',
+      'POST /scan/kiosk/staff/resume',
+      'POST /scan/staff',
+    ]);
+  });
+});
+
 describe('a paused kiosk, on every registered allow-listed route', () => {
   it('refuses or answers as the entry says', async () => {
     const templateId = await kit.scanTemplate('Gym', {

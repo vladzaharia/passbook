@@ -4281,6 +4281,15 @@
       ]
     },
     {
+      "code": "KIOSK_STAFF_SIGN_IN_OFF",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "KIOSK_TOO_MANY_LOOKUPS",
       "statuses": [
         429
