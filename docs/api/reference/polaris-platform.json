@@ -2,10 +2,39 @@
   "polaris-platform.getPlatformIdp": {
     "response": {
       "connected": false,
+      "state": "ok",
+      "transport": "service_binding",
+      "layout": "layout",
+      "origin": "uploaded",
       "mode": "live",
       "frozen": false,
       "keyExpiresAt": 1795570500000,
       "problems": ["problem"],
+      "setupBlock": ["setupBlock"],
+      "issues": [
+        {
+          "code": "NW7K2Q",
+          "role": "role",
+          "severity": "blocks_setup",
+          "fix": "setup"
+        }
+      ],
+      "signup": {
+        "allowUserSignups": "disabled",
+        "emailVerification": "disabled",
+        "requireUserEmail": false,
+        "emailsVerified": false,
+        "defaultGroups": 16,
+        "mail": false
+      },
+      "client": {
+        "name": "PassBook",
+        "id": "0193a1b2-7c00-7000-8000-d95f9265c21b",
+        "restricted": false,
+        "allowedRoles": ["allowedRole"],
+        "logo": false,
+        "callbacks": 19
+      },
       "budget": {
         "tier": {
           "day": 22,
