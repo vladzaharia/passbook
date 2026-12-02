@@ -196,7 +196,20 @@ describe('a sign-in retry is as strict as the first sign-in', () => {
       'SELECT staff_id FROM scanners WHERE id = ?',
       [scanner.id],
     );
-    return { status: result.status, body, boundTo: bound?.staff_id ?? null, staff: person.id };
+    // The next request must find nothing to end: no stale binding, so no end audit for a refused sign-in.
+    await kit.get(scanner.headers, '/session');
+    const ended = await first<{ n: number }>(
+      kit.env.DB,
+      "SELECT COUNT(*) AS n FROM audit_log WHERE action = 'scan.staff_binding.ended' AND target_id = ?",
+      [person.id],
+    );
+    return {
+      status: result.status,
+      body,
+      boundTo: bound?.staff_id ?? null,
+      ended: ended?.n ?? -1,
+      staff: person.id,
+    };
   }
 
   it('does not bind a role raised above the device ceiling in the window', async () => {
@@ -205,6 +218,8 @@ describe('a sign-in retry is as strict as the first sign-in', () => {
     });
     expect(r.status).toBe(403);
     expect(r.body.code).toBe('SIGN_IN_ROLE_NOT_ALLOWED');
+    expect(r.boundTo).toBeNull();
+    expect(r.ended).toBe(0);
   });
 
   it('does not bind a device made Personal for someone else in the window', async () => {
@@ -216,7 +231,10 @@ describe('a sign-in retry is as strict as the first sign-in', () => {
         [other, ids.scanner],
       );
     });
-    expect(r.status).not.toBe(200);
+    expect(r.status).toBe(409);
+    expect(r.body.code).toBe('SCAN_STAFF_CHANGED');
+    expect(r.boundTo).toBeNull();
+    expect(r.ended).toBe(0);
   });
 
   it('ends the sign-in on an auth_bump in the window', async () => {

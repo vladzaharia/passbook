@@ -2,6 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { all, run } from '../../platform/db.ts';
 import { act, kit, out } from './act-test-fixtures.ts';
 import { code, makeHelpSession, raise, setupActionFixture } from './help-raise-test-fixtures.ts';
+import { onShiftStaff } from './repo-approvers.ts';
 import { approvalsSince } from './repo-help-transition.ts';
 import { codeOf, key } from './test-kit.ts';
 
@@ -200,6 +201,77 @@ describe('approve as (D29)', () => {
       w.b.id,
     ]);
     expect(await code(await w.go())).toBe('APPROVE_AS_NOT_ALLOWED');
+  });
+
+  describe('a binding made before the person changed (stale auth_epoch)', () => {
+    const bump = (id: string) =>
+      run(kit.env.DB, 'UPDATE scan_staff SET auth_epoch = auth_epoch + 1 WHERE id = ?', [id]);
+
+    it('is not listed on shift and cannot be named', async () => {
+      const w = await world();
+      const list = () =>
+        onShiftStaff(kit.env.DB, {
+          orgId: kit.org.id,
+          mode: 'live',
+          sessionId: w.s.sessionId,
+          exceptScannerId: w.s.first.id,
+          exceptStaffId: w.s.staff.id,
+          now: kit.clock.now(),
+        });
+      expect((await list()).map((r) => r.id)).toContain(w.named.id);
+      await bump(w.named.id);
+      expect((await list()).map((r) => r.id)).not.toContain(w.named.id);
+      expect(await code(await w.go())).toBe('APPROVE_AS_NOT_ALLOWED');
+    });
+
+    it('a person changed between the read and the commit is refused and nothing is written', async () => {
+      const w = await world();
+      // The pre-check reads the cap for both people; the epoch moves after the named person was read.
+      vi.mocked(approvalsSince)
+        .mockResolvedValueOnce(0)
+        .mockImplementationOnce(async () => {
+          await bump(w.named.id);
+          return 0;
+        });
+      const before = (
+        await all<{ n: number }>(kit.env.DB, "SELECT COUNT(*) n FROM scans WHERE state='done'")
+      )[0]?.n;
+      // The commit fence refuses; the re-read then finds them off shift and answers with that.
+      expect(await code(await w.go())).toBe('APPROVE_AS_NOT_ALLOWED');
+      const after = (
+        await all<{ n: number }>(kit.env.DB, "SELECT COUNT(*) n FROM scans WHERE state='done'")
+      )[0]?.n;
+      expect(after).toBe(before);
+    });
+
+    it('a binding that moved on its own (scan_staff untouched) is refused by the commit fence alone', async () => {
+      const w = await world();
+      const moveBinding = () =>
+        run(
+          kit.env.DB,
+          'UPDATE scanners SET staff_auth_epoch = staff_auth_epoch + 1 WHERE id = ?',
+          [w.b.id],
+        );
+      vi.mocked(approvalsSince)
+        .mockResolvedValueOnce(0)
+        .mockImplementationOnce(async () => {
+          await moveBinding();
+          return 0;
+        });
+      const done = () =>
+        all<{ n: number }>(kit.env.DB, "SELECT COUNT(*) n FROM scans WHERE state='done'");
+      const before = (await done())[0]?.n;
+      expect(await code(await w.go())).toBe('APPROVE_AS_NOT_ALLOWED');
+      expect((await done())[0]?.n).toBe(before);
+    });
+
+    it('the tapper whose own epoch moved is refused before the pre-read matters', async () => {
+      const w = await world();
+      await bump(w.s.staff.id);
+      const res = await w.go();
+      expect(res.status).toBeGreaterThanOrEqual(400);
+      expect(await code(res)).toBe('STAFF_REQUIRED');
+    });
   });
 
   it('lets only the named person raise approve_as_review', async () => {

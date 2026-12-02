@@ -173,7 +173,7 @@ describe('record UIDs and handles', () => {
         subjectId: h.subjectId,
       });
       expect(handle).toBe(h.handle);
-      expect(await subjectKey(handle)).toBe(h.subjectKey);
+      expect(await subjectKey(handle)).toBe(h.subjectLookup);
     },
   );
 

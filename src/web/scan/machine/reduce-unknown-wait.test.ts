@@ -60,6 +60,15 @@ describe('single-read Code 128 unknown code', () => {
     const ok = step(started.state, answerOf(requestKey(started.cmds), 'ok'), at(100));
     expect(ok.state.loop.s).toBe('verdict');
   });
+  it('flag on: with a second request in flight, red shows at once, in read order', () => {
+    mode.on = true;
+    const a = step(states.ready(), readOf('ABC', code128), at(0));
+    const b = step(a.state, readOf('OTHER', code128), at(10));
+    expect((b.state as { pipe?: unknown }).pipe).toBeTruthy();
+    const r = step(b.state, answerOf(requestKey(a.cmds), 'refused', 'not_found'), at(100));
+    expect(r.state.loop).toMatchObject({ s: 'verdict', outcome: { reason: 'not_found' } });
+    expect((r.state as { unknownWait?: unknown }).unknownWait).toBeUndefined();
+  });
   it('flag off: unchanged, red at once', () => {
     const r = unknown();
     expect(r.state.loop).toMatchObject({ s: 'verdict', outcome: { reason: 'not_found' } });
