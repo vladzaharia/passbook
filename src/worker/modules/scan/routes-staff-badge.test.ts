@@ -15,11 +15,12 @@ let headers: Record<string, string>;
 let scannerId: string;
 
 const setting = (key: string, value: unknown) =>
-  run(t.db, `INSERT OR REPLACE INTO settings (scope, key, value, updated_at) VALUES (?, ?, ?, 1)`, [
-    `org:${t.kit.org.id}`,
-    key,
-    JSON.stringify(value),
-  ]);
+  run(
+    t.db,
+    `INSERT INTO settings (scope, key, value, updated_at) VALUES (?, ?, ?, 1)
+       ON CONFLICT (scope, key) DO UPDATE SET value = excluded.value`,
+    [`org:${t.kit.org.id}`, key, JSON.stringify(value)],
+  );
 
 beforeAll(async () => {
   t = await badgeKit();

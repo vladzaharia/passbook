@@ -92,6 +92,8 @@ export async function bindStaff(
   g.update('scanners', {
     tag: RACE_STAFF_BIND,
     set: {
+      ...CLEAR_BADGE_BINDING,
+      staff_via: 'pin',
       staff_id: staff.id,
       staff_since: now,
       staff_auth_epoch: staff.authEpoch,
