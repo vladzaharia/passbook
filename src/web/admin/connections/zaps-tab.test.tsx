@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import type { WebhookEndpointDto } from '@/shared/contracts/webhooks.ts';
-import { json, renderApp } from '../../lib/test-utils.tsx';
+import { json, problem, renderApp } from '../../lib/test-utils.tsx';
 import { EVENT_LABEL } from '../../ui/webhooks/labels.ts';
 import { CONNECTOR, connectionDetail, ORG } from '../passes/test-fixtures.ts';
 import {
@@ -65,6 +65,8 @@ function setup(
     },
     '/api/v1/connections/c1/zapier-key': (url: URL, init?: RequestInit) => {
       log(url, init);
+      if (!init?.method || init.method === 'GET')
+        return keys[0] ? json(keys[0]) : problem(404, 'NOT_FOUND', 'This connection has no key.');
       return json({ ...key({ id: 'k2' }), secret: 'pb_live_shown_once' }, 201);
     },
     '/api/v1/connections/c1/zapier-hooks/we1': (url: URL, init?: RequestInit) => {
