@@ -1,0 +1,1532 @@
+{
+  "version": 2,
+  "note": "Read transcripts: the commands readTag sends in order, each with the card answer (hex, status word last; \"lost\" is a card that left). expect is the TagRead, or {error}. Swift and Java must send the same commands and give the same read. Fields: atr (hex), passThrough (default true), uidOrder (required for ISO 15693). incomplete: the read stopped early; never link, write or treat as empty.",
+  "reads": [
+    {
+      "name": "NTAG213 with a URL record",
+      "atr": "3B8F8001804F0CA0000003060300030000000068",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "04A1B2C3D4E5F69000"
+        },
+        {
+          "apdu": "FFB0000010",
+          "resp": "04A1B29FC3D4E5F600480000E11012009000"
+        },
+        {
+          "apdu": "FFB0000410",
+          "resp": "032DD10129550470617373626F6F6B2E9000"
+        },
+        {
+          "apdu": "FFB0000810",
+          "resp": "6D6F62696C652F742F416243644566479000"
+        },
+        {
+          "apdu": "FFB0000C10",
+          "resp": "68496A4B6C4D6E4F70517253745576FE9000"
+        },
+        {
+          "apdu": "FF0000000160",
+          "resp": "0004040201000F039000"
+        },
+        {
+          "apdu": "FFB0002810",
+          "resp": "00000000000000FF00000000000000009000"
+        }
+      ],
+      "expect": {
+        "uid": "04A1B2C3D4E5F6",
+        "tech": "a",
+        "type": "type2",
+        "chip": "NTAG213",
+        "source": "reader",
+        "capacity": 141,
+        "locked": false,
+        "ndefWritable": true,
+        "ndef": {
+          "type": "U",
+          "value": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUv"
+        }
+      }
+    },
+    {
+      "name": "NTAG215 with a URL record",
+      "atr": "3B8F8001804F0CA0000003060300030000000068",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "04A1B2C3D4E5F69000"
+        },
+        {
+          "apdu": "FFB0000010",
+          "resp": "04A1B29FC3D4E5F600480000E1103E009000"
+        },
+        {
+          "apdu": "FFB0000410",
+          "resp": "032DD10129550470617373626F6F6B2E9000"
+        },
+        {
+          "apdu": "FFB0000810",
+          "resp": "6D6F62696C652F742F416243644566479000"
+        },
+        {
+          "apdu": "FFB0000C10",
+          "resp": "68496A4B6C4D6E4F70517253745576FE9000"
+        },
+        {
+          "apdu": "FF0000000160",
+          "resp": "00040402010011039000"
+        },
+        {
+          "apdu": "FFB0008210",
+          "resp": "00000000000000FF00000000000000009000"
+        }
+      ],
+      "expect": {
+        "uid": "04A1B2C3D4E5F6",
+        "tech": "a",
+        "type": "type2",
+        "chip": "NTAG215",
+        "source": "reader",
+        "capacity": 491,
+        "locked": false,
+        "ndefWritable": true,
+        "ndef": {
+          "type": "U",
+          "value": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUv"
+        }
+      }
+    },
+    {
+      "name": "NTAG216 with a URL record",
+      "atr": "3B8F8001804F0CA0000003060300030000000068",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "04A1B2C3D4E5F69000"
+        },
+        {
+          "apdu": "FFB0000010",
+          "resp": "04A1B29FC3D4E5F600480000E1106D009000"
+        },
+        {
+          "apdu": "FFB0000410",
+          "resp": "032DD10129550470617373626F6F6B2E9000"
+        },
+        {
+          "apdu": "FFB0000810",
+          "resp": "6D6F62696C652F742F416243644566479000"
+        },
+        {
+          "apdu": "FFB0000C10",
+          "resp": "68496A4B6C4D6E4F70517253745576FE9000"
+        },
+        {
+          "apdu": "FF0000000160",
+          "resp": "00040402010013039000"
+        },
+        {
+          "apdu": "FFB000E210",
+          "resp": "00000000000000FF00000000000000009000"
+        }
+      ],
+      "expect": {
+        "uid": "04A1B2C3D4E5F6",
+        "tech": "a",
+        "type": "type2",
+        "chip": "NTAG216",
+        "source": "reader",
+        "capacity": 867,
+        "locked": false,
+        "ndefWritable": true,
+        "ndef": {
+          "type": "U",
+          "value": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUv"
+        }
+      }
+    },
+    {
+      "name": "Ultralight EV1 (MF0UL11) with a URL record",
+      "atr": "3B8F8001804F0CA0000003060300030000000068",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "04A1B2C3D4E5F69000"
+        },
+        {
+          "apdu": "FFB0000010",
+          "resp": "04A1B29FC3D4E5F600480000E11006009000"
+        },
+        {
+          "apdu": "FFB0000410",
+          "resp": "032DD10129550470617373626F6F6B2E9000"
+        },
+        {
+          "apdu": "FFB0000810",
+          "resp": "6D6F62696C652F742F416243644566479000"
+        },
+        {
+          "apdu": "FFB0000C10",
+          "resp": "68496A4B6C4D6E4F70517253745576FE9000"
+        },
+        {
+          "apdu": "FF0000000160",
+          "resp": "0004030101000B039000"
+        },
+        {
+          "apdu": "FFB0001010",
+          "resp": "000000FF0000000000000000000000009000"
+        }
+      ],
+      "expect": {
+        "uid": "04A1B2C3D4E5F6",
+        "tech": "a",
+        "type": "type2",
+        "chip": "Ultralight EV1",
+        "source": "reader",
+        "capacity": 45,
+        "locked": false,
+        "ndefWritable": true,
+        "ndef": {
+          "type": "U",
+          "value": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUv"
+        }
+      }
+    },
+    {
+      "name": "Ultralight C, no GET_VERSION, lock state not established",
+      "atr": "3B8F8001804F0CA00000030603003A0000000068",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "04A1B2C3D4E5F69000"
+        },
+        {
+          "apdu": "FFB0000010",
+          "resp": "04A1B29FC3D4E5F600480000E11012009000"
+        },
+        {
+          "apdu": "FFB0000410",
+          "resp": "032DD10129550470617373626F6F6B2E9000"
+        },
+        {
+          "apdu": "FFB0000810",
+          "resp": "6D6F62696C652F742F416243644566479000"
+        },
+        {
+          "apdu": "FFB0000C10",
+          "resp": "68496A4B6C4D6E4F70517253745576FE9000"
+        },
+        {
+          "apdu": "FFB0002810",
+          "resp": "000000000000000000000000000000009000"
+        }
+      ],
+      "expect": {
+        "uid": "04A1B2C3D4E5F6",
+        "tech": "a",
+        "type": "type2",
+        "chip": "Ultralight C",
+        "source": "reader",
+        "capacity": 141,
+        "ndef": {
+          "type": "U",
+          "value": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUv"
+        }
+      }
+    },
+    {
+      "name": "empty formatted NTAG213",
+      "atr": "3B8F8001804F0CA0000003060300030000000068",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "04A1B2C3D4E5F69000"
+        },
+        {
+          "apdu": "FFB0000010",
+          "resp": "04A1B29FC3D4E5F600480000E11012009000"
+        },
+        {
+          "apdu": "FFB0000410",
+          "resp": "0300FE000000000000000000000000009000"
+        },
+        {
+          "apdu": "FF0000000160",
+          "resp": "0004040201000F039000"
+        },
+        {
+          "apdu": "FFB0002810",
+          "resp": "00000000000000FF00000000000000009000"
+        }
+      ],
+      "expect": {
+        "uid": "04A1B2C3D4E5F6",
+        "tech": "a",
+        "type": "type2",
+        "chip": "NTAG213",
+        "source": "reader",
+        "capacity": 141,
+        "locked": false,
+        "ndefWritable": true
+      }
+    },
+    {
+      "name": "NTAG213 write-protected by AUTH0",
+      "atr": "3B8F8001804F0CA0000003060300030000000068",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "04A1B2C3D4E5F69000"
+        },
+        {
+          "apdu": "FFB0000010",
+          "resp": "04A1B29FC3D4E5F600480000E11012009000"
+        },
+        {
+          "apdu": "FFB0000410",
+          "resp": "032DD10129550470617373626F6F6B2E9000"
+        },
+        {
+          "apdu": "FFB0000810",
+          "resp": "6D6F62696C652F742F416243644566479000"
+        },
+        {
+          "apdu": "FFB0000C10",
+          "resp": "68496A4B6C4D6E4F70517253745576FE9000"
+        },
+        {
+          "apdu": "FF0000000160",
+          "resp": "0004040201000F039000"
+        },
+        {
+          "apdu": "FFB0002810",
+          "resp": "000000000000000400000000000000009000"
+        }
+      ],
+      "expect": {
+        "uid": "04A1B2C3D4E5F6",
+        "tech": "a",
+        "type": "type2",
+        "chip": "NTAG213",
+        "source": "reader",
+        "capacity": 141,
+        "locked": true,
+        "ndefWritable": false,
+        "ndef": {
+          "type": "U",
+          "value": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUv"
+        }
+      }
+    },
+    {
+      "name": "NTAG213 with static lock bits",
+      "atr": "3B8F8001804F0CA0000003060300030000000068",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "04A1B2C3D4E5F69000"
+        },
+        {
+          "apdu": "FFB0000010",
+          "resp": "04A1B29FC3D4E5F60048F0FFE11012009000"
+        },
+        {
+          "apdu": "FFB0000410",
+          "resp": "032DD10129550470617373626F6F6B2E9000"
+        },
+        {
+          "apdu": "FFB0000810",
+          "resp": "6D6F62696C652F742F416243644566479000"
+        },
+        {
+          "apdu": "FFB0000C10",
+          "resp": "68496A4B6C4D6E4F70517253745576FE9000"
+        },
+        {
+          "apdu": "FF0000000160",
+          "resp": "0004040201000F039000"
+        },
+        {
+          "apdu": "FFB0002810",
+          "resp": "00000000000000FF00000000000000009000"
+        }
+      ],
+      "expect": {
+        "uid": "04A1B2C3D4E5F6",
+        "tech": "a",
+        "type": "type2",
+        "chip": "NTAG213",
+        "source": "reader",
+        "capacity": 141,
+        "locked": true,
+        "ndefWritable": false,
+        "ndef": {
+          "type": "U",
+          "value": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUv"
+        }
+      }
+    },
+    {
+      "name": "NTAG213 with dynamic lock bits",
+      "atr": "3B8F8001804F0CA0000003060300030000000068",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "04A1B2C3D4E5F69000"
+        },
+        {
+          "apdu": "FFB0000010",
+          "resp": "04A1B29FC3D4E5F600480000E11012009000"
+        },
+        {
+          "apdu": "FFB0000410",
+          "resp": "032DD10129550470617373626F6F6B2E9000"
+        },
+        {
+          "apdu": "FFB0000810",
+          "resp": "6D6F62696C652F742F416243644566479000"
+        },
+        {
+          "apdu": "FFB0000C10",
+          "resp": "68496A4B6C4D6E4F70517253745576FE9000"
+        },
+        {
+          "apdu": "FF0000000160",
+          "resp": "0004040201000F039000"
+        },
+        {
+          "apdu": "FFB0002810",
+          "resp": "00040000000000FF00000000000000009000"
+        }
+      ],
+      "expect": {
+        "uid": "04A1B2C3D4E5F6",
+        "tech": "a",
+        "type": "type2",
+        "chip": "NTAG213",
+        "source": "reader",
+        "capacity": 141,
+        "locked": true,
+        "ndefWritable": false,
+        "ndef": {
+          "type": "U",
+          "value": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUv"
+        }
+      }
+    },
+    {
+      "name": "NTAG213 with CC write access closed",
+      "atr": "3B8F8001804F0CA0000003060300030000000068",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "04A1B2C3D4E5F69000"
+        },
+        {
+          "apdu": "FFB0000010",
+          "resp": "04A1B29FC3D4E5F600480000E110120F9000"
+        },
+        {
+          "apdu": "FFB0000410",
+          "resp": "032DD10129550470617373626F6F6B2E9000"
+        },
+        {
+          "apdu": "FFB0000810",
+          "resp": "6D6F62696C652F742F416243644566479000"
+        },
+        {
+          "apdu": "FFB0000C10",
+          "resp": "68496A4B6C4D6E4F70517253745576FE9000"
+        },
+        {
+          "apdu": "FF0000000160",
+          "resp": "0004040201000F039000"
+        },
+        {
+          "apdu": "FFB0002810",
+          "resp": "00000000000000FF00000000000000009000"
+        }
+      ],
+      "expect": {
+        "uid": "04A1B2C3D4E5F6",
+        "tech": "a",
+        "type": "type2",
+        "chip": "NTAG213",
+        "source": "reader",
+        "capacity": 141,
+        "locked": true,
+        "ndefWritable": false,
+        "ndef": {
+          "type": "U",
+          "value": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUv"
+        }
+      }
+    },
+    {
+      "name": "NTAG213, FF B0 refused, pass-through fallback",
+      "atr": "3B8F8001804F0CA0000003060300030000000068",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "04A1B2C3D4E5F69000"
+        },
+        {
+          "apdu": "FFB0000010",
+          "resp": "6A81"
+        },
+        {
+          "apdu": "FF000000023000",
+          "resp": "04A1B29FC3D4E5F600480000E11012009000"
+        },
+        {
+          "apdu": "FF000000023004",
+          "resp": "032DD10129550470617373626F6F6B2E9000"
+        },
+        {
+          "apdu": "FF000000023008",
+          "resp": "6D6F62696C652F742F416243644566479000"
+        },
+        {
+          "apdu": "FF00000002300C",
+          "resp": "68496A4B6C4D6E4F70517253745576FE9000"
+        },
+        {
+          "apdu": "FF0000000160",
+          "resp": "0004040201000F039000"
+        },
+        {
+          "apdu": "FF000000023028",
+          "resp": "00000000000000FF00000000000000009000"
+        }
+      ],
+      "expect": {
+        "uid": "04A1B2C3D4E5F6",
+        "tech": "a",
+        "type": "type2",
+        "chip": "NTAG213",
+        "source": "reader",
+        "capacity": 141,
+        "locked": false,
+        "ndefWritable": true,
+        "ndef": {
+          "type": "U",
+          "value": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUv"
+        }
+      }
+    },
+    {
+      "name": "GET_VERSION of the wrong length gives chip unknown and no lock state",
+      "atr": "3B8F8001804F0CA0000003060300030000000068",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "04A1B2C3D4E5F69000"
+        },
+        {
+          "apdu": "FFB0000010",
+          "resp": "04A1B29FC3D4E5F600480000E11012009000"
+        },
+        {
+          "apdu": "FFB0000410",
+          "resp": "032DD10129550470617373626F6F6B2E9000"
+        },
+        {
+          "apdu": "FFB0000810",
+          "resp": "6D6F62696C652F742F416243644566479000"
+        },
+        {
+          "apdu": "FFB0000C10",
+          "resp": "68496A4B6C4D6E4F70517253745576FE9000"
+        },
+        {
+          "apdu": "FF0000000160",
+          "resp": "0004040201000F9000"
+        }
+      ],
+      "expect": {
+        "uid": "04A1B2C3D4E5F6",
+        "tech": "a",
+        "type": "type2",
+        "chip": "unknown",
+        "source": "reader",
+        "capacity": 141,
+        "ndef": {
+          "type": "U",
+          "value": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUv"
+        }
+      }
+    },
+    {
+      "name": "plain Ultralight NAKs GET_VERSION, sent after the page reads",
+      "atr": "3B8F8001804F0CA0000003060300030000000068",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "04A1B2C3D4E5F69000"
+        },
+        {
+          "apdu": "FFB0000010",
+          "resp": "04A1B29FC3D4E5F600480000E11006009000"
+        },
+        {
+          "apdu": "FFB0000410",
+          "resp": "032DD10129550470617373626F6F6B2E9000"
+        },
+        {
+          "apdu": "FFB0000810",
+          "resp": "6D6F62696C652F742F416243644566479000"
+        },
+        {
+          "apdu": "FFB0000C10",
+          "resp": "68496A4B6C4D6E4F70517253745576FE9000"
+        },
+        {
+          "apdu": "FF0000000160",
+          "resp": "6300"
+        }
+      ],
+      "expect": {
+        "uid": "04A1B2C3D4E5F6",
+        "tech": "a",
+        "type": "type2",
+        "chip": "unknown",
+        "source": "reader",
+        "capacity": 45,
+        "ndef": {
+          "type": "U",
+          "value": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUv"
+        }
+      }
+    },
+    {
+      "name": "NTAG213, lock and config page read fails: no lock state",
+      "atr": "3B8F8001804F0CA0000003060300030000000068",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "04A1B2C3D4E5F69000"
+        },
+        {
+          "apdu": "FFB0000010",
+          "resp": "04A1B29FC3D4E5F600480000E11012009000"
+        },
+        {
+          "apdu": "FFB0000410",
+          "resp": "032DD10129550470617373626F6F6B2E9000"
+        },
+        {
+          "apdu": "FFB0000810",
+          "resp": "6D6F62696C652F742F416243644566479000"
+        },
+        {
+          "apdu": "FFB0000C10",
+          "resp": "68496A4B6C4D6E4F70517253745576FE9000"
+        },
+        {
+          "apdu": "FF0000000160",
+          "resp": "0004040201000F039000"
+        },
+        {
+          "apdu": "FFB0002810",
+          "resp": "6300"
+        }
+      ],
+      "expect": {
+        "uid": "04A1B2C3D4E5F6",
+        "tech": "a",
+        "type": "type2",
+        "chip": "NTAG213",
+        "source": "reader",
+        "capacity": 141,
+        "ndef": {
+          "type": "U",
+          "value": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUv"
+        }
+      }
+    },
+    {
+      "name": "NTAG213 not formatted: no CC",
+      "atr": "3B8F8001804F0CA0000003060300030000000068",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "04A1B2C3D4E5F69000"
+        },
+        {
+          "apdu": "FFB0000010",
+          "resp": "04A1B29FC3D4E5F600480000000000009000"
+        },
+        {
+          "apdu": "FF0000000160",
+          "resp": "0004040201000F039000"
+        }
+      ],
+      "expect": {
+        "uid": "04A1B2C3D4E5F6",
+        "tech": "a",
+        "type": "type2",
+        "chip": "NTAG213",
+        "source": "reader"
+      }
+    },
+    {
+      "name": "NDEF length past the data area is incomplete",
+      "atr": "3B8F8001804F0CA0000003060300030000000068",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "04A1B2C3D4E5F69000"
+        },
+        {
+          "apdu": "FFB0000010",
+          "resp": "04A1B29FC3D4E5F600480000E11012009000"
+        },
+        {
+          "apdu": "FFB0000410",
+          "resp": "039000000000000000000000000000009000"
+        },
+        {
+          "apdu": "FF0000000160",
+          "resp": "0004040201000F039000"
+        },
+        {
+          "apdu": "FFB0002810",
+          "resp": "00000000000000FF00000000000000009000"
+        }
+      ],
+      "expect": {
+        "uid": "04A1B2C3D4E5F6",
+        "tech": "a",
+        "type": "type2",
+        "chip": "NTAG213",
+        "source": "reader",
+        "capacity": 141,
+        "locked": false,
+        "ndefWritable": true,
+        "incomplete": true
+      }
+    },
+    {
+      "name": "NDEF over 1024 bytes is incomplete",
+      "atr": "3B8F8001804F0CA0000003060300030000000068",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "04A1B2C3D4E5F69000"
+        },
+        {
+          "apdu": "FFB0000010",
+          "resp": "04A1B29FC3D4E5F600480000E1106D009000"
+        },
+        {
+          "apdu": "FFB0000410",
+          "resp": "03FF04400000000000000000000000009000"
+        },
+        {
+          "apdu": "FF0000000160",
+          "resp": "00040402010013039000"
+        },
+        {
+          "apdu": "FFB000E210",
+          "resp": "00000000000000FF00000000000000009000"
+        }
+      ],
+      "expect": {
+        "uid": "04A1B2C3D4E5F6",
+        "tech": "a",
+        "type": "type2",
+        "chip": "NTAG216",
+        "source": "reader",
+        "capacity": 867,
+        "locked": false,
+        "ndefWritable": true,
+        "incomplete": true
+      }
+    },
+    {
+      "name": "NTAG213 with a Text record",
+      "atr": "3B8F8001804F0CA0000003060300030000000068",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "04A1B2C3D4E5F69000"
+        },
+        {
+          "apdu": "FFB0000010",
+          "resp": "04A1B29FC3D4E5F600480000E11012009000"
+        },
+        {
+          "apdu": "FFB0000410",
+          "resp": "030CD101085402656E68656C6C6FFE009000"
+        },
+        {
+          "apdu": "FF0000000160",
+          "resp": "0004040201000F039000"
+        },
+        {
+          "apdu": "FFB0002810",
+          "resp": "00000000000000FF00000000000000009000"
+        }
+      ],
+      "expect": {
+        "uid": "04A1B2C3D4E5F6",
+        "tech": "a",
+        "type": "type2",
+        "chip": "NTAG213",
+        "source": "reader",
+        "capacity": 141,
+        "locked": false,
+        "ndefWritable": true,
+        "ndef": {
+          "type": "T",
+          "value": "hello"
+        }
+      }
+    },
+    {
+      "name": "NTAG213 with a UTF-16 Text record",
+      "atr": "3B8F8001804F0CA0000003060300030000000068",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "04A1B2C3D4E5F69000"
+        },
+        {
+          "apdu": "FFB0000010",
+          "resp": "04A1B29FC3D4E5F600480000E11012009000"
+        },
+        {
+          "apdu": "FFB0000410",
+          "resp": "030BD101075482656E00480069FE00009000"
+        },
+        {
+          "apdu": "FF0000000160",
+          "resp": "0004040201000F039000"
+        },
+        {
+          "apdu": "FFB0002810",
+          "resp": "00000000000000FF00000000000000009000"
+        }
+      ],
+      "expect": {
+        "uid": "04A1B2C3D4E5F6",
+        "tech": "a",
+        "type": "type2",
+        "chip": "NTAG213",
+        "source": "reader",
+        "capacity": 141,
+        "locked": false,
+        "ndefWritable": true,
+        "ndef": {
+          "type": "T",
+          "value": "Hi"
+        }
+      }
+    },
+    {
+      "name": "first record is foreign: no ndef, the later URI is not read",
+      "atr": "3B8F8001804F0CA0000003060300030000000068",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "04A1B2C3D4E5F69000"
+        },
+        {
+          "apdu": "FFB0000010",
+          "resp": "04A1B29FC3D4E5F600480000E11012009000"
+        },
+        {
+          "apdu": "FFB0000410",
+          "resp": "030C920101617851010355046162FE009000"
+        },
+        {
+          "apdu": "FF0000000160",
+          "resp": "0004040201000F039000"
+        },
+        {
+          "apdu": "FFB0002810",
+          "resp": "00000000000000FF00000000000000009000"
+        }
+      ],
+      "expect": {
+        "uid": "04A1B2C3D4E5F6",
+        "tech": "a",
+        "type": "type2",
+        "chip": "NTAG213",
+        "source": "reader",
+        "capacity": 141,
+        "locked": false,
+        "ndefWritable": true
+      }
+    },
+    {
+      "name": "malformed record is incomplete",
+      "atr": "3B8F8001804F0CA0000003060300030000000068",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "04A1B2C3D4E5F69000"
+        },
+        {
+          "apdu": "FFB0000010",
+          "resp": "04A1B29FC3D4E5F600480000E11012009000"
+        },
+        {
+          "apdu": "FFB0000410",
+          "resp": "0306D1010F550461FE000000000000009000"
+        },
+        {
+          "apdu": "FF0000000160",
+          "resp": "0004040201000F039000"
+        },
+        {
+          "apdu": "FFB0002810",
+          "resp": "00000000000000FF00000000000000009000"
+        }
+      ],
+      "expect": {
+        "uid": "04A1B2C3D4E5F6",
+        "tech": "a",
+        "type": "type2",
+        "chip": "NTAG213",
+        "source": "reader",
+        "capacity": 141,
+        "locked": false,
+        "ndefWritable": true,
+        "incomplete": true
+      }
+    },
+    {
+      "name": "chunked record is incomplete",
+      "atr": "3B8F8001804F0CA0000003060300030000000068",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "04A1B2C3D4E5F69000"
+        },
+        {
+          "apdu": "FFB0000010",
+          "resp": "04A1B29FC3D4E5F600480000E11012009000"
+        },
+        {
+          "apdu": "FFB0000410",
+          "resp": "0307B1010355046162FE0000000000009000"
+        },
+        {
+          "apdu": "FF0000000160",
+          "resp": "0004040201000F039000"
+        },
+        {
+          "apdu": "FFB0002810",
+          "resp": "00000000000000FF00000000000000009000"
+        }
+      ],
+      "expect": {
+        "uid": "04A1B2C3D4E5F6",
+        "tech": "a",
+        "type": "type2",
+        "chip": "NTAG213",
+        "source": "reader",
+        "capacity": 141,
+        "locked": false,
+        "ndefWritable": true,
+        "incomplete": true
+      }
+    },
+    {
+      "name": "FF B0 refused and no pass-through: ID only, incomplete",
+      "atr": "3B8F8001804F0CA0000003060300030000000068",
+      "passThrough": false,
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "04A1B2C3D4E5F69000"
+        },
+        {
+          "apdu": "FFB0000010",
+          "resp": "6A81"
+        }
+      ],
+      "expect": {
+        "uid": "04A1B2C3D4E5F6",
+        "tech": "a",
+        "type": "type2",
+        "incomplete": true,
+        "source": "reader"
+      }
+    },
+    {
+      "name": "page 0 read fails: ID only, incomplete",
+      "atr": "3B8F8001804F0CA0000003060300030000000068",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "04A1B2C3D4E5F69000"
+        },
+        {
+          "apdu": "FFB0000010",
+          "resp": "6300"
+        }
+      ],
+      "expect": {
+        "uid": "04A1B2C3D4E5F6",
+        "tech": "a",
+        "type": "type2",
+        "incomplete": true,
+        "source": "reader"
+      }
+    },
+    {
+      "name": "card lost before the ID",
+      "atr": "3B8F8001804F0CA0000003060300030000000068",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "lost"
+        }
+      ],
+      "expect": {
+        "error": "CARD_LOST"
+      }
+    },
+    {
+      "name": "card lost after the ID: ID only, incomplete",
+      "atr": "3B8F8001804F0CA0000003060300030000000068",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "04A1B2C3D4E5F69000"
+        },
+        {
+          "apdu": "FFB0000010",
+          "resp": "lost"
+        }
+      ],
+      "expect": {
+        "uid": "04A1B2C3D4E5F6",
+        "tech": "a",
+        "type": "type2",
+        "incomplete": true,
+        "source": "reader"
+      }
+    },
+    {
+      "name": "ID read refused with 6A81",
+      "atr": "3B8F8001804F0CA0000003060300030000000068",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "6A81"
+        }
+      ],
+      "expect": {
+        "error": "READER_UNSUPPORTED"
+      }
+    },
+    {
+      "name": "ID read fails",
+      "atr": "3B8F8001804F0CA0000003060300030000000068",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "6300"
+        }
+      ],
+      "expect": {
+        "error": "CARD_LOST"
+      }
+    },
+    {
+      "name": "ID of the wrong length",
+      "atr": "3B8F8001804F0CA0000003060300030000000068",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "AABBCC9000"
+        }
+      ],
+      "expect": {
+        "error": "CARD_LOST"
+      }
+    },
+    {
+      "name": "Type 4 NDEF tag as the NTAG 424 DNA lays it out, two chunks",
+      "atr": "3B8180018080",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "04A1B2C3D4E5F69000"
+        },
+        {
+          "apdu": "00A4040007D276000085010100",
+          "resp": "9000"
+        },
+        {
+          "apdu": "00A4000C02E103",
+          "resp": "9000"
+        },
+        {
+          "apdu": "00B000000F",
+          "resp": "000F20003B00FF0406E104010000009000"
+        },
+        {
+          "apdu": "00A4000C02E104",
+          "resp": "9000"
+        },
+        {
+          "apdu": "00B0000002",
+          "resp": "00639000"
+        },
+        {
+          "apdu": "00B000023B",
+          "resp": "D1015F550470617373626F6F6B2E6D6F62696C652F742F4162436445664768496A4B6C4D6E4F705172537455763F703D41314232433344344535469000"
+        },
+        {
+          "apdu": "00B0003D28",
+          "resp": "363037313832393341344235433644374538463930266D3D303132333435363738394142434445469000"
+        }
+      ],
+      "expect": {
+        "tech": "isodep",
+        "type": "type4",
+        "source": "reader",
+        "uid": "04A1B2C3D4E5F6",
+        "capacity": 254,
+        "ndefWritable": true,
+        "locked": false,
+        "ndef": {
+          "type": "U",
+          "value": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUv?p=A1B2C3D4E5F60718293A4B5C6D7E8F90&m=0123456789ABCDEF"
+        }
+      }
+    },
+    {
+      "name": "Type 4 NDEF tag, one chunk",
+      "atr": "3B8180018080",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "04A1B2C3D4E5F69000"
+        },
+        {
+          "apdu": "00A4040007D276000085010100",
+          "resp": "9000"
+        },
+        {
+          "apdu": "00A4000C02E103",
+          "resp": "9000"
+        },
+        {
+          "apdu": "00B000000F",
+          "resp": "000F2000FF00FF0406E104010000009000"
+        },
+        {
+          "apdu": "00A4000C02E104",
+          "resp": "9000"
+        },
+        {
+          "apdu": "00B0000002",
+          "resp": "00639000"
+        },
+        {
+          "apdu": "00B0000263",
+          "resp": "D1015F550470617373626F6F6B2E6D6F62696C652F742F4162436445664768496A4B6C4D6E4F705172537455763F703D4131423243334434453546363037313832393341344235433644374538463930266D3D303132333435363738394142434445469000"
+        }
+      ],
+      "expect": {
+        "tech": "isodep",
+        "type": "type4",
+        "source": "reader",
+        "uid": "04A1B2C3D4E5F6",
+        "capacity": 254,
+        "ndefWritable": true,
+        "locked": false,
+        "ndef": {
+          "type": "U",
+          "value": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUv?p=A1B2C3D4E5F60718293A4B5C6D7E8F90&m=0123456789ABCDEF"
+        }
+      }
+    },
+    {
+      "name": "Type 4 empty NDEF file",
+      "atr": "3B8180018080",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "04A1B2C3D4E5F69000"
+        },
+        {
+          "apdu": "00A4040007D276000085010100",
+          "resp": "9000"
+        },
+        {
+          "apdu": "00A4000C02E103",
+          "resp": "9000"
+        },
+        {
+          "apdu": "00B000000F",
+          "resp": "000F2000FF00FF0406E104010000009000"
+        },
+        {
+          "apdu": "00A4000C02E104",
+          "resp": "9000"
+        },
+        {
+          "apdu": "00B0000002",
+          "resp": "00009000"
+        }
+      ],
+      "expect": {
+        "tech": "isodep",
+        "type": "type4",
+        "source": "reader",
+        "uid": "04A1B2C3D4E5F6",
+        "capacity": 254,
+        "ndefWritable": true,
+        "locked": false
+      }
+    },
+    {
+      "name": "Type 4 write access neither open nor closed",
+      "atr": "3B8180018080",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "04A1B2C3D4E5F69000"
+        },
+        {
+          "apdu": "00A4040007D276000085010100",
+          "resp": "9000"
+        },
+        {
+          "apdu": "00A4000C02E103",
+          "resp": "9000"
+        },
+        {
+          "apdu": "00B000000F",
+          "resp": "000F2000FF00FF0406E104010000019000"
+        },
+        {
+          "apdu": "00A4000C02E104",
+          "resp": "9000"
+        },
+        {
+          "apdu": "00B0000002",
+          "resp": "00639000"
+        },
+        {
+          "apdu": "00B0000263",
+          "resp": "D1015F550470617373626F6F6B2E6D6F62696C652F742F4162436445664768496A4B6C4D6E4F705172537455763F703D4131423243334434453546363037313832393341344235433644374538463930266D3D303132333435363738394142434445469000"
+        }
+      ],
+      "expect": {
+        "tech": "isodep",
+        "type": "type4",
+        "source": "reader",
+        "uid": "04A1B2C3D4E5F6",
+        "capacity": 254,
+        "ndef": {
+          "type": "U",
+          "value": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUv?p=A1B2C3D4E5F60718293A4B5C6D7E8F90&m=0123456789ABCDEF"
+        }
+      }
+    },
+    {
+      "name": "Type 4 write access closed",
+      "atr": "3B8180018080",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "04A1B2C3D4E5F69000"
+        },
+        {
+          "apdu": "00A4040007D276000085010100",
+          "resp": "9000"
+        },
+        {
+          "apdu": "00A4000C02E103",
+          "resp": "9000"
+        },
+        {
+          "apdu": "00B000000F",
+          "resp": "000F2000FF00FF0406E104010000FF9000"
+        },
+        {
+          "apdu": "00A4000C02E104",
+          "resp": "9000"
+        },
+        {
+          "apdu": "00B0000002",
+          "resp": "00639000"
+        },
+        {
+          "apdu": "00B0000263",
+          "resp": "D1015F550470617373626F6F6B2E6D6F62696C652F742F4162436445664768496A4B6C4D6E4F705172537455763F703D4131423243334434453546363037313832393341344235433644374538463930266D3D303132333435363738394142434445469000"
+        }
+      ],
+      "expect": {
+        "tech": "isodep",
+        "type": "type4",
+        "source": "reader",
+        "uid": "04A1B2C3D4E5F6",
+        "capacity": 254,
+        "ndefWritable": false,
+        "locked": true,
+        "ndef": {
+          "type": "U",
+          "value": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUv?p=A1B2C3D4E5F60718293A4B5C6D7E8F90&m=0123456789ABCDEF"
+        }
+      }
+    },
+    {
+      "name": "Type 4 random ID with an NDEF record: no ID",
+      "atr": "3B8180018080",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "08A1B2C39000"
+        },
+        {
+          "apdu": "00A4040007D276000085010100",
+          "resp": "9000"
+        },
+        {
+          "apdu": "00A4000C02E103",
+          "resp": "9000"
+        },
+        {
+          "apdu": "00B000000F",
+          "resp": "000F2000FF00FF0406E104010000009000"
+        },
+        {
+          "apdu": "00A4000C02E104",
+          "resp": "9000"
+        },
+        {
+          "apdu": "00B0000002",
+          "resp": "00639000"
+        },
+        {
+          "apdu": "00B0000263",
+          "resp": "D1015F550470617373626F6F6B2E6D6F62696C652F742F4162436445664768496A4B6C4D6E4F705172537455763F703D4131423243334434453546363037313832393341344235433644374538463930266D3D303132333435363738394142434445469000"
+        }
+      ],
+      "expect": {
+        "tech": "isodep",
+        "type": "type4",
+        "source": "reader",
+        "uidRandom": true,
+        "capacity": 254,
+        "ndefWritable": true,
+        "locked": false,
+        "ndef": {
+          "type": "U",
+          "value": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUv?p=A1B2C3D4E5F60718293A4B5C6D7E8F90&m=0123456789ABCDEF"
+        }
+      }
+    },
+    {
+      "name": "Type 4 CC read fails: ID only, incomplete",
+      "atr": "3B8180018080",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "04A1B2C3D4E5F69000"
+        },
+        {
+          "apdu": "00A4040007D276000085010100",
+          "resp": "9000"
+        },
+        {
+          "apdu": "00A4000C02E103",
+          "resp": "9000"
+        },
+        {
+          "apdu": "00B000000F",
+          "resp": "6300"
+        }
+      ],
+      "expect": {
+        "tech": "isodep",
+        "type": "type4",
+        "source": "reader",
+        "uid": "04A1B2C3D4E5F6",
+        "incomplete": true
+      }
+    },
+    {
+      "name": "Type 4 card without the NDEF application, stable ID",
+      "atr": "3B8180018080",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "04A1B2C3D4E5F69000"
+        },
+        {
+          "apdu": "00A4040007D276000085010100",
+          "resp": "6A82"
+        }
+      ],
+      "expect": {
+        "uid": "04A1B2C3D4E5F6",
+        "tech": "isodep",
+        "type": "type4",
+        "source": "reader"
+      }
+    },
+    {
+      "name": "Type 4 card without the NDEF application, random ID",
+      "atr": "3B8180018080",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "08A1B2C39000"
+        },
+        {
+          "apdu": "00A4040007D276000085010100",
+          "resp": "6A82"
+        }
+      ],
+      "expect": {
+        "error": "CARD_NO_STABLE_ID"
+      }
+    },
+    {
+      "name": "Type B PUPI is random: no ID",
+      "atr": "3B8F8001804F0CA0000003060600000000000068",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "1A2B3C4D9000"
+        }
+      ],
+      "expect": {
+        "error": "CARD_NO_STABLE_ID"
+      }
+    },
+    {
+      "name": "ISO 15693, reader answers LSB-first",
+      "atr": "3B8F8001804F0CA0000003060B00140000000068",
+      "uidOrder": "lsb",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "D4C3B2A1000104E09000"
+        }
+      ],
+      "expect": {
+        "uid": "E0040100A1B2C3D4",
+        "tech": "v",
+        "type": "type5",
+        "source": "reader"
+      }
+    },
+    {
+      "name": "ISO 15693, source declares MSB-first",
+      "atr": "3B8F8001804F0CA0000003060B00140000000068",
+      "uidOrder": "msb",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "E0040100A1B2C3D49000"
+        }
+      ],
+      "expect": {
+        "uid": "E0040100A1B2C3D4",
+        "tech": "v",
+        "type": "type5",
+        "source": "reader"
+      }
+    },
+    {
+      "name": "ISO 15693 without a declared order",
+      "atr": "3B8F8001804F0CA0000003060B00140000000068",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "D4C3B2A1000104E09000"
+        }
+      ],
+      "expect": {
+        "error": "READER_UNSUPPORTED"
+      }
+    },
+    {
+      "name": "ISO 15693 ID that does not start with E0",
+      "atr": "3B8F8001804F0CA0000003060B00140000000068",
+      "uidOrder": "lsb",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "D4C3B2A1000104E19000"
+        }
+      ],
+      "expect": {
+        "error": "READER_UNSUPPORTED"
+      }
+    },
+    {
+      "name": "FeliCa IDm only",
+      "atr": "3B8F8001804F0CA00000030611003B0000000068",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "01020304050607089000"
+        }
+      ],
+      "expect": {
+        "uid": "0102030405060708",
+        "tech": "f",
+        "type": "type3",
+        "source": "reader"
+      }
+    },
+    {
+      "name": "MIFARE Classic 1K, no NDEF",
+      "atr": "3B8F8001804F0CA0000003060300010000000068",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "A1B2C3D49000"
+        }
+      ],
+      "expect": {
+        "uid": "A1B2C3D4",
+        "tech": "a",
+        "type": "classic",
+        "chip": "MIFARE Classic 1K",
+        "source": "reader"
+      }
+    },
+    {
+      "name": "unknown ISO 14443A card, ID only",
+      "atr": "3B8F8001804F0CA0000003060300990000000068",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "04A1B2C3D4E5F69000"
+        }
+      ],
+      "expect": {
+        "uid": "04A1B2C3D4E5F6",
+        "tech": "a",
+        "source": "reader"
+      }
+    },
+    {
+      "name": "Unknown card with a 4-byte ID starting 08 is random: no ID",
+      "atr": "3B00",
+      "steps": [
+        {
+          "apdu": "FFCA000000",
+          "resp": "08A1B2C39000"
+        }
+      ],
+      "expect": {
+        "error": "CARD_NO_STABLE_ID"
+      }
+    }
+  ]
+}

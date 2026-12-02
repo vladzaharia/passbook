@@ -1964,5 +1964,12 @@
       "requestId": "0193a1b2-7c00-7000-8000-d0545441efe1",
       "deviceId": "0193a1b2-7c00-7000-8000-000000000012"
     }
+  },
+  "passes.postPassesByIdGuestCode": {
+    "description": "Replaces the pass's guest code. The new code is shown once; the old one stops working.",
+    "response": {
+      "code": "NW7K2Q",
+      "expiresAt": 1798790399999
+    }
   }
 }

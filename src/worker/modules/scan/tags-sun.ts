@@ -175,6 +175,8 @@ export async function identifyRead(
   scope: SunWho,
   read: TagRead,
 ): Promise<ReadIdentity> {
+  if (read.incomplete === true)
+    throw new ValidationError('The tag read was cut short. Tap it again.', [], 'TAG_UNREADABLE');
   const found = recogniseTag(read, ctx.env);
   if (found?.system === 'uid') {
     const { ref, hint } = await UID_SYSTEM.identify(ctx.env, scope.orgId, scope.mode, found.uid);

@@ -1,0 +1,164 @@
+/* The record in keys mode: preview card, band size, one-row actions, three columns, motion. Touch keeps its own. */
+
+/* a highlighted hit: the same card, drawn dashed because nothing is open yet */
+.op-rec[data-tone="preview"] {
+  border: 1px dashed var(--pk-border-strong);
+  box-shadow: none;
+}
+.op-rec[data-tone="preview"] .op-actions {
+  border-bottom: 0;
+}
+
+.op-app[data-input="keys"] .op-rec {
+  container: op-rec / inline-size;
+}
+.op-app[data-input="keys"] .op-band {
+  min-height: 64px;
+}
+.op-app[data-input="keys"] .op-band-text b {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 28px;
+}
+@media (min-width: 1680px) {
+  .op-app[data-input="keys"] .op-name {
+    font-size: 26px;
+    line-height: 32px;
+  }
+}
+
+/* actions: one row of 40px buttons */
+.op-app[data-input="keys"] .op-actions {
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+.op-app[data-input="keys"] .op-actions > button {
+  flex: none;
+  height: 40px;
+  cursor: pointer;
+}
+.op-app[data-input="keys"] .op-actions > [aria-disabled="true"] {
+  cursor: not-allowed;
+}
+.op-app[data-input="keys"] .op-actions-reason {
+  flex-basis: auto;
+}
+@container op-rec (max-width: 559px) {
+  .op-app[data-input="keys"] .op-actions {
+    padding-inline: 14px;
+  }
+  .op-app[data-input="keys"] .op-actions > button:not([data-primary]) .op-act-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .op-app[data-input="keys"] .op-actions > button:not([data-primary]) {
+    padding-inline: 10px;
+  }
+}
+
+/* record body: 2 columns from 600px of the card, 3 at 1000px; touch keeps its own rules */
+@container op-rec (max-width: 599px) {
+  .op-app[data-input="keys"] .op-rec-body[data-cols="2"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .op-app[data-input="keys"] .op-rec-body .op-col + .op-col {
+    border-inline-start: 0;
+    border-top: 1px solid var(--op-line);
+  }
+}
+@container op-rec (min-width: 600px) {
+  .op-app[data-input="keys"] .op-rec-body[data-cols="2"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .op-app[data-input="keys"] .op-rec-body[data-cols="2"] .op-col + .op-col {
+    border-inline-start: 1px solid var(--op-line);
+    border-top: 0;
+  }
+}
+.op-app[data-input="keys"] .op-rec-body[data-cols="3"] {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.1fr);
+}
+.op-app[data-input="keys"] .op-rec-body[data-cols="3"] .op-col + .op-col {
+  border-inline-start: 1px solid var(--op-line);
+  border-top: 0;
+}
+.op-app[data-input="keys"] .op-rec-body[data-cols="3"] [data-pane="history"] {
+  max-height: min(48vh, 460px);
+  overflow-y: auto;
+}
+
+/* the buddy sits at the record's top-left, and leaves the roll-call strip its room */
+.op-app[data-input="keys"] .op-buddy {
+  --wl-buddy-inset: 4px;
+}
+.op-app[data-input="keys"] .op-rc-strip {
+  margin-bottom: 56px;
+}
+
+/* motion */
+@media (prefers-reduced-motion: no-preference) {
+  .op-app[data-input="keys"] .op-rec[data-source="scan"] .op-band {
+    animation: op-band-in 180ms var(--pk-ease-out, ease-out) backwards;
+  }
+  .op-app[data-input="keys"] .op-rec[data-source="scan"] .op-band-glyph {
+    animation: op-glyph-pop 240ms var(--pk-ease-spring, ease-out) backwards;
+  }
+  .op-app[data-input="keys"] .op-rec[data-tone="no"][data-source="scan"] .op-band-glyph {
+    animation: op-glyph-shake 240ms ease-in-out 120ms;
+  }
+  .op-app[data-input="keys"] .op-buddy {
+    animation: op-hop 320ms var(--pk-ease-spring, ease-out);
+  }
+  .op-app[data-input="keys"] .op-band-undo {
+    animation: op-fade 150ms ease-out backwards;
+  }
+  [data-fired] .op-kbd {
+    animation: op-cap 160ms var(--pk-ease-spring, ease-out);
+  }
+  @keyframes op-band-in {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+  @keyframes op-glyph-pop {
+    from {
+      transform: scale(0.6);
+    }
+  }
+  @keyframes op-glyph-shake {
+    25%,
+    75% {
+      transform: translateX(-3px);
+    }
+    50% {
+      transform: translateX(3px);
+    }
+  }
+  @keyframes op-hop {
+    from {
+      transform: translateY(-6px);
+    }
+  }
+  @keyframes op-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes op-cap {
+    from {
+      transform: scale(0.92);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-fired] .op-kbd,
+  .op-band,
+  .op-buddy {
+    animation: none;
+  }
+}

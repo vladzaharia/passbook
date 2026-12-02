@@ -83,11 +83,20 @@ describe('paper extras', () => {
     }
   });
 
-  it('refuses a block over 8 KB', () => {
+  it('refuses a block over 16 KB', () => {
     const slots = Object.fromEntries(
       Array.from({ length: 16 }, (_, i) => [`s${i}`, { text: 'x'.repeat(500) }]),
     );
-    expect(codes({ ...BASE, custom: { slots } })).toContain('PAPER_TOO_LARGE');
+    const list = (p: string) => ({
+      blocks: Array.from({ length: 8 }, (_, i) => ({
+        id: `${p}${i}`,
+        kind: 'note',
+        text: 'y'.repeat(500),
+      })),
+    });
+    const blocks = { regions: { details: list('d'), info: list('i') } };
+    expect(codes({ ...BASE, custom: { slots } })).not.toContain('PAPER_TOO_LARGE');
+    expect(codes({ ...BASE, custom: { slots }, blocks })).toContain('PAPER_TOO_LARGE');
   });
 
   it('refuses faces and punch on a page size', () => {
