@@ -34,7 +34,7 @@ public final class ApduAllowList {
         public static Gate fresh() { return new Gate(false, NONE, null); }
     }
 
-    private record Row(int userLast, int lock, int cfg0, int cfg1, int pwd, int pack) {
+    private record Row(int userLast, int lock, int[] dynLock, int format, int cfg0, int cfg1, int pwd, int pack) {
         boolean hasCfg() { return cfg0 >= 0; }
     }
 
@@ -42,10 +42,12 @@ public final class ApduAllowList {
     private static final Map<Integer, Integer> PASS_THROUGH_LC = Map.of(48, 2, 58, 3, 96, 1, 60, 2);
     private static final int[] PROGRAM_NATIVE_INS = {0x71, 0xaf, 0x60, 0x64, 0xf5, 0x5f, 0xc4, 0x8d, 0x3c};
     private static final Map<String, Row> CHIPS = Map.of(
-        "ntag213", ntag(0x27), "ntag215", ntag(0x81), "ntag216", ntag(0xe1),
-        "mf0ul11", new Row(0x0f, -1, 0x10, 0x11, 0x12, 0x13),
-        "mf0ul21", ntag(0x23),
-        "mf0ulc", new Row(0x27, 0x28, -1, -1, -1, -1));
+        "ntag213", ntag(0x27, new int[] {0xff, 0x0f, 0x3f}, -1),
+        "ntag215", ntag(0x81, new int[] {0xff, 0x00, 0x0f}, -1),
+        "ntag216", ntag(0xe1, new int[] {0xff, 0x3f, 0x7f}, -1),
+        "mf0ul11", new Row(0x0f, -1, null, 0x06, 0x10, 0x11, 0x12, 0x13),
+        "mf0ul21", ntag(0x23, new int[] {0xff, 0x03, 0x1f}, 0x10),
+        "mf0ulc", new Row(0x27, 0x28, new int[] {0xff, 0xff, 0x00}, 0x12, -1, -1, -1, -1));
     static final String NDEF_AID = "D2760000850101";
     private static final int CC_FILE = 0xe103;
     /** {@code write} and {@code program} windows: not past, and no more than five minutes ahead. */
@@ -53,8 +55,8 @@ public final class ApduAllowList {
 
     private ApduAllowList() {}
 
-    private static Row ntag(int userLast) {
-        return new Row(userLast, userLast + 1, userLast + 2, userLast + 3, userLast + 4, userLast + 5);
+    private static Row ntag(int userLast, int[] dynLock, int format) {
+        return new Row(userLast, userLast + 1, dynLock, format, userLast + 2, userLast + 3, userLast + 4, userLast + 5);
     }
 
     public static boolean programArmWindowOk(long expiresAt, long nowMs) {
@@ -121,9 +123,16 @@ public final class ApduAllowList {
         int userLast = row != null ? row.userLast : ccSize == null ? 3 : 3 + ccSize * 2;
         if (page >= 4 && page <= userLast) return true;
         if (row == null) return false;
-        if (page == row.lock) return lock && data[3] == 0;
-        if (page == 2) return lock && data[0] == 0 && data[1] == 0;
-        if (page == 3) return lock && data[0] == 0 && data[1] == 0 && data[2] == 0 && data[3] == 15;
+        if (page == row.lock) {
+            if (!lock || row.dynLock == null || data[3] != 0) return false;
+            for (int i = 0; i < 3; i++) if ((data[i] & ~row.dynLock[i]) != 0) return false;
+            return true;
+        }
+        if (page == 2) return lock && data[0] == 0 && data[1] == 0 && data[2] == 0xff && data[3] == 0xff;
+        if (page == 3) {
+            if (lock && data[0] == 0 && data[1] == 0 && data[2] == 0 && data[3] == 15) return true;
+            return row.format >= 0 && data[0] == 0xe1 && data[1] == 0x10 && data[2] == row.format && data[3] == 0;
+        }
         if (row.hasCfg() && page == row.cfg0) return data[3] >= 4;
         if (row.hasCfg() && page == row.cfg1) {
             int access = data[0];
