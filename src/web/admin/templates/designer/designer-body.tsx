@@ -5,6 +5,7 @@
 // Data panel and form. Everything below loads when what opens it does, behind a skeleton of the same
 // size, so a panel never flashes empty or moves what is around it:
 //   - Scan screen and its display editor, samples and preview (scan/scan-mode-safe.tsx)
+//   - Card or Paper print mode, with the layout engine and font metrics (print-mode.tsx)
 //   - Wallets, with the Google and Samsung previews and compilers (wallets/wallets-mode.tsx)
 //   - Paper and print (stage.tsx, when the Paper channel opens)
 //   - every outline section but Template and Style, the stamps editor among them (outline.tsx)
@@ -25,13 +26,13 @@ import { WalletsSkeleton } from './designer-skeleton.tsx';
 import { useDesignerHost } from './host.tsx';
 import { DesignerLayout } from './layout.tsx';
 import { Outline } from './outline.tsx';
-import { PrintMode } from './print-mode.tsx';
 import { ScanModeSafe } from './scan/scan-mode-safe.tsx';
 import { DesignerStage } from './stage.tsx';
 import type { WalletName } from './wallets/roles-model.ts';
 import type { WalletChannels } from './wallets/use-wallet-channels.ts';
 
 /** Wallets loads when its mode opens, behind a skeleton of the same columns (the Scan screen does the same). */
+const PrintMode = lazy(() => import('./print-mode.tsx').then((m) => ({ default: m.PrintMode })));
 const WalletsMode = lazy(() =>
   import('./wallets/wallets-mode.tsx').then((m) => ({ default: m.WalletsMode })),
 );
@@ -112,7 +113,11 @@ export function DesignerModeView({
       </Suspense>
     );
   if (mode === 'print')
-    return <PrintMode templateId={templateId} orgId={orgId} issues={issuesList} />;
+    return (
+      <Suspense fallback={<WalletsSkeleton />}>
+        <PrintMode templateId={templateId} orgId={orgId} issues={issuesList} />
+      </Suspense>
+    );
   if (mode === 'scan')
     return (
       <ScanModeSafe
