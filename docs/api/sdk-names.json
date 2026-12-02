@@ -2593,6 +2593,18 @@
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
+  "scan.postScanStaffBadge": {
+    "resource": "terminal.staff",
+    "method": "signInWithBadge",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanStaffBadgePin": {
+    "resource": "terminal.staff",
+    "method": "confirmBadgePin",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
   "scan.postScanStaffExtend": {
     "resource": "terminal.staff",
     "method": "renewSignIn",
@@ -2602,6 +2614,12 @@
   "scan.postScanStaffPin": {
     "resource": "terminal.staff",
     "method": "setPin",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanStaffStepUp": {
+    "resource": "terminal.staff",
+    "method": "stepUp",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
