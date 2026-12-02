@@ -7,6 +7,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from './actor.ts';
 import { pinTagStateStatement, setOwnPinGrant } from './repo-pin-tag.ts';
 import { getStaff } from './repo-staff.ts';
+import { scanEpochsOf } from './scan-epochs.ts';
 import { hashPin, pinTag } from './staff-pin-hash.ts';
 import { newUniquePin } from './staff-pin-unique.ts';
 import { requireSignIn, staffSession } from './staff-session.ts';
@@ -47,6 +48,13 @@ export async function setOwnPin(
   const staff = await getStaff(db, orgId, bound.id);
   if (!state || !staff || staff.authEpoch === undefined)
     throw new ConflictError('Your PIN does not need replacing.', 'STAFF_PIN_RESET_NOT_REQUIRED');
+  // The epoch the guard proved, not the re-read one: a role change since then ended this sign-in.
+  const captured = scanEpochsOf(actor)?.staff;
+  if (captured?.id !== staff.id || captured.auth !== staff.authEpoch)
+    throw new ConflictError(
+      'The scanner or staff member changed. Try again.',
+      'SCAN_STAFF_CHANGED',
+    );
   // The sign-in as the grant restarts it: the first draw sets staff_since to `now`, the repeat checks it.
   const current = `${scanner.id}:${scanner.staffSince ?? 0}`;
   const flagged = state.pin_reset_required === 1;
@@ -68,7 +76,7 @@ export async function setOwnPin(
       await setOwnPinGrant(
         ctx,
         scanner,
-        { id: staff.id, authEpoch: staff.authEpoch },
+        { id: staff.id, authEpoch: captured.auth },
         {
           pinHash: await hashPin(ctx.env, staff.id, pin),
           pinTag: await pinTag(ctx.env, orgId, pin),
