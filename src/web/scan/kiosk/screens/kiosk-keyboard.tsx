@@ -34,7 +34,7 @@ export function applyKey(value: string, key: string, layout: KeyLayout, max = 64
   if (layout === 'code') return CODE_KEYS.includes(key) ? value + key : value;
   if (layout === 'digits') return /^\d$/.test(key) ? value + key : value;
   if (layout === 'alnum') return /^[A-Za-z0-9-]$/.test(key) ? value + key.toUpperCase() : value;
-  if (layout === 'email') return value + key.toLowerCase();
+  if (layout === 'email') return (value + key.toLowerCase()).slice(0, max);
   const prev = value.slice(-1);
   const cap = prev === '' || prev === ' ' || prev === '-' || prev === "'";
   return value + (cap ? key.toUpperCase() : key.toLowerCase());
