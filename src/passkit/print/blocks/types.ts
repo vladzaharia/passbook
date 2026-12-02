@@ -6,6 +6,7 @@ const FIT_EVENTS = [
   'ellipsized',
   'overflow',
   'unmapped',
+  'demoted',
 ] as const;
 
 /** What fitting did to one block (03 3.5); `face` and `size` say where, `pt` the final size of a shrunk block. */
