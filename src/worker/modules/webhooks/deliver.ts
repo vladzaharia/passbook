@@ -4,7 +4,8 @@ import { batch } from '../../platform/db.ts';
 import { AppError } from '../../platform/errors.ts';
 import { createSafeFetch, platformHostsOf, type SafeFetch } from '../../platform/safe-fetch.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { sendAllowed } from './deliver-gate.ts';
+import { ownerPlanAllows, sendAllowed } from './deliver-gate.ts';
+import { openSecrets } from './deliver-secrets.ts';
 import { dispatchLane, LANE_HOLD_MS } from './dispatch.ts';
 import { linksFor } from './links.ts';
 import { bodyOf, buildEnvelope } from './payload.ts';
@@ -19,6 +20,7 @@ import {
   attemptStmt,
   captureStmt,
   claimAttempt,
+  deleteGoneEndpoint,
   disableEndpoint,
   endpointFailureStmt,
   endpointSuccessStmt,
@@ -28,10 +30,8 @@ import {
   rescheduleStmt,
 } from './repo-delivery-state.ts';
 import { type EndpointRow, getEndpoint } from './repo-endpoints.ts';
-import { activeSecrets } from './repo-secrets.ts';
 import { resolverFor } from './resolver-memo.ts';
 import { CLAIM_HOLD_MS, parseRetryAfter, randomUnit, retryDelay } from './schedule.ts';
-import { openSecret } from './secrets.ts';
 import { requestHeaders } from './sign.ts';
 
 export const MAX_PER_MESSAGE = 20;
@@ -54,7 +54,8 @@ export type AttemptOutcome =
   | 'cancelled'
   | 'skipped'
   | 'deferred'
-  | 'disabled';
+  | 'disabled'
+  | 'gone';
 
 interface Sender {
   send: SafeFetch;
@@ -68,41 +69,6 @@ const hostOf = (url: string): string => {
     return 'invalid';
   }
 };
-
-/**
- * The secrets this delivery signs with. One that fails to open (a moved row) is skipped, never sent. A
- * missing key ring is a platform fault, not the receiver's: it throws, so the queue retries the message.
- */
-async function openSecrets(
-  ctx: ServiceContext,
-  sender: Sender,
-  endpoint: EndpointRow,
-  now: number,
-): Promise<string[]> {
-  const rows = await activeSecrets(ctx.env.DB, endpoint, endpoint.id, now);
-  if (rows.length === 0) return [];
-  const ring = await sender.ring();
-  const out: string[] = [];
-  for (const row of rows) {
-    try {
-      out.push(
-        await openSecret(ring, row.envelope, {
-          secretId: row.id,
-          orgId: endpoint.orgId,
-          endpointId: endpoint.id,
-          mode: endpoint.mode,
-        }),
-      );
-    } catch {
-      ctx.log.error('webhooks.secret_unavailable', {
-        orgId: endpoint.orgId,
-        endpointId: endpoint.id,
-        code: 'SECRET_UNAVAILABLE',
-      });
-    }
-  }
-  return out;
-}
 
 /** Disables the given endpoints, each in one batch with its cancel and audit row. */
 export async function finalizeDisabled(
@@ -154,6 +120,7 @@ export async function attemptDelivery(
   if (!due.orgActive) return cancel('ORG_INACTIVE');
   if (due.passGone) return cancel('PASS_GONE');
   if (due.quarantined) return cancel('PASS_QUARANTINED');
+  if (!(await ownerPlanAllows(ctx, endpoint))) return cancel('PLAN');
 
   let event: WebhookEvent;
   let body: string;
@@ -264,6 +231,15 @@ export async function attemptDelivery(
     if (error !== 'SECRET_UNAVAILABLE') statements.push(endpointFailureStmt(db, k, now));
   }
   await batch(db, statements);
+  // Zapier's unsubscribe signal: only 410, and only for an endpoint a connection owns.
+  if (
+    status === 410 &&
+    endpoint.ownerConnectionId !== null &&
+    (await deleteGoneEndpoint(db, endpoint, now))
+  ) {
+    ctx.log.info('webhooks.owned_gone', { ...log, code: 'WEBHOOK_OWNED_GONE' });
+    return 'gone';
+  }
   ctx.log.info('webhooks.attempt', {
     ...log,
     host: hostOf(endpoint.url),
@@ -316,7 +292,7 @@ export async function runLane(
     const due = await nextDue(db, lane, ctx.clock.now());
     if (!due) break;
     const outcome = await attemptDelivery(ctx, sender, endpoint, due);
-    if (outcome === 'disabled') return;
+    if (outcome === 'disabled' || outcome === 'gone') return;
     if (outcome === 'retry' || outcome === 'failed' || outcome === 'deferred') {
       // Circuit open: keep the lane, with no release and no re-dispatch, until the cool-down ends.
       await extendLane(db, lane, token, ctx.clock.now() + COOL_DOWN_MS);

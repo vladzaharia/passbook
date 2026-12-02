@@ -31,6 +31,7 @@ export function endpoint(over: Partial<WebhookEndpointDto> = {}): WebhookEndpoin
     lastStatus: 200,
     secretCreatedAt: NOW - 24 * HOUR,
     previousSecretExpiresAt: null,
+    ownerConnectionId: null,
     createdAt: NOW - 24 * HOUR,
     ...over,
   };

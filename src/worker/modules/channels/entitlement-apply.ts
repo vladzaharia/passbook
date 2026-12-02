@@ -9,6 +9,7 @@ import { valuesInMode, WAIVED_KEYS } from '../../../shared/contracts/entitlement
 import type { JobOf } from '../../jobs/types.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { applyZapierPlan } from '../zapier/plan-gate.ts';
 import { isOrgRefusal } from './apply-run.ts';
 import { startApplyInstance } from './apply-start.ts';
 import { getPolicy } from './repo.ts';
@@ -46,6 +47,7 @@ export async function onEntitlementsChanged(
   revision: number,
   full = false,
 ): Promise<void> {
+  await applyZapierPlan(ctx, orgId, after);
   // A full reconcile knows only the plan now: the plan is the same on both sides, so only flips the run
   // already knows (template and pass changes) are journaled. Plan blocks never retire, so the actions are the same.
   const now = CHANNELS.filter((c) => blockedByEntitlement(after)[c] !== undefined);
