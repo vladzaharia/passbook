@@ -47,6 +47,7 @@ describe('asset reads', () => {
     const calls: string[] = [];
     const res = await get('/assets/page-AbC123.js', appEnv([500, 500], calls));
     expect(res.status).toBe(500);
+    expect(res.headers.get('cache-control')).toBe('no-store');
     expect(calls).toHaveLength(2);
     const thrown = await get('/assets/page-AbC123.js', appEnv(['throw', 'throw'], calls));
     expect(thrown.status).toBe(500);

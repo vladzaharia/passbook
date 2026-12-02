@@ -15,4 +15,14 @@ describe('installChunkReload', () => {
     expect(event.defaultPrevented).toBe(false);
     expect(sessionStorage.getItem('chunk-reload')).toBe('1');
   });
+
+  it('lets the route load when only a stylesheet failed to preload', () => {
+    installChunkReload();
+    vi.spyOn(window, 'location', 'get').mockReturnValue({ reload: vi.fn() } as never);
+    const event = Object.assign(new Event('vite:preloadError', { cancelable: true }), {
+      payload: new Error('Unable to preload CSS for /assets/page-AbC123.css'),
+    });
+    window.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+  });
 });

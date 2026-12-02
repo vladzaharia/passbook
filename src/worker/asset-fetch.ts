@@ -7,12 +7,18 @@ import type { AppBindings } from './platform/context.ts';
  * loads after a deploy.
  */
 export async function assetFetch(c: Context<AppBindings>): Promise<Response> {
-  for (let attempt = 1; ; attempt++) {
+  const once = c.req.method !== 'GET' && c.req.method !== 'HEAD';
+  for (let attempt = once ? 2 : 1; ; attempt++) {
     let failure: unknown;
     try {
       const res = await c.env.ASSETS.fetch(c.req.raw);
       if (res.status < 500) return res;
-      if (attempt === 2) return res;
+      if (attempt === 2) {
+        const headers = new Headers(res.headers);
+        headers.set('cache-control', 'no-store');
+        return new Response(res.body, { status: res.status, headers });
+      }
+      await res.body?.cancel();
       failure = new Error(`asset layer answered ${res.status}`);
     } catch (error) {
       if (attempt === 2) throw error;
