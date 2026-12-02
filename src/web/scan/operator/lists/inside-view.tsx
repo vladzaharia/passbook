@@ -8,6 +8,7 @@ import { stayText } from '../../machine/access-view.ts';
 import { fill } from '../../ui/copy.ts';
 import { ACCESS_COPY } from '../../ui/copy-access.ts';
 import { sessionTime } from '../../ui/session-time.ts';
+import { useCurrentInputMode } from '../workspace/input-mode.ts';
 import { ListEmpty } from './list-empty.tsx';
 import { PersonAvatar } from './person-avatar.tsx';
 import { useRoving } from './use-roving.ts';
@@ -51,10 +52,12 @@ function Row({
   onMark: (row: InsideRow) => void;
 }) {
   const name = row.holder ?? ACCESS_COPY.inside.unnamed;
+  const keys = useCurrentInputMode() === 'keys';
   return (
     <li
       className="op-row"
       data-trail
+      data-row-list="inside"
       data-row-key={`in-${row.passId}-${row.place}`}
       data-selected={selected || undefined}
       data-flag={flagged(row) ? 'hu' : undefined}
@@ -91,6 +94,11 @@ function Row({
             </span>
           ) : null}
         </span>
+        {keys ? (
+          <time className="op-row-time" dateTime={new Date(row.since).toISOString()}>
+            {fill(OPERATOR_COPY.inside.in, { time: sessionTime(row.since, timeZone) })}
+          </time>
+        ) : null}
       </button>
       <button
         type="button"

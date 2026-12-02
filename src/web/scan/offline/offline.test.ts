@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { z } from 'zod';
 import { ScanRosterSchema } from '../../../shared/contracts/scan-session.ts';
+import { DEMO_PRINT_CODE, encodePrintCode } from '../../../shared/print-code.ts';
 import type { ClockPort } from '../machine/ports.ts';
 import type { ScanOutcome } from '../machine/types.ts';
 import { createOfflineController, type OfflineEmit } from './controller.ts';
@@ -247,8 +248,8 @@ function harness(
   };
 }
 
-const input = (code: string) =>
-  ({ id: 'i', at: NOW, sig: `c:${code}`, method: 'camera', code }) as never;
+const input = (code: string, method = 'camera') =>
+  ({ id: 'i', at: NOW, sig: `c:${code}`, method, code }) as never;
 
 describe('controller', () => {
   it('decides a listed code offline, queues it, and survives a reload', async () => {
@@ -391,7 +392,7 @@ describe('controller', () => {
 });
 
 describe('prints offline', () => {
-  const PRINT = 'P3QXW7ABCDEFGHIJKLMNOPQRST2';
+  const PRINT = DEMO_PRINT_CODE;
 
   it('admits a pass once across its phone code and its paper code', async () => {
     const phone = await rosterHash('PHONECODE');
@@ -422,10 +423,45 @@ describe('prints offline', () => {
     expect(t.outcomes.at(-1)?.[1]).toMatchObject({ kind: 'queued' });
   });
 
+  it('refuses a mistyped paper code, typed by hand, without a roster lookup', async () => {
+    const paper = await rosterHash(PRINT);
+    const t = harness('list', [{ h: paper, status: 'active', state: null }]);
+    const c = t.make();
+    t.setOnline(true);
+    await c.start();
+    t.setOnline(false);
+    const typo = `${PRINT.slice(0, 31)}${PRINT.endsWith('2') ? '3' : '2'}`;
+    await c.decide('k1', input(typo, 'manual'), false);
+    expect(t.outcomes.at(-1)?.[1]).toMatchObject({ kind: 'refused', reason: 'not_found' });
+  });
+
+  it('a scanned 32-character non-print barcode still reaches the roster', async () => {
+    const barcode = 'd41d8cd98f00b204e9800998ecf8427e';
+    const h = await rosterHash(barcode);
+    const t = harness('list', [{ h, status: 'active', state: null }]);
+    const c = t.make();
+    t.setOnline(true);
+    await c.start();
+    t.setOnline(false);
+    await c.decide('k1', input(barcode), false);
+    expect(t.outcomes.at(-1)?.[1]).toMatchObject({ kind: 'queued' });
+  });
+
+  it('a scanned mistyped print code goes to staff in decide mode, not refused', async () => {
+    const t = harness('decide', []);
+    const c = t.make();
+    t.setOnline(true);
+    await c.start();
+    t.setOnline(false);
+    const typo = `${PRINT.slice(0, 31)}${PRINT.endsWith('2') ? '3' : '2'}`;
+    await c.decide('k1', input(typo), false);
+    expect(t.outcomes.at(-1)?.[1]).not.toMatchObject({ kind: 'refused', reason: 'not_found' });
+  });
+
   it('a delta after a reprint replaces the siblings of the phone entry', async () => {
     const phone = await rosterHash('PHONECODE');
     const oldPaper = await rosterHash(PRINT);
-    const newPrint = 'PNEWNEWNEWNEWNEWNEWNEWNEWN2';
+    const newPrint = encodePrintCode(new Uint8Array(32).fill(7));
     const newPaper = await rosterHash(newPrint);
     const store = createRosterStore(
       createMemoryKeyValue<RosterEntry>(),

@@ -42,6 +42,9 @@ export function estimateQueries(job: Job): number {
     // The D1 registry adds its template reads.
     case 'pass.boundary_refresh':
       return 10;
+    // One page read and a batch per pass of the page (`PAGE` in the kiosk module's jobs.ts).
+    case 'kiosk.lookup_backfill':
+      return 105;
     default:
       return 15;
   }

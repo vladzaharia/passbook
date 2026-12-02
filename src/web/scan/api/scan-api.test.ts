@@ -286,6 +286,7 @@ describe('createScanApi', () => {
         'pushState',
         'pushSubscribe',
         'pushUnsubscribe',
+        'request',
         'batch',
         'endRollCall',
         'history',
