@@ -28,6 +28,7 @@ import {
   StaffDeviceFieldsSchema,
   staffDeviceFieldsValid,
 } from './scan-device.ts';
+import { AppliedTypeSchema, DeviceTypeFieldsSchema } from './scan-device-type.ts';
 import { AdmitsSchema, DeviceRoleSchema } from './scanners.ts';
 
 export {
@@ -211,8 +212,9 @@ export const ScanningDeviceSchema = z.object({
   /** A Staff device's layout choice and what it resolved to; null on every other kind. */
   surface: ScanSurfaceChoiceSchema.nullable(),
   effectiveSurface: ScanSurfaceSchema.nullable(),
-  /** Layouts the plan allows; input to the arrangement resolver (§9.3), not the arrangement. */
+  /** Derived from `allowedTypes` (`allowedSurfacesOf`) until the resolver takes types (T2). */
   allowedSurfaces: z.array(ScanSurfaceSchema).optional(),
+  ...DeviceTypeFieldsSchema.shape,
   /** A Staff device's pinned input mode; null on every other kind. Absent from an older server: `auto`. */
   input: ScanInputPinSchema.nullable().optional(),
   ...StaffDeviceFieldsSchema.shape,
@@ -321,4 +323,5 @@ export type ScanWorkspace = z.infer<typeof ScanWorkspaceSchema>;
 export const ReportScanDeviceSchema = z.object({
   capabilities: ReportedScanDeviceCapabilitiesSchema,
   scope: z.object({ orgId: IdSchema, setupId: IdSchema, timeZone: TimeZoneSchema }).optional(),
+  applied: AppliedTypeSchema.optional(),
 });

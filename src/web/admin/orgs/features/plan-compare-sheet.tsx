@@ -54,8 +54,8 @@ function Cell({ row, plan }: { row: CompareRow; plan: PresetOptionDto }) {
 /** Where PassBook shows, by the footer a plan allows. */
 function Places() {
   return (
-    <section aria-labelledby="plan-places" className="mt-8 flex flex-col gap-3">
-      <h3 id="plan-places" className="text-sm font-semibold text-fg-strong">
+    <section aria-labelledby="plan-places" className="mt-8 flex flex-col gap-3 px-1">
+      <h3 id="plan-places" className="px-2 text-sm font-semibold text-fg-strong">
         {PLAN_COPY.placesTitle}
       </h3>
       <div className="overflow-x-auto">
@@ -94,7 +94,7 @@ function Places() {
           </tbody>
         </table>
       </div>
-      <p className="text-xs text-fg-muted">{PLAN_COPY.placesNote}</p>
+      <p className="px-2 text-xs text-fg-muted">{PLAN_COPY.placesNote}</p>
     </section>
   );
 }
@@ -194,7 +194,7 @@ export function PlanCompareSheet({
         </section>
         <Places />
         {updatedAt === null ? null : (
-          <p className="mt-6 border-t border-border pt-3 text-xs text-fg-muted">
+          <p className="mt-6 border-t border-border px-3 pt-3 text-xs text-fg-muted">
             {PLAN_COPY.updated(formatDateTime(updatedAt))}
           </p>
         )}

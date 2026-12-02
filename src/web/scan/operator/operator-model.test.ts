@@ -146,3 +146,54 @@ describe('canCheckInRow', () => {
     expect(canCheckInRow({ status: 'revoked' })).toBe(false);
   });
 });
+
+describe('which pane is in front (compact)', () => {
+  const ref = { kind: 'pass', passId: 'p1', from: 'activity' } as const;
+
+  it('opening brings the record to the front; closing gives the list back', () => {
+    expect(INITIAL.front).toBe('list');
+    const opened = play({ t: 'open', ref });
+    expect(opened.front).toBe('record');
+    expect(reduceOperator(opened, { t: 'close' }).front).toBe('list');
+  });
+
+  it('typing puts the list in front, and emptying the field brings the person back', () => {
+    const typed = play({ t: 'open', ref }, { t: 'query', q: 'mar' });
+    expect(typed.front).toBe('list');
+    expect(typed.record).toEqual(ref);
+    expect(reduceOperator(typed, { t: 'query', q: '' }).front).toBe('record');
+    expect(reduceOperator(typed, { t: 'clear' }).front).toBe('record');
+    expect(play({ t: 'query', q: 'mar' }, { t: 'clear' }).front).toBe('list');
+  });
+
+  it('switching lists puts the list in front', () => {
+    const s = play({ t: 'open', ref }, { t: 'view', view: 'problems' });
+    expect(s.front).toBe('list');
+  });
+
+  it('a live scan lands the person in front and keeps the query and highlight', () => {
+    const s = play({ t: 'query', q: 'mar' }, { t: 'highlight', index: 1 }, { t: 'landed' });
+    expect(s).toMatchObject({ front: 'record', landed: true, record: null, query: 'mar' });
+    expect(s.highlight).toBe(1);
+  });
+
+  it('a landed person stays in front when the field empties, and goes on close', () => {
+    const s = play({ t: 'landed' }, { t: 'query', q: 'a' }, { t: 'query', q: '' });
+    expect(s.front).toBe('record');
+    const closed = reduceOperator(s, { t: 'close' });
+    expect(closed).toMatchObject({ front: 'list', landed: false });
+  });
+
+  it('opening a record clears the landed flag', () => {
+    expect(play({ t: 'landed' }, { t: 'open', ref }).landed).toBe(false);
+  });
+
+  it('a live result that ends without a close gives the list back for good', () => {
+    const ended = play({ t: 'landed' }, { t: 'ended' });
+    expect(ended).toMatchObject({ front: 'list', landed: false });
+    const typed = reduceOperator(ended, { t: 'query', q: 'a' });
+    expect(reduceOperator(typed, { t: 'query', q: '' }).front).toBe('list');
+    const opened = play({ t: 'open', ref });
+    expect(reduceOperator(opened, { t: 'ended' })).toBe(opened);
+  });
+});

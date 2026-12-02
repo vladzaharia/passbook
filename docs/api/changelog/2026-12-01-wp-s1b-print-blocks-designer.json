@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-01",
+  "changes": [
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline: field added",
+      "note": "Print design detail returns each region's baseline blocks, keyed by region, so clients can start a block edit from the design's own list."
+    }
+  ]
+}

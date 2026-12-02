@@ -10,6 +10,7 @@ import { PREVIEW_COPY, walletName } from '../../shared/copy/previews.ts';
 import { printLabel } from '../../shared/copy/print-stock.ts';
 import { escapeHtml } from '../../shared/html.ts';
 import type { PassView } from '../../shared/pass-view/index.ts';
+import { DEMO_PRINT_CODE } from '../../shared/print-code.ts';
 import type { WalletTargetOut } from '../../web/channel-previews/wallet-kit.ts';
 import { PAPER_CSS } from '../../web/paper/css.ts';
 import type { PaperDrawing } from '../../web/paper/drawing.ts';
@@ -63,7 +64,7 @@ const PAGE_CSS = [
 ].join('\n');
 
 /** A code of the print code's shape, so the sheet draws a real QR; never a real ticket's. */
-export const PREVIEW_SAMPLE_CODE = 'PSAMPLEABCDEFGHIJKLMNOPQRST';
+export const PREVIEW_SAMPLE_CODE = DEMO_PRINT_CODE;
 
 /** The ticket as it prints, drawn from the pass's own content with a sample code. */
 export interface PreviewPaper {

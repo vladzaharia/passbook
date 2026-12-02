@@ -55,6 +55,14 @@ Test routes before auth exists: `createApp({ stores: fakeAuth().stores })` and s
 - Secrets at rest use `platform/crypto.ts` envelope encryption. Session, magic-link and API-key tokens are stored hashed.
 - Worker tests get all migrations applied and a generated signing identity (`makeEnv()`). Tests never read `.dev.vars` or `.secrets/`.
 
+## Handing over a PR
+
+- Run `npm run check:combined` on a head that contains current main before marking ready. It runs the inventories, snapshots and budgets that a combination breaks. A PR whose own CI is red is not ready.
+- Migrations take any number above main's max; the integrator renumbers at merge with `tools/renumber-migrations.ts` (`--check` lists what moves), then `npm run gen`.
+- Tests never hard-code a migration number other than their own file's, via a named constant.
+- A new route, table, page or operation adds its inventory entries in the same PR. After a route or schema change, `npm run gen:snapshots` then `npm run gen` refresh the OpenAPI and route snapshots (it writes the reference examples between two snapshot passes).
+- A new cross-cutting test joins `tools/check-combined.ts`.
+
 ## Copy and docs
 
 Terse. UI: short plain labels, no marketing tone or filler, no explanatory paragraph where a label or empty state works. Errors: what happened and what to do, one sentence. Docs: task-oriented, no restating the obvious. Comments: only for a non-obvious why. Commits: one-line subject, body only when needed.

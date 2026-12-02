@@ -1,6 +1,8 @@
 /** Extra statuses a code is raised with, beside its most common one: `CODE status file` (file relative to src/worker). Each is reviewed and deliberate (reason beside it); a new one fails error-catalog.test.ts until it is listed here, so first ask whether it should use the code's usual status or a new code.
  * IDEMPOTENCY_KEY_REUSED is 422 everywhere but the 409 kept for clients that have not pinned PassBook-Version 2026-11-22 (docs/api/versions.json). */
 export const EXTRA_STATUS_SITES: readonly string[] = [
+  // An add-on id in the path that does not exist is 404; an unknown add-on in an overlay's terms is a field error (422).
+  'ADDON_NOT_FOUND 422 modules/billing/service-overlay.ts',
   // Removing an add-on others depend on is a conflict (409); a plan change whose keep list drops a dependency is a validation error.
   'ADDON_REQUIRED 422 modules/billing/plan-change-addons.ts',
   // Missing X-Device header is a validation error; the live socket refusing a non-scanner is a 403.

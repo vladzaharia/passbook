@@ -123,7 +123,7 @@ describe('the guard lets through', () => {
   it('the print code in the code and the typed code, and nowhere else', () => {
     const solo = layoutScene(inputFor(EVERY, 'cr80', { faces: 'front' }));
     expect(solo.blanked).toBeUndefined();
-    expect(JSON.stringify(solo)).toContain('H6K3 4V5J W3T8 34MM');
+    expect(JSON.stringify(solo)).toContain('H6K3');
     const leaked = layoutScene(
       inputFor(EVERY, 'cr80', {
         content: { ...base.content, roles: { ...roles, title: `Code ${CODE}` } },

@@ -1,4 +1,5 @@
 import type { Context } from 'hono';
+import { meterApiCall } from './api-call-meter.ts';
 import { tagPlatformScope } from './auth-capability.ts';
 import type { ApiKeyAuth } from './auth-types.ts';
 import type { KeyCaller } from './browser-signals.ts';
@@ -76,6 +77,7 @@ export async function platformKeyGate(
     noteKeyRefused(c, { code: 'INVALID_API_KEY', token });
     throw new UnauthenticatedError('The API key is invalid or expired.', 'INVALID_API_KEY');
   }
+  meterApiCall(c, key);
   const refuse = (
     code: 'PLATFORM_KEY_REQUIRED' | 'PERSON_REQUIRED' | 'MISSING_SCOPE',
     scope: string | null,
