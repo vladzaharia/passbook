@@ -48,6 +48,30 @@ describe('plan changes', () => {
     expect(r.total).toBe(28683);
   });
 
+  it('credits a chosen move to a cheaper plan, and onto a plan never billed, for the days left (S1 R6)', () => {
+    const r = rate({
+      plan: 'business',
+      days: 30,
+      changes: [
+        { kind: 'upgrade', to: 'standard', day: 10 },
+        { kind: 'upgrade', to: 'legacy', day: 20 },
+      ],
+    });
+    expect(kinds(r.lines).filter(([k]) => k === 'proration')).toEqual([
+      ['proration', -13333],
+      ['proration', -4967],
+    ]);
+  });
+
+  it('refuses a chosen move to the same plan or a quoted one', () => {
+    expect(() => rate({ changes: [{ kind: 'upgrade', to: 'starter', day: 3 }] })).toThrow(
+      'no change from starter to starter',
+    );
+    expect(() => rate({ changes: [{ kind: 'upgrade', to: 'enterprise', day: 3 }] })).toThrow(
+      'no change from starter to enterprise',
+    );
+  });
+
   it('refuses changes out of day order', () => {
     expect(() =>
       rate({

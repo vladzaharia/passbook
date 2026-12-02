@@ -131,6 +131,7 @@ export async function setOrgPlan(
       ? await planStartOneOff(ctx, {
           orgId,
           subscriptionId: next.id,
+          replacesId: sub.id,
           plan: input.plan as PlanId,
           interval: input.interval,
           catalogVersion: version.version,

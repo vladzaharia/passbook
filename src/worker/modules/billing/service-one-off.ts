@@ -18,7 +18,9 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { getOrgSettings } from '../settings/service.ts';
 import { daysBetween, periodAt } from '../usage/periods.ts';
 import { annualTerm } from './plan-change-input.ts';
+import { catalogPlan } from './repo-accounts.ts';
 import { getVersionRow, loadCatalog } from './repo-catalog.ts';
+import { subscriptionHistory } from './repo-statement-input.ts';
 import type { NewStatement } from './repo-statement-write.ts';
 import type { Buy, PurchaseContext } from './service-addons.ts';
 
@@ -176,16 +178,36 @@ function lessBilled(lines: readonly RateLine[], prior: readonly StatementLineDto
   return out;
 }
 
+/** True when a subscription other than the replaced one ran on a billable plan in the period before `now`. */
+async function billableEarlierIn(
+  db: D1Database,
+  orgId: string,
+  period: { startMs: number; endMs: number },
+  now: number,
+  replacesId: string,
+): Promise<boolean> {
+  const earlier = (await subscriptionHistory(db, orgId, period.startMs, period.endMs)).filter(
+    (s) => s.id !== replacesId && s.starts_at < now && s.status !== 'scheduled',
+  );
+  for (const s of earlier)
+    if (((await catalogPlan(db, s.catalog_version, s.plan_id))?.billable ?? 1) === 1) return true;
+  return false;
+}
+
 /**
  * The first advance of a plan the org starts now (S1 D7): the plan's advance fees for the rest of the period it
  * starts in (a monthly fee from the local start day), billed at once as a one-off. The first close then bills that month's arrears and the next month's advance only.
- * Null for a plan with no advance fee. A platform admin sets the plan, so the statement names the org.
+ * Null for a plan with no advance fee, and for a period in which an earlier subscription was billable: the close
+ * prorates every move from that one on, so a return from a non-billable plan is not billed twice (S1 R6).
+ * A platform admin sets the plan, so the statement names the org.
  */
 export async function planStartOneOff(
   ctx: ServiceContext,
   o: {
     orgId: string;
     subscriptionId: string;
+    /** The subscription this plan replaces. */
+    replacesId: string;
     plan: PlanId;
     interval: 'month' | 'year';
     catalogVersion: number;
@@ -199,6 +221,7 @@ export async function planStartOneOff(
   if (!planOf(catalog, o.plan) || planOf(catalog, o.plan)?.quoted) return null;
   const zone = resolveOrgTimeZone((await getOrgSettings(ctx, o.orgId))['org.timeZone']);
   const period = periodAt(now, zone);
+  if (await billableEarlierIn(ctx.env.DB, o.orgId, period, now, o.replacesId)) return null;
   const input: RateInput = {
     catalog,
     plan: o.plan,

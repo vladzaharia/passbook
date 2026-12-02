@@ -76,7 +76,12 @@ export const ratePath = (
     lines.push(...addonMoveLines(input, pct, groups, from, ch, future));
     from = ch.to;
   }
-  const last = metersOf(input, from);
+  // A plan never billed has no meters: the month's usage is rated on the last billed plan of the path.
+  const last = metersOf(
+    input,
+    [input.plan, ...changes.map((c) => c.to)].filter((p) => planTerms(input, p).billable).at(-1) ??
+      from,
+  );
   const segs = segmentsOf(input, changes);
   const allow = segs.length > 1 ? blendAllowances(segs, last, input.days) : {};
   const ratings = rateMeters(last, input.usage, allow);

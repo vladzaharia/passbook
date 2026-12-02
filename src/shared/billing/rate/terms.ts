@@ -115,8 +115,8 @@ export const followOnLines = (input: RateInput): RateLine[] => {
 };
 
 /**
- * Changes go up the ladder to self-serve plans; an AutoUp move goes one plan up; upgrades fall inside the period,
- * in day order.
+ * An AutoUp move goes one plan up the ladder to a self-serve plan; an `upgrade` is a chosen plan change, which a
+ * platform admin may also make downward or onto a plan never billed. Chosen changes fall inside the period, in day order.
  */
 export const checkChanges = (input: RateInput): void => {
   const changes = changesOf(input);
@@ -125,9 +125,12 @@ export const checkChanges = (input: RateInput): void => {
   let day = 0;
   for (const ch of changes) {
     const to = planTerms(input, ch.to);
-    if (!isSelfServe(to) || (to.rank ?? -1) <= (planTerms(input, from).rank ?? -1)) {
-      throw new RangeError(`no change from ${from} to ${ch.to}`);
-    }
+    // A platform admin sets any plan with a published price, up or down or onto one never billed; an AutoUp goes up.
+    const reachable =
+      ch.kind === 'upgrade'
+        ? !to.quoted && ch.to !== from
+        : isSelfServe(to) && (to.rank ?? -1) > (planTerms(input, from).rank ?? -1);
+    if (!reachable) throw new RangeError(`no change from ${from} to ${ch.to}`);
     if (ch.kind === 'auto_up' && nextPlan(input.catalog, from)?.id !== ch.to)
       throw new RangeError('AutoUp moves one plan');
     if (
