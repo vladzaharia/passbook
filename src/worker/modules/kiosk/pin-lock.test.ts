@@ -107,7 +107,8 @@ describe('clear a kiosk PIN lock', () => {
     expect(
       await first(
         fx.kit.env.DB,
-        "SELECT 1 AS x FROM audit_log WHERE action = 'scan.kiosk.pin_lock_clear'",
+        "SELECT 1 AS x FROM audit_log WHERE action = 'scan.kiosk.pin_lock_clear' AND target_id = ?",
+        [k.id],
       ),
     ).toBeNull();
   });
@@ -121,5 +122,24 @@ describe('clear a kiosk PIN lock', () => {
     await fx.call('POST', url(a, 'clear-pin-lock'), {});
     expect((await status(a)).pinLocked).toBe(false);
     expect((await status(b)).pinLocked).toBe(true);
+  });
+
+  it('accepts the next correct PIN on a cleared kiosk, after refusing it while locked', async () => {
+    const k = await made();
+    const staff = await fx.kit.staff('desk');
+    await run(
+      fx.kit.env.DB,
+      "UPDATE scanning_sessions SET settings = json_set(settings, '$.staffSignIn', json('true')) WHERE id = ?",
+      [k.sid],
+    );
+    const headers = await fx.pair(k.code);
+    const signIn = () => fx.call('POST', '/scan/staff', { pin: staff.pin }, headers);
+    const now = await starts();
+    await seed(`scan:pinonly:h:kiosk:${k.id}`, now.hour, KIOSK_PIN_HOURLY_CAP);
+    await expectProblem(await signIn(), 429, 'KIOSK_PIN_LOCKED');
+    const res = await fx.call('POST', url(k, 'clear-pin-lock'), {});
+    expect(res.status, await res.clone().text()).toBe(200);
+    const ok = await signIn();
+    expect(ok.status, await ok.clone().text()).toBe(200);
   });
 });
