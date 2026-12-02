@@ -11,6 +11,7 @@ import { sceneSafe } from '../guard-scene.ts';
 import type { FaceCtx } from '../layout-types.ts';
 import type { SceneItem } from '../scene.ts';
 import type { RegionPlan } from './compile.ts';
+import { type Effort, type Lay, memoLay } from './fit-cache.ts';
 import { layoutBlock } from './layout.ts';
 import { type Laid, MAX_SHRINK } from './layout-size.ts';
 import { REGION_TOL_MM } from './regions.ts';
@@ -34,13 +35,6 @@ interface Placement {
   lossy: boolean;
 }
 
-interface Effort {
-  level: number;
-  oneLine: boolean;
-  /** Entries or lines shown, by block id, for blocks fitting has cut. */
-  show: ReadonlyMap<string, number>;
-}
-
 export interface RegionFit {
   puts: Put[];
   /** Blocks taken out, in their original order. */
@@ -58,7 +52,13 @@ export interface RegionFit {
 
 const quiet = (l: Laid, b: Block) => b.kind === 'divider' || l.quiet === true;
 
-function place(ctx: FaceCtx, plan: RegionPlan, list: readonly Block[], e: Effort): Placement {
+function place(
+  lay: Lay,
+  ctx: FaceCtx,
+  plan: RegionPlan,
+  list: readonly Block[],
+  e: Effort,
+): Placement {
   const { cells, gap } = plan;
   const puts: Put[] = [];
   const unplaced: Block[] = [];
@@ -72,18 +72,7 @@ function place(ctx: FaceCtx, plan: RegionPlan, list: readonly Block[], e: Effort
       const at = cell ?? cells[cells.length - 1];
       if (!at) break;
       const start = cell ? y : at.rect.y;
-      const bb: Block =
-        b.kind === 'heading' || b.kind === 'note' ? { ...b, align: b.align ?? at.align } : b;
-      const l = layoutBlock(
-        ctx,
-        bb,
-        at.rect.x,
-        start,
-        at.rect.w,
-        e.level,
-        e.oneLine,
-        e.show.get(b.id),
-      );
+      const l = lay(b, at, start, e);
       if (!l) break;
       if (l.cuts) cuts.set(b.id, l.cuts);
       if (!cell) {
@@ -125,11 +114,27 @@ function place(ctx: FaceCtx, plan: RegionPlan, list: readonly Block[], e: Effort
 
 const NONE: ReadonlyMap<string, number> = new Map();
 
-/** Rungs 3 and 4: shrink, then cut one entry at a time from the last cuttable block, kept ones last. */
-function ladder(ctx: FaceCtx, plan: RegionPlan, list: readonly Block[]): Placement | undefined {
+/** All the way down: smallest type, every cuttable block cut to its fewest. Nothing the ladder does fits less. */
+function floorFits(lay: Lay, ctx: FaceCtx, plan: RegionPlan, list: readonly Block[]): boolean {
+  const a = place(lay, ctx, plan, list, { level: MAX_SHRINK, oneLine: false, show: NONE });
+  if (a.unplaced.length === 0) return true;
+  const show = new Map<string, number>();
+  for (const [id, c] of a.cuts) show.set(id, c.min);
+  return (
+    place(lay, ctx, plan, list, { level: MAX_SHRINK, oneLine: false, show }).unplaced.length === 0
+  );
+}
+
+/** Rungs 3 and 4: shrink, then cut the last cuttable block (kept ones last) to the most entries that fit. */
+function ladder(
+  lay: Lay,
+  ctx: FaceCtx,
+  plan: RegionPlan,
+  list: readonly Block[],
+): Placement | undefined {
   let p: Placement | undefined;
   for (let level = 0; level <= MAX_SHRINK; level++) {
-    p = place(ctx, plan, list, { level, oneLine: false, show: NONE });
+    p = place(lay, ctx, plan, list, { level, oneLine: false, show: NONE });
     if (p.unplaced.length === 0) return p;
   }
   const cuts = p?.cuts ?? new Map();
@@ -137,12 +142,26 @@ function ladder(ctx: FaceCtx, plan: RegionPlan, list: readonly Block[]): Placeme
   const show = new Map<string, number>();
   for (const b of order) {
     const c = cuts.get(b.id);
-    if (!c) continue;
-    for (let n = c.shown - 1; n >= c.min; n--) {
+    if (!c || c.shown - 1 < c.min) continue;
+    const tryAt = (n: number) => {
       show.set(b.id, n);
-      const q = place(ctx, plan, list, { level: MAX_SHRINK, oneLine: false, show });
-      if (q.unplaced.length === 0) return q;
+      const q = place(lay, ctx, plan, list, { level: MAX_SHRINK, oneLine: false, show });
+      return q.unplaced.length === 0 ? q : undefined;
+    };
+    // Fewer entries never take more room, so the most that fit is found by halving.
+    let best = tryAt(c.min);
+    if (!best) continue;
+    let lo = c.min;
+    let hi = c.shown - 1;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      const q = tryAt(mid);
+      if (q) {
+        best = q;
+        lo = mid;
+      } else hi = mid - 1;
     }
+    return best;
   }
   return undefined;
 }
@@ -171,13 +190,15 @@ export function fitRegion(
 ): RegionFit {
   // A block that binds nothing draws nothing: it frees no room and raises no event.
   const list = input.filter((b) => layoutBlock(ctx, b, 0, 0, 100, MAX_SHRINK, false) !== undefined);
+  const lay = memoLay(ctx);
   const out: Block[] = [];
   let p: Placement | undefined;
   for (;;) {
     const kept = list.filter((b) => b.keep).length;
     // Blocks past the region's capacity overflow like content that does not fit.
-    if (list.length <= Math.max(plan.cap, kept)) {
-      p = ladder(ctx, plan, list);
+    // The floor decides what leaves, so the ladder runs once, not once per eviction.
+    if (list.length <= Math.max(plan.cap, kept) && floorFits(lay, ctx, plan, list)) {
+      p = ladder(lay, ctx, plan, list);
       if (p) break;
     }
     const free = list.flatMap((b, i) => (b.keep ? [] : [i]));
@@ -191,9 +212,9 @@ export function fitRegion(
   if (!p) {
     // Step 7: only `keep` blocks are left. One line each, at the floor size, cut to their fewest.
     const show = new Map<string, number>();
-    const first = place(ctx, plan, list, { level: MAX_SHRINK, oneLine: false, show });
+    const first = place(lay, ctx, plan, list, { level: MAX_SHRINK, oneLine: false, show });
     for (const [id, c] of first.cuts) show.set(id, c.min);
-    p = place(ctx, plan, list, { level: MAX_SHRINK, oneLine: true, show });
+    p = place(lay, ctx, plan, list, { level: MAX_SHRINK, oneLine: true, show });
     overflow = p.unplaced;
   }
   const puts = [...p.puts];
