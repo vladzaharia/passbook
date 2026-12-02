@@ -134,7 +134,7 @@ const observedSessionSchema = z.object({
     sign_in_ceiling: z.enum(['door', 'desk', 'manager']),
     alerts: z.enum(['ring', 'badge', 'off']).nullable(),
     coverage: z.string().nullable(),
-    scanner_epoch: z.number(),
+    scanner_epoch: z.number().int().default(0),
   }),
   accepts: z.string(),
 });

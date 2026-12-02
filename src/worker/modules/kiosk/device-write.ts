@@ -15,7 +15,7 @@ import {
   scannerEpoch,
   sessionEpoch,
 } from '../scan/repo-admin-grant.ts';
-import { addScannerPatch, getConsoleScanner } from '../scan/repo-scanners.ts';
+import { addScannerPatch } from '../scan/repo-scanners.ts';
 import { scanningDeviceRow } from '../scan/repo-scanning-devices.ts';
 import {
   deviceConfigRevision,
@@ -124,14 +124,11 @@ export async function updateKioskDevice(
   input: KioskUpdate,
   authority: TenantPassWrite,
 ) {
-  // The epoch is read before the settings: an edit between the two fails the commit's epoch check.
-  const scanner = await getConsoleScanner(ctx.env.DB, id);
   const { device, session } = await kioskOf(ctx, sessionId, id);
   const { org_id: orgId, mode } = session;
   if (input.revision !== undefined && input.revision !== deviceConfigRevision(device))
     throw new ConflictError(CHANGED, 'SCANNING_DEVICE_CHANGED');
-  if (!scanner || scanner.mode !== mode)
-    throw new ConflictError(CHANGED, 'SCANNING_DEVICE_CHANGED');
+  if (device.mode !== mode) throw new ConflictError(CHANGED, 'SCANNING_DEVICE_CHANGED');
   const storedAll = JSON.parse(device.settings) as Record<string, unknown>;
   const current = KioskDeviceSettingsSchema.safeParse(storedAll.kiosk);
   if (!current.success)
@@ -139,7 +136,7 @@ export async function updateKioskDevice(
   const next = KioskDeviceSettingsSchema.parse({ ...current.data, ...input.kiosk });
   const scope = await resolveSessionScope(ctx, session);
   validateKioskSettings(next, scope);
-  await checkKioskReferences(ctx, orgId, mode, next);
+  await checkKioskReferences(ctx, orgId, mode, next, current.data.walkIn?.templateId);
   await requireKioskGates(ctx, orgId, mode, next);
   const now = ctx.clock.now();
   const g = adminGrant(
@@ -149,7 +146,7 @@ export async function updateKioskDevice(
     authority,
     orgId,
     [
-      scannerEpoch(id, scanner.configEpoch),
+      scannerEpoch(id, device.scanner_epoch),
       sessionEpoch(session.id, session.config_epoch),
       exactlyOne('scanning_devices', { scanner_id: id, session_id: session.id }),
       ...(input.revision === undefined

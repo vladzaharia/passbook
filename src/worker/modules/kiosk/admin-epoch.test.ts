@@ -17,14 +17,8 @@ vi.mock('../scan/repo-scanning-devices.ts', async (importOriginal) => {
       await hook.after?.();
       return rows;
     },
-  };
-});
-vi.mock('../scan/repo-scanners.ts', async (importOriginal) => {
-  const real = await importOriginal<typeof import('../scan/repo-scanners.ts')>();
-  return {
-    ...real,
-    getConsoleScanner: async (...args: Parameters<typeof real.getConsoleScanner>) => {
-      const row = await real.getConsoleScanner(...args);
+    scanningDeviceRow: async (...args: Parameters<typeof real.scanningDeviceRow>) => {
+      const row = await real.scanningDeviceRow(...args);
       await hook.after?.();
       return row;
     },
@@ -64,16 +58,22 @@ const settingsOf = async (id: string) =>
         [id],
       )
     )?.settings ?? '{}',
-  ) as { kiosk: { direction: string } };
+  ) as { kiosk: { direction: string; help: { unstaffedText: string } } };
 /** A concurrent edit of the kiosk: it commits once the reader has its snapshot. */
-const concurrentEdit = (id: string) => {
+const concurrentEdit = (
+  id: string,
+  change: Record<string, unknown> = { direction: 'out' },
+  /** Device reads to let pass first (the route reads the device before the service does). */
+  skip = 0,
+) => {
+  let reads = 0;
   let done = false;
   hook.after = async () => {
-    if (done) return;
+    if (done || reads++ < skip) return;
     done = true;
     const stored = await settingsOf(id);
     await run(fx.kit.env.DB, 'UPDATE scanners SET settings = ? WHERE id = ?', [
-      JSON.stringify({ ...stored, kiosk: { ...stored.kiosk, direction: 'out' } }),
+      JSON.stringify({ ...stored, kiosk: { ...stored.kiosk, ...change } }),
       id,
     ]);
   };
@@ -93,17 +93,57 @@ describe('kiosk edits against concurrent writes', () => {
     expect((await settingsOf(id)).kiosk.direction).toBe('out');
   });
 
-  it('a kiosk edit fails when the kiosk changed after its epoch was read', async () => {
+  it('a session edit that leaves settings alone ignores a kiosk edited meanwhile', async () => {
     await plan('business');
     const s = await session();
     const id = await kiosk(s, { direction: 'in' });
     concurrentEdit(id);
+    const res = await fx.call('PATCH', `/scanning-sessions/${s}`, { name: 'Renamed' });
+    hook.after = null;
+    expect(res.status, await res.clone().text()).toBe(200);
+    expect((await settingsOf(id)).kiosk.direction).toBe('out');
+  });
+
+  it('a settings edit does not revert a device switched to a kiosk after its read', async () => {
+    await plan('business');
+    const s = await session();
+    const made = await fx.call('POST', `/scanning-sessions/${s}/devices`, {
+      deviceRole: 'scan',
+      surface: 'auto',
+      name: `Staff ${crypto.randomUUID().slice(0, 6)}`,
+    });
+    expect(made.status, await made.clone().text()).toBe(201);
+    const { id } = (await made.json()) as { id: string };
+    let done = false;
+    hook.after = async () => {
+      if (done) return;
+      done = true;
+      await run(
+        fx.kit.env.DB,
+        "UPDATE scanners SET device_role = 'kiosk', settings = ? WHERE id = ?",
+        [JSON.stringify({ kiosk: { direction: 'out' } }), id],
+      );
+    };
+    const res = await fx.call('PATCH', `/scanning-sessions/${s}`, {
+      settings: { showPhoto: false },
+    });
+    hook.after = null;
+    expect(res.status, await res.clone().text()).toBe(409);
+    expect((await settingsOf(id)).kiosk.direction).toBe('out');
+  });
+
+  it('a kiosk edit fails when the kiosk changed after its epoch was read', async () => {
+    await plan('business');
+    const s = await session();
+    const id = await kiosk(s, { direction: 'in' });
+    // The edit changes a field the PATCH does not set: only the epoch check can see it.
+    concurrentEdit(id, { help: { unstaffedText: 'Ask inside.' } }, 1);
     const res = await fx.call('PATCH', `/scanning-sessions/${s}/devices/${id}`, {
       kiosk: { hours: null, direction: 'both' },
     });
     hook.after = null;
     expect(res.status, await res.clone().text()).toBe(409);
-    expect((await settingsOf(id)).kiosk.direction).toBe('out');
+    expect((await settingsOf(id)).kiosk.help.unstaffedText).toBe('Ask inside.');
   });
 
   it('a reload fails when the kiosk changed after its epoch was read', async () => {

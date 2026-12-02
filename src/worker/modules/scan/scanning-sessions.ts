@@ -225,10 +225,9 @@ export async function applyScanningSessionUpdate(
         ? []
         : [rowIs('scanning_sessions', id, { updated_at: input.revision }, 'stale')]),
       sessionDevicesAre(id, devices),
-      // A kiosk keeps its own settings across the edit: one edited since the read must not be reverted.
-      ...devices
-        .filter((d) => d.device_role === 'kiosk')
-        .map((d) => scannerEpoch(d.scanner_id, d.scanner_epoch)),
+      // A kiosk keeps its own settings across a settings edit: one edited, or switched to a kiosk, since
+      // the read must not be reverted, so every device's epoch is checked then.
+      ...(settingsChanged ? devices.map((d) => scannerEpoch(d.scanner_id, d.scanner_epoch)) : []),
       ...eventsOpen([...(accepted?.eventIds ?? []), input.settings?.checkIn?.eventId]),
       ...scopeTemplatesUsable(accepted?.templateIds ?? [], attached),
       ...zoneChecks,

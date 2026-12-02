@@ -8,7 +8,6 @@ import type { TenantPassWrite } from '../passes/http.ts';
 import { scanHub } from '../scan/live.ts';
 import { adminActorOf, adminGrant, audited, scannerEpoch } from '../scan/repo-admin-grant.ts';
 import { pausedAtOf } from '../scan/repo-device-pause.ts';
-import { getConsoleScanner } from '../scan/repo-scanners.ts';
 import { type ScanningDeviceRow, scanningDeviceRow } from '../scan/repo-scanning-devices.ts';
 import { loadScanningSession } from '../scan/scanning-sessions.ts';
 import { requireKioskGates } from './settings.ts';
@@ -114,13 +113,10 @@ export async function reloadKiosk(
   id: string,
   authority: TenantPassWrite,
 ): Promise<KioskControlResult> {
-  // The epoch is read before the settings: an edit between the two fails the commit's epoch check.
-  const scanner = await getConsoleScanner(ctx.env.DB, id);
   const { device, session } = await kioskOf(ctx, sessionId, id);
   const { org_id: orgId, mode } = session;
   await requireKioskGates(ctx, orgId, mode, null);
-  if (!scanner || scanner.mode !== mode)
-    throw new NotFoundError('Kiosk not found.', 'KIOSK_NOT_FOUND');
+  if (device.mode !== mode) throw new NotFoundError('Kiosk not found.', 'KIOSK_NOT_FOUND');
   const now = ctx.clock.now();
   const stored = JSON.parse(device.settings) as Record<string, unknown>;
   const g = adminGrant(
@@ -129,7 +125,7 @@ export async function reloadKiosk(
     userId,
     authority,
     orgId,
-    [scannerEpoch(id, scanner.configEpoch), exactlyOne('scanners', { id, revoked_at: null })],
+    [scannerEpoch(id, device.scanner_epoch), exactlyOne('scanners', { id, revoked_at: null })],
     CODES,
     id,
   );

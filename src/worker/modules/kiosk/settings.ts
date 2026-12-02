@@ -57,6 +57,8 @@ export async function checkKioskReferences(
   orgId: string,
   mode: Mode,
   settings: KioskDeviceSettings,
+  /** The walk-in template already stored: an unchanged one is not re-checked, so archiving it does not block other edits. */
+  storedTemplateId?: string,
 ): Promise<void> {
   const kept = settings.signatureRetentionDays;
   if (kept !== null) {
@@ -72,7 +74,10 @@ export async function checkKioskReferences(
   }
   const walkIn = settings.walkIn;
   if (!walkIn) return;
-  if (!(await orgTemplateIds(ctx.env.DB, orgId, [walkIn.templateId])).has(walkIn.templateId))
+  if (
+    walkIn.templateId !== storedTemplateId &&
+    !(await orgTemplateIds(ctx.env.DB, orgId, [walkIn.templateId])).has(walkIn.templateId)
+  )
     throw refuse(
       'Choose one of this organization’s passes.',
       'walkIn.templateId',
