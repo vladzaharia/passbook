@@ -1,5 +1,8 @@
 import type { Addon, AddonGrant, AddonKind, PlanId } from './types.ts';
 
+/** The add-on that sells one more managed Pass Type ID. */
+export const MANAGED_ID_ADDON = 'managed-pass-type-id';
+
 const at = (priceMinor: number, ...plans: PlanId[]): Addon['plans'] =>
   Object.fromEntries(plans.map((p) => [p, { priceMinor }]));
 
@@ -121,7 +124,7 @@ export const ADDONS_V1: readonly Addon[] = [
     plans: at(1900, 'standard'),
   }),
   addon({
-    id: 'managed-pass-type-id',
+    id: MANAGED_ID_ADDON,
     name: 'Managed Pass Type ID, each',
     kind: 'feature',
     grants: [{ key: 'identity.managed', add: 1 }],

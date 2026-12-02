@@ -74,12 +74,15 @@ register(
     const { id } = c.req.valid('param');
     const q = c.req.valid('query');
     await authorityFor(c, id);
-    const keepAddonIds = q.keep ? q.keep.split(',').filter(Boolean) : undefined;
+    const keepAddons = (q.keep ? q.keep.split(',').filter(Boolean) : []).map((part) => {
+      const [addonId = '', n] = part.split(':');
+      return { addonId, quantity: Math.max(1, Number.parseInt(n ?? '1', 10) || 1) };
+    });
     return c.json(
       await previewPlanChange(serviceContext(c), id, {
         plan: q.plan,
         interval: q.interval,
-        ...(keepAddonIds ? { keepAddonIds } : {}),
+        ...(keepAddons.length ? { keepAddons } : {}),
       }),
     );
   },
