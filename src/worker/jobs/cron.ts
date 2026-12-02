@@ -68,6 +68,7 @@ import { usagePeriods } from '../modules/usage/jobs-periods.ts';
 import { dailyCloseSpans } from '../modules/usage/jobs-spans.ts';
 import { usageTick } from '../modules/usage/jobs-tick.ts';
 import { enqueueCredentialChecks } from '../modules/wallet-providers/account-check.ts';
+import { sweepDefaultEnrolments } from '../modules/wallet-providers/enrolment-default.ts';
 import { syncGoogleClassReviews } from '../modules/wallet-providers/google-review-sync.ts';
 import { sweepStrandedRevokes } from '../modules/wallet-providers/revoke-retry.ts';
 import { dailyGoogleKeys } from '../modules/wallet-providers/sa-key-inventory.ts';
@@ -120,6 +121,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'keys.rewrap', run: rewrapEnvelopes },
     { name: 'keys.reseal', run: resealEnvelopes },
     { name: 'wallet.sync', run: drainWalletProviderSync },
+    { name: 'wallet.enrolment_default', run: sweepDefaultEnrolments },
     { name: 'wallet.google_review', run: syncGoogleClassReviews },
     { name: 'wallet.revoke_retry', run: sweepStrandedRevokes },
     {
@@ -143,6 +145,10 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'usage.tick', run: usageTick },
   ],
   [DAILY_CRON]: [
+    {
+      name: 'billing.linkage',
+      run: async (ctx) => void (await ctx.env.JOBS.send({ kind: 'billing.linkage' })),
+    },
     { name: 'ai.retention', run: dailyAssistantRetention },
     { name: 'authority.sweep', run: async (ctx) => void (await sweepLeakedGrants(ctx)) },
     { name: 'cli.unclaimed_tokens', run: async (ctx) => void (await endUnclaimedCliTokens(ctx)) },

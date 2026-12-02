@@ -316,6 +316,24 @@ func newPlatformOrgsBillingResource(c *core) *PlatformOrgsBillingResource {
 	}
 }
 
+// AcceptOverlay Accept negotiated Enterprise terms: they replace the subscription, and the same terms again change nothing `POST /api/v1/platform/orgs/{id}/billing/overlay`
+func (r *PlatformOrgsBillingResource) AcceptOverlay(ctx context.Context, id string, body *PlatformOrgsBillingAcceptOverlayBody, opts ...RequestOption) (*PlatformOrgsBillingAcceptOverlayResult, error) {
+	var out PlatformOrgsBillingAcceptOverlayResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/orgs/" + pathEscape(id) + "/billing/overlay", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// RetrieveOverlay Read an organization's Enterprise custom plan `GET /api/v1/platform/orgs/{id}/billing/overlay`
+func (r *PlatformOrgsBillingResource) RetrieveOverlay(ctx context.Context, id string, opts ...RequestOption) (*PlatformOrgsBillingRetrieveOverlayResult, error) {
+	var out PlatformOrgsBillingRetrieveOverlayResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/platform/orgs/" + pathEscape(id) + "/billing/overlay"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // SetPlan Move an organization to a plan of the newest catalog, from now `POST /api/v1/platform/orgs/{id}/billing/plan`
 func (r *PlatformOrgsBillingResource) SetPlan(ctx context.Context, id string, body *PlatformOrgsBillingSetPlanBody, opts ...RequestOption) (*PlatformOrgsBillingSetPlanResult, error) {
 	var out PlatformOrgsBillingSetPlanResult
@@ -593,6 +611,51 @@ func (r *PlatformAppleIdentityMovesResource) Preview(ctx context.Context, query 
 		return nil, err
 	}
 	return &out, nil
+}
+
+type PlatformBillingLinkageResource struct {
+	c *core
+}
+
+func newPlatformBillingLinkageResource(c *core) *PlatformBillingLinkageResource {
+	return &PlatformBillingLinkageResource{
+		c: c,
+	}
+}
+
+// List List organizations that look like one customer `GET /api/v1/platform/billing/linkage`
+func (r *PlatformBillingLinkageResource) List(ctx context.Context, query *PlatformBillingLinkageListQuery, opts ...RequestOption) *Pager[PlatformBillingLinkageListItem] {
+	return newPager[PlatformBillingLinkageListItem](r.c, call{method: "GET", path: "/api/v1/platform/billing/linkage", query: queryValues(query)}, "cursor", opts)
+}
+
+// ResolveCombine Combine the finding’s organizations on one bill `POST /api/v1/platform/billing/linkage/{id}/combine`
+func (r *PlatformBillingLinkageResource) ResolveCombine(ctx context.Context, id string, body *PlatformBillingLinkageResolveCombineBody, opts ...RequestOption) (*PlatformBillingLinkageResolveCombineResult, error) {
+	var out PlatformBillingLinkageResolveCombineResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/linkage/" + pathEscape(id) + "/combine", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ResolveDismiss Dismiss the finding: these organizations are separate customers `POST /api/v1/platform/billing/linkage/{id}/dismiss`
+func (r *PlatformBillingLinkageResource) ResolveDismiss(ctx context.Context, id string, opts ...RequestOption) (*PlatformBillingLinkageResolveDismissResult, error) {
+	var out PlatformBillingLinkageResolveDismissResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/linkage/" + pathEscape(id) + "/dismiss"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+type PlatformBillingResource struct {
+	c       *core
+	Linkage *PlatformBillingLinkageResource
+}
+
+func newPlatformBillingResource(c *core) *PlatformBillingResource {
+	return &PlatformBillingResource{
+		c:       c,
+		Linkage: newPlatformBillingLinkageResource(c),
+	}
 }
 
 type PlatformCatalogResource struct {
@@ -1394,6 +1457,7 @@ type PlatformResource struct {
 	AppleCalls         *PlatformAppleCallsResource
 	AppleIdentities    *PlatformAppleIdentitiesResource
 	AppleIdentityMoves *PlatformAppleIdentityMovesResource
+	Billing            *PlatformBillingResource
 	Catalog            *PlatformCatalogResource
 	EntitlementPresets *PlatformEntitlementPresetsResource
 	Idp                *PlatformIdpResource
@@ -1418,6 +1482,7 @@ func newPlatformResource(c *core) *PlatformResource {
 		AppleCalls:         newPlatformAppleCallsResource(c),
 		AppleIdentities:    newPlatformAppleIdentitiesResource(c),
 		AppleIdentityMoves: newPlatformAppleIdentityMovesResource(c),
+		Billing:            newPlatformBillingResource(c),
 		Catalog:            newPlatformCatalogResource(c),
 		EntitlementPresets: newPlatformEntitlementPresetsResource(c),
 		Idp:                newPlatformIdpResource(c),
@@ -3736,6 +3801,25 @@ func (r *PassImportsResource) Undo(ctx context.Context, id string, body *PassImp
 	return &out, nil
 }
 
+type PassesAgreementsResource struct {
+	c *core
+}
+
+func newPassesAgreementsResource(c *core) *PassesAgreementsResource {
+	return &PassesAgreementsResource{
+		c: c,
+	}
+}
+
+// List The agreements a pass has accepted, newest first `GET /api/v1/passes/{id}/agreements`
+func (r *PassesAgreementsResource) List(ctx context.Context, id string, opts ...RequestOption) (*PassesAgreementsListResult, error) {
+	var out PassesAgreementsListResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/passes/" + pathEscape(id) + "/agreements"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type PassesAssetsResource struct {
 	c *core
 }
@@ -4044,6 +4128,7 @@ func (r *PassesStampsResource) Apply(ctx context.Context, id string, body *Passe
 
 type PassesResource struct {
 	c            *core
+	Agreements   *PassesAgreementsResource
 	Assets       *PassesAssetsResource
 	Channels     *PassesChannelsResource
 	CheckInRules *PassesCheckInRulesResource
@@ -4059,6 +4144,7 @@ type PassesResource struct {
 func newPassesResource(c *core) *PassesResource {
 	return &PassesResource{
 		c:            c,
+		Agreements:   newPassesAgreementsResource(c),
 		Assets:       newPassesAssetsResource(c),
 		Channels:     newPassesChannelsResource(c),
 		CheckInRules: newPassesCheckInRulesResource(c),

@@ -40,7 +40,12 @@
     {
       "code": "ADDON_NOT_FOUND",
       "statuses": [
-        404
+        404,
+        422
+      ],
+      "primary": [
+        404,
+        422
       ],
       "modules": [
         "billing"
@@ -868,6 +873,60 @@
       ],
       "modules": [
         "connections"
+      ]
+    },
+    {
+      "code": "BADGE_LIMIT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "BADGE_LINK_LOST",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "BADGE_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "BADGE_PASS_AMBIGUOUS",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "BADGE_PASS_LINKED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "BADGE_TAGS_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
       ]
     },
     {
@@ -4264,6 +4323,33 @@
       ]
     },
     {
+      "code": "LINKAGE_ALREADY_DECIDED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "LINKAGE_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "LINKAGE_PAYER_NOT_IN_FINDING",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "LINK_EXISTS",
       "statuses": [
         409
@@ -5096,6 +5182,33 @@
       ]
     },
     {
+      "code": "OVERLAY_BELOW_FLOOR",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "OVERLAY_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "OVERLAY_VALUE_INVALID",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "OVER_NEW_LIMIT",
       "statuses": [
         409
@@ -5244,6 +5357,7 @@
         "public",
         "retention",
         "scan",
+        "scan-agreements",
         "wallet-providers"
       ]
     },
@@ -5655,6 +5769,15 @@
       ],
       "modules": [
         "print-designs"
+      ]
+    },
+    {
+      "code": "PRINT_DESIGN_REQUIRED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "templates"
       ]
     },
     {
@@ -7501,6 +7624,15 @@
       ],
       "modules": [
         "platform"
+      ]
+    },
+    {
+      "code": "STUB_ONE_PER_ADMIN",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
       ]
     },
     {

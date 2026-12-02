@@ -1,0 +1,133 @@
+import { defaultNfcReaderSettings } from '../../shared/contracts/nfc-reader.ts';
+import type { KioskView } from '../../shared/contracts/scan-kiosk.ts';
+import { CONFIG, fresh, T0 } from './kiosk/fixtures.test-support.ts';
+import { KioskStage } from './kiosk/screens/kiosk-stage.tsx';
+import type { KioskState } from './kiosk/types.ts';
+
+const view = (v: KioskView): KioskState => ({
+  ...fresh(),
+  screen: { s: 'view', view: v, since: T0, picked: [], via: 'pass' },
+});
+
+const SPAN = ['06:00-22:00'];
+const OPEN_DAILY = { mon: SPAN, tue: SPAN, wed: SPAN, thu: SPAN, fri: SPAN, sat: SPAN, sun: SPAN };
+const HOUR = 3_600_000;
+
+/** Web NFC exists only on Android Chrome: stand one in so the tap title and chip show. */
+function standInNfc() {
+  const g = globalThis as { NDEFReader?: unknown };
+  g.NDEFReader ??= class {
+    onreading = null;
+    onreadingerror = null;
+    scan = () => new Promise<void>(() => undefined);
+  };
+}
+
+const lookup = (
+  over: Partial<Extract<KioskState['screen'], { s: 'lookup' }>> = {},
+): KioskState => ({
+  ...fresh(),
+  screen: {
+    s: 'lookup',
+    kind: 'name_phone',
+    direction: null,
+    value: '',
+    busy: false,
+    missed: false,
+    ...over,
+  },
+});
+const code = (over: Partial<Extract<KioskState['screen'], { s: 'code' }>> = {}): KioskState => ({
+  ...fresh(),
+  screen: { s: 'code', value: '', busy: false, failed: false, ...over },
+});
+const MAYA = { handle: 'h1', firstName: 'Maya', serialTail: '42' };
+const RAJ = { handle: 'h2', firstName: 'Raj', serialTail: '07' };
+const ANA = { handle: 'h3', firstName: 'Ana', serialTail: '91' };
+const choice = (v: KioskView, picked: string[] = []): KioskState => ({
+  ...fresh(),
+  screen: { s: 'view', view: v, since: T0, picked, via: 'lookup' },
+});
+
+/** Every K10a screen and K10b-1 panel state, from a core state. */
+export const PANEL_CASES: Record<string, () => KioskState> = {
+  'lookup-entry': () => lookup(),
+  'lookup-filled': () => lookup({ value: 'Alvarez 0142' }),
+  'lookup-busy': () => lookup({ busy: true }),
+  'lookup-missed': () => lookup({ missed: true }),
+  'lookup-email': () => lookup({ kind: 'email', value: 'maya@example.com' }),
+  'lookup-member': () => lookup({ kind: 'member', value: '' }),
+  leaving: () => lookup({ direction: 'out', value: 'Alvarez 0142' }),
+  'code-entry': () => code(),
+  'code-partial': () => code({ value: 'K7QH' }),
+  'code-full': () => code({ value: 'K7QH2M' }),
+  'code-busy': () => code({ busy: true }),
+  'code-failed': () => code({ failed: true }),
+  'chooser-one': () => choice({ screen: 'choose', rows: [MAYA] }),
+  'chooser-many': () => choice({ screen: 'choose', rows: [MAYA, RAJ, ANA] }),
+  'chooser-partial': () => choice({ screen: 'partial', room: 2, rows: [MAYA, RAJ, ANA] }, ['h1']),
+  'chooser-none': () => choice({ screen: 'choose', rows: [] }),
+  'code-welcome': () =>
+    choice({
+      screen: 'welcome',
+      greet: 'Maya',
+      hostName: 'Dana',
+      hostNotified: true,
+      card: { band: 'in' },
+    }),
+};
+
+/** Every K10a screen, from a core state. */
+export const KIOSK_CASES: Record<string, () => KioskState> = {
+  attract: () => fresh(),
+  nfc: () => fresh({ ...CONFIG, nfcReader: { ...defaultNfcReaderSettings('kiosk'), use: true } }),
+  few: () =>
+    fresh({
+      ...CONFIG,
+      entries: { pass: true, findMe: false, code: true, walkIn: false, leaving: false },
+    }),
+  checking: () => ({
+    ...fresh(),
+    screen: { s: 'checking', source: 'pass', since: T0, visible: true },
+  }),
+  welcome: () => view({ screen: 'welcome', greet: 'Maya', card: { band: 'in' } }),
+  reward: () =>
+    view({ screen: 'welcome', greet: 'Maya', card: { band: 'in' }, reward: { ready: true } }),
+  goodbye: () => view({ screen: 'goodbye', greet: 'Maya', card: { band: 'out' } }),
+  'see-desk': () => view({ screen: 'see_desk' }),
+  locked: () => view({ screen: 'locked' }),
+  closed: () => ({
+    ...fresh({ ...CONFIG, hours: OPEN_DAILY }),
+    halt: 'closed',
+    now: T0 - 12 * HOUR,
+  }),
+  paused: () => ({ ...fresh(), halt: 'paused' }),
+  offline: () => ({ ...fresh(), net: { online: false, since: T0 }, now: T0 + 2000 }),
+  'offline-desk': () => ({ ...fresh(), net: { online: false, since: T0 }, now: T0 + 20_000 }),
+  idle: () => ({ ...fresh(), idle: { lastInputAt: T0 - 22_000, warning: true }, now: T0 }),
+};
+
+const noop = () => undefined;
+const controller = { dispatch: noop, read: noop };
+
+const ALL = { lookup: true, code: true, walkin: false, help: false };
+/** `attract-none`, `-one` and `-three`: the home screen with fewer panels built. */
+const PANEL_SETS: Record<string, typeof ALL> = {
+  none: { lookup: false, code: false, walkin: false, help: false },
+  one: { lookup: false, code: true, walkin: false, help: false },
+  three: { lookup: true, code: true, walkin: true, help: false },
+};
+
+export function KioskVisual({ name }: { name: string }) {
+  const [base = 'attract', set] = name.split('.');
+  if (base === 'nfc') standInNfc();
+  const state = (KIOSK_CASES[base] ?? PANEL_CASES[base] ?? KIOSK_CASES.attract)?.() ?? fresh();
+  return (
+    <KioskStage
+      state={state}
+      controller={controller}
+      brand={{ name: 'Rain City Fit', logoUrl: null }}
+      panels={(set && PANEL_SETS[set]) || ALL}
+    />
+  );
+}

@@ -22,11 +22,15 @@ interface Deps {
   dispatch(read: RawRead): ScanInput;
   now(): number;
   held(): boolean;
+  /** A sheet that holds the input takes the read (true); the door never sees it. */
+  claim?(read: RawRead): boolean;
   idle(): boolean;
   notice(text: string, polite?: boolean): void;
   snapshot(): { state: ScanState };
   nfcReader(): boolean;
   syncCameraMode(): void;
+  /** Close or open the camera as the console comes on or off screen with a fold. */
+  turnCamera(): void;
   /** Restart a running camera so it picks from the cameras the device has now. */
   refreshCamera(): void;
   /** `POST /scan/device/diagnostics`. */
@@ -49,6 +53,7 @@ export function createNativeRuntime(d: Deps) {
   /** Every native read gets an answer: tracked by input id, or ended now with why. */
   const emitNative = (read: RawRead): ReadResult => {
     if (d.held()) return { error: true };
+    if (d.claim?.(read)) return { drop: 'closed' };
     if (d.idle()) {
       d.notice('Not scanning right now. Resume, then scan again.', false);
       return { error: true };
@@ -91,6 +96,7 @@ export function createNativeRuntime(d: Deps) {
       void setNativeCapabilities(value).then((snapshot) => {
         // A fold or a display change can add or drop cameras: look again, not on the first snapshot.
         const nextLayout = JSON.stringify(snapshot?.layout ?? null);
+        d.turnCamera();
         if (layoutKey !== undefined && layoutKey !== nextLayout) d.refreshCamera();
         layoutKey = nextLayout;
         // Android reads tags continuously: ask for them with every start from now on.

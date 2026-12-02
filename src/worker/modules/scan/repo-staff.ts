@@ -146,7 +146,9 @@ export interface NewStaff {
 export const staffSlot = (adding = 1): Check =>
   withinLimit(
     'scanning.staff',
-    `SELECT COUNT(*) + ${Math.max(0, Math.trunc(adding) - 1)} FROM scan_staff st WHERE st.org_id = {org} AND st.disabled_at IS NULL`,
+    `SELECT COUNT(*) FROM scan_staff st WHERE st.org_id = {org} AND st.disabled_at IS NULL`,
+    [],
+    adding,
   );
 
 /** org_id comes from the grant row. */
