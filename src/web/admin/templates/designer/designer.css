@@ -21,7 +21,19 @@
     grid-area: issues;
   }
 }
+@media (min-width: 768px) {
+  .dz-layout[data-wide] {
+    grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+  }
+  .dz-layout[data-wide] .dz-stage {
+    position: sticky;
+    top: calc(5rem + env(safe-area-inset-top));
+  }
+}
 @media (min-width: 1280px) {
+  .dz-layout[data-wide] {
+    grid-template-columns: minmax(18rem, 22rem) minmax(0, 1fr) 16rem;
+  }
   .dz-layout {
     grid-template-columns: minmax(18rem, 22rem) minmax(0, 1fr) 16rem;
     grid-template-areas: "structure stage issues";

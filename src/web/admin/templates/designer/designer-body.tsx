@@ -25,6 +25,7 @@ import { WalletsSkeleton } from './designer-skeleton.tsx';
 import { useDesignerHost } from './host.tsx';
 import { DesignerLayout } from './layout.tsx';
 import { Outline } from './outline.tsx';
+import { PrintMode } from './print-mode.tsx';
 import { ScanModeSafe } from './scan/scan-mode-safe.tsx';
 import { DesignerStage } from './stage.tsx';
 import type { WalletName } from './wallets/roles-model.ts';
@@ -110,6 +111,8 @@ export function DesignerModeView({
         />
       </Suspense>
     );
+  if (mode === 'print')
+    return <PrintMode templateId={templateId} orgId={orgId} issues={issuesList} />;
   if (mode === 'scan')
     return (
       <ScanModeSafe

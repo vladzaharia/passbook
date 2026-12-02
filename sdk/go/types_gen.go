@@ -15012,6 +15012,268 @@ type PrintDesignsRetrieveResponse struct {
 	Rank       int64                                        `json:"rank"`
 	DefaultFor []PrintDesignsRetrieveResponseDefaultForItem `json:"defaultFor"`
 	Slots      []PrintDesignsRetrieveResponseSlotsItem      `json:"slots"`
+	Baseline   PrintDesignsRetrieveResponseBaseline         `json:"baseline"`
+}
+
+type PrintDesignsRetrieveResponseBaseline struct {
+	Lead    []any `json:"lead,omitempty"`
+	Details []any `json:"details,omitempty"`
+	Stub    []any `json:"stub,omitempty"`
+	Info    []any `json:"info,omitempty"`
+	Cutout  []any `json:"cutout,omitempty"`
+	Foot    []any `json:"foot,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineCutoutItem1 struct {
+	ID    string  `json:"id"`
+	From  *string `json:"from,omitempty"`
+	Keep  *bool   `json:"keep,omitempty"`
+	Kind  string  `json:"kind"`
+	Text  string  `json:"text"`
+	Size  *string `json:"size,omitempty"`
+	Align *string `json:"align,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineCutoutItem2 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Title    *string `json:"title,omitempty"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Emphasis *string `json:"emphasis,omitempty"`
+	Align    *string `json:"align,omitempty"`
+	Lines    *int64  `json:"lines,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineCutoutItem3 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Label    string  `json:"label"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Emphasis *string `json:"emphasis,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineCutoutItem4 struct {
+	ID     string  `json:"id"`
+	From   *string `json:"from,omitempty"`
+	Keep   *bool   `json:"keep,omitempty"`
+	Kind   string  `json:"kind"`
+	Weight *int64  `json:"weight,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineDetailsItem1 struct {
+	ID    string  `json:"id"`
+	From  *string `json:"from,omitempty"`
+	Keep  *bool   `json:"keep,omitempty"`
+	Kind  string  `json:"kind"`
+	Text  string  `json:"text"`
+	Size  *string `json:"size,omitempty"`
+	Align *string `json:"align,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineDetailsItem2 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Title    *string `json:"title,omitempty"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Emphasis *string `json:"emphasis,omitempty"`
+	Align    *string `json:"align,omitempty"`
+	Lines    *int64  `json:"lines,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineDetailsItem3 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Label    string  `json:"label"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Emphasis *string `json:"emphasis,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineDetailsItem4 struct {
+	ID     string  `json:"id"`
+	From   *string `json:"from,omitempty"`
+	Keep   *bool   `json:"keep,omitempty"`
+	Kind   string  `json:"kind"`
+	Weight *int64  `json:"weight,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineFootItem1 struct {
+	ID    string  `json:"id"`
+	From  *string `json:"from,omitempty"`
+	Keep  *bool   `json:"keep,omitempty"`
+	Kind  string  `json:"kind"`
+	Text  string  `json:"text"`
+	Size  *string `json:"size,omitempty"`
+	Align *string `json:"align,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineFootItem2 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Title    *string `json:"title,omitempty"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Emphasis *string `json:"emphasis,omitempty"`
+	Align    *string `json:"align,omitempty"`
+	Lines    *int64  `json:"lines,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineFootItem3 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Label    string  `json:"label"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Emphasis *string `json:"emphasis,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineFootItem4 struct {
+	ID     string  `json:"id"`
+	From   *string `json:"from,omitempty"`
+	Keep   *bool   `json:"keep,omitempty"`
+	Kind   string  `json:"kind"`
+	Weight *int64  `json:"weight,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineInfoItem1 struct {
+	ID    string  `json:"id"`
+	From  *string `json:"from,omitempty"`
+	Keep  *bool   `json:"keep,omitempty"`
+	Kind  string  `json:"kind"`
+	Text  string  `json:"text"`
+	Size  *string `json:"size,omitempty"`
+	Align *string `json:"align,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineInfoItem2 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Title    *string `json:"title,omitempty"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Emphasis *string `json:"emphasis,omitempty"`
+	Align    *string `json:"align,omitempty"`
+	Lines    *int64  `json:"lines,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineInfoItem3 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Label    string  `json:"label"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Emphasis *string `json:"emphasis,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineInfoItem4 struct {
+	ID     string  `json:"id"`
+	From   *string `json:"from,omitempty"`
+	Keep   *bool   `json:"keep,omitempty"`
+	Kind   string  `json:"kind"`
+	Weight *int64  `json:"weight,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineLeadItem1 struct {
+	ID    string  `json:"id"`
+	From  *string `json:"from,omitempty"`
+	Keep  *bool   `json:"keep,omitempty"`
+	Kind  string  `json:"kind"`
+	Text  string  `json:"text"`
+	Size  *string `json:"size,omitempty"`
+	Align *string `json:"align,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineLeadItem2 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Title    *string `json:"title,omitempty"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Emphasis *string `json:"emphasis,omitempty"`
+	Align    *string `json:"align,omitempty"`
+	Lines    *int64  `json:"lines,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineLeadItem3 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Label    string  `json:"label"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Emphasis *string `json:"emphasis,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineLeadItem4 struct {
+	ID     string  `json:"id"`
+	From   *string `json:"from,omitempty"`
+	Keep   *bool   `json:"keep,omitempty"`
+	Kind   string  `json:"kind"`
+	Weight *int64  `json:"weight,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineStubItem1 struct {
+	ID    string  `json:"id"`
+	From  *string `json:"from,omitempty"`
+	Keep  *bool   `json:"keep,omitempty"`
+	Kind  string  `json:"kind"`
+	Text  string  `json:"text"`
+	Size  *string `json:"size,omitempty"`
+	Align *string `json:"align,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineStubItem2 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Title    *string `json:"title,omitempty"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Emphasis *string `json:"emphasis,omitempty"`
+	Align    *string `json:"align,omitempty"`
+	Lines    *int64  `json:"lines,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineStubItem3 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Label    string  `json:"label"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Emphasis *string `json:"emphasis,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineStubItem4 struct {
+	ID     string  `json:"id"`
+	From   *string `json:"from,omitempty"`
+	Keep   *bool   `json:"keep,omitempty"`
+	Kind   string  `json:"kind"`
+	Weight *int64  `json:"weight,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseDefaultForItem struct {

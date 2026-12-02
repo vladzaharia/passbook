@@ -2015,6 +2015,12 @@
     "fix": "List designs with GET /api/v1/orgs/{orgId}/print-designs, then use an id from that list.",
     "retryable": false
   },
+  "PRINT_DESIGN_REQUIRED": {
+    "title": "Print design required",
+    "when": "You edited the blocks of a paper print that has no design chosen.",
+    "fix": "Set the paper's design first, then repeat the block edit.",
+    "retryable": false
+  },
   "PRINT_SLOT_LOCKED": {
     "title": "Door code is locked",
     "when": "A preview edit targeted the code or its typed form.",

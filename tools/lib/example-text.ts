@@ -158,6 +158,15 @@ export const SENTENCES: Record<Family, Record<string, readonly string[]>> = {
       'Insurance claim after a fall on 12 November.',
     ],
     note: ['Pilot pricing through March.', 'Two extra scanners for the league season.'],
+    // print-designs: the baseline blocks a design ships in each region.
+    text: [
+      'Northwind Climbing',
+      'Show this code at the desk.',
+      'Keep this stub for re-entry.',
+      'Valid for one visit.',
+      'Cut along the line.',
+      'Questions? Ask at the front desk.',
+    ],
     // Pausing Polaris ID changes, and the ledger's reason for a call.
     reason: ['Unexpected role changes in Polaris ID.'],
     // shared/copy/pass-setup.ts: the setup checks.

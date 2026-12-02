@@ -2071,6 +2071,31 @@ __all__ = [
     "PrintDesignsListResponseDesignsItemOptionsItem",
     "PrintDesignsListResult",
     "PrintDesignsRetrieveResponse",
+    "PrintDesignsRetrieveResponseBaseline",
+    "PrintDesignsRetrieveResponseBaselineCutoutItem1",
+    "PrintDesignsRetrieveResponseBaselineCutoutItem2",
+    "PrintDesignsRetrieveResponseBaselineCutoutItem3",
+    "PrintDesignsRetrieveResponseBaselineCutoutItem4",
+    "PrintDesignsRetrieveResponseBaselineDetailsItem1",
+    "PrintDesignsRetrieveResponseBaselineDetailsItem2",
+    "PrintDesignsRetrieveResponseBaselineDetailsItem3",
+    "PrintDesignsRetrieveResponseBaselineDetailsItem4",
+    "PrintDesignsRetrieveResponseBaselineFootItem1",
+    "PrintDesignsRetrieveResponseBaselineFootItem2",
+    "PrintDesignsRetrieveResponseBaselineFootItem3",
+    "PrintDesignsRetrieveResponseBaselineFootItem4",
+    "PrintDesignsRetrieveResponseBaselineInfoItem1",
+    "PrintDesignsRetrieveResponseBaselineInfoItem2",
+    "PrintDesignsRetrieveResponseBaselineInfoItem3",
+    "PrintDesignsRetrieveResponseBaselineInfoItem4",
+    "PrintDesignsRetrieveResponseBaselineLeadItem1",
+    "PrintDesignsRetrieveResponseBaselineLeadItem2",
+    "PrintDesignsRetrieveResponseBaselineLeadItem3",
+    "PrintDesignsRetrieveResponseBaselineLeadItem4",
+    "PrintDesignsRetrieveResponseBaselineStubItem1",
+    "PrintDesignsRetrieveResponseBaselineStubItem2",
+    "PrintDesignsRetrieveResponseBaselineStubItem3",
+    "PrintDesignsRetrieveResponseBaselineStubItem4",
     "PrintDesignsRetrieveResponseDefaultForItem",
     "PrintDesignsRetrieveResponseOptionsItem",
     "PrintDesignsRetrieveResponseSlotsItem",
@@ -15082,6 +15107,243 @@ class PrintDesignsRetrieveResponse(_Model):
     rank: int
     defaultFor: _List[PrintDesignsRetrieveResponseDefaultForItem]
     slots: _List[PrintDesignsRetrieveResponseSlotsItem]
+    baseline: PrintDesignsRetrieveResponseBaseline
+
+class PrintDesignsRetrieveResponseBaseline(_Model):
+    lead: _List[PrintDesignsRetrieveResponseBaselineLeadItem1 | PrintDesignsRetrieveResponseBaselineLeadItem2 | PrintDesignsRetrieveResponseBaselineLeadItem3 | PrintDesignsRetrieveResponseBaselineLeadItem4] | None = None
+    details: _List[PrintDesignsRetrieveResponseBaselineDetailsItem1 | PrintDesignsRetrieveResponseBaselineDetailsItem2 | PrintDesignsRetrieveResponseBaselineDetailsItem3 | PrintDesignsRetrieveResponseBaselineDetailsItem4] | None = None
+    stub: _List[PrintDesignsRetrieveResponseBaselineStubItem1 | PrintDesignsRetrieveResponseBaselineStubItem2 | PrintDesignsRetrieveResponseBaselineStubItem3 | PrintDesignsRetrieveResponseBaselineStubItem4] | None = None
+    info: _List[PrintDesignsRetrieveResponseBaselineInfoItem1 | PrintDesignsRetrieveResponseBaselineInfoItem2 | PrintDesignsRetrieveResponseBaselineInfoItem3 | PrintDesignsRetrieveResponseBaselineInfoItem4] | None = None
+    cutout: _List[PrintDesignsRetrieveResponseBaselineCutoutItem1 | PrintDesignsRetrieveResponseBaselineCutoutItem2 | PrintDesignsRetrieveResponseBaselineCutoutItem3 | PrintDesignsRetrieveResponseBaselineCutoutItem4] | None = None
+    foot: _List[PrintDesignsRetrieveResponseBaselineFootItem1 | PrintDesignsRetrieveResponseBaselineFootItem2 | PrintDesignsRetrieveResponseBaselineFootItem3 | PrintDesignsRetrieveResponseBaselineFootItem4] | None = None
+
+class PrintDesignsRetrieveResponseBaselineCutoutItem1(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    keep: _Literal[True] | None = None
+    kind: _Literal["heading"] | str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineCutoutItem2(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    keep: _Literal[True] | None = None
+    kind: _Literal["note"] | str
+    title: str | None = None
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+    lines: int | None = None
+
+class PrintDesignsRetrieveResponseBaselineCutoutItem3(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    keep: _Literal[True] | None = None
+    kind: _Literal["field"] | str
+    label: str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineCutoutItem4(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    keep: _Literal[True] | None = None
+    kind: _Literal["divider"] | str
+    weight: _Literal[1] | _Literal[2] | None = None
+
+class PrintDesignsRetrieveResponseBaselineDetailsItem1(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    keep: _Literal[True] | None = None
+    kind: _Literal["heading"] | str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineDetailsItem2(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    keep: _Literal[True] | None = None
+    kind: _Literal["note"] | str
+    title: str | None = None
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+    lines: int | None = None
+
+class PrintDesignsRetrieveResponseBaselineDetailsItem3(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    keep: _Literal[True] | None = None
+    kind: _Literal["field"] | str
+    label: str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineDetailsItem4(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    keep: _Literal[True] | None = None
+    kind: _Literal["divider"] | str
+    weight: _Literal[1] | _Literal[2] | None = None
+
+class PrintDesignsRetrieveResponseBaselineFootItem1(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    keep: _Literal[True] | None = None
+    kind: _Literal["heading"] | str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineFootItem2(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    keep: _Literal[True] | None = None
+    kind: _Literal["note"] | str
+    title: str | None = None
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+    lines: int | None = None
+
+class PrintDesignsRetrieveResponseBaselineFootItem3(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    keep: _Literal[True] | None = None
+    kind: _Literal["field"] | str
+    label: str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineFootItem4(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    keep: _Literal[True] | None = None
+    kind: _Literal["divider"] | str
+    weight: _Literal[1] | _Literal[2] | None = None
+
+class PrintDesignsRetrieveResponseBaselineInfoItem1(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    keep: _Literal[True] | None = None
+    kind: _Literal["heading"] | str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineInfoItem2(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    keep: _Literal[True] | None = None
+    kind: _Literal["note"] | str
+    title: str | None = None
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+    lines: int | None = None
+
+class PrintDesignsRetrieveResponseBaselineInfoItem3(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    keep: _Literal[True] | None = None
+    kind: _Literal["field"] | str
+    label: str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineInfoItem4(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    keep: _Literal[True] | None = None
+    kind: _Literal["divider"] | str
+    weight: _Literal[1] | _Literal[2] | None = None
+
+class PrintDesignsRetrieveResponseBaselineLeadItem1(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    keep: _Literal[True] | None = None
+    kind: _Literal["heading"] | str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineLeadItem2(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    keep: _Literal[True] | None = None
+    kind: _Literal["note"] | str
+    title: str | None = None
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+    lines: int | None = None
+
+class PrintDesignsRetrieveResponseBaselineLeadItem3(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    keep: _Literal[True] | None = None
+    kind: _Literal["field"] | str
+    label: str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineLeadItem4(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    keep: _Literal[True] | None = None
+    kind: _Literal["divider"] | str
+    weight: _Literal[1] | _Literal[2] | None = None
+
+class PrintDesignsRetrieveResponseBaselineStubItem1(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    keep: _Literal[True] | None = None
+    kind: _Literal["heading"] | str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineStubItem2(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    keep: _Literal[True] | None = None
+    kind: _Literal["note"] | str
+    title: str | None = None
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+    lines: int | None = None
+
+class PrintDesignsRetrieveResponseBaselineStubItem3(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    keep: _Literal[True] | None = None
+    kind: _Literal["field"] | str
+    label: str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineStubItem4(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    keep: _Literal[True] | None = None
+    kind: _Literal["divider"] | str
+    weight: _Literal[1] | _Literal[2] | None = None
 
 class PrintDesignsRetrieveResponseDefaultForItem(_Model):
     kind: _Literal["admission", "membership", "permit", "coupon", "pickup", "journey", "booking", "stay", "badge", "credential"] | str

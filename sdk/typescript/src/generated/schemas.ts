@@ -12397,6 +12397,218 @@ export type PrintDesignsRetrieveResponse = {
     bind: Record<string, unknown> | null;
     editable: boolean;
   }>;
+  baseline: {
+    lead?: Array<{
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "heading";
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      align?: "left" | "center" | "right";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "note";
+      title?: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+      align?: "left" | "center" | "right";
+      lines?: number;
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "field";
+      label: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "divider";
+      weight?: 1 | 2;
+    }>;
+    details?: Array<{
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "heading";
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      align?: "left" | "center" | "right";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "note";
+      title?: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+      align?: "left" | "center" | "right";
+      lines?: number;
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "field";
+      label: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "divider";
+      weight?: 1 | 2;
+    }>;
+    stub?: Array<{
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "heading";
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      align?: "left" | "center" | "right";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "note";
+      title?: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+      align?: "left" | "center" | "right";
+      lines?: number;
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "field";
+      label: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "divider";
+      weight?: 1 | 2;
+    }>;
+    info?: Array<{
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "heading";
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      align?: "left" | "center" | "right";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "note";
+      title?: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+      align?: "left" | "center" | "right";
+      lines?: number;
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "field";
+      label: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "divider";
+      weight?: 1 | 2;
+    }>;
+    cutout?: Array<{
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "heading";
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      align?: "left" | "center" | "right";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "note";
+      title?: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+      align?: "left" | "center" | "right";
+      lines?: number;
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "field";
+      label: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "divider";
+      weight?: 1 | 2;
+    }>;
+    foot?: Array<{
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "heading";
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      align?: "left" | "center" | "right";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "note";
+      title?: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+      align?: "left" | "center" | "right";
+      lines?: number;
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "field";
+      label: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "divider";
+      weight?: 1 | 2;
+    }>;
+  };
 };
 
 export type PrintJobsCreateParams = {

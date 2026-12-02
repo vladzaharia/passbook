@@ -5658,6 +5658,15 @@
       ]
     },
     {
+      "code": "PRINT_DESIGN_REQUIRED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "templates"
+      ]
+    },
+    {
       "code": "PRINT_DESIGN_SIZE",
       "statuses": [
         422

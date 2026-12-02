@@ -218,7 +218,7 @@ const withExtras = (): PrintDesign => {
               box: { l: 10, t: 108, w: 90, h: 40 },
               baseline: [
                 { id: 'head', kind: 'heading', text: 'Before you go' },
-                { id: 'note', kind: 'note', text: 'Doors open at 7 pm.' },
+                { id: 'doors', kind: 'note', text: 'Doors open at 7 pm.' },
               ],
             },
           ],
