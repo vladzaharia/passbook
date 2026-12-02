@@ -12,7 +12,7 @@ import { roleKind } from '../print/roles.ts';
 import type { Binding } from '../print/schema-base.ts';
 import type { Expr } from '../types.ts';
 import { ExprError } from './expr.ts';
-import { blockListsOf, fieldKeysIn } from './paper-blocks.ts';
+import { blockListsOf, fieldKeysIn, rolesIn } from './paper-blocks.ts';
 import { arrayRoles, type PaperArrays, type PaperDay } from './paper-content-arrays.ts';
 import type { PaperExtras, SlotEdit } from './paper-extras.ts';
 
@@ -241,15 +241,8 @@ export function withBindings<T extends RoleSource>(
     /** The resolved design's slots; the org's edits apply to these and to no other id. */
     slots?: Iterable<{ id: string; bind?: Binding; baseline?: readonly Block[] }>;
     design: Pick<PaperExtras, 'custom' | 'back' | 'blocks'>;
-    /** A template field's own label by key. */
-    label?: (key: string) => string | undefined;
   },
-): T &
-  PaperArrays & {
-    bound?: Record<string, PaperBound>;
-    back?: PaperBackBlock[];
-    fieldLabels?: Record<string, string>;
-  } {
+): T & PaperArrays & { bound?: Record<string, PaperBound>; back?: PaperBackBlock[] } {
   const isCredential = credentialGuard(o.credentials);
   const arrays = arrayRoles(content, o.field, o.orgZone);
   // The pass's own lists are guarded here too: an item with a credential in it is dropped.
@@ -285,15 +278,17 @@ export function withBindings<T extends RoleSource>(
     if (value !== undefined && !(`field:${key}` in bound) && !isCredential(value))
       bound[`field:${key}`] = value;
   }
-  const fieldLabels: Record<string, string> = {};
-  for (const key of Object.keys(bound)) {
-    const l = key.startsWith('field:') ? o.label?.(key.slice(6)) : undefined;
-    if (l) fieldLabels[key.slice(6)] = l;
+  // Roles the lists read (a `list`'s role, `terms`) are bound too, as a slot binding would.
+  for (const role of rolesIn(lists)) {
+    const v = roleValue(role, cx.source);
+    const items = typeof v === 'string' ? [v] : Array.isArray(v) ? v : undefined;
+    const kept = items?.filter((x): x is string => typeof x === 'string' && !isCredential(x));
+    if (kept?.length && !(`role:${role}` in bound))
+      bound[`role:${role}`] = typeof v === 'string' ? (kept[0] as string) : kept;
   }
   return {
     ...content,
     ...arrays,
-    ...(Object.keys(fieldLabels).length ? { fieldLabels } : {}),
     ...(Object.keys(bound).length ? { bound } : {}),
     ...(back.length ? { back } : {}),
   };

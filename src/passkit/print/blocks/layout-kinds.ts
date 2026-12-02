@@ -152,8 +152,6 @@ export function layoutChips(
   return { items, h: cy + h, base, pt, ellipsized: false, lossy };
 }
 
-const label = (key: string) => key.replace(/[-_.]+/g, ' ');
-
 export function layoutColumns(
   ctx: FaceCtx,
   b: Of<'columns'>,
@@ -165,10 +163,7 @@ export function layoutColumns(
 ): Laid | undefined {
   const source =
     b.pairs ??
-    Object.entries(ctx.input.content.fields ?? {}).map(([k, v]) => ({
-      label: ctx.input.content.fieldLabels?.[k] ?? label(k),
-      text: typeof v === 'string' ? v : (v ?? []).join(', '),
-    }));
+    (ctx.input.content.extras ?? []).map((f) => ({ label: f.label ?? '', text: f.text }));
   const cells = source.flatMap((p) => {
     const value = b.pairs ? evalBlockText(p.text, ctx.input.content) : p.text.trim();
     return value ? [{ label: p.label, value }] : [];

@@ -65,22 +65,20 @@ describe('columns', () => {
     ]);
     expect(pairsText).toContain('GATE|Block C');
     expect(pairsText).not.toContain('WHO');
-    expect(t([Block.parse({ id: 'c', kind: 'columns', source: 'fields' })])).toContain(
-      'SECTION|Block C',
-    );
   });
-  it('labels fields with the template label, and falls back to the key', () => {
-    const scene = (labels?: Record<string, string>) =>
+  it('prints the template fields with their own labels, and no slot edit keys', () => {
+    const base = inputFor(EXTRAS, 'cr80').content;
+    const text = (extras: { label?: string; text: string }[], fields = {}) =>
       layoutScene(
         inputFor(EXTRAS, 'cr80', {
           blocks: { details: [Block.parse({ id: 'c', kind: 'columns', source: 'fields' })] },
-          ...(labels
-            ? { content: { ...inputFor(EXTRAS, 'cr80').content, fieldLabels: labels } }
-            : {}),
+          content: { ...base, extras, fields: { 'text:Hello': 'x', ...fields } },
         }),
-      ).pages.flatMap((p) => words(p.items));
-    expect(scene({ section: 'Gate' }).join('|')).toContain('GATE|Block C');
-    expect(scene().join('|')).toContain('SECTION|Block C');
+      )
+        .pages.flatMap((p) => words(p.items))
+        .join('|');
+    expect(text([{ label: 'Gate', text: 'North' }])).toContain('GATE|North');
+    expect(text([{ label: 'Gate', text: 'North' }])).not.toContain('TEXT');
   });
   it('shrinks under pressure and never drops `keep`', () => {
     const big = (id: string, keep?: true) =>

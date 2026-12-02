@@ -71,7 +71,7 @@ export function layoutContent(c: PaperContent, zone: string): LayoutInput['conte
   return {
     roles,
     fields,
-    ...(c.fieldLabels ? { fieldLabels: c.fieldLabels } : {}),
+    extras: c.extras,
     brand: c.brand,
     times,
     zone,

@@ -94,7 +94,6 @@ export interface PaperContent {
   bound?: Record<string, PaperBound>;
   /** The org's back-of-card blocks, resolved. */
   back?: PaperBackBlock[];
-  fieldLabels?: Record<string, string>;
 }
 
 export interface PaperContentInput {
@@ -325,6 +324,5 @@ export function paperContent(input: PaperContentInput): PaperContent {
     orgZone: input.orgTimeZone,
     slots: input.slots ?? designSlots(design, kind),
     design,
-    label: (key) => meta(key)?.label,
   });
 }
