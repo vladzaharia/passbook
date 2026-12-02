@@ -28,13 +28,41 @@ export const platformById = (db: D1Database, id: string, now: number) => {
   ]);
 };
 
-/** Newest first, from `since`: what the console lists. */
-export const listPlatform = (db: D1Database, since: number, limit: number, now: number) => {
-  const c = columns(now);
+export type PlatformState = 'pending' | 'accepted' | 'expired' | 'revoked';
+
+const STATE_SQL: Record<PlatformState, string> = {
+  accepted: 'accepted_at IS NOT NULL',
+  revoked: 'accepted_at IS NULL AND (revoked_at IS NOT NULL OR creator_dead = 1)',
+  expired: 'accepted_at IS NULL AND revoked_at IS NULL AND creator_dead = 0 AND claim_until <= ?',
+  pending: 'accepted_at IS NULL AND revoked_at IS NULL AND creator_dead = 0 AND claim_until > ?',
+};
+
+/** Newest first, from `since`, after `after` (created_at, id) when set: what the console lists. */
+export const listPlatform = (
+  db: D1Database,
+  q: {
+    since: number;
+    limit: number;
+    now: number;
+    state?: PlatformState;
+    after?: { createdAt: number; id: string };
+  },
+) => {
+  const c = columns(q.now);
+  const where = ['created_at >= ?'];
+  const params: (string | number)[] = [...c.params, q.since];
+  if (q.after) {
+    where.push('(created_at < ? OR (created_at = ? AND id > ?))');
+    params.push(q.after.createdAt, q.after.createdAt, q.after.id);
+  }
+  if (q.state) {
+    where.push(STATE_SQL[q.state]);
+    if (q.state === 'pending' || q.state === 'expired') params.push(q.now);
+  }
   return all<PlatformRow>(
     db,
-    `SELECT ${c.sql} FROM platform_invitations WHERE created_at >= ? ORDER BY created_at DESC, id LIMIT ?`,
-    [...c.params, since, limit],
+    `SELECT ${c.sql} FROM platform_invitations WHERE ${where.join(' AND ')} ORDER BY created_at DESC, id LIMIT ?`,
+    [...params, q.limit],
   );
 };
 
@@ -278,4 +306,20 @@ export async function keyOwner(db: D1Database, keyId: string): Promise<string | 
     [keyId],
   );
   return row?.created_by ?? null;
+}
+
+/** A slug in use by an org or by another pending provision. */
+export async function orgSlugTaken(
+  db: D1Database,
+  slug: string,
+  replacing: string | null,
+): Promise<boolean> {
+  const row = await first<{ ok: number }>(
+    db,
+    `SELECT 1 AS ok WHERE EXISTS (SELECT 1 FROM orgs WHERE slug = ?)
+       OR EXISTS (SELECT 1 FROM platform_invitations WHERE json_extract(new_org, '$.slug') = ?
+         AND accepted_at IS NULL AND revoked_at IS NULL AND id IS NOT ?)`,
+    [slug, slug, replacing],
+  );
+  return row !== null;
 }

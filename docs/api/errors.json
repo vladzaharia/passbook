@@ -5389,6 +5389,7 @@
         403
       ],
       "modules": [
+        "idp",
         "nfc",
         "platform"
       ]
@@ -5718,6 +5719,51 @@
       ],
       "modules": [
         "prints"
+      ]
+    },
+    {
+      "code": "PROVISION_ORG_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
+      "code": "PROVISION_ORG_PERSONAL",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
+      "code": "PROVISION_RATE",
+      "statuses": [
+        429
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
+      "code": "PROVISION_SEND_FAILED",
+      "statuses": [
+        503
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
+      "code": "PROVISION_SLUG_TAKEN",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "idp"
       ]
     },
     {
