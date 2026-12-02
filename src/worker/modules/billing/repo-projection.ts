@@ -44,6 +44,8 @@ export const valueRanks = async (db: D1Database): Promise<Map<string, number>> =
 /**
  * Orgs a projection has work for: a pack grant that expired or lost its purchase, a started purchase with no
  * grant row, or a plan newer than the org's preset. Only orgs after `after` (an org id), so a caller can resume. Held rows count as projected, so they are not due.
+ * An org in its back-off after a failed projection is due again at once when an admin saves its entitlements or
+ * a purchase or plan starts after the failure.
  */
 export const dueOrgs = (db: D1Database, now: number, limit: number, after = '') =>
   all<{ org_id: string }>(
@@ -83,9 +85,14 @@ export const dueOrgs = (db: D1Database, now: number, limit: number, after = '') 
        WHERE e.status = 'active' AND NOT EXISTS (SELECT 1 FROM org_entitlement_grants g
          WHERE g.org_id = e.org_id AND g.source = 'pack' AND g.source_id = 'event:' || e.id || ':' || b.ref)
      ) d JOIN orgs o ON o.id = d.org_id
-     JOIN org_entitlements oe ON oe.org_id = d.org_id AND (oe.projection_failed_at IS NULL OR oe.projection_failed_at <= ?)
+     JOIN org_entitlements oe ON oe.org_id = d.org_id AND (oe.projection_failed_at IS NULL OR oe.projection_failed_at <= ?
+       OR oe.updated_at > oe.projection_failed_at
+       OR EXISTS (SELECT 1 FROM billing_purchases p WHERE p.org_id = d.org_id
+         AND p.starts_at > oe.projection_failed_at AND p.starts_at <= ?)
+       OR EXISTS (SELECT 1 FROM billing_subscriptions s WHERE s.org_id = d.org_id
+         AND s.starts_at > oe.projection_failed_at AND s.starts_at <= ?))
      WHERE o.status = 'active' AND d.org_id > ? ORDER BY d.org_id LIMIT ?`,
-    [now, now, now, now, now, now, now, now - BACKOFF_MS, after, limit],
+    [now, now, now, now, now, now, now, now - BACKOFF_MS, now, now, after, limit],
   );
 
 export interface PackRow {
