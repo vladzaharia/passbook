@@ -262,6 +262,7 @@ describe('kiosk-status', () => {
       camera: null,
       nfcReader: null,
       pinLocked: false,
+      pinLockScope: null,
       today: { pass: 0, findMe: 0, code: 0, walkIn: 0, group: 0, leaving: 0 },
       help: { opened: 0, medianAnswerS: null },
       misses: { today: 0, locked: false },

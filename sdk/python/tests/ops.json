@@ -17658,7 +17658,8 @@
   "cursor": null,
   "result": {
    "scannerId": "x",
-   "pinLocked": false
+   "pinLocked": false,
+   "pinLockScope": "device"
   }
  },
  {
@@ -17724,7 +17725,8 @@
     "today": 0,
     "locked": false
    },
-   "pinLocked": false
+   "pinLocked": false,
+   "pinLockScope": "device"
   }
  },
  {

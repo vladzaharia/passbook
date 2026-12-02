@@ -103146,11 +103146,23 @@
           },
           "pinLocked": {
             "type": "boolean"
+          },
+          "pinLockScope": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "device",
+              "org",
+              null
+            ]
           }
         },
         "required": [
           "scannerId",
-          "pinLocked"
+          "pinLocked",
+          "pinLockScope"
         ],
         "additionalProperties": false
       },
@@ -103304,6 +103316,17 @@
           },
           "pinLocked": {
             "type": "boolean"
+          },
+          "pinLockScope": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "device",
+              "org",
+              null
+            ]
           }
         },
         "required": [
@@ -103315,7 +103338,8 @@
           "today",
           "help",
           "misses",
-          "pinLocked"
+          "pinLocked",
+          "pinLockScope"
         ],
         "additionalProperties": false
       },
@@ -221288,7 +221312,8 @@
                 },
                 "example": {
                   "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
-                  "pinLocked": false
+                  "pinLocked": false,
+                  "pinLockScope": "device"
                 }
               }
             }
@@ -221421,7 +221446,8 @@
                     "today": 7,
                     "locked": false
                   },
-                  "pinLocked": false
+                  "pinLocked": false,
+                  "pinLockScope": "device"
                 }
               }
             }

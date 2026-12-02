@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { fakeAuth, setLimit } from '../../../../test/helpers/index.ts';
+import { expectProblem } from '../../../../test/helpers/denial.ts';
+import { fakeAuth, makeOrg, setLimit } from '../../../../test/helpers/index.ts';
 import { KioskConfigSchema } from '../../../shared/contracts/scan-kiosk.ts';
 import { createApp } from '../../app.ts';
 import { all, first, run } from '../../platform/db.ts';
@@ -7,6 +8,7 @@ import { createScannerStore } from '../scan/auth-store.ts';
 import { ORIGIN, type ScanKit, setupScanKit } from '../scan/test-kit.ts';
 import { kioskSettings, pairKiosk } from './lookup-test-fixtures.ts';
 import { insertAgreement } from './refs-test-fixtures.ts';
+import { upsertKioskStatus } from './repo-status-write.ts';
 
 let kit: ScanKit;
 let app: ReturnType<typeof createApp>;
@@ -146,8 +148,7 @@ describe('GET /scan/kiosk/config', () => {
 
   it('is refused for a staff device', async () => {
     const staff = await kit.scanner({});
-    const res = await send('GET', '/kiosk/config', staff.headers);
-    expect(res.status).toBe(403);
+    await expectProblem(await send('GET', '/kiosk/config', staff.headers), 403, 'KIOSK_ONLY');
   });
 });
 
@@ -260,12 +261,48 @@ describe('POST /scan/kiosk/heartbeat', () => {
 
   it('is refused for a staff device and for a bad body, and writes only its own row', async () => {
     const staff = await kit.scanner({});
-    expect((await beat(staff.headers)).status).toBe(403);
+    await expectProblem(await beat(staff.headers), 403, 'KIOSK_ONLY');
     const k = await pairKiosk(kit, templateId);
     expect((await beat(k.headers, { screen: 'nope' })).status).toBe(422);
     expect(await statusRow(k.id)).toBeNull();
     await beat(k.headers);
     expect(await statusRow(k.id)).not.toBeNull();
+    expect(await statusRow(staff.id)).toBeNull();
+  });
+});
+
+describe('kiosk status tenancy', () => {
+  const write = (scanner: { id: string; orgId: string; mode: string }) =>
+    upsertKioskStatus(kit.env.DB, scanner, {
+      screen: 'home',
+      batteryPct: null,
+      charging: null,
+      camera: 'available',
+      nfcReader: null,
+      ipPrefix: null,
+      at: kit.clock.now(),
+    });
+
+  it("stores the heartbeat under the kiosk's own org and mode", async () => {
+    const k = await pairKiosk(kit, templateId);
+    await beat(k.headers);
+    expect(await statusRow(k.id)).toMatchObject({ org_id: kit.org.id, mode: 'live' });
+  });
+
+  it('refuses a row for another org, another mode or a device that is not a kiosk', async () => {
+    const k = await pairKiosk(kit, templateId);
+    const other = await makeOrg(kit.fx);
+    await expect(write({ id: k.id, orgId: other.id, mode: 'live' })).rejects.toThrow(
+      /kiosk_status_tenant/,
+    );
+    await expect(write({ id: k.id, orgId: kit.org.id, mode: 'test' })).rejects.toThrow(
+      /kiosk_status_tenant/,
+    );
+    const staff = await kit.scanner({});
+    await expect(write({ id: staff.id, orgId: kit.org.id, mode: 'live' })).rejects.toThrow(
+      /kiosk_status_tenant/,
+    );
+    expect(await statusRow(k.id)).toBeNull();
     expect(await statusRow(staff.id)).toBeNull();
   });
 });

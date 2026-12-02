@@ -63,10 +63,10 @@ describe('clear a kiosk PIN lock', () => {
     expect((await status(k)).pinLocked).toBe(false);
     await seed(`scan:pinonly:h:kiosk:${k.id}`, now.hour, KIOSK_PIN_HOURLY_CAP);
     await seed(`scan:pinonly:d:kiosks:${fx.kit.org.id}`, now.day, 2);
-    expect((await status(k)).pinLocked).toBe(true);
+    expect(await status(k)).toMatchObject({ pinLocked: true, pinLockScope: 'device' });
     const res = await fx.call('POST', url(k, 'clear-pin-lock'), {});
     expect(res.status, await res.clone().text()).toBe(200);
-    expect(await res.json()).toEqual({ scannerId: k.id, pinLocked: false });
+    expect(await res.json()).toEqual({ scannerId: k.id, pinLocked: false, pinLockScope: null });
     expect((await status(k)).pinLocked).toBe(false);
     const left = await all<{ key: string; count: number }>(
       fx.kit.env.DB,
@@ -80,6 +80,7 @@ describe('clear a kiosk PIN lock', () => {
       [k.id],
     );
     expect(audits).toHaveLength(1);
+    expect(JSON.parse(audits[0]?.detail ?? '{}')).not.toHaveProperty('orgWide');
   });
 
   it('is refused for a kiosk of another org, a Staff device and a read key', async () => {
@@ -141,5 +142,97 @@ describe('clear a kiosk PIN lock', () => {
     expect(res.status, await res.clone().text()).toBe(200);
     const ok = await signIn();
     expect(ok.status, await ok.clone().text()).toBe(200);
+  });
+
+  it('writes a second audit row when a cleared kiosk locks again in the same window', async () => {
+    const k = await made();
+    await fx.kit.staff('desk');
+    await run(
+      fx.kit.env.DB,
+      "UPDATE scanning_sessions SET settings = json_set(settings, '$.staffSignIn', json('true')) WHERE id = ?",
+      [k.sid],
+    );
+    const headers = await fx.pair(k.code);
+    const lockOut = async () => {
+      // One miss spends the last slot of the hour.
+      await seed(`scan:pinonly:h:kiosk:${k.id}`, (await starts()).hour, KIOSK_PIN_HOURLY_CAP - 1);
+      await fx.call('POST', '/scan/staff', { pin: '9'.repeat(6) }, headers);
+      await expectProblem(
+        await fx.call('POST', '/scan/staff', { pin: '9'.repeat(6) }, headers),
+        429,
+        'KIOSK_PIN_LOCKED',
+      );
+    };
+    const paused = () =>
+      all(
+        fx.kit.env.DB,
+        "SELECT 1 FROM audit_log WHERE action = 'scanner.kiosk_pin_paused' AND actor_id = ?",
+        [k.id],
+      );
+    await lockOut();
+    expect(await paused()).toHaveLength(1);
+    expect((await fx.call('POST', url(k, 'clear-pin-lock'), {})).status).toBe(200);
+    expect(
+      await all(
+        fx.kit.env.DB,
+        "SELECT key FROM counters WHERE key LIKE 'scan:kioskaudit:%' OR key LIKE 'scan:kiosklocked:%'",
+      ),
+    ).toEqual([]);
+    await lockOut();
+    expect(await paused()).toHaveLength(2);
+  });
+});
+
+describe('the org-wide kiosk counter', () => {
+  const orgKey = () => `scan:pinonly:d:kiosks:${fx.kit.org.id}`;
+  const orgAudit = (id: string) =>
+    first<{ detail: string }>(
+      fx.kit.env.DB,
+      "SELECT detail FROM audit_log WHERE action = 'scan.kiosk.pin_lock_clear' AND target_id = ?",
+      [id],
+    );
+
+  it('locks every kiosk with scope org, clears with the audit marked orgWide, and answers after clearing', async () => {
+    const a = await made();
+    const b = await made();
+    const now = await starts();
+    await seed(orgKey(), now.day, 1000);
+    await seed(`scan:kioskaudit:scanner.kiosk_pin_org_limit:${fx.kit.org.id}`, now.day, 1);
+    for (const k of [a, b])
+      expect(await status(k)).toMatchObject({ pinLocked: true, pinLockScope: 'org' });
+    const res = await fx.call('POST', url(a, 'clear-pin-lock'), {});
+    expect(res.status, await res.clone().text()).toBe(200);
+    expect(await res.json()).toEqual({ scannerId: a.id, pinLocked: false, pinLockScope: null });
+    expect(JSON.parse((await orgAudit(a.id))?.detail ?? '{}')).toMatchObject({ orgWide: true });
+    expect(
+      await all(fx.kit.env.DB, 'SELECT 1 FROM counters WHERE key LIKE ?', [`%${fx.kit.org.id}`]),
+    ).toEqual([]);
+    expect((await status(b)).pinLocked).toBe(false);
+  });
+
+  it('clears both budgets together when both are spent', async () => {
+    const k = await made();
+    const now = await starts();
+    await seed(`scan:pinonly:h:kiosk:${k.id}`, now.hour, KIOSK_PIN_HOURLY_CAP);
+    await seed(orgKey(), now.day, 1000);
+    expect(await status(k)).toMatchObject({ pinLocked: true, pinLockScope: 'device' });
+    const res = await fx.call('POST', url(k, 'clear-pin-lock'), {});
+    expect(await res.json()).toEqual({ scannerId: k.id, pinLocked: false, pinLockScope: null });
+    expect(JSON.parse((await orgAudit(k.id))?.detail ?? '{}')).toMatchObject({ orgWide: true });
+  });
+
+  it('keeps a counter that is not spent', async () => {
+    const k = await made();
+    const now = await starts();
+    await seed(orgKey(), now.day, 1);
+    await seed(`scan:pinonly:h:kiosk:${k.id}`, now.hour, KIOSK_PIN_HOURLY_CAP);
+    await fx.call('POST', url(k, 'clear-pin-lock'), {});
+    expect(
+      (
+        await first<{ count: number }>(fx.kit.env.DB, 'SELECT count FROM counters WHERE key = ?', [
+          orgKey(),
+        ])
+      )?.count,
+    ).toBe(1);
   });
 });

@@ -4,7 +4,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { localDayStart } from '../scan/counts.ts';
 import { MISSES_PER_WINDOW } from '../scan/misses.ts';
 import type { ScanningSessionRow } from '../scan/repo-scanning-sessions.ts';
-import { kioskPinLocked } from './pin-lock.ts';
+import { kioskPinLock } from './pin-lock.ts';
 import { kioskHelpRows, kioskMissWindows, kioskPathCounts, kioskStatusRow } from './repo-status.ts';
 
 const MISS_WINDOW_MS = 10 * 60_000;
@@ -42,12 +42,12 @@ export async function kioskStatus(ctx: ServiceContext, session: ScanningSessionR
   const now = ctx.clock.now();
   const since = localDayStart(now, session.time_zone);
   const db = ctx.env.DB;
-  const [row, paths, help, misses, pinLocked] = await Promise.all([
+  const [row, paths, help, misses, lock] = await Promise.all([
     kioskStatusRow(db, orgId, mode, id),
     kioskPathCounts(db, orgId, mode, id, since),
     kioskHelpRows(db, orgId, mode, id, since),
     kioskMissWindows(db, orgId, mode, id, since),
-    kioskPinLocked(ctx, orgId, id),
+    kioskPinLock(ctx, orgId, id),
   ]);
   const today = { pass: 0, findMe: 0, code: 0, walkIn: 0, group: 0, leaving: 0 };
   for (const { via, n } of paths) {
@@ -77,6 +77,6 @@ export async function kioskStatus(ctx: ServiceContext, session: ScanningSessionR
       today: misses.reduce((sum, m) => sum + m.count, 0),
       locked: misses.some((m) => m.window_start === window && m.count > MISSES_PER_WINDOW),
     },
-    pinLocked,
+    ...lock,
   });
 }

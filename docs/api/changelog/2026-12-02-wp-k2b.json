@@ -15,7 +15,15 @@
       "operationId": "scanners.getScanningSessionsByIdDevicesByDeviceIdKioskStatus",
       "op": "GET /api/v1/scanning-sessions/{id}/devices/{deviceId}/kiosk-status",
       "change": "200.pinLocked: field added",
-      "note": "True while the kiosk's own hourly or daily staff PIN budget is spent."
+      "note": "True while staff sign-in on the kiosk is refused for wrong PINs, by its own budget or the organization-wide kiosk counter."
+    },
+    {
+      "key": "GET /api/v1/scanning-sessions/{id}/devices/{deviceId}/kiosk-status 200.pinLockScope: field added",
+      "class": "additive",
+      "operationId": "scanners.getScanningSessionsByIdDevicesByDeviceIdKioskStatus",
+      "op": "GET /api/v1/scanning-sessions/{id}/devices/{deviceId}/kiosk-status",
+      "change": "200.pinLockScope: field added",
+      "note": "Which budget locks it: device (its own, wins) or org (the organization-wide kiosk counter); null when unlocked."
     },
     {
       "key": "POST /api/v1/scan/kiosk/heartbeat new operation",
@@ -31,7 +39,7 @@
       "operationId": "scanners.postScanningSessionsByIdDevicesByDeviceIdClearPinLock",
       "op": "POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/clear-pin-lock",
       "change": "new operation",
-      "note": "An admin frees a kiosk locked out by wrong staff PINs; the organization-wide counter is left alone."
+      "note": "An admin frees a kiosk locked out by wrong staff PINs, including the organization-wide kiosk counter when that is spent."
     }
   ]
 }

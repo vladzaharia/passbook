@@ -1,48 +1,68 @@
 import type { z } from 'zod';
 import type { KioskPinLockSchema } from '../../../shared/contracts/scan-kiosk-admin.ts';
+import { exactlyOne } from '../../platform/authority-checks.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { auditStmt } from '../audit/repo.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
-import { adminActorOf } from '../scan/repo-admin-grant.ts';
+import { adminActorOf, adminGrant, audited, PAIRING_TABLES } from '../scan/repo-admin-grant.ts';
 import { orgTimeZoneOf, orgTimeZoneStmt } from '../scan/repo-org-clock.ts';
-import { pinOnlyGateStatements, windowStarts } from '../scan/repo-pin-only.ts';
-import { KIOSK_PIN_HOURLY_CAP, kioskDailyCap } from '../scan/staff-pin-only.ts';
+import { kioskOrgDayKey, pinOnlyStaffCountStatement, windowStarts } from '../scan/repo-pin-only.ts';
+import {
+  KIOSK_PIN_HOURLY_CAP,
+  kioskAuditKey,
+  kioskDailyCap,
+  kioskLockedKey,
+  pinOnlyDailyCap,
+} from '../scan/staff-pin-only.ts';
 import { kioskOf } from './control.ts';
-import { clearKioskPinCountersStmt, kioskPinCounters } from './repo-status-write.ts';
+import { clearKioskKeysPart, clearOrgKioskParts, kioskPinCounters } from './repo-status-write.ts';
 
 export type KioskPinLockResult = z.infer<typeof KioskPinLockSchema>;
+type Scope = KioskPinLockResult['pinLockScope'];
 
-const keysOf = (scannerId: string) => ({
-  hour: `scan:pinonly:h:kiosk:${scannerId}`,
-  day: `scan:pinonly:d:kiosk:${scannerId}`,
-});
+const CODES = { config: 'SCANNING_DEVICE_CHANGED', lineage: 'SCANNING_DEVICE_CHANGED' } as const;
+const HOUR_KEY = (id: string) => `scan:pinonly:h:kiosk:${id}`;
+const DAY_KEY = (id: string) => `scan:pinonly:d:kiosk:${id}`;
+const MARKERS = (id: string) => [
+  kioskAuditKey('scanner.kiosk_pin_paused', id),
+  kioskAuditKey('scanner.kiosk_pin_daily_limit', id),
+  kioskLockedKey(id),
+];
 
-/**
- * Whether this kiosk's own wrong-PIN budget is spent for the current hour or day (the org's local
- * day, as the sign-in counts it). The org-wide kiosk counter is not read: clearing never resets it.
- */
-export async function kioskPinLocked(
-  ctx: ServiceContext,
-  orgId: string,
-  scannerId: string,
-): Promise<boolean> {
+/** Which budget refuses staff sign-in now, read as the sign-in counts it (the org's local day). */
+async function lockState(ctx: ServiceContext, orgId: string, scannerId: string) {
   const db = ctx.env.DB;
   const [zone, total] = await db.batch([
     orgTimeZoneStmt(db, orgId),
-    pinOnlyGateStatements(db, orgId)[2] as D1PreparedStatement,
+    pinOnlyStaffCountStatement(db, orgId),
   ]);
   const staff = (total?.results?.[0] as { count: number } | undefined)?.count ?? 0;
   const starts = windowStarts(ctx.clock.now(), orgTimeZoneOf(zone));
-  const keys = keysOf(scannerId);
   const rows = await kioskPinCounters(db, [
-    [keys.hour, starts.hour],
-    [keys.day, starts.day],
+    [HOUR_KEY(scannerId), starts.hour],
+    [DAY_KEY(scannerId), starts.day],
+    [kioskOrgDayKey(orgId), starts.day],
   ]);
   const count = (key: string) => rows.find((r) => r.key === key)?.count ?? 0;
-  return count(keys.hour) >= KIOSK_PIN_HOURLY_CAP || count(keys.day) >= kioskDailyCap(staff);
+  const orgCap = pinOnlyDailyCap(staff);
+  const own =
+    count(HOUR_KEY(scannerId)) >= KIOSK_PIN_HOURLY_CAP ||
+    count(DAY_KEY(scannerId)) >= kioskDailyCap(staff);
+  const orgSpent = count(kioskOrgDayKey(orgId)) >= orgCap;
+  const scope: Scope = own ? 'device' : orgSpent ? 'org' : null;
+  return { scope, orgSpent, orgCap, orgWindow: starts.day };
 }
 
-/** An admin clears a kiosk's PIN lock: its own hour and day counters go, and the next correct PIN signs in. Audited. */
+/** Whether staff sign-in on this kiosk is refused, and by which budget (`device` wins over `org`). */
+export async function kioskPinLock(ctx: ServiceContext, orgId: string, scannerId: string) {
+  const { scope } = await lockState(ctx, orgId, scannerId);
+  return { pinLocked: scope !== null, pinLockScope: scope };
+}
+
+/**
+ * An admin clears a kiosk's PIN lock: its own counters and once-per-window markers go, and the
+ * org-wide kiosk counter with its marker too when that is what is spent (it has no other remedy
+ * before local midnight). Audited; the answer is read after clearing.
+ */
 export async function clearKioskPinLock(
   ctx: ServiceContext,
   userId: string,
@@ -51,22 +71,45 @@ export async function clearKioskPinLock(
   authority: TenantPassWrite,
 ): Promise<KioskPinLockResult> {
   const { device, session } = await kioskOf(ctx, sessionId, id);
-  const db = ctx.env.DB;
-  const keys = keysOf(id);
-  await db.batch([
-    clearKioskPinCountersStmt(db, keys.hour, keys.day),
-    auditStmt(db, ctx, {
-      orgId: session.org_id,
+  const { org_id: orgId } = session;
+  const before = await lockState(ctx, orgId, id);
+  const g = adminGrant(
+    ctx,
+    'org_mode.scan.device.pin_clear',
+    userId,
+    authority,
+    orgId,
+    [
+      exactlyOne('scanners', { id, revoked_at: null }),
+      exactlyOne('scanning_devices', { scanner_id: id, session_id: session.id }),
+    ],
+    CODES,
+    id,
+    PAIRING_TABLES,
+  );
+  g.include(clearKioskKeysPart([HOUR_KEY(id), DAY_KEY(id), ...MARKERS(id)]));
+  if (before.orgSpent)
+    g.include(
+      ...clearOrgKioskParts(
+        { key: kioskOrgDayKey(orgId), window: before.orgWindow, cap: before.orgCap },
+        kioskAuditKey('scanner.kiosk_pin_org_limit', orgId),
+      ),
+    );
+  g.add(
+    audited(g, ctx, {
+      orgId,
       ...adminActorOf(authority, userId),
       action: 'scan.kiosk.pin_lock_clear',
       targetType: 'scanner',
       targetId: id,
-      detail: { targetScannerId: id, name: device.name },
+      detail: {
+        targetScannerId: id,
+        name: device.name,
+        ...(before.orgSpent ? { orgWide: true } : {}),
+      },
     }),
-  ]);
-  ctx.log.info('scan.kiosk.pin_lock_cleared', {
-    orgId: session.org_id,
-    code: 'KIOSK_PIN_LOCK_CLEARED',
-  });
-  return { scannerId: id, pinLocked: false };
+  );
+  await g.commit();
+  ctx.log.info('scan.kiosk.pin_lock_cleared', { orgId, code: 'KIOSK_PIN_LOCK_CLEARED' });
+  return { scannerId: id, ...(await kioskPinLock(ctx, orgId, id)) };
 }

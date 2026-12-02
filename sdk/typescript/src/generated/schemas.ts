@@ -16619,6 +16619,7 @@ export type ScanningSessionsCreateParams = {
 export type ScanningSessionsDevicesClearPinLockResponse = {
   scannerId: string;
   pinLocked: boolean;
+  pinLockScope: "device" | "org" | null;
 };
 
 export type ScanningSessionsDevicesCreateParams = {
@@ -16725,6 +16726,7 @@ export type ScanningSessionsDevicesKioskStatusResponse = {
     locked: boolean;
   };
   pinLocked: boolean;
+  pinLockScope: "device" | "org" | null;
 };
 
 export type ScanningSessionsDevicesPauseResponse = {

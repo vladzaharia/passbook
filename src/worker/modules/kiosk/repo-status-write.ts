@@ -1,4 +1,5 @@
-import { all, run, stmt } from '../../platform/db.ts';
+import { writePart } from '../../platform/authority-include.ts';
+import { all, run } from '../../platform/db.ts';
 
 export interface KioskStatusWrite {
   screen: string;
@@ -38,10 +39,6 @@ export const upsertKioskStatus = (
     ],
   );
 
-/** Every window of one kiosk's PIN-miss counters (the org-wide kiosk counter is not here). */
-export const clearKioskPinCountersStmt = (db: D1Database, hourKey: string, dayKey: string) =>
-  stmt(db, 'DELETE FROM counters WHERE key IN (?, ?)', [hourKey, dayKey]);
-
 /** The counts of the given (key, window) pairs. */
 export const kioskPinCounters = (db: D1Database, pairs: [string, number][]) =>
   all<{ key: string; count: number }>(
@@ -49,3 +46,23 @@ export const kioskPinCounters = (db: D1Database, pairs: [string, number][]) =>
     `SELECT key, count FROM counters WHERE ${pairs.map(() => '(key = ? AND window_start = ?)').join(' OR ')}`,
     pairs.flat(),
   );
+
+/** Parts of the clear grant: the kiosk's own counters and markers, in every window. */
+export const clearKioskKeysPart = (keys: string[]) =>
+  writePart(
+    `DELETE FROM counters WHERE key IN (${keys.map(() => '?').join(', ')}) AND {grant}`,
+    keys,
+  );
+
+/** Parts of the clear grant: the org-wide kiosk counter, only while it is still spent, and its marker. */
+export const clearOrgKioskParts = (
+  counter: { key: string; window: number; cap: number },
+  markerKey: string,
+) => [
+  writePart('DELETE FROM counters WHERE key = ? AND window_start = ? AND count >= ? AND {grant}', [
+    counter.key,
+    counter.window,
+    counter.cap,
+  ]),
+  writePart('DELETE FROM counters WHERE key = ? AND {grant}', [markerKey]),
+];

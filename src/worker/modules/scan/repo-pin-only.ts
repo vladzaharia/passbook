@@ -36,13 +36,20 @@ export async function pinOnlyOff(db: D1Database, orgId: string): Promise<boolean
   return lock && setting ? pinOnlyIsOff(lock, setting) : false;
 }
 
-/** The flag and the number of active people (the budget scales with it), in one batch. */
-export const pinOnlyGateStatements = (db: D1Database, orgId: string) => [
-  ...flagStatements(db, orgId),
+/** The number of active people (the budget scales with it). */
+export const pinOnlyStaffCountStatement = (db: D1Database, orgId: string) =>
   stmt(db, 'SELECT COUNT(*) AS count FROM scan_staff WHERE org_id = ? AND disabled_at IS NULL', [
     orgId,
-  ]),
+  ]);
+
+/** The flag and the number of active people, in one batch. */
+export const pinOnlyGateStatements = (db: D1Database, orgId: string) => [
+  ...flagStatements(db, orgId),
+  pinOnlyStaffCountStatement(db, orgId),
 ];
+
+/** The counter every kiosk of an org spends from, so many kiosks cannot multiply guesses. */
+export const kioskOrgDayKey = (orgId: string) => `scan:pinonly:d:kiosks:${orgId}`;
 
 export const orgNameOf = (db: D1Database, orgId: string) =>
   first<{ name: string }>(db, 'SELECT name FROM orgs WHERE id = ?', [orgId]);
@@ -91,7 +98,7 @@ export function budgetStatements(
     cap: caps.day,
   };
   const orgDay = kiosk && {
-    key: `scan:pinonly:d:kiosks:${kiosk.orgId}`,
+    key: kioskOrgDayKey(kiosk.orgId),
     window: starts.day,
     cap: kiosk.orgDayCap,
   };

@@ -18790,6 +18790,7 @@ class ScanningSessionsCreateParamsSettingsTags(_Model):
 class ScanningSessionsDevicesClearPinLockResponse(_Model):
     scannerId: str
     pinLocked: bool
+    pinLockScope: _Literal["device", "org", None] | str
 
 class ScanningSessionsDevicesCreateParams(_Model):
     name: str | None = None
@@ -18857,6 +18858,7 @@ class ScanningSessionsDevicesKioskStatusResponse(_Model):
     help: ScanningSessionsDevicesKioskStatusResponseHelp
     misses: ScanningSessionsDevicesKioskStatusResponseMisses
     pinLocked: bool
+    pinLockScope: _Literal["device", "org", None] | str
 
 class ScanningSessionsDevicesKioskStatusResponseHelp(_Model):
     opened: int

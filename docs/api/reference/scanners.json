@@ -2429,14 +2429,16 @@
         "today": 7,
         "locked": false
       },
-      "pinLocked": false
+      "pinLocked": false,
+      "pinLockScope": "device"
     }
   },
   "scanners.postScanningSessionsByIdDevicesByDeviceIdClearPinLock": {
     "description": "Frees a kiosk locked out by wrong staff PINs. Clears its hour and day counters, not the organization's shared one.",
     "response": {
       "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
-      "pinLocked": false
+      "pinLocked": false,
+      "pinLockScope": "device"
     }
   },
   "scanners.getKioskPresets": {

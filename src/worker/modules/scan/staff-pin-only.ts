@@ -48,6 +48,11 @@ export const KIOSK_PIN_DAILY_CAP = 20;
 export const kioskDailyCap = (staff: number) =>
   Math.min(KIOSK_PIN_DAILY_CAP, Math.max(2, Math.floor(pinOnlyDailyCap(staff) / 2)));
 
+/** The once-per-window markers of a kiosk's lock audit and log (`scope` is the scanner, or the org for the org-wide one). */
+export const kioskAuditKey = (action: string, scope: string) =>
+  `scan:kioskaudit:${action}:${scope}`;
+export const kioskLockedKey = (scannerId: string) => `scan:kiosklocked:${scannerId}`;
+
 const nameRequired = () =>
   new AppError('STAFF_NAME_REQUIRED', 409, 'Pick your name, then enter your PIN.');
 
@@ -100,7 +105,7 @@ async function recordMiss(
     ).filter(([k]) => counts[k] !== undefined && counts[k] === caps[k]);
     for (const [which, action, code] of spent) {
       // A refunded sign-in can bring the count back to cap-1, so the same window must not audit twice.
-      const key = `scan:kioskaudit:${action}:${which === 'org' ? orgId : scannerId}`;
+      const key = kioskAuditKey(action, which === 'org' ? orgId : scannerId);
       if (!(await claim(db, key, windows[which] ?? windows.day))) continue;
       audits.push(entry(action, 'scanner', scannerId));
       ctx.log.warn(`scan.${action.slice('scanner.'.length)}`, { orgId, scannerId, code });
@@ -178,7 +183,7 @@ export async function checkPinOnly(
       if (counts[which] !== undefined) await db.batch(budget.release(which));
     if (perDevice) {
       // Once per window, like the audit entry.
-      if (await claim(db, `scan:kiosklocked:${scannerId}`, budget.hour.window))
+      if (await claim(db, kioskLockedKey(scannerId), budget.hour.window))
         ctx.log.warn('scan.kiosk_pin_locked', { orgId, scannerId, code: 'KIOSK_PIN_LOCKED' });
       throw kioskLocked();
     }

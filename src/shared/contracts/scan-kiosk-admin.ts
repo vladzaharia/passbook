@@ -2,7 +2,12 @@ import { z } from 'zod';
 import { isKioskRole } from '../scan-roles.ts';
 import { IdSchema } from './common.ts';
 import { CreatableDeviceRoleSchema } from './scan-device.ts';
-import { KioskDeviceSettingsSchema, KioskPatchSchema, KioskPresetIdSchema } from './scan-kiosk.ts';
+import {
+  KioskDeviceSettingsSchema,
+  KioskPatchSchema,
+  KioskPinLockScopeSchema,
+  KioskPresetIdSchema,
+} from './scan-kiosk.ts';
 import { CreateScanningDeviceSchema, UpdateScanningDeviceSchema } from './scanning-sessions.ts';
 
 const KIOSK_ONLY = 'A kiosk takes a name and kiosk settings; other devices take no kiosk settings.';
@@ -60,5 +65,9 @@ export const KioskPresetListSchema = z.strictObject({
 
 export const KioskDeviceParamsSchema = z.strictObject({ id: IdSchema, deviceId: IdSchema });
 
-/** `POST …/clear-pin-lock`: the kiosk's own wrong-PIN counters are gone. */
-export const KioskPinLockSchema = z.strictObject({ scannerId: IdSchema, pinLocked: z.boolean() });
+/** `POST …/clear-pin-lock`: the kiosk's own counters are gone, and the org-wide kiosk counter too when it was spent. The state is read after clearing. */
+export const KioskPinLockSchema = z.strictObject({
+  scannerId: IdSchema,
+  pinLocked: z.boolean(),
+  pinLockScope: KioskPinLockScopeSchema,
+});
