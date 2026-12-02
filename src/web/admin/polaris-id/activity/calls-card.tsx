@@ -1,19 +1,20 @@
 import { useMemo, useState } from 'react';
+import { callOutcome, ACTIVITY_TAB as T } from '@/shared/copy/idp-page.ts';
 import { CALL_PHASE } from '@/shared/copy/idp-platform.ts';
 import { formatDateTime } from '@/web/lib/format.ts';
 import { humanizeStatus } from '@/web/lib/status.ts';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
 import {
-  Button,
   Card,
   CardHeader,
   DataTable,
   LoadMore,
   Select,
   StateView,
+  StatusPill,
 } from '@/web/ui/index.ts';
 import { QueryFailed } from '@/web/ui/query-failed.tsx';
-import { useCalls } from './idp-queries.ts';
+import { useCalls } from '../idp-queries.ts';
 
 interface Call {
   id: number;
@@ -31,6 +32,29 @@ const RANGES = [
   { value: '86400000', label: 'Last 24 hours' },
   { value: '604800000', label: 'Last 7 days' },
 ];
+const ALL = 'all';
+const PHASES = [
+  { value: ALL, label: T.allPhases },
+  ...Object.entries(CALL_PHASE).map(([value, label]) => ({ value, label })),
+];
+const OUTCOME_TONE = { ok: 'success', absent: 'neutral', failed: 'danger' } as const;
+
+function Outcome({ call }: { call: Call }) {
+  const outcome = callOutcome(call.status);
+  if (outcome === 'none') return <span className="text-fg-muted">—</span>;
+  return (
+    <span className="inline-flex flex-wrap items-center gap-1.5">
+      <StatusPill status={`call_${outcome}`} tone={OUTCOME_TONE[outcome]}>
+        {T.outcome[outcome]}
+      </StatusPill>
+      {outcome === 'failed' && call.status ? (
+        <span className="text-xs text-fg-muted">
+          {/^\d+$/.test(call.status) ? call.status : humanizeStatus(call.status)}
+        </span>
+      ) : null}
+    </span>
+  );
+}
 
 const COLUMNS: DataColumnDef<Call, never>[] = [
   {
@@ -56,19 +80,14 @@ const COLUMNS: DataColumnDef<Call, never>[] = [
   {
     header: 'Phase',
     id: 'phase',
-    meta: { nowrap: true },
+    meta: { nowrap: true, hideBelow: 'sm' },
     cell: ({ row }) => CALL_PHASE[row.original.phase] ?? humanizeStatus(row.original.phase),
   },
   {
-    header: 'Result',
-    id: 'status',
-    meta: { hideBelow: 'lg' },
-    cell: ({ row }) => {
-      const { status, reason } = row.original;
-      return (
-        <span className="text-fg-muted">{[status, reason].filter(Boolean).join(' · ') || '—'}</span>
-      );
-    },
+    header: 'Outcome',
+    id: 'outcome',
+    meta: { nowrap: true },
+    cell: ({ row }) => <Outcome call={row.original} />,
   },
   {
     header: 'By',
@@ -78,59 +97,63 @@ const COLUMNS: DataColumnDef<Call, never>[] = [
   },
 ];
 
-/** The binding's ledger of calls to Polaris ID: ids, methods and codes, never a value. Loads when opened. */
-export function IdpCallsCard() {
-  const [open, setOpen] = useState(false);
+/** The binding's ledger of calls to Polaris ID: ids, methods and codes, never a value. */
+export function CallsCard() {
   const [range, setRange] = useState(RANGES[1]?.value ?? '86400000');
-  // The window start is fixed per choice, so the query key holds still while it is open.
-  const since = useMemo(() => (open ? Date.now() - Number(range) : 0), [open, range]);
-  const calls = useCalls(since, open);
-  const rows = useMemo(() => calls.data?.pages.flatMap((p) => p.items) ?? [], [calls.data]);
+  const [phase, setPhase] = useState(ALL);
+  // The window start is fixed per choice, so the query key holds still.
+  const since = useMemo(() => Date.now() - Number(range), [range]);
+  const calls = useCalls(since, true);
+  const all = useMemo(() => calls.data?.pages.flatMap((p) => p.items) ?? [], [calls.data]);
+  const rows = useMemo(
+    () => (phase === ALL ? all : all.filter((c) => c.phase === phase)),
+    [all, phase],
+  );
   return (
     <Card>
       <CardHeader
-        title="Calls"
+        title={T.calls}
         actions={
           <>
-            {open ? (
-              <Select
-                label="Range"
-                options={RANGES}
-                value={range}
-                onValueChange={setRange}
-                className="w-auto"
-              />
-            ) : null}
-            <Button size="sm" variant="outline" aria-expanded={open} onClick={() => setOpen(!open)}>
-              {open ? 'Hide' : 'Show calls'}
-            </Button>
+            <Select
+              label={T.filter}
+              options={PHASES}
+              value={phase}
+              onValueChange={setPhase}
+              className="w-auto"
+            />
+            <Select
+              label="Range"
+              options={RANGES}
+              value={range}
+              onValueChange={setRange}
+              className="w-auto"
+            />
           </>
         }
       />
-      {open ? (
-        calls.isError && rows.length === 0 ? (
-          <div className="p-4">
-            <QueryFailed
-              error={calls.error}
-              subject="Calls"
-              onRetry={() => calls.refetch()}
-              compact
-            />
-          </div>
-        ) : (
-          <DataTable
-            bare
-            caption="Polaris ID calls"
-            loading={calls.isPending}
-            fetching={calls.isFetching && !calls.isPending && !calls.isFetchingNextPage}
-            data={rows}
-            getRowId={(c) => String(c.id)}
-            columns={COLUMNS}
-            empty={<StateView size="inline" art="log" title="No calls" />}
-            footer={<LoadMore query={calls} shown={rows.length} noun={['call', 'calls']} />}
+      {calls.isError && all.length === 0 ? (
+        <div className="p-4">
+          <QueryFailed
+            error={calls.error}
+            subject="Calls"
+            onRetry={() => calls.refetch()}
+            compact
           />
-        )
-      ) : null}
+        </div>
+      ) : (
+        <DataTable
+          bare
+          caption="Polaris ID calls"
+          loading={calls.isPending}
+          fetching={calls.isFetching && !calls.isPending && !calls.isFetchingNextPage}
+          data={rows}
+          getRowId={(c) => String(c.id)}
+          columns={COLUMNS}
+          empty={<StateView size="inline" art="log" title="No calls" />}
+          footer={<LoadMore query={calls} shown={all.length} noun={['call', 'calls']} />}
+        />
+      )}
     </Card>
   );
 }

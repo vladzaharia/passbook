@@ -4,15 +4,17 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/web/ui/index.ts';
 import { useOperationParam } from '@/web/ui/operation/index.ts';
 import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { useIdpStatus } from '../idp/status-queries.ts';
+import { ActivityTab } from './activity/activity-tab.tsx';
 import { PAGE_COPY } from './copy.ts';
+import { GroupsTab } from './groups/groups-tab.tsx';
 import { PolarisHeader } from './header.tsx';
 import { IdpOperation } from './idp-operation.tsx';
 import { useIdpActions } from './idp-queries.ts';
-import { ActivityPanel, GroupsPanel, SyncPanel } from './other-tabs.tsx';
 import { Overview, OverviewSkeleton } from './overview/overview.tsx';
 import { isUnavailable } from './setup/setup-queries.tsx';
 import { SetupTab } from './setup/setup-tab.tsx';
 import { AbsentState, isOutdated, pageStateOf, StateBanner } from './states.tsx';
+import { SyncTab } from './sync/sync-tab.tsx';
 
 export const POLARIS_TABS = ['overview', 'setup', 'groups', 'sync', 'activity'] as const;
 export type PolarisTab = (typeof POLARIS_TABS)[number];
@@ -111,13 +113,13 @@ export function PolarisIdPage({
           <SetupTab status={data} busy={busy} onStarted={setOp} />
         </TabsContent>
         <TabsContent value="groups">
-          <GroupsPanel />
+          <GroupsTab status={data} onSetup={() => onTab('setup')} />
         </TabsContent>
         <TabsContent value="sync">
-          <SyncPanel status={data} busy={busy} onStarted={setOp} />
+          <SyncTab status={data} busy={busy} onStarted={setOp} />
         </TabsContent>
         <TabsContent value="activity">
-          <ActivityPanel status={data} />
+          <ActivityTab status={data} />
         </TabsContent>
       </Tabs>
     </>
