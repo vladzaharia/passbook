@@ -43,21 +43,24 @@ export function OrgBar({ orgName, brand }: { orgName: string; brand?: OrgBrand |
 }
 
 /**
- * The PassBook mark at the foot of an org's page: `full` is the wordmark, `small` one quiet line,
- * `none` nothing. Legal and report links are separate and never depend on it.
+ * The PassBook credit at the foot of an org's page: `full` "Powered by", the mark and the name,
+ * `small` the mark alone (named PassBook for screen readers), `none` nothing. Legal and report links are separate
+ * and never depend on it.
  */
 export function OrgMark({ brand }: { brand?: OrgBrand | undefined }) {
   const credit = passbookCredit(brand?.mark);
   if (!credit) return null;
   return (
     <footer className="org-mark">
-      <span>{credit.lead}</span>
-      {credit.name && (
-        <b>
+      {credit.text && <span>{credit.text}</span>}
+      {credit.mark && (
+        <span
+          {...(credit.label ? { 'aria-hidden': true } : { role: 'img', 'aria-label': credit.name })}
+        >
           <BrandMark />
-          {credit.name}
-        </b>
+        </span>
       )}
+      {credit.label && <span>{credit.name}</span>}
     </footer>
   );
 }

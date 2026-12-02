@@ -7,34 +7,18 @@ import { useScanMachine } from '../machine/use-scan-machine.ts';
 import type { ScanRuntime } from '../platform/runtime.ts';
 import type { Command, OperatorView } from './keys.ts';
 import { useProblemActions } from './lists/let-in.ts';
-import { problemsOf } from './lists/problems-model.ts';
-import { actOnRowCommand, focusedRowList } from './lists/row-keys.ts';
+import { mergeActivity, problemsOf } from './lists/problems-model.ts';
+import { useResultHighlight } from './lists/use-result-highlight.ts';
 import { useSessionActivity } from './lists/use-session-activity.ts';
-import {
-  canCheckInRow,
-  INITIAL,
-  type RecordRef,
-  reduceOperator,
-  searching,
-} from './operator-model.ts';
-import { codeLike, scanLive } from './operator-open.ts';
+import { INITIAL, type RecordRef, reduceOperator, searching } from './operator-model.ts';
+import { scanLive } from './operator-open.ts';
 import { useCheckInRun } from './use-check-in-run.ts';
 import { useOpenRecord } from './use-open-record.ts';
-import { type Held, type KeyFacts, useOperatorKeys } from './use-operator-keys.ts';
+import { useOperatorCommands } from './use-operator-commands.ts';
 import { useScanFeed } from './use-scan-feed.ts';
 import { useUndoFocus } from './use-undo-focus.ts';
-import {
-  flashKey,
-  focusHeading,
-  focusSearch,
-  restOnLoad,
-  rowKeyOfFocus,
-  searchField,
-  settleFocusSoon,
-} from './workspace/focus.ts';
+import { restOnLoad, rowKeyOfFocus, settleFocusSoon } from './workspace/focus.ts';
 import type { InputModeControl } from './workspace/input-mode.ts';
-
-const openPassId = (r: RecordRef | null) => (r?.kind === 'pass' ? r.passId : null);
 
 /**
  * Everything the workspace decides: which list, what is typed, what is open, and what each key
@@ -47,6 +31,7 @@ export function useOperator({
   views,
   poll,
   input,
+  compact = false,
 }: {
   api: ScanApi;
   runtime: ScanRuntime;
@@ -57,10 +42,14 @@ export function useOperator({
   poll?: { kick: number; hubUp: boolean };
   /** The input mode and the signal a hardware key sends it. */
   input: Pick<InputModeControl, 'mode' | 'hardwareKey'>;
+  /** Under 1024 px one pane shows at a time, and `ui.front` says which. */
+  compact?: boolean;
 }) {
   const touch = input.mode === 'touch';
   const touchRef = useRef(touch);
   touchRef.current = touch;
+  const compactRef = useRef(compact);
+  compactRef.current = compact;
   const { state, dispatch: machine } = useScanMachine();
   const [ui, send] = useReducer(reduceOperator, INITIAL);
   const activity = useSessionActivity(api, state.online, poll);
@@ -98,13 +87,10 @@ export function useOperator({
     session.staff?.name ?? null,
     () => void activity.refresh(),
   );
-  // The problems page and the newest scans overlap; a problem settled by a later check-in needs both.
-  const everything = useMemo(() => {
-    const byId = new Map(
-      [...activity.problemItems, ...activity.items].map((item) => [item.id, item]),
-    );
-    return [...byId.values()].sort((a, b) => b.at - a.at);
-  }, [activity.items, activity.problemItems]);
+  const everything = useMemo(
+    () => mergeActivity(activity.problemItems, activity.items),
+    [activity.items, activity.problemItems],
+  );
   const problems = problemsOf(everything, clock, actions.settled);
   const undoId =
     last?.scanId && last.undoable && (last.outcome.undoUntil ?? 0) > Date.now()
@@ -112,20 +98,15 @@ export function useOperator({
       : null;
   const previewed = results[ui.highlight];
   // A highlighted hit is shown from the search row, not opened: /resolve is a live row on monitors.
+  // Touch has no highlight to preview: a tap opens the record. Compact has no pane beside the list.
   const preview: RecordRef | null =
-    searching(ui) && previewed ? { kind: 'pass', passId: previewed.passId, from: 'preview' } : null;
+    !touch && !compact && searching(ui) && previewed
+      ? { kind: 'pass', passId: previewed.passId, from: 'preview' }
+      : null;
   const record = ui.record ?? preview;
   const recordOpen = live || record !== null;
 
-  // Fresh results highlight the first row, or the one that was highlighted when it is still there
-  // (a scan restoring the field re-runs the search), so the record previews it and Enter opens it.
-  const highlighted = useRef<string | null>(null);
-  highlighted.current = previewed?.passId ?? highlighted.current;
-  useEffect(() => {
-    const items = found?.items ?? [];
-    const keep = items.findIndex((row) => row.passId === highlighted.current);
-    send({ t: 'highlight', index: items.length ? Math.max(0, keep) : -1 });
-  }, [found]);
+  useResultHighlight(found?.items, previewed?.passId, send);
 
   // `submit` may pick a single hit or a short code on its own. The operator never keeps that state:
   // it opens the hit, or says there was none, and clears it so search keeps working.
@@ -144,6 +125,7 @@ export function useOperator({
     latest,
     opener,
     touchRef,
+    compactRef,
     send,
     machine,
   });
@@ -174,91 +156,28 @@ export function useOperator({
     [change],
   );
 
-  const run = useCallback(
-    (command: Command, held?: Held) => {
-      const { ui: u, results: found, undoId: target } = latest.current;
-      flashKey(command.c);
-      switch (command.c) {
-        case 'focus-search':
-          focusSearch(true);
-          break;
-        case 'clear':
-          setQuery('');
-          break;
-        case 'blur-field':
-          focusHeading();
-          break;
-        case 'close-record':
-          close();
-          break;
-        case 'move':
-          send({ t: 'move', by: command.by, count: found.length });
-          break;
-        case 'open': {
-          const row = found[u.highlight];
-          if (touchRef.current) {
-            const q = u.query.trim();
-            const only = found.length === 1 ? found[0] : undefined;
-            if (codeLike(q) || found.length === 0) submit();
-            else if (only) open(only.passId, 'search');
-            else searchField()?.blur();
-          } else if (searching(u) && row) open(row.passId, 'search');
-          else submit();
-          break;
-        }
-        case 'check-in-row': {
-          const row = found[u.highlight];
-          if (!row) break;
-          if (searching(u) && canCheckInRow(row))
-            open(row.passId, 'search', { run: 'primary-if-check-in' });
-          else open(row.passId, 'search');
-          break;
-        }
-        case 'save-text':
-          document.activeElement?.closest('form')?.requestSubmit();
-          break;
-        case 'undo':
-          if (target) undo(target);
-          break;
-        case 'view':
-          changeView(command.view);
-          break;
-        case 'help':
-          send({ t: 'help', open: true });
-          break;
-        case 'type':
-          focusSearch(false);
-          setQuery(u.query + command.ch);
-          break;
-        default:
-          if (held?.row && actOnRowCommand(command.c, held.row)) break;
-          if (!held && actOnRowCommand(command.c)) break;
-          if (held?.row && (command.c === 'out' || command.c === 'safe' || command.c === 'gone'))
-            break;
-          // The record it was pressed in is gone or changed: a late O marks no one else out.
-          if (held && command.c === 'out' && held.recordId !== openPassId(u.record)) break;
-          // The one tap is still working: a second primary would check the person in again.
-          if (command.c === 'primary' && (waitingOn(openPassId(u.record)) || latest.current.busy))
-            break;
-          if (rollKeys.current?.run(command)) break;
-          if (recordKeys.current?.(command) && !touchRef.current) settleFocusSoon(() => null);
-      }
-    },
-    [close, open, undo, changeView, submit, setQuery, waitingOn],
-  );
-  const facts = (): KeyFacts => ({
+  const frontRef = useRef<'list' | 'record'>('list');
+  useOperatorCommands({
+    latest,
+    touchRef,
+    compactRef,
+    frontRef,
+    recordOpen,
     views,
-    fieldText: latest.current.ui.query.length > 0,
-    record: recordOpen,
-    rollCall: rollKeys.current?.open ?? false,
-    walkIn: false,
-    rowList: focusedRowList(),
-    undoable: latest.current.undoId !== null,
-    recordId: openPassId(latest.current.ui.record),
+    send,
+    setQuery,
+    open,
+    close,
+    undo,
+    changeView,
+    submit,
+    waitingOn,
+    rollKeys,
+    recordKeys,
+    input,
   });
-  useOperatorKeys(facts, run, { onHardware: input.hardwareKey, mode: input.mode });
 
-  useScanFeed({ live, latest, send, machine, last, refresh: activity.refresh });
+  useScanFeed({ live, latest, send, machine, last, refresh: activity.refresh, compactRef });
 
   return {
     state,
@@ -289,6 +208,7 @@ export function useOperator({
     setPad,
     recordKeys,
     rollKeys,
+    frontRef,
     undoable: undoId !== null,
     clock,
   };

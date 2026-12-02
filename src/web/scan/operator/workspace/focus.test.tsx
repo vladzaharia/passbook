@@ -1,6 +1,15 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { dialogOpen, focusAfterClose, restOnLoad, settleFocus, settleFocusSoon } from './focus.ts';
+import {
+  dialogOpen,
+  focusAfterBack,
+  focusAfterClose,
+  focusOutOfCovered,
+  leaveField,
+  restOnLoad,
+  settleFocus,
+  settleFocusSoon,
+} from './focus.ts';
 
 describe('dialogOpen', () => {
   it.each([
@@ -103,5 +112,102 @@ describe('settleFocus', () => {
     frames.shift()?.(0);
     expect(document.activeElement).toBe(getByLabelText('Field'));
     raf.mockRestore();
+  });
+});
+
+describe('compact focus', () => {
+  const list = (
+    <>
+      <input aria-label="Field" data-operator-search defaultValue="mar" />
+      <div className="op-panel">
+        <div data-row-key="a">
+          <button type="button" data-roving>
+            Row A
+          </button>
+        </div>
+        <div data-row-key="b">
+          <button type="button" data-roving>
+            Row B
+          </button>
+        </div>
+      </div>
+      <section data-operator-record>
+        <h2 data-operator-heading>Mara</h2>
+      </section>
+    </>
+  );
+
+  it('Back returns to the opener row', () => {
+    const { getByText } = render(list);
+    focusAfterBack('b');
+    expect(document.activeElement).toBe(getByText('Row B'));
+  });
+
+  it('Back from a search returns to the field on keys, the first row on touch', () => {
+    const { getByLabelText, getByText } = render(list);
+    focusAfterBack('search');
+    expect(document.activeElement).toBe(getByLabelText('Field'));
+    focusAfterBack('search', true);
+    expect(document.activeElement).toBe(getByText('Row A'));
+  });
+
+  it('Back with no opener row takes the first row, else the panel on touch, never the body', () => {
+    const { getByText, rerender } = render(list);
+    focusAfterBack('gone');
+    expect(document.activeElement).toBe(getByText('Row A'));
+    rerender(
+      <>
+        <input aria-label="Field" data-operator-search />
+        <div className="op-panel" />
+      </>,
+    );
+    focusAfterBack(null, true);
+    expect(document.activeElement).toHaveClass('op-panel');
+    focusAfterBack(null);
+    expect(document.activeElement).toHaveAttribute('data-operator-search');
+  });
+
+  it('leaving the field goes to the first row', () => {
+    const { getByLabelText, getByText } = render(list);
+    getByLabelText('Field').focus();
+    leaveField();
+    expect(document.activeElement).toBe(getByText('Row A'));
+  });
+
+  it('focus inside a covered pane moves to the heading, else the field, else the first row on touch', () => {
+    const page = (front: 'list' | 'record') => (
+      <>
+        <input aria-label="Field" data-operator-search />
+        <div className="op-panel" inert={front === 'record'}>
+          <div data-row-key="a">
+            <button type="button" data-roving>
+              Row A
+            </button>
+          </div>
+        </div>
+        <section data-operator-record inert={front === 'list'}>
+          <h2 data-operator-heading tabIndex={-1}>
+            Mara
+          </h2>
+        </section>
+      </>
+    );
+    const { getByText, getByLabelText, getByRole, rerender } = render(page('record'));
+    getByText('Row A').focus();
+    focusOutOfCovered('record');
+    expect(document.activeElement).toBe(getByRole('heading'));
+    rerender(page('list'));
+    focusOutOfCovered('list');
+    expect(document.activeElement).toBe(getByLabelText('Field'));
+    getByRole('heading').focus();
+    focusOutOfCovered('list', true);
+    expect(document.activeElement).toBe(getByText('Row A'));
+  });
+
+  it('focus that is fine is left alone', () => {
+    const { getByText } = render(list);
+    getByText('Row B').focus();
+    focusOutOfCovered('record');
+    expect(document.activeElement).toBe(getByText('Row B'));
   });
 });

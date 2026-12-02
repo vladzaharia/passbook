@@ -9,7 +9,7 @@ import { voidPass } from '../modules/passes/service.ts';
 import type { AppBindings } from '../platform/context.ts';
 import { ROBOTS, securityHeaders } from '../platform/security-headers.ts';
 import { renderErrorPage } from './error-page.tsx';
-import { APP_DESCRIPTION } from './head.ts';
+import { APP_DESCRIPTION, appPageHead, documentStart, type HeadBrand } from './head.ts';
 import { escapeHtml } from './theme.ts';
 
 const ORIGIN = 'https://wallet.test';
@@ -105,5 +105,46 @@ describe('X-Robots-Tag', () => {
     mini.get('*', (c) => c.text('ok'));
     expect((await mini.request('/assets/index-abc.js')).headers.get('x-robots-tag')).toBeNull();
     expect((await mini.request('/elsewhere')).headers.get('x-robots-tag')).toBe(ROBOTS);
+  });
+});
+
+describe('head at footer level none', () => {
+  const brand = (over: Partial<HeadBrand> = {}): HeadBrand => ({
+    mark: 'none',
+    name: 'Northwind <b>',
+    logo: { path: '/brand/org-1/abc.png', w: 64, h: 64 },
+    ...over,
+  });
+
+  it('names the org as the site and drops PassBook icons, using the org logo when square', () => {
+    const html = `${documentStart(undefined, brand())}${appPageHead('Hello', { brand: brand() })}`;
+    expect(content(html, 'og:site_name')).toBe('Northwind &lt;b&gt;');
+    expect(html).not.toContain('favicon');
+    expect(html).not.toContain('/apple-touch-icon.png');
+    expect(html).toContain('<link rel="icon" href="/brand/org-1/abc.png" type="image/png">');
+    expect(html).toContain('<link rel="apple-touch-icon" href="/brand/org-1/abc.png">');
+  });
+
+  it('emits an empty icon and no touch icon when the logo is missing or not square', () => {
+    for (const logo of [null, { path: '/brand/org-1/abc.png', w: 200, h: 40 }]) {
+      const html = documentStart(undefined, brand({ logo }));
+      expect(html).toContain('<link rel="icon" href="data:,">');
+      expect(html).not.toContain('apple-touch-icon');
+      expect(html).not.toContain('/favicon');
+    }
+  });
+
+  it('does not link the PassBook manifest, and omits og:site_name for an empty org name', () => {
+    expect(appPageHead('Hello', { brand: brand() })).not.toContain('rel="manifest"');
+    expect(appPageHead('Hello', { brand: brand({ mark: 'small' }) })).toContain('rel="manifest"');
+    expect(appPageHead('Hello', { brand: brand({ name: '' }) })).not.toContain('og:site_name');
+  });
+
+  it('keeps PassBook head for the other levels and for no brand', () => {
+    for (const b of [undefined, brand({ mark: 'full' }), brand({ mark: 'small' })]) {
+      const html = `${documentStart(undefined, b)}${appPageHead('Hello', b ? { brand: b } : {})}`;
+      expect(html).toContain('/favicon.svg');
+      expect(content(html, 'og:site_name')).toBe('PassBook');
+    }
   });
 });
