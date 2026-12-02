@@ -153,7 +153,8 @@ describe('a real keyboard wedge burst', () => {
     for (const raw of emitted) {
       const event = emit(raw);
       expect(event.input.local).toBe('not_found');
-      expect(JSON.stringify(event)).not.toContain(SECRET);
+      // The burst reads key codes, so the wedge emits lowercase.
+      expect(JSON.stringify(event).toLowerCase()).not.toContain(SECRET.toLowerCase());
       expect(hasCmd(step(OFFLINE('decide'), event).cmds, 'offline.decide')).toBe(false);
     }
   });
