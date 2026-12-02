@@ -32,9 +32,11 @@ export interface QueueRate {
   /** When the outbox row becomes due: 0, or the window where this address still has room. */
   platformAvailableAt: number;
   /** Live mail only: the instant that picks the org's billing month for `email.perMonth`. */
-  monthAt?: number;
-  /** With `monthAt`: the org-zone month of that instant, for an org without a period row yet. */
-  monthFallback?: string;
+  month?: {
+    at: number;
+    /** The org-zone month of `at`, for an org without a period row yet. */
+    fallback: string;
+  };
 }
 
 /** Who queues the mail: callers holding live requests, or a durable actor captured earlier. */
@@ -76,7 +78,7 @@ export function rateChecks(r: QueueRate): Check[] {
       [key, window, cap],
     );
   const month =
-    r.monthAt === undefined
+    r.month === undefined
       ? []
       : [
           // The plan's `email.perMonth`, over the emails sent this month: `null` has no cap.
@@ -86,7 +88,7 @@ export function rateChecks(r: QueueRate): Check[] {
               < COALESCE((SELECT CASE json_type(v.value) WHEN 'null' THEN 9007199254740991
                   WHEN 'integer' THEN CAST(v.value AS INTEGER) END
                 FROM org_entitlement_values v WHERE v.org_id = {org} AND v.key = 'email.perMonth'), 0)`,
-            [r.monthAt, r.monthAt, r.monthFallback ?? ''],
+            [r.month.at, r.month.at, r.month.fallback],
           ),
         ];
   return [

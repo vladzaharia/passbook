@@ -66,7 +66,7 @@ export async function emailRate(
     orgWindow: now - (now % DAY),
     ...(await emailCaps(ctx, orgId)),
     ...(mode === 'live'
-      ? { monthAt: now, monthFallback: await orgLocalMonth(ctx, orgId, now) }
+      ? { month: { at: now, fallback: await orgLocalMonth(ctx, orgId, now) } }
       : {}),
     platformKey,
     platformWindow,
@@ -88,12 +88,12 @@ export async function limitReached(
   const rate = await emailRate(ctx, mode, orgId, to);
   const db = ctx.env.DB;
   if ((await readCounter(db, rate.orgKey, rate.orgWindow)) >= rate.orgCap) return 'org';
-  if (rate.monthAt !== undefined) {
+  if (rate.month !== undefined) {
     const cap = planCap((await entitlementsOf(ctx, orgId))['email.perMonth']);
     const used = await first<{ n: number }>(
       db,
       `SELECT (${emailsThisMonthSql('?', "'live'")}) AS n`,
-      [orgId, orgId, rate.monthAt, rate.monthAt, rate.monthFallback, orgId],
+      [orgId, orgId, rate.month.at, rate.month.at, rate.month.fallback, orgId],
     );
     if ((used?.n ?? 0) >= cap) return 'month';
   }
