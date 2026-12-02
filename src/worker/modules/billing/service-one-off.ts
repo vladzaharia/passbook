@@ -69,7 +69,8 @@ export async function prepareOneOff(ctx: ServiceContext, o: OneOffInput): Promis
     ratingInputHash: await ratingInputHash({
       closing: o.input,
       opening: o.input,
-      overlayRevision: o.input.overlay ? 0 : null,
+      closingOverlayRevision: o.input.overlay ? 0 : null,
+      openingOverlayRevision: o.input.overlay ? 0 : null,
     }),
     raterVersion: RATER_VERSION,
     covers: { arrears: o.span, advance: o.span },
@@ -149,7 +150,8 @@ export async function finalStatement(
     ratingInputHash: await ratingInputHash({
       closing: c.input,
       opening: c.input,
-      overlayRevision: c.input.overlay ? 0 : null,
+      closingOverlayRevision: c.input.overlay ? 0 : null,
+      openingOverlayRevision: c.input.overlay ? 0 : null,
     }),
     raterVersion: RATER_VERSION,
     covers: { arrears: span, advance: [span[1], span[1]] },

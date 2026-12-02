@@ -144,6 +144,7 @@ export function runJob(job: Job, ctx: ServiceContext): Promise<void> {
     case 'billing.outbox':
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'billing.close':
+      return JOB_HANDLERS[job.kind](job, ctx);
     case 'billing.money_retention':
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'billing.inbound':
