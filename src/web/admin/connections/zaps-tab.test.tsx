@@ -108,7 +108,7 @@ describe('Zaps tab', () => {
     const calls: Calls[] = [];
     const user = userEvent.setup();
     await open(calls);
-    await user.click(await screen.findByRole('button', { name: /^Delete .* hook$/ }));
+    await user.click(await screen.findByRole('button', { name: /^Delete hook for / }));
     const dialog = await screen.findByRole('alertdialog');
     expect(within(dialog).getByText(/The Zap stops getting events/)).toBeVisible();
     await user.click(within(dialog).getByRole('button', { name: 'Delete' }));
@@ -127,7 +127,7 @@ describe('Zaps tab', () => {
     expect(await screen.findByText('pb_live_abcd1234…')).toBeVisible();
     expect(screen.getAllByText('Live').length).toBeGreaterThan(0);
     expect(screen.queryByRole('button', { name: 'Reconnect' })).toBeNull();
-    expect(screen.queryByRole('button', { name: /^Delete .* hook$/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Delete hook for / })).toBeNull();
   });
 
   it('reconnects: confirm, new key shown once, turn Zaps off and on', async () => {

@@ -97,11 +97,11 @@ export function ZapsTab({
         ? [
             {
               id: 'actions',
-              header: '',
+              header: () => <span className="sr-only">Actions</span>,
               meta: { nowrap: true },
               cell: ({ row: { original: e } }: { row: { original: WebhookEndpointDto } }) => (
                 <IconButton
-                  label={`Delete ${eventOf(e)} hook`}
+                  label={`Delete hook for ${eventOf(e)}`}
                   size="sm"
                   icon={<Trash2 aria-hidden />}
                   onClick={() => setRemoving(e)}
