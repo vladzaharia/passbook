@@ -1,4 +1,4 @@
-import { all, run, stmt } from '../../platform/db.ts';
+import { all, stmt } from '../../platform/db.ts';
 import type { KioskKeyKind } from './lookup-keys.ts';
 
 /** More candidates than a screen shows: more than one pass per typed value is the only ambiguity we resolve. */
@@ -170,6 +170,3 @@ export async function passRowById(
   );
   return rows.map(rowOf);
 }
-
-export const deleteKeysOfPass = (db: D1Database, passId: string) =>
-  run(db, 'DELETE FROM scan_kiosk_lookup_keys WHERE pass_id = ?', [passId]);

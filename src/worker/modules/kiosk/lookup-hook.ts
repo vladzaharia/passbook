@@ -4,7 +4,7 @@ import type { Pass } from '../passes/repo-map.ts';
 import { enqueueKioskLookupBackfill } from './jobs.ts';
 import { keysOfPass } from './lookup-keys.ts';
 import { inputsHaveLookupRoles, templateHasLookupRoles } from './lookup-roles.ts';
-import { deleteKeysOfPass, replaceKeyStmts } from './repo-lookup.ts';
+import { replaceKeyStmts } from './repo-lookup.ts';
 
 /**
  * Called once where a pass is written and once where it is updated or voided (`publishPass`): its Find me
@@ -47,21 +47,5 @@ export async function indexKioskLookup(
         code: 'KIOSK_REINDEX_QUEUE',
       }),
     );
-  }
-}
-
-/** A deleted pass keeps no Find me keys, whatever its earlier voiding left behind. Never throws: the delete is saved. */
-export async function dropKioskLookupKeys(
-  ctx: ServiceContext,
-  orgId: string,
-  passId: string,
-): Promise<void> {
-  try {
-    await deleteKeysOfPass(ctx.env.DB, passId);
-  } catch (error) {
-    ctx.log.error('kiosk.lookup.drop_failed', {
-      orgId,
-      code: classifyD1Error(error, { triggers: true })?.kind ?? 'KIOSK_DROP_ERROR',
-    });
   }
 }
