@@ -32,6 +32,7 @@ import { scanId } from './id.ts';
 import { openLocalStores } from './local-stores.ts';
 import { createNativeRuntime } from './native-runtime.ts';
 import { connectOffline } from './offline-runtime.ts';
+import { sessionKey } from './session-key.ts';
 import { createWakeLock } from './wake-lock.ts';
 
 export async function createRuntime(
@@ -145,15 +146,6 @@ export async function createRuntime(
   let held = false;
   // A sign-in, step-up or override sheet takes every read while it is open.
   const claims = createInputClaims({ origins: [location.origin], clock, ids: { id: scanId } });
-  const sessionKey = (s: ScanSession) =>
-    [
-      s.scanner?.id,
-      s.scanner?.settings.flow,
-      s.principal,
-      s.state,
-      s.staff?.id,
-      s.staff?.role,
-    ].join('|');
   let key = sessionKey(session);
   let autoStarted = false;
   const idle = ({ state: s } = store.getSnapshot()) => !s.started || s.block || document.hidden;
