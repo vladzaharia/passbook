@@ -3754,6 +3754,7 @@
     "SESSION_NOT_FOUND",
     "UNAUTHENTICATED"
   ],
+  "me get /": [],
   "me get /emails": [
     "UNAUTHENTICATED"
   ],

@@ -682,6 +682,8 @@ Install by channel:
 
 Secrets and variables: `ANDROID_READER_KEYSTORE_B64`, `ANDROID_READER_SIGNING_PASSWORD` (app key); `FDROID_KEYSTORE_B64`, `FDROID_KEYSTORE_PASS`, variables `FDROID_KEY_ALIAS`, `FDROID_REPO_FINGERPRINT` (repo index key, different from the app key); `PLAY_SERVICE_ACCOUNT_JSON`, optional variables `PLAY_INTERNAL_URL`, `PLAY_RELEASE_STATUS`, `TESTFLIGHT_PUBLIC_URL`; `APPLE_TEAM_ID`. Losing the F-Droid index key means everyone re-adds the repo.
 
+Scanner app links: `GET /api/v1/scanner-apps` (any signed-in session) serves the list in `src/shared/scanner-apps.ts`, only channels with an https URL on its host allowlist. It lists the install page, the AltStore source and the F-Droid repo (with the fingerprint above). TestFlight and Play have no link in code yet; add each there by pull request once the owner has the URL. Never an admin setting.
+
 Owner setup: [Play Console Setup](runbooks/play-console-setup.md) and [TestFlight Setup](runbooks/testflight-setup.md). Releases: [Release Android Reader](runbooks/release-android-reader.md), [Release iOS AltStore](runbooks/release-ios-altstore.md), [Release iOS TestFlight](runbooks/release-ios-testflight.md) and [Refresh App Feeds](runbooks/refresh-app-feeds.md).
 
 ## Native sign-in and app links
