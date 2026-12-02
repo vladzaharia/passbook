@@ -119,7 +119,7 @@ describe('the invitation page', () => {
       token: SECRET,
       turnstileToken: 'ok',
     });
-    expect(screen.getByRole('button', { name: copy.signIn })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: copy.signIn })).toBeInTheDocument();
   });
 
   it('confirms a platform invitation before signing in, then goes to sign-in when the server asks', async () => {

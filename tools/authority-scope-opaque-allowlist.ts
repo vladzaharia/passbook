@@ -16,8 +16,10 @@ export const OPAQUE_ALLOWLIST: Record<string, OpaqueEntry> = {
       'src/worker/modules/passes/repo-authority.ts',
       'src/worker/platform/repo-audit-public.ts',
       'src/worker/modules/idp/invitations/repo-platform-row.ts',
+      'src/worker/platform/authority-entitled.ts',
+      'src/worker/platform/repo-entitlements.ts',
     ],
-    hash: '5b3a12099e44',
+    hash: '28b9699983f1',
   },
   'src/worker/modules/scan/repo-scans.ts': {
     reason:

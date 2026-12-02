@@ -58,7 +58,6 @@ async function orgOf(
     preset: spec.preset,
     invitationId: ctx.ids.id(),
     tokenHash: await sha256Hex(`${INVITE_PREFIX.member}${ctx.ids.token(32)}`),
-    subscriptionId: ctx.ids.id(),
     suffix,
   };
 }

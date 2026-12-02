@@ -1,4 +1,6 @@
+import type { EntitlementPreset } from '../../../../shared/contracts/entitlements.ts';
 import { batch, type SqlValue, stmt } from '../../../platform/db.ts';
+import { addOrgEntitlements } from '../../../platform/entitlements.ts';
 import type { ServiceContext } from '../../../platform/service-context.ts';
 import { auditStmtWhere } from '../../audit/repo.ts';
 import type { AuditEntry } from '../../audit/types.ts';
@@ -21,7 +23,6 @@ export type AcceptOrg =
       preset: string;
       invitationId: string;
       tokenHash: string;
-      subscriptionId: string;
       /** 0 for the asked slug, else the `-N` it took. */
       suffix: number;
     };
@@ -96,6 +97,25 @@ function newOrgStatements(
   if (o?.mode !== 'new') return [];
   const made = 'EXISTS (SELECT 1 FROM orgs WHERE id = ? AND created_at = ?)';
   const madeParams = [o.orgId, a.now];
+  // The rows every org insert writes (`addOrgEntitlements`), each fenced on the org having been made here.
+  const rowSql: Record<string, string> = {
+    org_entitlements: `INSERT INTO org_entitlements (org_id, preset, updated_at) SELECT ?, ?, ? WHERE ${made}`,
+    billing_accounts: `INSERT INTO billing_accounts (org_id, payer_org_id, billable, created_at, updated_at)
+       SELECT ?, ?, ?, ?, ? WHERE ${made}`,
+    billing_subscriptions: `INSERT INTO billing_subscriptions (id, org_id, catalog_version, plan_id, interval, status, starts_at, change_kind)
+       SELECT ?, ?, ?, ?, ?, ?, ?, ? WHERE ${made}`,
+  };
+  const entitlements: D1PreparedStatement[] = [];
+  addOrgEntitlements(
+    {
+      insertSelect: (table, _columns, values) =>
+        entitlements.push(stmt(db, rowSql[table] ?? '', [...values, ...madeParams])),
+    },
+    ctx.ids,
+    o.orgId,
+    o.preset as EntitlementPreset,
+    a.now,
+  );
   return [
     stmt(
       db,
@@ -103,23 +123,7 @@ function newOrgStatements(
        SELECT ?, ?, ?, 'active', NULL, '{}', ?, ? WHERE (${open.sql})`,
       [o.orgId, o.slug, o.name, a.now, a.now, ...open.params],
     ),
-    stmt(
-      db,
-      `INSERT INTO org_entitlements (org_id, preset, updated_at) SELECT ?, ?, ? WHERE ${made}`,
-      [o.orgId, o.preset, a.now, ...madeParams],
-    ),
-    stmt(
-      db,
-      `INSERT INTO billing_accounts (org_id, payer_org_id, billable, created_at, updated_at)
-       SELECT ?, ?, ?, ?, ? WHERE ${made}`,
-      [o.orgId, o.orgId, o.preset === 'legacy' ? 0 : 1, a.now, a.now, ...madeParams],
-    ),
-    stmt(
-      db,
-      `INSERT INTO billing_subscriptions (id, org_id, catalog_version, plan_id, interval, status, starts_at, change_kind)
-       SELECT ?, ?, 1, ?, 'month', 'active', ?, 'new' WHERE ${made}`,
-      [o.subscriptionId, o.orgId, o.preset, a.now, ...madeParams],
-    ),
+    ...entitlements,
   ];
 }
 

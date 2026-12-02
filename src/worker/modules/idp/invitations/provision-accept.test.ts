@@ -184,15 +184,19 @@ describe('provision accept, new org', () => {
     expect(
       await rowsOf(r, 'SELECT user_id, roles FROM org_memberships WHERE org_id = ?', [id]),
     ).toEqual([{ user_id: p.user.id, roles: '["org_admin"]' }]);
+    // The same rows `addOrgEntitlements` gives every org: the preset, a billable account, an active first subscription.
+    const [ent] = await rowsOf(r, 'SELECT preset FROM org_entitlements WHERE org_id = ?', [id]);
+    expect(ent).toBeDefined();
+    expect(await rowsOf(r, 'SELECT billable FROM billing_accounts WHERE org_id = ?', [id])).toEqual(
+      [{ billable: 1 }],
+    );
     expect(
-      await rowsOf(r, 'SELECT org_id FROM org_entitlements WHERE org_id = ?', [id]),
-    ).toHaveLength(1);
-    expect(
-      await rowsOf(r, 'SELECT org_id FROM billing_accounts WHERE org_id = ?', [id]),
-    ).toHaveLength(1);
-    expect(
-      await rowsOf(r, 'SELECT id FROM billing_subscriptions WHERE org_id = ?', [id]),
-    ).toHaveLength(1);
+      await rowsOf(
+        r,
+        'SELECT plan_id, catalog_version, status, change_kind FROM billing_subscriptions WHERE org_id = ?',
+        [id],
+      ),
+    ).toEqual([{ plan_id: ent?.preset, catalog_version: 1, status: 'active', change_kind: 'new' }]);
     expect(await written(inv.id, p.user.id)).toMatchObject({ org: id, memberships: 1 });
     const audits = await rowsOf(
       r,
