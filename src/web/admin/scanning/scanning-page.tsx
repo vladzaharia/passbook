@@ -33,6 +33,9 @@ import { StaffTab } from './staff-tab.tsx';
 const EventsTab = lazy(() => import('./events-tab.tsx').then((m) => ({ default: m.EventsTab })));
 const ZonesTab = lazy(() => import('./zones/zones-tab.tsx').then((m) => ({ default: m.ZonesTab })));
 const TagsTab = lazy(() => import('../tags/tags-tab.tsx').then((m) => ({ default: m.TagsTab })));
+const AgreementsTab = lazy(() =>
+  import('./agreements/agreements-tab.tsx').then((m) => ({ default: m.AgreementsTab })),
+);
 const ScansTab = lazy(() => import('./scans-tab.tsx').then((m) => ({ default: m.ScansTab })));
 
 const LABEL: Record<ScanningTab, string> = {
@@ -41,6 +44,7 @@ const LABEL: Record<ScanningTab, string> = {
   events: 'Events',
   zones: 'Zones',
   staff: 'Staff',
+  agreements: 'Agreements',
   activity: 'Activity',
   tags: 'Tags',
 };
@@ -211,6 +215,11 @@ function ScopedScanningPage({
         </TabsContent>
         <TabsContent value="staff">
           <StaffTab />
+        </TabsContent>
+        <TabsContent value="agreements">
+          <Suspense fallback={<SkeletonRows label="Loading agreements" />}>
+            <AgreementsTab key={mode} />
+          </Suspense>
         </TabsContent>
         <TabsContent value="tags">
           <Suspense fallback={<SkeletonRows label="Loading tags" />}>

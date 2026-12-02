@@ -1,4 +1,5 @@
 import type { Json } from '../../../shared/contracts/common.ts';
+import { CONNECTOR_NAME } from '../../../shared/copy/connectors.ts';
 import { strictEmail } from '../../../shared/email.ts';
 import { parseJsonBody } from '../lib/decode.ts';
 import { verifySignedRequest, webhookSecretsOf } from '../lib/hmac.ts';
@@ -51,7 +52,7 @@ function changeOf(item: Json, list: NonNullable<Config['list']>) {
 const definition: ConnectorDefinition<Config, Secrets> = {
   type: 'http-json',
   version: 2,
-  displayName: 'REST API',
+  displayName: CONNECTOR_NAME['http-json'],
   description: 'Read records from a REST API.',
   category: 'apis',
   order: 10,

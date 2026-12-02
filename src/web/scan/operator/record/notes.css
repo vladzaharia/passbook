@@ -57,6 +57,8 @@
 .op-note-form {
   display: grid;
   gap: 8px;
+  /* Opening scrolls the form to the pane's top: keep its border and focus ring in view. */
+  scroll-margin-top: 10px;
 }
 .op-note-foot {
   display: flex;

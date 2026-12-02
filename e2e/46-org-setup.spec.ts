@@ -51,14 +51,17 @@ const redLogo = (w: number, h: number) => ({
   buffer: logoPng(w, h, [180, 35, 44]),
 });
 
-test('a new org adds a logo, a palette and support, and reaches Ready', async ({ page }) => {
+test('a new org adds a logo, a palette and support; only the wallet accounts remain', async ({
+  page,
+}) => {
   const api = await apiAs('admin');
   const org = await newOrg(api, 'rd');
   await api.dispose();
 
   await page.goto(brandUrl(org.id));
   await expect(page.getByRole('heading', { name: 'Brand and channels', level: 1 })).toBeVisible();
-  await expect(page.getByText('3 to do').first()).toBeVisible();
+  // Logo, icon and support, plus an account each for Google Wallet and Samsung Wallet (released 2026-12-01).
+  await expect(page.getByText('5 to do').first()).toBeVisible();
   await shoot(page, 'o10-1-new-org');
 
   const brand = page.getByRole('region', { name: 'Brand', exact: true });
@@ -81,13 +84,17 @@ test('a new org adds a logo, a palette and support, and reaches Ready', async ({
 
   await expect(page.getByText('No logo. Passes show the placeholder.')).toBeHidden();
   await expect(page.getByText('Pass backs list')).toBeHidden();
-  await expect(page.getByText('3 to do')).toHaveCount(0);
-  await expect(page.getByText('Ready').or(page.getByText('All set')).first()).toBeVisible();
+  await expect(page.getByText('5 to do')).toHaveCount(0);
+  await expect(page.getByText('2 to do').first()).toBeVisible();
   await shoot(page, 'o10-1-ready');
 
   const read = await apiAs('admin');
   const view = await read.get(`/api/v1/orgs/${org.id}/pass-setup`);
-  expect(view.checks.filter((c: { level: string }) => c.level !== 'info')).toEqual([]);
+  expect(
+    view.checks
+      .filter((c: { level: string }) => c.level !== 'info')
+      .map((c: { code: string }) => c.code),
+  ).toEqual(['WALLET_ACCOUNT', 'WALLET_ACCOUNT']);
   expect(view.brand.support.email.value).toBe('help@acme.test');
   expect(view.brand.passColors.source).toBe('org');
   await read.dispose();

@@ -1,10 +1,9 @@
+import { formatCount as num } from '../format-count.ts';
 import type { Catalog, CatalogPlan, Cell, PlanId } from './types.ts';
 
 export { EVENT_PASS_DEFINITION } from '../copy/billing.ts';
 
 export const OVERAGE_CAP_LABEL = 'Overage cap';
-
-const num = (n: number): string => n.toLocaleString('en-US');
 
 /** "$39", "$1.50", "$2,500"; `cents` always shows them ("$3.00"). */
 export const formatMinor = (minor: number, opts: { cents?: boolean } = {}): string => {

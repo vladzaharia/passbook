@@ -34,8 +34,16 @@ export type Next =
   | { next: 'probe' | 'script'; apdus: string[]; stopOn: '9100' }
   | { next: 'reauth'; apdus: string[] };
 
+/** What carried a program: the app's platform (or the API) and the reader transport. Audited with every program event. */
+export interface ProgramRelay {
+  platform: 'ios' | 'android' | 'api';
+  transport: string;
+}
+
 /** The state of one hold between calls. Hex strings: it is JSON, sealed. */
 export interface SessionState {
+  /** How the start was relayed, so the later calls of the hold audit the same. */
+  relay?: ProgramRelay;
   /** The actor key of the device holding this hold: only it may continue it. */
   by: string;
   /** The start's idempotency key, so a retried start gets the same answer. */

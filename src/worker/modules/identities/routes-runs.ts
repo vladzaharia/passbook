@@ -127,7 +127,12 @@ register(
     body: StartManagedIdentitySchema,
     status: 202,
     response: IdentityRunSchema,
-    auth: { ...HUMAN, feature: 'identity.managed', stepUp: { maxAgeSec: STEP_UP_SECONDS } },
+    auth: {
+      scope: 'identities:write',
+      capability: 'org:manage',
+      feature: 'identity.managed',
+      stepUp: { maxAgeSec: STEP_UP_SECONDS },
+    },
   },
   async (c) => {
     const ctx = serviceContext(c);
@@ -146,7 +151,7 @@ register(
       ctx,
       { orgId, mode: auth.mode, principal: principalOf(auth), body: { orgId, ...body } },
       202,
-      () => startManagedIdentity(ctx, requestActor(c), orgId, body.handle),
+      () => startManagedIdentity(ctx, requestActor(c), orgId, body.handle, body.brandId ?? null),
     );
   },
 );

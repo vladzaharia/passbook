@@ -20,7 +20,7 @@
   font-weight: 700;
   line-height: 28px;
 }
-@media (min-width: 1680px) {
+@container op-app (min-width: 1680px) {
   .op-app[data-input="keys"] .op-name {
     font-size: 26px;
     line-height: 32px;

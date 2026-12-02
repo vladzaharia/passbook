@@ -15,6 +15,7 @@ import { createRouter, register } from '../../platform/openapi.ts';
 import { type ServiceContext, serviceContext } from '../../platform/service-context.ts';
 import { requestActor } from '../audit/http.ts';
 import { authOf, tenantAuthorityOf } from '../passes/http.ts';
+import { patchBrandSetup } from './pass-setup-brand.ts';
 import { stageBrandAsset } from './pass-setup-stage.ts';
 import { assertOrgBoundKey, patchPassSetup } from './pass-setup-write.ts';
 import { assertSharedWrite } from './shared-write.ts';
@@ -81,13 +82,18 @@ register(
   },
   async (c) => {
     const { orgId } = c.req.valid('param');
-    const dryRun = c.req.valid('query').dryRun === 'true';
+    const { brandId, dryRun: dry } = c.req.valid('query');
+    const dryRun = dry === 'true';
     const body = c.req.valid('json');
     const ctx = serviceContext(c);
     const auth = authOf(c);
     // Proven before the replay too: a key that lost its scope gets no stored result.
     const authority = await writeAuthority(ctx, auth, orgId, body);
-    const run = () => patchPassSetup(ctx, requestActor(c), auth, authority, orgId, body, dryRun);
+    const actor = requestActor(c);
+    const run = () =>
+      brandId
+        ? patchBrandSetup(ctx, actor, auth, authority, orgId, brandId, body, dryRun)
+        : patchPassSetup(ctx, actor, auth, authority, orgId, body, dryRun);
     // A dry run writes nothing, so it has nothing to replay.
     if (dryRun) return c.json(await run(), 200);
     return idempotentJson(
@@ -97,7 +103,7 @@ register(
         orgId,
         mode: auth.kind === 'scanner' ? 'live' : auth.mode,
         principal: principalOf(auth),
-        body,
+        body: brandId ? { ...body, brandId } : body,
       },
       200,
       run,

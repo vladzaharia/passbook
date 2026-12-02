@@ -12,7 +12,7 @@ vi.mock('./frames.ts', () => ({ createFrames: mocks.createFrames }));
 const flush = async () => {
   for (let i = 0; i < 10; i++) await Promise.resolve();
 };
-function setup() {
+function setup(options?: { facing?: 'environment' | 'user' }) {
   const track = {
     readyState: 'live',
     stop: vi.fn(),
@@ -35,6 +35,7 @@ function setup() {
     () => ['qr'],
     emit,
     status,
+    options,
   );
   return { camera, video, status, emit, getUserMedia, enumerateDevices, stream, track };
 }
@@ -48,6 +49,23 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 describe('camera lifecycle', () => {
+  it('starts on the back camera, or the front one when asked', async () => {
+    const back = setup();
+    back.camera.start();
+    await flush();
+    expect(back.getUserMedia).toHaveBeenLastCalledWith({
+      audio: false,
+      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } },
+    });
+    const front = setup({ facing: 'user' });
+    front.camera.start();
+    await flush();
+    expect(front.getUserMedia).toHaveBeenLastCalledWith({
+      audio: false,
+      video: { facingMode: { ideal: 'user' }, width: { ideal: 1280 } },
+    });
+  });
+
   it('starts and releases every camera resource, with torch and slow controls', async () => {
     const t = setup();
     t.camera.start();
@@ -66,6 +84,18 @@ describe('camera lifecycle', () => {
     expect(t.video.srcObject).toBeNull();
     expect(mocks.decoder.close).toHaveBeenCalledOnce();
     expect(await t.camera.toggleTorch()).toBe(false);
+  });
+  it('refresh looks at the devices again only while a stream is open', async () => {
+    const t = setup();
+    t.camera.refresh();
+    await flush();
+    expect(t.getUserMedia).not.toHaveBeenCalled();
+    t.camera.start();
+    await flush();
+    t.camera.refresh();
+    await flush();
+    expect(t.getUserMedia).toHaveBeenCalledTimes(2);
+    expect(t.enumerateDevices).toHaveBeenCalledTimes(2);
   });
   it('keeps a good stream when optional device enumeration fails', async () => {
     const t = setup();

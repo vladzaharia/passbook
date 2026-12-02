@@ -177,7 +177,8 @@ if (mode === 'preview') {
   const config = JSON.parse(readFileSync(built, 'utf8'));
   // Specs sign in more than 10 times a minute (RL_LOGIN), and Workbench specs reload tools past the
   // 60 a minute of RL_API_TRY, so both are raised the same way.
-  const raised = new Set(['RL_SCAN_PAIR', 'RL_LOGIN', 'RL_API_TRY']);
+  // Holder sign-ins pass RL_MAGIC_LINK's 5 a minute per IP, and a retry spends another.
+  const raised = new Set(['RL_SCAN_PAIR', 'RL_LOGIN', 'RL_API_TRY', 'RL_MAGIC_LINK']);
   for (const r of config.ratelimits ?? []) if (raised.has(r.name)) r.simple.limit = 100_000;
   writeFileSync(built, JSON.stringify(config));
   // This dist/ has raised rate limits: mark it so deploy refuses it (tools/lib/build-stamp.ts).
