@@ -121,7 +121,8 @@
   font-style: normal;
   font-weight: 600;
 }
-.op-zone[data-full] {
+/* a selected chip stays selected when full: the count keeps the cue */
+.op-zone[data-full]:not([aria-pressed="true"]) {
   border-color: var(--scan-heads);
   background: color-mix(in srgb, var(--scan-heads) 14%, var(--op-raised));
 }
