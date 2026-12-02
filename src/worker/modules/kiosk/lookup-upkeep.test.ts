@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { first } from '../../platform/db.ts';
 import { type ScanKit, setupScanKit } from '../scan/test-kit.ts';
 import { pairKiosk } from './lookup-test-fixtures.ts';
+import { CANDIDATE_LIMIT } from './repo-lookup.ts';
 
 const calls = vi.hoisted(() => ({ resolve: 0 }));
 
@@ -28,17 +29,24 @@ beforeEach(async () => {
 });
 
 describe('find me upkeep', () => {
-  it('resolves at most four candidates for a value shared by more', async () => {
+  it('shows four admissible rows when the newest candidates are not admissible', async () => {
     const k = await pairKiosk(kit, templateId);
-    for (let i = 0; i < 7; i++)
-      await kit.scanPass(templateId, { firstName: `P${i}` }, { holderEmail: 'family@example.com' });
+    const other = await kit.scanTemplate('Spa', {
+      actions: [{ id: 'enter', label: 'Check in', kind: 'check_in' }],
+    });
+    const mail = { holderEmail: 'family@example.com' };
+    for (let i = 0; i < 4; i++) await kit.scanPass(templateId, { firstName: `P${i}` }, mail);
+    // The door does not take this template, and these passes are the newest: they come first.
+    for (let i = 0; i < 5; i++) await kit.scanPass(other, { firstName: `X${i}` }, mail);
     const res = await kit.post(k.headers, '/kiosk/lookup', {
       kind: 'email',
       value: 'family@example.com',
     });
     expect(res.status).toBe(200);
-    expect(calls.resolve).toBeGreaterThan(0);
-    expect(calls.resolve).toBeLessThanOrEqual(4);
+    const view = (await res.json()) as { screen: string; rows?: { firstName: string }[] };
+    expect(view.screen).toBe('choose');
+    expect(view.rows?.map((r) => r.firstName).sort()).toEqual(['P0', 'P1', 'P2', 'P3']);
+    expect(calls.resolve).toBeLessThanOrEqual(CANDIDATE_LIMIT);
   });
 
   it('leaves the staff binding idle timer alone on a guest lookup', async () => {

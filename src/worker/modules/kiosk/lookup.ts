@@ -102,19 +102,19 @@ export function kioskLookup(ctx: ServiceContext, actor: ScanActor, body: Body): 
     });
     const out = body.direction === 'out';
     const ids = await candidateIds(ctx, actor, body);
-    // Re-read each pass: an index row is a hint, the pass and the door's own rules decide.
-    // At most one screen's worth is checked: each check is a full outcome resolution.
-    const passes = await passRowsByIds(ctx.env.DB, actor.orgId, actor.mode, ids.slice(0, MAX_ROWS));
-    const rows: KioskPassRow[] = [];
-    for (const pass of passes) {
-      if (rows.length === MAX_ROWS) break;
-      if (
-        pass.status === 'active' &&
-        pass.removedAt === null &&
-        (await admissibleOrNot(ctx, actor, pass.id, out))
-      )
-        rows.push(pass);
-    }
+    // Re-read each pass: an index row is a hint, the pass and the door's own rules decide. All
+    // candidates are checked at once and the first screen's worth (newest first) is kept.
+    const found = new Map(
+      (await passRowsByIds(ctx.env.DB, actor.orgId, actor.mode, ids)).map((p) => [p.id, p]),
+    );
+    const candidates = ids.flatMap((id) => {
+      const pass = found.get(id);
+      return pass && pass.status === 'active' && pass.removedAt === null ? [pass] : [];
+    });
+    const verdicts = await Promise.all(
+      candidates.map((pass) => admissibleOrNot(ctx, actor, pass.id, out)),
+    );
+    const rows = candidates.filter((_, i) => verdicts[i]).slice(0, MAX_ROWS);
     if (rows.length === 0) {
       await settleKioskMiss(ctx, actor, reserved.at);
       return SEE_DESK;
