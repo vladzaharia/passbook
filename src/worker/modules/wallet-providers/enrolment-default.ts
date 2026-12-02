@@ -11,8 +11,8 @@ import { planEnable } from './enrolment-service.ts';
 import { newEnrolmentKeyColumns } from './enrolment-source-key.ts';
 import type { WalletProvider } from './instance-types.ts';
 import { walletProviderReleaseState } from './provider-policy.ts';
-import { defaultCreateCandidates, defaultEnableCandidates } from './repo-enrolment-default.ts';
 import { findActiveCredential } from './repo-credentials.ts';
+import { defaultCreateCandidates, defaultEnableCandidates } from './repo-enrolment-default.ts';
 import { commitEnrolmentStep, ENROLMENT_TABLES, freshCheckId } from './repo-enrolments.ts';
 
 type Mode = 'live' | 'test';
