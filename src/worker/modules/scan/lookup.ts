@@ -237,6 +237,7 @@ export async function lookup(
       // The last final batch carries the audit row. More pages may follow only when neither holds.
       audited = (exhausted || capped) && !countMiss && entries.length > 0;
       // An empty page that is a miss has nothing to disclose: the miss's own grant holds the actor.
+      // A wallet-expiry skip after the final batch can leave the count above what is shown: it only ever over-counts, which is conservative.
       const audit = audited
         ? { orgId: actor.orgId, count: Math.min(entries.length, 10), written: false }
         : undefined;

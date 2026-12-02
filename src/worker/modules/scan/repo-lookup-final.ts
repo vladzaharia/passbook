@@ -51,7 +51,8 @@ export function lookupPassesAllVisible(
   const parts = lookupPassesParts(auth, actor, entries, refs);
   if (!parts) return null;
   return {
-    sql: `(WITH ${auth.ctes},\n${parts.extra.ctes} SELECT COUNT(*) FROM (${parts.sql}) WHERE pass_ok >= 1) = ${entries.length}`,
+    sql: `(WITH ${auth.ctes},\n${parts.extra.ctes} SELECT COUNT(*) FROM (${parts.sql}) WHERE pass_ok >= 1
+      AND EXISTS (SELECT 1 FROM ${auth.anchor} WHERE ${auth.present})) = ${entries.length}`,
     params: [...auth.params, ...parts.extra.params, ...parts.params],
   };
 }

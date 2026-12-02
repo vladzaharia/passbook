@@ -42,7 +42,8 @@ describe('acting on a picked pass', () => {
     });
     const outside = await kit.scanPass(other);
     const res = await act(scanner.headers, { passId: outside.id, method: 'manual' });
-    expect(res.status === 200 ? (await out(res)).kind : 'refused').not.toBe('ok');
+    expect(res.status).toBe(200);
+    expect(await out(res)).toMatchObject({ kind: 'refused', reason: 'not_accepted' });
     const row = await first<{ n: number }>(
       kit.env.DB,
       'SELECT COUNT(*) AS n FROM scans WHERE pass_id = ?',

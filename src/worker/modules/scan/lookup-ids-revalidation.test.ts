@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { run } from '../../platform/db.ts';
+import { first, run } from '../../platform/db.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { getHolderPass } from '../holders/repo.ts';
 import { startCredentialTransfer } from '../passes/credential-transfer.ts';
@@ -156,4 +156,54 @@ describe('lookup privacy', () => {
       }
     });
   }
+
+  it('still shows a pass whose identifier was revoked after the search read, as before the batching', async () => {
+    const pass = await kit.scanPass(templateId, { memberName: 'Race Identifier' });
+    await setPass(kit, pass.id, 'external_id = ?', ['window-external-id']);
+    const scanner = await kit.scanner({ templateIds: [templateId] });
+    const real = kit.env.DB;
+    const race = afterLookupRead(real, pass.id, async () => {
+      await run(real, 'UPDATE passes SET external_id = NULL, revision=revision+1 WHERE id = ?', [
+        pass.id,
+      ]);
+    });
+    Object.assign(kit.env, { DB: race.db });
+    try {
+      expect(
+        (await search('window-external-id', scanner.headers)).items.map((i) => i.passId),
+      ).toEqual([pass.id]);
+      expect(race.state.fired).toBe(true);
+    } finally {
+      Object.assign(kit.env, { DB: real });
+    }
+  });
+
+  it('writes no lookup audit row when the scanner is revoked before the final batch', async () => {
+    const pass = await kit.scanPass(templateId, { memberName: 'Race Audit' });
+    const scanner = await kit.scanner({ templateIds: [templateId] });
+    const real = kit.env.DB;
+    const lastAudit =
+      (await first<{ id: number }>(real, 'SELECT MAX(id) AS id FROM audit_log'))?.id ?? 0;
+    const race = afterLookupRead(real, pass.id, async () => {
+      await run(real, 'UPDATE scanners SET revoked_at = ? WHERE id = ?', [
+        kit.clock.now(),
+        scanner.id,
+      ]);
+    });
+    Object.assign(kit.env, { DB: race.db });
+    try {
+      const response = await kit.post(scanner.headers, '/lookup', { q: pass.id });
+      const text = await response.text();
+      expect(text).not.toContain(pass.id);
+      if (response.status === 200) expect(JSON.parse(text)).toEqual({ items: [], more: false });
+      expect(race.state.fired).toBe(true);
+      expect(
+        await first(real, "SELECT id FROM audit_log WHERE action = 'scan.lookup' AND id > ?", [
+          lastAudit,
+        ]),
+      ).toBeNull();
+    } finally {
+      Object.assign(kit.env, { DB: real });
+    }
+  });
 });
