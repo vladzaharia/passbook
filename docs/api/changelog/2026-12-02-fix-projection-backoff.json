@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-02",
+  "changes": [
+    {
+      "key": "GET /api/v1/orgs/{id}/billing/event-passes/{pid} 200.attendees: field added",
+      "class": "additive",
+      "operationId": "billing.getOrgsByIdBillingEventPassesByPid",
+      "op": "GET /api/v1/orgs/{id}/billing/event-passes/{pid}",
+      "change": "200.attendees: field added",
+      "note": "Event pass: attendees and emails counted so far, outside the plan meters."
+    },
+    {
+      "key": "GET /api/v1/orgs/{id}/billing/event-passes/{pid} 200.emails: field added",
+      "class": "additive",
+      "operationId": "billing.getOrgsByIdBillingEventPassesByPid",
+      "op": "GET /api/v1/orgs/{id}/billing/event-passes/{pid}",
+      "change": "200.emails: field added",
+      "note": "Event pass: attendees and emails counted so far, outside the plan meters."
+    },
+    {
+      "key": "POST /api/v1/orgs/{id}/billing/event-passes 201.attendees: field added",
+      "class": "additive",
+      "operationId": "billing.postOrgsByIdBillingEventPasses",
+      "op": "POST /api/v1/orgs/{id}/billing/event-passes",
+      "change": "201.attendees: field added",
+      "note": "Event pass: attendees and emails counted so far, outside the plan meters."
+    },
+    {
+      "key": "POST /api/v1/orgs/{id}/billing/event-passes 201.emails: field added",
+      "class": "additive",
+      "operationId": "billing.postOrgsByIdBillingEventPasses",
+      "op": "POST /api/v1/orgs/{id}/billing/event-passes",
+      "change": "201.emails: field added",
+      "note": "Event pass: attendees and emails counted so far, outside the plan meters."
+    },
+    {
+      "key": "POST /api/v1/platform/orgs/{id}/billing/event-passes/{pid}/start 200.attendees: field added",
+      "class": "additive",
+      "operationId": "billing.postPlatformOrgsByIdBillingEventPassesByPidStart",
+      "op": "POST /api/v1/platform/orgs/{id}/billing/event-passes/{pid}/start",
+      "change": "200.attendees: field added",
+      "note": "Event pass: attendees and emails counted so far, outside the plan meters."
+    },
+    {
+      "key": "POST /api/v1/platform/orgs/{id}/billing/event-passes/{pid}/start 200.emails: field added",
+      "class": "additive",
+      "operationId": "billing.postPlatformOrgsByIdBillingEventPassesByPidStart",
+      "op": "POST /api/v1/platform/orgs/{id}/billing/event-passes/{pid}/start",
+      "change": "200.emails: field added",
+      "note": "Event pass: attendees and emails counted so far, outside the plan meters."
+    }
+  ]
+}

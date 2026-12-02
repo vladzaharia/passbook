@@ -5333,6 +5333,7 @@
         "public",
         "retention",
         "scan",
+        "scan-agreements",
         "wallet-providers"
       ]
     },

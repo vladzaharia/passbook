@@ -7,6 +7,8 @@ export interface EffectEnv {
   api: KioskApi;
   dispatch(e: KioskInput): void;
   state(): KioskState;
+  /** Aborted when the screen is wiped (epoch moves) or the kiosk stops: a guest request in flight is cancelled. */
+  signal(): AbortSignal;
   newId(): string;
   /** The id a pass scan was sent under, for raising its refusal to staff. */
   scanSent(id: string): void;
@@ -33,10 +35,13 @@ export function classify(error: unknown): Failure {
 /** Runs one effect; its answer, or its failure, goes back as an event under the effect's epoch. */
 export async function runEffect(fx: KioskEffect, env: EffectEnv): Promise<void> {
   const { api, dispatch } = env;
+  const signal = env.signal();
   const view = async (epoch: number, source: KioskSource, call: Promise<KioskView>) => {
     try {
       dispatch({ type: 'view', epoch, source, view: await call });
     } catch (error) {
+      // Wiped under the request: nothing is waiting for its answer.
+      if (signal.aborted) return;
       const f = classify(error);
       if (f.kind === 'network') dispatch({ type: 'net', online: false });
       dispatch({ type: 'fail', epoch, source, ...f });
@@ -69,22 +74,28 @@ export async function runEffect(fx: KioskEffect, env: EffectEnv): Promise<void> 
       return view(
         fx.epoch,
         'lookup',
-        api.lookup({
-          kind: fx.kind,
-          value: fx.value,
-          ...(fx.direction ? { direction: fx.direction } : {}),
-        }),
+        api.lookup(
+          {
+            kind: fx.kind,
+            value: fx.value,
+            ...(fx.direction ? { direction: fx.direction } : {}),
+          },
+          { signal },
+        ),
       );
     case 'code':
-      return view(fx.epoch, 'code', api.code({ code: fx.code }));
+      return view(fx.epoch, 'code', api.code({ code: fx.code }, { signal }));
     case 'confirm':
       return view(
         fx.epoch,
         'confirm',
-        api.confirm({
-          handles: fx.handles,
-          ...(fx.requestId ? { approval: { requestId: fx.requestId } } : {}),
-        }),
+        api.confirm(
+          {
+            handles: fx.handles,
+            ...(fx.requestId ? { approval: { requestId: fx.requestId } } : {}),
+          },
+          { signal },
+        ),
       );
     case 'walkIn': {
       const body = KioskWalkInSchema.safeParse({

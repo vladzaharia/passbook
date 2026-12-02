@@ -30,7 +30,7 @@ export async function softDeletePassGranted(
 ): Promise<boolean> {
   if (!permitsPassWrite(authority)) return false;
   const owner = pass.ownerUserId;
-  const tables = owner ? ['passes', 'pass_attach_blocks'] : undefined;
+  const tables = ['passes', 'scan_kiosk_lookup_keys', ...(owner ? ['pass_attach_blocks'] : [])];
   const g = passWriteGrant(ctx, 'org_mode.pass.delete', authority, pass, tables);
   if (owner) g.include(ownerBlockPart(pass.id, owner, ctx.clock.now()));
   const deleted = g.update('passes', {
@@ -44,6 +44,12 @@ export async function softDeletePassGranted(
     where: { id: pass.id, deleted_at: null },
     returning: ['id'],
   });
+  g.include(
+    writePart(
+      'DELETE FROM scan_kiosk_lookup_keys WHERE pass_id IN (SELECT p.id FROM passes p WHERE p.id = ? AND p.org_id = {org} AND p.mode = {mode}) AND org_id = {org} AND mode = {mode} AND {grant}',
+      [pass.id],
+    ),
+  );
   return ((await commitRows(g, deleted)) ?? []).length === 1;
 }
 

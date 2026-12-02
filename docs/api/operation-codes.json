@@ -3775,6 +3775,7 @@
     "SESSION_NOT_FOUND",
     "UNAUTHENTICATED"
   ],
+  "me get /": [],
   "me get /emails": [
     "UNAUTHENTICATED"
   ],
@@ -5636,6 +5637,16 @@
     "SANDBOX_TEST_ONLY",
     "TEMPLATE_NOT_FOUND",
     "TOKEN_SEAL_MISMATCH",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "passes get /{id}/agreements": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "PASS_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
