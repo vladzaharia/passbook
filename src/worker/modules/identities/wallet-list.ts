@@ -2,6 +2,7 @@ import type { IdentityStatus, WalletIdentityDto } from '../../../shared/contract
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { loadRunStates } from './dto.ts';
 import { type IdentityRow, pageIdentityRows, passCounts } from './repo.ts';
+import { brandNames } from './repo-brand.ts';
 import { identityStatus } from './status.ts';
 
 export interface WalletIdentityQuery {
@@ -30,6 +31,9 @@ export async function listWalletIdentities(
       ctx.env.DB,
       rows.map((r) => r.id),
     );
+    const names = await brandNames(ctx.env.DB, [
+      ...new Set(rows.flatMap((r) => (r.brand_id ? [r.brand_id] : []))),
+    ]);
     for (const [i, row] of rows.entries()) {
       const status = identityStatus(row, runs, now);
       scanned = row.id;
@@ -38,6 +42,8 @@ export async function listWalletIdentities(
         id: row.id,
         provider: 'apple',
         orgId: row.org_id,
+        brandId: row.brand_id,
+        brandName: row.brand_id ? (names.get(row.brand_id) ?? null) : null,
         label: row.label,
         identifier: row.pass_type_identifier,
         kind: row.provenance,

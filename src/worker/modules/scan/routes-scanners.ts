@@ -9,6 +9,7 @@ import { ScanReachPinSchema } from '../../../shared/contracts/scan-help.ts';
 import { ScanDeviceSignOutSchema } from '../../../shared/contracts/scan-session.ts';
 import { currentUserId, modeOf } from '../../platform/auth.ts';
 import { limitBody } from '../../platform/body-limit.ts';
+import { appSessionScope } from '../../platform/errors-denial.ts';
 import { createRouter, guard, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { authOf, requireTenantSession } from '../passes/http.ts';
@@ -87,6 +88,8 @@ register(
   },
   async (c) => {
     const ctx = serviceContext(c);
+    // Restoring a revoked scanner revives a credential: web console only.
+    if (ctx.client === 'app' && restoreOf(c.req.valid('query'))) throw appSessionScope();
     const row = await loadScanner(ctx, c.req.valid('param').id, modeOf(c.var.auth));
     const authority = await scannerAuthority(ctx, authOf(c), row.orgId, 'scanning:manage');
     const issued = await pairHere(
