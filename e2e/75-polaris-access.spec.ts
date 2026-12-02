@@ -241,6 +241,8 @@ test.describe('groups, rules, members and claims', () => {
     });
     const { page, context } = await adminPage(browser);
     await page.goto(`/admin/platform/groups/${key}`);
+    // The group read goes to Polaris ID and can outlast the 5 s heading check: wait for it to finish.
+    await page.waitForLoadState('networkidle');
     await expect(page.getByRole('heading', { name: 'Crew' }).first()).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Rules' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Members' })).toBeVisible();

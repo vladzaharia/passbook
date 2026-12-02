@@ -102,7 +102,8 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
   const info = connector.data;
   const isUpload = info?.capabilities.upload === true;
   const { cfgErrors, secErrors, shownSecrets } = useWizardConfig(info, draft);
-  const isPush = type === 'webhook-push';
+  // A sender tile fixes a recipe on its connector: the generic webhook or a named one (`shopify`, `stripe`).
+  const isPush = type === 'webhook-push' || typeof draft.config.recipe === 'string';
   const mapped = fromRows(rows);
   const lifeError = lifecycleError(life);
   const sender = useWizardRecipe({ info, draft, setRows, setLife });
