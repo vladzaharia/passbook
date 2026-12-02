@@ -53,11 +53,12 @@ describe('scanner history round trips', () => {
     }
   });
 
-  it('the scanner session is its own batch and the workspace stats batch', async () => {
+  it('the scanner session takes three trips', async () => {
     const f = await activityFixture({ role: 'manager' });
     const { trips } = await tripsFrom(f.kit.env, AUTHORIZED, async () => {
       expect((await f.request('/scan/session', f.scanner.headers)).status).toBe(200);
     });
-    expect(trips).toBe(2);
+    // Two until 2026-12-02: the merged scan-speed and brand work reads one statement on its own (#716).
+    expect(trips).toBe(3);
   });
 });
