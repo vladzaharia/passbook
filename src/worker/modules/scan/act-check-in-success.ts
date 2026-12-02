@@ -66,11 +66,10 @@ interface CheckInSuccessInput {
 export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<ScanOutcome> {
   const { ctx, actor, found, req, history, photo, reservation, action } = input;
   const { undoWindow, gate, claim, presencePlan, stopAuthority, originalCandidate } = input;
-  const { facts, approver, onFailureCommitted } = input;
+  const { facts, approver, specRules, onFailureCommitted } = input;
   const { scanId, claimAt, effect } = claim;
   const { actor: authorityActor, approvedBy, event } = claim.authority;
   const now = ctx.clock.now();
-  const authorityNow = now;
 
   const access = found.access && gate.actionId === ACCESS_GATE ? found.access : null;
   const overrideOf = req.overrideOf ?? null;
@@ -171,7 +170,7 @@ export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<
   });
   const g = scanWriteGrant(ctx, authorityActor, {
     purpose: 'org_mode.scan.check_in',
-    now: authorityNow,
+    now,
     event: event ?? null,
     pass: {
       id: found.pass.id,
@@ -186,11 +185,7 @@ export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<
     approver,
     // The release the answer was evaluated under still stands (the pre-commit read cannot hold it).
     checks: [
-      effectiveReleaseCheck(
-        found.pass.id,
-        found.liveCandidate?.templateSnapshot?.raw,
-        input.specRules,
-      ),
+      effectiveReleaseCheck(found.pass.id, found.liveCandidate?.templateSnapshot?.raw, specRules),
       // The zone that let the pass in is still live and still the session's (C6).
       ...(access
         ? [
@@ -206,7 +201,7 @@ export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<
   const statements = addCheckInStatements(g, {
     gate,
     claim,
-    at: authorityNow,
+    at: now,
     presencePlan,
     overrideOf,
     capacity,
@@ -299,7 +294,7 @@ export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<
     found,
     action,
     scanId,
-    now: authorityNow,
+    now,
     undoWindow,
     read,
     display: {
