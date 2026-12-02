@@ -1,6 +1,7 @@
 import { EPOCH_TABLES } from './authority-columns.ts';
 import { ENTITLEMENT_EXPIRY_PURPOSE } from './authority-restricted/entitlements.ts';
 import { INSERT_ONLY_PURPOSES, RESTRICTED_TABLES } from './authority-restricted.ts';
+import { BILLING_PROVIDER_TABLES } from './authority-tables-billing-provider.ts';
 import { CATALOG_TABLES } from './authority-tables-catalog.ts';
 
 /** A declared foreign key from an org-less child to a parent that carries the org (and mode). */
@@ -236,6 +237,7 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   },
   entitlement_presets: { org: null, platform: { columns: ['value'] } },
   ...CATALOG_TABLES,
+  ...BILLING_PROVIDER_TABLES,
 };
 
 /** Why `purpose` may not write `table` this way (`op`), or null: the restricted-table and insert-only rules. */
