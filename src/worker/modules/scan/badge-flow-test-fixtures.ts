@@ -45,11 +45,12 @@ export async function flowKit() {
   type Device = Awaited<ReturnType<typeof device>>;
 
   const setting = (key: string, value: unknown, orgId = kit.org.id) =>
-    run(db, `INSERT OR REPLACE INTO settings (scope, key, value, updated_at) VALUES (?, ?, ?, 1)`, [
-      `org:${orgId}`,
-      key,
-      JSON.stringify(value),
-    ]);
+    run(
+      db,
+      `INSERT INTO settings (scope, key, value, updated_at) VALUES (?, ?, ?, 1)
+       ON CONFLICT (scope, key) DO UPDATE SET value = excluded.value`,
+      [`org:${orgId}`, key, JSON.stringify(value)],
+    );
   const policy = async (signIn: 'low' | 'medium' | 'high', enabled = true) => {
     await setting('scan.badges.enabled', enabled);
     await setting('scan.levels.signIn', signIn);

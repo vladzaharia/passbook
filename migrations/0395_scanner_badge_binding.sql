@@ -23,3 +23,11 @@ ALTER TABLE scan_badge_challenges ADD COLUMN binding_id TEXT;
 ALTER TABLE scan_badge_challenges ADD COLUMN credential_generation INTEGER;
 ALTER TABLE scan_badge_challenges ADD COLUMN lifecycle_generation INTEGER;
 ALTER TABLE scan_badge_challenges ADD COLUMN config_revision INTEGER;
+
+-- Recreates the BL3 trigger (0393) so a MAC-root rehash, which rewrites the hash and its mac version
+-- with the PIN unchanged, does not end the person's bindings; a new PIN (set_at) or a new hash under the
+-- same root still does. Must sort after 0393.
+DROP TRIGGER IF EXISTS scan_staff_badge_pin_epoch;
+CREATE TRIGGER scan_staff_badge_pin_epoch AFTER UPDATE OF badge_pin_hash, badge_pin_set_at ON scan_staff
+WHEN NEW.auth_epoch = OLD.auth_epoch AND (NEW.badge_pin_set_at IS NOT OLD.badge_pin_set_at OR (NEW.badge_pin_hash IS NOT OLD.badge_pin_hash AND NEW.badge_pin_mac_version IS OLD.badge_pin_mac_version))
+BEGIN UPDATE scan_staff SET auth_epoch = auth_epoch + 1 WHERE rowid = NEW.rowid; END;

@@ -8,7 +8,8 @@ import { hashBadgePin } from './staff-pin-hash.ts';
 
 /** A personal badge PIN the server verified; `rehash` is set when it matched an older MAC root. */
 export interface VerifiedBadgePin {
-  rehash: { hash: string; macVersion: number } | null;
+  /** `from` is the hash that was verified: the rewrite lands only while it is still the stored one. */
+  rehash: { hash: string; macVersion: number; from: string } | null;
 }
 
 const WRONG = 'Wrong PIN. Try again later.';
@@ -44,7 +45,7 @@ export async function verifyBadgePin(
       previous === null ? '' : await hashBadgePin(ctx.env, subject.staffId, pin, previous);
     if (previous === null || !(await safeEqual(old, stored.hash)))
       throw new AppError('PIN_INVALID', 400, WRONG);
-    rehash = { hash: current, macVersion: macKeyVersion(ctx.env) };
+    rehash = { hash: current, macVersion: macKeyVersion(ctx.env), from: stored.hash };
   }
   await releaseBadgePinAttempt(db, subject, now);
   return { rehash };

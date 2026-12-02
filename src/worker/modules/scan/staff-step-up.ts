@@ -19,6 +19,7 @@ import {
 } from './repo-badge-challenges.ts';
 import { readBadgePolicy } from './repo-badge-policy-read.ts';
 import { scannerEpochsOf } from './repo-device.ts';
+import { addPinRehash, type PinRehash } from './repo-device-badge-bind.ts';
 import { scannerRefusal } from './scanner-credential-lost.ts';
 import { verifyBadgePin } from './staff-badge-pin.ts';
 import {
@@ -57,6 +58,7 @@ async function writeStep(
   actor: ScanActor,
   level: AssuranceLevel,
   commit: BadgeCommit | null,
+  rehash: PinRehash | null = null,
 ): Promise<ScanSession> {
   const scanner = actor.scanner;
   if (!scanner?.staffId) throw notAccepted();
@@ -83,6 +85,7 @@ async function writeStep(
     });
   const done = commit ? badgeCommitGrant(commit, open, now) : null;
   const g = done ? done.g : open([]);
+  if (rehash) addPinRehash(g, scanner.staffId, rehash, now);
   g.update('scanners', {
     set: {
       staff_step_level: level,
@@ -129,7 +132,7 @@ export async function stepUp(
       throw challengeInvalid();
     if (!(await takeBadgeChallengeTry(ctx.env.DB, actor.orgId, scanner.id, row.id, now)))
       throw challengeInvalid();
-    await verifyBadgePin(ctx, subject, input.pin);
+    const verified = await verifyBadgePin(ctx, subject, input.pin);
     const taken = await consumeBadgeChallenge(ctx.env.DB, actor.orgId, {
       id: row.id,
       scannerId: scanner.id,
@@ -141,7 +144,7 @@ export async function stepUp(
     if (!taken) throw challengeInvalid();
     const commit = await commitOfChallenge(ctx, actor, taken);
     if (!commit || commit.staffId !== staffId) throw notAccepted();
-    return { kind: 'session', session: await writeStep(ctx, actor, high, commit) };
+    return { kind: 'session', session: await writeStep(ctx, actor, high, commit, verified.rehash) };
   }
 
   if ('read' in input) {
@@ -165,10 +168,10 @@ export async function stepUp(
       throw notAccepted();
     }
     if (input.pin !== undefined) {
-      await verifyBadgePin(ctx, subject, input.pin);
+      const verified = await verifyBadgePin(ctx, subject, input.pin);
       return {
         kind: 'session',
-        session: await writeStep(ctx, actor, high, resolved.commit),
+        session: await writeStep(ctx, actor, high, resolved.commit, verified.rehash),
       };
     }
     const have = credentialLevel({ factor: resolved.factor, pin: 'none' }, policyRead.policy);
@@ -181,6 +184,6 @@ export async function stepUp(
     throw new ForbiddenError('Nothing higher to confirm.', 'LEVEL_TOO_LOW');
   }
 
-  await verifyBadgePin(ctx, subject, input.pin);
-  return { kind: 'session', session: await writeStep(ctx, actor, high, null) };
+  const verified = await verifyBadgePin(ctx, subject, input.pin);
+  return { kind: 'session', session: await writeStep(ctx, actor, high, null, verified.rehash) };
 }

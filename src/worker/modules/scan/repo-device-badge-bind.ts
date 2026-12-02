@@ -1,6 +1,6 @@
 import type { AssuranceLevel } from '../../../shared/contracts/assurance.ts';
-import { grant } from '../../platform/authority.ts';
-import { maxNow, scalarFrom } from '../../platform/authority-expr.ts';
+import { type Grant, grant } from '../../platform/authority.ts';
+import { maxNow } from '../../platform/authority-expr.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { type BadgeCommit, type BadgeCommitted, badgeCommitGrant } from './badge-commit.ts';
 import { RACE_STAFF_BIND } from './race-tags.ts';
@@ -16,11 +16,35 @@ export const BADGE_BIND_CODES = {
   org: 'BADGE_NOT_ACCEPTED',
 } as const;
 
+/** A PIN verified under an older MAC root, rewritten under the current one; `from` is the hash it replaces. */
+export interface PinRehash {
+  hash: string;
+  macVersion: number;
+  from: string;
+}
+
+/**
+ * The rewrite of a PIN hash onto the current MAC root, in the grant that acts on the PIN. It lands only
+ * while the stored hash is the one verified, and it leaves `badge_pin_set_at` and the person's epoch alone
+ * (the trigger moves the epoch for a new PIN, not for a new root).
+ */
+export function addPinRehash(g: Grant, staffId: string, rehash: PinRehash, now: number): void {
+  g.update('scan_staff', {
+    set: {
+      badge_pin_hash: rehash.hash,
+      badge_pin_mac_version: rehash.macVersion,
+      updated_at: maxNow(now),
+    },
+    where: { id: staffId, badge_pin_hash: rehash.from },
+    require: 'one',
+  });
+}
+
 /**
  * The badge bind: the same bind a PIN sign-in writes plus the badge's own columns, under the commit's
  * checks (link, person's epoch and PIN time, pass, org, policy revision, a Secure read's counter). A
- * PIN verified against an older MAC root is rehashed in the same batch, before the bind reads the
- * person's epoch (the hash change moves it); `badge_pin_set_at` stays.
+ * PIN verified against an older MAC root is rehashed in the same batch; the epoch and `badge_pin_set_at`
+ * stay, so the person's other bindings stand.
  */
 export function badgeBindGrant(
   ctx: ServiceContext,
@@ -29,7 +53,7 @@ export function badgeBindGrant(
     commit: BadgeCommit;
     level: AssuranceLevel;
     session?: { id: string; configEpoch: number } | undefined;
-    rehash: { hash: string; macVersion: number } | null;
+    rehash: PinRehash | null;
   },
 ): BadgeCommitted {
   const { commit } = input;
@@ -54,24 +78,13 @@ export function badgeBindGrant(
       }),
     now,
   );
-  if (input.rehash)
-    done.g.update('scan_staff', {
-      set: {
-        badge_pin_hash: input.rehash.hash,
-        badge_pin_mac_version: input.rehash.macVersion,
-        updated_at: maxNow(now),
-      },
-      where: { id: commit.staffId },
-      require: 'one',
-    });
+  if (input.rehash) addPinRehash(done.g, commit.staffId, input.rehash, now);
   done.g.update('scanners', {
     tag: RACE_STAFF_BIND,
     set: {
       staff_id: commit.staffId,
       staff_since: now,
-      staff_auth_epoch: input.rehash
-        ? scalarFrom('scan_staff', 'auth_epoch', commit.staffId, commit.orgId)
-        : commit.staffEpoch,
+      staff_auth_epoch: commit.staffEpoch,
       staff_seen_at: now,
       staff_confirmed_at: now,
       staff_until: null,

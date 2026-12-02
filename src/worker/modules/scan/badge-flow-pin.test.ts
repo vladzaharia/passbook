@@ -198,8 +198,7 @@ describe('PIN hash rotation', () => {
     expect((await f.bound(d)).staff_id).toBe(p.staffId);
   });
 
-  // DEFECT (known limit): the rehash moves auth_epoch, which ends the person's other bindings (repo-device-badge-bind.ts).
-  it.fails('leaves the person signed in on their other device after a rehash', async () => {
+  it('leaves the person signed in on their other device after a rehash', async () => {
     await f.policy('low');
     const p = await f.person();
     await f.setPin(p.staffId, PIN, 1);
@@ -226,8 +225,7 @@ describe('PIN hash rotation', () => {
     });
   });
 
-  // DEFECT (known limit): a step-up verifies the old-root PIN but writes no rehash (staff-step-up.ts).
-  it.fails('rehashes a PIN made under the old root when a step-up verifies it', async () => {
+  it('rehashes a PIN made under the old root when a step-up verifies it', async () => {
     await f.policy('low');
     const p = await f.person();
     const old = await f.setPin(p.staffId, PIN, 1);
@@ -237,6 +235,7 @@ describe('PIN hash rotation', () => {
       expect((await f.stepUp(d, { pin: PIN })).status).toBe(200);
     });
     expect((await stored(p.staffId))?.hash).not.toBe(old);
+    expect((await f.bound(d)).staff_id).toBe(p.staffId);
   });
 });
 
