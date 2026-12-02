@@ -8347,6 +8347,7 @@
   ],
   "scan get /kiosk/hosts": [
     "KIOSK_ONLY",
+    "KIOSK_TOO_MANY_LOOKUPS",
     "SCANNER_UNAUTHENTICATED"
   ],
   "scan get /passes/{passId}/assets/member.png": [
@@ -8848,6 +8849,34 @@
     "SCAN_STAFF_CHANGED",
     "STALE",
     "TEMPLATE_RELEASE_CHANGED"
+  ],
+  "scan post /kiosk/code": [
+    "ACTOR_CHANGED",
+    "ASSET_SLOT",
+    "AUTHORITY_DENIED",
+    "FEATURE_LIMIT_REACHED",
+    "FEATURE_NOT_INCLUDED",
+    "IDENTITY_EXPIRED",
+    "IDENTITY_NOT_CONFIGURED",
+    "IDENTITY_NOT_FOUND",
+    "IDENTITY_RETIRED",
+    "INVALID_API_KEY",
+    "KIOSK_ONLY",
+    "KIOSK_TOO_MANY_LOOKUPS",
+    "LINEAGE_CHANGED",
+    "ORG_ACCESS_CHANGED",
+    "RETENTION_CHANGED",
+    "SANDBOX_TEST_ONLY",
+    "SCANNER_REPAIR",
+    "SCANNER_UNAUTHENTICATED",
+    "SCAN_CONFIG_CHANGED",
+    "SCAN_PASS_CHANGED",
+    "SCAN_STAFF_CHANGED",
+    "SCAN_TOO_MANY_MISSES",
+    "STALE",
+    "TEMPLATE_NOT_FOUND",
+    "TEMPLATE_RELEASE_CHANGED",
+    "UNAUTHENTICATED"
   ],
   "scan post /kiosk/confirm": [
     "ACTOR_CHANGED",
