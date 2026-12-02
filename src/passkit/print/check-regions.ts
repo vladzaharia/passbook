@@ -11,7 +11,8 @@ import {
 import { BLOCK_REGIONS, type BlockKind } from './blocks/schema.ts';
 import type { DoorCode } from './check-code.ts';
 import { checkRegionBoxes } from './check-region-boxes.ts';
-import { at, type PlacedFace, type PrintIssue } from './check-types.ts';
+import { checkPrintBaseline, checkSizes } from './check-region-print.ts';
+import { at, type PlacedFace, type PrintIssue, TEXT_RANGE } from './check-types.ts';
 import { type Declared, declarationsOf, fingerprint, resolveRegion } from './region-decl.ts';
 import type { SlotOf } from './schema-slots.ts';
 
@@ -69,6 +70,13 @@ function checkSlot(face: PlacedFace, s: SlotOf<'region'>, add: Add): void {
     if (need && ((s.minW ?? 0) < need[0] || (s.minH ?? 0) < need[1]))
       add('PRINT_REGION_ROOM', s.id, `${k} needs minW ${need[0]} and minH ${need[1]} mm`);
   }
+  const range = TEXT_RANGE[face.stock];
+  if (s.base < range.min || s.max > range.max)
+    add(
+      'PRINT_REGION_RANGE',
+      s.id,
+      `base ${s.base} and max ${s.max} pt, ${face.stock} takes ${range.min} to ${range.max}`,
+    );
   const cap = blockCap(s.region, stock);
   if ((s.blocks ?? cap) > cap) add('PRINT_REGION_CAP', s.id, `${s.blocks} blocks, cap ${cap}`);
   const order: readonly OverflowTarget[] = overflowTargets(s.region);
@@ -78,7 +86,6 @@ function checkSlot(face: PlacedFace, s: SlotOf<'region'>, add: Add): void {
 
 function checkBaseline(face: PlacedFace, d: Declared, add: Add): void {
   const stock = regionStock(face.ref.format, face.ref.face);
-  const ids = new Set<string>();
   for (const r of BLOCK_REGIONS) {
     const list = face.ref.frame.baseline?.[r];
     if (!list) continue;
@@ -95,8 +102,6 @@ function checkBaseline(face: PlacedFace, d: Declared, add: Add): void {
     for (const b of list) {
       if (!allow.has(b.kind))
         add('PRINT_REGION_BASELINE', r, `${b.id} is a ${b.kind}, which ${r} does not allow`);
-      if (ids.has(b.id)) add('PRINT_REGION_BASELINE', r, `block id ${b.id} is used twice`);
-      ids.add(b.id);
     }
   }
 }
@@ -111,29 +116,6 @@ function checkFixedText(face: PlacedFace, issues: PrintIssue[]): void {
       detail: `${n} fixed text slots, over ${MAX_FIXED_TEXT}`,
       severity: 'warning',
     });
-}
-
-/** The region set of one format and face must be the same at every size. */
-function checkSizes(
-  faces: readonly PlacedFace[],
-  decls: Map<PlacedFace, Declared>,
-  issues: PrintIssue[],
-): void {
-  const first = new Map<string, { face: PlacedFace; key: string }>();
-  for (const face of faces) {
-    const d = decls.get(face);
-    if (!d) continue;
-    const key = BLOCK_REGIONS.map((r) => `${r}=${fingerprint(d.byRegion.get(r))}`).join(',');
-    const group = `${face.ref.format}/${face.ref.face}`;
-    const base = first.get(group);
-    if (!base) first.set(group, { face, key });
-    else if (base.key !== key)
-      issues.push({
-        code: 'PRINT_REGION_SIZES',
-        at: at(face),
-        detail: `regions differ from ${base.face.ref.size}: ${key} against ${base.key}`,
-      });
-  }
 }
 
 export function checkRegions(
@@ -154,4 +136,5 @@ export function checkRegions(
     checkFixedText(face, issues);
   }
   checkSizes(faces, decls, issues);
+  checkPrintBaseline(faces, issues);
 }
