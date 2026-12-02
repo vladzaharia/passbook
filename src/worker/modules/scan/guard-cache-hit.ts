@@ -21,6 +21,7 @@ interface Moving {
   has_screens: number;
   session_mark: string | null;
   events_mark: string | null;
+  usable_mark: string | null;
 }
 
 /** What a session's divergence is judged by: its epoch, status and `updated_at` (the roster's key). */
@@ -34,6 +35,28 @@ const eventsMarkOf = (reads: GuardReads): string =>
   [...reads.events.values()]
     .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
     .map((e) => `${e.id}:${e.config_epoch}:${e.archived_at ?? ''}`)
+    .join('|');
+
+/** Every template id the entry's scope names: the scanner's own list and each event's. */
+const scopeTemplateIdsOf = (reads: GuardReads): string[] => [
+  ...reads.scannerTemplates.map((t) => t.template_id),
+  ...[...reads.eventTemplates.values()].flatMap((rows) => rows.map((t) => t.template_id)),
+];
+
+/**
+ * The scope's templates that have an approved release now: an approval or a withdrawal moves no epoch,
+ * but it turns the scope valid or invalid, so a hit compares it.
+ */
+const usableMarkOf = (reads: GuardReads): string =>
+  [
+    ...new Set([
+      ...reads.usableTemplateIds,
+      ...reads.scannerTemplates.map((t) => t.live_template_id),
+      ...[...reads.eventTemplates.values()].flatMap((rows) => rows.map((t) => t.live_template_id)),
+    ]),
+  ]
+    .filter((id): id is string => id !== null)
+    .sort()
     .join('|');
 
 /**
@@ -64,6 +87,7 @@ export async function revalidateHit(
     scanner.orgId,
     entry.reads.session?.id ?? null,
     [...entry.reads.events.keys()],
+    scopeTemplateIdsOf(entry.reads),
     staffMatters,
   );
   const results = await db.batch(statements);
@@ -78,7 +102,8 @@ export async function revalidateHit(
     !moving.token_hash ||
     !(await safeEqual(hash, moving.token_hash)) ||
     moving.session_mark !== sessionMarkOf(entry.reads) ||
-    (moving.events_mark ?? '') !== eventsMarkOf(entry.reads)
+    (moving.events_mark ?? '') !== eventsMarkOf(entry.reads) ||
+    (moving.usable_mark ?? '') !== usableMarkOf(entry.reads)
   ) {
     cacheEvict(hash);
     return null;
