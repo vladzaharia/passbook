@@ -177,6 +177,13 @@ export const BADGE_END_CAUSES = [
   'staff_removed',
   'pass_removed',
 ] as const;
+/** An active tag binding on a badge's pass or on its owner: it counts as part of the badge. */
+export const StaffBadgeTagSchema = z.strictObject({
+  id: IdSchema,
+  tier: z.enum(['secure', 'basic']),
+  boundAt: TimestampSchema,
+  boundBy: z.strictObject({ kind: z.enum(['user', 'staff', 'scanner']), id: z.string() }),
+});
 export const StaffBadgeSchema = z.strictObject({
   id: IdSchema,
   staffId: IdSchema,
@@ -187,13 +194,31 @@ export const StaffBadgeSchema = z.strictObject({
   createdAt: TimestampSchema,
   endedAt: TimestampSchema.nullable(),
   endCause: z.enum(BADGE_END_CAUSES).nullable(),
+  tags: z.array(StaffBadgeTagSchema).max(50).optional(),
 });
 export const StaffBadgeListSchema = z.strictObject({ items: z.array(StaffBadgeSchema).max(50) });
+/** The tag binding ids the admin was shown; the link needs them to equal the active set exactly. */
+const AcceptedTagsSchema = z.array(IdSchema).max(50).optional();
 /** `POST /scan-staff/{id}/badges`: a pass, or the template and member number that name one. */
 export const CreateStaffBadgeSchema = z.union([
-  z.strictObject({ passId: IdSchema }),
-  z.strictObject({ templateId: IdSchema, memberId: z.string().trim().min(1).max(120) }),
+  z.strictObject({ passId: IdSchema, acceptedTags: AcceptedTagsSchema }),
+  z.strictObject({
+    templateId: IdSchema,
+    memberId: z.string().trim().min(1).max(120),
+    acceptedTags: AcceptedTagsSchema,
+  }),
 ]);
+/** `GET /scan-staff/{id}/badges/preview`: `passId`, or `templateId` and `memberId`. */
+export const StaffBadgePreviewQuerySchema = z.object({
+  passId: IdSchema.optional(),
+  templateId: IdSchema.optional(),
+  memberId: z.string().trim().min(1).max(120).optional(),
+});
+/** The pass a link would use and the tag bindings it would accept. */
+export const StaffBadgePreviewSchema = z.strictObject({
+  passId: IdSchema,
+  tags: z.array(StaffBadgeTagSchema).max(50),
+});
 export const ResetBadgePinResponseSchema = z.strictObject({ badgePinSet: z.literal(false) });
 
 /** One digit repeated, or a straight run up or down. The server also refuses the staff PIN. */
