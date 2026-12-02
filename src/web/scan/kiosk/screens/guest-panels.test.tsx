@@ -203,7 +203,7 @@ describe('guest panels', () => {
   it('several matches list first names and a tap confirms that one only', () => {
     mount(view({ screen: 'choose', rows: [MAYA, RAJ] }));
     const rows = screen.getAllByTestId('kiosk-row');
-    expect(rows.map((r) => r.textContent)).toEqual(['MMayaPass ••42', 'RRajPass ••07']);
+    expect(rows.map((r) => r.textContent)).toEqual(['MayaPass ••42', 'RajPass ••07']);
     fireEvent.click(rows[1] as Element);
     expect(effects).toEqual([{ t: 'confirm', epoch: 0, handles: ['h2'] }]);
   });

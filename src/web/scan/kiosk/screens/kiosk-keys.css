@@ -1,6 +1,6 @@
 /* The kiosk's on-screen keyboard: one key height for every layout, 44 px at the least. */
 .kkeys {
-  --kkey-h: clamp(44px, 6.2dvh, 76px);
+  --kkey-h: clamp(44px, 5.1dvh, 72px);
   display: grid;
   gap: 0.5em;
   padding: 0.6em;
@@ -85,7 +85,7 @@
 }
 @media (pointer: coarse) and (min-width: 700px) {
   .kkeys {
-    --kkey-h: clamp(52px, 6.4dvh, 80px);
+    --kkey-h: clamp(48px, 5.4dvh, 76px);
   }
 }
 

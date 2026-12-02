@@ -6,16 +6,16 @@
   z-index: 5;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  gap: 0.8em;
+  gap: 0.6em;
   min-height: 0;
   max-height: 80dvh;
   padding: 1em 1.4em 1.4em;
   overflow: auto;
+  margin: 0 clamp(12px, 2vmin, 28px) clamp(12px, 2vmin, 28px);
   border: 1px solid var(--pk-border-strong);
-  border-bottom: 0;
-  border-radius: 32px 32px 0 0;
+  border-radius: 28px;
   background: var(--pk-surface-raised);
-  box-shadow: 0 -12px 48px color-mix(in oklab, var(--pk-text-strong) 18%, transparent);
+  box-shadow: 0 -8px 40px color-mix(in oklab, var(--pk-text-strong) 14%, transparent);
   animation: kpanel-up var(--wl-dur-card, 210ms) var(--wl-ease-card, ease-out) both;
 }
 .kiosk[data-panel] {
@@ -53,10 +53,8 @@
   }
   .kpanel {
     max-height: none;
-    margin: 3vmin 3vmin 3vmin 0;
+    margin: clamp(12px, 2.4vmin, 32px) clamp(12px, 2.4vmin, 32px) clamp(12px, 2.4vmin, 32px) 0;
     padding: 1.2em 1.4em;
-    border-bottom: 1px solid var(--pk-border-strong);
-    border-radius: 32px;
     box-shadow: 0 12px 48px color-mix(in oklab, var(--pk-text-strong) 18%, transparent);
     animation-name: kpanel-in;
   }
@@ -134,6 +132,13 @@
   min-width: 0;
   min-height: 0;
 }
+.kpanel-body > .kpanel-form {
+  flex: 1;
+}
+.kpanel .kbtn {
+  gap: 0.5em;
+  min-height: max(56px, 2.9em);
+}
 .kpanel-foot {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -146,8 +151,8 @@
 .kpanel-del {
   display: grid;
   place-items: center;
-  width: max(64px, 3.2em);
-  height: max(64px, 3.2em);
+  width: max(56px, 2.9em);
+  height: max(56px, 2.9em);
   border: 1px solid var(--pk-border-strong);
   border-radius: 1em;
   background: var(--pk-surface-page);
@@ -181,7 +186,7 @@
 }
 /* One control height: the inputs, the code field and the buttons stand 64 px or more. */
 .kiosk .kpanel-input {
-  height: max(64px, 3.2em);
+  height: max(56px, 2.9em);
   padding: 0 0.8em;
   border-radius: 1em;
   font-size: 1.25em;
@@ -189,12 +194,6 @@
 .kpanel-mono {
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.2em;
-}
-.kpanel-code .wl-code-input {
-  height: max(64px, 3.2em);
-}
-.kpanel-code .wl-code {
-  font-size: 1.4em;
 }
 .kpanel-note {
   color: var(--pk-danger-text, var(--pk-text-strong));
