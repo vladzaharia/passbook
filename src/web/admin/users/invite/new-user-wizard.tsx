@@ -82,6 +82,7 @@ export function NewUserWizard({
       orgId: 'org',
       roles: 'org',
       slug: 'org',
+      none: 'org',
       'org.orgId': 'org',
       'org.roles': 'org',
       'org.name': 'org',
@@ -151,7 +152,13 @@ export function NewUserWizard({
       }
     >
       {w.id === 'person' ? (
-        <PersonStep d={d} patch={patch} errors={w.errors} clear={w.clearServer} />
+        <PersonStep
+          d={d}
+          patch={patch}
+          errors={w.errors}
+          clear={w.clearServer}
+          onNavigate={() => onOpenChange(false)}
+        />
       ) : null}
       {w.id === 'access' ? (
         <AccessStep d={d} patch={patch} errors={w.errors} clear={w.clearServer} />

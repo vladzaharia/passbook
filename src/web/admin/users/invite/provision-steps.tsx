@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { Link } from '@tanstack/react-router';
 import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 import { GroupListSchema } from '@/shared/contracts/idp-access.ts';
@@ -27,7 +28,13 @@ interface StepProps {
   clear: (field: string) => void;
 }
 
-export function PersonStep({ d, patch, errors, clear }: StepProps) {
+export function PersonStep({
+  d,
+  patch,
+  errors,
+  clear,
+  onNavigate,
+}: StepProps & { onNavigate: () => void }) {
   return (
     <>
       <FormField label="Email" required error={errors.email}>
@@ -45,6 +52,16 @@ export function PersonStep({ d, patch, errors, clear }: StepProps) {
           />
         )}
       </FormField>
+      {errors.email === COPY.pending ? (
+        <Link
+          to="/admin/platform/users"
+          search={{ view: 'pending' }}
+          onClick={onNavigate}
+          className="-mt-3 text-xs text-accent-fg"
+        >
+          {COPY.pendingLink}
+        </Link>
+      ) : null}
       <FormField label="Name" error={errors.name}>
         {(p) => (
           <Input

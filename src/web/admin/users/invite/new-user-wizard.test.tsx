@@ -160,4 +160,82 @@ describe('New user wizard', () => {
     );
     expect(within(dialog).getAllByText('Polaris ID is in dry run.').length).toBeGreaterThan(0);
   });
+
+  it('blocks Support alone on the Organization step', async () => {
+    await renderApp('/admin/users', handlers(true));
+    const { ui, dialog } = await open();
+    await ui.type(within(dialog).getByLabelText(/Email/), 'new@example.com');
+    await next(ui, dialog);
+    await ui.click(within(dialog).getByRole('switch', { name: 'Support' }));
+    await next(ui, dialog);
+    await next(ui, dialog);
+    expect(
+      (await within(dialog).findAllByText('Support needs developer access or an organization.'))
+        .length,
+    ).toBeGreaterThan(0);
+    expect(within(dialog).queryByRole('button', { name: 'Send invitation' })).toBeNull();
+  });
+
+  it.each([
+    ['PROVISION_SUPPORT_ALONE', 422, 'Support needs developer access or an organization.'],
+    [
+      'PROVISION_ORG_INVITATION_ENDED',
+      409,
+      'The organization invitation ended. Send a new invitation.',
+    ],
+  ])('maps %s', async (code, status, text) => {
+    await renderApp(
+      '/admin/users',
+      handlers(true, { '/api/v1/platform/invitations': () => problem(status, code, 'x') }),
+    );
+    const { ui, dialog } = await open();
+    await ui.type(within(dialog).getByLabelText(/Email/), 'new@example.com');
+    await next(ui, dialog);
+    await ui.click(within(dialog).getByRole('switch', { name: 'Developer' }));
+    await next(ui, dialog);
+    await next(ui, dialog);
+    await ui.click(within(dialog).getByRole('button', { name: 'Send invitation' }));
+    expect((await within(dialog).findAllByText(text)).length).toBeGreaterThan(0);
+  });
+
+  it('returns to Organization with the slug marked when it is reserved', async () => {
+    await renderApp(
+      '/admin/users',
+      handlers(true, {
+        '/api/v1/platform/invitations': () => problem(400, 'ORG_SLUG_RESERVED', 'Reserved.'),
+      }),
+    );
+    const { ui, dialog } = await open();
+    await ui.type(within(dialog).getByLabelText(/Email/), 'new@example.com');
+    await next(ui, dialog);
+    await next(ui, dialog);
+    await ui.click(within(dialog).getByRole('radio', { name: 'New' }));
+    await ui.type(within(dialog).getByLabelText(/Name/), 'Personal Gym');
+    await next(ui, dialog);
+    await ui.click(within(dialog).getByRole('button', { name: 'Send invitation' }));
+    expect(
+      await within(dialog).findByText('That slug is reserved. Choose another.'),
+    ).toBeInTheDocument();
+    expect(within(dialog).getByLabelText(/Slug/)).toBeInvalid();
+  });
+
+  it('says a pending invitation exists and links to Pending', async () => {
+    await renderApp(
+      '/admin/users',
+      handlers(true, {
+        '/api/v1/platform/invitations': () => problem(409, 'PLATFORM_INVITE_PENDING', 'Pending.'),
+      }),
+    );
+    const { ui, dialog } = await open();
+    await ui.type(within(dialog).getByLabelText(/Email/), 'new@example.com');
+    await next(ui, dialog);
+    await ui.click(within(dialog).getByRole('switch', { name: 'Developer' }));
+    await next(ui, dialog);
+    await next(ui, dialog);
+    await ui.click(within(dialog).getByRole('button', { name: 'Send invitation' }));
+    expect(
+      await within(dialog).findByText('This address already has a pending invitation.'),
+    ).toBeInTheDocument();
+    expect(within(dialog).getByRole('link', { name: 'View pending' })).toBeInTheDocument();
+  });
 });

@@ -77,4 +77,16 @@ describe('Users pending', () => {
     await ui.click(within(dialog).getByRole('button', { name: 'Revoke' }));
     await waitFor(() => expect(calls).toContain('revoke'));
   });
+
+  it('shows an ended organization invitation as Revoked without a date', async () => {
+    const calls: string[] = [];
+    const cfg = setup(calls);
+    (cfg.handlers as Record<string, unknown>)['/api/v1/platform/invitations'] = () =>
+      json({ items: [invitation({ state: 'revoked', revokedAt: null })], nextCursor: null });
+    await renderApp('/admin/users', cfg);
+    const ui = userEvent.setup();
+    await ui.click(await screen.findByRole('radio', { name: 'Pending' }));
+    expect(await screen.findByText('Revoked')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Actions for/ })).toBeNull();
+  });
 });

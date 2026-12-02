@@ -1,5 +1,5 @@
 import { PROVISION_COPY as COPY } from '@/shared/copy/platform-invite.ts';
-import { ApiError, errorMessage, isApiError, UserMessageError } from '@/web/lib/errors.ts';
+import { ApiError, isApiError, UserMessageError } from '@/web/lib/errors.ts';
 import { isStepUp } from '@/web/lib/step-up.ts';
 
 const status = (e: ApiError) => e.status;
@@ -13,6 +13,12 @@ export function provisionError(cause: unknown): unknown {
   switch (cause.code) {
     case 'PROVISION_SLUG_TAKEN':
       return field('slug', COPY.slugTaken);
+    case 'ORG_SLUG_RESERVED':
+      return field('slug', COPY.slugReserved);
+    case 'PROVISION_SUPPORT_ALONE':
+      return field('none', COPY.supportAlone);
+    case 'PROVISION_ORG_INVITATION_ENDED':
+      return new UserMessageError(COPY.inviteEnded);
     case 'PROVISION_ORG_NOT_FOUND':
       return field('orgId', COPY.orgNotFound);
     case 'PROVISION_ORG_PERSONAL':

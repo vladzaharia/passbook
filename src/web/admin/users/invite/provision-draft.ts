@@ -66,6 +66,9 @@ export const personalOn = (d: ProvisionDraft) => d.personalWanted && (d.develope
 export const nothingChosen = (d: ProvisionDraft) =>
   !d.developer && !d.support && d.groups.length === 0 && !hasOrg(d);
 
+/** Support alone cannot sign in: it needs developer access or an organization. */
+export const supportAlone = (d: ProvisionDraft) => d.support && !d.developer && !hasOrg(d);
+
 /** Blocking problems per step, a pure function of the draft. */
 export function provisionErrors(d: ProvisionDraft) {
   const clean = (o: Record<string, string | undefined>) =>
@@ -81,7 +84,11 @@ export function provisionErrors(d: ProvisionDraft) {
           : undefined,
     }),
     org: clean({
-      none: nothingChosen(d) ? PROVISION_COPY.nothing : undefined,
+      none: nothingChosen(d)
+        ? PROVISION_COPY.nothing
+        : supportAlone(d)
+          ? PROVISION_COPY.supportAlone
+          : undefined,
       orgId: d.orgMode === 'existing' && !d.orgId ? 'Choose an organization.' : undefined,
       roles: d.orgMode === 'existing' && d.roles.length === 0 ? 'Choose a role.' : undefined,
       name: d.orgMode === 'new' && !d.newName.trim() ? 'Required.' : undefined,

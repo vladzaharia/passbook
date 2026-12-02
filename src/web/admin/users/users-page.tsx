@@ -132,7 +132,7 @@ export function UsersPage({
   const list = useUserList(search);
   const connected = useIdpConnected();
   const [inviting, setInviting] = useState(false);
-  const [view, setView] = useState<'users' | 'pending'>('users');
+  const view = search.view ?? 'users';
   const rows = useMemo(() => list.data?.pages.flatMap((p) => p.items) ?? [], [list.data]);
   const filtered = Boolean(search.q || search.status);
 
@@ -159,7 +159,9 @@ export function UsersPage({
           label="View"
           className="mb-4 self-start"
           value={view}
-          onValueChange={setView}
+          onValueChange={(next) =>
+            onSearch({ ...search, view: next === 'pending' ? 'pending' : undefined })
+          }
           options={[
             { value: 'users', label: 'Users' },
             { value: 'pending', label: PROVISION_COPY.pendingTab },
