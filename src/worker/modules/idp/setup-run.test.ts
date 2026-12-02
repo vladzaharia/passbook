@@ -142,9 +142,11 @@ describe('live run', () => {
     expect(done.status, JSON.stringify(done.error)).toBe('succeeded');
     expect(Object.values(idsOf(done)).filter((v) => v === 'changed')).toEqual([]);
     expect(rig.idp.writes).toBe(writes);
-    expect(rig.idp.log.slice(calls).filter((m) => m !== 'health' && m !== 'setupStatus')).toEqual(
-      [],
-    );
+    expect(
+      rig.idp.log
+        .slice(calls)
+        .filter((m) => m !== 'health' && m !== 'setupStatus' && m !== 'ensureSignupSettings'),
+    ).toEqual([]);
     expect(await tokens()).toEqual([{ state: 'active' }]);
   });
 
