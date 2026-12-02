@@ -8,10 +8,10 @@ import { useToolMode } from '../../../../lib/tool-api.tsx';
 import { ConfirmDialog, toast } from '../../../../ui/index.ts';
 import { useDesigner } from '../context.tsx';
 import { DesignerLayout } from '../layout.tsx';
+import { scanSelectionAction } from '../shared/outline/outline-model.ts';
+import { focusScanTarget } from '../shared/outline/outline-ui.tsx';
 import { scanDisplayOf } from './display-of.ts';
 import { ScanOutline } from './scan-outline.tsx';
-import { scanSelectionAction } from './scan-outline-model.ts';
-import { focusScanTarget } from './scan-outline-ui.tsx';
 import { displayForPreview } from './scan-preview.ts';
 import { ScanStage } from './scan-stage.tsx';
 

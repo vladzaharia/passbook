@@ -2,12 +2,18 @@ import { Plus } from 'lucide-react';
 import type { ScanChipDoc, ScanDisplayDoc } from '@/passkit/template/scan-display/schema.ts';
 import { Button, SwitchRow } from '../../../../ui/index.ts';
 import { PickEdit } from '../controls.tsx';
+import {
+  applySelection,
+  type Editor,
+  Keys,
+  nudgeKey,
+  undoToast,
+} from '../shared/outline/outline-ui.tsx';
+import { ScanTextField } from '../shared/template-text-field.tsx';
 import { ScanConditionField } from './scan-condition-fields.tsx';
 import { ScanIconField, ScanRoleField } from './scan-fields.tsx';
 import { allIds, nextId } from './scan-outline-ids.ts';
-import { applySelection, type Editor, Keys, nudgeKey, undoToast } from './scan-outline-ui.tsx';
 import { chipName, withoutRefs } from './scan-outline-utils.ts';
-import { ScanTextField } from './scan-text-fields.tsx';
 
 type Header = ScanDisplayDoc['header'];
 

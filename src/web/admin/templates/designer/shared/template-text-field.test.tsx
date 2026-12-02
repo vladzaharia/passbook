@@ -4,8 +4,8 @@ import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import type { ScanText } from '@/passkit/template/scan-display/schema.ts';
 import '../../../../lib/test-utils.tsx';
-import { manifest, passJson } from './scan-fields-test-fixtures.ts';
-import { ScanTextField } from './scan-text-fields.tsx';
+import { manifest, passJson } from '../scan/scan-fields-test-fixtures.ts';
+import { ScanTextField } from './template-text-field.tsx';
 
 async function openAdvanced(user: ReturnType<typeof userEvent.setup>, label: string) {
   await user.click(screen.getByRole('button', { name: `More for ${label}` }));

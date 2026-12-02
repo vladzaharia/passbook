@@ -1,7 +1,7 @@
 import { FormField, Input } from '../../../../ui/index.ts';
-import type { Editor } from './scan-outline-ui.tsx';
+import type { Editor } from '../shared/outline/outline-ui.tsx';
+import { ScanTextField } from '../shared/template-text-field.tsx';
 import { safePreviewText } from './scan-preview-policy.ts';
-import { ScanTextField } from './scan-text-fields.tsx';
 import { useRejection } from './use-rejection.ts';
 
 export { Notes };

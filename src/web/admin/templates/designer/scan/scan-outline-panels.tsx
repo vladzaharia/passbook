@@ -7,11 +7,12 @@ import { inputProps } from '@/passkit/template/scan-display/scope.ts';
 import { DEFAULT_SCAN_ACTION } from '@/shared/scan-defaults.ts';
 import { Badge, Button, CheckboxField, OptionTile, SwitchRow } from '../../../../ui/index.ts';
 import { PickEdit } from '../controls.tsx';
+import { applySelection, type Editor, Keys, nudgeKey } from '../shared/outline/outline-ui.tsx';
+import { ScanTextField } from '../shared/template-text-field.tsx';
 import { ScanConditionField } from './scan-condition-fields.tsx';
 import { ScanIconField, ScanRoleField } from './scan-fields.tsx';
 import { allIds, copyPanel, nextId, rowIds } from './scan-outline-ids.ts';
 import { RowList } from './scan-outline-rows.tsx';
-import { applySelection, type Editor, Keys, nudgeKey } from './scan-outline-ui.tsx';
 import {
   allowedPaths,
   labelText,
@@ -22,7 +23,6 @@ import {
   safePreset,
   typedManifest,
 } from './scan-outline-utils.ts';
-import { ScanTextField } from './scan-text-fields.tsx';
 
 export { Palette, PanelSection };
 

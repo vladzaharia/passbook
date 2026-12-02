@@ -3,11 +3,12 @@ import type { ScanDisplayDoc } from '@/passkit/template/scan-display/schema.ts';
 import { inputProps } from '@/passkit/template/scan-display/scope.ts';
 import { parseParts } from '@/passkit/template/scan-display/text.ts';
 import { Button, FormField, Input, SwitchRow } from '../../../../ui/index.ts';
+import { applySelection, type Editor, Keys, nudgeKey } from '../shared/outline/outline-ui.tsx';
+import { ScanExpressionField, ScanTextField } from '../shared/template-text-field.tsx';
 import { ScanConditionField } from './scan-condition-fields.tsx';
 import { ScanIconField, ScanRoleField } from './scan-fields.tsx';
 import { Chips, headerOf, setHeader } from './scan-outline-header-parts.tsx';
 import { allIds, nextId } from './scan-outline-ids.ts';
-import { applySelection, type Editor, Keys, nudgeKey } from './scan-outline-ui.tsx';
 import {
   allowedPaths,
   holderIsName,
@@ -17,7 +18,6 @@ import {
   withoutRefs,
 } from './scan-outline-utils.ts';
 import { safePreviewText } from './scan-preview-policy.ts';
-import { ScanExpressionField, ScanTextField } from './scan-text-fields.tsx';
 import { useRejection } from './use-rejection.ts';
 
 type Header = ScanDisplayDoc['header'];

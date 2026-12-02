@@ -13,7 +13,7 @@ import { PRINT_DESIGNER_COPY as COPY } from '@/shared/copy/print-designer.ts';
 import { Button, Callout } from '../../../ui/index.ts';
 import { PrintBlockRow, type RunOp } from './print-block-row.tsx';
 import type { Manifest, Option } from './scan/scan-fields.tsx';
-import { OutlineSection } from './scan/scan-outline-ui.tsx';
+import { OutlineSection } from './shared/outline/outline-ui.tsx';
 
 const KINDS: readonly BlockKind[] = ['heading', 'note', 'field', 'divider'];
 

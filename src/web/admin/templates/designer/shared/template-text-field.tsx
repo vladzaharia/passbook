@@ -2,9 +2,9 @@ import type { ScanText } from '@/passkit/template/scan-display/schema.ts';
 import { parseParts } from '@/passkit/template/scan-display/text.ts';
 import type { ScanRole } from '@/passkit/types.ts';
 import { SwitchRow } from '../../../../ui/index.ts';
-import { isNumberField } from './scan-field-name.ts';
-import { type Manifest, type Pass, scanBindingOptions } from './scan-fields.tsx';
-import { StringField } from './scan-string-field.tsx';
+import { isNumberField } from '../scan/scan-field-name.ts';
+import { type Manifest, type Pass, scanBindingOptions } from '../scan/scan-fields.tsx';
+import { StringField } from './template-string-field.tsx';
 
 type TextFieldProps = {
   label: string;
