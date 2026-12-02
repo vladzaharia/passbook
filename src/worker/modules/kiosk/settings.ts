@@ -59,6 +59,8 @@ export async function checkKioskReferences(
   settings: KioskDeviceSettings,
   /** The walk-in template already stored: an unchanged one is not re-checked, so archiving it does not block other edits. */
   storedTemplateId?: string,
+  /** Agreements already on the kiosk: only newly added ones are checked, so archiving one does not block other edits. */
+  storedAgreementIds: readonly string[] = [],
 ): Promise<void> {
   const kept = settings.signatureRetentionDays;
   if (kept !== null) {
@@ -83,8 +85,10 @@ export async function checkKioskReferences(
       'walkIn.templateId',
       'KIOSK_WALK_IN_TEMPLATE',
     );
-  const found = await orgAgreementIds(ctx.env.DB, orgId, mode, walkIn.agreementIds);
-  const at = walkIn.agreementIds.findIndex((id) => !found.has(id));
+  const added = walkIn.agreementIds.filter((id) => !storedAgreementIds.includes(id));
+  if (added.length === 0) return;
+  const found = await orgAgreementIds(ctx.env.DB, orgId, mode, added);
+  const at = walkIn.agreementIds.findIndex((id) => added.includes(id) && !found.has(id));
   if (at >= 0)
     throw refuse(
       'Choose an agreement from this organization.',

@@ -6,7 +6,7 @@ import { deletePass, updatePass } from '../passes/service.ts';
 import { handleKioskLookupBackfill } from './jobs.ts';
 import { passRowById, replaceKeyStmts } from './repo-lookup.ts';
 
-const state = vi.hoisted(() => ({ fail: false, failId: '', lent: 0, bump: false }));
+const state = vi.hoisted(() => ({ fail: false, failId: '', lent: 0, bump: false, gone: false }));
 
 vi.mock('./lookup-keys.ts', async (importOriginal) => {
   const real = await importOriginal<typeof import('./lookup-keys.ts')>();
@@ -31,6 +31,14 @@ vi.mock('./repo-lookup.ts', async (importOriginal) => {
         await run(args[0], 'UPDATE passes SET row_version = row_version + 1 WHERE id = ?', [
           args[2],
         ]);
+      }
+      if (state.gone) {
+        state.gone = false;
+        await run(
+          args[0],
+          'UPDATE passes SET row_version = row_version + 1, deleted_at = 1 WHERE id = ?',
+          [args[2]],
+        );
       }
       return rows;
     },
@@ -58,6 +66,7 @@ beforeEach(async () => {
   state.failId = '';
   state.lent = 0;
   state.bump = false;
+  state.gone = false;
   kit = await setupKit();
 });
 
@@ -148,8 +157,40 @@ describe('backfill', () => {
     );
     expect(await keyCount(a.id)).toBe(0);
     expect(backfills()).toEqual([
-      { kind: 'kiosk.lookup_backfill', orgId: a.orgId, after: '', passId: a.id },
+      { kind: 'kiosk.lookup_backfill', orgId: a.orgId, after: '', passId: a.id, attempt: 1 },
     ]);
+  });
+
+  it('queues no re-key for a pass deleted since the job read it', async () => {
+    state.fail = true;
+    const a = await kit.pass({ memberName: 'Anna', holderEmail: 'anna@example.com' });
+    state.fail = false;
+    kit.queue.sent.length = 0;
+    state.gone = true;
+    await handleKioskLookupBackfill(
+      { kind: 'kiosk.lookup_backfill', orgId: a.orgId, after: '', passId: a.id },
+      jobCtxOf(kit),
+    );
+    expect(backfills()).toEqual([]);
+  });
+
+  it('stops re-queueing a one-pass job at the third attempt and logs the code', async () => {
+    state.fail = true;
+    const a = await kit.pass({ memberName: 'Anna', holderEmail: 'anna@example.com' });
+    state.fail = false;
+    kit.queue.sent.length = 0;
+    state.bump = true;
+    const ctx = jobCtxOf(kit);
+    const error = vi.spyOn(ctx.log, 'error');
+    await handleKioskLookupBackfill(
+      { kind: 'kiosk.lookup_backfill', orgId: a.orgId, after: '', passId: a.id, attempt: 2 },
+      ctx,
+    );
+    expect(backfills()).toEqual([]);
+    expect(error).toHaveBeenCalledWith('kiosk.lookup.backfill_gave_up', {
+      orgId: a.orgId,
+      code: 'KIOSK_BACKFILL_ATTEMPTS',
+    });
   });
 
   it('writes no keys made from an older read of the pass', async () => {

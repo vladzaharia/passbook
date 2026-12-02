@@ -98,4 +98,27 @@ describe('kiosk walk-in references', () => {
     });
     await expectProblem(swap, 422, 'KIOSK_WALK_IN_TEMPLATE');
   });
+
+  it('keeps an archived agreement already on the kiosk editable, but takes no newly added archived one', async () => {
+    const db = fx.kit.env.DB;
+    const orgId = fx.kit.org.id;
+    const tpl = await insertTemplate(db, orgId);
+    const stored = await insertAgreement(db, orgId, 'live');
+    const added = await insertAgreement(db, orgId, 'live');
+    const s = await session();
+    const made = await add(s, body(tpl, [stored]));
+    expect(made.status, await made.clone().text()).toBe(201);
+    const { id } = (await made.json()) as { id: string };
+    await run(db, 'UPDATE scan_agreements SET archived_at = 5 WHERE id IN (?, ?)', [stored, added]);
+
+    const edit = await fx.call('PATCH', `/scanning-sessions/${s}/devices/${id}`, {
+      kiosk: { direction: 'in' },
+    });
+    expect(edit.status, await edit.clone().text()).toBe(200);
+    const more = await fx.call('PATCH', `/scanning-sessions/${s}/devices/${id}`, {
+      kiosk: { walkIn: { ...body(tpl, [stored, added]).kiosk.walkIn } },
+    });
+    await expectProblem(more, 422, 'KIOSK_AGREEMENT_MISSING');
+    expect(JSON.stringify(await more.json())).toContain('walkIn.agreementIds.1');
+  });
 });

@@ -103,7 +103,7 @@ export function kioskLookup(ctx: ServiceContext, actor: ScanActor, body: Body): 
     const out = body.direction === 'out';
     const ids = await candidateIds(ctx, actor, body);
     // Re-read each pass: an index row is a hint, the pass and the door's own rules decide. All
-    // candidates are checked at once and the first screen's worth (newest first) is kept.
+    // candidates are checked at once and the first screen's worth is kept.
     const found = new Map(
       (await passRowsByIds(ctx.env.DB, actor.orgId, actor.mode, ids)).map((p) => [p.id, p]),
     );

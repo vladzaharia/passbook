@@ -26,6 +26,8 @@ export const JobSchema = z.discriminatedUnion('kind', [
     after: z.string(),
     /** Re-keys this one pass only (a failed index write), with no next page. */
     passId: IdSchema.optional(),
+    /** Re-queues of a one-pass job after its guarded write was skipped; stops at 3. */
+    attempt: z.number().int().min(0).max(3).optional(),
   }),
   z.object({
     kind: z.literal('webhook.deliver'),

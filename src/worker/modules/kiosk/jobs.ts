@@ -3,9 +3,10 @@ import { batch, classifyD1Error } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { keysOfPass } from './lookup-keys.ts';
 import { templateHasLookupRoles } from './lookup-roles.ts';
-import { passPageAfter, passRowById, replaceKeyStmts } from './repo-lookup.ts';
+import { passPageAfter, passRowById, passVersionStmt, replaceKeyStmts } from './repo-lookup.ts';
 
 const PAGE = 100;
+const MAX_ATTEMPTS = 3;
 
 /**
  * Starts the backfill of an org's Find me keys: when a kiosk is first enabled, and after a key rotation.
@@ -16,12 +17,14 @@ export async function enqueueKioskLookupBackfill(
   ctx: ServiceContext,
   orgId: string,
   passId?: string,
+  attempt = 0,
 ): Promise<void> {
   await ctx.env.JOBS.send({
     kind: 'kiosk.lookup_backfill',
     orgId,
     after: '',
     ...(passId ? { passId } : {}),
+    ...(attempt > 0 ? { attempt } : {}),
   });
 }
 
@@ -53,19 +56,28 @@ export async function handleKioskLookupBackfill(
             holderEmail: pass.holderEmail,
             personalization: pass.personalization,
           });
-      await batch(
-        ctx.env.DB,
-        replaceKeyStmts(
+      const results = await batch(ctx.env.DB, [
+        ...replaceKeyStmts(
           ctx.env.DB,
           { id: pass.id, orgId: job.orgId, mode: pass.mode },
           keys,
           pass.rowVersion,
         ),
-      );
-      // A moved version means the guard may have skipped the writes: re-key this pass from a fresh read.
-      const [fresh] = await passRowById(ctx.env.DB, job.orgId, pass.id);
-      if (fresh?.rowVersion !== pass.rowVersion)
-        await enqueueKioskLookupBackfill(ctx, job.orgId, pass.id);
+        passVersionStmt(ctx.env.DB, job.orgId, pass.id),
+      ]);
+      // A moved version means the guard may have skipped the writes. A one-pass job re-keys the
+      // pass again while it still exists, up to MAX_ATTEMPTS.
+      const now = (results.at(-1)?.results as { row_version: number }[] | undefined)?.[0];
+      if (job.passId && now && now.row_version !== pass.rowVersion) {
+        const attempt = (job.attempt ?? 0) + 1;
+        if (attempt < MAX_ATTEMPTS)
+          await enqueueKioskLookupBackfill(ctx, job.orgId, pass.id, attempt);
+        else
+          ctx.log.error('kiosk.lookup.backfill_gave_up', {
+            orgId: job.orgId,
+            code: 'KIOSK_BACKFILL_ATTEMPTS',
+          });
+      }
     } catch (error) {
       ctx.log.error('kiosk.lookup.backfill_pass_failed', {
         orgId: job.orgId,

@@ -136,7 +136,14 @@ export async function updateKioskDevice(
   const next = KioskDeviceSettingsSchema.parse({ ...current.data, ...input.kiosk });
   const scope = await resolveSessionScope(ctx, session);
   validateKioskSettings(next, scope);
-  await checkKioskReferences(ctx, orgId, mode, next, current.data.walkIn?.templateId);
+  await checkKioskReferences(
+    ctx,
+    orgId,
+    mode,
+    next,
+    current.data.walkIn?.templateId,
+    current.data.walkIn?.agreementIds,
+  );
   await requireKioskGates(ctx, orgId, mode, next);
   const now = ctx.clock.now();
   const g = adminGrant(

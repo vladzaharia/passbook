@@ -170,3 +170,10 @@ export async function passRowById(
   );
   return rows.map(rowOf);
 }
+
+/** The pass's current `row_version`, read in the same batch as the guarded key write; no row when it is deleted. */
+export const passVersionStmt = (db: D1Database, orgId: string, id: string) =>
+  stmt(db, 'SELECT row_version FROM passes WHERE id = ? AND org_id = ? AND deleted_at IS NULL', [
+    id,
+    orgId,
+  ]);

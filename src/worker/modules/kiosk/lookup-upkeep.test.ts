@@ -35,9 +35,15 @@ describe('find me upkeep', () => {
       actions: [{ id: 'enter', label: 'Check in', kind: 'check_in' }],
     });
     const mail = { holderEmail: 'family@example.com' };
-    for (let i = 0; i < 4; i++) await kit.scanPass(templateId, { firstName: `P${i}` }, mail);
+    for (let i = 0; i < 4; i++) {
+      kit.clock.advance(1_000);
+      await kit.scanPass(templateId, { firstName: `P${i}` }, mail);
+    }
     // The door does not take this template, and these passes are the newest: they come first.
-    for (let i = 0; i < 5; i++) await kit.scanPass(other, { firstName: `X${i}` }, mail);
+    for (let i = 0; i < 5; i++) {
+      kit.clock.advance(1_000);
+      await kit.scanPass(other, { firstName: `X${i}` }, mail);
+    }
     const res = await kit.post(k.headers, '/kiosk/lookup', {
       kind: 'email',
       value: 'family@example.com',
