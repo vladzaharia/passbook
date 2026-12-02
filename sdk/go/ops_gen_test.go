@@ -2949,31 +2949,6 @@ var generatedOps = []opCase{
 		},
 	},
 	{
-		"scanStaff.resetBadgePin", "POST", "/api/v1/scan-staff/id1/badge-pin/reset", false,
-		"", `{"badgePinSet":false}`,
-		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return c.ScanStaff.ResetBadgePIN(ctx, "id1")
-		},
-	},
-	{
-		"scanStaff.badges.create", "POST", "/api/v1/scan-staff/id1/badges", false,
-		`{"passId":"x"}`, `{"id":"x","staffId":"x","passId":"x","templateName":"x","mode":"live","createdByUserId":"x","createdAt":0,"endedAt":0,"endCause":"unlinked"}`,
-		func(ctx context.Context, c *Client, body []byte) (any, error) {
-			var b ScanStaffBadgesCreateBody
-			if err := json.Unmarshal(body, &b); err != nil {
-				return nil, err
-			}
-			return c.ScanStaff.Badges.Create(ctx, "id1", &b)
-		},
-	},
-	{
-		"scanStaff.badges.delete", "DELETE", "/api/v1/scan-staff/id1/badges/id2", false,
-		"", `{"id":"x","staffId":"x","passId":"x","templateName":"x","mode":"live","createdByUserId":"x","createdAt":0,"endedAt":0,"endCause":"unlinked"}`,
-		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return c.ScanStaff.Badges.Delete(ctx, "id1", "id2")
-		},
-	},
-	{
 		"scanStaff.resetPin", "POST", "/api/v1/scan-staff/id1/reset-pin", false,
 		"", `{"pin":"x"}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {

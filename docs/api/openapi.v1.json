@@ -96702,121 +96702,6 @@
           "pin"
         ]
       },
-      "ScanStaffBadgesCreateParams": {
-        "anyOf": [
-          {
-            "type": "object",
-            "properties": {
-              "passId": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 64
-              }
-            },
-            "required": [
-              "passId"
-            ],
-            "additionalProperties": false
-          },
-          {
-            "type": "object",
-            "properties": {
-              "templateId": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 64
-              },
-              "memberId": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 120
-              }
-            },
-            "required": [
-              "templateId",
-              "memberId"
-            ],
-            "additionalProperties": false
-          }
-        ]
-      },
-      "ScanStaffBadgesCreateResponse": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 64
-          },
-          "staffId": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 64
-          },
-          "passId": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 64
-          },
-          "templateName": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "mode": {
-            "type": "string",
-            "enum": [
-              "live",
-              "test"
-            ]
-          },
-          "createdByUserId": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "minLength": 1,
-            "maxLength": 64
-          },
-          "createdAt": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "endedAt": {
-            "type": [
-              "integer",
-              "null"
-            ],
-            "minimum": 0
-          },
-          "endCause": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "enum": [
-              "unlinked",
-              "holder_changed",
-              "staff_removed",
-              "pass_removed",
-              null
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "staffId",
-          "passId",
-          "templateName",
-          "mode",
-          "createdByUserId",
-          "createdAt",
-          "endedAt",
-          "endCause"
-        ],
-        "additionalProperties": false
-      },
       "ScanStaffBadgesListResponse": {
         "type": "object",
         "properties": {
@@ -96907,7 +96792,7 @@
         ],
         "additionalProperties": false
       },
-      "ScanStaffBadgesDeleteResponse": {
+      "ScanStaffBadgesRetrieveResponse": {
         "type": "object",
         "properties": {
           "id": {
@@ -96981,98 +96866,6 @@
           "createdAt",
           "endedAt",
           "endCause"
-        ],
-        "additionalProperties": false
-      },
-      "ScanStaffBadgesGetResponse": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 64
-          },
-          "staffId": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 64
-          },
-          "passId": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 64
-          },
-          "templateName": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "mode": {
-            "type": "string",
-            "enum": [
-              "live",
-              "test"
-            ]
-          },
-          "createdByUserId": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "minLength": 1,
-            "maxLength": 64
-          },
-          "createdAt": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "endedAt": {
-            "type": [
-              "integer",
-              "null"
-            ],
-            "minimum": 0
-          },
-          "endCause": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "enum": [
-              "unlinked",
-              "holder_changed",
-              "staff_removed",
-              "pass_removed",
-              null
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "staffId",
-          "passId",
-          "templateName",
-          "mode",
-          "createdByUserId",
-          "createdAt",
-          "endedAt",
-          "endCause"
-        ],
-        "additionalProperties": false
-      },
-      "ScanStaffResetBadgePinResponse": {
-        "type": "object",
-        "properties": {
-          "badgePinSet": {
-            "type": "boolean",
-            "enum": [
-              false
-            ]
-          }
-        },
-        "required": [
-          "badgePinSet"
         ],
         "additionalProperties": false
       },
@@ -210565,14 +210358,10 @@
       "post": {
         "security": [
           {
-            "apiKey": [
-              "org:write"
-            ]
-          },
-          {
             "session": []
           }
         ],
+        "x-human-only": true,
         "summary": "Link a pass to a staff member as their badge",
         "tags": [
           "scan-staff"
@@ -210605,7 +210394,45 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ScanStaffBadgesCreateParams"
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "passId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      }
+                    },
+                    "required": [
+                      "passId"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "templateId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "memberId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120
+                      }
+                    },
+                    "required": [
+                      "templateId",
+                      "memberId"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "example": {
+                "passId": "0193a1b2-7c00-7000-8000-0000000000c1"
               }
             }
           }
@@ -210616,7 +210443,92 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ScanStaffBadgesCreateResponse"
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "staffId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "passId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "templateName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "live",
+                        "test"
+                      ]
+                    },
+                    "createdByUserId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "createdAt": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "endedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "endCause": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "unlinked",
+                        "holder_changed",
+                        "staff_removed",
+                        "pass_removed",
+                        null
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "staffId",
+                    "passId",
+                    "templateName",
+                    "mode",
+                    "createdByUserId",
+                    "createdAt",
+                    "endedAt",
+                    "endCause"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-4a257b1fcdd5",
+                  "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+                  "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                  "templateName": "Day pass",
+                  "mode": "live",
+                  "createdByUserId": "0193a1b2-7c00-7000-8000-000000000011",
+                  "createdAt": 1794362400000,
+                  "endedAt": null,
+                  "endCause": null
                 }
               }
             }
@@ -210635,23 +210547,23 @@
         "operationId": "scan-staff.postScanStaffByIdBadges",
         "x-sdk": {
           "resource": "scanStaff.badges",
-          "method": "create"
+          "method": "create",
+          "sdk": false,
+          "reason": "A staff badge is a sign-in credential: an org admin with a recent sign-in links it, never a key."
         },
+        "description": "Links a pass to a staff member as their badge, by pass id or by template and member number. Needs a person with org:manage and a recent sign-in; an API key is refused. Ends the staff member's scanner sign-ins and emails the holder and org admins.",
         "x-sign-in": "idp",
         "x-step-up": {
           "maxAgeSec": 600,
           "conditional": false
         },
         "x-codes": [
-          "API_KEY_MISSING",
           "BADGE_LIMIT",
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_LINKED",
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
-          "INVALID_API_KEY",
-          "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "PASS_NOT_FOUND",
@@ -210713,6 +210625,21 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ScanStaffBadgesListResponse"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-6063020734d8",
+                      "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+                      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                      "templateName": "Day pass",
+                      "mode": "live",
+                      "createdByUserId": "0193a1b2-7c00-7000-8000-000000000011",
+                      "createdAt": 1794362400000,
+                      "endedAt": null,
+                      "endCause": null
+                    }
+                  ]
                 }
               }
             }
@@ -210759,14 +210686,10 @@
       "delete": {
         "security": [
           {
-            "apiKey": [
-              "org:write"
-            ]
-          },
-          {
             "session": []
           }
         ],
+        "x-human-only": true,
         "summary": "Unlink a staff badge and sign the person out of every scanner",
         "tags": [
           "scan-staff"
@@ -210810,7 +210733,92 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ScanStaffBadgesDeleteResponse"
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "staffId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "passId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "templateName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "live",
+                        "test"
+                      ]
+                    },
+                    "createdByUserId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "createdAt": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "endedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "endCause": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "unlinked",
+                        "holder_changed",
+                        "staff_removed",
+                        "pass_removed",
+                        null
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "staffId",
+                    "passId",
+                    "templateName",
+                    "mode",
+                    "createdByUserId",
+                    "createdAt",
+                    "endedAt",
+                    "endCause"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-54444e5e7aac",
+                  "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+                  "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                  "templateName": "Day pass",
+                  "mode": "live",
+                  "createdByUserId": "0193a1b2-7c00-7000-8000-000000000011",
+                  "createdAt": 1794362400000,
+                  "endedAt": null,
+                  "endCause": null
                 }
               }
             }
@@ -210829,21 +210837,21 @@
         "operationId": "scan-staff.deleteScanStaffByIdBadgesByBadgeId",
         "x-sdk": {
           "resource": "scanStaff.badges",
-          "method": "delete"
+          "method": "delete",
+          "sdk": false,
+          "reason": "A staff badge is a sign-in credential: an org admin with a recent sign-in unlinks it, never a key."
         },
+        "description": "Unlinks a staff badge. Needs a person with org:manage and a recent sign-in. Ends the staff member's scanner sign-ins and emails the holder and org admins.",
         "x-sign-in": "idp",
         "x-step-up": {
           "maxAgeSec": 600,
           "conditional": false
         },
         "x-codes": [
-          "API_KEY_MISSING",
           "BADGE_NOT_FOUND",
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
-          "INVALID_API_KEY",
-          "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "RATE_LIMITED",
@@ -210899,7 +210907,18 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ScanStaffBadgesGetResponse"
+                  "$ref": "#/components/schemas/ScanStaffBadgesRetrieveResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-fba2db4d5192",
+                  "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+                  "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                  "templateName": "Day pass",
+                  "mode": "live",
+                  "createdByUserId": "0193a1b2-7c00-7000-8000-000000000011",
+                  "createdAt": 1794362400000,
+                  "endedAt": null,
+                  "endCause": null
                 }
               }
             }
@@ -210918,7 +210937,7 @@
         "operationId": "scan-staff.getScanStaffByIdBadgesByBadgeId",
         "x-sdk": {
           "resource": "scanStaff.badges",
-          "method": "get"
+          "method": "retrieve"
         },
         "security": [
           {
@@ -210947,14 +210966,10 @@
       "post": {
         "security": [
           {
-            "apiKey": [
-              "org:write"
-            ]
-          },
-          {
             "session": []
           }
         ],
+        "x-human-only": true,
         "summary": "Reset a staff member’s personal badge PIN",
         "tags": [
           "scan-staff"
@@ -210988,7 +211003,22 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ScanStaffResetBadgePinResponse"
+                  "type": "object",
+                  "properties": {
+                    "badgePinSet": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    }
+                  },
+                  "required": [
+                    "badgePinSet"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "badgePinSet": false
                 }
               }
             }
@@ -211007,20 +211037,20 @@
         "operationId": "scan-staff.postScanStaffByIdBadgePinReset",
         "x-sdk": {
           "resource": "scanStaff",
-          "method": "resetBadgePin"
+          "method": "resetBadgePin",
+          "sdk": false,
+          "reason": "A badge PIN is a sign-in credential: an org admin with a recent sign-in resets it, never a key."
         },
+        "description": "Clears a staff member's personal badge PIN, so badge sign-in asks for the staff PIN until a new one is chosen. Needs a person with org:manage and a recent sign-in.",
         "x-sign-in": "idp",
         "x-step-up": {
           "maxAgeSec": 600,
           "conditional": false
         },
         "x-codes": [
-          "API_KEY_MISSING",
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
-          "INVALID_API_KEY",
-          "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "RATE_LIMITED",

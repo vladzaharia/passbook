@@ -71,6 +71,43 @@
       }
     }
   },
+  "scan-staff.postScanStaffByIdBadges": {
+    "description": "Links a pass to a staff member as their badge, by pass id or by template and member number. Needs a person with org:manage and a recent sign-in; an API key is refused. Ends the staff member's scanner sign-ins and emails the holder and org admins.",
+    "request": {
+      "passId": "0193a1b2-7c00-7000-8000-0000000000c1"
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-4a257b1fcdd5",
+      "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "templateName": "Day pass",
+      "mode": "live",
+      "createdByUserId": "0193a1b2-7c00-7000-8000-000000000011",
+      "createdAt": 1794362400000,
+      "endedAt": null,
+      "endCause": null
+    }
+  },
+  "scan-staff.deleteScanStaffByIdBadgesByBadgeId": {
+    "description": "Unlinks a staff badge. Needs a person with org:manage and a recent sign-in. Ends the staff member's scanner sign-ins and emails the holder and org admins.",
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-54444e5e7aac",
+      "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "templateName": "Day pass",
+      "mode": "live",
+      "createdByUserId": "0193a1b2-7c00-7000-8000-000000000011",
+      "createdAt": 1794362400000,
+      "endedAt": null,
+      "endCause": null
+    }
+  },
+  "scan-staff.postScanStaffByIdBadgePinReset": {
+    "description": "Clears a staff member's personal badge PIN, so badge sign-in asks for the staff PIN until a new one is chosen. Needs a person with org:manage and a recent sign-in.",
+    "response": {
+      "badgePinSet": false
+    }
+  },
   "scan-staff.postScanStaffByIdResetPin": {
     "description": "Replaces a staff PIN and reveals the new one once.",
     "response": {
@@ -98,6 +135,36 @@
   "scan-staff.postScanStaffResetUntagged": {
     "response": {
       "flagged": 27
+    }
+  },
+  "scan-staff.getScanStaffByIdBadges": {
+    "response": {
+      "items": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-6063020734d8",
+          "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+          "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+          "templateName": "Day pass",
+          "mode": "live",
+          "createdByUserId": "0193a1b2-7c00-7000-8000-000000000011",
+          "createdAt": 1794362400000,
+          "endedAt": null,
+          "endCause": null
+        }
+      ]
+    }
+  },
+  "scan-staff.getScanStaffByIdBadgesByBadgeId": {
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-fba2db4d5192",
+      "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "templateName": "Day pass",
+      "mode": "live",
+      "createdByUserId": "0193a1b2-7c00-7000-8000-000000000011",
+      "createdAt": 1794362400000,
+      "endedAt": null,
+      "endCause": null
     }
   }
 }

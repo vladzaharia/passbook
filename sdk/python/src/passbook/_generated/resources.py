@@ -4122,33 +4122,9 @@ class ScanSetupsResource:
         return self._core.request("GET", f"/api/v1/scan-setups/{_p(id)}", result=m.ScanSetupsRetrieveResult, **opts)
 
 
-class ScanStaffBadgesResource:
-    def __init__(self, core: Core) -> None:
-        self._core = core
-
-    def create(
-        self,
-        id: str,
-        body: m.ScanStaffBadgesCreateBody | _Dict[str, _Any],
-        **opts: _Unpack[RequestOptions],
-    ) -> m.ScanStaffBadgesCreateResult:
-        """Link a pass to a staff member as their badge `POST /api/v1/scan-staff/{id}/badges`"""
-        return self._core.request("POST", f"/api/v1/scan-staff/{_p(id)}/badges", body=body, result=m.ScanStaffBadgesCreateResult, **opts)
-
-    def delete(
-        self,
-        id: str,
-        badge_id: str,
-        **opts: _Unpack[RequestOptions],
-    ) -> m.ScanStaffBadgesDeleteResult:
-        """Unlink a staff badge and sign the person out of every scanner `DELETE /api/v1/scan-staff/{id}/badges/{badgeId}`"""
-        return self._core.request("DELETE", f"/api/v1/scan-staff/{_p(id)}/badges/{_p(badge_id)}", result=m.ScanStaffBadgesDeleteResult, **opts)
-
-
 class ScanStaffResource:
     def __init__(self, core: Core) -> None:
         self._core = core
-        self.badges = ScanStaffBadgesResource(core)
 
     def create(
         self,
@@ -4168,14 +4144,6 @@ class ScanStaffResource:
     ) -> Page[m.ScanStaff]:
         """List an organization’s staff `GET /api/v1/scan-staff`"""
         return self._core.paginate("GET", "/api/v1/scan-staff", query={"q": q, "limit": limit, "cursor": cursor}, result=m.ScanStaffListResult, cursor_param="cursor", **opts)
-
-    def reset_badge_pin(
-        self,
-        id: str,
-        **opts: _Unpack[RequestOptions],
-    ) -> m.ScanStaffResetBadgePinResult:
-        """Reset a staff member’s personal badge PIN `POST /api/v1/scan-staff/{id}/badge-pin/reset`"""
-        return self._core.request("POST", f"/api/v1/scan-staff/{_p(id)}/badge-pin/reset", result=m.ScanStaffResetBadgePinResult, **opts)
 
     def reset_pin(
         self,

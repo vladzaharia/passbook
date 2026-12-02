@@ -16610,64 +16610,23 @@ type ScanStaff struct {
 	BadgePINSet      *bool          `json:"badgePinSet,omitempty"`
 }
 
-type ScanStaffBadgesCreateBody = ScanStaffBadgesCreateParams
-
-type ScanStaffBadgesCreateParams = any
-
-type ScanStaffBadgesCreateParams1 struct {
-	PassID string `json:"passId"`
-}
-
-type ScanStaffBadgesCreateParams2 struct {
-	TemplateID string `json:"templateId"`
-	MemberID   string `json:"memberId"`
-}
-
-type ScanStaffBadgesCreateResponse struct {
-	ID              string  `json:"id"`
-	StaffID         string  `json:"staffId"`
-	PassID          string  `json:"passId"`
-	TemplateName    *string `json:"templateName"`
-	Mode            string  `json:"mode"`
-	CreatedByUserID *string `json:"createdByUserId"`
-	CreatedAt       int64   `json:"createdAt"`
-	EndedAt         *int64  `json:"endedAt"`
-	EndCause        *string `json:"endCause"`
-}
-
-type ScanStaffBadgesCreateResult = ScanStaffBadgesCreateResponse
-
-type ScanStaffBadgesDeleteResponse struct {
-	ID              string  `json:"id"`
-	StaffID         string  `json:"staffId"`
-	PassID          string  `json:"passId"`
-	TemplateName    *string `json:"templateName"`
-	Mode            string  `json:"mode"`
-	CreatedByUserID *string `json:"createdByUserId"`
-	CreatedAt       int64   `json:"createdAt"`
-	EndedAt         *int64  `json:"endedAt"`
-	EndCause        *string `json:"endCause"`
-}
-
-type ScanStaffBadgesDeleteResult = ScanStaffBadgesDeleteResponse
-
-type ScanStaffBadgesGetResponse struct {
-	ID              string  `json:"id"`
-	StaffID         string  `json:"staffId"`
-	PassID          string  `json:"passId"`
-	TemplateName    *string `json:"templateName"`
-	Mode            string  `json:"mode"`
-	CreatedByUserID *string `json:"createdByUserId"`
-	CreatedAt       int64   `json:"createdAt"`
-	EndedAt         *int64  `json:"endedAt"`
-	EndCause        *string `json:"endCause"`
-}
-
 type ScanStaffBadgesListResponse struct {
 	Items []ScanStaffBadgesListResponseItemsItem `json:"items"`
 }
 
 type ScanStaffBadgesListResponseItemsItem struct {
+	ID              string  `json:"id"`
+	StaffID         string  `json:"staffId"`
+	PassID          string  `json:"passId"`
+	TemplateName    *string `json:"templateName"`
+	Mode            string  `json:"mode"`
+	CreatedByUserID *string `json:"createdByUserId"`
+	CreatedAt       int64   `json:"createdAt"`
+	EndedAt         *int64  `json:"endedAt"`
+	EndCause        *string `json:"endCause"`
+}
+
+type ScanStaffBadgesRetrieveResponse struct {
 	ID              string  `json:"id"`
 	StaffID         string  `json:"staffId"`
 	PassID          string  `json:"passId"`
@@ -16706,12 +16665,6 @@ type ScanStaffListResponse struct {
 	HasMore    *bool       `json:"hasMore,omitempty"`
 	NextCursor *string     `json:"nextCursor,omitempty"`
 }
-
-type ScanStaffResetBadgePinResponse struct {
-	BadgePINSet bool `json:"badgePinSet"`
-}
-
-type ScanStaffResetBadgePinResult = ScanStaffResetBadgePinResponse
 
 type ScanStaffResetPinResponse struct {
 	PIN *string `json:"pin"`

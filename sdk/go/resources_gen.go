@@ -4439,43 +4439,13 @@ func (r *ScanSetupsResource) Retrieve(ctx context.Context, id string, opts ...Re
 	return &out, nil
 }
 
-type ScanStaffBadgesResource struct {
-	c *core
-}
-
-func newScanStaffBadgesResource(c *core) *ScanStaffBadgesResource {
-	return &ScanStaffBadgesResource{
-		c: c,
-	}
-}
-
-// Create Link a pass to a staff member as their badge `POST /api/v1/scan-staff/{id}/badges`
-func (r *ScanStaffBadgesResource) Create(ctx context.Context, id string, body *ScanStaffBadgesCreateBody, opts ...RequestOption) (*ScanStaffBadgesCreateResult, error) {
-	var out ScanStaffBadgesCreateResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scan-staff/" + pathEscape(id) + "/badges", body: body}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// Delete Unlink a staff badge and sign the person out of every scanner `DELETE /api/v1/scan-staff/{id}/badges/{badgeId}`
-func (r *ScanStaffBadgesResource) Delete(ctx context.Context, id string, badgeId string, opts ...RequestOption) (*ScanStaffBadgesDeleteResult, error) {
-	var out ScanStaffBadgesDeleteResult
-	if err := r.c.do(ctx, call{method: "DELETE", path: "/api/v1/scan-staff/" + pathEscape(id) + "/badges/" + pathEscape(badgeId)}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 type ScanStaffResource struct {
-	c      *core
-	Badges *ScanStaffBadgesResource
+	c *core
 }
 
 func newScanStaffResource(c *core) *ScanStaffResource {
 	return &ScanStaffResource{
-		c:      c,
-		Badges: newScanStaffBadgesResource(c),
+		c: c,
 	}
 }
 
@@ -4491,15 +4461,6 @@ func (r *ScanStaffResource) Create(ctx context.Context, body *ScanStaffCreateBod
 // List List an organization’s staff `GET /api/v1/scan-staff`
 func (r *ScanStaffResource) List(ctx context.Context, query *ScanStaffListQuery, opts ...RequestOption) *Pager[ScanStaff] {
 	return newPager[ScanStaff](r.c, call{method: "GET", path: "/api/v1/scan-staff", query: queryValues(query)}, "cursor", opts)
-}
-
-// ResetBadgePIN Reset a staff member’s personal badge PIN `POST /api/v1/scan-staff/{id}/badge-pin/reset`
-func (r *ScanStaffResource) ResetBadgePIN(ctx context.Context, id string, opts ...RequestOption) (*ScanStaffResetBadgePinResult, error) {
-	var out ScanStaffResetBadgePinResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scan-staff/" + pathEscape(id) + "/badge-pin/reset"}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
 }
 
 // ResetPIN Replace a staff PIN and reveal it once `POST /api/v1/scan-staff/{id}/reset-pin`

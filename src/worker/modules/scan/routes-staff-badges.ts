@@ -24,12 +24,8 @@ import {
 type Router = ReturnType<typeof createRouter>;
 
 const TAG = 'scan-staff';
-/** An org admin who signed in again within ten minutes. A key holding `org:write` reaches the handler and gets 403. */
-const LINK = {
-  scope: 'org:write',
-  capability: 'org:manage',
-  stepUp: { maxAgeSec: STEP_UP_SECONDS },
-} as const;
+/** A person who signed in again within ten minutes, never a key; the service proves `org:manage`. */
+const LINK = { human: true, requestMode: true, stepUp: { maxAgeSec: STEP_UP_SECONDS } } as const;
 const BadgeParams = z.object({ id: IdSchema, badgeId: IdSchema });
 const BadgeListQuery = OrgQuery.extend({
   includeEnded: z
@@ -46,7 +42,7 @@ async function writer(c: C) {
   return { ctx, auth };
 }
 
-/** Link, unlink and reset the personal badge PIN: before the session guard, so a key gets 403, not 401. */
+/** Link, unlink and reset the personal badge PIN: person-only, so a key is never a caller. */
 export function registerStaffBadgeWrites(router: Router): void {
   register(
     router,

@@ -109,9 +109,8 @@ describe('link, unlink and reset need org:manage and a fresh step-up', () => {
 
     const key = fake.apiKey({ orgId: b.kit.org.id, scopes: ['org:write'] });
     const keyed = await call('POST', `${staffId}/badges`, key, { passId });
-    expect(keyed.status).toBe(403);
-    expect(await code(keyed)).toBe('STEP_UP_REQUIRED');
-    expect((await call('POST', `${staffId}/badge-pin/reset`, key)).status).toBe(403);
+    expect(keyed.status).toBe(401);
+    expect((await call('POST', `${staffId}/badge-pin/reset`, key)).status).toBe(401);
     expect(await b.countOf('scan_staff_badges', 'staff_id = ?', [staffId])).toBe(0);
     expect(mail).toEqual([]);
   });

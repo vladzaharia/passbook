@@ -2157,19 +2157,25 @@
   },
   "scan-staff.getScanStaffByIdBadgesByBadgeId": {
     "resource": "scanStaff.badges",
-    "method": "get"
+    "method": "retrieve"
   },
   "scan-staff.postScanStaffByIdBadges": {
     "resource": "scanStaff.badges",
-    "method": "create"
+    "method": "create",
+    "sdk": false,
+    "reason": "A staff badge is a sign-in credential: an org admin with a recent sign-in links it, never a key."
   },
   "scan-staff.deleteScanStaffByIdBadgesByBadgeId": {
     "resource": "scanStaff.badges",
-    "method": "delete"
+    "method": "delete",
+    "sdk": false,
+    "reason": "A staff badge is a sign-in credential: an org admin with a recent sign-in unlinks it, never a key."
   },
   "scan-staff.postScanStaffByIdBadgePinReset": {
     "resource": "scanStaff",
-    "method": "resetBadgePin"
+    "method": "resetBadgePin",
+    "sdk": false,
+    "reason": "A badge PIN is a sign-in credential: an org admin with a recent sign-in resets it, never a key."
   },
   "scan-staff.postScanStaffByIdResetPin": {
     "resource": "scanStaff",

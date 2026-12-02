@@ -2257,25 +2257,15 @@ __all__ = [
     "ScanSetupsUpdateResponseAccepts2",
     "ScanSetupsUpdateResponseAccepts3",
     "ScanStaff",
-    "ScanStaffBadgesCreateBody",
-    "ScanStaffBadgesCreateParams",
-    "ScanStaffBadgesCreateParams1",
-    "ScanStaffBadgesCreateParams2",
-    "ScanStaffBadgesCreateResponse",
-    "ScanStaffBadgesCreateResult",
-    "ScanStaffBadgesDeleteResponse",
-    "ScanStaffBadgesDeleteResult",
-    "ScanStaffBadgesGetResponse",
     "ScanStaffBadgesListResponse",
     "ScanStaffBadgesListResponseItemsItem",
+    "ScanStaffBadgesRetrieveResponse",
     "ScanStaffCreateBody",
     "ScanStaffCreateParams",
     "ScanStaffCreateResponse",
     "ScanStaffCreateResult",
     "ScanStaffListResponse",
     "ScanStaffListResult",
-    "ScanStaffResetBadgePinResponse",
-    "ScanStaffResetBadgePinResult",
     "ScanStaffResetPinResponse",
     "ScanStaffResetPinResult",
     "ScanStaffResetUntaggedResponse",
@@ -16336,50 +16326,21 @@ class ScanStaff(_Model):
     badges: int | None = None
     badgePinSet: bool | None = None
 
-class ScanStaffBadgesCreateParams1(_Model):
-    passId: str
-
-class ScanStaffBadgesCreateParams2(_Model):
-    templateId: str
-    memberId: str
-
-class ScanStaffBadgesCreateResponse(_Model):
-    id: str
-    staffId: str
-    passId: str
-    templateName: str | None
-    mode: _Literal["live", "test"] | str
-    createdByUserId: str | None
-    createdAt: int
-    endedAt: int | None
-    endCause: _Literal["unlinked", "holder_changed", "staff_removed", "pass_removed", None] | str
-
-class ScanStaffBadgesDeleteResponse(_Model):
-    id: str
-    staffId: str
-    passId: str
-    templateName: str | None
-    mode: _Literal["live", "test"] | str
-    createdByUserId: str | None
-    createdAt: int
-    endedAt: int | None
-    endCause: _Literal["unlinked", "holder_changed", "staff_removed", "pass_removed", None] | str
-
-class ScanStaffBadgesGetResponse(_Model):
-    id: str
-    staffId: str
-    passId: str
-    templateName: str | None
-    mode: _Literal["live", "test"] | str
-    createdByUserId: str | None
-    createdAt: int
-    endedAt: int | None
-    endCause: _Literal["unlinked", "holder_changed", "staff_removed", "pass_removed", None] | str
-
 class ScanStaffBadgesListResponse(_Model):
     items: _List[ScanStaffBadgesListResponseItemsItem]
 
 class ScanStaffBadgesListResponseItemsItem(_Model):
+    id: str
+    staffId: str
+    passId: str
+    templateName: str | None
+    mode: _Literal["live", "test"] | str
+    createdByUserId: str | None
+    createdAt: int
+    endedAt: int | None
+    endCause: _Literal["unlinked", "holder_changed", "staff_removed", "pass_removed", None] | str
+
+class ScanStaffBadgesRetrieveResponse(_Model):
     id: str
     staffId: str
     passId: str
@@ -16404,9 +16365,6 @@ class ScanStaffListResponse(_Model):
     pinOnlyOff: _Literal[True] | None = None
     hasMore: bool | None = None
     nextCursor: str | None = None
-
-class ScanStaffResetBadgePinResponse(_Model):
-    badgePinSet: _Literal[False]
 
 class ScanStaffResetPinResponse(_Model):
     pin: str | None
@@ -20989,21 +20947,11 @@ ScanSetupsListResult = ScanSetupsListResponse
 
 ScanSetupsRetrieveResult = ScanSetupsRetrieveResponse
 
-ScanStaffBadgesCreateParams = ScanStaffBadgesCreateParams1 | ScanStaffBadgesCreateParams2
-
-ScanStaffBadgesCreateBody = ScanStaffBadgesCreateParams
-
-ScanStaffBadgesCreateResult = ScanStaffBadgesCreateResponse
-
-ScanStaffBadgesDeleteResult = ScanStaffBadgesDeleteResponse
-
 ScanStaffCreateBody = ScanStaffCreateParams
 
 ScanStaffCreateResult = ScanStaffCreateResponse
 
 ScanStaffListResult = ScanStaffListResponse
-
-ScanStaffResetBadgePinResult = ScanStaffResetBadgePinResponse
 
 ScanStaffResetPinResult = ScanStaffResetPinResponse
 
