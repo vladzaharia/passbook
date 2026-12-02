@@ -40,3 +40,7 @@ export const readerNoRead = (s: ScanState, now: number): boolean =>
   s.reader.kind !== 'none' &&
   s.loop.s === 'ready' &&
   now >= Math.max(s.lastActivity, s.reader.lastAt ?? 0) + SCAN_TIMING.READER_NO_READ_HINT;
+
+/** A second request is in flight behind the card on screen (speed C2). */
+export const nextChecking = (s: ScanState): boolean =>
+  (s as { pipe?: unknown }).pipe != null && s.loop.s !== 'checking';

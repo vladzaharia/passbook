@@ -906,6 +906,13 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"scanningSessions.kioskPresets", "GET", "/api/v1/kiosk-presets", false,
+		"", `{"items":[{"id":"gym_front_door","label":"x","settings":{"entries":{"pass":false,"findMe":false,"code":false,"walkIn":false,"leaving":false},"findMeKinds":["name_phone"],"direction":"in","hours":{},"staffedHours":{},"idle":{"warnS":0,"resetS":0},"help":{"unstaffedText":"x"},"kioskExitRole":"door","kioskOverrideRole":"door","network":{"cidrs":["x"]},"signatureRetentionDays":0,"walkIn":{"fields":[{"key":"firstName","required":false}],"emailHost":false,"handoff":"qr"}}}]}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.ScanningSessions.KioskPresets(ctx)
+		},
+	},
+	{
 		"connections.links.search", "GET", "/api/v1/links", false,
 		"", `{"items":[{"id":"x","connectionId":"x","objectType":"x","externalId":"x","localId":"x","role":"primary","state":"active","createdAt":0,"updatedAt":0}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
@@ -1957,6 +1964,13 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"passes.rotateGuestCode", "POST", "/api/v1/passes/id1/guest-code", false,
+		"", `{"code":"x","expiresAt":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Passes.RotateGuestCode(ctx, "id1")
+		},
+	},
+	{
 		"passes.memberPhoto.retrieve", "GET", "/api/v1/passes/id1/member-photo", false,
 		"", `{"passId":"x","orgId":"x","url":"x","includeInPass":false,"walletSupported":false,"updatedAt":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
@@ -2863,6 +2877,35 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"scanHosts.list", "GET", "/api/v1/scan-hosts", false,
+		"", `{"items":[{"id":"x","mode":"live","displayName":"x","email":"x","notify":false,"active":false,"createdAt":0}],"nextCursor":null}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.ScanHosts.List(ctx, nil).All(ctx)
+		},
+	},
+	{
+		"scanHosts.create", "POST", "/api/v1/scan-hosts", false,
+		`{"displayName":"x","email":"x"}`, `{"id":"x","mode":"live","displayName":"x","email":"x","notify":false,"active":false,"createdAt":0}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b ScanHostsCreateBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.ScanHosts.Create(ctx, &b)
+		},
+	},
+	{
+		"scanHosts.update", "PATCH", "/api/v1/scan-hosts/id1", false,
+		`{}`, `{"id":"x","mode":"live","displayName":"x","email":"x","notify":false,"active":false,"createdAt":0}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b ScanHostsUpdateBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.ScanHosts.Update(ctx, "id1", &b)
+		},
+	},
+	{
 		"scanSetups.list", "GET", "/api/v1/scan-setups", false,
 		"", `{"items":[{"id":"x","orgId":"x","mode":"live","kind":"device","deviceRole":"scan","name":"x","accepts":{"templateIds":["x"],"eventIds":["x"]},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"timeZone":"x","status":"not_paired","online":false,"pairedAt":0,"pairedLabel":"x","lastSeenAt":0,"expiresAt":0,"staff":{"id":"x","name":"x"},"today":0,"createdAt":0,"adminUser":{"id":"x","name":"x"},"watch":{}}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
@@ -3123,6 +3166,34 @@ var generatedOps = []opCase{
 				return nil, err
 			}
 			return c.ScanningSessions.Devices.Update(ctx, "id1", "id2", &b)
+		},
+	},
+	{
+		"scanningSessions.devices.kioskStatus", "GET", "/api/v1/scanning-sessions/id1/devices/id2/kiosk-status", false,
+		"", `{"screen":"welcome","at":0,"battery":{"pct":0,"charging":false},"camera":"unknown","nfcReader":{"state":"none","model":"acr1555u","transport":"usb","pinned":false,"pinnedBy":"device","label":"x","firmware":"x","battery":{"percent":0,"low":false,"charging":false},"code":"READER_NOT_FOUND","reportedAt":0},"today":{"pass":0,"findMe":0,"code":0,"walkIn":0,"group":0,"leaving":0},"help":{"opened":0,"medianAnswerS":0},"misses":{"today":0,"locked":false}}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.ScanningSessions.Devices.KioskStatus(ctx, "id1", "id2")
+		},
+	},
+	{
+		"scanningSessions.devices.pause", "POST", "/api/v1/scanning-sessions/id1/devices/id2/pause", false,
+		"", `{"scannerId":"x","paused":false,"at":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.ScanningSessions.Devices.Pause(ctx, "id1", "id2")
+		},
+	},
+	{
+		"scanningSessions.devices.reload", "POST", "/api/v1/scanning-sessions/id1/devices/id2/reload", false,
+		"", `{"scannerId":"x","paused":false,"at":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.ScanningSessions.Devices.Reload(ctx, "id1", "id2")
+		},
+	},
+	{
+		"scanningSessions.devices.resume", "POST", "/api/v1/scanning-sessions/id1/devices/id2/resume", false,
+		"", `{"scannerId":"x","paused":false,"at":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.ScanningSessions.Devices.Resume(ctx, "id1", "id2")
 		},
 	},
 	{

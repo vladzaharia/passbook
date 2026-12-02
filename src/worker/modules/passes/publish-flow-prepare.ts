@@ -4,6 +4,7 @@ import { ConflictError, NotFoundError } from '../../platform/errors.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { withoutPersonalizationFiles } from '../apple/personalize-files.ts';
+import { keepGuestCode } from '../kiosk/guest-code-keep.ts';
 import { assertAccessInput } from './access-input.ts';
 import { type BuildRequest, buildArtifact } from './builder.ts';
 import { credentialTombstoneRef } from './credential-tombstones.ts';
@@ -66,8 +67,11 @@ export async function preparePublishAttempt(
     imageGeneration: removalSnapshot.imageGeneration,
   };
   const mutation = options.mutate?.(current) ?? {};
+  const kept = options.allowGuestCode
+    ? { personalization: mutation.personalization ?? current.personalization, template: undefined }
+    : await keepGuestCode(ctx, current, mutation.personalization ?? current.personalization);
   const next = {
-    personalization: mutation.personalization ?? current.personalization,
+    personalization: kept.personalization,
     fieldSources: mutation.fieldSources ?? current.fieldSources,
     templateVersion: mutation.templateVersion ?? current.templateVersion,
     status: mutation.status ?? current.status,
@@ -154,6 +158,7 @@ export async function preparePublishAttempt(
       previewOnly: org.previewOnly,
       inputs: reads.inputs,
       authSeal: reads.authSeal,
+      template: kept.template,
     },
   };
   let artifact = await buildArtifact(buildCtx, buildRequest);

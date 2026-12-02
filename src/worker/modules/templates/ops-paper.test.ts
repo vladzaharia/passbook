@@ -95,12 +95,14 @@ describe('paper-slot and paper-back through POST /templates/{id}/ops', () => {
     await refused(await send(t, ops), 'PAPER_SLOT');
   });
 
-  it('refuses a paper block over 8 KB', async () => {
+  it('refuses a paper block over 16 KB', async () => {
     const t = await fresh();
     const long = 'x'.repeat(500);
+    // Slot text stops at 500 characters, so the slots carry 1000-character expressions to pass the cap.
+    const wide = `"${'x'.repeat(998)}"`;
     const ops = [
       paper('wide-card'),
-      ...many.slice(0, 16).map((id) => slot(id, { text: long })),
+      ...many.slice(0, 16).map((id) => slot(id, { expr: wide })),
       { op: 'paper-back', blocks: Array.from({ length: 6 }, () => ({ text: long })) },
     ];
     await refused(await send(t, ops), 'PAPER_TOO_LARGE');

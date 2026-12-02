@@ -1,6 +1,7 @@
 import { render } from '@testing-library/react';
 import { useMemo } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { WEDGE_SLOW, WEDGE_STANDARD } from '../input/wedge-detector.ts';
 import { WEDGE_SCAN_EVENT } from '../input/wedge-source.ts';
 import { fakeClock } from '../machine/store.test-support.ts';
 import { useOperatorKeys } from './use-operator-keys.ts';
@@ -138,6 +139,46 @@ describe('what never flips it', () => {
     window.dispatchEvent(new Event(WEDGE_SCAN_EVENT));
     h.clock.advance(1000);
     expect(h.hardware).not.toHaveBeenCalled();
+  });
+
+  it.each(['Enter', 'Tab'])(
+    'a slow reader (80 to 150 ms apart) typing outside a field, ended by %s, does not flip (#588)',
+    (suffix) => {
+      const h = setup();
+      h.clock.advance(500);
+      for (const gap of [0, 90, 150, 110, 80, 140]) {
+        h.clock.advance(gap);
+        h.key({ key: '7' });
+      }
+      h.clock.advance(120);
+      // The wedge source sees the suffix first and takes the run as a scan.
+      window.dispatchEvent(new Event(WEDGE_SCAN_EVENT));
+      h.key({ key: suffix });
+      h.clock.advance(2000);
+      expect(h.hardware).not.toHaveBeenCalled();
+    },
+  );
+
+  it('a person typing two letters flips once the run goes quiet, not on the keys themselves (#588)', () => {
+    const h = setup();
+    h.clock.advance(500);
+    h.key({ key: 'o' });
+    h.clock.advance(100);
+    h.key({ key: 'p' });
+    expect(h.hardware).not.toHaveBeenCalled();
+    h.clock.advance(WEDGE_SLOW.idleAcceptMs + WEDGE_STANDARD.maxGapMs + 1);
+    expect(h.hardware).toHaveBeenCalledTimes(1);
+  });
+
+  it('a person typing flips on the first key after a pause longer than the slow gap', () => {
+    const h = setup();
+    h.clock.advance(500);
+    h.key({ key: 'o' });
+    h.clock.advance(200);
+    h.key({ key: 'p' });
+    h.clock.advance(WEDGE_SLOW.maxGapMs + 1);
+    h.key({ key: 'm' });
+    expect(h.hardware).toHaveBeenCalled();
   });
 
   it('letters typed into a field, which an on-screen keyboard sends too', () => {

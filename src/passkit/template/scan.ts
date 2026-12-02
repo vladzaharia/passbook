@@ -14,6 +14,7 @@ import {
 import { scanDisplayIssues } from './scan-display/validate.ts';
 
 import { nfcIssues } from './scan-nfc.ts';
+import { rolesIssues } from './scan-roles.ts';
 
 export { nfcIssues };
 
@@ -26,6 +27,7 @@ const SCAN_KEYS = new Set([
   'access',
   'tags',
   'checkIn',
+  'roles',
 ]);
 const CHECK_IN_KEYS = new Set(['mode', 'days', 'durationMinutes', 'durationFrom']);
 const WINDOW_KEYS = new Set(['from', 'until', 'earlyMinutes', 'lateMinutes']);
@@ -123,6 +125,7 @@ export function scanIssues(manifest: TemplateManifest): ValidationIssue[] {
     }
   }
   if (scan.checkIn !== undefined) checkInIssues(scan.checkIn, error);
+  if (scan.roles !== undefined) rolesIssues(manifest, scan.roles, error);
   return issues;
 }
 

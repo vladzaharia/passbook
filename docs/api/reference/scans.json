@@ -4,6 +4,8 @@
     "response": {
       "items": [
         {
+          "decidedLevel": "basic",
+          "sunCheck": "verified",
           "id": "0193a1b2-7c00-7000-8000-0f00e0a3d693",
           "at": 1795570500000,
           "outcome": "ok",
@@ -48,6 +50,8 @@
   },
   "scans.getScansById": {
     "response": {
+      "decidedLevel": "basic",
+      "sunCheck": "verified",
       "id": "0193a1b2-7c00-7000-8000-000000000043",
       "at": 1795570500000,
       "outcome": "ok",

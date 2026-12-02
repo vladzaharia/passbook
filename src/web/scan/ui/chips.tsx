@@ -130,6 +130,15 @@ export function SyncChip({ state }: { state: SyncChipState }) {
   );
 }
 
+/** A second person's code is in flight behind the card on screen. */
+export function NextChip() {
+  return (
+    <span className="scan-chip" data-testid="next-checking">
+      Next: checking
+    </span>
+  );
+}
+
 /** The armed ready action: the next scans apply it. */
 export function ReadyChip({ label, onClear }: { label: string; onClear: () => void }) {
   return (
