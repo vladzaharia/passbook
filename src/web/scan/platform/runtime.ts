@@ -23,6 +23,7 @@ import { sound } from '../sound/player.ts';
 import type { Announcement } from '../ui/live-announcer.tsx';
 import { cameraDisabledFor } from './camera-disabled.ts';
 import { chipText } from './chip-text.ts';
+import { consoleCamera } from './console-camera.ts';
 import { customerBrandingOf, customerSoundOf } from './customer-branding.ts';
 import { loadDevicePrefs } from './device-prefs.ts';
 import { draftPortOf } from './draft-port.ts';
@@ -31,6 +32,7 @@ import { scanId } from './id.ts';
 import { openLocalStores } from './local-stores.ts';
 import { createNativeRuntime } from './native-runtime.ts';
 import { connectOffline } from './offline-runtime.ts';
+import { sessionKey } from './session-key.ts';
 import { createWakeLock } from './wake-lock.ts';
 
 export async function createRuntime(
@@ -85,12 +87,20 @@ export async function createRuntime(
   const pin = createDirectionPin(clock);
   const notice = (text: string, polite = true) => announce({ text, polite, n: Date.now() });
   const wakeLock = createWakeLock(notice);
-  const camera = createCamera(
-    video,
-    () => (session.formats.length ? session.formats : ['qr']),
-    (read) => emit(read),
-    (s) => store.dispatch({ type: 'camera', status: s }),
+  const tapOnly = consoleCamera(
+    createCamera(
+      video,
+      () => (session.formats.length ? session.formats : ['qr']),
+      (read) => emit(read),
+      (s) => store.dispatch({ type: 'camera', status: s }),
+    ),
+    {
+      session: () => session,
+      state: () => store.getSnapshot().state,
+      dispatch: (event) => store.dispatch(event),
+    },
   );
+  const { camera } = tapOnly;
   const store = createScanStore(
     {
       api,
@@ -136,15 +146,6 @@ export async function createRuntime(
   let held = false;
   // A sign-in, step-up or override sheet takes every read while it is open.
   const claims = createInputClaims({ origins: [location.origin], clock, ids: { id: scanId } });
-  const sessionKey = (s: ScanSession) =>
-    [
-      s.scanner?.id,
-      s.scanner?.settings.flow,
-      s.principal,
-      s.state,
-      s.staff?.id,
-      s.staff?.role,
-    ].join('|');
   let key = sessionKey(session);
   let autoStarted = false;
   const idle = ({ state: s } = store.getSnapshot()) => !s.started || s.block || document.hidden;
@@ -179,6 +180,7 @@ export async function createRuntime(
     snapshot: store.getSnapshot,
     nfcReader: () => scanner?.settings.reader === 'nfc',
     syncCameraMode,
+    turnCamera: () => tapOnly.turn(() => wakeLock.requestQuiet()),
     refreshCamera: () => camera.refresh(),
     diagnostics: (body) => api.appDiagnostics(body),
     tagEnded,
@@ -226,6 +228,7 @@ export async function createRuntime(
     scanner = next.scanner;
     store.configure(scanner.settings, next.counts);
     syncCameraMode();
+    tapOnly.turn(() => wakeLock.requestQuiet());
   };
   const unsubscribe = store.subscribe(() => {
     applyPending();
@@ -254,6 +257,8 @@ export async function createRuntime(
       if (!claims.held()) store.checkIn(card, actionId);
     },
     camera,
+    tapCamera: tapOnly.tap,
+    closeCamera: tapOnly.close,
     readNfc() {
       native?.readNfc();
     },

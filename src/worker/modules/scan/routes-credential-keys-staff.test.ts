@@ -237,3 +237,36 @@ describe('staff: who may call', () => {
     expect((await all(t.env().DB, 'SELECT id FROM scan_staff LIMIT 1')).length).toBe(1);
   });
 });
+
+describe('staff by key over the scanning.staff limit', () => {
+  it('refuses at the cap with what is held, and lets one more in under it', async () => {
+    const db = t.env().DB;
+    const held =
+      (
+        await first<{ n: number }>(
+          db,
+          'SELECT COUNT(*) AS n FROM scan_staff WHERE org_id = ? AND disabled_at IS NULL',
+          [t.orgId()],
+        )
+      )?.n ?? 0;
+    await run(
+      db,
+      "INSERT OR REPLACE INTO org_entitlement_overrides (org_id, key, value, updated_at) VALUES (?, 'scanning.staff', ?, 1)",
+      [t.orgId(), JSON.stringify(held)],
+    );
+    const refused = await create(keys.admin.headers);
+    expect(refused.status).toBe(403);
+    expect(await refused.json()).toMatchObject({
+      code: 'FEATURE_LIMIT_REACHED',
+      feature: 'scanning.staff',
+      limit: held,
+      used: held,
+    });
+    await run(
+      db,
+      "UPDATE org_entitlement_overrides SET value = ? WHERE org_id = ? AND key = 'scanning.staff'",
+      [JSON.stringify(held + 1), t.orgId()],
+    );
+    expect((await create(keys.admin.headers)).status).toBeLessThan(300);
+  });
+});

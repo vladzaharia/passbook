@@ -92,6 +92,8 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   scan_staff: { org: 'org_id' },
   // Its triggers move scan_staff.auth_bump (0449): a link and its end are written inside the admin grant.
   scan_staff_badges: { org: 'org_id', mode: 'mode' },
+  // The tag bindings a link accepted (0451): inserted with the link, in its grant; never changed.
+  scan_staff_badge_tags: { org: 'org_id', mode: 'mode' },
   scan_events: { org: 'org_id', mode: 'mode' },
   scan_event_templates: { org: null, edges: [edge('event_id', 'scan_events')] },
   scanners: { org: 'org_id', mode: 'mode' },

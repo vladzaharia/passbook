@@ -7,6 +7,7 @@ import { CHECK_IN } from '../scan/act-test-fixtures.ts';
 import { createScannerStore } from '../scan/auth-store.ts';
 import { ORIGIN, type ScanKit, setupScanKit } from '../scan/test-kit.ts';
 import { guestCodeDigest } from './guest-code.ts';
+import { pairKiosk } from './lookup-test-fixtures.ts';
 
 let kit: ScanKit;
 let fake: ReturnType<typeof fakeAuth>;
@@ -173,7 +174,8 @@ describe('scan hosts', () => {
 describe('GET /scan/kiosk/hosts', () => {
   it('returns id and name only, never an email, and caps at five', async () => {
     for (let i = 0; i < 7; i++) await create(admin(), `Pat Person ${i}`, `pat${i}@example.com`);
-    const device = await kit.scanner({ deviceRole: 'kiosk' });
+    const tpl = await kit.scanTemplate('Gym', { actions: [CHECK_IN] });
+    const device = await pairKiosk(kit, tpl);
     const res = await kit.get(device.headers, '/kiosk/hosts?q=pat');
     expect(res.status).toBe(200);
     const body = (await res.json()) as { items: Record<string, unknown>[] };
@@ -189,7 +191,8 @@ describe('GET /scan/kiosk/hosts', () => {
   });
 
   it('requires two letters', async () => {
-    const device = await kit.scanner({ deviceRole: 'kiosk' });
+    const tpl = await kit.scanTemplate('Gym', { actions: [CHECK_IN] });
+    const device = await pairKiosk(kit, tpl);
     const res = await kit.get(device.headers, '/kiosk/hosts?q=p');
     expect(res.status).toBe(422);
   });

@@ -9,6 +9,7 @@ import { assertIdpReady, developerLimit } from '../../dev-access/availability.ts
 import { pendingCount } from '../../dev-access/repo.ts';
 import { type GroupSource, liveSponsorCount } from '../../dev-access/repo-sponsors.ts';
 import { getOrgAccess } from '../../orgs/access.ts';
+import { assertRolesEntitled } from '../../orgs/role-gate.ts';
 import { idpClient } from '../client.ts';
 import { markDirty } from '../repo-dirty.ts';
 import { claimsOfInvitation } from '../repo-invite-claims.ts';
@@ -76,6 +77,8 @@ async function acceptMemberInvite(
   userId: string,
   proven: readonly string[],
 ): Promise<InvitationAccept> {
+  // An advanced role issued before a downgrade is refused here; the invitation stays pending to re-issue.
+  await assertRolesEntitled(ctx, invite.row.org_id, invite.roles);
   await guardMembershipGrant(ctx, invite.row.org_id, userId, invite.roles);
   const membershipId = ctx.ids.id();
   const landed = await withStubSlot(() =>
@@ -125,6 +128,7 @@ async function acceptDeveloperInvite(
   proven: { own: string | null; all: string[] },
 ): Promise<InvitationAccept> {
   const { row } = invite;
+  await assertRolesEntitled(ctx, row.org_id, invite.roles);
   const db = ctx.env.DB;
   const now = ctx.clock.now();
   const limit = await developerLimit(ctx, row.org_id);

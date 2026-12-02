@@ -59,30 +59,33 @@ describe('responder device guard', () => {
     ['kiosk', 'kiosk'],
     ['Screen', 'customer'],
     ['monitor', 'monitor'],
-  ] as const)('%s token is refused on claim, release, approve, deny, handled', async (_n, role) => {
-    const s = await makeHelpSession();
-    const r = await raised(s.first.headers);
-    const d = await s.device(role);
-    // A live staff binding on the kiosk changes nothing.
-    await s.bind(d, 'manager');
-    const resolve = (outcome: string) =>
-      call(d.headers, r.id, 'resolve', {
-        outcome,
-        version: r.version,
-        idempotencyKey: '0190a7b0-0000-7000-8000-0000000000aa',
-      });
-    for (const res of [
-      await claim(d.headers, r.id, r.version),
-      await call(d.headers, r.id, 'release'),
-      await resolve('approved'),
-      await resolve('denied'),
-      await resolve('handled'),
-    ]) {
-      expect(res.status).toBe(403);
-      // The kiosk gate refuses a kiosk before the responder rule is reached.
-      expect(await code(res)).toBe(
-        role === 'kiosk' ? 'KIOSK_NOT_ALLOWED' : 'HELP_RESPONDER_DEVICE',
-      );
-    }
-  });
+  ] as const)(
+    '%s token gets HELP_RESPONDER_DEVICE on claim, release, approve, deny, handled',
+    async (_n, role) => {
+      const s = await makeHelpSession();
+      const r = await raised(s.first.headers);
+      const d = await s.device(role);
+      // A live staff binding on the kiosk changes nothing.
+      await s.bind(d, 'manager');
+      const resolve = (outcome: string) =>
+        call(d.headers, r.id, 'resolve', {
+          outcome,
+          version: r.version,
+          idempotencyKey: '0190a7b0-0000-7000-8000-0000000000aa',
+        });
+      for (const res of [
+        await claim(d.headers, r.id, r.version),
+        await call(d.headers, r.id, 'release'),
+        await resolve('approved'),
+        await resolve('denied'),
+        await resolve('handled'),
+      ]) {
+        expect(res.status).toBe(403);
+        // The kiosk allowlist refuses the responder routes before the handler's own device check.
+        expect(await code(res)).toBe(
+          role === 'kiosk' ? 'KIOSK_NOT_ALLOWED' : 'HELP_RESPONDER_DEVICE',
+        );
+      }
+    },
+  );
 });

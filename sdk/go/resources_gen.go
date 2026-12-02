@@ -3810,6 +3810,25 @@ func (r *PassImportsResource) Undo(ctx context.Context, id string, body *PassImp
 	return &out, nil
 }
 
+type PassesAgreementsResource struct {
+	c *core
+}
+
+func newPassesAgreementsResource(c *core) *PassesAgreementsResource {
+	return &PassesAgreementsResource{
+		c: c,
+	}
+}
+
+// List The agreements a pass has accepted, newest first `GET /api/v1/passes/{id}/agreements`
+func (r *PassesAgreementsResource) List(ctx context.Context, id string, opts ...RequestOption) (*PassesAgreementsListResult, error) {
+	var out PassesAgreementsListResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/passes/" + pathEscape(id) + "/agreements"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type PassesAssetsResource struct {
 	c *core
 }
@@ -4118,6 +4137,7 @@ func (r *PassesStampsResource) Apply(ctx context.Context, id string, body *Passe
 
 type PassesResource struct {
 	c            *core
+	Agreements   *PassesAgreementsResource
 	Assets       *PassesAssetsResource
 	Channels     *PassesChannelsResource
 	CheckInRules *PassesCheckInRulesResource
@@ -4133,6 +4153,7 @@ type PassesResource struct {
 func newPassesResource(c *core) *PassesResource {
 	return &PassesResource{
 		c:            c,
+		Agreements:   newPassesAgreementsResource(c),
 		Assets:       newPassesAssetsResource(c),
 		Channels:     newPassesChannelsResource(c),
 		CheckInRules: newPassesCheckInRulesResource(c),

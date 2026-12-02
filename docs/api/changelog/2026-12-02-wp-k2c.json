@@ -2,6 +2,14 @@
   "date": "2026-12-02",
   "changes": [
     {
+      "key": "GET /api/v1/orgs/{id}/billing/plan-change/preview 200.keep[].quantity: field removed",
+      "class": "breaking",
+      "operationId": "billing.getOrgsByIdBillingPlanChangePreview",
+      "op": "GET /api/v1/orgs/{id}/billing/plan-change/preview",
+      "change": "200.keep[].quantity: field removed",
+      "note": ""
+    },
+    {
       "key": "GET /api/v1/scan/help/{id} 200.card: field removed",
       "class": "breaking",
       "operationId": "scan.getScanHelpById",
@@ -18,6 +26,22 @@
       "change": "200.request: field removed",
       "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field.",
       "notice": "kiosk-help-view"
+    },
+    {
+      "key": "POST /api/v1/orgs/{id}/billing/plan-change 200.preview.keep[].quantity: field removed",
+      "class": "breaking",
+      "operationId": "billing.postOrgsByIdBillingPlanChange",
+      "op": "POST /api/v1/orgs/{id}/billing/plan-change",
+      "change": "200.preview.keep[].quantity: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/orgs/{id}/billing/plan-change body.keepAddons: input field removed",
+      "class": "breaking",
+      "operationId": "billing.postOrgsByIdBillingPlanChange",
+      "op": "POST /api/v1/orgs/{id}/billing/plan-change",
+      "change": "body.keepAddons: input field removed",
+      "note": ""
     },
     {
       "key": "POST /api/v1/scan new operation",
