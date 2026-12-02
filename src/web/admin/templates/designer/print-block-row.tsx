@@ -4,8 +4,8 @@ import type { PaperBlockOp } from '@/shared/designer-ops/schema-paper-blocks.ts'
 import { FormField, Input, SwitchRow } from '../../../ui/index.ts';
 import { useCommit } from './print-commit.ts';
 import type { Manifest, Option } from './scan/scan-fields.tsx';
-import { Keys } from './scan/scan-outline-ui.tsx';
-import { StringField } from './scan/scan-string-field.tsx';
+import { Keys } from './shared/outline/outline-ui.tsx';
+import { StringField } from './shared/template-string-field.tsx';
 
 /** Applies one op; false when it was refused. */
 export type RunOp = (op: PaperBlockOp, merge?: string) => boolean;

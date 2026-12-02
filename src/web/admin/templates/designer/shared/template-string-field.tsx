@@ -14,19 +14,19 @@ import {
   IconButton,
   Select,
 } from '../../../../ui/index.ts';
-import { MergeText } from '../shared/merge-text.tsx';
-import { AdvancedExpression } from './scan-advanced-expression.tsx';
-import { editorKey, useEditorKeys } from './scan-field-keys.ts';
-import { fieldName } from './scan-field-name.ts';
+import { AdvancedExpression } from '../scan/scan-advanced-expression.tsx';
+import { editorKey, useEditorKeys } from '../scan/scan-field-keys.ts';
+import { fieldName } from '../scan/scan-field-name.ts';
 import {
   type Manifest,
   type Option,
   pickerPaths,
   safeScanExpression,
   words,
-} from './scan-fields.tsx';
-import { safePreviewText } from './scan-preview-policy.ts';
-import { useRejection } from './use-rejection.ts';
+} from '../scan/scan-fields.tsx';
+import { safePreviewText } from '../scan/scan-preview-policy.ts';
+import { useRejection } from '../scan/use-rejection.ts';
+import { MergeText } from './merge-text.tsx';
 
 const cap = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 

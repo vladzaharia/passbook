@@ -3,8 +3,8 @@ import {
   type ScanDisplayDoc,
   ScanDisplayDocSchema,
 } from '@/passkit/template/scan-display/schema.ts';
-import { sampleDoc } from '../fixtures.ts';
-import { resetPanel, type ScanSelectionResult, scanSelectionAction } from './scan-outline-model.ts';
+import { sampleDoc } from '../../fixtures.ts';
+import { resetPanel, type ScanSelectionResult, scanSelectionAction } from './outline-model.ts';
 
 function applied(result: ScanSelectionResult) {
   if (result.kind !== 'change') throw new Error(`Expected change, received ${result.kind}`);

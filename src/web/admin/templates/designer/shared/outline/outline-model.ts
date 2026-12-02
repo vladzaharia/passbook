@@ -1,8 +1,13 @@
 import type { ScanDisplayDoc, ScanRowDoc } from '@/passkit/template/scan-display/schema.ts';
-import { allIds, copyPanel, copyRow, nextId } from './scan-outline-ids.ts';
-import { placementReason, reorder, replacePanel, withoutRefs } from './scan-outline-utils.ts';
+import { allIds, copyPanel, copyRow, nextId } from '../../scan/scan-outline-ids.ts';
+import {
+  placementReason,
+  reorder,
+  replacePanel,
+  withoutRefs,
+} from '../../scan/scan-outline-utils.ts';
 
-export * from './scan-outline-utils.ts';
+export * from '../../scan/scan-outline-utils.ts';
 
 export type ScanSelectionAction = 'up' | 'down' | 'duplicate' | 'remove';
 export type ScanSelectionResult =
