@@ -58,6 +58,13 @@ const INACTIVE_OK_PURPOSES: Readonly<Record<string, readonly string[]>> = {
   'org_mode.job.wallet.revoke': WALLET_REVOKE_TABLES,
   'org_mode.job.wallet.record': WALLET_RECORD_TABLES,
   'org_mode.job.wallet.retire': WALLET_RETIRE_TABLES,
+  // A suspended org is still billed (S1): the close step writes its period, statement and lines.
+  'org.job.billing_period': [
+    'billing_periods',
+    'billing_statements',
+    'billing_statement_lines',
+    'billing_subscriptions',
+  ],
 };
 
 /**
@@ -71,6 +78,12 @@ const CLOSED_OK_PURPOSES: Readonly<Record<string, readonly string[]>> = {
   'org_mode.job.wallet.revoke': WALLET_REVOKE_TABLES,
   'org_mode.job.wallet.record': WALLET_RECORD_TABLES,
   'org_mode.job.wallet.retire': WALLET_RETIRE_TABLES,
+  // The money records are deleted 7 years after the purge, when the org is long closed (wallet-38).
+  'org.job.billing_money_retention': [
+    'billing_statements',
+    'billing_statement_lines',
+    'billing_credits',
+  ],
 };
 
 /** The checked input of a `system:` grant: a job purpose, `inactiveOk` only where allowlisted, the job principal. */
