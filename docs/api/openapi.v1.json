@@ -202065,6 +202065,25 @@
                           "read"
                         ],
                         "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "challenge": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "pin": {
+                            "type": "string",
+                            "pattern": "^\\d{6}$"
+                          }
+                        },
+                        "required": [
+                          "challenge",
+                          "pin"
+                        ],
+                        "additionalProperties": false
                       }
                     ]
                   },
