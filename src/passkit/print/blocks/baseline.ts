@@ -207,9 +207,13 @@ export function baselineStatus(baseline: Baseline, stored: RegionList | undefine
   const outdated = known
     .filter((b) => kept(b) && !sameBlock(b, byId.get(b.from as string) as Block))
     .map((b) => b.id);
+  // Without `base` or `fromHash` an edit and a changed baseline look alike: a copy that differs counts.
+  const legacy = known.some(
+    (b) => b.fromHash === undefined && !sameBlock(b, byId.get(b.from as string) as Block),
+  );
   const changed =
     stored.base === undefined
-      ? added.length > 0 || orphaned.length > 0 || outdated.length > 0
+      ? added.length > 0 || orphaned.length > 0 || outdated.length > 0 || legacy
       : stored.base !== hash;
   return {
     state: changed ? 'changed' : 'current',
@@ -255,9 +259,13 @@ export function resetRegion(
       const { from: _f, fromHash: _h, ...free } = b;
       own.push(b.from ? (free as Block) : b);
       if (b.from) keptEdited.push(b.id);
-    } else if (!isUntouched(b, ref) && !opts.discardEdits && !edited.has(b.from)) {
-      edited.set(b.from, b);
+    } else if (!isUntouched(b, ref) && !opts.discardEdits) {
       keptEdited.push(b.id);
+      // A second edited copy of one baseline block stays too, as a free block.
+      if (edited.has(b.from)) {
+        const { from: _f, fromHash: _h, ...free } = b;
+        own.push(free as Block);
+      } else edited.set(b.from, b);
     }
   }
   // The org's ids stay as they are (merges and ops address them); a clash re-issues the baseline's.
