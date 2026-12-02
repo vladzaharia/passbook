@@ -138,3 +138,8 @@ BEGIN
       THEN RAISE(ABORT, 'challenge_badge')
   END;
 END;
+
+-- A developer org holds no Live rows. mode and org_id are fixed after insert, so the insert guard is enough.
+CREATE TRIGGER scan_staff_badges_developer_no_live BEFORE INSERT ON scan_staff_badges
+WHEN NEW.mode = 'live' AND EXISTS (SELECT 1 FROM orgs o WHERE o.id = NEW.org_id AND o.kind = 'developer')
+BEGIN SELECT RAISE(ABORT, 'a developer org holds no Live data'); END;
