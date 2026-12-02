@@ -142855,8 +142855,9 @@
             "session": []
           }
         ],
+        "x-human-only": "apply",
         "x-platform-scope": "platform:settings",
-        "summary": "Set up Polaris ID: groups, the PassBook app and the SCIM connection. A dry run unless `dryRun` is false; a dry run writes nothing. Stops at the first blocked item. Answers 202 with an operation (`idp.setup`).",
+        "summary": "Set up Polaris ID: sign-up policy (this can change who may sign up and require verified email, locking out unverified accounts), groups, the PassBook app and the SCIM connection. A Platform key may only preview, or run named items other than `signup_settings` without `acceptUnverified`. A dry run unless `dryRun` is false; a dry run writes nothing. Stops at the first blocked item. Answers 202 with an operation (`idp.setup`).",
         "operationId": "polaris-setup.postPlatformIdpSetup",
         "tags": [
           "polaris-setup"
@@ -143149,12 +143150,45 @@
                 },
                 "example": {
                   "connected": false,
+                  "state": "ok",
+                  "transport": "service_binding",
+                  "layout": "v2",
+                  "origin": "https://id.northwind.example",
                   "mode": "live",
                   "frozen": false,
                   "keyExpiresAt": 1795570500000,
                   "problems": [
                     "problem"
                   ],
+                  "setupBlock": [
+                    "client_missing"
+                  ],
+                  "issues": [
+                    {
+                      "code": "role_unplaced",
+                      "role": "support",
+                      "severity": "blocks_setup",
+                      "fix": "setup"
+                    }
+                  ],
+                  "signup": {
+                    "allowUserSignups": "disabled",
+                    "emailVerification": "disabled",
+                    "requireUserEmail": false,
+                    "emailsVerified": false,
+                    "defaultGroups": 16,
+                    "mail": false
+                  },
+                  "client": {
+                    "name": "PassBook",
+                    "id": "0193a1b2-7c00-7000-8000-d95f9265c21b",
+                    "restricted": false,
+                    "allowedRoles": [
+                      "support"
+                    ],
+                    "logo": false,
+                    "callbacks": 19
+                  },
                   "budget": {
                     "tier": {
                       "day": 22,
