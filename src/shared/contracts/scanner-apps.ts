@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 export const ScannerAppSchema = z.object({
   platform: z.enum(['ios', 'android']),
-  kind: z.enum(['altstore', 'fdroid', 'testflight', 'play']),
+  kind: z.enum(['installPage', 'altstore', 'fdroid', 'testflight', 'play']),
   label: z.string(),
   url: z.string(),
   availability: z.enum(['public', 'invite', 'sideload']),

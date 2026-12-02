@@ -1037,7 +1037,7 @@
     "resource": "me.scannerApps",
     "method": "list",
     "sdk": false,
-    "reason": "Acts on the signed-in person's own account; needs a person's session."
+    "reason": "Signed-in people only; API keys are refused."
   },
   "me.postMeEmails": {
     "resource": "me.emails",

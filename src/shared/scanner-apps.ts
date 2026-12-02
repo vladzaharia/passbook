@@ -1,3 +1,4 @@
+import type { ScannerApp } from './contracts/scanner-apps.ts';
 import { SCANNER_APP_LABELS } from './copy/scanner-apps.ts';
 
 /**
@@ -5,17 +6,12 @@ import { SCANNER_APP_LABELS } from './copy/scanner-apps.ts';
  * malware vector, so it is never an admin or platform setting. A channel with no URL yet is left out of
  * the response. Facts: docs/operations.md "App distribution".
  */
-export type ScannerAppPlatform = 'ios' | 'android';
-export type ScannerAppKind = keyof typeof SCANNER_APP_LABELS;
-export type ScannerAppAvailability = 'public' | 'invite' | 'sideload';
+export type ScannerAppPlatform = ScannerApp['platform'];
+export type ScannerAppKind = ScannerApp['kind'];
+export type ScannerAppAvailability = ScannerApp['availability'];
 
-export interface ScannerAppChannel {
-  platform: ScannerAppPlatform;
-  kind: ScannerAppKind;
-  label: string;
-  url?: string;
-  availability: ScannerAppAvailability;
-}
+/** The wire shape with the URL optional: a channel without one is left out. */
+export type ScannerAppChannel = Omit<ScannerApp, 'url'> & { url?: string };
 
 /** Hosts a channel URL may use; `scanner-apps.test.ts` fails on any other. */
 export const SCANNER_APP_HOSTS: readonly string[] = [
@@ -32,6 +28,20 @@ const FDROID_FINGERPRINT = 'B1487911B4DCC4D9B797DE9E7A1500245FD27171A90C807A1AB0
 export const SCANNER_APPS: readonly ScannerAppChannel[] = [
   {
     platform: 'ios',
+    kind: 'installPage',
+    label: SCANNER_APP_LABELS.installPage,
+    url: `${PAGES}/`,
+    availability: 'public',
+  },
+  {
+    platform: 'android',
+    kind: 'installPage',
+    label: SCANNER_APP_LABELS.installPage,
+    url: `${PAGES}/`,
+    availability: 'public',
+  },
+  {
+    platform: 'ios',
     kind: 'altstore',
     label: SCANNER_APP_LABELS.altstore,
     url: `${PAGES}/altstore/source.json`,
@@ -46,10 +56,16 @@ export const SCANNER_APPS: readonly ScannerAppChannel[] = [
   },
 ];
 
+/** The Pages host serves other projects too: only this one's path counts. */
+const PAGES_HOST = 'vladzaharia.github.io';
+
+/** https, an allowed host, no userinfo or port; on the Pages host only under /passbook/. */
 export function isAllowedScannerAppUrl(raw: string): boolean {
   try {
     const u = new URL(raw);
-    return u.protocol === 'https:' && SCANNER_APP_HOSTS.includes(u.hostname);
+    if (u.protocol !== 'https:' || u.username || u.password || u.port) return false;
+    if (!SCANNER_APP_HOSTS.includes(u.hostname)) return false;
+    return u.hostname !== PAGES_HOST || u.pathname.startsWith('/passbook/');
   } catch {
     return false;
   }
@@ -59,7 +75,7 @@ export function isAllowedScannerAppUrl(raw: string): boolean {
 export function availableScannerApps(
   list: readonly ScannerAppChannel[] = SCANNER_APPS,
 ): (ScannerAppChannel & { url: string })[] {
-  return list.filter(
-    (c): c is ScannerAppChannel & { url: string } => !!c.url && isAllowedScannerAppUrl(c.url),
+  return list.flatMap((c) =>
+    c.url && isAllowedScannerAppUrl(c.url) ? [{ ...c, url: new URL(c.url).href }] : [],
   );
 }

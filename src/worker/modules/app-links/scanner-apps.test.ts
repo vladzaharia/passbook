@@ -21,15 +21,40 @@ afterEach(() => h.restore());
 
 describe('scanner app list', () => {
   it('uses https URLs on allowed hosts only', () => {
+    // A channel may have no URL (it is then left out); every URL it does have passes the allowlist.
     for (const c of SCANNER_APPS) {
-      const u = new URL(c.url ?? 'x:');
+      if (!c.url) continue;
+      const u = new URL(c.url);
       expect(u.protocol, c.kind).toBe('https:');
       expect(SCANNER_APP_HOSTS, c.kind).toContain(u.hostname);
+      expect(isAllowedScannerAppUrl(c.url), c.kind).toBe(true);
     }
+    expect(SCANNER_APPS.some((c) => c.kind === 'installPage')).toBe(true);
     expect(isAllowedScannerAppUrl('http://vladzaharia.github.io/x')).toBe(false);
     expect(isAllowedScannerAppUrl('https://evil.example/x')).toBe(false);
     expect(isAllowedScannerAppUrl('https://vladzaharia.github.io.evil.example/x')).toBe(false);
     expect(isAllowedScannerAppUrl('nope')).toBe(false);
+    expect(isAllowedScannerAppUrl('javascript:alert(1)')).toBe(false);
+    expect(isAllowedScannerAppUrl('https://user@vladzaharia.github.io/passbook/')).toBe(false);
+    expect(isAllowedScannerAppUrl('https://user:pw@vladzaharia.github.io/passbook/')).toBe(false);
+    expect(isAllowedScannerAppUrl('https://vladzaharia.github.io:8443/passbook/')).toBe(false);
+    expect(isAllowedScannerAppUrl('https://vladzaharia.github.io/other/')).toBe(false);
+    expect(isAllowedScannerAppUrl('https://vladzaharia.github.io/passbook-evil/')).toBe(false);
+    expect(isAllowedScannerAppUrl('https://vladzaharia.github.io/passbook/')).toBe(true);
+  });
+
+  it('accepts a mixed-case host and returns the normalized href', () => {
+    const base = {
+      platform: 'ios',
+      kind: 'altstore',
+      label: 'A',
+      availability: 'sideload',
+    } as const;
+    const url = 'https://VladZaharia.GitHub.io/passbook/altstore/source.json';
+    expect(isAllowedScannerAppUrl(url)).toBe(true);
+    expect(availableScannerApps([{ ...base, url }]).map((c) => c.url)).toEqual([
+      'https://vladzaharia.github.io/passbook/altstore/source.json',
+    ]);
   });
 
   it('drops a channel without a URL or off the allowlist', () => {
@@ -53,6 +78,17 @@ describe('scanner app list', () => {
 describe('GET /api/v1/scanner-apps', () => {
   it('answers 401 without a session', async () => {
     await expectProblem(await h.call('/api/v1/scanner-apps'), 401, 'UNAUTHENTICATED');
+  });
+
+  it('answers 401 to an API key', async () => {
+    const fake = fakeAuth();
+    const app = createApp({ stores: fake.stores });
+    const res = await app.request(
+      'https://wallet.test/api/v1/scanner-apps',
+      { headers: fake.apiKey() },
+      h.env,
+    );
+    await expectProblem(res, 401, 'UNAUTHENTICATED');
   });
 
   it('returns the contract shape, only channels with URLs, to a session', async () => {
