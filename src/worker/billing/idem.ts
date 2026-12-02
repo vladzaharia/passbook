@@ -9,7 +9,8 @@ function key(value: string): string {
 export const idem = {
   customerSync: (orgId: string, accountRevision: number) =>
     key(`cust:${orgId}:r${accountRevision}`),
-  customerClose: (orgId: string) => key(`cust:${orgId}:close`),
+  customerClose: (orgId: string, accountRevision: number) =>
+    key(`cust:${orgId}:r${accountRevision}:close`),
   statementSubmit: (statementId: string, revision: number) =>
     key(`stmt:${statementId}:r${revision}:submit`),
   statementLine: (statementId: string, revision: number, seq: number) =>

@@ -1,14 +1,22 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { fakeAuth } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
+import { withProviderDefinitions } from '../../billing/registry.testing.ts';
+import { testProvider } from '../../billing/test-provider.testing.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { type RetentionKit, retentionKit } from '../retention/retention-test-fixtures.ts';
 
 const fake = fakeAuth();
 let rk: RetentionKit;
 let app: ReturnType<typeof createApp>;
+let restoreProviders: () => void;
+afterAll(() => restoreProviders());
 beforeAll(async () => {
   rk = await retentionKit();
+  restoreProviders = withProviderDefinitions([
+    testProvider('tp', { calls: [] }),
+    testProvider('tp2', { calls: [] }),
+  ]);
   fake.bindSessions(rk.kit.env.DB, rk.kit.clock);
   fake.bindApiKeys(rk.kit.env, rk.kit.clock);
   app = createApp({ stores: fake.stores, clock: rk.kit.clock });
@@ -90,5 +98,42 @@ describe('close with a customer ref', () => {
         [o.orgId],
       ),
     ).not.toBeNull();
+  });
+
+  it('enqueues a second customer.close for a close after a reopen, and one for a retried close', async () => {
+    const o = await orgWithCustomer();
+    expect((await close(o)).status).toBe(200);
+    expect((await close(o)).status).toBeGreaterThanOrEqual(400);
+    expect(await outboxOf(o.orgId)).toHaveLength(1);
+    await run(
+      db(),
+      'UPDATE billing_accounts SET billable = 1, revision = revision + 1 WHERE org_id = ?',
+      [o.orgId],
+    );
+    await run(
+      db(),
+      `INSERT INTO billing_subscriptions (id, org_id, catalog_version, plan_id, interval, status, starts_at, change_kind)
+       VALUES (?, ?, 1, 'standard', 'month', 'active', ?, 'admin')`,
+      [`cosub-re-${++seq}`, o.orgId, Date.UTC(2030, 5, 2, 7)],
+    );
+    expect((await close(o)).status).toBe(200);
+    expect(await outboxOf(o.orgId)).toHaveLength(2);
+  });
+
+  it('gives each outbox row its own id, apart from the ref ids', async () => {
+    const o = await orgWithCustomer();
+    await run(
+      db(),
+      `INSERT INTO billing_provider_refs (id, org_id, provider, entity, local_id, remote_id, created_at, updated_at)
+       VALUES (?, ?, 'tp2', 'customer', ?, ?, 1, 1)`,
+      [`coref2-${seq}`, o.orgId, o.orgId, `cus2_${seq}`],
+    );
+    expect((await close(o)).status).toBe(200);
+    const rows = await all<{ id: string }>(db(), 'SELECT id FROM billing_outbox WHERE org_id = ?', [
+      o.orgId,
+    ]);
+    expect(rows).toHaveLength(2);
+    expect(new Set(rows.map((r) => r.id)).size).toBe(2);
+    expect(rows.some((r) => r.id.startsWith('coref'))).toBe(false);
   });
 });

@@ -8,7 +8,7 @@ import {
   seedOutbox,
   stateOf,
 } from './billing-hooks-fixtures.ts';
-import { handleBillingOutbox } from './jobs-outbox.ts';
+import { handleBillingOutbox, sweepOutbox } from './jobs-outbox.ts';
 import { claimRow, finishDone, nextCandidate, OUTBOX_LEASE_MS } from './repo-outbox.ts';
 
 let k: HooksKit;
@@ -204,4 +204,18 @@ describe('outbox send', () => {
     expect([row.state, row.last_error_code]).toEqual(['dead', 'BILLING_OUTBOX_EXHAUSTED']);
     expect(PROVIDER).toBe('tp');
   });
+});
+
+describe('outbox sweep', () => {
+  it('sends one message for each of at most 50 due orgs', async () => {
+    for (let i = 0; i < 51; i++) {
+      const orgId = await k.org();
+      await seedOutbox(k, { orgId, key: `sw-${orgId}` });
+    }
+    const sent = () =>
+      k.rk.kit.queue.sent.filter((m) => (m as { kind?: string }).kind === 'billing.outbox').length;
+    const before = sent();
+    await sweepOutbox(k.ctx);
+    expect(sent() - before).toBe(50);
+  }, 60_000);
 });

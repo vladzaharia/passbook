@@ -299,7 +299,7 @@ export async function writeClose(ctx: ServiceContext, w: CloseWrite): Promise<vo
     where: { ...ow(w), revision: w.accountRevision },
     require: 'one',
   });
-  enqueueCustomerClose(g, w, w.by.kind === 'platform');
+  enqueueCustomerClose(g, ctx, w, w.by.kind === 'platform');
   grantedAudit(g, ctx, w.audit);
   await g.commit();
 }

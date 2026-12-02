@@ -1,4 +1,5 @@
 import { idem } from '../../billing/idem.ts';
+import { providerDefinitions } from '../../billing/registry.ts';
 import { jobGrant } from '../../platform/authority.ts';
 import { exists, notExists } from '../../platform/authority-cond.ts';
 import { lt, lte } from '../../platform/authority-expr.ts';
@@ -259,45 +260,50 @@ export async function killExpired(
 }
 
 /**
- * The close's `customer.close` rows, written in the close's own batch: one per provider that holds a customer ref
- * at that moment (the ref is read by the insert itself, so a ref made just before the close is not missed). The
- * row takes its id from the ref. A platform grant names the org; a tenant grant supplies it.
+ * The close's `customer.close` rows, written in the close's own batch: one statement per registered provider,
+ * each reading that provider's customer ref itself (so a ref made just before the close is not missed). Each row
+ * takes its own id, and the key is per close (the account revision). A platform grant names the org; a tenant
+ * grant supplies it.
  */
 export function enqueueCustomerClose(
   g: Grant,
+  ctx: Pick<ServiceContext, 'ids'>,
   w: { orgId: string; accountRevision: number; now: number },
   namesOrg: boolean,
 ): void {
-  const key = idem.customerClose(w.orgId);
-  g.insertSelect(
-    'billing_outbox',
-    [
-      ...(namesOrg ? ['org_id'] : []),
-      'op',
-      'subject_id',
-      'subject_revision',
-      'idempotency_key',
-      'next_at',
-      'created_at',
-      'updated_at',
-    ],
-    [
-      ...(namesOrg ? [w.orgId] : []),
-      'customer.close',
-      w.orgId,
-      w.accountRevision + 1,
-      key,
-      w.now,
-      w.now,
-      w.now,
-    ],
-    {
-      from: {
-        table: 'billing_provider_refs',
-        where: { entity: 'customer', ...(namesOrg ? { org_id: w.orgId } : {}) },
-        copy: { id: 'id', provider: 'provider' },
+  const key = idem.customerClose(w.orgId, w.accountRevision);
+  for (const { id: provider } of providerDefinitions())
+    g.insertSelect(
+      'billing_outbox',
+      [
+        ...(namesOrg ? ['org_id'] : []),
+        'id',
+        'op',
+        'subject_id',
+        'subject_revision',
+        'idempotency_key',
+        'next_at',
+        'created_at',
+        'updated_at',
+      ],
+      [
+        ...(namesOrg ? [w.orgId] : []),
+        ctx.ids.id(),
+        'customer.close',
+        w.orgId,
+        w.accountRevision + 1,
+        key,
+        w.now,
+        w.now,
+        w.now,
+      ],
+      {
+        from: {
+          table: 'billing_provider_refs',
+          where: { entity: 'customer', provider, ...(namesOrg ? { org_id: w.orgId } : {}) },
+          copy: { provider: 'provider' },
+        },
+        when: [notExists('billing_outbox', { idempotency_key: key, provider })],
       },
-      when: [notExists('billing_outbox', { idempotency_key: key })],
-    },
-  );
+    );
 }
