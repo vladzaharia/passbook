@@ -195,8 +195,8 @@
   {
     "kind": "row",
     "area": "brand",
-    "key": "small-passbook-footer",
-    "label": "Small PassBook footer",
+    "key": "passbook-logo-footer",
+    "label": "PassBook logo footer",
     "was": "minimize-2"
   },
   {
