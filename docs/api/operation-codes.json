@@ -3724,6 +3724,14 @@
     "TAG_TYPE_NOT_FOUND",
     "UNAUTHENTICATED"
   ],
+  "me put /badges/{staffId}/pin": [
+    "BADGE_NOT_FOUND",
+    "FORBIDDEN",
+    "PIN_INVALID",
+    "PIN_LOCKED",
+    "PIN_WEAK",
+    "STEP_UP_REQUIRED"
+  ],
   "message-rules delete /{id}": [
     "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",

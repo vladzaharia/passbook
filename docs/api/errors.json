@@ -876,6 +876,7 @@
         404
       ],
       "modules": [
+        "me",
         "scan"
       ]
     },
@@ -5377,10 +5378,21 @@
     {
       "code": "PIN_INVALID",
       "statuses": [
-        400
+        400,
+        403
       ],
       "modules": [
+        "me",
         "scan"
+      ]
+    },
+    {
+      "code": "PIN_LOCKED",
+      "statuses": [
+        429
+      ],
+      "modules": [
+        "me"
       ]
     },
     {
@@ -5390,6 +5402,15 @@
       ],
       "modules": [
         "scan"
+      ]
+    },
+    {
+      "code": "PIN_WEAK",
+      "statuses": [
+        400
+      ],
+      "modules": [
+        "me"
       ]
     },
     {
@@ -7445,6 +7466,7 @@
         403
       ],
       "modules": [
+        "me",
         "platform"
       ]
     },
