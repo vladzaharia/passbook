@@ -203743,6 +203743,18 @@
                   "reports"
                 ],
                 "additionalProperties": false
+              },
+              "example": {
+                "reports": [
+                  {
+                    "id": "0193a1b2-7c00-7000-8000-cfb2300d13ee",
+                    "kind": "crash",
+                    "at": 1795570500000,
+                    "appVersion": "1.4.2",
+                    "os": "northwind",
+                    "detail": "EXC_BAD_ACCESS SIGSEGV"
+                  }
+                ]
               }
             }
           }
@@ -203765,6 +203777,11 @@
                   },
                   "required": [
                     "ids"
+                  ]
+                },
+                "example": {
+                  "ids": [
+                    "0193a1b2-7c00-7000-8000-6e581695749c"
                   ]
                 }
               }

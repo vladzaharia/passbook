@@ -7,6 +7,7 @@ import { all, batch, first, run, stmt } from '../../platform/db.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import { ensureCredentialRefKeyset } from '../passes/credential-keyset.ts';
 import { withKitDatabase } from '../passes/pass-test-fixtures.ts';
+import { darkRows } from './release-test-fixtures.ts';
 import {
   seedHistoricalProviderInstance,
   seedHistoricalSamsungRef,
@@ -29,6 +30,8 @@ async function runtimeSamsungLegacyFixture(kind: 'refresh' | 'retirement') {
 
 async function fixture() {
   const f = fixtures(await testEnv());
+  // The shipped release rows are released; these guards are what the database refuses while dark.
+  await darkRows(f.env.DB);
   const credentialKeysetCommitment = await ensureCredentialRefKeyset(f.env.DB, f.env);
   const org = await makeOrg(f);
   const pass = await makePass(f, { orgId: org.id, template: makeTemplate().resolved });
