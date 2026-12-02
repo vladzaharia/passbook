@@ -94,7 +94,7 @@ describe('POST /platform/invitations', () => {
     expect(r.h.mail[0]?.text).not.toContain('id.test');
     const audit = await oneOf(
       r,
-      "SELECT detail, actor_id FROM audit_log WHERE action = 'idp.invite_platform' AND target_id = ?",
+      "SELECT detail, actor_id FROM audit_log WHERE action = 'idp.provision' AND target_id = ?",
       [body.id],
     );
     expect(audit).toMatchObject({
