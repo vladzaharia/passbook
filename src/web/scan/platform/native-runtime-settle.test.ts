@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ScanInput } from '../input/types.ts';
 import { fixtureInput, fixtureOutcome, fixtureState } from '../machine/fixtures.test-support.ts';
 import type { ScanState } from '../machine/types.ts';
@@ -100,6 +100,12 @@ function harness(features = ['scanAck', 'scanSettle']) {
   };
 }
 const ops = () => posted.filter((m) => m.op !== 'scanAck' && m.op !== 'customerStatus');
+
+// A `ready` report loads the capability schema on demand. Load it first, or these synchronous tests end
+// while that import is still running and the run fails at teardown.
+beforeAll(async () => {
+  await import('../../../shared/contracts/scanning-sessions.ts');
+}, 60_000);
 
 beforeEach(() => {
   posted.length = 0;
