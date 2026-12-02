@@ -15,7 +15,7 @@ func main() {
 		panic(err)
 	}
 
-	result, err := pb.Zapier.Samples.Retrieve(ctx, "0193a1b2-7c00-7000-8000-0000000000e1")
+	result, err := pb.Zapier.Samples.Retrieve(ctx, "pass.issued")
 	if err != nil {
 		panic(err)
 	}

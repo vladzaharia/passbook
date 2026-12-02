@@ -1,2 +1,2 @@
-curl -X GET "https://passbook.mobile/api/v1/zapier/samples/0193a1b2-7c00-7000-8000-0000000000e1" \
+curl -X GET "https://passbook.mobile/api/v1/zapier/samples/pass.issued" \
   -H "Authorization: Bearer $PASSBOOK_KEY"

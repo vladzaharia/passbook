@@ -6,6 +6,7 @@ import { finalizeDisabled } from './deliver-disable.ts';
 import { dispatchDue } from './dispatch.ts';
 import { daysOf, PURGE_LIMITS, purgeScope } from './purge-run.ts';
 import { overdueEndpoints } from './repo-delivery-read.ts';
+import { disableEndpoint } from './repo-delivery-state.ts';
 import { type PurgeKind, purgeCaptures, purgeSecrets } from './repo-retention.ts';
 
 const DAY = 86_400_000;
@@ -20,7 +21,7 @@ export async function handleWebhookDeliver(
 
 /** Every minute: disable endpoints the handler missed, then claim lanes with due deliveries. */
 export async function sweepWebhooks(ctx: ServiceContext): Promise<void> {
-  await finalizeDisabled(ctx, await overdueEndpoints(ctx.env.DB, ctx.clock.now()));
+  await finalizeDisabled(ctx, await overdueEndpoints(ctx.env.DB, ctx.clock.now()), disableEndpoint);
   const enqueued = await dispatchDue(ctx, SWEEP_LANES);
   if (enqueued > 0) ctx.log.info('webhooks.sweep', { enqueued });
 }

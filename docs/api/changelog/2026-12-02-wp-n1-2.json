@@ -7,7 +7,7 @@
       "operationId": "connections.deleteConnectionsByIdZapierHooksByHookId",
       "op": "DELETE /api/v1/connections/{id}/zapier-hooks/{hookId}",
       "change": "new operation",
-      "note": ""
+      "note": "Admins remove one hook of a Zapier connection."
     },
     {
       "key": "DELETE /api/v1/zapier/hooks/{id} new operation",
@@ -15,7 +15,7 @@
       "operationId": "zapier.deleteZapierHooksById",
       "op": "DELETE /api/v1/zapier/hooks/{id}",
       "change": "new operation",
-      "note": ""
+      "note": "A Zap unsubscribes its hook."
     },
     {
       "key": "GET /api/v1/webhook-endpoints 200.items[].ownerConnectionId: field added",
@@ -23,7 +23,7 @@
       "operationId": "webhooks.getWebhookEndpoints",
       "op": "GET /api/v1/webhook-endpoints",
       "change": "200.items[].ownerConnectionId: field added",
-      "note": ""
+      "note": "An endpoint made by a Zapier connection names that connection."
     },
     {
       "key": "GET /api/v1/webhook-endpoints optional parameter query:owner added",
@@ -31,7 +31,7 @@
       "operationId": "webhooks.getWebhookEndpoints",
       "op": "GET /api/v1/webhook-endpoints",
       "change": "optional parameter query:owner added",
-      "note": ""
+      "note": "List only the endpoints a given Zapier connection owns."
     },
     {
       "key": "GET /api/v1/webhook-endpoints/{id} 200.ownerConnectionId: field added",
@@ -39,7 +39,7 @@
       "operationId": "webhooks.getWebhookEndpointsById",
       "op": "GET /api/v1/webhook-endpoints/{id}",
       "change": "200.ownerConnectionId: field added",
-      "note": ""
+      "note": "An endpoint made by a Zapier connection names that connection."
     },
     {
       "key": "GET /api/v1/zapier/me new operation",
@@ -47,7 +47,7 @@
       "operationId": "zapier.getZapierMe",
       "op": "GET /api/v1/zapier/me",
       "change": "new operation",
-      "note": ""
+      "note": "The Zapier key reads its org, connection and mode."
     },
     {
       "key": "GET /api/v1/zapier/samples/{event} new operation",
@@ -55,7 +55,7 @@
       "operationId": "zapier.getZapierSamplesByEvent",
       "op": "GET /api/v1/zapier/samples/{event}",
       "change": "new operation",
-      "note": ""
+      "note": "Sample envelopes of an event for a Zap's test step."
     },
     {
       "key": "PATCH /api/v1/webhook-endpoints/{id} 200.ownerConnectionId: field added",
@@ -63,7 +63,7 @@
       "operationId": "webhooks.patchWebhookEndpointsById",
       "op": "PATCH /api/v1/webhook-endpoints/{id}",
       "change": "200.ownerConnectionId: field added",
-      "note": ""
+      "note": "An endpoint made by a Zapier connection names that connection."
     },
     {
       "key": "POST /api/v1/webhook-endpoints 201.endpoint.ownerConnectionId: field added",
@@ -71,7 +71,7 @@
       "operationId": "webhooks.postWebhookEndpoints",
       "op": "POST /api/v1/webhook-endpoints",
       "change": "201.endpoint.ownerConnectionId: field added",
-      "note": ""
+      "note": "An endpoint made by a Zapier connection names that connection."
     },
     {
       "key": "POST /api/v1/webhook-endpoints/capture 201.endpoint.ownerConnectionId: field added",
@@ -79,7 +79,7 @@
       "operationId": "webhooks.postWebhookEndpointsCapture",
       "op": "POST /api/v1/webhook-endpoints/capture",
       "change": "201.endpoint.ownerConnectionId: field added",
-      "note": ""
+      "note": "An endpoint made by a Zapier connection names that connection."
     },
     {
       "key": "POST /api/v1/zapier/hooks new operation",
@@ -87,7 +87,7 @@
       "operationId": "zapier.postZapierHooks",
       "op": "POST /api/v1/zapier/hooks",
       "change": "new operation",
-      "note": ""
+      "note": "A Zap subscribes a hook to one event."
     }
   ]
 }

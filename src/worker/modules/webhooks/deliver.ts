@@ -16,6 +16,7 @@ import {
   captureStmt,
   claimAttempt,
   deleteGoneEndpoint,
+  disableEndpoint,
   endpointFailureStmt,
   endpointSuccessStmt,
   extendLane,
@@ -216,7 +217,7 @@ export async function attemptDelivery(
   });
   if (ok || error === 'SECRET_UNAVAILABLE') return outcome;
   // Only this endpoint: the minute sweep disables the rest.
-  const mine = await finalizeDisabled(ctx, await overdueEndpoints(db, now, k));
+  const mine = await finalizeDisabled(ctx, await overdueEndpoints(db, now, k), disableEndpoint);
   return mine.length > 0 ? 'disabled' : outcome;
 }
 
