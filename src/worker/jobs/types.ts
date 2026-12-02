@@ -202,6 +202,8 @@ export const JobSchema = z.discriminatedUnion('kind', [
     full: z.boolean().optional(),
     requestedBy: z.string().min(1),
   }),
+  /** An org's plan changed: its Live Zapier hooks stop or resume as the plan now says. */
+  z.object({ kind: z.literal('zapier.plan'), orgId: z.string().min(1) }),
   /** A bulk "turn off and replace codes": the pass gets a new scan code once its windows are closed. */
   z.object({
     kind: z.literal('channel.replace_code'),

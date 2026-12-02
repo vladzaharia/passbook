@@ -3,8 +3,10 @@ import { expectProblem } from '../../../../test/helpers/denial.ts';
 import { first, run } from '../../platform/db.ts';
 import { entitlementsOf } from '../../platform/entitlements.ts';
 import { onEntitlementsChanged } from '../channels/entitlement-apply.ts';
+import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { auditOf, BASE, GOOD } from '../webhooks/api-test-fixtures.ts';
 import { deliverNow, deliveryOf } from '../webhooks/deliver-test-fixtures.ts';
+import { handleZapierPlan } from './jobs.ts';
 import {
   connection,
   HOOKS,
@@ -28,7 +30,13 @@ async function changePlan(preset: string) {
   const ctx = w.api.rig.ctx;
   const before = await entitlementsOf(ctx, w.orgId);
   await setPlan(preset);
+  const sent = w.api.rig.kit.queue.sent as { kind: string; orgId?: string }[];
+  const from = sent.length;
   await onEntitlementsChanged(ctx, w.orgId, before, await entitlementsOf(ctx, w.orgId), 'test', 1);
+  // The hook only queues the job; run it as the queue consumer would.
+  const jobs = sent.slice(from).filter((m) => m.kind === 'zapier.plan');
+  expect(jobs).toEqual([{ kind: 'zapier.plan', orgId: w.orgId }]);
+  await handleZapierPlan({ kind: 'zapier.plan', orgId: w.orgId }, jobCtxOf(w.api.rig.kit));
 }
 
 async function setPlan(preset: string) {

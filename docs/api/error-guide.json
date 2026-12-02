@@ -3803,6 +3803,12 @@
     "fix": "Check the id with GET /api/v1/webhook-endpoints.",
     "retryable": false
   },
+  "WEBHOOK_ENDPOINT_OWNED": {
+    "title": "Webhook endpoint managed by Zapier",
+    "when": "The endpoint belongs to a Zapier connection, so it cannot be changed here.",
+    "fix": "Turn the Zap off in Zapier, or remove the hook from the connection in the admin.",
+    "retryable": false
+  },
   "WEBHOOK_ENQUEUE_FAILED": {
     "title": "Webhook not queued",
     "when": "The webhook could not be queued for processing.",
@@ -5103,6 +5109,24 @@
     "title": "Not available in the app",
     "when": "A session started in the PassBook app called a route outside the scanning allowlist.",
     "fix": "Use the web console for this.",
+    "retryable": false
+  },
+  "ZAPIER_HOOK_HOST": {
+    "title": "Not a Zapier hook",
+    "when": "The hook URL is not on a Zapier hook host.",
+    "fix": "Send the target URL Zapier gave your Zap.",
+    "retryable": false
+  },
+  "ZAPIER_HOOK_LIMIT": {
+    "title": "Hook limit reached",
+    "when": "This connection already has 100 hooks.",
+    "fix": "Turn off a Zap you no longer use, then try again.",
+    "retryable": false
+  },
+  "ZAPIER_KEY_UNBOUND": {
+    "title": "Key not bound to Zapier",
+    "when": "The key is not bound to a Zapier connection.",
+    "fix": "Create the key from the Zapier connection in PassBook.",
     "retryable": false
   }
 }

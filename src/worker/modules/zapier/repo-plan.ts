@@ -1,43 +1,82 @@
-import { batch, stmt } from '../../platform/db.ts';
+import { jobGrant } from '../../platform/authority.ts';
+import { exists, tenantSql } from '../../platform/authority-cond.ts';
+import { isNotNull } from '../../platform/authority-expr.ts';
+import { first } from '../../platform/db.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
 
-const OWNED_LIVE = `org_id = ? AND mode = 'live' AND owner_connection_id IS NOT NULL`;
+const grantOf = (ctx: ServiceContext, orgId: string, name: 'plan_disable' | 'plan_resume') =>
+  jobGrant(ctx, {
+    purpose: `org_mode.job.zapier.${name}`,
+    job: 'zapier-plan',
+    orgId,
+    mode: 'live',
+    tables: ['webhook_endpoints', 'webhook_deliveries'],
+  });
 
 /**
  * The org's plan no longer includes the Zapier connector: its Live owned hooks stop, with their pending deliveries
- * (Test is waived, so Test hooks stay). One batch with one audit row, each conditional on the disable having happened.
+ * (Test is waived, so Test hooks stay). One grant with one audit row, each conditional on the disable having happened.
  * Returns how many hooks it disabled.
  */
 export async function disableOwnedForPlan(
-  db: D1Database,
+  ctx: ServiceContext,
   orgId: string,
   now: number,
 ): Promise<number> {
-  const mine = `${OWNED_LIVE} AND status = 'disabled' AND disabled_reason = 'plan' AND disabled_at = ?`;
-  const [disabled] = await batch(db, [
-    stmt(
-      db,
-      `UPDATE webhook_endpoints SET status = 'disabled', disabled_at = ?, disabled_reason = 'plan',
-         lane_token = NULL, lane_until = NULL
-       WHERE ${OWNED_LIVE} AND status = 'active'`,
-      [now, orgId],
-    ),
-    stmt(
-      db,
-      `UPDATE webhook_deliveries SET state = 'cancelled', finished_at = ?, last_error = 'PLAN'
-       WHERE org_id = ? AND mode = 'live' AND state = 'pending' AND endpoint_id IN
-         (SELECT id FROM webhook_endpoints WHERE ${mine})`,
-      [now, orgId, orgId, now],
-    ),
-    stmt(
-      db,
-      `INSERT INTO audit_log (at, org_id, actor_type, action, target_type, target_id, detail)
-       SELECT ?, ?, 'system', 'zapier.hooks_disabled', 'org', ?,
-         json_object('reason', 'plan', 'count', (SELECT count(*) FROM webhook_endpoints WHERE ${mine}))
-       WHERE EXISTS (SELECT 1 FROM webhook_endpoints WHERE ${mine})`,
-      [now, orgId, orgId, orgId, now, orgId, now],
-    ),
-  ]);
-  return disabled?.meta.changes ?? 0;
+  const open = await first<{ n: number }>(
+    ctx.env.DB,
+    `SELECT count(*) AS n FROM webhook_endpoints
+     WHERE org_id = ? AND mode = 'live' AND owner_connection_id IS NOT NULL AND status = 'active'`,
+    [orgId],
+  );
+  if (!open || open.n === 0) return 0;
+  const mine = {
+    status: 'disabled',
+    disabled_reason: 'plan',
+    disabled_at: now,
+    owner_connection_id: isNotNull(),
+  };
+  const g = grantOf(ctx, orgId, 'plan_disable');
+  const disabled = g.update('webhook_endpoints', {
+    set: {
+      status: 'disabled',
+      disabled_at: now,
+      disabled_reason: 'plan',
+      lane_token: null,
+      lane_until: null,
+    },
+    where: { status: 'active', owner_connection_id: isNotNull() },
+    returning: ['id'],
+  });
+  g.update('webhook_deliveries', {
+    set: { state: 'cancelled', finished_at: now, last_error: 'PLAN' },
+    where: { state: 'pending' },
+    when: [
+      tenantSql(
+        `EXISTS (SELECT 1 FROM webhook_endpoints e WHERE e.id = {row}.endpoint_id AND e.org_id = {org}
+           AND e.mode = {mode} AND e.status = 'disabled' AND e.disabled_reason = 'plan'
+           AND e.disabled_at = ? AND e.owner_connection_id IS NOT NULL)`,
+        [now],
+      ),
+    ],
+  });
+  g.audit(
+    {
+      at: now,
+      orgId,
+      actorType: 'system',
+      actorId: 'zapier-plan',
+      action: 'zapier.hooks_disabled',
+      targetType: 'org',
+      targetId: orgId,
+      requestId: null,
+      ipPrefix: null,
+      detail: JSON.stringify({ reason: 'plan', count: open.n }),
+    },
+    [exists('webhook_endpoints', mine)],
+  );
+  const results = await g.commit();
+  return results[g.indexOf(disabled)]?.results.length ?? 0;
 }
 
 /**
@@ -45,21 +84,30 @@ export async function disableOwnedForPlan(
  * dead receiver stays off), and only while their connection still holds an open Live key. Counters start over.
  */
 export async function resumeOwnedForPlan(
-  db: D1Database,
+  ctx: ServiceContext,
   orgId: string,
   now: number,
 ): Promise<number> {
-  const [resumed] = await batch(db, [
-    stmt(
-      db,
-      `UPDATE webhook_endpoints SET status = 'active', disabled_at = NULL, disabled_reason = NULL,
-         consecutive_failures = 0, failing_since = NULL
-       WHERE ${OWNED_LIVE} AND status = 'disabled' AND disabled_reason = 'plan'
-         AND EXISTS (SELECT 1 FROM api_key_connections b JOIN api_keys k ON k.id = b.key_id
-           WHERE b.connection_id = webhook_endpoints.owner_connection_id AND k.mode = 'live'
+  const g = grantOf(ctx, orgId, 'plan_resume');
+  const resumed = g.update('webhook_endpoints', {
+    set: {
+      status: 'active',
+      disabled_at: null,
+      disabled_reason: null,
+      consecutive_failures: 0,
+      failing_since: null,
+    },
+    where: { status: 'disabled', disabled_reason: 'plan', owner_connection_id: isNotNull() },
+    when: [
+      tenantSql(
+        `EXISTS (SELECT 1 FROM api_key_connections b JOIN api_keys k ON k.id = b.key_id
+           WHERE b.connection_id = {row}.owner_connection_id AND k.org_id = {org} AND k.mode = {mode}
              AND k.revoked_at IS NULL AND k.retire_at IS NULL AND (k.expires_at IS NULL OR k.expires_at > ?))`,
-      [orgId, now],
-    ),
-  ]);
-  return resumed?.meta.changes ?? 0;
+        [now],
+      ),
+    ],
+    returning: ['id'],
+  });
+  const results = await g.commit();
+  return results[g.indexOf(resumed)]?.results.length ?? 0;
 }
