@@ -4,6 +4,7 @@ import {
   type NativeShellFeature,
   NativeShellOpSchema,
 } from '../../../shared/contracts/native-shell.ts';
+import { safeNextPath } from '../../../shared/next.ts';
 import { applyNativeInsets, clearNativeInsets, type NativeInsets } from './native-insets.ts';
 import { logNativeCode } from './native-shell-log.ts';
 
@@ -75,8 +76,14 @@ export function createNativeShell(send: (message: object) => void, hooks: Native
     });
   const gated = (feature: NativeShellFeature, message: Record<string, unknown>) => {
     if (!features.has(feature)) return null;
+    // A path that names the setup key loses its fragment here, so the shell never receives a code.
+    const clean = { ...message };
+    for (const key of ['next', 'path']) {
+      const value = clean[key];
+      if (typeof value === 'string') clean[key] = safeNextPath(value) ?? value;
+    }
     // A path the contract refuses never leaves the page.
-    return NativeShellOpSchema.safeParse({ id: 'x', ...message }).success ? message : false;
+    return NativeShellOpSchema.safeParse({ id: 'x', ...clean }).success ? clean : false;
   };
   const shellResult = (event: Record<string, unknown> | null): ShellResult =>
     event === null
