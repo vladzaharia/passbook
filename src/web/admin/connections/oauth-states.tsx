@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Badge, Button, Callout, Card, CardBody, EmptyState } from '../../ui/index.ts';
+import { Badge, Button, Callout, Card, CardBody, StateView } from '../../ui/index.ts';
 
 /** The sign-in's states, in the wizard and on the connection's page. */
 export type OAuthState = 'ready' | 'connecting' | 'granted' | 'refused' | 'expired' | 'failed';
@@ -76,11 +76,11 @@ export function OAuthStates({
   if (state === 'connecting') {
     return (
       <div role="status" aria-live="polite" className="flex min-w-0 flex-col gap-3">
-        <EmptyState
+        <StateView
           art="wallet"
           mood="curious"
           title={`Waiting for ${name}`}
-          description={`Approve access in the ${name} window.`}
+          line={`Approve access in the ${name} window.`}
         />
         <div
           role="progressbar"
@@ -114,11 +114,11 @@ export function OAuthStates({
   }[state];
   return (
     <div role="alert" className="flex w-full min-w-0 flex-col items-center gap-3">
-      <EmptyState
+      <StateView
         art="wallet"
         mood={copy.mood}
         title={copy.title}
-        description={copy.line}
+        line={copy.line}
         action={copy.action}
         className="w-full"
       />

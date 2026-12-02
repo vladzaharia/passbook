@@ -61,6 +61,8 @@ const NOT_COLLECTIONS = new Set([
   '/api/v1/scan/kiosk/hosts',
   // The kiosk wizard's nine fixed starting points.
   '/api/v1/kiosk-presets',
+  // The objects one connector type can sync: a fixed catalog of the type, not a page.
+  '/api/v1/connectors/{type}/objects',
 ]);
 /** Streams keep `after`: a position in an ordered log, not a page. */
 const STREAMS = new Set(['/api/v1/events', '/api/v1/scan/live']);

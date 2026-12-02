@@ -1,4 +1,4 @@
-import { Button, EmptyState } from '../../ui/index.ts';
+import { Button, StateView } from '../../ui/index.ts';
 import { type OAuthState, OAuthStates } from './oauth-states.tsx';
 
 /**
@@ -26,7 +26,7 @@ export function ReviewDone({
   if (pending) {
     return (
       <div role="status" aria-live="polite">
-        <EmptyState art="wallet" mood="curious" title="Creating connection" />
+        <StateView art="wallet" mood="curious" title="Creating connection" />
       </div>
     );
   }
@@ -44,7 +44,7 @@ export function ReviewDone({
   }
   return (
     <div role="status" aria-live="polite" className="flex min-w-0 flex-col items-center gap-3">
-      <EmptyState
+      <StateView
         art="wallet"
         mood="happy"
         title={`${name} is connected`}
