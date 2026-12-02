@@ -29,6 +29,7 @@ import {
   staleScanAuthority,
 } from './act-claim-lifecycle.ts';
 import { FastClaimDenied, finalRefusal, GRANT_DENIED } from './act-fast-denial.ts';
+import { readInitial } from './act-initial-reads.ts';
 import { overrideEvidenceStmt, StaleScanAuthority } from './act-override.ts';
 import { planSpecReads } from './act-spec-reads.ts';
 import { passRaced, ScanAttemptRaced, staleActorRefusal } from './act-stale-refusal.ts';
@@ -46,7 +47,6 @@ import { notAcceptedOutcome, unknownOutcome } from './outcome.ts';
 import { isOverrideOnceViolation } from './override-scope.ts';
 import { replayScanByKeyStmt, replayScanFromResult } from './repo-act-authority.ts';
 import { credentialTombstonesClearStmt } from './repo-credential-tombstones.ts';
-import { scanAuthorizedStmt, scanReadAuthority } from './repo-read-authority.ts';
 import { approverForRequest } from './repo-staff.ts';
 import { findCandidates, planCandidateReads } from './resolve-candidates.ts';
 import { afterReads, capturingContext } from './scan-capture.ts';
@@ -118,21 +118,7 @@ async function actOnce(
     let undoWindow = 0;
     if (fast) req = { ...request, input: direct };
     else {
-      const authority = scanReadAuthority(actor, { now: ctx.clock.now() });
-      initial = await ctx.env.DB.batch<{ authorized?: unknown }>([
-        replayScanByKeyStmt(ctx.env.DB, actor.actorKey, request.idempotencyKey),
-        platformSettingsStmt(ctx.env.DB),
-        scanAuthorizedStmt(ctx.env.DB, authority),
-        credentialTombstonesClearStmt(
-          ctx.env.DB,
-          actor.orgId,
-          actor.mode,
-          captured.credentialTombstoneRefs,
-          captured.credentialKeysetCommitment,
-        ),
-        entitlementRowsStmt(ctx.env.DB, actor.orgId),
-        ...(tag?.stmts ?? []),
-      ]);
+      initial = await readInitial(ctx, actor, request, captured, tag);
       const settings = initial[1];
       if (!settings || (initial[2]?.results?.[0] as { authorized?: unknown })?.authorized !== 1) {
         // After a refused grant the change landed between the guard and now: it is that refusal.
