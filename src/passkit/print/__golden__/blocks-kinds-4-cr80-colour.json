@@ -907,9 +907,17 @@
     {
       "slot": "r-info",
       "block": "m",
-      "event": "dropped",
       "face": "back",
-      "size": "cr80"
+      "size": "cr80",
+      "event": "moved",
+      "to": "r-foot"
+    },
+    {
+      "slot": "r-foot",
+      "block": "m",
+      "face": "back",
+      "size": "cr80",
+      "event": "dropped"
     }
   ]
 }
