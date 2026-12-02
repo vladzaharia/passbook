@@ -7,7 +7,9 @@ import { sha256Hex, uuidv7 } from '../../src/worker/platform/ids.ts';
 
 export interface BootstrapSnapshot {
   owner: { id: string; primary_email: string } | null;
-  orgs: { id: string; slug: string }[];
+  orgs: { id: string; slug: string; stub?: number }[];
+  /** 1 when the owner already administers a live Stub org (the one-per-admin rule, C12). */
+  ownerStubAdmin?: number;
   /**
    * Active uploaded templates paired with their org, or each org with undeleted passes on an
    * unassigned one, without a live release yet. An org a template was moved away from (only its
@@ -94,10 +96,28 @@ const passJson = (a: string) => `json_object('id', ${a}.id, 'org_id', ${a}.org_i
       'web_service_url', ${a}.web_service_url, 'link_generation', ${a}.link_generation, 'object_key', ${a}.object_key,
       'download_token', ${a}.download_token, 'status', ${a}.status, 'removed_at', ${a}.removed_at)`;
 
-/** One row, one column: the snapshot as JSON. Run it with wrangler d1 execute --json. */
-export const snapshotSql = (ownerEmail: string) => `SELECT json_object(
+/** An org's plan: its active subscription, else its preset. */
+const planOf = (org: string) =>
+  `COALESCE((SELECT s.plan_id FROM billing_subscriptions s WHERE s.org_id = ${org}.id AND s.status = 'active'), (SELECT e.preset FROM org_entitlements e WHERE e.org_id = ${org}.id))`;
+
+/** Whether the owner already admins a live standard Stub org (one per admin, C12). */
+const ownerStubAdmin = (
+  ownerEmail: string,
+) => `(SELECT EXISTS (SELECT 1 FROM org_memberships m JOIN users u ON u.id = m.user_id JOIN orgs o ON o.id = m.org_id
+    WHERE u.primary_email = ${q(ownerEmail)} AND m.revoked_at IS NULL AND EXISTS (SELECT 1 FROM json_each(m.roles) j WHERE j.value = 'org_admin')
+      AND o.status = 'active' AND o.personal_user_id IS NULL AND o.kind = 'standard' AND ${planOf('o')} = 'trial'))`;
+
+/**
+ * One row, one column: the snapshot as JSON. Run it with wrangler d1 execute --json. `billing: false` reads the
+ * cutover schema, from before plans and org kinds existed, where no org is a Stub.
+ */
+export const snapshotSql = (
+  ownerEmail: string,
+  { billing = true }: { billing?: boolean } = {},
+) => `SELECT json_object(
   'owner', (SELECT json_object('id', id, 'primary_email', primary_email) FROM users WHERE primary_email = ${q(ownerEmail)}),
-  'orgs', (SELECT json_group_array(json_object('id', id, 'slug', slug)) FROM orgs
+  'ownerStubAdmin', ${billing ? ownerStubAdmin(ownerEmail) : '0'},
+  'orgs', (SELECT json_group_array(json_object('id', id, 'slug', slug, 'stub', ${billing ? `${planOf('orgs')} = 'trial'` : '0'})) FROM orgs
     WHERE status != 'deleted' AND slug NOT LIKE 'personal-%' AND NOT EXISTS (SELECT 1 FROM org_memberships m JOIN users u ON u.id = m.user_id
       WHERE m.org_id = orgs.id AND m.revoked_at IS NULL AND u.primary_email = ${q(ownerEmail)})),
   'templates', (SELECT json_group_array(json_object('id', t.id, 'org_id', s.org_id, 'active_version', t.active_version,
@@ -165,7 +185,15 @@ export async function buildBootstrap(
   SELECT ${now}, ${q(orgId)}, 'system', ${q(owner.id)}, ${q(action)}, ${q(type)}, ${q(id)}, ${q(
     JSON.stringify({ tool: 'bootstrap-tenancy', owner: ownerEmail }),
   )} WHERE EXISTS (SELECT 1 FROM ${table} WHERE id = ${q(id)} AND created_at = ${now});`;
+  let ownsStub = snapshot.ownerStubAdmin === 1;
   for (const org of snapshot.orgs) {
+    if (org.stub === 1) {
+      if (ownsStub) {
+        plan.push(`org ${org.slug}: skipped, ${ownerEmail} already administers a Stub org`);
+        continue;
+      }
+      ownsStub = true;
+    }
     const invitation = uuidv7(now);
     const membership = uuidv7(now);
     const token = await sha256Hex(crypto.getRandomValues(new Uint8Array(32)));

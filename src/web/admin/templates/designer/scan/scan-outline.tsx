@@ -4,10 +4,10 @@ import { defaultScanDisplay } from '@/passkit/template/scan-display/defaults.ts'
 import type { ScanDisplayDoc } from '@/passkit/template/scan-display/schema.ts';
 import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
 import { Badge, Button, ConfirmDialog } from '../../../../ui/index.ts';
+import { applySelection, type Editor, OutlineSection } from '../shared/outline/outline-ui.tsx';
 import { HeaderFields, Rules } from './scan-outline-header.tsx';
 import { Notes } from './scan-outline-notes.tsx';
 import { Palette, PanelSection } from './scan-outline-panels.tsx';
-import { applySelection, type Editor, OutlineSection } from './scan-outline-ui.tsx';
 import {
   bindingDoc,
   panelName,

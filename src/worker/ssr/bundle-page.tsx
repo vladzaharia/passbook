@@ -319,5 +319,5 @@ function previewHead(org: string): string {
 }
 
 export function renderBundlePage(props: BundlePageProps): string {
-  return `${documentStart(props.theme)}<meta name="robots" content="noindex, nofollow, noarchive"><meta name="referrer" content="no-referrer">${previewHead(props.orgLabel)}<title>${escapeHtml(props.orgLabel ? `${props.orgLabel} passes` : 'Passes')}</title>${REPLAY_SCRIPT}<style nonce="${props.nonce}">${PAGE_CSS}\n${stackCss}\n${bundleCss}${brandCss(props.brand)}</style></head><body>${renderToStaticMarkup(<BundleBody {...props} />)}${props.device.device === 'mac' ? `<script nonce="${props.nonce}">${MAC_REVEAL_SCRIPT}</script>` : ''}</body></html>`;
+  return `${documentStart(props.theme, props.brand)}<meta name="robots" content="noindex, nofollow, noarchive"><meta name="referrer" content="no-referrer">${previewHead(props.orgLabel)}<title>${escapeHtml(props.orgLabel ? `${props.orgLabel} passes` : 'Passes')}</title>${REPLAY_SCRIPT}<style nonce="${props.nonce}">${PAGE_CSS}\n${stackCss}\n${bundleCss}${brandCss(props.brand)}</style></head><body>${renderToStaticMarkup(<BundleBody {...props} />)}${props.device.device === 'mac' ? `<script nonce="${props.nonce}">${MAC_REVEAL_SCRIPT}</script>` : ''}</body></html>`;
 }

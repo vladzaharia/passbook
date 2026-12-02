@@ -114,13 +114,13 @@ sends every later message with that version.
 | Web → app | `{version:2, op:'tagRead', id:string, prompt:string, timeoutMs:number}` |
 | Web → app | `{version:2, op:'tagCancel', id:string}` |
 | Web → app | `{version:2, op:'start'}` / `{version:2, op:'stop'}` with `formats:('wallet-vas'\|'tag')[]` |
-| App → web | `{version:2, event:'scan', id:string, readAt:number, source:'nfc-tag', tag:{uid?:string, uidRandom:boolean, tech:'a'\|'b'\|'isodep'\|'unknown', ndef?:{type:'U'\|'T', value:string}}}` |
+| App → web | `{version:2, event:'scan', id:string, readAt:number, source:'nfc-tag', tag:{uid?:string, uidRandom:boolean, tech:'a'\|'b'\|'isodep'\|'v'\|'f'\|'unknown', type?, chip?, ndef?:{type:'U'\|'T', value:string}}}` |
 
 - `tagRead` is one read, at most 60000 ms. iOS opens the system sheet with
   `prompt`. Android arms reader mode for one tag. `tagCancel` ends it.
 - `start` and `stop` take `formats` for continuous reading (Android). Without
   `formats` they mean `['wallet-vas']`, as in v1.
-- `uid` is hex, 4, 7 or 10 bytes. `uidRandom` is true when the tag shows a random
+- `uid` is hex, 4, 7, 8 or 10 bytes (8: ISO 15693, reversed from Android's LSB-first `getId()` to MSB-first, and sent only if it then starts `E0`; or a FeliCa IDm). `type` is `type4` only after the NDEF application was read (a program or write session does not read it, so IsoDep reports no type there), else `type2`, `type3`, `type4`, `type5` or `classic`; `chip` is set for a Type 2 tag that answers `GET_VERSION`. `ndefWritable`, `capacity` and `locked` are not reported on Android (reader mode skips the NDEF check). `uidRandom` is true when the tag shows a random
   ID (4 bytes, first byte `0x08`); the server refuses it. `ndef.value` is at most
   1024 bytes. A read carries `uid` or `ndef`, never neither.
 - The `scan` event is acknowledged with `result` as in v1. A tag scan is not
@@ -132,9 +132,21 @@ sends every later message with that version.
   leaves any in-flight barcode check alone. VAS is tried first and a SELECT answer of `6A82`
   falls through to the tag read. The same tag read again within two seconds is
   dropped. A tag whose NDEF value is over 1024 bytes is sent with `uid` only.
-- Android ignores `nfcRead` (the iOS one-shot read): continuous reader mode is already reading. FeliCa and ISO 15693 tags (8-byte UIDs) are answered with error `UNSUPPORTED_CARD`; MIFARE Classic is read as tech `a`, UID only.
+- Android ignores `nfcRead` (the iOS one-shot read): continuous reader mode is already reading. FeliCa and ISO 15693 tags are read by their 8-byte ID (tech `f` and `v`); MIFARE Classic is read as tech `a`, UID only.
 - Tag data stays out of logs, analytics and URLs. The server stores a keyed hash
   of the UID, never the UID.
+
+## Tag sessions (feature `tagProgram`)
+
+Offered when the device has NFC. Ops `tagSession`, `apdu`, `tagSessionEnd`; events `tagSession`, `apdu`, `tagLost`. `tagCommand` and `tagWrite` belong to the tag writer.
+
+- `tagSession{id, prompt, timeoutMs, intent, hold, expiresAt, lock}` arms reader mode for one tag and holds it. `id` is the op id. `intent` is `read` (default), `write` or `program`; `write` and `program` need `hold` and an `expiresAt` in the future and within 5 minutes, else the app answers `tagLost{session:id}`. `lock` is ignored until the device-credential hold fetch exists. The app bounds the window itself and relays nothing after it. One session at a time; a second is answered `tagLost`.
+- When a tag is held the app mints a random session id (UUID) and sends `tagSession{id, session, tag}`; `apdu`, `tagSessionEnd` and later `tagLost` use it. Until then every end, refusal or timeout is `tagLost{session: <op id>}`; a `tagSession` that reuses the live session's id is ignored.
+- Exchanges run off the main thread; the window is checked before each APDU, on a monotonic clock.
+- `apdu{id, session, apdus}` relays up to 32 hex APDUs, in order, to the held tag. Each is checked against the shell's allow-list (`test/vectors/reader-allow-list.json`) whatever the page asks. A refused APDU, or an error status other than `9000`/`9100`, stops the relay; the reply is `apdu{id, session, responses, refused?:'APDU_REFUSED'}` with the responses so far. Every `apdu` op gets exactly one reply, for a stale or unknown session too (`responses: []`, refused). A tag error or expiry mid-batch sends the responses so far, then `tagLost`. Built-in NFC never passes `FF 00 00 00` pass-through frames.
+- `tagLost{session}` is sent when the tag leaves, the window or `timeoutMs` ends, or the session is refused. `tagSessionEnd{session}` ends it quietly.
+- Reader mode belongs to the session while it lasts, and to the resumed activity: pause, a new page or a renderer loss ends it.
+- `frames`, `apdus` and `responses` are never logged or put in crash reports.
 
 ## Scan gate (v2 addendum)
 
