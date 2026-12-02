@@ -86,6 +86,7 @@ describe('TopBar Undo', () => {
     const run = vi.fn();
     withUndo('touch', { run, what: 'Maya Ruiz' });
     const pill = screen.getByRole('button', { name: 'Undo Maya Ruiz' });
+    expect(pill).not.toHaveAttribute('aria-keyshortcuts');
     fireEvent.click(pill);
     expect(run).toHaveBeenCalledOnce();
   });
@@ -103,6 +104,7 @@ describe('TopBar Undo', () => {
     const pill = screen.getByTestId('op-top-undo');
     expect(pill).toHaveAccessibleName('Undo Maya Ruiz');
     expect(pill.querySelector('.op-kbd')).toHaveTextContent(/⌘Z|Ctrl\+Z/);
+    expect(pill).toHaveAttribute('aria-keyshortcuts', expect.stringMatching(/^(Meta|Control)\+Z$/));
     fireEvent.click(pill);
     expect(run).toHaveBeenCalledOnce();
   });

@@ -7,7 +7,7 @@ import { plural } from '../../../../shared/plural.ts';
 import { CountUp } from '../../../ui/count-up.tsx';
 import type { Recent } from '../../machine/types.ts';
 import { ScanOrgLogo } from '../../platform/scan-branding.tsx';
-import { keyLabel } from '../keys.ts';
+import { ariaKeys, keyLabel } from '../keys.ts';
 import { initialsOf } from '../lists/person-avatar.tsx';
 import { bandOf } from '../record/record-model.ts';
 import { Kbd } from './command-field.tsx';
@@ -48,6 +48,7 @@ function UndoPill({ undo, keys }: { undo: TopUndo; keys: boolean }) {
       className="op-top-undo"
       data-testid="op-top-undo"
       aria-label={T_INPUT.undoLastLabel.replace('{what}', undo.what).trim()}
+      aria-keyshortcuts={keys ? ariaKeys('⌘Z') : undefined}
       onClick={undo.run}
     >
       <Undo2 aria-hidden /> {T_INPUT.undoLast}
