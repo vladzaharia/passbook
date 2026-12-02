@@ -1,14 +1,14 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { all, first } from '../../platform/db.ts';
+import { passVisibleSql } from './repo-pass-visible.ts';
 
-/** What a badge read needs of a pass to tell an active pass from an inert one (D3). */
+/** What a badge read needs of a pass: F8 visibility (D3), the generations to fence on, and pass.json for validity. */
 export interface BadgePassFacts {
   id: string;
-  status: string;
-  deletedAt: number | null;
-  removedAt: number | null;
-  quarantined: boolean;
-  transferPending: boolean;
+  /** `passVisibleSql`: live, not deleted, removed or quarantined, no pending transfer, template and connection usable. */
+  visible: boolean;
+  credentialGeneration: number;
+  lifecycleGeneration: number;
   /** The pass.json of the pass's current version (expiry and `voided`); null when none is stored. */
   passJson: string | null;
   /** Set when the read was a print code: that print's status. */
@@ -17,28 +17,24 @@ export interface BadgePassFacts {
 
 interface Raw {
   id: string;
-  status: string;
-  deleted_at: number | null;
-  removed_at: number | null;
-  test_data_quarantined: number;
-  transfer_pending: number;
+  visible: number;
+  credential_generation: number;
+  lifecycle_generation: number;
   pass_json: string | null;
   print_status?: string;
 }
 
-const FACTS = `p.id, p.status, p.deleted_at, p.removed_at, p.test_data_quarantined,
-  EXISTS(SELECT 1 FROM pass_credential_transfers x WHERE x.pass_id = p.id AND x.state = 'pending')
-    AS transfer_pending,
+const FACTS = `p.id, p.credential_generation, p.lifecycle_generation,
+  CASE WHEN ${passVisibleSql('p', { credential: 'p.credential_generation', lifecycle: 'p.lifecycle_generation' })}
+    THEN 1 ELSE 0 END AS visible,
   (SELECT v.pass_json FROM pass_versions v WHERE v.pass_id = p.id AND v.version <= p.version
     ORDER BY v.version DESC LIMIT 1) AS pass_json`;
 
 const toFacts = (r: Raw): BadgePassFacts => ({
   id: r.id,
-  status: r.status,
-  deletedAt: r.deleted_at,
-  removedAt: r.removed_at,
-  quarantined: r.test_data_quarantined === 1,
-  transferPending: r.transfer_pending === 1,
+  visible: r.visible === 1,
+  credentialGeneration: r.credential_generation,
+  lifecycleGeneration: r.lifecycle_generation,
   passJson: r.pass_json,
   ...(r.print_status === undefined ? {} : { printStatus: r.print_status }),
 });
@@ -111,16 +107,42 @@ export async function linkedPassesOfUser(
   return rows.map((r) => r.pass_id);
 }
 
-/** The staff member is in the org and not disabled. */
-export async function staffEnabled(
+/** An enabled staff member's epoch and personal PIN; null when absent from the org or disabled. */
+export async function staffFacts(
   db: D1Database,
   orgId: string,
   staffId: string,
-): Promise<boolean> {
-  const row = await first<{ hit: number }>(
+): Promise<{ authEpoch: number; badgePinSetAt: number | null; hasPersonalPin: boolean } | null> {
+  const row = await first<{ auth_epoch: number; badge_pin_set_at: number | null; has_pin: number }>(
     db,
-    'SELECT 1 AS hit FROM scan_staff WHERE org_id = ? AND id = ? AND disabled_at IS NULL',
+    `SELECT auth_epoch, badge_pin_set_at, badge_pin_hash IS NOT NULL AS has_pin
+     FROM scan_staff WHERE org_id = ? AND id = ? AND disabled_at IS NULL`,
     [orgId, staffId],
   );
-  return row?.hit === 1;
+  return row
+    ? {
+        authEpoch: row.auth_epoch,
+        badgePinSetAt: row.badge_pin_set_at,
+        hasPersonalPin: row.has_pin === 1,
+      }
+    : null;
+}
+
+/**
+ * When an active binding got its current target (H1): `bound_at` cannot change (0128 trigger), a pass
+ * binding is never re-pointed in place, and a re-point (assign, identity move, re-bind) is a new row.
+ */
+export async function bindingBoundAt(
+  db: D1Database,
+  orgId: string,
+  mode: Mode,
+  bindingId: string,
+): Promise<number | null> {
+  const row = await first<{ bound_at: number }>(
+    db,
+    `SELECT b.bound_at FROM tag_bindings b JOIN nfc_tags t ON t.id = b.tag_id
+     WHERE b.id = ? AND b.ended_at IS NULL AND t.org_id = ? AND t.mode = ?`,
+    [bindingId, orgId, mode],
+  );
+  return row?.bound_at ?? null;
 }

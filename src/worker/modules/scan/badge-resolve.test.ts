@@ -2,75 +2,20 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { makeUser } from '../../../../test/helpers/index.ts';
 import { formatRollingCode } from '../../../shared/rolling-code.ts';
 import { run } from '../../platform/db.ts';
-import { tagRef } from '../nfc/tag-ref.ts';
-import type { Pass } from '../passes/repo-map.ts';
-import { printCodeOf, printCodeRef } from '../prints/codes.ts';
-import { type BadgeScope, resolveBadgeRead } from './badge-resolve.ts';
-import { badgeKit } from './badge-storage-test-fixtures.ts';
+import { nextUid, type ResolveKit, resolveKit, tagRead } from './badge-resolve-test-fixtures.ts';
 import { enrolledSunTag, sunKeyset, sunTap } from './sun-test-fixtures.ts';
 import { codeOf, setPass } from './test-kit.ts';
 
-let bk: Awaited<ReturnType<typeof badgeKit>>;
+let bk: ResolveKit;
 beforeAll(async () => {
-  bk = await badgeKit();
+  bk = await resolveKit();
 });
 
-const ON = { enabled: true };
-const scope = (over: Partial<BadgeScope> = {}): BadgeScope => ({
-  orgId: bk.kit.org.id,
-  mode: 'live',
-  actorKey: 'device-1',
-  ...over,
-});
-const resolve = (read: unknown, over: Partial<BadgeScope> = {}, policy = ON) =>
-  resolveBadgeRead(bk.kit.ctx, scope(over), read, policy);
-
-/** A pass linked to a fresh staff member, in the kit's org unless told otherwise. */
-async function linked(mode: 'live' | 'test' = 'live') {
-  const pass = await bk.pass({ mode, holderEmail: 'holder@example.com' });
-  const staff = await bk.kit.staff('manager');
-  expect((await bk.link(staff.id, pass.id, { mode })).ok).toBe(true);
-  return { pass, staffId: staff.id };
-}
-
-async function printOf(pass: Pass): Promise<string> {
-  const id = bk.kit.fx.ids.id();
-  const code = await printCodeOf(bk.kit.env, {
-    id,
-    passId: pass.id,
-    orgId: pass.orgId,
-    mode: pass.mode,
-  });
-  const hash = await printCodeRef(bk.kit.env, pass.orgId, pass.mode, code);
-  await run(
-    bk.db,
-    `INSERT INTO pass_prints (id, pass_id, org_id, mode, print_code_hash, roster_hash, generation, status, created_by, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, 1, 'active', 'test', 1)`,
-    [id, pass.id, pass.orgId, pass.mode, hash, id.replace(/-/g, '').slice(0, 32)],
-  );
-  return code;
-}
-
-let uidSeq = 0;
-const nextUid = () => `04b2${(++uidSeq).toString(16).padStart(10, '0')}`;
-async function basicTag(pass: Pass, userId: string | null = null): Promise<string> {
-  const uid = nextUid();
-  const { ref, hint } = await tagRef(bk.kit.env, pass.orgId, pass.mode, uid);
-  const tagId = bk.kit.fx.ids.id();
-  await run(
-    bk.db,
-    `INSERT INTO nfc_tags (id, org_id, mode, tag_ref, system, hint, created_at) VALUES (?, ?, ?, ?, 'uid', ?, 1)`,
-    [tagId, pass.orgId, pass.mode, ref, hint],
-  );
-  await run(
-    bk.db,
-    `INSERT INTO tag_bindings (id, tag_id, scope, pass_id, user_id, source, bound_at, bound_by_type, bound_by,
-       holder_generation, holder_owner) VALUES (?, ?, ?, ?, ?, 'admin', 1, 'user', 'admin-1', 1, ?)`,
-    [bk.kit.fx.ids.id(), tagId, userId ? 'user' : 'pass', pass.id, userId, userId],
-  );
-  return uid;
-}
-const tagRead = (uid: string) => ({ tag: { uid, tech: 'a', source: 'native' }, method: 'nfc' });
+const resolve: ResolveKit['resolve'] = (...args) => bk.resolve(...args);
+const linked = (mode?: 'live' | 'test') => bk.linked(mode);
+const printOf: ResolveKit['printOf'] = (pass) => bk.printOf(pass);
+const basicTag = async (pass: Parameters<ResolveKit['basicTag']>[0], userId?: string) =>
+  (await bk.basicTag(pass, userId ? { userId } : {})).uid;
 const HANDLE = 'A'.repeat(26);
 
 describe('each read kind', () => {
@@ -81,7 +26,7 @@ describe('each read kind', () => {
       factor: 'static',
       staffId,
       passId: pass.id,
-      sun: null,
+      commit: { sun: null, linkId: expect.any(String), staffId },
     });
   });
 
@@ -125,20 +70,20 @@ describe('each read kind', () => {
     // The owner is set before the link: a holder change ends a link (BL3).
     const pass = await bk.pass({ holderEmail: `${user}@example.com` });
     await setPass(bk.kit, pass.id, 'owner_user_id = ?', [user]);
-    const staff = await bk.kit.staff('manager');
-    expect((await bk.link(staff.id, pass.id)).ok).toBe(true);
     const uid = await basicTag(pass, user);
+    await bk.linkTo(pass);
     expect(await resolve(tagRead(uid))).toMatchObject({ ok: true, passId: pass.id });
   });
 
-  it('a Secure tag is secure-nfc and hands its proof to the commit', async () => {
-    const { pass, staffId } = await linked();
+  it('a Secure tag is secure-nfc and hands its counter to the commit', async () => {
+    const pass = await bk.pass();
     const ks = await sunKeyset(bk.kit, bk.kit.org.id);
-    const uid = `04c3${(++uidSeq).toString(16).padStart(10, '0')}`;
+    const uid = nextUid('04c3');
     await enrolledSunTag(bk.kit, ks, uid, pass, 5);
+    const staffId = await bk.linkTo(pass);
     const result = await resolve({ tag: await sunTap(ks, uid, 6), method: 'nfc' });
     expect(result).toMatchObject({ ok: true, factor: 'secure-nfc', staffId });
-    expect(result.ok && result.sun?.ctr).toBe(6);
+    expect(result.ok && result.factor === 'secure-nfc' && result.commit.sun.seen.ctr).toBe(6);
     // A replayed counter is refused: the read is not newer than the tag's.
     expect(await resolve({ tag: await sunTap(ks, uid, 5), method: 'nfc' })).toMatchObject({
       ok: false,
@@ -199,10 +144,12 @@ describe('never a badge', () => {
 
   it('a read while badges are off', async () => {
     const { pass } = await linked();
-    expect(await resolve(codeOf(pass), {}, { enabled: false })).toMatchObject({
-      ok: false,
-      cause: 'badges_off',
-    });
+    expect(await resolve(codeOf(pass), {}, { ...bk.ON, policy: { enabled: false } })).toMatchObject(
+      {
+        ok: false,
+        cause: 'badges_off',
+      },
+    );
   });
 });
 

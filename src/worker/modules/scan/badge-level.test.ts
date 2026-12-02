@@ -133,10 +133,15 @@ describe('pinNeeded', () => {
     ['basic-nfc', 'high', 'personal'],
     ['rolling', 'top', null],
   ] as const)('%s at a %s sign-in minimum needs %s', (factor, signIn, need) => {
-    expect(pinNeeded(factor, 'signIn', policy(true, { signIn }))).toBe(need);
+    expect(pinNeeded(factor, 'signIn', policy(true, { signIn }), true)).toBe(need);
+  });
+
+  it('never asks for a personal PIN the person has not set', () => {
+    expect(pinNeeded('static', 'signIn', policy(true, { signIn: 'medium' }), false)).toBeNull();
+    expect(pinNeeded('static', 'signIn', policy(true, { signIn: 'low' }), false)).toBe('none');
   });
 
   it('asks nothing of a badge while badges are off', () => {
-    expect(pinNeeded('rolling', 'signIn', OFF)).toBeNull();
+    expect(pinNeeded('rolling', 'signIn', OFF, true)).toBeNull();
   });
 });

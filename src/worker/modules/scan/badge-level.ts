@@ -82,17 +82,21 @@ export function checkLevel(
 
 /**
  * What a badge read alone needs to reach an action's minimum: `none` when the badge meets it, `personal`
- * when only the personal PIN lifts it (BL5's `BADGE_PIN_REQUIRED`), null when no badge can (a Top minimum,
- * or badges off). The staff PIN never lifts a badge above the staff PIN's own level, so it is never asked.
+ * when only the personal PIN lifts it and one is set (BL5's `BADGE_PIN_REQUIRED`), null when nothing the
+ * person holds can (a Top minimum, no personal PIN, or badges off). Not a level: after a PIN, BL5 works out
+ * the level with `checkLevel` from the PIN kind it verified. The staff PIN never lifts a badge above the
+ * staff PIN's own level, so it is never asked.
  */
 export function pinNeeded(
   factor: BadgeFactor,
   action: AssuranceAction,
   policy: BadgeLevelPolicy,
+  hasPersonalPin: boolean,
   session?: AssuranceLevel,
 ): 'none' | 'personal' | null {
   if (!policy.enabled) return null;
   if (checkLevel({ factor, pin: 'none' }, action, policy, session).ok) return 'none';
-  if (checkLevel({ factor, pin: 'personal' }, action, policy, session).ok) return 'personal';
+  if (hasPersonalPin && checkLevel({ factor, pin: 'personal' }, action, policy, session).ok)
+    return 'personal';
   return null;
 }

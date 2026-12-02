@@ -3,10 +3,17 @@ import type { TagRead } from '../../../shared/contracts/nfc-tags.ts';
 import { type BadgePolicy, BadgeReadSchema } from '../../../shared/contracts/scan-badges.ts';
 import { validityOf } from '../../../shared/pass-view/validity.ts';
 import { classifyRollingRead, type RollingRead } from '../../../shared/rolling-code.ts';
-import { entitledIn } from '../../platform/feature-guard.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import type { SunProof } from '../nfc/systems/sun.ts';
 import { printCodeRef } from '../prints/codes.ts';
+import { type BadgeCommit, type BadgeSunUse, badgeCommit } from './badge-commit.ts';
+import {
+  type BadgeRefusal,
+  type BadgeScope,
+  notAccepted,
+  refuse,
+  type Target,
+  tagIdentityTarget,
+} from './badge-resolve-tag.ts';
 import { cleanCode, codeKeyOf } from './codes.ts';
 import { tagReadOf } from './evaluate-tag.ts';
 import {
@@ -14,64 +21,36 @@ import {
   badgePassById,
   badgePassByPrintRef,
   badgePassByScanCode,
-  linkedPassesOfUser,
-  staffEnabled,
+  bindingBoundAt,
+  staffFacts,
 } from './repo-badge-reads.ts';
 import { findActiveBadgeByPass } from './repo-staff-badges.ts';
-import { tagStateOf, tagStateStmt, tagsOn, tagsSwitchStmt } from './repo-tags-resolve.ts';
-import { assertReadMatches, identifyRead, refusedRead, type SunWho } from './tags-sun.ts';
 
-/** Why a read is not a usable badge. For the audit row and logs only: never shown, never in a response. */
-export type BadgeRefusalCause =
-  | 'badges_off'
-  | 'not_badge'
-  | 'portal_code'
-  | 'rolling_unavailable'
-  | 'not_found'
-  | 'tag_refused'
-  | 'tag_inactive'
-  | 'tag_ambiguous'
-  | 'pass_inactive'
-  | 'print_inactive'
-  | 'not_linked'
-  | 'staff_inactive';
+export type { BadgeRefusal, BadgeRefusalCause, BadgeScope } from './badge-resolve-tag.ts';
 
-/** The one refusal shape: a code from the contract and an internal cause. No name, email or pass detail. */
-export interface BadgeRefusal {
-  ok: false;
-  code: 'BADGE_NOT_ACCEPTED' | 'BADGE_INACTIVE';
-  cause: BadgeRefusalCause;
-}
-
-/** A read the server classified and resolved to an active link of an enabled staff member. */
-export interface ResolvedBadge {
+interface ResolvedBase {
   ok: true;
-  factor: BadgeFactor;
   badgeId: string;
   staffId: string;
   passId: string;
-  /** A Secure tag read: the proof whose counter the commit must use (BL5); the read here only checks it is fresh. */
-  sun: SunProof | null;
+  /** A personal PIN is set: `pinNeeded` may ask for it (L2). */
+  hasPersonalPin: boolean;
 }
+/**
+ * A read resolved to an active link of an enabled staff member. `commit` is required: its `checks` go in the
+ * acting grant and `write` in its batch. A Secure read's commit always carries the counter update.
+ */
+export type ResolvedBadge =
+  | (ResolvedBase & { factor: 'secure-nfc'; commit: BadgeCommit<BadgeSunUse> })
+  | (ResolvedBase & { factor: Exclude<BadgeFactor, 'secure-nfc'>; commit: BadgeCommit<null> });
 
-/** The device presenting the read, in its org and mode. */
-export type BadgeScope = SunWho;
-/** The part of the org's badge policy classification needs. The caller reads it uncached (D7). */
+/** The part of the org's badge policy classification needs. */
 export type BadgeSwitch = Pick<BadgePolicy, 'enabled'>;
-
-interface Target {
-  factor: BadgeFactor;
-  passId: string | null;
-  facts?: BadgePassFacts;
-  sun: SunProof | null;
+/** BL8 `readBadgePolicy`, read uncached by the caller: the revision is fenced at commit (D7). */
+export interface BadgePolicyRead {
+  policy: BadgeSwitch;
+  configRevision: number;
 }
-
-const refuse = (code: BadgeRefusal['code'], cause: BadgeRefusalCause): BadgeRefusal => ({
-  ok: false,
-  code,
-  cause,
-});
-const notAccepted = (cause: BadgeRefusalCause) => refuse('BADGE_NOT_ACCEPTED', cause);
 
 /**
  * BL11 STUB. A verified rolling code (channels G, A, S) is a `rolling` factor once BL11 lands the seed,
@@ -112,55 +91,26 @@ async function codeTarget(
   const ref = await printCodeRef(ctx.env, scope.orgId, scope.mode, clean);
   if (!ref) return notAccepted('not_badge');
   const facts = await badgePassByPrintRef(ctx.env.DB, scope.orgId, scope.mode, ref);
-  if (!facts) return notAccepted('not_found');
-  if (facts.printStatus !== 'active') return refuse('BADGE_INACTIVE', 'print_inactive');
-  return { factor: 'printed', passId: facts.id, facts, sun: null };
+  return facts
+    ? { factor: 'printed', passId: facts.id, facts, sun: null }
+    : notAccepted('not_found');
 }
 
-/** A tag: a Basic tag by UID (`basic-nfc`), a verified Secure tag (`secure-nfc`), or NDEF text read as a code. */
-async function tagTarget(
+/** A tag: NDEF text is read as a code; a UID or a SUN read names a tag and its binding. */
+function tagTarget(
   ctx: ServiceContext,
   scope: BadgeScope,
   tag: TagRead,
-): Promise<Target | BadgeRefusal> {
+): Promise<Target | BadgeRefusal> | BadgeRefusal {
   const read = tagReadOf(tag, ctx.env);
   if (!read) return notAccepted('tag_refused');
   if ('code' in read) return codeTarget(ctx, scope, read.code);
-  if ('sun' in read && !(await entitledIn(ctx, scope.orgId, 'nfc', scope.mode, 'secure')))
-    return notAccepted('tag_refused');
-  try {
-    const identity = await identifyRead(ctx, scope, tag);
-    const db = ctx.env.DB;
-    const [stateResult, switchResult] = await db.batch([
-      tagStateStmt(db, scope.orgId, scope.mode, identity.ref),
-      tagsSwitchStmt(db, scope.orgId),
-    ]);
-    if (!tagsOn(switchResult)) return notAccepted('tag_inactive');
-    const state = tagStateOf(stateResult);
-    if (!state) return notAccepted('not_found');
-    await assertReadMatches(ctx, scope, identity, state);
-    const binding = state.binding;
-    if (state.status !== 'active' || state.lostAt !== null || !binding)
-      return notAccepted('tag_inactive');
-    if (binding.expiresAt !== null && binding.expiresAt <= ctx.clock.now())
-      return notAccepted('tag_inactive');
-    const factor = identity.system === 'sun' ? 'secure-nfc' : 'basic-nfc';
-    if (binding.scope === 'pass') return { factor, passId: binding.passId, sun: identity.sun };
-    if (!binding.userId || !binding.userActive) return notAccepted('tag_inactive');
-    const linked = await linkedPassesOfUser(db, scope.orgId, scope.mode, binding.userId);
-    if (linked.length > 1) return notAccepted('tag_ambiguous');
-    return { factor, passId: linked[0] ?? null, sun: identity.sun };
-  } catch (error) {
-    if (!refusedRead(error)) throw error;
-    return notAccepted('tag_refused');
-  }
+  return tagIdentityTarget(ctx, scope, tag, 'sun' in read);
 }
 
-/** D3: a voided, expired, removed, deleted, quarantined or mid-transfer pass is inert. */
+/** D3: not F8-visible (voided, removed, deleted, quarantined, mid-transfer, template or connection gone), voided or expired. */
 function passActive(ctx: ServiceContext, orgId: string, facts: BadgePassFacts): boolean {
-  if (facts.status !== 'active' || facts.deletedAt !== null || facts.removedAt !== null)
-    return false;
-  if (facts.quarantined || facts.transferPending) return false;
+  if (!facts.visible) return false;
   let passJson: { voided?: unknown; expirationDate?: unknown } = {};
   if (facts.passJson !== null) {
     try {
@@ -176,15 +126,15 @@ function passActive(ctx: ServiceContext, orgId: string, facts: BadgePassFacts): 
 
 /**
  * Classifies a badge read and resolves it to an active staff badge link in the device's org and mode
- * (badge design D4, D3). Reads only: no counter, mark or row is written; a Secure read's counter is
- * used by the caller's commit. Refusals log the cause under `scan.badge_refused`; callers answer the
- * one message and audit `code` and `cause`.
+ * (badge design D4, D3). Reads only: the returned `commit` carries what the caller's batch must check and
+ * write. Refusals log the cause under `scan.badge_refused`; callers answer the one message and audit
+ * `code` and `cause`.
  */
 export async function resolveBadgeRead(
   ctx: ServiceContext,
   scope: BadgeScope,
   read: unknown,
-  policy: BadgeSwitch,
+  policy: BadgePolicyRead,
 ): Promise<ResolvedBadge | BadgeRefusal> {
   const result = await classify(ctx, scope, read, policy);
   if (!result.ok)
@@ -200,7 +150,7 @@ async function classify(
   ctx: ServiceContext,
   scope: BadgeScope,
   read: unknown,
-  policy: BadgeSwitch,
+  { policy, configRevision }: BadgePolicyRead,
 ): Promise<ResolvedBadge | BadgeRefusal> {
   if (policy.enabled !== true) return notAccepted('badges_off');
   // A lookup, member number, pass id or any other shape is not a badge read; the schema also refuses `W`.
@@ -217,18 +167,42 @@ async function classify(
   if ('ok' in target) return target;
   if (!target.passId) return notAccepted('not_linked');
   const db = ctx.env.DB;
+  // The link first (L1): a pass with no badge gives no hint of its state.
+  const link = await findActiveBadgeByPass(db, scope.orgId, target.passId, scope.mode);
+  if (!link) return notAccepted('not_linked');
+  if (target.bindingId !== undefined) {
+    // H1: the link accepted what the pass carried when it was made; a tag bound since is not part of it.
+    const boundAt = await bindingBoundAt(db, scope.orgId, scope.mode, target.bindingId);
+    if (boundAt === null) return notAccepted('tag_inactive');
+    if (boundAt >= link.createdAt) return notAccepted('tag_after_link');
+  }
   const facts = target.facts ?? (await badgePassById(db, scope.orgId, scope.mode, target.passId));
   if (!facts) return notAccepted('not_found');
   if (!passActive(ctx, scope.orgId, facts)) return refuse('BADGE_INACTIVE', 'pass_inactive');
-  const link = await findActiveBadgeByPass(db, scope.orgId, facts.id, scope.mode);
-  if (!link) return notAccepted('not_linked');
-  if (!(await staffEnabled(db, scope.orgId, link.staffId))) return notAccepted('staff_inactive');
-  return {
-    ok: true,
-    factor: target.factor,
+  if (facts.printStatus !== undefined && facts.printStatus !== 'active')
+    return refuse('BADGE_INACTIVE', 'print_inactive');
+  const staff = await staffFacts(db, scope.orgId, link.staffId);
+  if (!staff) return notAccepted('staff_inactive');
+  const fence = {
+    orgId: scope.orgId,
+    linkId: link.id,
+    linkCreatedAt: link.createdAt,
+    staffId: link.staffId,
+    staffEpoch: staff.authEpoch,
+    badgePinSetAt: staff.badgePinSetAt,
+    passId: facts.id,
+    credentialGeneration: facts.credentialGeneration,
+    lifecycleGeneration: facts.lifecycleGeneration,
+    configRevision,
+  };
+  const base = {
+    ok: true as const,
     badgeId: link.id,
     staffId: link.staffId,
     passId: facts.id,
-    sun: target.sun,
+    hasPersonalPin: staff.hasPersonalPin,
   };
+  return target.factor === 'secure-nfc'
+    ? { ...base, factor: target.factor, commit: badgeCommit(fence, target.sun) }
+    : { ...base, factor: target.factor, commit: badgeCommit(fence, null) };
 }
