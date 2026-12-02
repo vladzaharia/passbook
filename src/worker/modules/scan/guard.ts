@@ -88,10 +88,14 @@ export function requireScanActor(options: GuardOptions = {}): MiddlewareHandler<
 }
 
 /** A refused guard evicts its cache entry, so the next request reads afresh. */
-async function establishActor(c: Context<AppBindings>, options: GuardOptions): Promise<void> {
+async function establishActor(
+  c: Context<AppBindings>,
+  options: GuardOptions,
+  rerun = false,
+): Promise<void> {
   const served: { hash?: string } = {};
   try {
-    await establish(c, options, served);
+    await establish(c, options, served, rerun);
   } catch (error) {
     if (served.hash) cacheEvict(served.hash);
     throw error;
@@ -102,6 +106,7 @@ async function establish(
   c: Context<AppBindings>,
   options: GuardOptions,
   served: { hash?: string },
+  rerun: boolean,
 ): Promise<void> {
   {
     const context = serviceContext(c);
@@ -109,7 +114,8 @@ async function establish(
     const original = await credentialOf(c);
     const key = 'scanner' in original ? original.key : undefined;
     const scannerAuth = 'scanner' in original ? original.scanner : undefined;
-    const cached = scannerAuth && !key ? servedOf(scannerAuth) : undefined;
+    // A re-run never reads the cache again, so a second mismatch cannot recurse.
+    const cached = scannerAuth && !key && !rerun ? servedOf(scannerAuth) : undefined;
     let freshReads: GuardReads | null | undefined;
     if (cached) {
       served.hash = cached.hash;
@@ -117,11 +123,11 @@ async function establish(
       if (cached.hit) {
         registerGuardRedo(c, () => {
           cacheEvict(cached.hash);
-          return establishActor(c, options);
+          return establishActor(c, options, true);
         });
         freshReads = await revalidateHit(ctx.env.DB, cached.hash, cached.entry, options);
         // Diverged: the entry is evicted and the guard runs again as a miss, which re-resolves by token.
-        if (!freshReads) return establishActor(c, options);
+        if (!freshReads) return establishActor(c, options, true);
         assertScannerUsable(freshReads.scanner, ctx.clock.now());
         if (scannerAuth && freshReads !== cached.entry.reads) {
           replaceResolved(scannerAuth, freshReads);
