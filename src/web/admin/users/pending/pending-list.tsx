@@ -3,8 +3,9 @@ import { useMemo, useState } from 'react';
 import type { PlatformInvitation } from '@/shared/contracts/platform-invitations.ts';
 import { IDP_COPY } from '@/shared/copy/idp.ts';
 import { PROVISION_COPY } from '@/shared/copy/platform-invite.ts';
+import { DEFAULT_TIME_ZONE } from '@/shared/time-zone.ts';
 import { revokeAccessConfirm } from '@/web/lib/confirms.ts';
-import { formatDateTime } from '@/web/lib/format.ts';
+import { formatDateTimeIn } from '@/web/lib/format.ts';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
 import {
   ConfirmDialog,
@@ -95,7 +96,8 @@ export function PendingList() {
       header: 'Sent',
       id: 'sent',
       meta: { nowrap: true, hideBelow: 'lg' },
-      cell: ({ row }) => formatDateTime(row.original.createdAt, '—'),
+      cell: ({ row }) =>
+        row.original.createdAt ? formatDateTimeIn(row.original.createdAt, DEFAULT_TIME_ZONE) : '—',
     },
     {
       header: 'State',

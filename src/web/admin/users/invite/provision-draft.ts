@@ -1,15 +1,18 @@
 import { useState } from 'react';
 import type { OrgRole } from '@/shared/contracts/org-membership.ts';
 import { InvitationEmailSchema } from '@/shared/contracts/org-membership.ts';
+import { CreateOrgSchema } from '@/shared/contracts/orgs.ts';
 import {
   type CreatePlatformInvitation,
   PLATFORM_INVITATION_MAX_GROUPS,
 } from '@/shared/contracts/platform-invitations.ts';
 import { PROVISION_COPY } from '@/shared/copy/platform-invite.ts';
 import { slugify } from '../../orgs/create-org-dialog.tsx';
+import { stashedDraft } from './provision-stash.ts';
 
 export type OrgMode = 'none' | 'existing' | 'new';
 
+const PRESET = CreateOrgSchema.shape.preset;
 const SLUG = /^[a-z0-9][a-z0-9-]{1,63}$/;
 
 export interface ProvisionDraft {
@@ -49,7 +52,7 @@ export const emptyDraft = (org?: { id: string; name: string }): ProvisionDraft =
 
 /** The draft and its setters; `patch` merges, `setNewName` keeps the slug following the name until it is typed. */
 export function useProvisionDraft(org?: { id: string; name: string }) {
-  const [draft, setDraft] = useState(() => emptyDraft(org));
+  const [draft, setDraft] = useState(() => stashedDraft() ?? emptyDraft(org));
   const patch = (next: Partial<ProvisionDraft>) => setDraft((d) => ({ ...d, ...next }));
   return {
     draft,
@@ -96,12 +99,15 @@ export function provisionErrors(d: ProvisionDraft) {
         d.orgMode === 'new' && !SLUG.test(d.newSlug)
           ? 'Use 2 to 64 lowercase letters, digits or hyphens.'
           : undefined,
+      preset:
+        d.orgMode === 'new' && !PRESET.safeParse(d.preset).success ? 'Choose a plan.' : undefined,
     }),
   };
 }
 
 /** The request body; `personal` is sent as the effective value. */
 export function provisionBody(d: ProvisionDraft): Record<string, unknown> {
+  const preset = PRESET.safeParse(d.preset);
   const org: CreatePlatformInvitation['org'] =
     d.orgMode === 'existing' && d.orgId
       ? { mode: 'existing', orgId: d.orgId, roles: d.roles }
@@ -110,7 +116,7 @@ export function provisionBody(d: ProvisionDraft): Record<string, unknown> {
             mode: 'new',
             name: d.newName.trim(),
             slug: d.newSlug,
-            preset: d.preset as 'standard',
+            ...(preset.success && preset.data ? { preset: preset.data } : {}),
           }
         : undefined;
   const name = d.name.trim();

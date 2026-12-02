@@ -77,6 +77,9 @@ export function PersonStep({
   );
 }
 
+const GROUPS_ERROR = 'provision-groups-error';
+const NONE_ERROR = 'provision-none-error';
+
 function GroupsPicker({ d, patch, error }: Pick<StepProps, 'd' | 'patch'> & { error?: string }) {
   const [open, setOpen] = useState(d.groups.length > 0);
   const groups = useQuery({
@@ -94,6 +97,7 @@ function GroupsPicker({ d, patch, error }: Pick<StepProps, 'd' | 'patch'> & { er
       <button
         type="button"
         aria-expanded={open}
+        aria-describedby={error ? GROUPS_ERROR : undefined}
         onClick={() => setOpen(!open)}
         className="flex min-h-9 w-full cursor-pointer items-center justify-between gap-2 text-sm font-medium text-fg-strong"
       >
@@ -115,7 +119,11 @@ function GroupsPicker({ d, patch, error }: Pick<StepProps, 'd' | 'patch'> & { er
               }
             />
           ))}
-          {error ? <p className="text-xs text-danger">{error}</p> : null}
+          {error ? (
+            <p id={GROUPS_ERROR} role="alert" className="text-xs text-danger">
+              {error}
+            </p>
+          ) : null}
         </div>
       ) : null}
     </div>
@@ -162,6 +170,7 @@ export function OrgStep({
       <SegmentedControl<OrgMode>
         label="Organization"
         block
+        aria-describedby={errors.none ? NONE_ERROR : undefined}
         value={d.orgMode}
         onValueChange={(orgMode) => {
           patch({ orgMode });
@@ -172,7 +181,11 @@ export function OrgStep({
           label: COPY.org[value],
         }))}
       />
-      {errors.none ? <p className="text-xs text-danger">{errors.none}</p> : null}
+      {errors.none ? (
+        <p id={NONE_ERROR} role="alert" className="text-xs text-danger">
+          {errors.none}
+        </p>
+      ) : null}
       {d.orgMode === 'existing' ? (
         <>
           <FormField label="Organization" required error={errors.orgId}>
@@ -235,7 +248,7 @@ export function OrgStep({
             )}
           </FormField>
           {plans.length > 0 ? (
-            <FormField label="Plan">
+            <FormField label="Plan" error={errors.preset}>
               {(p) => (
                 <Select
                   {...p}

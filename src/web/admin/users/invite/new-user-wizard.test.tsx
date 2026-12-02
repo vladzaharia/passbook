@@ -1,66 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { json, problem, renderApp } from '@/web/lib/test-utils.tsx';
-
-const user = {
-  id: 'u2',
-  name: 'Ada Lovelace',
-  primaryEmail: 'ada@example.com',
-  status: 'active',
-  lastRoles: ['user'],
-  createdAt: 1,
-  lastLoginAt: 1,
-  passCount: 0,
-  signInMethods: ['oidc'],
-};
-const created = {
-  id: 'i1',
-  email: 'new@example.com',
-  name: null,
-  groups: [],
-  developer: true,
-  support: false,
-  personal: true,
-  org: null,
-  state: 'pending',
-  createdAt: 1,
-  expiresAt: 2,
-  acceptedAt: null,
-  revokedAt: null,
-  createdBy: { kind: 'user', id: 'u1', name: null },
-};
-const status = (connected: boolean, mode = 'live') => ({
-  connected,
-  mode,
-  frozen: false,
-  keyExpiresAt: null,
-  problems: [],
-  budget: {},
-  lastScimAt: null,
-  drift: {},
-  breakerOpen: false,
-});
-const handlers = (connected: boolean, extra: Record<string, unknown> = {}, mode = 'live') => ({
-  session: 'admin' as const,
-  handlers: {
-    '/api/v1/users': () => json({ items: [user], nextCursor: null }),
-    '/api/v1/platform/idp': () =>
-      connected ? json(status(true, mode)) : problem(503, 'IDP_UNAVAILABLE', 'Not connected.'),
-    '/api/v1/platform/idp/groups': () => json({ items: [], nextCursor: null }),
-    '/api/v1/platform/entitlement-presets': () => json({ presets: [] }),
-    ...extra,
-  } as never,
-});
-
-async function open() {
-  const ui = userEvent.setup();
-  await ui.click(await screen.findByRole('button', { name: 'New user' }));
-  const dialog = await screen.findByRole('dialog', { name: 'New user' });
-  return { ui, dialog };
-}
-const next = (ui: ReturnType<typeof userEvent.setup>, dialog: HTMLElement) =>
-  ui.click(within(dialog).getByRole('button', { name: 'Next' }));
+import { created, handlers, next, open } from './provision-test-kit.tsx';
 
 describe('New user wizard', () => {
   it('is hidden while the binding is absent', async () => {
@@ -69,7 +10,7 @@ describe('New user wizard', () => {
     expect(screen.queryByRole('button', { name: 'New user' })).toBeNull();
   });
 
-  it('sends developer access with a personal org and shows the link once', async () => {
+  it('sends developer access with a personal org and sends it, with no link to copy', async () => {
     const bodies: unknown[] = [];
     const keys: (string | null)[] = [];
     await renderApp(
@@ -96,7 +37,10 @@ describe('New user wizard', () => {
     );
     await ui.click(within(dialog).getByRole('button', { name: 'Send invitation' }));
     await screen.findByText('Invitation sent', {}, { timeout: 4000 });
-    expect(screen.getByRole('button', { name: 'Copy link' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Copy link' })).toBeNull();
+    expect(screen.queryByText(/p_secret/)).toBeNull();
+    expect(screen.getByText('Sent to n•••@example.com. Expires in 7 days.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'View pending' })).toBeInTheDocument();
     expect(bodies).toEqual([
       {
         email: 'new@example.com',

@@ -1,12 +1,13 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { Copy, MailPlus } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { Link } from '@tanstack/react-router';
+import { MailPlus } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { PlatformInvitationCreatedSchema } from '@/shared/contracts/platform-invitations.ts';
 import { IDP_COPY } from '@/shared/copy/idp.ts';
 import { PROVISION_COPY as COPY } from '@/shared/copy/platform-invite.ts';
 import { api } from '@/web/lib/api.ts';
-import { copyText } from '@/web/lib/clipboard.ts';
-import { Button, useWizard, WizardDialog, WizardReview } from '@/web/ui/index.ts';
+import { isStepUp } from '@/web/lib/step-up.ts';
+import { useWizard, WizardDialog, WizardReview } from '@/web/ui/index.ts';
 import { useIdpStatus } from '../../idp/status-queries.ts';
 import { ROLE_LABELS } from '../../orgs/org-roles.ts';
 import { useOrgNames } from '../../orgs/queries.ts';
@@ -19,6 +20,7 @@ import {
   useProvisionDraft,
 } from './provision-draft.ts';
 import { provisionError } from './provision-errors.ts';
+import { clearStash, stashDraft, stashedDraft } from './provision-stash.ts';
 import { AccessStep, OrgStep, PersonStep } from './provision-steps.tsx';
 
 /** The one New user wizard: a platform invitation with its access, groups and organization. */
@@ -37,7 +39,9 @@ export function NewUserWizard({
   const status = useIdpStatus();
   const dry = status.data?.mode === 'dry_run';
   const orgName = useOrgNames();
-  const [sent, setSent] = useState<{ email: string; link: string | undefined }>();
+  const [sent, setSent] = useState<{ email: string }>();
+  // Back from a step-up: the stored draft reopens the wizard at Review.
+  const resume = useRef(stashedDraft() !== undefined);
   // One key per distinct request: a retry of the same body replays, a changed one is a new send.
   const key = useRef<{ body: string; id: string } | undefined>(undefined);
   const errors = provisionErrors(d);
@@ -102,14 +106,27 @@ export function NewUserWizard({
             headers: { 'Idempotency-Key': key.current.id },
           },
         );
+        clearStash();
         void client.invalidateQueries({ queryKey: ['users', 'pending'] });
         if (made.org?.mode === 'new') void client.invalidateQueries({ queryKey: ['orgs'] });
-        setSent({ email: d.email.trim(), link: made.link });
+        setSent({ email: d.email.trim() });
       } catch (cause) {
+        if (isStepUp(cause)) stashDraft(d);
         throw provisionError(cause);
       }
     },
   });
+  // biome-ignore lint/correctness/useExhaustiveDependencies: once, on return from the step-up.
+  useEffect(() => {
+    if (resume.current) onOpenChange(true);
+  }, []);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: jump once as the dialog opens.
+  useEffect(() => {
+    if (!open || !resume.current) return;
+    resume.current = false;
+    clearStash();
+    w.jump('review');
+  }, [open]);
   const dirty =
     d.email !== '' ||
     d.name !== '' ||
@@ -127,6 +144,7 @@ export function NewUserWizard({
       dirty={dirty}
       finishLabel="Send invitation"
       onClose={() => {
+        clearStash();
         reset();
         setSent(undefined);
         key.current = undefined;
@@ -136,17 +154,18 @@ export function NewUserWizard({
           ? {
               title: COPY.done,
               icon: <MailPlus aria-hidden />,
-              line: `Sent to ${maskEmail(sent.email)}.`,
+              line: `Sent to ${maskEmail(sent.email)}. Expires in ${COPY.expires}.`,
               onDone: () => onOpenChange(false),
-              body: sent.link ? (
-                <Button
-                  variant="secondary"
-                  iconStart={<Copy aria-hidden />}
-                  onClick={() => void copyText(sent.link ?? '', 'link')}
+              body: (
+                <Link
+                  to="/admin/platform/users"
+                  search={{ view: 'pending' }}
+                  onClick={() => onOpenChange(false)}
+                  className="text-sm text-accent-fg"
                 >
-                  Copy link
-                </Button>
-              ) : null,
+                  {COPY.pendingLink}
+                </Link>
+              ),
             }
           : undefined
       }

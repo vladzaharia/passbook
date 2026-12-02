@@ -89,4 +89,45 @@ describe('Users pending', () => {
     expect(await screen.findByText('Revoked')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Actions for/ })).toBeNull();
   });
+
+  it('pages with Load more and refetches on the state filter', async () => {
+    const urls: URL[] = [];
+    const cfg = setup([]);
+    (cfg.handlers as Record<string, unknown>)['/api/v1/platform/invitations'] = (u: URL) => {
+      urls.push(u);
+      if (u.searchParams.get('state') === 'accepted')
+        return json({
+          items: [
+            invitation({ id: 'i9', email: 'done@example.com', name: null, state: 'accepted' }),
+          ],
+          nextCursor: null,
+        });
+      return u.searchParams.get('cursor')
+        ? json({
+            items: [invitation({ id: 'i3', email: 'third@example.com', name: null })],
+            nextCursor: null,
+          })
+        : json({ items: [invitation({})], nextCursor: 'c1' });
+    };
+    await renderApp('/admin/users', cfg);
+    const ui = userEvent.setup();
+    await ui.click(await screen.findByRole('radio', { name: 'Pending' }));
+    await ui.click(await screen.findByRole('button', { name: 'Load more' }));
+    expect(await screen.findByText('third@example.com')).toBeInTheDocument();
+    expect(urls.some((u) => u.searchParams.get('cursor') === 'c1')).toBe(true);
+    await ui.click(screen.getByRole('combobox', { name: /State/ }));
+    await ui.click(await screen.findByRole('option', { name: 'Accepted' }));
+    expect(await screen.findByText('done@example.com')).toBeInTheDocument();
+    expect(urls.at(-1)?.searchParams.get('state')).toBe('accepted');
+  });
+
+  it('shows the sent time on the platform clock, not the browser zone', async () => {
+    const cfg = setup([]);
+    // 2026-01-01 03:30 UTC is still Dec 31 in America/Los_Angeles.
+    (cfg.handlers as Record<string, unknown>)['/api/v1/platform/invitations'] = () =>
+      json({ items: [invitation({ createdAt: Date.UTC(2026, 0, 1, 3, 30) })], nextCursor: null });
+    await renderApp('/admin/users', cfg);
+    await userEvent.setup().click(await screen.findByRole('radio', { name: 'Pending' }));
+    expect(await screen.findByText('Dec 31, 2025, 7:30 PM')).toBeInTheDocument();
+  });
 });
