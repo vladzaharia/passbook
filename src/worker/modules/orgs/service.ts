@@ -73,7 +73,7 @@ async function checkIdentity(ctx: ServiceContext, orgId: string | null, identity
   );
 }
 
-async function checkSlug(ctx: ServiceContext, slug: string, exceptId?: string) {
+export async function checkSlug(ctx: ServiceContext, slug: string, exceptId?: string) {
   // The personal- namespace belongs to personal orgs, which keep their own slug when renamed.
   if (slug.startsWith(PERSONAL_ORG_COPY.slugPrefix))
     throw new BadRequestError(PERSONAL_ORG_COPY.slugReserved, 'ORG_SLUG_RESERVED');

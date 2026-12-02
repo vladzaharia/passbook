@@ -36,6 +36,7 @@ CREATE TABLE platform_invitations (
     AND json_type(new_org, '$.name') = 'text' AND length(json_extract(new_org, '$.name')) BETWEEN 1 AND 120
     AND json_type(new_org, '$.slug') = 'text' AND length(json_extract(new_org, '$.slug')) BETWEEN 2 AND 64
     AND json_extract(new_org, '$.slug') GLOB '[a-z0-9]*' AND json_extract(new_org, '$.slug') NOT GLOB '*[^a-z0-9-]*'
+    AND json_extract(new_org, '$.slug') NOT GLOB 'personal-*'
     AND json_type(new_org, '$.preset') = 'text' AND json_extract(new_org, '$.preset') != 'developer')),
   accepted_org_id TEXT REFERENCES orgs(id),
   CHECK ((created_by_user IS NULL) <> (created_by_key IS NULL)),
@@ -45,6 +46,8 @@ CREATE TABLE platform_invitations (
   CHECK (org_invitation_id IS NULL OR new_org IS NULL),
   -- Something to grant: developer, support, a group or an org.
   CHECK (developer = 1 OR support = 1 OR json_array_length(groups) > 0 OR org_invitation_id IS NOT NULL OR new_org IS NOT NULL),
+  -- Support is granted at the signed-in accept, so it needs a way to sign in: developer or an org.
+  CHECK (support = 0 OR developer = 1 OR org_invitation_id IS NOT NULL OR new_org IS NOT NULL),
   -- The personal-org role rides on developer or on an org's console role.
   CHECK (personal = 0 OR developer = 1 OR org_invitation_id IS NOT NULL OR new_org IS NOT NULL),
   -- A Platform key never sends support or an org (D11b-03); its older group invitations stay valid.
@@ -98,12 +101,15 @@ WHEN NEW.id IS NOT OLD.id OR NEW.email IS NOT OLD.email OR NEW.token_hash IS NOT
   OR (OLD.accepted_at IS NOT NULL AND NEW.accepted_org_id IS NOT OLD.accepted_org_id)
   OR (OLD.swept_at IS NOT NULL AND NEW.swept_at IS NOT OLD.swept_at)
 BEGIN SELECT RAISE(ABORT, 'immutable platform invitation'); END;
--- The accepted org is the paired invitation's org, or the new org made under the spec's slug (or slug-N).
+-- The accepted org is the paired invitation's org, or the new org this accept made (same instant, no members yet) under
+-- the spec's slug or slug-N.
 CREATE TRIGGER platform_invitations_accepted_org BEFORE UPDATE OF accepted_org_id ON platform_invitations
 WHEN NEW.accepted_org_id IS NOT NULL AND OLD.accepted_org_id IS NULL AND NOT EXISTS (SELECT 1 FROM orgs o
     WHERE o.id = NEW.accepted_org_id AND o.personal_user_id IS NULL
       AND (o.id = (SELECT i.org_id FROM org_invitations i WHERE i.id = NEW.org_invitation_id)
-        OR (NEW.new_org IS NOT NULL AND (o.slug = json_extract(NEW.new_org, '$.slug')
+        OR (NEW.new_org IS NOT NULL AND o.created_at = NEW.accepted_at
+          AND NOT EXISTS (SELECT 1 FROM org_memberships m WHERE m.org_id = o.id)
+          AND (o.slug = json_extract(NEW.new_org, '$.slug')
           OR (o.slug GLOB json_extract(NEW.new_org, '$.slug') || '-[1-9]*'
             AND substr(o.slug, length(json_extract(NEW.new_org, '$.slug')) + 2) NOT GLOB '*[^0-9]*')))))
 BEGIN SELECT RAISE(ABORT, 'invalid platform invitation org'); END;

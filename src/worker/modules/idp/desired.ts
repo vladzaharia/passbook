@@ -58,7 +58,7 @@ function add(targets: Map<Target, Reason[]>, target: Target, reason: Reason): vo
  *   platform invitation that brings an org;
  * - developer: a live sponsorship, a live platform grant, or an open claim on a developer or platform invitation
  *   that asks for it;
- * - support: a live platform grant, or an open claim on a platform invitation that asks for it;
+ * - support: a live platform grant only (a platform invitation's support is granted at its accept, never claimed);
  * - `g:<key>`: a live org rule the user meets (standard orgs only), a live manual or invitation membership, or an
  *   open claim that names the group (a platform invitation's groups, or the org rules of the invited roles).
  * A disabled user and a platform admin want nothing. Open setups add no reason: their subject is unknown until
@@ -95,7 +95,6 @@ export async function desiredState(db: D1Database, subject: string, now: number)
     if (c.invitation === 'member') add(targets, 'console', reason);
     if (c.invitation === 'developer') add(targets, 'developer', reason);
     if (c.invitation === 'platform' && c.developer === 1) add(targets, 'developer', reason);
-    if (c.invitation === 'platform' && c.support === 1) add(targets, 'support', reason);
     if (c.invitation === 'platform' && c.org === 1) add(targets, 'console', reason);
     // A paired developer invitation also carries its member invitation: console and the rules of its roles.
     if (c.invitation === 'developer' && c.org_id) add(targets, 'console', reason);

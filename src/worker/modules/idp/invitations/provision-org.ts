@@ -4,7 +4,12 @@ import { PROVISION_COPY } from '../../../../shared/copy/platform-invite.ts';
 import { INVITE_PREFIX } from '../../../../shared/invitation-link.ts';
 import type { Actor } from '../../../platform/actor.ts';
 import { bump } from '../../../platform/counters.ts';
-import { AppError, ConflictError, NotFoundError } from '../../../platform/errors.ts';
+import {
+  AppError,
+  ConflictError,
+  NotFoundError,
+  ValidationError,
+} from '../../../platform/errors.ts';
 import { sha256Hex } from '../../../platform/ids.ts';
 import type { ServiceContext } from '../../../platform/service-context.ts';
 import { assertNotPreviewOnly } from '../../developer/fence.ts';
@@ -16,6 +21,7 @@ import {
 import { activePrincipal, orgName } from '../../orgs/repo-members.ts';
 import { isPersonalOrg } from '../../orgs/repo-personal.ts';
 import { assertRolesEntitled } from '../../orgs/role-gate.ts';
+import { checkSlug } from '../../orgs/service.ts';
 import { orgSlugTaken } from './repo-platform.ts';
 import type { NewOrgSpec } from './repo-platform-row.ts';
 
@@ -23,6 +29,8 @@ const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
 export const PROVISION_PER_MINUTE = 5;
 export const PROVISION_PER_DAY = 20;
+/** Sends that make a new org, platform-wide, a day: a ceiling over every sender's own caps. */
+export const PROVISION_NEW_ORGS_PER_DAY = 25;
 
 /** What the org choice adds to the new row: a new org's spec, or the paired org invitation's id. */
 export interface PreparedOrg {
@@ -31,17 +39,42 @@ export interface PreparedOrg {
   orgName: string | null;
 }
 
-/** Five a minute and twenty a day per creator. */
-export async function checkProvisionRate(ctx: ServiceContext, actor: Actor): Promise<void> {
+/** Five a minute and twenty a day per creator; a new org also counts against the platform's daily ceiling. */
+export async function checkProvisionRate(
+  ctx: ServiceContext,
+  actor: Actor,
+  newOrg = false,
+): Promise<void> {
   const now = ctx.clock.now();
   const minute = await bump(ctx.env.DB, `provision:min:${actor.rateKey}`, now - (now % MINUTE));
   const day = await bump(ctx.env.DB, `provision:day:${actor.rateKey}`, now - (now % DAY));
+  const orgs = newOrg ? await bump(ctx.env.DB, 'provision:neworg:day', now - (now % DAY)) : 0;
+  if (orgs > PROVISION_NEW_ORGS_PER_DAY) {
+    ctx.log.warn('platform_invitation.org_ceiling', { code: 'PROVISION_RATE' });
+    throw new AppError('PROVISION_RATE', 429, PROVISION_COPY.rate, {
+      headers: { 'retry-after': '3600' },
+    });
+  }
   if (minute > PROVISION_PER_MINUTE || day > PROVISION_PER_DAY) {
     ctx.log.warn('platform_invitation.rate_limited', { code: 'PROVISION_RATE' });
     throw new AppError('PROVISION_RATE', 429, PROVISION_COPY.rate, {
       headers: { 'retry-after': String(day > PROVISION_PER_DAY ? 3600 : 60) },
     });
   }
+}
+
+/** Support is a platform grant written at the signed-in accept: alone, nothing would let the person sign in. */
+export function assertSupportSignsIn(input: {
+  support: boolean;
+  developer: boolean;
+  org?: unknown;
+}) {
+  if (input.support && !input.developer && input.org === undefined)
+    throw new ValidationError(
+      'Support needs developer access or an organization.',
+      [{ path: 'support', message: 'Add developer access or an organization.' }],
+      'PROVISION_SUPPORT_ALONE',
+    );
 }
 
 /** The checks on an org choice that need no write. Returns the org's name for an existing one. */
@@ -57,6 +90,8 @@ export async function checkProvisionOrg(
   if (org.mode === 'new') {
     const taken = await orgSlugTaken(db, org.slug, replacing);
     if (taken) throw new ConflictError(PROVISION_COPY.slugTaken, 'PROVISION_SLUG_TAKEN');
+    // The org module's own rule (the reserved personal- namespace), as an org create would apply it.
+    await checkSlug(ctx, org.slug);
     return null;
   }
   const found = await orgName(db, org.orgId);

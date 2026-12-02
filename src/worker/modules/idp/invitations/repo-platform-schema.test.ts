@@ -63,9 +63,10 @@ const accept = (id: string, orgId: string | null, subject = p.subject) =>
   );
 
 describe('0443 platform_invitations CHECKs', () => {
-  it('takes support alone, an org alone, and still refuses nothing to grant', async () => {
+  it('takes support with developer, an org alone, refuses support alone, and still refuses nothing to grant', async () => {
     const org = await makeOrg(f);
-    expect(await make({ support: 1 }).result).toBeNull();
+    expect(await make({ support: 1, developer: 1 }).result).toBeNull();
+    expect(await make({ support: 1 }).result).toMatch(/CHECK/);
     expect(await make({ new_org: spec() }).result).toBeNull();
     expect(
       await make({ org_invitation_id: await orgInvitation(f, org.id, EMAIL) }).result,
@@ -98,10 +99,10 @@ describe('0443 platform_invitations CHECKs', () => {
   });
 
   it('takes a trimmed name of 1 to 100 characters', async () => {
-    expect(await make({ support: 1, name: 'Ada' }).result).toBeNull();
-    expect(await make({ support: 1, name: '' }).result).toMatch(/CHECK/);
-    expect(await make({ support: 1, name: ' Ada' }).result).toMatch(/CHECK/);
-    expect(await make({ support: 1, name: 'x'.repeat(101) }).result).toMatch(/CHECK/);
+    expect(await make({ support: 1, developer: 1, name: 'Ada' }).result).toBeNull();
+    expect(await make({ support: 1, developer: 1, name: '' }).result).toMatch(/CHECK/);
+    expect(await make({ support: 1, developer: 1, name: ' Ada' }).result).toMatch(/CHECK/);
+    expect(await make({ support: 1, developer: 1, name: 'x'.repeat(101) }).result).toMatch(/CHECK/);
   });
 
   it('holds a new org spec to name, slug and preset', async () => {
@@ -113,6 +114,7 @@ describe('0443 platform_invitations CHECKs', () => {
       spec('Abc'),
       spec('a_b'),
       spec(slug(), { preset: 'developer' }),
+      spec(`personal-${f.ids.id()}`),
     ];
     for (const s of bad) expect(await make({ new_org: s }).result, s).toMatch(/CHECK/);
     // Not three keys or not an object: the insert trigger, before the CHECK, refuses these.
@@ -209,6 +211,27 @@ describe('0443 platform_invitations_immutable and _accepted_org', () => {
     expect(await accept(existing, paired.id)).toBeNull();
   });
 
+  it('refuses an org under the slug that this accept did not make', async () => {
+    const s = slug();
+    const id = await made({ new_org: spec(s) });
+    const older = f.ids.id();
+    const org = { id: older, slug: s, name: 'Older', status: 'active', branding: '{}' };
+    expect(await insert('orgs', { ...org, created_at: now - 1, updated_at: now - 1 })).toBeNull();
+    expect(await accept(id, older)).toMatch(/invalid platform invitation org/);
+    const staffed = await makeOrg(f, { slug: `${s}-2` });
+    const joined = await insert('org_memberships', {
+      id: f.ids.id(),
+      org_id: staffed.id,
+      user_id: (await person(f)).id,
+      invitation_id: await orgInvitation(f, staffed.id, 'staff@example.test'),
+      joined_at: now,
+      roles: '["org_admin"]',
+      created_at: now,
+    });
+    expect(joined).toBeNull();
+    expect(await accept(id, staffed.id)).toMatch(/invalid platform invitation org/);
+  });
+
   it('refuses a personal org made under the slug', async () => {
     const s = slug();
     const id = await made({ new_org: spec(s) });
@@ -220,18 +243,23 @@ describe('0443 platform_invitations_immutable and _accepted_org', () => {
 
 describe('0443 recreated guards', () => {
   it('still refuses a delete and a replace of id or token', async () => {
-    const id = await made({ support: 1 });
+    const id = await made({ support: 1, developer: 1 });
     expect(await refused('DELETE FROM platform_invitations WHERE id = ?', [id])).toMatch(
       /immutable/,
     );
-    expect(await make({ id, support: 1 }, 'INSERT OR REPLACE').result).toMatch(/UNIQUE/);
+    expect(await make({ id, support: 1, developer: 1 }, 'INSERT OR REPLACE').result).toMatch(
+      /UNIQUE/,
+    );
     const row = await first<{ token_hash: string }>(
       f.env.DB,
       'SELECT token_hash FROM platform_invitations WHERE id = ?',
       [id],
     );
     expect(
-      await make({ token_hash: row?.token_hash ?? '', support: 1 }, 'INSERT OR REPLACE').result,
+      await make(
+        { token_hash: row?.token_hash ?? '', support: 1, developer: 1 },
+        'INSERT OR REPLACE',
+      ).result,
     ).toMatch(/UNIQUE/);
   });
 
@@ -256,7 +284,7 @@ describe('0443 recreated guards', () => {
 
   it('marks the claimers and the accepted subject dirty when it ends', async () => {
     const claimer = await person(f);
-    const id = await made({ support: 1 });
+    const id = await made({ support: 1, developer: 1 });
     await claim(f, { platform: id }, claimer.subject, now + 5);
     await clearMarks([claimer.subject, p.subject]);
     expect(await accept(id, null)).toBeNull();

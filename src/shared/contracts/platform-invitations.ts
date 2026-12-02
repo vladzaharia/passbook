@@ -41,7 +41,7 @@ export const CreatePlatformInvitationSchema = z
       .default([]),
     /** Also grants platform developer access, which needs a PassBook sign-in to accept. */
     developer: z.boolean().default(false),
-    /** Also grants the platform support role at accept. */
+    /** Also grants the platform support role at accept; needs developer or an org, which let the person sign in. */
     support: z.boolean().default(false),
     /** Also grants the personal-org role at accept; needs developer or an org. On by default when either is chosen. */
     personal: z.boolean().optional(),
@@ -52,6 +52,10 @@ export const CreatePlatformInvitationSchema = z
     (v) => v.developer || v.support || v.groups.length > 0 || v.org !== undefined,
     'Choose developer access, support, a group or an organization.',
   )
+  .refine((v) => !v.support || v.developer || v.org !== undefined, {
+    message: 'Support needs developer access or an organization.',
+    path: ['support'],
+  })
   .refine((v) => !v.personal || v.developer || v.org !== undefined, {
     message: 'Personal org access needs developer access or an organization.',
     path: ['personal'],

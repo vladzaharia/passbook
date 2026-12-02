@@ -5722,6 +5722,15 @@
       ]
     },
     {
+      "code": "PROVISION_ORG_INVITATION_ENDED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
       "code": "PROVISION_ORG_NOT_FOUND",
       "statuses": [
         404
@@ -5761,6 +5770,15 @@
       "code": "PROVISION_SLUG_TAKEN",
       "statuses": [
         409
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
+      "code": "PROVISION_SUPPORT_ALONE",
+      "statuses": [
+        422
       ],
       "modules": [
         "idp"

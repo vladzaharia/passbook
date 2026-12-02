@@ -2,7 +2,7 @@ import { all, batch, first, run, type SqlValue, stmt } from '../../../platform/d
 import type { ServiceContext } from '../../../platform/service-context.ts';
 import { auditStmt } from '../../audit/repo.ts';
 import type { AuditEntry } from '../../audit/types.ts';
-import { madeByLiveKey } from '../repo-key-creator.ts';
+import { platformInviteStands } from '../repo-key-creator.ts';
 import { columns, type NewOrgSpec, type PlatformRow } from './repo-platform-row.ts';
 
 export type { PlatformRow } from './repo-platform-row.ts';
@@ -31,9 +31,11 @@ export type PlatformState = 'pending' | 'accepted' | 'expired' | 'revoked';
 
 const STATE_SQL: Record<PlatformState, string> = {
   accepted: 'accepted_at IS NOT NULL',
-  revoked: 'accepted_at IS NULL AND (revoked_at IS NOT NULL OR creator_dead = 1)',
-  expired: 'accepted_at IS NULL AND revoked_at IS NULL AND creator_dead = 0 AND claim_until <= ?',
-  pending: 'accepted_at IS NULL AND revoked_at IS NULL AND creator_dead = 0 AND claim_until > ?',
+  revoked: 'accepted_at IS NULL AND (revoked_at IS NOT NULL OR creator_dead = 1 OR org_ended = 1)',
+  expired:
+    'accepted_at IS NULL AND revoked_at IS NULL AND creator_dead = 0 AND org_ended = 0 AND claim_until <= ?',
+  pending:
+    'accepted_at IS NULL AND revoked_at IS NULL AND creator_dead = 0 AND org_ended = 0 AND claim_until > ?',
 };
 
 /** Newest first, from `since`, after `after` (created_at, id) when set: what the console lists. */
@@ -75,16 +77,25 @@ export async function revokePlatformOfKey(db: D1Database, keyId: string, now: nu
   );
 }
 
-/** An invitation to this address that can still be used: open and inside its claim window. */
+/** Invitations to `email` other than `id` that can still be used: open, inside the claim window, still standing. */
+function openFor(email: string, id: string, now: number) {
+  const stands = platformInviteStands('o', now);
+  return {
+    sql: `SELECT o.id FROM platform_invitations o WHERE o.email = ? AND o.id != ? AND o.revoked_at IS NULL
+      AND o.accepted_at IS NULL AND o.claim_until > ? AND ${stands.sql}`,
+    params: [email, id, now, ...stands.params],
+  };
+}
+
+/** An invitation to this address that can still be used. */
 export const openPlatformFor = (db: D1Database, email: string, now: number) => {
-  const byLive = madeByLiveKey('platform_invitations', now);
-  return first<{ id: string }>(
-    db,
-    `SELECT id FROM platform_invitations
-     WHERE email = ? AND revoked_at IS NULL AND accepted_at IS NULL AND claim_until > ? AND ${byLive.sql}`,
-    [email, now, ...byLive.params],
-  );
+  const open = openFor(email, '', now);
+  return first<{ id: string }>(db, open.sql, open.params);
 };
+
+/** The insert's closing check: a second open invitation to one address (two sends at once) aborts the batch. */
+export const secondOpen = (error: unknown) =>
+  error instanceof Error && /malformed JSON/i.test(`${error.message} ${String(error.cause)}`);
 
 /** Display names of live groups by key; a key missing from the map is not a live group. */
 export async function groupNames(
@@ -123,13 +134,17 @@ export interface NewPlatform {
   claimUntil: number;
 }
 
-/** The row and its audit entry in one batch. A group that is not live is refused by a trigger. */
+/**
+ * The row and its audit entry in one batch. A group that is not live is refused by a trigger; another open invitation
+ * to the address, written meanwhile, stops the batch (json('{') is malformed): see `secondOpen`.
+ */
 export async function insertPlatform(
   ctx: ServiceContext,
   n: NewPlatform,
   audit: AuditEntry,
 ): Promise<void> {
   const db = ctx.env.DB;
+  const open = openFor(n.email, n.id, n.now);
   await batch(db, [
     stmt(
       db,
@@ -155,6 +170,7 @@ export async function insertPlatform(
       ],
     ),
     auditStmt(db, ctx, audit),
+    stmt(db, `SELECT json('{') WHERE EXISTS (${open.sql})`, open.params),
   ]);
 }
 

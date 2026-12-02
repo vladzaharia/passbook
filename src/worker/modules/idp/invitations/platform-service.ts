@@ -26,6 +26,7 @@ import { platformInvitationEmail } from './platform-email.ts';
 import { dto } from './platform-list.ts';
 import { platformInviteOf } from './platform-resolve.ts';
 import {
+  assertSupportSignsIn,
   checkProvisionOrg,
   checkProvisionRate,
   type PreparedOrg,
@@ -39,12 +40,18 @@ import {
   type PlatformRow,
   platformById,
   revokePlatform,
+  secondOpen,
 } from './repo-platform.ts';
 import { type NewOrgSpec, platformOrg } from './repo-platform-row.ts';
 import { withdrawSetups } from './withdraw.ts';
 
 const DAY = 24 * 60 * 60 * 1000;
 const TTL = 7 * DAY;
+const pending = () =>
+  new ConflictError(
+    'This address already has a pending invitation. Revoke it to send a new one.',
+    'PLATFORM_INVITE_PENDING',
+  );
 
 /** Polaris ID changes are refused in dry run, and unless it is reachable, healthy and has the groups sign-in reads. */
 async function assertLive(
@@ -119,7 +126,7 @@ async function issue(
     input.org,
     input.email,
     input.orgName,
-    now + TTL,
+    now + TTL + DAY,
   );
   try {
     await insertPlatform(
@@ -151,7 +158,7 @@ async function issue(
     );
   } catch (error) {
     await undoProvisionOrg(ctx, actor, orgId, prepared.orgInvitationId);
-    throw error;
+    throw secondOpen(error) ? pending() : error;
   }
   const link = `${baseUrl(ctx.env)}${INVITE_PATH}#${secret}`;
   try {
@@ -204,15 +211,12 @@ export async function createPlatformInvitation(
 ): Promise<PlatformInvitationCreated> {
   // Only a person with a step-up session creates; a key is refused at the route, and again here.
   if (actor.userId === null) throw new ForbiddenError('Sign in as a person.', 'PERSON_REQUIRED');
+  assertSupportSignsIn(input);
   await assertLive(ctx, { developer: input.developer, org: input.org !== undefined });
   await assertGroupsKnown(ctx, input.groups);
   const orgName = await checkProvisionOrg(ctx, actor, input.org);
-  if (await openPlatformFor(ctx.env.DB, input.email, ctx.clock.now()))
-    throw new ConflictError(
-      'This address already has a pending invitation. Revoke it to send a new one.',
-      'PLATFORM_INVITE_PENDING',
-    );
-  await checkProvisionRate(ctx, actor);
+  if (await openPlatformFor(ctx.env.DB, input.email, ctx.clock.now())) throw pending();
+  await checkProvisionRate(ctx, actor, input.org?.mode === 'new');
   return issue(ctx, actor, 'create', {
     email: input.email,
     name: input.name ?? null,
@@ -259,7 +263,7 @@ export async function resendPlatformInvitation(
   await assertLive(ctx, { developer: invite.developer, org: org !== undefined });
   // Every check runs before the old row ends, so a refusal leaves it as it was.
   const orgName = await checkProvisionOrg(ctx, actor, org, id);
-  await checkProvisionRate(ctx, actor);
+  await checkProvisionRate(ctx, actor, org?.mode === 'new');
   if (!(await endRow(ctx, actor, old)))
     throw new ConflictError('This invitation has ended.', 'PLATFORM_INVITE_CONFLICT');
   return issue(ctx, actor, 'resend', {

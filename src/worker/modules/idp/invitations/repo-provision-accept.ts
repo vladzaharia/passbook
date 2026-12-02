@@ -1,8 +1,8 @@
 import { batch, type SqlValue, stmt } from '../../../platform/db.ts';
-import { keyLive } from '../../../platform/repo-api-key-sql.ts';
 import type { ServiceContext } from '../../../platform/service-context.ts';
 import { auditStmtWhere } from '../../audit/repo.ts';
 import type { AuditEntry } from '../../audit/types.ts';
+import { platformCreatorLive } from '../repo-key-creator.ts';
 import { platformById } from './repo-platform.ts';
 
 // The platform invitation's accept: the secret and a strong session holding the invited address are the authority and
@@ -61,16 +61,11 @@ export const slugRaced = (error: unknown) =>
 
 /** The invitation `p` is still open, its creator still holds what it held, and the org can still be joined. */
 function openSql(a: PlatformAccept) {
-  const live = keyLive('k', a.now);
+  // A demoted, disabled or drifted creator's invitations grant nothing; nor does a dead key's.
+  const live = platformCreatorLive('p', a.now);
   const sql = [
     'p.id = ? AND p.accepted_at IS NULL AND p.revoked_at IS NULL AND p.claim_until > ?',
-    `(p.created_by_key IS NULL OR EXISTS (SELECT 1 FROM api_keys k WHERE k.id = p.created_by_key AND ${live.sql}))`,
-    // A demoted, disabled or drifted creator's invitations grant nothing.
-    `(p.created_by_user IS NULL OR EXISTS (SELECT 1 FROM users c WHERE c.id = p.created_by_user AND c.status = 'active'
-       AND json_valid(c.last_roles) AND EXISTS (SELECT 1 FROM json_each(c.last_roles) r WHERE r.value = 'admin')
-       AND NOT EXISTS (SELECT 1 FROM idp_drift d WHERE d.kind IN ('admin_changed', 'disabled_in_idp')
-         AND d.resolved_at IS NULL AND (d.user_id = c.id
-           OR d.subject IN (SELECT subject FROM auth_identities WHERE user_id = c.id)))))`,
+    live.sql,
   ];
   const params: SqlValue[] = [a.id, a.now, ...live.params];
   if (a.userId) {
@@ -81,9 +76,9 @@ function openSql(a: PlatformAccept) {
   if (a.org?.mode === 'existing') {
     sql.push(`EXISTS (SELECT 1 FROM org_invitations i JOIN orgs o ON o.id = i.org_id
       WHERE i.id = p.org_invitation_id AND i.id = ? AND i.revoked_at IS NULL AND i.accepted_at IS NULL
-        AND o.status = 'active' AND o.personal_user_id IS NULL
+        AND i.expires_at > ? AND o.status = 'active' AND o.personal_user_id IS NULL
         AND NOT EXISTS (SELECT 1 FROM org_memberships x WHERE x.org_id = o.id AND x.user_id = ? AND x.revoked_at IS NULL))`);
-    params.push(a.org.invitationId, a.userId ?? '');
+    params.push(a.org.invitationId, a.now, a.userId ?? '');
   }
   return {
     sql: `EXISTS (SELECT 1 FROM platform_invitations p WHERE ${sql.join(' AND ')})`,
