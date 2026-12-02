@@ -11,6 +11,7 @@ import type { TenantPassWrite } from '../passes/http.ts';
 import { scopeSessionId } from './actor.ts';
 import { type PinDecision, requireDecisionPin } from './approval-pin.ts';
 import { policyActor } from './dto.ts';
+import { scanActorChecks } from './authority-checks.ts';
 import type { ScanActor } from './guard.ts';
 import { scanHub } from './live.ts';
 import { inActorSession } from './remote-undo.ts';
@@ -20,7 +21,11 @@ import { pausedAtOf } from './repo-device-pause.ts';
 import { scanPolicy } from './rules.ts';
 
 const PURPOSE = 'org_mode.scan.device.pause';
-const CODES = { config: 'SCAN_DEVICE_CHANGED', lineage: 'SCAN_DEVICE_CHANGED' } as const;
+const CODES = {
+  config: 'SCAN_DEVICE_CHANGED',
+  lineage: 'SCAN_DEVICE_CHANGED',
+  staff: 'SCAN_STAFF_CHANGED',
+} as const;
 
 export type DevicePauseResult = z.infer<typeof ScanDevicePauseSchema>;
 
@@ -85,8 +90,9 @@ export async function commitPause(
   const sessionId = scopeSessionId(actor) ?? '';
   const checks = [
     exactlyOne('scanners', { id: target.id, paused_at: current, revoked_at: null }),
+    // The device pausing itself is checked as any scan write: its binding and session at commit.
     ...(self
-      ? []
+      ? scanActorChecks(actor, { now })
       : [exactlyOne('scanning_devices', { scanner_id: target.id, session_id: sessionId })]),
   ];
   const g =

@@ -2,6 +2,7 @@ import { grant } from '../../platform/authority.ts';
 import { exactlyOne } from '../../platform/authority-checks.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { scanActorChecks } from '../scan/authority-checks.ts';
 import type { ScanActor } from '../scan/guard.ts';
 import { audited } from '../scan/repo-admin-grant.ts';
 import { scannerEpochsOf } from '../scan/repo-device.ts';
@@ -10,7 +11,11 @@ import { addAdminDeviceRelease } from '../scan/repo-scanning-devices.ts';
 import { checkPinOnly } from '../scan/staff-pin-only.ts';
 import { requireMenuRole } from './staff-menu.ts';
 
-const CODES = { config: 'SCAN_DEVICE_CHANGED', lineage: 'SCAN_DEVICE_CHANGED' } as const;
+const CODES = {
+  config: 'SCAN_CONFIG_CHANGED',
+  lineage: 'SCAN_DEVICE_CHANGED',
+  staff: 'SCAN_STAFF_CHANGED',
+} as const;
 
 /**
  * Unpair from the staff menu: a fresh PIN of the person signed in (spent from the kiosk's own PIN
@@ -33,7 +38,10 @@ export async function kioskUnpair(
       scannerId,
       credentialEpoch: scannerEpochsOf(device).credential,
     },
-    checks: [exactlyOne('scanners', { id: scannerId, revoked_at: null })],
+    checks: [
+      ...scanActorChecks(actor, { now: ctx.clock.now() }),
+      exactlyOne('scanners', { id: scannerId, revoked_at: null }),
+    ],
     target: scannerId,
     codes: CODES,
   });

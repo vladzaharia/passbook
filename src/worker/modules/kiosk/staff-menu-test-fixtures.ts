@@ -105,3 +105,55 @@ export const auditsOf = (m: MenuKit, action: string) =>
     'SELECT actor_id, detail FROM audit_log WHERE action = ?',
     [action],
   );
+
+/** Run `change` once, just before the first batch that holds a statement whose SQL has `fragment`. */
+export async function atCommit<T>(
+  m: MenuKit,
+  fragment: string,
+  change: (db: D1Database) => Promise<void>,
+  work: () => Promise<T>,
+): Promise<T> {
+  const env = m.kit.env;
+  const real = env.DB;
+  const marked = new WeakSet<D1PreparedStatement>();
+  let fired = false;
+  const db = new Proxy(real, {
+    get(target, prop) {
+      if (prop === 'prepare')
+        return (sql: string) => {
+          const prepared = target.prepare(sql);
+          if (!sql.includes(fragment)) return prepared;
+          return new Proxy(prepared, {
+            get(statement, member) {
+              if (member === 'bind')
+                return (...params: unknown[]) => {
+                  const bound = statement.bind(...params);
+                  marked.add(bound);
+                  return bound;
+                };
+              const value = Reflect.get(statement, member, statement);
+              return typeof value === 'function' ? value.bind(statement) : value;
+            },
+          });
+        };
+      if (prop === 'batch')
+        return async (statements: D1PreparedStatement[]) => {
+          if (!fired && statements.some((s) => marked.has(s))) {
+            fired = true;
+            await change(real);
+          }
+          return target.batch(statements);
+        };
+      const value = Reflect.get(target, prop, target);
+      return typeof value === 'function' ? value.bind(target) : value;
+    },
+  });
+  Object.assign(env, { DB: db });
+  try {
+    const result = await work();
+    if (!fired) throw new Error('the commit never ran');
+    return result;
+  } finally {
+    Object.assign(env, { DB: real });
+  }
+}
