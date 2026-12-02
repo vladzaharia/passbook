@@ -255,8 +255,8 @@ async function actOnce(
     if (!acquired) {
       return await replayOrReopenClaim(ctx, actor, req, hash, captured, undoWindow, {
         row: replayScanFromResult(results[collisionIndex]),
-        // The candidate plan's own tombstone clear (its first read) answers it.
-        credentialsClear: !!results[0]?.results?.length,
+        // The candidate plan's own tombstone clear answers it; the keyset placeholder precedes it.
+        credentialsClear: !!results[plan.clearIndex]?.results?.length,
       });
     }
     if (

@@ -44,6 +44,8 @@ export interface CandidateReadPlan {
   capacityStmt: D1PreparedStatement | null;
   /** The credential alternatives the reads match (a speculative read picks its pass by them). */
   matchInput: CandidateMatchInput | null;
+  /** Where the tombstone clear sits among `stmts`: a keyset write or its placeholder may precede it. */
+  clearIndex: number;
   finish(results: readonly D1Result[]): Candidate[] | null;
 }
 
@@ -69,6 +71,7 @@ export async function planCandidateReads(
       stmts: [],
       capacityStmt: null,
       matchInput: null,
+      clearIndex: 0,
       finish: () => null,
     };
   refs = captureCredentialTombstoneSnapshot(refs);
@@ -135,19 +138,27 @@ export async function planCandidateReads(
       ? scanReadFence(scanReadAuthority(actor, { now }))
       : (initGuard?.(now) ?? null);
   if (initialize && !guard)
-    return { now, stmts: [], capacityStmt: null, matchInput: null, finish: () => null };
+    return {
+      now,
+      stmts: [],
+      capacityStmt: null,
+      matchInput: null,
+      clearIndex: 0,
+      finish: () => null,
+    };
   // On a grant, the keyset write is the grant's part: a placeholder keeps the result positions.
   if (guard && keysetOnGrant) stmts.unshift(stmt(db, 'SELECT 1 AS keyset_on_grant'));
   else if (guard)
     stmts.unshift(credentialRefKeysetInitializeStmt(db, refs.credentialKeysetCommitment, guard));
   const capacityStmt = candidateCapacityStmt(db, actor, capacityInput);
+  const clearIndex = initialize ? 1 : 0;
   return {
     now,
     stmts,
     capacityStmt,
     matchInput: capacityInput,
+    clearIndex,
     finish(results) {
-      const clearIndex = initialize ? 1 : 0;
       if (!results[clearIndex]?.results?.length) return null;
       let otherMode: Candidate[] = [];
       for (const [i, result] of results.slice(clearIndex + 1).entries()) {
