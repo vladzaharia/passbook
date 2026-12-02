@@ -10,7 +10,7 @@ Links belong to stored connections. A Test key gets `404` [CONNECTION_NOT_FOUND]
 
 ## Link a pass
 
-`localId` is the pass. `objectType` is your name for the upstream object: letters, digits, dots, dashes and underscores. `record` is reserved for the pass's own binding. Use `$CONNECTION_ID` for your connection and `$PASS_ID` for a pass of the same organization.
+`localId` is the pass. `objectType` is your name for the upstream object: letters, digits, dots, dashes and underscores. `record` is reserved for the pass's own binding. Use `$CONNECTION_ID` for your connection and `$PASS_ID` for a Live pass of the same organization.
 
 ```json run=connections.postConnectionsByIdLinks
 {
