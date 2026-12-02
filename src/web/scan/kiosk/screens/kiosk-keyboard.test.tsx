@@ -143,5 +143,7 @@ describe('kiosk keyboard', () => {
     expect(applyKey('Ng-', 'b', 'letters')).toBe('Ng-B');
     expect(applyKey('0142', '5', 'digits', 4)).toBe('0142');
     expect(applyKey('K', 'I', 'code', 6)).toBe('K');
+    expect(applyKey('A1', 'b', 'alnum')).toBe('A1B');
+    expect(applyKey('A1', '@', 'alnum')).toBe('A1');
   });
 });

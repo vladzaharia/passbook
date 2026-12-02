@@ -38,6 +38,22 @@
 .kiosk[data-panel] .kstage-copy {
   opacity: 0.45;
 }
+/* Portrait: the finder shrinks to a fixed small square, or goes whole when it cannot fit. */
+@media (max-aspect-ratio: 999 / 1000) {
+  .kiosk[data-panel] .kstage-frame {
+    width: min(82cqw, calc(100cqh - 44px), 128px);
+    font-size: 14px;
+  }
+  .kiosk[data-panel] .kiosk-finder-chip,
+  .kiosk[data-panel] .kstage-buddy {
+    display: none;
+  }
+  @container (max-height: 152px) {
+    .kiosk[data-panel] .kstage-frame {
+      display: none;
+    }
+  }
+}
 @media (min-aspect-ratio: 1 / 1) {
   .kiosk[data-panel] {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

@@ -8,7 +8,7 @@ import './kiosk-keys.css';
 /** The guest code alphabet: Crockford base32, no I, L, O or U. */
 export const CODE_KEYS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'.split('');
 
-export type KeyLayout = 'letters' | 'email' | 'digits' | 'code';
+export type KeyLayout = 'letters' | 'email' | 'alnum' | 'digits' | 'code';
 
 const SPACE = 'Space';
 const KEYBOARD = 'Keyboard';
@@ -18,6 +18,7 @@ const LETTERS = 'ABC';
 /** The key sheet, one string per row; a leading `_` is a half-key gap. Values are what they type. */
 const ROWS = {
   letters: ['QWERTYUIOP', '_ASDFGHJKL', 'ZXCVBNM'],
+  alnum: ['1234567890', 'QWERTYUIOP', '_ASDFGHJKL', 'ZXCVBNM'],
   numbers: ['1234567890', '_@._-+/&#', ",'!?:;*"],
 } as const;
 
@@ -32,6 +33,7 @@ export function applyKey(value: string, key: string, layout: KeyLayout, max = 64
   if (value.length >= max) return value;
   if (layout === 'code') return CODE_KEYS.includes(key) ? value + key : value;
   if (layout === 'digits') return /^\d$/.test(key) ? value + key : value;
+  if (layout === 'alnum') return /^[A-Za-z0-9-]$/.test(key) ? value + key.toUpperCase() : value;
   if (layout === 'email') return value + key.toLowerCase();
   const prev = value.slice(-1);
   const cap = prev === '' || prev === ' ' || prev === '-' || prev === "'";
@@ -139,8 +141,10 @@ export function KioskKeyboard({
         </div>
       </fieldset>
     );
-  const rows = numbers ? ROWS.numbers : ROWS.letters;
+  const alnum = layout === 'alnum';
+  const rows = alnum ? ROWS.alnum : numbers ? ROWS.numbers : ROWS.letters;
   const mail = layout === 'email';
+  const last = rows.length - 1;
   return (
     <fieldset
       className="kkeys"
@@ -152,7 +156,7 @@ export function KioskKeyboard({
       {rows.map((row, i) => (
         <div className="kkeys-row" key={row}>
           {row.startsWith('_') ? <span style={{ gridColumn: 'span 1' }} /> : null}
-          {i === 2 ? <Key label="-" span={3} onPress={() => onKey('-')} /> : null}
+          {i === last ? <Key label="-" span={3} onPress={() => onKey('-')} /> : null}
           {[...row.replace('_', '')].map((k) => (
             <Key
               key={keyId(k)}
@@ -160,17 +164,19 @@ export function KioskKeyboard({
               onPress={() => onKey(k)}
             />
           ))}
-          {i === 2 ? back : null}
+          {i === last ? back : null}
         </div>
       ))}
       <div className="kkeys-row">
         <Key
           kind="layer"
           span={3}
-          onPress={() => setNumbers(!numbers)}
-          label={numbers ? LETTERS : NUMBERS}
+          onPress={() => (alnum ? onLetters?.() : setNumbers(!numbers))}
+          label={alnum ? NUMBERS : numbers ? LETTERS : NUMBERS}
         />
-        {mail ? (
+        {alnum ? (
+          <span style={{ gridColumn: 'span 12' }} />
+        ) : mail ? (
           <>
             <Key label="@" onPress={() => onKey('@')} />
             <Key label=".com" span={3} onPress={() => onKey('.com')} />
@@ -178,8 +184,10 @@ export function KioskKeyboard({
         ) : (
           <Key label="'" onPress={() => onKey("'")} />
         )}
-        <Key kind="space" span={mail ? 8 : 11} aria={SPACE} onPress={() => onKey(' ')} />
-        <Key kind="action" span={4} aria={actionLabel} onPress={() => onAction?.()}>
+        {alnum ? null : (
+          <Key kind="space" span={mail ? 8 : 11} aria={SPACE} onPress={() => onKey(' ')} />
+        )}
+        <Key kind="action" span={alnum ? 5 : 4} aria={actionLabel} onPress={() => onAction?.()}>
           {action ?? KIOSK_COPY.walkIn.next}
         </Key>
       </div>

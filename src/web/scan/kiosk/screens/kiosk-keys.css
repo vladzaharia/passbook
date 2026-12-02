@@ -26,7 +26,7 @@
   height: var(--kkey-h);
   padding: 0;
   border: 0;
-  border-radius: 0.7em;
+  border-radius: 12px;
   background: var(--pk-surface-page);
   box-shadow: 0 1px 0 var(--pk-border-strong);
   color: var(--pk-text-strong);
@@ -83,6 +83,16 @@
   width: 1.3em;
   height: 1.3em;
 }
+@media (min-aspect-ratio: 1 / 1) {
+  .kkeys {
+    --kkey-h: clamp(44px, 5.6dvh, 64px);
+    padding: 0.5em;
+  }
+  .kkeys-row,
+  .kkeys-grid {
+    gap: 0.35em;
+  }
+}
 @media (pointer: coarse) and (min-width: 700px) {
   .kkeys {
     --kkey-h: clamp(48px, 5.4dvh, 76px);
@@ -101,7 +111,7 @@
   display: flex;
   flex: 1 1 0;
   min-width: 0;
-  max-width: 8.2em;
+  max-width: 14em;
   gap: 0.5em;
 }
 .kcode-cell {
@@ -109,9 +119,10 @@
   place-items: center;
   flex: 1 1 0;
   min-width: 0;
-  height: 3em;
+  max-width: 4.4em;
+  aspect-ratio: 1;
   border: 2px solid var(--pk-border-strong);
-  border-radius: 0.7em;
+  border-radius: 14px;
   background: var(--pk-surface-page);
   color: var(--pk-text-strong);
   font-size: 1.6em;

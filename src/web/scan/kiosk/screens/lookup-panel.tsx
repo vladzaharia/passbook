@@ -69,7 +69,7 @@ export function LookupPanel({
       ? 'email'
       : kind === 'member'
         ? alpha
-          ? 'email'
+          ? 'alnum'
           : 'digits'
         : active === 'last'
           ? 'letters'
