@@ -146,7 +146,10 @@ export const COMPARE_ROWS: ReadonlyArray<{ group: string; rows: readonly Compare
   },
   {
     group: 'Identity',
-    rows: [{ key: 'identity.managed', label: 'Managed Pass Type ID', kind: 'limit' }],
+    rows: [
+      { key: 'identity.managed', label: 'Managed Pass Type ID', kind: 'limit' },
+      { key: 'identity.own', label: 'Own Pass Type ID', kind: 'flag' },
+    ],
   },
   {
     group: 'Data',
@@ -166,7 +169,6 @@ export const NOT_COMPARED: Partial<Record<EntitlementKey, string>> = {
   'api.orgRate': 'a speed, not a count',
   'templates.stylesBlocked': 'not enforced',
   domains: 'not built',
-  'identity.own': 'not enforced',
   'scanning.rules': 'a level per rule, shown in Scanning',
   'scanning.selfCheckIn': 'not built',
   'scanning.kioskWalkIn': 'not built',
