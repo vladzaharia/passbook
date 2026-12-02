@@ -135,6 +135,8 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   inOrg('billing_overage'),
   inOrg('billing_overage_alerts'),
   inOrg('billing_purchases'),
+  // Before the overlays: an accepted quote points at its overlay.
+  inOrg('billing_quotes'),
   inOrg('catalog_overlays'),
   inOrg('billing_subscriptions'),
   inOrg('billing_accounts'),

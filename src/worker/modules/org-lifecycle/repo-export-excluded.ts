@@ -13,6 +13,8 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   api_keys: 'key hashes: mint a new key after a restore',
   authority_grants: BOOKKEEPING,
   billing_overage_alerts: BOOKKEEPING,
+  billing_quotes:
+    'platform sales record: cost and margin are internal; the accepted terms export as catalog_overlays',
   branding_gc_queue: BOOKKEEPING,
   broadcast_targets: BOOKKEEPING,
   bundle_remac_marks: BOOKKEEPING,

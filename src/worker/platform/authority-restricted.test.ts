@@ -68,6 +68,11 @@ describe('assembled restricted tables', () => {
         ...BILLING_CHANGE,
       ],
       catalog_overlays: ['platform.billing.overlay_accept'],
+      billing_quotes: [
+        'platform.billing.quote_save',
+        'platform.billing.quote_status',
+        'platform.billing.overlay_accept',
+      ],
       billing_purchases: [
         'org.billing.purchase',
         'platform.billing.overlay_accept',

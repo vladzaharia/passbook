@@ -206,6 +206,8 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   billing_subscriptions: { org: 'org_id' },
   billing_purchases: { org: 'org_id' },
   catalog_overlays: { org: 'org_id' },
+  // Saved Enterprise quotes (0450): a platform sales record; a prospect quote has no org.
+  billing_quotes: { org: 'org_id' },
   // Overage cap (0275): written by the hourly recompute and the platform; alerts are claimed once per period.
   billing_overage: { org: 'org_id', conflict: ['org_id'] },
   billing_overage_alerts: { org: 'org_id', conflict: ['org_id', 'period_start', 'threshold'] },

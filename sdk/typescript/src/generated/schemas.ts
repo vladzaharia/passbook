@@ -9946,6 +9946,1223 @@ export type PlatformBillingLinkageResolveDismissResponse = {
   decidedAt: number | null;
 };
 
+export type PlatformBillingQuotesAcceptParams = {
+  orgId: string;
+  note?: string;
+};
+
+export type PlatformBillingQuotesAcceptResponse = {
+  quote: {
+    id: string;
+    revision: number;
+    status: "draft" | "sent" | "accepted" | "expired";
+    customer: {
+      orgId: string | null;
+      orgName: string | null;
+      prospect: string | null;
+    };
+    input: {
+      customer: {
+        orgId: string | null;
+        prospect: string | null;
+        budget: {
+          lowMinor: number;
+          highMinor: number;
+        } | null;
+        discountClass: boolean;
+      };
+      volumes: {
+        livePeak: number;
+        peakMonths: number;
+        issuedPerMonth: number;
+        emailsPerMonth: number;
+        scanners: number;
+        doorStaff: number;
+        teamMembers: number;
+        developerSeats: number;
+        orgs: number;
+        webAddresses: number;
+        managedIds: number;
+        apiPeakPerMinute: number;
+      };
+      features: {
+        uptimePct: "99.5" | "99.9";
+        teamSync: boolean;
+        auditSevenYears: boolean;
+        namedContact: boolean;
+        dpa: boolean;
+        stagingOrgs: boolean;
+        orgApi: boolean;
+      };
+      terms: {
+        termMonths: 12 | 24 | 36;
+        billing: "annual" | "monthly";
+        netDays: 30 | 45 | 60;
+      };
+      quotedMinor?: number;
+    };
+    figures: {
+      cost: {
+        totalMinor: number;
+        lines: Array<{
+          line: "live_passes" | "emails" | "scanners" | "support" | "payment";
+          minor: number;
+        }>;
+      };
+      floorMinor: number;
+      listEquivalent: {
+        plan: string;
+        totalMinor: number;
+        addons: Array<{
+          id: string;
+          quantity: number;
+        }>;
+      } | null;
+      valueMinor: number | null;
+      suggestedMinor: number;
+      quotedMinor: number;
+      rates: {
+        live_passes: {
+          per: number;
+          minor: number;
+        };
+        passes_issued: {
+          per: number;
+          minor: number;
+        };
+        emails: {
+          per: number;
+          minor: number;
+        };
+      };
+      rateFloors: {
+        live_passes: {
+          per: number;
+          minor: number;
+        };
+        passes_issued: {
+          per: number;
+          minor: number;
+        };
+        emails: {
+          per: number;
+          minor: number;
+        };
+      };
+      allowances: {
+        live_passes: number;
+        passes_issued: number;
+        emails: number;
+      };
+      marginPct: {
+        suggested: number;
+        quoted: number;
+      };
+      flags: {
+        belowFloor: boolean;
+        belowBudget: boolean;
+        marginTooLow: boolean;
+        apiAboveTiers: boolean;
+      };
+    };
+    quotedMinor: number;
+    suggestedMinor: number;
+    note: string | null;
+    catalogVersion: number;
+    zone: string;
+    expiresOn: string;
+    expiresAt: number;
+    created: {
+      at: number;
+      by: string;
+    };
+    updated: {
+      at: number;
+      by: string;
+    };
+    sent: {
+      at: number;
+      by: string;
+    } | null;
+    accepted: {
+      at: number;
+      by: string;
+      overlayId: string;
+    } | null;
+    expired: {
+      at: number;
+      by: string;
+    } | null;
+  };
+  overlay: {
+    id: string;
+    orgId: string;
+    catalogVersion: number;
+    basePlan: "enterprise";
+    subscriptionId: string;
+    terms: {
+      interval: "month" | "year";
+      priceMinor: number;
+      termMonths: number;
+      netDays: number;
+      meters: {
+        live_passes: {
+          kind: "hard";
+          included: number;
+        } | {
+          kind: "blocks";
+          included: number;
+          blockSize: number;
+          blockMinor: number;
+        } | {
+          kind: "review";
+          upTo: number;
+        } | {
+          kind: "agreed";
+        };
+        passes_issued: {
+          kind: "hard";
+          included: number;
+        } | {
+          kind: "blocks";
+          included: number;
+          blockSize: number;
+          blockMinor: number;
+        } | {
+          kind: "review";
+          upTo: number;
+        } | {
+          kind: "agreed";
+        };
+        emails: {
+          kind: "hard";
+          included: number;
+        } | {
+          kind: "blocks";
+          included: number;
+          blockSize: number;
+          blockMinor: number;
+        } | {
+          kind: "review";
+          upTo: number;
+        } | {
+          kind: "agreed";
+        };
+        pass_updates: {
+          kind: "hard";
+          included: number;
+        } | {
+          kind: "blocks";
+          included: number;
+          blockSize: number;
+          blockMinor: number;
+        } | {
+          kind: "review";
+          upTo: number;
+        } | {
+          kind: "agreed";
+        };
+        scans: {
+          kind: "hard";
+          included: number;
+        } | {
+          kind: "blocks";
+          included: number;
+          blockSize: number;
+          blockMinor: number;
+        } | {
+          kind: "review";
+          upTo: number;
+        } | {
+          kind: "agreed";
+        };
+        api_calls: {
+          kind: "hard";
+          included: number;
+        } | {
+          kind: "blocks";
+          included: number;
+          blockSize: number;
+          blockMinor: number;
+        } | {
+          kind: "review";
+          upTo: number;
+        } | {
+          kind: "agreed";
+        };
+        webhook_deliveries: {
+          kind: "hard";
+          included: number;
+        } | {
+          kind: "blocks";
+          included: number;
+          blockSize: number;
+          blockMinor: number;
+        } | {
+          kind: "review";
+          upTo: number;
+        } | {
+          kind: "agreed";
+        };
+      };
+      includedAddons: Array<{
+        addonId: string;
+        quantity: number;
+      }>;
+      values: Record<string, number | string>;
+      contract: {
+        uptimePct: number | null;
+        credits: Array<{
+          belowPct: number;
+          creditPct: number;
+        }>;
+        namedContact: boolean;
+      };
+    };
+    note: string | null;
+    acceptedAt: number;
+    projection: "pending";
+  };
+};
+
+export type PlatformBillingQuotesEndParams = {
+  revision: number;
+};
+
+export type PlatformBillingQuotesEndResponse = {
+  id: string;
+  revision: number;
+  status: "draft" | "sent" | "accepted" | "expired";
+  customer: {
+    orgId: string | null;
+    orgName: string | null;
+    prospect: string | null;
+  };
+  input: {
+    customer: {
+      orgId: string | null;
+      prospect: string | null;
+      budget: {
+        lowMinor: number;
+        highMinor: number;
+      } | null;
+      discountClass: boolean;
+    };
+    volumes: {
+      livePeak: number;
+      peakMonths: number;
+      issuedPerMonth: number;
+      emailsPerMonth: number;
+      scanners: number;
+      doorStaff: number;
+      teamMembers: number;
+      developerSeats: number;
+      orgs: number;
+      webAddresses: number;
+      managedIds: number;
+      apiPeakPerMinute: number;
+    };
+    features: {
+      uptimePct: "99.5" | "99.9";
+      teamSync: boolean;
+      auditSevenYears: boolean;
+      namedContact: boolean;
+      dpa: boolean;
+      stagingOrgs: boolean;
+      orgApi: boolean;
+    };
+    terms: {
+      termMonths: 12 | 24 | 36;
+      billing: "annual" | "monthly";
+      netDays: 30 | 45 | 60;
+    };
+    quotedMinor?: number;
+  };
+  figures: {
+    cost: {
+      totalMinor: number;
+      lines: Array<{
+        line: "live_passes" | "emails" | "scanners" | "support" | "payment";
+        minor: number;
+      }>;
+    };
+    floorMinor: number;
+    listEquivalent: {
+      plan: string;
+      totalMinor: number;
+      addons: Array<{
+        id: string;
+        quantity: number;
+      }>;
+    } | null;
+    valueMinor: number | null;
+    suggestedMinor: number;
+    quotedMinor: number;
+    rates: {
+      live_passes: {
+        per: number;
+        minor: number;
+      };
+      passes_issued: {
+        per: number;
+        minor: number;
+      };
+      emails: {
+        per: number;
+        minor: number;
+      };
+    };
+    rateFloors: {
+      live_passes: {
+        per: number;
+        minor: number;
+      };
+      passes_issued: {
+        per: number;
+        minor: number;
+      };
+      emails: {
+        per: number;
+        minor: number;
+      };
+    };
+    allowances: {
+      live_passes: number;
+      passes_issued: number;
+      emails: number;
+    };
+    marginPct: {
+      suggested: number;
+      quoted: number;
+    };
+    flags: {
+      belowFloor: boolean;
+      belowBudget: boolean;
+      marginTooLow: boolean;
+      apiAboveTiers: boolean;
+    };
+  };
+  quotedMinor: number;
+  suggestedMinor: number;
+  note: string | null;
+  catalogVersion: number;
+  zone: string;
+  expiresOn: string;
+  expiresAt: number;
+  created: {
+    at: number;
+    by: string;
+  };
+  updated: {
+    at: number;
+    by: string;
+  };
+  sent: {
+    at: number;
+    by: string;
+  } | null;
+  accepted: {
+    at: number;
+    by: string;
+    overlayId: string;
+  } | null;
+  expired: {
+    at: number;
+    by: string;
+  } | null;
+};
+
+export type PlatformBillingQuotesListResponse = {
+  items: Array<{
+    id: string;
+    status: "draft" | "sent" | "accepted" | "expired";
+    customer: {
+      orgId: string | null;
+      orgName: string | null;
+      prospect: string | null;
+    };
+    suggestedMinor: number;
+    quotedMinor: number;
+    marginPct: number;
+    expiresOn: string;
+    updatedAt: number;
+  }>;
+  nextCursor: string | null;
+};
+
+export type PlatformBillingQuotesPreviewParams = {
+  customer: {
+    orgId: string | null;
+    prospect: string | null;
+    budget: {
+      lowMinor: number;
+      highMinor: number;
+    } | null;
+    discountClass: boolean;
+  };
+  volumes: {
+    livePeak: number;
+    peakMonths: number;
+    issuedPerMonth: number;
+    emailsPerMonth: number;
+    scanners: number;
+    doorStaff: number;
+    teamMembers: number;
+    developerSeats: number;
+    orgs: number;
+    webAddresses: number;
+    managedIds: number;
+    apiPeakPerMinute: number;
+  };
+  features: {
+    uptimePct: "99.5" | "99.9";
+    teamSync: boolean;
+    auditSevenYears: boolean;
+    namedContact: boolean;
+    dpa: boolean;
+    stagingOrgs: boolean;
+    orgApi: boolean;
+  };
+  terms: {
+    termMonths: 12 | 24 | 36;
+    billing: "annual" | "monthly";
+    netDays: 30 | 45 | 60;
+  };
+  quotedMinor?: number;
+};
+
+export type PlatformBillingQuotesPreviewResponse = {
+  cost: {
+    totalMinor: number;
+    lines: Array<{
+      line: "live_passes" | "emails" | "scanners" | "support" | "payment";
+      minor: number;
+    }>;
+  };
+  floorMinor: number;
+  listEquivalent: {
+    plan: string;
+    totalMinor: number;
+    addons: Array<{
+      id: string;
+      quantity: number;
+    }>;
+  } | null;
+  valueMinor: number | null;
+  suggestedMinor: number;
+  quotedMinor: number;
+  rates: {
+    live_passes: {
+      per: number;
+      minor: number;
+    };
+    passes_issued: {
+      per: number;
+      minor: number;
+    };
+    emails: {
+      per: number;
+      minor: number;
+    };
+  };
+  rateFloors: {
+    live_passes: {
+      per: number;
+      minor: number;
+    };
+    passes_issued: {
+      per: number;
+      minor: number;
+    };
+    emails: {
+      per: number;
+      minor: number;
+    };
+  };
+  allowances: {
+    live_passes: number;
+    passes_issued: number;
+    emails: number;
+  };
+  marginPct: {
+    suggested: number;
+    quoted: number;
+  };
+  flags: {
+    belowFloor: boolean;
+    belowBudget: boolean;
+    marginTooLow: boolean;
+    apiAboveTiers: boolean;
+  };
+};
+
+export type PlatformBillingQuotesRetrieveResponse = {
+  id: string;
+  revision: number;
+  status: "draft" | "sent" | "accepted" | "expired";
+  customer: {
+    orgId: string | null;
+    orgName: string | null;
+    prospect: string | null;
+  };
+  input: {
+    customer: {
+      orgId: string | null;
+      prospect: string | null;
+      budget: {
+        lowMinor: number;
+        highMinor: number;
+      } | null;
+      discountClass: boolean;
+    };
+    volumes: {
+      livePeak: number;
+      peakMonths: number;
+      issuedPerMonth: number;
+      emailsPerMonth: number;
+      scanners: number;
+      doorStaff: number;
+      teamMembers: number;
+      developerSeats: number;
+      orgs: number;
+      webAddresses: number;
+      managedIds: number;
+      apiPeakPerMinute: number;
+    };
+    features: {
+      uptimePct: "99.5" | "99.9";
+      teamSync: boolean;
+      auditSevenYears: boolean;
+      namedContact: boolean;
+      dpa: boolean;
+      stagingOrgs: boolean;
+      orgApi: boolean;
+    };
+    terms: {
+      termMonths: 12 | 24 | 36;
+      billing: "annual" | "monthly";
+      netDays: 30 | 45 | 60;
+    };
+    quotedMinor?: number;
+  };
+  figures: {
+    cost: {
+      totalMinor: number;
+      lines: Array<{
+        line: "live_passes" | "emails" | "scanners" | "support" | "payment";
+        minor: number;
+      }>;
+    };
+    floorMinor: number;
+    listEquivalent: {
+      plan: string;
+      totalMinor: number;
+      addons: Array<{
+        id: string;
+        quantity: number;
+      }>;
+    } | null;
+    valueMinor: number | null;
+    suggestedMinor: number;
+    quotedMinor: number;
+    rates: {
+      live_passes: {
+        per: number;
+        minor: number;
+      };
+      passes_issued: {
+        per: number;
+        minor: number;
+      };
+      emails: {
+        per: number;
+        minor: number;
+      };
+    };
+    rateFloors: {
+      live_passes: {
+        per: number;
+        minor: number;
+      };
+      passes_issued: {
+        per: number;
+        minor: number;
+      };
+      emails: {
+        per: number;
+        minor: number;
+      };
+    };
+    allowances: {
+      live_passes: number;
+      passes_issued: number;
+      emails: number;
+    };
+    marginPct: {
+      suggested: number;
+      quoted: number;
+    };
+    flags: {
+      belowFloor: boolean;
+      belowBudget: boolean;
+      marginTooLow: boolean;
+      apiAboveTiers: boolean;
+    };
+  };
+  quotedMinor: number;
+  suggestedMinor: number;
+  note: string | null;
+  catalogVersion: number;
+  zone: string;
+  expiresOn: string;
+  expiresAt: number;
+  created: {
+    at: number;
+    by: string;
+  };
+  updated: {
+    at: number;
+    by: string;
+  };
+  sent: {
+    at: number;
+    by: string;
+  } | null;
+  accepted: {
+    at: number;
+    by: string;
+    overlayId: string;
+  } | null;
+  expired: {
+    at: number;
+    by: string;
+  } | null;
+};
+
+export type PlatformBillingQuotesSaveParams = {
+  input: {
+    customer: {
+      orgId: string | null;
+      prospect: string | null;
+      budget: {
+        lowMinor: number;
+        highMinor: number;
+      } | null;
+      discountClass: boolean;
+    };
+    volumes: {
+      livePeak: number;
+      peakMonths: number;
+      issuedPerMonth: number;
+      emailsPerMonth: number;
+      scanners: number;
+      doorStaff: number;
+      teamMembers: number;
+      developerSeats: number;
+      orgs: number;
+      webAddresses: number;
+      managedIds: number;
+      apiPeakPerMinute: number;
+    };
+    features: {
+      uptimePct: "99.5" | "99.9";
+      teamSync: boolean;
+      auditSevenYears: boolean;
+      namedContact: boolean;
+      dpa: boolean;
+      stagingOrgs: boolean;
+      orgApi: boolean;
+    };
+    terms: {
+      termMonths: 12 | 24 | 36;
+      billing: "annual" | "monthly";
+      netDays: 30 | 45 | 60;
+    };
+    quotedMinor?: number;
+  };
+  note?: string;
+  expiresOn?: string;
+};
+
+export type PlatformBillingQuotesSaveResponse = {
+  id: string;
+  revision: number;
+  status: "draft" | "sent" | "accepted" | "expired";
+  customer: {
+    orgId: string | null;
+    orgName: string | null;
+    prospect: string | null;
+  };
+  input: {
+    customer: {
+      orgId: string | null;
+      prospect: string | null;
+      budget: {
+        lowMinor: number;
+        highMinor: number;
+      } | null;
+      discountClass: boolean;
+    };
+    volumes: {
+      livePeak: number;
+      peakMonths: number;
+      issuedPerMonth: number;
+      emailsPerMonth: number;
+      scanners: number;
+      doorStaff: number;
+      teamMembers: number;
+      developerSeats: number;
+      orgs: number;
+      webAddresses: number;
+      managedIds: number;
+      apiPeakPerMinute: number;
+    };
+    features: {
+      uptimePct: "99.5" | "99.9";
+      teamSync: boolean;
+      auditSevenYears: boolean;
+      namedContact: boolean;
+      dpa: boolean;
+      stagingOrgs: boolean;
+      orgApi: boolean;
+    };
+    terms: {
+      termMonths: 12 | 24 | 36;
+      billing: "annual" | "monthly";
+      netDays: 30 | 45 | 60;
+    };
+    quotedMinor?: number;
+  };
+  figures: {
+    cost: {
+      totalMinor: number;
+      lines: Array<{
+        line: "live_passes" | "emails" | "scanners" | "support" | "payment";
+        minor: number;
+      }>;
+    };
+    floorMinor: number;
+    listEquivalent: {
+      plan: string;
+      totalMinor: number;
+      addons: Array<{
+        id: string;
+        quantity: number;
+      }>;
+    } | null;
+    valueMinor: number | null;
+    suggestedMinor: number;
+    quotedMinor: number;
+    rates: {
+      live_passes: {
+        per: number;
+        minor: number;
+      };
+      passes_issued: {
+        per: number;
+        minor: number;
+      };
+      emails: {
+        per: number;
+        minor: number;
+      };
+    };
+    rateFloors: {
+      live_passes: {
+        per: number;
+        minor: number;
+      };
+      passes_issued: {
+        per: number;
+        minor: number;
+      };
+      emails: {
+        per: number;
+        minor: number;
+      };
+    };
+    allowances: {
+      live_passes: number;
+      passes_issued: number;
+      emails: number;
+    };
+    marginPct: {
+      suggested: number;
+      quoted: number;
+    };
+    flags: {
+      belowFloor: boolean;
+      belowBudget: boolean;
+      marginTooLow: boolean;
+      apiAboveTiers: boolean;
+    };
+  };
+  quotedMinor: number;
+  suggestedMinor: number;
+  note: string | null;
+  catalogVersion: number;
+  zone: string;
+  expiresOn: string;
+  expiresAt: number;
+  created: {
+    at: number;
+    by: string;
+  };
+  updated: {
+    at: number;
+    by: string;
+  };
+  sent: {
+    at: number;
+    by: string;
+  } | null;
+  accepted: {
+    at: number;
+    by: string;
+    overlayId: string;
+  } | null;
+  expired: {
+    at: number;
+    by: string;
+  } | null;
+};
+
+export type PlatformBillingQuotesSendParams = {
+  revision: number;
+};
+
+export type PlatformBillingQuotesSendResponse = {
+  id: string;
+  revision: number;
+  status: "draft" | "sent" | "accepted" | "expired";
+  customer: {
+    orgId: string | null;
+    orgName: string | null;
+    prospect: string | null;
+  };
+  input: {
+    customer: {
+      orgId: string | null;
+      prospect: string | null;
+      budget: {
+        lowMinor: number;
+        highMinor: number;
+      } | null;
+      discountClass: boolean;
+    };
+    volumes: {
+      livePeak: number;
+      peakMonths: number;
+      issuedPerMonth: number;
+      emailsPerMonth: number;
+      scanners: number;
+      doorStaff: number;
+      teamMembers: number;
+      developerSeats: number;
+      orgs: number;
+      webAddresses: number;
+      managedIds: number;
+      apiPeakPerMinute: number;
+    };
+    features: {
+      uptimePct: "99.5" | "99.9";
+      teamSync: boolean;
+      auditSevenYears: boolean;
+      namedContact: boolean;
+      dpa: boolean;
+      stagingOrgs: boolean;
+      orgApi: boolean;
+    };
+    terms: {
+      termMonths: 12 | 24 | 36;
+      billing: "annual" | "monthly";
+      netDays: 30 | 45 | 60;
+    };
+    quotedMinor?: number;
+  };
+  figures: {
+    cost: {
+      totalMinor: number;
+      lines: Array<{
+        line: "live_passes" | "emails" | "scanners" | "support" | "payment";
+        minor: number;
+      }>;
+    };
+    floorMinor: number;
+    listEquivalent: {
+      plan: string;
+      totalMinor: number;
+      addons: Array<{
+        id: string;
+        quantity: number;
+      }>;
+    } | null;
+    valueMinor: number | null;
+    suggestedMinor: number;
+    quotedMinor: number;
+    rates: {
+      live_passes: {
+        per: number;
+        minor: number;
+      };
+      passes_issued: {
+        per: number;
+        minor: number;
+      };
+      emails: {
+        per: number;
+        minor: number;
+      };
+    };
+    rateFloors: {
+      live_passes: {
+        per: number;
+        minor: number;
+      };
+      passes_issued: {
+        per: number;
+        minor: number;
+      };
+      emails: {
+        per: number;
+        minor: number;
+      };
+    };
+    allowances: {
+      live_passes: number;
+      passes_issued: number;
+      emails: number;
+    };
+    marginPct: {
+      suggested: number;
+      quoted: number;
+    };
+    flags: {
+      belowFloor: boolean;
+      belowBudget: boolean;
+      marginTooLow: boolean;
+      apiAboveTiers: boolean;
+    };
+  };
+  quotedMinor: number;
+  suggestedMinor: number;
+  note: string | null;
+  catalogVersion: number;
+  zone: string;
+  expiresOn: string;
+  expiresAt: number;
+  created: {
+    at: number;
+    by: string;
+  };
+  updated: {
+    at: number;
+    by: string;
+  };
+  sent: {
+    at: number;
+    by: string;
+  } | null;
+  accepted: {
+    at: number;
+    by: string;
+    overlayId: string;
+  } | null;
+  expired: {
+    at: number;
+    by: string;
+  } | null;
+};
+
+export type PlatformBillingQuotesUpdateParams = {
+  revision: number;
+  input?: {
+    customer: {
+      orgId: string | null;
+      prospect: string | null;
+      budget: {
+        lowMinor: number;
+        highMinor: number;
+      } | null;
+      discountClass: boolean;
+    };
+    volumes: {
+      livePeak: number;
+      peakMonths: number;
+      issuedPerMonth: number;
+      emailsPerMonth: number;
+      scanners: number;
+      doorStaff: number;
+      teamMembers: number;
+      developerSeats: number;
+      orgs: number;
+      webAddresses: number;
+      managedIds: number;
+      apiPeakPerMinute: number;
+    };
+    features: {
+      uptimePct: "99.5" | "99.9";
+      teamSync: boolean;
+      auditSevenYears: boolean;
+      namedContact: boolean;
+      dpa: boolean;
+      stagingOrgs: boolean;
+      orgApi: boolean;
+    };
+    terms: {
+      termMonths: 12 | 24 | 36;
+      billing: "annual" | "monthly";
+      netDays: 30 | 45 | 60;
+    };
+    quotedMinor?: number;
+  };
+  note?: string | null;
+  expiresOn?: string;
+};
+
+export type PlatformBillingQuotesUpdateResponse = {
+  id: string;
+  revision: number;
+  status: "draft" | "sent" | "accepted" | "expired";
+  customer: {
+    orgId: string | null;
+    orgName: string | null;
+    prospect: string | null;
+  };
+  input: {
+    customer: {
+      orgId: string | null;
+      prospect: string | null;
+      budget: {
+        lowMinor: number;
+        highMinor: number;
+      } | null;
+      discountClass: boolean;
+    };
+    volumes: {
+      livePeak: number;
+      peakMonths: number;
+      issuedPerMonth: number;
+      emailsPerMonth: number;
+      scanners: number;
+      doorStaff: number;
+      teamMembers: number;
+      developerSeats: number;
+      orgs: number;
+      webAddresses: number;
+      managedIds: number;
+      apiPeakPerMinute: number;
+    };
+    features: {
+      uptimePct: "99.5" | "99.9";
+      teamSync: boolean;
+      auditSevenYears: boolean;
+      namedContact: boolean;
+      dpa: boolean;
+      stagingOrgs: boolean;
+      orgApi: boolean;
+    };
+    terms: {
+      termMonths: 12 | 24 | 36;
+      billing: "annual" | "monthly";
+      netDays: 30 | 45 | 60;
+    };
+    quotedMinor?: number;
+  };
+  figures: {
+    cost: {
+      totalMinor: number;
+      lines: Array<{
+        line: "live_passes" | "emails" | "scanners" | "support" | "payment";
+        minor: number;
+      }>;
+    };
+    floorMinor: number;
+    listEquivalent: {
+      plan: string;
+      totalMinor: number;
+      addons: Array<{
+        id: string;
+        quantity: number;
+      }>;
+    } | null;
+    valueMinor: number | null;
+    suggestedMinor: number;
+    quotedMinor: number;
+    rates: {
+      live_passes: {
+        per: number;
+        minor: number;
+      };
+      passes_issued: {
+        per: number;
+        minor: number;
+      };
+      emails: {
+        per: number;
+        minor: number;
+      };
+    };
+    rateFloors: {
+      live_passes: {
+        per: number;
+        minor: number;
+      };
+      passes_issued: {
+        per: number;
+        minor: number;
+      };
+      emails: {
+        per: number;
+        minor: number;
+      };
+    };
+    allowances: {
+      live_passes: number;
+      passes_issued: number;
+      emails: number;
+    };
+    marginPct: {
+      suggested: number;
+      quoted: number;
+    };
+    flags: {
+      belowFloor: boolean;
+      belowBudget: boolean;
+      marginTooLow: boolean;
+      apiAboveTiers: boolean;
+    };
+  };
+  quotedMinor: number;
+  suggestedMinor: number;
+  note: string | null;
+  catalogVersion: number;
+  zone: string;
+  expiresOn: string;
+  expiresAt: number;
+  created: {
+    at: number;
+    by: string;
+  };
+  updated: {
+    at: number;
+    by: string;
+  };
+  sent: {
+    at: number;
+    by: string;
+  } | null;
+  accepted: {
+    at: number;
+    by: string;
+    overlayId: string;
+  } | null;
+  expired: {
+    at: number;
+    by: string;
+  } | null;
+};
+
 export type PlatformCatalogCheckVersionResponse = {
   version: number;
   valid: boolean;

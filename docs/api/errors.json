@@ -1444,7 +1444,8 @@
     {
       "code": "CATALOG_NOT_FOUND",
       "statuses": [
-        404
+        404,
+        409
       ],
       "modules": [
         "billing"
@@ -3983,6 +3984,7 @@
       ],
       "modules": [
         "audit",
+        "billing",
         "events",
         "operations",
         "retention",
@@ -5031,9 +5033,11 @@
     {
       "code": "ORG_INACTIVE",
       "statuses": [
-        403
+        403,
+        409
       ],
       "modules": [
+        "billing",
         "connections",
         "scan"
       ]
@@ -5878,6 +5882,96 @@
       "modules": [
         "apple",
         "workbench"
+      ]
+    },
+    {
+      "code": "QUOTE_BELOW_FLOOR",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "QUOTE_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "QUOTE_EXPIRED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "QUOTE_EXPIRY_INVALID",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "QUOTE_MARGIN_TOO_LOW",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "QUOTE_NOT_DRAFT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "QUOTE_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "QUOTE_NOT_OPEN",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "QUOTE_ORG_MISMATCH",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "QUOTE_STALE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
       ]
     },
     {

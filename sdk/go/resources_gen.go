@@ -646,15 +646,95 @@ func (r *PlatformBillingLinkageResource) ResolveDismiss(ctx context.Context, id 
 	return &out, nil
 }
 
+type PlatformBillingQuotesResource struct {
+	c *core
+}
+
+func newPlatformBillingQuotesResource(c *core) *PlatformBillingQuotesResource {
+	return &PlatformBillingQuotesResource{
+		c: c,
+	}
+}
+
+// Accept Accept a saved quote for an organization: its terms become the org's Enterprise overlay `POST /api/v1/platform/billing/quotes/{id}/accept`
+func (r *PlatformBillingQuotesResource) Accept(ctx context.Context, id string, body *PlatformBillingQuotesAcceptBody, opts ...RequestOption) (*PlatformBillingQuotesAcceptResult, error) {
+	var out PlatformBillingQuotesAcceptResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/quotes/" + pathEscape(id) + "/accept", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// End End a draft or sent quote now `POST /api/v1/platform/billing/quotes/{id}/expire`
+func (r *PlatformBillingQuotesResource) End(ctx context.Context, id string, body *PlatformBillingQuotesEndBody, opts ...RequestOption) (*PlatformBillingQuotesEndResult, error) {
+	var out PlatformBillingQuotesEndResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/quotes/" + pathEscape(id) + "/expire", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// List List saved Enterprise quotes, newest first `GET /api/v1/platform/billing/quotes`
+func (r *PlatformBillingQuotesResource) List(ctx context.Context, query *PlatformBillingQuotesListQuery, opts ...RequestOption) *Pager[PlatformBillingQuotesListItem] {
+	return newPager[PlatformBillingQuotesListItem](r.c, call{method: "GET", path: "/api/v1/platform/billing/quotes", query: queryValues(query)}, "cursor", opts)
+}
+
+// Preview Work out the floor, suggested and list-equivalent prices for Enterprise terms; saves nothing `POST /api/v1/platform/billing/quotes/estimate`
+func (r *PlatformBillingQuotesResource) Preview(ctx context.Context, body *PlatformBillingQuotesPreviewBody, opts ...RequestOption) (*PlatformBillingQuotesPreviewResult, error) {
+	var out PlatformBillingQuotesPreviewResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/quotes/estimate", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Retrieve Read a saved Enterprise quote `GET /api/v1/platform/billing/quotes/{id}`
+func (r *PlatformBillingQuotesResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*PlatformBillingQuotesRetrieveResult, error) {
+	var out PlatformBillingQuotesRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/platform/billing/quotes/" + pathEscape(id)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Save Save an Enterprise quote as a draft; the server works out the figures `POST /api/v1/platform/billing/quotes`
+func (r *PlatformBillingQuotesResource) Save(ctx context.Context, body *PlatformBillingQuotesSaveBody, opts ...RequestOption) (*PlatformBillingQuotesSaveResult, error) {
+	var out PlatformBillingQuotesSaveResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/quotes", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Send Send a draft quote: its terms are fixed from then on `POST /api/v1/platform/billing/quotes/{id}/send`
+func (r *PlatformBillingQuotesResource) Send(ctx context.Context, id string, body *PlatformBillingQuotesSendBody, opts ...RequestOption) (*PlatformBillingQuotesSendResult, error) {
+	var out PlatformBillingQuotesSendResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/quotes/" + pathEscape(id) + "/send", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Update Change a draft quote; the figures are worked out again `PATCH /api/v1/platform/billing/quotes/{id}`
+func (r *PlatformBillingQuotesResource) Update(ctx context.Context, id string, body *PlatformBillingQuotesUpdateBody, opts ...RequestOption) (*PlatformBillingQuotesUpdateResult, error) {
+	var out PlatformBillingQuotesUpdateResult
+	if err := r.c.do(ctx, call{method: "PATCH", path: "/api/v1/platform/billing/quotes/" + pathEscape(id), body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type PlatformBillingResource struct {
 	c       *core
 	Linkage *PlatformBillingLinkageResource
+	Quotes  *PlatformBillingQuotesResource
 }
 
 func newPlatformBillingResource(c *core) *PlatformBillingResource {
 	return &PlatformBillingResource{
 		c:       c,
 		Linkage: newPlatformBillingLinkageResource(c),
+		Quotes:  newPlatformBillingQuotesResource(c),
 	}
 }
 
@@ -1103,7 +1183,7 @@ func (r *PlatformSettingsResource) Retrieve(ctx context.Context, opts ...Request
 	return &out, nil
 }
 
-// Update Update the platform settings: a platform admin session (a sign-in setting, auth.* or oidc.*, needs a recent sign-in; break-glass included) or a Platform key with platform:settings that never names auth.* or oidc.* `PUT /api/v1/platform/settings`
+// Update Update the platform settings: a platform admin session (a sign-in setting, auth.*, oidc.*, billing.quoteGuide or billing.costModel, needs a recent sign-in; break-glass included) or a Platform key with platform:settings that never names auth.*, oidc.*, billing.quoteGuide or billing.costModel `PUT /api/v1/platform/settings`
 func (r *PlatformSettingsResource) Update(ctx context.Context, body *PlatformSettingsUpdateBody, opts ...RequestOption) (*PlatformSettingsUpdateResult, error) {
 	var out PlatformSettingsUpdateResult
 	if err := r.c.do(ctx, call{method: "PUT", path: "/api/v1/platform/settings", body: body}, &out, opts); err != nil {
