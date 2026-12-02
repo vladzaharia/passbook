@@ -82,10 +82,9 @@ final class CoreNFCTagSession: NSObject, TagSessionPort, NFCTagReaderSessionDele
             guard error == nil else { session.invalidate(errorMessage: "Could not read the tag."); return }
             TagProbe.describe(tag) { result in
                 guard let result else { session.invalidate(errorMessage: "This tag type is not supported."); return }
-                nonisolated(unsafe) let held = CoreNFCHeldTag(tag: tag, read: result)
                 Task { @MainActor in
                     guard self.session != nil else { return }
-                    self.events?.portDetected(held)
+                    self.events?.portDetected(CoreNFCHeldTag(tag: tag, read: result))
                 }
             }
         }

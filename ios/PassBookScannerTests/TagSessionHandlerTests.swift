@@ -117,4 +117,20 @@ final class TagSessionHandlerTests: XCTestCase {
         XCTAssertEqual(emitter.events.compactMap { $0["event"] as? String }, ["tagLost"])
         XCTAssertEqual(emitter.events.first?["session"] as? String, "r1")
     }
+
+    func testReusingTheLiveIdLeavesTheSessionAlone() {
+        hello()
+        handler.handle(message("tagSession", read), reply: emitter)
+        handler.handle(message("tagSession", read), reply: emitter)
+        XCTAssertTrue(emitter.events.isEmpty)
+        XCTAssertEqual(port.began, 1)
+        XCTAssertTrue(port.invalidated.isEmpty)
+    }
+
+    func testApduWithoutASessionAnswersWithTheOpId() {
+        hello()
+        handler.handle(message("apdu", ["id": "b", "apdus": ["00B000000F"]]), reply: emitter)
+        handler.handle(message("apdu", ["id": "c", "session": "s", "apdus": "x"]), reply: emitter)
+        XCTAssertEqual(emitter.events.compactMap { $0["session"] as? String }, ["b", "s"])
+    }
 }

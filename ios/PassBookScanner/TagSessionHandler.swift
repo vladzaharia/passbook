@@ -45,6 +45,8 @@ final class TagSessionHandler: BridgeHandler {
                 Log.bridge.error("tagSession.refused \(refusal == .window ? "window" : "invalid", privacy: .public)")
                 lost(id, reply)
             case .success(let request):
+                // A reused live id must not end the page's view of its own session.
+                if machine.isLive(id) { return }
                 if isBusy() { lost(id, reply); return }
                 switch machine.start(request) {
                 case .started: break
@@ -55,7 +57,7 @@ final class TagSessionHandler: BridgeHandler {
             // Exactly one `apdu` answer per op.
             guard let id = Self.id(body["id"]) else { return }
             guard let session = Self.id(body["session"]), let apdus = Self.hexList(body["apdus"]) else {
-                reply.emit(["event": "apdu", "id": id, "session": body["session"] as? String ?? "", "responses": [String](), "refused": "APDU_REFUSED"])
+                reply.emit(["event": "apdu", "id": id, "session": Self.id(body["session"]) ?? id, "responses": [String](), "refused": "APDU_REFUSED"])
                 return
             }
             machine.relay(id: id, session: session, apdus: apdus)

@@ -109,6 +109,9 @@ final class TagSessionMachine: TagSessionEvents {
 
     var isActive: Bool { current != nil }
 
+    /// True when `id` names the live request or its session.
+    func isLive(_ id: String) -> Bool { current.map { $0.request.id == id || $0.sessionId == id } ?? false }
+
     init(emitter: BridgeEmitter, clock: TagSessionClock, makePort: @escaping (TagSessionRequest, TagSessionEvents) -> TagSessionPort?,
          newSessionId: @escaping () -> String = { UUID().uuidString }, onActiveChange: @escaping (Bool) -> Void = { _ in }) {
         self.emitter = emitter
