@@ -7,7 +7,8 @@
       "operationId": "scan.getScanHelpById",
       "op": "GET /api/v1/scan/help/{id}",
       "change": "200.card: field removed",
-      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "GET /api/v1/scan/help/{id} 200.request: field removed",
@@ -15,7 +16,8 @@
       "operationId": "scan.getScanHelpById",
       "op": "GET /api/v1/scan/help/{id}",
       "change": "200.request: field removed",
-      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "POST /api/v1/scan new operation",
@@ -31,7 +33,8 @@
       "operationId": "scan.postScanHelp",
       "op": "POST /api/v1/scan/help",
       "change": "200.request: field removed",
-      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "POST /api/v1/scan/help 200.responders: field removed",
@@ -39,7 +42,8 @@
       "operationId": "scan.postScanHelp",
       "op": "POST /api/v1/scan/help",
       "change": "200.responders: field removed",
-      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "POST /api/v1/scan/help body.act: input field removed",
@@ -47,7 +51,8 @@
       "operationId": "scan.postScanHelp",
       "op": "POST /api/v1/scan/help",
       "change": "body.act: input field removed",
-      "note": "A kiosk raises help with only a topic and key; the staff body is unchanged."
+      "note": "A kiosk raises help with only a topic and key; the staff body is unchanged.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "POST /api/v1/scan/help body.idempotencyKey: input field removed",
@@ -55,7 +60,8 @@
       "operationId": "scan.postScanHelp",
       "op": "POST /api/v1/scan/help",
       "change": "body.idempotencyKey: input field removed",
-      "note": "A kiosk raises help with only a topic and key; the staff body is unchanged."
+      "note": "A kiosk raises help with only a topic and key; the staff body is unchanged.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "POST /api/v1/scan/help body.kind: input field removed",
@@ -63,7 +69,8 @@
       "operationId": "scan.postScanHelp",
       "op": "POST /api/v1/scan/help",
       "change": "body.kind: input field removed",
-      "note": "A kiosk raises help with only a topic and key; the staff body is unchanged."
+      "note": "A kiosk raises help with only a topic and key; the staff body is unchanged.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "POST /api/v1/scan/help body.scanId: input field removed",
@@ -71,7 +78,8 @@
       "operationId": "scan.postScanHelp",
       "op": "POST /api/v1/scan/help",
       "change": "body.scanId: input field removed",
-      "note": "A kiosk raises help with only a topic and key; the staff body is unchanged."
+      "note": "A kiosk raises help with only a topic and key; the staff body is unchanged.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "POST /api/v1/scan/help body.topic: input field removed",
@@ -79,7 +87,8 @@
       "operationId": "scan.postScanHelp",
       "op": "POST /api/v1/scan/help",
       "change": "body.topic: input field removed",
-      "note": "A kiosk raises help with only a topic and key; the staff body is unchanged."
+      "note": "A kiosk raises help with only a topic and key; the staff body is unchanged.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "POST /api/v1/scan/help body.undo: input field removed",
@@ -87,7 +96,8 @@
       "operationId": "scan.postScanHelp",
       "op": "POST /api/v1/scan/help",
       "change": "body.undo: input field removed",
-      "note": "A kiosk raises help with only a topic and key; the staff body is unchanged."
+      "note": "A kiosk raises help with only a topic and key; the staff body is unchanged.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "POST /api/v1/scan/help/{id}/cancel 200.actionId: field removed",
@@ -95,7 +105,8 @@
       "operationId": "scan.postScanHelpByIdCancel",
       "op": "POST /api/v1/scan/help/{id}/cancel",
       "change": "200.actionId: field removed",
-      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "POST /api/v1/scan/help/{id}/cancel 200.amount: field removed",
@@ -103,7 +114,8 @@
       "operationId": "scan.postScanHelpByIdCancel",
       "op": "POST /api/v1/scan/help/{id}/cancel",
       "change": "200.amount: field removed",
-      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "POST /api/v1/scan/help/{id}/cancel 200.claimedAt: field removed",
@@ -111,7 +123,8 @@
       "operationId": "scan.postScanHelpByIdCancel",
       "op": "POST /api/v1/scan/help/{id}/cancel",
       "change": "200.claimedAt: field removed",
-      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "POST /api/v1/scan/help/{id}/cancel 200.claimedByScannerId: field removed",
@@ -119,7 +132,8 @@
       "operationId": "scan.postScanHelpByIdCancel",
       "op": "POST /api/v1/scan/help/{id}/cancel",
       "change": "200.claimedByScannerId: field removed",
-      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "POST /api/v1/scan/help/{id}/cancel 200.claimedByStaffId: field removed",
@@ -127,7 +141,8 @@
       "operationId": "scan.postScanHelpByIdCancel",
       "op": "POST /api/v1/scan/help/{id}/cancel",
       "change": "200.claimedByStaffId: field removed",
-      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "POST /api/v1/scan/help/{id}/cancel 200.comingName: field removed",
@@ -135,7 +150,8 @@
       "operationId": "scan.postScanHelpByIdCancel",
       "op": "POST /api/v1/scan/help/{id}/cancel",
       "change": "200.comingName: field removed",
-      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "POST /api/v1/scan/help/{id}/cancel 200.decidedAt: field removed",
@@ -143,7 +159,8 @@
       "operationId": "scan.postScanHelpByIdCancel",
       "op": "POST /api/v1/scan/help/{id}/cancel",
       "change": "200.decidedAt: field removed",
-      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "POST /api/v1/scan/help/{id}/cancel 200.decidedByScannerId: field removed",
@@ -151,7 +168,8 @@
       "operationId": "scan.postScanHelpByIdCancel",
       "op": "POST /api/v1/scan/help/{id}/cancel",
       "change": "200.decidedByScannerId: field removed",
-      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "POST /api/v1/scan/help/{id}/cancel 200.decidedByStaffId: field removed",
@@ -159,7 +177,8 @@
       "operationId": "scan.postScanHelpByIdCancel",
       "op": "POST /api/v1/scan/help/{id}/cancel",
       "change": "200.decidedByStaffId: field removed",
-      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "POST /api/v1/scan/help/{id}/cancel 200.decidedLevel: field removed",
@@ -167,7 +186,8 @@
       "operationId": "scan.postScanHelpByIdCancel",
       "op": "POST /api/v1/scan/help/{id}/cancel",
       "change": "200.decidedLevel: field removed",
-      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "POST /api/v1/scan/help/{id}/cancel 200.denyReason: field removed",
@@ -175,7 +195,8 @@
       "operationId": "scan.postScanHelpByIdCancel",
       "op": "POST /api/v1/scan/help/{id}/cancel",
       "change": "200.denyReason: field removed",
-      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "POST /api/v1/scan/help/{id}/cancel 200.expiresAt: field removed",
@@ -183,7 +204,8 @@
       "operationId": "scan.postScanHelpByIdCancel",
       "op": "POST /api/v1/scan/help/{id}/cancel",
       "change": "200.expiresAt: field removed",
-      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "POST /api/v1/scan/help/{id}/cancel 200.extendedAt: field removed",
@@ -191,7 +213,8 @@
       "operationId": "scan.postScanHelpByIdCancel",
       "op": "POST /api/v1/scan/help/{id}/cancel",
       "change": "200.extendedAt: field removed",
-      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "POST /api/v1/scan/help/{id}/cancel 200.grantExpiresAt: field removed",
@@ -199,7 +222,8 @@
       "operationId": "scan.postScanHelpByIdCancel",
       "op": "POST /api/v1/scan/help/{id}/cancel",
       "change": "200.grantExpiresAt: field removed",
-      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "POST /api/v1/scan/help/{id}/cancel 200.id: field removed",
@@ -207,7 +231,8 @@
       "operationId": "scan.postScanHelpByIdCancel",
       "op": "POST /api/v1/scan/help/{id}/cancel",
       "change": "200.id: field removed",
-      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "POST /api/v1/scan/help/{id}/cancel 200.kind: field removed",
@@ -215,7 +240,8 @@
       "operationId": "scan.postScanHelpByIdCancel",
       "op": "POST /api/v1/scan/help/{id}/cancel",
       "change": "200.kind: field removed",
-      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "POST /api/v1/scan/help/{id}/cancel 200.level: field removed",
@@ -223,7 +249,8 @@
       "operationId": "scan.postScanHelpByIdCancel",
       "op": "POST /api/v1/scan/help/{id}/cancel",
       "change": "200.level: field removed",
-      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "POST /api/v1/scan/help/{id}/cancel 200.max: field removed",
@@ -231,7 +258,8 @@
       "operationId": "scan.postScanHelpByIdCancel",
       "op": "POST /api/v1/scan/help/{id}/cancel",
       "change": "200.max: field removed",
-      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "POST /api/v1/scan/help/{id}/cancel 200.needs: field removed",
@@ -239,7 +267,8 @@
       "operationId": "scan.postScanHelpByIdCancel",
       "op": "POST /api/v1/scan/help/{id}/cancel",
       "change": "200.needs: field removed",
-      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "POST /api/v1/scan/help/{id}/cancel 200.needsLevel: field removed",
@@ -247,7 +276,8 @@
       "operationId": "scan.postScanHelpByIdCancel",
       "op": "POST /api/v1/scan/help/{id}/cancel",
       "change": "200.needsLevel: field removed",
-      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "POST /api/v1/scan/help/{id}/cancel 200.passId: field removed",
@@ -255,7 +285,8 @@
       "operationId": "scan.postScanHelpByIdCancel",
       "op": "POST /api/v1/scan/help/{id}/cancel",
       "change": "200.passId: field removed",
-      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "POST /api/v1/scan/help/{id}/cancel 200.raisedAt: field removed",
@@ -263,7 +294,8 @@
       "operationId": "scan.postScanHelpByIdCancel",
       "op": "POST /api/v1/scan/help/{id}/cancel",
       "change": "200.raisedAt: field removed",
-      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "POST /api/v1/scan/help/{id}/cancel 200.reasonCode: field removed",
@@ -271,7 +303,8 @@
       "operationId": "scan.postScanHelpByIdCancel",
       "op": "POST /api/v1/scan/help/{id}/cancel",
       "change": "200.reasonCode: field removed",
-      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "POST /api/v1/scan/help/{id}/cancel 200.requesterClass: field removed",
@@ -279,7 +312,8 @@
       "operationId": "scan.postScanHelpByIdCancel",
       "op": "POST /api/v1/scan/help/{id}/cancel",
       "change": "200.requesterClass: field removed",
-      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "POST /api/v1/scan/help/{id}/cancel 200.requesterRole: field removed",
@@ -287,7 +321,8 @@
       "operationId": "scan.postScanHelpByIdCancel",
       "op": "POST /api/v1/scan/help/{id}/cancel",
       "change": "200.requesterRole: field removed",
-      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "POST /api/v1/scan/help/{id}/cancel 200.requesterScannerId: field removed",
@@ -295,7 +330,8 @@
       "operationId": "scan.postScanHelpByIdCancel",
       "op": "POST /api/v1/scan/help/{id}/cancel",
       "change": "200.requesterScannerId: field removed",
-      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "POST /api/v1/scan/help/{id}/cancel 200.requesterStaffId: field removed",
@@ -303,7 +339,8 @@
       "operationId": "scan.postScanHelpByIdCancel",
       "op": "POST /api/v1/scan/help/{id}/cancel",
       "change": "200.requesterStaffId: field removed",
-      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "POST /api/v1/scan/help/{id}/cancel 200.requestHash: field removed",
@@ -311,7 +348,8 @@
       "operationId": "scan.postScanHelpByIdCancel",
       "op": "POST /api/v1/scan/help/{id}/cancel",
       "change": "200.requestHash: field removed",
-      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "POST /api/v1/scan/help/{id}/cancel 200.resolvedBy: field removed",
@@ -319,7 +357,8 @@
       "operationId": "scan.postScanHelpByIdCancel",
       "op": "POST /api/v1/scan/help/{id}/cancel",
       "change": "200.resolvedBy: field removed",
-      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "POST /api/v1/scan/help/{id}/cancel 200.scanId: field removed",
@@ -327,7 +366,8 @@
       "operationId": "scan.postScanHelpByIdCancel",
       "op": "POST /api/v1/scan/help/{id}/cancel",
       "change": "200.scanId: field removed",
-      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "POST /api/v1/scan/help/{id}/cancel 200.sessionId: field removed",
@@ -335,7 +375,8 @@
       "operationId": "scan.postScanHelpByIdCancel",
       "op": "POST /api/v1/scan/help/{id}/cancel",
       "change": "200.sessionId: field removed",
-      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "POST /api/v1/scan/help/{id}/cancel 200.state: field removed",
@@ -343,7 +384,8 @@
       "operationId": "scan.postScanHelpByIdCancel",
       "op": "POST /api/v1/scan/help/{id}/cancel",
       "change": "200.state: field removed",
-      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "POST /api/v1/scan/help/{id}/cancel 200.topic: field removed",
@@ -351,7 +393,8 @@
       "operationId": "scan.postScanHelpByIdCancel",
       "op": "POST /api/v1/scan/help/{id}/cancel",
       "change": "200.topic: field removed",
-      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "POST /api/v1/scan/help/{id}/cancel 200.usedScanId: field removed",
@@ -359,7 +402,8 @@
       "operationId": "scan.postScanHelpByIdCancel",
       "op": "POST /api/v1/scan/help/{id}/cancel",
       "change": "200.usedScanId: field removed",
-      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "POST /api/v1/scan/help/{id}/cancel 200.version: field removed",
@@ -367,7 +411,8 @@
       "operationId": "scan.postScanHelpByIdCancel",
       "op": "POST /api/v1/scan/help/{id}/cancel",
       "change": "200.version: field removed",
-      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field.",
+      "notice": "kiosk-help-view"
     },
     {
       "key": "POST /api/v1/scan/help/{id}/cancel 200.zoneId: field removed",
@@ -375,7 +420,23 @@
       "operationId": "scan.postScanHelpByIdCancel",
       "op": "POST /api/v1/scan/help/{id}/cancel",
       "change": "200.zoneId: field removed",
-      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field.",
+      "notice": "kiosk-help-view"
+    }
+  ],
+  "breaking": [
+    {
+      "id": "kiosk-help-view",
+      "title": "A kiosk device gets a slim help view from POST /scan/help",
+      "reach": "everyone",
+      "reason": "pre-ga",
+      "affects": "Kiosk clients that raise, read or cancel a help request on POST /scan/help and its id routes.",
+      "before": "Every device got the full help request with its responders and staff ids.",
+      "after": "A kiosk device gets id, state, expiresAt, onTheWay and, once an approval is granted, handle. Other devices get the same fields as before.",
+      "action": [
+        "Raise with only topic and idempotencyKey; read the slim view.",
+        "Redeem handle at confirm when an approval is granted."
+      ]
     }
   ]
 }
