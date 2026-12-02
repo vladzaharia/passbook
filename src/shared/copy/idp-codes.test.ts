@@ -25,7 +25,7 @@ describe('Polaris ID copy', () => {
     for (const r of ['platform_admin', 'users', 'console', 'developer', 'personal', 'support'])
       expect((IDP_COPY.role as Record<string, string>)[r], r).toBeTruthy();
   });
-  it('names a role by label and never says Pocket ID', () => {
+  it('names a role by label and never the old product name', () => {
     expect(issueText('role_unplaced', 'platform_admin')).toBe(
       'Platform admin group is not linked.',
     );
