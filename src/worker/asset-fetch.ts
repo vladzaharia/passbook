@@ -1,0 +1,27 @@
+import type { Context } from 'hono';
+import type { AppBindings } from './platform/context.ts';
+
+/**
+ * One read from the asset layer, tried again once when it throws or answers 5xx. A page loads a few
+ * hundred chunks through the Worker, so a rare asset-layer failure would otherwise break most page
+ * loads after a deploy.
+ */
+export async function assetFetch(c: Context<AppBindings>): Promise<Response> {
+  for (let attempt = 1; ; attempt++) {
+    let failure: unknown;
+    try {
+      const res = await c.env.ASSETS.fetch(c.req.raw);
+      if (res.status < 500) return res;
+      if (attempt === 2) return res;
+      failure = new Error(`asset layer answered ${res.status}`);
+    } catch (error) {
+      if (attempt === 2) throw error;
+      failure = error;
+    }
+    c.var.log?.warn('assets.fetch_retry', {
+      code: 'ASSET_FETCH_FAILED',
+      path: c.req.path.slice(0, 255),
+      error: failure,
+    });
+  }
+}
