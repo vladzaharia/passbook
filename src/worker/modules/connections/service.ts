@@ -9,6 +9,7 @@ import { ConflictError, ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import type { ConnectionAuthority } from './access.ts';
+import { getDeps } from './deps.ts';
 import { percentile, toDto } from './dto.ts';
 import { bindOf } from './files-service.ts';
 import { deleteFileObjects } from './files-store.ts';
@@ -234,6 +235,18 @@ export async function remove(
   // The tokens live outside the connection row: revoke at the vendor and drop them, even if the vendor fails.
   const def = connectors.get(conn.connectorType);
   if (def?.oauth) await revokeOAuth(sctx, def, conn);
+  else if (def?.capabilities.inbound?.webhook === 'managed') {
+    // Secret-auth connectors (no revoke seam) still leave endpoints at the vendor; remove them while the key opens.
+    try {
+      await getDeps().unregisterHooks(sctx, def, conn);
+    } catch (error) {
+      sctx.log.warn('connection.unregister_failed', {
+        connectionId: id,
+        code: 'CONNECTION_UNREGISTER_FAILED',
+        error,
+      });
+    }
+  }
   try {
     const deleted = await deleteConnection(
       sctx,

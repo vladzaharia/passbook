@@ -1,6 +1,6 @@
 import type { BackfillInput, HookState } from '../../../shared/contracts/connections-hooks.ts';
 import { connectors } from '../../connectors/registry.ts';
-import type { ConnectorDefinition } from '../../connectors/types.ts';
+import type { ConnectorDefinition, HookRegistration, ManagedHook } from '../../connectors/types.ts';
 import type { Actor } from '../../platform/context.ts';
 import { baseUrl } from '../../platform/env.ts';
 import { ConflictError, ValidationError } from '../../platform/errors.ts';
@@ -10,10 +10,12 @@ import type { ConnectionAuthority } from './access.ts';
 import { syncNow } from './actions.ts';
 import { bindUnregisterHooks } from './deps.ts';
 import { webhookUrl } from './dto.ts';
+import { isArmed } from './issuing.ts';
 import type { ConnectionRow } from './repo.ts';
-import { getConnection } from './repo.ts';
+import { getConnection, patchConnection } from './repo.ts';
 import { deleteHooks, dueForRenewal, listHooks, replaceHooks } from './repo-hooks.ts';
 import { prepare } from './runtime.ts';
+import { dropCredentials, overlapPatch, storeCredential } from './secrets.ts';
 import { auditActor, requireConnection } from './service.ts';
 
 /** Hooks that expire within this are renewed by the minute hook. */
@@ -41,6 +43,95 @@ const stateOf = (hooks: readonly { expiresAt: number | null }[]): HookState => {
   return { registered: hooks.length, expiresAt: expiries.length ? Math.min(...expiries) : null };
 };
 
+/** How long the replaced signing secret keeps verifying, so deliveries the vendor signed before it switched still land. */
+const SECRET_OVERLAP_SECONDS = 600;
+
+/**
+ * Makes `reg` the connection's hooks, break after make: the new hooks and their signing secret are
+ * stored first, and only then are the previous hooks removed at the vendor. The secret goes to the
+ * webhook credential and nowhere else. A failure after the vendor created the endpoints removes
+ * them again (best effort) and rethrows.
+ */
+async function adopt(
+  ctx: ServiceContext,
+  def: ConnectorDefinition,
+  conn: ConnectionRow,
+  cc: Parameters<NonNullable<ConnectorDefinition['unregisterWebhooks']>>[0],
+  reg: HookRegistration,
+  previous: readonly ManagedHook[],
+  renewed: boolean,
+): Promise<void> {
+  const now = ctx.clock.now();
+  const kept = new Set(previous.map((h) => h.id));
+  const created = reg.hooks.filter((h) => !kept.has(h.id));
+  let credentialId: string | null = null;
+  try {
+    if (reg.signingSecret) {
+      credentialId = await storeCredential(
+        ctx,
+        { orgId: conn.orgId, kind: 'webhook', value: reg.signingSecret, createdBy: null },
+        'system',
+      );
+      const updated = await patchConnection(
+        ctx,
+        conn.id,
+        {
+          webhookCredentialId: credentialId,
+          webhookSecretFp: null,
+          ...overlapPatch(conn, SECRET_OVERLAP_SECONDS, now),
+          updatedAt: now,
+        },
+        {
+          actor: {
+            orgId: conn.orgId,
+            authority: undefined,
+            issuing: await isArmed(ctx.env.DB, conn),
+          },
+          generation: conn.generation,
+        },
+      );
+      if (!updated)
+        throw new ConflictError('The connection changed. Reload and retry.', 'CONNECTION_CONFLICT');
+    }
+    await replaceHooks(ctx.env.DB, {
+      orgId: conn.orgId,
+      connectionId: conn.id,
+      hooks: reg.hooks,
+      ids: () => ctx.ids.id(),
+      now,
+      renewed,
+    });
+  } catch (error) {
+    await dropCredentials(ctx, [credentialId]);
+    if (created.length) {
+      try {
+        await def.unregisterWebhooks?.(cc, created);
+      } catch {
+        // Logged below with the same code; the vendor endpoint may remain.
+      }
+      ctx.log.error('connection.hook.orphan', {
+        connectionId: conn.id,
+        code: 'CONNECTION_HOOK_ORPHAN',
+        hooks: created.length,
+      });
+    }
+    throw error;
+  }
+  if (credentialId) await dropCredentials(ctx, [conn.webhookPrevCredentialId]);
+  const next = new Set(reg.hooks.map((h) => h.id));
+  const stale = previous.filter((h) => !next.has(h.id));
+  if (!stale.length) return;
+  try {
+    await def.unregisterWebhooks?.(cc, stale);
+  } catch (error) {
+    ctx.log.warn('connection.hook.unregister_old_failed', {
+      connectionId: conn.id,
+      code: 'CONNECTION_HOOK_OLD_REMAINS',
+      error,
+    });
+  }
+}
+
 /** Registers the connector's vendor hooks, replacing any it registered before. Live connections only: the callback URL is the live one. */
 export async function registerHooks(
   ctx: ServiceContext,
@@ -57,16 +148,9 @@ export async function registerHooks(
     );
   const previous = await listHooks(ctx.env.DB, conn.orgId, conn.id);
   const prep = await prepare(ctx, conn);
-  if (previous.length) await def.unregisterWebhooks?.(prep.cc, previous);
-  const hooks = (await def.registerWebhooks?.(prep.cc, url)) ?? [];
-  await replaceHooks(ctx.env.DB, {
-    orgId: conn.orgId,
-    connectionId: conn.id,
-    hooks,
-    ids: () => ctx.ids.id(),
-    now: ctx.clock.now(),
-    renewed: false,
-  });
+  const reg = (await def.registerWebhooks?.(prep.cc, url)) ?? { hooks: [] };
+  await adopt(ctx, def, conn, prep.cc, reg, previous, false);
+  const { hooks } = reg;
   await recordAudit(ctx, {
     orgId: conn.orgId,
     ...auditActor(actor),
@@ -120,20 +204,10 @@ export async function renewConnectionHooks(
   const hooks = await listHooks(ctx.env.DB, conn.orgId, conn.id);
   if (!hooks.length) return;
   const prep = await prepare(ctx, conn);
-  let next: Awaited<ReturnType<typeof listHooks>>;
-  if (def.renewWebhooks) next = await def.renewWebhooks(prep.cc, hooks);
-  else {
-    await def.unregisterWebhooks?.(prep.cc, hooks);
-    next = await def.registerWebhooks(prep.cc, `${baseUrl(ctx.env)}/hooks/connections/${conn.id}`);
-  }
-  await replaceHooks(ctx.env.DB, {
-    orgId: conn.orgId,
-    connectionId: conn.id,
-    hooks: next,
-    ids: () => ctx.ids.id(),
-    now: ctx.clock.now(),
-    renewed: true,
-  });
+  const reg = def.renewWebhooks
+    ? await def.renewWebhooks(prep.cc, hooks)
+    : await def.registerWebhooks(prep.cc, `${baseUrl(ctx.env)}/hooks/connections/${conn.id}`);
+  await adopt(ctx, def, conn, prep.cc, reg, hooks, true);
 }
 
 /** Minute hook `connections.hooks_renew`. */

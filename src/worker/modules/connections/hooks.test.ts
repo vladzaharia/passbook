@@ -61,7 +61,7 @@ function fakeVendor() {
       });
       const h = hook(cc.now());
       live.set(h.id, h);
-      return [h];
+      return { hooks: [h] };
     },
     renewWebhooks: async (
       cc: ConnectorContext<unknown, unknown>,
@@ -74,7 +74,7 @@ function fakeVendor() {
         live.set(h.id, next);
         out.push(next);
       }
-      return out;
+      return { hooks: out };
     },
     unregisterWebhooks: async (
       cc: ConnectorContext<unknown, unknown>,
