@@ -11,7 +11,7 @@ export const OPAQUE_ALLOWLIST: Record<string, OpaqueEntry> = {
       'openSql in the same file: the invitation open, its key live (repo-api-key-sql.ts), its creator still an active platform admin, the signed-in user holding the address, and the paired org still joinable; parenthesized, binds only values',
     exprs: ['open.sql'],
     via: ['src/worker/platform/repo-api-key-sql.ts'],
-    hash: '0a5e2732c305',
+    hash: '625c7fdea232',
   },
   'src/worker/modules/scan/repo-scans.ts': {
     reason:
