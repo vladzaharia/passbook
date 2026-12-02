@@ -103,6 +103,10 @@ interface Step {
   /** Local day of the month, 0-based, and the hour of it. */
   day: number;
   hour: number;
+  /** Months after M the step falls in; the default is M. */
+  months?: number;
+  /** The org's own plan change, not an admin set. */
+  self?: boolean;
 }
 
 interface Outcome {
@@ -171,25 +175,33 @@ async function run(
   }
   clock.set(period.startMs + 7 * HOUR);
   await tick();
-  const at = (s: Step) => (days[s.day]?.startMs ?? 0) + s.hour * HOUR + 600_000;
-  for (const s of steps) {
-    clock.set(at(s));
+  const place = async (s: Step, ds: typeof days) => {
+    clock.set((ds[s.day]?.startMs ?? 0) + s.hour * HOUR + 600_000);
     const res = await app.request(
-      `/api/v1/platform/orgs/${orgId}/billing/plan`,
+      s.self
+        ? `/api/v1/orgs/${orgId}/billing/plan-change`
+        : `/api/v1/platform/orgs/${orgId}/billing/plan`,
       {
         method: 'POST',
         headers: {
-          ...fake.session({ userId: rootId, roles: ['admin', 'user'], authTime: clock.now() }),
+          ...(s.self
+            ? fake.apiKey({ orgId, scopes: ['billing:write'] })
+            : fake.session({ userId: rootId, roles: ['admin', 'user'], authTime: clock.now() })),
           'content-type': 'application/json',
         },
-        body: JSON.stringify({ plan: s.plan, interval: s.interval, note: 'invariant' }),
+        body: JSON.stringify(
+          s.self
+            ? { plan: s.plan, interval: s.interval }
+            : { plan: s.plan, interval: s.interval, note: 'invariant' },
+        ),
       },
       env,
     );
     expect(res.status, await res.clone().text()).toBe(200);
     // The minute hook: it opens the period of a billable org.
     await tick();
-  }
+  };
+  for (const s of steps.filter((x) => !x.months)) await place(s, days);
   clock.set(dueAfter(period));
   const outcome = await tick();
   expect(
@@ -200,7 +212,15 @@ async function run(
   let later = month;
   for (let k = 0; k < horizon; k++) {
     later = nextMonthOf(later);
-    clock.set(dueAfter(periodOf(later, ZONE)));
+    const per = periodOf(later, ZONE);
+    const mine = steps.filter((x) => x.months === k + 1);
+    if (mine.length > 0) {
+      clock.set(per.startMs + 7 * HOUR);
+      await tick();
+      const ds = daysBetween(per, ZONE, per.startMs, per.endMs);
+      for (const x of mine) await place(x, ds);
+    }
+    clock.set(dueAfter(per));
     expect(await tick(), `${later} of ${month} ${start}`).toBe('closed');
   }
 
@@ -237,7 +257,7 @@ async function run(
   // The plan in effect on each local day: the last set on or before it. Each day costs a 1/N of the monthly fee.
   let expected = 0;
   for (let i = 0; i < days.length; i++) {
-    const last = steps.filter((s) => s.day <= i).at(-1);
+    const last = steps.filter((s) => !s.months && s.day <= i).at(-1);
     expected += monthly(last?.plan ?? start) / days.length;
   }
   const end = steps.at(-1);
@@ -364,6 +384,31 @@ const label = (month: string, start: string, steps: readonly Step[]) =>
 
 const ANNUAL_SEEDS = 8;
 
+/** Sets in later periods: an annual term carried across a plan change, then given up or kept (S1 R12). */
+const LATER_CASES: AnnualCase[] = [
+  {
+    month: '2030-11',
+    start: 'standard',
+    startInterval: 'year',
+    steps: [
+      { plan: 'business', interval: 'year', day: 9, hour: 10 },
+      { plan: 'premium', interval: 'year', day: 20, hour: 9, months: 3 },
+      { plan: 'standard', interval: 'month', day: 4, hour: 12, months: 7 },
+    ],
+    horizon: 13,
+  },
+  {
+    month: '2030-03',
+    start: 'business',
+    startInterval: 'month',
+    steps: [
+      { plan: 'business', interval: 'year', day: 6, hour: 8 },
+      { plan: 'premium', interval: 'year', day: 15, hour: 8, months: 2 },
+    ],
+    horizon: 26,
+  },
+];
+
 interface AnnualCase {
   month: string;
   start: string;
@@ -418,45 +463,37 @@ function annualExpected(sc: AnnualCase): number {
     for (let k = 0; k < i + 1; k++) n += lens[k] ?? 0;
     return n - (lens[0] ?? 0);
   };
-  const n = lens[1] ?? 30;
-  const stepAt = (d: number) => sc.steps.filter((x) => x.day <= d).at(-1);
+  const abs = (x: Step): number => at(x.months ?? 0) + x.day;
+  const planAt = (d: number): string =>
+    sc.steps.filter((x) => abs(x) <= d).at(-1)?.plan ?? sc.start;
   const first = sc.steps[0];
-  const end = sc.steps.at(-1) as Step;
   const headYear = sc.startInterval === 'year';
   // The term in force in M, and the one a close opens.
   let term: { from: number; to: number } | null = headYear ? { from: at(-1), to: at(11) } : null;
   if (!headYear && sc.start === 'legacy' && first?.interval === 'year') {
-    term = { from: first.day, to: at(13) };
+    term = { from: abs(first), to: at(13) };
   }
   let sum = 0;
-  for (let d = 0; d < n; d++) {
-    const s = stepAt(d);
-    const plan = s?.plan ?? sc.start;
-    if (!billable(plan) || (sc.start === 'legacy' && d < (first?.day ?? 0))) continue;
-    sum += term ? annual(plan) / (term.to - term.from) : monthly(plan) / n;
-  }
-  // The period M+1 onward.
-  const leaves = term !== null && end.interval === 'month';
-  if (!leaves && end.interval === 'year' && !term) term = { from: at(1), to: at(13) };
-  if (leaves) term = null;
   const horizon = sc.horizon;
-  let unused = 0;
-  for (let k = 1; k <= horizon; k++) {
+  for (let k = 0; k <= horizon; k++) {
     for (let d = at(k); d < at(k + 1); d++) {
-      if (!term) {
-        sum += monthly(end.plan) / (lens[k + 1] ?? 30);
-        continue;
-      }
-      while (d >= term.to) term = { from: term.to, to: term.to + sum12(term.to, at) };
-      sum += annual(end.plan) / (term.to - term.from);
+      const plan = planAt(d);
+      if (!billable(plan)) continue;
+      while (term && d >= term.to) term = { from: term.to, to: term.to + sum12(term.to, at) };
+      sum += term ? annual(plan) / (term.to - term.from) : monthly(plan) / (lens[k + 1] ?? 30);
     }
+    // What the close of the month hands on: a move to monthly gives the term up, a move to annual opens one.
+    const last = sc.steps.filter((x) => (x.months ?? 0) === k).at(-1);
+    if (last?.interval === 'month') term = null;
+    else if (last && !term) term = { from: at(k + 1), to: at(k + 13) };
   }
   // The advance of M+horizon+1 is billed but its days are outside the window.
   const after = at(horizon + 1);
-  if (!term) unused = monthly(end.plan);
+  let unused: number;
+  if (!term) unused = monthly(planAt(after));
   else {
     while (after >= term.to) term = { from: term.to, to: term.to + sum12(term.to, at) };
-    unused = (annual(end.plan) * (term.to - after)) / (term.to - term.from);
+    unused = (annual(planAt(after)) * (term.to - after)) / (term.to - term.from);
   }
   // The head's term: its fee was paid before the window, for the days from M on as well.
   let prepaid = 0;
@@ -699,14 +736,57 @@ describe('plan sets inside one period bill every service day once', () => {
     expect(Math.abs(out.total - annualExpected(sc))).toBeLessThanOrEqual(3);
   });
 
+  it('an annual to annual set carries the term whole: a later move to monthly credits at its true length (S1 R12)', async () => {
+    const sc: AnnualCase = {
+      month: '2030-06',
+      start: 'standard',
+      startInterval: 'year',
+      steps: [
+        { plan: 'business', interval: 'year', day: 12, hour: 8 },
+        { plan: 'business', interval: 'month', day: 5, hour: 8, months: 2 },
+      ],
+      horizon: 4,
+    };
+    const out = await run(sc.month, sc.start, sc.steps, 0, sc);
+    // The term runs 2030-05-01 to 2031-05-01, 365 days; 242 are left at the end of August, the set's period.
+    const aug = (await statementsOf(rk, out.orgId)).find((r) => r.period_key === '2030-08');
+    const credits = (await linesOf(rk, aug?.id ?? ''))
+      .filter((l) => l.kind === 'proration')
+      .map((l) => l.amount_minor);
+    expect(credits).toEqual([-prorate(annual('business'), 242, 365)]);
+    expect(Math.abs(out.total - annualExpected(sc))).toBeLessThanOrEqual(3);
+  });
+
+  it('a self-serve annual upgrade in mid-period renews once a year over 26 months (S1 renewals)', async () => {
+    const sc: AnnualCase = {
+      month: '2030-06',
+      start: 'standard',
+      startInterval: 'month',
+      steps: [{ plan: 'business', interval: 'year', day: 12, hour: 8, self: true }],
+      horizon: 26,
+    };
+    const out = await run(sc.month, sc.start, sc.steps, 0, sc);
+    // The term opens at the close of M and renews at the closes of 2031-06 and 2032-06: one fee a year, none doubled.
+    const hits = await annualLines(out.orgId);
+    expect(hits.map((h) => h.period)).toEqual(['2030-06', '2031-06', '2032-06']);
+    expect(hits.every((h) => h.amount === annual('business'))).toBe(true);
+    const rows = await termEnds(out.orgId);
+    expect(rows.filter((r) => r.change_kind === 'renewal').map((r) => r.term_ends_at)).toEqual([
+      periodOf('2032-07', ZONE).startMs,
+      periodOf('2033-07', ZONE).startMs,
+    ]);
+    // No day goes unbilled and none twice: the total is the oracle's.
+    expect(Math.abs(out.total - annualExpected(sc))).toBeLessThanOrEqual(3);
+  });
+
   it('annual terms: every service day is billed once at its plan and interval, renewals included (S1 R10, R11)', async () => {
     let long = 0;
     let leaving = 0;
     let switching = 0;
     let headYear = 0;
     let legacyYear = 0;
-    for (let seed = 1; seed <= ANNUAL_SEEDS; seed++) {
-      const sc = annualSequence(seed);
+    for (let seed = 1; seed <= ANNUAL_SEEDS + LATER_CASES.length; seed++) {
+      const sc = LATER_CASES[seed - ANNUAL_SEEDS - 1] ?? annualSequence(seed);
       const out = await run(sc.month, sc.start, sc.steps, 0, {
         startInterval: sc.startInterval,
         horizon: sc.horizon,
