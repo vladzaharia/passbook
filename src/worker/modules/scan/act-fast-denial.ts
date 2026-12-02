@@ -7,6 +7,7 @@ export const GRANT_DENIED: ReadonlySet<string> = new Set([
   'ACTOR_CHANGED',
   'SCAN_CONFIG_CHANGED',
   'SCAN_STAFF_CHANGED',
+  'SANDBOX_TEST_ONLY',
   'AUTHORITY_DENIED',
 ]);
 
