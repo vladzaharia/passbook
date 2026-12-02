@@ -4,6 +4,7 @@
 export const IDP_HEALTH_CODES = [
   'binding_absent',
   'binding_unreachable',
+  'binding_outdated',
   'idp_auth',
   'frozen',
   'layout_suspect',

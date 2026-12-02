@@ -59,6 +59,7 @@ const DEPLOY = ' Fix the connector config and deploy.';
 export const ISSUE_COPY: Record<string, string> = {
   binding_absent: 'Polaris ID is not connected.',
   binding_unreachable: 'Polaris ID is not reachable.',
+  binding_outdated: 'The Polaris ID binding is out of date. It updates with the next deploy.',
   idp_auth: 'Polaris ID refused the key.',
   frozen: 'Changes are paused.',
   layout_suspect: 'Polaris ID answered in an unexpected shape.',
