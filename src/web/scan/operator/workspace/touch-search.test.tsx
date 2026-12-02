@@ -301,16 +301,16 @@ describe('camera dock', () => {
     expect(screen.getByTestId('op-camera')).toBeInTheDocument();
     fireEvent.click(document.querySelector('.op-row-main') as HTMLElement);
     await waitFor(() => expect(screen.queryByTestId('op-camera')).toBeNull());
-    expect(runtime.camera.stop).toHaveBeenCalled();
+    expect(runtime.closeCamera).toHaveBeenCalled();
   });
 
   it('stops the camera when the dock unmounts while it is open', async () => {
     withCamera();
     const { runtime } = setup();
     fireEvent.click(screen.getByRole('button', { name: 'Camera' }));
-    expect(runtime.camera.stop).not.toHaveBeenCalled();
+    expect(runtime.closeCamera).not.toHaveBeenCalled();
     cleanup();
-    expect(runtime.camera.stop).toHaveBeenCalled();
+    expect(runtime.closeCamera).toHaveBeenCalled();
   });
 
   it('closes the camera when it becomes disabled', async () => {
@@ -319,19 +319,19 @@ describe('camera dock', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Camera' }));
     act(() => store.dispatch({ type: 'camera', status: 'disabled' }));
     expect(screen.queryByTestId('op-camera')).toBeNull();
-    expect(runtime.camera.stop).toHaveBeenCalled();
+    expect(runtime.closeCamera).toHaveBeenCalled();
   });
 
   it('shows with a camera, and opens the camera only on a tap', async () => {
     withCamera();
     const { runtime } = setup();
     expect(screen.queryByTestId('op-camera')).toBeNull();
-    expect(runtime.camera.start).not.toHaveBeenCalled();
+    expect(runtime.tapCamera).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Camera' }));
     expect(screen.getByTestId('op-camera')).toBeInTheDocument();
-    expect(runtime.camera.start).toHaveBeenCalledTimes(1);
+    expect(runtime.tapCamera).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(screen.queryByTestId('op-camera')).toBeNull();
-    expect(runtime.camera.stop).toHaveBeenCalled();
+    expect(runtime.closeCamera).toHaveBeenCalled();
   });
 });

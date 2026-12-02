@@ -5,6 +5,7 @@ import type { Pass } from '../passes/repo-map.ts';
 import { printCodeOf, printCodeRef } from '../prints/codes.ts';
 import { type BadgePolicyRead, type BadgeScope, resolveBadgeRead } from './badge-resolve.ts';
 import { badgeKit } from './badge-storage-test-fixtures.ts';
+import { badgeTags } from './repo-staff-badge-admin.ts';
 
 let uidSeq = 0;
 /** A fresh 7-byte UID; `prefix` keeps Basic and Secure UIDs apart. */
@@ -35,11 +36,12 @@ export async function resolveKit() {
   const resolve = (read: unknown, over: Partial<BadgeScope> = {}, policy = ON) =>
     resolveBadgeRead(kit.ctx, scope(over), read, policy);
 
-  /** Links a fresh staff member to the pass, a moment after anything bound so far. */
+  /** Links a fresh staff member to the pass, a moment after anything bound so far, accepting every tag BL7 would list. */
   const linkTo = async (pass: Pass, mode: 'live' | 'test' = pass.mode) => {
     kit.clock.advance(1000);
     const staff = await kit.staff('manager');
-    expect((await bk.link(staff.id, pass.id, { mode })).ok).toBe(true);
+    const accept = (await badgeTags(db, kit.org.id, mode, pass.id)).map((t) => t.id);
+    expect((await bk.link(staff.id, pass.id, { mode, accept })).ok).toBe(true);
     return staff.id;
   };
 

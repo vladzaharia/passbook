@@ -18171,6 +18171,77 @@ type ScanStaff struct {
 	BadgePINSet      *bool          `json:"badgePinSet,omitempty"`
 }
 
+type ScanStaffBadgesListResponse struct {
+	Items []ScanStaffBadgesListResponseItemsItem `json:"items"`
+}
+
+type ScanStaffBadgesListResponseItemsItem struct {
+	ID              string                                         `json:"id"`
+	StaffID         string                                         `json:"staffId"`
+	PassID          string                                         `json:"passId"`
+	TemplateName    *string                                        `json:"templateName"`
+	Mode            string                                         `json:"mode"`
+	CreatedByUserID *string                                        `json:"createdByUserId"`
+	CreatedAt       int64                                          `json:"createdAt"`
+	EndedAt         *int64                                         `json:"endedAt"`
+	EndCause        *string                                        `json:"endCause"`
+	Tags            []ScanStaffBadgesListResponseItemsItemTagsItem `json:"tags,omitempty"`
+}
+
+type ScanStaffBadgesListResponseItemsItemTagsItem struct {
+	ID      string                                              `json:"id"`
+	Tier    string                                              `json:"tier"`
+	BoundAt int64                                               `json:"boundAt"`
+	BoundBy ScanStaffBadgesListResponseItemsItemTagsItemBoundBy `json:"boundBy"`
+}
+
+type ScanStaffBadgesListResponseItemsItemTagsItemBoundBy struct {
+	Kind string `json:"kind"`
+	ID   string `json:"id"`
+}
+
+type ScanStaffBadgesPreviewResponse struct {
+	PassID string                                   `json:"passId"`
+	Tags   []ScanStaffBadgesPreviewResponseTagsItem `json:"tags"`
+}
+
+type ScanStaffBadgesPreviewResponseTagsItem struct {
+	ID      string                                        `json:"id"`
+	Tier    string                                        `json:"tier"`
+	BoundAt int64                                         `json:"boundAt"`
+	BoundBy ScanStaffBadgesPreviewResponseTagsItemBoundBy `json:"boundBy"`
+}
+
+type ScanStaffBadgesPreviewResponseTagsItemBoundBy struct {
+	Kind string `json:"kind"`
+	ID   string `json:"id"`
+}
+
+type ScanStaffBadgesRetrieveResponse struct {
+	ID              string                                    `json:"id"`
+	StaffID         string                                    `json:"staffId"`
+	PassID          string                                    `json:"passId"`
+	TemplateName    *string                                   `json:"templateName"`
+	Mode            string                                    `json:"mode"`
+	CreatedByUserID *string                                   `json:"createdByUserId"`
+	CreatedAt       int64                                     `json:"createdAt"`
+	EndedAt         *int64                                    `json:"endedAt"`
+	EndCause        *string                                   `json:"endCause"`
+	Tags            []ScanStaffBadgesRetrieveResponseTagsItem `json:"tags,omitempty"`
+}
+
+type ScanStaffBadgesRetrieveResponseTagsItem struct {
+	ID      string                                         `json:"id"`
+	Tier    string                                         `json:"tier"`
+	BoundAt int64                                          `json:"boundAt"`
+	BoundBy ScanStaffBadgesRetrieveResponseTagsItemBoundBy `json:"boundBy"`
+}
+
+type ScanStaffBadgesRetrieveResponseTagsItemBoundBy struct {
+	Kind string `json:"kind"`
+	ID   string `json:"id"`
+}
+
 type ScanStaffCreateBody = ScanStaffCreateParams
 
 type ScanStaffCreateParams struct {
