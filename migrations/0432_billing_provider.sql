@@ -59,9 +59,11 @@ CREATE TRIGGER billing_provider_refs_forward BEFORE UPDATE ON billing_provider_r
 WHEN NEW.org_id IS NOT OLD.org_id OR NEW.provider IS NOT OLD.provider OR NEW.entity IS NOT OLD.entity
   OR NEW.local_id IS NOT OLD.local_id OR NEW.remote_id IS NOT OLD.remote_id
   OR NEW.status_rank < OLD.status_rank OR NEW.synced_revision < OLD.synced_revision
+  OR (OLD.entity = 'invoice' AND OLD.status_rank > 0 AND NEW.status_rank = OLD.status_rank
+      AND NEW.remote_status IS NOT OLD.remote_status)
 BEGIN SELECT RAISE(ABORT, 'BILLING_REF_BACKWARD'); END;
 CREATE TABLE billing_outbox (
-  id TEXT PRIMARY KEY,                -- UUIDv7: id order is enqueue order
+  id TEXT PRIMARY KEY,                -- order within a subject is (created_at, id)
   org_id TEXT NOT NULL REFERENCES orgs(id) ON DELETE CASCADE,
   provider TEXT NOT NULL,
   op TEXT NOT NULL CHECK (op IN ('customer.sync','customer.close','statement.submit','invoice.finalize','invoice.void')),
@@ -84,7 +86,7 @@ CREATE TABLE billing_outbox (
   UNIQUE (provider, idempotency_key)
 );
 CREATE INDEX billing_outbox_due ON billing_outbox (next_at) WHERE state IN ('pending','leased');
-CREATE INDEX billing_outbox_subject ON billing_outbox (org_id, subject_id, id);
+CREATE INDEX billing_outbox_subject ON billing_outbox (org_id, subject_id, created_at, id);
 
 CREATE TRIGGER billing_outbox_forward BEFORE UPDATE ON billing_outbox
 WHEN OLD.state IN ('done','dead','superseded')

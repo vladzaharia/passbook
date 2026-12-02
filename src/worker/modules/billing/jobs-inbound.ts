@@ -95,7 +95,7 @@ export async function applyInboundEvent(
   }
   const now = ctx.clock.now();
   if (row.attempts >= INBOUND_MAX_ATTEMPTS) {
-    await killInbound(ctx, row, now);
+    if (!(await killInbound(ctx, row, now))) return 'in_flight';
     ctx.log.error('billing.inbound_dead', {
       code: 'BILLING_INBOUND_EXHAUSTED',
       provider: row.provider,
@@ -107,8 +107,10 @@ export async function applyInboundEvent(
   const claimed = { ...row, state: 'applying', attempts: row.attempts + 1 };
   try {
     const d = await decide(ctx, claimed);
-    await finishInbound(ctx, claimed, token, d.end, d.orgId, d.mirror, ctx.clock.now());
-    return d.end.state;
+    return (
+      (await finishInbound(ctx, claimed, token, d.end, d.orgId, d.mirror, ctx.clock.now())) ??
+      'lease_lost'
+    );
   } catch (error) {
     const code =
       error instanceof AppError ? error.code : (classifyD1Error(error)?.kind ?? 'INTERNAL');

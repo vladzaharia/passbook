@@ -77,6 +77,34 @@ describe('POST /hooks/billing/:provider', () => {
     expect(res.status).toBe(413);
   });
 
+  it('answers 404 before 413 for an unknown provider with an oversized body', async () => {
+    expect((await post('nope', 'x'.repeat(256 * 1024 + 1), signed)).status).toBe(404);
+  });
+
+  it('keys the rate limit by provider id, with or without a trailing slash', async () => {
+    const keys: string[] = [];
+    const spy = {
+      ...env,
+      RL_WEBHOOK: {
+        limit: async ({ key }: { key: string }) => {
+          keys.push(key);
+          return { success: true };
+        },
+      },
+    } as unknown as AppEnv;
+    await post('tp', delivery('ev-rl-1'), signed, spy);
+    await app.request(
+      '/hooks/billing/tp/',
+      { method: 'POST', body: delivery('ev-rl-2'), headers: signed },
+      spy,
+      exec,
+    );
+    const own = keys.filter((k) => k.startsWith('RL_WEBHOOK:billing:'));
+    expect(own).toHaveLength(2);
+    expect(own[0]).toMatch(/^RL_WEBHOOK:billing:tp:/);
+    expect(own[1]).toBe(own[0]);
+  });
+
   it('gives 503 without the rate-limit binding', async () => {
     const bare = { ...env, RL_WEBHOOK: undefined } as unknown as AppEnv;
     expect((await post('tp', delivery('ev-503'), signed, bare)).status).toBe(503);

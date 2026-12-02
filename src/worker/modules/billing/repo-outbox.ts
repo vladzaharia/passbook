@@ -4,7 +4,7 @@ import { exists, notExists } from '../../platform/authority-cond.ts';
 import { lt, lte } from '../../platform/authority-expr.ts';
 import type { Grant } from '../../platform/authority-grant.ts';
 import { BILLING_OUTBOX_PURPOSE } from '../../platform/authority-restricted/billing-provider.ts';
-import { all, first } from '../../platform/db.ts';
+import { first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 
 export const OUTBOX_LEASE_MS = 60_000;
@@ -30,53 +30,7 @@ export interface OutboxRow {
   next_at: number;
   lease_until: number | null;
   lease_token: string | null;
-}
-
-export interface OutboxEnqueue {
-  id: string;
-  orgId: string;
-  provider: string;
-  op: OutboxOp;
-  subjectId: string;
-  subjectRevision: number;
-  idempotencyKey: string;
-  now: number;
-}
-
-/**
- * Adds the outbox row to the caller's grant, so it commits with the business change or not at all. A platform grant
- * names the org; a tenant grant supplies it. The same key twice leaves one row. The row holds no payload.
- */
-export function enqueueOutbox(g: Grant, row: OutboxEnqueue, namesOrg: boolean): void {
-  const columns = [
-    'id',
-    ...(namesOrg ? ['org_id'] : []),
-    'provider',
-    'op',
-    'subject_id',
-    'subject_revision',
-    'idempotency_key',
-    'next_at',
-    'created_at',
-    'updated_at',
-  ];
-  const values = [
-    row.id,
-    ...(namesOrg ? [row.orgId] : []),
-    row.provider,
-    row.op,
-    row.subjectId,
-    row.subjectRevision,
-    row.idempotencyKey,
-    row.now,
-    row.now,
-    row.now,
-  ];
-  g.insertSelect('billing_outbox', columns, values, {
-    when: [
-      notExists('billing_outbox', { provider: row.provider, idempotency_key: row.idempotencyKey }),
-    ],
-  });
+  created_at: number;
 }
 
 /**
@@ -87,13 +41,14 @@ export function nextCandidate(db: D1Database, orgId: string, now: number) {
   return first<OutboxRow>(
     db,
     `SELECT o.id, o.org_id, o.provider, o.op, o.subject_id, o.subject_revision, o.idempotency_key, o.state,
-       o.attempts, o.next_at, o.lease_until, o.lease_token FROM billing_outbox o
+       o.attempts, o.next_at, o.lease_until, o.lease_token, o.created_at FROM billing_outbox o
      WHERE o.org_id = ? AND o.next_at <= ?
        AND (o.state = 'pending' OR (o.state = 'leased' AND o.lease_until <= ?))
        AND NOT EXISTS (SELECT 1 FROM billing_outbox p
-         WHERE p.org_id = o.org_id AND p.subject_id = o.subject_id AND p.id < o.id
+         WHERE p.org_id = o.org_id AND p.subject_id = o.subject_id
+           AND (p.created_at < o.created_at OR (p.created_at = o.created_at AND p.id < o.id))
            AND p.state IN ('pending','leased','dead'))
-     ORDER BY o.id LIMIT 1`,
+     ORDER BY o.created_at, o.id LIMIT 1`,
     [orgId, now, now],
   );
 }
@@ -102,9 +57,10 @@ export function nextCandidate(db: D1Database, orgId: string, now: number) {
 export async function hasNewerPending(db: D1Database, row: OutboxRow): Promise<boolean> {
   const found = await first<{ n: number }>(
     db,
-    `SELECT 1 AS n FROM billing_outbox WHERE org_id = ? AND subject_id = ? AND op = ? AND id > ?
+    `SELECT 1 AS n FROM billing_outbox WHERE org_id = ? AND subject_id = ? AND op = ?
+       AND (created_at > ? OR (created_at = ? AND id > ?))
        AND state IN ('pending','leased') LIMIT 1`,
-    [row.org_id, row.subject_id, row.op, row.id],
+    [row.org_id, row.subject_id, row.op, row.created_at, row.created_at, row.id],
   );
   return found !== null;
 }
@@ -280,48 +236,68 @@ export async function finishEnd(
   return ((await g.commit())[0]?.results?.length ?? 0) === 1;
 }
 
-/** A row whose last lease expired on the final attempt: dead, fenced by the lease it still holds. */
-export async function killExpired(ctx: ServiceContext, row: OutboxRow, now: number): Promise<void> {
-  if (!row.lease_token) return;
-  await finishEnd(
-    ctx,
-    row,
-    row.lease_token,
-    { state: 'dead', code: 'BILLING_OUTBOX_EXHAUSTED' },
-    now,
-  );
+/** A row whose last lease has expired on the final attempt: dead. A live lease, or a new holder, keeps it. */
+export async function killExpired(
+  ctx: ServiceContext,
+  row: OutboxRow,
+  now: number,
+): Promise<boolean> {
+  if (!row.lease_token) return false;
+  const g = outboxGrant(ctx);
+  g.update('billing_outbox', {
+    set: {
+      state: 'dead',
+      last_error_code: 'BILLING_OUTBOX_EXHAUSTED',
+      finished_at: now,
+      updated_at: now,
+      ...RELEASED,
+    },
+    where: { ...held(row, row.lease_token), lease_until: lte(now) },
+    returning: ['id'],
+  });
+  return ((await g.commit())[0]?.results?.length ?? 0) === 1;
 }
 
-/** Providers that hold a customer for the org: the ones a close must tell. */
-export async function customerProviders(db: D1Database, orgId: string): Promise<string[]> {
-  const rows = await all<{ provider: string }>(
-    db,
-    `SELECT DISTINCT provider FROM billing_provider_refs WHERE org_id = ? AND entity = 'customer'`,
-    [orgId],
-  );
-  return rows.map((r) => r.provider);
-}
-
-/** The close's `customer.close` row, written in the close's own batch. The platform grant names the org. */
+/**
+ * The close's `customer.close` rows, written in the close's own batch: one per provider that holds a customer ref
+ * at that moment (the ref is read by the insert itself, so a ref made just before the close is not missed). The
+ * row takes its id from the ref. A platform grant names the org; a tenant grant supplies it.
+ */
 export function enqueueCustomerClose(
   g: Grant,
-  ctx: ServiceContext,
   w: { orgId: string; accountRevision: number; now: number },
-  provider: string,
   namesOrg: boolean,
 ): void {
-  enqueueOutbox(
-    g,
+  const key = idem.customerClose(w.orgId);
+  g.insertSelect(
+    'billing_outbox',
+    [
+      ...(namesOrg ? ['org_id'] : []),
+      'op',
+      'subject_id',
+      'subject_revision',
+      'idempotency_key',
+      'next_at',
+      'created_at',
+      'updated_at',
+    ],
+    [
+      ...(namesOrg ? [w.orgId] : []),
+      'customer.close',
+      w.orgId,
+      w.accountRevision + 1,
+      key,
+      w.now,
+      w.now,
+      w.now,
+    ],
     {
-      id: ctx.ids.id(),
-      orgId: w.orgId,
-      provider,
-      op: 'customer.close',
-      subjectId: w.orgId,
-      subjectRevision: w.accountRevision + 1,
-      idempotencyKey: idem.customerClose(w.orgId),
-      now: w.now,
+      from: {
+        table: 'billing_provider_refs',
+        where: { entity: 'customer', ...(namesOrg ? { org_id: w.orgId } : {}) },
+        copy: { id: 'id', provider: 'provider' },
+      },
+      when: [notExists('billing_outbox', { idempotency_key: key })],
     },
-    namesOrg,
   );
 }

@@ -2,7 +2,8 @@ import type { BillingInboundEvent } from '../../../shared/contracts/billing-prov
 import type { VerifiedInbound } from '../../billing/inbound-token.ts';
 import { billingIngressGrant } from '../../jobs/billing-ingress.ts';
 import { jobGrant } from '../../platform/authority.ts';
-import { inList, lt, lte } from '../../platform/authority-expr.ts';
+import { exists, type GrantCond, tenantSql } from '../../platform/authority-cond.ts';
+import { inList, lt, lte, ne } from '../../platform/authority-expr.ts';
 import { BILLING_INBOUND_APPLY_PURPOSE } from '../../platform/authority-restricted/billing-provider.ts';
 import { all, first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -37,17 +38,10 @@ export async function ingestEvents(
   events: readonly BillingInboundEvent[],
   now: number,
 ): Promise<string[]> {
-  if (events.length === 0) return [];
+  const unique = [...new Map(events.map((e) => [e.remoteEventId, e])).values()];
+  if (unique.length === 0) return [];
   const g = billingIngressGrant(ctx, verified);
-  for (const event of events) {
-    if (
-      await first(
-        ctx.env.DB,
-        'SELECT 1 AS x FROM billing_inbound_events WHERE provider = ? AND remote_event_id = ?',
-        [verified.provider, event.remoteEventId],
-      )
-    )
-      continue;
+  for (const event of unique)
     g.insertSelect(
       'billing_inbound_events',
       [
@@ -74,9 +68,17 @@ export async function ingestEvents(
         now,
         JSON.stringify(event),
       ],
-      { returning: ['id'] },
+      {
+        // One statement checks and inserts, so a repeat or a concurrent twin is skipped, never a failed batch.
+        when: [
+          tenantSql(
+            'NOT EXISTS (SELECT 1 FROM billing_inbound_events e WHERE e.provider = ? AND e.remote_event_id = ?)',
+            [verified.provider, event.remoteEventId],
+          ),
+        ],
+        returning: ['id'],
+      },
     );
-  }
   const results = await g.commit();
   return results.flatMap(
     (r) => (r.results as { id: string }[] | undefined)?.map((x) => x.id) ?? [],
@@ -160,7 +162,19 @@ export type InboundEnd = {
   code: string | null;
 };
 
-/** Finishes under the held lease. The mirror only moves a rank forward, so a stale holder repeats the same write. */
+const FINISH_SET = (end: InboundEnd, orgId: string | null, row: InboundRow, now: number) => ({
+  outcome_code: end.code,
+  finished_at: now,
+  lease_token: null,
+  lease_until: null,
+  ...(orgId && !row.org_id ? { org_id: orgId } : {}),
+});
+
+/**
+ * Finishes under the held lease, and returns the state it recorded, or null when the lease was lost (nothing is
+ * written then). A mirror write is gated by the lease and the event ends `applied` only if the ref now holds that
+ * mirror; otherwise the same batch ends it `conflict` (another status at the same rank) or `stale`.
+ */
 export async function finishInbound(
   ctx: ServiceContext,
   row: InboundRow,
@@ -169,39 +183,74 @@ export async function finishInbound(
   orgId: string | null,
   mirror: RefMirror | null,
   now: number,
-): Promise<boolean> {
+): Promise<InboundEnd['state'] | null> {
   const held = { id: row.id, state: 'applying', lease_token: token };
   const g = applyGrant(ctx);
-  if (mirror)
-    g.update('billing_provider_refs', {
-      set: {
-        remote_status: mirror.status,
-        status_rank: mirror.rank,
-        last_event_at: mirror.at,
-        updated_at: now,
-      },
-      where: {
-        org_id: mirror.orgId,
-        provider: mirror.provider,
-        entity: mirror.entity,
-        remote_id: mirror.remoteId,
-        status_rank: lt(mirror.rank),
-      },
-    });
-  g.update('billing_inbound_events', {
+  const set = (e: InboundEnd) => ({ state: e.state, ...FINISH_SET(e, orgId, row, now) });
+  if (!mirror) {
+    g.update('billing_inbound_events', { set: set(end), where: held, returning: ['id'] });
+    return (await g.commit())[0]?.results?.length === 1 ? end.state : null;
+  }
+  const ref = {
+    org_id: mirror.orgId,
+    provider: mirror.provider,
+    entity: mirror.entity,
+    remote_id: mirror.remoteId,
+  };
+  g.update('billing_provider_refs', {
     set: {
-      state: end.state,
-      outcome_code: end.code,
-      finished_at: now,
-      lease_token: null,
-      lease_until: null,
-      ...(orgId && !row.org_id ? { org_id: orgId } : {}),
+      remote_status: mirror.status,
+      status_rank: mirror.rank,
+      last_event_at: mirror.at,
+      updated_at: now,
     },
-    where: held,
-    returning: ['id'],
+    where: { ...ref, status_rank: lt(mirror.rank) },
+    when: [
+      tenantSql(
+        "EXISTS (SELECT 1 FROM billing_inbound_events e WHERE e.id = ? AND e.state = 'applying' AND e.lease_token = ?)",
+        [row.id, token],
+      ),
+    ],
   });
+  const conflict: InboundEnd = { state: 'conflict', code: 'BILLING_INBOUND_CONFLICT' };
+  const outcomes: [InboundEnd, GrantCond[]][] = [
+    [
+      end,
+      [
+        exists('billing_provider_refs', {
+          ...ref,
+          status_rank: mirror.rank,
+          remote_status: mirror.status,
+          last_event_at: mirror.at,
+        }),
+      ],
+    ],
+    [
+      conflict,
+      [
+        exists('billing_provider_refs', {
+          ...ref,
+          status_rank: mirror.rank,
+          remote_status: ne(mirror.status),
+        }),
+      ],
+    ],
+    [{ state: 'stale', code: null }, []],
+  ];
+  // Each later statement only matches while the event is still `applying`, so exactly one of them lands.
+  for (const [e, when] of outcomes)
+    g.update('billing_inbound_events', { set: set(e), where: held, when, returning: ['id'] });
   const results = await g.commit();
-  return (results[results.length - 1]?.results?.length ?? 0) === 1;
+  const at = results.findIndex((r, i) => i > 0 && (r.results?.length ?? 0) === 1);
+  if (at < 1) return null;
+  const landed = outcomes[at - 1]?.[0] ?? null;
+  if (landed?.state === 'conflict')
+    ctx.log.error('billing.inbound_conflict', {
+      code: 'BILLING_INBOUND_CONFLICT',
+      orgId: mirror.orgId,
+      type: row.type,
+    });
+  return landed?.state ?? null;
 }
 
 /** Back to received for another attempt. */
@@ -219,12 +268,12 @@ export async function releaseInbound(
   await g.commit();
 }
 
-/** An unclaimed row on its last attempt cannot take another lease: it ends dead. */
+/** A row on its last attempt cannot take another lease: it ends dead, once any lease on it has expired. */
 export async function killInbound(
   ctx: ServiceContext,
   row: InboundRow,
   now: number,
-): Promise<void> {
+): Promise<boolean> {
   const g = applyGrant(ctx);
   g.update('billing_inbound_events', {
     set: {
@@ -237,9 +286,10 @@ export async function killInbound(
     where:
       row.state === 'received'
         ? { id: row.id, state: 'received' }
-        : { id: row.id, state: 'applying', lease_token: row.lease_token },
+        : { id: row.id, state: 'applying', lease_token: row.lease_token, lease_until: lte(now) },
+    returning: ['id'],
   });
-  await g.commit();
+  return ((await g.commit())[0]?.results?.length ?? 0) === 1;
 }
 
 /** Rows the first send missed: received for over a minute, or applying with an expired lease. */

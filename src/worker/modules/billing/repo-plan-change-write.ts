@@ -269,8 +269,6 @@ export interface CloseWrite {
   activePurchaseIds: string[];
   scheduledPurchaseIds: string[];
   accountRevision: number;
-  /** Providers that hold this org's customer: each is told it closed, in this batch. */
-  providers: string[];
   now: number;
   audit: AuditEntry;
 }
@@ -301,8 +299,7 @@ export async function writeClose(ctx: ServiceContext, w: CloseWrite): Promise<vo
     where: { ...ow(w), revision: w.accountRevision },
     require: 'one',
   });
-  for (const provider of w.providers)
-    enqueueCustomerClose(g, ctx, w, provider, w.by.kind === 'platform');
+  enqueueCustomerClose(g, w, w.by.kind === 'platform');
   grantedAudit(g, ctx, w.audit);
   await g.commit();
 }

@@ -32,6 +32,16 @@ describe('outbox claim', () => {
     expect((await nextCandidate(k.ctx.env.DB, orgId, clock().now()))?.id).toBe(first1);
   });
 
+  it('orders a subject by created_at first, so a lower id created later waits', async () => {
+    const orgId = await k.org();
+    const lowId = await seedOutbox(k, { orgId, key: `o-${orgId}-1`, revision: 1 });
+    const highId = await seedOutbox(k, { orgId, key: `o-${orgId}-2`, revision: 2 });
+    await k.ctx.env.DB.prepare('UPDATE billing_outbox SET created_at = created_at + 5 WHERE id = ?')
+      .bind(lowId)
+      .run();
+    expect((await nextCandidate(k.ctx.env.DB, orgId, clock().now()))?.id).toBe(highId);
+  });
+
   it('gives one lease to two concurrent claims', async () => {
     const orgId = await k.org();
     await seedOutbox(k, { orgId, key: `c-${orgId}` });

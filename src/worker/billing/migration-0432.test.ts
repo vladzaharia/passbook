@@ -45,6 +45,23 @@ describe('0432 billing provider triggers', () => {
     ).rejects.toThrow(/BILLING_REF_BACKWARD/);
   });
 
+  it('refuses a status change at equal rank on an invoice, not on a customer', async () => {
+    const orgId = await org();
+    await run(
+      env.DB,
+      `INSERT INTO billing_provider_refs (id, org_id, provider, entity, local_id, remote_id, remote_status, status_rank, created_at, updated_at)
+       VALUES ('r2', ?, 'manual', 'invoice', 's2', 'man_inv_s2', 'paid', 3, 1, 1),
+              ('r3', ?, 'manual', 'customer', ?, 'man_cus', 'open', 0, 1, 1)`,
+      [orgId, orgId, orgId],
+    );
+    await expect(
+      run(env.DB, "UPDATE billing_provider_refs SET remote_status = 'void' WHERE id = ?", ['r2']),
+    ).rejects.toThrow(/BILLING_REF_BACKWARD/);
+    await run(env.DB, "UPDATE billing_provider_refs SET remote_status = 'closed' WHERE id = ?", [
+      'r3',
+    ]);
+  });
+
   it('freezes a finished outbox row', async () => {
     const orgId = await org();
     await run(

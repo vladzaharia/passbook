@@ -10,8 +10,20 @@ for (const def of billingProviderDefinitions) {
   byId.set(def.id, def);
 }
 
-/** Test seam: only `registry.testing.ts` writes this. Never part of the generated registry. */
-export const definitionOverrides = new Map<string, BillingProviderDefinition>();
+const definitionOverrides = new Map<string, BillingProviderDefinition>();
+
+/**
+ * Test seam, called only by `registry.testing.ts`: adds a fixture definition. A generated provider cannot be
+ * replaced, so no importer can swap a real definition. Returns the function that removes it.
+ */
+export function addDefinitionOverride(def: BillingProviderDefinition): () => void {
+  if (byId.has(def.id))
+    throw new Error(`billing provider ${def.id} is generated and cannot be overridden`);
+  definitionOverrides.set(def.id, def);
+  return () => {
+    definitionOverrides.delete(def.id);
+  };
+}
 
 export function providerDefinitions(): readonly BillingProviderDefinition[] {
   return [...new Map([...byId, ...definitionOverrides]).values()];

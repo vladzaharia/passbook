@@ -39,8 +39,7 @@ export async function handleBillingOutbox(
     const row = await nextCandidate(ctx.env.DB, job.orgId, now);
     if (!row) return;
     if (row.state === 'leased' && row.attempts >= OUTBOX_MAX_ATTEMPTS) {
-      await killExpired(ctx, row, now);
-      logDead(ctx, row, 'BILLING_OUTBOX_EXHAUSTED');
+      if (await killExpired(ctx, row, now)) logDead(ctx, row, 'BILLING_OUTBOX_EXHAUSTED');
       continue;
     }
     const token = ctx.ids.token();
@@ -161,6 +160,6 @@ async function settleError(
 
 /** Minute hook: one message per org with a due row. */
 export async function sweepOutbox(ctx: ServiceContext): Promise<void> {
-  for (const orgId of await dueOrgs(ctx.env.DB, ctx.clock.now(), 100))
+  for (const orgId of await dueOrgs(ctx.env.DB, ctx.clock.now(), 50))
     await ctx.env.JOBS.send({ kind: 'billing.outbox', orgId });
 }
