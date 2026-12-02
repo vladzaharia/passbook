@@ -1,5 +1,6 @@
 import {
   BillingCreditCreateSchema,
+  BillingCreditListQuerySchema,
   BillingCreditListSchema,
   BillingCreditParamsSchema,
   BillingCreditSchema,
@@ -65,12 +66,13 @@ register(
     path: '/orgs/{id}/billing/credits',
     summary: "List an organization's credits, newest first",
     params: BillingCreditParamsSchema,
+    query: BillingCreditListQuerySchema,
     response: BillingCreditListSchema,
     codes: ['ORG_NOT_FOUND'],
     auth: { platform: 'platform:billing', key: true },
   },
   async (c) => {
     const { id } = c.req.valid('param');
-    return c.json(await listOrgCredits(serviceContext(c), id));
+    return c.json(await listOrgCredits(serviceContext(c), id, c.req.valid('query')));
   },
 );

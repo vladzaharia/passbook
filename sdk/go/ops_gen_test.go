@@ -2470,21 +2470,21 @@ var generatedOps = []opCase{
 		},
 	},
 	{
-		"platform.orgs.billing.credits.list", "GET", "/api/v1/platform/orgs/id1/billing/credits", false,
-		"", `{"items":[{"id":"x","orgId":"x","amountMinor":0,"remainingMinor":0,"currency":"usd","reason":"goodwill","note":"x","expiresAt":0,"createdAt":0,"createdBy":{"kind":"user","id":"x"},"revokedAt":0}]}`,
+		"platform.orgs.credits.list", "GET", "/api/v1/platform/orgs/id1/billing/credits", false,
+		"", `{"items":[{"id":"x","orgId":"x","amountMinor":0,"remainingMinor":0,"currency":"usd","reason":"goodwill","note":"x","expiresAt":0,"createdAt":0,"createdBy":{"kind":"user","id":"x"},"revokedAt":0}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return c.Platform.Orgs.Billing.Credits.List(ctx, "id1")
+			return c.Platform.Orgs.Credits.List(ctx, "id1", nil).All(ctx)
 		},
 	},
 	{
-		"platform.orgs.billing.credits.create", "POST", "/api/v1/platform/orgs/id1/billing/credits", false,
+		"platform.orgs.credits.create", "POST", "/api/v1/platform/orgs/id1/billing/credits", false,
 		`{"amountMinor":0,"currency":"usd","reason":"goodwill","note":"x","expiresAt":0}`, `{"id":"x","orgId":"x","amountMinor":0,"remainingMinor":0,"currency":"usd","reason":"goodwill","note":"x","expiresAt":0,"createdAt":0,"createdBy":{"kind":"user","id":"x"},"revokedAt":0}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
-			var b PlatformOrgsBillingCreditsCreateBody
+			var b PlatformOrgsCreditsCreateBody
 			if err := json.Unmarshal(body, &b); err != nil {
 				return nil, err
 			}
-			return c.Platform.Orgs.Billing.Credits.Create(ctx, "id1", &b)
+			return c.Platform.Orgs.Credits.Create(ctx, "id1", &b)
 		},
 	},
 	{

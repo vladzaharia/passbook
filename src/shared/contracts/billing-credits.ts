@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { IdSchema, TimestampSchema } from './common.ts';
+import { IdSchema, PageQuerySchema, pageOf, TimestampSchema } from './common.ts';
 
 export const BillingCreditParamsSchema = z.strictObject({ id: IdSchema });
 
@@ -41,7 +41,13 @@ export const BillingCreditSchema = z.object({
   revokedAt: TimestampSchema.nullable(),
 });
 
-export const BillingCreditListSchema = z.object({ items: z.array(BillingCreditSchema) });
+export const BillingCreditListQuerySchema = PageQuerySchema.extend({
+  cursor: z
+    .string()
+    .regex(/^\d{1,16}_[A-Za-z0-9-]{1,64}$/, 'Not a cursor from this list.')
+    .optional(),
+});
+export const BillingCreditListSchema = pageOf(BillingCreditSchema);
 
 export type BillingCreditCreateInput = z.infer<typeof BillingCreditCreateSchema>;
 export type BillingCreditDto = z.infer<typeof BillingCreditSchema>;

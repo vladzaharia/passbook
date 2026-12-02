@@ -37496,7 +37496,7 @@
           "purchases"
         ]
       },
-      "PlatformOrgsBillingCreditsCreateParams": {
+      "PlatformOrgsCreditsCreateParams": {
         "type": "object",
         "properties": {
           "amountMinor": {
@@ -37546,7 +37546,7 @@
         ],
         "additionalProperties": false
       },
-      "PlatformOrgsBillingCreditsCreateResponse": {
+      "PlatformOrgsCreditsCreateResponse": {
         "type": "object",
         "properties": {
           "id": {
@@ -37633,7 +37633,7 @@
           "revokedAt"
         ]
       },
-      "PlatformOrgsBillingCreditsListResponse": {
+      "PlatformOrgsCreditsListResponse": {
         "type": "object",
         "properties": {
           "items": {
@@ -37725,10 +37725,17 @@
                 "revokedAt"
               ]
             }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
-          "items"
+          "items",
+          "nextCursor"
         ]
       },
       "PlatformOrgsBillingStartEventPassResponse": {
@@ -133845,7 +133852,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PlatformOrgsBillingCreditsCreateParams"
+                "$ref": "#/components/schemas/PlatformOrgsCreditsCreateParams"
               },
               "example": {
                 "amountMinor": 2500,
@@ -133863,7 +133870,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PlatformOrgsBillingCreditsCreateResponse"
+                  "$ref": "#/components/schemas/PlatformOrgsCreditsCreateResponse"
                 },
                 "example": {
                   "id": "0193a1b2-7c00-7000-8000-0000000000b1",
@@ -133897,9 +133904,10 @@
         },
         "operationId": "billing.postPlatformOrgsByIdBillingCredits",
         "x-sdk": {
-          "resource": "platform.orgs.billing.credits",
+          "resource": "platform.orgs.credits",
           "method": "create"
         },
+        "description": "Records a USD credit that is applied to the organization's invoices. Needs platform:billing and the money scope; send an Idempotency-Key.",
         "x-sign-in": "idp",
         "x-step-up": {
           "maxAgeSec": 600,
@@ -133962,6 +133970,26 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,16}_[A-Za-z0-9-]{1,64}$"
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
           }
         ],
         "responses": {
@@ -133970,7 +133998,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PlatformOrgsBillingCreditsListResponse"
+                  "$ref": "#/components/schemas/PlatformOrgsCreditsListResponse"
                 },
                 "example": {
                   "items": [
@@ -133990,7 +134018,8 @@
                       },
                       "revokedAt": null
                     }
-                  ]
+                  ],
+                  "nextCursor": "c1.4812"
                 }
               }
             }
@@ -134008,9 +134037,10 @@
         },
         "operationId": "billing.getPlatformOrgsByIdBillingCredits",
         "x-sdk": {
-          "resource": "platform.orgs.billing.credits",
+          "resource": "platform.orgs.credits",
           "method": "list"
         },
+        "description": "Lists the organization's credits, newest first, with what remains of each.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",

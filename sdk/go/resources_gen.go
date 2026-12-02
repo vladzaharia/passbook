@@ -306,19 +306,19 @@ func (r *PlatformMetricsResource) RetrieveOverview(ctx context.Context, query *P
 	return &out, nil
 }
 
-type PlatformOrgsBillingCreditsResource struct {
+type PlatformOrgsCreditsResource struct {
 	c *core
 }
 
-func newPlatformOrgsBillingCreditsResource(c *core) *PlatformOrgsBillingCreditsResource {
-	return &PlatformOrgsBillingCreditsResource{
+func newPlatformOrgsCreditsResource(c *core) *PlatformOrgsCreditsResource {
+	return &PlatformOrgsCreditsResource{
 		c: c,
 	}
 }
 
 // Create Record a USD credit on an organization (Idempotency-Key) `POST /api/v1/platform/orgs/{id}/billing/credits`
-func (r *PlatformOrgsBillingCreditsResource) Create(ctx context.Context, id string, body *PlatformOrgsBillingCreditsCreateBody, opts ...RequestOption) (*PlatformOrgsBillingCreditsCreateResult, error) {
-	var out PlatformOrgsBillingCreditsCreateResult
+func (r *PlatformOrgsCreditsResource) Create(ctx context.Context, id string, body *PlatformOrgsCreditsCreateBody, opts ...RequestOption) (*PlatformOrgsCreditsCreateResult, error) {
+	var out PlatformOrgsCreditsCreateResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/orgs/" + pathEscape(id) + "/billing/credits", body: body}, &out, opts); err != nil {
 		return nil, err
 	}
@@ -326,23 +326,17 @@ func (r *PlatformOrgsBillingCreditsResource) Create(ctx context.Context, id stri
 }
 
 // List List an organization's credits, newest first `GET /api/v1/platform/orgs/{id}/billing/credits`
-func (r *PlatformOrgsBillingCreditsResource) List(ctx context.Context, id string, opts ...RequestOption) (*PlatformOrgsBillingCreditsListResult, error) {
-	var out PlatformOrgsBillingCreditsListResult
-	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/platform/orgs/" + pathEscape(id) + "/billing/credits"}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
+func (r *PlatformOrgsCreditsResource) List(ctx context.Context, id string, query *PlatformOrgsCreditsListQuery, opts ...RequestOption) *Pager[PlatformOrgsCreditsListItem] {
+	return newPager[PlatformOrgsCreditsListItem](r.c, call{method: "GET", path: "/api/v1/platform/orgs/" + pathEscape(id) + "/billing/credits", query: queryValues(query)}, "cursor", opts)
 }
 
 type PlatformOrgsBillingResource struct {
-	c       *core
-	Credits *PlatformOrgsBillingCreditsResource
+	c *core
 }
 
 func newPlatformOrgsBillingResource(c *core) *PlatformOrgsBillingResource {
 	return &PlatformOrgsBillingResource{
-		c:       c,
-		Credits: newPlatformOrgsBillingCreditsResource(c),
+		c: c,
 	}
 }
 
@@ -522,6 +516,7 @@ func (r *PlatformOrgsPersonalLabelsResource) List(ctx context.Context, query *Pl
 
 type PlatformOrgsResource struct {
 	c                 *core
+	Credits           *PlatformOrgsCreditsResource
 	Billing           *PlatformOrgsBillingResource
 	Entitlements      *PlatformOrgsEntitlementsResource
 	Plan              *PlatformOrgsPlanResource
@@ -534,6 +529,7 @@ type PlatformOrgsResource struct {
 func newPlatformOrgsResource(c *core) *PlatformOrgsResource {
 	return &PlatformOrgsResource{
 		c:                 c,
+		Credits:           newPlatformOrgsCreditsResource(c),
 		Billing:           newPlatformOrgsBillingResource(c),
 		Entitlements:      newPlatformOrgsEntitlementsResource(c),
 		Plan:              newPlatformOrgsPlanResource(c),
