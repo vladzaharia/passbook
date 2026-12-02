@@ -138,7 +138,8 @@ export function OrgPicker({ icon, name, meta, hint, label, groups, defaultOpen }
               {groups.map((g, i) => (
                 <Fragment key={g.key}>
                   {i > 0 ? (
-                    <Command.Separator alwaysRender className="mx-1 my-1 h-px bg-border" />
+                    // A listbox may not hold a separator role; the rule is decoration.
+                    <div aria-hidden data-picker-rule className="mx-1 my-1 h-px bg-border" />
                   ) : null}
                   <Command.Group {...(g.heading ? { heading: g.heading } : {})} className={GROUP}>
                     {'options' in g
