@@ -27,7 +27,7 @@ export function KioskReview({
     .map((k) => ENTRY_LABEL[k])
     .join(', ');
   const own = (on: boolean, hours: KioskDraft['hours'], fallback: string) =>
-    on && hours ? `${hoursSentence({ ...hours, dates: [] })} (${zoneLabel(timeZone)})` : fallback;
+    on && hours ? `${hoursSentence({ ...hours, dates: {} })} (${zoneLabel(timeZone)})` : fallback;
   return (
     <WizardReview<KioskStepId>
       onEdit={onEdit}
