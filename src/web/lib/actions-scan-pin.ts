@@ -1,5 +1,6 @@
 import { Lock, type LucideIcon, ShieldX } from 'lucide-react';
 import { KIOSK_HOST_ACTIONS } from './actions-kiosk-hosts.ts';
+import { SCAN_BADGE_ACTIONS } from './actions-scan-badges.ts';
 import { SCAN_REACH_ACTIONS } from './actions-scan-reach.ts';
 import type { Tone } from './status.ts';
 
@@ -9,6 +10,7 @@ const a = (label: string, icon: LucideIcon, tone: Tone) => ({ label, icon, tone 
 export const SCAN_PIN_ACTIONS = {
   ...SCAN_REACH_ACTIONS,
   ...KIOSK_HOST_ACTIONS,
+  ...SCAN_BADGE_ACTIONS,
   'scan_staff.pin_locked': a('PIN locked after 5 tries', Lock, 'warning'),
   'scanner.pin_flood': a('Scanner PINs locked after 20 tries', Lock, 'warning'),
   'scan_staff.pin_shared': a('PIN shared with another person', Lock, 'warning'),
