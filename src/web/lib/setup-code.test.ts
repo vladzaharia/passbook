@@ -24,43 +24,82 @@ afterEach(() => {
 });
 
 describe('setup code capture', () => {
-  it('moves the fragment into memory and replaces the URL without it', () => {
-    const { win, replaceState } = fakeWindow(`${SETUP_ROUTE_PATH}?badge=b1#ABCD-1234`);
+  it('keeps only the code from the real fragment form and removes the fragment', () => {
+    const { win, replaceState } = fakeWindow(
+      `${SETUP_ROUTE_PATH}?badge=b1#${SETUP_FRAGMENT_KEY}=ABCD-1234`,
+    );
     captureSetupFragment(win);
     expect(replaceState).toHaveBeenCalledWith(null, '', `${SETUP_ROUTE_PATH}?badge=b1`);
     expect(takeSetupCode()).toBe('ABCD-1234');
     expect(takeSetupCode()).toBeNull();
   });
 
-  it('ignores other paths and an empty fragment', () => {
-    const other = fakeWindow('/account/badges#X');
-    captureSetupFragment(other.win);
-    const empty = fakeWindow(`${SETUP_ROUTE_PATH}#`);
-    captureSetupFragment(empty.win);
-    expect(other.replaceState).not.toHaveBeenCalled();
-    expect(empty.replaceState).not.toHaveBeenCalled();
+  it('accepts the code without its separator', () => {
+    captureSetupFragment(fakeWindow(`${SETUP_ROUTE_PATH}#setupCode=ABCD1234`).win);
+    expect(takeSetupCode()).toBe('ABCD1234');
+  });
+
+  it('strips but does not keep a malformed or oversized value', () => {
+    for (const hash of [
+      '#ABCD-1234',
+      `#setupCode=${'A'.repeat(500)}`,
+      '#setupCode=AB',
+      '#setupCode=ABCD-12<>',
+    ]) {
+      const { win, replaceState } = fakeWindow(`${SETUP_ROUTE_PATH}${hash}`);
+      captureSetupFragment(win);
+      expect(replaceState).toHaveBeenCalledWith(null, '', SETUP_ROUTE_PATH);
+      expect(takeSetupCode()).toBeNull();
+    }
+  });
+
+  it.each([`${SETUP_ROUTE_PATH}/`, '/Account/Badges/Setup', `${SETUP_ROUTE_PATH}//`])(
+    'treats %s as the setup route',
+    (path) => {
+      const { win, replaceState } = fakeWindow(`${path}#setupCode=ABCD-1234`);
+      captureSetupFragment(win);
+      expect(replaceState).toHaveBeenCalled();
+      expect(takeSetupCode()).toBe('ABCD-1234');
+    },
+  );
+
+  it('strips a fragment holding the key on any other path, and keeps nothing', () => {
+    const { win, replaceState } = fakeWindow('/login?x=1#setupCode=ABCD-1234');
+    captureSetupFragment(win);
+    expect(replaceState).toHaveBeenCalledWith(null, '', '/login?x=1');
     expect(takeSetupCode()).toBeNull();
   });
 
-  it('runs before the router is created', () => {
-    const src = readFileSync('src/web/main.tsx', 'utf8');
-    const capture = src.indexOf('captureSetupFragment()');
-    expect(capture).toBeGreaterThan(-1);
-    expect(capture).toBeLessThan(src.indexOf('createAppRouter('));
+  it('leaves unrelated fragments and empty ones alone', () => {
+    for (const url of ['/workbench/design#bp&s=1', '/account/badges#X', `${SETUP_ROUTE_PATH}#`]) {
+      const { win, replaceState } = fakeWindow(url);
+      captureSetupFragment(win);
+      expect(replaceState).not.toHaveBeenCalled();
+    }
+    expect(takeSetupCode()).toBeNull();
   });
 
-  it('never writes the code to storage, cookies or the sign-in link', () => {
+  it('is imported first by main.tsx, before the router exists', () => {
+    const src = readFileSync('src/web/main.tsx', 'utf8');
+    expect(src.split('\n')[0]).toBe("import './lib/setup-code-capture.ts';");
+    expect(readFileSync('src/web/lib/setup-code-capture.ts', 'utf8')).toContain(
+      'captureSetupFragment();',
+    );
+  });
+
+  it('leaves no fragment before any navigation, and never writes storage, cookies or the sign-in link', () => {
     const local = vi.spyOn(Storage.prototype, 'setItem');
     const cookie = vi.spyOn(document, 'cookie', 'set');
-    captureSetupFragment(fakeWindow(`${SETUP_ROUTE_PATH}?badge=b1#SECRET9`).win);
+    const { win, replaceState } = fakeWindow(`${SETUP_ROUTE_PATH}?badge=b1#setupCode=SECR-ET99`);
+    captureSetupFragment(win);
+    const urlAfter = replaceState.mock.calls[0]?.[2] as string;
+    expect(urlAfter).not.toContain('#');
+    expect(urlAfter).not.toContain('SECR');
     expect(local).not.toHaveBeenCalled();
     expect(cookie).not.toHaveBeenCalled();
     // The root guard passes location.href (hash included) to requireSession.
-    const href = loginHref(`${SETUP_ROUTE_PATH}?badge=b1#SECRET9`);
-    expect(href).not.toContain('SECRET9');
-    expect(href).not.toContain('%23');
-    expect(href).toBe(`/login?next=${encodeURIComponent(`${SETUP_ROUTE_PATH}?badge=b1`)}`);
-    expect(document.referrer).not.toContain('SECRET9');
-    expect(SETUP_FRAGMENT_KEY).toBe('setupCode');
+    const href = loginHref(`${SETUP_ROUTE_PATH}/?badge=b1#setupCode=SECR-ET99`);
+    expect(href).not.toMatch(/SECR|%23/);
+    expect(loginHref('/Account/Badges/Setup#setupCode=SECR-ET99')).not.toMatch(/SECR|%23/);
   });
 });

@@ -78,6 +78,12 @@ describe('redaction', () => {
     );
     expect(out).not.toMatch(/S[123]/);
     expect(out).toContain('"setupIssuedAt":5');
+    expect(JSON.stringify(redact({ setupCodeExpiresAt: 99, setupCodeHash: 'h' }))).toBe(
+      '{"setupCodeExpiresAt":99,"setupCodeHash":"[redacted]"}',
+    );
+    expect(
+      redactString('see /account/badges/setup#setupCode=ABCD-1234 and ?setup_code=X1&a=2'),
+    ).toBe('see /account/badges/setup#setupCode=[redacted] and ?setup_code=[redacted]&a=2');
   });
 
   it('redacts pairing codes by key and by link, and keeps a bare code', () => {

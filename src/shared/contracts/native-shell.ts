@@ -38,7 +38,8 @@ const Version = z.literal(2).optional();
 const AppPath = z
   .string()
   .max(512)
-  .refine((p) => safeNextPath(p) !== null && !/^\/auth(\/|$|\?)/.test(p));
+  .refine((p) => safeNextPath(p) !== null && !/^\/auth(\/|$|\?)/.test(p))
+  .transform((p) => safeNextPath(p) as string);
 
 /** Web to app. */
 export const NativeShellOpSchema = z.discriminatedUnion('op', [

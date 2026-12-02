@@ -1,3 +1,4 @@
+import './lib/setup-code-capture.ts';
 import { RouterProvider } from '@tanstack/react-router';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -7,7 +8,6 @@ import { installChunkReload } from './lib/chunk-reload.ts';
 import { installInputModality } from './lib/input-modality.ts';
 import { AppProviders } from './lib/providers.tsx';
 import { createQueryClient } from './lib/query-client.ts';
-import { captureSetupFragment } from './lib/setup-code.ts';
 import { createAppRouter } from './router.tsx';
 import './styles/app.css';
 
@@ -17,9 +17,6 @@ z.config({ jitless: true });
 installInputModality();
 
 installChunkReload();
-
-// The setup card's code leaves the URL before anything can read or forward it.
-captureSetupFragment();
 
 const queryClient = createQueryClient();
 const router = createAppRouter({ queryClient });

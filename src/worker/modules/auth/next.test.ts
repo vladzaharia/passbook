@@ -6,11 +6,13 @@ describe('auth next', () => {
     for (const raw of [
       '/account/badges/setup?badge=b1#CODE',
       '/account/badges/setup?badge=b1%23CODE',
-      '/a%23CODE',
+      '/account%23CODE',
+      '/x#setupCode=ABCD-1234',
+      '/x?setupCode=ABCD-1234',
     ]) {
       const out = safeNext(raw);
       expect(out).not.toMatch(/#|%23/i);
-      expect(out).not.toContain('CODE');
+      expect(out).not.toMatch(/CODE|ABCD/);
     }
     expect(safeNext('/account/badges/setup?badge=b1#CODE')).toBe('/account/badges/setup?badge=b1');
   });

@@ -8,10 +8,28 @@ export const NEXT_COOKIE = 'wallet-next';
 export const NEXT_COOKIE_PATH = '/login';
 export const NEXT_COOKIE_MAX_AGE_S = 300;
 
-/** Same-origin relative path or null, shared by the Worker and the SPA. Absolute, protocol-relative and backslash forms are refused; a `#` or `%23` and all after it is dropped. */
+/** Same-origin relative path or null, shared by the Worker and the SPA. Absolute, protocol-relative and backslash forms are refused; a `setupCode` key is dropped, and under `/account` or beside that key the fragment goes too. */
+const SETUP_KEY = /setup[-_]?code/i;
+const HOLDER_AREA = /^\/account(?:[/?#]|%23|$)/i;
+
+function decodeOnce(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
+/** Where a one-time code can ride: the holder area, or anything naming the setup key (plain, encoded or double encoded). */
+function mayCarrySecret(input: string): boolean {
+  const once = decodeOnce(input);
+  return HOLDER_AREA.test(input) || [input, once, decodeOnce(once)].some((v) => SETUP_KEY.test(v));
+}
+
 export function safeNextPath(input: string | null | undefined): string | null {
-  // A fragment (or its encoded form) never survives: it can carry a one-time setup code into logs and redirects.
-  const raw = input?.split(/#|%23/i, 1)[0];
+  // Other flows keep their fragment through sign-in; a path that can carry a setup code loses it and a literal `%23`.
+  const cut = input != null && mayCarrySecret(input);
+  const raw = cut ? input.split(/#|%(?:25)*23/i, 1)[0] : input;
   if (!raw || raw.length > 512 || !raw.startsWith('/')) return null;
   if (raw.startsWith('//') || raw.includes('\\') || /\s/.test(raw)) return null;
   for (let i = 0; i < raw.length; i++) {
@@ -29,7 +47,10 @@ export function safeNextPath(input: string | null | undefined): string | null {
     return null;
   }
   if (url.origin !== BASE) return null;
-  return `${url.pathname}${url.search}`;
+  for (const key of [...url.searchParams.keys()]) {
+    if (SETUP_KEY.test(key)) url.searchParams.delete(key);
+  }
+  return `${url.pathname}${url.search}${cut ? '' : url.hash}`;
 }
 
 /** Where a signed-in person lands: a safe `next`, else the console for admins, My passes for holders. */

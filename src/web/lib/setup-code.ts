@@ -6,17 +6,22 @@ export const SETUP_FRAGMENT_KEY = 'setupCode';
 // Memory only: never storage, router state, query keys or a URL.
 let held: string | null = null;
 
-/** Moves the setup route's fragment into memory and removes it from the address bar. Call before the router starts. */
+/** 8 code characters, shown `XXXX-XXXX`; the separator is optional. */
+const CODE_SHAPE = /^[A-Za-z0-9]{4}-?[A-Za-z0-9]{4}$/;
+
+const isSetupRoute = (pathname: string): boolean =>
+  pathname.toLowerCase().replace(/\/+$/, '') === SETUP_ROUTE_PATH;
+
+/** Removes any fragment on the setup route or naming the setup key, and keeps the code in memory only on the route. Call before the router starts. */
 export function captureSetupFragment(win: Pick<Window, 'location' | 'history'> = window): void {
   const { pathname, search, hash } = win.location;
-  if (pathname !== SETUP_ROUTE_PATH || hash.length <= 1) return;
-  const raw = hash.slice(1);
-  try {
-    held = decodeURIComponent(raw);
-  } catch {
-    held = raw; // a malformed escape is still the typed code
-  }
+  if (hash.length <= 1) return;
+  const params = new URLSearchParams(hash.slice(1));
+  const onRoute = isSetupRoute(pathname);
+  if (!onRoute && !params.has(SETUP_FRAGMENT_KEY)) return;
   win.history.replaceState(win.history.state, '', `${pathname}${search}`);
+  const value = onRoute ? params.get(SETUP_FRAGMENT_KEY) : null;
+  held = value !== null && CODE_SHAPE.test(value) ? value : null;
 }
 
 /** The held code, once. A second call returns null. */

@@ -1,31 +1,62 @@
 import { describe, expect, it } from 'vitest';
 import { appleAssociation } from './documents.ts';
 
+const manifests = import.meta.glob('../../../../android/app/src/main/AndroidManifest.xml', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+}) as Record<string, string>;
+
 // Same value as SETUP_ROUTE_PATH in web/lib/setup-code.ts; the worker project cannot import DOM code.
 const SETUP_ROUTE_PATH = '/account/badges/setup';
+const TARGETS = [
+  SETUP_ROUTE_PATH,
+  `${SETUP_ROUTE_PATH}/`,
+  `${SETUP_ROUTE_PATH}/x`,
+  '/Account/Badges/Setup',
+  '/account',
+  '/account/badges',
+];
 const APP_ID = 'ABCDE12345.im.plrs.passbook.reader';
 
-/** A component claims a path when it is `/x` exactly or `/x/*`; other wildcards need a real matcher. */
-function claims(pattern: string, path: string): boolean {
-  if (pattern.includes('*') && !pattern.endsWith('/*'))
-    throw new Error(`unpinned pattern ${pattern}`);
-  if (pattern.endsWith('/*')) return path.startsWith(pattern.slice(0, -1));
-  return path === pattern;
+/** AASA component patterns: `*` any run, `?` one character. */
+function aasaMatches(pattern: string, path: string): boolean {
+  const re = pattern
+    .replace(/[.+^${}()|[\]\\]/g, '\\$&')
+    .replace(/\*/g, '.*')
+    .replace(/\?/g, '.');
+  return new RegExp(`^${re}$`, 'i').test(path);
 }
 
 describe('setup route stays in the browser', () => {
-  it('is not matched by any universal link component', () => {
+  it('is not matched by any universal link component, wildcards included', () => {
     const doc = appleAssociation(APP_ID) as {
-      applinks: { details: { components: { '/': string }[] }[] };
+      applinks: { details: { components: Record<string, unknown>[] }[] };
     };
-    const paths = doc.applinks.details.flatMap((d) => d.components.map((c) => c['/']));
-    for (const target of [
-      SETUP_ROUTE_PATH,
-      `${SETUP_ROUTE_PATH}/x`,
-      '/account',
-      '/account/badges',
-    ]) {
-      expect(paths.some((p) => claims(p, target))).toBe(false);
+    const claims = doc.applinks.details.flatMap((d) => d.components);
+    expect(claims.every((c) => c.exclude !== true)).toBe(true);
+    const paths = claims.map((c) => String(c['/']));
+    for (const target of TARGETS) {
+      expect(paths.some((p) => aasaMatches(p, target))).toBe(false);
+    }
+  });
+
+  it('is not claimed by the Android manifest intent filters', () => {
+    const manifest = Object.values(manifests)[0] ?? '';
+    const claimed = [
+      ...manifest.matchAll(/android:(path|pathPrefix|pathPattern|pathAdvancedPattern)="([^"]+)"/g),
+    ];
+    expect(claimed.length).toBeGreaterThan(0);
+    for (const [, kind, value = ''] of claimed) {
+      for (const target of TARGETS) {
+        const hit =
+          kind === 'path'
+            ? target === value
+            : kind === 'pathPrefix'
+              ? target.startsWith(value)
+              : aasaMatches(value.replace(/\.\*/g, '*'), target);
+        expect(hit, `${kind} ${value} claims ${target}`).toBe(false);
+      }
     }
   });
 });
