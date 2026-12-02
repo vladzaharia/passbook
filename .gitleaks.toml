@@ -70,6 +70,8 @@ regexes = [
   '''^0193a1b2-7c00-7000-8000-0000000000aa$''',
   '''^ApiKeyRotationKey[0-9]$''',
   '''^[a-z0-9]+\.privateKeyPem$''',
+  # Tag memory dumps in test/vectors/tag-write.json: hex of ASCII filler (`x`, `h`, `StUv`), not a print code.
+  '''^(?:53745576(?:[67]8){12}|(?:[67]8){16})$''',
   '''^KEY_ALG_RSA_2048$''',
   '''^(?:wallet-completion-v1|incompatible-v2)$''',
   '''^MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE[A-Za-z0-9+/]{86}==$''',
