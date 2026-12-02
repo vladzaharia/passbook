@@ -407,6 +407,17 @@ const LATER_CASES: AnnualCase[] = [
     ],
     horizon: 26,
   },
+  {
+    month: '2030-09',
+    start: 'standard',
+    startInterval: 'month',
+    steps: [
+      { plan: 'business', interval: 'year', day: 12, hour: 8, self: true },
+      { plan: 'premium', interval: 'year', day: 8, hour: 9, months: 5, self: true },
+      { plan: 'standard', interval: 'month', day: 20, hour: 8, months: 9 },
+    ],
+    horizon: 26,
+  },
 ];
 
 interface AnnualCase {
@@ -776,6 +787,50 @@ describe('plan sets inside one period bill every service day once', () => {
       periodOf('2033-07', ZONE).startMs,
     ]);
     // No day goes unbilled and none twice: the total is the oracle's.
+    expect(Math.abs(out.total - annualExpected(sc))).toBeLessThanOrEqual(3);
+  });
+
+  it('a self-serve annual to annual upgrade two months before renewal keeps the paid term (S1 re-check 7)', async () => {
+    const sc: AnnualCase = {
+      month: '2030-06',
+      start: 'standard',
+      startInterval: 'year',
+      steps: [{ plan: 'business', interval: 'year', day: 10, hour: 8, months: 9, self: true }],
+      horizon: 26,
+    };
+    const out = await run(sc.month, sc.start, sc.steps, 0, sc);
+    // The term ends 2031-05-01 whatever the upgrade day: the renewal closes in 2031-04, then every twelve months.
+    expect((await annualLines(out.orgId)).map((h) => h.period)).toEqual(['2031-04', '2032-04']);
+    const rows = await termEnds(out.orgId);
+    expect(rows.find((r) => r.change_kind === 'upgrade')?.term_ends_at).toBe(
+      periodOf('2031-05', ZONE).startMs,
+    );
+    // Every day is billed at its plan, with no free months.
+    expect(Math.abs(out.total - annualExpected(sc))).toBeLessThanOrEqual(3);
+  });
+
+  it('a self-serve monthly to annual upgrade ends its term on a period boundary: a later admin move credits it whole (S1 S2)', async () => {
+    const sc: AnnualCase = {
+      month: '2030-06',
+      start: 'standard',
+      startInterval: 'month',
+      steps: [
+        { plan: 'business', interval: 'year', day: 12, hour: 8, self: true },
+        { plan: 'business', interval: 'month', day: 9, hour: 8, months: 8 },
+      ],
+      horizon: 10,
+    };
+    const out = await run(sc.month, sc.start, sc.steps, 0, sc);
+    const rows = await termEnds(out.orgId);
+    expect(rows.find((r) => r.change_kind === 'upgrade')?.term_ends_at).toBe(
+      periodOf('2031-07', ZONE).startMs,
+    );
+    // The term runs 2030-07-01 to 2031-07-01, 365 days; 122 are left at the end of February.
+    const feb = (await statementsOf(rk, out.orgId)).find((r) => r.period_key === '2031-02');
+    const credits = (await linesOf(rk, feb?.id ?? ''))
+      .filter((l) => l.kind === 'proration')
+      .map((l) => l.amount_minor);
+    expect(credits).toEqual([-prorate(annual('business'), 122, 365)]);
     expect(Math.abs(out.total - annualExpected(sc))).toBeLessThanOrEqual(3);
   });
 
