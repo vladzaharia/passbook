@@ -5,7 +5,6 @@ import {
   type SetupItemKey,
 } from '../../../shared/contracts/idp-setup.ts';
 import type { OperationDto } from '../../../shared/contracts/operations.ts';
-import { first } from '../../platform/db.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
@@ -14,6 +13,7 @@ import type { Progress } from '../operations/progress-types.ts';
 import { releaseLease } from '../operations/repo.ts';
 import { idpClient } from './client.ts';
 import { adminStill, held } from './ops-runs.ts';
+import { setupStepAudited } from './repo-setup-audit.ts';
 import { blockError } from './setup-items.ts';
 import { readSetup, type SetupView } from './setup-read.ts';
 import { ensureSignup } from './setup-signup.ts';
@@ -186,11 +186,7 @@ export async function setupRun(
         op.steps.find((x) => x.state === 'pending')?.key === key &&
         key !== 'scim_sync' &&
         key !== 'scim_mirror' &&
-        !(await first(
-          ctx.env.DB,
-          "SELECT 1 FROM audit_log WHERE action = ? AND json_extract(detail, '$.operationId') = ?",
-          [`idp.setup.${key}`, op.id],
-        ))
+        !(await setupStepAudited(ctx.env.DB, `idp.setup.${key}`, op.id))
       )
         await audit(key, 'changed', { recovered: true });
       await step.skip();
