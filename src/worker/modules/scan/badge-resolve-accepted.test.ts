@@ -35,7 +35,7 @@ async function unclaimedPass() {
   return { pass, email };
 }
 
-/** The user verifies the address and claims the pass: a first claim keeps its link (0393). */
+/** The user verifies the address and claims the pass: a first claim keeps its link (0449). */
 async function claim(passId: string, email: string, userId: string) {
   await run(
     bk.db,

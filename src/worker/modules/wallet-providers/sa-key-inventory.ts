@@ -18,6 +18,7 @@ import {
 } from './repo-google-managed.ts';
 import { iamToken, keyAlert } from './sa-key-access.ts';
 import { startKeyRotation } from './sa-key-rotation.ts';
+import { clearSignerCopies } from './sa-key-stages.ts';
 
 const DAY = 86_400_000;
 /** Keys that may exist at once: the current one, and the old one during the overlap. */
@@ -119,6 +120,13 @@ async function removeOrphans(ctx: ServiceContext): Promise<void> {
 /** Daily cron: start due rotations, finish cooled-down ones, then take the inventory. */
 export async function dailyGoogleKeys(ctx: ServiceContext): Promise<void> {
   const now = ctx.clock.now();
+  try {
+    const cleared = await clearSignerCopies(ctx);
+    if (cleared)
+      ctx.log.info('wallet.signer_copies_cleared', { code: 'WALLET_SIGNER_COPY_CLEARED' });
+  } catch (error) {
+    ctx.log.error('wallet.signer_copies_failed', { code: 'WALLET_SIGNER_COPY_FAILED', error });
+  }
   for (const due of await dueKeyRotations(ctx.env.DB, now)) {
     try {
       await startKeyRotation(ctx, { credentialId: due.id, createdBy: null });

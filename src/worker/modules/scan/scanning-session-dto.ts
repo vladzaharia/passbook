@@ -33,16 +33,10 @@ import {
 import { getConsoleScanner } from './repo-scanners.ts';
 import type { ScanningDeviceRow } from './repo-scanning-devices.ts';
 import { type ScanningSessionRow, scanningSessionStats } from './repo-scanning-sessions.ts';
-import {
-  countOrgTemplates,
-  type EventScope,
-  readScannerScope,
-  readValidEventScope,
-  type ScanEventRow,
-} from './repo-scope.ts';
-import { readValidEventScopes } from './repo-scope-events.ts';
+import { type EventScope, readScannerScope, type ScanEventRow } from './repo-scope.ts';
 import { deviceConfigRevision, kioskOf } from './scanning-device-revision.ts';
 import { activeHold, sessionWindow, storedHours } from './session-hours.ts';
+import { dbScopeReads, type SessionScopeReads } from './session-scope-reads.ts';
 
 /**
  * What a session read is authorized by: the org and mode, the session a device is bound to, and
@@ -119,6 +113,7 @@ export type ResolvedSessionScope = {
 export async function resolveSessionScope(
   ctx: ServiceContext,
   row: ScanningSessionRow,
+  reads: SessionScopeReads = dbScopeReads,
 ): Promise<ResolvedSessionScope> {
   const invalid: ResolvedSessionScope = {
     accepts: null,
@@ -135,20 +130,20 @@ export async function resolveSessionScope(
   const entries = admits.templateIds;
   if (
     entries.length > 0 &&
-    (await countOrgTemplates(db, row.org_id, row.mode, entries)) !== entries.length
+    (await reads.countOrgTemplates(db, row.org_id, row.mode, entries)) !== entries.length
   )
     return invalid;
   const accepts = admitsWire(admits);
   const [only] = admits.eventIds;
   if (only !== undefined && admits.eventIds.length === 1 && entries.length === 0) {
-    const scope = await readValidEventScope(db, row.org_id, row.mode, only);
+    const scope = await reads.readValidEventScope(db, row.org_id, row.mode, only);
     if (!scope) return invalid;
     const { event, templateIds } = scope;
     return { accepts, event, templateIds, restricted: true, valid: true };
   }
   if (admits.eventIds.length === 0)
     return { accepts, event: null, templateIds: entries, restricted: true, valid: true };
-  const events = await readValidEventScopes(db, row.org_id, row.mode, admits.eventIds);
+  const events = await reads.readValidEventScopes(db, row.org_id, row.mode, admits.eventIds);
   if (!events) return invalid;
   const templateIds = [...new Set([...entries, ...events.flatMap((e) => e.templateIds)])];
   if (templateIds.length > ADMITS_TEMPLATE_CAP) return invalid;
@@ -169,11 +164,14 @@ export async function conflictsWithAllScope(
   scanner: { id: string; eventId: string | null },
   scope: ResolvedSessionScope,
   settings: ScannerSettings,
+  /** The guard read the scanner's template list already. */
+  hasTemplates?: boolean,
 ): Promise<boolean> {
   return (
     !scope.restricted &&
     settings.acceptAllTemplates === true &&
-    (scanner.eventId !== null || (await scannerHasTemplates(ctx.env.DB, scanner.id)))
+    (scanner.eventId !== null ||
+      (hasTemplates ?? (await scannerHasTemplates(ctx.env.DB, scanner.id))))
   );
 }
 

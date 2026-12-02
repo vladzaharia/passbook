@@ -839,6 +839,24 @@
     "fix": "Send a new externalId, or PATCH the existing pass.",
     "retryable": false
   },
+  "LINKAGE_ALREADY_DECIDED": {
+    "title": "Finding already decided",
+    "when": "The linkage finding was already combined or dismissed.",
+    "fix": "Fetch the list again with GET /api/v1/platform/billing/linkage.",
+    "retryable": false
+  },
+  "LINKAGE_NOT_FOUND": {
+    "title": "Finding not found",
+    "when": "No linkage finding has this id.",
+    "fix": "Fetch the list with GET /api/v1/platform/billing/linkage and use an id from it.",
+    "retryable": false
+  },
+  "LINKAGE_PAYER_NOT_IN_FINDING": {
+    "title": "Payer not in finding",
+    "when": "The chosen paying organization is not one of the finding's organizations.",
+    "fix": "Send a payerOrgId taken from the finding's orgs.",
+    "retryable": false
+  },
   "OAUTH_HOST_REFUSED": {
     "title": "OAuth host refused",
     "when": "The connector's authorize, token or revoke URL points at a host the connector does not list.",
@@ -2015,6 +2033,12 @@
     "fix": "List designs with GET /api/v1/orgs/{orgId}/print-designs, then use an id from that list.",
     "retryable": false
   },
+  "PRINT_DESIGN_REQUIRED": {
+    "title": "Print design required",
+    "when": "You edited the blocks of a paper print that has no design chosen.",
+    "fix": "Set the paper's design first, then repeat the block edit.",
+    "retryable": false
+  },
   "PRINT_SLOT_LOCKED": {
     "title": "Door code is locked",
     "when": "A preview edit targeted the code or its typed form.",
@@ -2938,6 +2962,12 @@
     "when": "A sensitive action needs a Polaris ID sign-in from the last 10 minutes, and this session's sign-in is older. API keys never get it.",
     "fix": "Open signInUrl to sign in with Polaris ID again, then repeat the action.",
     "retryable": true
+  },
+  "STUB_ONE_PER_ADMIN": {
+    "title": "One Stub per admin",
+    "when": "The person already administers a Stub organization, so a second one cannot be created, joined as admin or moved to Stub.",
+    "fix": "Move one of the organizations to a paid plan, then send the request again.",
+    "retryable": false
   },
   "TAGS_OFF": {
     "title": "Tags off",
@@ -4859,6 +4889,24 @@
     "fix": "Buy another pass for the new dates.",
     "retryable": false
   },
+  "OVERLAY_NOT_FOUND": {
+    "title": "No custom plan",
+    "when": "The organization has no accepted custom plan.",
+    "fix": "Accept the terms first.",
+    "retryable": false
+  },
+  "OVERLAY_BELOW_FLOOR": {
+    "title": "Below the plan floor",
+    "when": "The price is under the Enterprise floor and no note was given.",
+    "fix": "Add a note that explains the exception, or raise the price.",
+    "retryable": false
+  },
+  "OVERLAY_VALUE_INVALID": {
+    "title": "Value not allowed",
+    "when": "An entitlement value in the terms is not one the plan can hold.",
+    "fix": "Use a listed value for each key.",
+    "retryable": false
+  },
   "GUEST_CODE_EXHAUSTED": {
     "title": "No free guest code",
     "when": "Eight random codes in a row were already taken.",
@@ -4937,6 +4985,108 @@
     "fix": "Sign in on the device first.",
     "retryable": false
   },
+  "APPLE_PROVISIONER_UNAVAILABLE": {
+    "title": "Apple provisioner unavailable",
+    "when": "The service that creates Apple identities cannot be reached right now.",
+    "fix": "Wait a few minutes, then send the request again.",
+    "retryable": true
+  },
+  "BRAND_CHANGED": {
+    "title": "Brand changed",
+    "when": "The brand was edited after you read it, so expectedRevision is stale.",
+    "fix": "Read the brand again, apply your change to the new revision and send it again.",
+    "retryable": false
+  },
+  "BRAND_ID_RETIRED": {
+    "title": "Brand identity retired",
+    "when": "This brand's identity of that provider was retired, and a retirement is final.",
+    "fix": "Create a new brand and start the identity there.",
+    "retryable": false
+  },
+  "BRAND_IN_USE": {
+    "title": "Brand in use",
+    "when": "A template, a Live release or a Live pass still uses the brand, so it cannot be archived.",
+    "fix": "Move its templates and passes to another brand, then archive it.",
+    "retryable": false
+  },
+  "BRAND_NOT_FOUND": {
+    "title": "Brand not found",
+    "when": "No brand with this id exists in the organization.",
+    "fix": "List the brands with GET /api/v1/orgs/{orgId}/brands and use one of its ids.",
+    "retryable": false
+  },
+  "BUNDLE_BRAND_MIXED": {
+    "title": "Bundle mixes brands",
+    "when": "The bundle lists passes that belong to different brands.",
+    "fix": "Keep one brand per bundle: remove the passes of the other brands or make a bundle for each.",
+    "retryable": false
+  },
+  "IDENTITY_BRAND_MISMATCH": {
+    "title": "Identity belongs to another brand",
+    "when": "The signing identity named for a pass belongs to a different brand.",
+    "fix": "Use the brand's own identity, the organization's, or leave identityId out.",
+    "retryable": false
+  },
+  "IDENTITY_BRAND_OWNED": {
+    "title": "Identity belongs to a brand",
+    "when": "The identity set as the organization default belongs to a brand.",
+    "fix": "Choose an organization identity, or give the identity to the brand's own passes instead.",
+    "retryable": false
+  },
+  "IDENTITY_IN_USE": {
+    "title": "Identity in use",
+    "when": "Passes or templates still use this identity, so it cannot be removed.",
+    "fix": "Move them to another identity with PATCH /api/v1/identities/{id}, then send the request again.",
+    "retryable": false
+  },
+  "IDENTITY_KEY_UNREADABLE": {
+    "title": "Signing key unreadable",
+    "when": "The identity's signing key cannot be decrypted.",
+    "fix": "Wait a few minutes, then send the request again. If it persists, contact support.",
+    "retryable": true
+  },
+  "IDENTITY_RETIRE_CONFIRM": {
+    "title": "Name does not match",
+    "when": "confirm is not the brand's name, or the organization's name for its own identity.",
+    "fix": "Send the exact name in confirm, then retry the retire.",
+    "retryable": false
+  },
+  "PASS_SETUP_BRAND_FIELD": {
+    "title": "Not a brand setting",
+    "when": "A pass-setup change with brandId names channels or a field only the organization sets.",
+    "fix": "Send name, passColors, logoHasName, accent or support; change the rest without brandId.",
+    "retryable": false
+  },
+  "PUSH_KEY_UNREADABLE": {
+    "title": "Push key unreadable",
+    "when": "The identity's push key cannot be decrypted.",
+    "fix": "Replace the push key, then send the request again.",
+    "retryable": false
+  },
+  "WALLET_PROVIDER_DISABLED": {
+    "title": "Wallet not released",
+    "when": "The wallet provider named in the request is not released for this platform yet.",
+    "fix": "Use a released provider, then send the request again.",
+    "retryable": false
+  },
+  "WALLET_REISSUE_KEYSET": {
+    "title": "Credentials unavailable",
+    "when": "The reissue could not read its signing credentials.",
+    "fix": "Wait a few minutes, then start the reissue again.",
+    "retryable": true
+  },
+  "APP_SESSION_STEP_UP": {
+    "title": "Fresh sign-in needed in the app",
+    "when": "A session started in the PassBook app called a route that needs a fresh sign-in, and its last sign-in is older than ten minutes.",
+    "fix": "Sign in to the app again, then retry.",
+    "retryable": false
+  },
+  "APP_SESSION_SCOPE": {
+    "title": "Not available in the app",
+    "when": "A session started in the PassBook app called a route outside the scanning allowlist.",
+    "fix": "Use the web console for this.",
+    "retryable": false
+  },
   "BADGE_PASS_AMBIGUOUS": {
     "title": "Member number matches more than one pass",
     "when": "More than one active pass of that template has this member number.",
@@ -4969,8 +5119,8 @@
   },
   "BADGE_LINK_LOST": {
     "title": "Badge not saved",
-    "when": "The link was written but could not be read back.",
-    "fix": "List the staff member's badges, then try again if it is missing.",
+    "when": "The link was ended by another change before it could be read back.",
+    "fix": "List the staff member's badges, then link again if it is missing.",
     "retryable": true
   }
 }

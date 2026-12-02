@@ -12,7 +12,8 @@ import { gaugeUntil, rollupApiCalls } from './soft-meters.ts';
 export async function closeDays(ctx: ServiceContext, orgId: string): Promise<boolean> {
   const db = ctx.env.DB;
   const now = ctx.clock.now();
-  if (!(await claimOrg(db, orgId, now))) return false;
+  const lease = await claimOrg(db, orgId, now);
+  if (lease === null) return false;
   try {
     const since = await earliestOpenDay(db, orgId, now);
     if (since !== null) {
@@ -22,7 +23,7 @@ export async function closeDays(ctx: ServiceContext, orgId: string): Promise<boo
       await rollupApiCalls(ctx, orgId, since, until);
     }
   } finally {
-    await releaseOrg(db, orgId, now);
+    await releaseOrg(db, orgId, now, lease);
   }
   return true;
 }

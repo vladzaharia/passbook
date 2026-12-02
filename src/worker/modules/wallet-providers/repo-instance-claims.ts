@@ -76,7 +76,7 @@ export async function operationFresh(
       `SELECT 1 FROM wallet_provider_instance_operations op
     JOIN wallet_provider_instances i ON i.id = op.instance_id
     WHERE ${SCOPE} AND op.version = ? AND ${CURRENT}
-      AND (op.kind != 'upsert' OR ${walletEnrolmentIssuesSql('i.org_id', 'i.mode', 'i.provider')})
+      AND (op.kind != 'upsert' OR ${walletEnrolmentIssuesSql('i.org_id', 'i.mode', 'i.provider', 'i.account_id')})
       AND ${
         p.hash === undefined
           ? "op.kind = 'upsert' AND op.state IN ('pending', 'retry', 'claimed', 'succeeded')"

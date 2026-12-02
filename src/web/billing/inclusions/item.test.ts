@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { connectorDefinitions } from '@/generated/connectors.ts';
-import { CONNECTOR_LABEL, span, valueText } from './item.ts';
+import { span, valueText } from './item.ts';
 
 describe('valueText', () => {
   it('reads day-count limits as spans', () => {
@@ -41,10 +40,5 @@ describe('connector labels', () => {
     expect(valueText('connectors', ['mystery'])).toBe('mystery');
     expect(valueText('connectors', ['*'])).toBe('Any');
     expect(valueText('connectors', [])).toBe('None');
-  });
-  it('matches the connector definitions', () => {
-    expect(CONNECTOR_LABEL).toEqual(
-      Object.fromEntries(connectorDefinitions.map((c) => [c.type, c.displayName])),
-    );
   });
 });

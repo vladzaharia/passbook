@@ -46,7 +46,13 @@ export const programAudit = (
   action,
   targetType: 'tag_program',
   targetId: row.id,
-  detail: { hint: row.hint, ...(a.actor.staffId ? { staffId: a.actor.staffId } : {}), ...detail },
+  detail: {
+    hint: row.hint,
+    ...(a.actor.staffId ? { staffId: a.actor.staffId } : {}),
+    ...(a.actor.userId ? { userId: a.actor.userId } : {}),
+    ...(a.relay ? { relay: a.relay } : {}),
+    ...detail,
+  },
 });
 
 /**
@@ -83,6 +89,24 @@ export async function endHold(
   throw programError(code);
 }
 
+/**
+ * First keying hands key material to the relay: a device relay (the platform the authority names, anything but
+ * `api`) never begins or continues it, whatever the routes checked. Only an API key relays `blank`.
+ */
+export function refuseScannerBlank(
+  ctx: ServiceContext,
+  a: ProgramAuthority,
+  purpose: string,
+): void {
+  if (purpose !== 'blank' || !a.relay || a.relay.platform === 'api') return;
+  ctx.log.warn('nfc.program.relay_refused', {
+    orgId: a.orgId,
+    code: 'TAG_PROGRAM_RELAY',
+    reason: 'blank',
+  });
+  throw programError('TAG_PROGRAM_RELAY');
+}
+
 /** Loads the hold a call continues. A row that is not live, or not this device's, reads as not found. */
 export async function loadHold(
   ctx: ServiceContext,
@@ -92,10 +116,16 @@ export async function loadHold(
 ): Promise<Hold> {
   const row = await programById(ctx.env.DB, a.orgId, a.mode, id);
   if (!row) throw notFound();
+  refuseScannerBlank(ctx, a, row.purpose);
   if (!row.session || (row.state !== 'started' && row.state !== 'scripted'))
     throw programError('TAG_PROGRAM_FAILED');
   const session = await openSession(await loadKekRing(ctx.env), scopeOf(row), row.id, row.session);
   if (session.by !== actorKeyOf(a)) throw notFound();
+  // The hold audits as it started; a continuation from another platform is not the relay that began it.
+  if (a.relay && session.relay) {
+    if (a.relay.platform !== session.relay.platform) throw programError('TAG_PROGRAM_RELAY');
+    a.relay = session.relay;
+  }
   if (!options.lenient && ctx.clock.now() > row.expiresAt)
     return endHold(ctx, a, row, 'TAG_PROGRAM_EXPIRED');
   return { row, session };
