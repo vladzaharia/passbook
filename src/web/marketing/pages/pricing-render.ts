@@ -1,6 +1,7 @@
 import { formatMinor } from '@/shared/catalog/format.ts';
 import type { Catalog, CatalogPlan, LadderPlanId, MeterTerms } from '@/shared/catalog/types.ts';
 import { LADDER } from '@/shared/catalog/types.ts';
+import { formatCount } from '@/web/lib/format.ts';
 import { accessHref, cellTexts, esc, ladder, SLUG } from './pricing-model.ts';
 
 export type Icons = {
@@ -9,7 +10,7 @@ export type Icons = {
   accent: (key: string | null) => string;
 };
 
-const num = (n: number): string => n.toLocaleString('en-US');
+const num = formatCount;
 const ico = (svg: string, cls: string): string =>
   `<span class="${cls}" aria-hidden="true">${svg}</span>`;
 
