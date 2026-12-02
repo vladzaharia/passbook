@@ -183,3 +183,39 @@ export async function shareTemplate(
     return ((await g.commit())[0]?.results.length ?? 0) === 1;
   });
 }
+
+/** Sets the draft's brand; the row's org and status are matched as authorized and the brand org is a trigger. */
+export async function setTemplateBrand(
+  ctx: ServiceContext,
+  row: TemplateRow,
+  brandId: string | null,
+  authority: TemplateAuthority,
+  now: number,
+): Promise<boolean> {
+  return attempt(async () => {
+    const g = templateGrant(ctx, authority, 'brand', { target: row.id, codes: CODES });
+    g.update('templates', {
+      set: { brand_id: brandId, updated_at: maxNow(now) },
+      where: target(row, authority),
+      require: 'one',
+      returning: ['id'],
+    });
+    return ((await g.commit())[0]?.results.length ?? 0) === 1;
+  });
+}
+
+/** Live passes of the template, and the brand of its newest Live release (null: the organization). */
+export async function liveBrandFacts(
+  db: D1Database,
+  templateId: string,
+): Promise<{ passes: number; brandId: string | null }> {
+  const found = await first<{ passes: number; brandId: string | null }>(
+    db,
+    `SELECT (SELECT COUNT(*) FROM passes p WHERE p.template_id = ?1 AND p.mode = 'live'
+         AND p.deleted_at IS NULL) AS passes,
+       (SELECT r.brand_id FROM template_releases r WHERE r.template_id = ?1 AND r.mode = 'live'
+         AND r.provider = 'apple' ORDER BY r.generation DESC LIMIT 1) AS brandId`,
+    [templateId],
+  );
+  return found ?? { passes: 0, brandId: null };
+}

@@ -10,10 +10,10 @@ import {
   Button,
   ConfirmDialog,
   DataTable,
-  EmptyState,
   FilterBar,
   QueryFailed,
   RowActions,
+  StateView,
   StatusPill,
   toast,
 } from '@/web/ui/index.ts';
@@ -173,7 +173,7 @@ function OrgHosts({ orgId, canManage }: { orgId: string; canManage: boolean }) {
             loading={hosts.isPending}
             fetching={hosts.isFetching && !hosts.isPending}
             empty={
-              <EmptyState
+              <StateView
                 art="people"
                 title={q ? 'No hosts match' : 'No hosts yet'}
                 action={canManage && !q ? <Button onClick={add}>Add host</Button> : undefined}

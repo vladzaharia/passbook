@@ -15,7 +15,7 @@ import { ownRoutesOnly } from '../../platform/router-scope.ts';
 import { breakglassForm, breakglassSignIn } from './breakglass-handlers.ts';
 import { confirmMagic, consumeMagic, requestMagic } from './magic-handlers.ts';
 import { resendMagic } from './magic-resend.ts';
-import { nativeFallback, nativeGuard } from './native-guard.ts';
+import { nativeFallback, nativeGuard, refuseWebSignInInShell } from './native-guard.ts';
 import { exchangeNative, returnNative, startNative } from './native-handlers.ts';
 import { clientMetadataDocument } from './oidc-cimd.ts';
 import { callbackOidc, noAccess, startOidc } from './oidc-handlers.ts';
@@ -29,6 +29,9 @@ authRoutes.use('*', ownRoutesOnly(authRoutes, defaultBodyLimit()));
 authRoutes.use('/magic/*', sameOriginOnly);
 authRoutes.use('/logout', sameOriginOnly);
 authRoutes.use('/magic/*', limitBody(16 * 1024));
+// A web sign-in from inside the app's WebView is refused (a hint; the session's client is the control).
+for (const path of ['/oidc/start', '/magic/request', '/magic/consume', '/breakglass'])
+  authRoutes.use(path, refuseWebSignInInShell);
 authRoutes.use('/breakglass', sameOriginOnly);
 authRoutes.use('/breakglass', limitBody(4 * 1024));
 // Not same-origin: the app's own load has no Origin. The handler's guards take its place.

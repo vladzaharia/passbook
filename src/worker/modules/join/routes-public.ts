@@ -85,10 +85,11 @@ async function formPage(
       } else throw error;
     }
   }
+  const brand = await orgBrandOf(ctx, link.orgId, open?.brandId);
   return {
     kind: 'form',
-    orgName: link.orgName,
-    brand: await orgBrandOf(ctx, link.orgId),
+    orgName: open?.brandId ? brand.name : link.orgName,
+    brand,
     askName: open ? open.readiness.nameInput !== null : link.nameInput !== null,
     askEmail: link.askEmail,
     test: link.mode === 'test',
@@ -106,13 +107,16 @@ async function respond(c: C, outcome: JoinOutcome) {
       c.header('cache-control', PAGE_HEADERS['cache-control']);
       // A 303: the browser follows with a GET, so the form post is never repeated.
       return c.redirect(`/p/${outcome.token}`, 303);
-    case 'check_email':
+    case 'check_email': {
+      const open = await openOf(svc(c), outcome.link);
+      const brand = await orgBrandOf(svc(c), outcome.link.orgId, open?.brandId);
       return html(c, {
         kind: 'check_email',
-        orgName: outcome.link.orgName,
+        orgName: open?.brandId ? brand.name : outcome.link.orgName,
         email: outcome.email,
-        brand: await orgBrandOf(svc(c), outcome.link.orgId),
+        brand,
       });
+    }
     case 'form':
       return html(
         c,
