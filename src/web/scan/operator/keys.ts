@@ -15,6 +15,7 @@ export type Command =
   | { c: 'focus-search' }
   | { c: 'clear' }
   | { c: 'blur-field' }
+  | { c: 'focus-record' }
   | { c: 'close-record' }
   | { c: 'move'; by: 1 | -1 }
   | { c: 'open' }
@@ -122,7 +123,11 @@ export interface KeyContext {
   /** The views that exist, in tab order: ⌥1 is the first. */
   views: readonly OperatorView[];
   fieldText: boolean;
+  /** A person is open or a scan's result is on show. */
   record: boolean;
+  /** The Console shows one pane at a time (under 1024 px), and `front` says which. */
+  compact?: boolean;
+  front?: 'list' | 'record';
   rollCall: boolean;
   walkIn: boolean;
   /** The list whose row holds focus: O acts on a Who's in row, S and X on a roll-call row, with no record open. */
@@ -151,6 +156,9 @@ export function isPrintable(k: KeyInput): boolean {
   return k.key.length === 1 && !k.ctrl && !k.meta && !k.alt;
 }
 
+/** The person is what the keys act on: open, and in compact also the pane in front, never one behind the list. */
+const personHere = (c: KeyContext): boolean => c.record && (!c.compact || c.front === 'record');
+
 function chord(k: KeyInput, c: KeyContext): Resolved | null {
   const mod = c.platform === 'mac' ? k.meta : k.ctrl;
   const stray = c.platform === 'mac' ? k.ctrl : k.meta;
@@ -161,7 +169,7 @@ function chord(k: KeyInput, c: KeyContext): Resolved | null {
       // One chord means do it: the row's check in from the field, the primary in a record, Save in a note.
       if (c.zone === 'search') return now({ c: 'check-in-row' });
       if (c.zone === 'text') return now({ c: 'save-text' });
-      return c.record ? now({ c: 'primary' }) : null;
+      return personHere(c) ? now({ c: 'primary' }) : null;
     }
     if (letter === 'k') return now({ c: 'focus-search' });
     // A text control keeps its own undo; with nothing to undo the browser keeps ⌘Z too.
@@ -180,7 +188,11 @@ function chord(k: KeyInput, c: KeyContext): Resolved | null {
 }
 
 function inField(k: KeyInput, c: KeyContext): Resolved | null {
-  if (k.key === 'Escape') return now({ c: c.fieldText ? 'clear' : 'blur-field' });
+  if (k.key === 'Escape') {
+    if (c.fieldText) return now({ c: 'clear' });
+    // Compact, a person in front: Esc goes to them; the next Esc (from there) is Back.
+    return now({ c: c.compact && personHere(c) ? 'focus-record' : 'blur-field' });
+  }
   if (k.key === 'ArrowDown') return now({ c: 'move', by: 1 });
   if (k.key === 'ArrowUp') return now({ c: 'move', by: -1 });
   if (k.key === 'Enter') return now({ c: 'open' });
@@ -190,9 +202,10 @@ function inField(k: KeyInput, c: KeyContext): Resolved | null {
 }
 
 function inRecord(k: KeyInput, c: KeyContext): Resolved | null {
-  if (k.key === 'Escape') return c.record ? now({ c: 'close-record' }) : null;
+  const person = personHere(c);
+  if (k.key === 'Escape') return person ? now({ c: 'close-record' }) : null;
   if (k.key === 'Enter')
-    return c.record && !c.interactive && !c.typingRecently ? now({ c: 'primary' }) : null;
+    return person && !c.interactive && !c.typingRecently ? now({ c: 'primary' }) : null;
   if (!isPrintable(k)) return null;
   // Space is a button's key and a page's scroll: never the start of a search.
   if (k.key === ' ') return null;
@@ -204,7 +217,7 @@ function inRecord(k: KeyInput, c: KeyContext): Resolved | null {
     if (c.rowList === 'roll' && letter === 's') return later({ c: 'safe' }, false);
     if (c.rowList === 'roll' && letter === 'x') return later({ c: 'gone' }, false);
   }
-  if (c.record && !k.shift) {
+  if (person && !k.shift) {
     if (letter === 'o') return later({ c: 'out' }, false);
     if (letter === 'n') return later({ c: 'note' });
     if (letter === 'p') return later({ c: 'photo' });
