@@ -40,7 +40,7 @@ export const kioskSession = (device: ScanningDevice = kioskDevice()) =>
 export const kioskStatus = (over: Partial<KioskStatus> = {}): KioskStatus =>
   KioskStatusSchema.parse({
     screen: 'home',
-    at: 1_700_000_000_000,
+    at: Date.now(),
     battery: { pct: 72, charging: true },
     camera: 'available',
     nfcReader: null,

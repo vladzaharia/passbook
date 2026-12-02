@@ -47,13 +47,32 @@ export function kioskProblems(d: KioskSettingsDraft): KioskDraftErrors {
   return out;
 }
 
-/** The partial `kiosk` the server takes; dated exceptions on the stored hours are kept. */
-export function kioskPatch(d: KioskSettingsDraft, from: KioskDeviceSettings) {
-  return {
-    entries: d.entries,
-    hours: hoursBody(d.hoursOn, d.hours, from.hours?.dates),
-    staffedHours: hoursBody(d.staffedOn, d.staffed, from.staffedHours?.dates),
-    idle: { warnS: d.warnS ?? from.idle.warnS, resetS: d.resetS ?? from.idle.resetS },
-    help: { unstaffedText: d.unstaffedText },
-  };
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+/**
+ * The partial `kiosk` the server takes: only the top-level keys the user changed from `base`
+ * (the draft the dialog opened with), so a stale form never overwrites another admin's edit of a
+ * field it did not touch. Dated exceptions on the stored hours are kept.
+ */
+export function kioskPatch(
+  d: KioskSettingsDraft,
+  base: KioskSettingsDraft,
+  from: KioskDeviceSettings,
+) {
+  const out: {
+    entries?: KioskDeviceSettings['entries'];
+    hours?: ReturnType<typeof hoursBody>;
+    staffedHours?: ReturnType<typeof hoursBody>;
+    idle?: { warnS: number; resetS: number };
+    help?: { unstaffedText: string };
+  } = {};
+  if (!same(d.entries, base.entries)) out.entries = d.entries;
+  if (d.hoursOn !== base.hoursOn || (d.hoursOn && !same(d.hours, base.hours)))
+    out.hours = hoursBody(d.hoursOn, d.hours, from.hours?.dates);
+  if (d.staffedOn !== base.staffedOn || (d.staffedOn && !same(d.staffed, base.staffed)))
+    out.staffedHours = hoursBody(d.staffedOn, d.staffed, from.staffedHours?.dates);
+  if (d.warnS !== base.warnS || d.resetS !== base.resetS)
+    out.idle = { warnS: d.warnS ?? from.idle.warnS, resetS: d.resetS ?? from.idle.resetS };
+  if (d.unstaffedText !== base.unstaffedText) out.help = { unstaffedText: d.unstaffedText };
+  return out;
 }

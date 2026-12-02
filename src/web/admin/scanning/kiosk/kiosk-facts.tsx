@@ -2,29 +2,36 @@ import { BatteryCharging, BatteryMedium } from 'lucide-react';
 import type { KioskStatus } from '@/shared/contracts/scan-kiosk.ts';
 import type { ScanningDevice } from '@/shared/contracts/scanning-sessions.ts';
 import { formatCount } from '@/web/lib/format.ts';
-import { Card, CardBody, CardHeader, KeyValue } from '@/web/ui/index.ts';
-import { RelTime, useNow } from '../../../ui/rel-time.tsx';
+import { Card, CardBody, CardHeader } from '@/web/ui/index.ts';
+import { RelTime } from '../../../ui/rel-time.tsx';
+import { KioskReading } from './kiosk-reading.tsx';
+import { KioskRows } from './kiosk-rows.tsx';
 import { batteryText } from './kiosk-state.ts';
 
 const CAMERA = { unknown: null, available: 'Available', unavailable: 'Unavailable' } as const;
 
-/** Help calls, lookup misses and what the device reports about itself. */
+/** Help calls, lookup misses and what the device reports about itself, last reported when it is not live. */
 export function KioskFacts({
   device,
   status,
+  stale,
+  now,
 }: {
   device: ScanningDevice;
   status: KioskStatus | undefined;
+  stale: boolean;
+  now: number;
 }) {
-  const now = useNow();
   const battery = batteryText(status?.battery);
   const Battery = status?.battery?.charging ? BatteryCharging : BatteryMedium;
+  const at = status?.at;
+  const camera = status?.camera ? CAMERA[status.camera] : null;
   return (
     <>
       <Card>
         <CardHeader title="Help today" />
         <CardBody>
-          <KeyValue
+          <KioskRows
             items={[
               { label: 'Opened', value: status ? formatCount(status.help.opened) : null },
               {
@@ -38,7 +45,7 @@ export function KioskFacts({
       <Card>
         <CardHeader title="Lookups today" />
         <CardBody>
-          <KeyValue
+          <KioskRows
             items={[
               { label: 'Misses', value: status ? formatCount(status.misses.today) : null },
               {
@@ -52,18 +59,23 @@ export function KioskFacts({
       <Card>
         <CardHeader title="Device" />
         <CardBody>
-          <KeyValue
+          <KioskRows
             items={[
               {
                 label: 'Battery',
                 value: battery ? (
-                  <span className="inline-flex items-center gap-1.5">
+                  <span className="inline-flex items-center justify-end gap-1.5">
                     <Battery aria-hidden className="size-4 text-fg-muted" />
-                    {battery}
+                    <KioskReading text={battery} stale={stale} at={at} now={now} />
                   </span>
                 ) : null,
               },
-              { label: 'Camera', value: status?.camera ? CAMERA[status.camera] : null },
+              {
+                label: 'Camera',
+                value: camera ? (
+                  <KioskReading text={camera} stale={stale} at={at} now={now} />
+                ) : null,
+              },
               {
                 label: 'Last seen',
                 value: device.lastSeenAt ? <RelTime at={device.lastSeenAt} now={now} /> : null,

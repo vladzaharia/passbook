@@ -12,6 +12,8 @@ export function KioskActions({
   paused,
   canManage,
   reachable,
+  online = true,
+  gated = false,
 }: {
   sessionId: string;
   deviceId: string;
@@ -20,6 +22,10 @@ export function KioskActions({
   canManage: boolean;
   /** Paired and not revoked or ended. */
   reachable: boolean;
+  /** An offline kiosk cannot be reloaded until it reconnects. */
+  online?: boolean;
+  /** The plan lacks self check-in: an admin can still pause, but resume and reload need the plan. */
+  gated?: boolean;
 }) {
   const control = useKioskControl(sessionId, deviceId);
   const [asking, setAsking] = useState<'pause' | 'reload'>();
@@ -40,7 +46,7 @@ export function KioskActions({
         : null;
   return (
     <>
-      {paused ? (
+      {paused && !gated ? (
         <Button
           iconStart={<Play aria-hidden />}
           disabled={off || control.isPending}
@@ -52,20 +58,22 @@ export function KioskActions({
         <Button
           variant="outline"
           iconStart={<Pause aria-hidden />}
-          disabled={off}
+          disabled={off || control.isPending || (gated && paused)}
           onClick={() => setAsking('pause')}
         >
           Pause
         </Button>
       )}
-      <Button
-        variant="outline"
-        iconStart={<RotateCw aria-hidden />}
-        disabled={off}
-        onClick={() => setAsking('reload')}
-      >
-        Reload
-      </Button>
+      {gated ? null : (
+        <Button
+          variant="outline"
+          iconStart={<RotateCw aria-hidden />}
+          disabled={off || !online || control.isPending}
+          onClick={() => setAsking('reload')}
+        >
+          Reload
+        </Button>
+      )}
       {copy ? (
         <ConfirmDialog
           open

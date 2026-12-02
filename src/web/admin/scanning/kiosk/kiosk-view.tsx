@@ -4,19 +4,20 @@ import type {
   ScanningDevice,
   ScanningSessionDetailSchema,
 } from '@/shared/contracts/scanning-sessions.ts';
-import { useOrgTimeZone } from '@/web/admin/settings/use-org-time-zone.ts';
-import { IncludedGate } from '@/web/ui/included-gate.tsx';
 import { PageHeader, TwoPane } from '@/web/ui/index.ts';
 import { useEntitled } from '../plan-gate.ts';
 import { KioskActions } from './kiosk-actions.tsx';
-import { useKioskStatus } from './kiosk-api.ts';
+import { useKioskIntent, useKioskStatus } from './kiosk-api.ts';
 import { KioskStatusPill } from './kiosk-chip.tsx';
 import { KioskCounts } from './kiosk-counts.tsx';
 import { KioskFacts } from './kiosk-facts.tsx';
+import { KioskIncluded } from './kiosk-included.tsx';
 import { KioskMirror } from './kiosk-mirror.tsx';
+import { KioskReading } from './kiosk-reading.tsx';
 import { KioskSettings } from './kiosk-settings.tsx';
 import { KioskSettingsDialog } from './kiosk-settings-dialog.tsx';
-import { batteryText, kioskChipKey, kioskSettings } from './kiosk-state.ts';
+import { batteryText, kioskSettings } from './kiosk-state.ts';
+import { useKioskState } from './kiosk-use-state.ts';
 
 type Session = z.infer<typeof ScanningSessionDetailSchema>;
 
@@ -34,26 +35,41 @@ export function KioskView({
   const stopped = session.status === 'ended';
   const reachable = device.paired && !device.revoked && !stopped;
   const status = useKioskStatus(session.id, device.id, entitled && reachable);
-  const timeZone = useOrgTimeZone(session.orgId);
+  const intent = useKioskIntent(session.id, device.id);
   const [editing, setEditing] = useState(false);
   const crumbs = [
     { label: 'Scanning', to: '/admin/scanning' },
     { label: session.name },
     { label: device.name },
   ];
+  const { key, paused, now, stale } = useKioskState(session.id, device, status.data, stopped);
   if (!entitled) {
+    // An admin can always stop a kiosk; resuming and reloading need the plan.
     return (
       <>
-        <PageHeader title={device.name} breadcrumbs={crumbs} />
-        <IncludedGate feature="scanning.selfCheckIn" orgId={session.orgId} />
+        <PageHeader
+          title={device.name}
+          breadcrumbs={crumbs}
+          meta={intent?.paused ? <KioskStatusPill state="paused" /> : null}
+          actions={
+            <KioskActions
+              sessionId={session.id}
+              deviceId={device.id}
+              name={device.name}
+              paused={intent?.paused ?? false}
+              canManage={canManage}
+              reachable={reachable}
+              gated
+            />
+          }
+        />
+        <KioskIncluded orgId={session.orgId} />
       </>
     );
   }
   const screen = status.data?.screen;
-  const key = kioskChipKey(device, screen, stopped);
   const settings = kioskSettings(device);
   const battery = batteryText(status.data?.battery);
-  const showing = key === 'online' || key === 'paused' || key === 'closed';
   return (
     <>
       <PageHeader
@@ -61,8 +77,17 @@ export function KioskView({
         breadcrumbs={crumbs}
         meta={
           <>
-            <KioskStatusPill device={device} screen={screen} stopped={stopped} />
-            {battery ? <span className="text-sm text-fg-muted">{battery}</span> : null}
+            <KioskStatusPill state={key} />
+            {battery ? (
+              <span className="text-sm text-fg-muted">
+                <KioskReading text={battery} stale={stale} at={status.data?.at} now={now} />
+              </span>
+            ) : null}
+            {status.notUpdating ? (
+              <span role="status" className="text-sm text-fg-muted">
+                Not updating
+              </span>
+            ) : null}
           </>
         }
         actions={
@@ -70,22 +95,23 @@ export function KioskView({
             sessionId={session.id}
             deviceId={device.id}
             name={device.name}
-            paused={key === 'paused'}
+            paused={paused}
             canManage={canManage}
             reachable={reachable}
+            online={device.online}
           />
         }
       />
       <TwoPane
         aside={
           <div className="grid min-w-0 gap-6">
-            <KioskFacts device={device} status={status.data} />
+            <KioskFacts device={device} status={status.data} stale={stale} now={now} />
           </div>
         }
       >
         <div className="grid min-w-0 gap-6">
-          <KioskMirror screen={screen} live={showing} />
-          <KioskCounts today={status.data?.today} timeZone={timeZone} />
+          <KioskMirror state={key} screen={screen} />
+          <KioskCounts today={status.data?.today} timeZone={session.timeZone} />
           <KioskSettings
             settings={settings}
             onEdit={canManage ? () => setEditing(true) : undefined}

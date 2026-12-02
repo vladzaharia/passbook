@@ -1,0 +1,12 @@
+/* The kiosk's screen as a small dark strip: a device screen is dark in both themes. */
+.kiosk-screen {
+  background: linear-gradient(135deg, #0b1220, #172544);
+  color: #f4f7ff;
+}
+.kiosk-screen[data-live="false"] {
+  background: var(--surface-sunken, #e9ecf1);
+  color: var(--fg-muted, #5b6472);
+}
+.kiosk-screen[data-live="false"] [data-art] {
+  opacity: 0.55;
+}

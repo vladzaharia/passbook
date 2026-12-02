@@ -3,12 +3,17 @@ import { BatteryMedium, Tablet } from 'lucide-react';
 import type { ScanningDevice } from '@/shared/contracts/scanning-sessions.ts';
 import { SCAN_HELP_COPY } from '@/shared/copy/scan-help.ts';
 import { Badge, Button, Card, CardBody } from '@/web/ui/index.ts';
-import { RelTime, useNow } from '../../../ui/rel-time.tsx';
+import { RelTime } from '../../../ui/rel-time.tsx';
 import { useKioskStatus } from './kiosk-api.ts';
 import { KioskStatusPill } from './kiosk-chip.tsx';
+import { KioskReading } from './kiosk-reading.tsx';
 import { batteryText } from './kiosk-state.ts';
+import { useKioskState } from './kiosk-use-state.ts';
 
-/** A kiosk in the session's device list: state, battery and last seen; the page opens from here. */
+/**
+ * A kiosk in the session's device list: state, battery and last seen; the page opens from here.
+ * Its status is read once and again on window focus; only the device page polls.
+ */
 export function KioskDeviceCard({
   device,
   orgId,
@@ -23,8 +28,8 @@ export function KioskDeviceCard({
   canManage: boolean;
 }) {
   const live = device.paired && !device.revoked && !stopped;
-  const status = useKioskStatus(sessionId, device.id, live);
-  const now = useNow();
+  const status = useKioskStatus(sessionId, device.id, live, false);
+  const state = useKioskState(sessionId, device, status.data, stopped);
   const battery = batteryText(status.data?.battery);
   return (
     <Card
@@ -42,17 +47,22 @@ export function KioskDeviceCard({
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          <KioskStatusPill device={device} screen={status.data?.screen} stopped={stopped} />
+          <KioskStatusPill state={state.key} />
           {battery ? (
             <Badge>
               <BatteryMedium aria-hidden className="size-3.5" />
-              {battery}
+              <KioskReading
+                text={battery}
+                stale={state.stale}
+                at={status.data?.at}
+                now={state.now}
+              />
             </Badge>
           ) : null}
         </div>
-        {device.lastSeenAt ? (
+        {device.lastSeenAt && device.paired ? (
           <p className="text-xs text-fg-muted">
-            Last seen <RelTime at={device.lastSeenAt} now={now} />
+            Last seen <RelTime at={device.lastSeenAt} now={state.now} />
           </p>
         ) : null}
         <Button variant="outline" size="sm" asChild>

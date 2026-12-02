@@ -11,7 +11,7 @@ const PATHS = [
   ['leaving', 'Leaving'],
 ] as const;
 
-/** Today's check-ins by path, counted by the server in the session's zone. */
+/** Today's check-ins by path, counted by the server in the session's zone, which the label names. */
 export function KioskCounts({
   today,
   timeZone,

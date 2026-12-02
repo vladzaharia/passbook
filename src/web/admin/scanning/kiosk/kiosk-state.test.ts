@@ -1,23 +1,59 @@
 import { describe, expect, it } from 'vitest';
-import { batteryText, buddyLook, kioskChipKey, kioskSettings, SCREEN_NAME } from './kiosk-state.ts';
+import {
+  batteryText,
+  buddyLook,
+  isPaused,
+  kioskChipKey,
+  kioskSettings,
+  mirrorName,
+  readingsStale,
+  SCREEN_NAME,
+} from './kiosk-state.ts';
 import { kioskDevice } from './test-fixtures.ts';
 
 const up = { revoked: false, paired: true, online: true };
 
 describe('kioskChipKey', () => {
   it('reads online, paused, closed, offline and needs pairing', () => {
-    expect(kioskChipKey(up, 'home')).toBe('online');
-    expect(kioskChipKey(up, 'paused')).toBe('paused');
-    expect(kioskChipKey(up, 'closed')).toBe('closed');
-    expect(kioskChipKey({ ...up, online: false }, 'home')).toBe('offline');
-    expect(kioskChipKey({ ...up, paired: false, online: false }, null)).toBe('not_paired');
+    expect(kioskChipKey(up, false, 'home')).toBe('online');
+    expect(kioskChipKey(up, true, 'paused')).toBe('paused');
+    expect(kioskChipKey(up, false, 'closed')).toBe('closed');
+    expect(kioskChipKey({ ...up, online: false }, false, 'home')).toBe('offline');
+    expect(kioskChipKey({ ...up, paired: false, online: false }, false, null)).toBe('not_paired');
   });
-  it('lets Paused win over a lost connection, and revoked over everything', () => {
-    expect(kioskChipKey({ ...up, online: false }, 'paused')).toBe('paused');
-    expect(kioskChipKey({ ...up, revoked: true }, 'paused')).toBe('revoked');
+  it('orders Needs pairing, Offline, Paused, Closed, Online', () => {
+    expect(kioskChipKey({ ...up, paired: false, online: false }, true, 'paused')).toBe(
+      'not_paired',
+    );
+    expect(kioskChipKey({ ...up, online: false }, true, 'paused')).toBe('offline');
+    expect(kioskChipKey(up, true, 'closed')).toBe('paused');
+    expect(kioskChipKey({ ...up, revoked: true }, true, 'paused')).toBe('revoked');
   });
   it('is closed once the session ended', () => {
-    expect(kioskChipKey(up, 'home', true)).toBe('stopped');
+    expect(kioskChipKey(up, false, 'home', true)).toBe('stopped');
+  });
+});
+
+describe('isPaused', () => {
+  const at = 1_000;
+  it('shows the admin intent until a newer heartbeat arrives', () => {
+    expect(isPaused('home', 500, { paused: true, at })).toBe(true);
+    expect(isPaused('home', null, { paused: true, at })).toBe(true);
+    expect(isPaused('paused', 500, { paused: false, at })).toBe(false);
+  });
+  it('trusts the heartbeat once it is newer than the action', () => {
+    expect(isPaused('home', 2_000, { paused: true, at })).toBe(false);
+    expect(isPaused('paused', 2_000, { paused: false, at })).toBe(true);
+    expect(isPaused('paused', 2_000, undefined)).toBe(true);
+  });
+});
+
+describe('readingsStale', () => {
+  it('is stale offline or after two heartbeats, never before the first report', () => {
+    expect(readingsStale('offline', 1_000, 1_100)).toBe(true);
+    expect(readingsStale('online', 1_000, 1_000 + 59_000)).toBe(false);
+    expect(readingsStale('online', 1_000, 1_000 + 61_000)).toBe(true);
+    expect(readingsStale('offline', null, 5_000)).toBe(false);
   });
 });
 
@@ -26,6 +62,11 @@ describe('mirror words', () => {
     expect(Object.values(SCREEN_NAME)).toContain('Choosing');
     expect(buddyLook('locked').mood).toBe('sad');
     expect(buddyLook(null).mood).toBe('happy');
+  });
+  it('names the state when the kiosk is not live', () => {
+    expect(mirrorName('offline', 'home')).toBe('Offline');
+    expect(mirrorName('not_paired', null)).toBe('Needs pairing');
+    expect(mirrorName('online', 'choose')).toBe('Choosing');
   });
 });
 

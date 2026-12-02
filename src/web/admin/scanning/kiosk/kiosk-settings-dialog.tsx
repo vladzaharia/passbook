@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { KioskDeviceSettings } from '@/shared/contracts/scan-kiosk.ts';
 import type { ScanningDevice } from '@/shared/contracts/scanning-sessions.ts';
+import { isApiError } from '@/web/lib/errors.ts';
 import {
   Callout,
   FieldGroup,
@@ -44,10 +45,20 @@ export function KioskSettingsDialog({
     draft: kioskDraft(settings),
   }));
   const [draft, setDraft] = useState<KioskSettingsDraft>(base.draft);
+  const [conflict, setConflict] = useState(false);
   const set = (patch: Partial<KioskSettingsDraft>) => setDraft((d) => ({ ...d, ...patch }));
   const problems = kioskProblems(draft);
   const check = useFormErrors(problems);
-  const stale = open && device.configRevision !== base.at;
+  // The baseline is what the device holds when the dialog opens, not when the page mounted.
+  const latest = useRef({ device, settings });
+  latest.current = { device, settings };
+  useEffect(() => {
+    if (!open) return;
+    const fresh = kioskDraft(latest.current.settings);
+    setBase({ at: latest.current.device.configRevision, draft: fresh });
+    setDraft(fresh);
+    setConflict(false);
+  }, [open]);
   return (
     <FormDialog
       open={open}
@@ -59,20 +70,22 @@ export function KioskSettingsDialog({
       submitLabel="Save"
       busy={update.isPending}
       notice={
-        stale ? (
-          <Callout tone="warning">Changed elsewhere. Saving replaces those changes.</Callout>
+        conflict ? (
+          <Callout tone="warning">
+            Changed elsewhere. Close and reopen to see the current settings.
+          </Callout>
         ) : null
       }
-      onClose={() => {
-        const fresh = kioskDraft(settings);
-        setBase({ at: device.configRevision, draft: fresh });
-        setDraft(fresh);
-      }}
       onSubmit={async () => {
-        await update.mutateAsync({
-          revision: stale ? device.configRevision : base.at,
-          kiosk: kioskPatch(draft, settings),
-        });
+        try {
+          await update.mutateAsync({
+            revision: base.at,
+            kiosk: kioskPatch(draft, base.draft, settings),
+          });
+        } catch (cause) {
+          if (isApiError(cause) && cause.status === 409) setConflict(true);
+          throw cause;
+        }
         toast.success('Kiosk settings saved');
         onOpenChange(false);
       }}
@@ -80,7 +93,7 @@ export function KioskSettingsDialog({
       <div className="grid gap-4">
         <FieldGroup title="Ways in">
           <div className="grid gap-3">
-            {PATH_LABELS.map(([key, label]) => (
+            {PATH_LABELS.filter(([key]) => key !== 'walkIn').map(([key, label]) => (
               <SwitchRow
                 key={key}
                 label={label}
@@ -88,6 +101,10 @@ export function KioskSettingsDialog({
                 onCheckedChange={(on) => set({ entries: { ...draft.entries, [key]: on } })}
               />
             ))}
+            <div className="flex items-center justify-between text-sm">
+              <span>Walk-in</span>
+              <span className="text-fg-muted">{draft.entries.walkIn ? 'On' : 'Off'}</span>
+            </div>
             {check.errors.entries ? (
               <p role="alert" className="text-sm text-danger">
                 {check.errors.entries}

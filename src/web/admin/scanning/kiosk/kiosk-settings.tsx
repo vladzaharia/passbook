@@ -1,14 +1,15 @@
 import { Pencil } from 'lucide-react';
 import type { KioskDeviceSettings } from '@/shared/contracts/scan-kiosk.ts';
-import { Button, Card, CardBody, CardHeader, KeyValue } from '@/web/ui/index.ts';
+import { Button, Card, CardBody, CardHeader } from '@/web/ui/index.ts';
 import { hoursSummary } from '../sessions/session-hours.ts';
+import { KioskRows } from './kiosk-rows.tsx';
 import { PATH_LABELS } from './kiosk-state.ts';
 
 const hoursLines = (hours: KioskDeviceSettings['hours'], same: string) => {
   const lines = hoursSummary(hours);
   if (!hours) return same;
   return lines.length ? (
-    <ul>
+    <ul className="grid gap-0.5">
       {lines.map((l) => (
         <li key={l}>{l}</li>
       ))}
@@ -45,7 +46,7 @@ export function KioskSettings({
         }
       />
       <CardBody>
-        <KeyValue
+        <KioskRows
           items={[
             { label: 'Ways in', value: settings ? ways.join(', ') || 'None' : null },
             {
