@@ -5111,6 +5111,30 @@
     "fix": "Unlink one with DELETE /api/v1/scan-staff/{id}/badges/{badgeId}.",
     "retryable": false
   },
+  "BADGE_CHALLENGE_INVALID": {
+    "title": "PIN challenge not valid",
+    "when": "The challenge is unknown, expired, already used or belongs to another scanner or staff member.",
+    "fix": "Read the badge again for a new challenge.",
+    "retryable": false
+  },
+  "BADGE_NOT_ACCEPTED": {
+    "title": "Badge not accepted",
+    "when": "The badge cannot sign in here: it is inactive, belongs to another organization or mode, or changed since it was read.",
+    "fix": "Use another badge, or relink it in the staff list.",
+    "retryable": false
+  },
+  "LEVEL_TOO_LOW": {
+    "title": "Sign-in level too low",
+    "when": "The session's assurance level is below what this action needs.",
+    "fix": "Confirm with the PIN or a badge read at POST /api/v1/scan/staff/step-up, then repeat the action.",
+    "retryable": false
+  },
+  "PIN_LOCKED": {
+    "title": "PIN locked",
+    "when": "Too many wrong PIN attempts.",
+    "fix": "Ask a manager to unlock the PIN, or wait for the lock to end.",
+    "retryable": false
+  },
   "BADGE_NOT_FOUND": {
     "title": "Badge not found",
     "when": "No active badge with this id belongs to this staff member in this mode.",

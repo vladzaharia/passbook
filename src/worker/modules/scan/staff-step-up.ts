@@ -8,6 +8,7 @@ import { type Check, exactlyOne } from '../../platform/authority-checks.ts';
 import { maxNow } from '../../platform/authority-expr.ts';
 import { AppError, ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { readBadgePolicy } from '../settings/badge-settings.ts';
 import type { ScanActor } from './actor.ts';
 import { type BadgeCommit, badgeCommitGrant } from './badge-commit.ts';
 import { credentialLevel } from './badge-level.ts';
@@ -17,7 +18,6 @@ import {
   peekBadgeChallenge,
   takeBadgeChallengeTry,
 } from './repo-badge-challenges.ts';
-import { readBadgePolicy } from '../settings/badge-settings.ts';
 import { scannerEpochsOf } from './repo-device.ts';
 import { addPinRehash, type PinRehash } from './repo-device-badge-bind.ts';
 import { scannerRefusal } from './scanner-credential-lost.ts';

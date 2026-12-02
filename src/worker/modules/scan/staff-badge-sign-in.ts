@@ -11,6 +11,7 @@ import { bump } from '../../platform/counters.ts';
 import { AppError, ForbiddenError, RateLimitedError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditStmt } from '../audit/repo.ts';
+import { readBadgePolicy } from '../settings/badge-settings.ts';
 import type { ScanActor } from './actor.ts';
 import { type BadgeCommit, badgeCommit, badgeCommitGrant } from './badge-commit.ts';
 import { checkLevel, pinNeeded } from './badge-level.ts';
@@ -23,7 +24,6 @@ import {
   takeBadgeChallengeTry,
 } from './repo-badge-challenges.ts';
 import { fenceOfBadge } from './repo-badge-fence.ts';
-import { readBadgePolicy } from '../settings/badge-settings.ts';
 import { scannerEpochsOf } from './repo-device.ts';
 import { badgeBindGrant } from './repo-device-badge-bind.ts';
 import { getStaff } from './repo-staff.ts';
