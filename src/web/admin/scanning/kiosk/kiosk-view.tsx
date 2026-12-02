@@ -80,7 +80,7 @@ export function KioskView({
             <KioskStatusPill state={key} />
             {battery ? (
               <span className="text-sm text-fg-muted">
-                <KioskReading text={battery} stale={stale} at={status.data?.at} now={now} />
+                <KioskReading text={battery} stale={stale} />
               </span>
             ) : null}
             {status.notUpdating ? (

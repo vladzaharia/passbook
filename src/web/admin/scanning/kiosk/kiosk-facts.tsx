@@ -24,7 +24,6 @@ export function KioskFacts({
 }) {
   const battery = batteryText(status?.battery);
   const Battery = status?.battery?.charging ? BatteryCharging : BatteryMedium;
-  const at = status?.at;
   const camera = status?.camera ? CAMERA[status.camera] : null;
   return (
     <>
@@ -66,15 +65,13 @@ export function KioskFacts({
                 value: battery ? (
                   <span className="inline-flex items-center justify-end gap-1.5">
                     <Battery aria-hidden className="size-4 text-fg-muted" />
-                    <KioskReading text={battery} stale={stale} at={at} now={now} />
+                    <KioskReading text={battery} stale={stale} />
                   </span>
                 ) : null,
               },
               {
                 label: 'Camera',
-                value: camera ? (
-                  <KioskReading text={camera} stale={stale} at={at} now={now} />
-                ) : null,
+                value: camera ? <KioskReading text={camera} stale={stale} /> : null,
               },
               {
                 label: 'Last seen',

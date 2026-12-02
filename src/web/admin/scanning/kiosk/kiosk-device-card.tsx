@@ -51,12 +51,7 @@ export function KioskDeviceCard({
           {battery ? (
             <Badge>
               <BatteryMedium aria-hidden className="size-3.5" />
-              <KioskReading
-                text={battery}
-                stale={state.stale}
-                at={status.data?.at}
-                now={state.now}
-              />
+              <KioskReading text={battery} stale={state.stale} />
             </Badge>
           ) : null}
         </div>

@@ -115,7 +115,8 @@ describe('kiosk page', () => {
     expect(screen.queryByText('Paused')).toBeNull();
     const stale = await screen.findAllByText(/72%, charging/);
     expect(stale.some((el) => el.closest('[data-stale]'))).toBe(true);
-    expect(screen.getAllByText(/1 hour ago|1 h ago/).length).toBeGreaterThan(0);
+    expect(screen.queryAllByText(/minutes? ago/)).toHaveLength(0);
+    expect(screen.getAllByText(/ago/)).toHaveLength(1);
   });
 
   it('reads Needs pairing and disables the actions', async () => {

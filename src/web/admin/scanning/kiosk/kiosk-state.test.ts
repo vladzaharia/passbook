@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { KIOSK_TIMING } from '@/web/scan/kiosk/timing.ts';
 import {
   batteryText,
   buddyLook,
@@ -41,10 +42,16 @@ describe('isPaused', () => {
     expect(isPaused('home', null, { paused: true, at })).toBe(true);
     expect(isPaused('paused', 500, { paused: false, at })).toBe(false);
   });
-  it('trusts the heartbeat once it is newer than the action', () => {
-    expect(isPaused('home', 2_000, { paused: true, at })).toBe(false);
-    expect(isPaused('paused', 2_000, { paused: false, at })).toBe(true);
+  it('trusts a heartbeat sent a full interval after the action', () => {
+    const later = at + KIOSK_TIMING.HEARTBEAT;
+    expect(isPaused('home', later, { paused: true, at })).toBe(false);
+    expect(isPaused('paused', later, { paused: false, at })).toBe(true);
     expect(isPaused('paused', 2_000, undefined)).toBe(true);
+  });
+  it('does not flip back on a heartbeat sent before the kiosk handled the action', () => {
+    const early = at + KIOSK_TIMING.HEARTBEAT - 1;
+    expect(isPaused('home', early, { paused: true, at })).toBe(true);
+    expect(isPaused('paused', early, { paused: false, at })).toBe(false);
   });
 });
 

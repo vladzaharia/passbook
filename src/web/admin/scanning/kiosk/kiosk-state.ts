@@ -5,6 +5,7 @@ import {
 } from '@/shared/contracts/scan-kiosk.ts';
 import type { ScanningDevice } from '@/shared/contracts/scanning-sessions.ts';
 import type { Tone } from '@/web/lib/status.ts';
+import { KIOSK_TIMING } from '@/web/scan/kiosk/timing.ts';
 
 export type KioskChipKey =
   | 'revoked'
@@ -28,17 +29,21 @@ export const KIOSK_CHIP: Record<KioskChipKey, { label: string; tone: Tone }> = {
 /** What the admin last asked of the kiosk, kept until the kiosk's next heartbeat confirms it. */
 export type PauseIntent = { paused: boolean; at: number };
 
-/** A kiosk reports about every 30 s; a reading older than two is no longer live. */
-export const HEARTBEAT_MS = 30_000;
-const STALE_AFTER_MS = 2 * HEARTBEAT_MS;
+/** A kiosk reports every heartbeat; a reading older than two is no longer live. */
+const STALE_AFTER_MS = 2 * KIOSK_TIMING.HEARTBEAT;
 
-/** Whether the kiosk is paused: the admin's intent until a heartbeat newer than it arrives. */
+/**
+ * Whether the kiosk is paused: the admin's intent until a heartbeat sent at least one interval
+ * after it arrives (an earlier one may predate the kiosk handling the action).
+ */
 export function isPaused(
   screen: KioskStatus['screen'] | undefined,
   reportedAt: number | null | undefined,
   intent: PauseIntent | undefined,
 ): boolean {
-  if (intent && (reportedAt == null || reportedAt <= intent.at)) return intent.paused;
+  if (intent && (reportedAt == null || reportedAt - intent.at < KIOSK_TIMING.HEARTBEAT)) {
+    return intent.paused;
+  }
   return screen === 'paused';
 }
 
