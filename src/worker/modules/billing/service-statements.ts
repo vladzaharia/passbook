@@ -12,11 +12,12 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { periodRow } from './repo-periods.ts';
 import {
   adjustmentsOf,
+  creditsHeldBy,
   hasAdjustment,
   linesAtRevision,
   type StoredLine,
 } from './repo-statement-input.ts';
-import type { StatementCovers } from './repo-statement-write.ts';
+import type { CreditChange, StatementCovers } from './repo-statement-write.ts';
 import { rerateStatementJob } from './repo-statement-write.ts';
 import { statementRow } from './repo-statements.ts';
 import {
@@ -58,6 +59,9 @@ export async function rateInputs(
   };
 }
 
+/** How often a late-usage re-rate reads the statement again after losing a race. */
+const RERATE_TRIES = 3;
+
 const keyOf = (l: Pick<StoredLine, 'kind' | 'plan_id' | 'addon_id' | 'meter'>): string =>
   `${l.kind}|${l.plan_id ?? ''}|${l.addon_id ?? ''}|${l.meter ?? ''}`;
 
@@ -74,14 +78,21 @@ export async function lateAdjustments(
   prev: InputPeriod & { statement_id: string | null },
 ): Promise<StatementAdjustment[]> {
   if (!prev.statement_id) return [];
-  const row = await statementRow(ctx.env.DB, orgId, prev.statement_id);
-  if (row?.kind !== 'period' || row.status === 'void') return [];
-  if (row.status === 'rated') {
-    await rerate(ctx, { orgId, statementId: row.id, revision: row.revision }).catch((error) => {
+  let row = await statementRow(ctx.env.DB, orgId, prev.statement_id);
+  // A race (an approval, another re-rate) moves the statement on: read it again. If it is no longer `rated`, its
+  // figures are fixed and the late usage goes forward as adjustments below (L4).
+  for (let tries = 1; row?.kind === 'period' && row.status === 'rated'; tries++) {
+    try {
+      await rerate(ctx, { orgId, statementId: row.id, revision: row.revision });
+      return [];
+    } catch (error) {
       if (!(error instanceof ConflictError)) throw error;
-    });
-    return [];
+      ctx.log.warn('billing.rerate_raced', { orgId, statementId: row.id, code: error.code });
+      if (tries >= RERATE_TRIES) throw error;
+    }
+    row = await statementRow(ctx.env.DB, orgId, prev.statement_id);
   }
+  if (row?.kind !== 'period' || row.status === 'void') return [];
   if (await hasAdjustment(ctx.env.DB, orgId, row.id)) return [];
   const inputs = await loadStatementInputs(ctx.env.DB, orgId, prev, { credits: false });
   const now = new Map<string, { l: RateLine; sum: number }>();
@@ -116,6 +127,22 @@ export async function lateAdjustments(
   return out;
 }
 
+/** What a re-rate does to each credit: gives back what the statement held and takes what the new lines spend (M1). */
+function creditChanges(held: ReadonlyMap<string, number>, rating: Rating): CreditChange[] {
+  const spent = new Map<string, number>();
+  for (const l of rating.result.lines)
+    if (l.kind === 'credit' && l.creditId)
+      spent.set(l.creditId, (spent.get(l.creditId) ?? 0) - l.amountMinor);
+  const out: CreditChange[] = [];
+  for (const id of new Set([...held.keys(), ...spent.keys()])) {
+    const from = rating.inputs.creditRemaining.get(id);
+    if (from === undefined) continue; // revoked since: its balance is fixed at zero
+    const to = from + (held.get(id) ?? 0) - (spent.get(id) ?? 0);
+    if (to !== from) out.push({ id, from, to });
+  }
+  return out;
+}
+
 /**
  * Re-rates a `rated` period statement on today's rows. The same hash writes nothing; a different one replaces the
  * lines and bumps the revision. Returns the revision it ends on. S2b's approve calls this first.
@@ -130,8 +157,11 @@ export async function rerate(
     throw new ConflictError('The statement changed. Reload it.', 'STATEMENT_CONFLICT');
   const period = await periodRow(ctx.env.DB, r.orgId, row.period_start_ms);
   if (!period) throw new NotFoundError('Statement period not found.', 'STATEMENT_NOT_FOUND');
+  // What the statement holds of each credit counts as left, so the same credit rates the same way (M1).
+  const held = await creditsHeldBy(ctx.env.DB, row.id);
   const rating = await rateInputs(ctx, r.orgId, period, {
     adjustments: await adjustmentsOf(ctx.env.DB, r.orgId, row.id, row.revision),
+    held,
   });
   if (rating.hash === row.rating_input_hash && row.rater_version === RATER_VERSION)
     return { revision: row.revision, changed: false };
@@ -147,6 +177,7 @@ export async function rerate(
       raterVersion: RATER_VERSION,
       covers: rating.covers,
       now: ctx.clock.now(),
+      credits: creditChanges(held, rating),
     },
     () => ctx.ids.id(),
   );

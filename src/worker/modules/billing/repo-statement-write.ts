@@ -59,6 +59,12 @@ const LINE_COLUMNS = [
 
 type Scalar = string | number | null;
 
+/** A priced line's amount per unit, when it divides evenly; a rounded or mixed line has none. */
+const unitOf = (l: StatementLine): number | null => {
+  const q = l.kind === 'adjustment' ? undefined : l.quantity;
+  return q && q > 0 && l.amountMinor % q === 0 ? l.amountMinor / q : null;
+};
+
 const lineValues = (
   statementId: string,
   revision: number,
@@ -89,7 +95,7 @@ const lineValues = (
     l.meter ?? null,
     rate?.size ?? null,
     rate?.quantity ?? null,
-    null,
+    unitOf(l),
     l.amountMinor,
     span[0],
     span[1],
@@ -116,6 +122,47 @@ function addLines(
       orgId ? [...values, orgId] : values,
       { when: gate },
     );
+  });
+}
+
+export interface CreditChange {
+  id: string;
+  /** What the credit has in the table now: the compare-and-set value. */
+  from: number;
+  to: number;
+}
+
+/**
+ * Moves each credit from what the rater read to what it leaves (M1). The update matches only while the credit still
+ * holds `from`, one row exactly, so a statement that lost a race for the same credit aborts its whole batch
+ * (`STATEMENT_CONFLICT`) and the retry reads again. The table's check keeps a balance between zero and the credit.
+ */
+function reserveCredits(
+  g: Grant,
+  changes: readonly CreditChange[],
+  now: number,
+  gate: GrantCond[],
+  orgId?: string,
+): void {
+  for (const c of changes)
+    g.update('billing_credits', {
+      set: { remaining_minor: c.to, updated_at: now },
+      where: { id: c.id, remaining_minor: c.from, ...(orgId ? { org_id: orgId } : {}) },
+      require: 'one',
+      when: gate,
+    });
+}
+
+/** What a new statement's credit lines spend: each credit's balance read (spent plus left) down to what is left. */
+function creditsSpent(result: StatementResult): CreditChange[] {
+  const used = new Map<string, number>();
+  for (const l of result.lines)
+    if (l.kind === 'credit' && l.creditId)
+      used.set(l.creditId, (used.get(l.creditId) ?? 0) - l.amountMinor);
+  const left = new Map(result.evidence.creditsLeft.map((c) => [c.id, c.amountMinor]));
+  return [...used].map(([id, spent]) => {
+    const rest = left.get(id) ?? 0;
+    return { id, from: spent + rest, to: rest };
   });
 }
 
@@ -182,16 +229,9 @@ export function insertStatement(
     ],
     { when },
   );
-  addLines(
-    g,
-    s.id,
-    0,
-    s.result.lines,
-    s.covers,
-    newId,
-    [...when, exists('billing_statements', { id: s.id, revision: 0 })],
-    s.orgId,
-  );
+  const gate = [...when, exists('billing_statements', { id: s.id, revision: 0 })];
+  addLines(g, s.id, 0, s.result.lines, s.covers, newId, gate, s.orgId);
+  reserveCredits(g, creditsSpent(s.result), s.now, gate, s.orgId);
 }
 
 export interface Rerate {
@@ -205,6 +245,10 @@ export interface Rerate {
   raterVersion: number;
   covers: StatementCovers;
   now: number;
+  /** The credits the re-rate takes or gives back (M1), each from what the rater read. */
+  credits?: readonly CreditChange[];
+  /** Name `org_id` in the writes: only on a platform grant, which supplies none of its own. */
+  named?: boolean;
 }
 
 /**
@@ -228,11 +272,17 @@ export function rerateStatement(g: Grant, r: Rerate, newId: () => string): numbe
       rated_at: r.now,
     },
     inc: ['revision'],
-    where: { id: r.id, status: 'rated', revision: r.revision },
+    where: {
+      id: r.id,
+      status: 'rated',
+      revision: r.revision,
+      ...(r.named ? { org_id: r.orgId } : {}),
+    },
     require: 'one',
   });
   const gate = [exists('billing_statements', { id: r.id, revision: next })];
-  addLines(g, r.id, next, r.result.lines, r.covers, newId, gate);
+  addLines(g, r.id, next, r.result.lines, r.covers, newId, gate, r.named ? r.orgId : undefined);
+  reserveCredits(g, r.credits ?? [], r.now, gate, r.named ? r.orgId : undefined);
   g.delete('billing_statement_lines', {
     where: { statement_id: r.id, statement_revision: r.revision },
     when: gate,
@@ -250,7 +300,7 @@ export async function rerateStatementJob(
     purpose: BILLING_PERIOD_JOB_PURPOSE,
     job: 'billing-period',
     orgId: r.orgId,
-    tables: ['billing_statements', 'billing_statement_lines'],
+    tables: ['billing_statements', 'billing_statement_lines', 'billing_credits'],
     inactiveOk: true,
     codes: { lineage: 'STATEMENT_CONFLICT' },
   });

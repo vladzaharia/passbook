@@ -85,7 +85,11 @@ describe('assembled restricted tables', () => {
       billing_overage: ['org.job.billing.overage', 'org.billing.overage_cap'],
       billing_overage_alerts: ['org.job.billing.overage'],
       billing_linkage_findings: ['platform.billing.linkage_decide', 'platform.job.billing_linkage'],
-      billing_credits: ['platform.billing.credit', 'org.job.billing_money_retention'],
+      billing_credits: [
+        'platform.billing.credit',
+        'org.job.billing_money_retention',
+        'org.job.billing_period',
+      ],
       billing_periods: ['org.job.billing_period', 'org.billing.close', 'platform.billing.close'],
       billing_statements: [
         'org.job.billing_period',

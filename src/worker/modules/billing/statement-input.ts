@@ -1,6 +1,7 @@
 import { holdEnd } from '../../../shared/billing/preview/hold.ts';
 import type {
   AnnualTerm,
+  EventPassBuy,
   HeldAddonLine,
   PlanChange,
   RateInput,
@@ -17,6 +18,7 @@ import { usagePeriodStarting } from './repo-period-due.ts';
 import type { ChangeSubscription } from './repo-plan-change.ts';
 import {
   creditsOpenAt,
+  eventPassesEnding,
   periodUsage,
   purchasesHeldAt,
   subscriptionHistory,
@@ -42,6 +44,8 @@ export interface StatementInputs {
   endSub: ChangeSubscription;
   /** The next period's end: what the advance lines cover. */
   nextEndMs: number;
+  /** What each credit had left in the table when it was read: a reservation compares and sets it (M1). */
+  creditRemaining: ReadonlyMap<string, number>;
 }
 
 export interface InputOptions {
@@ -49,6 +53,8 @@ export interface InputOptions {
   autoUpTo?: PlanId | null;
   /** Rate the closing period without credits (a late-usage diff compares lines, not what credits took). */
   credits?: boolean;
+  /** What the statement being re-rated already holds of each credit: it counts as left (M1). */
+  held?: ReadonlyMap<string, number>;
 }
 
 const dayDiff = (a: string, b: string): number =>
@@ -73,6 +79,26 @@ function openingTerm(sub: ChangeSubscription, p: InputPeriod): AnnualTerm {
     return { starts: true, days, daysLeft: days };
   }
   return annualTerm(sub, { startMs: p.end_ms }, zone);
+}
+
+/**
+ * The event passes whose extra attendees fall due in the period (L5). Only those past their included count are
+ * kept: the advance fee was billed when the pass was bought. A pass the rater cannot price (a plan or size outside
+ * the catalog, extras quoted by hand) is left out rather than failing the close.
+ */
+function eventPassBuys(
+  catalog: Catalog,
+  rows: readonly { size: string; attendees: number }[],
+  plans: readonly string[],
+): EventPassBuy[] {
+  const ep = catalog.eventPass;
+  if (!plans.every((id) => ep.plans.includes(id as PlanId))) return [];
+  return rows.flatMap((r) => {
+    const size = ep.sizes.find((x) => x.id === r.size);
+    return size && size.extraPer100Minor !== null && r.attendees > size.attendees
+      ? [{ size: size.id, attendees: r.attendees }]
+      : [];
+  });
 }
 
 /**
@@ -109,16 +135,19 @@ export async function loadStatementInputs(
     ...(atEnd ? [{ kind: 'auto_up' as const, to: atEnd.plan_id as PlanId }] : []),
     ...(opts.autoUpTo ? [{ kind: 'auto_up' as const, to: opts.autoUpTo }] : []),
   ];
-  const [{ catalog }, usage, held, heldNext, overlayRow, credits, next, overlayInput] =
+  const [{ catalog }, usage, held, heldNext, overlayRow, open, next, overlayInput, passes] =
     await Promise.all([
       loadCatalog(db, row),
       periodUsage(db, orgId, p.start_ms, p.end_ms),
       purchasesHeldAt(db, orgId, p.end_ms - 1),
       purchasesHeldAt(db, orgId, p.end_ms),
       activeOverlay(db, orgId),
-      opts.credits === false ? Promise.resolve([]) : creditsOpenAt(db, orgId, p.end_ms),
+      opts.credits === false
+        ? Promise.resolve({ credits: [], remaining: new Map<string, number>() })
+        : creditsOpenAt(db, orgId, p.end_ms, opts.held),
       usagePeriodStarting(db, orgId, p.end_ms),
       overlayRateInput(db, orgId, first),
+      eventPassesEnding(db, orgId, p.start_ms, p.end_ms),
     ]);
   const nextPeriod = next
     ? { month: next.month, startMs: next.start_ms, endMs: next.end_ms }
@@ -136,6 +165,7 @@ export async function loadStatementInputs(
     history.find((s) => s.starts_at <= p.end_ms && (s.ends_at ?? Infinity) > p.end_ms) ?? endSub;
   const endPlan = (opts.autoUpTo ?? openSub.plan_id) as PlanId;
   const interval = overlayInput.interval ?? first.interval;
+  const eventPasses = eventPassBuys(catalog, passes, [first.plan_id, ...changes.map((c) => c.to)]);
   const closing: RateInput = {
     catalog,
     plan: first.plan_id as PlanId,
@@ -145,7 +175,8 @@ export async function loadStatementInputs(
     usage,
     addons: lines(held),
     ...(changes.length ? { changes } : {}),
-    ...(credits.length ? { credits } : {}),
+    ...(eventPasses.length ? { eventPasses } : {}),
+    ...(open.credits.length ? { credits: open.credits } : {}),
     at: p.end_ms,
     ...(interval === 'year' ? { term: annualTerm(first, { startMs: p.start_ms }, zone) } : {}),
   };
@@ -169,5 +200,6 @@ export async function loadStatementInputs(
     endPlan,
     endSub: openSub,
     nextEndMs: nextPeriod.endMs,
+    creditRemaining: open.remaining,
   };
 }

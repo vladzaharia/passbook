@@ -48,7 +48,8 @@ export const billingStatementsRestricted: RestrictedEntries = {
     // Auto-up writes its subscription change in the close batch (S1b).
     billing_subscriptions: [BILLING_PERIOD_JOB_PURPOSE],
     // A credit is deleted only by the retention job; its insert stays the money route's (billing-provider.ts).
-    billing_credits: [BILLING_MONEY_RETENTION_PURPOSE],
+    // The step reserves a rated statement's credit by lowering `remaining_minor` (the trigger allows nothing else).
+    billing_credits: [BILLING_MONEY_RETENTION_PURPOSE, BILLING_PERIOD_JOB_PURPOSE],
   },
   insertOnly: {
     billing_statements: [...BATCH_WRITERS],

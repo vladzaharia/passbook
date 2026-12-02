@@ -1,5 +1,6 @@
 import type { StatementAdjustment } from '../../../shared/billing/rate/rate-statement.ts';
 import type { Credit, RateUsage } from '../../../shared/billing/rate/types.ts';
+import { EVENT_ATTENDEES_PREFIX } from '../../../shared/contracts/usage-event.ts';
 import { all } from '../../platform/db.ts';
 import type { ChangeSubscription } from './repo-plan-change.ts';
 
@@ -67,31 +68,76 @@ export async function periodUsage(
   } as RateUsage;
 }
 
-/** Credits with something left that existed at the instant, oldest first (D10). */
+/** The event passes that end in the period, with the attendees their meter counted (C11); extras bill in the period the event ends. */
+export const eventPassesEnding = (db: D1Database, orgId: string, startMs: number, endMs: number) =>
+  all<{ size: string; attendees: number }>(
+    db,
+    `SELECT e.size, COALESCE((SELECT SUM(u.quantity) FROM usage_daily u
+         WHERE u.org_id = e.org_id AND u.meter = ?1 || e.id), 0) AS attendees
+     FROM event_passes e
+     WHERE e.org_id = ?2 AND e.status IN ('active', 'ended') AND e.ends_at > ?3 AND e.ends_at <= ?4
+     ORDER BY e.ends_at, e.id`,
+    [EVENT_ATTENDEES_PREFIX, orgId, startMs, endMs],
+  );
+
+/** What a statement's credit lines hold at its current revision: the credit id and the amount reserved for it. */
+export const creditsHeldBy = async (
+  db: D1Database,
+  statementId: string,
+): Promise<Map<string, number>> =>
+  new Map(
+    (
+      await all<{ id: string; held: number }>(
+        db,
+        `SELECT l.source_id AS id, -SUM(l.amount_minor) AS held FROM billing_statement_lines l
+         JOIN billing_statements s ON s.id = l.statement_id AND s.revision = l.statement_revision
+         WHERE l.statement_id = ? AND l.kind = 'credit' AND l.source_kind = 'credit' GROUP BY l.source_id`,
+        [statementId],
+      )
+    ).map((r) => [r.id, r.held]),
+  );
+
+export interface OpenCredits {
+  credits: Credit[];
+  /** What each credit has left in the table now, the amount a reservation compares and sets (M1). */
+  remaining: Map<string, number>;
+}
+
+/**
+ * Credits with something left that existed at the instant, oldest first (D10). `held` is what the statement being
+ * re-rated already reserved: it counts as left (a credit spent to the last cent stays in), so the same credit
+ * rates the same way, and a lower total can free it.
+ */
 export const creditsOpenAt = async (
   db: D1Database,
   orgId: string,
   atMs: number,
-): Promise<Credit[]> =>
-  (
-    await all<{
-      id: string;
-      remaining_minor: number;
-      created_at: number;
-      expires_at: number | null;
-    }>(
-      db,
-      `SELECT id, remaining_minor, created_at, expires_at FROM billing_credits
-       WHERE org_id = ? AND revoked_at IS NULL AND remaining_minor > 0 AND created_at <= ?
-       ORDER BY created_at, id`,
-      [orgId, atMs],
-    )
-  ).map((r) => ({
-    id: r.id,
-    amountMinor: r.remaining_minor,
-    createdAt: r.created_at,
-    expiresAt: r.expires_at,
-  }));
+  held: ReadonlyMap<string, number> = new Map(),
+): Promise<OpenCredits> => {
+  const ids = [...held.keys()];
+  const rows = await all<{
+    id: string;
+    remaining_minor: number;
+    created_at: number;
+    expires_at: number | null;
+  }>(
+    db,
+    `SELECT id, remaining_minor, created_at, expires_at FROM billing_credits
+     WHERE org_id = ? AND revoked_at IS NULL AND created_at <= ?
+       AND (remaining_minor > 0${ids.length ? ` OR id IN (${ids.map(() => '?').join(', ')})` : ''})
+     ORDER BY created_at, id`,
+    [orgId, atMs, ...ids],
+  );
+  return {
+    credits: rows.map((r) => ({
+      id: r.id,
+      amountMinor: r.remaining_minor + (held.get(r.id) ?? 0),
+      createdAt: r.created_at,
+      expiresAt: r.expires_at,
+    })),
+    remaining: new Map(rows.map((r) => [r.id, r.remaining_minor])),
+  };
+};
 
 export interface StoredLine {
   kind: string;
