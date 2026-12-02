@@ -19,8 +19,11 @@ function solo(typed: object, more: unknown[] = []): PrintDesign {
   } as PrintDesignInput);
 }
 
+/** Region declarations have their own tests (`check-regions.test.ts`). */
 const codes = (d: PrintDesign) =>
-  checkDesign(d, { motifs: new Set(), parts: PARTS }).map((i) => i.code);
+  checkDesign(d, { motifs: new Set(), parts: PARTS })
+    .map((i) => i.code)
+    .filter((c) => !c.startsWith('PRINT_REGION_'));
 
 describe('the typed code box', () => {
   it('holds two rows at the card floor of 8 pt', () => {
