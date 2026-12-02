@@ -3,11 +3,12 @@ import { DERIVED_PAPER, type PaperDesign } from '../../passkit/template/paper.ts
 import { paperContent } from '../../passkit/template/paper-content.ts';
 import { EVENT_MANIFEST, EVENT_PASS } from '../../passkit/template/paper-fixtures.ts';
 import type { BrandMark } from '../../shared/contracts/orgs.ts';
+import { DEMO_PRINT_CODE } from '../../shared/print-code.ts';
 import { pageRule } from '../../web/paper/css.ts';
 import type { PrintPageModel } from '../modules/prints/page.ts';
 import { PRINT_HEADERS, renderPrintPage } from './print-page.tsx';
 
-const CODE = 'PABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const CODE = DEMO_PRINT_CODE;
 const design = (over: Partial<PaperDesign> = {}): PaperDesign => ({ ...DERIVED_PAPER, ...over });
 const content = (d: PaperDesign) =>
   paperContent({

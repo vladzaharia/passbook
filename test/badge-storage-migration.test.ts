@@ -60,7 +60,7 @@ beforeAll(async () => {
   );
 });
 
-describe('0393 on a database with staff, passes and bindings', () => {
+describe('0436 on a database with staff, passes and bindings', () => {
   it('changes only scan_staff, and adds tables, indexes and triggers', async () => {
     const after = await schema();
     const changed = [...after.keys()].filter((k) => before.get(k) !== after.get(k));

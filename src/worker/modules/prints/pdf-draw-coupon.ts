@@ -26,7 +26,7 @@ export function drawCoupon(pen: Pen, s: Sheet): void {
   const mono = c.ink === 'mono';
   const test = s.mode === 'test';
   const boxes = paperBoxes('half', 'coupon', {
-    barcode: s.drawing?.kind ?? 'code128',
+    barcode: s.drawing?.kind ?? 'qr',
     buddy: s.design.buddy,
   });
   pen.strokeBox(

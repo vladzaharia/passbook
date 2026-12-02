@@ -12,10 +12,11 @@ import { paperContent } from '../../passkit/template/paper-content.ts';
 import { overlaps, paperBoxes, TICKET_SHAPE } from '../../passkit/template/paper-geometry.ts';
 import type { BrandMark } from '../../shared/contracts/orgs.ts';
 import { toSvg } from '../../shared/pass-view/barcode-svg.ts';
+import { DEMO_PRINT_CODE } from '../../shared/print-code.ts';
 import { drawPaperCode } from './drawing.ts';
 import { PaperTicket } from './ticket.tsx';
 
-const CODE = 'PABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const CODE = DEMO_PRINT_CODE;
 const SLUG: Record<PaperKind, string> = {
   admission: 'starter-event-ticket',
   membership: 'henrys-blue',
@@ -79,12 +80,13 @@ const COMBOS: [PaperKind, PaperSize][] = [
 describe('paper ticket per class and size', () => {
   it.each(COMBOS)('draws %s on %s with the print code and nothing private', async (kind, size) => {
     const { html } = await sheet(kind, size);
-    expect(html).toContain('PABC DEFG HIJK LMNO PQRS TUVW XYZ');
+    expect(html).toContain('H6K3 4V5J W3T8 34MM');
+    expect(html).toContain('494V M3W5 9W3W WK9J');
     expect(html).not.toContain(SCAN_CODE);
     expect(html).toContain(`data-size="${size}"`);
     expect(html).toMatch(/aria-label="(Ticket|Pass|Booking|Badge|Card) for /);
     expect(html).toMatch(
-      /role="img" aria-label="(QR code|Code 128 barcode)\. \w+ code PABC, DEFG, HIJK, LMNO, PQRS, TUVW, XYZ"/,
+      /role="img" aria-label="(QR code|Code 128 barcode)\. \w+ code H 6 K 3, 4 V 5 J, W 3 T 8, 3 4 M M, 4 9 4 V, M 3 W 5, 9 W 3 W, W K 9 J"/,
     );
     // PassBook is named once in the footer, and never a second code.
     expect(html.match(/PassBook/g)).toHaveLength(1);
@@ -108,9 +110,9 @@ describe('paper ticket per class and size', () => {
   });
 
   it('draws Code 128 when asked', async () => {
-    const { html } = await sheet('coupon', 'half', { barcode: 'code128' });
+    const { html } = await sheet('admission', 'a4', { barcode: 'code128' });
     expect(html).toContain('Code 128 barcode');
-    expect(html).toContain('Coupon code');
+    expect(html).toContain('Ticket code');
   });
 
   it('labels the code by class', async () => {

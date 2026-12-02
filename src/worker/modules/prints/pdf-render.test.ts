@@ -307,10 +307,12 @@ describe('the code', () => {
     expect(fromPdf.width / 25).toBeGreaterThan(1);
   });
 
-  it('is Code 128 at 90 mm on a coupon', async () => {
-    const [page] = await readPdf(await render(sheet('coupon', 'half')));
+  it('is Code 128 at 100 mm on an A4 admission', async () => {
+    const [page] = await readPdf(
+      await render(sheet('admission', 'a4', { paper: { barcode: 'code128' } })),
+    );
     const xs = (codeShapes(page as never)?.polygons.flat() ?? []).map((p) => p[0]);
-    expect((Math.max(...xs) - Math.min(...xs)) / PT).toBeCloseTo(90, 1);
+    expect((Math.max(...xs) - Math.min(...xs)) / PT).toBeCloseTo(100, 1);
   });
 });
 
