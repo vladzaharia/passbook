@@ -90,13 +90,13 @@ export function ConflictsTab({
                 id: 'actions',
                 meta: { stackNoLabel: true },
                 cell: ({ row }) => (
-                  <span className="flex gap-2 max-md:w-full max-md:flex-col">
+                  <span className="flex gap-2 max-md:w-screen max-md:max-w-full max-md:flex-col">
                     {(['platform', 'external'] as const).map((keep) => (
                       <Button
                         key={keep}
                         size="sm"
                         variant="outline"
-                        className="max-md:w-full"
+                        className="max-md:w-screen max-md:max-w-full"
                         aria-label={`Keep ${keep === 'platform' ? 'PassBook' : source} for ${row.original.field}`}
                         onClick={() => setTarget({ c: row.original, keep })}
                       >

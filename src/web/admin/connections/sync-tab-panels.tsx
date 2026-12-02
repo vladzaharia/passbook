@@ -7,15 +7,25 @@ import type { syncTabs } from './sync-capabilities.ts';
 
 type Tabs = ReturnType<typeof syncTabs>;
 
-/** Links, Outbound and Conflicts, each only where the connector declares it. */
-export function SyncTabTriggers({ tabs }: { tabs: Tabs }) {
-  return (
-    <>
-      {tabs.links ? <TabsTrigger value="links">Links</TabsTrigger> : null}
-      {tabs.outbound ? <TabsTrigger value="outbound">Outbound</TabsTrigger> : null}
-      {tabs.conflicts ? <TabsTrigger value="conflicts">Conflicts</TabsTrigger> : null}
-    </>
-  );
+/** Links, Outbound and Conflicts, each only where the connector declares it. A plain array: the phone select reads direct children. */
+export function syncTabTriggers(tabs: Tabs) {
+  return [
+    tabs.links ? (
+      <TabsTrigger key="links" value="links">
+        Links
+      </TabsTrigger>
+    ) : null,
+    tabs.outbound ? (
+      <TabsTrigger key="outbound" value="outbound">
+        Outbound
+      </TabsTrigger>
+    ) : null,
+    tabs.conflicts ? (
+      <TabsTrigger key="conflicts" value="conflicts">
+        Conflicts
+      </TabsTrigger>
+    ) : null,
+  ];
 }
 
 export function SyncTabPanels({

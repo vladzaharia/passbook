@@ -94,7 +94,7 @@ export function LinksTab({
                   <Button
                     size="sm"
                     variant="outline"
-                    className="max-md:w-full"
+                    className="max-md:w-screen max-md:max-w-full"
                     aria-label={`Unlink ${row.original.externalId}`}
                     onClick={() => setTarget(row.original)}
                   >

@@ -96,7 +96,7 @@ export function OutboundTab({
                     size="sm"
                     variant="outline"
                     busy="spin"
-                    className="max-md:w-full"
+                    className="max-md:w-screen max-md:max-w-full"
                     loading={retry.isPending && retry.variables === row.original.id}
                     aria-label={`Retry ${KIND[row.original.kind].toLowerCase()} ${row.original.objectType}`}
                     onClick={() =>

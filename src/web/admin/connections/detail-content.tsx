@@ -45,7 +45,7 @@ import { useConnectionSetup } from './setup-api.ts';
 import { heldSecret } from './setup-handoff.ts';
 import { syncTabs } from './sync-capabilities.ts';
 import { runSync, SyncOperation } from './sync-operation.tsx';
-import { SyncTabPanels, SyncTabTriggers } from './sync-tab-panels.tsx';
+import { SyncTabPanels, syncTabTriggers } from './sync-tab-panels.tsx';
 import { type TestOutcome, TestResult } from './test-result.tsx';
 import { useDetailTab } from './use-detail-tab.ts';
 import { WebhookPanel } from './webhook.tsx';
@@ -236,7 +236,7 @@ export function ConnectionDetail({
             <TabsTrigger value="config">Configuration</TabsTrigger>
             <TabsTrigger value="settings">Lifecycle</TabsTrigger>
             {showWebhook ? <TabsTrigger value="webhook">Webhook</TabsTrigger> : null}
-            <SyncTabTriggers tabs={syncTab} />
+            {syncTabTriggers(syncTab)}
           </TabsList>
           {showFile ? (
             <TabsContent value="file">
