@@ -49,6 +49,9 @@ export function tagSignature(tag: TagRead): string {
 
 /** `origins` are the origins whose links are ours: `location.origin` and the public base URL. */
 export function normalizeRead(raw: RawRead, origins: readonly string[]): Normalized {
+  // The setup code never leaves the read: no tag, code or signature of it is kept.
+  if (SETUP_URL.test((raw.tag?.ndef?.value ?? raw.code ?? '').replace(CONTROLS, '')))
+    return { sig: 'setup', local: 'not_found' };
   if (raw.tag) {
     const tag: TagRead = {
       ...raw.tag,
@@ -56,15 +59,12 @@ export function normalizeRead(raw: RawRead, origins: readonly string[]): Normali
         ? { ndef: { ...raw.tag.ndef, value: raw.tag.ndef.value.replace(CONTROLS, '') } }
         : {}),
     };
-    // The setup code never leaves the read: no tag, code or signature of it is kept.
-    if (tag.ndef && SETUP_URL.test(tag.ndef.value)) return { sig: 't:setup', local: 'not_found' };
     if (!tag.uid && !tag.ndef) return { tag, sig: 't:none', local: 'not_found' };
     return { tag, sig: tagSignature(tag) };
   }
   if (raw.passId !== undefined && raw.code === undefined)
     return { passId: raw.passId, sig: `p:${raw.passId}` };
   const code = (raw.code ?? '').replace(CONTROLS, '').trim();
-  if (SETUP_URL.test(code)) return { sig: 'c:setup', local: 'not_found' };
   const sig = `c:${code}`;
   if (code === '' || bytes(code) > MAX_BYTES) return { code, sig, local: 'not_found' };
   const url = ownLink(code, origins);

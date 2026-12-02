@@ -13,6 +13,7 @@ const URLS = [
   `https://passbook.mobile/account/badges/setup/#${SECRET}`,
   `https://passbook.mobile/account/badges/setup?badge=b1&code=${SECRET}`,
   `https://other.example/Account/Badges/Setup#${SECRET}`,
+  `https://passbook.mobile/account/bad\u0000ges/setup#${SECRET}`,
 ];
 
 const reads = (url: string): [string, RawRead][] => [
