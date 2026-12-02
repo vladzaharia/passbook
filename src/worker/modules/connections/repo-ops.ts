@@ -91,23 +91,16 @@ export async function setOutbound(
   await run(
     db,
     `INSERT INTO connection_outbound (connection_id, org_id, enabled, cursor, known_next, updated_at, delete_on_void)
-     SELECT ?1, ?2, ?3, ?5, NULL, ?4, COALESCE(?6, 0)
+     SELECT ?1, ?2, ?3, ?5, NULL, ?4, ?6
      WHERE EXISTS (SELECT 1 FROM connections WHERE id = ?1 AND org_id = ?2)
      ON CONFLICT (connection_id) DO UPDATE SET
-       delete_on_void = COALESCE(?6, connection_outbound.delete_on_void),
+       ${deleteOnVoid === undefined ? '' : 'delete_on_void = excluded.delete_on_void,'}
        cursor = CASE WHEN excluded.enabled = 1 AND connection_outbound.enabled = 0
          THEN excluded.cursor ELSE connection_outbound.cursor END,
        known_next = CASE WHEN excluded.enabled = 1 AND connection_outbound.enabled = 0
          THEN NULL ELSE connection_outbound.known_next END,
        enabled = excluded.enabled, updated_at = excluded.updated_at`,
-    [
-      connectionId,
-      orgId,
-      enabled ? 1 : 0,
-      now,
-      enabled ? seq : 0,
-      deleteOnVoid === undefined ? null : deleteOnVoid ? 1 : 0,
-    ],
+    [connectionId, orgId, enabled ? 1 : 0, now, enabled ? seq : 0, deleteOnVoid ? 1 : 0],
   );
 }
 
