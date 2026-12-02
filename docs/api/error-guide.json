@@ -167,6 +167,18 @@
     "fix": "Send the request without rateTier.",
     "retryable": false
   },
+  "API_KEY_SCOPE_CONNECTION_BOUND": {
+    "title": "Scope made with its connection",
+    "when": "A key was asked for with zapier:hooks. That scope belongs to one connection and is only made by POST /connections/{id}/zapier-key.",
+    "fix": "Make the key from the Zapier connection.",
+    "retryable": false
+  },
+  "CONNECTION_NOT_ZAPIER": {
+    "title": "Not a Zapier connection",
+    "when": "A Zapier key was asked for a connection that is not a Zapier one.",
+    "fix": "Make the key from a Zapier connection.",
+    "retryable": false
+  },
   "API_KEY_SCOPE_EXCEEDS_CREATOR": {
     "title": "Scope beyond the creator",
     "when": "The new key asks for scopes its creator does not hold.",

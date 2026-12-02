@@ -535,6 +535,15 @@
       ]
     },
     {
+      "code": "API_KEY_SCOPE_CONNECTION_BOUND",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "api-keys"
+      ]
+    },
+    {
       "code": "API_KEY_SCOPE_EXCEEDS_CREATOR",
       "statuses": [
         403
@@ -1661,10 +1670,21 @@
     {
       "code": "CONNECTION_NOT_FOUND",
       "statuses": [
-        404
+        404,
+        409
       ],
       "modules": [
+        "api-keys",
         "connections"
+      ]
+    },
+    {
+      "code": "CONNECTION_NOT_ZAPIER",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "api-keys"
       ]
     },
     {
@@ -4494,6 +4514,7 @@
         403
       ],
       "modules": [
+        "api-keys",
         "broadcasts",
         "connections",
         "orgs",

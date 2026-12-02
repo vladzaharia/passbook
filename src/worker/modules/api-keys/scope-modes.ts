@@ -35,8 +35,9 @@ export async function assertAuditScope(
 /** `zapier:hooks` is made by the connection's own route, bound to that connection, and never by the generic mint. */
 export function assertNoConnectionScope(scopes: readonly string[]): void {
   if (scopes.includes('zapier:hooks'))
-    throw invalid(
+    throw new ValidationError(
       'zapier:hooks is made from the Zapier connection.',
+      [{ path: 'scopes', message: 'zapier:hooks is made from the Zapier connection.' }],
       'API_KEY_SCOPE_CONNECTION_BOUND',
     );
 }
