@@ -27,8 +27,16 @@ export function fitFace(ctx: FaceCtx): FaceFit {
   const plans = compileFace(ctx);
   const byRegion = new Map(plans.map((p) => [p.region, p]));
   const incoming = new Map<BlockRegion, Block[]>();
+  // Blocks that reach a region from several sources and several rounds stay in source order.
+  const seq = new Map<Block, number>();
+  for (const p of plans) for (const b of p.blocks) seq.set(b, seq.size);
   const give = (to: RegionPlan, bs: readonly Block[]) =>
-    incoming.set(to.region, [...(incoming.get(to.region) ?? []), ...bs]);
+    incoming.set(
+      to.region,
+      [...(incoming.get(to.region) ?? []), ...bs].sort(
+        (a, b) => (seq.get(a) ?? 0) - (seq.get(b) ?? 0),
+      ),
+    );
   const nextOf = (p: RegionPlan) => (p.next === 'drop' ? undefined : byRegion.get(p.next));
   const scaledOf = (p: RegionPlan): FaceCtx => ({
     ...ctx,

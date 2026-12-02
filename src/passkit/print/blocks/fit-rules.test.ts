@@ -102,3 +102,24 @@ describe('one box or two halves', () => {
     `);
   });
 });
+
+describe('order of moved blocks', () => {
+  it('keeps source order when a kept block and evicted blocks move into one region', () => {
+    const design = withBoxes('page', 'front', {
+      'r-lead': [{ l: 4, t: 8, w: 40, h: 2 }],
+      'r-details': [{ l: 4, t: 30, w: 40, h: 90 }],
+    });
+    const lead = [
+      note('n1', 'FIRST one'),
+      list('kk', 12, keep),
+      note('n3', 'THIRD one'),
+      note('n4', 'FOURTH one'),
+    ];
+    const { scene } = run('letter', { ...EMPTY, lead }, design);
+    const order = ['FIRST', 'Row 0', 'THIRD', 'FOURTH']
+      .map((w) => ({ w, y: find(scene, w)?.baseline ?? Number.NaN }))
+      .sort((a, b) => a.y - b.y)
+      .map((q) => q.w);
+    expect(order).toEqual(['FIRST', 'Row 0', 'THIRD', 'FOURTH']);
+  });
+});

@@ -81,6 +81,16 @@ function assertSafe(
         const hit = dx > REGION_TOL_MM && dy > REGION_TOL_MM;
         expect(hit, `${label}: ${a.put.block.id} over ${b.put.block.id}`).toBe(false);
       }
+  // Blocks of one source list keep their order within a region, moved ones included.
+  for (const slot of new Set(all.map((p) => p.slot))) {
+    const bySource = new Map<string, number[]>();
+    for (const p of all.filter((q) => q.slot === slot)) {
+      const [region, index] = p.put.block.id.split('-');
+      bySource.set(region ?? '', [...(bySource.get(region ?? '') ?? []), Number(index)]);
+    }
+    for (const order of bySource.values())
+      expect(order, `${label}: order in ${slot}`).toEqual([...order].sort((a, b) => a - b));
+  }
   const placed = new Set(all.map((p) => p.put.block.id));
   // A keep block is drawn, or named in an event: `overflow` (no room) or `dropped` (its kind is not allowed
   // in the region and no later region takes it).
@@ -103,16 +113,6 @@ describe('the fitter over random block lists', () => {
   it.each(Array.from({ length: 60 }, (_, i) => i + 1))('seed %i keeps every promise', (seed) => {
     const blocks = raw(seed, false);
     assertSafe(draw(REGIONS, 'letter', blocks), page, blocks, `seed ${seed}`);
-    // Blocks of one source list keep their order within a region.
-    for (const slot of new Set([...seen].flatMap((f) => f.puts.map((p) => p.slot)))) {
-      const bySource = new Map<string, number[]>();
-      for (const p of [...seen].flatMap((f) => f.puts).filter((q) => q.slot === slot)) {
-        const [region, index] = p.put.block.id.split('-');
-        bySource.set(region ?? '', [...(bySource.get(region ?? '') ?? []), Number(index)]);
-      }
-      for (const order of bySource.values())
-        expect(order).toEqual([...order].sort((a, b) => a - b));
-    }
   });
 
   it.each([1, 7, 23, 41, 59])('seed %i: key order and repeat runs give the same scene', (seed) => {
