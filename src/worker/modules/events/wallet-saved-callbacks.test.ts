@@ -4,7 +4,7 @@ import { all } from '../../platform/db.ts';
 import { spansOfPass } from '../usage/repo-spans.ts';
 import { setupSamsungCallbacks } from '../wallet-providers/callbacks-test-fixtures.ts';
 import { clearGoogleCallbackKeyCache } from '../wallet-providers/google-callback-crypto.ts';
-import { callbackApp, fixtureOn } from '../wallet-providers/google-callback-fixture.ts';
+import { callbackApp, fixtureOn } from '../wallet-providers/google-callback-test-fixtures.ts';
 import {
   type CallbackSigningKeys,
   callbackKeyset,

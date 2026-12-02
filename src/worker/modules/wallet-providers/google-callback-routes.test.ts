@@ -10,8 +10,8 @@ import { credentialRefKeysetCommitment } from '../passes/credential-keyset.ts';
 import { getWalletProviderReadiness, readGoogleCallbackVerification } from './account-service.ts';
 import { googleCallbackClassProjection } from './google-callback-binding.ts';
 import { clearGoogleCallbackKeyCache } from './google-callback-crypto.ts';
-import { type CallbackFixture, callbackApp, fixtureOn } from './google-callback-fixture.ts';
 import { handleGoogleCallback } from './google-callback-handler.ts';
+import { type CallbackFixture, callbackApp, fixtureOn } from './google-callback-test-fixtures.ts';
 import {
   type CallbackSigningKeys,
   callbackKeyset,
