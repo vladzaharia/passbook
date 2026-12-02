@@ -14378,6 +14378,63 @@ export type ScanStaff = {
   badgePinSet?: boolean;
 };
 
+export type ScanStaffBadgesCreateParams = {
+  passId: string;
+} | {
+  templateId: string;
+  memberId: string;
+};
+
+export type ScanStaffBadgesCreateResponse = {
+  id: string;
+  staffId: string;
+  passId: string;
+  templateName: string | null;
+  mode: "live" | "test";
+  createdByUserId: string | null;
+  createdAt: number;
+  endedAt: number | null;
+  endCause: "unlinked" | "holder_changed" | "staff_removed" | "pass_removed" | null;
+};
+
+export type ScanStaffBadgesDeleteResponse = {
+  id: string;
+  staffId: string;
+  passId: string;
+  templateName: string | null;
+  mode: "live" | "test";
+  createdByUserId: string | null;
+  createdAt: number;
+  endedAt: number | null;
+  endCause: "unlinked" | "holder_changed" | "staff_removed" | "pass_removed" | null;
+};
+
+export type ScanStaffBadgesGetResponse = {
+  id: string;
+  staffId: string;
+  passId: string;
+  templateName: string | null;
+  mode: "live" | "test";
+  createdByUserId: string | null;
+  createdAt: number;
+  endedAt: number | null;
+  endCause: "unlinked" | "holder_changed" | "staff_removed" | "pass_removed" | null;
+};
+
+export type ScanStaffBadgesListResponse = {
+  items: Array<{
+    id: string;
+    staffId: string;
+    passId: string;
+    templateName: string | null;
+    mode: "live" | "test";
+    createdByUserId: string | null;
+    createdAt: number;
+    endedAt: number | null;
+    endCause: "unlinked" | "holder_changed" | "staff_removed" | "pass_removed" | null;
+  }>;
+};
+
 export type ScanStaffCreateParams = {
   orgId: string;
   name: string;
@@ -14394,6 +14451,10 @@ export type ScanStaffListResponse = {
   pinOnlyOff?: true;
   hasMore?: boolean;
   nextCursor?: string;
+};
+
+export type ScanStaffResetBadgePinResponse = {
+  badgePinSet: false;
 };
 
 export type ScanStaffResetPinResponse = {

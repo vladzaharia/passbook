@@ -96702,6 +96702,380 @@
           "pin"
         ]
       },
+      "ScanStaffBadgesCreateParams": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "passId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "passId"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "templateId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "memberId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              }
+            },
+            "required": [
+              "templateId",
+              "memberId"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "ScanStaffBadgesCreateResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "staffId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "passId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "templateName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ]
+          },
+          "createdByUserId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "endedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "endCause": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "unlinked",
+              "holder_changed",
+              "staff_removed",
+              "pass_removed",
+              null
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "staffId",
+          "passId",
+          "templateName",
+          "mode",
+          "createdByUserId",
+          "createdAt",
+          "endedAt",
+          "endCause"
+        ],
+        "additionalProperties": false
+      },
+      "ScanStaffBadgesListResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "staffId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "passId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "templateName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "mode": {
+                  "type": "string",
+                  "enum": [
+                    "live",
+                    "test"
+                  ]
+                },
+                "createdByUserId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "createdAt": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "endedAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "endCause": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "unlinked",
+                    "holder_changed",
+                    "staff_removed",
+                    "pass_removed",
+                    null
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "staffId",
+                "passId",
+                "templateName",
+                "mode",
+                "createdByUserId",
+                "createdAt",
+                "endedAt",
+                "endCause"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 50
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "ScanStaffBadgesDeleteResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "staffId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "passId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "templateName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ]
+          },
+          "createdByUserId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "endedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "endCause": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "unlinked",
+              "holder_changed",
+              "staff_removed",
+              "pass_removed",
+              null
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "staffId",
+          "passId",
+          "templateName",
+          "mode",
+          "createdByUserId",
+          "createdAt",
+          "endedAt",
+          "endCause"
+        ],
+        "additionalProperties": false
+      },
+      "ScanStaffBadgesGetResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "staffId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "passId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "templateName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ]
+          },
+          "createdByUserId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "endedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "endCause": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "unlinked",
+              "holder_changed",
+              "staff_removed",
+              "pass_removed",
+              null
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "staffId",
+          "passId",
+          "templateName",
+          "mode",
+          "createdByUserId",
+          "createdAt",
+          "endedAt",
+          "endCause"
+        ],
+        "additionalProperties": false
+      },
+      "ScanStaffResetBadgePinResponse": {
+        "type": "object",
+        "properties": {
+          "badgePinSet": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          }
+        },
+        "required": [
+          "badgePinSet"
+        ],
+        "additionalProperties": false
+      },
       "ScanStaffResetUntaggedResponse": {
         "type": "object",
         "properties": {
@@ -195337,6 +195711,11 @@
           "APPROVAL_GRANT_INVALID",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
+          "BADGE_LIMIT",
+          "BADGE_LINK_LOST",
+          "BADGE_NOT_FOUND",
+          "BADGE_PASS_AMBIGUOUS",
+          "BADGE_PASS_LINKED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
           "CSRF_ORIGIN",
@@ -195493,6 +195872,7 @@
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_REQUIRED",
           "STAFF_SIGN_IN_UNAVAILABLE",
+          "STEP_UP_REQUIRED",
           "TAG_APPROVAL_REQUIRED",
           "TAG_ASSIGN_FORBIDDEN",
           "TAG_CARD_AMBIGUOUS",
@@ -195639,6 +196019,11 @@
           "APPROVAL_GRANT_INVALID",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
+          "BADGE_LIMIT",
+          "BADGE_LINK_LOST",
+          "BADGE_NOT_FOUND",
+          "BADGE_PASS_AMBIGUOUS",
+          "BADGE_PASS_LINKED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
           "CSRF_ORIGIN",
@@ -195795,6 +196180,7 @@
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_REQUIRED",
           "STAFF_SIGN_IN_UNAVAILABLE",
+          "STEP_UP_REQUIRED",
           "TAG_APPROVAL_REQUIRED",
           "TAG_ASSIGN_FORBIDDEN",
           "TAG_CARD_AMBIGUOUS",
@@ -204226,6 +204612,11 @@
           "APPROVAL_GRANT_INVALID",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
+          "BADGE_LIMIT",
+          "BADGE_LINK_LOST",
+          "BADGE_NOT_FOUND",
+          "BADGE_PASS_AMBIGUOUS",
+          "BADGE_PASS_LINKED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
           "CSRF_ORIGIN",
@@ -204383,6 +204774,7 @@
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_REQUIRED",
           "STAFF_SIGN_IN_UNAVAILABLE",
+          "STEP_UP_REQUIRED",
           "TAG_APPROVAL_REQUIRED",
           "TAG_ASSIGN_FORBIDDEN",
           "TAG_CARD_AMBIGUOUS",
@@ -204510,6 +204902,11 @@
           "APPROVAL_GRANT_INVALID",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
+          "BADGE_LIMIT",
+          "BADGE_LINK_LOST",
+          "BADGE_NOT_FOUND",
+          "BADGE_PASS_AMBIGUOUS",
+          "BADGE_PASS_LINKED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
           "CSRF_ORIGIN",
@@ -204667,6 +205064,7 @@
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_REQUIRED",
           "STAFF_SIGN_IN_UNAVAILABLE",
+          "STEP_UP_REQUIRED",
           "TAG_APPROVAL_REQUIRED",
           "TAG_ASSIGN_FORBIDDEN",
           "TAG_CARD_AMBIGUOUS",
@@ -204794,6 +205192,11 @@
           "APPROVAL_GRANT_INVALID",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
+          "BADGE_LIMIT",
+          "BADGE_LINK_LOST",
+          "BADGE_NOT_FOUND",
+          "BADGE_PASS_AMBIGUOUS",
+          "BADGE_PASS_LINKED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
           "CSRF_ORIGIN",
@@ -204951,6 +205354,7 @@
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_REQUIRED",
           "STAFF_SIGN_IN_UNAVAILABLE",
+          "STEP_UP_REQUIRED",
           "TAG_APPROVAL_REQUIRED",
           "TAG_ASSIGN_FORBIDDEN",
           "TAG_CARD_AMBIGUOUS",
@@ -209230,6 +209634,11 @@
           "APPROVAL_GRANT_INVALID",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
+          "BADGE_LIMIT",
+          "BADGE_LINK_LOST",
+          "BADGE_NOT_FOUND",
+          "BADGE_PASS_AMBIGUOUS",
+          "BADGE_PASS_LINKED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
           "CSRF_ORIGIN",
@@ -209387,6 +209796,7 @@
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_REQUIRED",
           "STAFF_SIGN_IN_UNAVAILABLE",
+          "STEP_UP_REQUIRED",
           "TAG_APPROVAL_REQUIRED",
           "TAG_ASSIGN_FORBIDDEN",
           "TAG_CARD_AMBIGUOUS",
@@ -209495,6 +209905,11 @@
           "APPROVAL_GRANT_INVALID",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
+          "BADGE_LIMIT",
+          "BADGE_LINK_LOST",
+          "BADGE_NOT_FOUND",
+          "BADGE_PASS_AMBIGUOUS",
+          "BADGE_PASS_LINKED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
           "CSRF_ORIGIN",
@@ -209652,6 +210067,7 @@
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_REQUIRED",
           "STAFF_SIGN_IN_UNAVAILABLE",
+          "STEP_UP_REQUIRED",
           "TAG_APPROVAL_REQUIRED",
           "TAG_ASSIGN_FORBIDDEN",
           "TAG_CARD_AMBIGUOUS",
@@ -210139,6 +210555,478 @@
           "SANDBOX_TEST_ONLY",
           "SCAN_MODE_LIVE_ONLY",
           "SCAN_STAFF_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/scan-staff/{id}/badges": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "org:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Link a pass to a staff member as their badge",
+        "tags": [
+          "scan-staff"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScanStaffBadgesCreateParams"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanStaffBadgesCreateResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan-staff.postScanStaffByIdBadges",
+        "x-sdk": {
+          "resource": "scanStaff.badges",
+          "method": "create"
+        },
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "API_KEY_MISSING",
+          "BADGE_LIMIT",
+          "BADGE_PASS_AMBIGUOUS",
+          "BADGE_PASS_LINKED",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "PASS_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "SCAN_STAFF_NOT_FOUND",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      },
+      "get": {
+        "summary": "List a staff member’s badges",
+        "tags": [
+          "scan-staff"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "0",
+                "1",
+                "true",
+                "false"
+              ]
+            },
+            "required": false,
+            "name": "includeEnded",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanStaffBadgesListResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan-staff.getScanStaffByIdBadges",
+        "x-sdk": {
+          "resource": "scanStaff.badges",
+          "method": "list"
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "SCAN_STAFF_NOT_FOUND",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/scan-staff/{id}/badges/{badgeId}": {
+      "delete": {
+        "security": [
+          {
+            "apiKey": [
+              "org:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Unlink a staff badge and sign the person out of every scanner",
+        "tags": [
+          "scan-staff"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "badgeId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanStaffBadgesDeleteResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan-staff.deleteScanStaffByIdBadgesByBadgeId",
+        "x-sdk": {
+          "resource": "scanStaff.badges",
+          "method": "delete"
+        },
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "API_KEY_MISSING",
+          "BADGE_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "SCAN_STAFF_NOT_FOUND",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      },
+      "get": {
+        "summary": "Read one staff badge",
+        "tags": [
+          "scan-staff"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "badgeId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanStaffBadgesGetResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan-staff.getScanStaffByIdBadgesByBadgeId",
+        "x-sdk": {
+          "resource": "scanStaff.badges",
+          "method": "get"
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "BADGE_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "SCAN_STAFF_NOT_FOUND",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/scan-staff/{id}/badge-pin/reset": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "org:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Reset a staff member’s personal badge PIN",
+        "tags": [
+          "scan-staff"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanStaffResetBadgePinResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan-staff.postScanStaffByIdBadgePinReset",
+        "x-sdk": {
+          "resource": "scanStaff",
+          "method": "resetBadgePin"
+        },
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "SCAN_STAFF_NOT_FOUND",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -211141,6 +212029,11 @@
           "APPROVAL_GRANT_INVALID",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
+          "BADGE_LIMIT",
+          "BADGE_LINK_LOST",
+          "BADGE_NOT_FOUND",
+          "BADGE_PASS_AMBIGUOUS",
+          "BADGE_PASS_LINKED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
           "CSRF_ORIGIN",
@@ -211298,6 +212191,7 @@
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_REQUIRED",
           "STAFF_SIGN_IN_UNAVAILABLE",
+          "STEP_UP_REQUIRED",
           "TAG_APPROVAL_REQUIRED",
           "TAG_ASSIGN_FORBIDDEN",
           "TAG_CARD_AMBIGUOUS",
@@ -211406,6 +212300,11 @@
           "APPROVAL_GRANT_INVALID",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
+          "BADGE_LIMIT",
+          "BADGE_LINK_LOST",
+          "BADGE_NOT_FOUND",
+          "BADGE_PASS_AMBIGUOUS",
+          "BADGE_PASS_LINKED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
           "CSRF_ORIGIN",
@@ -211563,6 +212462,7 @@
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_REQUIRED",
           "STAFF_SIGN_IN_UNAVAILABLE",
+          "STEP_UP_REQUIRED",
           "TAG_APPROVAL_REQUIRED",
           "TAG_ASSIGN_FORBIDDEN",
           "TAG_CARD_AMBIGUOUS",

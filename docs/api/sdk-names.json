@@ -2151,6 +2151,26 @@
     "resource": "scanStaff",
     "method": "create"
   },
+  "scan-staff.getScanStaffByIdBadges": {
+    "resource": "scanStaff.badges",
+    "method": "list"
+  },
+  "scan-staff.getScanStaffByIdBadgesByBadgeId": {
+    "resource": "scanStaff.badges",
+    "method": "get"
+  },
+  "scan-staff.postScanStaffByIdBadges": {
+    "resource": "scanStaff.badges",
+    "method": "create"
+  },
+  "scan-staff.deleteScanStaffByIdBadgesByBadgeId": {
+    "resource": "scanStaff.badges",
+    "method": "delete"
+  },
+  "scan-staff.postScanStaffByIdBadgePinReset": {
+    "resource": "scanStaff",
+    "method": "resetBadgePin"
+  },
   "scan-staff.postScanStaffByIdResetPin": {
     "resource": "scanStaff",
     "method": "resetPin"
