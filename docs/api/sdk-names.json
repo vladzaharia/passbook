@@ -3503,7 +3503,7 @@
   },
   "scan.postScanKioskCode": {
     "resource": "terminal.kiosk",
-    "method": "enterCode",
+    "method": "submitCode",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
