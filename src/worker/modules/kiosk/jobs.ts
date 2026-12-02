@@ -62,11 +62,17 @@ export async function handleKioskLookupBackfill(
           pass.rowVersion,
         ),
       );
+      // A moved version means the guard may have skipped the writes: re-key this pass from a fresh read.
+      const [fresh] = await passRowById(ctx.env.DB, job.orgId, pass.id);
+      if (fresh?.rowVersion !== pass.rowVersion)
+        await enqueueKioskLookupBackfill(ctx, job.orgId, pass.id);
     } catch (error) {
       ctx.log.error('kiosk.lookup.backfill_pass_failed', {
         orgId: job.orgId,
         code: classifyD1Error(error, { triggers: true })?.kind ?? 'KIOSK_BACKFILL_PASS',
       });
+      // A one-pass job is the repair for that pass: fail it so the queue retries.
+      if (job.passId) throw error;
     }
   }
   if (job.passId) return;

@@ -6,7 +6,7 @@ import { deletePass, updatePass } from '../passes/service.ts';
 import { handleKioskLookupBackfill } from './jobs.ts';
 import { passRowById, replaceKeyStmts } from './repo-lookup.ts';
 
-const state = vi.hoisted(() => ({ fail: false, failId: '', lent: 0 }));
+const state = vi.hoisted(() => ({ fail: false, failId: '', lent: 0, bump: false }));
 
 vi.mock('./lookup-keys.ts', async (importOriginal) => {
   const real = await importOriginal<typeof import('./lookup-keys.ts')>();
@@ -16,6 +16,23 @@ vi.mock('./lookup-keys.ts', async (importOriginal) => {
       if (state.fail || (state.failId && args[1].id === state.failId))
         throw new Error('index down');
       return real.keysOfPass(...args);
+    },
+  };
+});
+vi.mock('./repo-lookup.ts', async (importOriginal) => {
+  const real = await importOriginal<typeof import('./repo-lookup.ts')>();
+  return {
+    ...real,
+    passRowById: async (...args: Parameters<typeof real.passRowById>) => {
+      const rows = await real.passRowById(...args);
+      if (state.bump) {
+        // The pass changes after the job read it: once, so the job's own re-read sees the new version.
+        state.bump = false;
+        await run(args[0], 'UPDATE passes SET row_version = row_version + 1 WHERE id = ?', [
+          args[2],
+        ]);
+      }
+      return rows;
     },
   };
 });
@@ -40,6 +57,7 @@ beforeEach(async () => {
   state.fail = false;
   state.failId = '';
   state.lent = 0;
+  state.bump = false;
   kit = await setupKit();
 });
 
@@ -105,6 +123,33 @@ describe('backfill', () => {
     );
     expect(await keyCount(a.id)).toBe(0);
     expect(await keyCount(b.id)).toBeGreaterThan(0);
+  });
+
+  it('fails a one-pass job so the queue retries it', async () => {
+    const a = await kit.pass({ memberName: 'Anna', holderEmail: 'anna@example.com' });
+    state.failId = a.id;
+    await expect(
+      handleKioskLookupBackfill(
+        { kind: 'kiosk.lookup_backfill', orgId: a.orgId, after: '', passId: a.id },
+        jobCtxOf(kit),
+      ),
+    ).rejects.toThrow('index down');
+  });
+
+  it('queues a one-pass job when the pass changed between the job read and its write', async () => {
+    state.fail = true;
+    const a = await kit.pass({ memberName: 'Anna', holderEmail: 'anna@example.com' });
+    state.fail = false;
+    kit.queue.sent.length = 0;
+    state.bump = true;
+    await handleKioskLookupBackfill(
+      { kind: 'kiosk.lookup_backfill', orgId: a.orgId, after: '', passId: a.id },
+      jobCtxOf(kit),
+    );
+    expect(await keyCount(a.id)).toBe(0);
+    expect(backfills()).toEqual([
+      { kind: 'kiosk.lookup_backfill', orgId: a.orgId, after: '', passId: a.id },
+    ]);
   });
 
   it('writes no keys made from an older read of the pass', async () => {

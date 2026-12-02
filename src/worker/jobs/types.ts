@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { ChannelSchema } from '../../shared/contracts/channels.ts';
-import { ModeSchema } from '../../shared/contracts/common.ts';
+import { IdSchema, ModeSchema } from '../../shared/contracts/common.ts';
 import { ConnectionModeSchema } from '../../shared/contracts/connections.ts';
 import { RETENTION_CLASSES } from '../../shared/privacy/data-classes.ts';
 
@@ -25,7 +25,7 @@ export const JobSchema = z.discriminatedUnion('kind', [
     orgId: z.string(),
     after: z.string(),
     /** Re-keys this one pass only (a failed index write), with no next page. */
-    passId: z.string().optional(),
+    passId: IdSchema.optional(),
   }),
   z.object({
     kind: z.literal('webhook.deliver'),
