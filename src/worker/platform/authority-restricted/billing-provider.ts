@@ -4,11 +4,11 @@ import type { RestrictedEntries } from './types.ts';
 /** A platform admin records a credit on an organization (S2a). */
 export const BILLING_CREDIT_PURPOSE = 'platform.billing.credit';
 /** The outbox job claims, sends and finishes rows, and keeps the provider refs (S2a). */
-export const BILLING_OUTBOX_PURPOSE = 'system.billing.outbox';
+export const BILLING_OUTBOX_PURPOSE = 'platform.job.billing_outbox';
 /** The webhook route stores a verified event and nothing else (S2a). */
-export const BILLING_INBOUND_INGEST_PURPOSE = 'system.billing.inbound_ingest';
+export const BILLING_INBOUND_INGEST_PURPOSE = 'platform.job.billing_inbound_ingest';
 /** The inbound job applies a stored event to the refs (S2a). */
-export const BILLING_INBOUND_APPLY_PURPOSE = 'system.billing.inbound_apply';
+export const BILLING_INBOUND_APPLY_PURPOSE = 'platform.job.billing_inbound_apply';
 
 /** Money and money-adjacent tables: only these purposes write them, whatever the grant's `tables`. */
 export const billingProviderRestricted: RestrictedEntries = {

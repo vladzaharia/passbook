@@ -10,12 +10,15 @@ for (const def of billingProviderDefinitions) {
   byId.set(def.id, def);
 }
 
+/** Test seam: only `registry.testing.ts` writes this. Never part of the generated registry. */
+export const definitionOverrides = new Map<string, BillingProviderDefinition>();
+
 export function providerDefinitions(): readonly BillingProviderDefinition[] {
-  return [...byId.values()];
+  return [...new Map([...byId, ...definitionOverrides]).values()];
 }
 
 export function providerDefinition(id: string): BillingProviderDefinition {
-  const def = byId.get(id);
+  const def = definitionOverrides.get(id) ?? byId.get(id);
   if (!def) throw new BillingProviderNotFound();
   return def;
 }

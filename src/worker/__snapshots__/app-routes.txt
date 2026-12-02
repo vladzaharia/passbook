@@ -2813,6 +2813,10 @@ POST /hooks/connections/:id
 GET /hooks/oauth/:type/callback
 GET /hooks/oauth/:type/callback
 GET /hooks/oauth/:type/callback
+ALL /hooks/billing/*
+ALL /hooks/billing/*
+POST /hooks/billing/:provider
+POST /hooks/billing/:provider
 ALL /scim/v2/*
 ALL /scim/v2/Users/*
 ALL /scim/v2/Groups/*
