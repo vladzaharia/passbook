@@ -66,8 +66,9 @@ async function stepPreset(ctx: ServiceContext, run: RunRow, preset: string): Pro
     return meta;
   };
   let meta = await metaOf();
-  // A new edit is refused while orgs wait for the last one: move those first, then the next call applies it.
-  if (await editWaits(ctx, preset, values, meta.revision)) {
+  // A preset with no recorded edit refuses a new one while orgs wait: move those first, then the next call applies
+  // it. With a recorded edit, waiting orgs still fail the run (`PRESET_MOVING`): that cut is not this version's.
+  if (meta.previous_values === null && (await editWaits(ctx, preset, values, meta.revision))) {
     const carried = await setPreset(
       ctx,
       actor,

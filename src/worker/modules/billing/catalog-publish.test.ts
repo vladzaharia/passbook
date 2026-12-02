@@ -233,6 +233,55 @@ describe('publishing a catalog version', () => {
     expect(await caughtUp(orgId)).toBe(1);
   });
 
+  it('fails on a recorded edit that orgs still wait for, and a failed legacy run resumes with its id', async () => {
+    const orgId = await behindLegacyOrg();
+    await run(
+      rk.kit.env.DB,
+      "UPDATE entitlement_preset_meta SET previous_values = '{}' WHERE preset = 'legacy'",
+    );
+    const version = await draft(501, 'legacy');
+    const started = (await (await publish(version)).json()) as CatalogPublishStatus;
+    expect(await drain(started.runId)).toBe('failed');
+    expect(await statusOf(version)).toMatchObject({
+      status: 'failed',
+      errorCode: 'PRESET_MOVING',
+      current: 'legacy',
+      presetsDone: 6,
+    });
+    expect(await caughtUp(orgId)).toBe(0);
+
+    await run(
+      rk.kit.env.DB,
+      "UPDATE entitlement_preset_meta SET previous_values = NULL WHERE preset = 'legacy'",
+    );
+    const again = (await (await publish(version)).json()) as CatalogPublishStatus;
+    expect(again.runId).toBe(started.runId);
+    expect(await drain(started.runId)).toBe('done');
+    expect(await caughtUp(orgId)).toBe(1);
+    expect(await templates(orgId)).toBe(501);
+  });
+
+  it('keeps a standing override when it moves a legacy org that waits for an unrecorded edit', async () => {
+    const orgId = await behindLegacyOrg();
+    await run(
+      rk.kit.env.DB,
+      `INSERT INTO org_entitlement_overrides (org_id, key, value, note, expires_at, updated_at)
+       VALUES (?, 'templates', '7', 'test', NULL, ?)`,
+      [orgId, rk.kit.clock.now()],
+    );
+    const version = await draft(502, 'legacy');
+    const started = (await (await publish(version)).json()) as CatalogPublishStatus;
+    expect(await drain(started.runId)).toBe('done');
+    expect(await caughtUp(orgId)).toBe(1);
+    expect(await templates(orgId)).toBe(7);
+    const kept = await first<{ value: string }>(
+      rk.kit.env.DB,
+      "SELECT value FROM org_entitlement_overrides WHERE org_id = ? AND key = 'templates'",
+      [orgId],
+    );
+    expect(kept?.value).toBe('7');
+  });
+
   it('allows one run at a time and refuses a stale session', async () => {
     const first = await draft(4);
     const running = (await (await publish(first)).json()) as CatalogPublishStatus;
