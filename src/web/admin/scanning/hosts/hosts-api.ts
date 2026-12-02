@@ -7,15 +7,19 @@ import {
 import type { z } from 'zod';
 import {
   type ScanHost,
-  type ScanHostCreateSchema,
+  ScanHostCreateSchema,
   ScanHostListSchema,
   type ScanHostPatchSchema,
+  ScanHostQuerySchema,
   ScanHostSchema,
 } from '@/shared/contracts/scan-hosts.ts';
 import { api } from '@/web/lib/api.ts';
 import { useMode } from '@/web/lib/mode.ts';
 
 export const HOSTS_PAGE = 50;
+/** The server's own caps, read from the contract. */
+export const HOST_SEARCH_MAX = ScanHostQuerySchema.shape.q.unwrap().maxLength ?? 60;
+export const HOST_NAME_MAX = ScanHostCreateSchema.shape.displayName.maxLength ?? 60;
 const keyOf = (orgId: string) => ['admin', 'scanning', 'hosts', orgId] as const;
 
 /** The org's hosts in the current mode, newest first, searched by name. */

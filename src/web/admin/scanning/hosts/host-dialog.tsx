@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { ScanHost } from '@/shared/contracts/scan-hosts.ts';
 import { EMAIL_INVALID_MESSAGE, strictEmail } from '@/shared/email.ts';
 import { FormDialog, FormField, Input, SwitchRow, toast, useFormErrors } from '@/web/ui/index.ts';
-import { useAddHost, useEditHost } from './hosts-api.ts';
+import { HOST_NAME_MAX, useAddHost, useEditHost } from './hosts-api.ts';
 
 /** Add a host, or edit one: name, address and whether they hear when their guest arrives. */
 export function HostDialog({
@@ -24,8 +24,8 @@ export function HostDialog({
   const check = useFormErrors({
     name: !trimmed
       ? 'Enter a name.'
-      : trimmed.length > 60
-        ? 'Use 60 characters or fewer.'
+      : trimmed.length > HOST_NAME_MAX
+        ? `Use ${HOST_NAME_MAX} characters or fewer.`
         : undefined,
     email: address ? undefined : email.trim() ? EMAIL_INVALID_MESSAGE : 'Enter an email.',
   });
@@ -54,35 +54,45 @@ export function HostDialog({
       submitLabel={host ? 'Save changes' : 'Add host'}
       busy={add.isPending || edit.isPending}
     >
-      <FormField label="Name" required error={check.errors.name}>
-        {(props) => (
-          <Input
-            {...props}
-            data-autofocus
-            value={name}
-            maxLength={60}
-            placeholder="Sam K."
-            onChange={(event) => setName(event.target.value)}
+      {({ errors, clear }) => (
+        <>
+          <FormField label="Name" required error={check.errors.name ?? errors.displayName}>
+            {(props) => (
+              <Input
+                {...props}
+                data-autofocus
+                value={name}
+                maxLength={HOST_NAME_MAX}
+                placeholder="e.g. Sam K."
+                onChange={(event) => {
+                  setName(event.target.value);
+                  clear('displayName');
+                }}
+              />
+            )}
+          </FormField>
+          <FormField label="Email" required error={check.errors.email ?? errors.email}>
+            {(props) => (
+              <Input
+                {...props}
+                type="email"
+                autoComplete="off"
+                value={email}
+                placeholder="e.g. sam@example.com"
+                onChange={(event) => {
+                  setEmail(event.target.value);
+                  clear('email');
+                }}
+              />
+            )}
+          </FormField>
+          <SwitchRow
+            label="Email when their guest arrives"
+            checked={notify}
+            onCheckedChange={setNotify}
           />
-        )}
-      </FormField>
-      <FormField label="Email" required error={check.errors.email}>
-        {(props) => (
-          <Input
-            {...props}
-            type="email"
-            autoComplete="off"
-            value={email}
-            placeholder="sam@example.com"
-            onChange={(event) => setEmail(event.target.value)}
-          />
-        )}
-      </FormField>
-      <SwitchRow
-        label="Email when their guest arrives"
-        checked={notify}
-        onCheckedChange={setNotify}
-      />
+        </>
+      )}
     </FormDialog>
   );
 }

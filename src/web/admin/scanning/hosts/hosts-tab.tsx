@@ -20,7 +20,7 @@ import {
 import { OrgChooser } from '@/web/ui/layout/org-chooser.tsx';
 import { useEntitled } from '../plan-gate.ts';
 import { HostDialog } from './host-dialog.tsx';
-import { useEditHost, useHosts } from './hosts-api.ts';
+import { HOST_SEARCH_MAX, useEditHost, useHosts } from './hosts-api.ts';
 
 const IncludedGate = lazy(() =>
   import('@/web/ui/included-gate.tsx').then((m) => ({ default: m.IncludedGate })),
@@ -46,14 +46,16 @@ function OrgHosts({ orgId, canManage }: { orgId: string; canManage: boolean }) {
   const edit = useEditHost(orgId);
   const [dialog, setDialog] = useState<Dialog>();
   const restore = useCallback(
-    (host: ScanHost) =>
+    (host: ScanHost) => {
+      if (edit.isPending) return;
       edit.mutate(
         { host, body: { active: true } },
         {
           onSuccess: () => toast.success(`${host.displayName} restored`),
           onError: (cause) => toast.error(cause, 'Could not restore'),
         },
-      ),
+      );
+    },
     [edit],
   );
   const actionCell = useCallback(
@@ -110,7 +112,7 @@ function OrgHosts({ orgId, canManage }: { orgId: string; canManage: boolean }) {
     {
       id: 'notify',
       header: 'Notify',
-      cell: ({ row }) => <Badge>{row.original.notify ? 'On' : 'Off'}</Badge>,
+      cell: ({ row }) => <Badge className="min-h-6">{row.original.notify ? 'On' : 'Off'}</Badge>,
     },
     {
       id: 'status',
@@ -147,7 +149,11 @@ function OrgHosts({ orgId, canManage }: { orgId: string; canManage: boolean }) {
             <div className="flex flex-wrap items-center gap-3">
               <div className="min-w-0 flex-1">
                 <FilterBar
-                  search={{ value: text, onChange: setText, placeholder: 'Search hosts' }}
+                  search={{
+                    value: text,
+                    onChange: (value) => setText(value.slice(0, HOST_SEARCH_MAX)),
+                    placeholder: 'Search hosts',
+                  }}
                   filters={[]}
                   onClear={() => setText('')}
                 />
