@@ -1,5 +1,10 @@
 import type { ChangePreview } from '../../../shared/billing/preview/change.ts';
 import type { PlanId } from '../../../shared/catalog/types.ts';
+import {
+  PLAN_SWITCH_COPY as COPY,
+  planSwitchFill as fill,
+  PLAN_LISTED,
+} from '../../../shared/copy/plan-switch.ts';
 import { ConflictError } from '../../platform/errors.ts';
 import type { KeepLine } from './plan-change-addons.ts';
 import type { ChangeContext } from './plan-change-input.ts';
@@ -7,7 +12,7 @@ import { objectsOf } from './repo-plan-change.ts';
 import { managedObjects } from './repo-plan-change-managed.ts';
 
 /** Most objects named in a refusal. */
-const LISTED = 25;
+const LISTED = PLAN_LISTED;
 
 /** Counts and limits for the preview: the target's limits, raised by the add-ons that stay. */
 export function limitFacts(
@@ -68,32 +73,32 @@ export async function refuseOverLimit(
 ): Promise<void> {
   const first = over[0];
   if (!first) return;
+  let more = 0;
   const issues = (
     await Promise.all(
-      over.map(async (o) =>
-        o.key === 'identity.managed'
-          ? (
-              await managedObjects(db, c.orgId, LISTED)
-            ).objects.map((x) => ({
-              path: `${o.key}/${x.id}`,
-              message: x.ref ? `${x.brand}: ${x.ref}` : x.brand,
-              code: x.kind,
-            }))
-          : (
-              await objectsOf(db, c.orgId, o.key, LISTED)
-            ).map((x) => ({
-              path: `${o.key}/${x.id}`,
-              message: x.name,
-              code: o.key,
-            })),
-      ),
+      over.map(async (o) => {
+        if (o.key !== 'identity.managed') {
+          return (await objectsOf(db, c.orgId, o.key, LISTED)).map((x) => ({
+            path: `${o.key}/${x.id}`,
+            message: x.name,
+            code: o.key,
+          }));
+        }
+        const { objects, held } = await managedObjects(db, c.orgId, LISTED);
+        more += Math.max(0, held.apple + held.google + held.brands - objects.length);
+        return objects.map((x) => ({
+          path: `${o.key}/${x.id}`,
+          message: x.ref ? `${x.brand}: ${x.ref}` : x.brand,
+          code: x.kind,
+        }));
+      }),
     )
   ).flat();
   const stub = to === 'trial' && over.some((o) => o.key === 'passes.live');
   throw new ConflictError(
     stub
       ? 'Stub holds fewer live passes. Remove passes first.'
-      : 'The new plan holds fewer than you have. Remove or archive the ones listed.',
+      : `The new plan holds fewer than you have. Remove or archive the ones listed${more ? `, ${fill(COPY.ids.more, { n: more })}` : ''}.`,
     stub ? 'STUB_TOO_MANY_LIVE' : 'OVER_NEW_LIMIT',
     { limit: first.limit, used: first.count, need: first.count, feature: first.key, issues },
   );

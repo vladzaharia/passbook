@@ -1,3 +1,6 @@
+/** Most managed IDs and brands a refusal or a notice lists; the rest are counted. */
+export const PLAN_LISTED = 25;
+
 /** The switch-plan dialog on the Plan page. `{x}` marks a value. */
 export const PLAN_SWITCH_COPY = {
   plans: 'Plans',
@@ -15,6 +18,7 @@ export const PLAN_SWITCH_COPY = {
     keep: 'Keep {n} × {price}',
     open: 'Open Brands',
     line: '{plan} includes {limit} Pass Type {noun}. You have {need}.',
+    more: 'and {n} more',
     retire: ' Retire {n}.',
     retireKeep: ' Retire {n}, or keep them for {price} each.',
   },

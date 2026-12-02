@@ -1,5 +1,6 @@
 import { planOf } from '../../../shared/catalog/offers.ts';
 import type { PlanId } from '../../../shared/catalog/types.ts';
+import { PLAN_LISTED } from '../../../shared/copy/plan-switch.ts';
 import { formatDayIn } from '../../../shared/format-date.ts';
 import { downgradeNoticeEmail } from '../../email/downgrade-notice.ts';
 import { baseUrl } from '../../platform/env.ts';
@@ -9,7 +10,7 @@ import { orgName } from './repo-overage.ts';
 import { scheduledSubscription } from './repo-plan-change.ts';
 import { managedObjects } from './repo-plan-change-managed.ts';
 
-const LISTED = 25;
+const LISTED = PLAN_LISTED;
 
 /** The mail for a scheduled downgrade that leaves managed IDs or brands over the new limit; null when it leaves none. */
 export async function downgradeNotice(ctx: ServiceContext, orgId: string) {
@@ -28,6 +29,10 @@ export async function downgradeNotice(ctx: ServiceContext, orgId: string) {
   const goingBrands = brands
     .slice(0, Math.max(0, brands.length - Math.max(0, included - 1)))
     .map((o) => o.brand);
+  const idsMore =
+    (['apple', 'google'] as const).reduce((n, k) => n + Math.max(0, held[k] - included), 0) -
+    goingIds.length;
+  const brandsMore = Math.max(0, held.brands - Math.max(0, included - 1)) - goingBrands.length;
   if (!goingIds.length && !goingBrands.length) return null;
   const org = await orgName(ctx.env.DB, orgId);
   const base = baseUrl(ctx.env);
@@ -39,7 +44,9 @@ export async function downgradeNotice(ctx: ServiceContext, orgId: string) {
     date: formatDayIn(sched.starts_at, c.zone),
     included,
     ids: goingIds,
+    idsMore: Math.max(0, idsMore),
     brands: goingBrands,
+    brandsMore: Math.max(0, brandsMore),
     link: `${base}/admin/plan`,
   });
 }

@@ -15,7 +15,7 @@ const BRANDS = [
   { path: 'identity.managed/brand-2', message: 'Teens', code: 'brand' },
 ];
 
-const refusal = (issues = ISSUES) =>
+const refusal = (issues = ISSUES, need = 3) =>
   new Response(
     JSON.stringify({
       type: 'about:blank#OVER_NEW_LIMIT',
@@ -25,13 +25,13 @@ const refusal = (issues = ISSUES) =>
       detail: 'Backstage includes 1 Pass Type ID.',
       feature: 'identity.managed',
       limit: 1,
-      need: 3,
+      need,
       issues,
     }),
     { status: 409, headers: { 'content-type': 'application/problem+json' } },
   );
 
-const open = (posts: unknown[], issues = ISSUES) =>
+const open = (posts: unknown[], issues = ISSUES, need = 3) =>
   renderApp('/admin/o/o1/plan', {
     session: 'user',
     memberships: [
@@ -48,7 +48,7 @@ const open = (posts: unknown[], issues = ISSUES) =>
       '/api/v1/orgs/o1/usage/daily': () => json(dailyFixture()),
       '/api/v1/orgs/o1/entitlements': () => json(ownFixture([])),
       '/api/v1/orgs/o1/settings': () => json({ timeZone: 'America/Los_Angeles' }),
-      '/api/v1/orgs/o1/billing/plan-change/preview': () => refusal(issues),
+      '/api/v1/orgs/o1/billing/plan-change/preview': () => refusal(issues, need),
       '/api/v1/orgs/o1/billing/plan-change': (_u, init) => {
         posts.push(JSON.parse(String(init?.body)));
         return json({ effectiveOn: '2026-12-09' });
@@ -97,5 +97,30 @@ describe('switch plan dialog', () => {
     await userEvent.click(apply);
     await waitFor(() => expect(posts).toHaveLength(1));
     expect(posts[0]).toMatchObject({ keepAddons: [{ quantity: 2 }] });
+  });
+
+  async function openBackstage(posts: unknown[], issues: typeof ISSUES, need: number) {
+    await open(posts, issues, need);
+    const plans = within(await screen.findByRole('region', { name: 'Plans' }));
+    const row = (await plans.findAllByRole('listitem')).find((li) =>
+      /Backstage/.test(li.textContent ?? ''),
+    );
+    await userEvent.click(within(row as HTMLElement).getByRole('button'));
+    return within(await screen.findByRole('alertdialog'));
+  }
+
+  it('confirms when nothing is over the limit', async () => {
+    const dialog = await openBackstage([], ISSUES.slice(0, 1), 1);
+    expect(await dialog.findByRole('button', { name: 'Switch plan' })).toBeEnabled();
+  });
+
+  it('says how many more IDs than the listed ones', async () => {
+    const many = Array.from({ length: 25 }, (_, n) => ({
+      path: `identity.managed/id-${n}`,
+      message: `Org: pass.test.${n}`,
+      code: 'apple',
+    }));
+    const dialog = await openBackstage([], many, 27);
+    expect(await dialog.findByText('and 2 more')).toBeVisible();
   });
 });

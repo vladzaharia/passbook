@@ -207,4 +207,24 @@ describe('downgrade with managed IDs', () => {
     );
     expect(await downgradeNotice(rk.kit.ctx, o.orgId)).toBeNull();
   });
+
+  it('says how many more when an org holds more IDs than are listed', async () => {
+    const o = await orgOn('premium');
+    // One managed ID per brand, so 27 brands each hold one.
+    for (let n = 0; n < 27; n++)
+      await appleId(o.orgId, await brand(o.orgId, `B${n}`), 'pass.test.many');
+    const res = await change(o, {});
+    expect(res.status).toBe(409);
+    const body = (await res.json()) as { detail: string; need: number; issues: unknown[] };
+    expect(body.issues).toHaveLength(50);
+    expect(body.detail).toContain('and 4 more');
+    await run(
+      db(),
+      `INSERT INTO billing_subscriptions (id, org_id, catalog_version, plan_id, interval, status, starts_at, change_kind)
+       VALUES (?, ?, 1, 'business', 'month', 'scheduled', ?, 'admin')`,
+      [`msub-${++seq}`, o.orgId, Date.UTC(2030, 6, 1, 7)],
+    );
+    const mail = await downgradeNotice(rk.kit.ctx, o.orgId);
+    expect(mail?.text).toContain('- and 2 more');
+  });
 });

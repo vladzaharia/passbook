@@ -11,18 +11,32 @@ export interface DowngradeNoticeInput {
   date: string;
   included: number;
   ids: string[];
+  idsMore?: number;
   brands: string[];
+  brandsMore?: number;
   link: string;
 }
 
 /** To every org admin seven local days before a downgrade that leaves managed IDs or brands over the limit. */
 export function downgradeNoticeEmail(input: DowngradeNoticeInput) {
-  const { base, org, planId, planLabel, date, included, ids, brands, link } = input;
+  const {
+    base,
+    org,
+    planId,
+    planLabel,
+    date,
+    included,
+    ids,
+    idsMore = 0,
+    brands,
+    brandsMore = 0,
+    link,
+  } = input;
   const subject = COPY.subject(org, planLabel, date);
   const title = COPY.title(planLabel, date);
   const lists = [
-    ...(ids.length ? [{ head: COPY.ids, rows: ids }] : []),
-    ...(brands.length ? [{ head: COPY.brands, rows: brands }] : []),
+    ...(ids.length ? [{ head: COPY.ids, rows: ids, more: idsMore }] : []),
+    ...(brands.length ? [{ head: COPY.brands, rows: brands, more: brandsMore }] : []),
   ];
   const images = safeUrl(base) !== null;
   const html = `${titleHtml(escapeHtml(title), '0 0 16px')}
@@ -30,7 +44,7 @@ export function downgradeNoticeEmail(input: DowngradeNoticeInput) {
 ${lists
   .map(
     (l) =>
-      `<p style="margin:0 0 4px;${type('sm')};color:${c.text}" class="e-text">${escapeHtml(l.head)}</p><ul style="margin:0 0 16px;padding-left:20px;${type('sm')};color:${c.text}" class="e-text">${l.rows.map((r) => `<li>${escapeHtml(r)}</li>`).join('')}</ul>`,
+      `<p style="margin:0 0 4px;${type('sm')};color:${c.text}" class="e-text">${escapeHtml(l.head)}</p><ul style="margin:0 0 16px;padding-left:20px;${type('sm')};color:${c.text}" class="e-text">${[...l.rows, ...(l.more ? [COPY.more(l.more)] : [])].map((r) => `<li>${escapeHtml(r)}</li>`).join('')}</ul>`,
   )
   .join('\n')}
 <p style="margin:0 0 16px;${type('sm')};color:${c.text}" class="e-text">${escapeHtml(COPY.keep)}</p>
@@ -38,7 +52,11 @@ ${lists
   const text = [
     title,
     COPY.intro(planLabel, included),
-    ...lists.flatMap((l) => [l.head, ...l.rows.map((r) => `- ${r}`)]),
+    ...lists.flatMap((l) => [
+      l.head,
+      ...l.rows.map((r) => `- ${r}`),
+      ...(l.more ? [`- ${COPY.more(l.more)}`] : []),
+    ]),
     COPY.keep,
     `${COPY.action}: ${link}`,
   ].join('\n\n');

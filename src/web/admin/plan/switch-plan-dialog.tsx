@@ -1,7 +1,11 @@
 import { Link } from '@tanstack/react-router';
 import { ArrowUpRight } from 'lucide-react';
 import { useState } from 'react';
-import { PLAN_SWITCH_COPY as COPY, planSwitchFill as fill } from '@/shared/copy/plan-switch.ts';
+import {
+  PLAN_SWITCH_COPY as COPY,
+  planSwitchFill as fill,
+  PLAN_LISTED,
+} from '@/shared/copy/plan-switch.ts';
 import { managedIdAddOn } from '@/web/admin/brands/addon-price.ts';
 import { errorMessage, isApiError } from '@/web/lib/errors.ts';
 import { formatDayIn } from '@/web/lib/format.ts';
@@ -72,7 +76,8 @@ export function SwitchPlanDialog({
   const over = Math.max(0, need - limit);
   const addOn = managedIdAddOn(target?.id);
   const listed = rows.length > 0 || (idIssues.length > 0 && addOn !== null);
-  const fits = refusal ? addOn !== null && keepAll && over > 0 : preview.isSuccess;
+  const fits = refusal ? over === 0 || (addOn !== null && keepAll) : preview.isSuccess;
+  const more = rows.length >= PLAN_LISTED ? Math.max(0, need - rows.length) : 0;
   const left = keepAll ? 0 : over;
   const submit = async () => {
     if (!target) return;
@@ -177,6 +182,11 @@ export function SwitchPlanDialog({
                     </li>
                   );
                 })}
+                {more > 0 ? (
+                  <li className="px-4 py-3 text-sm text-fg-muted">
+                    {fill(COPY.ids.more, { n: more })}
+                  </li>
+                ) : null}
                 {addOn ? (
                   <li className="flex justify-end px-4 py-3">
                     <CheckboxField
