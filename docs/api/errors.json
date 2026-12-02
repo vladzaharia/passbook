@@ -939,9 +939,63 @@
       ]
     },
     {
+      "code": "BILLING_ACCOUNT_CLOSED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "BILLING_CHANGED",
       "statuses": [
         409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "BILLING_PROVIDER_CONFLICT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "BILLING_PROVIDER_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "BILLING_PROVIDER_REJECTED",
+      "statuses": [
+        502
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "BILLING_PROVIDER_UNAVAILABLE",
+      "statuses": [
+        503
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "BILLING_WEBHOOK_SIGNATURE",
+      "statuses": [
+        401
       ],
       "modules": [
         "billing"
@@ -1839,6 +1893,24 @@
         "connections",
         "passes",
         "scan"
+      ]
+    },
+    {
+      "code": "CREDIT_CURRENCY",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "CREDIT_EXPIRY_RANGE",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
       ]
     },
     {
@@ -2817,6 +2889,7 @@
         409
       ],
       "modules": [
+        "billing",
         "delivery",
         "passes",
         "platform"

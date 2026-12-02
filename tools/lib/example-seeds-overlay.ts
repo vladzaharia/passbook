@@ -34,9 +34,32 @@ export const OVERLAY = {
   acceptedAt: 1_796_112_000_000,
 };
 
+const CREDIT = {
+  id: IDS.template as string,
+  orgId: IDS.org as string,
+  amountMinor: 2500,
+  remainingMinor: 1800,
+  currency: 'usd',
+  reason: 'goodwill',
+  note: 'Pilot pricing through March.',
+  expiresAt: 1_798_790_399_999,
+  createdAt: 1_796_112_000_000,
+  createdBy: { kind: 'user', id: IDS.user as string },
+  revokedAt: null,
+};
+
 /** Enterprise custom plan answers: the sampler would fill the terms with arbitrary numbers. */
 export const OVERLAY_SEEDS: Record<string, unknown> = {
   'billing.getPlatformOrgsByIdBillingOverlay response': OVERLAY,
   'billing.postPlatformOrgsByIdBillingOverlay request': { terms: TERMS },
   'billing.postPlatformOrgsByIdBillingOverlay response': { ...OVERLAY, projection: 'pending' },
+  'billing.postPlatformOrgsByIdBillingCredits request': {
+    amountMinor: 2500,
+    currency: 'usd',
+    reason: 'goodwill',
+    note: 'Pilot pricing through March.',
+    expiresAt: 1_798_790_399_999,
+  },
+  'billing.postPlatformOrgsByIdBillingCredits response': CREDIT,
+  'billing.getPlatformOrgsByIdBillingCredits response': { items: [CREDIT] },
 };

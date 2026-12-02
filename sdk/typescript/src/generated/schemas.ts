@@ -12678,6 +12678,51 @@ export type PlatformOrgsCreateParams = {
   addMe?: boolean;
 };
 
+export type PlatformOrgsCreditsCreateParams = {
+  amountMinor: number;
+  currency: "usd";
+  reason: "goodwill" | "service" | "migration" | "promotion" | "correction" | "other";
+  note: string;
+  expiresAt: number | null;
+};
+
+export type PlatformOrgsCreditsCreateResponse = {
+  id: string;
+  orgId: string;
+  amountMinor: number;
+  remainingMinor: number;
+  currency: "usd";
+  reason: "goodwill" | "service" | "migration" | "promotion" | "correction" | "other";
+  note: string;
+  expiresAt: number | null;
+  createdAt: number;
+  createdBy: {
+    kind: "user" | "api_key";
+    id: string;
+  };
+  revokedAt: number | null;
+};
+
+export type PlatformOrgsCreditsListResponse = {
+  items: Array<{
+    id: string;
+    orgId: string;
+    amountMinor: number;
+    remainingMinor: number;
+    currency: "usd";
+    reason: "goodwill" | "service" | "migration" | "promotion" | "correction" | "other";
+    note: string;
+    expiresAt: number | null;
+    createdAt: number;
+    createdBy: {
+      kind: "user" | "api_key";
+      id: string;
+    };
+    revokedAt: number | null;
+  }>;
+  nextCursor: string | null;
+};
+
 export type PlatformOrgsDeleteResponse = {
   ok: true;
 };

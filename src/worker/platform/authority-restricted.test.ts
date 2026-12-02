@@ -81,6 +81,17 @@ describe('assembled restricted tables', () => {
       billing_overage: ['org.job.billing.overage', 'org.billing.overage_cap'],
       billing_overage_alerts: ['org.job.billing.overage'],
       billing_linkage_findings: ['platform.billing.linkage_decide', 'platform.job.billing_linkage'],
+      billing_credits: ['platform.billing.credit'],
+      billing_provider_refs: ['platform.job.billing_outbox', 'platform.job.billing_inbound_apply'],
+      billing_outbox: [
+        'org.billing.close',
+        'platform.billing.close',
+        'platform.job.billing_outbox',
+      ],
+      billing_inbound_events: [
+        'platform.job.billing_inbound_ingest',
+        'platform.job.billing_inbound_apply',
+      ],
       event_passes: ['org.billing.event_pass', 'platform.billing.event_pass_start'],
       event_pass_bindings: ['org.billing.event_pass'],
       nfc_tag_keysets: KEYSET,
@@ -89,6 +100,9 @@ describe('assembled restricted tables', () => {
     expect(INSERT_ONLY_PURPOSES).toEqual({
       billing_accounts: CREATE,
       billing_subscriptions: CREATE,
+      billing_credits: ['platform.billing.credit'],
+      billing_outbox: ['org.billing.close', 'platform.billing.close'],
+      billing_inbound_events: ['platform.job.billing_inbound_ingest'],
       org_entitlements: [
         'platform.job.template_sync',
         'platform.job.developer_sandbox.create',

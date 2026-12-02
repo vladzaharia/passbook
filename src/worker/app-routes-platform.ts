@@ -4,6 +4,7 @@ import { platformBillingRoutes } from './modules/billing/routes-accounts.ts';
 import { catalogPlatformRoutes } from './modules/billing/routes-catalog.ts';
 import { catalogDraftRoutes } from './modules/billing/routes-catalog-draft.ts';
 import { catalogPublishRoutes } from './modules/billing/routes-catalog-publish.ts';
+import { platformCreditRoutes } from './modules/billing/routes-credits.ts';
 import { platformEventPassRoutes } from './modules/billing/routes-event-pass.ts';
 import { platformLinkageRoutes } from './modules/billing/routes-linkage.ts';
 import { platformOverlayRoutes } from './modules/billing/routes-overlay.ts';
@@ -42,6 +43,7 @@ export const platformMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/platform/catalog', catalogDraftRoutes],
     ['/api/v1/platform/catalog', catalogPublishRoutes],
     ['/api/v1/platform', platformBillingRoutes],
+    ['/api/v1/platform', platformCreditRoutes],
     ['/api/v1/platform', platformEventPassRoutes],
     ['/api/v1/platform', platformLinkageRoutes],
     ['/api/v1/platform', platformOverlayRoutes],
