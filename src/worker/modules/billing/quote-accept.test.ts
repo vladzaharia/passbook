@@ -12,6 +12,8 @@ const hook = vi.hoisted(() => ({
   fire: null as null | (() => Promise<void>),
   /** Fires when the accept re-reads the overlay it is about to link to. */
   link: null as null | (() => Promise<void>),
+  /** Loads: the next call after this many returns the Enterprise `scans` meter moved. */
+  skew: null as null | { after: number },
 }));
 vi.mock('../settings/service.ts', async (orig) => {
   const m = await orig<typeof import('../settings/service.ts')>();
@@ -35,6 +37,20 @@ vi.mock('./repo-overlay.ts', async (orig) => {
       hook.link = null;
       if (fire) await fire();
       return m.overlayById(...a);
+    },
+  };
+});
+
+vi.mock('./repo-catalog.ts', async (orig) => {
+  const m = await orig<typeof import('./repo-catalog.ts')>();
+  return {
+    ...m,
+    loadCatalog: async (...a: Parameters<typeof m.loadCatalog>) => {
+      const loaded = await m.loadCatalog(...a);
+      if (!hook.skew || hook.skew.after-- > 0) return loaded;
+      const ent = loaded.catalog.plans.find((p) => p.id === 'enterprise');
+      if (ent?.meters) ent.meters = { ...ent.meters, scans: { kind: 'review', upTo: 7 } };
+      return loaded;
     },
   };
 });
@@ -423,6 +439,22 @@ describe('send and accept compare the same terms', () => {
     expect(a).toEqual(b);
     expect(a.code).toBe('QUOTE_STALE');
     expect(a.paths?.length).toBeGreaterThan(0);
+  });
+
+  it('catches a drift in a non-block Enterprise meter at send and at accept', async () => {
+    const orgId = await org();
+    const q = await quote(orgId, false);
+    // figuresFor loads today's catalog first; the saved version loads second and differs.
+    hook.skew = { after: 1 };
+    const sent = await call(await key(), 'POST', `${BASE}/${q.id}/send`, { revision: q.revision });
+    hook.skew = { after: 1 };
+    const refused = await accept(q.id, { orgId });
+    hook.skew = null;
+    expect([sent.status, refused.status]).toEqual([409, 409]);
+    const [a, b] = [await stale(refused), await stale(sent)];
+    expect(a).toEqual(b);
+    expect(a).toEqual({ code: 'QUOTE_STALE', paths: ['meters.scans'] });
+    expect(await overlays(orgId)).toBe(0);
   });
 
   it('terms that accept takes are terms that send takes', async () => {
