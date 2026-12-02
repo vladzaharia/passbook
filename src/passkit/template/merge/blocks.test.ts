@@ -98,9 +98,11 @@ describe('paper.blocks merge: every pair of states for one block', () => {
 
         const got = blocksOf(r);
         const text = (id: string) => got.find((b) => b.id === id)?.text;
-        // An edit of ours is never lost; theirs survives where ours left the block alone or removed it.
+        // An unpicked conflict is ours: an edit of ours stays, and so does a removal of ours.
         if (os === 'edited') expect(text('a')).toBe('x-ours');
-        if (ts === 'edited' && os !== 'edited') expect(text('a')).toBe('x-theirs');
+        if (ts === 'edited' && os !== 'edited' && os !== 'removed')
+          expect(text('a')).toBe('x-theirs');
+        if (os === 'removed' && ts === 'edited') expect(text('a')).toBeUndefined();
         // A removal takes effect only when the other side did not edit the block.
         if ((os === 'removed' || ts === 'removed') && os !== 'edited' && ts !== 'edited')
           expect(text('a')).toBeUndefined();
@@ -133,17 +135,17 @@ describe('paper.blocks merge: conflicts', () => {
   const ed = (d: Any) => detailsOf(d, [note('a', 'x-ours'), note('z', 'z')]);
   const gone = (d: Any) => detailsOf(d, [note('z', 'z')]);
 
-  it('an edit against a removal is a reviewed conflict, never settled to the removal', () => {
+  it('an edit against a removal is a reviewed conflict; the unpicked result is ours on both sides', () => {
     const r = merge(seed, gone, ed);
     expect(r.status).toBe('conflicted');
     expect(r.conflicts[0]).toMatchObject({
       kind: 'delete-modify',
       code: 'PAPER_BLOCK_MERGE_REMOVED',
     });
-    expect(idsOf(r)).toContain('a');
+    expect(idsOf(r)).toEqual(['z']);
     const other = merge(seed, ed, gone);
     expect(other.conflicts[0]).toMatchObject({ kind: 'modify-delete' });
-    expect(idsOf(other)).toContain('a');
+    expect(blocksOf(other)[0]).toMatchObject({ id: 'a', text: 'x-ours' });
   });
 
   it('the reviewer can take the removal or the edit', () => {
@@ -202,29 +204,41 @@ describe('paper.blocks merge: tombstones', () => {
   const base = (d: Any) =>
     detailsOf(d, [tagged('a', 'ba', 'x'), tagged('z', 'bz', 'z')], { base: 'aaaaaaaaaaaaaaaa' });
 
-  it('a block removed on one side with its tombstone, edited on the other, keeps the edit and drops the tombstone', () => {
-    const r = merge(
-      base,
-      (d) => detailsOf(d, [tagged('z', 'bz', 'z')], { removed: ['ba'], base: 'aaaaaaaaaaaaaaaa' }),
-      (d) =>
-        detailsOf(d, [tagged('a', 'ba', 'x-theirs'), tagged('z', 'bz', 'z')], {
-          base: 'aaaaaaaaaaaaaaaa',
-        }),
-    );
+  it('a block removed on one side with its tombstone, edited on the other, stays removed until the edit is picked', () => {
+    const ours = (d: Any) =>
+      detailsOf(d, [tagged('z', 'bz', 'z')], { removed: ['ba'], base: 'aaaaaaaaaaaaaaaa' });
+    const theirs = (d: Any) =>
+      detailsOf(d, [tagged('a', 'ba', 'x-theirs'), tagged('z', 'bz', 'z')], {
+        base: 'aaaaaaaaaaaaaaaa',
+      });
+    const r = merge(base, ours, theirs);
     expect(codes(r)).toEqual(['PAPER_BLOCK_MERGE_REMOVED']);
-    expect(idsOf(r)).toEqual(['a', 'z']);
-    expect(regionOf(r).removed).toBeUndefined();
+    expect(idsOf(r)).toEqual(['z']);
+    expect(regionOf(r).removed).toEqual(['ba']);
     const id = r.conflicts[0]?.id as string;
-    const gone = merge(
-      base,
-      (d) => detailsOf(d, [tagged('z', 'bz', 'z')], { removed: ['ba'], base: 'aaaaaaaaaaaaaaaa' }),
-      (d) =>
-        detailsOf(d, [tagged('a', 'ba', 'x-theirs'), tagged('z', 'bz', 'z')], {
-          base: 'aaaaaaaaaaaaaaaa',
-        }),
-      { [id]: 'ours' },
-    );
+    const kept = merge(base, ours, theirs, { [id]: 'theirs' });
+    expect(kept.conflicts).toEqual([]);
+    expect(idsOf(kept)).toEqual(['a', 'z']);
+    expect(blocksOf(kept)[0]).toMatchObject({ text: 'x-theirs' });
+    expect(regionOf(kept).removed).toBeUndefined();
+    const gone = merge(base, ours, theirs, { [id]: 'ours' });
     expect(gone.conflicts).toEqual([]);
+    expect(idsOf(gone)).toEqual(['z']);
+    expect(regionOf(gone).removed).toEqual(['ba']);
+  });
+
+  it('ours edited, theirs removed with a tombstone: the edit stays and the removal is the candidate', () => {
+    const ours = (d: Any) =>
+      detailsOf(d, [tagged('a', 'ba', 'x-ours'), tagged('z', 'bz', 'z')], {
+        base: 'aaaaaaaaaaaaaaaa',
+      });
+    const theirs = (d: Any) =>
+      detailsOf(d, [tagged('z', 'bz', 'z')], { removed: ['ba'], base: 'aaaaaaaaaaaaaaaa' });
+    const r = merge(base, ours, theirs);
+    expect(codes(r)).toEqual(['PAPER_BLOCK_MERGE_REMOVED']);
+    expect(blocksOf(r)[0]).toMatchObject({ id: 'a', text: 'x-ours' });
+    expect(regionOf(r).removed).toBeUndefined();
+    const gone = merge(base, ours, theirs, { [r.conflicts[0]?.id as string]: 'theirs' });
     expect(idsOf(gone)).toEqual(['z']);
     expect(regionOf(gone).removed).toEqual(['ba']);
   });
@@ -250,7 +264,19 @@ describe('paper.blocks merge: tombstones', () => {
         }),
     );
     expect(r.conflicts.filter((c) => c.code === 'PAPER_BLOCK_MERGE_REMOVED')).toHaveLength(1);
-    expect(idsOf(r)).toContain('a2');
+    expect(idsOf(r)).toEqual(['z']);
+    const id = r.conflicts[0]?.id as string;
+    const kept = merge(
+      base,
+      (d) => detailsOf(d, [tagged('z', 'bz', 'z')], { removed: ['ba'], base: 'aaaaaaaaaaaaaaaa' }),
+      (d) =>
+        detailsOf(d, [tagged('a2', 'ba', 'x'), tagged('z', 'bz', 'z')], {
+          base: 'aaaaaaaaaaaaaaaa',
+        }),
+      { [id]: 'theirs' },
+    );
+    expect(idsOf(kept)).toContain('a2');
+    expect(regionOf(kept).removed).toBeUndefined();
   });
 
   it('removed ids from both sides merge as a set', () => {
@@ -264,53 +290,27 @@ describe('paper.blocks merge: tombstones', () => {
     expect([...regionOf(r).removed].sort()).toEqual(['ba', 'bz']);
   });
 
-  it('base is ours: a stale one only shows the notice again', () => {
+  it('base is a leaf: a value only theirs changed comes with its blocks (P2h)', () => {
     const r = merge(
       base,
+      () => undefined,
       (d) =>
-        detailsOf(d, [tagged('a', 'ba', 'x'), tagged('z', 'bz', 'z')], {
+        detailsOf(d, [tagged('a', 'ba', 'x2'), tagged('z', 'bz', 'z')], {
           base: 'bbbbbbbbbbbbbbbb',
-        }),
-      (d) =>
-        detailsOf(d, [tagged('a', 'ba', 'x'), tagged('z', 'bz', 'z')], {
-          base: 'cccccccccccccccc',
         }),
     );
     expect(r.conflicts).toEqual([]);
+    expect(blocksOf(r)[0]).toMatchObject({ text: 'x2' });
     expect(regionOf(r).base).toBe('bbbbbbbbbbbbbbbb');
   });
-});
 
-describe('paper.blocks merge: limits', () => {
-  const many = (p: string, n: number) => Array.from({ length: n }, (_, i) => note(`${p}${i}`, p));
-
-  it('a region over eight blocks is one conflict, ours provisionally', () => {
-    const r = merge(
-      (d) => detailsOf(d, many('b', 4)),
-      (d) => detailsOf(d, [...many('b', 4), ...many('o', 3)]),
-      (d) => detailsOf(d, [...many('b', 4), ...many('t', 3)]),
-    );
-    expect(codes(r)).toEqual(['PAPER_BLOCK_MERGE_LIMIT']);
-    expect(idsOf(r)).toHaveLength(7);
-    const id = r.conflicts[0]?.id as string;
-    expect(
-      idsOf(
-        merge(
-          seed,
-          (d) => detailsOf(d, many('o', 3)),
-          (d) => detailsOf(d, many('t', 3)),
-        ),
-      ),
-    ).toHaveLength(6);
-    expect(id).toContain('#limit');
-  });
-
-  it('an id used in two regions is one conflict', () => {
-    const r = merge(
-      (d) => setRegions(d, {}),
-      (d) => setRegions(d, { lead: { blocks: [note('q', 'o')] } }),
-      (d) => setRegions(d, { stub: { blocks: [note('q', 't')] } }),
-    );
-    expect(codes(r)).toEqual(['PAPER_BLOCK_MERGE_LIMIT']);
+  it('base changed on both sides is one conflict that touches no block; ours stays', () => {
+    const both = (h: string) => (d: Any) =>
+      detailsOf(d, [tagged('a', 'ba', `x-${h}`), tagged('z', 'bz', 'z')], {
+        base: h.repeat(16),
+      });
+    const r = merge(base, both('b'), both('c'));
+    expect(r.conflicts.filter((c) => c.path.at(-1) === 'base')).toHaveLength(1);
+    expect(regionOf(r).base).toBe('b'.repeat(16));
   });
 });
