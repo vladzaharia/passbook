@@ -1,5 +1,5 @@
-import { RECORDS_OBJECT } from '../lib/objects.ts';
 import { CONNECTOR_NAME } from '../../../shared/copy/connectors.ts';
+import { RECORDS_OBJECT } from '../lib/objects.ts';
 import { type ConnectorDefinition, ConnectorError, declareCapabilities } from '../types.ts';
 import { type Config, config } from './config.ts';
 import { list } from './list.ts';
