@@ -89,3 +89,14 @@ describe('OrgPicker', () => {
     expect(act).toHaveBeenCalledOnce();
   });
 });
+
+describe('OrgPicker listbox', () => {
+  it('holds no separator role between groups', async () => {
+    renderPicker([
+      { key: 'a', options: options(1) },
+      { key: 'b', heading: 'More', options: options(1) },
+    ]);
+    await userEvent.setup().click(screen.getByRole('combobox', { name: 'Scope: Org 0' }));
+    expect(within(screen.getByRole('listbox')).queryByRole('separator')).toBeNull();
+  });
+});
