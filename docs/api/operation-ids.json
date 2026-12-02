@@ -564,6 +564,7 @@
   "scan.postScanHelpByIdClaim",
   "scan.postScanHelpByIdRelease",
   "scan.postScanHelpByIdResolve",
+  "scan.postScanKioskCode",
   "scan.postScanKioskConfirm",
   "scan.postScanKioskLookup",
   "scan.postScanKioskStaffLookup",

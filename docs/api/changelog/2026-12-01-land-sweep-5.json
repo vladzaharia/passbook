@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-01",
+  "changes": [
+    {
+      "key": "POST /api/v1/scan/kiosk/code new operation",
+      "class": "additive",
+      "operationId": "scan.postScanKioskCode",
+      "op": "POST /api/v1/scan/kiosk/code",
+      "change": "new operation",
+      "note": "A kiosk submits a guest code typed on screen; wrong guesses are capped per device."
+    }
+  ]
+}

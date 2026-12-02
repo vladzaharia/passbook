@@ -1950,6 +1950,8 @@ PUT /api/v1/settings
 PUT /api/v1/settings
 PUT /api/v1/settings
 GET /api/v1/settings/impact
+GET /api/v1/settings/badge-policy
+GET /api/v1/settings/badge-policy
 GET /api/v1/settings/reply-to
 GET /api/v1/settings/reply-to
 POST /api/v1/settings/reply-to/resend
@@ -2186,11 +2188,15 @@ POST /api/v1/scan/help/:id/cancel
 POST /api/v1/scan/help/:id/cancel
 POST /api/v1/scan/help/:id/cancel
 ALL /api/v1/scan/kiosk/lookup
+ALL /api/v1/scan/kiosk/code
 ALL /api/v1/scan/kiosk/confirm
 ALL /api/v1/scan/kiosk/staff/lookup
 POST /api/v1/scan/kiosk/lookup
 POST /api/v1/scan/kiosk/lookup
 POST /api/v1/scan/kiosk/lookup
+POST /api/v1/scan/kiosk/code
+POST /api/v1/scan/kiosk/code
+POST /api/v1/scan/kiosk/code
 POST /api/v1/scan/kiosk/confirm
 POST /api/v1/scan/kiosk/confirm
 POST /api/v1/scan/kiosk/confirm
