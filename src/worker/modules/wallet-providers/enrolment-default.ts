@@ -1,6 +1,6 @@
 // Default wallet enrolment: every eligible org gets an org-level enrolment on the platform's checked credential, Off
 // until it may turn On. Test turns On at once; Live turns On after that org's own Test save (no waiver). The job
-// touches only a row whose whole history is its own source event (the 0438 trigger enforces the same rule).
+// touches only a row whose whole history is its own source event (the 0450 trigger enforces the same rule).
 import { jobGrant } from '../../platform/authority.ts';
 import { entitled } from '../../platform/authority-entitled.ts';
 import { AppError } from '../../platform/errors-core.ts';
