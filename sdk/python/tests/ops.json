@@ -3424,6 +3424,30 @@
   }
  },
  {
+  "id": "connections.deleteConnectionsByIdZapierHooksByHookId",
+  "call": "connections.zapier_hooks.delete",
+  "published": true,
+  "http": "DELETE",
+  "path": "/api/v1/connections/{id}/zapier-hooks/{hookId}",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   },
+   {
+    "name": "hookId",
+    "py": "hook_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null
+ },
+ {
   "id": "connections.postConnectionsByIdZapierKey",
   "call": "connections.create_zapier_key",
   "published": true,
@@ -20229,6 +20253,7 @@
      "lastStatus": 0,
      "secretCreatedAt": 0,
      "previousSecretExpiresAt": 0,
+     "ownerConnectionId": "x",
      "createdAt": 0
     }
    ],
@@ -20277,6 +20302,7 @@
     "lastStatus": 0,
     "secretCreatedAt": 0,
     "previousSecretExpiresAt": 0,
+    "ownerConnectionId": "x",
     "createdAt": 0
    },
    "secret": "x"
@@ -20319,6 +20345,7 @@
     "lastStatus": 0,
     "secretCreatedAt": 0,
     "previousSecretExpiresAt": 0,
+    "ownerConnectionId": "x",
     "createdAt": 0
    },
    "secret": "x"
@@ -20432,6 +20459,7 @@
    "lastStatus": 0,
    "secretCreatedAt": 0,
    "previousSecretExpiresAt": 0,
+   "ownerConnectionId": "x",
    "createdAt": 0
   }
  },
@@ -20477,6 +20505,7 @@
    "lastStatus": 0,
    "secretCreatedAt": 0,
    "previousSecretExpiresAt": 0,
+   "ownerConnectionId": "x",
    "createdAt": 0
   }
  },
@@ -20866,5 +20895,100 @@
     }
    ]
   }
+ },
+ {
+  "id": "zapier.postZapierHooks",
+  "call": "zapier.hooks.create",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/zapier/hooks",
+  "pathParams": [],
+  "query": [],
+  "body": {
+   "hookUrl": "x",
+   "event": "pass.issued"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "event": "pass.issued",
+   "createdAt": 0
+  }
+ },
+ {
+  "id": "zapier.deleteZapierHooksById",
+  "call": "zapier.hooks.delete",
+  "published": true,
+  "http": "DELETE",
+  "path": "/api/v1/zapier/hooks/{id}",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null
+ },
+ {
+  "id": "zapier.getZapierMe",
+  "call": "zapier.retrieve_current",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/zapier/me",
+  "pathParams": [],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "orgId": "x",
+   "orgName": "x",
+   "connectionId": "x",
+   "mode": "live"
+  }
+ },
+ {
+  "id": "zapier.getZapierSamplesByEvent",
+  "call": "zapier.samples.retrieve",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/zapier/samples/{event}",
+  "pathParams": [
+   {
+    "name": "event",
+    "py": "event",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": [
+   {
+    "id": "x",
+    "type": "pass.issued",
+    "apiVersion": "2026-12-01",
+    "createdAt": 0,
+    "orgId": "x",
+    "mode": "live",
+    "pass": {
+     "id": "x",
+     "externalId": "x",
+     "templateId": "x"
+    },
+    "data": {}
+   }
+  ]
  }
 ]

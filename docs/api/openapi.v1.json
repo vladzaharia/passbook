@@ -13279,6 +13279,14 @@
             ],
             "minimum": 0
           },
+          "ownerConnectionId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
           "createdAt": {
             "type": "integer",
             "minimum": 0
@@ -13303,6 +13311,7 @@
           "lastStatus",
           "secretCreatedAt",
           "previousSecretExpiresAt",
+          "ownerConnectionId",
           "createdAt"
         ]
       },
@@ -84633,6 +84642,148 @@
         "required": [
           "queued"
         ]
+      },
+      "ZapierRetrieveCurrentResponse": {
+        "type": "object",
+        "properties": {
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "orgName": {
+            "type": "string"
+          },
+          "connectionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ]
+          }
+        },
+        "required": [
+          "orgId",
+          "orgName",
+          "connectionId",
+          "mode"
+        ]
+      },
+      "ZapierHooksCreateParams": {
+        "type": "object",
+        "properties": {
+          "hookUrl": {
+            "type": "string",
+            "maxLength": 2048,
+            "format": "uri"
+          },
+          "event": {
+            "type": "string",
+            "enum": [
+              "pass.issued",
+              "pass.updated",
+              "pass.voided",
+              "pass.unvoided",
+              "pass.removed",
+              "pass.restored",
+              "pass.replaced",
+              "pass.installed",
+              "pass.uninstalled",
+              "pass.scanned",
+              "pass.scan_refused",
+              "pass.scan_undone",
+              "pass.channels_changed",
+              "pass.printed",
+              "pass.print_voided",
+              "push.failed",
+              "email.failed",
+              "connection.run_failed",
+              "connection.health_changed",
+              "connection.conflict",
+              "connection.op_failed",
+              "help_request.opened",
+              "help_request.escalated",
+              "help_request.resolved",
+              "help_request.expired",
+              "scanner.status_changed"
+            ]
+          },
+          "templateIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "minItems": 1,
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "hookUrl",
+          "event"
+        ]
+      },
+      "ZapierHooksCreateResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "event": {
+            "type": "string",
+            "enum": [
+              "pass.issued",
+              "pass.updated",
+              "pass.voided",
+              "pass.unvoided",
+              "pass.removed",
+              "pass.restored",
+              "pass.replaced",
+              "pass.installed",
+              "pass.uninstalled",
+              "pass.scanned",
+              "pass.scan_refused",
+              "pass.scan_undone",
+              "pass.channels_changed",
+              "pass.printed",
+              "pass.print_voided",
+              "push.failed",
+              "email.failed",
+              "connection.run_failed",
+              "connection.health_changed",
+              "connection.conflict",
+              "connection.op_failed",
+              "help_request.opened",
+              "help_request.escalated",
+              "help_request.resolved",
+              "help_request.expired",
+              "scanner.status_changed"
+            ]
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "event",
+          "createdAt"
+        ]
+      },
+      "ZapierSamplesRetrieveResponse": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/WebhookEvent"
+        }
       },
       "EventsListDeliveriesResponse": {
         "type": "object",
@@ -175689,6 +175840,165 @@
         ]
       }
     },
+    "/api/v1/connections/{id}/zapier-hooks/{hookId}": {
+      "delete": {
+        "summary": "Remove one hook of a Zapier connection; its Zap stops getting events",
+        "tags": [
+          "connections"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "hookId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "connections.deleteConnectionsByIdZapierHooksByHookId",
+        "x-sdk": {
+          "resource": "connections.zapierHooks",
+          "method": "delete"
+        },
+        "security": [
+          {
+            "apiKey": [
+              "connections:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "API_KEY_MISSING",
+          "BACKFILL_UNSUPPORTED",
+          "BACKFILL_WINDOW",
+          "CONNECTION_CONFLICT",
+          "CONNECTION_CONFLICT_NOT_FOUND",
+          "CONNECTION_CONFLICT_RESOLVED",
+          "CONNECTION_DISABLED",
+          "CONNECTION_NOT_FOUND",
+          "CONNECTION_OP_DONE",
+          "CONNECTION_OP_NOT_FOUND",
+          "CONNECTION_SYNC_FAILED",
+          "CONNECTION_SYNC_RUNNING",
+          "CONNECTION_SYNC_STALE",
+          "CONNECTOR_NOT_FOUND",
+          "CONNECTOR_UNKNOWN",
+          "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
+          "FILE_ARCHIVE_LIMIT",
+          "FILE_BAD_POINTER",
+          "FILE_CELL_TOO_LONG",
+          "FILE_DAMAGED",
+          "FILE_EMPTY",
+          "FILE_ENCODING",
+          "FILE_EXPIRED",
+          "FILE_FORMAT_UNSUPPORTED",
+          "FILE_HEADER_DUPLICATE",
+          "FILE_HEADER_MISSING",
+          "FILE_HEADER_TOO_LONG",
+          "FILE_ID_COLUMN_MISSING",
+          "FILE_JSON_TOO_DEEP",
+          "FILE_LINE_TOO_LONG",
+          "FILE_MACRO",
+          "FILE_NOT_FOUND",
+          "FILE_NOT_RECORDS",
+          "FILE_RECORDS_NOT_FOUND",
+          "FILE_ROW_SHAPE",
+          "FILE_SHEET_NOT_FOUND",
+          "FILE_STATE",
+          "FILE_TOO_LARGE",
+          "FILE_TOO_MANY_CELLS",
+          "FILE_TOO_MANY_COLUMNS",
+          "FILE_TOO_MANY_ROWS",
+          "FILE_XML_UNSAFE",
+          "FORBIDDEN",
+          "HOLDER_EMAIL_INVALID",
+          "HOOKS_NEEDS_WEBHOOK_MODE",
+          "HOOKS_UNSUPPORTED",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "LINK_EXISTS",
+          "LINK_NOT_FOUND",
+          "LINK_PRIMARY",
+          "MISSING_SCOPE",
+          "MODE_UNSUPPORTED",
+          "NOT_FOUND",
+          "OAUTH_HOST_REFUSED",
+          "OAUTH_SECRETS_REFUSED",
+          "OPERATION_NOT_FOUND",
+          "ORG_INACTIVE",
+          "ORG_NOT_FOUND",
+          "PASS_CONFLICT",
+          "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
+          "TEMPLATE_CONTENT_CHANGED",
+          "TEMPLATE_NOT_FOUND",
+          "TEMPLATE_RELEASE_CONFLICT",
+          "TEMPLATE_RELEASE_REQUIRED",
+          "UNAUTHENTICATED",
+          "UNSAFE_URL",
+          "VALIDATION",
+          "VOID_HOLD_NOT_FOUND",
+          "WEBHOOK_ALREADY_FINISHED",
+          "WEBHOOK_CONTEXT_CONFLICT",
+          "WEBHOOK_DISPATCH_INCOMPLETE",
+          "WEBHOOK_EFFECT_UNCERTAIN",
+          "WEBHOOK_ENQUEUE_FAILED",
+          "WEBHOOK_ITEM_BUSY",
+          "WEBHOOK_ITEM_PENDING",
+          "WEBHOOK_NOTHING_TO_RESOLVE",
+          "WEBHOOK_NOT_FOUND",
+          "WEBHOOK_PAYLOAD",
+          "WEBHOOK_PAYLOAD_MISSING",
+          "WEBHOOK_REFERENCE_MODE",
+          "WEBHOOK_REFERENCE_MODE_CHANGED",
+          "WEBHOOK_RESOLVE_CONFLICT",
+          "WEBHOOK_RETENTION_FAILED",
+          "WEBHOOK_RETENTION_UNAVAILABLE",
+          "WEBHOOK_SIGNATURE",
+          "WEBHOOK_SNAPSHOT_UNAVAILABLE",
+          "WEBHOOK_STALE_CONTEXT",
+          "WEBHOOK_STILL_PENDING",
+          "WEBHOOK_UNAVAILABLE",
+          "WEBHOOK_WORK_CHANGED"
+        ]
+      }
+    },
     "/api/v1/connections/{id}/setup": {
       "get": {
         "summary": "A webhook connection's setup guide with its URL filled in; never the secret",
@@ -180717,6 +181027,27 @@
             "required": false,
             "name": "cursor",
             "in": "query"
+          },
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "none"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              ],
+              "default": "none"
+            },
+            "required": false,
+            "name": "owner",
+            "in": "query"
           }
         ],
         "responses": {
@@ -180753,6 +181084,7 @@
                       "lastStatus": 200,
                       "secretCreatedAt": 1794362400000,
                       "previousSecretExpiresAt": null,
+                      "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
                       "createdAt": 1794362400000
                     }
                   ],
@@ -180878,6 +181210,7 @@
                     "lastStatus": null,
                     "secretCreatedAt": 1795572000000,
                     "previousSecretExpiresAt": null,
+                    "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
                     "createdAt": 1795572000000
                   },
                   "secret": "whsec_demo_northwind_37b294"
@@ -181130,6 +181463,7 @@
                   "lastStatus": 200,
                   "secretCreatedAt": 1794362400000,
                   "previousSecretExpiresAt": null,
+                  "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
                   "createdAt": 1794362400000
                 }
               }
@@ -181248,6 +181582,7 @@
                   "lastStatus": 200,
                   "secretCreatedAt": 1794362400000,
                   "previousSecretExpiresAt": null,
+                  "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
                   "createdAt": 1794362400000
                 }
               }
@@ -181693,6 +182028,7 @@
                     "lastStatus": null,
                     "secretCreatedAt": 1795572000000,
                     "previousSecretExpiresAt": null,
+                    "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
                     "createdAt": 1795572000000
                   },
                   "secret": "whsec_demo_northwind_37b294"
@@ -182887,6 +183223,321 @@
           "WEBHOOK_ENDPOINT_LIMIT",
           "WEBHOOK_ENDPOINT_NOT_FOUND",
           "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/zapier/me": {
+      "get": {
+        "summary": "The organization, mode and connection of this Zapier key",
+        "tags": [
+          "zapier"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZapierRetrieveCurrentResponse"
+                },
+                "example": {
+                  "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                  "orgName": "Northwind Climbing",
+                  "connectionId": "0193a1b2-7c00-7000-8000-000000000051",
+                  "mode": "live"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "zapier.getZapierMe",
+        "x-sdk": {
+          "resource": "zapier",
+          "method": "retrieveCurrent"
+        },
+        "security": [
+          {
+            "apiKey": [
+              "zapier:hooks"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED"
+        ]
+      }
+    },
+    "/api/v1/zapier/hooks": {
+      "post": {
+        "summary": "Subscribe a Zap: an endpoint this connection owns",
+        "tags": [
+          "zapier"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ZapierHooksCreateParams"
+              },
+              "example": {
+                "hookUrl": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ",
+                "event": "pass.issued",
+                "templateIds": [
+                  "0193a1b2-7c00-7000-8000-0000000000b1"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZapierHooksCreateResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-cf7f09355d29",
+                  "event": "pass.issued",
+                  "createdAt": 1794362400000
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "zapier.postZapierHooks",
+        "x-sdk": {
+          "resource": "zapier.hooks",
+          "method": "create"
+        },
+        "security": [
+          {
+            "apiKey": [
+              "zapier:hooks"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/zapier/hooks/{id}": {
+      "delete": {
+        "summary": "Unsubscribe a Zap (204 for an id this connection does not own)",
+        "tags": [
+          "zapier"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "zapier.deleteZapierHooksById",
+        "x-sdk": {
+          "resource": "zapier.hooks",
+          "method": "delete"
+        },
+        "security": [
+          {
+            "apiKey": [
+              "zapier:hooks"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/zapier/samples/{event}": {
+      "get": {
+        "summary": "A sample event, as the Zap trigger reads it (perform-list and sample data)",
+        "tags": [
+          "zapier"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pass.issued",
+                "pass.updated",
+                "pass.voided",
+                "pass.unvoided",
+                "pass.removed",
+                "pass.restored",
+                "pass.replaced",
+                "pass.installed",
+                "pass.uninstalled",
+                "pass.scanned",
+                "pass.scan_refused",
+                "pass.scan_undone",
+                "pass.channels_changed",
+                "pass.printed",
+                "pass.print_voided",
+                "push.failed",
+                "email.failed",
+                "connection.run_failed",
+                "connection.health_changed",
+                "connection.conflict",
+                "connection.op_failed",
+                "help_request.opened",
+                "help_request.escalated",
+                "help_request.resolved",
+                "help_request.expired",
+                "scanner.status_changed"
+              ]
+            },
+            "required": true,
+            "name": "event",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZapierSamplesRetrieveResponse"
+                },
+                "example": [
+                  {
+                    "id": "0193a1b2-7c00-7000-8000-000000000033",
+                    "type": "pass.issued",
+                    "apiVersion": "2026-12-01",
+                    "createdAt": 1795570380000,
+                    "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                    "mode": "live",
+                    "pass": {
+                      "id": "0193a1b2-7c00-7000-8000-0000000000c1",
+                      "externalId": "booking_8841",
+                      "templateId": "0193a1b2-7c00-7000-8000-0000000000b1"
+                    },
+                    "data": {
+                      "version": 1,
+                      "source": "api"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "zapier.getZapierSamplesByEvent",
+        "x-sdk": {
+          "resource": "zapier.samples",
+          "method": "retrieve"
+        },
+        "security": [
+          {
+            "apiKey": [
+              "zapier:hooks"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
         ]
       }
     },

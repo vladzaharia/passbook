@@ -1,0 +1,93 @@
+{
+  "date": "2026-12-02",
+  "changes": [
+    {
+      "key": "DELETE /api/v1/connections/{id}/zapier-hooks/{hookId} new operation",
+      "class": "additive",
+      "operationId": "connections.deleteConnectionsByIdZapierHooksByHookId",
+      "op": "DELETE /api/v1/connections/{id}/zapier-hooks/{hookId}",
+      "change": "new operation",
+      "note": ""
+    },
+    {
+      "key": "DELETE /api/v1/zapier/hooks/{id} new operation",
+      "class": "additive",
+      "operationId": "zapier.deleteZapierHooksById",
+      "op": "DELETE /api/v1/zapier/hooks/{id}",
+      "change": "new operation",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/webhook-endpoints 200.items[].ownerConnectionId: field added",
+      "class": "additive",
+      "operationId": "webhooks.getWebhookEndpoints",
+      "op": "GET /api/v1/webhook-endpoints",
+      "change": "200.items[].ownerConnectionId: field added",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/webhook-endpoints optional parameter query:owner added",
+      "class": "additive",
+      "operationId": "webhooks.getWebhookEndpoints",
+      "op": "GET /api/v1/webhook-endpoints",
+      "change": "optional parameter query:owner added",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/webhook-endpoints/{id} 200.ownerConnectionId: field added",
+      "class": "additive",
+      "operationId": "webhooks.getWebhookEndpointsById",
+      "op": "GET /api/v1/webhook-endpoints/{id}",
+      "change": "200.ownerConnectionId: field added",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/zapier/me new operation",
+      "class": "additive",
+      "operationId": "zapier.getZapierMe",
+      "op": "GET /api/v1/zapier/me",
+      "change": "new operation",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/zapier/samples/{event} new operation",
+      "class": "additive",
+      "operationId": "zapier.getZapierSamplesByEvent",
+      "op": "GET /api/v1/zapier/samples/{event}",
+      "change": "new operation",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/webhook-endpoints/{id} 200.ownerConnectionId: field added",
+      "class": "additive",
+      "operationId": "webhooks.patchWebhookEndpointsById",
+      "op": "PATCH /api/v1/webhook-endpoints/{id}",
+      "change": "200.ownerConnectionId: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/webhook-endpoints 201.endpoint.ownerConnectionId: field added",
+      "class": "additive",
+      "operationId": "webhooks.postWebhookEndpoints",
+      "op": "POST /api/v1/webhook-endpoints",
+      "change": "201.endpoint.ownerConnectionId: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/webhook-endpoints/capture 201.endpoint.ownerConnectionId: field added",
+      "class": "additive",
+      "operationId": "webhooks.postWebhookEndpointsCapture",
+      "op": "POST /api/v1/webhook-endpoints/capture",
+      "change": "201.endpoint.ownerConnectionId: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/zapier/hooks new operation",
+      "class": "additive",
+      "operationId": "zapier.postZapierHooks",
+      "op": "POST /api/v1/zapier/hooks",
+      "change": "new operation",
+      "note": ""
+    }
+  ]
+}

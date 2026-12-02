@@ -187,6 +187,18 @@ export class ConnectionsWebhookFailuresResource {
   }
 }
 
+export class ConnectionsZapierHooksResource {
+  private readonly core: Core;
+  constructor(core: Core) {
+    this.core = core;
+  }
+
+  /** Remove one hook of a Zapier connection; its Zap stops getting events `DELETE /api/v1/connections/{id}/zapier-hooks/{hookId}` */
+  delete(id: string, hookId: string, options?: RequestOptions): Promise<void> {
+    return this.core.request({ method: 'DELETE', path: `/api/v1/connections/${encodeURIComponent(id)}/zapier-hooks/${encodeURIComponent(hookId)}` }, options);
+  }
+}
+
 export class ConnectionsResource {
   private readonly core: Core;
   readonly uploads: ConnectionsUploadsResource;
@@ -199,6 +211,7 @@ export class ConnectionsResource {
   readonly setup: ConnectionsSetupResource;
   readonly webhookArrivals: ConnectionsWebhookArrivalsResource;
   readonly webhookFailures: ConnectionsWebhookFailuresResource;
+  readonly zapierHooks: ConnectionsZapierHooksResource;
   constructor(core: Core) {
     this.core = core;
     this.uploads = new ConnectionsUploadsResource(core);
@@ -211,6 +224,7 @@ export class ConnectionsResource {
     this.setup = new ConnectionsSetupResource(core);
     this.webhookArrivals = new ConnectionsWebhookArrivalsResource(core);
     this.webhookFailures = new ConnectionsWebhookFailuresResource(core);
+    this.zapierHooks = new ConnectionsZapierHooksResource(core);
   }
 
   /** Replay a window of the source through a run of its own `POST /api/v1/connections/{id}/backfill` */

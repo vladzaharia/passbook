@@ -2003,6 +2003,21 @@ func (r *ConnectionsWebhookFailuresResource) Resolve(ctx context.Context, id str
 	return &out, nil
 }
 
+type ConnectionsZapierHooksResource struct {
+	c *core
+}
+
+func newConnectionsZapierHooksResource(c *core) *ConnectionsZapierHooksResource {
+	return &ConnectionsZapierHooksResource{
+		c: c,
+	}
+}
+
+// Delete Remove one hook of a Zapier connection; its Zap stops getting events `DELETE /api/v1/connections/{id}/zapier-hooks/{hookId}`
+func (r *ConnectionsZapierHooksResource) Delete(ctx context.Context, id string, hookId string, opts ...RequestOption) error {
+	return r.c.do(ctx, call{method: "DELETE", path: "/api/v1/connections/" + pathEscape(id) + "/zapier-hooks/" + pathEscape(hookId)}, nil, opts)
+}
+
 type ConnectionsResource struct {
 	c               *core
 	Uploads         *ConnectionsUploadsResource
@@ -2015,6 +2030,7 @@ type ConnectionsResource struct {
 	Setup           *ConnectionsSetupResource
 	WebhookArrivals *ConnectionsWebhookArrivalsResource
 	WebhookFailures *ConnectionsWebhookFailuresResource
+	ZapierHooks     *ConnectionsZapierHooksResource
 }
 
 func newConnectionsResource(c *core) *ConnectionsResource {
@@ -2030,6 +2046,7 @@ func newConnectionsResource(c *core) *ConnectionsResource {
 		Setup:           newConnectionsSetupResource(c),
 		WebhookArrivals: newConnectionsWebhookArrivalsResource(c),
 		WebhookFailures: newConnectionsWebhookFailuresResource(c),
+		ZapierHooks:     newConnectionsZapierHooksResource(c),
 	}
 }
 
@@ -5570,6 +5587,70 @@ func (r *WebhookEndpointsResource) Update(ctx context.Context, id string, body *
 	return &out, nil
 }
 
+type ZapierHooksResource struct {
+	c *core
+}
+
+func newZapierHooksResource(c *core) *ZapierHooksResource {
+	return &ZapierHooksResource{
+		c: c,
+	}
+}
+
+// Create Subscribe a Zap: an endpoint this connection owns `POST /api/v1/zapier/hooks`
+func (r *ZapierHooksResource) Create(ctx context.Context, body *ZapierHooksCreateBody, opts ...RequestOption) (*ZapierHooksCreateResult, error) {
+	var out ZapierHooksCreateResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/zapier/hooks", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Delete Unsubscribe a Zap (204 for an id this connection does not own) `DELETE /api/v1/zapier/hooks/{id}`
+func (r *ZapierHooksResource) Delete(ctx context.Context, id string, opts ...RequestOption) error {
+	return r.c.do(ctx, call{method: "DELETE", path: "/api/v1/zapier/hooks/" + pathEscape(id)}, nil, opts)
+}
+
+type ZapierSamplesResource struct {
+	c *core
+}
+
+func newZapierSamplesResource(c *core) *ZapierSamplesResource {
+	return &ZapierSamplesResource{
+		c: c,
+	}
+}
+
+// Retrieve A sample event, as the Zap trigger reads it (perform-list and sample data) `GET /api/v1/zapier/samples/{event}`
+func (r *ZapierSamplesResource) Retrieve(ctx context.Context, event string, opts ...RequestOption) (ZapierSamplesRetrieveResult, error) {
+	var out ZapierSamplesRetrieveResult
+	err := r.c.do(ctx, call{method: "GET", path: "/api/v1/zapier/samples/" + pathEscape(event)}, &out, opts)
+	return out, err
+}
+
+type ZapierResource struct {
+	c       *core
+	Hooks   *ZapierHooksResource
+	Samples *ZapierSamplesResource
+}
+
+func newZapierResource(c *core) *ZapierResource {
+	return &ZapierResource{
+		c:       c,
+		Hooks:   newZapierHooksResource(c),
+		Samples: newZapierSamplesResource(c),
+	}
+}
+
+// RetrieveCurrent The organization, mode and connection of this Zapier key `GET /api/v1/zapier/me`
+func (r *ZapierResource) RetrieveCurrent(ctx context.Context, opts ...RequestOption) (*ZapierRetrieveCurrentResult, error) {
+	var out ZapierRetrieveCurrentResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/zapier/me"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Resources are every resource, named as in docs/api/sdk-names.json.
 type Resources struct {
 	APIKeys              *ApiKeysResource
@@ -5625,6 +5706,7 @@ type Resources struct {
 	Blueprints           *BlueprintsResource
 	TestEmails           *TestEmailsResource
 	WebhookEndpoints     *WebhookEndpointsResource
+	Zapier               *ZapierResource
 }
 
 func newResources(c *core) Resources {
@@ -5682,5 +5764,6 @@ func newResources(c *core) Resources {
 		Blueprints:           newBlueprintsResource(c),
 		TestEmails:           newTestEmailsResource(c),
 		WebhookEndpoints:     newWebhookEndpointsResource(c),
+		Zapier:               newZapierResource(c),
 	}
 }
