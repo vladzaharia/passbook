@@ -1,3 +1,4 @@
+import { CheckCircle2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { OpDto } from '@/shared/contracts/connections-ops.ts';
 import { formatDateTime } from '../../lib/format.ts';
@@ -13,7 +14,8 @@ import {
   toast,
 } from '../../ui/index.ts';
 import { QueryFailed } from '../../ui/query-failed.tsx';
-import { useOps, useRetryOp } from './sync-api.ts';
+import { OutboundRules } from './outbound-rules.tsx';
+import { useOps, useOutbound, useRetryOp } from './sync-api.ts';
 
 /** Attempts before an update is given up (X4's schedule). */
 const MAX_ATTEMPTS = 9;
@@ -39,10 +41,15 @@ function when(op: OpDto): string {
 export function OutboundTab({
   connectionId,
   canManage,
+  canDelete = false,
+  paused = false,
 }: {
   connectionId: string;
   canManage: boolean;
+  canDelete?: boolean;
+  paused?: boolean;
 }) {
+  const rules = useOutbound(connectionId);
   const [filter, setFilter] = useState<Filter>('all');
   const ops = useOps(connectionId, filter === 'all' ? undefined : filter);
   const retry = useRetryOp(connectionId);
@@ -70,7 +77,11 @@ export function OutboundTab({
         id: 'status',
         cell: ({ row }) => (
           <span className="flex flex-col items-start gap-1">
-            <StatusPill status={STATE[row.original.state]} />
+            {row.original.state === 'done' ? (
+              <StatusPill status="done" tone="success" icon={CheckCircle2} />
+            ) : (
+              <StatusPill status={STATE[row.original.state]} />
+            )}
             {row.original.lastErrorCode && row.original.state !== 'done' ? (
               <code className="font-mono text-xs text-fg-muted">{row.original.lastErrorCode}</code>
             ) : null}
@@ -117,26 +128,42 @@ export function OutboundTab({
   );
   if (ops.isError && rows.length === 0)
     return <QueryFailed error={ops.error} subject="the queue" onRetry={() => ops.refetch()} />;
+  const off = rules.data?.enabled === false && rows.length === 0;
   return (
     <div className="flex flex-col gap-4">
-      <SegmentedControl
-        label="Update filter"
-        options={FILTERS}
-        value={filter}
-        onValueChange={setFilter}
-      />
-      <DataTable
-        caption="Outbound updates"
-        loading={ops.isPending}
-        fetching={ops.isFetching && !ops.isPending}
-        data={rows}
-        getRowId={(o) => o.id}
-        columns={columns}
-        filtered={filter !== 'all'}
-        empty={<StateView size="panel" art="plugs" title="No updates sent yet" />}
-        emptyFiltered={<StateView size="inline" art="plugs" title="No updates here" />}
-        footer={<LoadMore query={ops} shown={rows.length} noun={['update', 'updates']} />}
-      />
+      {rules.data ? (
+        <OutboundRules
+          connectionId={connectionId}
+          rules={rules.data}
+          canManage={canManage}
+          canDelete={canDelete}
+          paused={paused}
+        />
+      ) : null}
+      {off ? (
+        <StateView size="panel" art="plugs" title="Outbound is off" />
+      ) : (
+        <>
+          <SegmentedControl
+            label="Update filter"
+            options={FILTERS}
+            value={filter}
+            onValueChange={setFilter}
+          />
+          <DataTable
+            caption="Outbound updates"
+            loading={ops.isPending}
+            fetching={ops.isFetching && !ops.isPending}
+            data={rows}
+            getRowId={(o) => o.id}
+            columns={columns}
+            filtered={filter !== 'all'}
+            empty={<StateView size="panel" art="plugs" title="No updates sent yet" />}
+            emptyFiltered={<StateView size="inline" art="plugs" title="No updates here" />}
+            footer={<LoadMore query={ops} shown={rows.length} noun={['update', 'updates']} />}
+          />
+        </>
+      )}
     </div>
   );
 }

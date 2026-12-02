@@ -1,12 +1,16 @@
-import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { z } from 'zod';
 import {
   type ConflictDto,
   ConflictListSchema,
   ConflictSchema,
 } from '@/shared/contracts/connections-conflicts.ts';
-import { LinkListSchema } from '@/shared/contracts/connections-links.ts';
-import { OpListSchema, OpSchema } from '@/shared/contracts/connections-ops.ts';
+import {
+  type CreateLinkSchema,
+  LinkListSchema,
+  LinkSchema,
+} from '@/shared/contracts/connections-links.ts';
+import { OpListSchema, OpSchema, OutboundSchema } from '@/shared/contracts/connections-ops.ts';
 import { api } from '../../lib/api.ts';
 import { connectionKeys } from './api.ts';
 
@@ -65,6 +69,31 @@ export function useResolveConflict(id: string) {
       api.post(`/api/v1/connections/${id}/conflicts/${v.conflict.id}/resolve`, ConflictSchema, {
         keep: v.keep,
       }),
+    onSuccess: refresh,
+  });
+}
+
+export function useBindLink(id: string) {
+  const refresh = useRefresh(id);
+  return useMutation({
+    mutationFn: (body: z.infer<typeof CreateLinkSchema>) =>
+      api.post(`/api/v1/connections/${id}/links`, LinkSchema, body),
+    onSuccess: refresh,
+  });
+}
+
+export const useOutbound = (id: string) =>
+  useQuery({
+    queryKey: [...connectionKeys.detail(id), 'outbound'],
+    queryFn: ({ signal }) =>
+      api.get(`/api/v1/connections/${id}/outbound`, OutboundSchema, { signal }),
+  });
+
+export function useSetOutbound(id: string) {
+  const refresh = useRefresh(id);
+  return useMutation({
+    mutationFn: (body: { enabled: boolean; deleteOnVoid?: boolean }) =>
+      api.put(`/api/v1/connections/${id}/outbound`, OutboundSchema, body),
     onSuccess: refresh,
   });
 }

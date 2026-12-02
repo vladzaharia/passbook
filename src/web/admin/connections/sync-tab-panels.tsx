@@ -1,5 +1,5 @@
 import { TabsContent, TabsTrigger } from '../../ui/index.ts';
-import { useConnectorNames } from './api.ts';
+import { useConnector, useConnectorNames } from './api.ts';
 import { ConflictsTab } from './conflicts-tab.tsx';
 import { LinksTab } from './links-tab.tsx';
 import { OutboundTab } from './outbound-tab.tsx';
@@ -34,11 +34,14 @@ export function SyncTabPanels({
   canManage,
 }: {
   tabs: Tabs;
-  c: { id: string; orgId: string; connectorType: string };
+  c: { id: string; orgId: string; connectorType: string; enabled: boolean; health: string };
   canManage: boolean;
 }) {
   const source = useConnectorNames(c.orgId)(c.connectorType);
   const connectionId = c.id;
+  const caps = useConnector(c.connectorType, c.orgId).data?.capabilities;
+  const canDelete = Object.values(caps?.write.objects ?? {}).some((ops) => ops.includes('delete'));
+  const paused = !c.enabled || c.health === 'paused' || c.health === 'disabled';
   return (
     <>
       {tabs.links ? (
@@ -48,7 +51,12 @@ export function SyncTabPanels({
       ) : null}
       {tabs.outbound ? (
         <TabsContent value="outbound">
-          <OutboundTab connectionId={connectionId} canManage={canManage} />
+          <OutboundTab
+            connectionId={connectionId}
+            canManage={canManage}
+            canDelete={canDelete}
+            paused={paused}
+          />
         </TabsContent>
       ) : null}
       {tabs.conflicts ? (

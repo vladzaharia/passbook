@@ -14,6 +14,7 @@ import {
   toast,
 } from '../../ui/index.ts';
 import { QueryFailed } from '../../ui/query-failed.tsx';
+import { LinkDialog } from './link-dialog.tsx';
 import { useLinks, useUnlink } from './sync-api.ts';
 import { unlinkConfirm } from './sync-confirms.ts';
 
@@ -39,6 +40,7 @@ export function LinksTab({
   const unlink = useUnlink(connectionId);
   const [filter, setFilter] = useState<Filter>('all');
   const [target, setTarget] = useState<LinkDto>();
+  const [binding, setBinding] = useState(false);
   const all = useMemo(() => links.data?.pages.flatMap((p) => p.items) ?? [], [links.data]);
   const rows = all.filter((l) =>
     filter === 'all'
@@ -72,9 +74,15 @@ export function LinksTab({
         header: 'State',
         id: 'state',
         cell: ({ row }) => (
-          <StatusPill status={row.original.state === 'active' ? 'active' : 'tombstoned'}>
-            {row.original.state === 'active' ? row.original.role : 'Tombstoned'}
-          </StatusPill>
+          <StatusPill
+            status={
+              row.original.state !== 'active'
+                ? 'tombstoned'
+                : row.original.role === 'primary'
+                  ? 'primary'
+                  : 'secondary'
+            }
+          />
         ),
       },
       {
@@ -111,12 +119,19 @@ export function LinksTab({
     return <QueryFailed error={links.error} subject="links" onRetry={() => links.refetch()} />;
   return (
     <div className="flex flex-col gap-4">
-      <SegmentedControl
-        label="Link filter"
-        options={FILTERS}
-        value={filter}
-        onValueChange={setFilter}
-      />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <SegmentedControl
+          label="Link filter"
+          options={FILTERS}
+          value={filter}
+          onValueChange={setFilter}
+        />
+        {canManage ? (
+          <Button variant="outline" onClick={() => setBinding(true)}>
+            Link a record
+          </Button>
+        ) : null}
+      </div>
       <DataTable
         caption="Links"
         loading={links.isPending}
@@ -129,6 +144,7 @@ export function LinksTab({
         emptyFiltered={<StateView size="inline" art="plugs" title="No links here" />}
         footer={<LoadMore query={links} shown={all.length} noun={['link', 'links']} />}
       />
+      <LinkDialog connectionId={connectionId} open={binding} onOpenChange={setBinding} />
       <ConfirmDialog
         open={target !== undefined}
         onOpenChange={(o) => !o && setTarget(undefined)}

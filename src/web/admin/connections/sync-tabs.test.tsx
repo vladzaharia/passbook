@@ -12,6 +12,7 @@ import {
   CONNECTOR,
   connectionDetail,
   ORG,
+  passSummary,
   templateDetail,
   templateSummary,
 } from '../passes/test-fixtures.ts';
@@ -234,5 +235,82 @@ describe('connection sync tabs', () => {
       '/api/v1/connections/c1/conflicts': () => problem(500, 'internal', 'x'),
     });
     expect(await screen.findByRole('button', { name: /try again/i })).toBeInTheDocument();
+  });
+
+  it('Links: the state chips use the same case as the other chips', async () => {
+    await open('links', {
+      '/api/v1/connections/c1/links': () =>
+        json({ items: [link(1, { role: 'primary' }), link(3)], nextCursor: null }),
+    });
+    expect(await screen.findByText('Secondary')).toBeInTheDocument();
+    expect(screen.getAllByText('Primary')).toHaveLength(2);
+  });
+
+  it('Links: Link a record posts the binding', async () => {
+    const user = userEvent.setup();
+    const calls: Calls = [];
+    const pass = passSummary({ title: 'Maya Chen' });
+    await renderApp('/admin/connections/c1?tab=links', {
+      session: 'admin',
+      memberships: [membership],
+      selectedOrg: ORG.id,
+      handlers: handlers(
+        {
+          '/api/v1/connections/c1/links': (_u, init) =>
+            method(init) === 'POST' ? json(link(5), 201) : json({ items: [], nextCursor: null }),
+          '/api/v1/passes': () => json({ items: [pass], nextCursor: null }),
+        },
+        calls,
+      ),
+    });
+    await user.click(await screen.findByRole('button', { name: 'Link a record' }));
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('combobox'));
+    await user.keyboard('Maya');
+    await user.click(await screen.findByRole('option', { name: /Maya Chen/ }));
+    await user.type(within(dialog).getByLabelText(/Object type/), 'customer');
+    await user.type(within(dialog).getByLabelText(/Record id/), 'CUST_8K2L');
+    await user.click(within(dialog).getByRole('button', { name: 'Link record' }));
+    await waitFor(() =>
+      expect(calls.find((x) => x.method === 'POST')?.body).toEqual({
+        objectType: 'customer',
+        externalId: 'CUST_8K2L',
+        localId: pass.id,
+      }),
+    );
+  });
+
+  it('Outbound: the switch reads the rules and turning it off calls PUT', async () => {
+    const user = userEvent.setup();
+    const calls: Calls = [];
+    await renderApp('/admin/connections/c1?tab=outbound', {
+      session: 'admin',
+      memberships: [membership],
+      selectedOrg: ORG.id,
+      handlers: handlers(
+        {
+          '/api/v1/connections/c1/ops': () => json({ items: [], nextCursor: null }),
+          '/api/v1/connections/c1/outbound': (_u, init) =>
+            json({ enabled: method(init) !== 'PUT', deleteOnVoid: false, pending: 0, dead: 0 }),
+        },
+        calls,
+      ),
+    });
+    const sw = await screen.findByRole('switch', { name: 'Outbound' });
+    expect(sw).toBeChecked();
+    await user.click(sw);
+    await waitFor(() =>
+      expect(calls.find((x) => x.method === 'PUT')?.body).toEqual({ enabled: false }),
+    );
+  });
+
+  it('Outbound: off shows its own state, and held updates show a notice', async () => {
+    await open('outbound', {
+      '/api/v1/connections/c1/ops': () => json({ items: [], nextCursor: null }),
+      '/api/v1/connections/c1/outbound': () =>
+        json({ enabled: false, deleteOnVoid: false, pending: 0, dead: 0 }),
+    });
+    expect(await screen.findByText('Outbound is off')).toBeInTheDocument();
+    expect(screen.getByRole('switch', { name: 'Outbound' })).not.toBeChecked();
   });
 });
