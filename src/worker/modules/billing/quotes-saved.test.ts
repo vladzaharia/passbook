@@ -314,21 +314,68 @@ describe('patch, send, expire, list', () => {
     expect([res.status, await codeOf(res)]).toEqual([422, 'INVALID_CURSOR']);
   });
 
-  it('refuses a send when a saved term moved, and a patch that lands in the past', async () => {
-    const { q } = await save();
+  const setFigures = async (id: string, edit: (f: QuoteDto['figures']) => void) => {
     const row = await first<{ figures_json: string }>(
       rk.kit.env.DB,
       'SELECT figures_json FROM billing_quotes WHERE id = ?',
-      [q.id],
+      [id],
     );
     const figures = JSON.parse(row?.figures_json ?? '{}');
-    figures.rates.emails.minor += 1;
+    edit(figures);
     await run(rk.kit.env.DB, 'UPDATE billing_quotes SET figures_json = ? WHERE id = ?', [
       JSON.stringify(figures),
+      id,
+    ]);
+  };
+  const sendStale = async (edit: (f: QuoteDto['figures']) => void) => {
+    const { q } = await save();
+    await setFigures(q.id, edit);
+    const res = await call(await key(), 'POST', `${BASE}/${q.id}/send`, { revision: 1 });
+    return [res.status, await codeOf(res)];
+  };
+
+  it('refuses a send when a saved rate moved', async () => {
+    expect(await sendStale((f) => (f.rates.emails.minor += 1))).toEqual([409, 'QUOTE_STALE']);
+  });
+
+  it('refuses a send when only the saved price moved', async () => {
+    expect(await sendStale((f) => (f.quotedMinor += 1))).toEqual([409, 'QUOTE_STALE']);
+  });
+
+  it('refuses a send when only one saved allowance moved', async () => {
+    expect(await sendStale((f) => (f.allowances.emails += 1))).toEqual([409, 'QUOTE_STALE']);
+  });
+
+  it('refuses a patch, a send and a save for an org that is not active', async () => {
+    const { q } = await save({ input: input('', rk.kit.org.id) });
+    await run(rk.kit.env.DB, "UPDATE orgs SET status = 'suspended' WHERE id = ?", [rk.kit.org.id]);
+    try {
+      const h = await key();
+      const patch = await call(h, 'PATCH', `${BASE}/${q.id}`, { revision: 1, note: 'Later.' });
+      expect([patch.status, await codeOf(patch)]).toEqual([409, 'ORG_INACTIVE']);
+      const send = await call(h, 'POST', `${BASE}/${q.id}/send`, { revision: 1 });
+      expect([send.status, await codeOf(send)]).toEqual([409, 'ORG_INACTIVE']);
+    } finally {
+      await run(rk.kit.env.DB, "UPDATE orgs SET status = 'active' WHERE id = ?", [rk.kit.org.id]);
+    }
+  });
+
+  it('checks the expiry again when a patch changes the zone', async () => {
+    await run(
+      rk.kit.env.DB,
+      `INSERT OR REPLACE INTO settings (scope, key, value, updated_by, updated_at) VALUES (?, 'org.timeZone', '"Pacific/Auckland"', NULL, 1)`,
+      [`org:${rk.kit.org.id}`],
+    );
+    clearSettingsCache(rk.kit.env.DB);
+    const { q } = await save();
+    await run(rk.kit.env.DB, "UPDATE billing_quotes SET expires_on = '2000-01-01' WHERE id = ?", [
       q.id,
     ]);
-    const res = await call(await key(), 'POST', `${BASE}/${q.id}/send`, { revision: 1 });
-    expect([res.status, await codeOf(res)]).toEqual([409, 'QUOTE_STALE']);
+    const res = await call(await key(), 'PATCH', `${BASE}/${q.id}`, {
+      revision: 1,
+      input: input('', rk.kit.org.id),
+    });
+    expect([res.status, await codeOf(res)]).toEqual([422, 'QUOTE_EXPIRY_INVALID']);
   });
 
   it('answers 404 for an unknown quote', async () => {
@@ -372,6 +419,12 @@ describe('table', () => {
       /is final/,
     );
     const org = (await save({ input: input('', rk.kit.org.id) })).q;
+    await abort(
+      org.id,
+      `UPDATE billing_quotes SET org_id = NULL, prospect = 'Other', status = 'accepted', accepted_at = 1, accepted_by = 'x', accepted_overlay_id = 'o' WHERE id = ?`,
+      /keeps its org/,
+    );
+    await abort(sent.id, "UPDATE billing_quotes SET id = 'other' WHERE id = ?", /is fixed/);
     await abort(
       org.id,
       `UPDATE billing_quotes SET org_id = NULL, prospect = 'Other', status = 'sent', sent_at = 1, sent_by = 'x' WHERE id = ?`,
