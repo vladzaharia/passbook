@@ -48,12 +48,20 @@ export interface BadgeTagRow {
   boundBy: { kind: 'user' | 'staff' | 'scanner'; id: string };
 }
 
-/** The tag bindings a link of this pass takes in: a tag bound before the link is part of the badge. */
+/** An existing link's tags: the bindings it accepted that are still active. */
+const ACCEPTED_WHERE = `tb.ended_at IS NULL
+  AND tb.id IN (SELECT binding_id FROM scan_staff_badge_tags WHERE badge_id = ?)`;
+
+/**
+ * The tag bindings a link of this pass takes in (the pass's and its owner's), or, given `badgeId`, the
+ * ones that link accepted and that are still active.
+ */
 export async function badgeTags(
   db: D1Database,
   orgId: string,
   mode: 'live' | 'test',
   passId: string,
+  badgeId?: string,
 ): Promise<BadgeTagRow[]> {
   const rows = await all<{
     id: string;
@@ -66,9 +74,9 @@ export async function badgeTags(
     `SELECT tb.id, sy.assurance = 'secure' AS secure, tb.bound_at, tb.bound_by_type, tb.bound_by
      FROM tag_bindings tb JOIN nfc_tags nt ON nt.id = tb.tag_id
        JOIN nfc_tag_systems sy ON sy.id = nt.system
-     WHERE nt.org_id = ? AND nt.mode = ? AND ${BADGE_TAGS_WHERE.replace('{org}', '?')}
+     WHERE nt.org_id = ? AND nt.mode = ? AND ${badgeId ? ACCEPTED_WHERE : BADGE_TAGS_WHERE.replace('{org}', '?')}
      ORDER BY tb.bound_at, tb.id LIMIT 50`,
-    [orgId, mode, passId, passId, orgId],
+    badgeId ? [orgId, mode, badgeId] : [orgId, mode, passId, passId, orgId],
   );
   return rows.map((r) => ({
     id: r.id,

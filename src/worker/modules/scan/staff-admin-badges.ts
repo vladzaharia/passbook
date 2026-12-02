@@ -34,10 +34,11 @@ const CHANGED = {
 
 const staffNotFound = () => new NotFoundError('Staff member not found.', 'SCAN_STAFF_NOT_FOUND');
 const badgeNotFound = () => new NotFoundError('Badge not found.', 'BADGE_NOT_FOUND');
-/** An active badge carries the tags bound on its pass and owner; an ended one carries none. */
+/** An active badge carries the tags it accepted that are still bound; an ended one carries none. */
 async function withTags(ctx: ServiceContext, orgId: string, row: StaffBadgeRow) {
   if (row.endedAt !== null) return badgeDto(row);
-  return { ...badgeDto(row), tags: await badgeTags(ctx.env.DB, orgId, row.mode, row.passId) };
+  const tags = await badgeTags(ctx.env.DB, orgId, row.mode, row.passId, row.id);
+  return { ...badgeDto(row), tags };
 }
 
 export const badgeDto = (row: StaffBadgeRow): StaffBadge => ({
@@ -193,13 +194,14 @@ export async function resetBadgePin(
     }),
   );
   await g.commit();
+  // The PIN is staff-wide: holders of Live links hear of it from either console mode, Test ones never.
   const badges = await listStaffBadges(ctx.env.DB, orgId, staffId);
   await mailBadgeNotice(ctx, {
     orgId,
-    mode: authority.mode,
+    mode: 'live',
     kind: 'pin_reset',
     staffName: staff.name,
-    passIds: badges.map((b) => b.passId),
+    passIds: badges.filter((b) => b.mode === 'live').map((b) => b.passId),
   });
   return { badgePinSet: false };
 }
