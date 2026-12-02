@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 
 /// The `tagProgram` bridge feature: `tagSession`, `apdu` and `tagSessionEnd`. The app holds one tag open and
 /// relays APDUs from the page through the allow-list for the session's intent. `tagCommand` and `tagWrite`
@@ -15,36 +16,48 @@ final class TagSessionHandler: BridgeHandler {
     private let isAvailable: () -> Bool
     private let isBusy: () -> Bool
     private var enabled = false
+    nonisolated(unsafe) private var background: NSObjectProtocol?
 
     init(machine: TagSessionMachine, clock: TagSessionClock, isAvailable: @escaping () -> Bool, isBusy: @escaping () -> Bool) {
         self.machine = machine
         self.clock = clock
         self.isAvailable = isAvailable
         self.isBusy = isBusy
+        // Not `willResignActive`: the NFC sheet itself resigns the app, which would end every session.
+        background = NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.machine.reset(notify: true) }
+        }
     }
+
+    deinit { if let background { NotificationCenter.default.removeObserver(background) } }
 
     func handle(_ message: BridgeMessage, reply: BridgeEmitter) {
         guard enabled, message.ready, message.wireVersion == 2 else { return }
         let body = message.body
         switch message.op {
         case "tagSession":
-            guard message.inForeground, isAvailable() else { reply.emit(["event": "cancelled"]); return }
+            // Every refused start answers `tagLost{session: <op id>}`. A bare `cancelled` or `busy` would
+            // cancel the page's unrelated work.
+            guard let id = Self.id(body["id"]) else { return }
+            guard message.inForeground, isAvailable() else { lost(id, reply); return }
             switch TagSessionRequest.parse(body, nowMs: clock.nowMs) {
             case .failure(let refusal):
                 Log.bridge.error("tagSession.refused \(refusal == .window ? "window" : "invalid", privacy: .public)")
-                reply.emit(["event": "cancelled"])
+                lost(id, reply)
             case .success(let request):
-                // A read or another session in flight keeps its own verdict: say busy, never cancelled.
-                if isBusy() { reply.emit(["event": "busy", "id": request.id]); return }
+                if isBusy() { lost(id, reply); return }
                 switch machine.start(request) {
                 case .started: break
-                case .busy: reply.emit(["event": "busy", "id": request.id])
-                case .unavailable: reply.emit(["event": "cancelled"])
+                case .busy, .unavailable: lost(id, reply)
                 }
             }
         case "apdu":
-            guard let id = Self.id(body["id"]), let session = Self.id(body["session"]),
-                  let apdus = Self.hexList(body["apdus"]) else { return }
+            // Exactly one `apdu` answer per op.
+            guard let id = Self.id(body["id"]) else { return }
+            guard let session = Self.id(body["session"]), let apdus = Self.hexList(body["apdus"]) else {
+                reply.emit(["event": "apdu", "id": id, "session": body["session"] as? String ?? "", "responses": [String](), "refused": "APDU_REFUSED"])
+                return
+            }
             machine.relay(id: id, session: session, apdus: apdus)
         default:
             guard let session = Self.id(body["session"]) else { return }
@@ -58,6 +71,10 @@ final class TagSessionHandler: BridgeHandler {
     }
 
     func pageStarted() { end() }
+
+    private func lost(_ id: String, _ reply: BridgeEmitter) {
+        reply.emit(["event": "tagLost", "session": id])
+    }
     func teardown() { end() }
 
     private func end() {

@@ -93,10 +93,8 @@ final class CoreNFCTagSession: NSObject, TagSessionPort, NFCTagReaderSessionDele
 }
 
 /// A connected tag. Only ISO 7816 exchanges are relayed (Type 4 and DESFire); every other tag type fails the
-/// exchange, which the machine reports as a lost tag.
+/// exchange, which the machine reports as a refusal.
 final class CoreNFCHeldTag: HeldTag {
-    enum Failure: Error { case unsupported, malformed }
-
     private let tag: NFCTag
     let read: TagReadResult
 
@@ -106,7 +104,7 @@ final class CoreNFCHeldTag: HeldTag {
     }
 
     func transceive(_ apdu: [UInt8]) async throws -> [UInt8] {
-        guard let built = NFCISO7816APDU(data: Data(apdu)) else { throw Failure.malformed }
+        guard let built = NFCISO7816APDU(data: Data(apdu)) else { throw TagTransportError.malformed }
         nonisolated(unsafe) let tag = tag
         nonisolated(unsafe) let command = built
         return try await withCheckedThrowingContinuation { continuation in
@@ -116,7 +114,7 @@ final class CoreNFCHeldTag: HeldTag {
             switch tag {
             case .iso7816(let tag): tag.sendCommand(apdu: command, completionHandler: done)
             case .miFare(let tag) where tag.mifareFamily == .desfire: tag.sendMiFareISO7816Command(command, completionHandler: done)
-            default: continuation.resume(throwing: Failure.unsupported)
+            default: continuation.resume(throwing: TagTransportError.unsupported)
             }
         }
     }

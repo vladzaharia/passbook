@@ -37,12 +37,18 @@ final class FakeTag: HeldTag {
     var read = TagReadResult(uid: "04010203040506", uidRandom: false, tech: "isodep", ndef: nil)
     var answers: [String: [UInt8]] = [:]
     var fails = false
+    var transportFailure: TagTransportError?
+    /// Holds the next exchange open until the test resumes it.
+    var hang = false
+    var pending: CheckedContinuation<[UInt8], Error>?
     private(set) var sent: [String] = []
 
     func transceive(_ apdu: [UInt8]) async throws -> [UInt8] {
         struct Gone: Error {}
+        if let transportFailure { throw transportFailure }
         sent.append(ApduAllowList.hex(apdu))
         if fails { throw Gone() }
+        if hang { return try await withCheckedThrowingContinuation { pending = $0 } }
         return answers[ApduAllowList.hex(apdu)] ?? [0x90, 0x00]
     }
 }
@@ -111,18 +117,18 @@ final class TagSessionMachineTests: XCTestCase {
 
     func testRelayAnswersInOrderAndStopsAtAFailingStatusWord() async {
         open()
-        tag.answers["FFCA000000"] = [0x04, 0xAA, 0x6A, 0x82]
-        machine.relay(id: "a1", session: "S1", apdus: ["FFCA000000", "FFCA010000"])
+        tag.answers["00B000000F"] = [0x04, 0xAA, 0x6A, 0x82]
+        machine.relay(id: "a1", session: "S1", apdus: ["00B000000F", "00A4000C02E103"])
         await settle()
         let event = events("apdu")[0]
         XCTAssertEqual(event["responses"] as? [String], ["04AA6A82"])
         XCTAssertNil(event["refused"])
-        XCTAssertEqual(tag.sent, ["FFCA000000"])
+        XCTAssertEqual(tag.sent, ["00B000000F"])
     }
 
     func testRelayContinuesWhileStatusIsOk() async {
         open()
-        machine.relay(id: "a1", session: "S1", apdus: ["FFCA000000", "FFCA010000"])
+        machine.relay(id: "a1", session: "S1", apdus: ["00B000000F", "00A4000C02E103"])
         await settle()
         XCTAssertEqual(events("apdu")[0]["responses"] as? [String], ["9000", "9000"])
     }
@@ -145,17 +151,121 @@ final class TagSessionMachineTests: XCTestCase {
         XCTAssertNil(events("apdu")[0]["refused"])
     }
 
-    func testRelayForAnotherSessionIsIgnored() async {
+    func testRelayForAnotherSessionIsRefused() async {
         open()
         machine.relay(id: "a1", session: "other", apdus: ["FFCA000000"])
         await settle()
-        XCTAssertTrue(events("apdu").isEmpty)
+        XCTAssertEqual(events("apdu").count, 1)
+        XCTAssertEqual(events("apdu")[0]["refused"] as? String, "APDU_REFUSED")
+        XCTAssertEqual(events("apdu")[0]["responses"] as? [String], [])
+        XCTAssertTrue(tag.sent.isEmpty)
+    }
+
+    func testRelayWithNoSessionAtAllIsRefused() async {
+        machine.relay(id: "a1", session: "S1", apdus: ["00B000000F"])
+        XCTAssertEqual(events("apdu").count, 1)
+        XCTAssertEqual(events("apdu")[0]["id"] as? String, "a1")
+        XCTAssertEqual(events("apdu")[0]["responses"] as? [String], [])
+        XCTAssertEqual(events("apdu")[0]["refused"] as? String, "APDU_REFUSED")
+    }
+
+    func testRelayAfterTheSessionEndedIsRefused() async {
+        open()
+        machine.end(session: "S1", message: nil)
+        machine.relay(id: "a1", session: "S1", apdus: ["00B000000F"])
+        await settle()
+        XCTAssertEqual(events("apdu").count, 1)
+        XCTAssertEqual(events("apdu")[0]["refused"] as? String, "APDU_REFUSED")
+        XCTAssertTrue(tag.sent.isEmpty)
+    }
+
+    func testAnEndDuringAnExchangeAnswersTheOpInFlightOnce() async {
+        open()
+        tag.hang = true
+        machine.relay(id: "a1", session: "S1", apdus: ["00B000000F", "00B000000F"])
+        await settle()
+        machine.portEnded()
+        XCTAssertEqual(emitter.events.compactMap { $0["event"] as? String }.suffix(2), ["apdu", "tagLost"])
+        XCTAssertEqual(events("apdu")[0]["id"] as? String, "a1")
+        XCTAssertEqual(events("apdu")[0]["refused"] as? String, "APDU_REFUSED")
+        tag.pending?.resume(returning: [0x90, 0x00])
+        await settle()
+        XCTAssertEqual(events("apdu").count, 1)
+        XCTAssertEqual(tag.sent.count, 1)
+    }
+
+    func testPageEndDuringAnExchangeAnswersTheOpInFlight() async {
+        open()
+        tag.hang = true
+        machine.relay(id: "a1", session: "S1", apdus: ["00B000000F"])
+        await settle()
+        machine.end(session: "S1", message: nil)
+        XCTAssertEqual(events("apdu").count, 1)
+        XCTAssertEqual(events("apdu")[0]["refused"] as? String, "APDU_REFUSED")
+        tag.pending?.resume(returning: [0x90, 0x00])
+        await settle()
+        XCTAssertEqual(events("apdu").count, 1)
+    }
+
+    func testMalformedFrameIsRefusedAndKeepsTheSession() async {
+        open()
+        for failure in [TagTransportError.malformed, .unsupported] {
+            emitter.events.removeAll()
+            tag.transportFailure = failure
+            machine.relay(id: "a1", session: "S1", apdus: ["00B000000F"])
+            await settle()
+            XCTAssertEqual(events("apdu").count, 1)
+            XCTAssertEqual(events("apdu")[0]["refused"] as? String, "APDU_REFUSED")
+            XCTAssertTrue(events("tagLost").isEmpty)
+            XCTAssertTrue(machine.isActive)
+        }
+    }
+
+    func testReaderPseudoApdusNeverReachTheCard() async {
+        for apdu in ["FFCA000000", "FFB000000F"] {
+            XCTAssertTrue(ApduAllowList.isAllowed(apdu, intent: .read), "the list allows it; the transport must not send it")
+            open()
+            machine.relay(id: "a1", session: "S1", apdus: [apdu])
+            await settle()
+            XCTAssertTrue(tag.sent.isEmpty, apdu)
+            XCTAssertEqual(events("apdu").last?["refused"] as? String, "APDU_REFUSED", apdu)
+            machine.reset()
+        }
+    }
+
+    func testBackgroundResetTellsThePage() {
+        open()
+        machine.reset(notify: true)
+        XCTAssertEqual(events("tagLost")[0]["session"] as? String, "S1")
+        XCTAssertEqual(port.invalidated.count, 1)
+        XCTAssertFalse(machine.isActive)
+    }
+
+    /// Under the production options (`passThrough` false, no chip, no lock) nothing the vectors refuse may reach
+    /// the tag, and every refusal must come back as `refused`.
+    func testProductionOptionsNeverSendWhatTheVectorsRefuse() async throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let data = try Data(contentsOf: root.appendingPathComponent("test/vectors/reader-allow-list.json"))
+        let cases = try XCTUnwrap((JSONSerialization.jsonObject(with: data) as? [String: Any])?["apdu"] as? [[String: Any]])
+        var refusedCount = 0
+        for c in cases where c["allowed"] as? Bool == false {
+            try await setUp()
+            let intent = try XCTUnwrap(ReaderIntent(rawValue: c["intent"] as! String))
+            open(intent, expiresIn: intent == .read ? nil : 60_000)
+            let apdu = c["apdu"] as! String
+            machine.relay(id: "a", session: "S1", apdus: [apdu])
+            await settle()
+            XCTAssertTrue(tag.sent.isEmpty, "\(c)")
+            XCTAssertEqual(events("apdu").first?["refused"] as? String, "APDU_REFUSED", "\(c)")
+            refusedCount += 1
+        }
+        XCTAssertGreaterThan(refusedCount, 100)
     }
 
     func testConcurrentRelayIsRefused() async {
         open()
-        machine.relay(id: "a1", session: "S1", apdus: ["FFCA000000"])
-        machine.relay(id: "a2", session: "S1", apdus: ["FFCA000000"])
+        machine.relay(id: "a1", session: "S1", apdus: ["00B000000F"])
+        machine.relay(id: "a2", session: "S1", apdus: ["00B000000F"])
         await settle()
         let apdus = events("apdu")
         XCTAssertEqual(apdus.first?["id"] as? String, "a2")
@@ -166,8 +276,10 @@ final class TagSessionMachineTests: XCTestCase {
     func testTransceiveFailureIsATagLost() async {
         open()
         tag.fails = true
-        machine.relay(id: "a1", session: "S1", apdus: ["FFCA000000"])
+        machine.relay(id: "a1", session: "S1", apdus: ["00B000000F"])
         await settle()
+        XCTAssertEqual(emitter.events.compactMap { $0["event"] as? String }.suffix(2), ["apdu", "tagLost"])
+        XCTAssertEqual(events("apdu")[0]["refused"] as? String, "APDU_REFUSED")
         XCTAssertEqual(events("tagLost")[0]["session"] as? String, "S1")
         XCTAssertEqual(port.invalidated.count, 1)
         XCTAssertFalse(machine.isActive)
@@ -187,7 +299,8 @@ final class TagSessionMachineTests: XCTestCase {
     func testCancelledSheetBeforeATagIsReportedCancelled() {
         XCTAssertEqual(machine.start(request()), .started)
         machine.portEnded()
-        XCTAssertEqual(events("cancelled").count, 1)
+        XCTAssertEqual(events("tagLost").first?["session"] as? String, "r1")
+        XCTAssertTrue(events("cancelled").isEmpty)
         XCTAssertFalse(machine.isActive)
         XCTAssertTrue(port.invalidated.isEmpty)
     }
@@ -196,7 +309,8 @@ final class TagSessionMachineTests: XCTestCase {
         XCTAssertEqual(machine.start(request()), .started)
         XCTAssertEqual(clock.timers[0].ms, 20_000)
         clock.timers[0].fire()
-        XCTAssertEqual(events("cancelled").count, 1)
+        XCTAssertEqual(events("tagLost").first?["session"] as? String, "r1")
+        XCTAssertTrue(events("cancelled").isEmpty)
         XCTAssertEqual(port.invalidated, ["Timed out."])
         XCTAssertFalse(machine.isActive)
     }
@@ -221,8 +335,9 @@ final class TagSessionMachineTests: XCTestCase {
     func testHoldExpiryBeforeATagIsCancelled() {
         XCTAssertEqual(machine.start(request(.write, expiresIn: 5_000)), .started)
         clock.timers[1].fire()
-        XCTAssertEqual(events("cancelled").count, 1)
-        XCTAssertTrue(events("tagLost").isEmpty)
+        XCTAssertEqual(events("tagLost").count, 1)
+        XCTAssertEqual(events("tagLost").first?["session"] as? String, "r1")
+        XCTAssertTrue(events("cancelled").isEmpty)
     }
 
     func testRelayPastTheWindowRefusesEvenIfTheTimerHasNotFired() async {
@@ -232,7 +347,8 @@ final class TagSessionMachineTests: XCTestCase {
         await settle()
         XCTAssertTrue(tag.sent.isEmpty)
         XCTAssertEqual(events("tagLost").count, 1)
-        XCTAssertTrue(events("apdu").isEmpty)
+        XCTAssertEqual(events("apdu").count, 1)
+        XCTAssertEqual(events("apdu")[0]["refused"] as? String, "APDU_REFUSED")
     }
 
     func testTagFoundPastTheWindowIsNotHeld() {
@@ -240,7 +356,8 @@ final class TagSessionMachineTests: XCTestCase {
         clock.nowMs += 1_000
         machine.portDetected(tag)
         XCTAssertTrue(events("tagSession").isEmpty)
-        XCTAssertEqual(events("cancelled").count, 1)
+        XCTAssertEqual(events("tagLost").first?["session"] as? String, "r1")
+        XCTAssertTrue(events("cancelled").isEmpty)
     }
 
     func testResetClosesWithoutTellingThePage() {

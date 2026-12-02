@@ -40,6 +40,9 @@ protocol TagSessionEvents: AnyObject {
     func portEnded()
 }
 
+/// A frame the transport could not build or send. The page hears a refusal, not a lost tag.
+enum TagTransportError: Error { case malformed, unsupported }
+
 /// A `tagSession` request, checked.
 struct TagSessionRequest: Equatable {
     enum Refusal: Error { case invalid, window }
@@ -86,7 +89,9 @@ final class TagSessionMachine: TagSessionEvents {
         var tag: HeldTag?
         var sessionId = ""
         var gate = Type4Gate()
-        var relaying = false
+        /// The `apdu` op in flight and its answers so far. Every op is answered exactly once.
+        var relayId: String?
+        var responses: [String] = []
         var timers: [TagSessionTimer] = []
 
         init(request: TagSessionRequest, port: TagSessionPort) {
@@ -152,39 +157,53 @@ final class TagSessionMachine: TagSessionEvents {
     /// `tagSessionEnd`: the page is done with the held tag.
     func end(session: String, message: String?) {
         guard let active = current, active.tag != nil, active.sessionId == session else { return }
+        answerRelay(active, refused: true)
         close(active, message: message)
         clear(active)
     }
 
-    /// The page changed or the scene went: close without telling the page.
-    func reset() {
+    /// The page changed or the app went to the background. `notify` tells the page (same page, so it must hear);
+    /// a new page is not told.
+    func reset(notify: Bool = false) {
         guard let active = current else { return }
+        if notify { finish(active, closePort: true); return }
         close(active, message: nil)
         clear(active)
     }
 
     /// `apdu`: sends the list in order. The allow-list for the session's intent decides each one.
     func relay(id: String, session: String, apdus: [String]) {
-        guard let active = current, let tag = active.tag, active.sessionId == session else { return }
-        guard !active.relaying else {
-            Log.bridge.error("tagSession.relayBusy")
-            emitter.emit(["event": "apdu", "id": id, "session": session, "responses": [String](), "refused": "APDU_REFUSED"])
+        guard let active = current, let tag = active.tag, active.sessionId == session else {
+            Log.bridge.error("tagSession.relayStale")
+            refuse(id: id, session: session)
             return
         }
-        active.relaying = true
-        Task { @MainActor [weak self] in await self?.run(active, tag, id: id, apdus: apdus) }
+        guard active.relayId == nil else {
+            // The contract has no separate value for a busy relay: it reads as an allow-list stop.
+            Log.bridge.error("tagSession.relayBusy")
+            refuse(id: id, session: session)
+            return
+        }
+        active.relayId = id
+        active.responses = []
+        Task { @MainActor [weak self] in await self?.run(active, tag, apdus: apdus) }
     }
 
-    private func run(_ active: Active, _ tag: HeldTag, id: String, apdus: [String]) async {
-        var responses: [String] = []
+    private func refuse(id: String, session: String) {
+        emitter.emit(["event": "apdu", "id": id, "session": session, "responses": [String](), "refused": "APDU_REFUSED"])
+    }
+
+    /// Every early exit goes through `finish`, which answers the op in flight.
+    private func run(_ active: Active, _ tag: HeldTag, apdus: [String]) async {
         var refused = false
         for apdu in apdus {
             guard current === active else { return }
             if let expiresAt = active.request.expiresAt, clock.nowMs >= expiresAt { expire(active); return }
             var options = ApduAllowList.Options()
             options.type4 = active.gate
+            // `FF xx` frames are reader pseudo-APDUs: the list allows them, a card never gets them.
             guard ApduAllowList.isAllowed(apdu, intent: active.request.intent, options: options),
-                  let bytes = ApduAllowList.bytes(apdu) else {
+                  let bytes = ApduAllowList.bytes(apdu), bytes[0] != 0xFF else {
                 Log.bridge.error("tagSession.apduRefused")
                 refused = true
                 break
@@ -193,9 +212,14 @@ final class TagSessionMachine: TagSessionEvents {
                 let answer = try await tag.transceive(bytes)
                 guard current === active else { return }
                 let hex = ApduAllowList.hex(answer)
-                responses.append(hex)
+                active.responses.append(hex)
                 active.gate = Type4.observe(active.gate, apdu: apdu, resp: hex)
                 if !Self.statusOk(answer) { break }
+            } catch is TagTransportError {
+                guard current === active else { return }
+                Log.bridge.error("tagSession.apduUnsendable")
+                refused = true
+                break
             } catch {
                 guard current === active else { return }
                 Log.bridge.error("tagSession.lost")
@@ -203,8 +227,13 @@ final class TagSessionMachine: TagSessionEvents {
                 return
             }
         }
-        active.relaying = false
-        var event: [String: Any] = ["event": "apdu", "id": id, "session": active.sessionId, "responses": responses]
+        answerRelay(active, refused: refused)
+    }
+
+    private func answerRelay(_ active: Active, refused: Bool) {
+        guard let id = active.relayId else { return }
+        active.relayId = nil
+        var event: [String: Any] = ["event": "apdu", "id": id, "session": active.sessionId, "responses": active.responses]
         if refused { event["refused"] = "APDU_REFUSED" }
         emitter.emit(event)
     }
@@ -221,13 +250,14 @@ final class TagSessionMachine: TagSessionEvents {
         finish(active, closePort: true, message: "Timed out.")
     }
 
-    /// Ends the session and tells the page: `tagLost` for a held tag, `cancelled` before one was found.
+    /// Ends the session with `tagLost`; before a tag is held its `session` is the request id. A bare `cancelled`
+    /// is never sent: the page reads it as "cancel the current op".
     private func finish(_ active: Active, closePort: Bool, message: String? = nil) {
         if closePort { close(active, message: message) }
-        let held = active.tag != nil
-        let session = active.sessionId
+        let session = active.tag != nil ? active.sessionId : active.request.id
+        answerRelay(active, refused: true)
         clear(active)
-        emitter.emit(held ? ["event": "tagLost", "session": session] : ["event": "cancelled"])
+        emitter.emit(["event": "tagLost", "session": session])
     }
 
     private func close(_ active: Active, message: String?) {
