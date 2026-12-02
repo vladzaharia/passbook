@@ -5,7 +5,7 @@ import type { OverlayDto } from '../../../shared/contracts/billing-overlay.ts';
 import type { QuoteInput } from '../../../shared/contracts/quotes.ts';
 import type { QuoteDto } from '../../../shared/contracts/quotes-saved.ts';
 import { createApp } from '../../app.ts';
-import { all, first, run } from '../../platform/db.ts';
+import { all, first, run, type SqlValue } from '../../platform/db.ts';
 import { type RetentionKit, retentionKit } from '../retention/retention-test-fixtures.ts';
 
 const hook = vi.hoisted(() => ({ fire: null as null | (() => Promise<void>) }));
@@ -34,13 +34,13 @@ beforeAll(async () => {
 
 const db = () => rk.kit.env.DB;
 const BASE = '/api/v1/platform/billing/quotes';
-let held: Promise<Record<string, string>> | null = null;
+let held: Record<string, string> | null = null;
 /** One key per test: an Idempotency-Key is scoped to its principal, and a key has a rate limit. */
 beforeEach(() => {
   held = null;
 });
-const key = () => {
-  held ??= fake.platformKey({ scopes: ['platform:catalog', 'platform:billing.money'] });
+const key = async () => {
+  held ??= await fake.platformKey({ scopes: ['platform:catalog', 'platform:billing.money'] });
   return held;
 };
 let n = 0;
@@ -111,7 +111,7 @@ const accept = async (id: string, body: unknown, idem?: string | null) =>
   call(await key(), 'POST', `${BASE}/${id}/accept`, body, idem);
 const codeOf = async (res: Response) => ((await res.json()) as { code?: string }).code;
 const org = async () => (await rk.org(['org_admin'])).orgId;
-const count = async (sql: string, ...args: unknown[]) =>
+const count = async (sql: string, ...args: SqlValue[]) =>
   (await first<{ n: number }>(db(), sql, args))?.n ?? 0;
 const overlays = (orgId: string) =>
   count('SELECT COUNT(*) AS n FROM catalog_overlays WHERE org_id = ?', orgId);
