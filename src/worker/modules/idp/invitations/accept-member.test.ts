@@ -65,6 +65,29 @@ describe('POST /invitations/accept, member', () => {
     );
   });
 
+  it('refuses an advanced role after a downgrade and keeps the invitation pending; a base role still joins', async () => {
+    await run(
+      r.h.env.DB,
+      `INSERT OR REPLACE INTO org_entitlement_overrides (org_id, key, value, updated_at) VALUES (?, 'roles.advanced', '0', 1)`,
+      [r.orgId],
+    );
+    const advanced = await memberInvite(r, 'agent@agency.test', { roles: ['template_author'] });
+    const p = await person(r, 'agent@agency.test');
+    await expectProblem(
+      await accept(advanced.secret, p.session.headers),
+      403,
+      'FEATURE_NOT_INCLUDED',
+    );
+    expect(
+      await rowsOf(r, 'SELECT 1 FROM org_memberships WHERE invitation_id = ?', [advanced.id]),
+    ).toHaveLength(0);
+    expect(
+      await oneOf(r, 'SELECT accepted_at FROM org_invitations WHERE id = ?', [advanced.id]),
+    ).toMatchObject({ accepted_at: null });
+    const base = await memberInvite(r, 'agent@agency.test', { roles: ['read_only'] });
+    expect((await accept(base.secret, p.session.headers)).status).toBe(200);
+  });
+
   it('refuses a person without the invited address verified, saying only a hint of it', async () => {
     const invite = await memberInvite(r, 'agent@agency.test');
     const p = await person(r, 'someone-else@agency.test');

@@ -81,6 +81,9 @@ GET /api/v1/me/sessions
 POST /api/v1/me/sessions/revoke-all
 DELETE /api/v1/me/sessions/:id
 DELETE /api/v1/me/sessions/:id
+ALL /api/v1/scanner-apps/*
+ALL /api/v1/scanner-apps/*
+GET /api/v1/scanner-apps
 ALL /api/v1/developer/*
 ALL /api/v1/developer/*
 ALL /api/v1/developer/*
@@ -1239,6 +1242,9 @@ PUT /api/v1/passes/:id/check-in
 POST /api/v1/passes/:id/guest-code
 POST /api/v1/passes/:id/guest-code
 POST /api/v1/passes/:id/guest-code
+GET /api/v1/passes/:id/agreements
+GET /api/v1/passes/:id/agreements
+GET /api/v1/passes/:id/agreements
 POST /api/v1/passes/:id/stamps
 POST /api/v1/passes/:id/stamps
 POST /api/v1/passes/:id/stamps

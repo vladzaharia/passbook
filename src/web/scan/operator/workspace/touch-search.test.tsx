@@ -52,9 +52,18 @@ const row = (passId: string, title: string, over: object = {}) => ({
   ...over,
 });
 
+/**
+ * The rows are in the DOM before the effect that highlights the first one has run. A record opened
+ * from search before then is closed by that late highlight, so let the effects run first.
+ */
+async function results() {
+  await screen.findAllByTestId('op-result');
+  await act(async () => {});
+}
+
 async function search(q: string) {
   fireEvent.change(box(), { target: { value: q } });
-  await screen.findAllByTestId('op-result');
+  await results();
 }
 
 afterEach(() => {
@@ -110,6 +119,38 @@ describe('touch command field', () => {
     expect(document.activeElement).toBe(box());
     fireEvent.pointerDown(document.body);
     expect(document.activeElement).not.toBe(box());
+  });
+});
+
+/** Runs `act` the moment the first row is in the DOM, before its effects have run. */
+function onFirstRow(act: () => void) {
+  const seen = new MutationObserver(() => {
+    if (!document.querySelector('[data-testid="op-result"]')) return;
+    seen.disconnect();
+    act();
+  });
+  seen.observe(document.body, { childList: true, subtree: true });
+}
+
+describe('an early open', () => {
+  // No effect flush: the rows are in the DOM before the first one is highlighted.
+  it('a tap on the first result opens it', async () => {
+    touch();
+    const { resolve } = setup();
+    onFirstRow(() => fireEvent.click(document.querySelector('.op-row-main') as HTMLElement));
+    fireEvent.change(box(), { target: { value: 'okafor' } });
+    await waitFor(() => expect(resolve).toHaveBeenCalled());
+    await waitFor(() => expect(screen.getByRole('button', { name: /^Close/ })).toBeInTheDocument());
+  });
+
+  it('Enter on the one result opens it', async () => {
+    touch();
+    const { resolve } = setup();
+    box().focus();
+    onFirstRow(() => fireEvent.keyDown(box(), { key: 'Enter' }));
+    fireEvent.change(box(), { target: { value: 'okafor' } });
+    await waitFor(() => expect(resolve).toHaveBeenCalled());
+    await waitFor(() => expect(screen.getByRole('button', { name: /^Close/ })).toBeInTheDocument());
   });
 });
 
@@ -255,7 +296,7 @@ describe('camera dock', () => {
     withCamera();
     const { runtime } = setup();
     fireEvent.change(box(), { target: { value: 'mar' } });
-    await screen.findAllByTestId('op-result');
+    await results();
     fireEvent.click(screen.getByRole('button', { name: 'Camera' }));
     expect(screen.getByTestId('op-camera')).toBeInTheDocument();
     fireEvent.click(document.querySelector('.op-row-main') as HTMLElement);

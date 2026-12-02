@@ -67,6 +67,24 @@ const RULES: Rule[] = [
   [ANY, /\.overrides\.latest\[\d+\]\.reason$/, nth(['already_done', 'no_balance'])],
   // The native shell reports VAS; a working reader reports no reason (scanning-sessions.ts).
   [ANY, /\.vas\.reason$/, ''],
+  // The scanner app list: an AltStore source on iOS, an F-Droid repo on Android (shared/scanner-apps.ts).
+  [/^me\.getScannerApps$/, /^\.ios\[\d+\]\.platform$/, 'ios'],
+  [/^me\.getScannerApps$/, /^\.android\[\d+\]\.platform$/, 'android'],
+  [/^me\.getScannerApps$/, /^\.ios\[\d+\]\.kind$/, 'altstore'],
+  [/^me\.getScannerApps$/, /^\.android\[\d+\]\.kind$/, 'fdroid'],
+  [/^me\.getScannerApps$/, /^\.ios\[\d+\]\.label$/, 'AltStore source'],
+  [/^me\.getScannerApps$/, /^\.android\[\d+\]\.label$/, 'F-Droid repo'],
+  [
+    /^me\.getScannerApps$/,
+    /^\.ios\[\d+\]\.url$/,
+    'https://vladzaharia.github.io/passbook/altstore/source.json',
+  ],
+  [
+    /^me\.getScannerApps$/,
+    /^\.android\[\d+\]\.url$/,
+    'https://vladzaharia.github.io/passbook/fdroid/repo?fingerprint=B1487911B4DCC4D9B797DE9E7A1500245FD27171A90C807A1AB0FF352ABD2425',
+  ],
+  [/^me\.getScannerApps$/, /^\.(ios|android)\[\d+\]\.availability$/, 'sideload'],
   [ANY, /(^|\.)pairing\.code$/, PAIRING_CODE],
   [/^scan\.postScanPair|^scanners\.postScannersByIdPairing$/, /^\.code$/, PAIRING_CODE],
   [
