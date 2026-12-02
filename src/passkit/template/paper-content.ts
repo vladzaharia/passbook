@@ -94,6 +94,7 @@ export interface PaperContent {
   bound?: Record<string, PaperBound>;
   /** The org's back-of-card blocks, resolved. */
   back?: PaperBackBlock[];
+  fieldLabels?: Record<string, string>;
 }
 
 export interface PaperContentInput {
@@ -126,10 +127,8 @@ const text = (v: RoleValue | undefined): string | undefined => {
   return undefined;
 };
 
-const plain = (v: unknown): string | undefined => {
-  if (typeof v === 'string' || typeof v === 'number') return String(v).trim() || undefined;
-  return undefined;
-};
+const plain = (v: unknown): string | undefined =>
+  typeof v === 'string' || typeof v === 'number' ? String(v).trim() || undefined : undefined;
 
 const MAX_HELP = 3;
 const MAX_BRING = 4;
@@ -326,5 +325,6 @@ export function paperContent(input: PaperContentInput): PaperContent {
     orgZone: input.orgTimeZone,
     slots: input.slots ?? designSlots(design, kind),
     design,
+    label: (key) => meta(key)?.label,
   });
 }

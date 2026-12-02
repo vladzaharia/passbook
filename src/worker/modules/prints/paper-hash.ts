@@ -53,6 +53,7 @@ export async function paperHash(ticket: PaperTicket): Promise<string> {
     ...(Object.keys(bound).length ? { bound } : {}),
     ...(derived.length ? { back: derived } : {}),
     ...(Object.keys(blocks).length ? { blocks } : {}),
+    ...(c.fieldLabels ? { fieldLabels: c.fieldLabels } : {}),
   };
   const data = new TextEncoder().encode(`v${PAPER_HASH_V}:${canonical(values)}`);
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', data));

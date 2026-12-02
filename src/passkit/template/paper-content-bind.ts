@@ -241,8 +241,15 @@ export function withBindings<T extends RoleSource>(
     /** The resolved design's slots; the org's edits apply to these and to no other id. */
     slots?: Iterable<{ id: string; bind?: Binding; baseline?: readonly Block[] }>;
     design: Pick<PaperExtras, 'custom' | 'back' | 'blocks'>;
+    /** A template field's own label by key. */
+    label?: (key: string) => string | undefined;
   },
-): T & PaperArrays & { bound?: Record<string, PaperBound>; back?: PaperBackBlock[] } {
+): T &
+  PaperArrays & {
+    bound?: Record<string, PaperBound>;
+    back?: PaperBackBlock[];
+    fieldLabels?: Record<string, string>;
+  } {
   const isCredential = credentialGuard(o.credentials);
   const arrays = arrayRoles(content, o.field, o.orgZone);
   // The pass's own lists are guarded here too: an item with a credential in it is dropped.
@@ -278,9 +285,15 @@ export function withBindings<T extends RoleSource>(
     if (value !== undefined && !(`field:${key}` in bound) && !isCredential(value))
       bound[`field:${key}`] = value;
   }
+  const fieldLabels: Record<string, string> = {};
+  for (const key of Object.keys(bound)) {
+    const l = key.startsWith('field:') ? o.label?.(key.slice(6)) : undefined;
+    if (l) fieldLabels[key.slice(6)] = l;
+  }
   return {
     ...content,
     ...arrays,
+    ...(Object.keys(fieldLabels).length ? { fieldLabels } : {}),
     ...(Object.keys(bound).length ? { bound } : {}),
     ...(back.length ? { back } : {}),
   };

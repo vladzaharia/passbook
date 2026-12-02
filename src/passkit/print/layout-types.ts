@@ -15,6 +15,8 @@ import type { Face, Frame, PrintDesign, PrintMotif, PrintPart } from './schema.t
 export interface LayoutContent {
   roles: Readonly<Record<string, string | readonly string[] | undefined>>;
   fields?: Readonly<Record<string, string | readonly string[] | undefined>>;
+  /** The template's own label of a field, by key; `columns` falls back to the key. */
+  fieldLabels?: Readonly<Record<string, string>>;
   /** Cell states by role, one token per cell or chip, row-major (`layout-state.ts`). */
   states?: Readonly<Record<string, readonly string[] | undefined>>;
   /** The org name: logo initials. */

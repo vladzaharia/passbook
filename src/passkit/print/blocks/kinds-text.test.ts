@@ -69,6 +69,19 @@ describe('columns', () => {
       'SECTION|Block C',
     );
   });
+  it('labels fields with the template label, and falls back to the key', () => {
+    const scene = (labels?: Record<string, string>) =>
+      layoutScene(
+        inputFor(EXTRAS, 'cr80', {
+          blocks: { details: [Block.parse({ id: 'c', kind: 'columns', source: 'fields' })] },
+          ...(labels
+            ? { content: { ...inputFor(EXTRAS, 'cr80').content, fieldLabels: labels } }
+            : {}),
+        }),
+      ).pages.flatMap((p) => words(p.items));
+    expect(scene({ section: 'Gate' }).join('|')).toContain('GATE|Block C');
+    expect(scene().join('|')).toContain('SECTION|Block C');
+  });
   it('shrinks under pressure and never drops `keep`', () => {
     const big = (id: string, keep?: true) =>
       Block.parse({ id, kind: 'columns', pairs: pairs(8), columns: 1, ...(keep ? { keep } : {}) });

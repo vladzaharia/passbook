@@ -68,7 +68,15 @@ export function layoutContent(c: PaperContent, zone: string): LayoutInput['conte
     type: c.type,
     seat: c.seat?.seat,
   };
-  return { roles, fields, brand: c.brand, times, zone, scope };
+  return {
+    roles,
+    fields,
+    ...(c.fieldLabels ? { fieldLabels: c.fieldLabels } : {}),
+    brand: c.brand,
+    times,
+    zone,
+    scope,
+  };
 }
 
 /** The org's slot edits as the engine takes them: a literal or an expression binds as a field key. */

@@ -166,7 +166,7 @@ export function layoutColumns(
   const source =
     b.pairs ??
     Object.entries(ctx.input.content.fields ?? {}).map(([k, v]) => ({
-      label: label(k),
+      label: ctx.input.content.fieldLabels?.[k] ?? label(k),
       text: typeof v === 'string' ? v : (v ?? []).join(', '),
     }));
   const cells = source.flatMap((p) => {
