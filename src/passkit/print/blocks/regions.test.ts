@@ -12,7 +12,17 @@ import { BLOCK_KINDS, BLOCK_REGIONS } from './schema.ts';
 
 describe('region policy', () => {
   it('names the block kinds in one place', () => {
-    expect(BLOCK_KINDS).toEqual(['heading', 'note', 'field', 'divider', 'spacer', 'list', 'chips', 'columns', 'terms']);
+    expect(BLOCK_KINDS).toEqual([
+      'heading',
+      'note',
+      'field',
+      'divider',
+      'spacer',
+      'list',
+      'chips',
+      'columns',
+      'terms',
+    ]);
     expect(allowedKinds('details', 'half')).toEqual(BLOCK_KINDS);
   });
 
