@@ -1,22 +1,25 @@
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { auditStmtWhere } from '../audit/repo.ts';
 import type { ScanActor } from './guard.ts';
 import { type LookupEntry, lookupHistoryStmts } from './lookup-history.ts';
 import { photoGrantUrl, scannerPassActive } from './member-photo.ts';
 import { type LookupPassRow, lookupPassesStmt } from './repo-lookup-final.ts';
-import { scanAuthorizedStmt, scanReadAuthority } from './repo-read-authority.ts';
+import { scanAuthorizedStmt, scanReadAuthority, scanReadFence } from './repo-read-authority.ts';
 import { capturedReleaseId, passChanged } from './repo-resolve-outcome-current.ts';
 
 /**
  * The entries still visible to the actor, in one batch: its authority, the passes' current standing
  * (`lookupPassesStmt`) and each last scan's pass lineage. Null when the actor no longer holds or
  * nothing of a non-empty page is visible. A release that changed how a lost pass is used is a real
- * race, not an absent pass: 409.
+ * race, not an absent pass: 409. `audit` rides the same batch and is written only while the actor's
+ * authority still holds, so the lookup is audited in the transaction that proves it may answer.
  */
 export async function finalizeLookup(
   ctx: ServiceContext,
   actor: ScanActor,
   entries: readonly LookupEntry[],
   refs: readonly string[],
+  audit?: { orgId: string; count: number },
 ): Promise<LookupEntry[] | null> {
   const db = ctx.env.DB;
   const now = ctx.clock.now();
@@ -26,10 +29,28 @@ export async function finalizeLookup(
   const histories = entries.map((entry) =>
     entry.history ? lookupHistoryStmts(db, entry.history, now) : [],
   );
+  const fence = audit ? scanReadFence(auth) : null;
   const results = await db.batch<Record<string, unknown>>([
     scanAuthorizedStmt(db, auth),
     ...(passes ? [passes] : []),
     ...histories.flat(),
+    ...(audit && fence
+      ? [
+          auditStmtWhere(
+            db,
+            ctx,
+            {
+              orgId: audit.orgId,
+              actorType: actor.actor.type,
+              actorId: actor.actor.id,
+              action: 'scan.lookup',
+              detail: { count: audit.count },
+            },
+            fence.sql,
+            fence.params,
+          ),
+        ]
+      : []),
   ]);
   if (results[0]?.results?.[0]?.authorized !== 1) return null;
   const rows = new Map(

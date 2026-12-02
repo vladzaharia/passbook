@@ -14,19 +14,21 @@ import { credentialRefKeysetInitializeStmt } from '../passes/repo-credential-key
 import { decodePlatformSettings, platformSettingsStmt } from '../settings/service.ts';
 import { visibleIdentity } from './card-semantics.ts';
 import { scanCredentialKeys, snapshotCredentialEnv } from './credential-input.ts';
-import { planHistoryProofSnapshotsForOrg } from './display-history-plan.ts';
 import { policyActor } from './dto.ts';
 import { cardPrivacy } from './dto-projection.ts';
 import type { ScanActor } from './guard.ts';
+import { type PageReads, pageIds, readPage } from './lookup-fetch.ts';
 import { finalizeLookup } from './lookup-finalize.ts';
 import { attachLookupHistory, type LookupEntry } from './lookup-history.ts';
+import { planHistoryProofsOfPage } from './lookup-history-plan.ts';
 import { knownPhotoUrl } from './member-photo.ts';
 import { grantReadMiss, missCounterRead, refuseOverCap } from './misses.ts';
-import { byIdStmt, type Candidate, candidatesOf } from './repo-lookup.ts';
+import { byIdsInStmt, type Candidate, candidatesOf } from './repo-lookup.ts';
 import { lookupGateStmt } from './repo-lookup-final.ts';
 import { scanReadAuthority, scanReadFence } from './repo-read-authority.ts';
 import {
   type SearchRow,
+  searchPageSource,
   searchPassesStmt,
   searchRowsOf,
   searchWindowUnchanged,
@@ -56,13 +58,56 @@ export async function lookup(
   await enforceRateLimit(ctx.env, 'RL_SCAN_LOOKUP', actor.actorKey);
   const now = ctx.clock.now();
   const hour = now - (now % 3_600_000);
-  const [settingsResult, counterResult, missRead] = await ctx.env.DB.batch<Record<string, unknown>>(
-    [
-      platformSettingsStmt(ctx.env.DB),
-      bumpIfStmt(ctx.env.DB, `scan:lk:${actor.actorKey}`, hour, { sql: '1', params: [] }),
-      missCounterRead(ctx.env.DB, actor, now),
-    ],
+  const email = strictEmail(q);
+  const keys = await scanCredentialKeys(ctx.env, actor.orgId, actor.mode, q, false);
+  const keyed = { ...actor, credentialKeysetCommitment: keys.credentialKeysetCommitment };
+  // One read batch: the limits, then the first search page with its candidates, entitlements and
+  // last-scan proofs. Nothing in it is used until the limits pass and the gate holds.
+  const guardNow = ctx.clock.now();
+  const auth = scanReadAuthority(keyed, { now: guardNow });
+  const source = searchPageSource(keyed, q, email, keys, guardNow, 0, keys.credentialTombstoneRefs);
+  const search = searchPassesStmt(
+    ctx.env.DB,
+    keyed,
+    q,
+    email,
+    keys,
+    guardNow,
+    0,
+    keys.credentialTombstoneRefs,
   );
+  const historyPlan = source
+    ? planHistoryProofsOfPage(
+        ctx,
+        {
+          orgId: actor.orgId,
+          mode: actor.mode,
+          credentialKeysetCommitment: keys.credentialKeysetCommitment,
+        },
+        source,
+      )
+    : null;
+  const results = await ctx.env.DB.batch<Record<string, unknown>>([
+    platformSettingsStmt(ctx.env.DB),
+    bumpIfStmt(ctx.env.DB, `scan:lk:${actor.actorKey}`, hour, { sql: '1', params: [] }),
+    missCounterRead(ctx.env.DB, actor, now),
+    credentialRefKeysetInitializeStmt(
+      ctx.env.DB,
+      keys.credentialKeysetCommitment,
+      scanReadFence(auth),
+    ),
+    // The stored keyset is the one this request's refs were keyed with (it is an immutable singleton).
+    lookupGateStmt(ctx.env.DB, auth),
+    ...(search && source && historyPlan
+      ? [
+          search,
+          byIdsInStmt(ctx.env.DB, actor.orgId, actor.mode, pageIds(source), 'p.id', 50),
+          ...historyPlan.stmts,
+          entitlementRowsStmt(ctx.env.DB, actor.orgId),
+        ]
+      : []),
+  ]);
+  const [settingsResult, counterResult, missRead] = results;
   // Past its miss cap an actor reads nothing, a hit included: guessing is throttled, not just its misses.
   refuseOverCap(missRead?.results?.[0], now);
   if (!settingsResult) throw new Error('Missing lookup settings result');
@@ -70,10 +115,10 @@ export async function lookup(
   const count = counterResult?.results?.[0]?.count;
   if (typeof count === 'number' && count > maximum)
     throw new RateLimitedError(Math.ceil((hour + 3_600_000 - now) / 1000));
-
-  const email = strictEmail(q);
-  const keys = await scanCredentialKeys(ctx.env, actor.orgId, actor.mode, q, false);
-  actor = { ...actor, credentialKeysetCommitment: keys.credentialKeysetCommitment };
+  const gate = results[4]?.results?.[0];
+  if (gate?.authorized !== 1 || gate.keyset !== keys.credentialKeysetCommitment)
+    return { items: [], more: false };
+  actor = keyed;
   const directMatch = (candidate: Candidate) =>
     (email !== null && candidate.pass.holderEmail === email) ||
     candidate.pass.id === q ||
@@ -83,35 +128,22 @@ export async function lookup(
       ((keys.scanCode !== null && candidate.pass.scanCode === keys.scanCode) ||
         candidate.pass.barcodeHash === keys.barcodeHash ||
         candidate.lookupHash === keys.lookupHash));
-  let firstRows: SearchRow[] = [];
-  if (keys) {
-    const guardNow = ctx.clock.now();
-    const auth = scanReadAuthority(actor, { now: guardNow });
-    const search = searchPassesStmt(
-      ctx.env.DB,
-      actor,
-      q,
-      email,
-      keys,
-      guardNow,
-      0,
-      keys.credentialTombstoneRefs,
-    );
-    const results = await ctx.env.DB.batch<Record<string, unknown>>([
-      credentialRefKeysetInitializeStmt(
-        ctx.env.DB,
-        keys.credentialKeysetCommitment,
-        scanReadFence(auth),
-      ),
-      // The stored keyset is the one this request's refs were keyed with (it is an immutable singleton).
-      lookupGateStmt(ctx.env.DB, auth),
-      ...(search ? [search] : []),
-    ]);
-    const gate = results[1]?.results?.[0];
-    if (gate?.authorized !== 1 || gate.keyset !== keys.credentialKeysetCommitment)
-      return { items: [], more: false };
-    firstRows = search ? searchRowsOf(results[2]) : [];
-  }
+  const firstRows: SearchRow[] = search ? searchRowsOf(results[5]) : [];
+  let first: PageReads | null =
+    search && historyPlan
+      ? {
+          candidates: candidatesOf(results[6]),
+          entitlements: entitlementsOfRows(
+            ctx,
+            actor.orgId,
+            (results[results.length - 1]?.results ?? []) as { key: string; value: string }[],
+          ),
+          history: await historyPlan.finish(
+            historyPlan.stmts.length ? results[7] : undefined,
+            firstRows.flatMap((row) => (row.last_scan_id ? [row.last_scan_id] : [])),
+          ),
+        }
+      : null;
 
   let offset = 0;
   let pages = 0;
@@ -120,6 +152,7 @@ export async function lookup(
   let visible: LookupEntry[] = [];
   let uncertain = false;
   let capped = false;
+  let audited = false;
   const hidden: Candidate[] = [];
   const seen = new Set<string>();
   for (;;) {
@@ -131,37 +164,9 @@ export async function lookup(
         seen.add(row.id);
         return true;
       });
-      const historyPlan = planHistoryProofSnapshotsForOrg(
-        ctx,
-        {
-          orgId: actor.orgId,
-          mode: actor.mode,
-          credentialKeysetCommitment: keys.credentialKeysetCommitment,
-        },
-        pageRows.flatMap((row) => (row.last_scan_id ? [row.last_scan_id] : [])),
-      );
-      const candidateStmts = pageRows.map((row) => byIdStmt(ctx.env.DB, actor.orgId, row.id));
-      const results =
-        candidateStmts.length || historyPlan.stmts.length
-          ? await ctx.env.DB.batch([
-              ...candidateStmts,
-              ...historyPlan.stmts,
-              entitlementRowsStmt(ctx.env.DB, actor.orgId),
-            ])
-          : [];
-      const entitlements = results.length
-        ? entitlementsOfRows(
-            ctx,
-            actor.orgId,
-            (results[results.length - 1]?.results ?? []) as { key: string; value: string }[],
-          )
-        : undefined;
-      const candidates = results
-        .slice(0, candidateStmts.length)
-        .flatMap((result) => candidatesOf(result));
-      const history = await historyPlan.finish(
-        results.slice(candidateStmts.length, results.length - 1),
-      );
+      const { candidates, entitlements, history } =
+        first ?? (await readPage(ctx, actor, keys, pageRows));
+      first = null;
       const byId = new Map(candidates.map((candidate) => [candidate.pass.id, candidate]));
       const page = await Promise.all(
         pageRows.map(async (row): Promise<LookupEntry | null> => {
@@ -229,10 +234,18 @@ export async function lookup(
     capped = !exhausted && pages >= LOOKUP_MAX_PAGES;
     if (entries.length >= 11 || exhausted || capped) {
       const countMiss = exhausted && !uncertain && entries.length === 0;
+      // The last final batch carries the audit row. More pages may follow only when neither holds.
+      audited = (exhausted || capped) && !countMiss;
       // An empty page that is a miss has nothing to disclose: the miss's own grant holds the actor.
       const final = countMiss
         ? []
-        : await finalizeLookup(ctx, actor, entries, keys?.credentialTombstoneRefs ?? []);
+        : await finalizeLookup(
+            ctx,
+            actor,
+            entries,
+            keys?.credentialTombstoneRefs ?? [],
+            audited ? { orgId: actor.orgId, count: Math.min(entries.length, 10) } : undefined,
+          );
       if (!final) return { items: [], more: false };
       if (final.length !== entries.length) uncertain = true;
       // A miss is counted in its own grant: the search window is the one the read saw.
@@ -284,13 +297,15 @@ export async function lookup(
     );
     rows = next ? searchRowsOf(await next.all()) : [];
   }
-  await auditStmt(ctx.env.DB, ctx, {
-    orgId: actor.orgId,
-    actorType: actor.actor.type,
-    actorId: actor.actor.id,
-    action: 'scan.lookup',
-    detail: { count: Math.min(visible.length, 10) },
-  }).run();
+  // A miss, or a last page that did not carry the row, is audited here.
+  if (!audited)
+    await auditStmt(ctx.env.DB, ctx, {
+      orgId: actor.orgId,
+      actorType: actor.actor.type,
+      actorId: actor.actor.id,
+      action: 'scan.lookup',
+      detail: { count: Math.min(visible.length, 10) },
+    }).run();
   return {
     items: visible.slice(0, 10).map(({ item }) => item),
     more: visible.length > 10 || capped,
