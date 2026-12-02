@@ -157,31 +157,34 @@ describe('GET /connections/{id}/setup for Zapier', () => {
     return id;
   };
 
-  it('serves the two-sided guide in Live and Test, with no key prefix', async () => {
+  it('serves the two-sided Zapier guide, with no key prefix', async () => {
     const id = await zapier();
-    for (const headers of [session.headers, { ...session.headers, 'x-passbook-mode': 'test' }]) {
-      const res = await get(`/api/v1/connections/${id}/setup`, headers);
-      expect(res.status).toBe(200);
-      const body = (await res.json()) as {
-        recipe: string;
-        secret: { prefix: string | null };
-        steps: { side: string }[];
-        values: { endpointUrl: string | null };
-      };
-      expect(body.recipe).toBe('zapier');
-      expect(body.secret.prefix).toBeNull();
-      expect(body.steps.map((x) => x.side)).toEqual(['passbook', 'provider', 'provider']);
-      expect(body.values.endpointUrl).toBeNull();
-    }
+    const res = await get(`/api/v1/connections/${id}/setup`, session.headers);
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as {
+      recipe: string;
+      secret: { prefix: string | null };
+      steps: { side: string }[];
+      values: { endpointUrl: string | null };
+    };
+    expect(body.recipe).toBe('zapier');
+    expect(body.secret.prefix).toBeNull();
+    expect(body.steps.map((x) => x.side)).toEqual(['passbook', 'provider', 'provider']);
+    expect(body.values.endpointUrl).toBeNull();
   });
 
-  it('still hides a webhook connection from Test mode', async () => {
+  it('hides every connection from Test mode, Zapier and webhook alike, even before lookup', async () => {
+    const zap = await zapier();
     const hook = await create('webhook-push', {}, { mode: 'webhook' });
-    const res = await get(`/api/v1/connections/${hook}/setup`, {
-      ...session.headers,
-      'x-passbook-mode': 'test',
-    });
-    expect(res.status).toBe(404);
+    const missing = '0193a1b2-7c00-7000-8000-0000000000ff';
+    for (const id of [zap, hook, missing]) {
+      const res = await get(`/api/v1/connections/${id}/setup`, {
+        ...session.headers,
+        'x-passbook-mode': 'test',
+      });
+      expect(res.status).toBe(404);
+      expect(((await res.json()) as { code: string }).code).toBe('CONNECTION_NOT_FOUND');
+    }
   });
 });
 

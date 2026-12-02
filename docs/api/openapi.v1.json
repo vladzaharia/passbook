@@ -175948,7 +175948,7 @@
           "resource": "connections",
           "method": "retrieveZapierKey"
         },
-        "description": "The key bound to a Zapier connection in the caller's mode: its prefix, mode, creation and last use. Never returns the secret. Needs integrations:manage; a key needs api-keys:write. 404 NOT_FOUND when the connection has no key in that mode.",
+        "description": "The key bound to a Zapier connection in the caller's mode: its prefix, mode, creation and last use. Never returns the secret. Needs integrations:read; a key needs api-keys:write. 404 NOT_FOUND when the connection has no key in that mode.",
         "security": [
           {
             "apiKey": [
