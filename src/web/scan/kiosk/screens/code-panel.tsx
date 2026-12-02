@@ -4,6 +4,7 @@ import { GUEST_CODE_LENGTH } from '../../../../shared/contracts/guest-codes.ts';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import { SCAN_TRAY_COPY } from '../../../../shared/copy/scan-tray.ts';
 import { crockfordCode } from '../../../ui/code-field.tsx';
+import { ScanTextField } from '../../input/wedge-field.tsx';
 import type { KioskScreen } from '../types.ts';
 import { type Dispatch, KioskButton } from './kiosk-chrome.tsx';
 import { applyKey, KioskKeyboard } from './kiosk-keyboard.tsx';
@@ -45,7 +46,7 @@ function KioskCode({
     <div className="kcode" data-failed={failed ? '' : undefined}>
       <div className="kcode-group">{idx.slice(0, half).map(cell)}</div>
       <div className="kcode-group">{idx.slice(half).map(cell)}</div>
-      <input
+      <ScanTextField
         {...PRIVATE_INPUT}
         ref={ref}
         id="kiosk-code-input"
@@ -56,6 +57,7 @@ function KioskCode({
         value={value}
         disabled={disabled}
         onChange={(e) => onChange(e.target.value)}
+        onValueRestore={onChange}
       />
     </div>
   );

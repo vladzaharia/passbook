@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CONFIG, fresh, run, T0 } from '../fixtures.test-support.ts';
 import { reduce } from '../reduce-flow.ts';
 import type { KioskEffect, KioskEvent, KioskInput, KioskState } from '../types.ts';
-import { applyKey, CODE_KEYS } from './kiosk-keyboard.tsx';
+import { applyKey, CODE_CHARS } from './kiosk-keyboard.tsx';
 import { KioskStage } from './kiosk-stage.tsx';
 import { KIOSK_PANELS } from './panels.ts';
 
@@ -85,7 +85,7 @@ describe('kiosk keyboard', () => {
       .getAllByRole('button')
       .map((b) => b.textContent);
     expect(labels).toHaveLength(32);
-    expect(CODE_KEYS.join('')).toBe('0123456789ABCDEFGHJKMNPQRSTVWXYZ');
+    expect(CODE_CHARS.join('')).toBe('0123456789ABCDEFGHJKMNPQRSTVWXYZ');
     for (const bad of ['I', 'L', 'O', 'U']) expect(labels).not.toContain(bad);
     for (const k of ['K', '7', 'Q', 'H', '2', 'M', 'Z']) fireEvent.click(keys().getByText(k));
     const input = document.querySelector('#kiosk-code-input') as HTMLInputElement;

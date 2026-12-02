@@ -2,7 +2,7 @@ import { LogOut, Search } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import { FormField } from '../../../ui/field.tsx';
-import { Input } from '../../../ui/input.tsx';
+import { ScanTextField } from '../../input/wedge-field.tsx';
 import type { KioskFindMeKind, KioskScreen } from '../types.ts';
 import { type Dispatch, KioskButton } from './kiosk-chrome.tsx';
 import { applyKey, type KeyLayout, KioskKeyboard } from './kiosk-keyboard.tsx';
@@ -134,7 +134,7 @@ export function LookupPanel({
             <>
               <FormField label={KIOSK_COPY.findMe.lastName}>
                 {(c) => (
-                  <Input
+                  <ScanTextField
                     {...c}
                     {...PRIVATE_INPUT}
                     ref={first}
@@ -146,12 +146,13 @@ export function LookupPanel({
                     data-active={active === 'last' ? '' : undefined}
                     onFocus={() => setActive('last')}
                     onChange={(e) => edit(joinNamePhone(e.target.value, phone))}
+                    onValueRestore={(v) => edit(joinNamePhone(v, phone))}
                   />
                 )}
               </FormField>
               <FormField label={KIOSK_COPY.findMe.phone4}>
                 {(c) => (
-                  <Input
+                  <ScanTextField
                     {...c}
                     {...PRIVATE_INPUT}
                     ref={second}
@@ -165,6 +166,7 @@ export function LookupPanel({
                     data-active={active === 'phone' ? '' : undefined}
                     onFocus={() => setActive('phone')}
                     onChange={(e) => edit(joinNamePhone(last, nextDigits(phone, e.target.value)))}
+                    onValueRestore={(v) => edit(joinNamePhone(last, phone.slice(0, v.length)))}
                   />
                 )}
               </FormField>
@@ -172,7 +174,7 @@ export function LookupPanel({
           ) : (
             <FormField label={kind === 'email' ? KIOSK_COPY.findMe.email : aria}>
               {(c) => (
-                <Input
+                <ScanTextField
                   {...c}
                   {...PRIVATE_INPUT}
                   ref={first}
@@ -183,6 +185,7 @@ export function LookupPanel({
                   disabled={busy}
                   enterKeyHint="go"
                   onChange={(e) => edit(e.target.value)}
+                  onValueRestore={edit}
                 />
               )}
             </FormField>

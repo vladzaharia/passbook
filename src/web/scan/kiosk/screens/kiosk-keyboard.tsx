@@ -6,7 +6,7 @@ import { Keypad } from '../../ui/keypad.tsx';
 import './kiosk-keys.css';
 
 /** The guest code alphabet: Crockford base32, no I, L, O or U. */
-export const CODE_KEYS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'.split('');
+export const CODE_CHARS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'.split('');
 
 export type KeyLayout = 'letters' | 'email' | 'alnum' | 'digits' | 'code';
 
@@ -31,7 +31,7 @@ const keyId = (k: string) => `kkey-${k === ' ' ? 'space' : k}`;
 export function applyKey(value: string, key: string, layout: KeyLayout, max = 64): string {
   if (key === 'back') return value.slice(0, -1);
   if (value.length >= max) return value;
-  if (layout === 'code') return CODE_KEYS.includes(key) ? value + key : value;
+  if (layout === 'code') return CODE_CHARS.includes(key) ? value + key : value;
   if (layout === 'digits') return /^\d$/.test(key) ? value + key : value;
   if (layout === 'alnum') return /^[A-Za-z0-9-]$/.test(key) ? value + key.toUpperCase() : value;
   if (layout === 'email') return (value + key.toLowerCase()).slice(0, max);
@@ -133,7 +133,7 @@ export function KioskKeyboard({
         onMouseDown={keep}
       >
         <div className="kkeys-grid">
-          {CODE_KEYS.map((k) => (
+          {CODE_CHARS.map((k) => (
             <button key={k} type="button" className="kkey" onClick={() => onKey(k)}>
               {k}
             </button>
