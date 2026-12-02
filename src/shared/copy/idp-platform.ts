@@ -35,17 +35,67 @@ export const BUDGET_LABEL: Record<string, string> = {
   group_write: 'Group changes',
   claims_write: 'Claim writes',
   claims_read: 'Claim reads',
+  lookup_scim: 'Sync lookups',
+  setup_read: 'Set up reads',
+  client_write: 'App changes',
+  scim_write: 'Sync changes',
+  scim_sync: 'Sync runs',
+  config_write: 'Settings writes',
 };
 
 /** Findings the binding reports about itself, by code prefix. */
 export const PROBLEM_LABEL: Record<string, string> = {
   client_open: 'The PassBook app in Polaris ID is open to everyone.',
   default_claims_managed: 'A managed claim is also set by default.',
-  role_unplaced: 'A role has no group in Polaris ID.',
+  role_unplaced: 'A role is not linked to a group in Polaris ID.',
   blocked: 'Changes to this group are blocked.',
   group_name_mismatch: 'A group name differs from its setting.',
   group_not_found: 'A configured group is not in Polaris ID.',
 };
+
+const DEPLOY = ' Fix the connector config and deploy.';
+
+/** Text for each health code; `{Role}` is the role's label. */
+export const ISSUE_COPY: Record<string, string> = {
+  binding_absent: 'Polaris ID is not connected.',
+  binding_unreachable: 'Polaris ID is not reachable.',
+  idp_auth: 'Polaris ID refused the key.',
+  frozen: 'Changes are paused.',
+  layout_suspect: 'Polaris ID answered in an unexpected shape.',
+  role_unplaced: '{Role} group is not linked.',
+  group_not_found: '{Role} group is gone from Polaris ID.',
+  group_name_mismatch: '{Role} group was renamed in Polaris ID.',
+  signups_not_token: 'Sign-ups are not invitation only.',
+  email_verification_not_required: 'Email verification is not required.',
+  require_email_off: 'Polaris ID does not require an email.',
+  emails_verified_on: 'Polaris ID trusts new emails as verified.',
+  default_groups_set: 'New accounts join default groups.',
+  default_claims_managed: 'New accounts get a PassBook claim by default.',
+  key_user_unknown: "The key's account was not found.",
+  client_open: 'The app is open to every Polaris ID account.',
+  custom_group_on_client: 'A custom group can sign in to the app.',
+  client_not_found: 'Sign in to PassBook with Polaris ID once.',
+  snapshot_failed: 'The last group read failed.',
+  env_layout: `The Polaris ID version setting is invalid.${DEPLOY}`,
+  env_key: `The API key is missing.${DEPLOY}`,
+  env_client: `The app id is missing.${DEPLOY}`,
+  env_origin: `The Polaris ID address is invalid.${DEPLOY}`,
+  env_groups: `The group list is invalid.${DEPLOY}`,
+  env_group_prefix: `A group name lacks the PassBook prefix.${DEPLOY}`,
+  group_admin_name: `The admin group name is invalid.${DEPLOY}`,
+  group_protected: `A protected group is misconfigured.${DEPLOY}`,
+  env_custom_prefix: `The custom group prefix is invalid.${DEPLOY}`,
+  env_custom_limit: `The custom group limit is invalid.${DEPLOY}`,
+  env_adopt: `The adopt setting is invalid.${DEPLOY}`,
+  env_claim_keys: `The claim keys are invalid.${DEPLOY}`,
+};
+
+/** One issue's sentence: the code's text with the role named by its label. */
+export function issueText(code: string, role: string | null): string {
+  const roles = IDP_COPY.role as Record<string, string>;
+  const label = role ? (roles[role] ?? role.replace(/_/g, ' ')) : '';
+  return (ISSUE_COPY[code] ?? `${code.replace(/_/g, ' ')}.`).replace('{Role}', label);
+}
 
 export const CALL_PHASE: Record<string, string> = {
   start: 'Started',

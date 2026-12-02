@@ -226,9 +226,7 @@ async function confirmLockout(
   if (body.dryRun || !acts) return;
   try {
     const rpc = idpClient(ctx.env, ctx.log);
-    const s = (await rpc.health()).signup;
-    // Already at the target: nothing to lock out, and no second read.
-    if (s?.allowUserSignups === 'withToken' && s.emailVerification === 'required') return;
+    // Always the fresh read: cached health that says "at target" must not hide a count the run then trips on.
     const result = await ensureSignup(rpc, {
       ref: `setup-check-${ctx.requestId ?? ctx.ids.id()}`,
       reason: 'setup',

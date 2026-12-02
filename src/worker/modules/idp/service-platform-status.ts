@@ -20,7 +20,12 @@ const SETUP_FIXES = new Set([
   'custom_group_on_client',
 ]);
 /** Codes only a change to the connector config and a deploy repairs. */
-const DEPLOY_FIXES = new Set(['group_admin_name', 'group_protected', 'binding_absent']);
+const DEPLOY_FIXES = new Set([
+  'group_admin_name',
+  'group_protected',
+  'binding_absent',
+  'binding_outdated',
+]);
 
 function issueOf(entry: string, blocks: boolean): IdpIssue {
   const [code = entry, role] = entry.split(':');

@@ -5,6 +5,7 @@ import {
   type SetupItemKey,
 } from '../../../shared/contracts/idp-setup.ts';
 import type { OperationDto } from '../../../shared/contracts/operations.ts';
+import { first } from '../../platform/db.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
@@ -177,6 +178,21 @@ export async function setupRun(
     const item = itemOf(view, key);
     if (item.status === 'done') {
       ids[key] = 'done';
+      // An earlier attempt wrote this and died before its audit row: record it now, once. The two enums are gone.
+      // A retry resumes at the step that failed: the first one still pending.
+      if (
+        !dry &&
+        op.attempt > 1 &&
+        op.steps.find((x) => x.state === 'pending')?.key === key &&
+        key !== 'scim_sync' &&
+        key !== 'scim_mirror' &&
+        !(await first(
+          ctx.env.DB,
+          "SELECT 1 FROM audit_log WHERE action = ? AND json_extract(detail, '$.operationId') = ?",
+          [`idp.setup.${key}`, op.id],
+        ))
+      )
+        await audit(key, 'changed', { recovered: true });
       await step.skip();
       continue;
     }
@@ -188,6 +204,12 @@ export async function setupRun(
     // Nothing waits for sign-up: when the owner has to change Polaris ID first, say so and go on.
     if (key === 'signup_settings' && item.status === 'blocked') {
       ids[key] = 'owner';
+      await step.skip();
+      continue;
+    }
+    // A Platform key never changes the sign-up policy, whatever the route let through.
+    if (key === 'signup_settings' && !dry && starter.audit === 'api_key') {
+      ids[key] = 'person';
       await step.skip();
       continue;
     }
