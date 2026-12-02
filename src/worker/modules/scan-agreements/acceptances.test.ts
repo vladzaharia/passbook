@@ -193,7 +193,11 @@ describe("a pass's agreement acceptances", () => {
 
   it('refuses a key without the scans:read scope', async () => {
     const pass = await kit.scanPass(templateId);
-    expect((await keyRead(pass.id, ['passes:read'])).status).toBe(403);
+    await expectProblem(await keyRead(pass.id, ['passes:read']), 403, 'MISSING_SCOPE');
+  });
+
+  it('keeps the passes key check on other paths that end in agreements', async () => {
+    expect((await keyRead('print', ['scans:read'])).status).toBe(403);
   });
 
   it('serves a key with scans:read alone', async () => {

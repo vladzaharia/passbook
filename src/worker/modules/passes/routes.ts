@@ -54,7 +54,7 @@ const keyGuard = requireTenantSessionOrApiKey(
   methodScope({ read: 'passes:read', write: 'passes:write' }),
 );
 /** Routes owned by another scope: a key needs that scope alone (bulk-print jobs, a pass's agreements). */
-const OTHER_SCOPE = /\/bulk-print\/|\/agreements$/;
+const OTHER_SCOPE = /\/bulk-print\/|\/passes\/[0-9a-f-]{36}\/agreements$/;
 guard(
   passesRoutes,
   declareKeyAccess((c, next) => (OTHER_SCOPE.test(c.req.path) ? next() : keyGuard(c, next)), {

@@ -156669,7 +156669,7 @@
           "resource": "passes.agreements",
           "method": "list"
         },
-        "description": "The agreements the pass has accepted, newest first, at most 100. `current` says the accepted version is still the current one. Needs `scans:read`; `passes:read` is not required.",
+        "description": "The agreements the pass has accepted, newest first, at most 100. `current` is false once a later published version requires re-acceptance. Needs `scans:read`; `passes:read` is not required.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
