@@ -33,6 +33,7 @@ import { confirmWord } from '../../ui/typed-confirm-dialog.tsx';
 import { useConnectionActions, useConnector, useConnectorNames } from './api.ts';
 import { AwaitingCard } from './awaiting-card.tsx';
 import { ConfigTab } from './config-tab.tsx';
+import { useDetailTab } from './detail-tab.ts';
 import { SettingsTab } from './detail-tabs.tsx';
 import { FileTab } from './files/file-tab.tsx';
 import { HealthPill } from './health.tsx';
@@ -80,19 +81,7 @@ export function ConnectionDetail({
   // Only a sender's own secret is checked for its look; the guide says how.
   const guide = useConnectionSetup(showWebhook && sender?.pasteSecret ? c.id : undefined);
   const canSync = caps ? caps.poll || caps.snapshot || caps.upload : c.mode !== 'webhook';
-  const home = showFile ? 'file' : showZaps ? 'zaps' : 'health';
-  const tab =
-    (search.tab === 'webhook' && !showWebhook) ||
-    (search.tab === 'file' && !showFile) ||
-    (search.tab === 'zaps' && !showZaps)
-      ? home
-      : (search.tab ?? home);
-  const setTab = (next: string) =>
-    void navigate({
-      to: '.',
-      search: { tab: next as NonNullable<ConnectionDetailSearch['tab']> },
-      replace: true,
-    });
+  const { tab, setTab } = useDetailTab(search, showWebhook, showFile, showZaps);
   const Icon = connectorIcon(c.connectorType);
   const orgName = orgs.data?.items.find((o) => o.id === c.orgId)?.name ?? '—';
   async function runTest() {

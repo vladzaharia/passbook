@@ -1,16 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { z } from 'zod';
-import {
-  ApiKeyListSchema,
-  type ApiKeySchema,
-  MintedApiKeySchema,
-} from '@/shared/contracts/api-keys.ts';
+import { ApiKeyListSchema, MintedApiKeySchema } from '@/shared/contracts/api-keys.ts';
 import { WebhookEndpointListSchema } from '@/shared/contracts/webhooks.ts';
 import { api } from '../../lib/api.ts';
 import { useMode } from '../../lib/mode.ts';
 import { webhookKeys } from './webhooks/api.ts';
-
-export type ZapierKey = z.infer<typeof ApiKeySchema>;
 
 const keys = {
   hooks: (connectionId: string, mode: string) =>

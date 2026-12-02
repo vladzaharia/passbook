@@ -21362,6 +21362,7 @@ class WebhookEndpoint(_Model):
     secretCreatedAt: int | None
     previousSecretExpiresAt: int | None
     ownerConnectionId: str | None
+    disabledReason: _Literal["revoked", "plan", "failures", None] | str
     createdAt: int
 
 class WebhookEndpointCreated(_Model):

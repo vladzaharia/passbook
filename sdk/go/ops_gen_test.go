@@ -3868,14 +3868,14 @@ var generatedOps = []opCase{
 	},
 	{
 		"webhookEndpoints.list", "GET", "/api/v1/webhook-endpoints", false,
-		"", `{"items":[{"id":"x","orgId":"x","mode":"live","url":"x","urlMasked":"x","description":"x","eventTypes":["pass.issued"],"templateIds":["x"],"apiVersion":"2026-12-01","status":"active","target":"url","failingSince":0,"disabledAt":0,"lastSuccessAt":0,"lastFailureAt":0,"lastStatus":0,"secretCreatedAt":0,"previousSecretExpiresAt":0,"ownerConnectionId":"x","createdAt":0}],"nextCursor":null}`,
+		"", `{"items":[{"id":"x","orgId":"x","mode":"live","url":"x","urlMasked":"x","description":"x","eventTypes":["pass.issued"],"templateIds":["x"],"apiVersion":"2026-12-01","status":"active","target":"url","failingSince":0,"disabledAt":0,"lastSuccessAt":0,"lastFailureAt":0,"lastStatus":0,"secretCreatedAt":0,"previousSecretExpiresAt":0,"ownerConnectionId":"x","disabledReason":"revoked","createdAt":0}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.WebhookEndpoints.List(ctx, nil).All(ctx)
 		},
 	},
 	{
 		"webhookEndpoints.create", "POST", "/api/v1/webhook-endpoints", false,
-		`{"url":"x","eventTypes":["pass.issued"]}`, `{"endpoint":{"id":"x","orgId":"x","mode":"live","url":"x","urlMasked":"x","description":"x","eventTypes":["pass.issued"],"templateIds":["x"],"apiVersion":"2026-12-01","status":"active","target":"url","failingSince":0,"disabledAt":0,"lastSuccessAt":0,"lastFailureAt":0,"lastStatus":0,"secretCreatedAt":0,"previousSecretExpiresAt":0,"ownerConnectionId":"x","createdAt":0},"secret":"x"}`,
+		`{"url":"x","eventTypes":["pass.issued"]}`, `{"endpoint":{"id":"x","orgId":"x","mode":"live","url":"x","urlMasked":"x","description":"x","eventTypes":["pass.issued"],"templateIds":["x"],"apiVersion":"2026-12-01","status":"active","target":"url","failingSince":0,"disabledAt":0,"lastSuccessAt":0,"lastFailureAt":0,"lastStatus":0,"secretCreatedAt":0,"previousSecretExpiresAt":0,"ownerConnectionId":"x","disabledReason":"revoked","createdAt":0},"secret":"x"}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
 			var b WebhookEndpointsCreateBody
 			if err := json.Unmarshal(body, &b); err != nil {
@@ -3886,7 +3886,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"webhookEndpoints.ensureCapture", "POST", "/api/v1/webhook-endpoints/capture", false,
-		`{}`, `{"endpoint":{"id":"x","orgId":"x","mode":"live","url":"x","urlMasked":"x","description":"x","eventTypes":["pass.issued"],"templateIds":["x"],"apiVersion":"2026-12-01","status":"active","target":"url","failingSince":0,"disabledAt":0,"lastSuccessAt":0,"lastFailureAt":0,"lastStatus":0,"secretCreatedAt":0,"previousSecretExpiresAt":0,"ownerConnectionId":"x","createdAt":0},"secret":"x"}`,
+		`{}`, `{"endpoint":{"id":"x","orgId":"x","mode":"live","url":"x","urlMasked":"x","description":"x","eventTypes":["pass.issued"],"templateIds":["x"],"apiVersion":"2026-12-01","status":"active","target":"url","failingSince":0,"disabledAt":0,"lastSuccessAt":0,"lastFailureAt":0,"lastStatus":0,"secretCreatedAt":0,"previousSecretExpiresAt":0,"ownerConnectionId":"x","disabledReason":"revoked","createdAt":0},"secret":"x"}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
 			var b WebhookEndpointsEnsureCaptureBody
 			if err := json.Unmarshal(body, &b); err != nil {
@@ -3904,14 +3904,14 @@ var generatedOps = []opCase{
 	},
 	{
 		"webhookEndpoints.retrieve", "GET", "/api/v1/webhook-endpoints/id1", false,
-		"", `{"id":"x","orgId":"x","mode":"live","url":"x","urlMasked":"x","description":"x","eventTypes":["pass.issued"],"templateIds":["x"],"apiVersion":"2026-12-01","status":"active","target":"url","failingSince":0,"disabledAt":0,"lastSuccessAt":0,"lastFailureAt":0,"lastStatus":0,"secretCreatedAt":0,"previousSecretExpiresAt":0,"ownerConnectionId":"x","createdAt":0}`,
+		"", `{"id":"x","orgId":"x","mode":"live","url":"x","urlMasked":"x","description":"x","eventTypes":["pass.issued"],"templateIds":["x"],"apiVersion":"2026-12-01","status":"active","target":"url","failingSince":0,"disabledAt":0,"lastSuccessAt":0,"lastFailureAt":0,"lastStatus":0,"secretCreatedAt":0,"previousSecretExpiresAt":0,"ownerConnectionId":"x","disabledReason":"revoked","createdAt":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.WebhookEndpoints.Retrieve(ctx, "id1")
 		},
 	},
 	{
 		"webhookEndpoints.update", "PATCH", "/api/v1/webhook-endpoints/id1", false,
-		`{}`, `{"id":"x","orgId":"x","mode":"live","url":"x","urlMasked":"x","description":"x","eventTypes":["pass.issued"],"templateIds":["x"],"apiVersion":"2026-12-01","status":"active","target":"url","failingSince":0,"disabledAt":0,"lastSuccessAt":0,"lastFailureAt":0,"lastStatus":0,"secretCreatedAt":0,"previousSecretExpiresAt":0,"ownerConnectionId":"x","createdAt":0}`,
+		`{}`, `{"id":"x","orgId":"x","mode":"live","url":"x","urlMasked":"x","description":"x","eventTypes":["pass.issued"],"templateIds":["x"],"apiVersion":"2026-12-01","status":"active","target":"url","failingSince":0,"disabledAt":0,"lastSuccessAt":0,"lastFailureAt":0,"lastStatus":0,"secretCreatedAt":0,"previousSecretExpiresAt":0,"ownerConnectionId":"x","disabledReason":"revoked","createdAt":0}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
 			var b WebhookEndpointsUpdateBody
 			if err := json.Unmarshal(body, &b); err != nil {

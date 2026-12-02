@@ -3,7 +3,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { isApiError } from '../../lib/errors.ts';
 import { useOrgScope } from '../../lib/org-filter.tsx';
 import { useOrgOptions } from '../../lib/search.ts';
-import { markCreated } from '../../ui/created-callout.tsx';
 import { IncludedFromView } from '../../ui/included-from.tsx';
 import {
   PageHeader,
@@ -24,11 +23,10 @@ import { useUploadDraft } from './files/use-upload-draft.ts';
 import { takeConnectionPrefill, wizardStart } from './import-handoff.ts';
 import { planIncluding } from './included-plan.ts';
 import { type Lifecycle, lifecycleError } from './lifecycle-fields.tsx';
-import { startOAuth } from './oauth-connect.tsx';
 import { useRestSample } from './rest/use-mapping-seed.ts';
 import { useRecipeSetup } from './setup-api.ts';
-import { holdSecret } from './setup-handoff.ts';
 import { useConnectionCreation } from './use-connection-creation.ts';
+import { useCreatedRedirect } from './use-created-redirect.ts';
 import { useWizardRecipe } from './use-wizard-recipe.ts';
 import { WizardBody } from './wizard-body.tsx';
 import { useWizardConfig } from './wizard-config.ts';
@@ -185,39 +183,7 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
 
   // The new connection's page replaces the wizard in history. A webhook goes on to its other side:
   // PassBook's secret waits in memory for the page that shows it.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: navigate once per creation
-  useEffect(() => {
-    if (!created) return;
-    if (created.secret) holdSecret(created.id, created.secret);
-    if (info?.capabilities.auth === 'oauth2' && !created.secret && !isPush) {
-      // The vendor's sign-in follows; the connection's page offers Connect if it cannot start.
-      // A connector that also has a webhook shows its secret and two-sided setup first: leaving for the
-      // vendor would wipe the held secret.
-      void startOAuth(created.id).catch(() =>
-        navigate({
-          to: '/admin/connections/$connectionId',
-          params: { connectionId: created.id },
-          replace: true,
-        }),
-      );
-      return;
-    }
-    if (isPush) {
-      void navigate({
-        to: '/admin/connections/$connectionId/setup',
-        params: { connectionId: created.id },
-        replace: true,
-      });
-      return;
-    }
-    markCreated(`connection:${created.id}`);
-    void navigate({
-      to: '/admin/connections/$connectionId',
-      params: { connectionId: created.id },
-      ...(created.secret ? { search: { tab: 'webhook' as const } } : {}),
-      replace: true,
-    });
-  }, [created]);
+  useCreatedRedirect(created, info?.capabilities.auth === 'oauth2', isPush);
 
   const currentCreate = create.variables?.scope === scopeToken;
   const serverFields = currentCreate && isApiError(create.error) ? create.error.fields : {};

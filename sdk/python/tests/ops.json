@@ -20254,6 +20254,7 @@
      "secretCreatedAt": 0,
      "previousSecretExpiresAt": 0,
      "ownerConnectionId": "x",
+     "disabledReason": "revoked",
      "createdAt": 0
     }
    ],
@@ -20303,6 +20304,7 @@
     "secretCreatedAt": 0,
     "previousSecretExpiresAt": 0,
     "ownerConnectionId": "x",
+    "disabledReason": "revoked",
     "createdAt": 0
    },
    "secret": "x"
@@ -20346,6 +20348,7 @@
     "secretCreatedAt": 0,
     "previousSecretExpiresAt": 0,
     "ownerConnectionId": "x",
+    "disabledReason": "revoked",
     "createdAt": 0
    },
    "secret": "x"
@@ -20460,6 +20463,7 @@
    "secretCreatedAt": 0,
    "previousSecretExpiresAt": 0,
    "ownerConnectionId": "x",
+   "disabledReason": "revoked",
    "createdAt": 0
   }
  },
@@ -20506,6 +20510,7 @@
    "secretCreatedAt": 0,
    "previousSecretExpiresAt": 0,
    "ownerConnectionId": "x",
+   "disabledReason": "revoked",
    "createdAt": 0
   }
  },

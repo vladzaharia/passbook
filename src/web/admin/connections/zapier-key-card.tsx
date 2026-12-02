@@ -2,7 +2,7 @@ import { KeyRound } from 'lucide-react';
 import { useState } from 'react';
 import { ZAPIER_COPY } from '@/shared/copy/zapier.ts';
 import { formatDateTime } from '@/web/lib/format.ts';
-import { reconnectZapierConfirm, revokeZapierKeyConfirm } from '../../lib/confirms.ts';
+import { reconnectZapierConfirm, revokeZapierKeyConfirm } from '../../lib/confirms-zapier.ts';
 import {
   Button,
   Card,

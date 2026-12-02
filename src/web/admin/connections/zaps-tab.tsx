@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import type { WebhookEndpointDto } from '@/shared/contracts/webhooks.ts';
 import { ZAPIER_COPY } from '@/shared/copy/zapier.ts';
 import { formatDateTime } from '@/web/lib/format.ts';
-import { deleteZapConfirm } from '../../lib/confirms.ts';
+import { deleteZapConfirm } from '../../lib/confirms-zapier.ts';
 import type { DataColumnDef } from '../../ui/data-table-meta.ts';
 import {
   ConfirmDialog,

@@ -204,3 +204,14 @@ describe('connector picker', () => {
     expect(screen.getByRole('radio', { name: /Webhook push/ })).not.toBeChecked();
   });
 });
+
+describe('locked connector tiles', () => {
+  it('keeps a plan-gated connector in the list, marked locked', () => {
+    const tiles = buildTiles([
+      info('demo', 'Demo', 'try', 10),
+      info('zapier', 'Zapier', 'apis', 30, { entitled: false }),
+    ] as never[]);
+    expect(tiles.find((t) => t.type === 'zapier')?.locked).toBe(true);
+    expect(tiles.find((t) => t.type === 'demo')?.locked).toBeUndefined();
+  });
+});

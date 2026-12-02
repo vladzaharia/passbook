@@ -19170,6 +19170,7 @@ export type WebhookEndpoint = {
   secretCreatedAt: number | null;
   previousSecretExpiresAt: number | null;
   ownerConnectionId: string | null;
+  disabledReason: "revoked" | "plan" | "failures" | null;
   createdAt: number;
 };
 

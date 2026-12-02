@@ -646,3 +646,29 @@ describe('create connection wizard', () => {
     expect(await screen.findByText('Host is not allowed.')).toBeInTheDocument();
   });
 });
+
+describe('create connection wizard, locked connector', () => {
+  it('shows Included from Admit One for Zapier on Stub and blocks Next', async () => {
+    const user = userEvent.setup();
+    const ZAPIER = {
+      ...CONNECTOR,
+      type: 'zapier',
+      displayName: 'Zapier',
+      description: 'Zaps get your events.',
+      entitled: false,
+      capabilities: { poll: false, delta: false, webhook: false, import: false, snapshot: false },
+    };
+    localStorage.removeItem('wallet-org-filter');
+    await renderApp('/admin/connections/new', {
+      session: 'admin',
+      memberships: [membership],
+      handlers: {
+        ...wizard([]),
+        '/api/v1/connectors': () => json({ items: [HTTP, ZAPIER], nextCursor: null }),
+      },
+    });
+    await user.click(await screen.findByRole('radio', { name: /Zapier/ }));
+    expect(await screen.findByText('Included from Admit One')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Next' })).toHaveAttribute('aria-disabled', 'true');
+  });
+});

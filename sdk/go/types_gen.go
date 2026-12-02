@@ -22461,6 +22461,7 @@ type WebhookEndpoint struct {
 	SecretCreatedAt         *int64   `json:"secretCreatedAt"`
 	PreviousSecretExpiresAt *int64   `json:"previousSecretExpiresAt"`
 	OwnerConnectionID       *string  `json:"ownerConnectionId"`
+	DisabledReason          *string  `json:"disabledReason"`
 	CreatedAt               int64    `json:"createdAt"`
 }
 

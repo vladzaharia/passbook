@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-02",
+  "changes": [
+    {
+      "key": "GET /api/v1/webhook-endpoints 200.items[].disabledReason: field added",
+      "class": "additive",
+      "operationId": "webhooks.getWebhookEndpoints",
+      "op": "GET /api/v1/webhook-endpoints",
+      "change": "200.items[].disabledReason: field added",
+      "note": "A disabled endpoint says why: revoked, plan or failures."
+    },
+    {
+      "key": "GET /api/v1/webhook-endpoints/{id} 200.disabledReason: field added",
+      "class": "additive",
+      "operationId": "webhooks.getWebhookEndpointsById",
+      "op": "GET /api/v1/webhook-endpoints/{id}",
+      "change": "200.disabledReason: field added",
+      "note": "A disabled endpoint says why: revoked, plan or failures."
+    },
+    {
+      "key": "PATCH /api/v1/webhook-endpoints/{id} 200.disabledReason: field added",
+      "class": "additive",
+      "operationId": "webhooks.patchWebhookEndpointsById",
+      "op": "PATCH /api/v1/webhook-endpoints/{id}",
+      "change": "200.disabledReason: field added",
+      "note": "A disabled endpoint says why: revoked, plan or failures."
+    },
+    {
+      "key": "POST /api/v1/webhook-endpoints 201.endpoint.disabledReason: field added",
+      "class": "additive",
+      "operationId": "webhooks.postWebhookEndpoints",
+      "op": "POST /api/v1/webhook-endpoints",
+      "change": "201.endpoint.disabledReason: field added",
+      "note": "A disabled endpoint says why: revoked, plan or failures."
+    },
+    {
+      "key": "POST /api/v1/webhook-endpoints/capture 201.endpoint.disabledReason: field added",
+      "class": "additive",
+      "operationId": "webhooks.postWebhookEndpointsCapture",
+      "op": "POST /api/v1/webhook-endpoints/capture",
+      "change": "201.endpoint.disabledReason: field added",
+      "note": "A disabled endpoint says why: revoked, plan or failures."
+    }
+  ]
+}
