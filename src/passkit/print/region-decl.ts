@@ -59,3 +59,9 @@ export function resolveRegion(
 /** One word per region for comparing sizes: `box`, `alias:<to>` or `none`. */
 export const fingerprint = (d: Decl | undefined): string =>
   !d ? 'missing' : d.kind === 'alias' ? `alias:${d.to}` : d.kind;
+
+/** The regions a frame draws in: a box of their own or an alias that ends in one; `none` and cycles left out. */
+export function drawnRegions(placed: readonly Placed[], frame: Frame): Set<BlockRegion> {
+  const { byRegion } = declarationsOf(placed, frame);
+  return new Set(BLOCK_REGIONS.filter((r) => resolveRegion(byRegion, r).ok));
+}

@@ -1,0 +1,264 @@
+/* Pricing: add-ons, event pass, estimator, close. */
+.tbl th,
+.tbl td {
+  padding: 12px 14px;
+  text-align: left;
+  border-top: 1px solid var(--border);
+  vertical-align: middle;
+}
+.tbl thead th {
+  border-top: 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.tbl tbody th {
+  font-weight: 500;
+}
+.tbl .pr {
+  white-space: nowrap;
+  color: var(--strong);
+  font-weight: 700;
+}
+.tbl small {
+  color: var(--muted);
+  font-weight: 400;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pc {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px 0 6px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--strong);
+  box-shadow: inset 0 0 0 1.5px var(--pa);
+}
+.pc .pi {
+  width: 18px;
+  height: 18px;
+}
+.est {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+.est-in,
+.est-out {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  border-radius: var(--r-panel);
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1.5px var(--border);
+}
+.vs {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--strong);
+}
+.vs input[type="number"] {
+  height: 48px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--ground);
+  color: var(--strong);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.vs input:focus-visible,
+.ed input:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.est-door {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.est-door legend {
+  font-weight: 600;
+  color: var(--strong);
+  padding: 0;
+  margin-bottom: 6px;
+}
+.ed {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1.5px var(--border);
+  cursor: pointer;
+}
+.ed:has(input:checked) {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.ed input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.best {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.best .ri-w {
+  width: 48px;
+  height: 48px;
+}
+.best h3 {
+  margin: 0;
+  font-size: 22px;
+  color: var(--strong);
+}
+.tot {
+  margin-left: auto;
+  text-align: right;
+}
+.tot b {
+  display: block;
+  font-size: 34px;
+  color: var(--strong);
+  letter-spacing: -0.02em;
+}
+.tot small {
+  color: var(--muted);
+}
+.bd {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+.bd div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--text);
+}
+.bd dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--strong);
+}
+.bars {
+  display: grid;
+  gap: 8px;
+}
+.bar {
+  all: unset;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 28px 92px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--text);
+}
+.bar:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.bar .ri-w {
+  width: 28px;
+  height: 28px;
+}
+.bar b {
+  font-variant-numeric: tabular-nums;
+  color: var(--strong);
+  min-width: 64px;
+  text-align: right;
+}
+.bt {
+  height: 10px;
+  border-radius: 6px;
+  background: var(--sunken);
+  overflow: hidden;
+}
+.bt i {
+  display: block;
+  height: 100%;
+  width: var(--w);
+  border-radius: 6px;
+  background: var(--pa);
+  transform-origin: left;
+  animation: grow 0.5s var(--spring) both;
+}
+.bar.on .bn {
+  color: var(--strong);
+  font-weight: 700;
+}
+.bar:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: none;
+  }
+}
+.est-note {
+  margin: 0;
+  min-height: 1.4em;
+  color: var(--strong);
+  font-weight: 600;
+}
+.close {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  padding: clamp(28px, 5vw, 56px);
+  overflow: hidden;
+}
+.close-buddy {
+  width: 120px;
+  height: 120px;
+}
+@media (max-width: 820px) {
+  .est {
+    grid-template-columns: 1fr;
+  }
+  .bar {
+    grid-template-columns: 28px 84px 1fr auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bt i {
+    animation: none;
+  }
+  .cmp-t *,
+  .ai,
+  .tg {
+    transition: none !important;
+  }
+}
+.tk-autoup {
+  margin: 16px 0 0;
+  color: var(--muted);
+}
+.tk-autoup b {
+  color: var(--strong);
+}
+.tbl {
+  min-width: 560px;
+}

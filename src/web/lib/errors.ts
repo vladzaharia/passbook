@@ -8,6 +8,7 @@ export interface ApiErrorInit {
   detail?: string;
   requestId?: string;
   fields?: Record<string, string>;
+  issues?: ApiError['issues'];
   signInUrl?: string;
   /** A 429's Retry-After, in seconds. */
   retryAfter?: number;
@@ -24,6 +25,8 @@ export class ApiError extends Error {
   readonly requestId: string | undefined;
   /** Field path to message, from problem `issues`. */
   readonly fields: Record<string, string>;
+  /** The problem's `issues` as sent. */
+  readonly issues: readonly { path: string; message: string; code?: string | undefined }[];
   /** STEP_UP_REQUIRED and IDP_SIGN_IN_REQUIRED: where Polaris ID signs the person in. */
   readonly signInUrl: string | undefined;
   /** A 429's Retry-After, in seconds; absent when the server sent none. */
@@ -41,6 +44,7 @@ export class ApiError extends Error {
     this.title = init.title ?? init.code;
     this.requestId = init.requestId;
     this.fields = init.fields ?? {};
+    this.issues = init.issues ?? [];
     this.signInUrl = init.signInUrl;
     this.retryAfter = init.retryAfter;
     this.operationId = init.operationId;
@@ -92,6 +96,7 @@ export function problemToError(status: number, body: unknown, retryAfter?: numbe
       detail: p.detail,
       requestId: p.requestId,
       fields,
+      issues: p.issues ?? [],
       signInUrl: p.signInUrl,
       ...(p.operationId ? { operationId: p.operationId } : {}),
       ...(p.feature ? { feature: p.feature } : {}),

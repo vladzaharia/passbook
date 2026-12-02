@@ -236,6 +236,33 @@ describe('undo', () => {
     expect(back).toEqual({ status: 'active', ends_at: null });
   });
 
+  it('is refused with the Stub rule when the admin took a new Stub after upgrading', async () => {
+    const o = await orgOn('trial');
+    const up = await call('POST', path(o.orgId, 'plan-change'), o.headers, {
+      plan: 'standard',
+      interval: 'month',
+    });
+    expect(up.status).toBe(200);
+    const other = await orgOn('trial');
+    const inv = `cinv-${++seq}`;
+    await run(
+      db(),
+      `INSERT INTO org_invitations (id, org_id, email, roles, token_hash, created_at, expires_at, accepted_at)
+       VALUES (?, ?, ?, '["org_admin"]', ?, ?, ?, ?)`,
+      [inv, other.orgId, `${inv}@x.test`, inv, NOON, NOON + 1000, NOON],
+    );
+    await run(
+      db(),
+      `INSERT INTO org_memberships (id, org_id, user_id, invitation_id, roles, created_at)
+       VALUES (?, ?, ?, ?, '["org_admin"]', ?)`,
+      [`cmem-${seq}`, other.orgId, o.userId, inv, NOON],
+    );
+    const res = await call('POST', path(o.orgId, 'plan-change/undo'), o.headers);
+    expect(res.status).toBe(409);
+    expect(((await res.json()) as { code: string }).code).toBe('STUB_ONE_PER_ADMIN');
+    expect(await activePlan(o.orgId)).toBe('standard');
+  });
+
   it('is refused once the period has closed', async () => {
     const o = await orgOn('starter');
     await call('POST', path(o.orgId, 'plan-change'), o.headers, {

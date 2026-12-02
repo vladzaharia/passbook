@@ -119,7 +119,7 @@ register(
         nonce: c.var.nonce,
         theme,
         orgName: view.organizationName || model.orgName,
-        brand: await orgBrandOf(svcCtx, pass.orgId),
+        brand: await orgBrandOf(svcCtx, pass.orgId, pass.brandId),
         orgLabel: model.orgName,
         passTitle: pass.displayTitle ?? view.description ?? model.orgName,
         downloadHref: model.channels.effective.apple.on ? `${page}/pass.pkpass` : null,
@@ -135,7 +135,7 @@ register(
         removal: model.removal,
         mode: pass.mode,
         device: passDevice(c.req.header('user-agent')),
-        support: await supportContacts(svcCtx, pass.orgId),
+        support: await supportContacts(svcCtx, pass.orgId, pass.brandId),
         ...(notice ? { notice } : {}),
         ...(await holderMailProps(svcCtx, page, pass, Boolean(model.removal), (name) =>
           c.req.query(name),

@@ -15,12 +15,13 @@ export function findEnrolmentGateRow(
   provider: WalletProvider,
   orgId: string,
   mode: 'live' | 'test',
+  brandId: string | null = null,
 ): Promise<EnrolmentGateRow | null> {
   return first<EnrolmentGateRow>(
     db,
     `SELECT credential_id, credential_source_id, enabled_at, platform_hold_at, revoked_at FROM wallet_provider_accounts
-     WHERE org_id = ? AND mode = ? AND provider = ?`,
-    [orgId, mode, provider],
+     WHERE org_id = ? AND mode = ? AND provider = ? AND brand_id IS ?`,
+    [orgId, mode, provider, brandId],
   );
 }
 
@@ -43,20 +44,25 @@ export async function walletEntitled(
 }
 
 /**
- * Trusted SQL predicate for the org layer: the (org, mode, provider) enrolment may issue and the org's plan
- * includes the provider (`wallet.<provider>`; no row denies).
+ * Trusted SQL predicate for the org layer: the enrolment the instance uses may issue, and the org's plan
+ * includes the provider (`wallet.<provider>`; no row denies). `accountSql` is that enrolment's id; NULL or
+ * omitted means the org enrolment. A brand enrolment also needs the org enrolment, so a disabled org
+ * enrolment is never masked by an enabled brand one.
  */
 export function walletEnrolmentIssuesSql(
   orgSql: string,
   modeSql: string,
   providerSql: string,
+  accountSql = 'NULL',
 ): string {
-  if (![orgSql, modeSql, providerSql].every((x) => IDENT.test(x)))
+  if (![orgSql, modeSql, providerSql, accountSql].every((x) => IDENT.test(x)))
     throw new Error('Invalid trusted wallet enrolment identifier');
-  return `EXISTS (SELECT 1 FROM wallet_provider_accounts gate_a WHERE gate_a.org_id = ${orgSql}
-    AND gate_a.mode = ${modeSql} AND gate_a.provider = ${providerSql}
-    AND gate_a.revoked_at IS NULL AND gate_a.platform_hold_at IS NULL
-    AND gate_a.enabled_at IS NOT NULL)
+  const issues = (a: string, match: string) =>
+    `EXISTS (SELECT 1 FROM wallet_provider_accounts ${a} WHERE ${a}.org_id = ${orgSql}
+    AND ${a}.mode = ${modeSql} AND ${a}.provider = ${providerSql} AND ${match}
+    AND ${a}.revoked_at IS NULL AND ${a}.platform_hold_at IS NULL AND ${a}.enabled_at IS NOT NULL)`;
+  return `${issues('gate_o', 'gate_o.brand_id IS NULL')}
+    AND (${accountSql} IS NULL OR ${issues('gate_a', `gate_a.id = ${accountSql}`)})
     AND EXISTS (SELECT 1 FROM org_entitlement_values gate_e WHERE gate_e.org_id = ${orgSql}
     AND gate_e.key = 'wallet.' || ${providerSql} AND gate_e.value = '1')
     AND ${notPreviewOnlySql(orgSql)}`;

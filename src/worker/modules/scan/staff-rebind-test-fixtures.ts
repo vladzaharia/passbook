@@ -1,17 +1,34 @@
 import { expect } from 'vitest';
-import { run } from '../../platform/db.ts';
+import { first } from '../../platform/db.ts';
+import { createServiceContext } from '../../platform/service-context.ts';
+import { getScanner } from './repo-device.ts';
+import { bindStaff } from './repo-device-staff.ts';
+import { getStaff } from './repo-staff.ts';
 
-/** Sign the staff member in again on a device, as a PIN sign-in after a role, PIN or disable change. */
+/** Sign the staff member in again on a device through the real bind, as a PIN sign-in after a role, PIN or disable change. */
 export async function rebindStaff(
-  db: D1Database,
+  env: Parameters<typeof createServiceContext>[0],
+  clock: { now(): number },
   scannerId: string,
   staffId: string,
-  now: number,
 ): Promise<void> {
-  await run(
-    db,
-    'UPDATE scanners SET staff_id = ?, staff_since = ?, staff_auth_epoch = (SELECT auth_epoch FROM scan_staff WHERE id = ?), staff_seen_at = ?, staff_until = NULL, updated_at = updated_at + 1 WHERE id = ?',
-    [staffId, now, staffId, now, scannerId],
+  const ctx = createServiceContext(env, { clock });
+  const scanner = await getScanner(env.DB, scannerId);
+  const staff = await getStaff(env.DB, scanner?.orgId ?? '', staffId);
+  if (!scanner || staff?.authEpoch === undefined)
+    throw new Error('rebindStaff: missing fixture row');
+  // A device in a scanning session binds under that session's epoch, as the sign-in route does.
+  const session = await first<{ id: string; config_epoch: number }>(
+    env.DB,
+    `SELECT s.id, s.config_epoch FROM scanning_devices d JOIN scanning_sessions s ON s.id = d.session_id
+     WHERE d.scanner_id = ? AND s.status = 'active'`,
+    [scannerId],
+  );
+  await bindStaff(
+    ctx,
+    scanner,
+    { id: staff.id, authEpoch: staff.authEpoch },
+    session ? { id: session.id, configEpoch: session.config_epoch } : undefined,
   );
 }
 

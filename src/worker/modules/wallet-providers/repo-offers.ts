@@ -2,6 +2,7 @@ import { first } from '../../platform/db.ts';
 import type { Pass } from '../passes/repo.ts';
 import type { NativeProvider } from './projection-contract.ts';
 import { walletEnrolmentIssuesSql, walletProviderEnabledSql } from './provider-policy.ts';
+import { routedAccountSql } from './repo-brand-route.ts';
 import { walletInstanceOperationCurrentSql } from './repo-instance-proof.ts';
 import { walletRetiredInstanceSettledSql } from './repo-instance-retirement.ts';
 import { pinnedKeysetSql } from './repo-keyset-pin.ts';
@@ -39,6 +40,11 @@ export async function walletOfferSnapshotCurrent(
     sourceReleaseIdSql: 'p.release_id',
     nowSql: 'p.req_now',
     credentialKeysetCommitmentSql: 'p.req_keyset',
+    instanceAccountSql: `SELECT COALESCE((SELECT live.account_id FROM wallet_provider_instances live
+      WHERE live.pass_id = p.id AND live.org_id = p.org_id AND live.mode = p.mode
+        AND live.provider = p.req_provider AND live.credential_generation = p.credential_generation
+        AND live.lifecycle IN ('active', 'revoking', 'revoked') AND live.retirement_requested_at IS NULL),
+      (${routedAccountSql('p.id', 'p.org_id', 'p.mode', 'p.req_provider')}))`,
   });
   // Every authority proof stays in the one statement. SQLite counts a cursor per CTE reference, so
   // each CTE is read once, in a chain, and the proofs after the snapshot are correlated on `p`.

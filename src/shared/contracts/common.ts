@@ -128,6 +128,8 @@ export const ApiScopeSchema = z.enum([
   'platform:groups',
   /** Reads and edits the org's brand kit: web logo, accent, mark level. */
   'brand:manage',
+  /** Starts a managed Apple ID or Google issuer, or retires an ID. Named on a Live key only. */
+  'identities:write',
 ]);
 /** `developer` and `console` come from the Pocket ID developer and admin groups; platform admins have both implied. */
 export const RoleSchema = z.enum(['admin', 'user', 'developer', 'console', 'personal']);

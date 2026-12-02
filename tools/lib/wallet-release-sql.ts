@@ -36,7 +36,7 @@ export function releaseWrites(
   migration: string,
   sql: string,
 ): { writes: ReleaseWrite[]; problem: string | null } {
-  const text = sql.replace(/--[^\n]*/g, '');
+  const text = sql.replace(/\/\*[\s\S]*?\*\//g, '').replace(/--[^\n]*/g, '');
   const total = [...text.matchAll(ANY_WRITE)].length;
   const found: { at: number; writes: ReleaseWrite[] }[] = [];
   for (const m of text.matchAll(SEED))

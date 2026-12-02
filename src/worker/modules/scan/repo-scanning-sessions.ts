@@ -7,6 +7,7 @@ import { UnavailableError } from '../../platform/errors.ts';
 import { RACE_SESSION_PATCH } from './race-tags.ts';
 import { scanLedgerCommonScopeSql, scanLedgerSuccessfulCandidateSql } from './repo-feed-scope.ts';
 import { scanAuthorizedStmt, withSessionRow } from './repo-read-authority.ts';
+import { SESSION_SELECT } from './repo-session-select.ts';
 import type { SessionReadAuthority } from './scanning-session-dto.ts';
 
 export interface ScanningSessionRow {
@@ -33,7 +34,7 @@ export interface ScanningSessionRow {
   /** The template Scan passes made this session for; one live session per template. */
   setup_template_id?: string | null;
 }
-const SELECT = `SELECT s.*,o.name AS org_name FROM scanning_sessions s JOIN orgs o ON o.id=s.org_id`;
+const SELECT = SESSION_SELECT;
 
 export const scanningSessionRow = (db: D1Database, orgId: string | null, id: string) =>
   first<ScanningSessionRow>(

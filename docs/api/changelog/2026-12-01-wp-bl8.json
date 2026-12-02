@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-01",
+  "changes": [
+    {
+      "key": "GET /api/v1/platform/settings 200.warnings: field added",
+      "class": "additive",
+      "operationId": "settings.getPlatformSettings",
+      "op": "GET /api/v1/platform/settings",
+      "change": "200.warnings: field added",
+      "note": "The settings response can carry `warnings`; the platform scope never sets any."
+    },
+    {
+      "key": "GET /api/v1/settings 200.warnings: field added",
+      "class": "additive",
+      "operationId": "settings.getSettings",
+      "op": "GET /api/v1/settings",
+      "change": "200.warnings: field added",
+      "note": "The settings response can carry `warnings`; only a save returns them."
+    },
+    {
+      "key": "GET /api/v1/settings/badge-policy new operation",
+      "class": "additive",
+      "operationId": "settings.getSettingsBadgePolicy",
+      "op": "GET /api/v1/settings/badge-policy",
+      "change": "new operation",
+      "note": "Reads an org's badge sign-in policy: the switch, the three minimum levels and the override rules."
+    },
+    {
+      "key": "PUT /api/v1/platform/settings 200.warnings: field added",
+      "class": "additive",
+      "operationId": "settings.putPlatformSettings",
+      "op": "PUT /api/v1/platform/settings",
+      "change": "200.warnings: field added",
+      "note": "The settings response can carry `warnings`; the platform scope never sets any."
+    },
+    {
+      "key": "PUT /api/v1/settings 200.warnings: field added",
+      "class": "additive",
+      "operationId": "settings.putSettings",
+      "op": "PUT /api/v1/settings",
+      "change": "200.warnings: field added",
+      "note": "Saving the badge switch on, or a sign-in or approve level to Low, returns `warnings`; the switch and any lowered level need a fresh step-up."
+    }
+  ]
+}

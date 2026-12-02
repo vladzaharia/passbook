@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { layoutScene } from '../layout.ts';
+import { golden } from '../layout-data-fixtures.ts';
 import { EXTRAS, inputFor } from '../layout-fixtures.ts';
 import type { SceneCode, SceneItem } from '../scene.ts';
 import { EMPTY, withBoxes } from './fit-fixtures.ts';
@@ -112,8 +113,9 @@ describe('golden', () => {
   it('draws code on the regions fixture, on card and half, in both pens', async () => {
     for (const size of ['cr80', 'half'] as const)
       for (const ink of ['colour', 'mono'] as const)
-        await expect(
-          JSON.stringify(draw([code()], { ink }, size).scene, null, 1),
-        ).toMatchFileSnapshot(`../__golden__/blocks-kinds-5-${size}-${ink}.json`);
+        await golden(
+          `../../__golden__/blocks-kinds-5-${size}-${ink}`,
+          draw([code()], { ink }, size),
+        );
   });
 });
