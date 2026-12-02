@@ -52,9 +52,18 @@ const row = (passId: string, title: string, over: object = {}) => ({
   ...over,
 });
 
+/**
+ * The rows are in the DOM before the effect that highlights the first one has run. A record opened
+ * from search before then is closed by that late highlight, so let the effects run first.
+ */
+async function results() {
+  await screen.findAllByTestId('op-result');
+  await act(async () => {});
+}
+
 async function search(q: string) {
   fireEvent.change(box(), { target: { value: q } });
-  await screen.findAllByTestId('op-result');
+  await results();
 }
 
 afterEach(() => {
@@ -255,7 +264,7 @@ describe('camera dock', () => {
     withCamera();
     const { runtime } = setup();
     fireEvent.change(box(), { target: { value: 'mar' } });
-    await screen.findAllByTestId('op-result');
+    await results();
     fireEvent.click(screen.getByRole('button', { name: 'Camera' }));
     expect(screen.getByTestId('op-camera')).toBeInTheDocument();
     fireEvent.click(document.querySelector('.op-row-main') as HTMLElement);
