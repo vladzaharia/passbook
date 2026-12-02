@@ -1,4 +1,5 @@
 /** Checks of `paper.blocks` (print designs 03 3.4, 3.8): a region the design has, text paper may print, no credential. */
+import { blockTexts } from '../print/blocks/kinds.ts';
 import { type BlockRegion, MAX_KEEP } from '../print/blocks/schema.ts';
 import { fieldKeysOf, textProblem } from '../print/blocks/scope.ts';
 import { facesOf } from '../print/frames.ts';
@@ -57,15 +58,16 @@ export function blockIssues(c: BlockCheck, design: PrintDesign | undefined): voi
       });
     for (const [i, b] of list.blocks.entries()) {
       const path = `paper.blocks.regions.${region}.blocks.${i}`;
-      if (b.kind === 'divider') continue;
-      const problem = textProblem(b.text);
-      if (problem) c.error('PAPER_BLOCK_BIND', problem, `${path}.text`, { name: b.id });
-      for (const key of fieldKeysOf(b.text)) {
-        const carries = c.fieldCarries(key);
-        if (carries === 'scan')
-          c.error('PAPER_SCAN_CODE', 'This field carries the scan code.', `${path}.text`);
-        else if (carries)
-          c.error('PAPER_LOOKUP_FIELD', 'This field carries a door credential.', `${path}.text`);
+      for (const { path: at, text } of blockTexts(b)) {
+        const problem = textProblem(text);
+        if (problem) c.error('PAPER_BLOCK_BIND', problem, `${path}.${at}`, { name: b.id });
+        for (const key of fieldKeysOf(text)) {
+          const carries = c.fieldCarries(key);
+          if (carries === 'scan')
+            c.error('PAPER_SCAN_CODE', 'This field carries the scan code.', `${path}.${at}`);
+          else if (carries)
+            c.error('PAPER_LOOKUP_FIELD', 'This field carries a door credential.', `${path}.${at}`);
+        }
       }
     }
   }

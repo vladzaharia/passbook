@@ -7,7 +7,8 @@ import type { Rect } from '../box.ts';
 import { sceneSafe } from '../guard-scene.ts';
 import type { FaceCtx } from '../layout-types.ts';
 import type { SceneItem } from '../scene.ts';
-import { type Laid, layoutBlock, MAX_SHRINK } from './layout.ts';
+import { layoutBlock } from './layout.ts';
+import { type Laid, MAX_SHRINK } from './layout-size.ts';
 import { type Block, MAX_KEEP } from './schema.ts';
 import type { FitEvent } from './types.ts';
 
@@ -59,11 +60,11 @@ function flow(
     }
     if (l.pt < l.base) events.push(eventOf(ctx, slot, b.id, 'shrunk', l.pt));
     if (l.ellipsized) events.push(eventOf(ctx, slot, b.id, 'ellipsized'));
-    parts.push({ items: l.items, h: l.h, divider: b.kind === 'divider' });
+    parts.push({ items: l.items, h: l.h, divider: b.kind === 'divider' || l.quiet === true });
     lossy ||= l.lossy;
     y += l.h + gap;
   }
-  // A rule with nothing under it draws nothing.
+  // A rule or space with nothing under it draws nothing.
   while (parts.at(-1)?.divider) {
     const last = parts.pop();
     y -= (last?.h ?? 0) + gap;
