@@ -170,7 +170,8 @@ function jumpAfterKey<T>(by: number, call: () => Promise<T>): Promise<T> {
       get(target, prop) {
         if (prop === 'prepare')
           return (text: string) => {
-            if (!jumped && text.includes('SELECT access_revision FROM orgs WHERE id = ?')) {
+            const readsRevision = text.includes('SELECT access_revision FROM orgs WHERE id = ?'); // sql-shape
+            if (!jumped && readsRevision) {
               jumped = true;
               kit.clock.advance(by);
             }
