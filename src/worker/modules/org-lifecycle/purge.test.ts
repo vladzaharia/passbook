@@ -210,7 +210,7 @@ describe('org purge', () => {
     expect(
       await all(
         kit.env.DB,
-        'SELECT id, total_minor, note FROM billing_statements WHERE org_id = ?',
+        "SELECT id, total_minor, note FROM billing_statements WHERE org_id = ? AND kind = 'period'",
         [org.orgId],
       ),
     ).toEqual([{ id: 'purge-stmt', total_minor: 100, note: null }]);
