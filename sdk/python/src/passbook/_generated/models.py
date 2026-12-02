@@ -132,6 +132,7 @@ __all__ = [
     "BillingRetrieveResult",
     "BillingSetPlanBody",
     "BillingSetPlanParams",
+    "BillingSetPlanParamsKeepAddonsItem",
     "BillingSetPlanResponse",
     "BillingSetPlanResponsePreview",
     "BillingSetPlanResponsePreviewAllowancesItem",
@@ -3729,6 +3730,7 @@ class BillingPreviewPlanChangeResponseEndsItem(_Model):
 class BillingPreviewPlanChangeResponseKeepItem(_Model):
     addonId: str
     inUse: int
+    quantity: int
     priceMinor: int
     requires: _List[str]
     ticked: bool
@@ -3845,6 +3847,11 @@ class BillingSetPlanParams(_Model):
     plan: str
     interval: _Literal["month", "year"] | str
     keepAddonIds: _List[str] | None = None
+    keepAddons: _List[BillingSetPlanParamsKeepAddonsItem] | None = None
+
+class BillingSetPlanParamsKeepAddonsItem(_Model):
+    addonId: str
+    quantity: int
 
 class BillingSetPlanResponse(_Model):
     kind: _Literal["upgrade", "downgrade", "switch"] | str
@@ -3883,6 +3890,7 @@ class BillingSetPlanResponsePreviewEndsItem(_Model):
 class BillingSetPlanResponsePreviewKeepItem(_Model):
     addonId: str
     inUse: int
+    quantity: int
     priceMinor: int
     requires: _List[str]
     ticked: bool
@@ -16149,6 +16157,7 @@ class Problem(_Model):
     feature: str | None = None
     limit: int | None = None
     used: int | None = None
+    need: int | None = None
     signInUrl: str | None = None
     operationId: str | None = None
     headVersion: str | None = None

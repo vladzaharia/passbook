@@ -147,6 +147,16 @@ New passes sign with the default platform identity: the `signing_identities` row
 - A failed run is retried by the planner the next day. At 45 days to expiry platform admins get an email and an audit row (`identity.rotation_overdue`); status goes amber at 30 days and red at 14; from 7 days an email goes out daily.
 - A rotation never revokes the old certificate.
 
+## Downgrading an org with brands or managed IDs
+
+A plan holds a number of managed Pass Type IDs: Backstage and below hold none, All Access holds 3. A change to a plan that holds fewer is refused with `OVER_NEW_LIMIT` until the org fits.
+
+- The org needs one managed ID for each Apple ID or Google issuer it holds, or one more than its active brands when it has any (the org's own ID plus one per brand). The refusal names the shortfall (`need` against `limit`) and lists each ID and brand.
+- An org fits by retiring the extra IDs and archiving the brands, or by keeping them with the Pass Type ID add-on, one unit per ID over the limit. `keepAddons` on the plan change takes the quantity; the preview shows it as `keep[].quantity`.
+- Retired IDs stop issuing; passes already on them keep updating. Kept IDs carry on as before.
+- Seven local days before a scheduled downgrade starts, org admins get a mail naming the IDs and brands that will go. A mail goes only when there are some.
+- Moving an org with no brands and no managed ID needs none of this.
+
 ## Google and Samsung Wallet accounts
 
 Keep Apple signing and push in place. Provider accounts and reviews are isolated by organization,
