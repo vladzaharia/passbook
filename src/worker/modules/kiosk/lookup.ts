@@ -15,7 +15,7 @@ import {
   reserveKioskMiss,
   settleKioskMiss,
 } from './device-lock.ts';
-import { issueHandles } from './handles.ts';
+import { cancelAdmitOnAct, issueHandles } from './handles.ts';
 import { admissible } from './lookup-eligible.ts';
 import { withFloor } from './lookup-floor.ts';
 import { findMeOffered, kioskSettingsOf, requireSelfCheckIn } from './lookup-gate.ts';
@@ -105,6 +105,7 @@ export async function admissibleOrNot(
 export function kioskLookup(ctx: ServiceContext, actor: ScanActor, body: Body): Promise<View> {
   return withFloor(ctx, async () => {
     await requireSelfCheckIn(ctx, actor);
+    await cancelAdmitOnAct(ctx, actor);
     if (!findMeOffered(kioskSettingsOf(actor), body.kind, body.direction === 'out'))
       return SEE_DESK;
     if ((await kioskLockState(ctx, actor)).state !== 'open') return { screen: 'locked' };

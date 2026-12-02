@@ -8,6 +8,7 @@ import type { ScanActor } from '../scan/guard.ts';
 import { publishScan } from '../scan/live.ts';
 import { capturingContext } from '../scan/scan-capture.ts';
 import { cloneObservedScanActor } from '../scan/scanning-workspace-observation.ts';
+import { cancelAdmitOnAct } from './handles.ts';
 import { kioskSettingsOf } from './lookup-gate.ts';
 import { passRowOfScan } from './repo-lookup.ts';
 import { kioskViewOf } from './view.ts';
@@ -24,6 +25,7 @@ export async function kioskScan(
   actor: ScanActor,
   body: Body,
 ): Promise<KioskView> {
+  await cancelAdmitOnAct(ctx, actor);
   const settings = kioskSettingsOf(actor);
   if (!settings?.entries.pass) return { screen: 'see_desk' };
   // The kiosk contract calls a keyboard-wedge reader `hid`; the scan pipeline calls it `wedge`.

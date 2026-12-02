@@ -1,10 +1,11 @@
 import type { z } from 'zod';
 import type { ScanActRequestSchema, ScanCodeInput } from '../../../shared/contracts/scan.ts';
 import type { ScanHelpRaise } from '../../../shared/contracts/scan-help.ts';
+import { isKioskRole } from '../../../shared/scan-roles.ts';
 import { ValidationError } from '../../platform/errors.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { requestHashOf } from './act-claim.ts';
+import { type ActRequestInput, requestHashOf } from './act-claim.ts';
 import { localDay } from './counts.ts';
 import { policyActor } from './dto.ts';
 import type { ScanActor } from './guard.ts';
@@ -13,6 +14,15 @@ import { undoWindowMinutes } from './outcome.ts';
 import { helpScan } from './repo-help.ts';
 import { resolveOutcome } from './resolve-outcome.ts';
 import { deskMayApprove, overridePolicyKind, scanPolicy } from './rules.ts';
+
+/** The act a kiosk's admit grant is for: its own held scan, overridden for that pass. */
+export const admitAct = (passId: string, heldScanId: string): ActRequestInput => ({
+  idempotencyKey: heldScanId,
+  clientTs: 0,
+  actionId: 'auto',
+  overrideOf: heldScanId,
+  input: { passId, method: 'nfc' },
+});
 
 /** What a request asks, re-derived on the server from the act, the undo or the scan it names. */
 export interface HelpFacts {
@@ -115,7 +125,9 @@ async function scanFacts(
   req: ScanHelpRaise,
   scanId: string,
 ): Promise<HelpFacts> {
-  const scan = await helpScan(ctx.env.DB, actor.orgId, actor.mode, scanId);
+  // A kiosk names its own scan by the id it sent; no other device's scan is reachable (K-D18).
+  const own = isKioskRole(actor.scanner?.deviceRole) ? { actorKey: actor.actorKey } : undefined;
+  const scan = await helpScan(ctx.env.DB, actor.orgId, actor.mode, scanId, own);
   if (!scan) throw notFound();
   const base = {
     ...NONE,
@@ -152,7 +164,12 @@ async function scanFacts(
       },
     });
   } else {
-    const wanted = OVERRIDE_KIND[req.topic as keyof typeof OVERRIDE_KIND];
+    // A kiosk's admit overrides its own held scan, by what that scan was held for (K-D18).
+    const admit = req.topic === 'kiosk_admit';
+    const wanted = admit
+      ? overridePolicyKind(scan.reason, scan.outcome)
+      : OVERRIDE_KIND[req.topic as keyof typeof OVERRIDE_KIND];
+    if (admit && (!scan.pass_id || scan.outcome === 'ok')) throw notFound();
     if (
       !wanted ||
       (wanted !== 'tag_confirm' && overridePolicyKind(scan.reason, scan.outcome) !== wanted)
@@ -160,6 +177,11 @@ async function scanFacts(
       throw notFound();
     kind = wanted;
     verdict = scanPolicy(policyActor(actor), { kind: wanted });
+    if (admit && !verdict.allow && verdict.why === 'needs_approval' && scan.pass_id) {
+      // The hash is the one the confirm's override act computes, so the grant spends on that act only.
+      const requestHash = await requestHashOf(admitAct(scan.pass_id, scan.id));
+      return { ...base, requestHash, needs: needsOf(kind, actor, { kind: 'check_in' }) };
+    }
   }
   if (verdict.allow) throw helpError('HELP_NOT_NEEDED', 'This needs no approval.');
   if (verdict.why === 'forbidden')
