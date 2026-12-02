@@ -6166,5 +6166,38 @@
         "expiresAt": 1798790399999
       }
     }
+  },
+  "scan.postScan": {
+    "request": {
+      "code": "NW7K2Q",
+      "method": "camera",
+      "scanId": "0193a1b2-7c00-7000-8000-000000000043"
+    },
+    "response": {
+      "screen": "choose",
+      "greet": "Hi Ada",
+      "hostName": "Sam Rivera",
+      "maskedEmail": "s•••@e•••.com",
+      "card": {
+        "band": "in"
+      },
+      "reward": {
+        "ready": true
+      },
+      "rows": [
+        {
+          "handle": "northwind",
+          "firstName": "Sam",
+          "serialTail": "42"
+        }
+      ],
+      "room": 35,
+      "hostNotified": false,
+      "handoff": {
+        "id": "0193a1b2-7c00-7000-8000-4b7261152470",
+        "url": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ",
+        "expiresAt": 1798790399999
+      }
+    }
   }
 }

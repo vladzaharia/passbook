@@ -558,6 +558,7 @@
   "scan.getScanSummary",
   "scan.getScanTagEnrollmentsPending",
   "scan.patchScanPassesByPassIdNotesByNoteId",
+  "scan.postScan",
   "scan.postScanActions",
   "scan.postScanBatch",
   "scan.postScanDevice",

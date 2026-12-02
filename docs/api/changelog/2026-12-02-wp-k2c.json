@@ -1,0 +1,381 @@
+{
+  "date": "2026-12-02",
+  "changes": [
+    {
+      "key": "GET /api/v1/scan/help/{id} 200.card: field removed",
+      "class": "breaking",
+      "operationId": "scan.getScanHelpById",
+      "op": "GET /api/v1/scan/help/{id}",
+      "change": "200.card: field removed",
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+    },
+    {
+      "key": "GET /api/v1/scan/help/{id} 200.request: field removed",
+      "class": "breaking",
+      "operationId": "scan.getScanHelpById",
+      "op": "GET /api/v1/scan/help/{id}",
+      "change": "200.request: field removed",
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+    },
+    {
+      "key": "POST /api/v1/scan new operation",
+      "class": "additive",
+      "operationId": "scan.postScan",
+      "op": "POST /api/v1/scan",
+      "change": "new operation",
+      "note": "A paired kiosk scans a pass code and gets a kiosk view: screen, first name and band, never a reason."
+    },
+    {
+      "key": "POST /api/v1/scan/help 200.request: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanHelp",
+      "op": "POST /api/v1/scan/help",
+      "change": "200.request: field removed",
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+    },
+    {
+      "key": "POST /api/v1/scan/help 200.responders: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanHelp",
+      "op": "POST /api/v1/scan/help",
+      "change": "200.responders: field removed",
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+    },
+    {
+      "key": "POST /api/v1/scan/help body.act: input field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanHelp",
+      "op": "POST /api/v1/scan/help",
+      "change": "body.act: input field removed",
+      "note": "A kiosk raises help with only a topic and key; the staff body is unchanged."
+    },
+    {
+      "key": "POST /api/v1/scan/help body.idempotencyKey: input field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanHelp",
+      "op": "POST /api/v1/scan/help",
+      "change": "body.idempotencyKey: input field removed",
+      "note": "A kiosk raises help with only a topic and key; the staff body is unchanged."
+    },
+    {
+      "key": "POST /api/v1/scan/help body.kind: input field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanHelp",
+      "op": "POST /api/v1/scan/help",
+      "change": "body.kind: input field removed",
+      "note": "A kiosk raises help with only a topic and key; the staff body is unchanged."
+    },
+    {
+      "key": "POST /api/v1/scan/help body.scanId: input field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanHelp",
+      "op": "POST /api/v1/scan/help",
+      "change": "body.scanId: input field removed",
+      "note": "A kiosk raises help with only a topic and key; the staff body is unchanged."
+    },
+    {
+      "key": "POST /api/v1/scan/help body.topic: input field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanHelp",
+      "op": "POST /api/v1/scan/help",
+      "change": "body.topic: input field removed",
+      "note": "A kiosk raises help with only a topic and key; the staff body is unchanged."
+    },
+    {
+      "key": "POST /api/v1/scan/help body.undo: input field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanHelp",
+      "op": "POST /api/v1/scan/help",
+      "change": "body.undo: input field removed",
+      "note": "A kiosk raises help with only a topic and key; the staff body is unchanged."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/cancel 200.actionId: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanHelpByIdCancel",
+      "op": "POST /api/v1/scan/help/{id}/cancel",
+      "change": "200.actionId: field removed",
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/cancel 200.amount: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanHelpByIdCancel",
+      "op": "POST /api/v1/scan/help/{id}/cancel",
+      "change": "200.amount: field removed",
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/cancel 200.claimedAt: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanHelpByIdCancel",
+      "op": "POST /api/v1/scan/help/{id}/cancel",
+      "change": "200.claimedAt: field removed",
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/cancel 200.claimedByScannerId: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanHelpByIdCancel",
+      "op": "POST /api/v1/scan/help/{id}/cancel",
+      "change": "200.claimedByScannerId: field removed",
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/cancel 200.claimedByStaffId: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanHelpByIdCancel",
+      "op": "POST /api/v1/scan/help/{id}/cancel",
+      "change": "200.claimedByStaffId: field removed",
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/cancel 200.comingName: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanHelpByIdCancel",
+      "op": "POST /api/v1/scan/help/{id}/cancel",
+      "change": "200.comingName: field removed",
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/cancel 200.decidedAt: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanHelpByIdCancel",
+      "op": "POST /api/v1/scan/help/{id}/cancel",
+      "change": "200.decidedAt: field removed",
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/cancel 200.decidedByScannerId: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanHelpByIdCancel",
+      "op": "POST /api/v1/scan/help/{id}/cancel",
+      "change": "200.decidedByScannerId: field removed",
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/cancel 200.decidedByStaffId: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanHelpByIdCancel",
+      "op": "POST /api/v1/scan/help/{id}/cancel",
+      "change": "200.decidedByStaffId: field removed",
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/cancel 200.decidedLevel: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanHelpByIdCancel",
+      "op": "POST /api/v1/scan/help/{id}/cancel",
+      "change": "200.decidedLevel: field removed",
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/cancel 200.denyReason: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanHelpByIdCancel",
+      "op": "POST /api/v1/scan/help/{id}/cancel",
+      "change": "200.denyReason: field removed",
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/cancel 200.expiresAt: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanHelpByIdCancel",
+      "op": "POST /api/v1/scan/help/{id}/cancel",
+      "change": "200.expiresAt: field removed",
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/cancel 200.extendedAt: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanHelpByIdCancel",
+      "op": "POST /api/v1/scan/help/{id}/cancel",
+      "change": "200.extendedAt: field removed",
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/cancel 200.grantExpiresAt: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanHelpByIdCancel",
+      "op": "POST /api/v1/scan/help/{id}/cancel",
+      "change": "200.grantExpiresAt: field removed",
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/cancel 200.id: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanHelpByIdCancel",
+      "op": "POST /api/v1/scan/help/{id}/cancel",
+      "change": "200.id: field removed",
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/cancel 200.kind: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanHelpByIdCancel",
+      "op": "POST /api/v1/scan/help/{id}/cancel",
+      "change": "200.kind: field removed",
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/cancel 200.level: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanHelpByIdCancel",
+      "op": "POST /api/v1/scan/help/{id}/cancel",
+      "change": "200.level: field removed",
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/cancel 200.max: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanHelpByIdCancel",
+      "op": "POST /api/v1/scan/help/{id}/cancel",
+      "change": "200.max: field removed",
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/cancel 200.needs: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanHelpByIdCancel",
+      "op": "POST /api/v1/scan/help/{id}/cancel",
+      "change": "200.needs: field removed",
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/cancel 200.needsLevel: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanHelpByIdCancel",
+      "op": "POST /api/v1/scan/help/{id}/cancel",
+      "change": "200.needsLevel: field removed",
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/cancel 200.passId: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanHelpByIdCancel",
+      "op": "POST /api/v1/scan/help/{id}/cancel",
+      "change": "200.passId: field removed",
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/cancel 200.raisedAt: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanHelpByIdCancel",
+      "op": "POST /api/v1/scan/help/{id}/cancel",
+      "change": "200.raisedAt: field removed",
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/cancel 200.reasonCode: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanHelpByIdCancel",
+      "op": "POST /api/v1/scan/help/{id}/cancel",
+      "change": "200.reasonCode: field removed",
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/cancel 200.requesterClass: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanHelpByIdCancel",
+      "op": "POST /api/v1/scan/help/{id}/cancel",
+      "change": "200.requesterClass: field removed",
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/cancel 200.requesterRole: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanHelpByIdCancel",
+      "op": "POST /api/v1/scan/help/{id}/cancel",
+      "change": "200.requesterRole: field removed",
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/cancel 200.requesterScannerId: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanHelpByIdCancel",
+      "op": "POST /api/v1/scan/help/{id}/cancel",
+      "change": "200.requesterScannerId: field removed",
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/cancel 200.requesterStaffId: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanHelpByIdCancel",
+      "op": "POST /api/v1/scan/help/{id}/cancel",
+      "change": "200.requesterStaffId: field removed",
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/cancel 200.requestHash: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanHelpByIdCancel",
+      "op": "POST /api/v1/scan/help/{id}/cancel",
+      "change": "200.requestHash: field removed",
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/cancel 200.resolvedBy: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanHelpByIdCancel",
+      "op": "POST /api/v1/scan/help/{id}/cancel",
+      "change": "200.resolvedBy: field removed",
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/cancel 200.scanId: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanHelpByIdCancel",
+      "op": "POST /api/v1/scan/help/{id}/cancel",
+      "change": "200.scanId: field removed",
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/cancel 200.sessionId: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanHelpByIdCancel",
+      "op": "POST /api/v1/scan/help/{id}/cancel",
+      "change": "200.sessionId: field removed",
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/cancel 200.state: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanHelpByIdCancel",
+      "op": "POST /api/v1/scan/help/{id}/cancel",
+      "change": "200.state: field removed",
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/cancel 200.topic: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanHelpByIdCancel",
+      "op": "POST /api/v1/scan/help/{id}/cancel",
+      "change": "200.topic: field removed",
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/cancel 200.usedScanId: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanHelpByIdCancel",
+      "op": "POST /api/v1/scan/help/{id}/cancel",
+      "change": "200.usedScanId: field removed",
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/cancel 200.version: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanHelpByIdCancel",
+      "op": "POST /api/v1/scan/help/{id}/cancel",
+      "change": "200.version: field removed",
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/cancel 200.zoneId: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanHelpByIdCancel",
+      "op": "POST /api/v1/scan/help/{id}/cancel",
+      "change": "200.zoneId: field removed",
+      "note": "A kiosk device gets the slim help view (id, state, expiresAt, handle, onTheWay); other devices keep this field."
+    }
+  ]
+}

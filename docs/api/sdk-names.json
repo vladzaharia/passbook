@@ -3573,6 +3573,12 @@
     "sdk": false,
     "reason": "Kiosk device protocol; needs a paired kiosk session."
   },
+  "scan.postScan": {
+    "resource": "terminal.kiosk",
+    "method": "submitScan",
+    "sdk": false,
+    "reason": "Kiosk device protocol; needs a paired kiosk session."
+  },
   "scan.postScanKioskHeartbeat": {
     "resource": "terminal.kiosk",
     "method": "submitHeartbeat",
