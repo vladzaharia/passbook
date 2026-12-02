@@ -17,6 +17,7 @@ export interface Problem {
   signInUrl?: string;
   operationId?: string;
   headVersion?: string;
+  reason?: string;
 }
 
 /** Where a `Problem.type` points: the catalog page of the code (docs/api/errors.json). */
@@ -63,10 +64,22 @@ export function toProblem(
   let signInUrl: string | undefined;
   let operationId: string | undefined;
   let headVersion: string | undefined;
+  let reason: string | undefined;
 
   if (error instanceof AppError && !isInternalCode(error.code)) {
-    ({ status, code, issues, headers, feature, limit, used, signInUrl, operationId, headVersion } =
-      error);
+    ({
+      status,
+      code,
+      issues,
+      headers,
+      feature,
+      limit,
+      used,
+      signInUrl,
+      operationId,
+      headVersion,
+      reason,
+    } = error);
     detail = error.message;
   } else if (error instanceof ZodError) {
     status = 422;
@@ -92,6 +105,7 @@ export function toProblem(
     ...(signInUrl ? { signInUrl } : {}),
     ...(operationId ? { operationId } : {}),
     ...(headVersion ? { headVersion } : {}),
+    ...(reason ? { reason } : {}),
     ...(headers ? { headers } : {}),
   };
 }

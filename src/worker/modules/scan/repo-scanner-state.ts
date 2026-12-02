@@ -25,10 +25,16 @@ export const addScannerMode = (
   });
 
 /** Revoking keeps the token columns, so the old device hears SCANNER_REVOKED. A pending code dies too. */
-export const addScannerRevoke = (g: Grant, id: string, now: number): GrantedStatement =>
+export const addScannerRevoke = (
+  g: Grant,
+  id: string,
+  now: number,
+  reason?: string,
+): GrantedStatement =>
   g.update('scanners', {
     set: {
       revoked_at: now,
+      ...(reason === undefined ? {} : { revoked_reason: reason }),
       updated_at: maxNow(now),
       pair_code_hash: null,
       pair_expires_at: null,

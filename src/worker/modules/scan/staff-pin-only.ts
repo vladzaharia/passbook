@@ -150,6 +150,8 @@ export async function checkPinOnly(
   ctx: ServiceContext,
   scanner: ScannerRow,
   pin: string,
+  /** Only this person's PIN passes: anyone else's is a miss, so the call cannot probe other people's PINs. */
+  mustBe?: string,
 ): Promise<VerifiedPinSnapshot> {
   const db = ctx.env.DB;
   const { orgId } = scanner;
@@ -209,6 +211,8 @@ export async function checkPinOnly(
     try {
       const verified = await reservation.verifyOnly(results.slice(1), only);
       if (!verified) throw new Error('PIN matched no staff snapshot');
+      if (mustBe !== undefined && verified.id !== mustBe)
+        throw new AppError('PIN_INVALID', 400, 'Wrong PIN. Try again later.');
       await refundBudget();
       return verified;
     } catch (error) {
