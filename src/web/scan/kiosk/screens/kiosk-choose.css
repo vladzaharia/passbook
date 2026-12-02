@@ -1,0 +1,123 @@
+/* Chooser and confirm: compact rows, the actions pinned to the bottom of the card. */
+.kpanel-list {
+  display: grid;
+  gap: 0.5em;
+}
+.kpanel-list[data-cols="2"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.kpanel-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.8em;
+  min-height: max(56px, 3.6em);
+  padding: 0.4em 0.9em 0.4em 0.5em;
+  border: 1px solid var(--pk-border-strong);
+  border-radius: 1em;
+  background: var(--pk-surface-page);
+  color: var(--pk-text-strong);
+  font: inherit;
+  text-align: left;
+}
+.kpanel-row[data-pick] {
+  grid-template-columns: auto minmax(0, 1fr);
+  padding-left: 0.8em;
+}
+.kpanel-row[data-on] {
+  border-color: var(--signal);
+  background: color-mix(in oklab, var(--signal) 10%, var(--pk-surface-page));
+}
+.kpanel-avatar {
+  display: grid;
+  place-items: center;
+  width: 2.4em;
+  height: 2.4em;
+  border-radius: 0.7em;
+  background: color-mix(in oklab, var(--signal) 16%, var(--pk-surface-page));
+  color: var(--signal);
+  font-weight: 750;
+}
+.kpanel-avatar svg {
+  width: 1.3em;
+  height: 1.3em;
+}
+.kpanel-avatar[data-big] {
+  width: 3.2em;
+  height: 3.2em;
+  background: var(--signal);
+  color: var(--signal-on);
+  font-size: 1.2em;
+}
+.kpanel-who {
+  display: grid;
+  min-width: 0;
+}
+.kpanel-who strong,
+.kpanel-sure strong {
+  overflow: hidden;
+  font-size: 1.2em;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kpanel-who small {
+  color: var(--pk-text-muted);
+  font-size: 0.9em;
+}
+.kpanel-chev {
+  width: 1.4em;
+  height: 1.4em;
+  color: var(--pk-text-muted);
+}
+.kpanel-tick {
+  display: grid;
+  place-items: center;
+  width: 1.7em;
+  height: 1.7em;
+  border: 2px solid var(--pk-border-strong);
+  border-radius: 0.5em;
+  color: var(--signal-on);
+}
+.kpanel-row[data-on] .kpanel-tick {
+  border-color: var(--signal);
+  background: var(--signal);
+}
+.kpanel-tick svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+.kpanel-count {
+  margin: 0;
+  color: var(--pk-text-muted);
+  font-size: 1em;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.kpanel-sure {
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+  padding: 0.7em;
+  border: 1px solid var(--pk-border);
+  border-radius: 1em;
+  background: color-mix(in oklab, var(--pk-text-strong) 6%, var(--pk-surface-raised));
+}
+.kpanel-pair {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.6em;
+  margin-top: auto;
+}
+.kpanel-pair .kbtn[data-tone="quiet"] {
+  min-width: 7em;
+}
+.kpanel-pair .kbtn {
+  width: 100%;
+}
+@media (max-width: 480px) {
+  .kpanel-pair .kbtn[data-tone="quiet"] {
+    min-width: 5.5em;
+  }
+}

@@ -129,6 +129,13 @@ export async function softDeletePass(
        next_sync_at = NULL WHERE ${fence} RETURNING id`,
       [now, ...params],
     ),
+    // Kiosk Find me keys go with the delete, in its batch; a refused delete leaves them.
+    stmt(
+      db,
+      `DELETE FROM scan_kiosk_lookup_keys WHERE pass_id = ?
+       AND EXISTS (SELECT 1 FROM passes WHERE id = ? AND deleted_at IS NOT NULL)`,
+      [pass.id, pass.id],
+    ),
     ...extra,
   ]);
   return (deleted?.results?.length ?? 0) === 1;

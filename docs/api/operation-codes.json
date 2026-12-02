@@ -3754,6 +3754,7 @@
     "SESSION_NOT_FOUND",
     "UNAUTHENTICATED"
   ],
+  "me get /": [],
   "me get /emails": [
     "UNAUTHENTICATED"
   ],
@@ -5615,6 +5616,16 @@
     "SANDBOX_TEST_ONLY",
     "TEMPLATE_NOT_FOUND",
     "TOKEN_SEAL_MISMATCH",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "passes get /{id}/agreements": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "PASS_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
@@ -10096,6 +10107,18 @@
     "VALIDATION",
     "WORKBENCH_TEST_ONLY"
   ],
+  "scan-staff delete /{id}/badges/{badgeId}": [
+    "BADGE_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "SANDBOX_TEST_ONLY",
+    "SCAN_STAFF_CHANGED",
+    "SCAN_STAFF_NOT_FOUND",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
   "scan-staff get /": [
     "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
@@ -10108,6 +10131,40 @@
     "SCAN_STAFF_CURSOR",
     "UNAUTHENTICATED",
     "VALIDATION",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "scan-staff get /{id}/badges": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "SANDBOX_TEST_ONLY",
+    "SCAN_STAFF_NOT_FOUND",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "scan-staff get /{id}/badges/preview": [
+    "BADGE_PASS_AMBIGUOUS",
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "PASS_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "SCAN_STAFF_NOT_FOUND",
+    "UNAUTHENTICATED",
+    "VALIDATION",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "scan-staff get /{id}/badges/{badgeId}": [
+    "BADGE_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "SANDBOX_TEST_ONLY",
+    "SCAN_STAFF_NOT_FOUND",
+    "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
   "scan-staff patch /{id}": [
@@ -10154,6 +10211,34 @@
     "ORG_NOT_FOUND",
     "SANDBOX_TEST_ONLY",
     "SCAN_MODE_LIVE_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "scan-staff post /{id}/badge-pin/reset": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "SANDBOX_TEST_ONLY",
+    "SCAN_STAFF_CHANGED",
+    "SCAN_STAFF_NOT_FOUND",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "scan-staff post /{id}/badges": [
+    "BADGE_LIMIT",
+    "BADGE_LINK_LOST",
+    "BADGE_PASS_AMBIGUOUS",
+    "BADGE_PASS_LINKED",
+    "BADGE_TAGS_CHANGED",
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "PASS_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "SCAN_STAFF_CHANGED",
+    "SCAN_STAFF_NOT_FOUND",
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
