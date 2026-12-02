@@ -1,3 +1,4 @@
+import { isKioskRole } from '../../../shared/scan-roles.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditStmt } from '../audit/repo.ts';
@@ -37,6 +38,9 @@ export const pinOnlyDailyCap = (staff: number) =>
   clamp(Math.floor(400 / Math.max(1, staff)), 4, 40);
 /** Daily budgets spent on this many days of 7 turn PIN-only off for the org until an admin turns it on. */
 export const PIN_ONLY_LOCKOUT_DAYS = 3;
+/** A kiosk's own wrong-PIN budget: guests typing PINs spend this device's, never the org's. */
+export const KIOSK_PIN_HOURLY_CAP = 6;
+export const KIOSK_PIN_DAILY_CAP = 20;
 
 const nameRequired = () =>
   new AppError('STAFF_NAME_REQUIRED', 409, 'Pick your name, then enter your PIN.');
@@ -51,6 +55,7 @@ async function recordMiss(
   counts: { hour: number | undefined; day: number | undefined },
   caps: { hour: number; day: number },
   matched: readonly { id: string; role: string }[],
+  perDevice: boolean,
 ) {
   const db = ctx.env.DB;
   const { orgId } = scanner;
@@ -71,8 +76,9 @@ async function recordMiss(
       audits.push(entry('scan_staff.pin_shared', 'scan_staff', person.id));
   else if (matched[0]?.role === 'manager')
     audits.push(entry('scan_staff.pin_only_manager', 'scan_staff', matched[0].id));
-  const hourSpent = counts.hour === caps.hour;
-  const daySpent = counts.day === caps.day;
+  // A kiosk's budget is its own: spending it must not pause PIN-only or count toward the org lockout.
+  const hourSpent = !perDevice && counts.hour === caps.hour;
+  const daySpent = !perDevice && counts.day === caps.day;
   if (hourSpent) {
     audits.push(entry('scanner.pin_only_paused', 'scanner', scannerId));
     ctx.log.warn('scan.pin_only_paused', { orgId, scannerId, code: 'PIN_ONLY_PAUSED' });
@@ -118,9 +124,10 @@ export async function checkPinOnly(
   const staff = countOf(total) ?? 0;
   if ((lock && setting && pinOnlyIsOff(lock, setting)) || staff > PIN_ONLY_MAX_STAFF)
     throw nameRequired();
-  const budget = budgetStatements(ctx, orgId, {
-    hour: pinOnlyHourlyCap(staff),
-    day: pinOnlyDailyCap(staff),
+  const perDevice = isKioskRole(scanner.deviceRole);
+  const budget = budgetStatements(ctx, perDevice ? `kiosk:${scannerId}` : orgId, {
+    hour: perDevice ? KIOSK_PIN_HOURLY_CAP : pinOnlyHourlyCap(staff),
+    day: perDevice ? KIOSK_PIN_DAILY_CAP : pinOnlyDailyCap(staff),
   });
   const [hourResult, dayResult] = await db.batch(budget.reserve);
   const counts = { day: countOf(dayResult), hour: countOf(hourResult) };
@@ -162,6 +169,7 @@ export async function checkPinOnly(
             counts as { hour: number; day: number },
             { hour: budget.hour.cap, day: budget.day.cap },
             only.matched(),
+            perDevice,
           ).catch((cause: unknown) =>
             ctx.log.error('scan.pin_only_audit_failed', {
               orgId,

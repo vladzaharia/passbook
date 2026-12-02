@@ -49,7 +49,7 @@ import { captureScanEpochs } from './authority-checks.ts';
 import { snapshotCredentialEnv } from './credential-input.ts';
 import { admit } from './guard-admit.ts';
 import { API_KEY_TOKEN, type KeyTerminal, keyActor, keyTerminalOf } from './guard-api-key.ts';
-import { kioskGate } from './guard-kiosk.ts';
+import { type KioskGate, kioskGate, kioskRole } from './guard-kiosk.ts';
 import { pinResetExempt, pinResetRequired } from './guard-pin-reset.ts';
 import { assertSessionAdmits } from './guard-session-admits.ts';
 import { getScanner, scannerEpochsOf } from './repo-device.ts';
@@ -161,7 +161,7 @@ export function requireScanActor(options: GuardOptions = {}): MiddlewareHandler<
         ? await scannerGuardReads(ctx.env.DB, original.scanner)
         : undefined;
     let pendingStaff: ScanStaffRow | null = null;
-    let guestOnly = false;
+    let gate: KioskGate | null = null;
     let scannerEpochs: { credential: number; config: number } | undefined;
     const rawScope = await rawScopeOf(c);
     if ('scanner' in credential) {
@@ -206,8 +206,7 @@ export function requireScanActor(options: GuardOptions = {}): MiddlewareHandler<
         (auth.transport === 'bearer') !== (row.kind === 'terminal')
       )
         throw unauthenticated();
-      if (isKioskRole(auth.deviceRole))
-        guestOnly = !(await kioskGate(c, ctx, auth, row)).staffRoute;
+      if (isKioskRole(auth.deviceRole)) gate = await kioskGate(c, ctx, auth, row);
       const epochRow = storeRow ?? row;
       scannerEpochs = scannerEpochsOf(epochRow);
       const terminal = auth.transport === 'bearer';
@@ -297,8 +296,8 @@ export function requireScanActor(options: GuardOptions = {}): MiddlewareHandler<
       if (scanner) {
         const boundBefore = scanner.staffId;
         const previousWorkspace = captureObservedScanningSession(actor);
-        if (!actor.terminal)
-          withRole(actor, await boundStaff(ctx, scanner, pendingStaff, !options.keepIdle));
+        const touch = !options.keepIdle && !gate?.guestOnly;
+        if (!actor.terminal) withRole(actor, await boundStaff(ctx, scanner, pendingStaff, touch));
         if (!actor.settings.staffSignIn && scanner.staffId) await unbindStaff(ctx, scanner);
         if (scanner.staffId !== boundBefore) {
           actor.staff = null;
@@ -315,7 +314,8 @@ export function requireScanActor(options: GuardOptions = {}): MiddlewareHandler<
             throw unauthenticated();
         }
       }
-      withRole(actor, actor.settings.staffSignIn && !guestOnly ? actor.staff : null);
+      withRole(actor, actor.settings.staffSignIn ? actor.staff : null);
+      if (gate) kioskRole(actor, gate);
       // A person who has not taken the new PIN the server set may only fetch it, sign out or look at the session.
       if (actor.staff?.pinResetRequired && !pinResetExempt(c.req.method, c.req.path))
         throw pinResetRequired();

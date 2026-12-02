@@ -187,6 +187,17 @@ export async function signInStaff(
     ? await getStaff(ctx.env.DB, actor.orgId, staffId)
     : await checkPinOnly(ctx, scanner, pin);
   if (staffId) await verifyNamedPin(ctx, scanner, staff, staffId, pin);
+  // An unattended screen never shows the new PIN the server sets: that is fetched on a staff device.
+  if (
+    isKioskRole(scanner.deviceRole) &&
+    staff &&
+    (await getStaff(ctx.env.DB, actor.orgId, staff.id))?.pinResetRequired
+  )
+    throw new AppError(
+      'KIOSK_PIN_RESET',
+      409,
+      'Set your PIN on a staff device, then sign in here.',
+    );
   if (staff) await checkSignInFence(ctx, scanner, staff);
   const bound = actor.scanningSession;
   const sessionEpoch = scanEpochsOf(actor)?.session;

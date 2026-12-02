@@ -134,7 +134,6 @@ export const KIOSK_ALLOWED_ENDPOINTS: readonly KioskEndpoint[] = [
   ep('POST', '/scan/kiosk/batch', KioskBatchRequestSchema, KioskBatchResultSchema),
   ep('GET', '/scan/kiosk/live', null, KioskLiveSnapshotSchema),
   ep('POST', '/scan/staff', null, null),
-  ep('POST', '/scan/staff/pin', null, null),
   ep('DELETE', '/scan/staff', null, null),
   ep('GET', '/scan/device/type', null, null),
   ep('POST', '/scan/device', null, null),
