@@ -38,7 +38,7 @@ describe('ratingInputHash', () => {
     const a = parts();
     const b = {
       opening: { ...a.opening, usage: { emails: 4000, passes_issued: 6000, live_passes: 3000 } },
-      closing: { usage: { emails: 4000, live_passes: 3000, passes_issued: 6000 }, ...a.closing },
+      closing: { ...a.closing, usage: { emails: 4000, live_passes: 3000, passes_issued: 6000 } },
     };
     expect(await ratingInputHash(b)).toBe(await ratingInputHash(a));
   });

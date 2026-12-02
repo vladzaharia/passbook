@@ -38,8 +38,12 @@ export const StatementLineSchema = z.object({
   kind: StatementLineKindSchema,
   timing: z.enum(['advance', 'arrears']),
   planId: z.string().nullable(),
+  /** The plan a proration or auto-up line moves to. */
+  toPlanId: z.string().nullable(),
   addonId: z.string().nullable(),
   meter: z.string().nullable(),
+  /** The event pass size. */
+  sizeId: z.string().nullable(),
   quantity: z.number().int().nullable(),
   unitMinor: z.number().int().nullable(),
   amountMinor: z.number().int(),
