@@ -3,8 +3,8 @@ import { createQueueStore } from '../offline/queue-store.ts';
 import { createMemoryKeyValue } from '../offline/wipe.ts';
 import { createScanApi, ScanApiError } from './scan-api.ts';
 
-const SECRET = 'K7M2Q9XPR4TWH6VC';
-const CARD = `https://passbook.mobile/account/badges/setup?badge=b1#${SECRET}`;
+const FRAGMENT = 'K7M2Q9XPR4TWH6VC';
+const CARD = `https://passbook.mobile/account/badges/setup?badge=b1#${FRAGMENT}`;
 
 function setup() {
   const fetchFn = vi.fn(async () => new Response('{}', { status: 200 }));
@@ -24,7 +24,7 @@ const body = (code: string) => ({
 describe('setup card URL at the API', () => {
   it.each([
     CARD,
-    `https://passbook.mobile/account/badges/setup/#${SECRET}`,
+    `https://passbook.mobile/account/badges/setup/#${FRAGMENT}`,
     'passbook.mobile/account/badges/setup',
     'https%3A%2F%2Fpassbook.mobile%2Faccount%2Fbadges%2Fsetup',
     'accountbadgessetup',

@@ -8,17 +8,17 @@ import type { RawRead } from './types.ts';
 import { WEDGE_STANDARD } from './wedge-detector.ts';
 import { createWedgeSource, WedgeFields } from './wedge-source.ts';
 
-const SECRET = 'K7M2Q9XPR4TWH6VC';
+const FRAGMENT = 'K7M2Q9XPR4TWH6VC';
 const URLS = [
-  `https://passbook.mobile/account/badges/setup?badge=b1#${SECRET}`,
+  `https://passbook.mobile/account/badges/setup?badge=b1#${FRAGMENT}`,
   'https://passbook.mobile/account/badges/setup?badge=b1',
-  `https://PASSBOOK.MOBILE/account/badges/setup?badge=b1#${SECRET}`,
-  `https://passbook.mobile/account/badges/setup/#${SECRET}`,
-  `https://passbook.mobile/account/badges/setup?badge=b1&code=${SECRET}`,
-  `https://other.example/Account/Badges/Setup#${SECRET}`,
-  `https://passbook.mobile/account/bad\u0000ges/setup#${SECRET}`,
+  `https://PASSBOOK.MOBILE/account/badges/setup?badge=b1#${FRAGMENT}`,
+  `https://passbook.mobile/account/badges/setup/#${FRAGMENT}`,
+  `https://passbook.mobile/account/badges/setup?badge=b1&code=${FRAGMENT}`,
+  `https://other.example/Account/Badges/Setup#${FRAGMENT}`,
+  `https://passbook.mobile/account/bad\u0000ges/setup#${FRAGMENT}`,
   // A layout that remaps `/` and `#`.
-  `https:;;passbook.mobile;account;badges;setup?badge=b1'${SECRET}`,
+  `https:;;passbook.mobile;account;badges;setup?badge=b1'${FRAGMENT}`,
 ];
 
 const reads = (url: string): [string, RawRead][] => [
@@ -85,7 +85,7 @@ describe.each(URLS)('setup card URL %s', (url) => {
       expect(event.input.local).toBe('not_found');
       expect(event.input.code).toBeUndefined();
       expect(event.input.tag).toBeUndefined();
-      expect(JSON.stringify(event)).not.toContain(SECRET);
+      expect(JSON.stringify(event)).not.toContain(FRAGMENT);
       for (const s of [states.ready(), OFFLINE('list'), OFFLINE('decide')]) {
         const { state, cmds } = step(s, event);
         expect(state.loop).toMatchObject({
@@ -93,7 +93,7 @@ describe.each(URLS)('setup card URL %s', (url) => {
           outcome: { kind: 'refused', reason: 'not_found', local: true },
         });
         for (const c of NETWORK_CMDS) expect(hasCmd(cmds, c)).toBe(false);
-        expect(JSON.stringify([state, cmds])).not.toContain(SECRET);
+        expect(JSON.stringify([state, cmds])).not.toContain(FRAGMENT);
       }
       expect(fetchSpy).not.toHaveBeenCalled();
       for (const l of logs) expect(l).not.toHaveBeenCalled();
@@ -154,7 +154,7 @@ describe('a real keyboard wedge burst', () => {
       const event = emit(raw);
       expect(event.input.local).toBe('not_found');
       // The burst reads key codes, so the wedge emits lowercase.
-      expect(JSON.stringify(event).toLowerCase()).not.toContain(SECRET.toLowerCase());
+      expect(JSON.stringify(event).toLowerCase()).not.toContain(FRAGMENT.toLowerCase());
       expect(hasCmd(step(OFFLINE('decide'), event).cmds, 'offline.decide')).toBe(false);
     }
   });

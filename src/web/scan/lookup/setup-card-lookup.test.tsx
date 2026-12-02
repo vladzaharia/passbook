@@ -6,8 +6,8 @@ import '../../lib/test-utils.tsx';
 import { createScanApi } from '../api/scan-api.ts';
 import { LookupSheet } from './lookup-sheet.tsx';
 
-const SECRET = 'K7M2Q9XPR4TWH6VC';
-const CARD = `https://passbook.mobile/account/badges/setup?badge=b1#${SECRET}`;
+const FRAGMENT = 'K7M2Q9XPR4TWH6VC';
+const CARD = `https://passbook.mobile/account/badges/setup?badge=b1#${FRAGMENT}`;
 
 function setup() {
   const fetchFn = vi.fn();
@@ -35,7 +35,7 @@ describe('setup card URL typed or pasted into lookup', () => {
     vi.useRealTimers();
   });
 
-  it.each([CARD, `https://passbook.mobile/account/badges/setup#${SECRET}`, 'accountbadgessetup'])(
+  it.each([CARD, `https://passbook.mobile/account/badges/setup#${FRAGMENT}`, 'accountbadgessetup'])(
     'on Enter: refused before fetch (%s)',
     async (text) => {
       const { fetchFn, user } = setup();
