@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { useState } from 'react';
 import { PLAN_SWITCH_COPY as COPY, planSwitchFill as fill } from '@/shared/copy/plan-switch.ts';
 import { managedIdAddOn } from '@/web/admin/brands/addon-price.ts';
@@ -54,11 +54,11 @@ export function SwitchPlanDialog({
   target: SwitchTarget | null;
   onClose: () => void;
 }) {
+  const [keepAll, setKeepAll] = useState(false);
   const preview = useSwitchPreview(orgId, target?.id ?? null);
   const apply = useSwitchPlan(orgId);
-  const [kept, setKept] = useState<ReadonlySet<string>>(new Set());
   const close = () => {
-    setKept(new Set());
+    setKeepAll(false);
     onClose();
   };
   const err = preview.error;
@@ -71,15 +71,13 @@ export function SwitchPlanDialog({
   const need = refusal?.need ?? 0;
   const over = Math.max(0, need - limit);
   const addOn = managedIdAddOn(target?.id);
-  const tickable = rows.slice(limit);
-  const ticked = tickable.filter((r) => kept.has(r.key)).length;
-  const keep = ticked === tickable.length ? Math.max(ticked, over) : ticked;
-  const fits = refusal ? addOn !== null && ticked > 0 && keep >= over : preview.isSuccess;
-  const left = Math.max(0, over - ticked);
+  const listed = rows.length > 0 || (idIssues.length > 0 && addOn !== null);
+  const fits = refusal ? addOn !== null && keepAll && over > 0 : preview.isSuccess;
+  const left = keepAll ? 0 : over;
   const submit = async () => {
     if (!target) return;
     try {
-      const out = await apply.mutateAsync({ plan: target.id, keep: refusal ? keep : 0 });
+      const out = await apply.mutateAsync({ plan: target.id, keep: refusal ? over : 0 });
       toast.success(
         fill(COPY.scheduled, {
           plan: target.name,
@@ -103,7 +101,7 @@ export function SwitchPlanDialog({
               {COPY.cancel}
             </Button>
             {refusal ? (
-              <Button asChild variant="outline" iconEnd={<ArrowRight aria-hidden />}>
+              <Button asChild variant="outline" iconEnd={<ArrowUpRight aria-hidden />}>
                 <Link
                   to="/admin/o/$orgId/brand"
                   params={{ orgId }}
@@ -131,10 +129,8 @@ export function SwitchPlanDialog({
           </p>
         ) : null}
         {isApiError(err) && !refusal ? <Callout tone="danger">{errorMessage(err)}</Callout> : null}
-        {refusal && rows.length === 0 ? (
-          <Callout tone="danger">{errorMessage(refusal)}</Callout>
-        ) : null}
-        {refusal && rows.length > 0 ? (
+        {refusal && !listed ? <Callout tone="danger">{errorMessage(refusal)}</Callout> : null}
+        {refusal && listed ? (
           <div className="flex flex-col gap-4">
             <Callout tone="danger">
               {fill(COPY.ids.line, {
@@ -170,11 +166,6 @@ export function SwitchPlanDialog({
                               {COPY.ids.default}
                             </StatusPill>
                           ) : null}
-                          {!included && !kept.has(r.key) && left === 0 ? (
-                            <StatusPill status="retiring" tone="warning">
-                              {COPY.ids.retiring}
-                            </StatusPill>
-                          ) : null}
                         </span>
                         <span className="break-all font-mono text-xs text-fg-muted">{r.ref}</span>
                       </span>
@@ -182,24 +173,20 @@ export function SwitchPlanDialog({
                         <StatusPill status="included" tone="neutral">
                           {COPY.ids.included}
                         </StatusPill>
-                      ) : addOn ? (
-                        <CheckboxField
-                          label={fill(COPY.ids.keep, { price: addOn.price })}
-                          className="whitespace-nowrap"
-                          checked={kept.has(r.key)}
-                          onCheckedChange={(v) =>
-                            setKept((s) => {
-                              const next = new Set(s);
-                              if (v === true) next.add(r.key);
-                              else next.delete(r.key);
-                              return next;
-                            })
-                          }
-                        />
                       ) : null}
                     </li>
                   );
                 })}
+                {addOn ? (
+                  <li className="flex justify-end px-4 py-3">
+                    <CheckboxField
+                      label={fill(COPY.ids.keep, { n: over, price: addOn.price })}
+                      className="whitespace-nowrap"
+                      checked={keepAll}
+                      onCheckedChange={(v) => setKeepAll(v === true)}
+                    />
+                  </li>
+                ) : null}
               </ul>
             </section>
           </div>

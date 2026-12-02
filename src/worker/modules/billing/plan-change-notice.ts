@@ -18,11 +18,13 @@ export async function downgradeNotice(ctx: ServiceContext, orgId: string) {
   const c = await loadChangeContext(ctx, orgId);
   const target = planOf(c.catalog, sched.plan_id as PlanId);
   const included = Number(c.planValues[sched.plan_id]?.['identity.managed'] ?? 0);
-  const objects = await managedObjects(ctx.env.DB, orgId, LISTED);
-  const ids = objects.filter((o) => o.kind !== 'brand');
+  const { objects, held } = await managedObjects(ctx.env.DB, orgId, LISTED);
   const brands = objects.filter((o) => o.kind === 'brand');
-  // The first `included` IDs stay; the brands beyond `included - 1` go.
-  const goingIds = ids.slice(included).map((o) => `${o.brand}: ${o.ref}`);
+  // Each provider keeps its first `included` IDs; the brands beyond `included - 1` go.
+  const goingIds = (['apple', 'google'] as const)
+    .filter((k) => held[k] > included)
+    .flatMap((k) => objects.filter((o) => o.kind === k).slice(included))
+    .map((o) => `${o.brand}: ${o.ref}`);
   const goingBrands = brands
     .slice(0, Math.max(0, brands.length - Math.max(0, included - 1)))
     .map((o) => o.brand);

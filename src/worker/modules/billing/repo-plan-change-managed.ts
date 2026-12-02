@@ -41,7 +41,8 @@ export async function managedObjects(
   db: D1Database,
   orgId: string,
   limit: number,
-): Promise<ManagedObject[]> {
+): Promise<{ objects: ManagedObject[]; held: ManagedHold }> {
+  const held = await managedHold(db, orgId);
   const ids = await all<Omit<ManagedObject, 'kind'> & { kind: 'apple' | 'google' }>(
     db,
     `SELECT s.id AS id, 'apple' AS kind, COALESCE(b.name, o.name) AS brand, s.pass_type_identifier AS ref,
@@ -61,8 +62,11 @@ export async function managedObjects(
     "SELECT id, name FROM brands WHERE org_id = ? AND status = 'active' ORDER BY created_at DESC, id DESC LIMIT ?",
     [orgId, limit],
   );
-  return [
-    ...ids,
-    ...brands.map((b) => ({ id: b.id, kind: 'brand' as const, brand: b.name, ref: null })),
-  ];
+  return {
+    held,
+    objects: [
+      ...ids,
+      ...brands.map((b) => ({ id: b.id, kind: 'brand' as const, brand: b.name, ref: null })),
+    ],
+  };
 }

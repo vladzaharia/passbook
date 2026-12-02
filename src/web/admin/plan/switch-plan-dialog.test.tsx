@@ -4,7 +4,18 @@ import { describe, expect, it } from 'vitest';
 import { json, membershipFixture, renderApp } from '@/web/lib/test-utils.tsx';
 import { dailyFixture, ownFixture, planFixture, usageFixture } from './plan-fixtures.ts';
 
-const refusal = () =>
+const ISSUES = [
+  { path: 'identity.managed/a', message: 'Org: pass.test.0', code: 'apple' },
+  { path: 'identity.managed/b', message: 'Kids Club: pass.test.1', code: 'apple' },
+  { path: 'identity.managed/c', message: 'Teens: pass.test.2', code: 'apple' },
+  { path: 'identity.managed/brand-1', message: 'Teens', code: 'brand' },
+];
+const BRANDS = [
+  { path: 'identity.managed/brand-1', message: 'Kids Club', code: 'brand' },
+  { path: 'identity.managed/brand-2', message: 'Teens', code: 'brand' },
+];
+
+const refusal = (issues = ISSUES) =>
   new Response(
     JSON.stringify({
       type: 'about:blank#OVER_NEW_LIMIT',
@@ -15,17 +26,12 @@ const refusal = () =>
       feature: 'identity.managed',
       limit: 1,
       need: 3,
-      issues: [
-        { path: 'identity.managed/a', message: 'Org: pass.test.0', code: 'apple' },
-        { path: 'identity.managed/b', message: 'Kids Club: pass.test.1', code: 'apple' },
-        { path: 'identity.managed/c', message: 'Teens: pass.test.2', code: 'apple' },
-        { path: 'identity.managed/brand-1', message: 'Teens', code: 'brand' },
-      ],
+      issues,
     }),
     { status: 409, headers: { 'content-type': 'application/problem+json' } },
   );
 
-const open = (posts: unknown[]) =>
+const open = (posts: unknown[], issues = ISSUES) =>
   renderApp('/admin/o/o1/plan', {
     session: 'user',
     memberships: [
@@ -42,7 +48,7 @@ const open = (posts: unknown[]) =>
       '/api/v1/orgs/o1/usage/daily': () => json(dailyFixture()),
       '/api/v1/orgs/o1/entitlements': () => json(ownFixture([])),
       '/api/v1/orgs/o1/settings': () => json({ timeZone: 'America/Los_Angeles' }),
-      '/api/v1/orgs/o1/billing/plan-change/preview': () => refusal(),
+      '/api/v1/orgs/o1/billing/plan-change/preview': () => refusal(issues),
       '/api/v1/orgs/o1/billing/plan-change': (_u, init) => {
         posts.push(JSON.parse(String(init?.body)));
         return json({ effectiveOn: '2026-12-09' });
@@ -64,7 +70,7 @@ describe('switch plan dialog', () => {
     expect(dialog.getByText('Kids Club')).toBeVisible();
     const apply = dialog.getByRole('button', { name: 'Switch plan' });
     expect(apply).toBeDisabled();
-    for (const box of dialog.getAllByRole('checkbox')) await userEvent.click(box);
+    await userEvent.click(dialog.getByRole('checkbox', { name: /Keep 2 × / }));
     expect(apply).toBeEnabled();
     await userEvent.click(apply);
     await waitFor(() => expect(posts).toHaveLength(1));
@@ -72,5 +78,24 @@ describe('switch plan dialog', () => {
       plan: expect.any(String),
       keepAddons: [{ quantity: 2 }],
     });
+  });
+
+  it('offers the keep row when brands, not IDs, drive the need', async () => {
+    const posts: unknown[] = [];
+    await open(posts, BRANDS);
+    const plans = within(await screen.findByRole('region', { name: 'Plans' }));
+    const row = (await plans.findAllByRole('listitem')).find((li) =>
+      /Backstage/.test(li.textContent ?? ''),
+    );
+    await userEvent.click(within(row as HTMLElement).getByRole('button'));
+    const dialog = within(await screen.findByRole('alertdialog'));
+    const apply = dialog.getByRole('button', { name: 'Switch plan' });
+    expect(await dialog.findByText('2 over')).toBeVisible();
+    expect(apply).toBeDisabled();
+    await userEvent.click(dialog.getByRole('checkbox', { name: /Keep 2 × / }));
+    expect(apply).toBeEnabled();
+    await userEvent.click(apply);
+    await waitFor(() => expect(posts).toHaveLength(1));
+    expect(posts[0]).toMatchObject({ keepAddons: [{ quantity: 2 }] });
   });
 });

@@ -185,4 +185,26 @@ describe('downgrade with managed IDs', () => {
     expect(mail?.text).toContain('Kids Club');
     expect(mail?.subject).toContain('Jul 1');
   });
+
+  it('the notice counts each provider against the limit, not the two pooled', async () => {
+    const o = await orgOn('business');
+    // The plan includes 3: two Apple and two Google IDs are 4 pooled but only 2 of each.
+    const kids = await brand(o.orgId, 'Kids Club');
+    for (const owner of [null, kids]) {
+      await appleId(o.orgId, owner, 'pass.test.apple');
+      await run(
+        db(),
+        `INSERT INTO wallet_credentials (id, scope, org_id, mode, provider, identity_hash, identity_hint, provenance, brand_id, created_at, updated_at)
+         VALUES (?, 'org', ?, 'live', 'google', ?, 'abcd', 'managed', ?, 1, 1)`,
+        [`mg-${++seq}`, o.orgId, String(seq).repeat(64).slice(0, 64), owner],
+      );
+    }
+    await run(
+      db(),
+      `INSERT INTO billing_subscriptions (id, org_id, catalog_version, plan_id, interval, status, starts_at, change_kind)
+       VALUES (?, ?, 1, 'premium', 'month', 'scheduled', ?, 'admin')`,
+      [`msub-${++seq}`, o.orgId, Date.UTC(2030, 6, 1, 7)],
+    );
+    expect(await downgradeNotice(rk.kit.ctx, o.orgId)).toBeNull();
+  });
 });

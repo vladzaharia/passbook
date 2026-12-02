@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { MANAGED_ID_ADDON } from '@/shared/catalog/v1-addons.ts';
 import {
   PlanChangePreviewSchema,
   PlanChangeResultSchema,
@@ -30,7 +31,7 @@ export function useSwitchPlan(orgId: string) {
         plan: input.plan,
         interval: 'month',
         ...(input.keep > 0
-          ? { keepAddons: [{ addonId: 'managed-pass-type-id', quantity: input.keep }] }
+          ? { keepAddons: [{ addonId: MANAGED_ID_ADDON, quantity: input.keep }] }
           : {}),
       }),
     onSuccess: () => client.invalidateQueries({ queryKey: ['orgs'] }),

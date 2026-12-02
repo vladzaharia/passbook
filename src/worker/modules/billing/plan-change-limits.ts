@@ -74,7 +74,7 @@ export async function refuseOverLimit(
         o.key === 'identity.managed'
           ? (
               await managedObjects(db, c.orgId, LISTED)
-            ).map((x) => ({
+            ).objects.map((x) => ({
               path: `${o.key}/${x.id}`,
               message: x.ref ? `${x.brand}: ${x.ref}` : x.brand,
               code: x.kind,

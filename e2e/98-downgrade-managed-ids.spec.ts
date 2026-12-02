@@ -102,10 +102,11 @@ test('All Access to Backstage is refused while managed IDs are held, and allowed
   for (const id of ids)
     d1(`UPDATE signing_identities SET issuing = 0, retired_at = 1 WHERE id = '${id}'`);
   d1(`UPDATE brands SET status = 'archived' WHERE org_id = '${orgId}'`);
-  const preview = await again.get<{ keep: unknown[] }>(
+  const preview = await again.get<{ keep: { addonId: string }[]; overLimit?: unknown[] }>(
     `${path(orgId, 'plan-change/preview')}?plan=business&interval=month`,
   );
-  expect(preview).toBeTruthy();
+  expect(preview.keep.map((k) => k.addonId)).not.toContain('managed-pass-type-id');
+  expect(preview.overLimit ?? []).toEqual([]);
   await again.dispose();
   await api.dispose();
 });
