@@ -27,6 +27,8 @@ export const BLOCK_MERGE_CODES = [
   'PAPER_BLOCK_MERGE_ADD',
   /** Both sides edited the same field of a block differently. */
   'PAPER_BLOCK_MERGE_FIELD',
+  /** Both sides reordered the blocks of a region differently. */
+  'PAPER_BLOCK_MERGE_ORDER',
   /** The merged lists break a limit: a region over 8, 24 in all, or an id used twice. */
   'PAPER_BLOCK_MERGE_LIMIT',
 ] as const;
