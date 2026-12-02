@@ -105,7 +105,7 @@ export function toProblem(
     ...(signInUrl ? { signInUrl } : {}),
     ...(operationId ? { operationId } : {}),
     ...(headVersion ? { headVersion } : {}),
-    ...(reason ? { reason } : {}),
+    ...(reason && code === 'SCANNER_REVOKED' ? { reason } : {}),
     ...(headers ? { headers } : {}),
   };
 }
