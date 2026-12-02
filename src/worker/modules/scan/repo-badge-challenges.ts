@@ -1,0 +1,167 @@
+import type { BadgeFactor } from '../../../shared/contracts/assurance.ts';
+import { all, first, run } from '../../platform/db.ts';
+
+export type BadgeChallengePurpose = 'sign_in' | 'step_up' | 'override';
+
+/** A badge read waiting for its PIN, or an override waiting for the Manager. Holds ids and hashes only. */
+export interface BadgeChallengeRow {
+  id: string;
+  orgId: string;
+  scannerId: string;
+  staffId: string | null;
+  badgeId: string | null;
+  purpose: BadgeChallengePurpose;
+  factor: BadgeFactor | null;
+  requestHash: string | null;
+  summaryHash: string | null;
+  createdAt: number;
+  expiresAt: number;
+}
+
+interface Raw {
+  id: string;
+  org_id: string;
+  scanner_id: string;
+  staff_id: string | null;
+  badge_id: string | null;
+  purpose: BadgeChallengePurpose;
+  factor: BadgeFactor | null;
+  request_hash: string | null;
+  summary_hash: string | null;
+  created_at: number;
+  expires_at: number;
+}
+
+const COLUMNS =
+  'id, org_id, scanner_id, staff_id, badge_id, purpose, factor, request_hash, summary_hash, created_at, expires_at';
+
+const toRow = (r: Raw): BadgeChallengeRow => ({
+  id: r.id,
+  orgId: r.org_id,
+  scannerId: r.scanner_id,
+  staffId: r.staff_id,
+  badgeId: r.badge_id,
+  purpose: r.purpose,
+  factor: r.factor,
+  requestHash: r.request_hash,
+  summaryHash: r.summary_hash,
+  createdAt: r.created_at,
+  expiresAt: r.expires_at,
+});
+
+export interface CreateBadgeChallengeInput {
+  id: string;
+  scannerId: string;
+  staffId: string | null;
+  badgeId: string | null;
+  purpose: BadgeChallengePurpose;
+  factor: BadgeFactor | null;
+  requestHash?: string | null;
+  summaryHash?: string | null;
+  now: number;
+  ttlMs: number;
+}
+
+export async function createBadgeChallenge(
+  db: D1Database,
+  orgId: string,
+  input: CreateBadgeChallengeInput,
+): Promise<{ id: string; expiresAt: number }> {
+  const expiresAt = input.now + input.ttlMs;
+  await run(
+    db,
+    `INSERT INTO scan_badge_challenges
+       (id, org_id, scanner_id, staff_id, badge_id, purpose, factor, request_hash, summary_hash, created_at, expires_at,
+        staff_auth_epoch)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+       (SELECT auth_epoch FROM scan_staff WHERE id = ? AND org_id = ?))`,
+    [
+      input.id,
+      orgId,
+      input.scannerId,
+      input.staffId,
+      input.badgeId,
+      input.purpose,
+      input.factor,
+      input.requestHash ?? null,
+      input.summaryHash ?? null,
+      input.now,
+      expiresAt,
+      input.staffId,
+      orgId,
+    ],
+  );
+  return { id: input.id, expiresAt };
+}
+
+/**
+ * Takes the challenge exactly once: only for the device and purpose it was made for, and only before
+ * it expires. Null for an unknown, used, expired or foreign challenge; the caller cannot tell which.
+ * `staffId` and `requestHash` must equal the challenge's (null matches null); a challenge made for a
+ * known person is refused once that person's `auth_epoch` has moved (a disable, a role change, a PIN change).
+ */
+export async function consumeBadgeChallenge(
+  db: D1Database,
+  orgId: string,
+  input: {
+    id: string;
+    scannerId: string;
+    purpose: BadgeChallengePurpose;
+    now: number;
+    staffId: string | null;
+    requestHash: string | null;
+  },
+): Promise<BadgeChallengeRow | null> {
+  const row = await first<Raw>(
+    db,
+    `UPDATE scan_badge_challenges SET consumed_at = ?
+     WHERE id = ? AND org_id = ? AND scanner_id = ? AND purpose = ?
+       AND consumed_at IS NULL AND expires_at > ?
+       AND staff_id IS ? AND request_hash IS ?
+       AND (staff_auth_epoch IS NULL
+            OR staff_auth_epoch = (SELECT auth_epoch FROM scan_staff WHERE id = scan_badge_challenges.staff_id))
+     RETURNING ${COLUMNS}`,
+    [
+      input.now,
+      input.id,
+      orgId,
+      input.scannerId,
+      input.purpose,
+      input.now,
+      input.staffId,
+      input.requestHash,
+    ],
+  );
+  return row ? toRow(row) : null;
+}
+
+/** Deletes the org's challenges that expired before `before`, used or not; returns how many went. */
+export async function purgeBadgeChallenges(
+  db: D1Database,
+  orgId: string,
+  before: number,
+): Promise<number> {
+  const rows = await all<{ id: string }>(
+    db,
+    'DELETE FROM scan_badge_challenges WHERE org_id = ? AND expires_at <= ? RETURNING id',
+    [orgId, before],
+  );
+  return rows.length;
+}
+
+/** Open (unused, unexpired) challenges of one device, for a cap on how many a device may hold. */
+export async function listOpenBadgeChallenges(
+  db: D1Database,
+  orgId: string,
+  scannerId: string,
+  now: number,
+): Promise<BadgeChallengeRow[]> {
+  const rows = await all<Raw>(
+    db,
+    `SELECT ${COLUMNS} FROM scan_badge_challenges
+     WHERE org_id = ? AND scanner_id = ? AND consumed_at IS NULL AND expires_at > ?
+     ORDER BY created_at DESC LIMIT 50`,
+    [orgId, scannerId, now],
+  );
+  return rows.map(toRow);
+}

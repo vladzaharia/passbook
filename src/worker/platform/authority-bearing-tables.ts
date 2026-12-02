@@ -82,6 +82,7 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'scan_group_members',
   'scan_offline_reads',
   'scan_help_requests',
+  'scan_badge_challenges',
   'scan_push_subscriptions',
   'scan_offline_state',
   'scan_session_changes',
