@@ -31,6 +31,8 @@ export interface NewStatement {
   raterVersion: number;
   covers: StatementCovers;
   now: number;
+  /** Named only on a platform grant, which supplies no `org_id` of its own. */
+  orgId?: string;
 }
 
 const LINE_COLUMNS = [
@@ -104,12 +106,14 @@ function addLines(
   covers: StatementCovers,
   newId: () => string,
   gate: GrantCond[],
+  orgId?: string,
 ): void {
   lines.forEach((l, position) => {
+    const values = lineValues(statementId, revision, position, newId(), l, covers);
     g.insertSelect(
       'billing_statement_lines',
-      LINE_COLUMNS,
-      lineValues(statementId, revision, position, newId(), l, covers),
+      orgId ? [...LINE_COLUMNS, 'org_id'] : LINE_COLUMNS,
+      orgId ? [...values, orgId] : values,
       { when: gate },
     );
   });
@@ -125,9 +129,11 @@ export function insertStatement(
   newId: () => string,
   when: GrantCond[] = [],
 ): void {
+  const named = s.orgId ? ['org_id'] : [];
   g.insertSelect(
     'billing_statements',
     [
+      ...named,
       'id',
       'kind',
       'period_key',
@@ -151,6 +157,7 @@ export function insertStatement(
       'created_at',
     ],
     [
+      ...(s.orgId ? [s.orgId] : []),
       s.id,
       s.kind,
       s.periodKey,
@@ -175,10 +182,16 @@ export function insertStatement(
     ],
     { when },
   );
-  addLines(g, s.id, 0, s.result.lines, s.covers, newId, [
-    ...when,
-    exists('billing_statements', { id: s.id, revision: 0 }),
-  ]);
+  addLines(
+    g,
+    s.id,
+    0,
+    s.result.lines,
+    s.covers,
+    newId,
+    [...when, exists('billing_statements', { id: s.id, revision: 0 })],
+    s.orgId,
+  );
 }
 
 export interface Rerate {

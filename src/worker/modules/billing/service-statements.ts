@@ -7,8 +7,6 @@ import {
   type StatementResult,
 } from '../../../shared/billing/rate/rate-statement.ts';
 import type { RateLine } from '../../../shared/billing/rate/types.ts';
-import { jobGrant } from '../../platform/authority.ts';
-import { BILLING_PERIOD_JOB_PURPOSE } from '../../platform/authority-restricted/billing-statements.ts';
 import { ConflictError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { periodRow } from './repo-periods.ts';
@@ -19,7 +17,7 @@ import {
   type StoredLine,
 } from './repo-statement-input.ts';
 import type { StatementCovers } from './repo-statement-write.ts';
-import { rerateStatement } from './repo-statement-write.ts';
+import { rerateStatementJob } from './repo-statement-write.ts';
 import { statementRow } from './repo-statements.ts';
 import {
   type InputOptions,

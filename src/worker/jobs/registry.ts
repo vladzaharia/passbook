@@ -2,6 +2,7 @@ import { handleCatalogPublishMove } from '../modules/billing/jobs-catalog-publis
 import { handleBillingClose } from '../modules/billing/jobs-close.ts';
 import { handleBillingInbound } from '../modules/billing/jobs-inbound.ts';
 import { handleBillingLinkage } from '../modules/billing/jobs-linkage.ts';
+import { handleMoneyRetention } from '../modules/billing/jobs-money-retention.ts';
 import { handleBillingOutbox } from '../modules/billing/jobs-outbox.ts';
 import { handleCapabilityChange } from '../modules/channels/capability.ts';
 import { handleEntitlementApply } from '../modules/channels/entitlement-apply.ts';
@@ -43,6 +44,7 @@ export const JOB_HANDLERS: { [K in JobKind]: JobHandler<K> } = {
   'billing.linkage': handleBillingLinkage,
   'billing.outbox': handleBillingOutbox,
   'billing.close': handleBillingClose,
+  'billing.money_retention': handleMoneyRetention,
   'billing.inbound': handleBillingInbound,
   'push.deliver': handlePushDeliver,
   'email.send': handleEmailSend,
@@ -142,6 +144,7 @@ export function runJob(job: Job, ctx: ServiceContext): Promise<void> {
     case 'billing.outbox':
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'billing.close':
+    case 'billing.money_retention':
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'billing.inbound':
       return JOB_HANDLERS[job.kind](job, ctx);
