@@ -885,6 +885,60 @@
       ]
     },
     {
+      "code": "BADGE_LIMIT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "BADGE_LINK_LOST",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "BADGE_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "BADGE_PASS_AMBIGUOUS",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "BADGE_PASS_LINKED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "BADGE_TAGS_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "BAD_REQUEST",
       "statuses": [
         400
@@ -1679,8 +1733,7 @@
     {
       "code": "CONNECTION_NOT_FOUND",
       "statuses": [
-        404,
-        409
+        404
       ],
       "modules": [
         "api-keys",
@@ -5334,6 +5387,7 @@
         "public",
         "retention",
         "scan",
+        "scan-agreements",
         "wallet-providers"
       ]
     },

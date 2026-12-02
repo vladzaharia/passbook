@@ -259,6 +259,19 @@ describe('Zapier connection key', () => {
     expect(open.map((row) => row.key_id)).toEqual([winner?.id]);
   });
 
+  it('a mint whose connection is deleted before commit is a conflict, and no key is stored', async () => {
+    const id = await connection('zapier');
+    read.after = () => run(h.env.DB, 'DELETE FROM connections WHERE id = ?', [id]);
+    await expectProblem(await mint(id), 409, 'CONNECTION_KEY_CHANGED');
+    const bound = await all<{ key_id: string }>(
+      h.env.DB,
+      'SELECT key_id FROM api_key_connections WHERE connection_id = ?',
+      [id],
+    );
+    expect(bound).toEqual([]);
+    await expectProblem(await mint(id), 404, 'CONNECTION_NOT_FOUND');
+  });
+
   it('is rate limited per connection', async () => {
     const id = await connection('zapier');
     const limiter = h.env.RL_REFRESH;

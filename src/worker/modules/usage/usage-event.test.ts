@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { eventAttendeesMeter } from '../../../shared/contracts/usage-event.ts';
+import { eventAttendeesMeter, eventEmailsMeter } from '../../../shared/contracts/usage-event.ts';
 import { all, first, run } from '../../platform/db.ts';
+import { readEventPass } from '../billing/service-event-pass.ts';
 import { type RetentionKit, retentionKit } from '../retention/retention-test-fixtures.ts';
 import { closeDays } from './gauge.ts';
 import { eventAttendees } from './repo-event.ts';
@@ -160,5 +161,40 @@ describe('event pass metering', () => {
       [o.orgId],
     );
     expect(g?.value).toBe(1);
+  });
+
+  it('counts emails for event passes on the event, and leaves the plan meter alone', async () => {
+    const f = await festival();
+    kit().clock.set(Date.UTC(2030, 10, 10, 20));
+    await syncOrgUsage(kit().ctx, f.orgId);
+    const plain = await kit().pass({ orgId: f.orgId });
+    kit().clock.set(Date.UTC(2030, 10, 12, 20));
+    await syncOrgUsage(kit().ctx, f.orgId);
+    const attendee = await kit().pass({ orgId: f.orgId });
+    const send = async (passId: string) => {
+      const id = kit().fx.ids.id();
+      await run(
+        db(),
+        "INSERT INTO outbox (id, org_id, kind, pass_id, state, created_at) VALUES (?, ?, 'email', ?, 'pending', ?)",
+        [id, f.orgId, passId, kit().clock.now()],
+      );
+      await run(db(), "UPDATE outbox SET state = 'sent', finished_at = ? WHERE id = ?", [
+        kit().clock.now(),
+        id,
+      ]);
+    };
+    await send(attendee.id);
+    await send(attendee.id);
+    await send(plain.id);
+
+    const rows = await meters(f.orgId);
+    expect(rows.filter((r) => r.meter === 'emails')).toEqual([
+      { meter: 'emails', local_day: '2030-11-12', quantity: 1 },
+    ]);
+    expect(rows.filter((r) => r.meter === eventEmailsMeter(f.eventId))).toEqual([
+      { meter: eventEmailsMeter(f.eventId), local_day: '2030-11-12', quantity: 2 },
+    ]);
+    const dto = await readEventPass(kit().ctx, f.orgId, f.eventId);
+    expect(dto).toMatchObject({ attendees: 1, emails: 2 });
   });
 });

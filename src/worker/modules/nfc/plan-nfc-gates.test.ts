@@ -3,8 +3,10 @@ import { isTestWaivable } from '../../../shared/contracts/entitlements/test-waiv
 import { run } from '../../platform/db.ts';
 import { entitlementsOf } from '../../platform/entitlements.ts';
 import { insertType } from '../scan/tags-policy-test-fixtures.ts';
+import { bindPolicy } from './policy.ts';
+import { tagTarget } from './repo-tags.ts';
 import { bindTag } from './tags.ts';
-import { retireTag } from './tags-admin.ts';
+import { restoreTag, retireTag } from './tags-admin.ts';
 import { tagFixture } from './tags-test-fixtures.ts';
 
 let f: Awaited<ReturnType<typeof tagFixture>>;
@@ -107,6 +109,36 @@ describe('nfc.lending', () => {
       typeId: visitor,
     });
     expect(status).toBe('bound');
+  });
+
+  it('after a downgrade an enrolled loaner restores and rebinds; only a new lending bind is refused', async () => {
+    const t = await f.org();
+    const visitor = await insertType(f.kit, t.org.id, { use: 'visitor', scopes: 'pass' });
+    const authority = await t.authority();
+    const pass = await f.pass(t.org.id);
+    const req = { uid: f.nextUid(), passId: pass.id, scope: 'pass' as const, typeId: visitor };
+    const first = await bindTag(f.kit.ctx, authority, req);
+    await override(t.org.id, 'nfc.lending', 0);
+    expect((await bindTag(f.kit.ctx, authority, req)).status).toBe('already_bound');
+    const other = await f.pass(t.org.id);
+    const tag = await tagTarget(f.kit.env.DB, first.tag.id);
+    const rebind = {
+      orgId: t.org.id,
+      passId: other.id,
+      scope: 'pass' as const,
+      system: 'uid' as const,
+      tag,
+      ending: null,
+    };
+    expect((await bindPolicy(f.kit.ctx, { ...rebind, existing: true })).type?.use).toBe('visitor');
+    await expect(bindPolicy(f.kit.ctx, rebind)).rejects.toMatchObject({
+      code: 'FEATURE_NOT_INCLUDED',
+    });
+    await retireTag(f.kit.ctx, authority, first.tag.id);
+    expect((await restoreTag(f.kit.ctx, authority, first.tag.id)).id).toBe(first.tag.id);
+    await expect(
+      bindTag(f.kit.ctx, authority, { ...req, uid: f.nextUid(), passId: other.id }),
+    ).rejects.toMatchObject({ status: 403, code: 'FEATURE_NOT_INCLUDED' });
   });
 });
 

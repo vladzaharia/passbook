@@ -80,6 +80,7 @@ export async function place(
       system: tag.system,
       tag,
       ending: decision.end?.id ?? null,
+      existing: !spare,
     });
     const plan: BindPlan = {
       tagId,
@@ -92,6 +93,7 @@ export async function place(
       holderGeneration: pass.credentialGeneration,
       holderOwner: pass.ownerUserId,
       clearsLost: false,
+      lends: spare && policy.type?.use === 'visitor',
       expiryDays: policy.expiryDays,
       endsAt: policy.endsAt,
       endLapsed: policy.lapsed,

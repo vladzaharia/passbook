@@ -179,6 +179,7 @@ export async function restoreTag(ctx: ServiceContext, a: TagAuthority, id: strin
     system: tag.system,
     tag,
     ending: null,
+    existing: true,
   });
   const plan = {
     tagId: id,
