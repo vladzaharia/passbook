@@ -87,6 +87,8 @@ describe('event passes', () => {
       feeMinor: 19900,
       doorDays: ['2030-01-10', '2030-01-11'],
       releasedDoorDays: [],
+      attendees: 0,
+      emails: 0,
     });
     const again = (await (await create(o, pass(o), 'e2')).json()) as EventPassDto;
     expect(again.id).toBe(made.id);

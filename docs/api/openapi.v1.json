@@ -29504,6 +29504,14 @@
           "endsAt": {
             "type": "integer",
             "minimum": 0
+          },
+          "attendees": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "emails": {
+            "type": "integer",
+            "minimum": 0
           }
         },
         "required": [
@@ -29519,7 +29527,9 @@
           "feeMinor",
           "acceptedTotalMinor",
           "startsAt",
-          "endsAt"
+          "endsAt",
+          "attendees",
+          "emails"
         ]
       },
       "BillingRetrieveEventPassResponse": {
@@ -29587,6 +29597,14 @@
           "endsAt": {
             "type": "integer",
             "minimum": 0
+          },
+          "attendees": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "emails": {
+            "type": "integer",
+            "minimum": 0
           }
         },
         "required": [
@@ -29602,7 +29620,9 @@
           "feeMinor",
           "acceptedTotalMinor",
           "startsAt",
-          "endsAt"
+          "endsAt",
+          "attendees",
+          "emails"
         ]
       },
       "BillingProjectionRetrieveResponse": {
@@ -37561,6 +37581,14 @@
           "endsAt": {
             "type": "integer",
             "minimum": 0
+          },
+          "attendees": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "emails": {
+            "type": "integer",
+            "minimum": 0
           }
         },
         "required": [
@@ -37576,7 +37604,9 @@
           "feeMinor",
           "acceptedTotalMinor",
           "startsAt",
-          "endsAt"
+          "endsAt",
+          "attendees",
+          "emails"
         ]
       },
       "PlatformBillingLinkageListResponse": {
@@ -122735,7 +122765,9 @@
                   "feeMinor": 4900,
                   "acceptedTotalMinor": 4900,
                   "startsAt": null,
-                  "endsAt": 1797000000000
+                  "endsAt": 1797000000000,
+                  "attendees": 12,
+                  "emails": 19
                 }
               }
             }
@@ -122859,7 +122891,9 @@
                   "feeMinor": 4900,
                   "acceptedTotalMinor": 4900,
                   "startsAt": null,
-                  "endsAt": 1797000000000
+                  "endsAt": 1797000000000,
+                  "attendees": 12,
+                  "emails": 19
                 }
               }
             }
@@ -133641,7 +133675,9 @@
                   "feeMinor": 4900,
                   "acceptedTotalMinor": 4900,
                   "startsAt": 1796112000000,
-                  "endsAt": 1797000000000
+                  "endsAt": 1797000000000,
+                  "attendees": 12,
+                  "emails": 19
                 }
               }
             }

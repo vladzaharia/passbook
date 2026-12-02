@@ -3470,6 +3470,8 @@ class BillingCreateEventPassResponse(_Model):
     acceptedTotalMinor: int
     startsAt: int | None
     endsAt: int
+    attendees: int
+    emails: int
 
 class BillingCreatePurchaseParams(_Model):
     addonId: str
@@ -3673,6 +3675,8 @@ class BillingRetrieveEventPassResponse(_Model):
     acceptedTotalMinor: int
     startsAt: int | None
     endsAt: int
+    attendees: int
+    emails: int
 
 class BillingRetrieveResponse(_Model):
     orgId: str
@@ -13698,6 +13702,8 @@ class PlatformOrgsBillingStartEventPassResponse(_Model):
     acceptedTotalMinor: int
     startsAt: int | None
     endsAt: int
+    attendees: int
+    emails: int
 
 class PlatformOrgsCreateParams(_Model):
     slug: str
