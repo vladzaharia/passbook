@@ -10,6 +10,7 @@ import {
   resolveConsoleRegion,
 } from './scan-arrangement-resolve.ts';
 import { acceptsArrangementKey, PRESETS, pickArrangement, ROLES } from './scan-arrangements.ts';
+import { CONSOLE_MIN_WIDTH } from './scan-surfaces.ts';
 
 const BOTH = ['phone', 'operator'];
 const box = (width: number, height: number, outer = true): AvailableRegions => ({
@@ -42,18 +43,18 @@ describe('the fold as the shell reports it', () => {
     expect(r.reasons).toEqual({});
   });
   it('takes the hinge gap out of the second pane', () => {
-    expect(mainOf(run('split', 'unfolded', box(1900, 800), { axis: 'x', at: 900, gap: 10 }))).toBe(
+    expect(mainOf(run('split', 'unfolded', box(1290, 800), { axis: 'x', at: 640, gap: 10 }))).toBe(
       'panes:scanner/operator',
     );
     // The Operator takes the pane that holds it; the Scanner sits in the other.
-    expect(mainOf(run('split', 'unfolded', box(1900, 800), { axis: 'x', at: 1000, gap: 10 }))).toBe(
+    expect(mainOf(run('split', 'unfolded', box(1290, 800), { axis: 'x', at: 650, gap: 10 }))).toBe(
       'panes:operator/scanner',
     );
-    expect(mainOf(run('split', 'unfolded', box(1500, 800), { axis: 'x', at: 700, gap: 10 }))).toBe(
+    expect(mainOf(run('split', 'unfolded', box(1200, 800), { axis: 'x', at: 600, gap: 10 }))).toBe(
       'span:scanner',
     );
     // The other pane under the Scanner minimum stays off.
-    expect(mainOf(run('split', 'unfolded', box(1100, 800), { axis: 'x', at: 950 }))).toBe(
+    expect(mainOf(run('split', 'unfolded', box(800, 800), { axis: 'x', at: 690 }))).toBe(
       'panes:operator/off',
     );
   });
@@ -80,32 +81,35 @@ describe('the fold as the shell reports it', () => {
 describe('two roles on a seamless main', () => {
   const split = (w: number, h: number) => run('split', 'unfolded', box(w, h), null);
   it('needs the Operator minimum beside the Scanner minimum, not two equal halves', () => {
-    expect(mainOf(split(1220, 480))).toBe('panes:scanner/operator');
-    const tight = split(1219, 900);
+    expect(mainOf(split(960, 480))).toBe('panes:scanner/operator');
+    const tight = split(959, 900);
     expect(mainOf(tight)).toBe('whole:operator');
     expect(tight.reasons.main).toEqual(['split-too-small']);
     expect(mainOf(split(1400, 479))).toBe('whole:scanner');
   });
   it('falls back to the whole Operator, else the Scanner, when the pair does not fit', () => {
-    expect(mainOf(split(1194, 834))).toBe('whole:operator');
+    expect(mainOf(split(834, 1194))).toBe('whole:operator');
     expect(mainOf(split(1366, 1024))).toBe('panes:scanner/operator');
-    expect(mainOf(split(834, 1194))).toBe('whole:scanner');
-    const noOp = run('split', 'unfolded', box(1194, 834), null, ['phone']);
+    expect(mainOf(split(600, 1194))).toBe('whole:scanner');
+    const noOp = run('split', 'unfolded', box(834, 1194), null, ['phone']);
     expect([mainOf(noOp), noOp.reasons.main]).toEqual(['whole:scanner', ['operator-not-allowed']]);
   });
-  it('gives a 640-wide region the Scanner and a foldable inner screen by its width', () => {
-    expect(mainOf(run('operator-customer', 'unfolded', box(640, 900), null))).toBe('whole:scanner');
-    expect(mainOf(run('operator-customer', 'unfolded', box(884, 1032), null))).toBe(
-      'whole:scanner',
+  it('gives a region under 640 the Scanner and a foldable inner screen the Operator', () => {
+    expect(mainOf(run('operator-customer', 'unfolded', box(639, 900), null))).toBe('whole:scanner');
+    expect(mainOf(run('operator-customer', 'unfolded', box(640, 900), null))).toBe(
+      'whole:operator',
+    );
+    expect(mainOf(run('operator-customer', 'unfolded', box(669, 840), null))).toBe(
+      'whole:operator',
     );
     expect(mainOf(run('operator-customer', 'unfolded', box(1032, 884), null))).toBe(
       'whole:operator',
     );
   });
-  it('yields no Operator under 900 wide from any preset, posture or plan', () => {
+  it('yields no Operator under CONSOLE_MIN_WIDTH from any preset, posture or plan', () => {
     for (const p of PRESETS)
       for (const posture of ['unknown', 'unfolded', 'half-folded', 'folded'] as Posture[])
-        for (const w of [320, 640, 884, 899]) {
+        for (const w of [320, 590, CONSOLE_MIN_WIDTH - 1]) {
           const r = run(p.key, posture, box(w, 1200), null);
           expect(JSON.stringify(r.main)).not.toContain('operator');
         }
@@ -225,9 +229,9 @@ describe('a role that spans the hinge', () => {
           spanning,
         ),
       );
-    expect(flipped(934)).toBe('span:operator');
-    expect(flipped(933)).toBe('span:scanner');
-    expect(r(934)).toBe('span:scanner');
+    expect(flipped(674)).toBe('span:operator');
+    expect(flipped(673)).toBe('span:scanner');
+    expect(r(674)).toBe('span:scanner');
   });
   it('does not span without the Operator grant or when the whole screen is too small', () => {
     const noOp = duo('operator-customer', ['phone']);
@@ -249,16 +253,18 @@ describe('a role that spans the hinge', () => {
 });
 
 describe('the Console region on every resize', () => {
-  it('is the Operator from 900 wide and the Scanner under it', () => {
-    expect(resolveConsoleRegion({ width: 900, height: 480 })).toEqual({
-      role: 'operator',
-      pane: 'whole',
-    });
-    expect(resolveConsoleRegion({ width: 899, height: 480 })).toEqual({
+  it('is the Operator from CONSOLE_MIN_WIDTH wide and the Scanner under it', () => {
+    expect(CONSOLE_MIN_WIDTH).toBe(640);
+    for (const width of [640, 899, 900])
+      expect(resolveConsoleRegion({ width, height: 480 })).toEqual({
+        role: 'operator',
+        pane: 'whole',
+      });
+    expect(resolveConsoleRegion({ width: 639, height: 480 })).toEqual({
       role: 'scanner',
       reason: 'operator-too-small',
     });
-    expect(resolveConsoleRegion({ width: 900, height: 479 }).role).toBe('scanner');
+    expect(resolveConsoleRegion({ width: 640, height: 479 }).role).toBe('scanner');
     expect(resolveConsoleRegion({}).role).toBe('scanner');
   });
   it('needs the desk grant', () => {
@@ -277,13 +283,13 @@ describe('the Console region on every resize', () => {
     ).toBe('operator');
     expect(
       resolveConsoleRegion(
-        { width: 1500, height: 720 },
+        { width: 1240, height: 720 },
         { division: { axis: 'x', at: 590, gap: 10 } },
       ).role,
     ).toBe('operator');
     expect(
       resolveConsoleRegion(
-        { width: 1500, height: 720 },
+        { width: 1240, height: 720 },
         { division: { axis: 'x', at: 590, gap: 11 } },
       ).role,
     ).toBe('scanner');

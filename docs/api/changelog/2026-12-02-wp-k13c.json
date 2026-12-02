@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-02",
+  "changes": [
+    {
+      "key": "GET /api/v1/passes/{id}/agreements new operation",
+      "class": "additive",
+      "operationId": "passes.getPassesByIdAgreements",
+      "op": "GET /api/v1/passes/{id}/agreements",
+      "change": "new operation",
+      "note": "Read the agreements a pass has accepted, newest first: title, version, signer, minor and whether a signature is held."
+    }
+  ]
+}

@@ -190,6 +190,7 @@ export async function bindTag(
       holderGeneration: pass.credentialGeneration,
       holderOwner: pass.ownerUserId,
       clearsLost: tag?.lostAt != null,
+      lends: policy.type?.use === 'visitor',
       source: 'admin',
       actor: tagActorOf(authority) satisfies TagActor,
       keyId: tagKeyIdOf(authority),
