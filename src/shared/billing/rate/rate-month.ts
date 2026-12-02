@@ -31,7 +31,7 @@ export const rateCore = (input: RateInput): { lines: RateLine[]; evidence: RateE
     return { lines: [], evidence };
   }
   const { chosen, candidates } = billPath(input, pct);
-  const capMinor = capFor(input, chosen.plan);
+  const capMinor = capFor(input, chosen.extrasPlan);
   const lines = [
     ...chosen.lines,
     ...overCapLines(chosen.extrasMinor, capMinor),

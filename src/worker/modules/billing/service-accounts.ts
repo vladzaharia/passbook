@@ -98,6 +98,13 @@ export async function setOrgPlan(
   if (!version) throw new NotFoundError('No catalog is published yet.', 'CATALOG_NOT_FOUND');
   const plan = await catalogPlan(db, version.version, input.plan);
   if (!plan) throw new ValidationError('That plan is not in the catalog.', [], 'PLAN_NOT_FOUND');
+  // A quoted plan (Enterprise) is set by accepting its quote, which writes the overlay the rater needs.
+  if (plan.quoted === 1)
+    throw new ValidationError(
+      'That plan is set by accepting a quote. Send the organization a quote instead.',
+      [{ path: 'plan', message: 'Quoted plans come through a quote.' }],
+      'PLAN_QUOTED',
+    );
   // The `developer` preset belongs to developer orgs and they take no other (a trigger holds the same).
   if ((input.plan === 'developer') !== (await orgIsDeveloper(db, orgId)))
     throw new ValidationError(

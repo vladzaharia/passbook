@@ -64,9 +64,9 @@ export const standingPurchases = (db: D1Database, orgId: string) =>
 
 /** A plan of a catalog version, or null when the version lacks it. */
 export const catalogPlan = (db: D1Database, version: number, plan: string) =>
-  first<{ billable: number }>(
+  first<{ billable: number; quoted: number }>(
     db,
-    'SELECT billable FROM catalog_plans WHERE version = ? AND id = ?',
+    'SELECT billable, quoted FROM catalog_plans WHERE version = ? AND id = ?',
     [version, plan],
   );
 

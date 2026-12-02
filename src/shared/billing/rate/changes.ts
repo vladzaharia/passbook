@@ -14,8 +14,10 @@ import type { MeterRating, PlanChange, RateInput, RateLine } from './types.ts';
 
 /** One way through the period, before the cap, event passes and credits. */
 export interface PathRating {
-  /** The plan the path ends on, whose allowances rate the month. */
+  /** The plan the path ends on. */
   plan: PlanId;
+  /** The last billed plan of the path: the extras line names it and the cap is re-based on it. */
+  extrasPlan: PlanId;
   /** Starting plan first. */
   path: PlanId[];
   lines: RateLine[];
@@ -77,17 +79,19 @@ export const ratePath = (
     from = ch.to;
   }
   // A plan never billed has no meters: the month's usage is rated on the last billed plan of the path.
-  const last = metersOf(
-    input,
+  const extrasPlan =
     [input.plan, ...changes.map((c) => c.to)].filter((p) => planTerms(input, p).billable).at(-1) ??
-      from,
-  );
+    from;
+  const last = metersOf(input, extrasPlan);
   const segs = segmentsOf(input, changes);
+  // D3: a move onto a plan never billed with more than 7 local days left puts the whole period on it: no extras.
+  const unbilled = segs.length === 1 && segs[0]?.terms === null;
   const allow = segs.length > 1 ? blendAllowances(segs, last, input.days) : {};
-  const ratings = rateMeters(last, input.usage, allow);
-  lines.push(...extraLines(ratings, from));
+  const ratings = unbilled ? [] : rateMeters(last, input.usage, allow);
+  lines.push(...extraLines(ratings, extrasPlan));
   return {
     plan: from,
+    extrasPlan,
     path: [input.plan, ...changes.map((c) => c.to)],
     lines,
     future,

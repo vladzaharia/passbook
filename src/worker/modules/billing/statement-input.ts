@@ -66,10 +66,10 @@ export const termEndOf = (sub: ChangeSubscription, zone: string): number =>
   sub.term_ends_at ?? startOfDay(holdEnd(sub.starts_at, zone, 12), zone);
 
 /** The term the next period opens with: a renewal that falls in this period starts a new one. */
-function openingTerm(sub: ChangeSubscription, p: InputPeriod): AnnualTerm {
+function openingTerm(sub: ChangeSubscription, p: InputPeriod, fresh: boolean): AnnualTerm {
   const zone = p.time_zone;
   const termEnd = termEndOf(sub, zone);
-  if (termEnd > p.start_ms && termEnd <= p.end_ms) {
+  if (fresh || (termEnd > p.start_ms && termEnd <= p.end_ms)) {
     const days = Math.max(
       1,
       dayDiff(
@@ -135,14 +135,17 @@ export async function loadStatementInputs(
   const days = daysBetween(period, zone, p.start_ms, p.end_ms);
   const dayOf = (ms: number) => Math.max(0, days.filter((d) => d.startMs <= ms).length - 1);
   const atEnd = history.find((s) => s.starts_at === p.end_ms && s.change_kind === 'auto_up');
+  // A row on the plan the row before it was on (a catalog bump, a changed interval) is no plan change: the close
+  // prorates nothing for it, and the new interval takes effect from the next advance.
+  const moves = inside
+    .slice(1)
+    .filter((s, i) => s.plan_id !== (inside[i] as ChangeSubscription).plan_id);
   const changes: PlanChange[] = [
-    ...inside
-      .slice(1)
-      .map<PlanChange>((s) =>
-        s.change_kind === 'auto_up'
-          ? { kind: 'auto_up', to: s.plan_id as PlanId }
-          : { kind: 'upgrade', to: s.plan_id as PlanId, day: dayOf(s.starts_at) },
-      ),
+    ...moves.map<PlanChange>((s) =>
+      s.change_kind === 'auto_up'
+        ? { kind: 'auto_up', to: s.plan_id as PlanId }
+        : { kind: 'upgrade', to: s.plan_id as PlanId, day: dayOf(s.starts_at) },
+    ),
     ...(atEnd ? [{ kind: 'auto_up' as const, to: atEnd.plan_id as PlanId }] : []),
     ...(opts.autoUpTo ? [{ kind: 'auto_up' as const, to: opts.autoUpTo }] : []),
   ];
@@ -174,6 +177,8 @@ export async function loadStatementInputs(
     history.find((s) => s.starts_at <= p.end_ms && (s.ends_at ?? Infinity) > p.end_ms) ?? endSub;
   const endPlan = (opts.autoUpTo ?? openSub.plan_id) as PlanId;
   const interval = overlayInput.interval ?? first.interval;
+  // The period was advance-billed on its first row's interval; a set that changed it starts the next one fresh.
+  const openInterval = overlayInput.interval ?? openSub.interval;
   const eventPasses = eventPassBuys(catalog, passes, [first.plan_id, ...changes.map((c) => c.to)]);
   const closing: RateInput = {
     catalog,
@@ -192,13 +197,15 @@ export async function loadStatementInputs(
   const opening: RateInput = {
     catalog: catalog as Catalog,
     plan: endPlan,
-    interval,
+    interval: openInterval,
     ...overlayInput,
     days: nextDays,
     usage: { live_passes: 0, passes_issued: 0, emails: 0 },
     addons: heldNext.map((a) => ({ id: a.addon_id, quantity: a.quantity })),
     at: p.end_ms,
-    ...(interval === 'year' ? { term: openingTerm(openSub, p) } : {}),
+    ...(openInterval === 'year'
+      ? { term: openingTerm(openSub, p, openInterval !== interval) }
+      : {}),
   };
   return {
     closing,

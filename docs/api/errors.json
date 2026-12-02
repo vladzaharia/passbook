@@ -5634,6 +5634,15 @@
       ]
     },
     {
+      "code": "PLAN_QUOTED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "PLAN_UNCHANGED",
       "statuses": [
         409
