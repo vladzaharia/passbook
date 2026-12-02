@@ -21,8 +21,9 @@ const ORIGIN = 'https://wallet.test';
 const Ok = z.object({ ok: z.literal(true) });
 const TENANT_SCOPES = API_SCOPES.filter((s): s is TenantScope => !isPlatformScope(s));
 
-/** Fixture routes: one of each platform declaration, and a tenant route. */
-function fixture() {
+/** Fixture routes: one of each platform declaration, and a tenant route. `bindings` replace env bindings. */
+function fixture(bindings: Partial<AppEnv> = {}) {
+  const testEnv = Object.assign(Object.create(env), bindings) as AppEnv;
   const router = createRouter();
   const declare = (
     method: 'get' | 'post',
@@ -65,7 +66,7 @@ function fixture() {
       headers: { ...headers, origin: ORIGIN, 'content-type': 'application/json' },
     };
     if (method !== 'GET') init.body = typeof body === 'string' ? body : JSON.stringify(body);
-    const res = await app.request(`${ORIGIN}${path}`, init, env as AppEnv);
+    const res = await app.request(`${ORIGIN}${path}`, init, testEnv);
     const json = (await res.json().catch(() => ({}))) as { code?: string; actor?: string };
     return { status: res.status, code: json.code, actor: json.actor };
   };
@@ -267,7 +268,17 @@ describe('platformActorOf', () => {
 
 describe('a Platform key writes within its budget', () => {
   it('is limited to 60 writes a minute per key (429 RATE_LIMITED), reads are free, and another key is unaffected', async () => {
-    const { fake, call } = fixture();
+    // The binding counts in real 60 s windows, so a run that crosses a minute would let a 61st write through.
+    // Count per key instead; rate-limit-wrangler.test.ts holds the binding's limit to PLATFORM_WRITE_LIMIT.
+    const counts = new Map<string, number>();
+    const limiter = {
+      limit: async ({ key }: { key: string }) => {
+        const n = (counts.get(key) ?? 0) + 1;
+        counts.set(key, n);
+        return { success: n <= PLATFORM_WRITE_LIMIT };
+      },
+    } as unknown as RateLimit;
+    const { fake, call } = fixture({ RL_PLATFORM_WRITE: limiter });
     const key = fake.platformKey({ scopes: ['platform:claims'], keyId: 'budget-key' });
     const other = fake.platformKey({ scopes: ['platform:claims'], keyId: 'budget-other' });
     for (let i = 0; i < PLATFORM_WRITE_LIMIT; i++)
@@ -279,6 +290,7 @@ describe('a Platform key writes within its budget', () => {
     ]);
     expect((await call('GET', '/claims', key)).status).toBe(200);
     expect((await call('POST', '/claims', other)).status).toBe(200);
+    expect(counts.get('key:budget-key')).toBe(PLATFORM_WRITE_LIMIT + 1);
   });
 });
 
