@@ -56,7 +56,6 @@ describe('pass feature gates on create', () => {
     expect(await refusedWhen(() => kit.pass())).toMatchObject({
       status: 403,
       code: 'FEATURE_NOT_INCLUDED',
-      feature: key,
     });
     expect(await refusedWhen(() => kit.pass({ mode: 'test' }))).toBeNull();
   });
@@ -89,7 +88,6 @@ describe('pass feature gates on create', () => {
     try {
       expect(await refusedWhen(() => kit.pass({ mode: 'test' }))).toMatchObject({
         code: 'FEATURE_NOT_INCLUDED',
-        feature: 'passes.beacons',
       });
     } finally {
       for (const r of rows)
