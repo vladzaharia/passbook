@@ -88,7 +88,10 @@ settingsRoutes.put(
 
 async function badgeNeedsStepUp(c: Context<AppBindings>, scope: unknown, values: unknown) {
   if (typeof scope !== 'string' || !touchesBadgePolicy(values)) return false;
-  return (await badgeChange(serviceContext(c), scope, values as Record<string, unknown>)).stepUp;
+  const ctx = serviceContext(c);
+  // Authority before the policy read: a step-up answer must not reveal another org's levels.
+  await scopeAuthority(c, ctx, scope, 'org:manage');
+  return (await badgeChange(ctx, scope, values as Record<string, unknown>)).stepUp;
 }
 
 const changesApprovalPin = (values: unknown): boolean =>

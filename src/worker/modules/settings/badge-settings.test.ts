@@ -172,7 +172,7 @@ describe('scan.levels', () => {
     ]);
   });
 
-  it('a key cannot lower a level but can raise one', async () => {
+  it('a key cannot lower a level', async () => {
     const org = await makeOrg(fx);
     const key = await makeApiKey(fx, { orgId: org.id });
     const lower = await put(key.headers, org.id, { 'scan.levels.approve': 'low' });
@@ -180,6 +180,36 @@ describe('scan.levels', () => {
     expect(await all(env.DB, "SELECT 1 FROM settings WHERE key = 'scan.levels.approve'")).toEqual(
       [],
     );
+  });
+
+  it("a step-up answer never reveals another org's levels", async () => {
+    const a = await orgAdmin(false);
+    const other = await makeOrg(fx);
+    // Lowering the other org's default would need a step-up; the caller has no access there.
+    const res = await put(a.stale, other.id, { 'scan.levels.signIn': 'low' });
+    expect(res.status).toBe(403);
+    expect(await stepUpCode(res)).toBe('FORBIDDEN');
+  });
+
+  it('weakening the override rules needs a step-up; tightening does not', async () => {
+    const a = await orgAdmin(false);
+    expect((await put(a.stale, a.org.id, { 'scan.overrideFactor': 'dynamic' })).status).toBe(200);
+    expect((await put(a.stale, a.org.id, { 'scan.overrideBudgetPerHour': 5 })).status).toBe(200);
+    expect((await put(a.stale, a.org.id, { 'scan.levels.access': 'medium' })).status).toBe(200);
+    for (const values of [
+      { 'scan.overrideFactor': 'any' },
+      { 'scan.overrideBudgetPerHour': 30 },
+      { 'scan.levels.access': 'low' },
+    ]) {
+      const res = await put(a.stale, a.org.id, values);
+      expect(res.status).toBe(403);
+      expect(await stepUpCode(res)).toBe('STEP_UP_REQUIRED');
+      expect((await put(a.headers, a.org.id, values)).status).toBe(200);
+    }
+    const changes = await auditChanges(a.org.id);
+    expect(changes.at(-3)?.['scan.overrideFactor']).toEqual({ from: 'dynamic', to: 'any' });
+    expect(changes.at(-2)?.['scan.overrideBudgetPerHour']).toEqual({ from: 5, to: 30 });
+    expect(changes.at(-1)?.['scan.levels.access']).toEqual({ from: 'medium', to: 'low' });
   });
 
   it('resetting to the default counts as the change it is', async () => {
