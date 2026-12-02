@@ -3,6 +3,7 @@ import type { Channel } from '../../../shared/contracts/channels.ts';
 import { all, run } from '../../platform/db.ts';
 import { setWalletProvidersEnabledForTest } from '../wallet-providers/provider-policy.ts';
 import { handleEntitlementApply, onEntitlementsChanged } from './entitlement-apply.ts';
+import { sweepEntitlementJournal } from './entitlement-sweep.ts';
 import { type Job, legacy, planKit } from './plan-apply-test-fixtures.ts';
 
 /** The plan key that gates each channel, and what a plan without it holds. */
@@ -105,11 +106,34 @@ describe.each(GATED)('$channel turning off at plan level', ({ channel, key, off 
       const job = k.jobs().at(before) as Job;
       await handleEntitlementApply(job, k.ctx);
       const run = (await t.runs()).find((r) => r.state === 'pending');
-      if (run) await t.work(run.id as string).done;
+      expect(run, 'the plan change opens an apply run').toBeDefined();
+      await t.work(run?.id as string).done;
       t.kit.clock.advance(60_000);
     };
     const newPass = async () => (await t.kit.datedPass({})).id;
-    return { ...k, holder, held, plan, move, newPass };
+    // The plan write committed and its job was lost: the audit row and the org revision are all that is left.
+    const loseJob = async (from: typeof legacy) => {
+      const at = t.kit.clock.now();
+      const version = 50;
+      await run(t.db, 'UPDATE org_entitlements SET revision = ?, updated_at = ? WHERE org_id = ?', [
+        version,
+        at,
+        t.orgId,
+      ]);
+      await run(
+        t.db,
+        `INSERT INTO audit_log (at, org_id, actor_type, action, target_type, target_id, detail)
+         VALUES (?, ?, 'system', 'org.entitlements_update', 'org', ?, ?)`,
+        [
+          at,
+          t.orgId,
+          t.orgId,
+          JSON.stringify({ version, changes: { [key]: { from: from[key], to: off } } }),
+        ],
+      );
+      t.kit.clock.advance(180_000);
+    };
+    return { ...k, holder, held, plan, move, newPass, loseJob };
   }
 
   it('leaves held copies, prints and passes untouched', async () => {
@@ -152,6 +176,22 @@ describe.each(GATED)('$channel turning off at plan level', ({ channel, key, off 
     // With no design the template retires the provider copy once the plan stops holding it: that is not the plan.
     const providerNoDesign = channel === 'google' || channel === 'samsung';
     expect(await k.held()).toEqual({ ...before, retired: providerNoDesign ? 1 : 0 });
+    expect(k.t.bumpsQueued()).toBe(0);
+  });
+
+  it('keeps held copies when the sweep queues a lost plan-off again', async () => {
+    const k = await kit();
+    const before = await k.held();
+    await k.plan(off);
+    await k.loseJob(legacy);
+    const sent = k.jobs().length;
+    await sweepEntitlementJournal(k.ctx);
+    expect(k.jobs()).toHaveLength(sent + 1);
+    await handleEntitlementApply(k.jobs().at(-1) as Job, k.ctx);
+    const pending = (await k.t.runs()).find((r) => r.state === 'pending');
+    expect(pending).toBeDefined();
+    await k.t.work(pending?.id as string).done;
+    expect(await k.held()).toEqual(before);
     expect(k.t.bumpsQueued()).toBe(0);
   });
 });
