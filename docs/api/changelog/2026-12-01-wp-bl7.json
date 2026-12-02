@@ -47,7 +47,7 @@
       "operationId": "scan-staff.postScanStaffByIdBadges",
       "op": "POST /api/v1/scan-staff/{id}/badges",
       "change": "new operation",
-      "note": "Link a pass to a staff member as their badge; acceptedTags must equal the preview's tags. Needs org:manage and a recent sign-in."
+      "note": "Link a pass to a staff member as their badge; acceptedTags must equal the preview's tags, and only those tags count as the badge. Needs org:manage and a recent sign-in."
     }
   ]
 }
