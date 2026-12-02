@@ -17634,6 +17634,34 @@
   }
  },
  {
+  "id": "scanners.postScanningSessionsByIdDevicesByDeviceIdClearPinLock",
+  "call": "scanning_sessions.devices.clear_pin_lock",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/scanning-sessions/{id}/devices/{deviceId}/clear-pin-lock",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   },
+   {
+    "name": "deviceId",
+    "py": "device_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "scannerId": "x",
+   "pinLocked": false
+  }
+ },
+ {
   "id": "scanners.getScanningSessionsByIdDevicesByDeviceIdKioskStatus",
   "call": "scanning_sessions.devices.kiosk_status",
   "published": true,
@@ -17695,7 +17723,8 @@
    "misses": {
     "today": 0,
     "locked": false
-   }
+   },
+   "pinLocked": false
   }
  },
  {

@@ -19278,6 +19278,13 @@ type ScanningSessionsCreateParamsSettingsTags struct {
 	OfflineRecordMaxAge *int64   `json:"offlineRecordMaxAge,omitempty"`
 }
 
+type ScanningSessionsDevicesClearPinLockResponse struct {
+	ScannerID string `json:"scannerId"`
+	PINLocked bool   `json:"pinLocked"`
+}
+
+type ScanningSessionsDevicesClearPinLockResult = ScanningSessionsDevicesClearPinLockResponse
+
 type ScanningSessionsDevicesCreateBody = ScanningSessionsDevicesCreateParams
 
 type ScanningSessionsDevicesCreateParams struct {
@@ -19354,6 +19361,7 @@ type ScanningSessionsDevicesKioskStatusResponse struct {
 	Today     ScanningSessionsDevicesKioskStatusResponseToday  `json:"today"`
 	Help      ScanningSessionsDevicesKioskStatusResponseHelp   `json:"help"`
 	Misses    ScanningSessionsDevicesKioskStatusResponseMisses `json:"misses"`
+	PINLocked bool                                             `json:"pinLocked"`
 }
 
 type ScanningSessionsDevicesKioskStatusResponseHelp struct {

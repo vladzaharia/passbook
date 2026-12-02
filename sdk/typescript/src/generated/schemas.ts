@@ -16616,6 +16616,11 @@ export type ScanningSessionsCreateParams = {
   } | null;
 };
 
+export type ScanningSessionsDevicesClearPinLockResponse = {
+  scannerId: string;
+  pinLocked: boolean;
+};
+
 export type ScanningSessionsDevicesCreateParams = {
   name?: string;
   deviceRole?: "scan" | "customer" | "monitor" | "kiosk";
@@ -16719,6 +16724,7 @@ export type ScanningSessionsDevicesKioskStatusResponse = {
     today: number;
     locked: boolean;
   };
+  pinLocked: boolean;
 };
 
 export type ScanningSessionsDevicesPauseResponse = {

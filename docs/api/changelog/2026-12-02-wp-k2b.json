@@ -10,6 +10,14 @@
       "note": "A paired kiosk reads its settings, walk-in agreement texts and whether help is connected."
     },
     {
+      "key": "GET /api/v1/scanning-sessions/{id}/devices/{deviceId}/kiosk-status 200.pinLocked: field added",
+      "class": "additive",
+      "operationId": "scanners.getScanningSessionsByIdDevicesByDeviceIdKioskStatus",
+      "op": "GET /api/v1/scanning-sessions/{id}/devices/{deviceId}/kiosk-status",
+      "change": "200.pinLocked: field added",
+      "note": "True while the kiosk's own hourly or daily staff PIN budget is spent."
+    },
+    {
       "key": "POST /api/v1/scan/kiosk/heartbeat new operation",
       "class": "additive",
       "operationId": "scan.postScanKioskHeartbeat",
@@ -24,14 +32,6 @@
       "op": "POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/clear-pin-lock",
       "change": "new operation",
       "note": "An admin frees a kiosk locked out by wrong staff PINs; the organization-wide counter is left alone."
-    },
-    {
-      "key": "GET /api/v1/scanning-sessions/{id}/devices/{deviceId}/kiosk-status 200.pinLocked: field added",
-      "class": "additive",
-      "operationId": "scanners.getScanningSessionsByIdDevicesByDeviceIdKioskStatus",
-      "op": "GET /api/v1/scanning-sessions/{id}/devices/{deviceId}/kiosk-status",
-      "change": "200.pinLocked: field added",
-      "note": "True while the kiosk's own hourly or daily staff PIN budget is spent."
     }
   ]
 }

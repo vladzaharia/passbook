@@ -2246,6 +2246,15 @@ class ScanningSessionsDevicesResource:
     def __init__(self, core: Core) -> None:
         self._core = core
 
+    def clear_pin_lock(
+        self,
+        id: str,
+        device_id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsDevicesClearPinLockResult:
+        """Clear a kiosk’s PIN lock `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/clear-pin-lock`"""
+        return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/devices/{_p(device_id)}/clear-pin-lock", result=m.ScanningSessionsDevicesClearPinLockResult, **opts)
+
     def create(
         self,
         id: str,
