@@ -9,6 +9,7 @@ import { ConflictError, NotFoundError, ValidationError } from '../../platform/er
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditActor } from '../audit/service.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
+import { eventAttendees, eventEmails } from '../usage/repo-event.ts';
 import {
   type EventPassRow,
   eventPassBindings,
@@ -28,7 +29,11 @@ async function toDto(
   r: EventPassRow,
   zone: string,
 ): Promise<EventPassDto> {
-  const bindings = await eventPassBindings(ctx.env.DB, r.id);
+  const [bindings, attendees, emails] = await Promise.all([
+    eventPassBindings(ctx.env.DB, r.id),
+    eventAttendees(ctx.env.DB, orgId, r.id),
+    eventEmails(ctx.env.DB, orgId, r.id),
+  ]);
   const doorDays = bindings.filter((b) => b.kind === 'door_day').map((b) => b.ref);
   const ended = r.status === 'ended' || ctx.clock.now() >= r.ends_at;
   return {
@@ -46,6 +51,8 @@ async function toDto(
     acceptedTotalMinor: r.accepted_total_minor,
     startsAt: r.starts_at,
     endsAt: r.ends_at,
+    attendees,
+    emails,
   };
 }
 

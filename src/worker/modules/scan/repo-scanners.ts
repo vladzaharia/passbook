@@ -216,7 +216,9 @@ export interface NewScanner {
 export const scannerSlot = (adding = 1): Check =>
   withinLimit(
     'scanning.devices',
-    `SELECT COUNT(*) + ${Math.max(0, Math.trunc(adding) - 1)} FROM scanners sc WHERE sc.org_id = {org} AND sc.revoked_at IS NULL`,
+    `SELECT COUNT(*) FROM scanners sc WHERE sc.org_id = {org} AND sc.revoked_at IS NULL`,
+    [],
+    adding,
   );
 
 /** org_id and mode come from the grant row. */

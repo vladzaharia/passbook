@@ -56,6 +56,7 @@ export const APP_ALLOWED_ROUTES: readonly string[] = [
   'GET /api/v1/events/:id',
   'GET /api/v1/events/:id/deliveries',
   'GET /api/v1/status',
+  'GET /api/v1/scanner-apps',
   'GET /api/v1/me/passes',
   'GET /api/v1/me/passes/:id',
   'GET /api/v1/me/passes/:id/barcode',

@@ -251,12 +251,37 @@ describe('version features', () => {
     expect(
       versionFeatures({
         passJson: { boardingPass: {} },
-        manifest: { behaviors: [{ use: 'venue-locations' }, { use: 'beacons' }] },
+        manifest: {
+          lookups: { venues: { a: { latitude: 1, longitude: 2 } } },
+          behaviors: [
+            { use: 'venue-locations', config: { venues: 'venues' } },
+            { use: 'beacons', config: { beacons: [{ proximityUUID: 'x' }] } },
+          ],
+        },
       }),
     ).toEqual([
       { key: 'templates.stylesBlocked', want: 'boardingPass' },
       { key: 'passes.locations' },
       { key: 'passes.beacons' },
     ]);
+  });
+
+  it('counts a behavior only when its config yields a location or a beacon', () => {
+    const empty = {
+      lookups: { venues: {} },
+      behaviors: [
+        { use: 'venue-locations', config: { venues: 'venues' } },
+        { use: 'venue-locations' },
+        { use: 'beacons', config: { beacons: [] } },
+        { use: 'beacons' },
+      ],
+    };
+    expect(versionFeatures({ passJson: {}, manifest: empty })).toEqual([]);
+    expect(
+      versionFeatures({
+        passJson: {},
+        manifest: { behaviors: [{ use: 'beacons', config: { input: 'tags' } }] },
+      }),
+    ).toEqual([{ key: 'passes.beacons' }]);
   });
 });

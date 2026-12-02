@@ -39,6 +39,8 @@ export function registerKioskLookupRoutes(scanRoutes: OpenAPIHono<AppBindings>):
     capability: 'passes:operate',
     staffOptional: true,
     help: true,
+    // A guest's lookup and confirm are not staff activity: they leave the staff binding's idle timer alone.
+    keepIdle: true,
   });
   const staff = requireScanActor({ capability: 'passes:operate', help: true });
   scanRoutes.use('/kiosk/lookup', device);
