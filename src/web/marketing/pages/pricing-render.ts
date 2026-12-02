@@ -1,7 +1,7 @@
 import { formatMinor } from '@/shared/catalog/format.ts';
 import type { Catalog, CatalogPlan, LadderPlanId, MeterTerms } from '@/shared/catalog/types.ts';
 import { LADDER } from '@/shared/catalog/types.ts';
-import { formatCount } from '@/web/lib/format.ts';
+import { formatCount } from '@/shared/format-count.ts';
 import { accessHref, cellTexts, esc, ladder, SLUG } from './pricing-model.ts';
 
 export type Icons = {
