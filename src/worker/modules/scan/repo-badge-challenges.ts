@@ -97,8 +97,8 @@ export async function createBadgeChallenge(
 /**
  * Takes the challenge exactly once: only for the device and purpose it was made for, and only before
  * it expires. Null for an unknown, used, expired or foreign challenge; the caller cannot tell which.
- * `staffId` and `requestHash`, when given, must equal the challenge's; a challenge made for a known
- * person is refused once that person's `auth_epoch` has moved (a disable, a role change, a PIN change).
+ * `staffId` and `requestHash` must equal the challenge's (null matches null); a challenge made for a
+ * known person is refused once that person's `auth_epoch` has moved (a disable, a role change, a PIN change).
  */
 export async function consumeBadgeChallenge(
   db: D1Database,
@@ -108,30 +108,29 @@ export async function consumeBadgeChallenge(
     scannerId: string;
     purpose: BadgeChallengePurpose;
     now: number;
-    staffId?: string;
-    requestHash?: string;
+    staffId: string | null;
+    requestHash: string | null;
   },
 ): Promise<BadgeChallengeRow | null> {
-  const filters: string[] = [];
-  const filterParams: string[] = [];
-  if (input.staffId !== undefined) {
-    filters.push('AND staff_id = ?');
-    filterParams.push(input.staffId);
-  }
-  if (input.requestHash !== undefined) {
-    filters.push('AND request_hash = ?');
-    filterParams.push(input.requestHash);
-  }
   const row = await first<Raw>(
     db,
     `UPDATE scan_badge_challenges SET consumed_at = ?
      WHERE id = ? AND org_id = ? AND scanner_id = ? AND purpose = ?
        AND consumed_at IS NULL AND expires_at > ?
-       ${filters.join('\n       ')}
+       AND staff_id IS ? AND request_hash IS ?
        AND (staff_auth_epoch IS NULL
             OR staff_auth_epoch = (SELECT auth_epoch FROM scan_staff WHERE id = scan_badge_challenges.staff_id))
      RETURNING ${COLUMNS}`,
-    [input.now, input.id, orgId, input.scannerId, input.purpose, input.now, ...filterParams],
+    [
+      input.now,
+      input.id,
+      orgId,
+      input.scannerId,
+      input.purpose,
+      input.now,
+      input.staffId,
+      input.requestHash,
+    ],
   );
   return row ? toRow(row) : null;
 }

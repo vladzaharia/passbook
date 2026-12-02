@@ -3,7 +3,7 @@ import { first } from '../../platform/db.ts';
 import { type BadgeKit, badgeKit } from './badge-storage-test-fixtures.ts';
 import { consumeBadgeChallenge, createBadgeChallenge } from './repo-badge-challenges.ts';
 import { getBadgePin } from './repo-badge-pin.ts';
-import { badgePinMisses, recordBadgePinMiss } from './repo-badge-pin-counters.ts';
+import { badgePinMisses, reserveBadgePinAttempt } from './repo-badge-pin-counters.ts';
 import { countActiveBadges, findActiveBadgeByPass, listStaffBadges } from './repo-staff-badges.ts';
 import { hashBadgePin, hashPin } from './staff-pin-hash.ts';
 import { type ScanKit, startScanCredentialTransfer } from './test-kit.ts';
@@ -109,6 +109,8 @@ describe('badge PIN and challenges', () => {
         scannerId: scanner.id,
         purpose: 'sign_in',
         now,
+        staffId: null,
+        requestHash: null,
       });
     await make('c1');
     expect(await use('c1', 2000)).not.toBeNull();
@@ -121,7 +123,7 @@ describe('badge PIN and challenges', () => {
     const scanner = await kit.scanner();
     const staff = await kit.staff('door');
     const subject = { orgId: kit.org.id, scannerId: scanner.id, staffId: staff.id };
-    for (let i = 0; i < 5; i++) await recordBadgePinMiss(db(), subject, 1_000_000);
+    for (let i = 0; i < 5; i++) await reserveBadgePinAttempt(db(), subject, 1_000_000);
     expect((await badgePinMisses(db(), subject, 1_000_000)).retryAfterMs).toBeGreaterThan(0);
     const staffKeys = await first<{ n: number }>(
       db(),

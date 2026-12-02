@@ -37,7 +37,7 @@ async function made(
   return { id, scanner, staff, created };
 }
 const take = (
-  c: { id: string; scanner: { id: string } },
+  c: { id: string; scanner: { id: string }; staff: { id: string } },
   over: { now?: number; purpose?: BadgeChallengePurpose; scannerId?: string; orgId?: string } = {},
 ) =>
   consumeBadgeChallenge(t.db, over.orgId ?? t.kit.org.id, {
@@ -45,6 +45,8 @@ const take = (
     scannerId: over.scannerId ?? c.scanner.id,
     purpose: over.purpose ?? 'sign_in',
     now: over.now ?? NOW + 1,
+    staffId: c.staff.id,
+    requestHash: null,
   });
 const consumedAt = async (id: string) =>
   (

@@ -17,7 +17,7 @@ import {
   BADGE_PIN_MISSES_PER_PERSON,
   BADGE_PIN_PERSON_WINDOW_MS,
   badgePinMisses,
-  recordBadgePinMiss,
+  reserveBadgePinAttempt,
 } from './repo-badge-pin-counters.ts';
 import { getStaff } from './repo-staff.ts';
 import { checkPin } from './staff-pin.ts';
@@ -90,7 +90,8 @@ describe('badge PIN counters', () => {
       person: 0,
       retryAfterMs: 0,
     });
-    expect(await recordBadgePinMiss(f.env.DB, s, T0)).toEqual({
+    expect(await reserveBadgePinAttempt(f.env.DB, s, T0)).toEqual({
+      reserved: true,
       device: 1,
       person: 1,
       retryAfterMs: 0,
@@ -99,8 +100,9 @@ describe('badge PIN counters', () => {
 
   it('locks the device at the limit and reports the wait to the window end', async () => {
     const s = subject('st1');
-    for (let i = 1; i < BADGE_PIN_MISSES_PER_DEVICE; i++) await recordBadgePinMiss(f.env.DB, s, T0);
-    const last = await recordBadgePinMiss(f.env.DB, s, T0);
+    for (let i = 1; i < BADGE_PIN_MISSES_PER_DEVICE; i++)
+      await reserveBadgePinAttempt(f.env.DB, s, T0);
+    const last = await reserveBadgePinAttempt(f.env.DB, s, T0);
     const windowEnd =
       Math.floor(T0 / BADGE_PIN_DEVICE_WINDOW_MS) * BADGE_PIN_DEVICE_WINDOW_MS +
       BADGE_PIN_DEVICE_WINDOW_MS;
@@ -110,7 +112,8 @@ describe('badge PIN counters', () => {
 
   it('resets when the device window turns over', async () => {
     const s = subject('st1');
-    for (let i = 0; i < BADGE_PIN_MISSES_PER_DEVICE; i++) await recordBadgePinMiss(f.env.DB, s, T0);
+    for (let i = 0; i < BADGE_PIN_MISSES_PER_DEVICE; i++)
+      await reserveBadgePinAttempt(f.env.DB, s, T0);
     const next =
       Math.floor(T0 / BADGE_PIN_DEVICE_WINDOW_MS) * BADGE_PIN_DEVICE_WINDOW_MS +
       BADGE_PIN_DEVICE_WINDOW_MS;
@@ -125,7 +128,7 @@ describe('badge PIN counters', () => {
     let last = await badgePinMisses(f.env.DB, subject('st1'), T0);
     for (let i = 0; i < BADGE_PIN_MISSES_PER_PERSON; i++) {
       const sc = scanners[i % scanners.length]?.id ?? scannerId;
-      last = await recordBadgePinMiss(f.env.DB, subject('st1', sc), T0);
+      last = await reserveBadgePinAttempt(f.env.DB, subject('st1', sc), T0);
     }
     expect(last.person).toBe(BADGE_PIN_MISSES_PER_PERSON);
     expect(last.device).toBeLessThan(BADGE_PIN_MISSES_PER_DEVICE + 1);
@@ -136,7 +139,7 @@ describe('badge PIN counters', () => {
   });
 
   it('counts per person, per device and per org', async () => {
-    await recordBadgePinMiss(f.env.DB, subject('st1'), T0);
+    await reserveBadgePinAttempt(f.env.DB, subject('st1'), T0);
     const otherScanner = await makeScanner(f, { orgId });
     const otherOrg = await makeOrg(f);
     expect(await badgePinMisses(f.env.DB, subject('st2'), T0)).toMatchObject({
@@ -180,7 +183,7 @@ describe('badge counters are separate from staff PIN counters', () => {
   it('wrong badge PINs lock the badge path and leave the staff counters alone', async () => {
     const staff = await makeScanStaff(f, { orgId, pin: '111111' });
     for (let i = 0; i < BADGE_PIN_MISSES_PER_DEVICE; i++)
-      await recordBadgePinMiss(f.env.DB, subject(staff.id), clock.now());
+      await reserveBadgePinAttempt(f.env.DB, subject(staff.id), clock.now());
     expect(
       (await badgePinMisses(f.env.DB, subject(staff.id), clock.now())).retryAfterMs,
     ).toBeGreaterThan(0);

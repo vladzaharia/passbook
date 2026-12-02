@@ -29,11 +29,13 @@ CREATE INDEX scan_staff_badges_org ON scan_staff_badges (org_id, created_at DESC
 CREATE INDEX scan_staff_badges_created_by ON scan_staff_badges (created_by_user_id);
 
 -- The staff member and the pass belong to the link's org, and the pass to its mode. At most 3 active
--- links per staff member. A second active link on a pass raises here, so an INSERT OR REPLACE cannot
--- delete the old link past its epoch trigger (recursive triggers are off).
+-- links per staff member. A taken id or a second active link on a pass raises here, so an INSERT OR
+-- REPLACE cannot delete an old link past its epoch trigger (recursive triggers are off).
 CREATE TRIGGER scan_staff_badges_insert BEFORE INSERT ON scan_staff_badges
 BEGIN
   SELECT CASE
+    WHEN EXISTS (SELECT 1 FROM scan_staff_badges WHERE id = NEW.id)
+      THEN RAISE(ABORT, 'badge_id_taken')
     WHEN NOT EXISTS (SELECT 1 FROM scan_staff WHERE id = NEW.staff_id AND org_id = NEW.org_id)
       THEN RAISE(ABORT, 'badge_staff_org')
     WHEN NOT EXISTS (SELECT 1 FROM passes WHERE id = NEW.pass_id AND org_id = NEW.org_id AND mode = NEW.mode)
@@ -64,11 +66,12 @@ WHEN OLD.ended_at IS NULL
 BEGIN UPDATE scan_staff SET auth_bump = auth_bump + 1 WHERE id = OLD.staff_id; END;
 
 -- A new holder, or a pass moved to another org or mode, ends the link. The first claim of the pass
--- (no owner yet, same address) is the same person and keeps it. The end time is never earlier than the
+-- (no owner yet, same address, an account that owns the address) is the same person and keeps it. The end time is never earlier than the
 -- link, nor than the pass's previous modified_at, and is never the clock.
 CREATE TRIGGER passes_holder_ends_badge AFTER UPDATE OF holder_email, owner_user_id, org_id, mode ON passes
 WHEN NEW.holder_email IS NOT OLD.holder_email OR NEW.org_id IS NOT OLD.org_id OR NEW.mode IS NOT OLD.mode
-  OR (NEW.owner_user_id IS NOT OLD.owner_user_id AND NOT (OLD.owner_user_id IS NULL AND NEW.holder_email IS OLD.holder_email))
+  OR (NEW.owner_user_id IS NOT OLD.owner_user_id AND NOT (OLD.owner_user_id IS NULL AND NEW.holder_email IS OLD.holder_email
+    AND EXISTS (SELECT 1 FROM user_emails e WHERE e.user_id = NEW.owner_user_id AND e.email = NEW.holder_email)))
 BEGIN
   UPDATE scan_staff_badges SET ended_at = MAX(NEW.modified_at, OLD.modified_at, created_at), end_cause = 'holder_changed'
   WHERE pass_id = NEW.id AND ended_at IS NULL;
@@ -118,7 +121,7 @@ CREATE INDEX scan_badge_challenges_staff ON scan_badge_challenges (staff_id);
 CREATE INDEX scan_badge_challenges_badge ON scan_badge_challenges (badge_id);
 
 -- The scanner, the staff member and the badge belong to the challenge's org; the badge is the staff
--- member's, active, and of the scanner's mode.
+-- member's, active, and of the scanner's mode. A badge challenge names its staff member, so it carries the epoch.
 CREATE TRIGGER scan_badge_challenges_insert BEFORE INSERT ON scan_badge_challenges
 BEGIN
   SELECT CASE
@@ -126,10 +129,12 @@ BEGIN
       THEN RAISE(ABORT, 'challenge_scanner_org')
     WHEN NEW.staff_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM scan_staff WHERE id = NEW.staff_id AND org_id = NEW.org_id)
       THEN RAISE(ABORT, 'challenge_staff_org')
+    WHEN NEW.badge_id IS NOT NULL AND NEW.staff_id IS NULL
+      THEN RAISE(ABORT, 'challenge_badge_staff')
     WHEN NEW.badge_id IS NOT NULL AND NOT EXISTS (
       SELECT 1 FROM scan_staff_badges b JOIN scanners s ON s.id = NEW.scanner_id
       WHERE b.id = NEW.badge_id AND b.org_id = NEW.org_id AND b.mode = s.mode AND b.ended_at IS NULL
-        AND (NEW.staff_id IS NULL OR b.staff_id = NEW.staff_id))
+        AND b.staff_id = NEW.staff_id)
       THEN RAISE(ABORT, 'challenge_badge')
   END;
 END;

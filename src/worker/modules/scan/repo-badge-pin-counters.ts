@@ -1,9 +1,10 @@
-import { bump, bumpIfStmt, read } from '../../platform/counters.ts';
+import { bumpIfStmt, read } from '../../platform/counters.ts';
 
 /**
  * Wrong personal badge PINs (design D16). Their own `scan:bpin:*` keys: a flood of name+PIN misses
- * (`scan:pin:*`) cannot lock a badge path, and the reverse. Counts only; the caller decides when to
- * refuse, so a miss is recorded before the answer is known to be final.
+ * (`scan:pin:*`) cannot lock a badge path, and the reverse. Every attempt is reserved under the caps
+ * before the PIN is checked (`reserveBadgePinAttempt`); a right PIN gives it back with
+ * `releaseBadgePinAttempt`, passing the reserve's `now`.
  */
 const MINUTE = 60_000;
 export const BADGE_PIN_MISSES_PER_DEVICE = 5;
@@ -52,25 +53,6 @@ export async function badgePinMisses(
     read(db, badgePinDeviceKey(subject), windowOf(now, BADGE_PIN_DEVICE_WINDOW_MS)),
     read(db, badgePinPersonKey(subject), windowOf(now, BADGE_PIN_PERSON_WINDOW_MS)),
   ]);
-  return verdict(device, person, now);
-}
-
-/** Counts one wrong PIN on both counters and returns the new totals. */
-export async function recordBadgePinMiss(
-  db: D1Database,
-  subject: BadgePinSubject,
-  now: number,
-): Promise<BadgePinMisses> {
-  const device = await bump(
-    db,
-    badgePinDeviceKey(subject),
-    windowOf(now, BADGE_PIN_DEVICE_WINDOW_MS),
-  );
-  const person = await bump(
-    db,
-    badgePinPersonKey(subject),
-    windowOf(now, BADGE_PIN_PERSON_WINDOW_MS),
-  );
   return verdict(device, person, now);
 }
 
