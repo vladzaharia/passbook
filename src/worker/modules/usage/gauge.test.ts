@@ -445,4 +445,10 @@ describe('apiCallsSql', () => {
     expect(sql).toContain("blob6 = 'live'");
     expect(sql).toContain("blob2 = 'org-1DROP'");
   });
+
+  it('leaves a Test point out: only blob6 = live matches', () => {
+    const sql = apiCallsSql('org-1', 0, 1000);
+    expect(sql).not.toContain("'test'");
+    expect(sql).toMatch(/blob6 = 'live'/);
+  });
 });

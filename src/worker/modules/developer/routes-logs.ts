@@ -8,6 +8,7 @@ import {
   ResolvedSchema,
   ResolveQuerySchema,
 } from '../../../shared/contracts/index.ts';
+import { meterApiCall } from '../../platform/api-call-meter.ts';
 import { CLI_TOKEN_PREFIX } from '../../platform/api-key-token.ts';
 import { apiKeyMissing, bearerOf, keyCaller, requireSession } from '../../platform/auth.ts';
 import { admitTokenSession, resolveBearer } from '../../platform/auth-workbench.ts';
@@ -46,6 +47,7 @@ export const logCaller = declareKeyAccess(
         noteKeyRefused(c, { code: 'INVALID_API_KEY', token });
         throw new UnauthenticatedError('The try token is invalid or expired.', 'INVALID_API_KEY');
       }
+      meterApiCall(c, key);
       c.set('auth', key);
       return next();
     }
@@ -56,6 +58,7 @@ export const logCaller = declareKeyAccess(
         noteKeyRefused(c, { code: 'INVALID_API_KEY', token });
         throw new UnauthenticatedError('The CLI token is invalid or expired.', 'INVALID_API_KEY');
       }
+      meterApiCall(c, key);
       c.set('auth', key);
       return next();
     }

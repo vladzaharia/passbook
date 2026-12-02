@@ -19,6 +19,14 @@ async function call(
   app.use('*', requestContext({ stores: fake.stores }));
   app.onError(handleError);
   app.get('/api/v1/x', requireCaller({ scope: 'passes:read' }), (c) => c.json({}));
+  app.use('/api/v1/nested/*', requireCaller({ scope: 'passes:read' }));
+  app.get('/api/v1/nested/x', requireCaller({ scope: 'passes:read' }), (c) => c.json({}));
+  app.get('/api/v1/plat', requireCaller({ platform: 'platform:orgs', key: true }), (c) =>
+    c.json({}),
+  );
+  app.get('/api/v1/own', requireCaller({ scope: 'passes:read', platformKeys: 'own' }), (c) =>
+    c.json({}),
+  );
   app.get('/other', requireCaller({ scope: 'passes:read' }), (c) => c.json({}));
   const res = await app.request(`https://wallet.test${path}`, { headers: pick(fake) }, {
     ...(env as AppEnv),
@@ -80,6 +88,21 @@ describe('api.call meter', () => {
 
   it('writes none without credentials (401)', async () => {
     expect(await call('/api/v1/x', () => ({}))).toBe(401);
+    expect(apiCalls()).toHaveLength(0);
+  });
+
+  it('writes one point when a router guard and a route guard both run', async () => {
+    await call('/api/v1/nested/x', (f) => f.apiKey({ orgId: 'org-1', scopes: ['passes:read'] }));
+    expect(apiCalls()).toHaveLength(1);
+  });
+
+  it('writes none for a Platform key on a platform route', async () => {
+    await call('/api/v1/plat', (f) => f.platformKey({ scopes: ['platform:orgs'] }));
+    expect(apiCalls()).toHaveLength(0);
+  });
+
+  it('writes none for a Platform key on a platformKeys own route', async () => {
+    await call('/api/v1/own', (f) => f.platformKey({ scopes: ['passes:read', 'platform:read'] }));
     expect(apiCalls()).toHaveLength(0);
   });
 });
