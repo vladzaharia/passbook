@@ -3,6 +3,7 @@ export * from './assistant.ts';
 export * from './audit.ts';
 export * from './auth-native.ts';
 export * from './billing-accounts.ts';
+export * from './brands.ts';
 export * from './broadcasts.ts';
 export * from './bundles.ts';
 export * from './catalog.ts';

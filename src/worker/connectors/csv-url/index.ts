@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { CONNECTOR_NAME } from '../../../shared/copy/connectors.ts';
 import { CSV_LIMITS, CsvError, parseCsv } from '../../../shared/csv/parse.ts';
 import { request } from '../lib/http.ts';
 import { RECORDS_OBJECT } from '../lib/objects.ts';
@@ -112,7 +113,7 @@ function offsetOf(cursor: string | null, hash: string): number {
 const definition: ConnectorDefinition<Config, unknown> = {
   type: 'csv-url',
   version: 1,
-  displayName: 'CSV sheet link',
+  displayName: CONNECTOR_NAME['csv-url'],
   description: 'Keep passes in sync with a published CSV, such as a Google Sheet.',
   category: 'files',
   objects: RECORDS_OBJECT,

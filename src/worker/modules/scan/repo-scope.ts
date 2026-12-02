@@ -204,7 +204,7 @@ export interface ScannerScope {
 }
 
 /** Decode a scanner's original scope and staff rows from a shared D1 observation. */
-function scannerScopeOf(
+export function scannerScopeOf(
   scanner: { id: string; orgId: string; mode: Mode; eventId: string | null },
   staffRaw: StaffRaw | null | undefined,
   templates: ScopedTemplate[],

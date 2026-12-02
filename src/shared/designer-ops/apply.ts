@@ -25,6 +25,7 @@ import {
   updateInput,
 } from '@/shared/designer-ops/apply-more.ts';
 import { setPaper } from '@/shared/designer-ops/apply-paper.ts';
+import { applyPaperBlockOp, type Baselines } from '@/shared/designer-ops/apply-paper-blocks.ts';
 import { setPaperBack, setPaperSlot } from '@/shared/designer-ops/apply-paper-extras.ts';
 import {
   addGenericLayout,
@@ -67,7 +68,17 @@ function renameReferences(doc: DesignDoc, from: string, to: string): DesignDoc {
   };
 }
 
+/** What `applyOp` may need beyond the op: the designs' own block lists, by region. */
+export interface OpContext {
+  baselines?: Baselines | undefined;
+}
+
 export function applyOp(doc: DesignDoc, o: Op): DesignDoc {
+  return applyOpWith(doc, o);
+}
+
+/** `applyOp` with the design baselines the block ops need; kept apart so `reduce(applyOp)` stays valid. */
+export function applyOpWith(doc: DesignDoc, o: Op, ctx?: OpContext): DesignDoc {
   switch (o.op) {
     case 'meta':
       return setMeta(doc, o);
@@ -129,6 +140,11 @@ export function applyOp(doc: DesignDoc, o: Op): DesignDoc {
       return setPaperSlot(doc, o.slot, o.edit);
     case 'paper-back':
       return setPaperBack(doc, o.blocks);
+    case 'paper-block-add':
+    case 'paper-block-remove':
+    case 'paper-block-nudge':
+    case 'paper-block-set':
+      return applyPaperBlockOp(doc, o, ctx?.baselines);
     case 'image':
       return setSlotImage(doc, o.slot, o.asset);
     case 'brand':

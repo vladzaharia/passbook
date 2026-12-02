@@ -1,6 +1,9 @@
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { apiCallsSql, dayHorizon, recentDays, writeApiCalls } from './repo-gauge-soft.ts';
 
+/** How long one Analytics Engine query may take; well inside the gauge lease. */
+const QUERY_TIMEOUT_MS = 20_000;
+
 /** Most days one run asks Analytics Engine about: one HTTP call each. */
 export const API_DAYS_PER_RUN = 7;
 
@@ -21,7 +24,7 @@ export async function gaugeUntil(
 
 /**
  * API calls per day through the Analytics Engine SQL API, only when `CF_ANALYTICS_TOKEN` and `CF_ACCOUNT_ID`
- * are set. A failed query is logged and the day keeps its last value.
+ * are set. A failed or timed-out query is logged and the day keeps its last value; a refused token stops the run.
  */
 export async function rollupApiCalls(
   ctx: ServiceContext,
@@ -41,8 +44,18 @@ export async function rollupApiCalls(
           method: 'POST',
           headers: { authorization: `Bearer ${token}` },
           body: apiCallsSql(orgId, day.start_ms, Math.min(day.end_ms, now)),
+          signal: AbortSignal.timeout(QUERY_TIMEOUT_MS),
         },
       );
+      if (res.status === 401 || res.status === 403) {
+        // A bad token fails every day alike: say so once and stop this run.
+        ctx.log.error('usage.api_calls_unauthorized', {
+          code: 'USAGE_API_CALLS_AUTH',
+          orgId,
+          status: res.status,
+        });
+        break;
+      }
       if (!res.ok) throw new Error(`Analytics SQL ${res.status}`);
       const body = (await res.json()) as { data?: { n?: unknown }[] };
       const n = Number(body.data?.[0]?.n ?? 0);

@@ -15,7 +15,11 @@ export type EventName =
   | 'refresh.requested'
   | 'auth.sign_in'
   | 'scan.result'
+  // A native shell's crash report; outcome is the kind, no device or person.
+  | 'scan.app_crash'
   | 'join.refused'
+  // One per org API-key request under /api/v1; the api_calls meter counts the Live ones.
+  | 'api.call'
   | 'tag.sun_failed'
   | 'tag.sun_limited'
   // An identity move whose replacement registered 7 days ago on a device that never armed the old pass's void.

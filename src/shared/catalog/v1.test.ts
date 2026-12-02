@@ -74,26 +74,44 @@ describe('catalog v1', () => {
     expect(plan('enterprise')?.meters?.api_calls).toEqual({ kind: 'agreed' });
   });
 
-  it('prices add-ons per plan as gating and §10', () => {
-    expect(offers('scanners-5')).toEqual({ starter: 2500, standard: 2500 });
-    expect(offers('scanners-50')).toEqual({ business: 2500, premium: 2500 });
-    expect(offers('webhook-endpoints-5')).toEqual({
-      starter: 1000,
-      standard: 1000,
-      business: 1000,
-      premium: 1000,
+  it('prices every add-on per plan as Appendix B', () => {
+    const A1 = ['starter', 'standard', 'business', 'premium'] as const;
+    const SP = ['standard', 'business', 'premium'] as const;
+    const at = (minor: number, plans: readonly string[]) =>
+      Object.fromEntries(plans.map((p) => [p, minor]));
+    expect(Object.fromEntries(c.addons.map((a) => [a.id, offers(a.id)]))).toEqual({
+      'scanners-5': at(2500, ['starter', 'standard']),
+      'scanners-50': at(2500, ['business', 'premium']),
+      'staff-25': at(1000, A1),
+      'members-5': at(3500, A1),
+      'developer-seat': at(1500, SP),
+      'templates-5': at(1000, ['starter', 'standard']),
+      'templates-50': at(1000, ['business', 'premium']),
+      connection: at(1500, A1),
+      'webhook-endpoints-5': at(1000, A1),
+      'zones-5': at(1000, A1),
+      'nfc-tags-50': at(500, ['starter']),
+      'nfc-tags-1000': at(2500, SP),
+      'audit-7y': at(9900, ['business', 'premium']),
+      'own-pass-type-id': at(1900, ['standard']),
+      'managed-pass-type-id': at(2900, SP),
+      'remove-footer': at(2900, ['standard']),
+      'advanced-roles': at(1900, ['standard']),
+      'copy-proof-nfc': at(9900, ['standard', 'business']),
+      'wallet-tap': at(9900, ['business']),
+      'priority-support': at(4900, ['standard', 'business']),
+      'team-sync': at(4900, SP),
+      'extra-org': at(2000, ['business', 'premium']),
+      'staging-org': at(2000, ['business']),
+      'web-address': at(1500, ['business', 'premium']),
+      'locations-10': at(3500, SP),
+      'desk-approvals': at(2900, ['starter']),
+      'customer-screen': at(1900, ['starter']),
+      'self-check-in': at(3900, ['starter']),
+      'capacity-rules': at(1900, ['starter', 'standard']),
+      'staff-views': at(1900, ['starter', 'standard']),
+      'kiosk-walk-ins': at(2900, ['starter', 'standard']),
     });
-    expect(offers('zones-5')).toMatchObject({ starter: 1000 });
-    expect(offers('developer-seat')).toEqual({ standard: 1500, business: 1500, premium: 1500 });
-    expect(offers('nfc-tags-50')).toEqual({ starter: 500 });
-    expect(offers('audit-7y')).toEqual({ business: 9900, premium: 9900 });
-    expect(offers('remove-footer')).toEqual({ standard: 2900 });
-    expect(offers('desk-approvals')).toEqual({ starter: 2900 });
-    expect(offers('customer-screen')).toEqual({ starter: 1900 });
-    expect(offers('self-check-in')).toEqual({ starter: 3900 });
-    expect(offers('capacity-rules')).toEqual({ starter: 1900, standard: 1900 });
-    expect(offers('staff-views')).toEqual({ starter: 1900, standard: 1900 });
-    expect(offers('kiosk-walk-ins')).toEqual({ starter: 2900, standard: 2900 });
     expect(c.addons.find((a) => a.id === 'locations-10')).toMatchObject({
       sellable: false,
       listed: false,

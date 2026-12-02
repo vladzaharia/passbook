@@ -28,6 +28,7 @@ import {
   StaffDeviceFieldsSchema,
   staffDeviceFieldsValid,
 } from './scan-device.ts';
+import { AppliedTypeSchema, DeviceTypeFieldsSchema } from './scan-device-type.ts';
 import { AdmitsSchema, DeviceRoleSchema } from './scanners.ts';
 
 export {
@@ -69,7 +70,8 @@ export const SessionCustomerSettingsSchema = z.strictObject({
   showDraft: z.boolean().optional(),
 });
 export type SessionCustomerSettings = z.infer<typeof SessionCustomerSettingsSchema>;
-export const ScanningSessionSettingsSchema = ScannerSettingsSchema.extend({
+/** `display` is not a precedence level for a session (§9.3): a device field and the setup default only. */
+export const ScanningSessionSettingsSchema = ScannerSettingsSchema.omit({ display: true }).extend({
   customer: SessionCustomerSettingsSchema.optional(),
   /** The assign rights of every device, plus the session's tag level (absent: the org's). */
   tags: SessionTagRulesSchema.optional(),
@@ -210,13 +212,15 @@ export const ScanningDeviceSchema = z.object({
   /** A Staff device's layout choice and what it resolved to; null on every other kind. */
   surface: ScanSurfaceChoiceSchema.nullable(),
   effectiveSurface: ScanSurfaceSchema.nullable(),
-  /** Layouts the plan allows; input to the arrangement resolver (§9.3), not the arrangement. */
+  /** Derived from `allowedTypes` (`allowedSurfacesOf`) until the resolver takes types (T2). */
   allowedSurfaces: z.array(ScanSurfaceSchema).optional(),
+  ...DeviceTypeFieldsSchema.shape,
   /** A Staff device's pinned input mode; null on every other kind. Absent from an older server: `auto`. */
   input: ScanInputPinSchema.nullable().optional(),
   ...StaffDeviceFieldsSchema.shape,
   overrides: ScanDeviceOverridesSchema,
-  settings: ScannerSettingsSchema,
+  /** No `display` here: a session device has no setup-default level (NX14 adds it). */
+  settings: ScannerSettingsSchema.omit({ display: true }),
   /** A kiosk's own settings (`KioskDeviceSettingsSchema`, scan-kiosk.ts); absent on every other device. */
   kiosk: z.record(z.string(), z.unknown()).nullable().optional(),
   capabilities: ScanDeviceCapabilitiesSchema.nullable(),
@@ -319,4 +323,5 @@ export type ScanWorkspace = z.infer<typeof ScanWorkspaceSchema>;
 export const ReportScanDeviceSchema = z.object({
   capabilities: ReportedScanDeviceCapabilitiesSchema,
   scope: z.object({ orgId: IdSchema, setupId: IdSchema, timeZone: TimeZoneSchema }).optional(),
+  applied: AppliedTypeSchema.optional(),
 });

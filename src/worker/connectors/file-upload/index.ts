@@ -1,4 +1,5 @@
 import { RECORDS_OBJECT } from '../lib/objects.ts';
+import { CONNECTOR_NAME } from '../../../shared/copy/connectors.ts';
 import { type ConnectorDefinition, ConnectorError, declareCapabilities } from '../types.ts';
 import { type Config, config } from './config.ts';
 import { list } from './list.ts';
@@ -9,7 +10,7 @@ const SHOWN_COLUMNS = 8;
 const definition: ConnectorDefinition<Config, unknown> = {
   type: 'file-upload',
   version: 1,
-  displayName: 'File upload',
+  displayName: CONNECTOR_NAME['file-upload'],
   description: 'Keep passes in sync with a CSV, Excel or JSON file you upload.',
   category: 'files',
   objects: RECORDS_OBJECT,

@@ -9,7 +9,6 @@ const PAGE = 100;
 
 /**
  * Starts the backfill of an org's Find me keys: when a kiosk is first enabled, and after a key rotation.
- * @public Called by the kiosk enable path (K4), not yet wired.
  */
 export async function enqueueKioskLookupBackfill(
   ctx: ServiceContext,

@@ -1,5 +1,6 @@
 import { NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { getBrand } from '../brands/repo.ts';
 import { getOrgRow } from '../orgs/repo.ts';
 import { passTypeOf } from './handles.ts';
 import { auditOnce, loadRun, patchRef } from './provision-run.ts';
@@ -34,7 +35,18 @@ export async function identifierOf(ctx: ServiceContext, identityId: string): Pro
   return row.pass_type_identifier;
 }
 
-export async function orgNameOf(ctx: ServiceContext, orgId: string): Promise<string> {
+/** The name on the pass type, `<Name> (PassBook)`: the run's brand, else its org. */
+export async function brandNameOf(
+  ctx: ServiceContext,
+  run: { org_id: string | null; brand_id: string | null },
+): Promise<string> {
+  const orgId = run.org_id;
+  if (!orgId) throw new NotFoundError('Organization not found.', 'ORG_NOT_FOUND');
+  if (run.brand_id) {
+    const brand = await getBrand(ctx.env.DB, orgId, run.brand_id);
+    if (!brand) throw new NotFoundError('Brand not found.', 'BRAND_NOT_FOUND');
+    return brand.name;
+  }
   const org = await getOrgRow(ctx.env.DB, orgId);
   if (!org) throw new NotFoundError('Organization not found.', 'ORG_NOT_FOUND');
   return org.name;

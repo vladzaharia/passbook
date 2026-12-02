@@ -3,6 +3,7 @@ import { IdSchema } from './common.ts';
 import { NfcReaderStatusSchema } from './nfc-reader.ts';
 import { ScanRoleSchema } from './scan.ts';
 import { ZoneIdsSchema } from './scan-access.ts';
+import { ReportedArrangementSchema, ReportedDisplaySchema } from './scan-displays.ts';
 import { NativeHardwareEntrySchema, ReportedHardwareSchema } from './scan-hardware.ts';
 
 /**
@@ -22,6 +23,11 @@ export const ScanInputPinSchema = z.enum(['auto', 'touch', 'keys']);
 export type ScanInputPin = z.infer<typeof ScanInputPinSchema>;
 /** The kinds a create takes. A kiosk is made by the kiosk wizard once its storage lands (K0). */
 export const CreatableDeviceRoleSchema = z.enum(['scan', 'customer', 'monitor']);
+/**
+ * How the shell holds the screen now: `managed` is the silent MDM or device-owner lock, `pinned`
+ * Android screen pinning, `manual` Guided Access started by hand, `none` unlocked.
+ */
+export const NativeLockSchema = z.enum(['none', 'manual', 'pinned', 'managed']);
 export const NativeScannerCapabilitiesSchema = z.strictObject({
   platform: z.enum(['ios', 'android']),
   appVersion: z.string().max(32),
@@ -44,6 +50,8 @@ export const NativeScannerCapabilitiesSchema = z.strictObject({
   }),
   /** The shell plays `{op:'haptic', pattern}` (wire v1). */
   haptics: z.boolean().optional(),
+  /** Absent from an older shell: unknown, treated as `none`. */
+  lock: NativeLockSchema.optional(),
   vas: z.strictObject({
     deviceSupported: z.boolean(),
     available: z.boolean(),
@@ -62,7 +70,9 @@ export const NativeScannerCapabilitiesSchema = z.strictObject({
   }),
   /**
    * `division` is present only when the fold separates content (any dual-screen device, any half-opened
-   * fold), with width or height 0 for a non-occluding fold; the web uses the duo layout iff it is present.
+   * fold), with width or height 0 for a non-occluding fold; under the `auto` arrangement the web uses the
+   * duo layout iff it is present, and every preset's resolver reads it as the hinge. The rect is in the same
+   * viewport CSS px as the size of the `main` region in the `displays` event (`divisionFromLayout`).
    * `posture: 'folded'` also covers a foldable with only its cover display in use.
    */
   layout: z
@@ -94,6 +104,9 @@ export const ScanDeviceCapabilitiesSchema = z.strictObject({
   hardware: z.array(ReportedHardwareSchema).max(16).optional(),
   /** The external NFC reader's state; the server stamps `reportedAt`. No tag data, no serial beyond the label. */
   nfcReader: NfcReaderStatusSchema.omit({ reportedAt: true }).optional(),
+  /** Regions the shell reports (kinds and sizes), and the arrangement in force and where it came from. Absent from an older client. */
+  displays: z.array(ReportedDisplaySchema).max(3).optional(),
+  arrangement: ReportedArrangementSchema.optional(),
   draftFailures: z.number().int().min(1).max(1_000_000).optional(),
   surfaces: z.array(ScanSurfaceSchema).min(1).max(2),
   preferred: ScanSurfaceSchema,

@@ -1,10 +1,12 @@
 import type { Context } from 'hono';
+import { z } from 'zod';
 import {
   SettingsImpactSchema,
   SettingsListQuerySchema,
   SettingsListSchema,
   UpdateSettingsSchema,
 } from '../../../shared/contracts/index.ts';
+import { BadgePolicySchema } from '../../../shared/contracts/scan-badges.ts';
 import {
   ReplyToConfirmSchema,
   ReplyToOrgSchema,
@@ -15,7 +17,7 @@ import { viaToken } from '../../platform/auth-workbench.ts';
 import { TRY_TOKEN_PREFIX } from '../../platform/browser-signals.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { ForbiddenError, UnauthenticatedError } from '../../platform/errors.ts';
-import { StepUpRequiredError } from '../../platform/errors-denial.ts';
+import { appSessionScope, StepUpRequiredError } from '../../platform/errors-denial.ts';
 import { createRouter, guard, register } from '../../platform/openapi.ts';
 import { declareKeyAccess } from '../../platform/openapi-security.ts';
 import { type ServiceContext, serviceContext } from '../../platform/service-context.ts';
@@ -25,12 +27,28 @@ import { configuredNames } from '../auth/service.ts';
 import { confirmReplyTo, replyToStatus, resendReplyTo, syncReplyTo } from '../delivery/reply-to.ts';
 import { requireTenantSession, tenantAuthorityOf } from '../passes/http.ts';
 import { walletProviderEnabled } from '../wallet-providers/provider-policy.ts';
+import {
+  type BadgeChange,
+  badgeChange,
+  readBadgePolicy,
+  touchesBadgePolicy,
+} from './badge-settings.ts';
 import { orgIdOfScope } from './registry.ts';
 import { listSettings, settingsImpact, settingsRevision, updateSettings } from './service.ts';
 import { changesSignIn } from './sign-in-settings.ts';
 
 export const ScopedSettingsListSchema = SettingsListSchema.extend({
   oidc: SettingsListSchema.shape.oidc.optional(),
+  /** Badge policy saves: what the change costs. Absent when there is none. */
+  warnings: z
+    .array(
+      z.strictObject({
+        key: z.string(),
+        code: z.enum(['BADGES_ON', 'LEVEL_LOWERED_TO_LOW']),
+        message: z.string(),
+      }),
+    )
+    .optional(),
 });
 
 export const settingsRoutes = createRouter();
@@ -56,16 +74,36 @@ settingsRoutes.put(
   '/',
   requireStepUp(STEP_UP_SECONDS, async (c) => {
     const { scope, values } = await peekBody(c);
-    return scope === 'platform' ? changesSignIn(values) : changesApprovalPin(values);
+    if (scope === 'platform') return changesSignIn(values);
+    // The badge switch both ways, and any weakened level or override rule (contracts/assurance.ts).
+    // Decided first, so its revision is always recorded for the write's fence.
+    return (await badgeNeedsStepUp(c, scope, values)) || changesApprovalPin(values);
   }),
   // A key never sets the approval PIN mode: the person who owns the org does, with a fresh sign-in (D29).
   async (c, next) => {
     const { scope, values } = await peekBody(c);
-    if (scope !== 'platform' && changesApprovalPin(values) && c.var.auth?.kind === 'api_key')
+    if (
+      scope !== 'platform' &&
+      c.var.auth?.kind === 'api_key' &&
+      (changesApprovalPin(values) || (await badgeNeedsStepUp(c, scope, values)))
+    )
       throw new StepUpRequiredError('/auth/oidc/start?prompt=login&max_age=0');
     await next();
   },
 );
+
+/** The step-up decision per request: the handler writes against the revision it was read at. */
+const badgeDecisions = new WeakMap<Request, BadgeChange>();
+
+async function badgeNeedsStepUp(c: Context<AppBindings>, scope: unknown, values: unknown) {
+  if (typeof scope !== 'string' || !touchesBadgePolicy(values)) return false;
+  const ctx = serviceContext(c);
+  // Authority before the policy read: a step-up answer must not reveal another org's levels.
+  await scopeAuthority(c, ctx, scope, 'org:manage');
+  const change = await badgeChange(ctx, scope, values as Record<string, unknown>);
+  badgeDecisions.set(c.req.raw, change);
+  return change.stepUp;
+}
 
 const changesApprovalPin = (values: unknown): boolean =>
   typeof values === 'object' && values !== null && 'scan.approvalPin' in values;
@@ -119,6 +157,7 @@ register(
   async (c) => {
     const { scope } = c.req.valid('query');
     const ctx = serviceContext(c);
+    if (ctx.client === 'app' && scope === 'platform') throw appSessionScope();
     if (viaToken(c.var.auth)) {
       const orgId = orgIdOfScope(scope);
       if (!c.var.auth || !orgId) throw new ForbiddenError();
@@ -159,7 +198,21 @@ register(
       input.scope === 'platform' && auth?.kind === 'session'
         ? { userId: auth.userId, sessionId: auth.sessionId }
         : undefined;
-    const items = await updateSettings(ctx, requestActor(c), input, authority, admin);
+    // A policy change committed after the step-up decision moves the revision, so this write 409s.
+    const change =
+      badgeDecisions.get(c.req.raw) ?? (await badgeChange(ctx, input.scope, input.values));
+    const { warnings } = change;
+    const items = await updateSettings(
+      ctx,
+      requestActor(c),
+      {
+        ...input,
+        configRevision: input.configRevision ?? change.configRevision,
+        stepUp: change.stepUp,
+      },
+      authority,
+      admin,
+    );
     const orgId = orgIdOfScope(input.scope);
     if (orgId && 'support.email' in input.values) {
       const support = items.find((item) => item.key === 'support.email')?.value;
@@ -167,6 +220,7 @@ register(
     }
     return c.json({
       items,
+      ...(warnings.length ? { warnings } : {}),
       ...(await settingsRevision(ctx, input.scope)),
       ...(input.scope === 'platform' ? { oidc: oidcInfo(c), released: releaseInfo() } : {}),
     });
@@ -185,6 +239,24 @@ register(
   async (c) => {
     await requireAdmin(c, async () => {});
     return c.json(await settingsImpact(serviceContext(c)));
+  },
+);
+
+register(
+  settingsRoutes,
+  'settings',
+  {
+    method: 'get',
+    path: '/badge-policy',
+    summary: "The org's badge sign-in policy",
+    query: ReplyToOrgSchema,
+    response: BadgePolicySchema,
+  },
+  async (c) => {
+    const { orgId } = c.req.valid('query');
+    const ctx = serviceContext(c);
+    await scopeAuthority(c, ctx, `org:${orgId}`, 'org:read');
+    return c.json((await readBadgePolicy(ctx, orgId)).policy);
   },
 );
 
