@@ -3573,7 +3573,7 @@
   },
   "connections.getConnectionsByIdZapierKey": {
     "resource": "connections",
-    "method": "getZapierKey"
+    "method": "retrieveZapierKey"
   },
   "connections.postConnectionsByIdZapierKey": {
     "resource": "connections",

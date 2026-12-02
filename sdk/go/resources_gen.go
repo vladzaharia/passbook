@@ -2086,15 +2086,6 @@ func (r *ConnectionsResource) Delete(ctx context.Context, id string, opts ...Req
 	return &out, nil
 }
 
-// GetZapierKey A Zapier connection's key in the caller's mode, never its secret `GET /api/v1/connections/{id}/zapier-key`
-func (r *ConnectionsResource) GetZapierKey(ctx context.Context, id string, opts ...RequestOption) (*ConnectionsGetZapierKeyResult, error) {
-	var out ConnectionsGetZapierKeyResult
-	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/connections/" + pathEscape(id) + "/zapier-key"}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 // List List connections `GET /api/v1/connections`
 func (r *ConnectionsResource) List(ctx context.Context, query *ConnectionsListQuery, opts ...RequestOption) *Pager[ConnectionsListItem] {
 	return newPager[ConnectionsListItem](r.c, call{method: "GET", path: "/api/v1/connections", query: queryValues(query)}, "cursor", opts)
@@ -2149,6 +2140,15 @@ func (r *ConnectionsResource) Retrieve(ctx context.Context, id string, opts ...R
 func (r *ConnectionsResource) RetrieveSummary(ctx context.Context, opts ...RequestOption) (*ConnectionsRetrieveSummaryResult, error) {
 	var out ConnectionsRetrieveSummaryResult
 	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/connections/summary"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// RetrieveZapierKey A Zapier connection's key in the caller's mode, never its secret `GET /api/v1/connections/{id}/zapier-key`
+func (r *ConnectionsResource) RetrieveZapierKey(ctx context.Context, id string, opts ...RequestOption) (*ConnectionsRetrieveZapierKeyResult, error) {
+	var out ConnectionsRetrieveZapierKeyResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/connections/" + pathEscape(id) + "/zapier-key"}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil

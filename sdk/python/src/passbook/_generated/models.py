@@ -373,8 +373,6 @@ __all__ = [
     "ConnectionsFilesUploadResponse1Skipped",
     "ConnectionsFilesUploadResponse2",
     "ConnectionsFilesUploadResult",
-    "ConnectionsGetZapierKeyResponse",
-    "ConnectionsGetZapierKeyResult",
     "ConnectionsLinksCreateBody",
     "ConnectionsLinksCreateParams",
     "ConnectionsLinksCreateResponse",
@@ -434,6 +432,8 @@ __all__ = [
     "ConnectionsRetrieveSummaryResponse",
     "ConnectionsRetrieveSummaryResponseAttentionItem",
     "ConnectionsRetrieveSummaryResult",
+    "ConnectionsRetrieveZapierKeyResponse",
+    "ConnectionsRetrieveZapierKeyResult",
     "ConnectionsRevokeOauthResponse",
     "ConnectionsRevokeOauthResult",
     "ConnectionsRevokePreviousWebhookSecretResponse",
@@ -5167,14 +5167,6 @@ class ConnectionsFilesUploadResponse1Skipped(_Model):
 class ConnectionsFilesUploadResponse2(_Model):
     unchanged: _Literal[True]
 
-class ConnectionsGetZapierKeyResponse(_Model):
-    id: str
-    prefix: str
-    secretPrefix: str | None = None
-    mode: _Literal["live", "test"] | str | None = None
-    createdAt: int
-    lastUsedAt: int | None
-
 class ConnectionsLinksCreateParams(_Model):
     objectType: str
     externalId: str
@@ -5550,6 +5542,14 @@ class ConnectionsRetrieveSummaryResponseAttentionItem(_Model):
     health: _Literal["unknown", "awaiting", "healthy", "degraded", "failing", "paused", "disabled"] | str
     lastErrorCode: str | None
     lastErrorAt: int | None
+
+class ConnectionsRetrieveZapierKeyResponse(_Model):
+    id: str
+    prefix: str
+    secretPrefix: str | None = None
+    mode: _Literal["live", "test"] | str | None = None
+    createdAt: int
+    lastUsedAt: int | None
 
 class ConnectionsRevokeOauthResponse(_Model):
     revoked: _Literal[True]
@@ -21822,8 +21822,6 @@ ConnectionsFilesUploadResponse = ConnectionsFilesUploadResponse1 | ConnectionsFi
 
 ConnectionsFilesUploadResult = ConnectionsFilesUploadResponse
 
-ConnectionsGetZapierKeyResult = ConnectionsGetZapierKeyResponse
-
 ConnectionsLinksCreateBody = ConnectionsLinksCreateParams
 
 ConnectionsLinksCreateResult = ConnectionsLinksCreateResponse
@@ -21863,6 +21861,8 @@ ConnectionsResolveVoidHoldResult = ConnectionsResolveVoidHoldResponse
 ConnectionsRetrieveResult = ConnectionsRetrieveResponse
 
 ConnectionsRetrieveSummaryResult = ConnectionsRetrieveSummaryResponse
+
+ConnectionsRetrieveZapierKeyResult = ConnectionsRetrieveZapierKeyResponse
 
 ConnectionsRevokeOauthResult = ConnectionsRevokeOauthResponse
 

@@ -723,10 +723,10 @@ var generatedOps = []opCase{
 		},
 	},
 	{
-		"connections.getZapierKey", "GET", "/api/v1/connections/id1/zapier-key", false,
+		"connections.retrieveZapierKey", "GET", "/api/v1/connections/id1/zapier-key", false,
 		"", `{"id":"x","prefix":"x","createdAt":0,"lastUsedAt":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return c.Connections.GetZapierKey(ctx, "id1")
+			return c.Connections.RetrieveZapierKey(ctx, "id1")
 		},
 	},
 	{

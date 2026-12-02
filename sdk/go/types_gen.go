@@ -2589,17 +2589,6 @@ type ConnectionsFilesUploadResponse2 struct {
 
 type ConnectionsFilesUploadResult = ConnectionsFilesUploadResponse
 
-type ConnectionsGetZapierKeyResponse struct {
-	ID           string  `json:"id"`
-	Prefix       string  `json:"prefix"`
-	SecretPrefix *string `json:"secretPrefix,omitempty"`
-	Mode         *string `json:"mode,omitempty"`
-	CreatedAt    int64   `json:"createdAt"`
-	LastUsedAt   *int64  `json:"lastUsedAt"`
-}
-
-type ConnectionsGetZapierKeyResult = ConnectionsGetZapierKeyResponse
-
 type ConnectionsLinksCreateBody = ConnectionsLinksCreateParams
 
 type ConnectionsLinksCreateParams struct {
@@ -3074,6 +3063,17 @@ type ConnectionsRetrieveSummaryResponseAttentionItem struct {
 }
 
 type ConnectionsRetrieveSummaryResult = ConnectionsRetrieveSummaryResponse
+
+type ConnectionsRetrieveZapierKeyResponse struct {
+	ID           string  `json:"id"`
+	Prefix       string  `json:"prefix"`
+	SecretPrefix *string `json:"secretPrefix,omitempty"`
+	Mode         *string `json:"mode,omitempty"`
+	CreatedAt    int64   `json:"createdAt"`
+	LastUsedAt   *int64  `json:"lastUsedAt"`
+}
+
+type ConnectionsRetrieveZapierKeyResult = ConnectionsRetrieveZapierKeyResponse
 
 type ConnectionsRevokeOauthResponse struct {
 	Revoked bool `json:"revoked"`

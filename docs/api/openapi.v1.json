@@ -76349,7 +76349,7 @@
           "attention"
         ]
       },
-      "ConnectionsGetZapierKeyResponse": {
+      "ConnectionsRetrieveZapierKeyResponse": {
         "type": "object",
         "properties": {
           "id": {
@@ -175916,7 +175916,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ConnectionsGetZapierKeyResponse"
+                  "$ref": "#/components/schemas/ConnectionsRetrieveZapierKeyResponse"
                 },
                 "example": {
                   "id": "0193a1b2-7c00-7000-8000-000000000051",
@@ -175943,8 +175943,9 @@
         "operationId": "connections.getConnectionsByIdZapierKey",
         "x-sdk": {
           "resource": "connections",
-          "method": "getZapierKey"
+          "method": "retrieveZapierKey"
         },
+        "description": "The key bound to a Zapier connection in the caller's mode: its prefix, mode, creation and last use. Never returns the secret. Needs integrations:manage; a key needs api-keys:write. 404 NOT_FOUND when the connection has no key in that mode.",
         "security": [
           {
             "apiKey": [

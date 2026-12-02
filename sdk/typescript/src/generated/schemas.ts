@@ -2028,15 +2028,6 @@ export type ConnectionsFilesUploadResponse = {
   unchanged: true;
 };
 
-export type ConnectionsGetZapierKeyResponse = {
-  id: string;
-  prefix: string;
-  secretPrefix?: string;
-  mode?: "live" | "test";
-  createdAt: number;
-  lastUsedAt: number | null;
-};
-
 export type ConnectionsLinksCreateParams = {
   objectType: string;
   externalId: string;
@@ -2528,6 +2519,15 @@ export type ConnectionsRetrieveSummaryResponse = {
     lastErrorCode: string | null;
     lastErrorAt: number | null;
   }>;
+};
+
+export type ConnectionsRetrieveZapierKeyResponse = {
+  id: string;
+  prefix: string;
+  secretPrefix?: string;
+  mode?: "live" | "test";
+  createdAt: number;
+  lastUsedAt: number | null;
 };
 
 export type ConnectionsRevokeOauthResponse = {

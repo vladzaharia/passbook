@@ -3449,7 +3449,7 @@
  },
  {
   "id": "connections.getConnectionsByIdZapierKey",
-  "call": "connections.get_zapier_key",
+  "call": "connections.retrieve_zapier_key",
   "published": true,
   "http": "GET",
   "path": "/api/v1/connections/{id}/zapier-key",
