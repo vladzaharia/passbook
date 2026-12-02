@@ -32,12 +32,16 @@ export async function getBadgePin(
     : null;
 }
 
-/** Sets or replaces the personal PIN on a grant. A trigger moves the person's `auth_epoch`, which ends their bindings. */
+/**
+ * Sets or replaces the personal PIN on a grant. A trigger moves the person's `auth_epoch`, which ends their bindings.
+ * The MAC root version is required: a null one would count as the evidence root and block its retirement.
+ */
 export const addBadgePinSet = (
   g: Grant,
-  input: { staffId: string; hash: string; macVersion: number | null; now: number },
-): GrantedStatement =>
-  g.update('scan_staff', {
+  input: { staffId: string; hash: string; macVersion: number; now: number },
+): GrantedStatement => {
+  if (!Number.isInteger(input.macVersion)) throw new TypeError('Badge PIN needs a macVersion.');
+  return g.update('scan_staff', {
     set: {
       badge_pin_hash: input.hash,
       badge_pin_set_at: input.now,
@@ -47,6 +51,7 @@ export const addBadgePinSet = (
     where: { id: input.staffId },
     require: 'one',
   });
+};
 
 /** Resets the personal PIN to none (an admin reset). Same trigger as `addBadgePinSet`. */
 export const addBadgePinClear = (
