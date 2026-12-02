@@ -1,9 +1,9 @@
-import { stmt } from '../../platform/db.ts';
 import { safeEqual } from '../../platform/ids.ts';
 import { cacheEvict, type GuardCacheEntry } from './guard-cache.ts';
-import { HAS_SCREENS_SQL, scannerEpochsOf } from './repo-device.ts';
+import { scannerEpochsOf } from './repo-device.ts';
 import type { GuardReads } from './repo-guard.ts';
-import { COLUMNS as STAFF_COLUMNS, type StaffRaw } from './repo-staff.ts';
+import { hitStatements } from './repo-guard-hit.ts';
+import type { StaffRaw } from './repo-staff.ts';
 
 interface Moving {
   revoked_at: number | null;
@@ -58,31 +58,14 @@ export async function revalidateHit(
   if (options.grant && !staffMatters) {
     return { ...entry.reads, scanner: { ...scanner, hasScreens: undefined } };
   }
-  const statements = [
-    stmt(
-      db,
-      `SELECT revoked_at, credential_epoch, config_epoch, staff_id, staff_since, staff_auth_epoch,
-         staff_seen_at, staff_confirmed_at, staff_until, token_hash, csrf_secret,
-         ${HAS_SCREENS_SQL} AS has_screens,
-         (SELECT status FROM orgs WHERE orgs.id=scanners.org_id) AS org_status,
-         (SELECT config_epoch || ':' || status || ':' || updated_at FROM scanning_sessions WHERE id = ?2) AS session_mark,
-         (SELECT group_concat(id || ':' || config_epoch || ':' || COALESCE(archived_at, ''), '|')
-            FROM (SELECT id, config_epoch, archived_at FROM scan_events
-                  WHERE id IN (SELECT value FROM json_each(?3)) ORDER BY id)) AS events_mark
-         FROM scanners WHERE id = ?1`,
-      [scanner.id, entry.reads.session?.id ?? null, JSON.stringify([...entry.reads.events.keys()])],
-    ),
-    ...(staffMatters
-      ? [
-          stmt(
-            db,
-            `SELECT ${STAFF_COLUMNS} FROM scan_staff
-               WHERE id = (SELECT staff_id FROM scanners WHERE id = ?1) AND org_id = ?2`,
-            [scanner.id, scanner.orgId],
-          ),
-        ]
-      : []),
-  ];
+  const statements = hitStatements(
+    db,
+    scanner.id,
+    scanner.orgId,
+    entry.reads.session?.id ?? null,
+    [...entry.reads.events.keys()],
+    staffMatters,
+  );
   const results = await db.batch(statements);
   const moving = results[0]?.results?.[0] as Moving | undefined;
   const epochs = scannerEpochsOf(scanner);

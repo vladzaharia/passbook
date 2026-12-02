@@ -3,6 +3,7 @@ import { makeScanStaff } from '../../../../test/helpers/index.ts';
 import { first, run } from '../../platform/db.ts';
 import { beforeBatch } from './batch-interceptor-test-support.ts';
 import { setupTillKit } from './guard-api-key-test-fixtures.ts';
+import { resetGuardCache } from './guard-cache.ts';
 import { RACE_REPLAY_READ } from './race-tags.ts';
 import { codeOf, key, type ScanKit } from './test-kit.ts';
 
@@ -29,6 +30,8 @@ interface Ready {
   change?: Change;
   /** The clock moves this far once the guard has admitted the key. */
   jump?: number;
+  /** The key already scanned: the change lands before the replay's final read, after its claim grant held. */
+  replay?: boolean;
   /** Undo what a later case would feel (the org is shared). */
   restore?: Change;
 }
@@ -104,6 +107,12 @@ const CASES: [name: string, setup: () => Promise<Ready>, main: string, warm?: st
     '401 SCANNER_UNAUTHENTICATED',
   ],
   ['device: csrf secret rotated', () => deviceCase(secret), '401 SCANNER_REPAIR', '403 CSRF_TOKEN'],
+  // The grant held, so the guard cache did not cause it: no guard re-run, the credential refusal stands.
+  [
+    'device: csrf secret rotated at the replay final read',
+    async () => ({ ...(await deviceCase(secret)), replay: true }),
+    '401 SCANNER_REPAIR',
+  ],
   ['device: revoked', () => deviceCase(revoke), '401 SCANNER_REPAIR', '401 SCANNER_REVOKED'],
   [
     'device: org suspended',
@@ -170,7 +179,8 @@ function jumpAfterKey<T>(by: number, call: () => Promise<T>): Promise<T> {
       get(target, prop) {
         if (prop === 'prepare')
           return (text: string) => {
-            if (!jumped && text.includes('SELECT access_revision FROM orgs WHERE id = ?')) {
+            const readsRevision = text.includes('SELECT access_revision FROM orgs WHERE id = ?'); // sql-shape
+            if (!jumped && readsRevision) {
               jumped = true;
               kit.clock.advance(by);
             }
@@ -209,13 +219,18 @@ async function answer(ready: Ready, passCode: ReturnType<typeof codeOf>, warm: b
       ? t.call(ready.headers, '/actions', warmBody)
       : kit.post(ready.headers, '/actions', warmBody));
   }
+  const replayRead = 'l.data=? AND l.at=?';
+  if (ready.replay) {
+    expect((await send()).status).toBe(200);
+    if (!warm) resetGuardCache();
+  }
   let res: Response;
   if (ready.jump !== undefined) res = await jumpAfterKey(ready.jump, send);
   else {
     const change = ready.change ?? none;
     const raced = await beforeBatch(
       kit.env,
-      RACE_REPLAY_READ,
+      ready.replay ? replayRead : RACE_REPLAY_READ,
       async (db) => void (await change(db)),
       send,
     );
@@ -241,7 +256,7 @@ describe.each([false, true])(
       await ready.restore?.(kit.env.DB);
       expect([name, shown]).toEqual([name, main]);
       // A warm configuration change is answered by a real scan under the new configuration.
-      if (shown.startsWith('200 ok')) return;
+      if (shown.startsWith('200 ok') || ready.replay) return;
       expect(
         await first(kit.env.DB, "SELECT 1 FROM scans WHERE pass_id = ? AND state = 'done'", [
           pass.id,
