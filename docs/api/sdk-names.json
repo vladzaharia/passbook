@@ -601,6 +601,10 @@
     "sdk": false,
     "reason": "Inbound connection webhook, authenticated by its HMAC signature, not an API key."
   },
+  "connections.getConnectionsByIdOutbound": {
+    "resource": "connections.outbound",
+    "method": "retrieve"
+  },
   "connections.putConnectionsByIdOutbound": {
     "resource": "connections.outbound",
     "method": "set"
@@ -612,6 +616,10 @@
   "connectors.getConnectorsByType": {
     "resource": "connectors",
     "method": "retrieve"
+  },
+  "connectors.getConnectorsByTypeObjects": {
+    "resource": "connectors.objects",
+    "method": "list"
   },
   "connectors.getConnectorsWebhookPushRecipesByRecipeSetup": {
     "resource": "connectors.recipeSetup",

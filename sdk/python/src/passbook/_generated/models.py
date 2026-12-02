@@ -350,6 +350,7 @@ __all__ = [
     "ConnectionsCreateResponse",
     "ConnectionsCreateResponseMappingValue",
     "ConnectionsCreateResponseMappingValueTransform",
+    "ConnectionsCreateResponseOutbound",
     "ConnectionsCreateResponseVoidWhenItem",
     "ConnectionsCreateResult",
     "ConnectionsCreateZapierKeyResult",
@@ -404,6 +405,8 @@ __all__ = [
     "ConnectionsOpsListResult",
     "ConnectionsOpsRetryResponse",
     "ConnectionsOpsRetryResult",
+    "ConnectionsOutboundRetrieveResponse",
+    "ConnectionsOutboundRetrieveResult",
     "ConnectionsOutboundSetBody",
     "ConnectionsOutboundSetParams",
     "ConnectionsOutboundSetResponse",
@@ -443,6 +446,7 @@ __all__ = [
     "ConnectionsRotateWebhookSecretResponse",
     "ConnectionsRotateWebhookSecretResponseMappingValue",
     "ConnectionsRotateWebhookSecretResponseMappingValueTransform",
+    "ConnectionsRotateWebhookSecretResponseOutbound",
     "ConnectionsRotateWebhookSecretResponseVoidWhenItem",
     "ConnectionsRotateWebhookSecretResult",
     "ConnectionsRunsListItem",
@@ -496,6 +500,7 @@ __all__ = [
     "ConnectionsUpdateResponse",
     "ConnectionsUpdateResponseMappingValue",
     "ConnectionsUpdateResponseMappingValueTransform",
+    "ConnectionsUpdateResponseOutbound",
     "ConnectionsUpdateResponseVoidWhenItem",
     "ConnectionsUpdateResult",
     "ConnectionsUploadsCreateBody",
@@ -556,6 +561,9 @@ __all__ = [
     "ConnectorsListResponseItemsItemRecipesItemOutputFieldsValue",
     "ConnectorsListResponseItemsItemRecipesItemVoidWhenItem",
     "ConnectorsListResult",
+    "ConnectorsObjectsListResponse",
+    "ConnectorsObjectsListResponseItemsItem",
+    "ConnectorsObjectsListResult",
     "ConnectorsRecipeSetupRetrieveResponse",
     "ConnectorsRecipeSetupRetrieveResponseProvider",
     "ConnectorsRecipeSetupRetrieveResponseProviderDocsItem",
@@ -5227,6 +5235,9 @@ class ConnectionsCreateParams(_Model):
     autoEmail: bool | None = None
     onMissing: _Literal["keep", "flag", "void"] | str | None = None
     voidWhen: _List[ConnectionsCreateParamsVoidWhenItem] | None = None
+    objects: _List[str] | None = None
+    outbound: bool | None = None
+    deleteOnVoid: bool | None = None
     mode: _Literal["poll", "webhook", "hybrid", "manual", "snapshot"] | str | None = None
     intervalSeconds: int | None = None
     maxConcurrency: int | None = None
@@ -5264,6 +5275,7 @@ class ConnectionsCreateResponse(_Model):
     autoEmail: bool
     onMissing: _Literal["keep", "flag", "void"] | str
     voidWhen: _List[ConnectionsCreateResponseVoidWhenItem]
+    objects: _List[str]
     webhookPrevUntil: int | None
     mode: _Literal["poll", "webhook", "hybrid", "manual", "snapshot"] | str
     intervalSeconds: int | None
@@ -5283,6 +5295,7 @@ class ConnectionsCreateResponse(_Model):
     webhookUrl: str | None
     createdAt: int
     updatedAt: int
+    outbound: ConnectionsCreateResponseOutbound | None = None
     webhookSecret: str | None = None
 
 class ConnectionsCreateResponseMappingValue(_Model):
@@ -5294,6 +5307,10 @@ class ConnectionsCreateResponseMappingValue(_Model):
 class ConnectionsCreateResponseMappingValueTransform(_Model):
     kind: _Literal["enum", "bool-status", "date", "constant", "trim", "upper", "lower", "join"] | str
     options: _Dict[str, _Any] | None = None
+
+class ConnectionsCreateResponseOutbound(_Model):
+    enabled: bool
+    deleteOnVoid: bool
 
 class ConnectionsCreateResponseVoidWhenItem(_Model):
     from_: str = _Field(alias="from")
@@ -5506,6 +5523,7 @@ class ConnectionsListItem(_Model):
     autoEmail: bool
     onMissing: _Literal["keep", "flag", "void"] | str
     voidWhen: _List[ConnectionsListItemVoidWhenItem]
+    objects: _List[str]
     webhookPrevUntil: int | None
     mode: _Literal["poll", "webhook", "hybrid", "manual", "snapshot"] | str
     intervalSeconds: int | None
@@ -5563,6 +5581,7 @@ class ConnectionsListResponseItemsItem(_Model):
     autoEmail: bool
     onMissing: _Literal["keep", "flag", "void"] | str
     voidWhen: _List[ConnectionsListResponseItemsItemVoidWhenItem]
+    objects: _List[str]
     webhookPrevUntil: int | None
     mode: _Literal["poll", "webhook", "hybrid", "manual", "snapshot"] | str
     intervalSeconds: int | None
@@ -5646,11 +5665,19 @@ class ConnectionsOpsRetryResponse(_Model):
     createdAt: int
     updatedAt: int
 
+class ConnectionsOutboundRetrieveResponse(_Model):
+    enabled: bool
+    deleteOnVoid: bool
+    pending: int
+    dead: int
+
 class ConnectionsOutboundSetParams(_Model):
     enabled: bool
+    deleteOnVoid: bool | None = None
 
 class ConnectionsOutboundSetResponse(_Model):
     enabled: bool
+    deleteOnVoid: bool
     pending: int
     dead: int
 
@@ -5719,6 +5746,7 @@ class ConnectionsRetrieveResponse(_Model):
     autoEmail: bool
     onMissing: _Literal["keep", "flag", "void"] | str
     voidWhen: _List[ConnectionsRetrieveResponseVoidWhenItem]
+    objects: _List[str]
     webhookPrevUntil: int | None
     mode: _Literal["poll", "webhook", "hybrid", "manual", "snapshot"] | str
     intervalSeconds: int | None
@@ -5814,6 +5842,7 @@ class ConnectionsRevokePreviousWebhookSecretResponse(_Model):
     autoEmail: bool
     onMissing: _Literal["keep", "flag", "void"] | str
     voidWhen: _List[ConnectionsRevokePreviousWebhookSecretResponseVoidWhenItem]
+    objects: _List[str]
     webhookPrevUntil: int | None
     mode: _Literal["poll", "webhook", "hybrid", "manual", "snapshot"] | str
     intervalSeconds: int | None
@@ -5865,6 +5894,7 @@ class ConnectionsRotateWebhookSecretResponse(_Model):
     autoEmail: bool
     onMissing: _Literal["keep", "flag", "void"] | str
     voidWhen: _List[ConnectionsRotateWebhookSecretResponseVoidWhenItem]
+    objects: _List[str]
     webhookPrevUntil: int | None
     mode: _Literal["poll", "webhook", "hybrid", "manual", "snapshot"] | str
     intervalSeconds: int | None
@@ -5884,6 +5914,7 @@ class ConnectionsRotateWebhookSecretResponse(_Model):
     webhookUrl: str | None
     createdAt: int
     updatedAt: int
+    outbound: ConnectionsRotateWebhookSecretResponseOutbound | None = None
     webhookSecret: str | None = None
 
 class ConnectionsRotateWebhookSecretResponseMappingValue(_Model):
@@ -5895,6 +5926,10 @@ class ConnectionsRotateWebhookSecretResponseMappingValue(_Model):
 class ConnectionsRotateWebhookSecretResponseMappingValueTransform(_Model):
     kind: _Literal["enum", "bool-status", "date", "constant", "trim", "upper", "lower", "join"] | str
     options: _Dict[str, _Any] | None = None
+
+class ConnectionsRotateWebhookSecretResponseOutbound(_Model):
+    enabled: bool
+    deleteOnVoid: bool
 
 class ConnectionsRotateWebhookSecretResponseVoidWhenItem(_Model):
     from_: str = _Field(alias="from")
@@ -6140,6 +6175,7 @@ class ConnectionsUpdateParams(_Model):
     autoEmail: bool | None = None
     onMissing: _Literal["keep", "flag", "void"] | str | None = None
     voidWhen: _List[ConnectionsUpdateParamsVoidWhenItem] | None = None
+    objects: _List[str] | None = None
     mode: _Literal["poll", "webhook", "hybrid", "manual", "snapshot"] | str | None = None
     intervalSeconds: int | None = None
     maxConcurrency: int | None = None
@@ -6178,6 +6214,7 @@ class ConnectionsUpdateResponse(_Model):
     autoEmail: bool
     onMissing: _Literal["keep", "flag", "void"] | str
     voidWhen: _List[ConnectionsUpdateResponseVoidWhenItem]
+    objects: _List[str]
     webhookPrevUntil: int | None
     mode: _Literal["poll", "webhook", "hybrid", "manual", "snapshot"] | str
     intervalSeconds: int | None
@@ -6197,6 +6234,7 @@ class ConnectionsUpdateResponse(_Model):
     webhookUrl: str | None
     createdAt: int
     updatedAt: int
+    outbound: ConnectionsUpdateResponseOutbound | None = None
     webhookSecret: str | None = None
 
 class ConnectionsUpdateResponseMappingValue(_Model):
@@ -6208,6 +6246,10 @@ class ConnectionsUpdateResponseMappingValue(_Model):
 class ConnectionsUpdateResponseMappingValueTransform(_Model):
     kind: _Literal["enum", "bool-status", "date", "constant", "trim", "upper", "lower", "join"] | str
     options: _Dict[str, _Any] | None = None
+
+class ConnectionsUpdateResponseOutbound(_Model):
+    enabled: bool
+    deleteOnVoid: bool
 
 class ConnectionsUpdateResponseVoidWhenItem(_Model):
     from_: str = _Field(alias="from")
@@ -6391,6 +6433,7 @@ class ConnectorsListItem(_Model):
     secretSchema: _Any | None = None
     outputFields: _Dict[str, ConnectorsListItemOutputFieldsValue]
     defaults: ConnectorsListItemDefaults
+    oauthScopes: _List[str] | None = None
     recipes: _List[ConnectorsListItemRecipesItem] | None = None
     entitled: bool
 
@@ -6482,6 +6525,7 @@ class ConnectorsListResponseItemsItem(_Model):
     secretSchema: _Any | None = None
     outputFields: _Dict[str, ConnectorsListResponseItemsItemOutputFieldsValue]
     defaults: ConnectorsListResponseItemsItemDefaults
+    oauthScopes: _List[str] | None = None
     recipes: _List[ConnectorsListResponseItemsItemRecipesItem] | None = None
     entitled: bool
 
@@ -6556,6 +6600,15 @@ class ConnectorsListResponseItemsItemRecipesItemVoidWhenItem(_Model):
     from_: str = _Field(alias="from")
     op: _Literal["in", "present"] | str
     values: _List[str | float | bool] | None = None
+
+class ConnectorsObjectsListResponse(_Model):
+    items: _List[ConnectorsObjectsListResponseItemsItem]
+
+class ConnectorsObjectsListResponseItemsItem(_Model):
+    key: str
+    label: str
+    required: bool
+    scope: str | None
 
 class ConnectorsRecipeSetupRetrieveResponse(_Model):
     direction: _Literal["inbound", "outbound"] | str
@@ -6651,6 +6704,7 @@ class ConnectorsRetrieveResponse(_Model):
     secretSchema: _Any | None = None
     outputFields: _Dict[str, ConnectorsRetrieveResponseOutputFieldsValue]
     defaults: ConnectorsRetrieveResponseDefaults
+    oauthScopes: _List[str] | None = None
     recipes: _List[ConnectorsRetrieveResponseRecipesItem] | None = None
     entitled: bool
 
@@ -23485,6 +23539,8 @@ ConnectionsOpsListResult = ConnectionsOpsListResponse
 
 ConnectionsOpsRetryResult = ConnectionsOpsRetryResponse
 
+ConnectionsOutboundRetrieveResult = ConnectionsOutboundRetrieveResponse
+
 ConnectionsOutboundSetBody = ConnectionsOutboundSetParams
 
 ConnectionsOutboundSetResult = ConnectionsOutboundSetResponse
@@ -23556,6 +23612,8 @@ ConnectionsWebhookFailuresReplayResult = ConnectionsWebhookFailuresReplayRespons
 ConnectionsWebhookFailuresResolveResult = ConnectionsWebhookFailuresResolveResponse
 
 ConnectorsListResult = ConnectorsListResponse
+
+ConnectorsObjectsListResult = ConnectorsObjectsListResponse
 
 ConnectorsRecipeSetupRetrieveResult = ConnectorsRecipeSetupRetrieveResponse
 
