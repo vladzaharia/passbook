@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { layoutScene } from '../layout.ts';
+import { golden } from '../layout-data-fixtures.ts';
 import { EXTRAS, inputFor } from '../layout-fixtures.ts';
 import type { SceneItem, SceneText } from '../scene.ts';
 import { blockTexts } from './kinds.ts';
@@ -142,8 +143,6 @@ describe('golden', () => {
       Block.parse({ id: 't', kind: 'terms' }),
     ];
     for (const size of ['cr80', 'half'] as const)
-      await expect(JSON.stringify(draw(blocks, size).scene, null, 1)).toMatchFileSnapshot(
-        `../__golden__/blocks-kinds-2-${size}.json`,
-      );
+      await golden(`../../__golden__/blocks-kinds-2-${size}`, draw(blocks, size));
   });
 });
