@@ -60,6 +60,7 @@ export function registerStaffBadgeWrites(router: Router): void {
         'BADGE_PASS_AMBIGUOUS',
         'BADGE_PASS_LINKED',
         'BADGE_LIMIT',
+        'BADGE_LINK_LOST',
         'BADGE_TAGS_CHANGED',
         'PASS_NOT_FOUND',
         'SCAN_STAFF_CHANGED',
@@ -107,6 +108,7 @@ export function registerStaffBadgeWrites(router: Router): void {
       params: IdParamSchema,
       query: OrgQuery,
       response: ResetBadgePinResponseSchema,
+      codes: ['SCAN_STAFF_CHANGED'],
     },
     async (c) => {
       const { ctx, auth } = await writer(c);

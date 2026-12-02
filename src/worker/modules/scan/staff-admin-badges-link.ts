@@ -5,7 +5,7 @@ import type {
   StaffBadgePreviewSchema,
 } from '../../../shared/contracts/scan-badges.ts';
 import type { AuthContext } from '../../platform/auth.ts';
-import { AppError, ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
+import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { lookupHashOf } from '../passes/scan-code.ts';
 import { audited } from './repo-admin-grant.ts';
@@ -144,7 +144,9 @@ export async function linkBadge(
     linkRefused(error);
   }
   const row = await findStaffBadge(ctx.env.DB, orgId, id);
-  if (!row) throw new AppError('BADGE_LINK_LOST', 500, 'The badge was not saved. Try again.');
+  // Ended by a concurrent unlink, transfer or identity move between the commit and this read.
+  if (!row)
+    throw new ConflictError('The badge changed while it was saved. Reload it.', 'BADGE_LINK_LOST');
   await mailBadgeNotice(ctx, {
     orgId,
     mode: authority.mode,

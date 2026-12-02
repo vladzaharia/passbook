@@ -864,7 +864,7 @@
     {
       "code": "BADGE_LINK_LOST",
       "statuses": [
-        500
+        409
       ],
       "modules": [
         "scan"
