@@ -49,8 +49,7 @@ async function orgOf(
   if (row.new_org === null) return null;
   const spec = JSON.parse(row.new_org) as NewOrgSpec;
   const suffix = await freeSlugSuffix(ctx.env.DB, spec.slug, from);
-  if (suffix === null)
-    throw new ConflictError(PROVISION_COPY.slugTaken, 'PROVISION_SLUG_TAKEN');
+  if (suffix === null) throw new ConflictError(PROVISION_COPY.slugTaken, 'PROVISION_SLUG_TAKEN');
   return {
     mode: 'new',
     orgId: ctx.ids.id(),

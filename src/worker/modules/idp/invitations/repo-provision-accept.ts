@@ -85,10 +85,17 @@ function openSql(a: PlatformAccept) {
         AND NOT EXISTS (SELECT 1 FROM org_memberships x WHERE x.org_id = o.id AND x.user_id = ? AND x.revoked_at IS NULL))`);
     params.push(a.org.invitationId, a.userId ?? '');
   }
-  return { sql: `EXISTS (SELECT 1 FROM platform_invitations p WHERE ${sql.join(' AND ')})`, params };
+  return {
+    sql: `EXISTS (SELECT 1 FROM platform_invitations p WHERE ${sql.join(' AND ')})`,
+    params,
+  };
 }
 
-function newOrgStatements(ctx: ServiceContext, a: PlatformAccept, open: ReturnType<typeof openSql>) {
+function newOrgStatements(
+  ctx: ServiceContext,
+  a: PlatformAccept,
+  open: ReturnType<typeof openSql>,
+) {
   const db = ctx.env.DB;
   const o = a.org;
   if (o?.mode !== 'new') return [];
@@ -145,7 +152,14 @@ export async function acceptPlatform(ctx: ServiceContext, a: PlatformAccept): Pr
   const audit = (entry: AuditEntry) => auditStmtWhere(db, ctx, entry, gate, gateParams);
   const o = a.org;
   const userAudit = (orgId: string, action: string, targetType: string, targetId: string) =>
-    audit({ orgId, actorType: 'user', actorId: a.userId ?? undefined, action, targetType, targetId });
+    audit({
+      orgId,
+      actorType: 'user',
+      actorId: a.userId ?? undefined,
+      action,
+      targetType,
+      targetId,
+    });
   const provision = a.support || o !== null;
   const statements = [
     ...newOrgStatements(ctx, a, open),
