@@ -1710,7 +1710,7 @@
     "description": "Accepts a saved quote for an organization: its terms become the org's Enterprise overlay and the quote closes in one step. Needs an Idempotency-Key, platform:catalog and platform:billing.money on a key.",
     "request": {
       "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
-      "note": "Signed 2026-12-02."
+      "note": "Pilot pricing through March."
     },
     "response": {
       "quote": {

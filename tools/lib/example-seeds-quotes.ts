@@ -197,7 +197,7 @@ export const QUOTE_SEEDS: Record<string, unknown> = {
   },
   'billing.postPlatformBillingQuotesByIdAccept request': {
     orgId: IDS.org,
-    note: 'Signed 2026-12-02.',
+    note: 'Pilot pricing through March.',
   },
   'billing.postPlatformBillingQuotesByIdAccept response': {
     quote: {
