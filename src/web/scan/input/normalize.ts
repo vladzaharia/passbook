@@ -16,6 +16,11 @@ export interface Normalized {
 const MAX_BYTES = 1024;
 // biome-ignore lint/suspicious/noControlCharactersInRegex: stripping control characters is the point
 const CONTROLS = /[\u0000-\u001f\u007f]/g;
+/**
+ * The badge setup card URL (`/account/badges/setup?badge=<id>#<code>`), on any host. Defined here until
+ * BO10 puts one pattern in `src/shared`; swap it then. Matched on the text, not a parsed URL, so a bare host or an odd origin is caught too.
+ */
+const SETUP_URL = /\/account\/badges\/setup(?:[/?#]|$)/i;
 const bytes = (text: string) => new TextEncoder().encode(text).length;
 
 function ownLink(code: string, origins: readonly string[]): URL | null {
@@ -51,12 +56,15 @@ export function normalizeRead(raw: RawRead, origins: readonly string[]): Normali
         ? { ndef: { ...raw.tag.ndef, value: raw.tag.ndef.value.replace(CONTROLS, '') } }
         : {}),
     };
+    // The setup code never leaves the read: no tag, code or signature of it is kept.
+    if (tag.ndef && SETUP_URL.test(tag.ndef.value)) return { sig: 't:setup', local: 'not_found' };
     if (!tag.uid && !tag.ndef) return { tag, sig: 't:none', local: 'not_found' };
     return { tag, sig: tagSignature(tag) };
   }
   if (raw.passId !== undefined && raw.code === undefined)
     return { passId: raw.passId, sig: `p:${raw.passId}` };
   const code = (raw.code ?? '').replace(CONTROLS, '').trim();
+  if (SETUP_URL.test(code)) return { sig: 'c:setup', local: 'not_found' };
   const sig = `c:${code}`;
   if (code === '' || bytes(code) > MAX_BYTES) return { code, sig, local: 'not_found' };
   const url = ownLink(code, origins);
