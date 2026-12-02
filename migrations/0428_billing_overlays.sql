@@ -20,6 +20,7 @@ CREATE TABLE catalog_overlays (
   accepted_by TEXT
 );
 CREATE INDEX catalog_overlays_org ON catalog_overlays (org_id, accepted_at);
+CREATE INDEX catalog_overlays_version ON catalog_overlays (catalog_version);
 CREATE UNIQUE INDEX catalog_overlays_subscription ON catalog_overlays (subscription_id);
 
 CREATE TRIGGER catalog_overlays_immutable BEFORE UPDATE ON catalog_overlays
