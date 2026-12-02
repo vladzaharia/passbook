@@ -114,10 +114,11 @@ export async function reloadKiosk(
   id: string,
   authority: TenantPassWrite,
 ): Promise<KioskControlResult> {
+  // The epoch is read before the settings: an edit between the two fails the commit's epoch check.
+  const scanner = await getConsoleScanner(ctx.env.DB, id);
   const { device, session } = await kioskOf(ctx, sessionId, id);
   const { org_id: orgId, mode } = session;
   await requireKioskGates(ctx, orgId, mode, null);
-  const scanner = await getConsoleScanner(ctx.env.DB, id);
   if (!scanner || scanner.mode !== mode)
     throw new NotFoundError('Kiosk not found.', 'KIOSK_NOT_FOUND');
   const now = ctx.clock.now();

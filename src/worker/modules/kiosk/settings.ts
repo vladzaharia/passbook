@@ -61,7 +61,8 @@ export async function checkKioskReferences(
   const kept = settings.signatureRetentionDays;
   if (kept !== null) {
     // Walk-ins are guest passes: a signature never outlives the org's `visitors` retention (K-D10).
-    const pass = (await orgRetention(ctx, orgId)).visitors;
+    // `true` resolves the days a legal hold is suspending: a hold must not lift the cap.
+    const pass = (await orgRetention(ctx, orgId, true)).visitors;
     if (pass.kind === 'run' && kept > pass.days)
       throw refuse(
         `Keep signatures no longer than passes: ${pass.days} days.`,

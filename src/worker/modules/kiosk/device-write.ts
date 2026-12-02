@@ -124,11 +124,12 @@ export async function updateKioskDevice(
   input: KioskUpdate,
   authority: TenantPassWrite,
 ) {
+  // The epoch is read before the settings: an edit between the two fails the commit's epoch check.
+  const scanner = await getConsoleScanner(ctx.env.DB, id);
   const { device, session } = await kioskOf(ctx, sessionId, id);
   const { org_id: orgId, mode } = session;
   if (input.revision !== undefined && input.revision !== deviceConfigRevision(device))
     throw new ConflictError(CHANGED, 'SCANNING_DEVICE_CHANGED');
-  const scanner = await getConsoleScanner(ctx.env.DB, id);
   if (!scanner || scanner.mode !== mode)
     throw new ConflictError(CHANGED, 'SCANNING_DEVICE_CHANGED');
   const storedAll = JSON.parse(device.settings) as Record<string, unknown>;
