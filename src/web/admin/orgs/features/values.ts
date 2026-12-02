@@ -49,6 +49,7 @@ export const FEATURE_GROUPS: readonly { title: string; keys: readonly Entitlemen
       'passes.issuePaused',
       'passes.locations',
       'passes.beacons',
+      'passes.rolling',
       'templates',
       'templates.uploads',
       'bundles',
