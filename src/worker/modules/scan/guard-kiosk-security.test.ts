@@ -5,6 +5,7 @@ import { createApp } from '../../app.ts';
 import { all, run } from '../../platform/db.ts';
 import { pairKiosk } from '../kiosk/lookup-test-fixtures.ts';
 import type { ScanActor } from './actor.ts';
+import { kioskPrincipal, withRole } from './actor.ts';
 import { createScannerStore } from './auth-store.ts';
 import { kioskRole, patternsOf, routeAllowed } from './guard-kiosk.ts';
 import { KIOSK_PIN_HOURLY_CAP } from './staff-pin-only.ts';
@@ -105,10 +106,13 @@ describe('kiosk PIN misses spend the device budget, not the org', () => {
       codes.push(await codeOf(await send('POST', '/staff', k.headers, { pin: '999999' })));
     expect(codes[0]).toBe('PIN_INVALID');
     for (const code of codes)
-      expect(['PIN_INVALID', 'RATE_LIMITED', 'STAFF_NAME_REQUIRED']).toContain(code);
+      expect(['PIN_INVALID', 'RATE_LIMITED', 'KIOSK_PIN_LOCKED']).toContain(code);
     const rows = await all<{ key: string }>(kit.env.DB, 'SELECT key FROM counters WHERE count > 0');
     const org = rows.filter(
-      (r) => r.key.startsWith('scan:pinonly:') && r.key.includes(`:${kit.org.id}`),
+      (r) =>
+        r.key.startsWith('scan:pinonly:') &&
+        r.key.endsWith(`:${kit.org.id}`) &&
+        !r.key.includes(':kiosks:'),
     );
     expect(org).toEqual([]);
     const scan = await kit.scanner({ settings: { staffSignIn: true } });
@@ -133,6 +137,19 @@ describe('the kiosk role', () => {
     );
     const res = await send('POST', '/kiosk/lookup', k.headers, { kind: 'email', value: 'a@b.co' });
     expect(res.status).toBe(200);
+  });
+
+  it('withRole gives a kiosk with nobody signed in no role, and other devices their own', () => {
+    const device = (deviceRole: string) =>
+      ({
+        terminal: false,
+        scanner: { deviceRole },
+        settings: { staffSignIn: false, roleWithoutSignIn: 'desk' },
+      }) as unknown as ScanActor;
+    expect(withRole(device('kiosk'), null).role).toBeNull();
+    expect(withRole(device('scanner'), null).role).toBe('desk');
+    // The kiosk's own acts (Find me, code, confirm) still run as the device.
+    expect(kioskPrincipal(device('kiosk')).role).toBe('desk');
   });
 
   it('needs a signed-in person on a staff route other than sign-in and sign-out', () => {

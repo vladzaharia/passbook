@@ -4240,6 +4240,15 @@
       ]
     },
     {
+      "code": "KIOSK_PIN_LOCKED",
+      "statuses": [
+        429
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "KIOSK_PIN_RESET",
       "statuses": [
         409

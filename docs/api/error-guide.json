@@ -5105,6 +5105,12 @@
     "fix": "Resume the kiosk, then repeat the request.",
     "retryable": false
   },
+  "KIOSK_PIN_LOCKED": {
+    "title": "Kiosk PIN locked",
+    "when": "Too many wrong staff PINs were entered at this kiosk, or at the org's kiosks, today.",
+    "fix": "Try again later, or sign in on a staff device.",
+    "retryable": false
+  },
   "KIOSK_PIN_RESET": {
     "title": "PIN reset needed",
     "when": "The staff member must set a new PIN, which a kiosk cannot do.",

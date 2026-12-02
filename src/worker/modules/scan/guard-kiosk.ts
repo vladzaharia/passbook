@@ -13,18 +13,10 @@ import type { ScannerRow } from './repo-device.ts';
 import { pausedAtOf } from './repo-device-pause.ts';
 
 const ALLOWED = new Set(KIOSK_ALLOWED_ENDPOINTS.map((e) => `${e.method} ${e.path}`));
-/** What a paused kiosk refuses: it scans, looks up, takes a code, confirms, walks in or raises help. */
-const WHEN_RUNNING = new Set([
-  'POST /scan',
-  'POST /scan/kiosk/lookup',
-  'POST /scan/kiosk/code',
-  'POST /scan/kiosk/confirm',
-  'POST /scan/kiosk/batch',
-  'GET /scan/kiosk/hosts',
-  'GET /scan/kiosk/roster',
-  'POST /scan/kiosk/walk-in',
-  'POST /scan/help',
-]);
+/** What a paused kiosk refuses, from the allow-list's own `paused` field. */
+const WHEN_RUNNING = new Set(
+  KIOSK_ALLOWED_ENDPOINTS.filter((e) => e.paused === 'refuse').map((e) => `${e.method} ${e.path}`),
+);
 /** Only these keep the signed-in person's role (K-D4); every other kiosk route answers as the guest device. */
 const STAFF_ROUTE = /^\/scan\/(?:staff|kiosk\/staff)(?:\/|$)/;
 /** Sign-in and sign-out are the staff routes that need nobody signed in. */
