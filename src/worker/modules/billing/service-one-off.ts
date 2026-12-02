@@ -1,21 +1,31 @@
 import { ratingInputHash } from '../../../shared/billing/canonical.ts';
 import { sumMinor } from '../../../shared/billing/rate/money.ts';
-import { rateMonth } from '../../../shared/billing/rate/rate-month.ts';
+import { rateMonth, withCredits } from '../../../shared/billing/rate/rate-month.ts';
 import {
   RATER_VERSION,
   type StatementResult,
 } from '../../../shared/billing/rate/rate-statement.ts';
 import type { RateInput, RateLine, RateResult } from '../../../shared/billing/rate/types.ts';
-import type { StatementKind } from '../../../shared/contracts/billing-statements.ts';
+import { planOf } from '../../../shared/catalog/offers.ts';
+import type { PlanId } from '../../../shared/catalog/types.ts';
+import type {
+  StatementKind,
+  StatementLineDto,
+} from '../../../shared/contracts/billing-statements.ts';
+import { resolveOrgTimeZone } from '../../../shared/time-zone.ts';
 import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { getOrgSettings } from '../settings/service.ts';
+import { daysBetween, periodAt } from '../usage/periods.ts';
+import { annualTerm } from './plan-change-input.ts';
+import { getVersionRow, loadCatalog } from './repo-catalog.ts';
 import type { NewStatement } from './repo-statement-write.ts';
 import type { Buy, PurchaseContext } from './service-addons.ts';
 
 /** A statement for one purchase or one event pass, billed when it is bought (S1 D7). */
 export interface OneOffInput {
   orgId: string;
-  source: { kind: 'purchase' | 'event_pass'; id: string };
+  source: { kind: 'purchase' | 'event_pass' | 'plan'; id: string };
   /** The fees the purchase adds: advance fees, at their full amount. */
   lines: readonly RateLine[];
   /** What the customer accepted. The lines must add up to it. */
@@ -26,6 +36,8 @@ export interface OneOffInput {
   span: readonly [number, number];
   zone: string;
   catalogVersion: number;
+  /** A platform grant supplies no `org_id` of its own: the statement names it. */
+  platform?: boolean;
 }
 
 export interface PreparedOneOff {
@@ -75,6 +87,7 @@ export async function prepareOneOff(ctx: ServiceContext, o: OneOffInput): Promis
     raterVersion: RATER_VERSION,
     covers: { arrears: o.span, advance: o.span },
     now,
+    ...(o.platform ? { orgId: o.orgId } : {}),
   };
   return {
     statement,
@@ -93,15 +106,19 @@ export async function purchaseOneOff(
   buys: readonly Buy[],
   purchaseId: string,
   previewLines: readonly RateLine[],
+  acceptedDeltaMinor: number,
 ): Promise<PreparedOneOff | null> {
   const ids = new Set(buys.map((b) => b.addonId));
-  const lines = previewLines.filter((l) => l.addonId !== undefined && ids.has(l.addonId));
+  // The add-on lines that bill in advance: included and mapped lines of the same add-on are arrears.
+  const lines = previewLines.filter(
+    (l) => l.timing === 'advance' && l.addonId !== undefined && ids.has(l.addonId),
+  );
   if (!lines.length) return null;
   return prepareOneOff(ctx, {
     orgId: p.orgId,
     source: { kind: 'purchase', id: purchaseId },
     lines,
-    acceptedTotalMinor: sumMinor(lines),
+    acceptedTotalMinor: acceptedDeltaMinor,
     input: p.input,
     span: [p.now, p.periodEnd],
     zone: p.zone,
@@ -109,9 +126,110 @@ export async function purchaseOneOff(
   });
 }
 
+/** What the month's earlier live finals billed, and where the last one ended: the next final starts there (S1 M2). */
+export interface PriorFinals {
+  /** The reissue the next final takes: past every final of the month, void ones too. */
+  nextReissue: number;
+  /** Where the last live final ended; null when none is live. */
+  endMs: number | null;
+  /** The lines the live finals carry. */
+  lines: readonly StatementLineDto[];
+}
+
+const lineKey = (l: {
+  kind: string;
+  plan?: string | null;
+  planId?: string | null;
+  to?: string | null;
+  toPlanId?: string | null;
+  addonId?: string | null;
+  meter?: string | null;
+  size?: string | null;
+  sizeId?: string | null;
+}): string =>
+  [
+    l.kind,
+    l.plan ?? l.planId ?? '',
+    l.to ?? l.toPlanId ?? '',
+    l.addonId ?? '',
+    l.meter ?? '',
+    l.size ?? l.sizeId ?? '',
+  ].join('|');
+
+/** The lines of a final less what the earlier finals billed for the same plan, add-on or meter. Credits are left to the caller. */
+function lessBilled(lines: readonly RateLine[], prior: readonly StatementLineDto[]): RateLine[] {
+  const billed = new Map<string, number>();
+  for (const l of prior)
+    if (l.kind !== 'credit' && l.kind !== 'credit_carry')
+      billed.set(lineKey(l), (billed.get(lineKey(l)) ?? 0) + l.amountMinor);
+  const out: RateLine[] = [];
+  for (const l of lines) {
+    if (l.kind === 'credit' || l.kind === 'credit_carry') continue;
+    const k = lineKey(l);
+    const took = billed.get(k) ?? 0;
+    billed.delete(k);
+    const amountMinor = l.amountMinor - took;
+    if (amountMinor === 0) continue;
+    const { quantity: _quantity, ...rest } = l;
+    out.push(took ? { ...rest, amountMinor } : l);
+  }
+  return out;
+}
+
+/**
+ * The first advance of a plan the org starts now (S1 D7): the plan's advance fees for the period it starts in,
+ * billed at once as a one-off. The first close then bills that month's arrears and the next month's advance only.
+ * Null for a plan with no advance fee. A platform admin sets the plan, so the statement names the org.
+ */
+export async function planStartOneOff(
+  ctx: ServiceContext,
+  o: {
+    orgId: string;
+    subscriptionId: string;
+    plan: PlanId;
+    interval: 'month' | 'year';
+    catalogVersion: number;
+  },
+): Promise<PreparedOneOff | null> {
+  const now = ctx.clock.now();
+  const row = await getVersionRow(ctx.env.DB, o.catalogVersion);
+  if (!row) return null;
+  const { catalog } = await loadCatalog(ctx.env.DB, row);
+  // A quoted plan is billed through its overlay, which the platform team writes.
+  if (!planOf(catalog, o.plan) || planOf(catalog, o.plan)?.quoted) return null;
+  const zone = resolveOrgTimeZone((await getOrgSettings(ctx, o.orgId))['org.timeZone']);
+  const period = periodAt(now, zone);
+  const input: RateInput = {
+    catalog,
+    plan: o.plan,
+    interval: o.interval,
+    days: daysBetween(period, zone, period.startMs, period.endMs).length,
+    usage: { live_passes: 0, passes_issued: 0, emails: 0 },
+    at: now,
+    ...(o.interval === 'year'
+      ? { term: annualTerm({ starts_at: now, term_ends_at: null }, period, zone) }
+      : {}),
+  };
+  const lines = rateMonth(input).lines.filter((l) => l.timing === 'advance');
+  if (sumMinor(lines) <= 0) return null;
+  return prepareOneOff(ctx, {
+    orgId: o.orgId,
+    source: { kind: 'plan', id: o.subscriptionId },
+    lines,
+    acceptedTotalMinor: sumMinor(lines),
+    input,
+    span: [now, period.endMs],
+    zone,
+    catalogVersion: o.catalogVersion,
+    platform: true,
+  });
+}
+
 /**
  * C7's final statement: the arrears of the period it closes, as the rater bills them (D4). The advance fees of
  * the period were billed at its start, so the statement carries none. It is written beside the period close.
+ * The period is the stored open one (D1). A second final in a month starts where the last ended and bills only what
+ * the earlier finals did not; the earlier ones stay live.
  */
 export async function finalStatement(
   ctx: ServiceContext,
@@ -119,33 +237,42 @@ export async function finalStatement(
     orgId: string;
     zone: string;
     now: number;
-    period: { startMs: number; month: string };
+    period: { startMs: number; endMs: number; month: string };
     input: RateInput;
   },
   final: RateResult,
   catalogVersion: number,
   platform: boolean,
-  prior: { id: string; reissue: number } | null,
+  prior: PriorFinals,
 ): Promise<NewStatement> {
-  const credits = sumMinor(final.lines.filter((l) => l.kind === 'credit'));
-  const span = [c.period.startMs, Math.max(c.now, c.period.startMs)] as const;
+  const start = Math.min(
+    Math.max(prior.endMs ?? c.period.startMs, c.period.startMs),
+    c.period.endMs,
+  );
+  const end = Math.min(Math.max(c.now, start), c.period.endMs);
+  const span = [start, end] as const;
+  const rated =
+    prior.endMs === null
+      ? final
+      : withCredits(c.input, lessBilled(final.lines, prior.lines), final.evidence);
+  const credits = sumMinor(rated.lines.filter((l) => l.kind === 'credit'));
   return {
     id: ctx.ids.id(),
     kind: 'final' satisfies StatementKind,
     periodKey: c.period.month,
-    reissue: prior ? prior.reissue + 1 : 0,
-    replacesId: prior?.id ?? null,
+    reissue: prior.nextReissue,
+    replacesId: null,
     periodStartMs: span[0],
     periodEndMs: span[1],
     timeZone: c.zone,
     zoneFallback: false,
     catalogVersion,
     result: {
-      lines: final.lines,
-      subtotalMinor: final.total - credits,
+      lines: rated.lines,
+      subtotalMinor: rated.total - credits,
       creditsMinor: credits,
-      total: final.total,
-      evidence: final.evidence,
+      total: rated.total,
+      evidence: rated.evidence,
     },
     ratingInputHash: await ratingInputHash({
       closing: c.input,

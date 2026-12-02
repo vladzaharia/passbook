@@ -7,7 +7,7 @@ import { all, first, run } from '../../platform/db.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
 import { type RetentionKit, retentionKit } from '../retention/retention-test-fixtures.ts';
 import { loadPurchaseContext, previewBuys, resolveBuy } from './service-addons.ts';
-import { prepareOneOff } from './service-one-off.ts';
+import { prepareOneOff, purchaseOneOff } from './service-one-off.ts';
 
 const fake = fakeAuth();
 let rk: RetentionKit;
@@ -131,6 +131,24 @@ describe('one-off statement of a purchase', () => {
       prepareOneOff(ctx, { ...input, acceptedTotalMinor: total }),
     ).resolves.toBeDefined();
     expect(await oneOffs(o.orgId)).toHaveLength(0);
+  });
+});
+
+describe('the accepted preview against the rated total (S1 L1)', () => {
+  it('refuses an accepted delta that is not the add-on advance the rater bills', async () => {
+    const o = await org('starter');
+    const ctx = createServiceContext(rk.kit.env, { clock: rk.kit.clock });
+    const p = await loadPurchaseContext(ctx, o.orgId);
+    const buys = resolveBuy(p, { addonId: 'scanners-5', quantity: 1 });
+    const lines = previewBuys(p, buys).lines as readonly RateLine[];
+    const advance = lines
+      .filter((l) => l.timing === 'advance' && l.addonId === 'scanners-5')
+      .reduce((n, l) => n + l.amountMinor, 0);
+    expect(advance).toBeGreaterThan(0);
+    await expect(purchaseOneOff(ctx, p, buys, 'pu-1', lines, advance + 1)).rejects.toMatchObject({
+      code: 'ONE_OFF_MISMATCH',
+    });
+    await expect(purchaseOneOff(ctx, p, buys, 'pu-1', lines, advance)).resolves.toBeDefined();
   });
 });
 

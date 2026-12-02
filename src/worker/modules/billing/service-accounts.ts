@@ -1,3 +1,4 @@
+import type { PlanId } from '../../../shared/catalog/types.ts';
 import type {
   OrgBillingDto,
   SetBillingPlanInput,
@@ -22,6 +23,7 @@ import {
   writePlan,
 } from './repo-accounts.ts';
 import { latestPublishedVersion } from './repo-catalog.ts';
+import { planStartOneOff } from './service-one-off.ts';
 
 const notFound = () => new NotFoundError('Organization not found.', 'ORG_NOT_FOUND');
 const changed = () => new ConflictError('The plan changed. Reload and retry.', 'BILLING_CHANGED');
@@ -113,18 +115,30 @@ export async function setOrgPlan(
   await guardPlanChange(ctx, orgId, input.plan);
   const now = ctx.clock.now();
   const by = await byUserOfCaller(db, admin);
+  const next = {
+    id: ctx.ids.id(),
+    catalogVersion: version.version,
+    plan: input.plan,
+    interval: input.interval,
+  };
+  const oneOff =
+    plan.billable === 1
+      ? await planStartOneOff(ctx, {
+          orgId,
+          subscriptionId: next.id,
+          plan: input.plan as PlanId,
+          interval: input.interval,
+          catalogVersion: version.version,
+        })
+      : null;
   try {
     await writePlan(ctx, {
       orgId,
       admin,
       endId: sub.id,
       accountRevision: account.revision,
-      next: {
-        id: ctx.ids.id(),
-        catalogVersion: version.version,
-        plan: input.plan,
-        interval: input.interval,
-      },
+      next,
+      oneOff,
       billable: plan.billable === 1,
       by,
       now,

@@ -48,4 +48,19 @@ describe('the tick', () => {
     await billingTick(jobCtxOf(rk.kit));
     expect(sent()).toContain(orgId);
   });
+
+  it('lists a due close before the orgs that only need a period seeded (S1 L6)', async () => {
+    const zone = 'Europe/London';
+    const june = periodOf('2026-06', zone);
+    const due = await billableOrg(rk, june.startMs);
+    await seedUsage(rk, due, zone, '2026-06', 2);
+    const seeds = [await billableOrg(rk, june.startMs), await billableOrg(rk, june.startMs)];
+    for (const orgId of seeds) await seedUsage(rk, orgId, zone, '2026-06', 2);
+    rk.kit.clock.set(dueAfter(june));
+    await closeOne(jobCtxOf(rk.kit), due);
+    rk.kit.clock.set(dueAfter(periodOf('2026-07', zone)));
+    const listed = await tickOrgs(rk.kit.env.DB, rk.kit.clock.now(), 500);
+    for (const orgId of seeds) expect(listed).toContain(orgId);
+    for (const orgId of seeds) expect(listed.indexOf(due)).toBeLessThan(listed.indexOf(orgId));
+  });
 });
