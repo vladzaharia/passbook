@@ -1788,8 +1788,7 @@
     {
       "code": "CONNECTION_NOT_FOUND",
       "statuses": [
-        404,
-        409
+        404
       ],
       "modules": [
         "api-keys",
