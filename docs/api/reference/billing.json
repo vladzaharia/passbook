@@ -107,9 +107,7 @@
           "inUse": 30,
           "quantity": 13,
           "priceMinor": 30,
-          "requires": [
-            "require"
-          ],
+          "requires": ["require"],
           "ticked": false
         }
       ],
@@ -129,9 +127,7 @@
     "request": {
       "plan": "Day pass",
       "interval": "month",
-      "keepAddonIds": [
-        "0193a1b2-7c00-7000-8000-4b9c8343121f"
-      ],
+      "keepAddonIds": ["0193a1b2-7c00-7000-8000-4b9c8343121f"],
       "keepAddons": [
         {
           "addonId": "0193a1b2-7c00-7000-8000-147d5a170a2b",
@@ -178,9 +174,7 @@
             "inUse": 30,
             "quantity": 13,
             "priceMinor": 30,
-            "requires": [
-              "require"
-            ],
+            "requires": ["require"],
             "ticked": false
           }
         ],
@@ -200,9 +194,7 @@
     "description": "Undoes an upgrade chosen in the last 7 days of the same period. Restores the add-ons it ended and reverses their credit.",
     "response": {
       "subscriptionId": "0193a1b2-7c00-7000-8000-edd3bbd42bb2",
-      "restoredAddonIds": [
-        "0193a1b2-7c00-7000-8000-791802c4a0c6"
-      ]
+      "restoredAddonIds": ["0193a1b2-7c00-7000-8000-791802c4a0c6"]
     }
   },
   "billing.deleteOrgsByIdBillingScheduledChange": {
@@ -296,9 +288,7 @@
     "response": {
       "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
       "planId": "starter",
-      "includedIds": [
-        "webhooks"
-      ],
+      "includedIds": ["webhooks"],
       "addons": [
         {
           "id": "extra-scanners",
@@ -412,14 +402,9 @@
     "description": "Buys an event pass: a size, its templates and up to 10 door days. Send an Idempotency-Key.",
     "request": {
       "size": "M",
-      "templateIds": [
-        "0193a1b2-7c00-7000-8000-0000000000b1"
-      ],
+      "templateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
       "onSaleFrom": "2026-12-01",
-      "doorDays": [
-        "2026-12-12",
-        "2026-12-13"
-      ],
+      "doorDays": ["2026-12-12", "2026-12-13"],
       "acceptedTotalMinor": 4900
     },
     "response": {
@@ -429,13 +414,8 @@
       "status": "pending",
       "timeZone": "America/Los_Angeles",
       "onSaleFrom": "2026-12-01",
-      "templateIds": [
-        "0193a1b2-7c00-7000-8000-0000000000b1"
-      ],
-      "doorDays": [
-        "2026-12-12",
-        "2026-12-13"
-      ],
+      "templateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
+      "doorDays": ["2026-12-12", "2026-12-13"],
       "releasedDoorDays": [],
       "feeMinor": 4900,
       "acceptedTotalMinor": 4900,
@@ -454,13 +434,8 @@
       "status": "pending",
       "timeZone": "America/Los_Angeles",
       "onSaleFrom": "2026-12-01",
-      "templateIds": [
-        "0193a1b2-7c00-7000-8000-0000000000b1"
-      ],
-      "doorDays": [
-        "2026-12-12",
-        "2026-12-13"
-      ],
+      "templateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
+      "doorDays": ["2026-12-12", "2026-12-13"],
       "releasedDoorDays": [],
       "feeMinor": 4900,
       "acceptedTotalMinor": 4900,
@@ -479,13 +454,8 @@
       "status": "active",
       "timeZone": "America/Los_Angeles",
       "onSaleFrom": "2026-12-01",
-      "templateIds": [
-        "0193a1b2-7c00-7000-8000-0000000000b1"
-      ],
-      "doorDays": [
-        "2026-12-12",
-        "2026-12-13"
-      ],
+      "templateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
+      "doorDays": ["2026-12-12", "2026-12-13"],
       "releasedDoorDays": [],
       "feeMinor": 4900,
       "acceptedTotalMinor": 4900,
