@@ -1,4 +1,4 @@
-// WP2 (0450): the database lets the system name a platform source for a row's first event and turn that row On,
+// WP2: the database lets the system name a platform source for a row's first event and turn that row On,
 // under the job purpose, and nothing else.
 import { env } from 'cloudflare:workers';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
