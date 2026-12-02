@@ -8,7 +8,11 @@ import { createApp } from '../../app.ts';
 import { all, first, run, type SqlValue } from '../../platform/db.ts';
 import { type RetentionKit, retentionKit } from '../retention/retention-test-fixtures.ts';
 
-const hook = vi.hoisted(() => ({ fire: null as null | (() => Promise<void>) }));
+const hook = vi.hoisted(() => ({
+  fire: null as null | (() => Promise<void>),
+  /** Fires when the accept re-reads the overlay it is about to link to. */
+  link: null as null | (() => Promise<void>),
+}));
 vi.mock('../settings/service.ts', async (orig) => {
   const m = await orig<typeof import('../settings/service.ts')>();
   return {
@@ -18,6 +22,19 @@ vi.mock('../settings/service.ts', async (orig) => {
       hook.fire = null;
       if (fire) await fire();
       return m.getOrgSettings(...a);
+    },
+  };
+});
+
+vi.mock('./repo-overlay.ts', async (orig) => {
+  const m = await orig<typeof import('./repo-overlay.ts')>();
+  return {
+    ...m,
+    overlayById: async (...a: Parameters<typeof m.overlayById>) => {
+      const fire = hook.link;
+      hook.link = null;
+      if (fire) await fire();
+      return m.overlayById(...a);
     },
   };
 });
@@ -347,21 +364,73 @@ describe('refusals', () => {
     expect([res.status, await codeOf(res)]).toEqual([422, 'PLAN_ORG_KIND_MISMATCH']);
   });
 
-  it('refuses a quote past its valid-until date, and one ended by hand', async () => {
+  it('refuses a quote past its valid-until date and writes nothing', async () => {
     const orgId = await org();
     const q = await quote(orgId);
-    await run(db(), 'UPDATE billing_quotes SET expires_at = ? WHERE id = ?', [1, q.id]).catch(
-      () => undefined,
-    );
+    const before = rk.kit.clock.now();
+    rk.kit.clock.set(q.expiresAt + 1);
+    held = null; // a key lives 30 days; the quote outlives it
+    const res = await accept(q.id, { orgId });
+    rk.kit.clock.set(before);
+    held = null;
+    expect([res.status, await codeOf(res)]).toEqual([409, 'QUOTE_EXPIRED']);
+    expect(await overlays(orgId)).toBe(0);
+    expect((await quoteRow(q.id))?.status).toBe('sent');
+  });
+
+  it('refuses a quote ended by hand', async () => {
+    const orgId = await org();
     const late = await quote(orgId);
     await call(await key(), 'POST', `${BASE}/${late.id}/expire`, { revision: late.revision });
     const res = await accept(late.id, { orgId });
     expect([res.status, await codeOf(res)]).toEqual([409, 'QUOTE_NOT_OPEN']);
   });
 
+  it("refuses when the saved catalog version is gone, and never uses today's", async () => {
+    const orgId = await org();
+    const q = await quote(orgId, false);
+    await run(db(), 'PRAGMA defer_foreign_keys = ON');
+    await run(db(), 'UPDATE billing_quotes SET catalog_version = 987654 WHERE id = ?', [q.id]);
+    const res = await accept(q.id, { orgId });
+    expect([res.status, await codeOf(res)]).toEqual([409, 'QUOTE_STALE']);
+    expect(await overlays(orgId)).toBe(0);
+  });
+
   it('answers 404 for an unknown quote', async () => {
     const res = await accept('00000000-0000-7000-8000-000000000000', { orgId: await org() });
     expect([res.status, await codeOf(res)]).toEqual([404, 'QUOTE_NOT_FOUND']);
+  });
+});
+
+describe('send and accept compare the same terms', () => {
+  const drift = (f: Record<string, any>) => {
+    f.rates.emails.minor += 1;
+    f.allowances.live_passes += 1;
+  };
+  const stale = async (res: Response) => {
+    const body = (await res.json()) as { code?: string; issues?: { path: string }[] };
+    return { code: body.code, paths: body.issues?.map((i) => i.path).sort() };
+  };
+
+  it('a drift that send catches is caught at accept, with the same paths', async () => {
+    const orgId = await org();
+    const q = await quote(orgId, false);
+    await tamper(q.id, drift);
+    const sent = await call(await key(), 'POST', `${BASE}/${q.id}/send`, { revision: q.revision });
+    const refused = await accept(q.id, { orgId });
+    expect([sent.status, refused.status]).toEqual([409, 409]);
+    const [a, b] = [await stale(refused), await stale(sent)];
+    expect(a).toEqual(b);
+    expect(a.code).toBe('QUOTE_STALE');
+    expect(a.paths?.length).toBeGreaterThan(0);
+  });
+
+  it('terms that accept takes are terms that send takes', async () => {
+    const orgId = await org();
+    const q = await quote(orgId, false);
+    const sent = await call(await key(), 'POST', `${BASE}/${q.id}/send`, { revision: q.revision });
+    expect(sent.status).toBe(200);
+    expect((await accept(q.id, { orgId })).status).toBe(200);
   });
 });
 
@@ -376,9 +445,50 @@ describe('races', () => {
     expect(statuses[0]).toBe(200);
     if (statuses[1] !== 200) {
       const loser = a.status === 200 ? b : a;
-      expect(['QUOTE_CHANGED', 'QUOTE_NOT_OPEN', 'BILLING_CHANGED']).toContain(await codeOf(loser));
+      expect(await codeOf(loser)).toBe('QUOTE_NOT_OPEN');
     }
     expect(await overlays(orgId)).toBe(1);
+  });
+
+  it('answers BILLING_CHANGED when the account moved, and leaves the quote open', async () => {
+    const orgId = await org();
+    const q = await quote(orgId);
+    hook.fire = async () => {
+      await run(db(), 'UPDATE billing_accounts SET revision = revision + 1 WHERE org_id = ?', [
+        orgId,
+      ]);
+    };
+    const res = await accept(q.id, { orgId });
+    expect([res.status, await codeOf(res)]).toEqual([409, 'BILLING_CHANGED']);
+    expect((await quoteRow(q.id))?.status).toBe('sent');
+    expect(await overlays(orgId)).toBe(0);
+  });
+
+  it('answers BILLING_CHANGED on a link when the overlay is no longer in force', async () => {
+    const orgId = await org();
+    await accept((await quote(orgId)).id, { orgId });
+    const twin = await quote(orgId);
+    hook.link = async () => {
+      await run(
+        db(),
+        "UPDATE billing_subscriptions SET status = 'ended', ends_at = 1 WHERE org_id = ? AND status = 'active'",
+        [orgId],
+      );
+    };
+    const res = await accept(twin.id, { orgId });
+    expect([res.status, await codeOf(res)]).toEqual([409, 'BILLING_CHANGED']);
+    expect((await quoteRow(twin.id))?.status).toBe('sent');
+  });
+
+  it('answers QUOTE_NOT_OPEN on a link when the quote is closed mid-way', async () => {
+    const orgId = await org();
+    await accept((await quote(orgId)).id, { orgId });
+    const twin = await quote(orgId);
+    hook.link = async () => {
+      await call(await key(), 'POST', `${BASE}/${twin.id}/expire`, { revision: twin.revision });
+    };
+    const res = await accept(twin.id, { orgId });
+    expect([res.status, await codeOf(res)]).toEqual([409, 'QUOTE_NOT_OPEN']);
   });
 
   it('answers QUOTE_CHANGED when the quote moved between the read and the commit', async () => {
@@ -401,18 +511,5 @@ describe('races', () => {
     const res = await accept(q.id, { orgId });
     expect([res.status, await codeOf(res)]).toEqual([409, 'QUOTE_NOT_OPEN']);
     expect(await overlays(orgId)).toBe(0);
-  });
-});
-
-describe('the overlay route', () => {
-  it('still accepts terms directly', async () => {
-    const orgId = await org();
-    const h = await key();
-    const res = await app.request(
-      `/api/v1/platform/orgs/${orgId}/billing/overlay`,
-      { method: 'GET', headers: h },
-      rk.kit.env,
-    );
-    expect([200, 404]).toContain(res.status);
   });
 });

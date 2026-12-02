@@ -1,7 +1,11 @@
+import { quoteTerms } from '../../../shared/billing/quote/terms.ts';
+import type { Catalog } from '../../../shared/catalog/types.ts';
+import type { OverlayTerms } from '../../../shared/contracts/billing-overlay.ts';
 import {
   type QuoteFigures,
   QuoteFiguresSchema,
   type QuoteInput,
+  QuoteInputSchema,
 } from '../../../shared/contracts/quotes.ts';
 import type { QuoteDto } from '../../../shared/contracts/quotes-saved.ts';
 import type { PlatformCaller } from '../../platform/actor.ts';
@@ -10,7 +14,9 @@ import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditActor } from '../audit/service.ts';
 import { byUserOfCaller } from '../idp/actor.ts';
+import { getVersionRow, loadCatalog } from './repo-catalog.ts';
 import { effectiveStatus, moveQuote, type QuoteRow } from './repo-quotes.ts';
+import { canon } from './service-overlay-prepare.ts';
 import { checkCustomer, checkGuardrails } from './service-quote-save.ts';
 import { loadQuote, readQuote } from './service-quote-view.ts';
 import { figuresFor } from './service-quotes.ts';
@@ -25,20 +31,50 @@ const entry = (actor: Actor, row: QuoteRow, action: string, detail: Record<strin
   detail: row.org_id ? { org: row.org_id, ...detail } : detail,
 });
 
+const enterpriseMeters = (catalog: Catalog) => {
+  const meters = catalog.plans.find((p) => p.id === 'enterprise')?.meters;
+  if (!meters) throw new ConflictError('The catalog has no Enterprise plan.', 'CATALOG_NOT_FOUND');
+  return meters;
+};
+
 /**
- * The saved terms a customer is held to: the price and each metered meter's rate and allowance. The paths
- * that differ between what was saved and what today's catalog works out. Send and accept both use it.
+ * The terms a customer is held to, saved against today's: the overlay terms the quote stands for on the saved
+ * catalog, and the paths that differ from what today's catalog and settings work out (a changed price, rate,
+ * allowance or other Enterprise meter). Send and accept both use it. A saved catalog that is gone is stale.
  */
-export function staleTerms(saved: QuoteFigures, fresh: QuoteFigures): string[] {
-  const differs = (a: unknown, b: unknown) => JSON.stringify(a) !== JSON.stringify(b);
+export async function savedTermsDrift(
+  ctx: ServiceContext,
+  row: QuoteRow,
+  input: QuoteInput,
+  fresh: QuoteFigures,
+  catalog: Catalog,
+): Promise<{ terms: OverlayTerms; moved: string[] }> {
+  const version = await getVersionRow(ctx.env.DB, row.catalog_version);
+  if (!version)
+    throw new ConflictError("The quote's catalog is gone. Save a new quote.", 'QUOTE_STALE');
+  const savedMeters = enterpriseMeters((await loadCatalog(ctx.env.DB, version)).catalog);
+  const freshMeters = enterpriseMeters(catalog);
+  const saved = QuoteFiguresSchema.parse(JSON.parse(row.figures_json));
+  const terms = quoteTerms(input, saved, savedMeters);
+  if (canon(terms) === canon(quoteTerms(input, fresh, freshMeters))) return { terms, moved: [] };
+  const differs = (a: unknown, b: unknown) => canon(a) !== canon(b);
   const meters = Object.keys(saved.rates) as (keyof QuoteFigures['rates'])[];
-  return [
+  const moved = [
     ...(saved.quotedMinor !== fresh.quotedMinor ? ['quotedMinor'] : []),
     ...(['rates', 'allowances'] as const).flatMap((k) =>
       meters.filter((m) => differs(saved[k][m], fresh[k][m])).map((m) => `${k}.${m}`),
     ),
+    ...(Object.keys(freshMeters) as (keyof typeof freshMeters)[])
+      .filter((m) => !meters.includes(m as never) && differs(savedMeters[m], freshMeters[m]))
+      .map((m) => `meters.${m}`),
   ];
+  return { terms, moved: moved.length ? moved : ['terms'] };
 }
+
+export const staleError = (moved: string[]) =>
+  new ConflictError('The pricing changed since this quote was saved.', 'QUOTE_STALE', {
+    issues: moved.map((path) => ({ path, message: 'Changed since the quote was saved.' })),
+  });
 
 const log = (ctx: ServiceContext, event: string, row: QuoteRow) =>
   ctx.log.info(event, { quoteId: row.id, ...(row.org_id ? { orgId: row.org_id } : {}) });
@@ -64,15 +100,14 @@ export async function sendQuote(
   if (row.revision !== revision)
     throw new ConflictError('The quote changed. Reload and retry.', 'QUOTE_CHANGED');
   await checkCustomer(ctx, row.org_id);
-  const input = JSON.parse(row.input_json) as QuoteInput;
-  const { figures } = await figuresFor(ctx, { ...input, quotedMinor: row.quoted_minor });
+  const input = {
+    ...QuoteInputSchema.parse(JSON.parse(row.input_json)),
+    quotedMinor: row.quoted_minor,
+  };
+  const { figures, catalog } = await figuresFor(ctx, input);
   checkGuardrails(figures, row.note);
-  const saved = QuoteFiguresSchema.parse(JSON.parse(row.figures_json));
-  const moved = staleTerms(saved, figures);
-  if (moved.length)
-    throw new ConflictError('The pricing changed since this quote was saved.', 'QUOTE_STALE', {
-      issues: moved.map((path) => ({ path, message: 'Changed since the quote was saved.' })),
-    });
+  const { moved } = await savedTermsDrift(ctx, row, input, figures, catalog);
+  if (moved.length) throw staleError(moved);
   await moveQuote(
     ctx,
     { id, revision, to: 'sent', admin, by: await byUserOfCaller(ctx.env.DB, admin), now },

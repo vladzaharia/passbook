@@ -1,7 +1,5 @@
-import { quoteTerms } from '../../../shared/billing/quote/terms.ts';
-import type { Catalog } from '../../../shared/catalog/types.ts';
 import type { OverlayDto } from '../../../shared/contracts/billing-overlay.ts';
-import { QuoteFiguresSchema, QuoteInputSchema } from '../../../shared/contracts/quotes.ts';
+import { QuoteInputSchema } from '../../../shared/contracts/quotes.ts';
 import type { AcceptQuoteInput, QuoteDto } from '../../../shared/contracts/quotes-saved.ts';
 import type { PlatformCaller } from '../../platform/actor.ts';
 import type { Actor } from '../../platform/context.ts';
@@ -9,22 +7,15 @@ import { ConflictError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditActor } from '../audit/service.ts';
 import { byUserOfCaller } from '../idp/actor.ts';
-import { getVersionRow, loadCatalog } from './repo-catalog.ts';
 import { overlayById } from './repo-overlay.ts';
 import { linkQuoteToOverlay, quoteAcceptStatements } from './repo-quote-accept.ts';
 import { effectiveStatus, type QuoteRow, quoteById } from './repo-quotes.ts';
 import { commitOverlay, readOverlay } from './service-overlay.ts';
-import { canon, dtoOf, prepareOverlay } from './service-overlay-prepare.ts';
+import { dtoOf, prepareOverlay } from './service-overlay-prepare.ts';
 import { checkCustomer, checkGuardrails } from './service-quote-save.ts';
-import { staleTerms } from './service-quote-status.ts';
+import { savedTermsDrift, staleError } from './service-quote-status.ts';
 import { loadQuote, readQuote } from './service-quote-view.ts';
 import { figuresFor } from './service-quotes.ts';
-
-const enterpriseMeters = (catalog: Catalog) => {
-  const meters = catalog.plans.find((p) => p.id === 'enterprise')?.meters;
-  if (!meters) throw new ConflictError('The catalog has no Enterprise plan.', 'CATALOG_NOT_FOUND');
-  return meters;
-};
 
 const notOpen = () =>
   new ConflictError('This quote is closed. Save a new quote.', 'QUOTE_NOT_OPEN');
@@ -89,24 +80,8 @@ export async function acceptQuote(
   const note = row.note ?? body.note ?? null;
   checkGuardrails(fresh, note);
 
-  const savedVersion = await getVersionRow(ctx.env.DB, row.catalog_version);
-  const savedCatalog = savedVersion
-    ? (await loadCatalog(ctx.env.DB, savedVersion)).catalog
-    : catalog;
-  const terms = quoteTerms(
-    input,
-    QuoteFiguresSchema.parse(JSON.parse(row.figures_json)),
-    enterpriseMeters(savedCatalog),
-  );
-  if (canon(terms) !== canon(quoteTerms(input, fresh, enterpriseMeters(catalog)))) {
-    const moved = staleTerms(QuoteFiguresSchema.parse(JSON.parse(row.figures_json)), fresh);
-    throw new ConflictError('The pricing changed since this quote was saved.', 'QUOTE_STALE', {
-      issues: (moved.length ? moved : ['terms']).map((path) => ({
-        path,
-        message: 'Changed since the quote was saved.',
-      })),
-    });
-  }
+  const { terms, moved } = await savedTermsDrift(ctx, row, input, fresh, catalog);
+  if (moved.length) throw staleError(moved);
 
   const prepared = await prepareOverlay(
     ctx,
@@ -134,14 +109,18 @@ export async function acceptQuote(
     detail: { overlay: overlayId, quotedMinor: row.quoted_minor, catalogVersion },
   });
   try {
-    if ('unchanged' in prepared)
+    if ('unchanged' in prepared) {
+      const inForce = await overlayById(ctx.env.DB, prepared.unchanged.id);
+      if (!inForce)
+        throw new ConflictError('The plan changed. Reload and retry.', 'BILLING_CHANGED');
       await linkQuoteToOverlay(
         ctx,
         admin,
-        { ...accept, overlayId: prepared.unchanged.id },
-        audit(prepared.unchanged.id, prepared.unchanged.catalogVersion),
+        { ...accept, overlayId: inForce.id },
+        inForce.subscription_id,
+        audit(inForce.id, inForce.catalog_version),
       );
-    else {
+    } else {
       const w = prepared.write;
       await commitOverlay(ctx, w, (g) =>
         quoteAcceptStatements(

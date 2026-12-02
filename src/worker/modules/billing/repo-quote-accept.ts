@@ -1,5 +1,6 @@
 import { callerPrincipal, type PlatformCaller } from '../../platform/actor.ts';
 import { type Grant, grant } from '../../platform/authority.ts';
+import { exactlyOne } from '../../platform/authority-checks.ts';
 import { inList } from '../../platform/authority-expr.ts';
 import { BILLING_OVERLAY_ACCEPT_PURPOSE } from '../../platform/authority-restricted/billing-accounts.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -42,11 +43,12 @@ export function quoteAcceptStatements(
   grantedAudit(g, ctx, audit);
 }
 
-/** The same terms are already in force: only the quote moves, and it points at the overlay that is. */
+/** The same terms are already in force: only the quote moves, and only while that overlay's subscription is still the active one. */
 export async function linkQuoteToOverlay(
   ctx: ServiceContext,
   admin: PlatformCaller,
   w: QuoteAcceptWrite,
+  subscriptionId: string,
   audit: AuditEntry,
 ): Promise<void> {
   const g = grant(ctx, {
@@ -54,7 +56,14 @@ export async function linkQuoteToOverlay(
     principal: callerPrincipal(admin),
     target: w.id,
     tables: ['billing_quotes'],
-    codes: { lineage: 'QUOTE_CHANGED' },
+    checks: [
+      exactlyOne('billing_subscriptions', {
+        id: subscriptionId,
+        org_id: w.orgId,
+        status: 'active',
+      }),
+    ],
+    codes: { lineage: 'BILLING_CHANGED' },
   });
   quoteAcceptStatements(g, ctx, w, audit);
   await g.commit();
