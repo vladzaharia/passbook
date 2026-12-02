@@ -11,11 +11,11 @@ import {
   Card,
   CardBody,
   CardHeader,
-  ErrorState,
   ListRow,
   ListRows,
   SkeletonRows,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { useOrgTimeZone } from '../../settings/use-org-time-zone.ts';
 import { usePassForeign } from '../pass-foreign.ts';
 
@@ -49,7 +49,12 @@ export function AgreementsCard({ pass }: { pass: PassDetailDto }) {
       <Card>
         <CardHeader title="Agreements" />
         <CardBody>
-          <ErrorState inline error={query.error} onRetry={() => void query.refetch()} />
+          <QueryFailed
+            compact
+            subject="agreements"
+            error={query.error}
+            onRetry={() => query.refetch()}
+          />
         </CardBody>
       </Card>
     );

@@ -85,7 +85,7 @@ beforeAll(async () => {
 describe("a pass's agreement acceptances", () => {
   it('lists newest first with only the projection, never the signature key', async () => {
     const pass = await kit.scanPass(templateId);
-    const a = await agreement(orgId, 'live', 'Waiver', 2);
+    const a = await agreement(orgId, 'live', 'Waiver', 2, [2]);
     await accept(pass.id, a.versionIds[0] as string, 1000, { signed: true });
     const newest = await accept(pass.id, a.versionIds[1] as string, 3000, { guardian: 'Kid' });
     const res = await read(pass.id);

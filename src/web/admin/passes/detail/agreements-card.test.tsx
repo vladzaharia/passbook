@@ -132,6 +132,6 @@ describe('Agreements card', () => {
       '/api/v1/passes/p1/agreements': () => problem(500, 'INTERNAL', 'Server error.'),
     });
     expect(await screen.findByText('Agreements')).toBeInTheDocument();
-    expect(await screen.findByRole('button', { name: /retry/i })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Try again' })).toBeInTheDocument();
   });
 });
