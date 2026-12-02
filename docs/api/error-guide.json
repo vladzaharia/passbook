@@ -5116,5 +5116,11 @@
     "when": "The staff member must set a new PIN, which a kiosk cannot do.",
     "fix": "Set the PIN on a staff device, then sign in at the kiosk.",
     "retryable": false
+  },
+  "KIOSK_STAFF_SIGN_IN_OFF": {
+    "title": "Kiosk staff sign-in off",
+    "when": "Staff sign-in is not available on this kiosk, or the org has more staff than PIN-only sign-in allows.",
+    "fix": "Sign in on a staff device.",
+    "retryable": false
   }
 }
