@@ -1,10 +1,31 @@
 import { QuoteFiguresSchema, QuoteInputSchema } from '../../../shared/contracts/quotes.ts';
+import {
+  CreateQuoteSchema,
+  PatchQuoteSchema,
+  QuoteListQuerySchema,
+  QuoteListSchema,
+  QuoteParamsSchema,
+  QuoteRevisionSchema,
+  QuoteSchema,
+} from '../../../shared/contracts/quotes-saved.ts';
+import { platformActorOf } from '../../platform/actor.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
+import { requestActor } from '../audit/http.ts';
+import { idpIdempotent } from '../idp/idempotent.ts';
+import { patchQuote, saveQuote } from './service-quote-save.ts';
+import { expireQuote, sendQuote } from './service-quote-status.ts';
+import { listSavedQuotes, readQuote } from './service-quote-view.ts';
 import { estimateQuote } from './service-quotes.ts';
 
-/** Mount at /api/v1/platform. The Enterprise pricing guide (10-plan.md §5a.4). */
+/** Mount at /api/v1/platform. The Enterprise pricing guide and saved quotes (10-plan.md §5a.4). */
 export const platformQuoteRoutes = createRouter();
+
+/** A quote carries cost and margin: every route, the reads too, is a money route. */
+const auth = { platform: 'platform:catalog', key: true, money: true } as const;
+const BASE = ['CATALOG_NOT_FOUND', 'ORG_NOT_FOUND', 'PLAN_ORG_KIND_MISMATCH'];
+const GUARD = ['QUOTE_BELOW_FLOOR', 'QUOTE_MARGIN_TOO_LOW'];
+const STATE = ['QUOTE_NOT_FOUND', 'QUOTE_EXPIRED', 'QUOTE_CHANGED'];
 
 register(
   platformQuoteRoutes,
@@ -17,7 +38,128 @@ register(
     body: QuoteInputSchema,
     response: QuoteFiguresSchema,
     codes: ['CATALOG_NOT_FOUND'],
-    auth: { platform: 'platform:catalog', key: true, money: true },
+    auth,
   },
   async (c) => c.json(await estimateQuote(serviceContext(c), c.req.valid('json'))),
+);
+
+register(
+  platformQuoteRoutes,
+  'billing',
+  {
+    method: 'post',
+    path: '/billing/quotes',
+    summary: 'Save an Enterprise quote as a draft; the server works out the figures',
+    body: CreateQuoteSchema,
+    response: QuoteSchema,
+    status: 201,
+    codes: [...BASE, ...GUARD, 'QUOTE_EXPIRY_INVALID'],
+    auth,
+  },
+  async (c) => {
+    const body = c.req.valid('json');
+    const actor = requestActor(c);
+    const admin = platformActorOf(c, { scope: 'platform:catalog' });
+    return idpIdempotent(c, body, 201, (ctx) => saveQuote(ctx, actor, admin, body));
+  },
+);
+
+register(
+  platformQuoteRoutes,
+  'billing',
+  {
+    method: 'get',
+    path: '/billing/quotes',
+    summary: 'List saved Enterprise quotes, newest first',
+    query: QuoteListQuerySchema,
+    response: QuoteListSchema,
+    codes: [],
+    auth,
+  },
+  async (c) => c.json(await listSavedQuotes(serviceContext(c), c.req.valid('query'))),
+);
+
+register(
+  platformQuoteRoutes,
+  'billing',
+  {
+    method: 'get',
+    path: '/billing/quotes/{id}',
+    summary: 'Read a saved Enterprise quote',
+    params: QuoteParamsSchema,
+    response: QuoteSchema,
+    codes: ['QUOTE_NOT_FOUND'],
+    auth,
+  },
+  async (c) => c.json(await readQuote(serviceContext(c), c.req.valid('param').id)),
+);
+
+register(
+  platformQuoteRoutes,
+  'billing',
+  {
+    method: 'patch',
+    path: '/billing/quotes/{id}',
+    summary: 'Change a draft quote; the figures are worked out again',
+    params: QuoteParamsSchema,
+    body: PatchQuoteSchema,
+    response: QuoteSchema,
+    codes: [...STATE, ...BASE, ...GUARD, 'QUOTE_NOT_DRAFT', 'QUOTE_EXPIRY_INVALID'],
+    auth,
+  },
+  async (c) => {
+    const { id } = c.req.valid('param');
+    const body = c.req.valid('json');
+    const actor = requestActor(c);
+    const admin = platformActorOf(c, { scope: 'platform:catalog' });
+    return idpIdempotent(c, { id, ...body }, 200, (ctx) => patchQuote(ctx, actor, admin, id, body));
+  },
+);
+
+register(
+  platformQuoteRoutes,
+  'billing',
+  {
+    method: 'post',
+    path: '/billing/quotes/{id}/send',
+    summary: 'Send a draft quote: its terms are fixed from then on',
+    params: QuoteParamsSchema,
+    body: QuoteRevisionSchema,
+    response: QuoteSchema,
+    codes: [...STATE, ...BASE, ...GUARD, 'QUOTE_NOT_DRAFT', 'QUOTE_STALE'],
+    auth,
+  },
+  async (c) => {
+    const { id } = c.req.valid('param');
+    const body = c.req.valid('json');
+    const actor = requestActor(c);
+    const admin = platformActorOf(c, { scope: 'platform:catalog' });
+    return idpIdempotent(c, { id, ...body }, 200, (ctx) =>
+      sendQuote(ctx, actor, admin, id, body.revision),
+    );
+  },
+);
+
+register(
+  platformQuoteRoutes,
+  'billing',
+  {
+    method: 'post',
+    path: '/billing/quotes/{id}/expire',
+    summary: 'End a draft or sent quote now',
+    params: QuoteParamsSchema,
+    body: QuoteRevisionSchema,
+    response: QuoteSchema,
+    codes: ['QUOTE_NOT_FOUND', 'QUOTE_NOT_OPEN', 'QUOTE_CHANGED'],
+    auth,
+  },
+  async (c) => {
+    const { id } = c.req.valid('param');
+    const body = c.req.valid('json');
+    const actor = requestActor(c);
+    const admin = platformActorOf(c, { scope: 'platform:catalog' });
+    return idpIdempotent(c, { id, ...body }, 200, (ctx) =>
+      expireQuote(ctx, actor, admin, id, body.revision),
+    );
+  },
 );

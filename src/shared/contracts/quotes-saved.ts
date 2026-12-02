@@ -1,0 +1,89 @@
+import { z } from 'zod';
+import { IdSchema, PageQuerySchema, pageOf, TimestampSchema } from './common.ts';
+import { QuoteFiguresSchema, QuoteInputSchema } from './quotes.ts';
+
+export const QuoteStatusSchema = z.enum(['draft', 'sent', 'accepted', 'expired']);
+export type QuoteStatus = z.infer<typeof QuoteStatusSchema>;
+
+const NoteSchema = z.string().trim().min(1).max(500);
+/** A calendar date; the one place a date is not in an org zone. */
+const DateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+
+const WhoSchema = z.object({ at: TimestampSchema, by: z.string() });
+
+const CustomerSchema = z.object({
+  orgId: IdSchema.nullable(),
+  orgName: z.string().nullable(),
+  prospect: z.string().nullable(),
+});
+
+export const QuoteSchema = z.object({
+  id: IdSchema,
+  revision: z.number().int().positive(),
+  /** Effective: a draft or sent quote past its valid-until day reads `expired`. */
+  status: QuoteStatusSchema,
+  customer: CustomerSchema,
+  input: QuoteInputSchema,
+  figures: QuoteFiguresSchema,
+  quotedMinor: z.number().int().nonnegative(),
+  suggestedMinor: z.number().int().nonnegative(),
+  note: z.string().nullable(),
+  catalogVersion: z.number().int(),
+  /** The org's time zone when saved; a prospect's is the platform default. */
+  zone: z.string(),
+  expiresOn: DateSchema,
+  expiresAt: TimestampSchema,
+  created: WhoSchema,
+  updated: WhoSchema,
+  sent: WhoSchema.nullable(),
+  accepted: WhoSchema.extend({ overlayId: IdSchema }).nullable(),
+  expired: WhoSchema.nullable(),
+});
+export type QuoteDto = z.infer<typeof QuoteSchema>;
+
+export const QuoteSummarySchema = z.object({
+  id: IdSchema,
+  status: QuoteStatusSchema,
+  customer: CustomerSchema,
+  suggestedMinor: z.number().int().nonnegative(),
+  quotedMinor: z.number().int().nonnegative(),
+  marginPct: z.number(),
+  expiresOn: DateSchema,
+  updatedAt: TimestampSchema,
+});
+export type QuoteSummaryDto = z.infer<typeof QuoteSummarySchema>;
+
+export const CreateQuoteSchema = z.strictObject({
+  input: QuoteInputSchema,
+  note: NoteSchema.optional(),
+  /** Defaults to 30 days out in the customer's zone; at most 180. */
+  expiresOn: DateSchema.optional(),
+});
+export type CreateQuoteInput = z.infer<typeof CreateQuoteSchema>;
+
+export const PatchQuoteSchema = z
+  .strictObject({
+    revision: z.number().int().positive(),
+    input: QuoteInputSchema.optional(),
+    note: NoteSchema.nullable().optional(),
+    expiresOn: DateSchema.optional(),
+  })
+  .refine((b) => b.input !== undefined || b.note !== undefined || b.expiresOn !== undefined, {
+    message: 'Change at least one field.',
+    path: ['input'],
+  });
+export type PatchQuoteInput = z.infer<typeof PatchQuoteSchema>;
+
+export const QuoteRevisionSchema = z.strictObject({ revision: z.number().int().positive() });
+export const QuoteParamsSchema = z.strictObject({ id: IdSchema });
+
+export const QuoteListQuerySchema = PageQuerySchema.extend({
+  limit: z.coerce.number().int().min(1).max(100).default(50),
+  /** Comma-separated statuses, such as `draft,sent`. */
+  status: z
+    .string()
+    .regex(/^(draft|sent|accepted|expired)(,(draft|sent|accepted|expired)){0,3}$/)
+    .optional(),
+  orgId: IdSchema.optional(),
+});
+export const QuoteListSchema = pageOf(QuoteSummarySchema);
