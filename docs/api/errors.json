@@ -876,6 +876,51 @@
       ]
     },
     {
+      "code": "BILLING_PROVIDER_CONFLICT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "BILLING_PROVIDER_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "BILLING_PROVIDER_REJECTED",
+      "statuses": [
+        502
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "BILLING_PROVIDER_UNAVAILABLE",
+      "statuses": [
+        503
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "BILLING_WEBHOOK_SIGNATURE",
+      "statuses": [
+        401
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "BLOCK_NOT_FOUND",
       "statuses": [
         404
