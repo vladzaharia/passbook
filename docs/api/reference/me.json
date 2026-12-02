@@ -270,17 +270,17 @@
           "platform": "ios",
           "kind": "altstore",
           "label": "AltStore source",
-          "url": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ",
-          "availability": "public"
+          "url": "https://vladzaharia.github.io/passbook/altstore/source.json",
+          "availability": "sideload"
         }
       ],
       "android": [
         {
-          "platform": "ios",
-          "kind": "altstore",
-          "label": "AltStore source",
-          "url": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ",
-          "availability": "public"
+          "platform": "android",
+          "kind": "fdroid",
+          "label": "F-Droid repo",
+          "url": "https://vladzaharia.github.io/passbook/fdroid/repo?fingerprint=B1487911B4DCC4D9B797DE9E7A1500245FD27171A90C807A1AB0FF352ABD2425",
+          "availability": "sideload"
         }
       ]
     }
