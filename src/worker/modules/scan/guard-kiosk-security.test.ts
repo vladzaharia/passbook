@@ -106,9 +106,10 @@ describe('kiosk PIN misses spend the device budget, not the org', () => {
     expect(codes[0]).toBe('PIN_INVALID');
     for (const code of codes)
       expect(['PIN_INVALID', 'RATE_LIMITED', 'STAFF_NAME_REQUIRED']).toContain(code);
-    const org = await all(kit.env.DB, 'SELECT key FROM counters WHERE key LIKE ? AND count > 0', [
-      `scan:pinonly:_:${kit.org.id}`,
-    ]);
+    const rows = await all<{ key: string }>(kit.env.DB, 'SELECT key FROM counters WHERE count > 0');
+    const org = rows.filter(
+      (r) => r.key.startsWith('scan:pinonly:') && r.key.includes(`:${kit.org.id}`),
+    );
     expect(org).toEqual([]);
     const scan = await kit.scanner({ settings: { staffSignIn: true } });
     const ok = await send('POST', '/staff', scan.headers, { pin: staff.pin });
