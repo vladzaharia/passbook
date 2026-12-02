@@ -67,6 +67,19 @@ describe('redaction', () => {
       expect(out).toContain(kept);
   });
 
+  it('redacts setup codes by key at any depth', () => {
+    const out = JSON.stringify(
+      redact({
+        setupCode: 'S1',
+        setup_code: 'S2',
+        nested: { 'setup-code': 'S3' },
+        setupIssuedAt: 5,
+      }),
+    );
+    expect(out).not.toMatch(/S[123]/);
+    expect(out).toContain('"setupIssuedAt":5');
+  });
+
   it('redacts pairing codes by key and by link, and keeps a bare code', () => {
     const out = JSON.stringify(
       redact({

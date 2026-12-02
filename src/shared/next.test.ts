@@ -2,8 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { homeFor, safeNextPath as safeNext } from './next.ts';
 
 describe('safeNext', () => {
-  it('keeps same-origin relative paths with query and hash', () => {
-    expect(safeNext('/passes/1?x=1#top')).toBe('/passes/1?x=1#top');
+  it('keeps same-origin relative paths with query, and drops any fragment', () => {
+    expect(safeNext('/passes/1?x=1#top')).toBe('/passes/1?x=1');
+    expect(safeNext('/account/badges/setup?badge=b1#CODE123')).toBe(
+      '/account/badges/setup?badge=b1',
+    );
+    expect(safeNext('/account/badges/setup?badge=b1%23CODE123')).toBe(
+      '/account/badges/setup?badge=b1',
+    );
+    expect(safeNext('/account%23CODE')).toBe('/account');
+    expect(safeNext('/x#')).toBe('/x');
+    expect(safeNext('#only')).toBeNull();
     expect(safeNext('/')).toBe('/');
   });
 
