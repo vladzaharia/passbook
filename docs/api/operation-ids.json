@@ -61,6 +61,7 @@
   "billing.postOrgsByIdBillingPurchasesPreview",
   "billing.postPlatformBillingLinkageByIdCombine",
   "billing.postPlatformBillingLinkageByIdDismiss",
+  "billing.postPlatformBillingQuotesEstimate",
   "billing.postPlatformOrgsByIdBillingEventPassesByPidStart",
   "billing.postPlatformOrgsByIdBillingOverlay",
   "billing.postPlatformOrgsByIdBillingPlan",

@@ -744,6 +744,9 @@
     "MISSING_SCOPE",
     "UNAUTHENTICATED"
   ],
+  "billing post /billing/quotes/estimate": [
+    "CATALOG_NOT_FOUND"
+  ],
   "billing post /orgs/{id}/billing/event-passes/{pid}/start": [
     "BILLING_CHANGED",
     "CATALOG_NOT_FOUND",

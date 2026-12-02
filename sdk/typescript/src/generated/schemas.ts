@@ -9403,6 +9403,111 @@ export type PlatformBillingLinkageResolveDismissResponse = {
   decidedAt: number | null;
 };
 
+export type PlatformBillingQuotesPreviewParams = {
+  customer: {
+    orgId: string | null;
+    prospect: string | null;
+    budget: {
+      lowMinor: number;
+      highMinor: number;
+    } | null;
+    discountClass: boolean;
+  };
+  volumes: {
+    livePeak: number;
+    peakMonths: number;
+    issuedPerMonth: number;
+    emailsPerMonth: number;
+    scanners: number;
+    doorStaff: number;
+    teamMembers: number;
+    developerSeats: number;
+    orgs: number;
+    webAddresses: number;
+    managedIds: number;
+    apiPeakPerMinute: number;
+  };
+  features: {
+    uptimePct: "99.5" | "99.9";
+    teamSync: boolean;
+    auditSevenYears: boolean;
+    namedContact: boolean;
+    dpa: boolean;
+    stagingOrgs: boolean;
+    orgApi: boolean;
+  };
+  terms: {
+    termMonths: 12 | 24 | 36;
+    billing: "annual" | "monthly";
+    netDays: 30 | 45 | 60;
+  };
+  quotedMinor?: number;
+};
+
+export type PlatformBillingQuotesPreviewResponse = {
+  cost: {
+    totalMinor: number;
+    lines: Array<{
+      line: "live_passes" | "emails" | "scanners" | "support" | "payment";
+      minor: number;
+    }>;
+  };
+  floorMinor: number;
+  listEquivalent: {
+    plan: string;
+    totalMinor: number;
+    addons: Array<{
+      id: string;
+      quantity: number;
+    }>;
+  } | null;
+  valueMinor: number | null;
+  suggestedMinor: number;
+  quotedMinor: number;
+  rates: {
+    live_passes: {
+      per: number;
+      minor: number;
+    };
+    passes_issued: {
+      per: number;
+      minor: number;
+    };
+    emails: {
+      per: number;
+      minor: number;
+    };
+  };
+  rateFloors: {
+    live_passes: {
+      per: number;
+      minor: number;
+    };
+    passes_issued: {
+      per: number;
+      minor: number;
+    };
+    emails: {
+      per: number;
+      minor: number;
+    };
+  };
+  allowances: {
+    live_passes: number;
+    passes_issued: number;
+    emails: number;
+  };
+  marginPct: {
+    suggested: number;
+    quoted: number;
+  };
+  flags: {
+    belowFloor: boolean;
+    belowBudget: boolean;
+    marginTooLow: boolean;
+  };
+};
+
 export type PlatformCatalogCheckVersionResponse = {
   version: number;
   valid: boolean;

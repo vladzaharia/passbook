@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-01",
+  "changes": [
+    {
+      "key": "POST /api/v1/platform/billing/quotes/estimate new operation",
+      "class": "additive",
+      "operationId": "billing.postPlatformBillingQuotesEstimate",
+      "op": "POST /api/v1/platform/billing/quotes/estimate",
+      "change": "new operation",
+      "note": "Works out an Enterprise quote: floor, suggested, list-equivalent price, rates and margins. Saves nothing."
+    }
+  ]
+}

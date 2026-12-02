@@ -456,6 +456,7 @@ const PLATFORM_KEY_ROUTES: string[] = [
   'POST /api/v1/orgs',
   'POST /api/v1/platform/billing/linkage/:id/combine',
   'POST /api/v1/platform/billing/linkage/:id/dismiss',
+  'POST /api/v1/platform/billing/quotes/estimate',
   'POST /api/v1/platform/catalog/versions',
   'POST /api/v1/platform/catalog/versions/:id/publish',
   'POST /api/v1/platform/catalog/versions/:id/retire',

@@ -11181,6 +11181,139 @@ type PlatformBillingLinkageResolveDismissResponseOrgsItem struct {
 
 type PlatformBillingLinkageResolveDismissResult = PlatformBillingLinkageResolveDismissResponse
 
+type PlatformBillingQuotesPreviewBody = PlatformBillingQuotesPreviewParams
+
+type PlatformBillingQuotesPreviewParams struct {
+	Customer    PlatformBillingQuotesPreviewParamsCustomer `json:"customer"`
+	Volumes     PlatformBillingQuotesPreviewParamsVolumes  `json:"volumes"`
+	Features    PlatformBillingQuotesPreviewParamsFeatures `json:"features"`
+	Terms       PlatformBillingQuotesPreviewParamsTerms    `json:"terms"`
+	QuotedMinor *int64                                     `json:"quotedMinor,omitempty"`
+}
+
+type PlatformBillingQuotesPreviewParamsCustomer struct {
+	OrgID         *string        `json:"orgId"`
+	Prospect      *string        `json:"prospect"`
+	Budget        map[string]any `json:"budget"`
+	DiscountClass bool           `json:"discountClass"`
+}
+
+type PlatformBillingQuotesPreviewParamsFeatures struct {
+	UptimePct       string `json:"uptimePct"`
+	TeamSync        bool   `json:"teamSync"`
+	AuditSevenYears bool   `json:"auditSevenYears"`
+	NamedContact    bool   `json:"namedContact"`
+	Dpa             bool   `json:"dpa"`
+	StagingOrgs     bool   `json:"stagingOrgs"`
+	OrgAPI          bool   `json:"orgApi"`
+}
+
+type PlatformBillingQuotesPreviewParamsTerms struct {
+	TermMonths int64  `json:"termMonths"`
+	Billing    string `json:"billing"`
+	NetDays    int64  `json:"netDays"`
+}
+
+type PlatformBillingQuotesPreviewParamsVolumes struct {
+	LivePeak         int64 `json:"livePeak"`
+	PeakMonths       int64 `json:"peakMonths"`
+	IssuedPerMonth   int64 `json:"issuedPerMonth"`
+	EmailsPerMonth   int64 `json:"emailsPerMonth"`
+	Scanners         int64 `json:"scanners"`
+	DoorStaff        int64 `json:"doorStaff"`
+	TeamMembers      int64 `json:"teamMembers"`
+	DeveloperSeats   int64 `json:"developerSeats"`
+	Orgs             int64 `json:"orgs"`
+	WebAddresses     int64 `json:"webAddresses"`
+	ManagedIds       int64 `json:"managedIds"`
+	APIPeakPerMinute int64 `json:"apiPeakPerMinute"`
+}
+
+type PlatformBillingQuotesPreviewResponse struct {
+	Cost           PlatformBillingQuotesPreviewResponseCost       `json:"cost"`
+	FloorMinor     int64                                          `json:"floorMinor"`
+	ListEquivalent map[string]any                                 `json:"listEquivalent"`
+	ValueMinor     *int64                                         `json:"valueMinor"`
+	SuggestedMinor int64                                          `json:"suggestedMinor"`
+	QuotedMinor    int64                                          `json:"quotedMinor"`
+	Rates          PlatformBillingQuotesPreviewResponseRates      `json:"rates"`
+	RateFloors     PlatformBillingQuotesPreviewResponseRateFloors `json:"rateFloors"`
+	Allowances     PlatformBillingQuotesPreviewResponseAllowances `json:"allowances"`
+	MarginPct      PlatformBillingQuotesPreviewResponseMarginPct  `json:"marginPct"`
+	Flags          PlatformBillingQuotesPreviewResponseFlags      `json:"flags"`
+}
+
+type PlatformBillingQuotesPreviewResponseAllowances struct {
+	LivePasses   int64 `json:"live_passes"`
+	PassesIssued int64 `json:"passes_issued"`
+	Emails       int64 `json:"emails"`
+}
+
+type PlatformBillingQuotesPreviewResponseCost struct {
+	TotalMinor int64                                               `json:"totalMinor"`
+	Lines      []PlatformBillingQuotesPreviewResponseCostLinesItem `json:"lines"`
+}
+
+type PlatformBillingQuotesPreviewResponseCostLinesItem struct {
+	Line  string `json:"line"`
+	Minor int64  `json:"minor"`
+}
+
+type PlatformBillingQuotesPreviewResponseFlags struct {
+	BelowFloor   bool `json:"belowFloor"`
+	BelowBudget  bool `json:"belowBudget"`
+	MarginTooLow bool `json:"marginTooLow"`
+}
+
+type PlatformBillingQuotesPreviewResponseMarginPct struct {
+	Suggested float64 `json:"suggested"`
+	Quoted    float64 `json:"quoted"`
+}
+
+type PlatformBillingQuotesPreviewResponseRateFloors struct {
+	LivePasses   PlatformBillingQuotesPreviewResponseRateFloorsLivePasses   `json:"live_passes"`
+	PassesIssued PlatformBillingQuotesPreviewResponseRateFloorsPassesIssued `json:"passes_issued"`
+	Emails       PlatformBillingQuotesPreviewResponseRateFloorsEmails       `json:"emails"`
+}
+
+type PlatformBillingQuotesPreviewResponseRateFloorsEmails struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesPreviewResponseRateFloorsLivePasses struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesPreviewResponseRateFloorsPassesIssued struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesPreviewResponseRates struct {
+	LivePasses   PlatformBillingQuotesPreviewResponseRatesLivePasses   `json:"live_passes"`
+	PassesIssued PlatformBillingQuotesPreviewResponseRatesPassesIssued `json:"passes_issued"`
+	Emails       PlatformBillingQuotesPreviewResponseRatesEmails       `json:"emails"`
+}
+
+type PlatformBillingQuotesPreviewResponseRatesEmails struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesPreviewResponseRatesLivePasses struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesPreviewResponseRatesPassesIssued struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesPreviewResult = PlatformBillingQuotesPreviewResponse
+
 type PlatformCatalogCheckVersionResponse struct {
 	Version    int64                                               `json:"version"`
 	Valid      bool                                                `json:"valid"`

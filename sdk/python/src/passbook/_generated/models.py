@@ -1511,6 +1511,27 @@ __all__ = [
     "PlatformBillingLinkageResolveDismissResponse",
     "PlatformBillingLinkageResolveDismissResponseOrgsItem",
     "PlatformBillingLinkageResolveDismissResult",
+    "PlatformBillingQuotesPreviewBody",
+    "PlatformBillingQuotesPreviewParams",
+    "PlatformBillingQuotesPreviewParamsCustomer",
+    "PlatformBillingQuotesPreviewParamsFeatures",
+    "PlatformBillingQuotesPreviewParamsTerms",
+    "PlatformBillingQuotesPreviewParamsVolumes",
+    "PlatformBillingQuotesPreviewResponse",
+    "PlatformBillingQuotesPreviewResponseAllowances",
+    "PlatformBillingQuotesPreviewResponseCost",
+    "PlatformBillingQuotesPreviewResponseCostLinesItem",
+    "PlatformBillingQuotesPreviewResponseFlags",
+    "PlatformBillingQuotesPreviewResponseMarginPct",
+    "PlatformBillingQuotesPreviewResponseRateFloors",
+    "PlatformBillingQuotesPreviewResponseRateFloorsEmails",
+    "PlatformBillingQuotesPreviewResponseRateFloorsLivePasses",
+    "PlatformBillingQuotesPreviewResponseRateFloorsPassesIssued",
+    "PlatformBillingQuotesPreviewResponseRates",
+    "PlatformBillingQuotesPreviewResponseRatesEmails",
+    "PlatformBillingQuotesPreviewResponseRatesLivePasses",
+    "PlatformBillingQuotesPreviewResponseRatesPassesIssued",
+    "PlatformBillingQuotesPreviewResult",
     "PlatformCatalogCheckVersionResponse",
     "PlatformCatalogCheckVersionResponseViolationsItem",
     "PlatformCatalogCheckVersionResult",
@@ -12065,6 +12086,116 @@ class PlatformBillingLinkageResolveDismissResponseOrgsItem(_Model):
     name: str
     slug: str
 
+class PlatformBillingQuotesPreviewParams(_Model):
+    customer: PlatformBillingQuotesPreviewParamsCustomer
+    volumes: PlatformBillingQuotesPreviewParamsVolumes
+    features: PlatformBillingQuotesPreviewParamsFeatures
+    terms: PlatformBillingQuotesPreviewParamsTerms
+    quotedMinor: int | None = None
+
+class PlatformBillingQuotesPreviewParamsCustomer(_Model):
+    orgId: str | None
+    prospect: str | None
+    budget: _Dict[str, _Any] | None
+    discountClass: bool
+
+class PlatformBillingQuotesPreviewParamsFeatures(_Model):
+    uptimePct: _Literal["99.5", "99.9"] | str
+    teamSync: bool
+    auditSevenYears: bool
+    namedContact: bool
+    dpa: bool
+    stagingOrgs: bool
+    orgApi: bool
+
+class PlatformBillingQuotesPreviewParamsTerms(_Model):
+    termMonths: _Literal[12] | _Literal[24] | _Literal[36]
+    billing: _Literal["annual", "monthly"] | str
+    netDays: _Literal[30] | _Literal[45] | _Literal[60]
+
+class PlatformBillingQuotesPreviewParamsVolumes(_Model):
+    livePeak: int
+    peakMonths: int
+    issuedPerMonth: int
+    emailsPerMonth: int
+    scanners: int
+    doorStaff: int
+    teamMembers: int
+    developerSeats: int
+    orgs: int
+    webAddresses: int
+    managedIds: int
+    apiPeakPerMinute: int
+
+class PlatformBillingQuotesPreviewResponse(_Model):
+    cost: PlatformBillingQuotesPreviewResponseCost
+    floorMinor: int
+    listEquivalent: _Dict[str, _Any] | None
+    valueMinor: int | None
+    suggestedMinor: int
+    quotedMinor: int
+    rates: PlatformBillingQuotesPreviewResponseRates
+    rateFloors: PlatformBillingQuotesPreviewResponseRateFloors
+    allowances: PlatformBillingQuotesPreviewResponseAllowances
+    marginPct: PlatformBillingQuotesPreviewResponseMarginPct
+    flags: PlatformBillingQuotesPreviewResponseFlags
+
+class PlatformBillingQuotesPreviewResponseAllowances(_Model):
+    live_passes: int
+    passes_issued: int
+    emails: int
+
+class PlatformBillingQuotesPreviewResponseCost(_Model):
+    totalMinor: int
+    lines: _List[PlatformBillingQuotesPreviewResponseCostLinesItem]
+
+class PlatformBillingQuotesPreviewResponseCostLinesItem(_Model):
+    line: _Literal["live_passes", "emails", "scanners", "support", "payment"] | str
+    minor: int
+
+class PlatformBillingQuotesPreviewResponseFlags(_Model):
+    belowFloor: bool
+    belowBudget: bool
+    marginTooLow: bool
+
+class PlatformBillingQuotesPreviewResponseMarginPct(_Model):
+    suggested: float
+    quoted: float
+
+class PlatformBillingQuotesPreviewResponseRateFloors(_Model):
+    live_passes: PlatformBillingQuotesPreviewResponseRateFloorsLivePasses
+    passes_issued: PlatformBillingQuotesPreviewResponseRateFloorsPassesIssued
+    emails: PlatformBillingQuotesPreviewResponseRateFloorsEmails
+
+class PlatformBillingQuotesPreviewResponseRateFloorsEmails(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesPreviewResponseRateFloorsLivePasses(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesPreviewResponseRateFloorsPassesIssued(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesPreviewResponseRates(_Model):
+    live_passes: PlatformBillingQuotesPreviewResponseRatesLivePasses
+    passes_issued: PlatformBillingQuotesPreviewResponseRatesPassesIssued
+    emails: PlatformBillingQuotesPreviewResponseRatesEmails
+
+class PlatformBillingQuotesPreviewResponseRatesEmails(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesPreviewResponseRatesLivePasses(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesPreviewResponseRatesPassesIssued(_Model):
+    per: int
+    minor: int
+
 class PlatformCatalogCheckVersionResponse(_Model):
     version: int
     valid: bool
@@ -21276,6 +21407,10 @@ PlatformBillingLinkageResolveCombineBody = PlatformBillingLinkageResolveCombineP
 PlatformBillingLinkageResolveCombineResult = PlatformBillingLinkageResolveCombineResponse
 
 PlatformBillingLinkageResolveDismissResult = PlatformBillingLinkageResolveDismissResponse
+
+PlatformBillingQuotesPreviewBody = PlatformBillingQuotesPreviewParams
+
+PlatformBillingQuotesPreviewResult = PlatformBillingQuotesPreviewResponse
 
 PlatformCatalogCheckVersionResult = PlatformCatalogCheckVersionResponse
 

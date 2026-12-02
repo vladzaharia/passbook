@@ -2227,6 +2227,17 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"platform.billing.quotes.preview", "POST", "/api/v1/platform/billing/quotes/estimate", false,
+		`{"customer":{"orgId":"x","prospect":"x","budget":{"lowMinor":0,"highMinor":0},"discountClass":false},"volumes":{"livePeak":0,"peakMonths":0,"issuedPerMonth":0,"emailsPerMonth":0,"scanners":0,"doorStaff":0,"teamMembers":0,"developerSeats":0,"orgs":0,"webAddresses":0,"managedIds":0,"apiPeakPerMinute":0},"features":{"uptimePct":"99.5","teamSync":false,"auditSevenYears":false,"namedContact":false,"dpa":false,"stagingOrgs":false,"orgApi":false},"terms":{"termMonths":12,"billing":"annual","netDays":30}}`, `{"cost":{"totalMinor":0,"lines":[{"line":"live_passes","minor":0}]},"floorMinor":0,"listEquivalent":{"plan":"x","totalMinor":0,"addons":[{"id":"x","quantity":0}]},"valueMinor":0,"suggestedMinor":0,"quotedMinor":0,"rates":{"live_passes":{"per":0,"minor":0},"passes_issued":{"per":0,"minor":0},"emails":{"per":0,"minor":0}},"rateFloors":{"live_passes":{"per":0,"minor":0},"passes_issued":{"per":0,"minor":0},"emails":{"per":0,"minor":0}},"allowances":{"live_passes":0,"passes_issued":0,"emails":0},"marginPct":{"suggested":0,"quoted":0},"flags":{"belowFloor":false,"belowBudget":false,"marginTooLow":false}}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b PlatformBillingQuotesPreviewBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Platform.Billing.Quotes.Preview(ctx, &b)
+		},
+	},
+	{
 		"platform.catalog.listVersions", "GET", "/api/v1/platform/catalog/versions", false,
 		"", `{"items":[{"version":0,"status":"draft","createdAt":0,"publishedAt":0}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {

@@ -646,15 +646,36 @@ func (r *PlatformBillingLinkageResource) ResolveDismiss(ctx context.Context, id 
 	return &out, nil
 }
 
+type PlatformBillingQuotesResource struct {
+	c *core
+}
+
+func newPlatformBillingQuotesResource(c *core) *PlatformBillingQuotesResource {
+	return &PlatformBillingQuotesResource{
+		c: c,
+	}
+}
+
+// Preview Work out the floor, suggested and list-equivalent prices for Enterprise terms; saves nothing `POST /api/v1/platform/billing/quotes/estimate`
+func (r *PlatformBillingQuotesResource) Preview(ctx context.Context, body *PlatformBillingQuotesPreviewBody, opts ...RequestOption) (*PlatformBillingQuotesPreviewResult, error) {
+	var out PlatformBillingQuotesPreviewResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/quotes/estimate", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type PlatformBillingResource struct {
 	c       *core
 	Linkage *PlatformBillingLinkageResource
+	Quotes  *PlatformBillingQuotesResource
 }
 
 func newPlatformBillingResource(c *core) *PlatformBillingResource {
 	return &PlatformBillingResource{
 		c:       c,
 		Linkage: newPlatformBillingLinkageResource(c),
+		Quotes:  newPlatformBillingQuotesResource(c),
 	}
 }
 

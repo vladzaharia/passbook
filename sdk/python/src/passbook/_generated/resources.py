@@ -615,10 +615,24 @@ class PlatformBillingLinkageResource:
         return self._core.request("POST", f"/api/v1/platform/billing/linkage/{_p(id)}/dismiss", result=m.PlatformBillingLinkageResolveDismissResult, **opts)
 
 
+class PlatformBillingQuotesResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def preview(
+        self,
+        body: m.PlatformBillingQuotesPreviewBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformBillingQuotesPreviewResult:
+        """Work out the floor, suggested and list-equivalent prices for Enterprise terms; saves nothing `POST /api/v1/platform/billing/quotes/estimate`"""
+        return self._core.request("POST", "/api/v1/platform/billing/quotes/estimate", body=body, result=m.PlatformBillingQuotesPreviewResult, **opts)
+
+
 class PlatformBillingResource:
     def __init__(self, core: Core) -> None:
         self._core = core
         self.linkage = PlatformBillingLinkageResource(core)
+        self.quotes = PlatformBillingQuotesResource(core)
 
 
 class PlatformCatalogResource:
