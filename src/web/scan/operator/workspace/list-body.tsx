@@ -69,14 +69,14 @@ function Body({
       error={op.lookup.error}
       wait={op.lookup.seconds}
       timeZone={timeZone}
-      onOpen={(passId) => {
+      onOpen={(passId, key) => {
         if (op.touch) searchField()?.blur();
-        op.open(passId, 'search');
+        op.open(passId, 'search', { opener: key });
       }}
       query={ui.query}
-      onCheckIn={(passId) => {
+      onCheckIn={(passId, key) => {
         if (op.touch) searchField()?.blur();
-        op.open(passId, 'search', { run: 'primary-if-check-in' });
+        op.open(passId, 'search', { run: 'primary-if-check-in', opener: key });
       }}
     />
   ) : call ? (
@@ -87,7 +87,7 @@ function Body({
       now={op.clock}
       selectedPassId={selectedPassId}
       timeZone={timeZone}
-      onOpen={(p) => op.open(p.passId, 'roll-call')}
+      onOpen={(p, key) => op.open(p.passId, 'roll-call', { opener: key })}
       onPrint={wide ? undefined : () => controls.setPrinting(true)}
       onEnd={wide ? undefined : () => controls.setConfirm('end')}
     />
@@ -98,7 +98,7 @@ function Body({
       now={op.clock}
       selectedPassId={selectedPassId}
       timeZone={timeZone}
-      onOpen={(row) => op.open(row.passId, 'inside')}
+      onOpen={(row, key) => op.open(row.passId, 'inside', { opener: key })}
       footer={
         <footer className="op-rc-foot">
           <Button
@@ -118,7 +118,7 @@ function Body({
       resolved={op.problems.resolved}
       selectedPassId={selectedPassId}
       timeZone={timeZone}
-      onOpen={(item) => item.passId && op.open(item.passId, 'problems')}
+      onOpen={(item, key) => item.passId && op.open(item.passId, 'problems', { opener: key })}
       onLetIn={op.actions.letIn}
       onSeen={op.actions.seen}
     />
@@ -129,7 +129,7 @@ function Body({
       unavailable={op.activity.unavailable}
       selectedPassId={selectedPassId}
       timeZone={timeZone}
-      onOpen={(item) => item.passId && op.open(item.passId, 'activity')}
+      onOpen={(item, key) => item.passId && op.open(item.passId, 'activity', { opener: key })}
       onUndo={op.undo}
     />
   );

@@ -48,7 +48,7 @@ function Row({
   stale: boolean;
   roving: ReturnType<typeof useRoving>;
   timeZone?: string | undefined;
-  onOpen: (row: InsideRow) => void;
+  onOpen: (row: InsideRow, key: string) => void;
   onMark: (row: InsideRow) => void;
 }) {
   const name = row.holder ?? ACCESS_COPY.inside.unnamed;
@@ -70,7 +70,7 @@ function Row({
         tabIndex={roving.tabIndexOf(index)}
         aria-current={selected || undefined}
         onFocus={() => roving.onFocusRow(index)}
-        onClick={() => onOpen(row)}
+        onClick={() => onOpen(row, `in-${row.passId}-${row.place}`)}
       >
         <PersonAvatar name={name} photoUrl={row.photoUrl} />
         <span className="op-row-text">
@@ -131,7 +131,7 @@ export function InsideView({
   now: number;
   selectedPassId: string | null;
   timeZone?: string | undefined;
-  onOpen: (row: InsideRow) => void;
+  onOpen: (row: InsideRow, key: string) => void;
   footer?: React.ReactNode;
 }) {
   const roving = useRoving();

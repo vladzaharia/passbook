@@ -69,9 +69,10 @@ export function SearchResults({
   timeZone?: string | undefined;
   /** The field's text, for the match highlight in keys mode. */
   query?: string;
-  onOpen: (passId: string) => void;
+  /** `key` is the tapped row's, in touch: a tap does not focus it, and Back returns to it. */
+  onOpen: (passId: string, key?: string) => void;
   /** A row that can be let in gets a Check in: a button in touch, a hover and highlight slot in keys. */
-  onCheckIn?: (passId: string) => void;
+  onCheckIn?: (passId: string, key?: string) => void;
 }) {
   const items = result?.items ?? [];
   const touch = useCurrentInputMode() === 'touch';
@@ -113,10 +114,16 @@ export function SearchResults({
                 <li
                   key={row.passId}
                   className="op-row op-result"
+                  data-row-key={`sr-${row.passId}`}
                   data-muted={row.status !== 'active' || undefined}
                   data-testid="op-result"
                 >
-                  <button type="button" className="op-row-main" onClick={() => onOpen(row.passId)}>
+                  <button
+                    type="button"
+                    className="op-row-main"
+                    data-roving
+                    onClick={() => onOpen(row.passId, `sr-${row.passId}`)}
+                  >
                     <PersonAvatar name={name} photoUrl={row.photoUrl} />
                     <span className="op-row-text">
                       <span className="op-row-title" title={name}>
@@ -135,7 +142,7 @@ export function SearchResults({
                       type="button"
                       className="op-checkin"
                       aria-label={OPERATOR_COPY.input.checkInRow.replace('{name}', name)}
-                      onClick={() => onCheckIn(row.passId)}
+                      onClick={() => onCheckIn(row.passId, `sr-${row.passId}`)}
                     >
                       {OPERATOR_COPY.record.checkIn}
                     </button>

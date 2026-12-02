@@ -13,6 +13,8 @@ export type From = Extract<RecordRef, { kind: 'pass' }>['from'];
 /** `primary-if-check-in`: run the pass's open check in at once; otherwise the record just opens. */
 export interface OpenOptions {
   run?: 'primary-if-check-in';
+  /** The row that opened it, so Back returns there: a tap does not focus the row. */
+  opener?: string | undefined;
 }
 
 /** A code a scan could have read: no spaces, a digit in it, four or more characters. */

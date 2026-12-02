@@ -41,7 +41,7 @@ function Row({
   selected: boolean;
   roving: ReturnType<typeof useRoving>;
   timeZone?: string | undefined;
-  onOpen: (p: RollCallPerson) => void;
+  onOpen: (p: RollCallPerson, key: string) => void;
   onMark: RollCallState['mark'];
 }) {
   const name = p.holder ?? ACCESS_COPY.inside.unnamed;
@@ -63,7 +63,7 @@ function Row({
         data-roving
         tabIndex={roving.tabIndexOf(index)}
         onFocus={() => roving.onFocusRow(index)}
-        onClick={() => onOpen(p)}
+        onClick={() => onOpen(p, `rc-${p.passId}`)}
       >
         <PersonAvatar name={name} />
         <span className="op-row-text">
@@ -135,7 +135,7 @@ export function RollCallView({
   now: number;
   selectedPassId: string | null;
   timeZone?: string | undefined;
-  onOpen: (p: RollCallPerson) => void;
+  onOpen: (p: RollCallPerson, key: string) => void;
   /** Print and End live here when there is no floor beside the list. */
   onPrint?: (() => void) | undefined;
   onEnd?: (() => void) | undefined;

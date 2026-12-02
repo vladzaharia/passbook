@@ -43,13 +43,16 @@ export function useOpenRecord({
       // The record is already open and loaded: no read will come, so the run starts from it.
       const loaded = one ? loadedOf(passId) : null;
       if (loaded) resolved(passId, loaded);
-      // Touch has no field to go back to: the row that opened it, or the panel.
-      opener.current = from === 'search' && !touchRef.current ? 'search' : rowKeyOfFocus();
+      // Touch has no field to go back to: the row that opened it, or the panel. A tap does not
+      // focus the row, so compact's Back takes the tapped row's key from the caller.
+      const tapped = compactRef.current ? opts?.opener : undefined;
+      opener.current =
+        from === 'search' && !touchRef.current ? 'search' : (tapped ?? rowKeyOfFocus());
       send({ t: 'open', ref: { kind: 'pass', passId, from } });
       // A one-tap run from the field keeps the operator there; its read settles focus.
       if (!(one && !touchRef.current)) requestAnimationFrame(focusHeading);
     },
-    [begin, cancel, loadedOf, waitingOn, resolved, latest, opener, touchRef, send],
+    [begin, cancel, loadedOf, waitingOn, resolved, latest, opener, touchRef, compactRef, send],
   );
   const close = useCallback(() => {
     const from = opener.current;
