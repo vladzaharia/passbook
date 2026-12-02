@@ -51,7 +51,6 @@ export const ORG_SHELL_CSS = `.brand{min-width:0}
 .org-logo{display:block;height:auto;max-width:100%;object-fit:contain}
 .org-name{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1.25rem;line-height:1.75rem;font-weight:600;letter-spacing:-.015em;color:var(--pk-text-strong)}
 .org-mark{display:flex;align-items:center;justify-content:center;gap:.375rem;padding:1rem 1rem calc(1.25rem + env(safe-area-inset-bottom));font-size:.75rem;line-height:1rem;color:var(--pk-text-muted)}
-.org-mark b{display:inline-flex;align-items:center;gap:.25rem;font-weight:600;color:var(--pk-text-strong)}
-.org-mark svg{width:1rem;height:1rem;color:var(--pk-accent-fg)}
+.org-mark svg{width:1.125rem;height:1.125rem;color:var(--pk-text-muted)}
 @media print{.org-mark{display:none}}
 ${markCss}`;

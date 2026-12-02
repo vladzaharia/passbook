@@ -69,7 +69,7 @@ export function TicketPermit({ p }: { p: TicketProps }) {
         </div>
         <div className="pp-pm-side">
           <CodeMark p={p} />
-          <Typed p={p} />
+          <Typed p={p} fit={{ size: 2.8222, width: 36, tracking: 0.03 }} />
         </div>
       </div>
       <footer className="pp-pm-foot">

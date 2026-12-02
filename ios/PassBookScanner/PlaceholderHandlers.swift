@@ -4,7 +4,6 @@ extension BridgeRouter {
     func registerPlaceholders() {
         register(ShellHandler())
         register(SceneRoles())
-        register(TagSessionHandler())
         register(TagWriteHandler())
         register(DownloadHandler())
         register(DiagnosticsHandler())

@@ -13,6 +13,7 @@ import { byUserOfCaller } from '../idp/actor.ts';
 import { orgIsDeveloper } from '../orgs/repo-entitlements.ts';
 import { getOrgSettings } from '../settings/service.ts';
 import { localDate } from '../usage/periods.ts';
+import { guardPlanChange, isStubSlotAbort, stubSlotTaken } from './linkage-guard.ts';
 import {
   accountRow,
   activeSubscription,
@@ -109,6 +110,7 @@ export async function setOrgPlan(
   )
     return readOrgBilling(ctx, orgId);
 
+  await guardPlanChange(ctx, orgId, input.plan);
   const now = ctx.clock.now();
   const by = await byUserOfCaller(db, admin);
   try {
@@ -144,6 +146,7 @@ export async function setOrgPlan(
     // A change that landed between the read and the write moved the subscription or the revision: the batch aborted whole.
     if (error instanceof ConflictError && error.code === 'BILLING_CHANGED') throw changed();
     if (classifyD1Error(error)?.kind === 'unique') throw changed();
+    if (isStubSlotAbort(error)) throw stubSlotTaken();
     throw error;
   }
   ctx.log.info('billing.plan_set', { orgId, plan: input.plan });

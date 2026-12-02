@@ -15,7 +15,7 @@ export const estimate = (
   catalog: Catalog,
   plan: PlanId,
   usage: RateUsage,
-  opts: { addons?: readonly HeldAddonLine[]; discount?: boolean } = {},
+  opts: { addons?: readonly HeldAddonLine[]; discount?: boolean; capMinor?: number } = {},
 ): Estimate => {
   const input = {
     catalog,
@@ -25,6 +25,7 @@ export const estimate = (
     usage,
     addons: (opts.addons ?? []).map((h) => ({ ...h, plan: h.plan ?? plan })),
     discount: opts.discount,
+    ...(opts.capMinor === undefined ? {} : { capMinor: opts.capMinor }),
   };
   const r = rateMonth(input);
   return {

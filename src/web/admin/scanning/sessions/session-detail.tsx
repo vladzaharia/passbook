@@ -8,9 +8,11 @@ import type {
   ScanningSession,
   ScanningSessionDetailSchema,
 } from '@/shared/contracts/scanning-sessions.ts';
+import { isKioskRole } from '@/shared/scan-roles.ts';
 import { BELOW_XL, useMediaQuery } from '@/web/lib/media.ts';
 import { Badge, Button, CheckboxField, EmptyState, PageHeader, TwoPane } from '@/web/ui/index.ts';
 import { CreatedCallout, useCreated } from '../../../ui/created-callout.tsx';
+import { KioskDeviceCard } from '../kiosk/kiosk-device-card.tsx';
 import { AddDeviceDialog } from './add-device-dialog.tsx';
 import { useUpdateSession } from './api.ts';
 import { DeviceCard } from './device-card.tsx';
@@ -163,16 +165,27 @@ export function SessionDetail({
           </div>
           {devices.length ? (
             <div className="grid min-w-0 gap-4 sm:grid-cols-2">
-              {devices.map((d) => (
-                <DeviceCard
-                  key={d.id}
-                  device={d}
-                  stopped={s.status === 'ended'}
-                  canManage={canManage}
-                  ownerName={d.personalStaffId ? staffNames.get(d.personalStaffId) : undefined}
-                  onConfigure={() => setSelected(d.id)}
-                />
-              ))}
+              {devices.map((d) =>
+                isKioskRole(d.deviceRole) ? (
+                  <KioskDeviceCard
+                    key={d.id}
+                    device={d}
+                    orgId={s.orgId}
+                    sessionId={s.id}
+                    stopped={s.status === 'ended'}
+                    canManage={canManage}
+                  />
+                ) : (
+                  <DeviceCard
+                    key={d.id}
+                    device={d}
+                    stopped={s.status === 'ended'}
+                    canManage={canManage}
+                    ownerName={d.personalStaffId ? staffNames.get(d.personalStaffId) : undefined}
+                    onConfigure={() => setSelected(d.id)}
+                  />
+                ),
+              )}
             </div>
           ) : (
             <EmptyState
