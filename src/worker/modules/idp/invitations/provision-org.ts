@@ -2,6 +2,7 @@ import type { PlatformInvitationOrgInput } from '../../../../shared/contracts/pl
 import { PERSONAL_ORG_COPY } from '../../../../shared/copy/personal-org.ts';
 import { PROVISION_COPY } from '../../../../shared/copy/platform-invite.ts';
 import { INVITE_PREFIX } from '../../../../shared/invitation-link.ts';
+import { DEFAULT_TIME_ZONE } from '../../../../shared/time-zone.ts';
 import type { Actor } from '../../../platform/actor.ts';
 import { bump } from '../../../platform/counters.ts';
 import {
@@ -22,11 +23,17 @@ import { activePrincipal, orgName } from '../../orgs/repo-members.ts';
 import { isPersonalOrg } from '../../orgs/repo-personal.ts';
 import { assertRolesEntitled } from '../../orgs/role-gate.ts';
 import { checkSlug } from '../../orgs/service.ts';
+import { localDate, localMidnight } from '../../usage/periods.ts';
 import { orgSlugTaken } from './repo-platform.ts';
 import type { NewOrgSpec } from './repo-platform-row.ts';
 
 const MINUTE = 60_000;
-const DAY = 24 * 60 * MINUTE;
+
+/** The start of the platform's day (not UTC) that holds `now`: the window of the daily counters. */
+export function provisionDayStart(now: number): number {
+  const { y, m, d } = localDate(now, DEFAULT_TIME_ZONE);
+  return localMidnight(y, m, d, DEFAULT_TIME_ZONE);
+}
 export const PROVISION_PER_MINUTE = 5;
 export const PROVISION_PER_DAY = 20;
 /** Sends that make a new org, platform-wide, a day: a ceiling over every sender's own caps. */
@@ -47,18 +54,20 @@ export async function checkProvisionRate(
 ): Promise<void> {
   const now = ctx.clock.now();
   const minute = await bump(ctx.env.DB, `provision:min:${actor.rateKey}`, now - (now % MINUTE));
-  const day = await bump(ctx.env.DB, `provision:day:${actor.rateKey}`, now - (now % DAY));
-  const orgs = newOrg ? await bump(ctx.env.DB, 'provision:neworg:day', now - (now % DAY)) : 0;
-  if (orgs > PROVISION_NEW_ORGS_PER_DAY) {
-    ctx.log.warn('platform_invitation.org_ceiling', { code: 'PROVISION_RATE' });
-    throw new AppError('PROVISION_RATE', 429, PROVISION_COPY.rate, {
-      headers: { 'retry-after': '3600' },
-    });
-  }
+  const day = await bump(ctx.env.DB, `provision:day:${actor.rateKey}`, provisionDayStart(now));
   if (minute > PROVISION_PER_MINUTE || day > PROVISION_PER_DAY) {
     ctx.log.warn('platform_invitation.rate_limited', { code: 'PROVISION_RATE' });
     throw new AppError('PROVISION_RATE', 429, PROVISION_COPY.rate, {
       headers: { 'retry-after': String(day > PROVISION_PER_DAY ? 3600 : 60) },
+    });
+  }
+  if (!newOrg) return;
+  const dayStart = provisionDayStart(now);
+  if ((await bump(ctx.env.DB, 'provision:neworg:day', dayStart)) > PROVISION_NEW_ORGS_PER_DAY) {
+    await bump(ctx.env.DB, 'provision:neworg:day', dayStart, -1);
+    ctx.log.warn('platform_invitation.org_ceiling', { code: 'PROVISION_RATE' });
+    throw new AppError('PROVISION_RATE', 429, PROVISION_COPY.rate, {
+      headers: { 'retry-after': '3600' },
     });
   }
 }

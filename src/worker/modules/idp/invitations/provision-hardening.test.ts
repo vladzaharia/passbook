@@ -15,7 +15,11 @@ import {
   teardown,
 } from './invitations-test-fixtures.ts';
 import { admin } from './platform-test-fixtures.ts';
-import { assertSupportSignsIn, PROVISION_NEW_ORGS_PER_DAY } from './provision-org.ts';
+import {
+  assertSupportSignsIn,
+  PROVISION_NEW_ORGS_PER_DAY,
+  provisionDayStart,
+} from './provision-org.ts';
 
 let r: Rig;
 beforeEach(async () => {
@@ -171,7 +175,7 @@ describe('sending', () => {
       r.h.env.DB,
       `INSERT INTO counters (key, window_start, count) VALUES ('provision:neworg:day', ?, ?)
        ON CONFLICT (key, window_start) DO UPDATE SET count = excluded.count`,
-      [r.h.clock.now() - (r.h.clock.now() % 86_400_000), PROVISION_NEW_ORGS_PER_DAY],
+      [provisionDayStart(r.h.clock.now()), PROVISION_NEW_ORGS_PER_DAY],
     );
     const { res } = await send({ org: { mode: 'new', name: 'Ada Co', slug: slug() } });
     await expectProblem(res, 429, 'PROVISION_RATE');

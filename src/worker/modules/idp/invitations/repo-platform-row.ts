@@ -32,7 +32,7 @@ export interface PlatformRow {
   accepted_subject: string | null;
   /** 1 when the creating key is no longer live, or its creating person no longer an active platform admin: it ended. */
   creator_dead: number;
-  /** 1 when its paired org invitation was revoked, replaced by a resend, or expired: it ended (`state` is revoked). */
+  /** 1 when its paired org invitation was revoked, replaced by a resend, or expired: it ended (`state` is revoked); expiring together with the claim window is not ending. */
   org_ended: number;
   /** The person's name, or the key's. */
   creator_name: string | null;
@@ -51,7 +51,7 @@ export function columns(now: number) {
   CASE WHEN ${live.sql} THEN 0 ELSE 1 END AS creator_dead,
   CASE WHEN org_invitation_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM org_invitations i
     WHERE i.id = platform_invitations.org_invitation_id AND i.revoked_at IS NULL AND i.accepted_at IS NULL
-      AND i.expires_at > ?) THEN 1 ELSE 0 END AS org_ended,
+      AND (i.expires_at > ? OR i.expires_at >= platform_invitations.claim_until)) THEN 1 ELSE 0 END AS org_ended,
   COALESCE((SELECT name FROM api_keys WHERE id = platform_invitations.created_by_key),
     (SELECT name FROM users WHERE id = platform_invitations.created_by_user)) AS creator_name`,
     params: [...live.params, now],

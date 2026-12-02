@@ -158,7 +158,7 @@ async function issue(
     );
   } catch (error) {
     await undoProvisionOrg(ctx, actor, orgId, prepared.orgInvitationId);
-    throw secondOpen(error) ? pending() : error;
+    throw (await secondOpen(db, input.email, now, error)) ? pending() : error;
   }
   const link = `${baseUrl(ctx.env)}${INVITE_PATH}#${secret}`;
   try {
@@ -263,7 +263,7 @@ export async function resendPlatformInvitation(
   await assertLive(ctx, { developer: invite.developer, org: org !== undefined });
   // Every check runs before the old row ends, so a refusal leaves it as it was.
   const orgName = await checkProvisionOrg(ctx, actor, org, id);
-  await checkProvisionRate(ctx, actor, org?.mode === 'new');
+  await checkProvisionRate(ctx, actor);
   if (!(await endRow(ctx, actor, old)))
     throw new ConflictError('This invitation has ended.', 'PLATFORM_INVITE_CONFLICT');
   return issue(ctx, actor, 'resend', {
