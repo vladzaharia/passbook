@@ -48,7 +48,7 @@ const call = (method: string, path: string, headers: Record<string, string>, bod
   );
 
 /** Opens a draft that sets the starter preset's template limit. */
-async function draft(templates: number) {
+async function draft(templates: number, plan = 'starter') {
   const made = await call('POST', BASE, root);
   expect(made.status).toBe(201);
   const { version, etag } = (await made.json()) as { version: number; etag: string };
@@ -56,7 +56,7 @@ async function draft(templates: number) {
     'PATCH',
     `${BASE}/${version}`,
     { ...root, 'if-match': etag },
-    { planValues: { starter: { templates } } },
+    { planValues: { [plan]: { templates } } },
   );
   expect(patched.status).toBe(200);
   return version;
@@ -189,6 +189,48 @@ describe('publishing a catalog version', () => {
     expect(((await again.json()) as CatalogPublishStatus).runId).toBe(started.runId);
     expect(await drain(started.runId)).toBe('done');
     expect(await statusOf(version)).toMatchObject({ status: 'done', presetsDone: 8 });
+  });
+
+  /** A personal org (migration 0216) sits on `legacy` at preset revision 0 while the preset has no recorded edit. */
+  async function behindLegacyOrg() {
+    const { orgId } = await rk.org(['org_admin']);
+    const db = rk.kit.env.DB;
+    await run(
+      db,
+      "UPDATE entitlement_preset_meta SET previous_values = NULL WHERE preset = 'legacy'",
+    );
+    await run(
+      db,
+      "UPDATE org_entitlements SET preset = 'legacy', preset_revision = 0 WHERE org_id = ?",
+      [orgId],
+    );
+    return orgId;
+  }
+  const caughtUp = async (orgId: string) =>
+    (
+      await first<{ ok: number }>(
+        rk.kit.env.DB,
+        `SELECT e.preset_revision = m.revision AS ok FROM org_entitlements e
+         JOIN entitlement_preset_meta m ON m.preset = e.preset WHERE e.org_id = ?`,
+        [orgId],
+      )
+    )?.ok;
+
+  it('moves legacy orgs that wait for an unrecorded edit, then applies the edit', async () => {
+    const orgId = await behindLegacyOrg();
+    const version = await draft(500, 'legacy');
+    const started = (await (await publish(version)).json()) as CatalogPublishStatus;
+    expect(await drain(started.runId)).toBe('done');
+    expect(await caughtUp(orgId)).toBe(1);
+    expect(await templates(orgId)).toBe(500);
+  });
+
+  it('moves legacy orgs that wait when the version leaves legacy as it is', async () => {
+    const orgId = await behindLegacyOrg();
+    const version = await draft(9);
+    const started = (await (await publish(version)).json()) as CatalogPublishStatus;
+    expect(await drain(started.runId)).toBe('done');
+    expect(await caughtUp(orgId)).toBe(1);
   });
 
   it('allows one run at a time and refuses a stale session', async () => {
