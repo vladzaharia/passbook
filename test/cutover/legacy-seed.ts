@@ -98,6 +98,8 @@ export async function migrateForward(db: D1Database): Promise<void> {
   );
 }
 
+const BRAND_STAND_INS = ['template_releases', 'templates'] as const;
+
 /**
  * The baked sync runs on the current code against the 0069 schema, and its grants write `limit_key` (0152).
  * That column stands in until the real 0152 adds it.
@@ -106,6 +108,9 @@ export async function addGrantLimitKey(db: D1Database): Promise<void> {
   await db.exec('ALTER TABLE authority_grants ADD COLUMN limit_key TEXT');
   // The grant SQL reads orgs.kind (0156) the same way.
   await db.exec("ALTER TABLE orgs ADD COLUMN kind TEXT NOT NULL DEFAULT 'standard'");
+  // The sync reads brand_id on releases and templates (0422, 0421) the same way.
+  for (const table of BRAND_STAND_INS)
+    await db.exec(`ALTER TABLE ${table} ADD COLUMN brand_id TEXT`);
 }
 
 async function dropGrantLimitKey(db: D1Database): Promise<void> {
@@ -117,6 +122,12 @@ async function dropGrantLimitKey(db: D1Database): Promise<void> {
     .prepare("SELECT 1 AS x FROM pragma_table_info('orgs') WHERE name = 'kind'")
     .first();
   if (kind) await db.exec('ALTER TABLE orgs DROP COLUMN kind');
+  for (const table of BRAND_STAND_INS) {
+    const brand = await db
+      .prepare(`SELECT 1 AS x FROM pragma_table_info('${table}') WHERE name = 'brand_id'`)
+      .first();
+    if (brand) await db.exec(`ALTER TABLE ${table} DROP COLUMN brand_id`);
+  }
 }
 
 /** The rest of the release, after the promote: the seed's tokens are sealed (the pre-0070 cron), then 0070 runs. */

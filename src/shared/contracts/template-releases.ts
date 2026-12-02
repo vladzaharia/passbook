@@ -44,6 +44,8 @@ export const TemplateCandidateSchema = z.object({
   audiencePolicyRevision: z.number(),
   authorId: IdSchema,
   versionAuthorId: IdSchema.nullable(),
+  /** The template's brand when the candidate was made; null is the organization itself. */
+  brandId: IdSchema.nullable().optional(),
   authorName: z.string().nullable().optional(),
   versionAuthorName: z.string().nullable().optional(),
   createdAt: TimestampSchema,
@@ -78,6 +80,8 @@ export const TemplateReleaseSchema = z.object({
   createdAt: TimestampSchema,
   candidateId: IdSchema.nullable(),
   approvalId: IdSchema.nullable(),
+  /** The brand this release's passes carry; null is the organization itself. */
+  brandId: IdSchema.nullable().optional(),
   sourceReleaseId: IdSchema.optional(),
   sourceReleaseGeneration: z.number().int().positive().optional(),
   sourceReleaseHash: z.string().optional(),

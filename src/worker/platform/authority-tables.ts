@@ -90,6 +90,8 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   // `mode` from 0074: the pass decides it (insert triggers). No holder writes, so no `pass` pin.
   scan_presence: { org: 'org_id', mode: 'mode', conflict: ['pass_id', 'scope'] },
   scan_staff: { org: 'org_id' },
+  // Its triggers move scan_staff.auth_bump (0449): a link and its end are written inside the admin grant.
+  scan_staff_badges: { org: 'org_id', mode: 'mode' },
   scan_events: { org: 'org_id', mode: 'mode' },
   scan_event_templates: { org: null, edges: [edge('event_id', 'scan_events')] },
   scanners: { org: 'org_id', mode: 'mode' },
@@ -202,7 +204,7 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   billing_subscriptions: { org: 'org_id' },
   billing_purchases: { org: 'org_id' },
   catalog_overlays: { org: 'org_id' },
-  // Saved Enterprise quotes (0430): a platform sales record; a prospect quote has no org.
+  // Saved Enterprise quotes (0450): a platform sales record; a prospect quote has no org.
   billing_quotes: { org: 'org_id' },
   // Overage cap (0275): written by the hourly recompute and the platform; alerts are claimed once per period.
   billing_overage: { org: 'org_id', conflict: ['org_id'] },

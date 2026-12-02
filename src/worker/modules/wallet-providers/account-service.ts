@@ -102,7 +102,9 @@ function readiness(scope: WalletProviderScope, row: AccountRow | null): WalletPr
   const state =
     !row || !hasCredential(row) ? 'absent' : row.revoked_at !== null ? 'revoked' : 'configured';
   return {
-    ...scope,
+    orgId: scope.orgId,
+    mode: scope.mode,
+    provider: scope.provider,
     accountId: row?.id ?? null,
     revision: row?.revision ?? 0,
     state,
@@ -117,7 +119,7 @@ async function currentAccount(
   scope: WalletProviderScope,
   expectedId: string,
 ): Promise<AccountRow> {
-  const row = await findAccountWithCredentialKeyset(ctx.env.DB, scope);
+  const row = await findAccountWithCredentialKeyset(ctx.env.DB, scope, expectedId);
   if (!row || row.id !== expectedId) throw corrupt();
   return row;
 }
@@ -126,11 +128,13 @@ async function currentAccount(
 export async function getWalletProviderReadiness(
   ctx: ServiceContext,
   scope: WalletProviderScope,
+  /** An instance's own enrolment (org or brand); omitted, the scope's. */
+  accountId?: string,
 ): Promise<WalletProviderReadiness> {
   ctx = snapshotWalletCredentialContext(ctx);
   const parsed = WalletProviderScopeSchema.safeParse(scope);
   if (!parsed.success) throw new ValidationError();
-  const row = await findAccount(ctx.env.DB, parsed.data);
+  const row = await findAccount(ctx.env.DB, parsed.data, accountId);
   if (!row) return readiness(parsed.data, null);
   await requireCredentialRefKeyset(ctx.env.DB, ctx.env);
   return readiness(parsed.data, await currentAccount(ctx, parsed.data, row.id));
@@ -157,7 +161,8 @@ async function failedWrite(
 ): Promise<never> {
   if (!(await tenantPassAuthorityValid(ctx.env.DB, authority, ctx.clock.now())))
     throw new ForbiddenError();
-  if (await isNewModelAccount(ctx.env.DB, scope.orgId, scope.mode, scope.provider)) throw moved();
+  if (await isNewModelAccount(ctx.env.DB, scope.orgId, scope.mode, scope.provider, null))
+    throw moved();
   const row = await findAccount(ctx.env.DB, scope);
   if (row) await currentAccount(ctx, scope, row.id);
   throw changed();
@@ -181,7 +186,8 @@ export async function configureWalletProviderAccount(
   scoped(auth, scope);
   const authority = await tenantAuthorityOf(ctx, auth, scope.orgId, 'integrations:manage');
   if (authority.kind !== 'session') throw new ForbiddenError();
-  if (await isNewModelAccount(ctx.env.DB, scope.orgId, scope.mode, scope.provider)) throw moved();
+  if (await isNewModelAccount(ctx.env.DB, scope.orgId, scope.mode, scope.provider, null))
+    throw moved();
   await validateCredentials(data, ctx.clock.now());
   // The legacy route only rotates an existing envelope; a new account is an enrolment on an org credential.
   const row = await findAccount(ctx.env.DB, scope);
@@ -264,7 +270,8 @@ export async function revokeWalletProviderAccount(
   scoped(auth, scope);
   const authority = await tenantAuthorityOf(ctx, auth, scope.orgId, 'integrations:manage');
   if (authority.kind !== 'session') throw new ForbiddenError();
-  if (await isNewModelAccount(ctx.env.DB, scope.orgId, scope.mode, scope.provider)) throw moved();
+  if (await isNewModelAccount(ctx.env.DB, scope.orgId, scope.mode, scope.provider, null))
+    throw moved();
   const row = await findAccount(ctx.env.DB, scope);
   if (!row?.credential_id || row.revision !== data.expectedRevision || row.revoked_at !== null)
     throw changed();
@@ -287,7 +294,8 @@ export async function revokeWalletProviderAccount(
   ) {
     if (!(await tenantPassAuthorityValid(ctx.env.DB, authority, ctx.clock.now())))
       throw new ForbiddenError();
-    if (await isNewModelAccount(ctx.env.DB, scope.orgId, scope.mode, scope.provider)) throw moved();
+    if (await isNewModelAccount(ctx.env.DB, scope.orgId, scope.mode, scope.provider, null))
+      throw moved();
     const current = await findAccount(ctx.env.DB, scope);
     if (current) await currentAccount(ctx, scope, current.id);
     if (

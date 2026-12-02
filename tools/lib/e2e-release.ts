@@ -24,19 +24,18 @@ export function e2eReleaseOn(env: Record<string, string | undefined>): boolean {
 }
 
 /**
- * Why a reused e2e server is the wrong one for this run, or null. The wallets run needs Google and Samsung open;
- * every other run needs them dark, as in production. Anything else (an unread setting) is a mismatch.
+ * Why a reused e2e server is the wrong one for this run, or null. The wallets run needs the e2e release active
+ * and both providers released: `state` is what the server's e2e control route reports (undefined when that route
+ * is absent, as on a plain server, which is released too but has no mock wallets). Every other run takes the
+ * server as it is.
  */
 export function e2eReleaseMismatch(
-  released: { google?: unknown; samsung?: unknown } | undefined,
+  state: { google?: unknown; samsung?: unknown } | undefined,
   wantOpen: boolean,
 ): string | null {
-  const open = released?.google === true && released.samsung === true;
-  const dark = released?.google === false && released.samsung === false;
-  if (wantOpen ? open : dark) return null;
-  return wantOpen
-    ? 'Google and Samsung are dark on this server. Run the wallet specs with npm run test:e2e:wallets (WALLET_E2E_RELEASE=1).'
-    : 'Google and Samsung are open on this server: an e2e release server is still running on the port. Stop it, then run again.';
+  if (!wantOpen) return null;
+  if (state?.google === 'released' && state.samsung === 'released') return null;
+  return 'This server is not the e2e wallet release, or it is draining. Run the wallet specs with npm run test:e2e:wallets (WALLET_E2E_RELEASE=1).';
 }
 
 /** Vite `define` for the Worker: a literal the minifier folds, so a `false` build drops the path. */

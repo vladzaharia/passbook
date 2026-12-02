@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { layoutScene } from '../../../passkit/print/layout.ts';
 import type { PrintDesign } from '../../../passkit/print/schema.ts';
+import { DEMO_PRINT_CODE } from '../../../shared/print-code.ts';
 import { renderSpecPdf, specDesignOf } from './pdf-spec.ts';
 import { specInput } from './pdf-spec-input.ts';
 import { opts, paper, pass, sheet, stub } from './prints-scene-fixtures.ts';
@@ -59,7 +60,7 @@ describe('credentials', () => {
 describe('an incomplete scene is never shipped', () => {
   it('refuses when the guard blanks the code slot', async () => {
     const { ctx, warn } = stub();
-    const clash = { ...pass, scanCode: 'PABCDEFGHIJKLMNOPQRSTUVWXYZ' } as typeof pass;
+    const clash = { ...pass, scanCode: DEMO_PRINT_CODE } as typeof pass;
     const out = await renderSpecPdf(ctx, clash, spec(), sheet('x'), opts);
     expect(out).toEqual({ refused: 'blanked:code', engineFailure: false });
     expect(warn.mock.calls[0]?.[1].reason).toBe('blanked:code');

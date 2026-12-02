@@ -27,6 +27,7 @@ import { loadScanningSession } from '../scan/scanning-sessions.ts';
 import { newCapture, slotChecks } from '../scan/setup-capture.ts';
 import { issuePairing, SETUP_CODES, setupConflict } from '../scan/setup-statements.ts';
 import { kioskOf } from './control.ts';
+import { enqueueKioskLookupBackfill } from './jobs.ts';
 import { checkKioskReferences, requireKioskGates, validateKioskSettings } from './settings.ts';
 
 // The setup types list the creatable roles; a kiosk is stored as one by this module only.
@@ -108,6 +109,13 @@ export async function createKioskDevice(
     setupConflict(error);
   }
   committed();
+  // Find me needs keys for passes issued before this kiosk; the backfill is a harmless re-key if one ran.
+  await enqueueKioskLookupBackfill(ctx, parent.org_id).catch(() =>
+    ctx.log.error('kiosk.lookup.backfill_failed', {
+      orgId: parent.org_id,
+      code: 'KIOSK_BACKFILL_QUEUE',
+    }),
+  );
   const pairing = key ? made.pairing : await issuePairing(ctx, capture, plan.input, made.id);
   const row = await scanningDeviceRow(ctx.env.DB, parent.org_id, made.id);
   if (!row) throw new NotFoundError('Device not found.', 'SCANNING_DEVICE_NOT_FOUND');

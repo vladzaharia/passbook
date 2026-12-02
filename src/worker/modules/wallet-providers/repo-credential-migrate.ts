@@ -76,7 +76,7 @@ export function findLegacy(
      FROM wallet_provider_accounts a
      JOIN wallet_provider_credentials c ON c.id = a.credential_id AND c.account_id = a.id
        AND c.org_id = a.org_id AND c.mode = a.mode AND c.provider = a.provider
-     WHERE a.org_id = ? AND a.mode = ? AND a.provider = ?`,
+     WHERE a.org_id = ? AND a.mode = ? AND a.provider = ? AND a.brand_id IS NULL`,
     [orgId, mode, provider],
   );
 }

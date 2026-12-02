@@ -76,7 +76,10 @@ vi.mock('./callbacks-ref.ts', () => ({
 vi.mock('./callbacks-tombstone.ts', () => ({ persistSamsungTombstone: mocks.tombstone }));
 vi.mock('./google-callback-binding.ts', () => ({ googleCallbackClassProjection: mocks.callback }));
 vi.mock('./projection-service.ts', () => ({ getApprovedProjection: mocks.approved }));
-vi.mock('./repo-projection.ts', () => ({ getProjectionRetirementMetadata: mocks.metadata }));
+vi.mock('./repo-projection.ts', async (original) => ({
+  ...(await original<typeof import('./repo-projection.ts')>()),
+  getProjectionRetirementMetadata: mocks.metadata,
+}));
 vi.mock('./repo-instance.ts', () => ({ readPassSnapshot: mocks.snapshot }));
 vi.mock('../passes/repo-read-pass.ts', () => ({ currentPassJson: mocks.passJson }));
 vi.mock('./render-projection.ts', () => ({ renderGoogleProjection: mocks.render }));
