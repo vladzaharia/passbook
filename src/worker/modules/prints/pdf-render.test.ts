@@ -72,8 +72,7 @@ describe('text', () => {
       '9 Wharf Road, Wellington 6011',
       'TICKET CODE',
       'Before you go',
-      'Issued with',
-      'PassBook',
+      'Powered by',
       'Print 2',
     ])
       expect(text).toContain(want);
@@ -82,14 +81,19 @@ describe('text', () => {
 
   it.each(COMBOS_PDF)('draws the footer credit by mark on %s %s', async (kind, size) => {
     const full = await pdfText(await render(sheet(kind, size)));
-    expect(full).toContain('Issued with');
+    expect(full).toContain('Powered by');
     expect(full).toContain('PassBook');
-    const small = await pdfText(await render(sheet(kind, size, { mark: 'small' })));
-    expect(small).toContain('Powered by PassBook');
-    expect(small).not.toContain('Issued with');
+    expect(full).not.toContain('Issued with');
+    // The mark is drawn as strokes, so the small sheet has no credit text but more path operators.
+    const markPages = await readPdf(await render(sheet(kind, size, { mark: 'small' })));
+    const nonePages = await readPdf(await render(sheet(kind, size, { mark: 'none' })));
+    const small = markPages.map((p) => p.lines.join('\n')).join('\n');
+    expect(small).not.toContain('PassBook');
+    const curves = (pages: typeof markPages) =>
+      pages.map((p) => (p.content.match(/ c\n/g) ?? []).length).reduce((a, b) => a + b, 0);
+    expect(curves(markPages)).toBeGreaterThan(curves(nonePages));
     const none = await pdfText(await render(sheet(kind, size, { mark: 'none' })));
     expect(none).not.toContain('PassBook');
-    expect(none).not.toContain('Issued with');
     expect(none.replace(/\s/g, '')).toContain(SAMPLE_CODE);
   });
 

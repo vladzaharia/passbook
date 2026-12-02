@@ -34422,7 +34422,7 @@
               "small",
               "none"
             ],
-            "description": "Refused with BRAND_MARK_NOT_ALLOWED when the plan does not allow it (`markAllowed`)."
+            "description": "PassBook footer: `full` Text, `small` Logo, `none` None. Refused with BRAND_MARK_NOT_ALLOWED when the plan does not allow it (`markAllowed`)."
           },
           "configRevision": {
             "type": "integer"
