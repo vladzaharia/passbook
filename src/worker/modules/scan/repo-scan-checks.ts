@@ -214,7 +214,12 @@ export function effectiveReleaseCheck(
       const held = rules
         ? ` AND (SELECT c.rules FROM pass_check_in c WHERE c.org_id = p.org_id AND c.pass_id = p.id) IS ${b.bind(rules.raw)}`
         : '';
-      const text = `EXISTS (SELECT 1 FROM passes p ${head} WHERE ${pinned} AND ${same}${held})`;
+      // A speculative read took the standing in the claim batch, where main reads it in the preflight.
+      const connection = rules
+        ? ` AND (p.connection_id IS NULL OR EXISTS (SELECT 1 FROM connections pc
+            WHERE pc.id = p.connection_id AND pc.org_id = p.org_id AND pc.enabled = 1))`
+        : '';
+      const text = `EXISTS (SELECT 1 FROM passes p ${head} WHERE ${pinned} AND ${same}${held}${connection})`;
       assertReleaseCheckText(text, b.params.length - before, scope);
       return text;
     },

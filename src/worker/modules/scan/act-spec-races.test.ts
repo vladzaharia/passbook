@@ -129,6 +129,30 @@ describe('a change after the claim batch is caught at the commit', () => {
     expect(await gates(p)).toEqual([]);
   });
 
+  it('a connection disabled after the batch: 409 SCAN_PASS_CHANGED, nothing admitted', async () => {
+    const s = await kit.scanner({ templateIds: [template] });
+    const p = await kit.scanPass(template);
+    const connectionId = kit.ctx.ids.id();
+    await run(
+      kit.env.DB,
+      `INSERT INTO connections (id, org_id, connector_type, name, created_at, updated_at)
+       VALUES (?, ?, 'demo', 'Spec race', 1, 1)`,
+      [connectionId, kit.org.id],
+    );
+    await run(
+      kit.env.DB,
+      "UPDATE passes SET connection_id=?, external_ref='spec-race' WHERE id=?",
+      [connectionId, p.id],
+    );
+    const seen = await raced(s.headers, p, (db) =>
+      run(db, 'UPDATE connections SET enabled=0 WHERE id=?', [connectionId]),
+    );
+    expect(await problem(seen.res)).toEqual({ status: 409, code: 'SCAN_PASS_CHANGED' });
+    expect([seen.hit, seen.miss]).toEqual([1, 0]);
+    expect(await okScans(p)).toEqual([]);
+    expect(await gates(p)).toEqual([]);
+  });
+
   it('a gate written by another scan admits once', async () => {
     const p = await rulesPass({ mode: 'single' });
     const a = await kit.scanner({ templateIds: [template] });
