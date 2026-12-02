@@ -1384,7 +1384,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"billing.setPlan", "POST", "/api/v1/orgs/id1/billing/plan-change", false,
-		`{"plan":"x","interval":"month"}`, `{"kind":"upgrade","state":"applied","subscriptionId":"x","effectiveAt":0,"effectiveOn":"x","preview":{"kind":"upgrade","plan":"x","interval":"month","effectiveAt":0,"effectiveOn":"x","timeZone":"x","lines":[{"kind":"plan","amountMinor":0}],"totalMinor":0,"deltaMinor":0,"prorationMinor":0,"ends":[{"addonId":"x","creditMinor":0}],"keep":[{"addonId":"x","inUse":0,"priceMinor":0,"requires":["x"],"ticked":false}],"allowances":[{"meter":"live_passes","from":0,"to":0}],"holdEnds":"x","annualCreditMinor":0}}`,
+		`{"plan":"x","interval":"month"}`, `{"kind":"upgrade","state":"applied","subscriptionId":"x","effectiveAt":0,"effectiveOn":"x","preview":{"kind":"upgrade","plan":"x","interval":"month","effectiveAt":0,"effectiveOn":"x","timeZone":"x","lines":[{"kind":"plan","amountMinor":0}],"totalMinor":0,"deltaMinor":0,"prorationMinor":0,"ends":[{"addonId":"x","creditMinor":0}],"keep":[{"addonId":"x","inUse":0,"quantity":0,"priceMinor":0,"requires":["x"],"ticked":false}],"allowances":[{"meter":"live_passes","from":0,"to":0}],"holdEnds":"x","annualCreditMinor":0}}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
 			var b BillingSetPlanBody
 			if err := json.Unmarshal(body, &b); err != nil {
@@ -1395,7 +1395,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"billing.previewPlanChange", "GET", "/api/v1/orgs/id1/billing/plan-change/preview", false,
-		"", `{"kind":"upgrade","plan":"x","interval":"month","effectiveAt":0,"effectiveOn":"x","timeZone":"x","lines":[{"kind":"plan","amountMinor":0}],"totalMinor":0,"deltaMinor":0,"prorationMinor":0,"ends":[{"addonId":"x","creditMinor":0}],"keep":[{"addonId":"x","inUse":0,"priceMinor":0,"requires":["x"],"ticked":false}],"allowances":[{"meter":"live_passes","from":0,"to":0}],"holdEnds":"x","annualCreditMinor":0}`,
+		"", `{"kind":"upgrade","plan":"x","interval":"month","effectiveAt":0,"effectiveOn":"x","timeZone":"x","lines":[{"kind":"plan","amountMinor":0}],"totalMinor":0,"deltaMinor":0,"prorationMinor":0,"ends":[{"addonId":"x","creditMinor":0}],"keep":[{"addonId":"x","inUse":0,"quantity":0,"priceMinor":0,"requires":["x"],"ticked":false}],"allowances":[{"meter":"live_passes","from":0,"to":0}],"holdEnds":"x","annualCreditMinor":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Billing.PreviewPlanChange(ctx, "id1", nil)
 		},

@@ -147,6 +147,16 @@ New passes sign with the default platform identity: the `signing_identities` row
 - A failed run is retried by the planner the next day. At 45 days to expiry platform admins get an email and an audit row (`identity.rotation_overdue`); status goes amber at 30 days and red at 14; from 7 days an email goes out daily.
 - A rotation never revokes the old certificate.
 
+## Downgrading an org with brands or managed IDs
+
+A plan holds a number of managed Pass Type IDs: Backstage and below hold none, All Access holds 3. A change to a plan that holds fewer is refused with `OVER_NEW_LIMIT` until the org fits.
+
+- The org needs one managed ID for each Apple ID or Google issuer it holds, or one more than its active brands when it has any (the org's own ID plus one per brand). The refusal names the shortfall (`need` against `limit`) and lists each ID and brand.
+- An org fits by retiring the extra IDs and archiving the brands, or by keeping them with the Pass Type ID add-on, one unit per ID over the limit. `keepAddons` on the plan change takes the quantity; the preview shows it as `keep[].quantity`.
+- Retired IDs stop issuing; passes already on them keep updating. Kept IDs carry on as before.
+- Seven local days before a scheduled downgrade starts, org admins get a mail naming the IDs and brands that will go. A mail goes only when there are some.
+- Moving an org with no brands and no managed ID needs none of this.
+
 ## Google and Samsung Wallet accounts
 
 Keep Apple signing and push in place. Provider accounts and reviews are isolated by organization,
@@ -493,8 +503,8 @@ migrates, and again before it serves for as long as any wallet is released. It r
 pending migrations. It migrates before it serves, and both sides must say `released`, so every step in between
 is dark.
 
-**After the flip**, turn on the orgs that set up before it (a recent sign-in is required). The Release card on Platform > Wallet accounts runs the dry run and the apply with exactly this list. A Platform key with `platform:wallet` may run the dry run; the apply is a person's (403 `PERSON_REQUIRED` for a key). The route is:
-`POST /api/v1/platform/wallet-release/{provider}/{mode}/enable-ready` lists the Off enrolments that were never
+**After the flip**, turn on the orgs that sourced their own enrolment before it (a recent sign-in is required). Default enrolments turn On through the minute job ([current state](design/wallet-providers/current-state.md#default-enrolment)) and are not listed here. The Release card on Platform > Wallet accounts runs the dry run and the apply with exactly this list. A Platform key with `platform:wallet` may run the dry run; the apply is a person's (403 `PERSON_REQUIRED` for a key). The route is:
+`POST /api/v1/platform/wallet-release/{provider}/{mode}/enable-ready` lists the Off enrolments a user sourced that were never
 On and would turn On (plan, source, fresh check, Live round trip, no hold, channel not blocked). An enrolment the
 org switched Off (`org_off`) or a released hold cleared (`hold_released`) stays Off: only the org turns it back
 On. Review the list, then send `{"apply": true, "orgIds": [...]}` with the listed orgs: exactly those turn On,

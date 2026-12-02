@@ -773,6 +773,7 @@ type BillingPreviewPlanChangeResponseEndsItem struct {
 type BillingPreviewPlanChangeResponseKeepItem struct {
 	AddonID    string   `json:"addonId"`
 	InUse      int64    `json:"inUse"`
+	Quantity   int64    `json:"quantity"`
 	PriceMinor int64    `json:"priceMinor"`
 	Requires   []string `json:"requires"`
 	Ticked     bool     `json:"ticked"`
@@ -919,9 +920,15 @@ type BillingRetrieveResult = BillingRetrieveResponse
 type BillingSetPlanBody = BillingSetPlanParams
 
 type BillingSetPlanParams struct {
-	Plan         string   `json:"plan"`
-	Interval     string   `json:"interval"`
-	KeepAddonIds []string `json:"keepAddonIds,omitempty"`
+	Plan         string                               `json:"plan"`
+	Interval     string                               `json:"interval"`
+	KeepAddonIds []string                             `json:"keepAddonIds,omitempty"`
+	KeepAddons   []BillingSetPlanParamsKeepAddonsItem `json:"keepAddons,omitempty"`
+}
+
+type BillingSetPlanParamsKeepAddonsItem struct {
+	AddonID  string `json:"addonId"`
+	Quantity int64  `json:"quantity"`
 }
 
 type BillingSetPlanResponse struct {
@@ -965,6 +972,7 @@ type BillingSetPlanResponsePreviewEndsItem struct {
 type BillingSetPlanResponsePreviewKeepItem struct {
 	AddonID    string   `json:"addonId"`
 	InUse      int64    `json:"inUse"`
+	Quantity   int64    `json:"quantity"`
 	PriceMinor int64    `json:"priceMinor"`
 	Requires   []string `json:"requires"`
 	Ticked     bool     `json:"ticked"`
@@ -16126,6 +16134,7 @@ type Problem struct {
 	Feature     *string             `json:"feature,omitempty"`
 	Limit       *int64              `json:"limit,omitempty"`
 	Used        *int64              `json:"used,omitempty"`
+	Need        *int64              `json:"need,omitempty"`
 	SignInURL   *string             `json:"signInUrl,omitempty"`
 	OperationID *string             `json:"operationId,omitempty"`
 	HeadVersion *string             `json:"headVersion,omitempty"`

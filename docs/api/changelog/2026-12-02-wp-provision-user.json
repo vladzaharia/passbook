@@ -26,6 +26,22 @@
       "note": "A platform invitation now says whether it grants the platform `support` role."
     },
     {
+      "key": "GET /api/v1/platform/invitations optional parameter query:limit added",
+      "class": "additive",
+      "operationId": "platform-invitations.getPlatformInvitations",
+      "op": "GET /api/v1/platform/invitations",
+      "change": "optional parameter query:limit added",
+      "note": "GET /platform/invitations takes `limit` caps the page size."
+    },
+    {
+      "key": "GET /api/v1/platform/invitations optional parameter query:state added",
+      "class": "additive",
+      "operationId": "platform-invitations.getPlatformInvitations",
+      "op": "GET /api/v1/platform/invitations",
+      "change": "optional parameter query:state added",
+      "note": "GET /platform/invitations takes `state` filters invitations by state."
+    },
+    {
       "key": "POST /api/v1/platform/invitations 201.name: field added",
       "class": "additive",
       "operationId": "platform-invitations.postPlatformInvitations",
@@ -96,22 +112,6 @@
       "op": "POST /api/v1/platform/invitations/{id}/resend",
       "change": "201.support: field added",
       "note": "A platform invitation now says whether it grants the platform `support` role."
-    },
-    {
-      "key": "GET /api/v1/platform/invitations optional parameter query:limit added",
-      "class": "additive",
-      "operationId": "platform-invitations.getPlatformInvitations",
-      "op": "GET /api/v1/platform/invitations",
-      "change": "optional parameter query:limit added",
-      "note": "GET /platform/invitations takes `limit` caps the page size."
-    },
-    {
-      "key": "GET /api/v1/platform/invitations optional parameter query:state added",
-      "class": "additive",
-      "operationId": "platform-invitations.getPlatformInvitations",
-      "op": "GET /api/v1/platform/invitations",
-      "change": "optional parameter query:state added",
-      "note": "GET /platform/invitations takes `state` filters invitations by state."
     }
   ]
 }
