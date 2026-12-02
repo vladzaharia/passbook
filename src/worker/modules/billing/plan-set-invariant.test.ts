@@ -1,10 +1,14 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { fakeAuth } from '../../../../test/helpers/index.ts';
+import { capFor } from '../../../shared/billing/rate/cap.ts';
+import { extrasOf, rateMeters } from '../../../shared/billing/rate/meters.ts';
 import { prorate } from '../../../shared/billing/rate/money.ts';
+import type { RateInput } from '../../../shared/billing/rate/types.ts';
 import { planOf } from '../../../shared/catalog/offers.ts';
+import type { MeterId, PlanId } from '../../../shared/catalog/types.ts';
 import { CATALOG_V1 } from '../../../shared/catalog/v1.ts';
 import { createApp } from '../../app.ts';
-import { all } from '../../platform/db.ts';
+import { all, run as runSql } from '../../platform/db.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { type RetentionKit, retentionKit } from '../retention/retention-test-fixtures.ts';
 import { daysBetween, periodOf } from '../usage/periods.ts';
@@ -14,29 +18,81 @@ import { closeOne } from './service-close.ts';
 /**
  * S1 invariant: whatever sequence of platform plan sets an org goes through inside one period, the money billed for
  * the period's service days is what the days cost at the plan in effect each day, and no day is billed twice. The
- * pieces are the M-1 advance (given), the one-off a plan set writes (D7), the close of M's arrears and, apart,
- * M+1's advance.
+ * pieces are the M-1 advance (read from M-1's close), the one-off a plan set writes (D7), the close of M's arrears and,
+ * apart, M+1's advance. Usage adds the extras: D3 puts the period on the plan of a move with more than 7 days left, a
+ * move in the last 7 days blends the allowances by days, and the cap of the plan the extras are rated on always holds.
  */
 const ZONE = 'America/Los_Angeles';
 const HOUR = 3_600_000;
+const DAY = 24 * HOUR;
 const fake = fakeAuth();
 let rk: RetentionKit;
 let app: ReturnType<typeof createApp>;
 let rootId = '';
+
+/** A published copy of version 1, so a set onto the plan an org is on is a catalog bump (S1 R9). */
+async function publishCopy(db: D1Database, version: number): Promise<void> {
+  await runSql(
+    db,
+    "INSERT INTO catalog_versions (version, status, doc_json, created_at) SELECT ?, 'draft', doc_json, created_at FROM catalog_versions WHERE version = 1",
+    [version],
+  );
+  for (const table of [
+    'catalog_plans',
+    'catalog_plan_values',
+    'catalog_meters',
+    'catalog_addons',
+    'catalog_addon_plans',
+    'catalog_event_passes',
+    'catalog_rows',
+    'catalog_switches',
+  ]) {
+    const cols = (
+      await all<{ name: string }>(
+        db,
+        `SELECT name FROM pragma_table_info('${table}') WHERE name <> 'version'`,
+        [],
+      )
+    )
+      .map((c) => c.name)
+      .join(', ');
+    await runSql(
+      db,
+      `INSERT INTO ${table} (version, ${cols}) SELECT ?, ${cols} FROM ${table} WHERE version = 1`,
+      [version],
+    );
+  }
+  await runSql(
+    db,
+    "UPDATE catalog_versions SET status = 'published', published_at = created_at WHERE version = ?",
+    [version],
+  );
+}
+
 beforeAll(async () => {
   rk = await retentionKit();
   fake.bindSessions(rk.kit.env.DB, rk.kit.clock);
   fake.bindApiKeys(rk.kit.env, rk.kit.clock);
   app = createApp({ stores: fake.stores, clock: rk.kit.clock });
   rootId = (await rk.platform()).userId;
+  await publishCopy(rk.kit.env.DB, 9);
 }, 30_000);
 
-const monthly = (plan: string): number => planOf(CATALOG_V1, plan as never)?.monthlyMinor ?? 0;
+const planOfV1 = (plan: string) => planOf(CATALOG_V1, plan as PlanId);
+const monthly = (plan: string): number => planOfV1(plan)?.monthlyMinor ?? 0;
+const annual = (plan: string): number => planOfV1(plan)?.annualMinor ?? 0;
+const billable = (plan: string): boolean => planOfV1(plan)?.billable ?? false;
 const BILLABLE = ['starter', 'standard', 'business', 'premium'] as const;
 const PLANS = ['legacy', ...BILLABLE] as const;
+const prevMonthOf = (month: string): string => {
+  const [y, m] = month.split('-').map(Number) as [number, number];
+  return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`;
+};
+const capInput = { catalog: CATALOG_V1 } as RateInput;
 
 interface Step {
   plan: string;
+  interval: 'month' | 'year';
   /** Local day of the month, 0-based, and the hour of it. */
   day: number;
   hour: number;
@@ -45,27 +101,56 @@ interface Step {
 interface Outcome {
   billed: number;
   expected: number;
+  carried: number;
   oneOffs: number[];
   prorations: number[];
   nextAdvance: number;
   endPlan: string;
+  endInterval: string;
+  days: number;
+  /** An AutoUp moved the org at the close: the usage asserts do not apply. */
+  autoUp: boolean;
+  extras: number;
+  extraPlans: string[];
+  /** The close's lines without the extras, the cap and the credit carry: what usage must not move. */
+  fixed: string[];
   /** The close's lines and the one-offs, for a failure message. */
   detail: string;
 }
 
-/** Plans one org through `steps` in `month`, closes the month and totals what was billed for its days. */
-async function run(month: string, start: string, steps: readonly Step[]): Promise<Outcome> {
+/** Plans one org through `steps` in `month` with `live` live passes a day, closes M-1 and M and totals M's service days. */
+async function run(
+  month: string,
+  start: string,
+  steps: readonly Step[],
+  live = 0,
+): Promise<Outcome> {
   const { clock, env } = rk.kit;
   const period = periodOf(month, ZONE);
+  const prevMonth = prevMonthOf(month);
+  const prev = periodOf(prevMonth, ZONE);
   const days = daysBetween(period, ZONE, period.startMs, period.endMs);
-  clock.set(period.startMs - 10 * 24 * HOUR);
+  clock.set(prev.startMs - 10 * DAY);
   const startBillable = start !== 'legacy';
   const orgId = startBillable
-    ? await billableOrg(rk, period.startMs - 10 * 24 * HOUR, 'month', start)
+    ? await billableOrg(rk, prev.startMs - 10 * DAY, 'month', start)
     : (await rk.org(['org_admin'])).orgId;
-  await seedUsage(rk, orgId, ZONE, month, 2);
+  if (startBillable) await seedUsage(rk, orgId, ZONE, prevMonth, 1);
+  await seedUsage(rk, orgId, ZONE, month, 2, { live });
   const tick = () => closeOne(jobCtxOf(rk.kit), orgId);
-  clock.set(period.startMs + HOUR);
+  const sum = (xs: { amount_minor: number }[]) => xs.reduce((n, l) => n + l.amount_minor, 0);
+  // M-1's close bills M's advance: that is what the org carries into M.
+  let carried = 0;
+  if (startBillable) {
+    clock.set(prev.startMs + HOUR);
+    await tick();
+    clock.set(dueAfter(prev));
+    expect(await tick()).toBe('closed');
+    const closed = (await statementsOf(rk, orgId)).filter((r) => r.kind === 'period');
+    expect(closed).toHaveLength(1);
+    carried = sum((await linesOf(rk, closed[0]?.id ?? '')).filter((l) => l.timing === 'advance'));
+  }
+  clock.set(period.startMs + 7 * HOUR);
   await tick();
   const at = (s: Step) => (days[s.day]?.startMs ?? 0) + s.hour * HOUR + 600_000;
   for (const s of steps) {
@@ -78,7 +163,7 @@ async function run(month: string, start: string, steps: readonly Step[]): Promis
           ...fake.session({ userId: rootId, roles: ['admin', 'user'], authTime: clock.now() }),
           'content-type': 'application/json',
         },
-        body: JSON.stringify({ plan: s.plan, interval: 'month', note: 'invariant' }),
+        body: JSON.stringify({ plan: s.plan, interval: s.interval, note: 'invariant' }),
       },
       env,
     );
@@ -87,7 +172,11 @@ async function run(month: string, start: string, steps: readonly Step[]): Promis
     await tick();
   }
   clock.set(dueAfter(period));
-  expect(await tick()).toBe('closed');
+  const outcome = await tick();
+  expect(
+    outcome,
+    `${month} ${start} ${steps.map((s) => `${s.plan}/${s.interval}@${s.day}`).join('>')}`,
+  ).toBe('closed');
 
   const oneOffs = (
     await all<{ total_minor: number }>(
@@ -97,30 +186,96 @@ async function run(month: string, start: string, steps: readonly Step[]): Promis
     )
   ).map((r) => r.total_minor);
   const rows = (await statementsOf(rk, orgId)).filter((r) => r.kind === 'period');
-  expect(rows).toHaveLength(1);
-  const lines = await linesOf(rk, rows[0]?.id ?? '');
-  const sum = (xs: { amount_minor: number }[]) => xs.reduce((n, l) => n + l.amount_minor, 0);
+  expect(rows).toHaveLength(startBillable ? 2 : 1);
+  const lines = await linesOf(rk, rows.at(-1)?.id ?? '');
+  const autoUp =
+    (
+      await all(
+        env.DB,
+        "SELECT 1 FROM billing_subscriptions WHERE org_id = ? AND change_kind = 'auto_up'",
+        [orgId],
+      )
+    ).length > 0;
+  const isExtra = (k: string) => k === 'extra' || k === 'over_cap';
   // A statement never goes below zero: `credit_carry` forwards the excess as a credit, and the credit stays M's.
-  const arrears = lines.filter((l) => l.timing === 'arrears' && l.kind !== 'credit_carry');
-  const carried = startBillable ? monthly(start) : 0;
-  const billed = carried + oneOffs.reduce((n, x) => n + x, 0) + sum(arrears);
+  const fees = lines.filter(
+    (l) => l.timing === 'arrears' && !isExtra(l.kind) && l.kind !== 'credit_carry',
+  );
+  const billed = carried + oneOffs.reduce((n, x) => n + x, 0) + sum(fees);
 
   // The plan in effect on each local day: the last set on or before it. Each day costs a 1/N of the monthly fee.
-  const dayIndex = (s: Step) => s.day;
   let expected = 0;
   for (let i = 0; i < days.length; i++) {
-    const last = steps.filter((s) => dayIndex(s) <= i).at(-1);
+    const last = steps.filter((s) => s.day <= i).at(-1);
     expected += monthly(last?.plan ?? start) / days.length;
   }
+  const end = steps.at(-1);
   return {
     billed,
     expected,
+    carried,
     oneOffs,
     prorations: lines.filter((l) => l.kind === 'proration').map((l) => l.amount_minor),
     nextAdvance: sum(lines.filter((l) => l.timing === 'advance')),
-    endPlan: steps.at(-1)?.plan ?? start,
-    detail: `one-offs ${oneOffs.join(',')}; close ${lines.map((l) => `${l.kind}/${l.timing}/${l.plan_id ?? ''}:${l.amount_minor}`).join(' ')}`,
+    endPlan: end?.plan ?? start,
+    endInterval: end?.interval ?? 'month',
+    days: days.length,
+    autoUp,
+    extras: sum(lines.filter((l) => isExtra(l.kind))),
+    extraPlans: [...new Set(lines.filter((l) => l.kind === 'extra').map((l) => l.plan_id ?? ''))],
+    fixed: lines
+      .filter((l) => !isExtra(l.kind) && l.kind !== 'credit_carry')
+      .map((l) => `${l.kind}/${l.timing}/${l.plan_id ?? ''}/${l.meter ?? ''}/${l.amount_minor}`),
+    detail: `carried ${carried}; one-offs ${oneOffs.join(',')}; close ${lines.map((l) => `${l.kind}/${l.timing}/${l.plan_id ?? ''}:${l.amount_minor}`).join(' ')}`,
   };
+}
+
+/**
+ * The extras the month must bill, from D3 alone. Plan sets that repeat the plan are no change. A move with more than
+ * 7 local days left puts the whole period on its plan (a plan never billed carries none); the moves in the last 7
+ * days blend each blocks meter's allowance by days, a plan never billed taking the last billed plan's. The cap is the
+ * last billed plan's.
+ */
+function expectedExtras(
+  start: string,
+  steps: readonly Step[],
+  live: number,
+  n: number,
+): { minor: number; plan: string | null } {
+  const changes: Step[] = [];
+  let cur = start;
+  for (const s of steps) {
+    if (s.plan === cur) continue;
+    changes.push(s);
+    cur = s.plan;
+  }
+  const lastBilled = [start, ...changes.map((c) => c.plan)].filter(billable).at(-1);
+  if (!lastBilled) return { minor: 0, plan: null };
+  const early = changes.filter((c) => n - c.day > 7);
+  const late = changes.filter((c) => n - c.day <= 7);
+  const base = early.at(-1)?.plan ?? start;
+  const usage = { live_passes: live, passes_issued: 0, emails: 0 };
+  const terms = planOfV1(lastBilled)?.meters as Record<MeterId, never>;
+  const cap = capFor(capInput, lastBilled as PlanId) ?? Number.POSITIVE_INFINITY;
+  if (!late.length) {
+    if (!billable(base)) return { minor: 0, plan: null };
+    return { minor: Math.min(extrasOf(rateMeters(terms, usage)), cap), plan: lastBilled };
+  }
+  const segs = [
+    { plan: base, days: late[0]?.day ?? 0 },
+    ...late.map((c, i) => ({ plan: c.plan, days: (late[i + 1]?.day ?? n) - c.day })),
+  ];
+  const allow: Partial<Record<'live_passes' | 'passes_issued' | 'emails', number>> = {};
+  for (const m of ['live_passes', 'passes_issued', 'emails'] as const) {
+    const own = terms[m] as { kind: string; included: number };
+    if (own.kind !== 'blocks') continue;
+    const total = segs.reduce((acc, g) => {
+      const t = billable(g.plan) ? (planOfV1(g.plan)?.meters?.[m] as typeof own) : own;
+      return acc + (t.kind === 'blocks' ? t.included : own.included) * g.days;
+    }, 0);
+    allow[m] = Math.ceil(total / n);
+  }
+  return { minor: Math.min(extrasOf(rateMeters(terms, usage, allow)), cap), plan: lastBilled };
 }
 
 /** A small seeded generator (mulberry32): the same 50 sequences on every run, no clock. */
@@ -135,32 +290,54 @@ function seeded(seed: number): () => number {
   };
 }
 
-function sequence(seed: number): { month: string; start: string; steps: Step[] } {
+const USAGE = [3000, 12_000, 200_000] as const;
+
+function sequence(seed: number): {
+  month: string;
+  start: string;
+  steps: Step[];
+  live: number;
+} {
   const rnd = seeded(seed);
   const pick = <T>(xs: readonly T[]): T => xs[Math.floor(rnd() * xs.length)] as T;
-  // March 2030 holds the spring-forward day: its local days are not 24 hours long.
-  const month = rnd() < 0.3 ? '2030-03' : '2030-06';
+  // March 2030 holds the spring-forward day and November 2030 the fall-back day: those local days are not 24 hours.
+  const r = rnd();
+  const month = r < 0.25 ? '2030-03' : r < 0.5 ? '2030-11' : '2030-06';
   const start = rnd() < 0.5 ? 'legacy' : pick(BILLABLE);
   const count = 1 + Math.floor(rnd() * 5);
   const slots = new Set<number>();
-  while (slots.size < count) slots.add(Math.floor(rnd() * 29) * 24 + 3 + Math.floor(rnd() * 18));
+  // After the M-1 close has settled (6 hours into the month).
+  while (slots.size < count) slots.add(Math.floor(rnd() * 29) * 24 + 7 + Math.floor(rnd() * 14));
   const steps: Step[] = [];
   let plan = start;
   for (const slot of [...slots].sort((a, b) => a - b)) {
-    plan = pick(PLANS.filter((p) => p !== plan));
-    steps.push({ plan, day: Math.floor(slot / 24), hour: slot % 24 });
+    // A plan may repeat: a catalog bump, or a changed interval when both ends are billed.
+    const next = rnd() < 0.2 ? plan : pick(PLANS.filter((p) => p !== plan));
+    const interval = billable(plan) && billable(next) && rnd() < 0.3 ? 'year' : 'month';
+    steps.push({ plan: next, interval, day: Math.floor(slot / 24), hour: slot % 24 });
+    plan = next;
   }
-  return { month, start, steps };
+  // An org that never reaches a billed plan has no period to close.
+  const last = steps.at(-1);
+  if (last && !billable(start) && !steps.some((x) => billable(x.plan))) {
+    last.plan = pick(BILLABLE);
+    last.interval = 'month';
+  }
+  return { month, start, steps, live: pick(USAGE) };
 }
+
+const label = (month: string, start: string, steps: readonly Step[]) =>
+  `${month} ${start} -> ${steps.map((s) => `${s.plan}/${s.interval}@${s.day}`).join(' -> ')}`;
 
 describe('plan sets inside one period bill every service day once', () => {
   it('standard, legacy, standard in one month bills the return days once (S1 R6)', async () => {
     const steps: Step[] = [
-      { plan: 'legacy', day: 9, hour: 5 },
-      { plan: 'standard', day: 19, hour: 5 },
+      { plan: 'legacy', interval: 'month', day: 9, hour: 8 },
+      { plan: 'standard', interval: 'month', day: 19, hour: 8 },
     ];
     const out = await run('2030-06', 'standard', steps);
     expect(out.oneOffs).toEqual([]);
+    expect(out.carried).toBe(monthly('standard'));
     expect(Math.abs(out.billed - out.expected)).toBeLessThanOrEqual(2);
     // Ten days at the legacy plan cost nothing: 20 of 30 days at standard.
     expect(out.billed).toBe(
@@ -172,9 +349,9 @@ describe('plan sets inside one period bill every service day once', () => {
 
   it('a start from a non-billable plan, then back and forth, is billed by one one-off and the close', async () => {
     const steps: Step[] = [
-      { plan: 'standard', day: 4, hour: 5 },
-      { plan: 'legacy', day: 11, hour: 5 },
-      { plan: 'standard', day: 21, hour: 5 },
+      { plan: 'standard', interval: 'month', day: 4, hour: 8 },
+      { plan: 'legacy', interval: 'month', day: 11, hour: 8 },
+      { plan: 'standard', interval: 'month', day: 21, hour: 8 },
     ];
     const out = await run('2030-06', 'legacy', steps);
     expect(out.oneOffs).toEqual([prorate(monthly('standard'), 26, 30)]);
@@ -183,27 +360,102 @@ describe('plan sets inside one period bill every service day once', () => {
   });
 
   it('an admin set to a cheaper billable plan credits the rest of the month pro rata', async () => {
-    const out = await run('2030-06', 'business', [{ plan: 'standard', day: 14, hour: 6 }]);
+    const out = await run('2030-06', 'business', [
+      { plan: 'standard', interval: 'month', day: 14, hour: 9 },
+    ]);
     expect(out.prorations).toEqual([prorate(monthly('standard') - monthly('business'), 16, 30)]);
     expect(out.prorations[0]).toBeLessThan(0);
     expect(Math.abs(out.billed - out.expected)).toBeLessThanOrEqual(1);
     expect(out.nextAdvance).toBe(monthly('standard'));
   });
 
-  it('50 seeded sequences: billed equals the days at the plan in effect, and no day is billed twice', async () => {
+  it('a set onto the plan the org is on closes: a catalog bump prorates nothing (S1 R9)', async () => {
+    const out = await run('2030-06', 'standard', [
+      { plan: 'standard', interval: 'month', day: 12, hour: 9 },
+    ]);
+    expect(out.prorations).toEqual([]);
+    expect(out.billed).toBe(monthly('standard'));
+    expect(out.nextAdvance).toBe(monthly('standard'));
+  });
+
+  it('a monthly set to annual on the same plan closes, and the next period opens the year (S1 R9)', async () => {
+    const out = await run('2030-06', 'standard', [
+      { plan: 'standard', interval: 'year', day: 12, hour: 9 },
+    ]);
+    expect(out.prorations).toEqual([]);
+    expect(out.billed).toBe(monthly('standard'));
+    expect(out.nextAdvance).toBe(annual('standard'));
+  });
+
+  it('a move onto a plan never billed with more than 7 days left carries no extras (S1 R8)', async () => {
+    const steps: Step[] = [{ plan: 'legacy', interval: 'month', day: 5, hour: 9 }];
+    const out = await run('2030-06', 'standard', steps, 200_000);
+    expect(out.autoUp).toBe(false);
+    expect(out.extras).toBe(0);
+    expect(out.extraPlans).toEqual([]);
+  });
+
+  it('a move onto a plan never billed in the last 7 days rates and caps on the last billed plan (S1 R8)', async () => {
+    const steps: Step[] = [{ plan: 'legacy', interval: 'month', day: 25, hour: 9 }];
+    const out = await run('2030-06', 'standard', steps, 200_000);
+    expect(out.autoUp).toBe(false);
+    expect(out.extraPlans).toEqual(['standard']);
+    // The cap is the next plan's list price: extras never go past it.
+    expect(out.extras).toBe(monthly('business'));
+  });
+
+  it('50 seeded sequences: billed equals the days at the plan in effect, extras follow D3 and the cap', async () => {
     let cheaper = 0;
+    let repeats = 0;
+    let years = 0;
+    let usageChecked = 0;
+    let capped = 0;
+    let unbilledEnd = 0;
     for (let seed = 1; seed <= 50; seed++) {
-      const { month, start, steps } = sequence(seed);
-      const out = await run(month, start, steps);
-      const label = `seed ${seed}: ${month} ${start} -> ${steps.map((s) => `${s.plan}@${s.day}`).join(' -> ')} billed ${out.billed} expected ${out.expected.toFixed(2)} (${out.detail})`;
-      expect(Math.abs(out.billed - out.expected), label).toBeLessThanOrEqual(steps.length);
-      // The D7 one-off bills the first entry into a billable plan from a non-billable start, and nothing else does.
-      expect(out.oneOffs.length, label).toBeLessThanOrEqual(1);
-      if (start !== 'legacy') expect(out.oneOffs, label).toEqual([]);
-      expect(out.nextAdvance, label).toBe(monthly(out.endPlan));
+      const { month, start, steps, live } = sequence(seed);
+      const base = await run(month, start, steps);
+      const out = await run(month, start, steps, live);
+      const tag = `seed ${seed} (${live}): ${label(month, start, steps)} billed ${out.billed} expected ${out.expected.toFixed(2)} (${out.detail})`;
+      for (const o of [base, out]) {
+        // An AutoUp at the close adds its gap line to the fees: only the runs without one are compared.
+        if (!o.autoUp)
+          expect(Math.abs(o.billed - o.expected), tag).toBeLessThanOrEqual(steps.length);
+        // The D7 one-off bills the first entry into a billable plan from a non-billable start, and nothing else does.
+        expect(o.oneOffs.length, tag).toBeLessThanOrEqual(1);
+        if (start !== 'legacy') expect(o.oneOffs, tag).toEqual([]);
+        // M-1's close carried M's advance on the plan the org started on.
+        expect(o.carried, tag).toBe(monthly(start));
+      }
+      expect(base.autoUp, tag).toBe(false);
+      expect(base.extras, tag).toBe(0);
+      expect(base.nextAdvance, tag).toBe(
+        base.endInterval === 'year' ? annual(base.endPlan) : monthly(base.endPlan),
+      );
       cheaper += out.prorations.filter((p) => p < 0).length;
+      repeats += steps.filter((s, i) => s.plan === (steps[i - 1]?.plan ?? start)).length;
+      years += steps.filter((s) => s.interval === 'year').length;
+      if (out.autoUp) continue;
+      usageChecked++;
+      // 1. Usage moves only the extras and what they cap.
+      expect(out.fixed, tag).toEqual(base.fixed);
+      expect(out.oneOffs, tag).toEqual(base.oneOffs);
+      // 2 and 3. The extras are D3's: the end plan's, or the blend of the last 7 days, clamped by the cap.
+      const want = expectedExtras(start, steps, live, out.days);
+      expect(out.extras, tag).toBe(want.minor);
+      // 4. Extras are named for a plan that is billed, and never past that plan's cap.
+      for (const p of out.extraPlans) {
+        expect(billable(p), tag).toBe(true);
+        expect(out.extras, tag).toBeLessThanOrEqual(capFor(capInput, p as PlanId) ?? 0);
+      }
+      if (!billable(out.endPlan)) unbilledEnd++;
+      if (want.plan && out.extras === capFor(capInput, want.plan as PlanId)) capped++;
     }
-    // The generator reaches cheaper moves: they are credited, not skipped.
+    // The generator reaches cheaper moves (credited, not skipped), repeated plans, annual sets, usage and the cap.
     expect(cheaper).toBeGreaterThan(5);
+    expect(repeats).toBeGreaterThan(3);
+    expect(years).toBeGreaterThan(3);
+    expect(usageChecked).toBeGreaterThan(25);
+    expect(unbilledEnd).toBeGreaterThan(3);
+    expect(capped).toBeGreaterThan(0);
   }, 120_000);
 });

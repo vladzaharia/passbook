@@ -95,6 +95,35 @@ describe('plan changes', () => {
     expect(r.evidence.meters.find((m) => m.meter === 'live_passes')?.included).toBe(3267);
   });
 
+  it('a move onto a plan never billed with more than 7 days left carries no extras (S1 R8)', () => {
+    const r = rate({
+      plan: 'standard',
+      days: 30,
+      usage: usage(200_000),
+      changes: [{ kind: 'upgrade', to: 'legacy', day: 5 }],
+    });
+    expect(r.lines.filter((l) => l.kind === 'extra' || l.kind === 'over_cap')).toEqual([]);
+    expect(r.evidence.extrasMinor).toBe(0);
+  });
+
+  it('a move onto a plan never billed in the last 7 days rates and caps on the last billed plan (S1 R8)', () => {
+    const r = rate({
+      plan: 'standard',
+      days: 30,
+      usage: usage(200_000),
+      changes: [{ kind: 'upgrade', to: 'legacy', day: 25 }],
+    });
+    const extra = r.lines.filter((l) => l.kind === 'extra');
+    expect(extra.length).toBeGreaterThan(0);
+    expect(extra.every((l) => l.plan === 'standard')).toBe(true);
+    const cap = r.evidence.capMinor;
+    expect(cap).not.toBeNull();
+    const extras = extra.reduce((n, l) => n + l.amountMinor, 0);
+    const over = r.lines.find((l) => l.kind === 'over_cap')?.amountMinor ?? 0;
+    expect(extras + over).toBeLessThanOrEqual(cap ?? 0);
+    expect(extras).toBeGreaterThan(cap ?? 0);
+  });
+
   it('rates an add-on bought on the plan an upgrade reached', () => {
     const r = rate({
       addons: [{ id: 'own-pass-type-id', quantity: 1, fromDay: 10, plan: 'standard' }],

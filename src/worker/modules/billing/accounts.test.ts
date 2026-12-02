@@ -239,6 +239,19 @@ describe('POST /platform/orgs/{id}/billing/plan', () => {
     expect((await call('POST', planPath('nope'), p.root, PLAN)).status).toBe(404);
   });
 
+  it('refuses a quoted plan: it comes through a quote (S1 re-check 4)', async () => {
+    const p = await people();
+    const res = await call('POST', planPath(p.orgId), p.root, { ...PLAN, plan: 'enterprise' });
+    expect(res.status).toBe(422);
+    expect(await res.text()).toContain('PLAN_QUOTED');
+    const n = await first<{ n: number }>(
+      rk.kit.env.DB,
+      'SELECT count(*) AS n FROM billing_subscriptions WHERE org_id = ?',
+      [p.orgId],
+    );
+    expect(n?.n).toBe(1);
+  });
+
   it('refuses an org admin and a Platform key without the money scope', async () => {
     const p = await people();
     expect((await call('POST', planPath(p.orgId), p.admin, PLAN)).status).toBe(403);
