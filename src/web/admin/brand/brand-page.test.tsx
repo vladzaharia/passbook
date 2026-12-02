@@ -213,21 +213,19 @@ describe('Brand and channels', () => {
   it.each([
     [
       ['small', 'full'],
-      ['Powered by PassBook', 'Issued with PassBook'],
+      ['Logo', 'Text'],
     ],
     [
       ['none', 'small', 'full'],
-      ['No PassBook footer', 'Powered by PassBook', 'Issued with PassBook'],
+      ['None', 'Logo', 'Text'],
     ],
   ] as const)('offers only the PassBook footers the plan allows: %j', async (allowed, labels) => {
     const view = viewOf(readyFacts());
     view.brand.mark = { chosen: 'full', effective: 'full', allowed: [...allowed] };
     await setup(view);
     const group = await screen.findByRole('group', { name: /PassBook footer/ });
-    const shown = within(group)
-      .getAllByRole('radio')
-      .map((r) => (r as HTMLInputElement).labels?.[0]?.textContent?.trim());
-    expect(shown.sort()).toEqual([...labels].sort());
+    expect(within(group).getAllByRole('radio')).toHaveLength(labels.length);
+    for (const name of labels) expect(within(group).getByRole('radio', { name })).toBeVisible();
     expect(within(group).queryByText('Not in your plan.')).toBeNull();
   });
 
@@ -244,7 +242,7 @@ describe('Brand and channels', () => {
     view.brand.mark = { chosen: 'none', effective: 'small', allowed: ['small', 'full'] };
     await setup(view);
     const group = await screen.findByRole('group', { name: /PassBook footer/ });
-    expect(within(group).getByRole('radio', { name: 'Powered by PassBook' })).toBeChecked();
+    expect(within(group).getByRole('radio', { name: 'Logo' })).toBeChecked();
   });
 
   it('has no preview tab for a channel the plan or PassBook stops', async () => {

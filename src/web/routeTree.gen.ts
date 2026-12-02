@@ -146,6 +146,7 @@ import { Route as AdminOOrgIdScanningSessionsSessionIdRouteImport } from './rout
 import { Route as AdminOOrgIdTemplatesTemplateIdDesignRouteImport } from './routes/admin/o/$orgId/templates/$templateId_.design'
 import { Route as AdminOOrgIdTemplatesTemplateIdJoinSignRouteImport } from './routes/admin/o/$orgId/templates/$templateId_.join-sign'
 import { Route as AdminOOrgIdConnectionsWebhooksEndpointIdSetupRouteImport } from './routes/admin/o/$orgId/connections/webhooks.$endpointId_.setup'
+import { Route as AdminOOrgIdScanningSessionsSessionIdDevicesDeviceIdRouteImport } from './routes/admin/o/$orgId/scanning/sessions.$sessionId_.devices.$deviceId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -896,6 +897,12 @@ const AdminOOrgIdConnectionsWebhooksEndpointIdSetupRoute =
     path: '/connections/webhooks/$endpointId/setup',
     getParentRoute: () => AdminOOrgIdRouteRoute,
   } as any)
+const AdminOOrgIdScanningSessionsSessionIdDevicesDeviceIdRoute =
+  AdminOOrgIdScanningSessionsSessionIdDevicesDeviceIdRouteImport.update({
+    id: '/scanning/sessions/$sessionId_/devices/$deviceId',
+    path: '/scanning/sessions/$sessionId/devices/$deviceId',
+    getParentRoute: () => AdminOOrgIdRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -1035,6 +1042,7 @@ export interface FileRoutesByFullPath {
   '/admin/o/$orgId/passes/change/': typeof AdminOOrgIdPassesChangeIndexRoute
   '/admin/o/$orgId/passes/import/': typeof AdminOOrgIdPassesImportIndexRoute
   '/admin/o/$orgId/connections/webhooks/$endpointId/setup': typeof AdminOOrgIdConnectionsWebhooksEndpointIdSetupRoute
+  '/admin/o/$orgId/scanning/sessions/$sessionId/devices/$deviceId': typeof AdminOOrgIdScanningSessionsSessionIdDevicesDeviceIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -1168,6 +1176,7 @@ export interface FileRoutesByTo {
   '/admin/o/$orgId/passes/change': typeof AdminOOrgIdPassesChangeIndexRoute
   '/admin/o/$orgId/passes/import': typeof AdminOOrgIdPassesImportIndexRoute
   '/admin/o/$orgId/connections/webhooks/$endpointId/setup': typeof AdminOOrgIdConnectionsWebhooksEndpointIdSetupRoute
+  '/admin/o/$orgId/scanning/sessions/$sessionId/devices/$deviceId': typeof AdminOOrgIdScanningSessionsSessionIdDevicesDeviceIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -1308,6 +1317,7 @@ export interface FileRoutesById {
   '/admin/o/$orgId/passes/change/': typeof AdminOOrgIdPassesChangeIndexRoute
   '/admin/o/$orgId/passes/import/': typeof AdminOOrgIdPassesImportIndexRoute
   '/admin/o/$orgId/connections/webhooks/$endpointId_/setup': typeof AdminOOrgIdConnectionsWebhooksEndpointIdSetupRoute
+  '/admin/o/$orgId/scanning/sessions/$sessionId_/devices/$deviceId': typeof AdminOOrgIdScanningSessionsSessionIdDevicesDeviceIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1449,6 +1459,7 @@ export interface FileRouteTypes {
     | '/admin/o/$orgId/passes/change/'
     | '/admin/o/$orgId/passes/import/'
     | '/admin/o/$orgId/connections/webhooks/$endpointId/setup'
+    | '/admin/o/$orgId/scanning/sessions/$sessionId/devices/$deviceId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1582,6 +1593,7 @@ export interface FileRouteTypes {
     | '/admin/o/$orgId/passes/change'
     | '/admin/o/$orgId/passes/import'
     | '/admin/o/$orgId/connections/webhooks/$endpointId/setup'
+    | '/admin/o/$orgId/scanning/sessions/$sessionId/devices/$deviceId'
   id:
     | '__root__'
     | '/'
@@ -1721,6 +1733,7 @@ export interface FileRouteTypes {
     | '/admin/o/$orgId/passes/change/'
     | '/admin/o/$orgId/passes/import/'
     | '/admin/o/$orgId/connections/webhooks/$endpointId_/setup'
+    | '/admin/o/$orgId/scanning/sessions/$sessionId_/devices/$deviceId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -2694,6 +2707,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminOOrgIdConnectionsWebhooksEndpointIdSetupRouteImport
       parentRoute: typeof AdminOOrgIdRouteRoute
     }
+    '/admin/o/$orgId/scanning/sessions/$sessionId_/devices/$deviceId': {
+      id: '/admin/o/$orgId/scanning/sessions/$sessionId_/devices/$deviceId'
+      path: '/scanning/sessions/$sessionId/devices/$deviceId'
+      fullPath: '/admin/o/$orgId/scanning/sessions/$sessionId/devices/$deviceId'
+      preLoaderRoute: typeof AdminOOrgIdScanningSessionsSessionIdDevicesDeviceIdRouteImport
+      parentRoute: typeof AdminOOrgIdRouteRoute
+    }
   }
 }
 
@@ -2805,6 +2825,7 @@ interface AdminOOrgIdRouteRouteChildren {
   AdminOOrgIdPassesChangeIndexRoute: typeof AdminOOrgIdPassesChangeIndexRoute
   AdminOOrgIdPassesImportIndexRoute: typeof AdminOOrgIdPassesImportIndexRoute
   AdminOOrgIdConnectionsWebhooksEndpointIdSetupRoute: typeof AdminOOrgIdConnectionsWebhooksEndpointIdSetupRoute
+  AdminOOrgIdScanningSessionsSessionIdDevicesDeviceIdRoute: typeof AdminOOrgIdScanningSessionsSessionIdDevicesDeviceIdRoute
 }
 
 const AdminOOrgIdRouteRouteChildren: AdminOOrgIdRouteRouteChildren = {
@@ -2866,6 +2887,8 @@ const AdminOOrgIdRouteRouteChildren: AdminOOrgIdRouteRouteChildren = {
   AdminOOrgIdPassesImportIndexRoute: AdminOOrgIdPassesImportIndexRoute,
   AdminOOrgIdConnectionsWebhooksEndpointIdSetupRoute:
     AdminOOrgIdConnectionsWebhooksEndpointIdSetupRoute,
+  AdminOOrgIdScanningSessionsSessionIdDevicesDeviceIdRoute:
+    AdminOOrgIdScanningSessionsSessionIdDevicesDeviceIdRoute,
 }
 
 const AdminOOrgIdRouteRouteWithChildren =
