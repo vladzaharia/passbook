@@ -107,6 +107,14 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npm run deploy:check -- --secrets
 
+      # Every folder under workers/: placeholder guard and required Worker secrets, before anything deploys.
+      - name: Check auxiliary Workers
+        if: steps.order.outputs.run == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/deploy-workers.ts check --secrets
+
       - name: Build
         if: steps.order.outputs.run == 'true'
         run: |
@@ -132,6 +140,33 @@ jobs:
           echo "flag=$flag" >> "$GITHUB_OUTPUT"
           { echo "first<<EOF"; echo "$reasons"; echo "EOF"; } >> "$GITHUB_OUTPUT"
           echo "Deploy flag: ${flag:-none}. ${reasons}"
+
+      # The main Worker calls these over service bindings and must never meet an older one: they deploy first,
+      # and a failure here stops the run before the main Worker. A Worker deploys only when its folder, a shared
+      # import, the lockfile or this workflow changed since deployed/production (tools/deploy-workers.ts).
+      - name: Deploy auxiliary Workers
+        if: steps.order.outputs.run == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PREV: ${{ steps.order.outputs.prev }}
+        run: |
+          set -euo pipefail
+          echo "## Auxiliary Workers" >> "$GITHUB_STEP_SUMMARY"
+          for name in $(node tools/deploy-workers.ts list); do
+            config="workers/$name/wrangler.jsonc"
+            if ! node tools/deploy-workers.ts changed "$name" "$PREV"; then
+              echo "- $name: unchanged, skipped" | tee -a "$GITHUB_STEP_SUMMARY"
+              continue
+            fi
+            db=$(node tools/deploy-workers.ts database "$name")
+            if [ -n "$db" ]; then npx wrangler d1 migrations apply "$db" --config "$config" --remote; fi
+            out="$RUNNER_TEMP/$name.wrangler.ndjson"
+            rm -f "$out"
+            WRANGLER_OUTPUT_FILE_PATH="$out" npx wrangler deploy --config "$config"
+            version=$(node tools/deploy-workers.ts verify "$name" "$out")
+            echo "- $name: version \`$version\` serving at 100%" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
 
       - name: Record state before deploy
         id: before
