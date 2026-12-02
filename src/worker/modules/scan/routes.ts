@@ -53,7 +53,6 @@ import { registerScanPushRoutes } from './routes-push.ts';
 import { registerScanRoleRoutes } from './routes-role.ts';
 import { registerScanSessionHoursRoutes } from './routes-session-hours.ts';
 import { registerScanSignOutRoute } from './routes-sign-out.ts';
-import { registerScanStaffBadgeRoutes } from './routes-staff-badge.ts';
 import { registerScanStaffRoutes } from './routes-staff-session.ts';
 import { registerScanTagRoutes } from './routes-tags.ts';
 import { capturingContext } from './scan-capture.ts';
@@ -103,7 +102,6 @@ register(
 );
 
 registerScanStaffRoutes(scanRoutes);
-registerScanStaffBadgeRoutes(scanRoutes);
 registerScanOccupancyRoutes(scanRoutes);
 registerScanSignOutRoute(scanRoutes);
 registerScanRoleRoutes(scanRoutes);

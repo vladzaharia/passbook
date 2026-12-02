@@ -14,19 +14,19 @@ import { auditStmt } from '../audit/repo.ts';
 import type { ScanActor } from './actor.ts';
 import { type BadgeCommit, badgeCommit, badgeCommitGrant } from './badge-commit.ts';
 import { checkLevel, pinNeeded } from './badge-level.ts';
-import { readBadgePolicy } from './badge-policy-read.ts';
 import { type ResolvedBadge, resolveBadgeRead } from './badge-resolve.ts';
 import {
   badgeChallengeStmt,
   consumeBadgeChallenge,
   peekBadgeChallenge,
 } from './repo-badge-challenges.ts';
+import { fenceOfBadge } from './repo-badge-fence.ts';
+import { readBadgePolicy } from './repo-badge-policy-read.ts';
 import { scannerEpochsOf } from './repo-device.ts';
 import { badgeBindGrant } from './repo-device-badge-bind.ts';
 import { getStaff } from './repo-staff.ts';
 import { scanEpochsOf } from './scan-epochs.ts';
 import { scannerRefusal } from './scanner-credential-lost.ts';
-import { fenceOfBadge } from './staff-badge-fence.ts';
 import { verifyBadgePin } from './staff-badge-pin.ts';
 import { requireSignIn, staffSession } from './staff-session.ts';
 import { checkSignInFence } from './staff-sign-in-fence.ts';

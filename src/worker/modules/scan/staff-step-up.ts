@@ -11,12 +11,12 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from './actor.ts';
 import { type BadgeCommit, badgeCommitGrant } from './badge-commit.ts';
 import { credentialLevel } from './badge-level.ts';
-import { readBadgePolicy } from './badge-policy-read.ts';
 import { resolveBadgeRead } from './badge-resolve.ts';
 import { consumeBadgeChallenge, peekBadgeChallenge } from './repo-badge-challenges.ts';
+import { fenceOfBadge } from './repo-badge-fence.ts';
+import { readBadgePolicy } from './repo-badge-policy-read.ts';
 import { scannerEpochsOf } from './repo-device.ts';
 import { scannerRefusal } from './scanner-credential-lost.ts';
-import { fenceOfBadge } from './staff-badge-fence.ts';
 import { verifyBadgePin } from './staff-badge-pin.ts';
 import {
   auditBadgeRefusal,

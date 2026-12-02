@@ -28,15 +28,8 @@ export async function touchStepUp(
   );
 }
 
-/** Drops a lapsed step-up (idle past 15 minutes); the binding itself stays. */
-export async function clearStepUp(db: D1Database, scanner: ScannerRow, now: number): Promise<void> {
-  await run(
-    db,
-    `UPDATE scanners SET staff_step_level = NULL, staff_step_seen_at = NULL
-     WHERE id = ? AND staff_id IS ? AND staff_since IS ? AND staff_step_level IS NOT NULL
-       AND staff_step_seen_at <= ?`,
-    [scanner.id, scanner.staffId, scanner.staffSince, now - BADGE_LIMITS.stepUpIdleMs],
-  );
+/** A lapsed step-up (idle past 15 minutes) reads as none; the stale columns die with the binding. */
+export function clearStepUp(scanner: ScannerRow): void {
   scanner.staffStepLevel = null;
   scanner.staffStepSeenAt = null;
 }

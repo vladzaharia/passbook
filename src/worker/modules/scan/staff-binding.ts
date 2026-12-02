@@ -2,11 +2,11 @@ import { type AssuranceLevel, maxLevel } from '../../../shared/contracts/assuran
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
 import { BADGE_LIMITS } from '../../../shared/contracts/scan-badges.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { fenceOfBadge } from './repo-badge-fence.ts';
 import type { ScannerRow } from './repo-device.ts';
 import { type BindingEndReason, touchStaff, unbindStaff } from './repo-device-staff.ts';
 import { clearStepUp, touchStepUp } from './repo-device-step.ts';
 import type { ScanStaffRow } from './repo-staff.ts';
-import { fenceOfBadge } from './staff-badge-fence.ts';
 
 import { STAFF_IDLE_MS, STAFF_MAX_MS } from './staff-limits.ts';
 
@@ -109,7 +109,7 @@ export async function boundStaff(
     return null;
   }
   if (scanner.staffStepLevel !== null) {
-    if (!stepUpLive(scanner, now)) await clearStepUp(ctx.env.DB, scanner, now);
+    if (!stepUpLive(scanner, now)) clearStepUp(scanner);
     else if (touch) await touchStepUp(ctx.env.DB, scanner, now, STAFF_TOUCH_EVERY_MS);
   }
   if (touch && (scanner.staffSeenAt ?? 0) <= now - STAFF_TOUCH_EVERY_MS)
