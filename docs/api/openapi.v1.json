@@ -103136,6 +103136,24 @@
           "at"
         ]
       },
+      "ScanningSessionsDevicesClearPinLockResponse": {
+        "type": "object",
+        "properties": {
+          "scannerId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "pinLocked": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "scannerId",
+          "pinLocked"
+        ],
+        "additionalProperties": false
+      },
       "ScanningSessionsDevicesKioskStatusResponse": {
         "type": "object",
         "properties": {
@@ -103283,6 +103301,9 @@
               "locked"
             ],
             "additionalProperties": false
+          },
+          "pinLocked": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -103293,7 +103314,8 @@
           "nfcReader",
           "today",
           "help",
-          "misses"
+          "misses",
+          "pinLocked"
         ],
         "additionalProperties": false
       },
@@ -208882,6 +208904,1055 @@
         ]
       }
     },
+    "/api/v1/scan/kiosk/config": {
+      "get": {
+        "summary": "The kiosk’s own settings, under its plan",
+        "tags": [
+          "scan"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    },
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "live",
+                        "test"
+                      ]
+                    },
+                    "timeZone": {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    "configEpoch": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "entries": {
+                      "type": "object",
+                      "properties": {
+                        "pass": {
+                          "type": "boolean"
+                        },
+                        "findMe": {
+                          "type": "boolean"
+                        },
+                        "code": {
+                          "type": "boolean"
+                        },
+                        "walkIn": {
+                          "type": "boolean"
+                        },
+                        "leaving": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "pass",
+                        "findMe",
+                        "code",
+                        "walkIn",
+                        "leaving"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "findMeKinds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "name_phone",
+                          "email",
+                          "member"
+                        ]
+                      },
+                      "maxItems": 3
+                    },
+                    "direction": {
+                      "type": "string",
+                      "enum": [
+                        "in",
+                        "out",
+                        "both"
+                      ]
+                    },
+                    "hours": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "mon": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                          },
+                          "minItems": 1,
+                          "maxItems": 4
+                        },
+                        "tue": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                          },
+                          "minItems": 1,
+                          "maxItems": 4
+                        },
+                        "wed": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                          },
+                          "minItems": 1,
+                          "maxItems": 4
+                        },
+                        "thu": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                          },
+                          "minItems": 1,
+                          "maxItems": 4
+                        },
+                        "fri": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                          },
+                          "minItems": 1,
+                          "maxItems": 4
+                        },
+                        "sat": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                          },
+                          "minItems": 1,
+                          "maxItems": 4
+                        },
+                        "sun": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                          },
+                          "minItems": 1,
+                          "maxItems": 4
+                        },
+                        "dates": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                            },
+                            "maxItems": 4
+                          }
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "staffedHours": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "mon": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                          },
+                          "minItems": 1,
+                          "maxItems": 4
+                        },
+                        "tue": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                          },
+                          "minItems": 1,
+                          "maxItems": 4
+                        },
+                        "wed": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                          },
+                          "minItems": 1,
+                          "maxItems": 4
+                        },
+                        "thu": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                          },
+                          "minItems": 1,
+                          "maxItems": 4
+                        },
+                        "fri": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                          },
+                          "minItems": 1,
+                          "maxItems": 4
+                        },
+                        "sat": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                          },
+                          "minItems": 1,
+                          "maxItems": 4
+                        },
+                        "sun": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                          },
+                          "minItems": 1,
+                          "maxItems": 4
+                        },
+                        "dates": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                            },
+                            "maxItems": 4
+                          }
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "idle": {
+                      "type": "object",
+                      "properties": {
+                        "warnS": {
+                          "type": "integer",
+                          "minimum": 5,
+                          "maximum": 120
+                        },
+                        "resetS": {
+                          "type": "integer",
+                          "minimum": 15,
+                          "maximum": 300
+                        }
+                      },
+                      "required": [
+                        "warnS",
+                        "resetS"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "help": {
+                      "type": "object",
+                      "properties": {
+                        "unstaffedText": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        }
+                      },
+                      "required": [
+                        "unstaffedText"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "walkIn": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "fields": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "key": {
+                                "type": "string",
+                                "enum": [
+                                  "firstName",
+                                  "lastName",
+                                  "email",
+                                  "phone",
+                                  "company",
+                                  "visiting",
+                                  "news"
+                                ]
+                              },
+                              "required": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "key",
+                              "required"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "minItems": 2,
+                          "maxItems": 7
+                        },
+                        "handoff": {
+                          "type": "string",
+                          "enum": [
+                            "qr",
+                            "email",
+                            "both"
+                          ]
+                        },
+                        "agreements": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "agreementId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "versionId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "agreement",
+                                  "waiver"
+                                ]
+                              },
+                              "title": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 80
+                              },
+                              "body": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 20000
+                              },
+                              "minors": {
+                                "type": "string",
+                                "enum": [
+                                  "none",
+                                  "guardian"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "agreementId",
+                              "versionId",
+                              "kind",
+                              "title",
+                              "body",
+                              "minors"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "maxItems": 5
+                        }
+                      },
+                      "required": [
+                        "fields",
+                        "handoff",
+                        "agreements"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "hostPicker": {
+                      "type": "boolean"
+                    },
+                    "helpConnected": {
+                      "type": "boolean"
+                    },
+                    "nfcReader": {
+                      "$ref": "#/components/schemas/NfcReaderSettings"
+                    },
+                    "readerEpoch": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "scanner",
+                        "operator",
+                        "customer",
+                        "kiosk",
+                        "monitor"
+                      ]
+                    },
+                    "view": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "scanner",
+                            "operator",
+                            "customer",
+                            "kiosk",
+                            "monitor"
+                          ]
+                        },
+                        "suspended": {
+                          "type": "object",
+                          "properties": {
+                            "key": {
+                              "type": "string",
+                              "enum": [
+                                "scanning.desk",
+                                "scanning.display",
+                                "scanning.selfCheckIn"
+                              ]
+                            },
+                            "includedFrom": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "trial",
+                                "starter",
+                                "standard",
+                                "business",
+                                "premium",
+                                "enterprise",
+                                "legacy",
+                                "developer",
+                                null
+                              ]
+                            }
+                          },
+                          "required": [
+                            "key",
+                            "includedFrom"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "type"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "mode",
+                    "timeZone",
+                    "configEpoch",
+                    "entries",
+                    "findMeKinds",
+                    "direction",
+                    "hours",
+                    "staffedHours",
+                    "idle",
+                    "help",
+                    "walkIn",
+                    "hostPicker",
+                    "helpConnected",
+                    "nfcReader",
+                    "readerEpoch"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "name": "Front kiosk",
+                  "mode": "live",
+                  "timeZone": "America/Los_Angeles",
+                  "configEpoch": 3,
+                  "entries": {
+                    "pass": false,
+                    "findMe": false,
+                    "code": false,
+                    "walkIn": false,
+                    "leaving": false
+                  },
+                  "findMeKinds": [
+                    "name_phone"
+                  ],
+                  "direction": "in",
+                  "hours": {
+                    "mon": [
+                      "09:00-21:00"
+                    ],
+                    "tue": [
+                      "09:00-21:00"
+                    ],
+                    "wed": [
+                      "09:00-21:00"
+                    ],
+                    "thu": [
+                      "09:00-21:00"
+                    ],
+                    "fri": [
+                      "09:00-21:00"
+                    ],
+                    "sat": [
+                      "09:00-21:00"
+                    ],
+                    "sun": [
+                      "09:00-21:00"
+                    ],
+                    "dates": {
+                      "2026-12-24": [
+                        "09:00-21:00"
+                      ]
+                    }
+                  },
+                  "staffedHours": {
+                    "mon": [
+                      "09:00-21:00"
+                    ],
+                    "tue": [
+                      "09:00-21:00"
+                    ],
+                    "wed": [
+                      "09:00-21:00"
+                    ],
+                    "thu": [
+                      "09:00-21:00"
+                    ],
+                    "fri": [
+                      "09:00-21:00"
+                    ],
+                    "sat": [
+                      "09:00-21:00"
+                    ],
+                    "sun": [
+                      "09:00-21:00"
+                    ],
+                    "dates": {
+                      "2026-12-24": [
+                        "09:00-21:00"
+                      ]
+                    }
+                  },
+                  "idle": {
+                    "warnS": 20,
+                    "resetS": 39
+                  },
+                  "help": {
+                    "unstaffedText": "Ask the desk when it is staffed."
+                  },
+                  "walkIn": {
+                    "fields": [
+                      {
+                        "key": "firstName",
+                        "required": false
+                      },
+                      {
+                        "key": "firstName",
+                        "required": false
+                      }
+                    ],
+                    "handoff": "qr",
+                    "agreements": [
+                      {
+                        "agreementId": "0193a1b2-7c00-7000-8000-c7e7732173a1",
+                        "versionId": "0193a1b2-7c00-7000-8000-5f0f536031e2",
+                        "kind": "agreement",
+                        "title": "Day pass",
+                        "body": "I understand the risks of climbing and agree to follow the gym rules.",
+                        "minors": "guardian"
+                      }
+                    ]
+                  },
+                  "hostPicker": false,
+                  "helpConnected": false,
+                  "nfcReader": {
+                    "use": false,
+                    "model": "any",
+                    "connection": "auto"
+                  },
+                  "readerEpoch": 8
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.getScanKioskConfig",
+        "x-sdk": {
+          "resource": "terminal.kiosk",
+          "method": "retrieveConfig",
+          "sdk": false,
+          "reason": "Kiosk device protocol; needs a paired kiosk session."
+        },
+        "description": "The kiosk's settings: entries, hours, idle timers, help, walk-in with the agreement texts a guest signs, and its device type view.",
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "FORBIDDEN",
+          "KIOSK_ONLY",
+          "KIOSK_SETTINGS_INVALID",
+          "RATE_LIMITED",
+          "SCANNER_UNAUTHENTICATED",
+          "UNAUTHENTICATED"
+        ]
+      }
+    },
+    "/api/v1/scan/kiosk/heartbeat": {
+      "post": {
+        "summary": "The kiosk reports its screen and learns its epoch and pause",
+        "tags": [
+          "scan"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "screen": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "welcome",
+                          "goodbye",
+                          "choose",
+                          "partial",
+                          "see_desk",
+                          "locked",
+                          "paused",
+                          "closed"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "home"
+                        ]
+                      }
+                    ]
+                  },
+                  "battery": {
+                    "type": "object",
+                    "properties": {
+                      "pct": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      "charging": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "pct",
+                      "charging"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "camera": {
+                    "type": "string",
+                    "enum": [
+                      "unknown",
+                      "available",
+                      "unavailable"
+                    ]
+                  },
+                  "nfcReader": {
+                    "type": "object",
+                    "properties": {
+                      "state": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "ready",
+                          "connecting",
+                          "disconnected",
+                          "standby",
+                          "error",
+                          "keyboard"
+                        ]
+                      },
+                      "model": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "enum": [
+                          "acr1555u",
+                          "acr1552u",
+                          "ccid",
+                          null
+                        ]
+                      },
+                      "transport": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "enum": [
+                          "usb",
+                          "bluetooth",
+                          "web-bluetooth",
+                          "keyboard",
+                          null
+                        ]
+                      },
+                      "pinned": {
+                        "type": "boolean"
+                      },
+                      "pinnedBy": {
+                        "type": "string",
+                        "enum": [
+                          "device",
+                          "staffMenu"
+                        ]
+                      },
+                      "label": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 40,
+                        "pattern": "^[\\x20-\\x7E]*$"
+                      },
+                      "firmware": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 32,
+                        "pattern": "^[\\x20-\\x7E]*$"
+                      },
+                      "battery": {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "properties": {
+                          "percent": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "minimum": 0,
+                            "maximum": 100
+                          },
+                          "low": {
+                            "type": "boolean"
+                          },
+                          "charging": {
+                            "type": [
+                              "boolean",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "percent",
+                          "low",
+                          "charging"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "code": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "enum": [
+                          "READER_NOT_FOUND",
+                          "READER_PERMISSION",
+                          "READER_BT_OFF",
+                          "READER_DISCONNECTED",
+                          "READER_NOT_PAIRED",
+                          "READER_AUTH_MODE",
+                          "READER_LOCKED",
+                          "READER_UNSUPPORTED",
+                          "READER_UNENCRYPTED",
+                          "READER_BUSY",
+                          "APDU_REFUSED",
+                          "CARD_LOST",
+                          "CARD_NO_STABLE_ID",
+                          null
+                        ]
+                      }
+                    },
+                    "required": [
+                      "state",
+                      "model",
+                      "transport",
+                      "pinned",
+                      "pinnedBy",
+                      "label",
+                      "firmware",
+                      "battery",
+                      "code"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "applied": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "scanner",
+                          "operator",
+                          "customer",
+                          "kiosk",
+                          "monitor"
+                        ]
+                      },
+                      "configEpoch": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "ok": {
+                        "type": "boolean"
+                      },
+                      "fallback": {
+                        "type": "string",
+                        "enum": [
+                          "scanner",
+                          "operator",
+                          "customer",
+                          "kiosk",
+                          "monitor"
+                        ]
+                      },
+                      "reason": {
+                        "type": "string",
+                        "enum": [
+                          "operator-too-small",
+                          "unknown-type",
+                          "unsupported",
+                          "error"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "configEpoch",
+                      "ok"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "screen",
+                  "camera"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "screen": "choose",
+                "battery": {
+                  "pct": 17,
+                  "charging": false
+                },
+                "camera": "available",
+                "nfcReader": {
+                  "state": "ready",
+                  "model": "acr1555u",
+                  "transport": "usb",
+                  "pinned": false,
+                  "pinnedBy": "device",
+                  "label": "Front desk",
+                  "firmware": "1.3.1",
+                  "battery": {
+                    "percent": 4,
+                    "low": false,
+                    "charging": false
+                  },
+                  "code": "READER_NOT_FOUND"
+                },
+                "applied": {
+                  "type": "scanner",
+                  "configEpoch": 3,
+                  "ok": true,
+                  "fallback": "scanner",
+                  "reason": "operator-too-small"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "configEpoch": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "paused": {
+                      "type": "boolean"
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "scanner",
+                        "operator",
+                        "customer",
+                        "kiosk",
+                        "monitor"
+                      ]
+                    },
+                    "view": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "scanner",
+                            "operator",
+                            "customer",
+                            "kiosk",
+                            "monitor"
+                          ]
+                        },
+                        "suspended": {
+                          "type": "object",
+                          "properties": {
+                            "key": {
+                              "type": "string",
+                              "enum": [
+                                "scanning.desk",
+                                "scanning.display",
+                                "scanning.selfCheckIn"
+                              ]
+                            },
+                            "includedFrom": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "trial",
+                                "starter",
+                                "standard",
+                                "business",
+                                "premium",
+                                "enterprise",
+                                "legacy",
+                                "developer",
+                                null
+                              ]
+                            }
+                          },
+                          "required": [
+                            "key",
+                            "includedFrom"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "type"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "configEpoch",
+                    "paused"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "configEpoch": 3,
+                  "paused": false,
+                  "type": "scanner",
+                  "view": {
+                    "type": "scanner",
+                    "suspended": {
+                      "key": "scanning.desk",
+                      "includedFrom": "standard"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.postScanKioskHeartbeat",
+        "x-sdk": {
+          "resource": "terminal.kiosk",
+          "method": "submitHeartbeat",
+          "sdk": false,
+          "reason": "Kiosk device protocol; needs a paired kiosk session."
+        },
+        "description": "Sent every 30 seconds; answers while paused. It tells the kiosk its config epoch and whether it is paused.",
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "FORBIDDEN",
+          "KIOSK_ONLY",
+          "RATE_LIMITED",
+          "SCANNER_UNAUTHENTICATED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
     "/api/v1/scan/kiosk/lookup": {
       "post": {
         "summary": "Find me: look a guest up",
@@ -220156,6 +221227,97 @@
         ]
       }
     },
+    "/api/v1/scanning-sessions/{id}/devices/{deviceId}/clear-pin-lock": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "scanning:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Clear a kiosk’s PIN lock",
+        "tags": [
+          "scanners"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "deviceId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanningSessionsDevicesClearPinLockResponse"
+                },
+                "example": {
+                  "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+                  "pinLocked": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scanners.postScanningSessionsByIdDevicesByDeviceIdClearPinLock",
+        "x-sdk": {
+          "resource": "scanningSessions.devices",
+          "method": "clearPinLock"
+        },
+        "description": "Frees a kiosk locked out by wrong staff PINs. Clears its hour and day counters, not the organization's shared one.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "KIOSK_NOT_FOUND",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_NOT_FOUND",
+          "SCANNING_SESSION_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
     "/api/v1/scanning-sessions/{id}/devices/{deviceId}/kiosk-status": {
       "get": {
         "security": [
@@ -220245,7 +221407,8 @@
                   "misses": {
                     "today": 7,
                     "locked": false
-                  }
+                  },
+                  "pinLocked": false
                 }
               }
             }

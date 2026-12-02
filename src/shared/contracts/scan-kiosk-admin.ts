@@ -59,3 +59,6 @@ export const KioskPresetListSchema = z.strictObject({
 });
 
 export const KioskDeviceParamsSchema = z.strictObject({ id: IdSchema, deviceId: IdSchema });
+
+/** `POST …/clear-pin-lock`: the kiosk's own wrong-PIN counters are gone. */
+export const KioskPinLockSchema = z.strictObject({ scannerId: IdSchema, pinLocked: z.boolean() });

@@ -61,7 +61,7 @@ export const spentDays = (db: D1Database, orgId: string, now: number) =>
   );
 
 /** Where a window starts: UTC hours and days, or the org's own local day and the hours counted from it. */
-function windowStarts(now: number, zone: string | undefined) {
+export function windowStarts(now: number, zone: string | undefined) {
   if (!zone) return { hour: now - (now % HOUR), day: now - (now % DAY) };
   const day = startOfDay(localDate(now, zone), zone);
   return { hour: day + Math.floor((now - day) / HOUR) * HOUR, day };

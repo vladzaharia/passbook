@@ -275,5 +275,7 @@ export const KioskStatusSchema = z.strictObject({
     medianAnswerS: z.number().int().min(0).nullable(),
   }),
   misses: z.strictObject({ today: z.number().int().min(0), locked: z.boolean() }),
+  /** The kiosk's own wrong-PIN budget is spent; an admin can clear it. */
+  pinLocked: z.boolean(),
 });
 export type KioskStatus = z.infer<typeof KioskStatusSchema>;
