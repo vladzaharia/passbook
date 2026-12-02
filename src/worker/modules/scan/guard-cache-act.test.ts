@@ -2,6 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { countD1, makeScanStaff } from '../../../../test/helpers/index.ts';
 import type { ScanOutcome } from '../../../shared/contracts/scan.ts';
 import { run } from '../../platform/db.ts';
+import { createScannerStore } from './auth-store.ts';
 import { afterBatch } from './batch-interceptor-test-support.ts';
 import { resetGuardCache } from './guard-cache.ts';
 import { codeOf, key, type ScanKit, setupScanKit } from './test-kit.ts';
@@ -114,6 +115,55 @@ describe('guard cache: a stale entry retries once, never twice', () => {
     // Claims: the warm try (grant, then the reading path) and the retry's (grant, then the reading path).
     const claims = log.filter((t) => t.some((x) => x.includes('race:scan-claim'))).length;
     expect(claims).toBeLessThanOrEqual(2);
+  });
+
+  it('a diverged hit whose claim then denies runs the guard twice in all, never three times', async () => {
+    const s = await kit.scanner({ templateIds: [tpl] });
+    expect((await kit.post(s.headers, '/actions', body(await kit.scanPass(tpl)))).status).toBe(200);
+    // The hit diverges (config moved); the re-run is the request's one re-run.
+    await bumpConfig(s.id)(kit.env.DB);
+    const p = await kit.scanPass(tpl);
+    const counted = countD1(kit.env.DB);
+    const original = kit.env.DB;
+    Object.assign(kit.env, { DB: counted.db });
+    let res: Response;
+    try {
+      // The config moves again after the re-run read the guard, so the claim denies with a cache-caused code.
+      ({ result: res } = await afterBatch(
+        kit.env,
+        TOKEN_READ,
+        async (db) =>
+          void (await run(
+            db,
+            `UPDATE scanners SET settings = json_set(settings,'$.lookup',json('true')), updated_at = updated_at + 1
+             WHERE id = ?`,
+            [s.id],
+          )),
+        () => kit.post(s.headers, '/actions', body(p)),
+      ));
+    } finally {
+      Object.assign(kit.env, { DB: original });
+    }
+    expect(await problem(res)).toEqual({ status: 409, code: 'SCAN_CONFIG_CHANGED' });
+    // One run served from the entry, one miss re-run: a third would read the token row again.
+    expect(guardReads(counted.tripLog())).toBeLessThanOrEqual(1);
+  });
+
+  it('a re-run reads the scanner fresh and ignores an entry refilled after the eviction', async () => {
+    const s = await kit.scanner({ templateIds: [tpl] });
+    const token = (s.headers.cookie ?? '').split('=')[1] ?? '';
+    const store = createScannerStore(kit.env, kit.clock);
+    const meta = { ipPrefix: null };
+    expect(await store.resolve(token, 'cookie', meta)).not.toBeNull();
+    await run(kit.env.DB, 'UPDATE scanners SET revoked_at = ? WHERE id = ?', [
+      kit.clock.now(),
+      s.id,
+    ]);
+    // The refilled entry still passes: that is the cache a re-run must not trust.
+    expect(await store.resolve(token, 'cookie', meta)).not.toBeNull();
+    await expect(store.resolve(token, 'cookie', { ...meta, fresh: true })).rejects.toMatchObject({
+      code: 'SCANNER_REVOKED',
+    });
   });
 });
 

@@ -22,6 +22,8 @@ interface Deps {
   dispatch(read: RawRead): ScanInput;
   now(): number;
   held(): boolean;
+  /** A sheet that holds the input takes the read (true); the door never sees it. */
+  claim?(read: RawRead): boolean;
   idle(): boolean;
   notice(text: string, polite?: boolean): void;
   snapshot(): { state: ScanState };
@@ -49,6 +51,7 @@ export function createNativeRuntime(d: Deps) {
   /** Every native read gets an answer: tracked by input id, or ended now with why. */
   const emitNative = (read: RawRead): ReadResult => {
     if (d.held()) return { error: true };
+    if (d.claim?.(read)) return { drop: 'closed' };
     if (d.idle()) {
       d.notice('Not scanning right now. Resume, then scan again.', false);
       return { error: true };

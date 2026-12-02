@@ -163,7 +163,7 @@ final class BridgeRouterTests: XCTestCase {
     func testPlaceholdersClaimNoOpAndAdvertiseNothing() {
         let (router, emitter) = make()
         router.registerPlaceholders()
-        XCTAssertEqual(router.handlers.count, 7)
+        XCTAssertEqual(router.handlers.count, 6)
         XCTAssertTrue(router.handlers.allSatisfy { $0.ops.isEmpty && $0.features.isEmpty })
         hello(router)
         router.dispatch(["version": 2, "op": "signIn", "id": "x"])

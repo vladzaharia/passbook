@@ -24,14 +24,14 @@ export const SIZES_CSS = `.pp-strip{--org:#333;--org-fg:#fff;--org-label:#ddd}
 .pp-st-rv{font-size:${mm('var(--rv)')};font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pp-st-text .pp-typed{margin-top:auto;display:flex;gap:${mm('2')};align-items:baseline;white-space:nowrap}
 .pp-st-text .pp-typed .pp-lbl{font-size:${mm('1.9')};color:var(--org-label)}
-.pp-st-text .pp-typed .pp-mono{font-size:${mm('var(--ty)')};font-weight:700;letter-spacing:.04em;word-spacing:.35em}
+.pp-st-text .pp-typed .pp-mono{font-size:${mm('var(--ty)')};font-weight:700;letter-spacing:.04em;word-spacing:.16em}
 .pp-st-foot{display:flex;justify-content:space-between;align-items:baseline;gap:${mm('3')};font-size:${mm('var(--ft)')};color:var(--org-label)}
 .pp-st-text .pp-st-rows+.pp-st-foot{margin-top:${mm('1.5')}}
 .pp-st-meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .pp-st-foot .pp-passbook,.pp-st-foot .pp-passbook b{font-size:inherit;color:inherit;white-space:nowrap}
 .pp-st-code{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;background:#fff}
 .pp-st-code .pp-typed{margin-top:${mm('0.6')};text-align:center}
-.pp-st-code .pp-typed .pp-mono{display:block;margin-top:${mm('0.8')};font-size:${mm('3.7')};font-weight:700;letter-spacing:.04em;word-spacing:.35em;color:var(--ink)}
+.pp-st-code .pp-typed .pp-mono{display:block;margin-top:${mm('0.8')};font-size:${mm('3.7')};font-weight:700;letter-spacing:.04em;word-spacing:.16em;color:var(--ink)}
 .pp-cr80p.pp-cd-back .pp-cd-meta{flex-direction:column;align-items:stretch;gap:${mm('0.4')}}
 .pp-cr80p.pp-cd-back .pp-cd-meta .pp-passbook{align-self:flex-end}
 .pp-mono-ink .pp-st-text{background:#fff;color:var(--ink)}

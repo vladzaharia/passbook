@@ -22,6 +22,7 @@ import { AccentChips } from './accent-chips.tsx';
 import { useWebLogoUrl } from './api.ts';
 import { AssetTile } from './asset-tile.tsx';
 import { colorErrors, type Draft, type ImageSlot, type StagedImage, shownValues } from './draft.ts';
+import { MarkOption } from './mark-option.tsx';
 import { PaletteChips, useLogoPalettes } from './palette-chips.tsx';
 import { SourceTag } from './source-tag.tsx';
 
@@ -85,7 +86,7 @@ export function BrandCard({ orgId, view, draft, canEdit, errors, edit, setImage 
   const planMark = b.mark.allowed.length < 3;
   const markOptions = (['full', 'small', 'none'] as const)
     .filter((value) => b.mark.allowed.includes(value))
-    .map((value) => ({ value, label: COPY.markOptions[value] }));
+    .map((value) => ({ value, label: <MarkOption level={value} /> }));
   const imageTag = (slot: 'logo' | 'icon') => {
     const row = b[slot];
     const set = draft.images?.[slot];

@@ -38,6 +38,8 @@ export function setup(
     state?: ReturnType<typeof states.ready>;
     scanCard?: ReactNode;
     card?: Record<string, unknown>;
+    /** The device acts as a desk: notes and mark-out are open. */
+    desk?: boolean;
   } = {},
 ) {
   const lookup = vi.fn(
@@ -85,6 +87,8 @@ export function setup(
     resolve,
     override: async () => fixtureOutcome('ok'),
     undo: async () => fixtureOutcome('ok'),
+    notes: async () => ({ items: [] }),
+    history: async () => ({ items: [], more: false }),
   } as unknown as ScanApi;
   const store = createScanStore(fakeDeps().deps, over.state ?? states.ready());
   const fields = new WedgeFields();
@@ -104,7 +108,11 @@ export function setup(
     counts: fixtureCounts(),
     scanner: base.scanner && {
       ...base.scanner,
-      settings: { ...base.scanner.settings, lookup: true },
+      settings: {
+        ...base.scanner.settings,
+        lookup: true,
+        ...(over.desk ? { roleWithoutSignIn: 'desk' as const } : {}),
+      },
     },
   } as ScanSession;
   render(

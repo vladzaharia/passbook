@@ -111,7 +111,7 @@ async function establish(
   {
     const context = serviceContext(c);
     const ctx = { ...context, env: snapshotCredentialEnv(context.env) };
-    const original = await credentialOf(c);
+    const original = await credentialOf(c, rerun);
     const key = 'scanner' in original ? original.key : undefined;
     const scannerAuth = 'scanner' in original ? original.scanner : undefined;
     // A re-run never reads the cache again, so a second mismatch cannot recurse.
@@ -121,13 +121,14 @@ async function establish(
       served.hash = cached.hash;
       c.var.timing?.cache(cached.hit ? 'hit' : 'miss');
       if (cached.hit) {
+        freshReads = await revalidateHit(ctx.env.DB, cached.hash, cached.entry, options);
+        // Diverged: the entry is evicted and the guard runs again as a miss, which re-resolves by token.
+        // That is the request's one re-run, so no redo is registered for it.
+        if (!freshReads) return establishActor(c, options, true);
         registerGuardRedo(c, () => {
           cacheEvict(cached.hash);
           return establishActor(c, options, true);
         });
-        freshReads = await revalidateHit(ctx.env.DB, cached.hash, cached.entry, options);
-        // Diverged: the entry is evicted and the guard runs again as a miss, which re-resolves by token.
-        if (!freshReads) return establishActor(c, options, true);
         assertScannerUsable(freshReads.scanner, ctx.clock.now());
         if (scannerAuth && freshReads !== cached.entry.reads) {
           replaceResolved(scannerAuth, freshReads);

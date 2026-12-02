@@ -95,15 +95,21 @@ const token = (id: string) => sql("UPDATE scanners SET token_hash = 'rotated' WH
 const revoke = (id: string) => sql('UPDATE scanners SET revoked_at = 1 WHERE id = ?', [id]);
 
 /** Each cause, how to set it up, and what main answers for it (`status code`). */
-const CASES: [name: string, setup: () => Promise<Ready>, main: string][] = [
-  ['device: configuration changed', () => deviceCase(zone), '409 SCAN_CONFIG_CHANGED'],
-  ['device: credential rotated', () => deviceCase(token), '401 SCANNER_REPAIR'],
-  ['device: csrf secret rotated', () => deviceCase(secret), '401 SCANNER_REPAIR'],
-  ['device: revoked', () => deviceCase(revoke), '401 SCANNER_REPAIR'],
+const CASES: [name: string, setup: () => Promise<Ready>, main: string, warm?: string][] = [
+  ['device: configuration changed', () => deviceCase(zone), '409 SCAN_CONFIG_CHANGED', '200 ok'],
+  [
+    'device: credential rotated',
+    () => deviceCase(token),
+    '401 SCANNER_REPAIR',
+    '401 SCANNER_UNAUTHENTICATED',
+  ],
+  ['device: csrf secret rotated', () => deviceCase(secret), '401 SCANNER_REPAIR', '403 CSRF_TOKEN'],
+  ['device: revoked', () => deviceCase(revoke), '401 SCANNER_REPAIR', '401 SCANNER_REVOKED'],
   [
     'device: org suspended',
     async () => ({ ...(await deviceCase(() => none)), ...suspendOrg() }),
     '403 ORG_ACCESS_CHANGED',
+    '403 ORG_INACTIVE',
   ],
   [
     'staff: idle expiry',
@@ -223,14 +229,19 @@ async function answer(ready: Ready, passCode: ReturnType<typeof codeOf>, warm: b
 describe.each([false, true])(
   'a change after the guard is answered as the read-first path answers it (warm cache: %s)',
   (warm) => {
-    // A warm device row is answered by the guard re-run (what a miss would say, or success): guard-cache-act covers it.
-    const rows = warm ? CASES.filter(([name]) => !name.startsWith('device:')) : CASES;
+    // A warm device row is answered by the guard re-run, which reads afresh: what a request arriving just after the change gets.
+    const rows = CASES.map(
+      ([name, setup, main, warmAnswer]) =>
+        [name, setup, warm ? (warmAnswer ?? main) : main] as const,
+    );
     it.each(rows)('%s', async (name, setup, main) => {
       const pass = await kit.scanPass(t.templateId);
       const ready = await setup();
       const shown = await answer(ready, codeOf(pass), warm);
       await ready.restore?.(kit.env.DB);
       expect([name, shown]).toEqual([name, main]);
+      // A warm configuration change is answered by a real scan under the new configuration.
+      if (shown.startsWith('200 ok')) return;
       expect(
         await first(kit.env.DB, "SELECT 1 FROM scans WHERE pass_id = ? AND state = 'done'", [
           pass.id,
