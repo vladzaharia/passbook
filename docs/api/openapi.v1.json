@@ -210318,7 +210318,7 @@
         "operationId": "scan.postScanKioskStaffAdmit",
         "x-sdk": {
           "resource": "terminal.kiosk",
-          "method": "staffAdmit",
+          "method": "approveEntry",
           "sdk": false,
           "reason": "Kiosk device protocol; needs a paired kiosk session."
         },
@@ -210439,7 +210439,7 @@
         "operationId": "scan.postScanKioskStaffPause",
         "x-sdk": {
           "resource": "terminal.kiosk",
-          "method": "staffPause",
+          "method": "pauseDevice",
           "sdk": false,
           "reason": "Kiosk device protocol; needs a paired kiosk session."
         },
@@ -210504,7 +210504,7 @@
         "operationId": "scan.postScanKioskStaffResume",
         "x-sdk": {
           "resource": "terminal.kiosk",
-          "method": "staffResume",
+          "method": "resumeDevice",
           "sdk": false,
           "reason": "Kiosk device protocol; needs a paired kiosk session."
         },
@@ -210595,7 +210595,7 @@
         "operationId": "scan.postScanKioskStaffExit",
         "x-sdk": {
           "resource": "terminal.kiosk",
-          "method": "staffExit",
+          "method": "unpairDevice",
           "sdk": false,
           "reason": "Kiosk device protocol; needs a paired kiosk session."
         },
