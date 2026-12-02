@@ -174,7 +174,7 @@ describe('paper.blocks merge: the save-time checks gate the result', () => {
     };
     const r = merge(fill, both, theirs);
     const bad = r.status === 'clean' && man(r).paper.faces === 'front';
-    const issues = paperManifestIssues(man(r), { designs: [REGIONS] });
+    const issues = paperManifestIssues(r.merged.manifest as never, { designs: [REGIONS] });
     expect(
       bad ? issues.filter((i) => i.severity === 'error' && i.code.startsWith('PAPER_BLOCK')) : [],
     ).toEqual([]);
