@@ -3571,6 +3571,10 @@
     "resource": "scanningSessions",
     "method": "kioskPresets"
   },
+  "connections.getConnectionsByIdZapierKey": {
+    "resource": "connections",
+    "method": "getZapierKey"
+  },
   "connections.postConnectionsByIdZapierKey": {
     "resource": "connections",
     "method": "createZapierKey"

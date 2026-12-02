@@ -373,6 +373,8 @@ __all__ = [
     "ConnectionsFilesUploadResponse1Skipped",
     "ConnectionsFilesUploadResponse2",
     "ConnectionsFilesUploadResult",
+    "ConnectionsGetZapierKeyResponse",
+    "ConnectionsGetZapierKeyResult",
     "ConnectionsLinksCreateBody",
     "ConnectionsLinksCreateParams",
     "ConnectionsLinksCreateResponse",
@@ -5164,6 +5166,14 @@ class ConnectionsFilesUploadResponse1Skipped(_Model):
 
 class ConnectionsFilesUploadResponse2(_Model):
     unchanged: _Literal[True]
+
+class ConnectionsGetZapierKeyResponse(_Model):
+    id: str
+    prefix: str
+    secretPrefix: str | None = None
+    mode: _Literal["live", "test"] | str | None = None
+    createdAt: int
+    lastUsedAt: int | None
 
 class ConnectionsLinksCreateParams(_Model):
     objectType: str
@@ -21811,6 +21821,8 @@ ConnectionsFilesUploadBody = ConnectionsFilesUploadParams
 ConnectionsFilesUploadResponse = ConnectionsFilesUploadResponse1 | ConnectionsFilesUploadResponse2
 
 ConnectionsFilesUploadResult = ConnectionsFilesUploadResponse
+
+ConnectionsGetZapierKeyResult = ConnectionsGetZapierKeyResponse
 
 ConnectionsLinksCreateBody = ConnectionsLinksCreateParams
 

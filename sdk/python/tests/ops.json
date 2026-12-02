@@ -3448,6 +3448,31 @@
   "cursor": null
  },
  {
+  "id": "connections.getConnectionsByIdZapierKey",
+  "call": "connections.get_zapier_key",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/connections/{id}/zapier-key",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "prefix": "x",
+   "createdAt": 0,
+   "lastUsedAt": 0
+  }
+ },
+ {
   "id": "connections.postConnectionsByIdZapierKey",
   "call": "connections.create_zapier_key",
   "published": true,

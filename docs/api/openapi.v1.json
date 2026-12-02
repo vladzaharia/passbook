@@ -76349,6 +76349,47 @@
           "attention"
         ]
       },
+      "ConnectionsGetZapierKeyResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "prefix": {
+            "type": "string"
+          },
+          "secretPrefix": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ],
+            "default": "live"
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "lastUsedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "prefix",
+          "createdAt",
+          "lastUsedAt"
+        ]
+      },
       "ConnectionsSetupRetrieveResponse": {
         "type": "object",
         "properties": {
@@ -175875,45 +175916,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 64
-                    },
-                    "prefix": {
-                      "type": "string"
-                    },
-                    "secretPrefix": {
-                      "type": "string"
-                    },
-                    "mode": {
-                      "type": "string",
-                      "enum": [
-                        "live",
-                        "test"
-                      ],
-                      "default": "live"
-                    },
-                    "createdAt": {
-                      "type": "integer",
-                      "minimum": 0
-                    },
-                    "lastUsedAt": {
-                      "type": [
-                        "integer",
-                        "null"
-                      ],
-                      "minimum": 0
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "prefix",
-                    "createdAt",
-                    "lastUsedAt"
-                  ]
+                  "$ref": "#/components/schemas/ConnectionsGetZapierKeyResponse"
                 },
                 "example": {
                   "id": "0193a1b2-7c00-7000-8000-000000000051",
@@ -175938,6 +175941,10 @@
           }
         },
         "operationId": "connections.getConnectionsByIdZapierKey",
+        "x-sdk": {
+          "resource": "connections",
+          "method": "getZapierKey"
+        },
         "security": [
           {
             "apiKey": [

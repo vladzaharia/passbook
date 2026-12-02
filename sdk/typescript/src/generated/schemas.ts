@@ -2028,6 +2028,15 @@ export type ConnectionsFilesUploadResponse = {
   unchanged: true;
 };
 
+export type ConnectionsGetZapierKeyResponse = {
+  id: string;
+  prefix: string;
+  secretPrefix?: string;
+  mode?: "live" | "test";
+  createdAt: number;
+  lastUsedAt: number | null;
+};
+
 export type ConnectionsLinksCreateParams = {
   objectType: string;
   externalId: string;

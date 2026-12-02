@@ -1876,6 +1876,14 @@ class ConnectionsResource:
         """Delete a connection `DELETE /api/v1/connections/{id}`"""
         return self._core.request("DELETE", f"/api/v1/connections/{_p(id)}", result=m.ConnectionsDeleteResult, **opts)
 
+    def get_zapier_key(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ConnectionsGetZapierKeyResult:
+        """A Zapier connection's key in the caller's mode, never its secret `GET /api/v1/connections/{id}/zapier-key`"""
+        return self._core.request("GET", f"/api/v1/connections/{_p(id)}/zapier-key", result=m.ConnectionsGetZapierKeyResult, **opts)
+
     def list(
         self,
         *,
