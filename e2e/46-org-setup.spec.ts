@@ -51,7 +51,9 @@ const redLogo = (w: number, h: number) => ({
   buffer: logoPng(w, h, [180, 35, 44]),
 });
 
-test('a new org adds a logo, a palette and support; only the wallet accounts remain', async ({ page }) => {
+test('a new org adds a logo, a palette and support; only the wallet accounts remain', async ({
+  page,
+}) => {
   const api = await apiAs('admin');
   const org = await newOrg(api, 'rd');
   await api.dispose();
