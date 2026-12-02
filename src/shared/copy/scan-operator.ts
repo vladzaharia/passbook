@@ -266,6 +266,9 @@ export const OPERATOR_COPY = {
     live: 'Live',
     asOf: 'As of {time}',
     full: 'Full',
+    /** A place chip's name: "Pool, 24 of 24, full" or "Pool, 24". */
+    zone: '{name}, {count}',
+    zoneFull: '{name}, {count}, full',
     devices: 'Devices',
     inSession: '{n} in session',
     online: 'Online',

@@ -60,8 +60,10 @@ describe('each read kind', () => {
   });
 
   it('a Basic tag bound to the pass is basic-nfc', async () => {
-    const { pass, staffId } = await linked();
+    // Bound before the link, so the link accepts it (BL7: only accepted bindings count).
+    const pass = await bk.pass({ holderEmail: 'holder@example.com' });
     const uid = await basicTag(pass);
+    const staffId = await bk.linkTo(pass);
     expect(await resolve(tagRead(uid))).toMatchObject({ ok: true, factor: 'basic-nfc', staffId });
   });
 

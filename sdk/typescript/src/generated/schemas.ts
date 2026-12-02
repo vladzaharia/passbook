@@ -15636,6 +15636,63 @@ export type ScanStaff = {
   badgePinSet?: boolean;
 };
 
+export type ScanStaffBadgesListResponse = {
+  items: Array<{
+    id: string;
+    staffId: string;
+    passId: string;
+    templateName: string | null;
+    mode: "live" | "test";
+    createdByUserId: string | null;
+    createdAt: number;
+    endedAt: number | null;
+    endCause: "unlinked" | "holder_changed" | "staff_removed" | "pass_removed" | null;
+    tags?: Array<{
+      id: string;
+      tier: "secure" | "basic";
+      boundAt: number;
+      boundBy: {
+        kind: "user" | "staff" | "scanner";
+        id: string;
+      };
+    }>;
+  }>;
+};
+
+export type ScanStaffBadgesPreviewResponse = {
+  passId: string;
+  tags: Array<{
+    id: string;
+    tier: "secure" | "basic";
+    boundAt: number;
+    boundBy: {
+      kind: "user" | "staff" | "scanner";
+      id: string;
+    };
+  }>;
+};
+
+export type ScanStaffBadgesRetrieveResponse = {
+  id: string;
+  staffId: string;
+  passId: string;
+  templateName: string | null;
+  mode: "live" | "test";
+  createdByUserId: string | null;
+  createdAt: number;
+  endedAt: number | null;
+  endCause: "unlinked" | "holder_changed" | "staff_removed" | "pass_removed" | null;
+  tags?: Array<{
+    id: string;
+    tier: "secure" | "basic";
+    boundAt: number;
+    boundBy: {
+      kind: "user" | "staff" | "scanner";
+      id: string;
+    };
+  }>;
+};
+
 export type ScanStaffCreateParams = {
   orgId: string;
   name: string;
