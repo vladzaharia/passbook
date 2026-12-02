@@ -1,0 +1,90 @@
+import { NotFoundError, ValidationError } from '../../platform/errors.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import { type ApiKeyAuthority, actorOf } from './access.ts';
+import { insertConnectionKey, openConnectionKeys } from './repo-connection-key.ts';
+import type { ApiKeyRow } from './repo-row.ts';
+import { assertSandboxCeiling } from './sandbox-ceiling.ts';
+import { type ApiKeyDto, toDto } from './service-dto.ts';
+import { newSecret } from './service-secret.ts';
+
+/** The connection a key is minted for: its org and what the route read of it. */
+export interface KeyConnection {
+  id: string;
+  orgId: string;
+  connectorType: string;
+  name: string;
+}
+
+/**
+ * The key a Zapier connection's hooks are made with: `zapier:hooks` only, bound to the connection for life,
+ * with no expiry and no children. Minting again is a reconnect: the connection's earlier key ends and its hooks
+ * resume. The secret is returned once.
+ */
+export async function mintConnectionKey(
+  ctx: ServiceContext,
+  authority: ApiKeyAuthority,
+  connection: KeyConnection,
+): Promise<ApiKeyDto & { secret: string }> {
+  if (authority.kind === 'platform' || authority.orgId !== connection.orgId)
+    throw new NotFoundError('Connection not found.', 'CONNECTION_NOT_FOUND');
+  if (connection.connectorType !== 'zapier')
+    throw new ValidationError(
+      'Only a Zapier connection has a Zapier key.',
+      [{ path: 'id', message: 'Not a Zapier connection.' }],
+      'CONNECTION_NOT_ZAPIER',
+    );
+  await assertSandboxCeiling(ctx.env.DB, connection.orgId, ['zapier:hooks']);
+  const mode = authority.mode;
+  const { prefix, label, secret, hash } = await newSecret(ctx, 'service', mode);
+  const row: ApiKeyRow = {
+    id: ctx.ids.id(),
+    org_id: connection.orgId,
+    name: `Zapier: ${connection.name}`.slice(0, 120),
+    prefix,
+    key_hash: hash,
+    scopes: '["zapier:hooks"]',
+    mode,
+    created_by: authority.kind === 'api_key' ? null : authority.userId,
+    created_at: ctx.clock.now(),
+    last_used_at: null,
+    expires_at: null,
+    revoked_at: null,
+    kind: 'service',
+    roles: '[]',
+    membership_id: null,
+    retire_at: null,
+    restricted: 0,
+    ip_allow: null,
+    rate_tier: 't60',
+    secret_label: label,
+    parent_key_id: null,
+    rotated_from: null,
+    created_by_key: authority.kind === 'api_key' ? authority.keyId : null,
+    last_ip_prefix: null,
+    created_amr: authority.kind === 'api_key' ? null : authority.amr,
+  };
+  const previous = await openConnectionKeys(ctx.env.DB, connection.id);
+  await insertConnectionKey(
+    ctx,
+    row,
+    authority,
+    {
+      orgId: row.org_id,
+      ...actorOf(authority),
+      action: 'api_key.create',
+      targetType: 'api_key',
+      targetId: row.id,
+      detail: {
+        name: row.name,
+        kind: 'service',
+        scopes: ['zapier:hooks'],
+        mode,
+        connectionId: connection.id,
+        ...(previous.length ? { replaced: previous } : {}),
+      },
+    },
+    connection.id,
+    previous,
+  );
+  return { ...toDto(row), secret };
+}

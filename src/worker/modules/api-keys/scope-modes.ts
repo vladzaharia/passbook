@@ -32,5 +32,14 @@ export async function assertAuditScope(
   throw invalid('audit:read works with Live keys only.', 'API_KEY_SCOPE_LIVE_ONLY');
 }
 
+/** `zapier:hooks` is made by the connection's own route, bound to that connection, and never by the generic mint. */
+export function assertNoConnectionScope(scopes: readonly string[]): void {
+  if (scopes.includes('zapier:hooks'))
+    throw invalid(
+      'zapier:hooks is made from the Zapier connection.',
+      'API_KEY_SCOPE_CONNECTION_BOUND',
+    );
+}
+
 export const invalid = (message: string, code: string, path = 'scopes') =>
   new ValidationError(message, [{ path, message }], code);
