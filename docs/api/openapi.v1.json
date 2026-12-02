@@ -210397,6 +210397,12 @@
           }
         },
         "operationId": "scan.postScan",
+        "x-sdk": {
+          "resource": "terminal.kiosk",
+          "method": "submitScan",
+          "sdk": false,
+          "reason": "Kiosk device protocol; needs a paired kiosk session."
+        },
         "security": [
           {
             "session": []
