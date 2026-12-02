@@ -1,7 +1,7 @@
 import { SCAN_BADGE_COPY } from '../../shared/copy/scan-badges.ts';
 import { notice } from './org-closed.ts';
 
-export type BadgeNoticeKind = 'linked' | 'unlinked' | 'pin_reset';
+export type BadgeNoticeKind = 'linked' | 'unlinked' | 'pin_reset' | 'pin_set';
 
 const HOLDER: Record<
   BadgeNoticeKind,
@@ -20,6 +20,11 @@ const HOLDER: Record<
     body: (_pass, org) =>
       `An admin at ${org} reset your badge PIN. Set a new one in your account to sign in at High.`,
   },
+  pin_set: {
+    subject: 'Your badge PIN was set',
+    body: (_pass, org) =>
+      `The badge PIN for your staff sign-in at ${org} was set or changed. If this was not you, tell an admin.`,
+  },
 };
 
 const ADMIN: Record<BadgeNoticeKind, { subject: string; body: (staff: string) => string }> = {
@@ -35,6 +40,11 @@ const ADMIN: Record<BadgeNoticeKind, { subject: string; body: (staff: string) =>
   pin_reset: {
     subject: 'Badge PIN reset',
     body: (staff) => `The badge PIN of ${staff} was reset. They are signed out of every scanner.`,
+  },
+  pin_set: {
+    subject: 'Badge PIN set',
+    body: (staff) =>
+      `${staff} set a badge PIN. They are signed out of every scanner. Check Activity if this was not expected.`,
   },
 };
 
