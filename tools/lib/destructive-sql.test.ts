@@ -189,4 +189,16 @@ describe('base ref handling', () => {
     expect(normalizeRef('0000000000000000000000000000000000000000')).toBe('HEAD^');
     expect(normalizeRef('origin/main')).toBe('origin/main');
   });
+
+  it('covers an auxiliary Worker migration by its workers/ path', () => {
+    const aux = [{ name: 'workers/w/0001_x.sql', sql: 'DROP TABLE t;' }];
+    const [line] = destructiveFailures(aux, []);
+    expect(line).toMatch(/^workers\/w\/0001_x\.sql: drop-table on t/);
+    expect(
+      destructiveFailures(aux, [
+        { file: 'workers/w/0001_x.sql', kind: 'drop-table', table: 't', reason: 'r' },
+      ]),
+    ).toEqual([]);
+    expect(destructiveFailures(aux, [{ file: '0001_x.sql', kind: 'drop-table', table: 't', reason: 'r' }])).toHaveLength(1);
+  });
 });
