@@ -1727,7 +1727,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"printDesigns.retrieve", "GET", "/api/v1/orgs/id1/print-designs/id2", false,
-		"", `{"id":"x","aliases":["x"],"name":"x","signature":false,"kinds":["admission"],"blueprints":["x"],"only":false,"needs":["photo"],"sizes":["letter"],"offers":["x"],"options":[{"id":"x","values":["x"],"default":"x"}],"mono":"native","rank":0,"defaultFor":[{"kind":"admission","format":"x"}],"slots":[{"id":"x","type":"x","face":"front","bind":{},"editable":false}]}`,
+		"", `{"id":"x","aliases":["x"],"name":"x","signature":false,"kinds":["admission"],"blueprints":["x"],"only":false,"needs":["photo"],"sizes":["letter"],"offers":["x"],"options":[{"id":"x","values":["x"],"default":"x"}],"mono":"native","rank":0,"defaultFor":[{"kind":"admission","format":"x"}],"slots":[{"id":"x","type":"x","face":"front","bind":{},"editable":false}],"baseline":{}}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.PrintDesigns.Retrieve(ctx, "id1", "id2", nil)
 		},
@@ -2383,6 +2383,31 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"platform.billing.linkage.list", "GET", "/api/v1/platform/billing/linkage", false,
+		"", `{"items":[{"id":"x","signal":"admin","key":"x","status":"open","orgs":[{"id":"x","name":"x","slug":"x"}],"payerOrgId":"x","firstSeenAt":0,"decidedAt":0}],"nextCursor":null}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Platform.Billing.Linkage.List(ctx, nil).All(ctx)
+		},
+	},
+	{
+		"platform.billing.linkage.resolveCombine", "POST", "/api/v1/platform/billing/linkage/id1/combine", false,
+		`{"payerOrgId":"x"}`, `{"id":"x","signal":"admin","key":"x","status":"open","orgs":[{"id":"x","name":"x","slug":"x"}],"payerOrgId":"x","firstSeenAt":0,"decidedAt":0}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b PlatformBillingLinkageResolveCombineBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Platform.Billing.Linkage.ResolveCombine(ctx, "id1", &b)
+		},
+	},
+	{
+		"platform.billing.linkage.resolveDismiss", "POST", "/api/v1/platform/billing/linkage/id1/dismiss", false,
+		"", `{"id":"x","signal":"admin","key":"x","status":"open","orgs":[{"id":"x","name":"x","slug":"x"}],"payerOrgId":"x","firstSeenAt":0,"decidedAt":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Platform.Billing.Linkage.ResolveDismiss(ctx, "id1")
+		},
+	},
+	{
 		"platform.catalog.listVersions", "GET", "/api/v1/platform/catalog/versions", false,
 		"", `{"items":[{"version":0,"status":"draft","createdAt":0,"publishedAt":0}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
@@ -2630,6 +2655,24 @@ var generatedOps = []opCase{
 		"", `{"id":"x","orgId":"x","size":"x","status":"pending","timeZone":"x","onSaleFrom":"x","templateIds":["x"],"doorDays":["x"],"releasedDoorDays":["x"],"feeMinor":0,"acceptedTotalMinor":0,"startsAt":0,"endsAt":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Platform.Orgs.Billing.StartEventPass(ctx, "id1", "id2")
+		},
+	},
+	{
+		"platform.orgs.billing.retrieveOverlay", "GET", "/api/v1/platform/orgs/id1/billing/overlay", false,
+		"", `{"id":"x","orgId":"x","catalogVersion":0,"basePlan":"enterprise","subscriptionId":"x","terms":{"interval":"month","priceMinor":0,"termMonths":0,"netDays":0,"meters":{"live_passes":{"kind":"hard","included":0},"passes_issued":{"kind":"hard","included":0},"emails":{"kind":"hard","included":0},"pass_updates":{"kind":"hard","included":0},"scans":{"kind":"hard","included":0},"api_calls":{"kind":"hard","included":0},"webhook_deliveries":{"kind":"hard","included":0}},"includedAddons":[{"addonId":"x","quantity":0}],"values":{},"contract":{"uptimePct":0,"credits":[{"belowPct":0,"creditPct":0}],"namedContact":false}},"note":"x","acceptedAt":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Platform.Orgs.Billing.RetrieveOverlay(ctx, "id1")
+		},
+	},
+	{
+		"platform.orgs.billing.acceptOverlay", "POST", "/api/v1/platform/orgs/id1/billing/overlay", false,
+		`{"terms":{"interval":"month","priceMinor":0,"termMonths":0,"netDays":0,"meters":{"live_passes":{"kind":"hard","included":0},"passes_issued":{"kind":"hard","included":0},"emails":{"kind":"hard","included":0},"pass_updates":{"kind":"hard","included":0},"scans":{"kind":"hard","included":0},"api_calls":{"kind":"hard","included":0},"webhook_deliveries":{"kind":"hard","included":0}},"includedAddons":[{"addonId":"x","quantity":0}],"values":{},"contract":{"uptimePct":0,"credits":[{"belowPct":0,"creditPct":0}],"namedContact":false}}}`, `{"id":"x","orgId":"x","catalogVersion":0,"basePlan":"enterprise","subscriptionId":"x","terms":{"interval":"month","priceMinor":0,"termMonths":0,"netDays":0,"meters":{"live_passes":{"kind":"hard","included":0},"passes_issued":{"kind":"hard","included":0},"emails":{"kind":"hard","included":0},"pass_updates":{"kind":"hard","included":0},"scans":{"kind":"hard","included":0},"api_calls":{"kind":"hard","included":0},"webhook_deliveries":{"kind":"hard","included":0}},"includedAddons":[{"addonId":"x","quantity":0}],"values":{},"contract":{"uptimePct":0,"credits":[{"belowPct":0,"creditPct":0}],"namedContact":false}},"note":"x","acceptedAt":0,"projection":"pending"}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b PlatformOrgsBillingAcceptOverlayBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Platform.Orgs.Billing.AcceptOverlay(ctx, "id1", &b)
 		},
 	},
 	{

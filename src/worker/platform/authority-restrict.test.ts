@@ -576,6 +576,8 @@ describe('the corpus: every table with a template column is covered', () => {
     nfc_tag_type_templates: 'reached through a tag type, which spans templates',
     scan_event_templates: 'reached through an event, which spans templates',
     scanner_templates: 'reached through a scanner, which spans templates',
+    scan_staff_badges:
+      'a badge link names a pass and a person; the grant checks org and mode, not a template',
     pass_import_rows: 'checked through its import (an org-less child), not as its own table',
     template_version_bases: 'checked through its fork (an org-less child)',
     template_approvals: 'checked through its candidate (an org-less child)',

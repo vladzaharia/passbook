@@ -87,9 +87,9 @@ describe('blueprint specifics', () => {
     expect(content.ink).toBe('mono');
   });
 
-  it('a coupon draws Code 128 for a till scanner', async () => {
+  it('a coupon draws QR, Code 128 not fitting the half sheet', async () => {
     const { manifest } = await blueprintPass('starter-coupon');
-    expect(resolvePaper(manifest.paper).barcode).toBe('code128');
+    expect(resolvePaper(manifest.paper).barcode).toBe('qr');
   });
 
   it('a day pass asks for ID only when it says so', async () => {

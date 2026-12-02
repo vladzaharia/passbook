@@ -98,7 +98,7 @@ export function unhealthyConnections(
   );
 }
 
-/** Staff PINs whose hash was made under MAC root `version` (a NULL column is `oldest`, the evidence root). */
+/** Staff and personal badge PINs whose hash was made under MAC root `version` (a NULL column is `oldest`, the evidence root). */
 export async function staffPinsOnRoot(
   db: D1Database,
   version: number,
@@ -106,7 +106,9 @@ export async function staffPinsOnRoot(
 ): Promise<number> {
   const row = await first<{ n: number }>(
     db,
-    'SELECT count(*) AS n FROM scan_staff WHERE COALESCE(pin_mac_version, ?) = ?',
+    `SELECT coalesce(sum((COALESCE(pin_mac_version, ?1) = ?2)
+       + (badge_pin_hash IS NOT NULL AND COALESCE(badge_pin_mac_version, ?1) = ?2)), 0) AS n
+     FROM scan_staff`,
     [oldest, version],
   );
   return row?.n ?? 0;

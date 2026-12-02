@@ -13,7 +13,7 @@ const dictOf = (v: unknown): Dict =>
 /** The keys of the old block that a rebuild of the core keys must not lose, with the patch applied. */
 export function carriedExtras(old: Dict, patch: Dict): Dict {
   const out: Dict = {};
-  for (const key of ['back', ...PATCH_KEYS]) {
+  for (const key of ['back', 'blocks', ...PATCH_KEYS]) {
     const v = key in patch ? patch[key] : old[key];
     if (v !== null && v !== undefined) out[key] = v;
   }

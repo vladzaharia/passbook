@@ -47,7 +47,7 @@ final class HandlerRegistry {
             insets,
             new NavigationHandler(ctx),
             new CustomerDisplayHandler(ctx),
-            new TagSessionHandler(ctx),
+            new TagSessionHandler(ctx, nfc.controller),
             new TagWriteHandler(ctx),
             new WebChromeHandler(ctx),
             new DownloadHandler(ctx),

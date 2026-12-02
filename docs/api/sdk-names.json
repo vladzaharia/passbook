@@ -2461,24 +2461,6 @@
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
-  "scan.postScanKioskConfirm": {
-    "resource": "terminal.kiosk",
-    "method": "confirm",
-    "sdk": false,
-    "reason": "Scanner device protocol; needs a paired scanner session."
-  },
-  "scan.postScanKioskLookup": {
-    "resource": "terminal.kiosk",
-    "method": "lookup",
-    "sdk": false,
-    "reason": "Scanner device protocol; needs a paired scanner session."
-  },
-  "scan.postScanKioskStaffLookup": {
-    "resource": "terminal.kiosk",
-    "method": "searchStaff",
-    "sdk": false,
-    "reason": "Scanner device protocol; needs a paired scanner session."
-  },
   "scan.postScanLookup": {
     "resource": "terminal",
     "method": "lookup",
@@ -2791,6 +2773,10 @@
   },
   "settings.getSettings": {
     "resource": "settings",
+    "method": "retrieve"
+  },
+  "settings.getSettingsBadgePolicy": {
+    "resource": "settings.badgePolicy",
     "method": "retrieve"
   },
   "settings.getSettingsImpact": {
@@ -3498,6 +3484,50 @@
   "billing.postPlatformOrgsByIdBillingEventPassesByPidStart": {
     "resource": "platform.orgs.billing",
     "method": "startEventPass"
+  },
+  "billing.getPlatformBillingLinkage": {
+    "resource": "platform.billing.linkage",
+    "method": "list"
+  },
+  "billing.postPlatformBillingLinkageByIdCombine": {
+    "resource": "platform.billing.linkage",
+    "method": "resolveCombine"
+  },
+  "billing.postPlatformBillingLinkageByIdDismiss": {
+    "resource": "platform.billing.linkage",
+    "method": "resolveDismiss"
+  },
+  "billing.getPlatformOrgsByIdBillingOverlay": {
+    "resource": "platform.orgs.billing",
+    "method": "retrieveOverlay"
+  },
+  "billing.postPlatformOrgsByIdBillingOverlay": {
+    "resource": "platform.orgs.billing",
+    "method": "acceptOverlay"
+  },
+  "scan.postScanKioskCode": {
+    "resource": "terminal.kiosk",
+    "method": "submitCode",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanKioskConfirm": {
+    "resource": "terminal.kiosk",
+    "method": "confirm",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanKioskLookup": {
+    "resource": "terminal.kiosk",
+    "method": "lookup",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanKioskStaffLookup": {
+    "resource": "terminal.kiosk",
+    "method": "searchStaff",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
   },
   "passes.postPassesByIdGuestCode": {
     "resource": "passes",

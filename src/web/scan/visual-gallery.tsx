@@ -19,6 +19,7 @@ import { SCAN_VISUAL_CASES } from './visual-cases.test-support.ts';
 import { ClosedVisual } from './visual-closed.tsx';
 import { DOOR_CASES, DoorVisual } from './visual-door.tsx';
 import { lookFromUrl, recentRows, TINT, withCard, withGroup, withKind } from './visual-handheld.ts';
+import { KioskVisual } from './visual-kiosk.tsx';
 import { VisualLookup } from './visual-lookup.tsx';
 import { OFFLINE_SCENARIOS, OfflineVisual } from './visual-offline.tsx';
 import { OPERATOR_CASES, OperatorVisual } from './visual-operator.tsx';
@@ -261,6 +262,7 @@ export function ScanVisualGallery() {
     return (
       <OperatorVisual scenario={OPERATOR_CASES.find((c) => c === params.get('case')) ?? 'idle'} />
     );
+  if (surface === 'kiosk') return <KioskVisual name={params.get('case') ?? 'attract'} />;
   if (surface === 'photo') return <PhotoVisual />;
   if (surface === 'hardware') return <HardwareVisual />;
   if (surface === 'pin-reset') return <PinResetVisual />;
