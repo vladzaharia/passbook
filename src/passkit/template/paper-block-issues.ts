@@ -1,6 +1,6 @@
 /** Checks of `paper.blocks` (print designs 03 3.4, 3.8): a region the design has, text paper may print, no credential. */
 import { blockTexts } from '../print/blocks/kinds.ts';
-import type { BlockRegion } from '../print/blocks/schema.ts';
+import type { Block, BlockRegion } from '../print/blocks/schema.ts';
 import { fieldKeysOf, textProblem } from '../print/blocks/scope.ts';
 import { facesOf } from '../print/frames.ts';
 import { printContext } from '../print/registry.ts';
@@ -23,6 +23,31 @@ interface BlockCheck {
   error: Report;
   warn: Report;
   fieldCarries: (key: string) => 'scan' | 'lookup' | 'barcode' | undefined;
+  knownFields?: ReadonlySet<string> | undefined;
+  printedFields?: number | undefined;
+}
+
+/** Roles read from a pass field of the same name; without it the list is empty. */
+const FIELD_ROLES = new Set(['sessions', 'stops', 'items']);
+
+function bindIssues(c: BlockCheck, b: Block, path: string): void {
+  const unbound = (why: string) => c.error('PAPER_BLOCK_BIND', why, path, { name: b.id });
+  if (b.kind === 'columns' && b.source === 'fields' && !c.printedFields)
+    unbound('Columns from fields needs fields in the print settings.');
+  if (b.kind === 'list' && b.role === 'extras' && !c.printedFields)
+    unbound('This list needs fields in the print settings.');
+  if (
+    b.kind === 'list' &&
+    b.role &&
+    FIELD_ROLES.has(b.role) &&
+    c.knownFields &&
+    !c.knownFields.has(b.role)
+  )
+    unbound(`The pass has no ${b.role} field.`);
+  if (!c.knownFields) return;
+  for (const { text } of blockTexts(b))
+    for (const key of fieldKeysOf(text))
+      if (!c.knownFields.has(key)) unbound(`The template has no field "${key}".`);
 }
 
 /** The regions a design draws, parts expanded. */
@@ -57,6 +82,7 @@ export function blockIssues(c: BlockCheck, design: PrintDesign | undefined): voi
       });
     for (const [i, b] of list.blocks.entries()) {
       const path = `paper.blocks.regions.${region}.blocks.${i}`;
+      bindIssues(c, b, path);
       for (const { path: at, text } of blockTexts(b)) {
         const problem = textProblem(text);
         if (problem) c.error('PAPER_BLOCK_BIND', problem, `${path}.${at}`, { name: b.id });
