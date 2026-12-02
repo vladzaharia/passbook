@@ -8900,6 +8900,23 @@ export type PassesActivityListResponse = {
   nextCursor: string | null;
 };
 
+export type PassesAgreementsListResponse = {
+  items: Array<{
+    id: string;
+    agreementId: string;
+    versionId: string;
+    version: number;
+    kind: "agreement" | "waiver";
+    title: string;
+    acceptedAt: number;
+    signerRole: "self" | "guardian";
+    typedName: string;
+    minorName: string | null;
+    hasSignature: boolean;
+    current: boolean;
+  }>;
+};
+
 export type PassesAssetsDeleteResponse = {
   ok: true;
 };

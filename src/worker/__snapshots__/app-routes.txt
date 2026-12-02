@@ -1242,6 +1242,9 @@ PUT /api/v1/passes/:id/check-in
 POST /api/v1/passes/:id/guest-code
 POST /api/v1/passes/:id/guest-code
 POST /api/v1/passes/:id/guest-code
+GET /api/v1/passes/:id/agreements
+GET /api/v1/passes/:id/agreements
+GET /api/v1/passes/:id/agreements
 POST /api/v1/passes/:id/stamps
 POST /api/v1/passes/:id/stamps
 POST /api/v1/passes/:id/stamps

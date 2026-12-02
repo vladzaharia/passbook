@@ -60998,6 +60998,100 @@
         ],
         "additionalProperties": false
       },
+      "PassesAgreementsListResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "agreementId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "versionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "agreement",
+                    "waiver"
+                  ]
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "acceptedAt": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "signerRole": {
+                  "type": "string",
+                  "enum": [
+                    "self",
+                    "guardian"
+                  ]
+                },
+                "typedName": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "minorName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "hasSignature": {
+                  "type": "boolean"
+                },
+                "current": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "agreementId",
+                "versionId",
+                "version",
+                "kind",
+                "title",
+                "acceptedAt",
+                "signerRole",
+                "typedName",
+                "minorName",
+                "hasSignature",
+                "current"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
       "PassesStampsApplyParams": {
         "oneOf": [
           {
@@ -162399,6 +162493,103 @@
           "VALIDATION",
           "VERSION_CONFLICT",
           "WALLET_PROJECTION_UNSUPPORTED",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/passes/{id}/agreements": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "scans:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-feature": {
+          "key": "scanning.kioskWalkIn",
+          "testWaived": true
+        },
+        "summary": "The agreements a pass has accepted, newest first",
+        "tags": [
+          "passes"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PassesAgreementsListResponse"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-b528d3211bad",
+                      "agreementId": "0193a1b2-7c00-7000-8000-96de6adb966f",
+                      "versionId": "0193a1b2-7c00-7000-8000-db0da45f3a42",
+                      "version": 3,
+                      "kind": "waiver",
+                      "title": "Liability waiver",
+                      "acceptedAt": 1795570500000,
+                      "signerRole": "guardian",
+                      "typedName": "Maya Okafor",
+                      "minorName": "Noa Okafor",
+                      "hasSignature": true,
+                      "current": false
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "passes.getPassesByIdAgreements",
+        "x-sdk": {
+          "resource": "passes.agreements",
+          "method": "list"
+        },
+        "description": "The agreements the pass has accepted, newest first, at most 100. `current` is false once a later published version requires re-acceptance. Needs `scans:read`; `passes:read` is not required.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "PASS_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
           "WORKBENCH_TEST_ONLY"
         ]
       }
