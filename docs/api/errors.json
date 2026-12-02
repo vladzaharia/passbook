@@ -4195,6 +4195,15 @@
       ]
     },
     {
+      "code": "KIOSK_HANDLE_STALE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
       "code": "KIOSK_NETWORK",
       "statuses": [
         403
@@ -4209,6 +4218,7 @@
         403
       ],
       "modules": [
+        "kiosk",
         "scan"
       ]
     },
@@ -4216,6 +4226,15 @@
       "code": "KIOSK_NOT_FOUND",
       "statuses": [
         404
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
+      "code": "KIOSK_NO_REFUSAL",
+      "statuses": [
+        409
       ],
       "modules": [
         "kiosk"
@@ -7475,6 +7494,7 @@
         403
       ],
       "modules": [
+        "kiosk",
         "scan"
       ]
     },
@@ -7520,6 +7540,7 @@
         403
       ],
       "modules": [
+        "kiosk",
         "scan"
       ]
     },
