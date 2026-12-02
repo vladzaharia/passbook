@@ -9,7 +9,9 @@ import {
   Label,
   LIST_ROLES,
   MAX_CHIPS,
+  MAX_COLUMN_PAIRS,
   MAX_LIST_LINES,
+  MIN_COLUMN_PAIRS,
   Size,
   Text,
 } from './limits.ts';
@@ -42,6 +44,31 @@ export const chips = z.strictObject({
   size: Size.optional(),
 });
 
+/** Label/value pairs, or the template's print fields (`paper.fields`): one source, never both. */
+export const columns = z
+  .strictObject({
+    ...common,
+    kind: z.literal('columns'),
+    title: Label.optional(),
+    pairs: z
+      .array(z.strictObject({ label: Label, text: Text }))
+      .min(MIN_COLUMN_PAIRS)
+      .max(MAX_COLUMN_PAIRS)
+      .optional(),
+    source: z.literal('fields').optional(),
+    columns: z
+      .union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal('auto')])
+      .optional(),
+    size: Size.optional(),
+  })
+  .refine(
+    (b) => (b.pairs === undefined) !== (b.source === undefined),
+    'columns have pairs or fields',
+  );
+
+/** The org's terms: `text`, else the template's `paper.terms`. Always the smallest step. */
+export const terms = z.strictObject({ ...common, kind: z.literal('terms'), text: Text.optional() });
+
 interface Carried {
   kind: string;
   [key: string]: unknown;
@@ -54,7 +81,20 @@ export function blockTexts(b: Carried): { path: string; text: string }[] {
     Array.isArray(b[key])
       ? (b[key] as string[]).map((text, i) => ({ path: `${key}.${i}`, text }))
       : [];
-  return [...one('title'), ...one('label'), ...one('text'), ...many('lines'), ...many('items')] as {
+  const pairs = Array.isArray(b.pairs)
+    ? (b.pairs as { label: string; text: string }[]).flatMap((p, i) => [
+        { path: `pairs.${i}.label`, text: p.label },
+        { path: `pairs.${i}.text`, text: p.text },
+      ])
+    : [];
+  return [
+    ...one('title'),
+    ...one('label'),
+    ...one('text'),
+    ...many('lines'),
+    ...many('items'),
+    ...pairs,
+  ] as {
     path: string;
     text: string;
   }[];

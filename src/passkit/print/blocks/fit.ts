@@ -91,10 +91,9 @@ export function fitRegion(
   for (;;) {
     const r = flow(ctx, slot, list, rect, MAX_SHRINK, false);
     if (r.fits) return { ...r, events: [...r.events, ...dropped] };
-    let last = -1;
-    list.forEach((b, i) => {
-      if (!kept.has(b)) last = i;
-    });
+    // Terms go first (03 3.5 step 6), then the rest from the end.
+    const free = list.flatMap((b, i) => (kept.has(b) ? [] : [i]));
+    const last = free.findLast((i) => list[i]?.kind === 'terms') ?? free.at(-1) ?? -1;
     if (last < 0) break;
     const [gone] = list.splice(last, 1);
     if (gone) dropped.push(eventOf(ctx, slot, gone.id, 'dropped'));

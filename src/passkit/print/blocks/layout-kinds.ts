@@ -1,12 +1,12 @@
 /** `spacer`, `list` and `chips` set on the type scale (03 3.3). Each returns undefined when it binds nothing. */
 import { PAPER_COPY } from '../../../shared/copy/print.ts';
 import { cellItems } from '../layout-state.ts';
-import { setText } from '../layout-text.ts';
+import { LABEL_GAP, LABEL_PT, labelRole, setText } from '../layout-text.ts';
 import { type FaceCtx, LEADING, PT } from '../layout-types.ts';
 import { fontRuns, textWidth, wrapText } from '../measure.ts';
 import { textColour } from '../palette.ts';
 import type { SceneItem } from '../scene.ts';
-import { type Laid, sizeAt } from './layout-size.ts';
+import { floorPt, type Laid, sizeAt } from './layout-size.ts';
 import type { Block } from './schema.ts';
 import { evalBlockText } from './scope.ts';
 
@@ -150,4 +150,133 @@ export function layoutChips(
     cx += cwid + CHIP_GAP;
   }
   return { items, h: cy + h, base, pt, ellipsized: false, lossy };
+}
+
+const label = (key: string) => key.replace(/[-_.]+/g, ' ');
+
+export function layoutColumns(
+  ctx: FaceCtx,
+  b: Of<'columns'>,
+  x: number,
+  y: number,
+  w: number,
+  level: number,
+  oneLine: boolean,
+): Laid | undefined {
+  const source =
+    b.pairs ??
+    Object.entries(ctx.input.content.fields ?? {}).map(([k, v]) => ({
+      label: label(k),
+      text: typeof v === 'string' ? v : (v ?? []).join(', '),
+    }));
+  const cells = source.flatMap((p) => {
+    const value = b.pairs ? evalBlockText(p.text, ctx.input.content) : p.text.trim();
+    return value ? [{ label: p.label, value }] : [];
+  });
+  if (cells.length === 0) return undefined;
+  const { base, pt } = sizeAt(ctx, b.size ?? 's', level);
+  const cols = Math.max(
+    1,
+    Math.min(b.columns === 'auto' || !b.columns ? (ctx.card ? 2 : 3) : b.columns, cells.length),
+  );
+  const gap = ctx.card ? 1.5 : 3;
+  const cw = (w - gap * (cols - 1)) / cols;
+  const lp = LABEL_PT[ctx.stock];
+  const items: SceneItem[] = [];
+  let lossy = false;
+  let ellipsized = false;
+  let cy = y;
+  const put = (
+    k: 'bold' | 'regular',
+    t: string,
+    tx: number,
+    ty: number,
+    size: number,
+    n: number,
+    ls: number,
+    role: 'ink' | 'fg' | 'accent',
+  ) => {
+    const set = setText({
+      key: k,
+      text: t,
+      rect: { x: tx, y: ty, w: cw, h: BIG },
+      size: [size, size],
+      lines: n,
+      ls,
+      align: 'left',
+      colour: (p) => textColour(ctx.palette, role, p),
+    });
+    if (!set) return 0;
+    items.push(...set.items);
+    lossy ||= set.lossy;
+    if (wrapText(k, t, size * PT, cw, ls * size * PT).length > n) ellipsized = true;
+    return set.h;
+  };
+  if (b.title) cy += put('bold', b.title, x, cy, pt, 1, 0, 'ink') + ROW_GAP;
+  for (let r = 0; r * cols < cells.length; r++) {
+    let rowH = 0;
+    for (const [c, cell] of cells.slice(r * cols, r * cols + cols).entries()) {
+      const tx = x + c * (cw + gap);
+      const head = put(
+        'bold',
+        cell.label.toUpperCase(),
+        tx,
+        cy,
+        lp,
+        1,
+        0.08,
+        labelRole(ctx, { x: tx, y: cy, w: cw, h: 1 }),
+      );
+      const body = put(
+        'regular',
+        cell.value,
+        tx,
+        cy + head + LABEL_GAP[ctx.stock],
+        pt,
+        oneLine ? 1 : 2,
+        0,
+        'ink',
+      );
+      rowH = Math.max(rowH, head + LABEL_GAP[ctx.stock] + body);
+    }
+    cy += rowH + gap;
+  }
+  return { items, h: cy - gap - y, base, pt, ellipsized, lossy };
+}
+
+/** Terms: the smallest step, four lines, an ellipsis past that; never shrinks, fitting drops it first. */
+export function layoutTerms(
+  ctx: FaceCtx,
+  b: Of<'terms'>,
+  x: number,
+  y: number,
+  w: number,
+): Laid | undefined {
+  const raw = ctx.input.content.roles.terms;
+  const text = b.text
+    ? evalBlockText(b.text, ctx.input.content)
+    : typeof raw === 'string'
+      ? raw
+      : (raw ?? []).join(' ');
+  if (!text.trim()) return undefined;
+  const pt = floorPt(ctx);
+  const set = setText({
+    key: 'regular',
+    text,
+    rect: { x, y, w, h: BIG },
+    size: [pt, pt],
+    lines: 4,
+    align: 'left',
+    colour: (p) => textColour(ctx.palette, 'ink', p),
+  });
+  if (!set) return undefined;
+  const clean = text.replace(/\s+/g, ' ').trim();
+  return {
+    items: set.items,
+    h: set.h,
+    base: pt,
+    pt,
+    ellipsized: wrapText('regular', clean, pt * PT, w, 0).length > 4,
+    lossy: set.lossy,
+  };
 }

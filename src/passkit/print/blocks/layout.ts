@@ -6,7 +6,13 @@ import { wrapText } from '../measure.ts';
 import { textColour } from '../palette.ts';
 import type { SceneItem } from '../scene.ts';
 import type { Colour } from '../schema-base.ts';
-import { layoutChips, layoutList, layoutSpacer } from './layout-kinds.ts';
+import {
+  layoutChips,
+  layoutColumns,
+  layoutList,
+  layoutSpacer,
+  layoutTerms,
+} from './layout-kinds.ts';
 import { type Laid, sizeAt } from './layout-size.ts';
 import type { Block } from './schema.ts';
 import { evalBlockText } from './scope.ts';
@@ -31,6 +37,8 @@ export function layoutBlock(
 ): Laid | undefined {
   if (b.kind === 'spacer') return layoutSpacer(ctx, b);
   if (b.kind === 'list') return layoutList(ctx, b, x, y, w, level, oneLine);
+  if (b.kind === 'columns') return layoutColumns(ctx, b, x, y, w, level, oneLine);
+  if (b.kind === 'terms') return layoutTerms(ctx, b, x, y, w);
   if (b.kind === 'chips') return layoutChips(ctx, b, x, y, w, level);
   if (b.kind === 'divider') {
     const items: SceneItem[] = [
