@@ -44,15 +44,16 @@ export async function managedObjects(
 ): Promise<ManagedObject[]> {
   const ids = await all<Omit<ManagedObject, 'kind'> & { kind: 'apple' | 'google' }>(
     db,
-    `SELECT s.id AS id, 'apple' AS kind, COALESCE(b.name, o.name) AS brand, s.pass_type_identifier AS ref
+    `SELECT s.id AS id, 'apple' AS kind, COALESCE(b.name, o.name) AS brand, s.pass_type_identifier AS ref,
+            s.brand_id IS NOT NULL AS own
        FROM signing_identities s JOIN orgs o ON o.id = s.org_id LEFT JOIN brands b ON b.id = s.brand_id
       WHERE s.org_id = ? AND s.provenance = 'managed' AND s.retired_at IS NULL
      UNION ALL
-     SELECT c.id, 'google', COALESCE(b.name, o.name), 'Google issuer ' || c.identity_hint
+     SELECT c.id, 'google', COALESCE(b.name, o.name), 'Google issuer ' || c.identity_hint, c.brand_id IS NOT NULL
        FROM wallet_credentials c JOIN orgs o ON o.id = c.org_id LEFT JOIN brands b ON b.id = c.brand_id
       WHERE c.scope = 'org' AND c.org_id = ? AND c.provider = 'google' AND c.provenance = 'managed'
         AND c.revoked_at IS NULL AND c.retired_at IS NULL
-     ORDER BY 3, 4 LIMIT ?`,
+     ORDER BY 5, 3, 4 LIMIT ?`,
     [orgId, orgId, limit],
   );
   const brands = await all<{ id: string; name: string }>(

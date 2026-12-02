@@ -6762,6 +6762,7 @@
      {
       "addonId": "x",
       "inUse": 0,
+      "quantity": 0,
       "priceMinor": 0,
       "requires": [
        "x"
@@ -6836,6 +6837,7 @@
     {
      "addonId": "x",
      "inUse": 0,
+     "quantity": 0,
      "priceMinor": 0,
      "requires": [
       "x"
