@@ -755,12 +755,18 @@ type BillingPreviewPlanChangeResponse struct {
 	Allowances        []BillingPreviewPlanChangeResponseAllowancesItem `json:"allowances"`
 	HoldEnds          *string                                          `json:"holdEnds"`
 	AnnualCreditMinor int64                                            `json:"annualCreditMinor"`
+	AnnualFee         *BillingPreviewPlanChangeResponseAnnualFee       `json:"annualFee,omitempty"`
 }
 
 type BillingPreviewPlanChangeResponseAllowancesItem struct {
 	Meter string `json:"meter"`
 	From  *int64 `json:"from"`
 	To    *int64 `json:"to"`
+}
+
+type BillingPreviewPlanChangeResponseAnnualFee struct {
+	AmountMinor int64  `json:"amountMinor"`
+	On          string `json:"on"`
 }
 
 type BillingPreviewPlanChangeResponseEndsItem struct {
@@ -945,12 +951,18 @@ type BillingSetPlanResponsePreview struct {
 	Allowances        []BillingSetPlanResponsePreviewAllowancesItem `json:"allowances"`
 	HoldEnds          *string                                       `json:"holdEnds"`
 	AnnualCreditMinor int64                                         `json:"annualCreditMinor"`
+	AnnualFee         *BillingSetPlanResponsePreviewAnnualFee       `json:"annualFee,omitempty"`
 }
 
 type BillingSetPlanResponsePreviewAllowancesItem struct {
 	Meter string `json:"meter"`
 	From  *int64 `json:"from"`
 	To    *int64 `json:"to"`
+}
+
+type BillingSetPlanResponsePreviewAnnualFee struct {
+	AmountMinor int64  `json:"amountMinor"`
+	On          string `json:"on"`
 }
 
 type BillingSetPlanResponsePreviewEndsItem struct {

@@ -109,6 +109,7 @@ __all__ = [
     "BillingOverageCapUpdateResult",
     "BillingPreviewPlanChangeResponse",
     "BillingPreviewPlanChangeResponseAllowancesItem",
+    "BillingPreviewPlanChangeResponseAnnualFee",
     "BillingPreviewPlanChangeResponseEndsItem",
     "BillingPreviewPlanChangeResponseKeepItem",
     "BillingPreviewPlanChangeResponseLinesItem",
@@ -135,6 +136,7 @@ __all__ = [
     "BillingSetPlanResponse",
     "BillingSetPlanResponsePreview",
     "BillingSetPlanResponsePreviewAllowancesItem",
+    "BillingSetPlanResponsePreviewAnnualFee",
     "BillingSetPlanResponsePreviewEndsItem",
     "BillingSetPlanResponsePreviewKeepItem",
     "BillingSetPlanResponsePreviewLinesItem",
@@ -3712,11 +3714,16 @@ class BillingPreviewPlanChangeResponse(_Model):
     allowances: _List[BillingPreviewPlanChangeResponseAllowancesItem]
     holdEnds: str | None
     annualCreditMinor: int
+    annualFee: BillingPreviewPlanChangeResponseAnnualFee | None = None
 
 class BillingPreviewPlanChangeResponseAllowancesItem(_Model):
     meter: _Literal["live_passes", "passes_issued", "emails"] | str
     from_: int | None = _Field(alias="from")
     to: int | None
+
+class BillingPreviewPlanChangeResponseAnnualFee(_Model):
+    amountMinor: int
+    on: str
 
 class BillingPreviewPlanChangeResponseEndsItem(_Model):
     addonId: str
@@ -3864,11 +3871,16 @@ class BillingSetPlanResponsePreview(_Model):
     allowances: _List[BillingSetPlanResponsePreviewAllowancesItem]
     holdEnds: str | None
     annualCreditMinor: int
+    annualFee: BillingSetPlanResponsePreviewAnnualFee | None = None
 
 class BillingSetPlanResponsePreviewAllowancesItem(_Model):
     meter: _Literal["live_passes", "passes_issued", "emails"] | str
     from_: int | None = _Field(alias="from")
     to: int | None
+
+class BillingSetPlanResponsePreviewAnnualFee(_Model):
+    amountMinor: int
+    on: str
 
 class BillingSetPlanResponsePreviewEndsItem(_Model):
     addonId: str

@@ -118,7 +118,11 @@
         }
       ],
       "holdEnds": "2026-12-01",
-      "annualCreditMinor": 2
+      "annualCreditMinor": 2,
+      "annualFee": {
+        "amountMinor": 8,
+        "on": "2026-12-01"
+      }
     }
   },
   "billing.postOrgsByIdBillingPlanChange": {
@@ -178,7 +182,11 @@
           }
         ],
         "holdEnds": "2026-12-01",
-        "annualCreditMinor": 2
+        "annualCreditMinor": 2,
+        "annualFee": {
+          "amountMinor": 8,
+          "on": "2026-12-01"
+        }
       }
     }
   },

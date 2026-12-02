@@ -7,6 +7,7 @@ import type { RateInput } from '../../../shared/billing/rate/types.ts';
 import { planOf } from '../../../shared/catalog/offers.ts';
 import type { MeterId, PlanId } from '../../../shared/catalog/types.ts';
 import { CATALOG_V1 } from '../../../shared/catalog/v1.ts';
+import type { PlanChangePreviewDto } from '../../../shared/contracts/billing-plan-change.ts';
 import { createApp } from '../../app.ts';
 import { all, run as runSql } from '../../platform/db.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
@@ -107,6 +108,8 @@ interface Step {
   months?: number;
   /** The org's own plan change, not an admin set. */
   self?: boolean;
+  /** A self-serve step reads its preview first and leaves it here. */
+  seen?: { preview?: PlanChangePreviewDto };
 }
 
 interface Outcome {
@@ -177,6 +180,15 @@ async function run(
   await tick();
   const place = async (s: Step, ds: typeof days) => {
     clock.set((ds[s.day]?.startMs ?? 0) + s.hour * HOUR + 600_000);
+    if (s.self && s.seen) {
+      const pre = await app.request(
+        `/api/v1/orgs/${orgId}/billing/plan-change/preview?plan=${s.plan}&interval=${s.interval}`,
+        { headers: fake.apiKey({ orgId, scopes: ['billing:write'] }) },
+        env,
+      );
+      expect(pre.status).toBe(200);
+      s.seen.preview = (await pre.json()) as PlanChangePreviewDto;
+    }
     const res = await app.request(
       s.self
         ? `/api/v1/orgs/${orgId}/billing/plan-change`
@@ -832,6 +844,27 @@ describe('plan sets inside one period bill every service day once', () => {
       .map((l) => l.amount_minor);
     expect(credits).toEqual([-prorate(annual('business'), 122, 365)]);
     expect(Math.abs(out.total - annualExpected(sc))).toBeLessThanOrEqual(3);
+  });
+
+  it('the preview of a mid-period monthly to annual upgrade shows the fee and day the next close bills (S1 re-check 8)', async () => {
+    const seen: { preview?: PlanChangePreviewDto } = {};
+    const sc: AnnualCase = {
+      month: '2030-06',
+      start: 'standard',
+      startInterval: 'month',
+      steps: [{ plan: 'business', interval: 'year', day: 12, hour: 8, self: true, seen }],
+      horizon: 1,
+    };
+    const out = await run(sc.month, sc.start, sc.steps, 0, sc);
+    const closed = (await statementsOf(rk, out.orgId)).find((r) => r.period_key === '2030-06');
+    const fee = (await linesOf(rk, closed?.id ?? '')).filter(
+      (l) => l.kind === 'plan' && l.timing === 'advance',
+    );
+    expect(fee).toHaveLength(1);
+    expect(seen.preview?.annualFee).toEqual({
+      amountMinor: fee[0]?.amount_minor,
+      on: '2030-07-01',
+    });
   });
 
   it('annual terms: every service day is billed once at its plan and interval, renewals included (S1 R10, R11)', async () => {

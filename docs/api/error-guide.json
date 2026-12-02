@@ -4757,6 +4757,12 @@
     "fix": "Choose a plan for this organization type.",
     "retryable": false
   },
+  "PLAN_QUOTED": {
+    "title": "Plan is set by a quote",
+    "when": "The plan is quoted, such as Enterprise, and cannot be set directly.",
+    "fix": "Send the organization a quote and set the plan when it accepts.",
+    "retryable": false
+  },
   "CATALOG_INVALID": {
     "title": "Draft breaks catalog rules",
     "when": "The draft has errors, so it cannot be published.",

@@ -85,6 +85,8 @@ export const PlanChangePreviewSchema = z.object({
   holdEnds: LocalDate.nullable(),
   /** Annual to monthly: the unused prepayment, pro rata by local days. */
   annualCreditMinor: z.number().int(),
+  /** Monthly to annual upgrade: the annual fee the next close bills, and the day it opens the term. */
+  annualFee: z.object({ amountMinor: z.number().int(), on: LocalDate }).optional(),
 });
 export type PlanChangePreviewDto = z.infer<typeof PlanChangePreviewSchema>;
 

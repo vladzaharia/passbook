@@ -19,7 +19,7 @@ import {
 } from './plan-change-addons.ts';
 import { type ChangeContext, dayOf, midnightAfter, nextChangeAt } from './plan-change-input.ts';
 import { limitFacts, refuseOverLimit } from './plan-change-limits.ts';
-import { termEndOf } from './statement-input.ts';
+import { openingTerm, termEndOf } from './statement-input.ts';
 
 export interface Planned {
   kind: 'upgrade' | 'downgrade' | 'switch';
@@ -117,7 +117,7 @@ export async function planFor(
       endAddonIds: p.ends.map((e) => e.addonId),
       holdUntil: hold ? midnightAfter(hold, 0, c.zone) : null,
       termEndsAt: want.interval === 'year' ? upgradeTermEnd(c) : null,
-      preview: dto(c, 'upgrade', want, c.now, p, [], 0),
+      preview: dto(c, 'upgrade', want, c.now, p, [], 0, annualFeeAt(c, to, want.interval)),
     };
   }
 
@@ -159,6 +159,30 @@ function upgradeTermEnd(c: ChangeContext): number {
     : midnightAfter(holdEnd(c.period.endMs, c.zone, 12), 0, c.zone);
 }
 
+/** What the next close bills for the annual term a monthly plan upgrades into: the opening's plan line, as the close rates it. */
+function annualFeeAt(
+  c: ChangeContext,
+  to: PlanId,
+  interval: PlanChangeInput['interval'],
+): PlanChangePreviewDto['annualFee'] {
+  if (interval !== 'year' || c.sub.interval !== 'month') return undefined;
+  const p = {
+    start_ms: c.period.startMs,
+    end_ms: c.period.endMs,
+    month: c.period.month,
+    time_zone: c.zone,
+  };
+  const row = { ...c.sub, plan_id: to, interval, term_ends_at: upgradeTermEnd(c) };
+  const fee = rateMonth({
+    ...c.input,
+    plan: to,
+    interval,
+    at: c.period.endMs,
+    term: openingTerm(row, p, true),
+  }).lines.find((l) => l.kind === 'plan' && l.timing === 'advance');
+  return fee ? { amountMinor: fee.amountMinor, on: dayOf(c.period.endMs, c.zone) } : undefined;
+}
+
 function dto(
   c: ChangeContext,
   kind: PlanChangePreviewDto['kind'],
@@ -167,6 +191,7 @@ function dto(
   p: ChangePreview,
   keep: KeepLine[],
   annualCreditMinor: number,
+  annualFee?: PlanChangePreviewDto['annualFee'],
 ): PlanChangePreviewDto {
   return {
     kind,
@@ -184,5 +209,6 @@ function dto(
     allowances: p.allowances,
     holdEnds: p.holdEnds,
     annualCreditMinor,
+    ...(annualFee ? { annualFee } : {}),
   };
 }

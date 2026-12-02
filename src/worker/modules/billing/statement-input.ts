@@ -66,7 +66,7 @@ export const termEndOf = (sub: ChangeSubscription, zone: string): number =>
   sub.term_ends_at ?? startOfDay(holdEnd(sub.starts_at, zone, 12), zone);
 
 /** The term the next period opens with: a renewal that falls in this period starts a new one. */
-function openingTerm(sub: ChangeSubscription, p: InputPeriod, fresh: boolean): AnnualTerm {
+export function openingTerm(sub: ChangeSubscription, p: InputPeriod, fresh: boolean): AnnualTerm {
   const zone = p.time_zone;
   const termEnd = termEndOf(sub, zone);
   if (fresh || (termEnd > p.start_ms && termEnd <= p.end_ms)) {

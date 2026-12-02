@@ -612,6 +612,10 @@ export type BillingPreviewPlanChangeResponse = {
   }>;
   holdEnds: string | null;
   annualCreditMinor: number;
+  annualFee?: {
+    amountMinor: number;
+    on: string;
+  };
 };
 
 export type BillingPreviewPurchaseParams = {
@@ -780,6 +784,10 @@ export type BillingSetPlanResponse = {
     }>;
     holdEnds: string | null;
     annualCreditMinor: number;
+    annualFee?: {
+      amountMinor: number;
+      on: string;
+    };
   };
 };
 
