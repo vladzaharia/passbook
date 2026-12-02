@@ -76,7 +76,14 @@ export interface PlanWrite {
   /** The subscription read as active: another change in between aborts the batch. */
   endId: string;
   accountRevision: number;
-  next: { id: string; catalogVersion: number; plan: string; interval: 'month' | 'year' };
+  next: {
+    id: string;
+    catalogVersion: number;
+    plan: string;
+    interval: 'month' | 'year';
+    /** When an annual term ends; null for a monthly row (S1 R11). */
+    termEndsAt: number | null;
+  };
   billable: boolean;
   by: string;
   now: number;
@@ -111,6 +118,7 @@ export async function writePlan(ctx: ServiceContext, w: PlanWrite): Promise<void
       'interval',
       'status',
       'starts_at',
+      'term_ends_at',
       'change_kind',
       'previous_id',
       'created_by',
@@ -123,6 +131,7 @@ export async function writePlan(ctx: ServiceContext, w: PlanWrite): Promise<void
       w.next.interval,
       'active',
       w.now,
+      w.next.termEndsAt,
       'admin',
       w.endId,
       w.by,

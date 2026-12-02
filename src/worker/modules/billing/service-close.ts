@@ -1,8 +1,11 @@
+import { holdEnd } from '../../../shared/billing/preview/hold.ts';
 import { autoUpCheck } from '../../../shared/billing/rate/auto-up.ts';
 import {
   RATER_VERSION,
   type StatementAdjustment,
 } from '../../../shared/billing/rate/rate-statement.ts';
+import type { PlanId } from '../../../shared/catalog/types.ts';
+import { startOfDay } from '../../../shared/zoned.ts';
 import { classifyD1Error } from '../../platform/db.ts';
 import { AppError, ConflictError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -23,7 +26,7 @@ import {
   usageSettled,
 } from './repo-period-due.ts';
 import { deferPeriod, type PeriodRow, periodRow, seedPeriod } from './repo-periods.ts';
-import { activeChangeSubscription } from './repo-plan-change.ts';
+import { activeChangeSubscription, scheduledSubscription } from './repo-plan-change.ts';
 import { lateAdjustments, rateInputs } from './service-statements.ts';
 import { termEndOf } from './statement-input.ts';
 
@@ -110,17 +113,32 @@ export async function closeOne(ctx: ServiceContext, orgId: string): Promise<Clos
     let rating = await rateInputs(ctx, orgId, period, { adjustments });
     const check = autoUpCheck(rating.inputs.closing);
     let autoUp: AutoUpWrite | null = null;
-    if (check.fires && check.to) {
-      const from = await activeChangeSubscription(db, orgId);
-      if (from) {
-        rating = await rateInputs(ctx, orgId, period, { adjustments, autoUpTo: check.to });
-        autoUp = {
-          from,
-          to: check.to,
-          id: ctx.ids.id(),
-          termEndsAt: from.interval === 'year' ? termEndOf(from, period.time_zone) : null,
-        };
-      }
+    const from = await activeChangeSubscription(db, orgId);
+    // An annual term that ends in the period renews: the next period opens a fresh one, and the row carries its end.
+    const zone = period.time_zone;
+    const renews =
+      from?.interval === 'year' &&
+      termEndOf(from, zone) > period.start_ms &&
+      termEndOf(from, zone) <= period.end_ms &&
+      !(await scheduledSubscription(db, orgId));
+    const renewedEnd = startOfDay(holdEnd(period.end_ms, zone, 12), zone);
+    if (from && check.fires && check.to) {
+      rating = await rateInputs(ctx, orgId, period, { adjustments, autoUpTo: check.to });
+      autoUp = {
+        kind: 'auto_up',
+        from,
+        to: check.to,
+        id: ctx.ids.id(),
+        termEndsAt: from.interval === 'year' ? (renews ? renewedEnd : termEndOf(from, zone)) : null,
+      };
+    } else if (from && renews) {
+      autoUp = {
+        kind: 'renewal',
+        from,
+        to: from.plan_id as PlanId,
+        id: ctx.ids.id(),
+        termEndsAt: renewedEnd,
+      };
     }
     const next = await usagePeriodStarting(db, orgId, period.end_ms);
     await writeClose(ctx, orgId, {

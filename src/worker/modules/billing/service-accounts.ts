@@ -15,6 +15,7 @@ import { orgIsDeveloper } from '../orgs/repo-entitlements.ts';
 import { getOrgSettings } from '../settings/service.ts';
 import { localDate } from '../usage/periods.ts';
 import { guardPlanChange, isStubSlotAbort, stubSlotTaken } from './linkage-guard.ts';
+import { annualTermEnd } from './plan-set-term.ts';
 import {
   accountRow,
   activeSubscription,
@@ -127,6 +128,7 @@ export async function setOrgPlan(
     catalogVersion: version.version,
     plan: input.plan,
     interval: input.interval,
+    termEndsAt: null as number | null,
   };
   // The advance of a period the org already pays for was billed at the last close or by an earlier one-off. A move
   // between billable plans, or onto a newer catalog, is prorated by the close from the subscription history (D3).
@@ -144,6 +146,7 @@ export async function setOrgPlan(
           catalogVersion: version.version,
         })
       : null;
+  if (input.interval === 'year') next.termEndsAt = await annualTermEnd(ctx, orgId, now);
   try {
     await writePlan(ctx, {
       orgId,

@@ -180,6 +180,15 @@ export async function loadStatementInputs(
   // The period was advance-billed on its first row's interval; a set that changed it starts the next one fresh.
   const openInterval = overlayInput.interval ?? openSub.interval;
   const eventPasses = eventPassBuys(catalog, passes, [first.plan_id, ...changes.map((c) => c.to)]);
+  // An annual term given up for monthly (a platform set) is credited for what is unused at the period end (S1 R10).
+  const leaves =
+    interval === 'year' && openInterval === 'month'
+      ? annualTerm(first, { startMs: p.end_ms }, zone).daysLeft
+      : 0;
+  const closingTerm: AnnualTerm = {
+    ...annualTerm(first, { startMs: p.start_ms }, zone),
+    ...(leaves ? { leaves } : {}),
+  };
   const closing: RateInput = {
     catalog,
     plan: first.plan_id as PlanId,
@@ -192,7 +201,7 @@ export async function loadStatementInputs(
     ...(eventPasses.length ? { eventPasses } : {}),
     ...(open.credits.length ? { credits: open.credits } : {}),
     at: p.end_ms,
-    ...(interval === 'year' ? { term: annualTerm(first, { startMs: p.start_ms }, zone) } : {}),
+    ...(interval === 'year' ? { term: closingTerm } : {}),
   };
   const opening: RateInput = {
     catalog: catalog as Catalog,

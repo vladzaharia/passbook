@@ -7,8 +7,12 @@ import { addPeriod, closePeriod, type PeriodRow, type UsagePeriodCopy } from './
 import type { ChangeSubscription } from './repo-plan-change.ts';
 import { insertStatement, type NewStatement } from './repo-statement-write.ts';
 
-/** An AutoUp the close writes: the subscription it ends and the one that follows at the period end. */
+/**
+ * A subscription change the close writes: the subscription it ends and the one that follows at the period end.
+ * An AutoUp moves the plan; a renewal keeps it and rolls the annual term, so the next renewal finds its date (S1).
+ */
 export interface AutoUpWrite {
+  kind: 'auto_up' | 'renewal';
   from: ChangeSubscription;
   to: PlanId;
   id: string;
@@ -81,7 +85,7 @@ export async function writeClose(ctx: ServiceContext, orgId: string, c: CloseWri
         'active',
         period.end_ms,
         autoUp.termEndsAt,
-        'auto_up',
+        autoUp.kind,
         autoUp.from.id,
       ],
       { when: [closed] },

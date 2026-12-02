@@ -8,6 +8,7 @@ import {
   metersOf,
   planLines,
   planTerms,
+  termCreditLines,
   upgradeProration,
 } from './terms.ts';
 import type { MeterRating, PlanChange, RateInput, RateLine } from './types.ts';
@@ -65,7 +66,12 @@ export const ratePath = (
 ): PathRating => {
   const fees = addonFeeLines(input, pct);
   const groups = addonGroups(input, pct);
-  const lines: RateLine[] = [...planLines(input, pct), ...fees.lines, ...followOnLines(input)];
+  const lines: RateLine[] = [
+    ...planLines(input, pct),
+    ...fees.lines,
+    ...followOnLines(input),
+    ...termCreditLines(input, pct),
+  ];
   const future: RateLine[] = [];
   let from = input.plan;
   for (const ch of changes) {

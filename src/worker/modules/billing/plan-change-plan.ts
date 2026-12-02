@@ -1,7 +1,7 @@
 import { type ChangePreview, previewChange } from '../../../shared/billing/preview/change.ts';
 import { holdEnd } from '../../../shared/billing/preview/hold.ts';
-import { prorate } from '../../../shared/billing/rate/money.ts';
 import { rateMonth } from '../../../shared/billing/rate/rate-month.ts';
+import { unusedTermMinor } from '../../../shared/billing/rate/terms.ts';
 import { planOf } from '../../../shared/catalog/offers.ts';
 import type { PlanId } from '../../../shared/catalog/types.ts';
 import type {
@@ -70,7 +70,7 @@ export async function planFor(
     });
     const annual = cur.annualMinor ?? 0;
     const term = c.input.term;
-    const credit = !toYear && term ? prorate(annual, term.daysLeft, term.days) : 0;
+    const credit = !toYear && term ? unusedTermMinor(annual, term) : 0;
     void days;
     return {
       ...base,
