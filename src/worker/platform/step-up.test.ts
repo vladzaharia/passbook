@@ -374,6 +374,7 @@ describe('step-up route inventory', () => {
         "POST /api/v1/platform/apple/identity-moves/:moveId/arm",
         "POST /api/v1/platform/billing/linkage/:id/combine",
         "POST /api/v1/platform/billing/linkage/:id/dismiss",
+        "POST /api/v1/platform/billing/quotes/estimate",
         "POST /api/v1/platform/catalog/versions/:id/publish",
         "POST /api/v1/platform/catalog/versions/:id/retire",
         "POST /api/v1/platform/cli-tokens/revoke",
