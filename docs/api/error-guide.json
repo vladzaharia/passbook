@@ -4214,7 +4214,7 @@
   "IDP_SETUP_UNVERIFIED": {
     "title": "Accounts must verify their email first",
     "when": "Requiring verified email would stop accounts that have not verified from signing in. The count is in `used`.",
-    "fix": "Confirm the lockout and send the setup again with `accept` set to `[\"unverified_users\"]`.",
+    "fix": "Confirm the lockout and send the setup again with `acceptUnverified` set to the count in `used`.",
     "retryable": false
   },
   "IDP_SETUP_CLIENT_MISSING": {
