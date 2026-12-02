@@ -103,7 +103,8 @@ export function kioskLookup(ctx: ServiceContext, actor: ScanActor, body: Body): 
     const out = body.direction === 'out';
     const ids = await candidateIds(ctx, actor, body);
     // Re-read each pass: an index row is a hint, the pass and the door's own rules decide.
-    const passes = await passRowsByIds(ctx.env.DB, actor.orgId, actor.mode, ids);
+    // At most one screen's worth is checked: each check is a full outcome resolution.
+    const passes = await passRowsByIds(ctx.env.DB, actor.orgId, actor.mode, ids.slice(0, MAX_ROWS));
     const rows: KioskPassRow[] = [];
     for (const pass of passes) {
       if (rows.length === MAX_ROWS) break;

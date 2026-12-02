@@ -1,16 +1,20 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { batch, first, run } from '../../platform/db.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { type Kit, setupKit } from '../passes/pass-test-fixtures.ts';
-import { updatePass } from '../passes/service.ts';
+import { deletePass, updatePass } from '../passes/service.ts';
+import { handleKioskLookupBackfill } from './jobs.ts';
+import { passRowById, replaceKeyStmts } from './repo-lookup.ts';
 
-const state = vi.hoisted(() => ({ fail: false, lent: 0 }));
+const state = vi.hoisted(() => ({ fail: false, failId: '', lent: 0 }));
 
 vi.mock('./lookup-keys.ts', async (importOriginal) => {
   const real = await importOriginal<typeof import('./lookup-keys.ts')>();
   return {
     ...real,
     keysOfPass: (...args: Parameters<typeof real.keysOfPass>) => {
-      if (state.fail) throw new Error('index down');
+      if (state.fail || (state.failId && args[1].id === state.failId))
+        throw new Error('index down');
       return real.keysOfPass(...args);
     },
   };
@@ -34,6 +38,7 @@ const backfills = () =>
 
 beforeEach(async () => {
   state.fail = false;
+  state.failId = '';
   state.lent = 0;
   kit = await setupKit();
 });
@@ -43,7 +48,9 @@ describe('index hook', () => {
     state.fail = true;
     const pass = await kit.pass({ memberName: 'Anna', holderEmail: 'anna@example.com' });
     expect(pass.id).toBeTruthy();
-    expect(backfills().length).toBeGreaterThan(0);
+    expect(backfills()).toEqual([
+      { kind: 'kiosk.lookup_backfill', orgId: pass.orgId, after: '', passId: pass.id },
+    ]);
   });
 
   it('keeps a published update and still queues the lent window when the index write fails', async () => {
@@ -58,5 +65,75 @@ describe('index hook', () => {
     );
     expect(state.lent).toBe(1);
     expect(backfills().length).toBeGreaterThan(0);
+  });
+});
+
+const keyCount = async (passId: string) =>
+  (
+    await first<{ n: number }>(
+      kit.ctx.env.DB,
+      'SELECT COUNT(*) n FROM scan_kiosk_lookup_keys WHERE pass_id = ?',
+      [passId],
+    )
+  )?.n ?? 0;
+
+describe('backfill', () => {
+  it('re-keys only the one pass of a one-pass job and queues no next page', async () => {
+    state.fail = true;
+    const a = await kit.pass({ memberName: 'Anna', holderEmail: 'anna@example.com' });
+    const b = await kit.pass({ memberName: 'Bea', holderEmail: 'bea@example.com' });
+    state.fail = false;
+    kit.queue.sent.length = 0;
+    await handleKioskLookupBackfill(
+      { kind: 'kiosk.lookup_backfill', orgId: a.orgId, after: '', passId: a.id },
+      jobCtxOf(kit),
+    );
+    expect(await keyCount(a.id)).toBeGreaterThan(0);
+    expect(await keyCount(b.id)).toBe(0);
+    expect(backfills()).toEqual([]);
+  });
+
+  it('logs and continues when one pass fails', async () => {
+    state.fail = true;
+    const a = await kit.pass({ memberName: 'Anna', holderEmail: 'anna@example.com' });
+    const b = await kit.pass({ memberName: 'Bea', holderEmail: 'bea@example.com' });
+    state.fail = false;
+    state.failId = a.id;
+    await handleKioskLookupBackfill(
+      { kind: 'kiosk.lookup_backfill', orgId: a.orgId, after: '' },
+      jobCtxOf(kit),
+    );
+    expect(await keyCount(a.id)).toBe(0);
+    expect(await keyCount(b.id)).toBeGreaterThan(0);
+  });
+
+  it('writes no keys made from an older read of the pass', async () => {
+    const pass = await kit.pass({ memberName: 'Anna', holderEmail: 'anna@example.com' });
+    const before = await keyCount(pass.id);
+    expect(before).toBeGreaterThan(0);
+    const [read] = await passRowById(kit.ctx.env.DB, pass.orgId, pass.id);
+    await run(kit.ctx.env.DB, 'UPDATE passes SET row_version = row_version + 1 WHERE id = ?', [
+      pass.id,
+    ]);
+    await batch(
+      kit.ctx.env.DB,
+      replaceKeyStmts(
+        kit.ctx.env.DB,
+        { id: pass.id, orgId: pass.orgId, mode: pass.mode },
+        [],
+        read?.rowVersion,
+      ),
+    );
+    expect(await keyCount(pass.id)).toBe(before);
+  });
+});
+
+describe('delete', () => {
+  it('drops the keys of a deleted pass whose earlier index write failed', async () => {
+    const pass = await kit.pass({ memberName: 'Anna', holderEmail: 'anna@example.com' });
+    expect(await keyCount(pass.id)).toBeGreaterThan(0);
+    state.fail = true;
+    await deletePass(jobCtxOf(kit), admin, pass.id, null);
+    expect(await keyCount(pass.id)).toBe(0);
   });
 });

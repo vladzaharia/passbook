@@ -4,6 +4,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import { deliverPush } from '../delivery/push.ts';
 import { assertGuestCodeUntouched } from '../kiosk/guest-code.ts';
+import { dropKioskLookupKeys } from '../kiosk/lookup-hook.ts';
 import type { RunWrite } from './bulk-write.ts';
 import { ensureCredentialRefKeyset } from './credential-keyset.ts';
 import { currentSummary, detailOf, toSummary } from './detail.ts';
@@ -317,6 +318,7 @@ export async function deletePass(
     : await softDeletePass(ctx.env.DB, pass, now, options.unlessHeld, extra);
   if (!deleted)
     throw new ConflictError('The pass or authorization changed. Retry.', 'PASS_CONFLICT');
+  await dropKioskLookupKeys(ctx, pass.orgId, passId);
   await recordAudit(ctx, {
     orgId: pass.orgId,
     actorType: actor.type,
