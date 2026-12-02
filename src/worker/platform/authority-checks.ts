@@ -18,7 +18,7 @@ export interface Check {
   reason: DenyReason;
   ok(b: Binds, scope: GrantScope): string;
   /** A `withinLimit` check: which limit and what it counts, so a refusal can say how far the org is. */
-  limit?: { key: EntitlementKey; count: GrantCond };
+  limit?: { key: EntitlementKey; count: GrantCond; adding: number };
 }
 
 /** The target row belongs to the tenant of `t`: the actor row `a`, or a grant row `g`. */

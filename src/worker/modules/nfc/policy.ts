@@ -131,6 +131,8 @@ export interface BindPolicyInput {
   ending: string | null;
   /** An admin typed the ID instead of tapping the tag. */
   typed?: boolean;
+  /** Restoring or rebinding an existing binding: the lending flag gates new loaner bindings only. */
+  existing?: boolean;
 }
 
 export interface BindPolicy {
@@ -243,7 +245,11 @@ export async function bindPolicy(ctx: ServiceContext, i: BindPolicyInput): Promi
     (await passTypeCount(ctx.env.DB, i.passId, type.id, i.ending, now)) >= type.perPass
   )
     throw new ConflictError(`This pass has its ${type.name} already.`, 'TAG_TYPE_LIMIT');
-  if (type.use === 'visitor' && !isEntitled(await entitlementsOf(ctx, i.orgId), 'nfc.lending'))
+  if (
+    type.use === 'visitor' &&
+    !i.existing &&
+    !isEntitled(await entitlementsOf(ctx, i.orgId), 'nfc.lending')
+  )
     throw new FeatureNotIncludedError('nfc.lending', featureNotIncluded('nfc.lending'));
   const endsAt = type.use === 'visitor' ? await guestEnd(ctx, i.orgId, candidate) : null;
   if (endsAt !== null && endsAt <= now)
