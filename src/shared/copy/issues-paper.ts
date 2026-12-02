@@ -31,6 +31,11 @@ export const PAPER_WORDS = {
     ['name'],
     (p) => `${p.name} is not an image of this template. The block draws nothing.`,
   ),
+  PAPER_BLOCK_FIT: named(
+    'A printed block loses room on the longest data.',
+    ['name', 'size', 'what'],
+    (p) => `Block ${p.name} is ${p.what} at ${p.size} on long text. Shorten it or move it.`,
+  ),
   PAPER_BLOCK_REGION: named(
     'A printed block is in a region that does not take it.',
     ['name'],
