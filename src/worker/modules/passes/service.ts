@@ -316,8 +316,7 @@ export async function deletePass(
   const deleted = authority
     ? await softDeletePassGranted(ctx, pass, authority)
     : await softDeletePass(ctx.env.DB, pass, now, options.unlessHeld, extra);
-  if (!deleted)
-    throw new ConflictError('The pass or authorization changed. Retry.', 'PASS_CONFLICT');
+  if (!deleted) throw new ConflictError('Pass or authorization changed. Retry.', 'PASS_CONFLICT');
   await dropKioskLookupKeys(ctx, pass.orgId, passId);
   await recordAudit(ctx, {
     orgId: pass.orgId,
