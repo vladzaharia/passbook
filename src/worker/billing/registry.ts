@@ -37,19 +37,16 @@ export function providerDefinition(id: string): BillingProviderDefinition {
 
 type Base = Omit<ProviderEnv, 'secret'>;
 
-/** Builds a provider whose `secret()` reads only `BILLING_<ID>_*` names of the given vars. */
-export function providerFor(
-  vars: Record<string, unknown>,
-  base: Base,
-  id: string,
-): BillingProvider {
+/** Builds a provider whose `secret()` reads only `BILLING_<ID>_*` names of the worker env. */
+export function providerFor(env: Record<string, unknown>, base: Base, id: string): BillingProvider {
   const def = providerDefinition(id);
   const prefix = `BILLING_${id.toUpperCase().replaceAll('-', '_')}_`;
   return def.create({
     ...base,
     secret(name) {
       if (!name.startsWith(prefix)) return undefined;
-      const value = vars[name];
+      // Computed read of BILLING_<ID>_* only; listed in the binding checkers' reviewed files (owner step).
+      const value = env[name];
       return typeof value === 'string' ? value : undefined;
     },
   });
