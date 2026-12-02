@@ -12,7 +12,7 @@ export const BrandingImageSchema = z.object({
   h: z.number().int().positive(),
 });
 export const BrandingSlotSchema = z.enum(['logo', 'icon']);
-/** The PassBook mark on holder pages: wordmark, one quiet line, or nothing (gated by entitlement). */
+/** The PassBook footer: Text, Logo or None (gated by entitlement). */
 export const BrandMarkSchema = z.enum(['full', 'small', 'none']);
 export type BrandMark = z.infer<typeof BrandMarkSchema>;
 

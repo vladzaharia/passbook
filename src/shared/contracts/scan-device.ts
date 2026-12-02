@@ -23,6 +23,11 @@ export const ScanInputPinSchema = z.enum(['auto', 'touch', 'keys']);
 export type ScanInputPin = z.infer<typeof ScanInputPinSchema>;
 /** The kinds a create takes. A kiosk is made by the kiosk wizard once its storage lands (K0). */
 export const CreatableDeviceRoleSchema = z.enum(['scan', 'customer', 'monitor']);
+/**
+ * How the shell holds the screen now: `managed` is the silent MDM or device-owner lock, `pinned`
+ * Android screen pinning, `manual` Guided Access started by hand, `none` unlocked.
+ */
+export const NativeLockSchema = z.enum(['none', 'manual', 'pinned', 'managed']);
 export const NativeScannerCapabilitiesSchema = z.strictObject({
   platform: z.enum(['ios', 'android']),
   appVersion: z.string().max(32),
@@ -45,6 +50,8 @@ export const NativeScannerCapabilitiesSchema = z.strictObject({
   }),
   /** The shell plays `{op:'haptic', pattern}` (wire v1). */
   haptics: z.boolean().optional(),
+  /** Absent from an older shell: unknown, treated as `none`. */
+  lock: NativeLockSchema.optional(),
   vas: z.strictObject({
     deviceSupported: z.boolean(),
     available: z.boolean(),

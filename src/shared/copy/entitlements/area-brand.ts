@@ -4,5 +4,5 @@ export const LABEL_BRAND = {
 } as const;
 
 export const LEVEL_LABEL_BRAND = {
-  'brand.mark': { none: 'Can be off', quiet: 'Can be small', full: 'Always full' },
+  'brand.mark': { none: 'Logo, text or none', quiet: 'Logo or text', full: 'Text' },
 } as const;
