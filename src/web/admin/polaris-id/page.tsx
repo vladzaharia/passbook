@@ -15,9 +15,7 @@ import { isUnavailable } from './setup/setup-queries.tsx';
 import { SetupTab } from './setup/setup-tab.tsx';
 import { AbsentState, isOutdated, pageStateOf, StateBanner } from './states.tsx';
 import { SyncTab } from './sync/sync-tab.tsx';
-
-export const POLARIS_TABS = ['overview', 'setup', 'groups', 'sync', 'activity'] as const;
-export type PolarisTab = (typeof POLARIS_TABS)[number];
+import type { PolarisTab } from './tabs.ts';
 
 /**
  * Platform › Polaris ID: the binding's state, the sign-in app and sign-up policy, and a guided
