@@ -62,7 +62,8 @@ describe('Find me on a public screen', () => {
     open('findMe');
     fireEvent.change(field('Last name'), { target: { value: 'Robles' } });
     fireEvent.change(field('Last 4 of phone'), { target: { value: '4417' } });
-    expect(field('Last 4 of phone').type).toBe('password');
+    expect(field('Last 4 of phone').type).toBe('text');
+    expect(field('Last 4 of phone').value).toBe('\u2022\u2022\u2022\u2022');
     expect(document.body.textContent).not.toContain('4417');
   });
 

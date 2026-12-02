@@ -57,7 +57,7 @@ describe('kiosk keyboard', () => {
     fireEvent.click(keys().getByText('Next'));
     expect(document.activeElement).toBe(field('Last 4 of phone'));
     for (const d of ['0', '1', '4', '2', '9']) fireEvent.click(keys().getByText(d));
-    expect(field('Last 4 of phone').value).toBe('0142');
+    expect(field('Last 4 of phone').value).toBe('\u2022\u2022\u2022\u2022');
     expect((screen.getByTestId('kiosk-lookup-go') as HTMLButtonElement).disabled).toBe(false);
   });
 

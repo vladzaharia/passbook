@@ -70,7 +70,9 @@ describe('guest panels', () => {
     expect(go.disabled).toBe(true);
     type('Last name', 'Van Dyke');
     type('Last 4 of phone', '01a42x9');
-    expect((screen.getByLabelText('Last 4 of phone') as HTMLInputElement).value).toBe('0142');
+    expect((screen.getByLabelText('Last 4 of phone') as HTMLInputElement).value).toBe(
+      '\u2022\u2022\u2022\u2022',
+    );
     expect(go.disabled).toBe(false);
     fireEvent.click(go);
     expect(effects).toContainEqual(

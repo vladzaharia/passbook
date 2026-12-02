@@ -36,6 +36,14 @@ function otherKind(kinds: KioskFindMeKind[], kind: KioskFindMeKind) {
 }
 
 /** Find me and Leaving: the same form, the direction decides the title and the button. */
+const DOT = '\u2022';
+
+/** The field shows dots only; typed digits are appended to the real value, shorter text trims it. */
+function nextDigits(prev: string, shown: string): string {
+  if (shown.length < prev.length) return prev.slice(0, shown.length);
+  return (prev + shown.replace(/\D/g, '')).slice(0, 4);
+}
+
 export function LookupPanel({
   screen,
   kinds,
@@ -148,8 +156,7 @@ export function LookupPanel({
                     {...PRIVATE_INPUT}
                     ref={second}
                     className="kpanel-input kpanel-mono"
-                    type="password"
-                    value={phone}
+                    value={DOT.repeat(phone.length)}
                     disabled={busy}
                     inputMode="none"
                     pattern="[0-9]*"
@@ -157,9 +164,7 @@ export function LookupPanel({
                     enterKeyHint="go"
                     data-active={active === 'phone' ? '' : undefined}
                     onFocus={() => setActive('phone')}
-                    onChange={(e) =>
-                      edit(joinNamePhone(last, e.target.value.replace(/\D/g, '').slice(0, 4)))
-                    }
+                    onChange={(e) => edit(joinNamePhone(last, nextDigits(phone, e.target.value)))}
                   />
                 )}
               </FormField>
