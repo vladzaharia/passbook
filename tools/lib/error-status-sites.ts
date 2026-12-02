@@ -5,6 +5,8 @@ export const EXTRA_STATUS_SITES: readonly string[] = [
   'ADDON_NOT_FOUND 422 modules/billing/service-overlay.ts',
   // Removing an add-on others depend on is a conflict (409); a plan change whose keep list drops a dependency is a validation error.
   'ADDON_REQUIRED 422 modules/billing/plan-change-addons.ts',
+  // A refused badge is 403 on the wire; the grant's stale/staff/org code map is its internal 409 refusal, rethrown as 403.
+  'BADGE_NOT_ACCEPTED 409 modules/scan/staff-badge-sign-in.ts',
   // Missing X-Device header is a validation error; the live socket refusing a non-scanner is a 403.
   'DEVICE_REQUIRED 422 modules/scan/guard-api-key.ts',
   // Adding an address another account owns is a conflict; sign-in proving it refuses the claim (403).
