@@ -27,12 +27,13 @@ interface TeamKeys {
   runs: RunStates;
 }
 
-/** The newest run state per identity and per org, in one query. */
+/** The newest run state per identity, org (brand-less rows) and brand, in one query. */
 export function loadRunStates(ctx: ServiceContext, rows: readonly IdentityRow[]) {
   return latestRunStates(
     ctx.env.DB,
     rows.map((r) => r.id),
-    rows.flatMap((r) => (r.org_id ? [r.org_id] : [])),
+    rows.flatMap((r) => (r.org_id && !r.brand_id ? [r.org_id] : [])),
+    rows.flatMap((r) => (r.brand_id ? [r.brand_id] : [])),
   );
 }
 
@@ -116,6 +117,7 @@ async function dtoOf(ctx: ServiceContext, row: IdentityRow, keys: TeamKeys): Pro
     issuing: row.issuing === 1,
     nextRotationAt: row.next_rotation_at,
     handle: row.handle,
+    brandId: row.brand_id,
   };
 }
 

@@ -4196,6 +4196,48 @@
   }
  },
  {
+  "id": "identities.postIdentitiesByIdRetire",
+  "call": "identities.retire",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/identities/{id}/retire",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "confirm": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "orgId": "x",
+   "label": "x",
+   "passTypeIdentifier": "x",
+   "teamIdentifier": "x",
+   "source": "env",
+   "certSha256": "x",
+   "certSubject": "x",
+   "certSerial": "x",
+   "notBefore": 0,
+   "notAfter": 0,
+   "daysRemaining": 0,
+   "apnsBinding": "x",
+   "apnsAvailable": false,
+   "apnsHealth": "unknown",
+   "nfcEnabled": false,
+   "isDefault": false,
+   "createdAt": 0
+  }
+ },
+ {
   "id": "identities.postIdentitiesByIdRotate",
   "call": "identities.rotate",
   "published": false,
@@ -5429,6 +5471,205 @@
     "endedAt": 0,
     "endCause": "admin"
    }
+  }
+ },
+ {
+  "id": "nfc-programs.postNfcTagPrograms",
+  "call": "nfc.tag_programs.start",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/nfc/tag-programs",
+  "pathParams": [],
+  "query": [],
+  "body": {
+   "uid": "x",
+   "version": "x",
+   "sig": "x",
+   "auth1": "x",
+   "purpose": "blank",
+   "idem": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "resume": false,
+   "apdus": [
+    "x"
+   ],
+   "expiresAt": 0
+  }
+ },
+ {
+  "id": "nfc-programs.postNfcTagProgramsByIdAbort",
+  "call": "nfc.tag_programs.cancel",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/nfc/tag-programs/{id}/abort",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "responses": [
+    "x"
+   ],
+   "why": "lost"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "state": "interrupted"
+  }
+ },
+ {
+  "id": "nfc-programs.postNfcTagProgramsByIdAuth",
+  "call": "nfc.tag_programs.verify",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/nfc/tag-programs/{id}/auth",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "responses": [
+    "x"
+   ]
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "next": "probe",
+   "apdus": [
+    "x"
+   ],
+   "stopOn": "9100"
+  }
+ },
+ {
+  "id": "nfc-programs.postNfcTagProgramsByIdProbe",
+  "call": "nfc.tag_programs.probe",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/nfc/tag-programs/{id}/probe",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "responses": [
+    "x"
+   ]
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "next": "probe",
+   "apdus": [
+    "x"
+   ],
+   "stopOn": "9100"
+  }
+ },
+ {
+  "id": "nfc-programs.postNfcTagProgramsByIdReauth",
+  "call": "nfc.tag_programs.confirm",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/nfc/tag-programs/{id}/reauth",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "responses": [
+    "x"
+   ]
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "apdus": [
+    "x"
+   ]
+  }
+ },
+ {
+  "id": "nfc-programs.postNfcTagProgramsByIdResult",
+  "call": "nfc.tag_programs.complete",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/nfc/tag-programs/{id}/result",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "responses": [
+    "x"
+   ],
+   "readback": {
+    "tech": "a",
+    "source": "native"
+   }
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "state": "started",
+   "tag": {
+    "id": "x",
+    "hint": "x"
+   },
+   "binding": {
+    "id": "x",
+    "tagId": "x",
+    "scope": "pass",
+    "passId": "x",
+    "passTitle": "x",
+    "userId": "x",
+    "holderName": "x",
+    "source": "scanner",
+    "boundAt": 0,
+    "boundByName": "x",
+    "scannerName": "x",
+    "endedAt": 0,
+    "endCause": "admin"
+   },
+   "refusal": "PASS_NOT_FOUND"
   }
  },
  {
@@ -7501,6 +7742,424 @@
   }
  },
  {
+  "id": "brands.getOrgsByOrgIdBrands",
+  "call": "brands.list",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/orgs/{orgId}/brands",
+  "pathParams": [
+   {
+    "name": "orgId",
+    "py": "org_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": "cursor",
+  "result": {
+   "items": [
+    {
+     "id": "x",
+     "default": false,
+     "name": "x",
+     "branding": {},
+     "logoUrl": "x",
+     "iconUrl": "x",
+     "status": "active",
+     "apple": {
+      "identityId": "x",
+      "passTypeIdentifier": "x",
+      "status": "x"
+     },
+     "google": {
+      "issuerId": "x",
+      "status": "x"
+     },
+     "templates": 0,
+     "passes": 0,
+     "createdAt": 0,
+     "updatedAt": 0,
+     "revision": 0
+    }
+   ],
+   "nextCursor": null,
+   "slots": {
+    "limit": 0,
+    "apple": 0,
+    "google": 0,
+    "brands": 0
+   }
+  }
+ },
+ {
+  "id": "brands.postOrgsByOrgIdBrands",
+  "call": "brands.create",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/orgs/{orgId}/brands",
+  "pathParams": [
+   {
+    "name": "orgId",
+    "py": "org_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "name": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "default": false,
+   "name": "x",
+   "branding": {},
+   "logoUrl": "x",
+   "iconUrl": "x",
+   "status": "active",
+   "apple": {
+    "identityId": "x",
+    "passTypeIdentifier": "x",
+    "status": "x"
+   },
+   "google": {
+    "issuerId": "x",
+    "status": "x"
+   },
+   "templates": 0,
+   "passes": 0,
+   "createdAt": 0,
+   "updatedAt": 0,
+   "revision": 0
+  }
+ },
+ {
+  "id": "brands.getOrgsByOrgIdBrandsByBrandId",
+  "call": "brands.retrieve",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/orgs/{orgId}/brands/{brandId}",
+  "pathParams": [
+   {
+    "name": "orgId",
+    "py": "org_id",
+    "integer": false
+   },
+   {
+    "name": "brandId",
+    "py": "brand_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "default": false,
+   "name": "x",
+   "branding": {},
+   "logoUrl": "x",
+   "iconUrl": "x",
+   "status": "active",
+   "apple": {
+    "identityId": "x",
+    "passTypeIdentifier": "x",
+    "status": "x"
+   },
+   "google": {
+    "issuerId": "x",
+    "status": "x"
+   },
+   "templates": 0,
+   "passes": 0,
+   "createdAt": 0,
+   "updatedAt": 0,
+   "revision": 0
+  }
+ },
+ {
+  "id": "brands.patchOrgsByOrgIdBrandsByBrandId",
+  "call": "brands.update",
+  "published": true,
+  "http": "PATCH",
+  "path": "/api/v1/orgs/{orgId}/brands/{brandId}",
+  "pathParams": [
+   {
+    "name": "orgId",
+    "py": "org_id",
+    "integer": false
+   },
+   {
+    "name": "brandId",
+    "py": "brand_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "expectedRevision": 0
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "default": false,
+   "name": "x",
+   "branding": {},
+   "logoUrl": "x",
+   "iconUrl": "x",
+   "status": "active",
+   "apple": {
+    "identityId": "x",
+    "passTypeIdentifier": "x",
+    "status": "x"
+   },
+   "google": {
+    "issuerId": "x",
+    "status": "x"
+   },
+   "templates": 0,
+   "passes": 0,
+   "createdAt": 0,
+   "updatedAt": 0,
+   "revision": 0
+  }
+ },
+ {
+  "id": "brands.deleteOrgsByOrgIdBrandsByBrandId",
+  "call": "brands.archive",
+  "published": true,
+  "http": "DELETE",
+  "path": "/api/v1/orgs/{orgId}/brands/{brandId}",
+  "pathParams": [
+   {
+    "name": "orgId",
+    "py": "org_id",
+    "integer": false
+   },
+   {
+    "name": "brandId",
+    "py": "brand_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "default": false,
+   "name": "x",
+   "branding": {},
+   "logoUrl": "x",
+   "iconUrl": "x",
+   "status": "active",
+   "apple": {
+    "identityId": "x",
+    "passTypeIdentifier": "x",
+    "status": "x"
+   },
+   "google": {
+    "issuerId": "x",
+    "status": "x"
+   },
+   "templates": 0,
+   "passes": 0,
+   "createdAt": 0,
+   "updatedAt": 0,
+   "revision": 0
+  }
+ },
+ {
+  "id": "brands.putOrgsByOrgIdBrandsByBrandIdBrandingBySlot",
+  "call": "brands.images.upload",
+  "published": true,
+  "http": "PUT",
+  "path": "/api/v1/orgs/{orgId}/brands/{brandId}/branding/{slot}",
+  "pathParams": [
+   {
+    "name": "orgId",
+    "py": "org_id",
+    "integer": false
+   },
+   {
+    "name": "brandId",
+    "py": "brand_id",
+    "integer": false
+   },
+   {
+    "name": "slot",
+    "py": "slot",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "x3": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "default": false,
+   "name": "x",
+   "branding": {},
+   "logoUrl": "x",
+   "iconUrl": "x",
+   "status": "active",
+   "apple": {
+    "identityId": "x",
+    "passTypeIdentifier": "x",
+    "status": "x"
+   },
+   "google": {
+    "issuerId": "x",
+    "status": "x"
+   },
+   "templates": 0,
+   "passes": 0,
+   "createdAt": 0,
+   "updatedAt": 0,
+   "revision": 0
+  }
+ },
+ {
+  "id": "brands.deleteOrgsByOrgIdBrandsByBrandIdBrandingBySlot",
+  "call": "brands.images.delete",
+  "published": true,
+  "http": "DELETE",
+  "path": "/api/v1/orgs/{orgId}/brands/{brandId}/branding/{slot}",
+  "pathParams": [
+   {
+    "name": "orgId",
+    "py": "org_id",
+    "integer": false
+   },
+   {
+    "name": "brandId",
+    "py": "brand_id",
+    "integer": false
+   },
+   {
+    "name": "slot",
+    "py": "slot",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "default": false,
+   "name": "x",
+   "branding": {},
+   "logoUrl": "x",
+   "iconUrl": "x",
+   "status": "active",
+   "apple": {
+    "identityId": "x",
+    "passTypeIdentifier": "x",
+    "status": "x"
+   },
+   "google": {
+    "issuerId": "x",
+    "status": "x"
+   },
+   "templates": 0,
+   "passes": 0,
+   "createdAt": 0,
+   "updatedAt": 0,
+   "revision": 0
+  }
+ },
+ {
+  "id": "brands.getOrgsByOrgIdBrandsByBrandIdBrandingBySlotByScale",
+  "call": "brands.images.retrieve",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/orgs/{orgId}/brands/{brandId}/branding/{slot}/{scale}",
+  "pathParams": [
+   {
+    "name": "orgId",
+    "py": "org_id",
+    "integer": false
+   },
+   {
+    "name": "brandId",
+    "py": "brand_id",
+    "integer": false
+   },
+   {
+    "name": "slot",
+    "py": "slot",
+    "integer": false
+   },
+   {
+    "name": "scale",
+    "py": "scale",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": true,
+  "cursor": null
+ },
+ {
+  "id": "identity-runs.postOrgsByOrgIdIdentitiesApple",
+  "call": "identity_runs.start_managed",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/orgs/{orgId}/identities/apple",
+  "pathParams": [
+   {
+    "name": "orgId",
+    "py": "org_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {},
+  "binary": false,
+  "idempotent": true,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "orgId": "x",
+   "kind": "provision",
+   "targetType": "identity",
+   "targetId": "x",
+   "state": "queued",
+   "step": "x",
+   "attempt": 0,
+   "waitingFor": "x",
+   "errorCode": "x",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "finishedAt": 0
+  }
+ },
+ {
   "id": "pass-setup.getOrgsByOrgIdPassSetup",
   "call": "orgs.retrieve_pass_setup",
   "published": true,
@@ -8027,6 +8686,66 @@
      "editable": false
     }
    ]
+  }
+ },
+ {
+  "id": "wallet-credentials.postOrgsByOrgIdWalletAccountsGoogleManaged",
+  "call": "wallet_accounts.google_managed.create",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/orgs/{orgId}/wallet-accounts/google/managed",
+  "pathParams": [
+   {
+    "name": "orgId",
+    "py": "org_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "mode": "live"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "runId": "x",
+   "state": "queued",
+   "step": "x",
+   "waitingFor": "x",
+   "errorCode": "x",
+   "issuerId": "x",
+   "updatedAt": 0
+  }
+ },
+ {
+  "id": "wallet-credentials.postOrgsByOrgIdWalletAccountsGoogleByCredentialIdRetire",
+  "call": "wallet_accounts.google_issuers.retire",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/orgs/{orgId}/wallet-accounts/google/{credentialId}/retire",
+  "pathParams": [
+   {
+    "name": "orgId",
+    "py": "org_id",
+    "integer": false
+   },
+   {
+    "name": "credentialId",
+    "py": "credential_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "credentialId": "x",
+   "brandId": "x",
+   "retiredAt": 0
   }
  },
  {
@@ -17313,6 +18032,102 @@
   }
  },
  {
+  "id": "templates.putTemplatesByIdBrand",
+  "call": "templates.brand.set",
+  "published": true,
+  "http": "PUT",
+  "path": "/api/v1/templates/{id}/brand",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "brandId": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "template": {
+    "id": "x",
+    "orgId": "x",
+    "orgName": "x",
+    "slug": "x",
+    "name": "x",
+    "description": "x",
+    "origin": "baked",
+    "status": "active",
+    "activeVersion": "x",
+    "styles": [
+     "generic"
+    ],
+    "passCount": 0,
+    "createdAt": 0,
+    "updatedAt": 0,
+    "headVersion": "x",
+    "sample": {},
+    "versions": [
+     {
+      "version": "x",
+      "createdAt": 0,
+      "createdBy": "x",
+      "assets": [
+       {
+        "name": "x",
+        "slot": "x",
+        "scale": 1,
+        "size": 0,
+        "sha1": "x",
+        "crc32": 0
+       }
+      ],
+      "report": {
+       "ok": false,
+       "issues": [
+        {
+         "severity": "error",
+         "code": "x",
+         "message": "x"
+        }
+       ]
+      },
+      "active": false,
+      "displayOnly": false
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "templates.getTemplatesByIdBrandPreview",
+  "call": "templates.brand.preview",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/templates/{id}/brand/preview",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "livePassesStay": 0,
+   "stayBrandId": "x",
+   "livePasses": 0
+  }
+ },
+ {
   "id": "templates.getTemplatesByIdCandidates",
   "call": "templates.candidates.list",
   "published": true,
@@ -18020,7 +18835,7 @@
    "stalled": false,
    "changes": [
     {
-     "group": "colors",
+     "group": "brand",
      "rows": [
       {
        "label": "x",

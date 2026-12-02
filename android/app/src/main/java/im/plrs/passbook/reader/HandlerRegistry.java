@@ -13,6 +13,8 @@ final class HandlerRegistry {
     final BarcodeHandler barcode;
     final CameraHandler camera;
     final InsetsHandler insets;
+    final LinkRouter links;
+    final SignInHandler signIn;
     private final HandshakeHandler handshake;
     private final ReaderContext ctx;
 
@@ -25,6 +27,8 @@ final class HandlerRegistry {
         barcode = new BarcodeHandler(ctx, scan, hardware);
         camera = new CameraHandler(ctx);
         insets = new InsetsHandler(ctx);
+        signIn = new SignInHandler(ctx);
+        links = new LinkRouter(ctx, signIn);
         handshake = new HandshakeHandler(ctx, nfc, hardware);
     }
 
@@ -36,8 +40,8 @@ final class HandlerRegistry {
             barcode,
             camera,
             hardware,
-            new SignInHandler(ctx),
-            new LinkRouter(ctx),
+            signIn,
+            links,
             new ShellHandler(ctx),
             new LayoutReporter(ctx),
             insets,

@@ -15,6 +15,8 @@ export type EventName =
   | 'refresh.requested'
   | 'auth.sign_in'
   | 'scan.result'
+  // A native shell's crash report; outcome is the kind, no device or person.
+  | 'scan.app_crash'
   | 'join.refused'
   | 'tag.sun_failed'
   | 'tag.sun_limited'

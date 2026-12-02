@@ -9,7 +9,11 @@ import type { AuthContext } from '../../platform/auth.ts';
 import { UnavailableError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { requireCredentialRefKeyset } from '../passes/credential-keyset.ts';
-import { getLatestRelease, listReleases as selectReleases } from '../templates/repo-releases.ts';
+import {
+  getLatestRelease,
+  type ReleaseRow,
+  listReleases as selectReleases,
+} from '../templates/repo-releases.ts';
 import {
   type NativeProvider,
   NativeProviderSchema,
@@ -63,12 +67,13 @@ async function approvedProjection(
       scope.audiencePolicyRevision !== policy.audiencePolicyRevision)
   )
     return null;
-  const row = await getLatestRelease(ctx.env.DB, {
+  const releaseScope = {
     templateId: scope.templateId,
     orgId: scope.orgId,
     mode: scope.mode,
     provider: provider.data,
-  });
+  };
+  let row = await getLatestRelease(ctx.env.DB, releaseScope);
   if (
     row?.source !== 'approved' ||
     !row.candidateId ||
@@ -76,7 +81,15 @@ async function approvedProjection(
     row.version !== scope.templateVersion
   )
     return null;
-  const candidate = await getProjectionCandidate(ctx.env.DB, row.candidateId);
+  let candidate = await getProjectionCandidate(ctx.env.DB, row.candidateId);
+  let superseded = false;
+  if (candidate && scope.accountId && candidate.accountId !== scope.accountId) {
+    // R9: the head moved to another account; the instance keeps the newest release of its own.
+    const older = await ownAccountRelease(ctx, releaseScope, scope);
+    if (!older) return null;
+    ({ row, candidate } = older);
+    superseded = true;
+  }
   if (
     !candidate ||
     !sameScope(candidate, { ...scope, provider: provider.data }) ||
@@ -96,10 +109,31 @@ async function approvedProjection(
       version: scope.templateVersion,
       sourceReleaseId: scope.appleReleaseId,
       now: ctx.clock.now(),
+      supersededAccountId: superseded ? (scope.accountId ?? null) : null,
     }))
   )
     return null;
   return { release: releaseDto(row, candidate), projection: candidate.projection };
+}
+
+async function ownAccountRelease(
+  ctx: ServiceContext,
+  releaseScope: Parameters<typeof getLatestRelease>[1],
+  scope: ApprovedProjectionScope,
+) {
+  for (const older of await selectReleases(ctx.env.DB, releaseScope)) {
+    if (
+      older.source !== 'approved' ||
+      (older.action !== 'release' && older.action !== 'rollback') ||
+      !older.candidateId ||
+      !older.approvalId ||
+      older.version !== scope.templateVersion
+    )
+      continue;
+    const candidate = await getProjectionCandidate(ctx.env.DB, older.candidateId);
+    if (candidate?.accountId === scope.accountId) return { row: older as ReleaseRow, candidate };
+  }
+  return null;
 }
 
 async function activeProjectionReleaseWithProof(

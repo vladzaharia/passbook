@@ -70,6 +70,7 @@ export function summaryOf(
     styles: row.styles,
     blueprint: row.blueprint,
     shared: row.shared,
+    brandId: row.brandId,
     icon: lineage.icon,
     group: lineage.group,
     aliases: lineage.aliases,

@@ -13,8 +13,10 @@ import { listMyOrgMemberships } from '../orgs/access.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { orgIdOf, tenantAuthorityOf } from '../passes/http.ts';
 import type { ScanActor } from './actor.ts';
+import { allowedSurfacesFor } from './allowed-surfaces.ts';
 import { snapshotCredentialEnv } from './credential-input.ts';
 import { scannerHasTemplates } from './repo-device.ts';
+import type { GuardReads } from './repo-guard.ts';
 import { SESSION_READ, scanReadAuthority } from './repo-read-authority.ts';
 import { getConsoleScanner } from './repo-scanners.ts';
 import { scanningDeviceRow } from './repo-scanning-devices.ts';
@@ -36,6 +38,7 @@ import {
   recordObservedScanningSession,
 } from './scanning-workspace-observation.ts';
 import { commitReportedDevice } from './scanning-workspace-report.ts';
+import { guardScopeReads } from './session-scope-reads.ts';
 
 /** Do not return a reloaded view if its tenant changed since authorization. */
 export function scopedScanningView<T extends { orgId: string }>(view: T, orgId: string): T {
@@ -106,7 +109,8 @@ export function scanSessionCountAuthority(sourceActor: ScanActor): SessionReadAu
   };
 }
 
-export async function bindScanningSession(ctx: ServiceContext, actor: ScanActor) {
+/** `pre`: the guard's batch, read in one snapshot with the scanner row the actor came from. */
+export async function bindScanningSession(ctx: ServiceContext, actor: ScanActor, pre?: GuardReads) {
   if (!actor.scanner) return;
   // Some callers construct an actor without reading its scanner scope first.
   if (actor.scanner.eventId !== null && !actor.event && !actor.invalidScannerScope) {
@@ -123,7 +127,10 @@ export async function bindScanningSession(ctx: ServiceContext, actor: ScanActor)
       actor.invalidScannerScope = true;
     }
   }
-  const parent = await scanningSessionForDevice(ctx.env.DB, actor.orgId, actor.scanner.id);
+  const parent = pre
+    ? pre.session
+    : await scanningSessionForDevice(ctx.env.DB, actor.orgId, actor.scanner.id);
+  const hasTemplates = pre && pre.scannerTemplates.length > 0;
   if (!parent) {
     if (actor.invalidScannerScope) {
       actor.event = null;
@@ -133,7 +140,7 @@ export async function bindScanningSession(ctx: ServiceContext, actor: ScanActor)
       actor.scanner.eventId !== null ||
       actor.templateIds.length > 0 ||
       (actor.settings.acceptAllTemplates &&
-        (await scannerHasTemplates(ctx.env.DB, actor.scanner.id)))
+        (hasTemplates ?? (await scannerHasTemplates(ctx.env.DB, actor.scanner.id))))
     ) {
       actor.settings = { ...actor.settings, acceptAllTemplates: false };
     }
@@ -143,7 +150,9 @@ export async function bindScanningSession(ctx: ServiceContext, actor: ScanActor)
     throw new ForbiddenError('Open the device in its session’s mode.', 'SCANNING_SESSION_MODE');
   const binding = { id: parent.id, status: parent.status, updatedAt: parent.updated_at };
   actor.scanningSession = binding;
-  const device = await scanningDeviceRow(ctx.env.DB, actor.orgId, actor.scanner.id);
+  const device = pre
+    ? pre.device
+    : await scanningDeviceRow(ctx.env.DB, actor.orgId, actor.scanner.id);
   const settings = effectiveSessionSettings(parent, device);
   if (!device || device.session_id !== parent.id || !settings) {
     ctx.log.error('scanning.settings_invalid', {
@@ -156,13 +165,16 @@ export async function bindScanningSession(ctx: ServiceContext, actor: ScanActor)
       'SCANNING_SESSION_SETTINGS_INVALID',
     );
   }
-  const scanner = await getConsoleScanner(ctx.env.DB, actor.scanner.id);
   // Re-evaluate the scanner scope against the scanner row read now; actors may have been
-  // constructed from a scope read before this session was bound.
-  if (!scanner || !(await readScannerScope(ctx.env.DB, scanner, null)).valid)
-    actor.invalidScannerScope = true;
-  const scope = await resolveSessionScope(ctx, parent);
-  const conflict = await conflictsWithAllScope(ctx, actor.scanner, scope, settings);
+  // constructed from a scope read before this session was bound. The guard's actor came from the
+  // same snapshot as the session, so its scope is already current.
+  if (!pre) {
+    const scanner = await getConsoleScanner(ctx.env.DB, actor.scanner.id);
+    if (!scanner || !(await readScannerScope(ctx.env.DB, scanner, null)).valid)
+      actor.invalidScannerScope = true;
+  }
+  const scope = await resolveSessionScope(ctx, parent, pre && guardScopeReads(pre));
+  const conflict = await conflictsWithAllScope(ctx, actor.scanner, scope, settings, hasTemplates);
   if (conflict || !scope.valid) actor.invalidScannerScope = true;
   const denied = actor.invalidScannerScope === true;
   actor.settings =
@@ -214,13 +226,16 @@ export async function scanWorkspace(
     session: current
       ? session
       : { ...session, accepts: null, settings: { ...session.settings, acceptAllTemplates: false } },
-    device: withoutFollows(
-      deviceDto(
-        observed.device,
-        ctx.clock.now(),
-        current ? actor.settings : { ...actor.settings, acceptAllTemplates: false },
+    device: {
+      ...withoutFollows(
+        deviceDto(
+          observed.device,
+          ctx.clock.now(),
+          current ? actor.settings : { ...actor.settings, acceptAllTemplates: false },
+        ),
       ),
-    ),
+      allowedSurfaces: await allowedSurfacesFor(ctx, actor.orgId, actor.mode),
+    },
   };
 }
 export async function reportScanDevice(

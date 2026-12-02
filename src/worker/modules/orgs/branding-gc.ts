@@ -33,9 +33,17 @@ const keysOf = (orgId: string, branding: Stored) => [
 ];
 
 /** An uploaded web logo whose commit failed: queued, and kept if the org's kit uses it. */
-export async function queueWebLogoKey(ctx: ServiceContext, orgId: string, key: string) {
+export const queueWebLogoKey = (ctx: ServiceContext, orgId: string, key: string) =>
+  queueSupersededKeys(ctx, orgId, [key]);
+
+/** Queues objects a committed change no longer references; the sweep deletes them after the grace period. */
+export async function queueSupersededKeys(
+  ctx: ServiceContext,
+  orgId: string,
+  keys: readonly string[],
+) {
   try {
-    await queueBrandingKeys(ctx.env.DB, orgId, [key], ctx.clock.now());
+    await queueBrandingKeys(ctx.env.DB, orgId, keys, ctx.clock.now());
   } catch (error) {
     ctx.log.error('branding.gc_failed', { orgId, code: 'BRANDING_GC_QUEUE', error });
   }

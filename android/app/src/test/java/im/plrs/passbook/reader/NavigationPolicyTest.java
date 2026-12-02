@@ -2,9 +2,13 @@ package im.plrs.passbook.reader;
 
 import static im.plrs.passbook.reader.NavigationPolicy.Decision.EXTERNAL;
 import static im.plrs.passbook.reader.NavigationPolicy.Decision.IN_APP;
+import static im.plrs.passbook.reader.NavigationPolicy.Decision.ISSUER;
 import static im.plrs.passbook.reader.NavigationPolicy.Decision.REFUSE;
+import static im.plrs.passbook.reader.NavigationPolicy.Decision.SIGN_IN;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
@@ -30,7 +34,47 @@ public class NavigationPolicyTest {
 
     @Test public void otherHttpsHostsOpenInTheBrowser() {
         check(EXTERNAL, "https://example.com/");
-        check(EXTERNAL, "https://id.plrs.im/auth");
+        check(EXTERNAL, "https://id.plrs.im.evil.example/auth");
+    }
+
+    @Test public void theWebLoginStartIsTakenOverNotLoaded() {
+        check(SIGN_IN, "https://passbook.mobile/auth/oidc/start?next=%2Fscan");
+        check(SIGN_IN, "https://passbook.mobile/auth/oidc/start");
+        check(SIGN_IN, "https://PASSBOOK.mobile:443/auth/oidc/start?prompt=login&max_age=0&next=%2Fadmin");
+        check(IN_APP, "https://passbook.mobile/auth/oidc/callback?code=a&state=b");
+        check(IN_APP, "https://passbook.mobile/auth/oidc/starting");
+        check(IN_APP, "https://passbook.mobile/x/auth/oidc/start");
+    }
+
+    @Test public void theIssuerNeverLoadsHereOrInTheBrowser() {
+        check(ISSUER, "https://id.plrs.im/auth");
+        check(ISSUER, "https://ID.plrs.im/authorize?client_id=x");
+        check(ISSUER, "https://id.plrs.im:443/api/oidc/end-session?post_logout_redirect_uri=https%3A%2F%2Fpassbook.mobile%2Flogin");
+    }
+
+    @Test public void theWebLoginLinkBecomesANativeSignInRequest() {
+        NavigationPolicy.SignInRequest plain = NavigationPolicy.signInRequest("https://passbook.mobile/auth/oidc/start?next=%2Fadmin%2Fpasses");
+        assertEquals("/admin/passes", plain.next());
+        assertFalse(plain.stepUp());
+        assertFalse(plain.promptLogin());
+        NavigationPolicy.SignInRequest again = NavigationPolicy.signInRequest("https://passbook.mobile/auth/oidc/start?prompt=login&max_age=0&next=%2Fscan");
+        assertTrue(again.stepUp());
+        assertTrue(again.promptLogin());
+        assertEquals("/scan", NavigationPolicy.signInRequest("https://passbook.mobile/auth/oidc/start").next());
+        for (String bad : new String[] {"%2F%2Fevil.example", "https%3A%2F%2Fevil.example%2F", "%2Fauth%2Fnative%2Fstart", "x", "%zz"}) {
+            assertEquals(bad, "/scan", NavigationPolicy.signInRequest("https://passbook.mobile/auth/oidc/start?next=" + bad).next());
+        }
+    }
+
+    @Test public void aLogoutEndsOnItsPostLogoutPageOrTheScanner() {
+        String issuer = "https://id.plrs.im/api/oidc/end-session?post_logout_redirect_uri=";
+        assertEquals("https://passbook.mobile/login", NavigationPolicy.logoutTarget(issuer + "https%3A%2F%2Fpassbook.mobile%2Flogin", CONFIGURED));
+        assertEquals(CONFIGURED + "/scan", NavigationPolicy.logoutTarget(issuer + "https%3A%2F%2Fevil.example%2F", CONFIGURED));
+        assertEquals(CONFIGURED + "/scan", NavigationPolicy.logoutTarget(issuer + "https%3A%2F%2Fid.plrs.im%2Fauth", CONFIGURED));
+        assertEquals(CONFIGURED + "/scan", NavigationPolicy.logoutTarget(issuer + "https%3A%2F%2Fpassbook.mobile%2Fauth%2Foidc%2Fstart", CONFIGURED));
+        assertEquals(CONFIGURED + "/scan", NavigationPolicy.logoutTarget(issuer + "javascript%3Aalert(1)", CONFIGURED));
+        assertEquals(CONFIGURED + "/scan", NavigationPolicy.logoutTarget(issuer + "https%3A%2F%2Fpassbook.mobile%2Flogin%23x", CONFIGURED));
+        assertNull(NavigationPolicy.logoutTarget("https://id.plrs.im/authorize?client_id=x", CONFIGURED));
     }
 
     @Test public void lookAlikeHostsAreNotPassBook() {

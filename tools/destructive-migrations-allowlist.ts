@@ -59,4 +59,24 @@ export const DESTRUCTIVE_ALLOWLIST: readonly DestructiveAllowance[] = [
     reason:
       'Rebuild keeps rows via _keep_ copies: adds name, support and an org to platform invitations.',
   },
+  {
+    file: '0421_identities_brands.sql',
+    kind: 'table-rebuild',
+    table: 'identity_runs',
+    reason:
+      "Rebuild keeps rows via a _keep_ copy: adds brand_id, and the target_type CHECK gains 'brand'.",
+  },
+  {
+    file: '0424_wallet_brands.sql',
+    kind: 'table-rebuild',
+    table: 'wallet_provider_accounts',
+    reason: 'Rebuild keeps rows via a _keep_ copy: adds brand_id and the per-brand uniqueness.',
+  },
+  {
+    file: '0425_google_signer_ref.sql',
+    kind: 'update-no-where',
+    table: 'wallet_credential_versions',
+    reason:
+      "Backfill copies each version's signer_ref from its credential; every row is the target.",
+  },
 ];

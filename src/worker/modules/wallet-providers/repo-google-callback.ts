@@ -59,11 +59,13 @@ export function findGoogleCallbackAccount(
 }
 
 function googleBindingProof(scope: WalletRuntimeScope, input: GoogleCallbackBindingInput) {
-  const where = `i.id = ? AND i.pass_id = ? AND i.org_id = ? AND i.mode = ?
-    AND i.provider = 'google' AND i.account_id = ? AND i.identity_projection_release_id = ?
-    AND i.credential_generation = ? AND i.channel_epoch = ? AND op.version = ? AND op.account_revision = ? AND op.kind = 'upsert'
-    AND op.state IN ('pending', 'retry', 'claimed', 'succeeded')
-    AND i.credential_keyset_commitment = ${pinnedKeysetSql} AND op.credential_keyset_commitment = ${pinnedKeysetSql}
+  // Grouped, not one left-deep chain: every level of this WHERE counts again under each nested proof (D1 depth 100).
+  const where = `((i.id = ? AND i.pass_id = ? AND i.org_id = ? AND i.mode = ?)
+    AND (i.provider = 'google' AND i.account_id = ? AND i.identity_projection_release_id = ?
+      AND i.credential_generation = ?))
+    AND ((i.channel_epoch = ? AND op.version = ? AND op.account_revision = ? AND op.kind = 'upsert')
+      AND (op.state IN ('pending', 'retry', 'claimed', 'succeeded')
+        AND i.credential_keyset_commitment = ${pinnedKeysetSql} AND op.credential_keyset_commitment = ${pinnedKeysetSql}))
     AND ${walletInstanceOperationCurrentSql('i', 'op', 'callback_clock.now_ms')}`;
   const params = [
     input.instanceId,
@@ -95,8 +97,8 @@ function googleBindingCurrentStatement(
     db,
     `SELECT 1 AS ok ${join}
     JOIN wallet_google_callback_bindings b ON b.instance_id = i.id AND b.account_id = i.account_id
-    WHERE ${where} AND b.class_id_hash = ? AND b.object_id_hash = ?
-      AND b.credential_keyset_commitment = ${pinnedKeysetSql}`,
+    WHERE ${where} AND (b.class_id_hash = ? AND b.object_id_hash = ?
+      AND b.credential_keyset_commitment = ${pinnedKeysetSql})`,
     [now, ...params, hashes.classIdHash, hashes.objectIdHash],
   );
 }

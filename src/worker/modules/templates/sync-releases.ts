@@ -13,6 +13,7 @@ import { invalidateEventCache } from './repo-release-effects.ts';
 import {
   addBakedRelease,
   type BakedSystemRelease,
+  bakedBrandOf,
   bakedHeadOf,
   wantsBakedRelease,
 } from './repo-sync-release.ts';
@@ -76,9 +77,11 @@ export async function planBakedReleases(
       audiencePolicyRevision: AUDIENCE_POLICY_REVISION,
       replaceExistingHead: input.replaceHead,
       allowLegacyBackfill: input.allowLegacyBackfill,
+      brandId: null,
       createdAt: now,
     };
     const head = await bakedHeadOf(db, t.id, orgId, mode);
+    release.brandId = await bakedBrandOf(db, t.id, head);
     if (!wantsBakedRelease(head, release)) continue;
     planned.checks.push(bakedHeadGeneration(t.id, orgId, mode, head?.generation ?? 0));
     planned.steps.push((g) => {

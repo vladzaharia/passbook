@@ -15,7 +15,7 @@ import { viaToken } from '../../platform/auth-workbench.ts';
 import { TRY_TOKEN_PREFIX } from '../../platform/browser-signals.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { ForbiddenError, UnauthenticatedError } from '../../platform/errors.ts';
-import { StepUpRequiredError } from '../../platform/errors-denial.ts';
+import { appSessionScope, StepUpRequiredError } from '../../platform/errors-denial.ts';
 import { createRouter, guard, register } from '../../platform/openapi.ts';
 import { declareKeyAccess } from '../../platform/openapi-security.ts';
 import { type ServiceContext, serviceContext } from '../../platform/service-context.ts';
@@ -119,6 +119,7 @@ register(
   async (c) => {
     const { scope } = c.req.valid('query');
     const ctx = serviceContext(c);
+    if (ctx.client === 'app' && scope === 'platform') throw appSessionScope();
     if (viaToken(c.var.auth)) {
       const orgId = orgIdOfScope(scope);
       if (!c.var.auth || !orgId) throw new ForbiddenError();

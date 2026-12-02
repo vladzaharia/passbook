@@ -110,6 +110,7 @@ export function toRelease(row: ReleaseRow, names?: Names): TemplateRelease {
     createdAt: row.createdAt,
     candidateId: row.candidateId,
     approvalId: row.approvalId,
+    brandId: row.brandId,
   };
 }
 
