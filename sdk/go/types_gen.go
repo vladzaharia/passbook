@@ -12001,10 +12001,18 @@ type PlatformIdpPauseResponse struct {
 
 type PlatformIdpRetrieveResponse struct {
 	Connected    bool                                              `json:"connected"`
+	State        string                                            `json:"state"`
+	Transport    string                                            `json:"transport"`
+	Layout       *string                                           `json:"layout"`
+	Origin       *string                                           `json:"origin"`
 	Mode         *string                                           `json:"mode"`
 	Frozen       *bool                                             `json:"frozen"`
 	KeyExpiresAt *int64                                            `json:"keyExpiresAt"`
 	Problems     []string                                          `json:"problems"`
+	SetupBlock   []string                                          `json:"setupBlock"`
+	Issues       []PlatformIdpRetrieveResponseIssuesItem           `json:"issues"`
+	Signup       map[string]any                                    `json:"signup"`
+	Client       map[string]any                                    `json:"client"`
 	Budget       map[string]PlatformIdpRetrieveResponseBudgetValue `json:"budget"`
 	LastScimAt   *int64                                            `json:"lastScimAt"`
 	Drift        map[string]int64                                  `json:"drift"`
@@ -12014,6 +12022,13 @@ type PlatformIdpRetrieveResponse struct {
 type PlatformIdpRetrieveResponseBudgetValue struct {
 	Day   float64 `json:"day"`
 	Limit float64 `json:"limit"`
+}
+
+type PlatformIdpRetrieveResponseIssuesItem struct {
+	Code     string  `json:"code"`
+	Role     *string `json:"role"`
+	Severity string  `json:"severity"`
+	Fix      string  `json:"fix"`
 }
 
 type PlatformIdpRetrieveResult = PlatformIdpRetrieveResponse
@@ -12138,8 +12153,10 @@ type PlatformIdpSetupRetrieveResponseItemsItem struct {
 }
 
 type PlatformIdpSetupRetrieveResponseItemsItemRowsItem struct {
-	Key   string `json:"key"`
-	State string `json:"state"`
+	Key   string  `json:"key"`
+	State string  `json:"state"`
+	From  *string `json:"from,omitempty"`
+	To    *string `json:"to,omitempty"`
 }
 
 type PlatformIdpSetupRetrieveResult = PlatformIdpSetupRetrieveResponse
@@ -12147,8 +12164,9 @@ type PlatformIdpSetupRetrieveResult = PlatformIdpSetupRetrieveResponse
 type PlatformIdpSetupStartBody = PlatformIdpSetupStartParams
 
 type PlatformIdpSetupStartParams struct {
-	DryRun *bool    `json:"dryRun,omitempty"`
-	Items  []string `json:"items,omitempty"`
+	DryRun           *bool    `json:"dryRun,omitempty"`
+	Items            []string `json:"items,omitempty"`
+	AcceptUnverified *int64   `json:"acceptUnverified,omitempty"`
 }
 
 type PlatformIdpSetupStartResponse struct {

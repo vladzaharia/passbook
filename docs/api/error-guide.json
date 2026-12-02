@@ -4205,6 +4205,18 @@
     "fix": "Open setup, read the reason and ask the PassBook owner.",
     "retryable": false
   },
+  "IDP_SETUP_SIGNUP": {
+    "title": "Sign-up settings need a change",
+    "when": "Polaris ID will not take the sign-up settings, because its settings page is locked or laid out differently than the connector expects.",
+    "fix": "Ask the PassBook owner to check the connector's layout and that Polaris ID's settings page is enabled.",
+    "retryable": false
+  },
+  "IDP_SETUP_UNVERIFIED": {
+    "title": "Accounts must verify their email first",
+    "when": "Requiring verified email would stop accounts that have not verified from signing in. The count is in `used`.",
+    "fix": "Confirm the lockout and send the setup again with `accept` set to `[\"unverified_users\"]`.",
+    "retryable": false
+  },
   "IDP_SETUP_CLIENT_MISSING": {
     "title": "PassBook app not in Polaris ID",
     "when": "Polaris ID has not seen PassBook's app yet. It is created on the first sign-in.",

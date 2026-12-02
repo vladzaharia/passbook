@@ -46,5 +46,6 @@ export function idpClient(env: object, log?: Logger): IdpRpc {
     setClientLogo: (ctx) => call((r) => r.setClientLogo(ctx)),
     ensureScim: (token, ctx) => call((r) => r.ensureScim(token, ctx)),
     syncScim: (ctx) => call((r) => r.syncScim(ctx)),
+    ensureSignupSettings: (ctx) => call((r) => r.ensureSignupSettings(ctx)),
   };
 }

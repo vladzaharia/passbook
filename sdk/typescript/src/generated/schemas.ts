@@ -10031,10 +10031,37 @@ export type PlatformIdpPauseResponse = {
 
 export type PlatformIdpRetrieveResponse = {
   connected: boolean;
+  state: "absent" | "unreachable" | "auth" | "ok";
+  transport: "service_binding";
+  layout: string | null;
+  origin: string | null;
   mode: "dry_run" | "live" | null;
   frozen: boolean | null;
   keyExpiresAt: number | null;
   problems: Array<string>;
+  setupBlock: Array<string>;
+  issues: Array<{
+    code: string;
+    role: string | null;
+    severity: "blocks_setup" | "warning";
+    fix: "setup" | "owner" | "deploy";
+  }>;
+  signup: {
+    allowUserSignups: "disabled" | "withToken" | "open";
+    emailVerification: "disabled" | "optional" | "required";
+    requireUserEmail: boolean;
+    emailsVerified: boolean;
+    defaultGroups: number;
+    mail: boolean;
+  } | null;
+  client: {
+    name: string;
+    id: string;
+    restricted: boolean;
+    allowedRoles: Array<string>;
+    logo: boolean;
+    callbacks: number;
+  } | null;
   budget: Record<string, {
     day: number;
     limit: number;
@@ -10157,7 +10184,7 @@ export type PlatformIdpScimTokenRotateResponse = {
 export type PlatformIdpSetupRetrieveResponse = {
   mode: "dry_run" | "live" | null;
   items: Array<{
-    key: "binding" | "polaris_settings" | "client" | "groups" | "client_groups" | "client_restricted" | "client_logo" | "scim_token" | "scim_provider" | "scim_sync" | "scim_mirror" | "write_mode";
+    key: "binding" | "polaris_settings" | "signup_settings" | "client" | "groups" | "client_groups" | "client_restricted" | "client_logo" | "scim_token" | "scim_provider" | "scim_sync" | "scim_mirror" | "write_mode";
     status: "done" | "needed" | "blocked";
     reason?: string;
     owner?: boolean;
@@ -10165,6 +10192,8 @@ export type PlatformIdpSetupRetrieveResponse = {
     rows?: Array<{
       key: string;
       state: "placed" | "allowed" | "needed";
+      from?: string;
+      to?: string;
     }>;
     note?: string;
   }>;
@@ -10172,7 +10201,8 @@ export type PlatformIdpSetupRetrieveResponse = {
 
 export type PlatformIdpSetupStartParams = {
   dryRun?: boolean;
-  items?: Array<"groups" | "client_groups" | "client_restricted" | "client_logo" | "scim_provider" | "scim_sync">;
+  items?: Array<"signup_settings" | "groups" | "client_groups" | "client_restricted" | "client_logo" | "scim_provider" | "scim_sync">;
+  acceptUnverified?: number;
 };
 
 export type PlatformIdpSetupStartResponse = {

@@ -19,7 +19,8 @@ import { sendOperationRun } from '../operations/jobs.ts';
 import { rowById } from '../operations/repo.ts';
 import { operationIdFor, startOperationOnce } from '../operations/start.ts';
 import { requireUser } from '../users/service.ts';
-import { idpConfigured } from './client.ts';
+import { bindingActorOf } from './actor.ts';
+import { idpClient, idpConfigured } from './client.ts';
 import { desiredState } from './desired.ts';
 import { IDP_UNAVAILABLE_MESSAGE } from './errors.ts';
 import { restoreTarget } from './ops-runs.ts';
@@ -27,6 +28,7 @@ import { latchedAt } from './repo-scim.ts';
 import { statesOfUser } from './repo-state.ts';
 import { BREAKER_KEY, BREAKER_LATCH_MS } from './scim-effects.ts';
 import { setupTarget } from './setup-run.ts';
+import { ensureSignup, unverifiedError } from './setup-signup.ts';
 import { rotateTarget } from './setup-token.ts';
 import type { WritableRole } from './types.ts';
 
@@ -212,6 +214,38 @@ export async function startBreakerClear(
 }
 
 /**
+ * A live setup that would require email verification refuses to start until the caller accepts the accounts it
+ * locks out: the page asks with the count, and sends that count back. A preview call costs a read, never a write.
+ */
+async function confirmLockout(
+  ctx: ServiceContext,
+  caller: Caller,
+  body: StartSetup,
+): Promise<void> {
+  const acts = !body.items || body.items.includes('signup_settings');
+  if (body.dryRun || !acts) return;
+  try {
+    const rpc = idpClient(ctx.env, ctx.log);
+    const s = (await rpc.health()).signup;
+    // Already at the target: nothing to lock out, and no second read.
+    if (s?.allowUserSignups === 'withToken' && s.emailVerification === 'required') return;
+    const result = await ensureSignup(rpc, {
+      ref: `setup-check-${ctx.requestId ?? ctx.ids.id()}`,
+      reason: 'setup',
+      actor: bindingActorOf(caller.actor),
+      dryRun: true,
+    });
+    // An owner step is the run's to report.
+    if (!('owner' in result) && result.unverifiedUsers > (body.acceptUnverified ?? 0))
+      throw unverifiedError(result.unverifiedUsers);
+  } catch (error) {
+    if (!(error instanceof AppError) || error.code === 'IDP_SETUP_UNVERIFIED') throw error;
+    // A binding that is paused or unreachable fails the run with its own words: it reads again.
+    ctx.log.warn('idp.setup.preflight_failed', { code: error.code });
+  }
+}
+
+/**
  * Set up Polaris ID, or preview it: a dry run unless `dryRun` is false, and a preview writes nothing, audit
  * included. The run's choices ride in the target, so a replay with another body is a different request.
  */
@@ -221,11 +255,12 @@ export async function startSetup(
   body: StartSetup,
   idempotencyKey: string | undefined,
 ): Promise<OperationDto> {
-  const target = setupTarget(body.dryRun, body.items);
+  const target = setupTarget(body.dryRun, body.items, body.acceptUnverified);
   const again = await replay(ctx, caller, 'idp.setup', idempotencyKey, target);
   if (again) return again;
   needBinding(ctx);
   await limited(ctx, caller);
+  await confirmLockout(ctx, caller, body);
   return startIdpOp(ctx, caller, {
     kind: 'idp.setup',
     target,

@@ -21,6 +21,7 @@ export interface SetupFacts {
 /** The item a later one waits for. */
 const DEPS: Partial<Record<SetupItemKey, SetupItemKey>> = {
   polaris_settings: 'binding',
+  signup_settings: 'polaris_settings',
   client: 'polaris_settings',
   groups: 'client',
   client_groups: 'groups',
@@ -83,6 +84,25 @@ function clientGroupsItem(f: SetupFacts): Own {
   return allowed ? done({ counts, rows }) : needed({ counts, rows });
 }
 
+const SIGNUP_TARGET = { allowUserSignups: 'withToken', emailVerification: 'required' } as const;
+
+function signupItem(s: IdpHealth['signup']): Own {
+  if (!s) return needed();
+  const rows = (['allowUserSignups', 'emailVerification'] as const)
+    .filter((key) => s[key] !== SIGNUP_TARGET[key])
+    .map((key) => ({ key, state: 'needed' as const, from: s[key], to: SIGNUP_TARGET[key] }));
+  if (rows.length === 0) return done();
+  // Owner preconditions: they change who Polaris ID trusts, so Set up never writes them.
+  if (s.emailVerification !== 'required') {
+    if (!s.mail) return blocked('signup_needs_mail');
+    if (!s.requireUserEmail || s.emailsVerified) return blocked('signup_needs_email_policy');
+  }
+  // New sign-ups would join these groups: the owner clears them in Polaris ID.
+  if (s.allowUserSignups === 'disabled' && s.defaultGroups > 0)
+    return blocked('signup_default_groups');
+  return needed({ rows });
+}
+
 function clientItem(c: SetupStatus['client']): Own {
   if (!c.found) return blocked('client_not_found');
   if (!c.cimd) return blocked('client_not_cimd');
@@ -102,10 +122,14 @@ function ownItems(f: SetupFacts): Record<SetupItemKey, Own> {
       : health.layoutSuspect
         ? blocked('layout_suspect')
         : done(),
+    // Only the binding's own gate blocks the run: a role not placed yet, or a sign-up setting off, is what Set up fixes.
     polaris_settings:
-      health.unsafe.length > 0
-        ? blocked(health.unsafe[0] ?? 'unsafe', true, { counts: { reasons: health.unsafe.length } })
+      health.setupBlock.length > 0
+        ? blocked(health.setupBlock[0] ?? 'unsafe', true, {
+            counts: { reasons: health.setupBlock.length },
+          })
         : done(),
+    signup_settings: signupItem(health.signup),
     client: clientItem(c),
     groups: groupsItem(status),
     client_groups: clientGroupsItem(f),
@@ -156,6 +180,8 @@ export function bindingDown(reason: string, owner: boolean): SetupItem[] {
 /** The stop an operation fails with for a blocked item. The sentences are the kind's catalog; reasons are stable words, never ids. */
 export function blockError(item: SetupItem): AppError {
   const reason = (item.reason ?? '').split(':')[0];
+  if (item.key === 'signup_settings')
+    return new AppError('IDP_SETUP_SIGNUP', 409, 'The sign-up settings need a change.');
   if (item.key === 'polaris_settings')
     return new AppError('IDP_SETUP_SETTINGS', 409, 'Polaris ID settings need a change.');
   switch (reason) {

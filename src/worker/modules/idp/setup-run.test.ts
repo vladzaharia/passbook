@@ -44,14 +44,15 @@ describe('dry run', () => {
     expect(idsOf(done)).toMatchObject({
       dryRun: 'yes',
       groups: 'would',
-      client_groups: 'after',
-      client_restricted: 'after',
-      scim_token: 'after',
-      scim_provider: 'after',
-      scim_sync: 'after',
-      scim_mirror: 'after',
+      signup_settings: 'done',
+      client_groups: 'after:groups',
+      client_restricted: 'after:client_groups',
+      scim_token: 'after:client_restricted',
+      scim_provider: 'after:client_restricted',
+      scim_sync: 'after:scim_provider',
+      scim_mirror: 'after:scim_sync',
     });
-    expect(done.steps.map((s) => s.state)).toEqual(Array(9).fill('done').fill('skipped', 1));
+    expect(done.steps.map((s) => s.state)).toEqual(Array(10).fill('done').fill('skipped', 1));
     expect(rig.idp.writes).toBe(0);
     expect(await tokens()).toEqual([]);
     expect(rig.idp.setup.client.restricted).toBe(false);
@@ -85,7 +86,7 @@ describe('dry run', () => {
       client_logo: 'would',
       scim_token: 'would',
       scim_provider: 'would',
-      scim_sync: 'after',
+      scim_sync: 'after:scim_provider',
     });
     expect(rig.idp.writes).toBe(0);
     expect(rig.idp.setup.scim.exists).toBe(false);

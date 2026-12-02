@@ -41,6 +41,7 @@ describe('the item matrix', () => {
     expect(items.map((i) => [i.key, i.status, i.reason])).toEqual([
       ['binding', 'done', undefined],
       ['polaris_settings', 'done', undefined],
+      ['signup_settings', 'done', undefined],
       ['client', 'done', undefined],
       ['groups', 'needed', undefined],
       ['client_groups', 'needed', 'after:groups'],

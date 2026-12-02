@@ -3452,9 +3452,27 @@
       ]
     },
     {
+      "code": "IDP_SETUP_SIGNUP",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
       "code": "IDP_SETUP_TOKEN",
       "statuses": [
         502
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
+      "code": "IDP_SETUP_UNVERIFIED",
+      "statuses": [
+        409
       ],
       "modules": [
         "idp"

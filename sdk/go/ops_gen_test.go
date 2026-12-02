@@ -2299,7 +2299,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"platform.idp.retrieve", "GET", "/api/v1/platform/idp", false,
-		"", `{"connected":false,"mode":"dry_run","frozen":false,"keyExpiresAt":0,"problems":["x"],"budget":{},"lastScimAt":0,"drift":{},"breakerOpen":false}`,
+		"", `{"connected":false,"state":"absent","transport":"service_binding","layout":"x","origin":"x","mode":"dry_run","frozen":false,"keyExpiresAt":0,"problems":["x"],"setupBlock":["x"],"issues":[{"code":"x","role":"x","severity":"blocks_setup","fix":"setup"}],"signup":{"allowUserSignups":"disabled","emailVerification":"disabled","requireUserEmail":false,"emailsVerified":false,"defaultGroups":0,"mail":false},"client":{"name":"x","id":"x","restricted":false,"allowedRoles":["x"],"logo":false,"callbacks":0},"budget":{},"lastScimAt":0,"drift":{},"breakerOpen":false}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Platform.Idp.Retrieve(ctx)
 		},
