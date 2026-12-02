@@ -9,10 +9,9 @@ import { AppError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { scopeSessionId } from './actor.ts';
-import { requireDecisionPin } from './approval-pin.ts';
+import { type PinDecision, requireDecisionPin } from './approval-pin.ts';
 import { policyActor } from './dto.ts';
 import type { ScanActor } from './guard.ts';
-import { responderOf } from './help-claim.ts';
 import { scanHub } from './live.ts';
 import { inActorSession } from './remote-undo.ts';
 import { adminGrant, audited } from './repo-admin-grant.ts';
@@ -65,15 +64,30 @@ export async function setDevicePaused(
     );
   const action = paused ? 'kiosk_pause' : 'kiosk_resume';
   const decided = await requireDecisionPin(ctx, actor, action, pin);
+  return commitPause(ctx, actor, target, paused, decided);
+}
+
+/** The commit of a pause or resume, shared with a kiosk's own staff menu (`self`: the device pauses itself). */
+export async function commitPause(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  target: { id: string },
+  paused: boolean,
+  decided: PinDecision,
+  self = false,
+): Promise<DevicePauseResult> {
+  const device = actor.scanner;
+  if (!device) throw new AppError('STAFF_NOT_BOUND', 403, 'Sign in first.');
   const current = await pausedAtOf(ctx.env.DB, actor.orgId, actor.mode, target.id);
   const now = ctx.clock.now();
   if ((current !== null) === paused) return { scannerId: target.id, paused, at: current ?? now };
-  const who = responderOf(actor);
   const status = paused ? 'paused' : 'resumed';
   const sessionId = scopeSessionId(actor) ?? '';
   const checks = [
     exactlyOne('scanners', { id: target.id, paused_at: current, revoked_at: null }),
-    exactlyOne('scanning_devices', { scanner_id: target.id, session_id: sessionId }),
+    ...(self
+      ? []
+      : [exactlyOne('scanning_devices', { scanner_id: target.id, session_id: sessionId })]),
   ];
   const g =
     actor.principal === 'admin' && actor.tenantAuthority
@@ -117,7 +131,7 @@ export async function setDevicePaused(
       targetId: target.id,
       detail: {
         actorScannerId: device.id,
-        actorStaffId: who.staffId,
+        actorStaffId: actor.staff?.id ?? null,
         targetScannerId: target.id,
         status,
         ...decided,
