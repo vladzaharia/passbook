@@ -98,6 +98,34 @@
   background: var(--pk-accent-subtle);
   color: var(--pk-accent-fg);
 }
+/* the floor column is hidden: one scrolling row of chips that carry the counts */
+.op-zones[data-counts] {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.op-zones[data-counts] .op-zone {
+  flex: none;
+  height: 44px;
+  padding: 0 14px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.op-app[data-input="keys"] .op-zones[data-counts] .op-zone {
+  height: 40px;
+}
+.op-zone em {
+  margin-inline-start: 4px;
+  font-style: normal;
+  font-weight: 600;
+}
+.op-zone[data-full] {
+  border-color: var(--scan-heads);
+  background: color-mix(in srgb, var(--scan-heads) 14%, var(--op-raised));
+}
+.op-zone[data-full] em {
+  color: var(--scan-heads);
+}
 
 /* the roll call takes the list */
 .op-rc-head {

@@ -8,6 +8,7 @@ import { stayText } from '../../machine/access-view.ts';
 import { fill } from '../../ui/copy.ts';
 import { ACCESS_COPY } from '../../ui/copy-access.ts';
 import { sessionTime } from '../../ui/session-time.ts';
+import { useZones, type Zone } from '../floor/use-zones.ts';
 import { useCurrentInputMode } from '../workspace/input-mode.ts';
 import { ListEmpty } from './list-empty.tsx';
 import { PersonAvatar } from './person-avatar.tsx';
@@ -116,7 +117,22 @@ function Row({
   );
 }
 
-/** Who is inside now, longest first, with the place filter and Mark out. The Who's in list the sheet had, as a view. */
+function ZoneCount({ zone }: { zone: Zone }) {
+  return (
+    <>
+      <b>
+        {zone.inNow}
+        {zone.capacity !== null ? `/${zone.capacity}` : ''}
+      </b>
+      {zone.full ? <em>{OPERATOR_COPY.floor.full}</em> : null}
+    </>
+  );
+}
+
+/**
+ * Who is inside now, longest first, with the place filter and Mark out. With `counts` (the floor
+ * column is hidden) each place chip carries its count, so the floor's numbers stay on screen.
+ */
 export function InsideView({
   inside,
   online,
@@ -125,6 +141,7 @@ export function InsideView({
   timeZone,
   onOpen,
   footer,
+  counts = false,
 }: {
   inside: ReturnType<typeof useInside>;
   online: boolean;
@@ -133,9 +150,11 @@ export function InsideView({
   timeZone?: string | undefined;
   onOpen: (row: InsideRow, key: string) => void;
   footer?: React.ReactNode;
+  counts?: boolean;
 }) {
   const roving = useRoving();
   const { state } = inside;
+  const zones = useZones(inside, null);
   const stale = !online || state.error;
   const place = state.place;
   return (
@@ -144,20 +163,32 @@ export function InsideView({
       aria-label={OPERATOR_COPY.tabs.inside}
       data-stale={stale || undefined}
     >
-      {state.places.length > 1 ? (
-        <fieldset className="op-zones" aria-label={V.insideFilter}>
-          {[
-            { key: null, name: ACCESS_COPY.inside.allPlaces },
-            ...state.places.map((p) => ({ key: p.place, name: p.name })),
-          ].map((z) => (
+      {zones.length > 1 ? (
+        <fieldset
+          className="op-zones"
+          aria-label={V.insideFilter}
+          data-counts={counts || undefined}
+        >
+          <button
+            type="button"
+            className="op-zone"
+            aria-pressed={place === null}
+            onClick={() => inside.setPlace(null)}
+          >
+            {ACCESS_COPY.inside.allPlaces}
+          </button>
+          {zones.map((z) => (
             <button
-              key={z.key ?? 'all'}
+              key={z.place}
               type="button"
               className="op-zone"
-              aria-pressed={place === z.key}
-              onClick={() => inside.setPlace(z.key)}
+              data-testid="op-zone"
+              data-full={(counts && z.full) || undefined}
+              aria-pressed={place === z.place}
+              onClick={() => inside.setPlace(z.place)}
             >
               {z.name}
+              {counts ? <ZoneCount zone={z} /> : null}
             </button>
           ))}
         </fieldset>
