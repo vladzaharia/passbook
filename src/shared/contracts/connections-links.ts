@@ -36,6 +36,8 @@ export const CreateLinkSchema = z.object({
 export const LinkListQuerySchema = PageQuerySchema.extend({
   objectType: ObjectTypeSchema.optional(),
   externalId: ExternalIdSchema.optional(),
+  state: LinkSchema.shape.state.optional(),
+  role: LinkSchema.shape.role.optional(),
 });
 
 export const LinkFindQuerySchema = LinkListQuerySchema.extend({

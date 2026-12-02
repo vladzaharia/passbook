@@ -1,5 +1,5 @@
 import { Archive, Link2 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { LinkDto } from '@/shared/contracts/connections-links.ts';
 import { formatDateTime } from '../../lib/format.ts';
 import type { DataColumnDef } from '../../ui/data-table-meta.ts';
@@ -16,7 +16,7 @@ import {
 } from '../../ui/index.ts';
 import { QueryFailed } from '../../ui/query-failed.tsx';
 import { LinkDialog } from './link-dialog.tsx';
-import { useLinks, useUnlink } from './sync-api.ts';
+import { type LinkFilterQuery, useLinks, useUnlink } from './sync-api.ts';
 import { unlinkConfirm } from './sync-confirms.ts';
 
 type Filter = 'all' | 'primary' | 'tombstoned';
@@ -37,6 +37,12 @@ function LinkState({ link }: { link: LinkDto }) {
   );
 }
 
+const QUERY: Record<Filter, LinkFilterQuery> = {
+  all: {},
+  primary: { role: 'primary', state: 'active' },
+  tombstoned: { state: 'tombstoned' },
+};
+
 const pass = (l: LinkDto) => `Pass ${l.localId.slice(-8)}`;
 
 /** The upstream objects bound to passes; Unlink removes the local binding only. */
@@ -47,25 +53,13 @@ export function LinksTab({
   connectionId: string;
   canManage: boolean;
 }) {
-  const links = useLinks(connectionId);
-  const unlink = useUnlink(connectionId);
   const [filter, setFilter] = useState<Filter>('all');
+  const links = useLinks(connectionId, QUERY[filter]);
+  const unlink = useUnlink(connectionId);
   const [target, setTarget] = useState<LinkDto>();
   const [binding, setBinding] = useState(false);
   const all = useMemo(() => links.data?.pages.flatMap((p) => p.items) ?? [], [links.data]);
-  const rows = all.filter((l) =>
-    filter === 'all'
-      ? true
-      : filter === 'primary'
-        ? l.role === 'primary'
-        : l.state === 'tombstoned',
-  );
-  const { hasNextPage, isFetchingNextPage, fetchNextPage, isError } = links;
-  // The list has no server filter: keep paging until the filter finds a row or the list ends.
-  const searching = filter !== 'all' && rows.length === 0 && Boolean(hasNextPage) && !isError;
-  useEffect(() => {
-    if (searching && !isFetchingNextPage) void fetchNextPage();
-  }, [searching, isFetchingNextPage, fetchNextPage]);
+  const rows = all;
   const columns = useMemo<DataColumnDef<LinkDto, never>[]>(
     () => [
       {
@@ -141,12 +135,12 @@ export function LinksTab({
       </div>
       <DataTable
         caption="Links"
-        loading={links.isPending || searching}
+        loading={links.isPending}
         fetching={links.isFetching && !links.isPending}
         data={rows}
         getRowId={(l) => l.id}
         columns={columns}
-        filtered={filter !== 'all' && all.length > 0}
+        filtered={filter !== 'all'}
         empty={<StateView size="panel" art="plugs" title="No links yet" />}
         emptyFiltered={<StateView size="inline" art="plugs" title="No links here" />}
         footer={<LoadMore query={links} shown={all.length} noun={['link', 'links']} />}

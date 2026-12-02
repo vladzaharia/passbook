@@ -166147,6 +166147,30 @@
             "required": false,
             "name": "externalId",
             "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "tombstoned"
+              ]
+            },
+            "required": false,
+            "name": "state",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "primary",
+                "secondary"
+              ]
+            },
+            "required": false,
+            "name": "role",
+            "in": "query"
           }
         ],
         "responses": {
@@ -168934,6 +168958,30 @@
             },
             "required": false,
             "name": "externalId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "tombstoned"
+              ]
+            },
+            "required": false,
+            "name": "state",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "primary",
+                "secondary"
+              ]
+            },
+            "required": false,
+            "name": "role",
             "in": "query"
           },
           {

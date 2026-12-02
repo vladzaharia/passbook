@@ -314,14 +314,13 @@ describe('connection sync tabs', () => {
     expect(screen.getByRole('switch', { name: 'Outbound' })).not.toBeChecked();
   });
 
-  it('Links: a filter with no rows on page one keeps paging until it finds one', async () => {
+  it('Links: a filter is sent to the server', async () => {
     const user = userEvent.setup();
-    const cursors: (string | null)[] = [];
+    const queries: string[] = [];
     await open('links', {
       '/api/v1/connections/c1/links': (u) => {
-        const c = u.searchParams.get('cursor');
-        cursors.push(c);
-        return c
+        queries.push(u.search);
+        return u.searchParams.get('state') === 'tombstoned'
           ? json({ items: [link(2, { state: 'tombstoned' })], nextCursor: null })
           : json({ items: [link(1)], nextCursor: 'p2' });
       },
@@ -329,8 +328,8 @@ describe('connection sync tabs', () => {
     await screen.findByText('EXT_1');
     await user.click(screen.getByRole('radio', { name: 'Tombstoned' }));
     expect(await screen.findByText('EXT_2')).toBeInTheDocument();
-    expect(screen.queryByText('No links here')).not.toBeInTheDocument();
-    expect(cursors).toEqual([null, 'p2']);
+    expect(queries).toHaveLength(2);
+    expect(queries[1]).toContain('state=tombstoned');
   });
 
   it('Links: an active primary link can be unlinked', async () => {

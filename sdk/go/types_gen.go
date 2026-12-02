@@ -2425,6 +2425,8 @@ type ConnectionsLinksListQuery struct {
 	Limit      *int64  `json:"limit,omitempty"`
 	ObjectType *string `json:"objectType,omitempty"`
 	ExternalID *string `json:"externalId,omitempty"`
+	State      *string `json:"state,omitempty"`
+	Role       *string `json:"role,omitempty"`
 }
 
 type ConnectionsLinksListResponse struct {
@@ -2461,6 +2463,8 @@ type ConnectionsLinksSearchQuery struct {
 	Limit        *int64  `json:"limit,omitempty"`
 	ObjectType   *string `json:"objectType,omitempty"`
 	ExternalID   *string `json:"externalId,omitempty"`
+	State        *string `json:"state,omitempty"`
+	Role         *string `json:"role,omitempty"`
 	ConnectionID *string `json:"connectionId,omitempty"`
 }
 

@@ -1616,10 +1616,12 @@ class ConnectionsLinksResource:
         limit: int | None = None,
         object_type: str | None = None,
         external_id: str | None = None,
+        state: _Literal["active", "tombstoned"] | None = None,
+        role: _Literal["primary", "secondary"] | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> Page[m.ConnectionsLinksListItem]:
         """List the links of a connection `GET /api/v1/connections/{id}/links`"""
-        return self._core.paginate("GET", f"/api/v1/connections/{_p(id)}/links", query={"cursor": cursor, "limit": limit, "objectType": object_type, "externalId": external_id}, result=m.ConnectionsLinksListResult, cursor_param="cursor", **opts)
+        return self._core.paginate("GET", f"/api/v1/connections/{_p(id)}/links", query={"cursor": cursor, "limit": limit, "objectType": object_type, "externalId": external_id, "state": state, "role": role}, result=m.ConnectionsLinksListResult, cursor_param="cursor", **opts)
 
     def search(
         self,
@@ -1628,11 +1630,13 @@ class ConnectionsLinksResource:
         limit: int | None = None,
         object_type: str | None = None,
         external_id: str | None = None,
+        state: _Literal["active", "tombstoned"] | None = None,
+        role: _Literal["primary", "secondary"] | None = None,
         connection_id: str | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> Page[m.ConnectionsLinksSearchItem]:
         """Find links by connection, object type or upstream id `GET /api/v1/links`"""
-        return self._core.paginate("GET", "/api/v1/links", query={"cursor": cursor, "limit": limit, "objectType": object_type, "externalId": external_id, "connectionId": connection_id}, result=m.ConnectionsLinksSearchResult, cursor_param="cursor", **opts)
+        return self._core.paginate("GET", "/api/v1/links", query={"cursor": cursor, "limit": limit, "objectType": object_type, "externalId": external_id, "state": state, "role": role, "connectionId": connection_id}, result=m.ConnectionsLinksSearchResult, cursor_param="cursor", **opts)
 
 
 class ConnectionsOpsResource:

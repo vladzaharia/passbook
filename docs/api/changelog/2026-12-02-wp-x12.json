@@ -2,12 +2,44 @@
   "date": "2026-12-02",
   "changes": [
     {
+      "key": "GET /api/v1/connections/{id}/links optional parameter query:role added",
+      "class": "additive",
+      "operationId": "connections.getConnectionsByIdLinks",
+      "op": "GET /api/v1/connections/{id}/links",
+      "change": "optional parameter query:role added",
+      "note": "Filters links by role; paging stays correct under the filter."
+    },
+    {
+      "key": "GET /api/v1/connections/{id}/links optional parameter query:state added",
+      "class": "additive",
+      "operationId": "connections.getConnectionsByIdLinks",
+      "op": "GET /api/v1/connections/{id}/links",
+      "change": "optional parameter query:state added",
+      "note": "Filters links by state; paging stays correct under the filter."
+    },
+    {
       "key": "GET /api/v1/connections/{id}/outbound new operation",
       "class": "additive",
       "operationId": "connections.getConnectionsByIdOutbound",
       "op": "GET /api/v1/connections/{id}/outbound",
       "change": "new operation",
       "note": "Reads whether outbound sync is on, with the backlog counts."
+    },
+    {
+      "key": "GET /api/v1/links optional parameter query:role added",
+      "class": "additive",
+      "operationId": "connections.getLinks",
+      "op": "GET /api/v1/links",
+      "change": "optional parameter query:role added",
+      "note": "Filters links by role; paging stays correct under the filter."
+    },
+    {
+      "key": "GET /api/v1/links optional parameter query:state added",
+      "class": "additive",
+      "operationId": "connections.getLinks",
+      "op": "GET /api/v1/links",
+      "change": "optional parameter query:state added",
+      "note": "Filters links by state; paging stays correct under the filter."
     }
   ]
 }

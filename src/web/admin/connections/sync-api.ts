@@ -23,20 +23,23 @@ function usePages<T extends { items: unknown[]; nextCursor: string | null }>(
   part: 'links' | 'ops' | 'conflicts',
   schema: z.ZodType<T>,
   status: string | undefined,
+  extra: Record<string, string> = {},
 ) {
   return useInfiniteQuery({
-    queryKey: key(id, part, status),
+    queryKey: key(id, part, status ?? JSON.stringify(extra)),
     initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam, signal }) =>
       api.get(`/api/v1/connections/${id}/${part}`, schema, {
-        query: { cursor: pageParam, limit: 50, status },
+        query: { cursor: pageParam, limit: 50, status, ...extra },
         signal,
       }),
     getNextPageParam: (last) => last.nextCursor ?? undefined,
   });
 }
 
-export const useLinks = (id: string) => usePages(id, 'links', LinkListSchema, undefined);
+export type LinkFilterQuery = { state?: 'active' | 'tombstoned'; role?: 'primary' | 'secondary' };
+export const useLinks = (id: string, filter: LinkFilterQuery = {}) =>
+  usePages(id, 'links', LinkListSchema, undefined, filter);
 export const useOps = (id: string, status?: string) => usePages(id, 'ops', OpListSchema, status);
 export const useConflicts = (id: string, status?: string) =>
   usePages(id, 'conflicts', ConflictListSchema, status);

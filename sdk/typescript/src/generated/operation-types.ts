@@ -397,6 +397,8 @@ export type ConnectionsLinksListQuery = {
   limit?: number;
   objectType?: string;
   externalId?: string;
+  state?: "active" | "tombstoned";
+  role?: "primary" | "secondary";
 };
 
 /** Response of `connections.links.list`. */
@@ -649,6 +651,8 @@ export type ConnectionsLinksSearchQuery = {
   limit?: number;
   objectType?: string;
   externalId?: string;
+  state?: "active" | "tombstoned";
+  role?: "primary" | "secondary";
   connectionId?: string;
 };
 
