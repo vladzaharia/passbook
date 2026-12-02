@@ -26,7 +26,7 @@ const state = {
 describe('feature and codes', () => {
   it('names the feature and lists the twelve error codes', () => {
     expect(NFC_READERS_FEATURE).toBe('nfcReaders');
-    expect(READER_ERROR_CODES).toHaveLength(12);
+    expect(READER_ERROR_CODES).toHaveLength(13);
     expect(ReaderErrorCodeSchema.safeParse('READER_UNENCRYPTED').success).toBe(true);
     expect(ReaderErrorCodeSchema.safeParse('READER_OTHER').success).toBe(false);
   });

@@ -185,6 +185,41 @@ const cases: {
     reported: true,
   },
   { name: 'private-key', value: pkcs8, reported: true },
+  // A print code is a bearer credential: only the demo constant is silent, flat or grouped.
+  { name: 'print-code-demo', value: 'H6K34V5JW3T834MM494VM3W59W3WWK9J', reported: false },
+  {
+    name: 'print-code-demo-grouped',
+    value: 'H6K3 4V5J W3T8 34MM 494V M3W5 9W3W WK9J',
+    reported: false,
+  },
+  { name: 'print-code-other', value: `${'MFRKCWH7P3'}${'T4X9VJ2R6KMC5FHPW8T3XV'}`, reported: true },
+  {
+    name: 'print-code-other-grouped',
+    value: `${'MFRK CWH7 '}${'P3T4 X9VJ 2R6K MC5F HPW8 T3XV'}`,
+    reported: true,
+  },
+  // A 33-character run is not a 32-character code: the boundary keeps the rule off it (the key rules cover real tokens).
+  {
+    name: 'print-code-demo-longer',
+    value: `${'H6K34V5JW3'}${'T834MM494VM3W59W3WWK9JK'}`,
+    reported: false,
+  },
+  {
+    name: 'print-code-demo-one-char',
+    value: `${'H6K34V5JW3'}${'T834MM494VM3W59W3WWK9K'}`,
+    reported: true,
+  },
+  {
+    name: 'print-code-demo-one-char-grouped',
+    value: `${'H6K3 4V5J '}${'W3T8 34MM 494V M3W5 9W3W WK9K'}`,
+    reported: true,
+  },
+  {
+    name: 'print-code-link',
+    value: `${'MFRKCWH7P3'}${'T4X9VJ2R6KMC5FHPW8T3XV'}`,
+    reported: true,
+    bare: true,
+  },
   { name: 'plain-secret', value: rand(40), reported: true },
 ];
 

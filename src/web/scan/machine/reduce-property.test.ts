@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { SCAN_TIMING } from '../timing.ts';
 import { fixtureInput, fixtureOutcome, states } from './fixtures.test-support.ts';
+import type { MachineState } from './internal.ts';
 import { FIXTURE_NOW } from './reduce.test-support.ts';
 import { reduce } from './reduce.ts';
 import type { Cmd, FailCode, ScanEvent, ScanState } from './types.ts';
@@ -68,13 +70,27 @@ function sequence(seed: number, length: number) {
     const res = reduce(state, event, { now, id });
     const requests = res.cmds.filter((c: Cmd) => c.c === 'resolve' || c.c === 'act');
     for (const r of requests) if ('key' in r) keys.push(r.key);
-    const inFlight = before.loop.s === 'checking' || before.loop.s === 'applying';
-    // Never two loop requests in flight.
+    const flight = (s: ScanState) =>
+      (s.loop.s === 'checking' || s.loop.s === 'applying' ? 1 : 0) +
+      ((s as MachineState).pipe?.reply === null ? 1 : 0);
+    // Never two loop requests in one step, and never more than MAX_IN_FLIGHT at once.
     check(requests.length <= 1, 'two requests in one step', seed, i);
-    // A new request starts only once the old one has finished (answered, failed or timed out).
-    if (inFlight && requests.length > 0) {
-      check(['answer', 'fail', 'tick'].includes(event.type), 'request while in flight', seed, i);
-      check(before.loop !== res.state.loop, 'request without leaving the loop state', seed, i);
+    check(flight(res.state) <= SCAN_TIMING.MAX_IN_FLIGHT, 'over the in-flight cap', seed, i);
+    // A new request starts only once the old one has finished, or as the pipelined one (within the cap).
+    if (flight(before) > 0 && requests.length > 0) {
+      const piped = flight(res.state) === flight(before) + 1;
+      check(
+        piped || ['answer', 'fail', 'tick'].includes(event.type),
+        'request while in flight',
+        seed,
+        i,
+      );
+      check(
+        piped || before.loop !== res.state.loop,
+        'request without leaving the loop state',
+        seed,
+        i,
+      );
     }
     // Never a timed close of a heads_up.
     if (

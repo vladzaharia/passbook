@@ -1,5 +1,6 @@
 /** Slot primitives (01 2.6): the base set, the new types and their extensions. */
 import { z } from 'zod';
+import { Block, BlockRegionName, MAX_BLOCKS_PER_REGION } from './blocks/schema.ts';
 import {
   Binding,
   Box,
@@ -203,6 +204,14 @@ const Back = z.strictObject({
   size: Step.optional(),
 });
 
+/** The area the org's blocks flow into; `baseline` is the design's own list until the org saves one (03 3.7). */
+const Region = z.strictObject({
+  ...base,
+  type: z.literal('region'),
+  region: BlockRegionName,
+  baseline: z.array(Block).max(MAX_BLOCKS_PER_REGION).optional(),
+});
+
 const Dir = z.enum(['h', 'v']);
 const Rule = z.strictObject({
   ...base,
@@ -277,6 +286,7 @@ export const Slot = z.discriminatedUnion('type', [
   Typed,
   Lines,
   Back,
+  Region,
   Rule,
   Perf,
   FoldMark,

@@ -23,6 +23,8 @@ export const EXTRA_STATUS_SITES: readonly string[] = [
   'SCANNING_SESSION_SETTINGS_INVALID 403 modules/scan/scanning-workspace.ts',
   // Undoing a scan in another mode is forbidden; assigning an event across modes is a validation error.
   'SCAN_MODE_MISMATCH 422 modules/scan/scanner-mode.ts',
+  // Changing a PIN with no bound staff session is a conflict; the kiosk lookup refusing a device with no signed-in staff is a 403.
+  'STAFF_SIGN_IN_REQUIRED 409 modules/scan/staff-self-pin.ts',
   // An archived template named in a body field is a validation error; changing one is a conflict.
   'TEMPLATE_ARCHIVED 422 modules/scan/events-validation.ts',
   'TEMPLATE_ARCHIVED 422 modules/scan/scanner-validation.ts',

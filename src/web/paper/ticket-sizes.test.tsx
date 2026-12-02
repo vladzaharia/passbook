@@ -1,13 +1,15 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { PAPER_SPECS, type PaperSize, resolvePaper } from '../../passkit/template/paper.ts';
+import { groupPrintCode } from '../../shared/copy/print.ts';
 import { toSvg } from '../../shared/pass-view/barcode-svg.ts';
+import { DEMO_PRINT_CODE } from '../../shared/print-code.ts';
 import { ADMISSION } from '../../worker/modules/prints/pdf-render-fixtures.ts';
 import { pageRule } from './css.ts';
 import { drawPaperCode } from './drawing.ts';
 import { PaperTicket } from './ticket.tsx';
 
-const CODE = 'PK7QM3XRTWA2D5HJN6BV4CEYLZG';
+const CODE = DEMO_PRINT_CODE;
 const html = (size: PaperSize, over: object = {}, kind: 'admission' | 'permit' = 'admission') => {
   const design = resolvePaper({ schema: 1, size, barcode: 'qr', ...over });
   const content = { ...ADMISSION, kind, hero: { zone: 'C', plate: 'AB12 CDE' } };
@@ -31,7 +33,7 @@ describe('new sizes on the print page', () => {
       expect(out).toContain(`--w:${PAPER_SPECS[size].widthMm}`);
       expect(out).toContain('pp-strip');
       expect(out).toContain('Harbour Lights: Night Two');
-      expect(out).toContain('PK7Q M3XR TWA2 D5HJ N6BV 4CEY LZG');
+      expect(out).toContain(groupPrintCode(CODE));
       expect(out).toContain('aria-label="QR code.');
     },
   );

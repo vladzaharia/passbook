@@ -4,6 +4,7 @@
  * sending the whole block back to the A4 default.
  */
 import { z } from 'zod';
+import { Block as BlockSchema, BlocksExtra } from '../print/blocks/schema.ts';
 import { DesignId, Id, RESERVED, RoleName } from '../print/schema-base.ts';
 
 export const MAX_CUSTOM_SLOTS = 16;
@@ -11,7 +12,7 @@ export const MAX_BACK_BLOCKS = 6;
 export const MAX_BACK_FIELDS = 6;
 export const MAX_BACK_TEXT = 500;
 /** The whole `paper` block, as stored. */
-export const MAX_PAPER_BYTES = 8192;
+export const MAX_PAPER_BYTES = 16384;
 
 const hex = z.string().regex(/^#[0-9A-Fa-f]{6}$/);
 const FIELD = z
@@ -72,6 +73,7 @@ export const EXTRA_SCHEMAS = {
   add: z.boolean(),
   custom: Custom,
   back: z.array(Block).max(MAX_BACK_BLOCKS),
+  blocks: BlocksExtra,
 } as const;
 export const EXTRA_KEYS = Object.keys(EXTRA_SCHEMAS) as ExtraKey[];
 export type ExtraKey = keyof typeof EXTRA_SCHEMAS;
@@ -87,6 +89,7 @@ export interface PaperExtras {
   add?: boolean;
   custom?: { slots: ReadonlyMap<string, SlotEdit>; options: ReadonlyMap<string, string> };
   back?: BackBlock[];
+  blocks?: BlocksExtra;
 }
 
 export interface BadKey {
@@ -102,12 +105,62 @@ const hasReserved = (v: unknown): boolean =>
     (k) => RESERVED.has(k) || hasReserved((v as Record<string, unknown>)[k]),
   );
 
+export interface SkippedBlock {
+  region: string;
+  /** The block's id when it has one, else its position. */
+  id: string;
+  path: string;
+}
+
+const isRec = (v: unknown): v is Record<string, unknown> =>
+  v !== null && typeof v === 'object' && !Array.isArray(v);
+
+/**
+ * Lists parse block by block: a block this version cannot read (a newer kind or option) is skipped
+ * and reported, and the rest of its region still draws. Anything else wrong drops the key.
+ */
+function parseBlocks(raw: unknown): { value?: BlocksExtra; skipped: SkippedBlock[] } {
+  const skipped: SkippedBlock[] = [];
+  if (!isRec(raw) || !isRec(raw.regions)) return { skipped };
+  const regions: Record<string, unknown> = {};
+  for (const [region, list] of Object.entries(raw.regions)) {
+    if (!isRec(list) || !Array.isArray(list.blocks)) {
+      regions[region] = list;
+      continue;
+    }
+    const blocks: unknown[] = [];
+    list.blocks.forEach((b: unknown, i: number) => {
+      if (BlockSchema.safeParse(b).success) blocks.push(b);
+      else {
+        const id = isRec(b) && typeof b.id === 'string' ? b.id : String(i);
+        skipped.push({ region, id, path: `paper.blocks.regions.${region}.blocks.${i}` });
+      }
+    });
+    regions[region] = { ...list, blocks };
+  }
+  const parsed = BlocksExtra.safeParse({ ...raw, regions });
+  return parsed.success ? { value: parsed.data, skipped } : { skipped: [] };
+}
+
 /** Parses every extra key present in a raw `paper` block, one by one. */
-export function parseExtras(raw: Record<string, unknown>): { value: PaperExtras; bad: BadKey[] } {
+export function parseExtras(raw: Record<string, unknown>): {
+  value: PaperExtras;
+  bad: BadKey[];
+  skipped: SkippedBlock[];
+} {
   const value: Record<string, unknown> = {};
   const bad: BadKey[] = [];
+  let skipped: SkippedBlock[] = [];
   for (const key of EXTRA_KEYS) {
     if (!Object.hasOwn(raw, key) || raw[key] === undefined) continue;
+    if (key === 'blocks') {
+      const b = parseBlocks(raw[key]);
+      if (b.value) {
+        value[key] = b.value;
+        skipped = b.skipped;
+      } else bad.push({ key, reserved: false });
+      continue;
+    }
     const parsed = EXTRA_SCHEMAS[key].safeParse(raw[key]);
     // zod's record skips a `__proto__` key without failing, so look for it first.
     if (key === 'custom' && hasReserved(raw[key])) {
@@ -126,5 +179,5 @@ export function parseExtras(raw: Record<string, unknown>): { value: PaperExtras;
       };
     } else value[key] = parsed.data;
   }
-  return { value: value as PaperExtras, bad };
+  return { value: value as PaperExtras, bad, skipped };
 }

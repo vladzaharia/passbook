@@ -1,0 +1,137 @@
+import type { z } from 'zod';
+import type { KioskLookupSchema, KioskViewSchema } from '../../../shared/contracts/scan-kiosk.ts';
+import { bumpIfStmt } from '../../platform/counters.ts';
+import { AppError, RateLimitedError } from '../../platform/errors.ts';
+import { enforceRateLimit } from '../../platform/rate-limit.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import { lookupHashOf } from '../scan/codes.ts';
+import type { ScanActor } from '../scan/guard.ts';
+import { decodePlatformSettings, platformSettingsStmt } from '../settings/service.ts';
+import {
+  countKioskLookup,
+  kioskLockState,
+  refundKioskMiss,
+  reserveKioskMiss,
+  settleKioskMiss,
+} from './device-lock.ts';
+import { issueHandles } from './handles.ts';
+import { admissible } from './lookup-eligible.ts';
+import { withFloor } from './lookup-floor.ts';
+import { findMeOffered, kioskSettingsOf, requireSelfCheckIn } from './lookup-gate.ts';
+import { firstNameOf, inputKey } from './lookup-keys.ts';
+import { type KioskPassRow, keyedPassIds, memberPassIds, passRowsByIds } from './repo-lookup.ts';
+import { refundSharedMiss, reserveSharedMiss } from './shared-miss.ts';
+
+type View = z.infer<typeof KioskViewSchema>;
+type Body = z.infer<typeof KioskLookupSchema>;
+
+/** A screen holds at most this many rows. */
+export const MAX_ROWS = 4;
+
+const SEE_DESK: View = { screen: 'see_desk' };
+
+/** The two digits a guest can read off a card to tell two people of one name apart. */
+export function serialTail(serial: string): string {
+  return serial.replace(/\D/g, '').slice(-2).padStart(2, '0');
+}
+
+/** First name only, at most 24 characters; a pass with none shows as "Guest". */
+export function greetName(pass: KioskPassRow): string {
+  const first = firstNameOf(pass.personalization);
+  return (first ?? 'Guest').replace(/\s+/g, ' ').slice(0, 24).trim() || 'Guest';
+}
+
+async function candidateIds(ctx: ServiceContext, actor: ScanActor, body: Body): Promise<string[]> {
+  const db = ctx.env.DB;
+  if (body.kind === 'member')
+    return memberPassIds(db, actor.orgId, actor.mode, await lookupHashOf(body.value));
+  const key = await inputKey(ctx.env, actor.orgId, body.kind, body.value);
+  return key ? keyedPassIds(db, actor.orgId, actor.mode, body.kind, key) : [];
+}
+
+/** The platform's per-device rate limit and the org's hourly lookup budget, shared by all its kiosks. */
+async function spendHourly(ctx: ServiceContext, actor: ScanActor): Promise<void> {
+  await enforceRateLimit(ctx.env, 'RL_SCAN_LOOKUP', actor.actorKey);
+  const now = ctx.clock.now();
+  const hour = now - (now % 3_600_000);
+  const [settings, counter] = await ctx.env.DB.batch<Record<string, unknown>>([
+    platformSettingsStmt(ctx.env.DB),
+    bumpIfStmt(ctx.env.DB, `scan:lk:org:${actor.orgId}:${actor.mode}`, hour, {
+      sql: '1',
+      params: [],
+    }),
+  ]);
+  if (!settings) throw new Error('Missing lookup settings result');
+  const count = counter?.results?.[0]?.count;
+  if (typeof count === 'number' && count > decodePlatformSettings(settings)['scan.lookupsPerHour'])
+    throw new RateLimitedError(Math.ceil((hour + 3_600_000 - now) / 1000));
+}
+
+/** An error on one candidate means it is not admissible: it never changes the answer's shape. */
+async function admissibleOrNot(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  passId: string,
+  out: boolean,
+): Promise<boolean> {
+  try {
+    return await admissible(ctx, actor, passId, out);
+  } catch (error) {
+    ctx.log.warn('kiosk.lookup.candidate_failed', {
+      orgId: actor.orgId,
+      code: error instanceof AppError ? error.code : 'KIOSK_CANDIDATE_ERROR',
+    });
+    return false;
+  }
+}
+
+/** Find me. Exact match only; up to four first names with a serial tail, each under a single-use handle. */
+export function kioskLookup(ctx: ServiceContext, actor: ScanActor, body: Body): Promise<View> {
+  return withFloor(ctx, async () => {
+    await requireSelfCheckIn(ctx, actor);
+    if (!findMeOffered(kioskSettingsOf(actor), body.kind, body.direction === 'out'))
+      return SEE_DESK;
+    if ((await kioskLockState(ctx, actor)).state !== 'open') return { screen: 'locked' };
+    await countKioskLookup(ctx, actor);
+    await spendHourly(ctx, actor);
+    const reserved = await reserveKioskMiss(ctx, actor);
+    if (reserved.refused) return { screen: 'locked' };
+    await reserveSharedMiss(ctx, actor).catch(async (error) => {
+      await refundKioskMiss(ctx, actor, reserved.at);
+      throw error;
+    });
+    const out = body.direction === 'out';
+    const ids = await candidateIds(ctx, actor, body);
+    // Re-read each pass: an index row is a hint, the pass and the door's own rules decide.
+    const passes = await passRowsByIds(ctx.env.DB, actor.orgId, actor.mode, ids);
+    const rows: KioskPassRow[] = [];
+    for (const pass of passes) {
+      if (rows.length === MAX_ROWS) break;
+      if (
+        pass.status === 'active' &&
+        pass.removedAt === null &&
+        (await admissibleOrNot(ctx, actor, pass.id, out))
+      )
+        rows.push(pass);
+    }
+    if (rows.length === 0) {
+      await settleKioskMiss(ctx, actor, reserved.at);
+      return SEE_DESK;
+    }
+    await refundKioskMiss(ctx, actor, reserved.at);
+    await refundSharedMiss(ctx, actor, reserved.at);
+    const handles = await issueHandles(
+      ctx,
+      actor,
+      rows.map((r) => ({ passId: r.id, purpose: out ? 'leave' : 'find' })),
+    );
+    return {
+      screen: 'choose',
+      rows: rows.map((r, i) => ({
+        handle: handles[i] ?? '',
+        firstName: greetName(r),
+        serialTail: serialTail(r.serial),
+      })),
+    };
+  });
+}
