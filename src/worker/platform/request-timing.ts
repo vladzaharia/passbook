@@ -12,6 +12,8 @@ export const isTimedRoute = (method: string, path: string): boolean =>
 export interface RequestTiming {
   /** The guard is done and the handler starts, for this org. */
   mark(orgId: string): void;
+  /** How the scan guard's cache served this request: `hit` or `miss`. */
+  cache(state: 'hit' | 'miss'): void;
   /** Env whose `DB` counts round trips (a batch is one). */
   wrapEnv(env: AppEnv): AppEnv;
   /** `Server-Timing` value and the numbers the `scan.timing` event carries. */
@@ -23,6 +25,7 @@ export interface RequestTiming {
     actMs: number;
     totalMs: number;
     trips: number;
+    cache?: 'hit' | 'miss';
   };
 }
 
@@ -70,7 +73,11 @@ export function startTiming(clock: Clock): RequestTiming {
   let trips = 0;
   let guardAt: number | null = null;
   let orgId: string | undefined;
+  let cache: 'hit' | 'miss' | undefined;
   return {
+    cache: (state) => {
+      cache = state;
+    },
     mark: (org) => {
       guardAt ??= clock.now();
       orgId = org;
@@ -85,8 +92,16 @@ export function startTiming(clock: Clock): RequestTiming {
       const header =
         guardAt === null
           ? ''
-          : `guard;dur=${guardMs}, act;dur=${actMs}, total;dur=${totalMs}, db;desc="trips ${trips}"`;
-      return { header, ...(orgId ? { orgId } : {}), guardMs, actMs, totalMs, trips };
+          : `guard;dur=${guardMs}, act;dur=${actMs}, total;dur=${totalMs}, db;desc="trips ${trips}"${cache ? `, cache;desc="${cache}"` : ''}`;
+      return {
+        header,
+        ...(orgId ? { orgId } : {}),
+        guardMs,
+        actMs,
+        totalMs,
+        trips,
+        ...(cache ? { cache } : {}),
+      };
     },
   };
 }
