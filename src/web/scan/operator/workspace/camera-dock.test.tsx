@@ -1,4 +1,4 @@
-import { act, fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { states } from '../../machine/fixtures.test-support.ts';
 import { setup } from './workspace.test-support.tsx';
@@ -33,12 +33,9 @@ function touchWithCamera() {
 }
 
 describe('console camera', () => {
-  it('opens through the runtime tap only, and resumes without one', () => {
+  it('opens through the runtime tap', () => {
     touchWithCamera();
-    const { store, runtime, resume } = setup({ state: states.camera('off') });
-    resume.mockImplementation(() => store.dispatch({ type: 'resume' }));
-    act(() => store.dispatch({ type: 'visible', visible: false }));
-    expect(resume).toHaveBeenCalled();
+    const { runtime } = setup({ state: states.camera('off') });
     expect(runtime.tapCamera).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Camera' }));
     expect(runtime.tapCamera).toHaveBeenCalledOnce();

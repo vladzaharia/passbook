@@ -20,6 +20,7 @@ function runtime() {
     snapshot: () => ({ state: { started: true, block: null, loop: { s: 'ready' } } }) as never,
     nfcReader: () => false,
     syncCameraMode: vi.fn(),
+    turnCamera: vi.fn(),
     refreshCamera: vi.fn(),
     diagnostics: vi.fn(),
     tagEnded: new Set(),

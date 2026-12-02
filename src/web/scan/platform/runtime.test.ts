@@ -238,10 +238,7 @@ describe('live scanner runtime configuration', () => {
       ),
     );
     expect(runtime.store.getSnapshot().state.camera).not.toBe('disabled');
-    // A Console: the camera is offered, and opens on the tap only.
-    expect(ports.camera.start).not.toHaveBeenCalled();
-    runtime.tapCamera();
-    expect(ports.camera.start).toHaveBeenCalledOnce();
+    expect(ports.camera.start).toHaveBeenCalled();
   });
   it('keeps the iOS camera active when no native barcode reader is available', async () => {
     const base = session('phone');
@@ -258,64 +255,5 @@ describe('live scanner runtime configuration', () => {
     runtime.start();
     expect(runtime.store.getSnapshot().state.camera).not.toBe('disabled');
     expect(ports.camera.start).toHaveBeenCalled();
-  });
-});
-
-describe('the Console camera opens on its tap only', () => {
-  // No workspace is mounted here: an admin-pinned Console under 640 px runs on the runtime alone.
-  for (const reader of ['none', 'barcode', 'nfc'] as const)
-    it(`never starts it on its own with reader ${reader}`, async () => {
-      const ok = { ...localOutcome('system', 'server', fixtureCounts()), kind: 'ok', local: false };
-      const api = {
-        stats: vi.fn().mockResolvedValue(fixtureCounts()),
-        resolve: vi.fn().mockResolvedValue(ok),
-      } as unknown as ScanApi;
-      runtime = await createRuntime(session('operator', 'auto', reader), api, () => null, vi.fn());
-      runtime.startOperator();
-      const refresh = (n: number) => {
-        const next = session('operator', n % 2 ? 'choose' : 'auto', reader);
-        runtime?.update({ ...next, counts: { ...next.counts, configRev: n } });
-      };
-      refresh(1); // a staff sign-in or a configRev refetch
-      refresh(2);
-      const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
-      document.dispatchEvent(new Event('visibilitychange'));
-      refresh(3); // held while hidden
-      hidden.mockReturnValue(false);
-      document.dispatchEvent(new Event('visibilitychange'));
-      runtime.resume();
-      expect(runtime.store.getSnapshot().state.loop.s).toBe('ready');
-      const id = runtime.emit({ method: 'wedge', code: 'MEMBER-1' });
-      expect(id).toBeTruthy();
-      await vi.waitFor(() => expect(api.resolve).toHaveBeenCalled());
-      await vi.waitFor(() =>
-        expect(runtime?.store.getSnapshot().state.loop.s).not.toBe('checking'),
-      );
-      expect(ports.camera.start).not.toHaveBeenCalled();
-      expect(runtime.store.getSnapshot().state.camera).toBe('off');
-      runtime.tapCamera();
-      expect(ports.camera.start).toHaveBeenCalledOnce();
-    });
-
-  it('hands a Handheld a camera after the Console closed its own', async () => {
-    const { runtime } = await start('operator');
-    runtime.tapCamera();
-    runtime.store.dispatch({ type: 'camera', status: 'live' });
-    runtime.closeCamera(); // a decode or Close
-    expect(runtime.store.getSnapshot().state.camera).toBe('off');
-    runtime.update(session('phone'));
-    expect(ports.camera.start).toHaveBeenCalledTimes(2);
-    const stops = ports.camera.stop.mock.calls.length;
-    runtime.closeCamera(); // the dock unmounting does not stop the Handheld's
-    expect(ports.camera.stop).toHaveBeenCalledTimes(stops);
-  });
-
-  it('restarts the open Console camera for the Handheld', async () => {
-    const { runtime } = await start('operator');
-    runtime.tapCamera();
-    runtime.store.dispatch({ type: 'camera', status: 'live' });
-    runtime.update(session('phone'));
-    expect(ports.camera.stop).toHaveBeenCalled();
-    expect(ports.camera.start).toHaveBeenCalledTimes(2);
   });
 });

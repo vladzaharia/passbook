@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { sessionFixture } from '../boot/session.test-support.ts';
-import { cameraDisabledFor, cameraOnTapOnly } from './camera-disabled.ts';
+import { cameraDisabledFor, consoleOnScreen } from './camera-disabled.ts';
 import { clearNativeCapabilities } from './native-capabilities.ts';
 
 afterEach(() => clearNativeCapabilities());
@@ -38,9 +38,16 @@ describe('cameraDisabledFor', () => {
   });
 });
 
-describe('cameraOnTapOnly', () => {
-  it('holds on the console only', () => {
-    expect(cameraOnTapOnly(sessionOf('operator', 'none'))).toBe(true);
-    expect(cameraOnTapOnly(sessionOf('scanner', 'none'))).toBe(false);
+describe('consoleOnScreen', () => {
+  const at = (posture: 'folded' | 'unfolded' | 'half-folded') => ({ posture, division: null });
+  it('holds for an operator surface outside the duo layout', () => {
+    expect(consoleOnScreen(sessionOf('operator', 'none'), undefined)).toBe(true);
+    expect(consoleOnScreen(sessionOf('operator', 'none'), at('folded'))).toBe(true);
+    expect(consoleOnScreen(sessionOf('scanner', 'none'), undefined)).toBe(false);
+  });
+
+  it('does not hold on an unfolded or half-folded Duo', () => {
+    expect(consoleOnScreen(sessionOf('operator', 'none'), at('unfolded'))).toBe(false);
+    expect(consoleOnScreen(sessionOf('operator', 'none'), at('half-folded'))).toBe(false);
   });
 });

@@ -1,26 +1,30 @@
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import type { ScanEvent, ScanState } from '../machine/types.ts';
-import { cameraOnTapOnly } from './camera-disabled.ts';
+import { consoleOnScreen } from './camera-disabled.ts';
+import { getNativeCapabilities } from './native-capabilities.ts';
 
 /**
- * A device switched to the console closes its camera; switched away, it opens it as a Start would,
- * unless the loop is paused or blocked.
+ * The console coming on screen closes the camera; leaving it, the camera opens as a Start would,
+ * unless the loop is not started, paused (a fold can come mid-pause) or blocked.
  */
 export function consoleCameraTurn(
-  was: ScanSession,
-  next: ScanSession,
+  was: boolean,
+  now: boolean,
   state: Pick<ScanState, 'started' | 'camera' | 'loop' | 'block'>,
 ): 'start' | 'stop' | null {
-  if (cameraOnTapOnly(was) === cameraOnTapOnly(next) || state.camera === 'disabled') return null;
-  if (cameraOnTapOnly(next)) return 'stop';
+  if (was === now || state.camera === 'disabled') return null;
+  if (now) return 'stop';
   return state.started && !state.block && state.loop.s !== 'paused' ? 'start' : null;
 }
 
 /**
- * The camera the machine and the runtime drive. On the console its start does nothing until the
- * Camera tap opens it, so a Start, a resume, a read or a settings change never lights it.
+ * The camera the machine and the runtime drive. While the console is on screen its start and its
+ * camera choice do nothing until the Camera tap opens it, so a Start, a resume, a read or a
+ * settings change never lights it.
  */
-export function consoleCamera<T extends { start(): void; stop(): void }>(
+export function consoleCamera<
+  T extends { start(): void; stop(): void; choose(...a: never[]): void },
+>(
   raw: T,
   deps: {
     session: () => ScanSession;
@@ -28,7 +32,10 @@ export function consoleCamera<T extends { start(): void; stop(): void }>(
     dispatch: (event: ScanEvent) => void;
   },
 ) {
+  const onScreen = () => consoleOnScreen(deps.session(), getNativeCapabilities()?.layout);
   let tapped = false;
+  const open = () => tapped || !onScreen();
+  let shown = onScreen();
   const settle = () => {
     const status = deps.state().camera;
     if (status === 'live' || status === 'starting')
@@ -38,7 +45,10 @@ export function consoleCamera<T extends { start(): void; stop(): void }>(
     camera: {
       ...raw,
       start: () => {
-        if (tapped || !cameraOnTapOnly(deps.session())) raw.start();
+        if (open()) raw.start();
+      },
+      choose: (...a: Parameters<T['choose']>) => {
+        if (open()) raw.choose(...a);
       },
     } as T,
     /** The console's Camera tap: the only start its camera has. */
@@ -53,9 +63,11 @@ export function consoleCamera<T extends { start(): void; stop(): void }>(
       raw.stop();
       settle();
     },
-    /** After a session change. `request` is the wake lock a Start would take. */
-    turn(was: ScanSession, request: () => void) {
-      const turn = consoleCameraTurn(was, deps.session(), deps.state());
+    /** After a session change or a fold. `request` is the wake lock a Start would take. */
+    turn(request: () => void) {
+      const was = shown;
+      shown = onScreen();
+      const turn = consoleCameraTurn(was, shown, deps.state());
       if (!turn) return;
       tapped = false;
       raw.stop();

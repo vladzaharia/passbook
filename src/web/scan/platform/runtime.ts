@@ -172,6 +172,7 @@ export async function createRuntime(
     snapshot: store.getSnapshot,
     nfcReader: () => scanner?.settings.reader === 'nfc',
     syncCameraMode,
+    turnCamera: () => tapOnly.turn(() => wakeLock.requestQuiet()),
     refreshCamera: () => camera.refresh(),
     diagnostics: (body) => api.appDiagnostics(body),
     tagEnded,
@@ -215,12 +216,11 @@ export async function createRuntime(
     const current = store.getSnapshot().state;
     if (!next?.scanner || current.loop.s !== 'ready' || current.overlay) return;
     pending = null;
-    const was = session;
     session = next;
     scanner = next.scanner;
     store.configure(scanner.settings, next.counts);
     syncCameraMode();
-    tapOnly.turn(was, () => wakeLock.requestQuiet());
+    tapOnly.turn(() => wakeLock.requestQuiet());
   };
   const unsubscribe = store.subscribe(() => {
     applyPending();
