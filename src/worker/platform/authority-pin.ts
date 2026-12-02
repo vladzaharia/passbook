@@ -7,9 +7,46 @@ import type { SqlValue } from './db.ts';
 
 const override = (message: string) => new AuthorityError('GRANT_SCOPE_OVERRIDE', message);
 
+/** The one purpose through which a holder writes `scan_staff`, and the only columns it may set. */
+export const HOLDER_BADGE_PIN_PURPOSE = 'org_mode.scan.staff.holder_badge_pin';
+const BADGE_PIN_COLUMNS = [
+  'badge_pin_hash',
+  'badge_pin_set_at',
+  'badge_pin_mac_version',
+  'updated_at',
+];
+
+/**
+ * `scan_staff` has no pass column. A holder grant of the badge-PIN purpose updates the badge PIN columns
+ * of a person its pass is actively linked to (`pinPredicate`), and nothing else: no insert, delete, join,
+ * counter, other column, or returned column.
+ */
+export function holderStaffUpdate(
+  principal: Principal,
+  purpose: string,
+  o: {
+    set?: Record<string, unknown>;
+    inc?: string[];
+    where: Record<string, unknown>;
+    returning?: string[];
+  },
+): void {
+  if (principal.kind !== 'holder' || purpose !== HOLDER_BADGE_PIN_PURPOSE)
+    throw override('scan_staff is written by a holder only through the badge PIN purpose.');
+  const columns = Object.keys(o.set ?? {});
+  if (
+    (o.inc?.length ?? 0) > 0 ||
+    columns.length === 0 ||
+    columns.some((c) => !BADGE_PIN_COLUMNS.includes(c)) ||
+    Object.keys(o.where).some((c) => c !== 'id') ||
+    (o.returning ?? []).some((c) => c !== 'id')
+  )
+    throw override('A holder sets only the badge PIN columns of one person, by id.');
+}
+
 /** Under a holder grant a table must declare its pass column. */
 export function holderTable(t: TableScope, table: string, pin: string | undefined): void {
-  if (pin !== undefined && !t.pass)
+  if (pin !== undefined && !t.pass && table !== 'scan_staff')
     throw override(`${table} is not written under a pinned (holder or join) grant.`);
 }
 
@@ -23,7 +60,11 @@ export function pinPredicate(
   alias: string,
   pin: string | undefined,
 ): string {
-  if (pin === undefined || !t.pass) return '';
+  if (pin === undefined) return '';
+  // The person's active link on the grant's pass, in the grant's org and mode.
+  if (table === 'scan_staff')
+    return ` AND EXISTS (SELECT 1 FROM scan_staff_badges b WHERE b.staff_id = ${alias}.id AND b.pass_id = g.target_id AND b.org_id = g.org_id AND b.mode = g.mode AND b.ended_at IS NULL)`;
+  if (!t.pass) return '';
   if (table === 'outbox')
     return ` AND (${alias}.pass_id = g.target_id OR EXISTS (SELECT 1 FROM pass_issuance_deliveries d WHERE d.outbox_id = ${alias}.id AND d.pass_id = g.target_id))`;
   return ` AND g.target_id = ${alias}.${t.pass}`;

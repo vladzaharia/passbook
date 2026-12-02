@@ -25,7 +25,7 @@ import {
   type JoinedOptions,
 } from './authority-joined.ts';
 import { personalOrgInsert, personalOrgOnlyInserts } from './authority-personal.ts';
-import { joinLedgerRow, joinOnlyInserts, pinOf } from './authority-pin.ts';
+import { holderStaffUpdate, joinLedgerRow, joinOnlyInserts, pinOf } from './authority-pin.ts';
 import type { GrantScope, Principal } from './authority-principal.ts';
 import { assertReceipt, type ReceiptStatement } from './authority-receipt.ts';
 import { keyMayJoin, keyMayRow, keyMayWrite } from './authority-restrict.ts';
@@ -119,7 +119,14 @@ export class Grant {
     table: string,
     build: (table: string, pin: string | undefined, keyed: boolean) => BuiltStatement,
     op: 'insert' | 'change' = 'change',
+    staffPin = false,
   ): GrantedStatement {
+    // `scan_staff` has no pass column: only `update()` may reach it under a pinned grant, and only as a badge PIN.
+    if (this.#pin !== undefined && table === 'scan_staff' && !staffPin)
+      throw new AuthorityError(
+        'GRANT_SCOPE_OVERRIDE',
+        'scan_staff is not written under a pinned grant except by update().',
+      );
     if (verb) joinOnlyInserts(this.principal, verb);
     if (verb) personalOrgOnlyInserts(this.purpose, verb);
     if (this.#keyed && !may) this.#limitedRefused = true;
@@ -129,8 +136,16 @@ export class Grant {
   }
 
   update(table: string, options: WriteOptions): GrantedStatement {
-    return this.#write('updating', keyMayRow(table), table, (t, pin, keyed) =>
-      tagged(buildUpdate(this.id, this.scope, t, options, pin, keyed), options.tag),
+    const staffPin = this.#pin !== undefined && table === 'scan_staff';
+    if (staffPin) holderStaffUpdate(this.principal, this.purpose, options);
+    return this.#write(
+      'updating',
+      keyMayRow(table),
+      table,
+      (t, pin, keyed) =>
+        tagged(buildUpdate(this.id, this.scope, t, options, pin, keyed), options.tag),
+      'change',
+      staffPin,
     );
   }
 
