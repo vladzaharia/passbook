@@ -1,4 +1,12 @@
-const FIT_EVENTS = ['shrunk', 'dropped', 'ellipsized', 'overflow', 'unmapped'] as const;
+const FIT_EVENTS = [
+  'shrunk',
+  'cut',
+  'moved',
+  'dropped',
+  'ellipsized',
+  'overflow',
+  'unmapped',
+] as const;
 
 /** What fitting did to one block (03 3.5); `face` and `size` say where, `pt` the final size of a shrunk block. */
 export interface FitEvent {
@@ -9,6 +17,10 @@ export interface FitEvent {
   face: string;
   size: string;
   pt?: number;
+  /** `cut`: entries or lines still shown. */
+  rows?: number;
+  /** `moved`: the region slot the block went to. */
+  to?: string;
   /** `unmapped`: a stored region no slot of the drawn faces maps. */
   region?: string;
 }

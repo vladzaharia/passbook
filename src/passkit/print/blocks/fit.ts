@@ -1,118 +1,229 @@
 /**
- * Region fitting (03 3.6): shrink the sizes up to two steps (never under the floor), then drop
- * blocks from the end. A `keep` block is never dropped: it falls to one line, and a region that
- * still overflows says so. Nothing is clipped; every change is an event.
+ * Fitting one region (03 3.5): blocks flow through the region's cells in order, a block whole in
+ * one cell or not at all. The ladder, in the spec's order: shrink up to two steps (3), cut lists,
+ * columns and terms (4), then move non-`keep` blocks off the end (5, 6; the caller sends them on),
+ * and last, `keep` blocks alone ellipsize to one line (7). Nothing is clipped; no clock, no float
+ * compare without `REGION_TOL_MM`.
  */
+
 import type { Rect } from '../box.ts';
 import { sceneSafe } from '../guard-scene.ts';
 import type { FaceCtx } from '../layout-types.ts';
 import type { SceneItem } from '../scene.ts';
+import type { RegionPlan } from './compile.ts';
 import { layoutBlock } from './layout.ts';
 import { type Laid, MAX_SHRINK } from './layout-size.ts';
-import { type Block, MAX_KEEP } from './schema.ts';
+import { REGION_TOL_MM } from './regions.ts';
+import type { Block } from './schema.ts';
 import type { FitEvent } from './types.ts';
 
-export interface Fitted {
+/** One block laid out: where it sits and what it drew. */
+export interface Put {
+  block: Block;
+  cell: number;
+  /** The block's box in page mm. */
+  rect: Rect;
   items: SceneItem[];
-  h: number;
-  events: FitEvent[];
+  laid: Laid;
+}
+
+interface Placement {
+  puts: Put[];
+  unplaced: Block[];
+  cuts: Map<string, NonNullable<Laid['cuts']>>;
   lossy: boolean;
 }
 
-interface Flow extends Fitted {
-  fits: boolean;
+interface Effort {
+  level: number;
+  oneLine: boolean;
+  /** Entries or lines shown, by block id, for blocks fitting has cut. */
+  show: ReadonlyMap<string, number>;
 }
 
-const eventOf = (
+export interface RegionFit {
+  puts: Put[];
+  /** Blocks taken out, in their original order. */
+  out: Block[];
+  /** The same blocks in the order they left: `terms` first in the last region, then from the end. */
+  evicted: Block[];
+  /** Shrunk and cut, before the caller's moved and dropped. */
+  events: FitEvent[];
+  /** Ellipsized and overflow, after them. */
+  late: FitEvent[];
+  lossy: boolean;
+  /** The ladder gave up: these blocks sit past the region (a hard issue). */
+  overflow: Block[];
+}
+
+const quiet = (l: Laid, b: Block) => b.kind === 'divider' || l.quiet === true;
+
+function place(ctx: FaceCtx, plan: RegionPlan, list: readonly Block[], e: Effort): Placement {
+  const { cells, gap } = plan;
+  const puts: Put[] = [];
+  const unplaced: Block[] = [];
+  const cuts = new Map<string, NonNullable<Laid['cuts']>>();
+  let lossy = false;
+  let ci = 0;
+  let y = cells[0]?.rect.y ?? 0;
+  for (const b of list) {
+    for (;;) {
+      const cell = cells[ci];
+      const at = cell ?? cells[cells.length - 1];
+      if (!at) break;
+      const start = cell ? y : at.rect.y;
+      const bb: Block =
+        b.kind === 'heading' || b.kind === 'note' ? { ...b, align: b.align ?? at.align } : b;
+      const l = layoutBlock(
+        ctx,
+        bb,
+        at.rect.x,
+        start,
+        at.rect.w,
+        e.level,
+        e.oneLine,
+        e.show.get(b.id),
+      );
+      if (!l) break;
+      if (l.cuts) cuts.set(b.id, l.cuts);
+      if (!cell) {
+        unplaced.push(b);
+        break;
+      }
+      if (!sceneSafe({ items: l.items, h: l.h }, 'text', ctx.input.credentials)) {
+        ctx.blank(plan.slot.id);
+        break;
+      }
+      if (!l.dropped && y + l.h <= cell.rect.y + cell.rect.h + REGION_TOL_MM) {
+        // Spacing at the top of a later cell separates nothing.
+        if (!(ci > 0 && y === cell.rect.y && quiet(l, b))) {
+          puts.push({
+            block: b,
+            cell: ci,
+            rect: { x: cell.rect.x, y, w: cell.rect.w, h: l.h },
+            items: l.items,
+            laid: l,
+          });
+          lossy ||= l.lossy;
+          y += l.h + gap;
+        }
+        break;
+      }
+      // Spacing that does not fit separates nothing: it goes, and no block moves for it.
+      if (!l.dropped && quiet(l, b)) break;
+      ci++;
+      y = cells[ci]?.rect.y ?? y;
+    }
+  }
+  // A rule or space with nothing under it in its cell draws nothing.
+  for (let i = puts.length - 1; i >= 0; i--) {
+    const p = puts[i];
+    if (p && quiet(p.laid, p.block) && puts[i + 1]?.cell !== p.cell) puts.splice(i, 1);
+  }
+  return { puts, unplaced, cuts, lossy };
+}
+
+const NONE: ReadonlyMap<string, number> = new Map();
+
+/** Rungs 3 and 4: shrink, then cut one entry at a time from the last cuttable block, kept ones last. */
+function ladder(ctx: FaceCtx, plan: RegionPlan, list: readonly Block[]): Placement | undefined {
+  let p: Placement | undefined;
+  for (let level = 0; level <= MAX_SHRINK; level++) {
+    p = place(ctx, plan, list, { level, oneLine: false, show: NONE });
+    if (p.unplaced.length === 0) return p;
+  }
+  const cuts = p?.cuts ?? new Map();
+  const order = [...list].reverse().sort((a, b) => Number(!!a.keep) - Number(!!b.keep));
+  const show = new Map<string, number>();
+  for (const b of order) {
+    const c = cuts.get(b.id);
+    if (!c) continue;
+    for (let n = c.shown - 1; n >= c.min; n--) {
+      show.set(b.id, n);
+      const q = place(ctx, plan, list, { level: MAX_SHRINK, oneLine: false, show });
+      if (q.unplaced.length === 0) return q;
+    }
+  }
+  return undefined;
+}
+
+const ev = (
   ctx: FaceCtx,
-  slot: string,
-  block: string,
+  plan: RegionPlan,
+  block: Block,
   event: FitEvent['event'],
-  pt?: number,
+  extra: Partial<FitEvent> = {},
 ): FitEvent => ({
-  slot,
-  block,
+  slot: plan.slot.id,
+  block: block.id,
   event,
   face: ctx.face,
   size: ctx.input.size,
-  ...(pt === undefined ? {} : { pt }),
+  ...extra,
 });
 
-/** One event per block and kind: a block that cannot be placed is reported once, however often it is tried. */
-const once = (events: FitEvent[]): FitEvent[] => {
-  const seen = new Set<string>();
-  return events.filter((e) => {
-    const k = `${e.block}:${e.event}`;
-    return !seen.has(k) && seen.add(k);
-  });
-};
-
-function flow(
-  ctx: FaceCtx,
-  slot: string,
-  list: readonly Block[],
-  rect: Rect,
-  level: number,
-  oneLine: boolean,
-): Flow {
-  const gap = ctx.card ? 1.2 : 2.5;
-  const parts: { items: SceneItem[]; h: number; divider: boolean }[] = [];
-  const events: FitEvent[] = [];
-  let y = rect.y;
-  let lossy = false;
-  for (const b of list) {
-    const l: Laid | undefined = layoutBlock(ctx, b, rect.x, y, rect.w, level, oneLine);
-    if (!l) continue;
-    if (l.dropped) {
-      events.push(eventOf(ctx, slot, b.id, 'dropped'));
-      continue;
-    }
-    if (!sceneSafe({ items: l.items, h: l.h }, 'text', ctx.input.credentials)) {
-      ctx.blank(slot);
-      continue;
-    }
-    if (l.pt < l.base) events.push(eventOf(ctx, slot, b.id, 'shrunk', l.pt));
-    if (l.ellipsized) events.push(eventOf(ctx, slot, b.id, 'ellipsized'));
-    parts.push({ items: l.items, h: l.h, divider: b.kind === 'divider' || l.quiet === true });
-    lossy ||= l.lossy;
-    y += l.h + gap;
-  }
-  // A rule or space with nothing under it draws nothing.
-  while (parts.at(-1)?.divider) {
-    const last = parts.pop();
-    y -= (last?.h ?? 0) + gap;
-  }
-  const h = Math.max(0, y - gap - rect.y);
-  return { items: parts.flatMap((p) => p.items), h, events, lossy, fits: h <= rect.h + 1e-6 };
-}
-
+/** `last`: nothing follows this region, so `terms` leave first (03 3.5 step 6). */
 export function fitRegion(
   ctx: FaceCtx,
-  slot: string,
-  blocks: readonly Block[],
-  rect: Rect,
-): Fitted {
-  for (let level = 0; level <= MAX_SHRINK; level++) {
-    const r = flow(ctx, slot, blocks, rect, level, false);
-    if (r.fits) return r;
-  }
-  // A block that binds nothing draws nothing, so dropping it frees no room and raises no event.
-  const list = blocks.filter((b) => layoutBlock(ctx, b, rect.x, rect.y, rect.w, MAX_SHRINK, false));
-  // Only the first MAX_KEEP kept blocks are protected, so kept blocks alone stay inside a region's room.
-  const kept = new Set(list.filter((b) => b.keep).slice(0, MAX_KEEP));
-  const dropped: FitEvent[] = [];
+  plan: RegionPlan,
+  input: readonly Block[],
+  last: boolean,
+): RegionFit {
+  // A block that binds nothing draws nothing: it frees no room and raises no event.
+  const list = input.filter((b) => layoutBlock(ctx, b, 0, 0, 100, MAX_SHRINK, false) !== undefined);
+  const out: Block[] = [];
+  let p: Placement | undefined;
   for (;;) {
-    const r = flow(ctx, slot, list, rect, MAX_SHRINK, false);
-    if (r.fits) return { ...r, events: once([...r.events, ...dropped]) };
-    // Terms go first (03 3.5 step 6), then the rest from the end.
-    const free = list.flatMap((b, i) => (kept.has(b) ? [] : [i]));
-    const last = free.findLast((i) => list[i]?.kind === 'terms') ?? free.at(-1) ?? -1;
-    if (last < 0) break;
-    const [gone] = list.splice(last, 1);
-    if (gone) dropped.push(eventOf(ctx, slot, gone.id, 'dropped'));
+    const kept = list.filter((b) => b.keep).length;
+    // Blocks past the region's capacity overflow like content that does not fit.
+    if (list.length <= Math.max(plan.cap, kept)) {
+      p = ladder(ctx, plan, list);
+      if (p) break;
+    }
+    const free = list.flatMap((b, i) => (b.keep ? [] : [i]));
+    const at = (last ? free.findLast((i) => list[i]?.kind === 'terms') : undefined) ?? free.at(-1);
+    if (at === undefined) break;
+    out.push(...list.splice(at, 1));
   }
-  const r = flow(ctx, slot, list, rect, MAX_SHRINK, true);
-  const events = once([...r.events, ...dropped]);
-  if (!r.fits) for (const b of list) events.push(eventOf(ctx, slot, b.id, 'overflow'));
-  return { ...r, events };
+  const events: FitEvent[] = [];
+  const late: FitEvent[] = [];
+  let overflow: Block[] = [];
+  if (!p) {
+    // Step 7: only `keep` blocks are left. One line each, at the floor size, cut to their fewest.
+    const show = new Map<string, number>();
+    const first = place(ctx, plan, list, { level: MAX_SHRINK, oneLine: false, show });
+    for (const [id, c] of first.cuts) show.set(id, c.min);
+    p = place(ctx, plan, list, { level: MAX_SHRINK, oneLine: true, show });
+    overflow = p.unplaced;
+  }
+  const puts = [...p.puts];
+  // Still too tall with nothing left to give: the block is drawn past the region, never lost, and reported.
+  const lastCell = plan.cells.length - 1;
+  for (const b of overflow) {
+    const c = plan.cells[lastCell];
+    const under = puts.filter((q) => q.cell === lastCell).at(-1);
+    const y = under ? under.rect.y + under.rect.h + plan.gap : (c?.rect.y ?? 0);
+    const l = c && layoutBlock(ctx, b, c.rect.x, y, c.rect.w, MAX_SHRINK, true);
+    if (c && l)
+      puts.push({
+        block: b,
+        cell: lastCell,
+        rect: { x: c.rect.x, y, w: c.rect.w, h: l.h },
+        items: l.items,
+        laid: l,
+      });
+  }
+  const index = (b: Block) => input.indexOf(b);
+  for (const q of puts)
+    if (q.laid.pt < q.laid.base) events.push(ev(ctx, plan, q.block, 'shrunk', { pt: q.laid.pt }));
+  for (const q of puts) {
+    const c = q.laid.cuts;
+    if (c && c.shown < c.total) events.push(ev(ctx, plan, q.block, 'cut', { rows: c.shown }));
+  }
+  // Moved or dropped: the caller knows which; it reads `out` in original order.
+  const evicted = [...out];
+  out.sort((a, b) => index(a) - index(b));
+  for (const q of puts) if (q.laid.ellipsized) late.push(ev(ctx, plan, q.block, 'ellipsized'));
+  for (const b of overflow) late.push(ev(ctx, plan, b, 'overflow'));
+  return { puts, out, evicted, events, late, lossy: p.lossy, overflow };
 }

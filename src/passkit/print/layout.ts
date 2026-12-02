@@ -2,6 +2,7 @@
  * The layout engine (01 2.5): a design, a pass's content and a size in, a Scene out. Pure: no clock,
  * no randomness, no I/O. The worker's PDF pen and the web's SVG pen both draw what this returns.
  */
+import { BLOCK_REGIONS } from './blocks/schema.ts';
 import type { FitEvent } from './blocks/types.ts';
 import { stockClass } from './check-types.ts';
 import { above, frameFor, type Placed, pageRect, placeSlots } from './frames.ts';
@@ -29,6 +30,7 @@ import { stackDraw } from './layout-stack.ts';
 import { drawLines, drawText } from './layout-text.ts';
 import type { Draw, Drawn, FaceCtx, LayoutInput } from './layout-types.ts';
 import { derivePalette } from './palette.ts';
+import { declarationsOf, resolveRegion } from './region-decl.ts';
 import type { Scene, SceneItem, ScenePage } from './scene.ts';
 import type { Face } from './schema.ts';
 import { formatOf, isCard } from './schema-base.ts';
@@ -158,7 +160,8 @@ export function layoutFaces<D>(raw: LayoutInput<D>): Faces<D> {
       (p) => !p.slot.when || p.slot.when.in.includes(options[p.slot.when.option] ?? ''),
     );
     for (const p of shown) if (DRAW[p.slot.type] === later) undrawn.add(p.slot.type);
-    for (const p of shown) if (p.slot.type === 'region') mapped.add(p.slot.region);
+    const decl = declarationsOf(shown, frame);
+    for (const r of BLOCK_REGIONS) if (resolveRegion(decl.byRegion, r).ok) mapped.add(r);
     const stacked = new Set(
       shown.flatMap((p) => (p.slot.type === 'stack' ? p.slot.items.map((i) => i.slot) : [])),
     );
@@ -176,6 +179,7 @@ export function layoutFaces<D>(raw: LayoutInput<D>): Faces<D> {
       page,
       options,
       ...(frame.baseline ? { baseline: frame.baseline } : {}),
+      ...(frame.regions ? { regions: frame.regions } : {}),
       slots: new Map(shown.map((p) => [p.slot.id, p])),
       blank: (id) => blanked.add(id),
       undraw: (what) => undrawn.add(what),
@@ -211,7 +215,8 @@ export function layoutFaces<D>(raw: LayoutInput<D>): Faces<D> {
     });
   }
   // A saved list for a region the frames do not map is not drawn; say so.
-  for (const [region, list] of Object.entries(input.blocks ?? {}))
+  for (const region of BLOCK_REGIONS) {
+    const list = input.blocks?.[region];
     if (list && list.length > 0 && !mapped.has(region) && faces[0])
       fit.push({
         slot: '',
@@ -221,6 +226,7 @@ export function layoutFaces<D>(raw: LayoutInput<D>): Faces<D> {
         size: input.size,
         region,
       });
+  }
   return { faces, lossy, blanked: [...blanked], undrawn: [...undrawn], fit };
 }
 

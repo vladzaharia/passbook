@@ -666,9 +666,9 @@
     {
      "type": "text",
      "x": 43.599999999999994,
-     "baseline": 20.41,
-     "width": 7.332133333333331,
-     "size": 2.1166666666666663,
+     "baseline": 20.692222222222224,
+     "width": 8.554155555555555,
+     "size": 2.469444444444444,
      "color": "#000000",
      "letterSpacing": 0,
      "runs": [
@@ -696,9 +696,9 @@
     {
      "type": "text",
      "x": 62.349999999999994,
-     "baseline": 20.41,
-     "width": 1.236133333333333,
-     "size": 2.1166666666666663,
+     "baseline": 20.692222222222224,
+     "width": 1.4421555555555552,
+     "size": 2.469444444444444,
      "color": "#000000",
      "letterSpacing": 0,
      "runs": [
@@ -711,7 +711,7 @@
     {
      "type": "text",
      "x": 43.599999999999994,
-     "baseline": 24.026666666666664,
+     "baseline": 24.37944444444444,
      "width": 6.282266666666666,
      "size": 2.1166666666666663,
      "color": "#000000",
@@ -726,9 +726,9 @@
     {
      "type": "text",
      "x": 43.599999999999994,
-     "baseline": 26.743333333333332,
-     "width": 2.148416666666666,
-     "size": 2.1166666666666663,
+     "baseline": 27.378333333333334,
+     "width": 2.5064861111111107,
+     "size": 2.469444444444444,
      "color": "#000000",
      "letterSpacing": 0,
      "runs": [
@@ -741,7 +741,7 @@
     {
      "type": "text",
      "x": 43.599999999999994,
-     "baseline": 30.059999999999995,
+     "baseline": 31.06555555555555,
      "width": 30.721299999999992,
      "size": 2.1166666666666663,
      "color": "#000000",
@@ -756,7 +756,7 @@
     {
      "type": "text",
      "x": 43.599999999999994,
-     "baseline": 32.599999999999994,
+     "baseline": 33.605555555555554,
      "width": 29.622749999999993,
      "size": 2.1166666666666663,
      "color": "#000000",
@@ -1070,30 +1070,46 @@
   {
    "slot": "r-info",
    "block": "t",
-   "event": "dropped",
    "face": "back",
-   "size": "cr80"
+   "size": "cr80",
+   "event": "moved",
+   "to": "r-foot"
   },
   {
    "slot": "r-info",
    "block": "c",
-   "event": "dropped",
    "face": "back",
-   "size": "cr80"
+   "size": "cr80",
+   "event": "moved",
+   "to": "r-foot"
   },
   {
    "slot": "r-foot",
    "block": "t",
-   "event": "dropped",
    "face": "back",
-   "size": "cr80"
+   "size": "cr80",
+   "event": "dropped"
+  },
+  {
+   "slot": "r-foot",
+   "block": "t",
+   "face": "back",
+   "size": "cr80",
+   "event": "dropped"
   },
   {
    "slot": "r-foot",
    "block": "c",
-   "event": "dropped",
    "face": "back",
-   "size": "cr80"
+   "size": "cr80",
+   "event": "dropped"
+  },
+  {
+   "slot": "r-foot",
+   "block": "c",
+   "face": "back",
+   "size": "cr80",
+   "event": "dropped"
   }
  ]
 }
