@@ -93,17 +93,22 @@
 .kcode {
   position: relative;
   display: flex;
+  min-width: 0;
   justify-content: center;
   gap: 1.2em;
 }
 .kcode-group {
   display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 8.2em;
   gap: 0.5em;
 }
 .kcode-cell {
   display: grid;
   place-items: center;
-  width: 2.4em;
+  flex: 1 1 0;
+  min-width: 0;
   height: 3em;
   border: 2px solid var(--pk-border-strong);
   border-radius: 0.7em;
