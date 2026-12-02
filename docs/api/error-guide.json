@@ -173,6 +173,12 @@
     "fix": "Make the key from the Zapier connection.",
     "retryable": false
   },
+  "CONNECTION_KEY_CHANGED": {
+    "title": "Zapier key changed",
+    "when": "The connection's key was replaced while a new key was being made.",
+    "fix": "Reload the connection and make the key again if it is still needed.",
+    "retryable": true
+  },
   "CONNECTION_NOT_ZAPIER": {
     "title": "Not a Zapier connection",
     "when": "A Zapier key was asked for a connection that is not a Zapier one.",
