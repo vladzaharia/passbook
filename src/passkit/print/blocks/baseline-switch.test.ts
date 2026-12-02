@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { type Baseline, baselineHash, materialise, removeBlock } from './baseline.ts';
+import { type Baseline, baselineHash, contentHash, materialise, removeBlock } from './baseline.ts';
 import { switchDesign } from './baseline-switch.ts';
 import type { Block, BlockRegion, RegionList } from './schema.ts';
 
 const note = (id: string, text = id): Block => ({ id, kind: 'note', text });
-const tag = (b: Block): Block => ({ ...b, from: b.id }) as Block;
+const tag = (b: Block): Block => ({ ...b, from: b.id, fromHash: contentHash(b) }) as Block;
+/** A copy the org edited: the text moves, `fromHash` stays. */
+const edit = (b: Block, text: string): Block => ({ ...b, text }) as Block;
+/** A copy stored before `fromHash` existed. */
+const legacy = (b: Block): Block => ({ ...b, from: b.id }) as Block;
 const A: Baseline = [note('venue'), note('doors'), note('terms')];
 const B: Baseline = [note('venue', 'Venue B'), note('terms'), note('contact')];
 const drawn = (...r: BlockRegion[]) => new Set<BlockRegion>(r);
@@ -41,21 +45,21 @@ describe('switchDesign', () => {
     expect(r.regions.details?.base).toBe(baselineHash(B));
   });
 
-  it("an edited copy becomes the org's own: from cleared, kept in place, never overwritten", () => {
+  it('an edited copy stays tagged in place and is never duplicated or overwritten', () => {
     const l = materialise(A);
-    l.blocks[0] = { ...tag(note('venue', 'Mine')) } as Block;
+    l.blocks[0] = edit(l.blocks[0] as Block, 'Mine');
     const r = run(l);
-    expect(r.regions.details?.blocks[0]).toEqual(note('venue', 'Mine'));
-    expect(r.freed).toEqual(['venue']);
-    // the new design's own venue joins beside it (its id re-issued): the edit is never overwritten
-    expect(ids(r.regions.details)).toEqual(['venue', 'note-1', 'terms', 'contact']);
+    expect(r.regions.details?.blocks[0]).toEqual(edit(tag(note('venue')), 'Mine'));
+    expect(r.freed).toEqual([]);
+    expect(ids(r.regions.details)).toEqual(['venue', 'terms', 'contact']);
   });
 
-  it('a tag the new baseline lacks, on an edited copy, becomes a free block', () => {
+  it('an edited copy whose tag the new baseline lacks becomes a free block, once', () => {
     const l = materialise(A);
-    l.blocks[1] = tag(note('doors', 'Mine'));
+    l.blocks[1] = edit(l.blocks[1] as Block, 'Mine');
     const r = run(l);
     expect(r.regions.details?.blocks.find((b) => b.id === 'doors')).toEqual(note('doors', 'Mine'));
+    expect(r.freed).toEqual(['doors']);
     expect(r.dropped).toEqual([]);
   });
 
@@ -72,11 +76,20 @@ describe('switchDesign', () => {
     expect(r.regions.details?.removed).toEqual(['terms', 'doors']);
   });
 
-  it("an unknown old design: a differing copy counts as the org's edit", () => {
-    const l = materialise(A);
-    l.blocks[0] = tag(note('venue', 'Venue B2'));
+  it('copies stored without fromHash are untouched only when equal to a baseline block', () => {
+    const l: RegionList = {
+      blocks: [legacy(note('venue', 'Venue B2')), legacy(note('doors')), legacy(note('terms'))],
+    };
     const r = run(l, { from: undefined });
-    expect(r.freed).toEqual(['venue', 'doors']);
+    expect(r.freed).toEqual(['doors']);
+    expect(r.regions.details?.blocks.map((b) => b.from)).toEqual([
+      'venue',
+      undefined,
+      'terms',
+      'contact',
+    ]);
+    const known = run(l);
+    expect(known.dropped).toEqual(['doors']);
   });
 
   it('a region the new design does not draw is kept whole and reported', () => {
@@ -89,7 +102,7 @@ describe('switchDesign', () => {
 
   it('away to a design without the region and back again restores it unchanged, tags intact', () => {
     const l = materialise(A);
-    l.blocks[1] = tag(note('doors', 'Mine'));
+    l.blocks[1] = edit(l.blocks[1] as Block, 'Mine');
     l.blocks.push(note('mine'));
     const away = run(l, { to: {}, drawn: drawn('info') });
     const back = switchDesign({
@@ -102,8 +115,9 @@ describe('switchDesign', () => {
     expect(back.freed).toEqual([]);
   });
 
-  it("away, then to a different design: the design it was stored from is gone, so differing copies are kept as the org's", () => {
+  it('away, then to a different design: untouched copies are told by fromHash, so none is duplicated', () => {
     const l = materialise(A);
+    l.blocks[0] = edit(l.blocks[0] as Block, 'Mine');
     const away = run(l, { to: {}, drawn: drawn('info') });
     const r = switchDesign({
       stored: away.regions,
@@ -111,9 +125,14 @@ describe('switchDesign', () => {
       to: { details: B },
       drawn: drawn('details'),
     });
-    expect(ids(r.regions.details)).toEqual(['venue', 'doors', 'note-1', 'terms', 'contact']);
-    expect(r.freed).toEqual(['venue', 'doors']);
-    expect(r.dropped).toEqual([]);
+    expect(r.regions.details?.blocks.map((b) => [b.id, b.from])).toEqual([
+      ['venue', 'venue'],
+      ['terms', 'terms'],
+      ['contact', 'contact'],
+    ]);
+    expect(r.regions.details?.blocks[0]).toMatchObject({ text: 'Mine' });
+    expect(r.dropped).toEqual(['doors']);
+    expect(r.freed).toEqual([]);
   });
 
   it('new baseline blocks that do not fit stay candidates and are reported', () => {

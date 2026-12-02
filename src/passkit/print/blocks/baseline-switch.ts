@@ -16,8 +16,9 @@ import {
   type Baseline,
   type Baselines,
   baselineHash,
+  contentHash,
+  isUntouched,
   type StoredRegions,
-  sameBlock,
   takenIds,
 } from './baseline.ts';
 import { BLOCK_REGIONS, type Block, type BlockRegion, type RegionList } from './schema.ts';
@@ -63,15 +64,17 @@ function switchRegion(
     }
     const was = oldBase?.find((x) => x.id === b.from);
     const next = newBase.find((x) => x.id === b.from);
-    if (next && sameBlock(b, next)) blocks.push(b);
-    else if (was && sameBlock(b, was)) {
-      if (next) blocks.push({ ...next, id: b.id, from: next.id } as Block);
-      else out.dropped.push(b.id);
-    } else {
-      const { from: _, ...free } = b;
-      blocks.push(free as Block);
-      out.freed.push(b.id);
-    }
+    if (!next) {
+      // The new design has no such block: an untouched copy is reproducible, an edited one stays as the org's own.
+      if (isUntouched(b, was)) out.dropped.push(b.id);
+      else {
+        const { from: _f, fromHash: _h, ...free } = b;
+        blocks.push(free as Block);
+        out.freed.push(b.id);
+      }
+    } else if (isUntouched(b, was, next))
+      blocks.push({ ...next, id: b.id, from: next.id, fromHash: contentHash(next) } as Block);
+    else blocks.push(b); // an edit stays tagged: the new block is not added beside it
   }
   let cur: RegionList = { ...list, blocks, base: baselineHash(newBase) };
   const left: string[] = [];

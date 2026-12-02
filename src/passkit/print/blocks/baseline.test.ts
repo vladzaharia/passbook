@@ -5,6 +5,7 @@ import {
   type Baseline,
   baselineHash,
   baselineStatus,
+  contentHash,
   effectiveBlocks,
   materialise,
   removeBlock,
@@ -146,7 +147,13 @@ describe('baselineStatus', () => {
     string[],
   ][] = [
     ['absent list', base, undefined, { state: 'absent' }, []],
-    ['untouched', base, stored, { state: 'current', added: [], orphaned: [], differing: [] }, []],
+    [
+      'untouched',
+      base,
+      stored,
+      { state: 'current', added: [], orphaned: [], outdated: [], edited: [] },
+      [],
+    ],
     [
       'edited copy, baseline same',
       base,
@@ -156,7 +163,7 @@ describe('baselineStatus', () => {
           b.id === 'doors' ? ({ ...b, text: 'mine' } as Block) : b,
         ),
       },
-      { state: 'current', differing: ['doors'] },
+      { state: 'current', edited: ['doors'], outdated: [] },
       [],
     ],
     [
@@ -181,10 +188,10 @@ describe('baselineStatus', () => {
       [],
     ],
     [
-      'baseline block changed kind: changed, the copy differs',
+      'baseline block changed kind: the untouched copy is outdated, not edited',
       [{ id: 'venue', kind: 'heading', text: 'venue' }, ...base.slice(1)],
       stored,
-      { state: 'changed', differing: ['venue'] },
+      { state: 'changed', outdated: ['venue'], edited: [] },
       [],
     ],
     [
@@ -205,6 +212,13 @@ describe('baselineStatus', () => {
       [],
     ],
     ['no base and nothing new: current', base, { blocks: stored.blocks }, { state: 'current' }, []],
+    [
+      'no base, an untouched copy of a moved baseline block: changed',
+      [note('venue', 'moved'), ...base.slice(1)],
+      { blocks: stored.blocks },
+      { state: 'changed', outdated: ['venue'] },
+      [],
+    ],
     [
       'no base and a candidate: changed',
       [...base, note('parking')],
@@ -257,30 +271,60 @@ describe('resetRegion', () => {
       'mine',
     ]);
   });
-  it('never overwrites an edited copy: it stays, free, after the baseline blocks', () => {
+  it("never overwrites an edited copy: it keeps its id and tag, in its baseline block's place", () => {
     const edited = {
       ...stored,
       blocks: stored.blocks.map((b) => (b.id === 'doors' ? ({ ...b, text: 'mine' } as Block) : b)),
     };
     const { list, keptEdited } = ok(resetRegion(base, edited));
     expect(keptEdited).toEqual(['doors']);
-    expect(list.blocks.at(-1)).toEqual(note('doors', 'mine'));
-    expect(list.blocks.at(-1)?.from).toBeUndefined();
-    expect(list.blocks.filter((b) => b.from === 'doors')).toHaveLength(1);
-    expect(new Set(ids(list)).size).toBe(ids(list).length);
-    expect(list.blocks.find((b) => b.from === 'doors')?.id).not.toBe('doors');
+    expect(ids(list)).toEqual(['venue', 'doors', 'terms', 'contact']);
+    expect(list.blocks[1]).toMatchObject({ text: 'mine', from: 'doors' });
   });
-  it('discardEdits drops edited and orphaned tagged copies, never free blocks', () => {
+  it('replaces an untouched copy of a changed baseline block, never beside it', () => {
+    const v2: Baseline = [
+      ...base.slice(0, 2),
+      note('terms', 'No refunds. Ever.'),
+      base[3] as Block,
+    ];
+    const own = { ...stored, blocks: [...stored.blocks, note('mine')] };
+    const { list, keptEdited } = ok(resetRegion(v2, own));
+    expect(keptEdited).toEqual([]);
+    expect(ids(list)).toEqual(['venue', 'doors', 'terms', 'contact', 'mine']);
+    expect(list.blocks[2]).toMatchObject({ text: 'No refunds. Ever.', from: 'terms' });
+    expect(list.base).toBe(baselineHash(v2));
+  });
+  it('resets a full region of untouched copies when the baseline moved', () => {
+    const full = materialise(Array.from({ length: 8 }, (_, i) => note(`b${i}`)));
+    const moved = Array.from({ length: 8 }, (_, i) => note(`b${i}`, i === 3 ? 'new' : `b${i}`));
+    expect(resetRegion(moved, full)).toMatchObject({ ok: true });
+  });
+  it('a copy stored without fromHash is untouched only when equal to the current baseline block', () => {
+    const { fromHash: _, ...old } = stored.blocks[1] as Block;
+    const same = ok(resetRegion(base, { blocks: [old as Block] }));
+    expect(same.keptEdited).toEqual([]);
+    const changed = ok(
+      resetRegion([note('doors', 'new'), ...base.slice(2)], { blocks: [old as Block] }),
+    );
+    expect(changed.keptEdited).toEqual(['doors']);
+    expect(changed.list.blocks[0]).toMatchObject({ text: 'doors' });
+  });
+  it('discardEdits replaces edited copies and frees orphans, never touching free blocks', () => {
     const l: RegionList = {
       blocks: [
-        { ...note('doors', 'mine'), from: 'doors' } as Block,
+        { ...note('doors', 'mine'), from: 'doors', fromHash: contentHash(note('doors')) } as Block,
         { ...note('old'), from: 'old' } as Block,
         note('mine'),
       ],
     };
     const { list } = ok(resetRegion(base, l, new Set(), { discardEdits: true }));
-    expect(ids(list)).toEqual(['venue', 'doors', 'terms', 'contact', 'mine']);
-    expect(list.blocks[1]).toEqual({ ...note('doors'), from: 'doors' });
+    expect(ids(list)).toEqual(['venue', 'doors', 'terms', 'contact', 'old', 'mine']);
+    expect(list.blocks[1]).toEqual({
+      ...note('doors'),
+      from: 'doors',
+      fromHash: contentHash(note('doors')),
+    });
+    expect(list.blocks[4]?.from).toBeUndefined();
   });
   it('from absent builds the baseline', () => {
     expect(ok(resetRegion(base, undefined)).list).toEqual(materialise(base));
@@ -295,7 +339,13 @@ describe('resetRegion', () => {
 });
 
 describe('helpers', () => {
-  it('sameBlock ignores id and from only', () => {
+  it('contentHash ignores id, tags and an absent or false keep', () => {
+    const h = contentHash(note('a', 'x'));
+    expect(contentHash({ ...note('b', 'x'), from: 'a', fromHash: h } as Block)).toBe(h);
+    expect(contentHash({ ...note('a', 'x'), keep: false } as unknown as Block)).toBe(h);
+    expect(contentHash({ ...note('a', 'x'), keep: true } as Block)).not.toBe(h);
+  });
+  it('sameBlock ignores id and tags only', () => {
     expect(sameBlock({ ...note('a'), from: 'a' } as Block, note('b', 'a'))).toBe(true);
     expect(sameBlock(note('a', 'x'), note('a', 'y'))).toBe(false);
     expect(sameBlock({ ...note('a'), keep: true } as Block, note('a'))).toBe(false);

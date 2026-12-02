@@ -50,10 +50,26 @@ function canonical(v: unknown): string {
 export const baselineHash = (baseline: Baseline): string =>
   sha1Hex(new TextEncoder().encode(canonical(baseline))).slice(0, 16);
 
+/** What a block prints: kind and fields, not id, tags or per-pass data. An absent `keep` and `keep: false` are the same. */
+function content(b: Block): Record<string, unknown> {
+  const { id: _i, from: _f, fromHash: _h, keep, ...rest } = b;
+  return keep === true ? { ...rest, keep } : rest;
+}
+
+/** 16 hex of a block's printed content: the `fromHash` a copy is stored with. */
+export const contentHash = (b: Block): string =>
+  sha1Hex(new TextEncoder().encode(canonical(content(b)))).slice(0, 16);
+
 /** Content equality that ignores where a block came from and what it was called. */
-export const sameBlock = (a: Block, b: Block): boolean =>
-  canonical({ ...a, id: undefined, from: undefined }) ===
-  canonical({ ...b, id: undefined, from: undefined });
+export const sameBlock = (a: Block, b: Block): boolean => contentHash(a) === contentHash(b);
+
+/**
+ * A tagged copy is untouched when its content still hashes to the `fromHash` it was stored with.
+ * Older copies have no `fromHash`: they count as untouched only when equal to a baseline block
+ * given in `refs` (the current one), else as edited, so an edit is never overwritten.
+ */
+export const isUntouched = (b: Block, ...refs: (Block | undefined)[]): boolean =>
+  b.fromHash ? contentHash(b) === b.fromHash : refs.some((r) => r !== undefined && sameBlock(b, r));
 
 /** Every block id the print uses outside `except`: what a re-issued id must avoid. */
 export function takenIds(regions: StoredRegions, except?: BlockRegion): Set<string> {
@@ -84,7 +100,7 @@ export function materialise(
   const blocks = baseline.map((b) => {
     const id = issueId(b, used);
     used.add(id);
-    return { ...b, id, from: b.id } as Block;
+    return { ...b, id, from: b.id, fromHash: contentHash(b) } as Block;
   });
   return { blocks, base: baselineHash(baseline) };
 }
@@ -146,6 +162,7 @@ export function addBaselineBlock(
     ...src,
     id,
     from: baselineId,
+    fromHash: contentHash(src),
   } as Block);
   return done(
     withRemoved(
@@ -163,36 +180,44 @@ export interface BaselineStatus {
   added: Block[];
   /** Ids of stored blocks tagged from a baseline block the design no longer has. Kept as they are. */
   orphaned: string[];
-  /** Ids of tagged blocks that differ from the current baseline block: an edit or a changed baseline. */
-  differing: string[];
+  /** Ids of untouched copies whose baseline block has changed: reset rebuilds them. */
+  outdated: string[];
+  /** Ids of copies the org edited: never overwritten. */
+  edited: string[];
   code?: 'PAPER_BASELINE';
 }
 
 /**
- * Compares a stored region with the current baseline. Changed when the hash differs from `base`;
- * a region with no `base` (older, merged or hand-edited) counts as changed only when it has
- * candidates or orphans, so it cannot claim to be current when it may not be.
+ * Compares a stored region with the current baseline. With a `base`, changed when its hash differs
+ * (so "Keep mine" holds). Without one (older documents) it is worked out from the blocks: any
+ * candidate, orphan or outdated copy makes it changed.
  */
 export function baselineStatus(baseline: Baseline, stored: RegionList | undefined): BaselineStatus {
   const hash = baselineHash(baseline);
-  if (!stored) return { state: 'absent', hash, added: [], orphaned: [], differing: [] };
+  if (!stored) return { state: 'absent', hash, added: [], orphaned: [], outdated: [], edited: [] };
   const live = new Set(stored.blocks.flatMap((b) => (b.from ? [b.from] : [])));
   const gone = new Set(stored.removed ?? []);
   const added = baseline.filter((b) => !live.has(b.id) && !gone.has(b.id));
   const byId = new Map(baseline.map((b) => [b.id, b]));
   const tagged = stored.blocks.filter((b) => b.from);
   const orphaned = tagged.filter((b) => !byId.has(b.from as string)).map((b) => b.id);
-  const differing = tagged
-    .filter((b) => byId.has(b.from as string) && !sameBlock(b, byId.get(b.from as string) as Block))
+  const known = tagged.filter((b) => byId.has(b.from as string));
+  const kept = (b: Block) => isUntouched(b, byId.get(b.from as string));
+  const edited = known.filter((b) => !kept(b)).map((b) => b.id);
+  const outdated = known
+    .filter((b) => kept(b) && !sameBlock(b, byId.get(b.from as string) as Block))
     .map((b) => b.id);
   const changed =
-    stored.base === undefined ? added.length > 0 || orphaned.length > 0 : stored.base !== hash;
+    stored.base === undefined
+      ? added.length > 0 || orphaned.length > 0 || outdated.length > 0
+      : stored.base !== hash;
   return {
     state: changed ? 'changed' : 'current',
     hash,
     added,
     orphaned,
-    differing,
+    outdated,
+    edited,
     ...(changed ? { code: 'PAPER_BASELINE' as const } : {}),
   };
 }
@@ -204,16 +229,16 @@ export const acceptBaseline = (baseline: Baseline, list: RegionList): RegionList
 });
 
 export interface ResetOptions {
-  /** Also drop tagged copies the org edited (and orphans). Default keeps them as the org's own blocks. */
+  /** Also replace copies the org edited. Default keeps them, tagged, in the baseline block's place. */
   discardEdits?: boolean;
 }
 
 /**
  * Reset region: the baseline's blocks in baseline order, tombstones cleared, then the org's own
- * blocks. Untouched tagged copies are rebuilt from the baseline. A tagged copy that differs from
- * the baseline (an edit, or an older baseline: they cannot be told apart) is never overwritten: it
- * stays after the baseline blocks as the org's own block, `from` cleared, its id kept.
- * Refused when the result would pass the region cap.
+ * blocks. An untouched copy is replaced by the baseline block (never duplicated). An edited copy
+ * is never overwritten: it keeps its id and stays in its baseline block's place, still tagged.
+ * A copy tagged from a block the design no longer has becomes a free block. Refused when the
+ * result would pass the region cap.
  */
 export function resetRegion(
   baseline: Baseline,
@@ -222,23 +247,35 @@ export function resetRegion(
   opts: ResetOptions = {},
 ): Outcome<{ list: RegionList; keptEdited: string[] }> {
   const own: Block[] = [];
+  const edited = new Map<string, Block>();
   const keptEdited: string[] = [];
   for (const b of stored?.blocks ?? []) {
     const ref = b.from ? baseline.find((x) => x.id === b.from) : undefined;
-    if (!b.from) own.push(b);
-    else if (ref && sameBlock(b, ref)) continue;
-    else if (!opts.discardEdits) {
-      const { from: _, ...free } = b;
-      own.push(free as Block);
+    if (!b.from || !ref) {
+      const { from: _f, fromHash: _h, ...free } = b;
+      own.push(b.from ? (free as Block) : b);
+      if (b.from) keptEdited.push(b.id);
+    } else if (!isUntouched(b, ref) && !opts.discardEdits && !edited.has(b.from)) {
+      edited.set(b.from, b);
       keptEdited.push(b.id);
     }
   }
   // The org's ids stay as they are (merges and ops address them); a clash re-issues the baseline's.
-  const list = materialise(baseline, new Set([...taken, ...idsOf(own)]));
-  if (list.blocks.length + own.length > MAX_BLOCKS_PER_REGION)
+  const used = new Set([...taken, ...idsOf(own), ...[...edited.values()].map((b) => b.id)]);
+  const blocks = baseline.map((src) => {
+    const kept = edited.get(src.id);
+    if (kept) return kept;
+    const id = issueId(src, used);
+    used.add(id);
+    return { ...src, id, from: src.id, fromHash: contentHash(src) } as Block;
+  });
+  if (blocks.length + own.length > MAX_BLOCKS_PER_REGION)
     return refuse(
       'PAPER_BASELINE_FULL',
       `Reset needs room: at most ${MAX_BLOCKS_PER_REGION} blocks.`,
     );
-  return done({ list: { ...list, blocks: [...list.blocks, ...own] }, keptEdited });
+  return done({
+    list: { blocks: [...blocks, ...own], base: baselineHash(baseline) },
+    keptEdited,
+  });
 }
