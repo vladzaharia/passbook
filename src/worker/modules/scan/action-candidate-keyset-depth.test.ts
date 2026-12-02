@@ -296,8 +296,7 @@ it('initializes the exact keyset in the real scoped action claim batch', async (
 // The claim and the initializer are one atomic grant batch, so authority changes land before it.
 it.each([
   ['session', '403 ACTOR_CHANGED'],
-  // No moved epoch: the fast path's refused grant falls back and answers as the reading path does.
-  ['scanner csrf', '200 undefined'],
+  ['scanner csrf', '403 ACTOR_CHANGED'],
   ['membership', '403 ACTOR_CHANGED'],
   ['event', '409 SCAN_CONFIG_CHANGED'],
   ['event templates', '409 SCAN_CONFIG_CHANGED'],
