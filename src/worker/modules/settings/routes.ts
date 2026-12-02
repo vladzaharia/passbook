@@ -27,7 +27,12 @@ import { configuredNames } from '../auth/service.ts';
 import { confirmReplyTo, replyToStatus, resendReplyTo, syncReplyTo } from '../delivery/reply-to.ts';
 import { requireTenantSession, tenantAuthorityOf } from '../passes/http.ts';
 import { walletProviderEnabled } from '../wallet-providers/provider-policy.ts';
-import { badgeChange, readBadgePolicy, touchesBadgePolicy } from './badge-settings.ts';
+import {
+  type BadgeChange,
+  badgeChange,
+  readBadgePolicy,
+  touchesBadgePolicy,
+} from './badge-settings.ts';
 import { orgIdOfScope } from './registry.ts';
 import { listSettings, settingsImpact, settingsRevision, updateSettings } from './service.ts';
 import { changesSignIn } from './sign-in-settings.ts';
@@ -71,7 +76,8 @@ settingsRoutes.put(
     const { scope, values } = await peekBody(c);
     if (scope === 'platform') return changesSignIn(values);
     // The badge switch both ways, and any weakened level or override rule (contracts/assurance.ts).
-    return changesApprovalPin(values) || (await badgeNeedsStepUp(c, scope, values));
+    // Decided first, so its revision is always recorded for the write's fence.
+    return (await badgeNeedsStepUp(c, scope, values)) || changesApprovalPin(values);
   }),
   // A key never sets the approval PIN mode: the person who owns the org does, with a fresh sign-in (D29).
   async (c, next) => {
@@ -86,12 +92,17 @@ settingsRoutes.put(
   },
 );
 
+/** The step-up decision per request: the handler writes against the revision it was read at. */
+const badgeDecisions = new WeakMap<Request, BadgeChange>();
+
 async function badgeNeedsStepUp(c: Context<AppBindings>, scope: unknown, values: unknown) {
   if (typeof scope !== 'string' || !touchesBadgePolicy(values)) return false;
   const ctx = serviceContext(c);
   // Authority before the policy read: a step-up answer must not reveal another org's levels.
   await scopeAuthority(c, ctx, scope, 'org:manage');
-  return (await badgeChange(ctx, scope, values as Record<string, unknown>)).stepUp;
+  const change = await badgeChange(ctx, scope, values as Record<string, unknown>);
+  badgeDecisions.set(c.req.raw, change);
+  return change.stepUp;
 }
 
 const changesApprovalPin = (values: unknown): boolean =>
@@ -186,8 +197,21 @@ register(
       input.scope === 'platform' && auth?.kind === 'session'
         ? { userId: auth.userId, sessionId: auth.sessionId }
         : undefined;
-    const { warnings } = await badgeChange(ctx, input.scope, input.values);
-    const items = await updateSettings(ctx, requestActor(c), input, authority, admin);
+    // A policy change committed after the step-up decision moves the revision, so this write 409s.
+    const change =
+      badgeDecisions.get(c.req.raw) ?? (await badgeChange(ctx, input.scope, input.values));
+    const { warnings } = change;
+    const items = await updateSettings(
+      ctx,
+      requestActor(c),
+      {
+        ...input,
+        configRevision: input.configRevision ?? change.configRevision,
+        stepUp: change.stepUp,
+      },
+      authority,
+      admin,
+    );
     const orgId = orgIdOfScope(input.scope);
     if (orgId && 'support.email' in input.values) {
       const support = items.find((item) => item.key === 'support.email')?.value;
@@ -231,7 +255,7 @@ register(
     const { orgId } = c.req.valid('query');
     const ctx = serviceContext(c);
     await scopeAuthority(c, ctx, `org:${orgId}`, 'org:read');
-    return c.json(await readBadgePolicy(ctx, orgId));
+    return c.json((await readBadgePolicy(ctx, orgId)).policy);
   },
 );
 

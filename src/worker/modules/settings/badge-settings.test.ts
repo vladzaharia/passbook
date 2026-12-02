@@ -11,6 +11,7 @@ import {
   makeSession,
   makeUser,
 } from '../../../../test/helpers/index.ts';
+import type { AssuranceAction, AssuranceLevel } from '../../../shared/contracts/assurance.ts';
 import { createApp } from '../../app.ts';
 import { denyAllStores } from '../../platform/auth.ts';
 import type { AppBindings } from '../../platform/context.ts';
@@ -20,7 +21,7 @@ import { createServiceContext } from '../../platform/service-context.ts';
 import { createApiKeyStore } from '../api-keys/service.ts';
 import { createSessionStore } from '../auth/sessions.ts';
 import { effectiveLevel, readBadgePolicy } from './badge-settings.ts';
-import { clearSettingsCache } from './service.ts';
+import { clearSettingsCache, getOrgSettings } from './service.ts';
 
 const HOUR = 3_600_000;
 let appEnv: AppEnv;
@@ -56,7 +57,7 @@ const put = (headers: Record<string, string>, orgId: string, values: Record<stri
     appEnv,
   );
 
-async function orgAdmin(stale: boolean) {
+async function orgAdmin(stale: boolean, role = 'org_admin') {
   const org = await makeOrg(fx);
   const user = await makeUser(fx);
   const s = await makeSession(fx, {
@@ -69,13 +70,13 @@ async function orgAdmin(stale: boolean) {
     appEnv.DB,
     `INSERT INTO org_invitations (id, org_id, email, roles, token_hash, created_at, expires_at, accepted_at)
      SELECT ?, ?, primary_email, ?, ?, ?, ?, ? FROM users WHERE id = ?`,
-    [invitationId, org.id, '["org_admin"]', fx.ids.token(), now, now + HOUR, now, user.id],
+    [invitationId, org.id, `["${role}"]`, fx.ids.token(), now, now + HOUR, now, user.id],
   );
   await run(
     appEnv.DB,
     `INSERT INTO org_memberships (id, org_id, user_id, invitation_id, roles, created_at)
      VALUES (?, ?, ?, ?, ?, ?)`,
-    [fx.ids.id(), org.id, user.id, invitationId, '["org_admin"]', now],
+    [fx.ids.id(), org.id, user.id, invitationId, `["${role}"]`, now],
   );
   // Same user and org, a session with a fresh and one with an old sign-in.
   const fresh = await makeSession(fx, { userId: user.id });
@@ -128,7 +129,8 @@ describe('scan.badges.enabled', () => {
     const org = await makeOrg(fx);
     const key = await makeApiKey(fx, { orgId: org.id });
     const res = await put(key.headers, org.id, { 'scan.badges.enabled': true });
-    expect([401, 403]).toContain(res.status);
+    // Settings saves are session-only: a key is not a principal here at all.
+    expect(res.status).toBe(401);
     expect(await all(env.DB, "SELECT 1 FROM settings WHERE key = 'scan.badges.enabled'")).toEqual(
       [],
     );
@@ -176,7 +178,7 @@ describe('scan.levels', () => {
     const org = await makeOrg(fx);
     const key = await makeApiKey(fx, { orgId: org.id });
     const lower = await put(key.headers, org.id, { 'scan.levels.approve': 'low' });
-    expect([401, 403]).toContain(lower.status);
+    expect(lower.status).toBe(401);
     expect(await all(env.DB, "SELECT 1 FROM settings WHERE key = 'scan.levels.approve'")).toEqual(
       [],
     );
@@ -238,14 +240,134 @@ describe('policy reads', () => {
       overrideFactor: 'any',
       overrideBudgetPerHour: 20,
     });
-    expect(await effectiveLevel(ctx, a.org.id, 'signIn')).toBe('medium');
-    expect(await effectiveLevel(ctx, a.org.id, 'signIn', 'high')).toBe('high');
-    expect(await effectiveLevel(ctx, a.org.id, 'signIn', 'low')).toBe('medium');
-    expect(await effectiveLevel(ctx, a.org.id, 'networkedApprove', 'low')).toBe('medium');
+    const level = async (action: AssuranceAction, session?: AssuranceLevel) =>
+      (await effectiveLevel(ctx, a.org.id, action, session)).level;
+    expect(await level('signIn')).toBe('medium');
+    expect(await level('signIn', 'high')).toBe('high');
+    expect(await level('signIn', 'low')).toBe('medium');
+    expect(await level('networkedApprove', 'low')).toBe('medium');
 
     await put(a.headers, a.org.id, { 'scan.levels.approve': 'high', 'scan.badges.enabled': true });
-    // Uncached: the change is visible at once, with no cache clear by the caller.
-    expect(await effectiveLevel(ctx, a.org.id, 'networkedApprove', 'medium')).toBe('high');
-    expect((await readBadgePolicy(ctx, a.org.id)).enabled).toBe(true);
+    expect(await level('networkedApprove', 'medium')).toBe('high');
+    expect((await readBadgePolicy(ctx, a.org.id)).policy.enabled).toBe(true);
+  });
+
+  it('reads the stored row, never the settings cache, with the revision it was read at', async () => {
+    const a = await orgAdmin(false);
+    const ctx = createServiceContext(appEnv);
+    await getOrgSettings(ctx, a.org.id); // warms the 5 s cache
+    const before = await readBadgePolicy(ctx, a.org.id);
+    // A change that does not go through PUT (and so clears no cache).
+    await run(
+      env.DB,
+      "INSERT INTO settings (scope, key, value, updated_at) VALUES (?, 'scan.levels.signIn', '\"high\"', ?)",
+      [`org:${a.org.id}`, fx.clock.now()],
+    );
+    const after = await readBadgePolicy(ctx, a.org.id);
+    expect(after.policy.levels.signIn).toBe('high');
+    expect(after.configRevision).toBeGreaterThan(before.configRevision);
+    const eff = await effectiveLevel(ctx, a.org.id, 'signIn');
+    expect(eff).toEqual({ level: 'high', configRevision: after.configRevision });
+  });
+
+  it("refuses another org's policy", async () => {
+    const a = await orgAdmin(false);
+    const other = await makeOrg(fx);
+    const res = await app.request(
+      `/api/v1/settings/badge-policy?orgId=${other.id}`,
+      { headers: a.headers },
+      appEnv,
+    );
+    expect(res.status).toBe(403);
+  });
+});
+
+describe('save checks', () => {
+  it('raising one key and lowering another still needs a step-up', async () => {
+    const a = await orgAdmin(false);
+    const res = await put(a.stale, a.org.id, {
+      'scan.levels.signIn': 'high',
+      'scan.levels.approve': 'low',
+    });
+    expect(res.status).toBe(403);
+    expect(await stepUpCode(res)).toBe('STEP_UP_REQUIRED');
+    expect(await all(env.DB, 'SELECT 1 FROM settings')).toEqual([]);
+  });
+
+  it('an org:read member is forbidden, not asked to step up', async () => {
+    const a = await orgAdmin(true, 'read_only');
+    const res = await put(a.headers, a.org.id, { 'scan.levels.signIn': 'low' });
+    expect(res.status).toBe(403);
+    expect(await stepUpCode(res)).toBe('FORBIDDEN');
+    expect(await all(env.DB, 'SELECT 1 FROM settings')).toEqual([]);
+  });
+
+  it('wrong-type values are a 422 and store nothing', async () => {
+    const a = await orgAdmin(false);
+    for (const values of [
+      { 'scan.overrideBudgetPerHour': '60' },
+      { 'scan.levels.signIn': 'LOW' },
+      { 'scan.badges.enabled': 'true' },
+    ]) {
+      const res = await put(a.headers, a.org.id, values);
+      expect(res.status).toBe(422);
+    }
+    expect(await all(env.DB, 'SELECT 1 FROM settings')).toEqual([]);
+    expect(await auditChanges(a.org.id)).toEqual([]);
+  });
+
+  it('records the step-up in the audit row', async () => {
+    const a = await orgAdmin(false);
+    expect((await put(a.headers, a.org.id, { 'scan.levels.signIn': 'low' })).status).toBe(200);
+    expect((await put(a.headers, a.org.id, { 'scan.levels.signIn': 'high' })).status).toBe(200);
+    const rows = await all<{ detail: string }>(
+      env.DB,
+      "SELECT detail FROM audit_log WHERE action = 'settings.update' AND org_id = ? ORDER BY id",
+      [a.org.id],
+    );
+    expect(rows.map((r) => JSON.parse(r.detail).stepUp)).toEqual([true, undefined]);
+  });
+
+  it('a change between the step-up decision and the write fails, unaudited', async () => {
+    const a = await orgAdmin(false);
+    // Another save lands right after the decision's read: the write must fence on that read.
+    let fired = false;
+    const real = appEnv.DB;
+    const DB = new Proxy(real, {
+      get(target, prop) {
+        if (prop === 'batch')
+          return async (statements: D1PreparedStatement[]) => {
+            const out = await target.batch(statements);
+            const row = out[0]?.results[0] as Record<string, unknown> | undefined;
+            if (!fired && row && 'config_revision' in row) {
+              fired = true;
+              await run(
+                real,
+                "INSERT INTO settings (scope, key, value, updated_at) VALUES (?, 'scan.levels.signIn', '\"high\"', ?)",
+                [`org:${a.org.id}`, fx.clock.now()],
+              );
+            }
+            return out;
+          };
+        const value = Reflect.get(target, prop);
+        return typeof value === 'function' ? value.bind(target) : value;
+      },
+    });
+    const res = await app.request(
+      '/api/v1/settings',
+      {
+        method: 'PUT',
+        headers: { ...a.headers, 'content-type': 'application/json' },
+        body: JSON.stringify({ scope: `org:${a.org.id}`, values: { 'scan.levels.signIn': 'low' } }),
+      },
+      { ...appEnv, DB },
+    );
+    expect(fired).toBe(true);
+    expect(res.status).toBe(409);
+    expect(await stepUpCode(res)).toBe('SETTINGS_CHANGED');
+    expect(
+      await all(env.DB, "SELECT value FROM settings WHERE key = 'scan.levels.signIn'"),
+    ).toEqual([{ value: '"high"' }]);
+    expect(await auditChanges(a.org.id)).toEqual([]);
   });
 });

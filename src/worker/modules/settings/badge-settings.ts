@@ -8,9 +8,10 @@ import {
 } from '../../../shared/contracts/assurance.ts';
 import type { BadgePolicy } from '../../../shared/contracts/scan-badges.ts';
 import { SCAN_BADGE_COPY } from '../../../shared/copy/scan-badges.ts';
+import { NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { orgIdOfScope, registryFor } from './registry.ts';
-import { listStored } from './service.ts';
+import { orgConfigRevisionStmt, orgSettingsStmt, type SettingRow } from './repo.ts';
 
 export interface SettingWarning {
   key: string;
@@ -22,27 +23,53 @@ export interface BadgeChange {
   /** The save weakens the policy (or flips the badge switch): a fresh Polaris ID step-up. */
   stepUp: boolean;
   warnings: SettingWarning[];
+  /** The org's `config_revision` the decision was read at; the write fences on it. Absent when no policy key is saved. */
+  configRevision?: number;
 }
 
-const POLICY_KEYS: ReadonlySet<string> = new Set([
+const POLICY_KEYS: readonly string[] = [
   'scan.badges.enabled',
   'scan.levels.signIn',
   'scan.levels.approve',
   'scan.levels.access',
   'scan.overrideFactor',
   'scan.overrideBudgetPerHour',
-]);
+];
 
 /** Whether a save touches a badge policy key at all. */
 export const touchesBadgePolicy = (values: unknown): boolean =>
   typeof values === 'object' &&
   values !== null &&
-  Object.keys(values).some((key) => POLICY_KEYS.has(key));
+  Object.keys(values).some((key) => POLICY_KEYS.includes(key));
 
-/** The org's stored values over their defaults, read uncached (the 5 s cache never decides policy). */
-async function currentValues(ctx: ServiceContext, orgId: string): Promise<Record<string, unknown>> {
-  const entries = await listStored(ctx, `org:${orgId}`);
-  return Object.fromEntries(entries.map((e) => [e.key, e.value]));
+/**
+ * The policy keys (stored or default) and the org's `config_revision`, in one batch: a commit that
+ * fences on `epochIs('orgs', orgId, 'config_revision', configRevision)` fails if the policy moved since.
+ * Never the 5 s settings cache.
+ */
+async function snapshot(
+  ctx: ServiceContext,
+  orgId: string,
+): Promise<{ values: Record<string, unknown>; configRevision: number }> {
+  const db = ctx.env.DB;
+  const [rev, rows] = await db.batch([
+    orgConfigRevisionStmt(db, orgId),
+    orgSettingsStmt(db, orgId),
+  ]);
+  const configRevision = (rev?.results[0] as { config_revision: number } | undefined)
+    ?.config_revision;
+  if (configRevision === undefined)
+    throw new NotFoundError('Organization not found.', 'ORG_NOT_FOUND');
+  const stored = new Map(((rows?.results ?? []) as SettingRow[]).map((r) => [r.key, r.value]));
+  const registry = registryFor(`org:${orgId}`);
+  const values: Record<string, unknown> = {};
+  for (const key of POLICY_KEYS) {
+    const def = registry.get(key);
+    const raw = stored.get(key);
+    const parsed = raw === undefined ? undefined : def?.schema.safeParse(JSON.parse(raw));
+    values[key] = parsed?.success ? parsed.data : def?.default;
+  }
+  return { values, configRevision };
 }
 
 /** What a save of `values` would do to the badge policy: step-up and warnings. Nothing is written. */
@@ -52,10 +79,10 @@ export async function badgeChange(
   values: Record<string, unknown>,
 ): Promise<BadgeChange> {
   const orgId = orgIdOfScope(scope);
-  const keys = Object.keys(values).filter((key) => POLICY_KEYS.has(key));
-  const out: BadgeChange = { stepUp: false, warnings: [] };
-  if (orgId === null || keys.length === 0) return out;
-  const current = await currentValues(ctx, orgId);
+  const keys = Object.keys(values).filter((key) => POLICY_KEYS.includes(key));
+  if (orgId === null || keys.length === 0) return { stepUp: false, warnings: [] };
+  const { values: current, configRevision } = await snapshot(ctx, orgId);
+  const out: BadgeChange = { stepUp: false, warnings: [], configRevision };
   const registry = registryFor(scope);
   for (const key of keys) {
     // `null` resets to the default.
@@ -75,29 +102,39 @@ export async function badgeChange(
   return out;
 }
 
-/** The org's badge policy as the session and the settings page show it, read uncached. */
-export async function readBadgePolicy(ctx: ServiceContext, orgId: string): Promise<BadgePolicy> {
-  const v = await currentValues(ctx, orgId);
+/** The org's badge policy and the `config_revision` it was read at (fence a commit on it). */
+export async function readBadgePolicy(
+  ctx: ServiceContext,
+  orgId: string,
+): Promise<{ policy: BadgePolicy; configRevision: number }> {
+  const { values: v, configRevision } = await snapshot(ctx, orgId);
   return {
-    enabled: v['scan.badges.enabled'] === true,
-    levels: {
-      signIn: v['scan.levels.signIn'] as AssuranceLevel,
-      approve: v['scan.levels.approve'] as AssuranceLevel,
-      access: v['scan.levels.access'] as 'low' | 'medium',
+    policy: {
+      enabled: v['scan.badges.enabled'] === true,
+      levels: {
+        signIn: v['scan.levels.signIn'] as AssuranceLevel,
+        approve: v['scan.levels.approve'] as AssuranceLevel,
+        access: v['scan.levels.access'] as 'low' | 'medium',
+      },
+      overrideFactor: v['scan.overrideFactor'] as BadgePolicy['overrideFactor'],
+      overrideBudgetPerHour: v['scan.overrideBudgetPerHour'] as number,
     },
-    overrideFactor: v['scan.overrideFactor'] as BadgePolicy['overrideFactor'],
-    overrideBudgetPerHour: v['scan.overrideBudgetPerHour'] as number,
+    configRevision,
   };
 }
 
-/** What an action needs now: max(the org's setting, the session's own minimum). A session never lowers it. */
+/**
+ * What an action needs now: max(the org's setting, the session's own minimum), with the
+ * `config_revision` it was read at. A session never lowers it.
+ */
 export async function effectiveLevel(
   ctx: ServiceContext,
   orgId: string,
   action: AssuranceAction,
   session?: AssuranceLevel,
-): Promise<AssuranceLevel> {
-  const stored = (await currentValues(ctx, orgId))[MINIMUM_SETTING[action]];
+): Promise<{ level: AssuranceLevel; configRevision: number }> {
+  const { values, configRevision } = await snapshot(ctx, orgId);
+  const stored = values[MINIMUM_SETTING[action]];
   const org = (typeof stored === 'string' ? stored : DEFAULT_MINIMUMS[action]) as AssuranceLevel;
-  return effectiveMinimum(org, session);
+  return { level: effectiveMinimum(org, session), configRevision };
 }
