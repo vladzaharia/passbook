@@ -62,7 +62,7 @@ describe('kiosk screens', () => {
   });
 
   it('shows no action whose panel is not built, so no button is dead', () => {
-    const none = show(fresh());
+    const none = show(fresh(), { lookup: false, code: false, walkin: false, help: false });
     expect(none.container.querySelectorAll('[data-action]')).toHaveLength(0);
     expect(none.container.querySelector('.kstage-actions')).toBeNull();
     none.unmount();

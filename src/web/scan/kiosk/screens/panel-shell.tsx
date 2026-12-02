@@ -1,0 +1,56 @@
+import { ArrowLeft } from 'lucide-react';
+import { type ReactNode, useId } from 'react';
+import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
+import './kiosk-panel.css';
+
+/** The guest panel's frame: a raised sheet over the attract screen, a back button, a title and an aside. */
+export function PanelShell({
+  title,
+  onBack,
+  aside,
+  testId,
+  children,
+}: {
+  title: string;
+  onBack: () => void;
+  aside?: ReactNode;
+  testId: string;
+  children: ReactNode;
+}) {
+  const id = useId();
+  return (
+    <section className="kpanel" role="dialog" aria-labelledby={id} data-testid={testId}>
+      <header className="kpanel-head">
+        <button
+          type="button"
+          className="kpanel-back"
+          aria-label={KIOSK_COPY.walkIn.back}
+          data-testid="kiosk-panel-back"
+          onClick={onBack}
+        >
+          <ArrowLeft aria-hidden />
+        </button>
+        <h2 id={id}>{title}</h2>
+        {aside}
+      </header>
+      <div className="kpanel-body">{children}</div>
+    </section>
+  );
+}
+
+/** What a failed try says: one line, no detail. */
+export function PanelNote({ children }: { children: ReactNode }) {
+  return (
+    <p className="kpanel-note" role="alert">
+      {children}
+    </p>
+  );
+}
+
+/** Inputs the guest types into: no autofill, no suggestions, nothing kept. */
+export const PRIVATE_INPUT = {
+  autoComplete: 'off',
+  autoCorrect: 'off',
+  autoCapitalize: 'off',
+  spellCheck: false,
+} as const;

@@ -1,0 +1,262 @@
+/* The guest panel: a raised sheet over the attract screen. Bottom sheet in portrait, right side in landscape. */
+.kpanel {
+  --signal: var(--scan-org-accent, var(--pk-accent));
+  --signal-on: var(--pk-accent-on);
+  position: absolute;
+  z-index: 5;
+  inset: auto 0 0 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 1em;
+  max-height: 72%;
+  margin: 0 auto;
+  width: min(100%, 52em);
+  padding: 1.2em 1.4em 1.6em;
+  overflow: auto;
+  border: 1px solid var(--pk-border-strong);
+  border-bottom: 0;
+  border-radius: 32px 32px 0 0;
+  background: var(--pk-surface-raised);
+  box-shadow: 0 -12px 48px color-mix(in oklab, var(--pk-text-strong) 18%, transparent);
+  animation: kpanel-up var(--wl-dur-card, 210ms) var(--wl-ease-card, ease-out) both;
+}
+@media (min-aspect-ratio: 1 / 1) {
+  .kpanel {
+    inset: 3vmin 3vmin 3vmin auto;
+    width: min(52%, 46em);
+    max-height: none;
+    margin: 0;
+    border-bottom: 1px solid var(--pk-border-strong);
+    border-radius: 32px;
+    align-content: start;
+    box-shadow: 0 12px 48px color-mix(in oklab, var(--pk-text-strong) 18%, transparent);
+    animation-name: kpanel-in;
+  }
+}
+@keyframes kpanel-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@keyframes kpanel-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kpanel {
+    animation: none;
+  }
+}
+/* The home actions sit behind the panel: they stay in place, so nothing jumps. */
+.kiosk[data-panel] .kstage-actions {
+  visibility: hidden;
+}
+
+.kpanel-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.8em;
+}
+.kpanel-head h2 {
+  color: var(--pk-text-strong);
+  font-size: 1.6em;
+  font-weight: 750;
+  line-height: 1.1;
+}
+.kpanel-back,
+.kpanel-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 64px;
+  min-height: 64px;
+  border: 1px solid var(--pk-border-strong);
+  border-radius: 1em;
+  background: var(--pk-surface-page);
+  color: var(--pk-text-strong);
+  font: inherit;
+  font-weight: 650;
+}
+.kpanel-back svg {
+  width: 1.6em;
+  height: 1.6em;
+}
+.kpanel-link {
+  padding: 0 1.2em;
+  border-color: transparent;
+  background: none;
+  color: var(--signal);
+}
+.kpanel-back:active,
+.kpanel-link:active,
+.kpanel-row:active {
+  scale: 0.97;
+}
+.kpanel-back:focus-visible,
+.kpanel-link:focus-visible,
+.kpanel-row:focus-visible {
+  outline: 3px solid var(--pk-focus);
+  outline-offset: 3px;
+}
+.kpanel-body,
+.kpanel-form {
+  display: grid;
+  align-content: start;
+  gap: 1em;
+  min-width: 0;
+}
+.kpanel-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.7fr);
+  gap: 1em;
+}
+.kpanel-fields[data-kind="email"],
+.kpanel-fields[data-kind="member"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.kpanel [data-field] label {
+  color: var(--pk-text-muted);
+  font-size: 1em;
+  font-weight: 650;
+}
+/* One control height: the inputs, the code field and the buttons stand 64 px or more. */
+.kiosk .kpanel-input {
+  height: max(64px, 3.2em);
+  padding: 0 0.8em;
+  border-radius: 1em;
+  font-size: 1.25em;
+}
+.kpanel-mono {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.2em;
+}
+.kpanel-code .wl-code-input {
+  height: max(64px, 3.2em);
+}
+.kpanel-code .wl-code {
+  font-size: 1.4em;
+}
+.kpanel-note {
+  color: var(--pk-danger-text, var(--pk-text-strong));
+  font-size: 1.1em;
+  font-weight: 650;
+}
+
+/* Chooser */
+.kpanel-list {
+  display: grid;
+  gap: 0.6em;
+}
+.kpanel-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.9em;
+  min-height: 72px;
+  padding: 0.5em 1em 0.5em 0.6em;
+  border: 2px solid var(--pk-border-strong);
+  border-radius: 1em;
+  background: var(--pk-surface-page);
+  color: var(--pk-text-strong);
+  font: inherit;
+  text-align: left;
+}
+.kpanel-row[data-on] {
+  border-color: var(--signal);
+  background: color-mix(in oklab, var(--signal) 10%, var(--pk-surface-page));
+}
+.kpanel-avatar {
+  display: grid;
+  place-items: center;
+  width: 2.6em;
+  height: 2.6em;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--signal) 18%, var(--pk-surface-page));
+  color: var(--pk-text-strong);
+  font-size: 1em;
+  font-weight: 750;
+}
+.kpanel-avatar[data-big] {
+  width: 4em;
+  height: 4em;
+  font-size: 1.4em;
+}
+.kpanel-who {
+  display: grid;
+  min-width: 0;
+}
+.kpanel-who strong,
+.kpanel-sure strong {
+  overflow: hidden;
+  font-size: 1.3em;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kpanel-who small,
+.kpanel-sure small {
+  color: var(--pk-text-muted);
+  font-size: 1em;
+}
+.kpanel-chev {
+  width: 1.5em;
+  height: 1.5em;
+  color: var(--pk-text-muted);
+}
+.kpanel-tick {
+  display: grid;
+  place-items: center;
+  width: 1.8em;
+  height: 1.8em;
+  border: 2px solid var(--pk-border-strong);
+  border-radius: 0.5em;
+  color: var(--signal-on);
+}
+.kpanel-row[data-on] .kpanel-tick {
+  border-color: var(--signal);
+  background: var(--signal);
+}
+.kpanel-tick svg {
+  width: 1.2em;
+  height: 1.2em;
+}
+.kpanel-count {
+  color: var(--pk-text-muted);
+  font-size: 1.3em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.kpanel-sure {
+  display: grid;
+  justify-items: center;
+  gap: 0.2em;
+  padding: 0.6em 0;
+  text-align: center;
+}
+.kpanel-sure strong {
+  margin-top: 0.4em;
+  font-size: 1.8em;
+}
+.kpanel-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 0.8em;
+}
+.kpanel-pair .kbtn {
+  width: 100%;
+}
+@media (max-width: 480px) {
+  .kpanel {
+    padding: 1em 1em 1.2em;
+  }
+  .kpanel-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .kpanel-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
