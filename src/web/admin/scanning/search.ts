@@ -6,6 +6,7 @@ export const SCANNING_TABS = [
   'events',
   'zones',
   'staff',
+  'hosts',
   'activity',
   'tags',
 ] as const;

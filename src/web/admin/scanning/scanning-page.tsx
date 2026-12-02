@@ -15,6 +15,7 @@ import {
   TabsTrigger,
 } from '@/web/ui/index.ts';
 import { OrgChooser } from '@/web/ui/layout/org-chooser.tsx';
+import { HostsTab } from './hosts/hosts-tab.tsx';
 import { useScannerPages } from './queries.ts';
 import { ScannersTab } from './scanners/scanners-tab.tsx';
 import {
@@ -41,6 +42,7 @@ const LABEL: Record<ScanningTab, string> = {
   events: 'Events',
   zones: 'Zones',
   staff: 'Staff',
+  hosts: 'Hosts',
   activity: 'Activity',
   tags: 'Tags',
 };
@@ -211,6 +213,9 @@ function ScopedScanningPage({
         </TabsContent>
         <TabsContent value="staff">
           <StaffTab />
+        </TabsContent>
+        <TabsContent value="hosts">
+          <HostsTab />
         </TabsContent>
         <TabsContent value="tags">
           <Suspense fallback={<SkeletonRows label="Loading tags" />}>
