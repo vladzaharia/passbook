@@ -159,13 +159,18 @@ jobs:
               echo "- $name: unchanged, skipped" | tee -a "$GITHUB_STEP_SUMMARY"
               continue
             fi
-            db=$(node tools/deploy-workers.ts database "$name")
-            if [ -n "$db" ]; then npx wrangler d1 migrations apply "$db" --config "$config" --remote; fi
+            previous=$(node tools/deploy-workers.ts current "$name")
+            for db in $(node tools/deploy-workers.ts database "$name"); do
+              npx wrangler d1 migrations apply "$db" --config "$config" --remote
+            done
             out="$RUNNER_TEMP/$name.wrangler.ndjson"
             rm -f "$out"
             WRANGLER_OUTPUT_FILE_PATH="$out" npx wrangler deploy --config "$config"
             version=$(node tools/deploy-workers.ts verify "$name" "$out")
-            echo "- $name: version \`$version\` serving at 100%" | tee -a "$GITHUB_STEP_SUMMARY"
+            {
+              echo "- $name: version \`$version\` serving at 100%; previous \`$previous\`"
+              echo "  Rollback: \`npx wrangler rollback $previous --config $config\`"
+            } | tee -a "$GITHUB_STEP_SUMMARY"
           done
 
       - name: Record state before deploy

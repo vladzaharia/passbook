@@ -199,6 +199,10 @@ describe('base ref handling', () => {
         { file: 'workers/w/0001_x.sql', kind: 'drop-table', table: 't', reason: 'r' },
       ]),
     ).toEqual([]);
-    expect(destructiveFailures(aux, [{ file: '0001_x.sql', kind: 'drop-table', table: 't', reason: 'r' }])).toHaveLength(1);
+    expect(
+      destructiveFailures(aux, [
+        { file: '0001_x.sql', kind: 'drop-table', table: 't', reason: 'r' },
+      ]),
+    ).toHaveLength(1);
   });
 });
