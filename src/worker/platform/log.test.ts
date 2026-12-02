@@ -86,6 +86,16 @@ describe('redaction', () => {
     ).toBe('see /account/badges/setup#setupCode=[redacted] and ?setup_code=[redacted]&a=2');
   });
 
+  it('redacts encoded setup code links', () => {
+    for (const url of [
+      'x%23setupCode%3DABCD1234',
+      'x%3FsetupCode=ABCD1234',
+      'x?a=1%26setup_code%3DABCD1234',
+    ]) {
+      expect(redactString(url)).not.toContain('ABCD');
+    }
+  });
+
   it('redacts pairing codes by key and by link, and keeps a bare code', () => {
     const out = JSON.stringify(
       redact({

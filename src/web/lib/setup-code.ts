@@ -18,9 +18,17 @@ export function captureSetupFragment(win: Pick<Window, 'location' | 'history'> =
   if (hash.length <= 1) return;
   const params = new URLSearchParams(hash.slice(1));
   const onRoute = isSetupRoute(pathname);
-  if (!onRoute && !params.has(SETUP_FRAGMENT_KEY)) return;
+  if (
+    !onRoute &&
+    ![...params.keys()].some((k) => k.toLowerCase() === SETUP_FRAGMENT_KEY.toLowerCase())
+  )
+    return;
   win.history.replaceState(win.history.state, '', `${pathname}${search}`);
-  const value = onRoute ? params.get(SETUP_FRAGMENT_KEY) : null;
+  const value = onRoute
+    ? (params.get(SETUP_FRAGMENT_KEY) ??
+      [...params].find(([k]) => k.toLowerCase() === SETUP_FRAGMENT_KEY.toLowerCase())?.[1] ??
+      null)
+    : null;
   held = value !== null && CODE_SHAPE.test(value) ? value : null;
 }
 

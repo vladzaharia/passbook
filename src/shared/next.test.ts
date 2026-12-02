@@ -33,6 +33,11 @@ describe('safeNext', () => {
     expect(out).toBe('/anywhere');
   });
 
+  it('catches a key split by encoding even beside a malformed escape', () => {
+    expect(safeNext('/anywhere#setup%43ode=ABCD-1234')).toBe('/anywhere');
+    expect(safeNext('/anywhere#%E0%A4%A&setup%43ode=ABCD-1234')).toBe('/anywhere');
+  });
+
   it('drops a setupCode query key anywhere', () => {
     expect(safeNext('/anywhere?a=1&setupCode=ABCD-1234&b=2')).toBe('/anywhere?a=1&b=2');
     expect(safeNext('/anywhere?setup_code=X#keep')).toBe('/anywhere');

@@ -13,11 +13,10 @@ const SETUP_KEY = /setup[-_]?code/i;
 const HOLDER_AREA = /^\/account(?:[/?#]|%23|$)/i;
 
 function decodeOnce(value: string): string {
-  try {
-    return decodeURIComponent(value);
-  } catch {
-    return value;
-  }
+  // Valid %XX triples only, so one malformed escape cannot stop the rest decoding.
+  return value.replace(/%([0-9a-f]{2})/gi, (_, hex: string) =>
+    String.fromCharCode(Number.parseInt(hex, 16)),
+  );
 }
 
 /** Where a one-time code can ride: the holder area, or anything naming the setup key (plain, encoded or double encoded). */

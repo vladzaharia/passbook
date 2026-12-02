@@ -70,6 +70,13 @@ describe('setup code capture', () => {
     expect(takeSetupCode()).toBeNull();
   });
 
+  it('matches the key case-insensitively off the setup route', () => {
+    const { win, replaceState } = fakeWindow('/login#SETUPCODE=ABCD-1234');
+    captureSetupFragment(win);
+    expect(replaceState).toHaveBeenCalledWith(null, '', '/login');
+    expect(takeSetupCode()).toBeNull();
+  });
+
   it('leaves unrelated fragments and empty ones alone', () => {
     for (const url of ['/workbench/design#bp&s=1', '/account/badges#X', `${SETUP_ROUTE_PATH}#`]) {
       const { win, replaceState } = fakeWindow(url);
