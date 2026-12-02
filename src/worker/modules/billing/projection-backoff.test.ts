@@ -131,15 +131,19 @@ describe('back-off and cursor of the projection', () => {
   });
 
   it('resumes from the stored cursor, not from module state', async () => {
-    const [a, b] = [await orgOn('standard'), await orgOn('standard')].sort();
-    await buy(a as string, 'scanners-5');
-    await buy(b as string, 'scanners-5');
-    await writeSystemValue(db(), 'billing.cursor:projection', a as string, rk.kit.clock.now());
+    const [a, b] = [await orgOn('standard'), await orgOn('standard')];
+    await buy(a, 'scanners-5');
+    await buy(b, 'scanners-5');
+    // Ids made in one clock tick sort at random, and earlier tests leave due orgs behind:
+    // the cursor is whichever due org sits right before b.
+    const due = (await dueIds()).sort();
+    const before = due[due.indexOf(b) - 1] ?? '';
+    await writeSystemValue(db(), 'billing.cursor:projection', before, rk.kit.clock.now());
     await projectDueOrgs(ctx(), 1);
     const grants = (o: string) =>
       all(db(), 'SELECT 1 FROM org_entitlement_grants WHERE org_id = ?', [o]);
-    expect(await grants(b as string)).toHaveLength(1);
-    expect(await grants(a as string)).toHaveLength(0);
+    expect(await grants(b)).toHaveLength(1);
+    expect(await grants(a)).toHaveLength(0);
     expect(await readSystemValue(db(), 'billing.cursor:projection')).toBe(b);
   });
 });
