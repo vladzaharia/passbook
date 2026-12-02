@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { makeTemplate, refusedWhen } from '../../../../test/helpers/index.ts';
 import { InMemoryTemplateRegistry } from '../../../passkit/template/in-memory-registry.ts';
-import { run } from '../../platform/db.ts';
+import { all, run } from '../../platform/db.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { ICON_PNG, type Kit, setupKit } from './pass-test-fixtures.ts';
 import { updatePass } from './service.ts';
@@ -80,9 +80,22 @@ describe('pass feature gates on create', () => {
   it('a Test org with no row for the key is refused', async () => {
     await allOn();
     await run(kit.env.DB, 'DELETE FROM org_entitlement_overrides WHERE org_id = ?', [kit.org.id]);
+    const rows = await all<{ preset: string; key: string; value: string }>(
+      kit.env.DB,
+      "SELECT preset, key, value FROM entitlement_presets WHERE key = 'passes.beacons'",
+    );
     await run(kit.env.DB, "DELETE FROM entitlement_presets WHERE key = 'passes.beacons'");
-    expect(await refusedWhen(() => kit.pass({ mode: 'test' }))).toMatchObject({
-      code: 'FEATURE_NOT_INCLUDED',
-    });
+    try {
+      expect(await refusedWhen(() => kit.pass({ mode: 'test' }))).toMatchObject({
+        code: 'FEATURE_NOT_INCLUDED',
+      });
+    } finally {
+      for (const r of rows)
+        await run(
+          kit.env.DB,
+          'INSERT OR REPLACE INTO entitlement_presets (preset, key, value) VALUES (?, ?, ?)',
+          [r.preset, r.key, r.value],
+        );
+    }
   });
 });

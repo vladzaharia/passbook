@@ -300,6 +300,7 @@ describe('step-up route inventory', () => {
   it('lists every route that asks', () => {
     expect(declared).toMatchInlineSnapshot(`
       [
+        "DELETE /api/v1/connections/:id/zapier-hooks/:hookId",
         "DELETE /api/v1/developer/sandbox",
         "DELETE /api/v1/identities/:id/push-key",
         "DELETE /api/v1/orgs/:id",
@@ -401,6 +402,8 @@ describe('step-up route inventory', () => {
         "POST /api/v1/platform/orgs/:id/billing/plan",
         "POST /api/v1/platform/wallet-credentials/:id/rotate-key",
         "POST /api/v1/platform/wallet-release/:provider/:mode/enable-ready",
+        "POST /api/v1/scan-staff/:id/badge-pin/reset",
+        "POST /api/v1/scan-staff/:id/badges",
         "POST /api/v1/users/:id/emails",
         "POST /api/v1/users/:id/emails/:email/primary",
         "POST /api/v1/users/:id/offboard",

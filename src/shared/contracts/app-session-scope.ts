@@ -86,6 +86,7 @@ export const APP_DENIED_GROUPS: readonly string[] = [
   '/api/v1/template-reviews',
   '/api/v1/templates',
   '/api/v1/test-inbox',
+  '/api/v1/zapier',
   '/auth',
   // Pages, wallet and holder surfaces, hooks and the site: no console data, and an app session has no use for them.
   '/',

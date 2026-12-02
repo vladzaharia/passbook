@@ -15,6 +15,7 @@ import {
   TabsTrigger,
 } from '@/web/ui/index.ts';
 import { OrgChooser } from '@/web/ui/layout/org-chooser.tsx';
+
 import { useScannerPages } from './queries.ts';
 import { ScannersTab } from './scanners/scanners-tab.tsx';
 import {
@@ -32,6 +33,7 @@ import { StaffTab } from './staff-tab.tsx';
 
 const EventsTab = lazy(() => import('./events-tab.tsx').then((m) => ({ default: m.EventsTab })));
 const ZonesTab = lazy(() => import('./zones/zones-tab.tsx').then((m) => ({ default: m.ZonesTab })));
+const HostsTab = lazy(() => import('./hosts/hosts-tab.tsx').then((m) => ({ default: m.HostsTab })));
 const TagsTab = lazy(() => import('../tags/tags-tab.tsx').then((m) => ({ default: m.TagsTab })));
 const AgreementsTab = lazy(() =>
   import('./agreements/agreements-tab.tsx').then((m) => ({ default: m.AgreementsTab })),
@@ -45,6 +47,7 @@ const LABEL: Record<ScanningTab, string> = {
   zones: 'Zones',
   staff: 'Staff',
   agreements: 'Agreements',
+  hosts: 'Hosts',
   activity: 'Activity',
   tags: 'Tags',
 };
@@ -219,6 +222,11 @@ function ScopedScanningPage({
         <TabsContent value="agreements">
           <Suspense fallback={<SkeletonRows label="Loading agreements" />}>
             <AgreementsTab key={mode} />
+          </Suspense>
+        </TabsContent>
+        <TabsContent value="hosts">
+          <Suspense fallback={<SkeletonRows label="Loading hosts" />}>
+            <HostsTab key={mode} />
           </Suspense>
         </TabsContent>
         <TabsContent value="tags">

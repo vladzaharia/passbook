@@ -19,6 +19,7 @@ export type BadgeRefusalCause =
   | 'tag_inactive'
   | 'tag_ambiguous'
   | 'tag_after_link'
+  | 'tag_not_accepted'
   | 'pass_inactive'
   | 'print_inactive'
   | 'not_linked'

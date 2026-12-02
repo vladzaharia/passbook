@@ -95,6 +95,8 @@ const KNOWN_R13: Record<string, string> = {
     'a platform route, and a sandbox key is never a platform key (PLATFORM_KEY_REQUIRED, 403)',
   'wallet-providers.postWalletProvidersReissue':
     'Google and Samsung ship dark: it answers WALLET_PROVIDER_DISABLED',
+  'zapier.postZapierHooks':
+    'a sandbox key never holds the zapier scope (MISSING_SCOPE, 403)',
 };
 
 let kit: BlueprintKit;
@@ -190,6 +192,7 @@ const PINNED = [
   'wallet-identities.postPlatformAppleIdentityMoves',
   'wallet-providers.postWalletProvidersReissue',
   'webhooks.postWebhookEndpoints',
+  'zapier.postZapierHooks',
 ];
 
 /** What the API says of an example that still does not fit the sandbox: refused, or an import that did not map. */

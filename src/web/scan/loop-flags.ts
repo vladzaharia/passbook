@@ -5,6 +5,7 @@ import { assignOf } from './machine/assign-view.ts';
 import { escapeEvent } from './machine/escape-key.ts';
 import type { ScanState } from './machine/types.ts';
 import { useOperatorAutostart } from './operator/use-operator-autostart.ts';
+import { consoleOnScreen, duoPosture } from './platform/camera-disabled.ts';
 import type { ScanRuntime } from './platform/runtime.ts';
 import { useNativeCapabilities } from './platform/use-native-capabilities.ts';
 
@@ -16,14 +17,12 @@ export function useLoopFlags(
   phone: boolean,
 ) {
   const nativeCapabilities = useNativeCapabilities();
-  const duoLayout =
-    nativeCapabilities?.layout?.posture === 'unfolded' ||
-    nativeCapabilities?.layout?.posture === 'half-folded';
+  const duoLayout = duoPosture(nativeCapabilities?.layout);
   const operator = session.workspace?.device.effectiveSurface === 'operator';
   const operatorPane = operator || duoLayout;
   // Phones keep the handheld layout and its operator panel.
   const handheld = phone && !operatorPane;
-  const auto = operator && !duoLayout;
+  const auto = consoleOnScreen(session, nativeCapabilities?.layout);
   const workspace = useOperatorAutostart(runtime, auto, s.started) && !phone;
   const nativeBarcode =
     session.workspace?.device.capabilities?.nativeBarcode ??
