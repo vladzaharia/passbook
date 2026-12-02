@@ -12,7 +12,6 @@ const fx = scanningSessionsFixture();
 let kit: ScanKit;
 let templateId: string;
 let orgId: string;
-let outsider: Record<string, string>;
 const db = () => kit.env.DB;
 const read = (passId: string, headers?: Record<string, string>) =>
   fx.call('GET', `/passes/${passId}/agreements`, undefined, headers);
@@ -24,6 +23,7 @@ async function agreement(
   mode: 'live' | 'test',
   title: string,
   versions: number,
+  reaccept: number[] = [],
 ): Promise<{ id: string; versionIds: string[] }> {
   const id = crypto.randomUUID();
   await run(
@@ -38,9 +38,9 @@ async function agreement(
     versionIds.push(vid);
     await run(
       db(),
-      `INSERT INTO scan_agreement_versions (id, agreement_id, org_id, mode, version, title, body, created_at, published_at)
-       VALUES (?, ?, ?, ?, ?, ?, 'Words.', 1, 1)`,
-      [vid, id, org, mode, n, `${title} v${n}`],
+      `INSERT INTO scan_agreement_versions (id, agreement_id, org_id, mode, version, title, body, created_at, published_at, requires_reaccept)
+       VALUES (?, ?, ?, ?, ?, ?, 'Words.', 1, 1, ?)`,
+      [vid, id, org, mode, n, `${title} v${n}`, reaccept.includes(n) ? 1 : 0],
     );
   }
   return { id, versionIds };
@@ -80,9 +80,6 @@ beforeAll(async () => {
   templateId = await kit.scanTemplate('Walk-in card', {
     actions: [{ id: 'check_in', label: 'Check in', kind: 'check_in' }],
   });
-  const user = await makeUser(kit.fx);
-  await grantScanMembership(kit.fx, orgId, user.id);
-  outsider = fx.fake.session({ userId: user.id, roles: ['user'] });
 });
 
 describe("a pass's agreement acceptances", () => {
@@ -178,23 +175,44 @@ describe("a pass's agreement acceptances", () => {
 
   it('refuses a member without the scanning read capability', async () => {
     const pass = await kit.scanPass(templateId);
-    const stranger = await makeUser(kit.fx);
-    const headers = fx.fake.session({ userId: stranger.id, roles: ['user'] });
-    const res = await read(pass.id, headers);
-    expect([403, 404]).toContain(res.status);
-    expect(outsider).toBeDefined();
+    const author = await makeUser(kit.fx);
+    await grantScanMembership(kit.fx, orgId, author.id, ['template_author']);
+    const headers = fx.fake.session({ userId: author.id, roles: ['user'] });
+    await expectProblem(await read(pass.id, headers), 403, 'FORBIDDEN');
   });
 
-  it('refuses a key without the scans:read scope', async () => {
-    const pass = await kit.scanPass(templateId);
-    const { headers } = await makeApiKey(kit.fx, { orgId, scopes: ['passes:read'] });
+  const keyRead = async (passId: string, scopes: string[]) => {
+    const { headers } = await makeApiKey(kit.fx, { orgId, scopes: scopes as never });
     const app = createApp({ stores: (e) => createAuthStores(e, kit.clock), clock: kit.clock });
-    const res = await app.request(
-      `https://wallet.test/api/v1/passes/${pass.id}/agreements`,
+    return app.request(
+      `https://wallet.test/api/v1/passes/${passId}/agreements`,
       { headers },
       kit.env,
     );
-    expect(res.status).toBe(403);
+  };
+
+  it('refuses a key without the scans:read scope', async () => {
+    const pass = await kit.scanPass(templateId);
+    expect((await keyRead(pass.id, ['passes:read'])).status).toBe(403);
+  });
+
+  it('serves a key with scans:read alone', async () => {
+    const pass = await kit.scanPass(templateId);
+    expect((await keyRead(pass.id, ['scans:read'])).status).toBe(200);
+  });
+
+  it('marks a version out of date only when a later one asks to be re-accepted', async () => {
+    const current = async (versions: number, reaccept: number[]) => {
+      const pass = await kit.scanPass(templateId);
+      const a = await agreement(orgId, 'live', 'Reaccept', versions, reaccept);
+      await accept(pass.id, a.versionIds[0] as string, 100);
+      return AgreementAcceptanceListSchema.parse(await (await read(pass.id)).json()).items[0]
+        ?.current;
+    };
+    expect(await current(3, [])).toBe(true);
+    expect(await current(3, [3])).toBe(false);
+    expect(await current(3, [2])).toBe(false);
+    expect(await current(3, [1])).toBe(true);
   });
 
   it('is gated by the plan in Live and open in Test', async () => {

@@ -1973,7 +1973,7 @@
     }
   },
   "passes.getPassesByIdAgreements": {
-    "description": "The agreements the pass has accepted, newest first, at most 100. `current` says the accepted version is still the current one. Needs `passes:read` and `scans:read`.",
+    "description": "The agreements the pass has accepted, newest first, at most 100. `current` says the accepted version is still the current one. Needs `scans:read`; `passes:read` is not required.",
     "response": {
       "items": [
         {
@@ -1981,12 +1981,12 @@
           "agreementId": "0193a1b2-7c00-7000-8000-96de6adb966f",
           "versionId": "0193a1b2-7c00-7000-8000-db0da45f3a42",
           "version": 3,
-          "kind": "agreement",
-          "title": "Ten-visit card",
+          "kind": "waiver",
+          "title": "Liability waiver",
           "acceptedAt": 1795570500000,
-          "signerRole": "self",
-          "typedName": "Ten-visit card",
-          "minorName": "Ten-visit card",
+          "signerRole": "guardian",
+          "typedName": "Maya Okafor",
+          "minorName": "Noa Okafor",
           "hasSignature": true,
           "current": false
         }

@@ -44,11 +44,12 @@ export async function acceptancesOfPass(
     `SELECT c.id, v.agreement_id, c.version_id, v.version, a.kind, v.title, c.accepted_at,
             c.signer_role, c.typed_name, c.minor_name,
             (c.signature_key IS NOT NULL AND c.signature_deleted_at IS NULL) AS has_signature,
-            (v.version = (SELECT max(x.version) FROM scan_agreement_versions x
-              WHERE x.agreement_id = v.agreement_id AND x.published_at IS NOT NULL)) AS is_current
+            NOT EXISTS (SELECT 1 FROM scan_agreement_versions x
+              WHERE x.agreement_id = v.agreement_id AND x.published_at IS NOT NULL
+                AND x.version > v.version AND x.requires_reaccept = 1) AS is_current
        FROM scan_agreement_acceptances c
-       JOIN scan_agreement_versions v ON v.id = c.version_id
-       JOIN scan_agreements a ON a.id = v.agreement_id
+       JOIN scan_agreement_versions v ON v.id = c.version_id AND v.org_id = c.org_id
+       JOIN scan_agreements a ON a.id = v.agreement_id AND a.org_id = c.org_id
       WHERE c.pass_id = ? AND c.org_id = ? AND c.mode = ?
       ORDER BY c.accepted_at DESC, c.id DESC LIMIT ?`,
     [passId, orgId, mode, limit],
