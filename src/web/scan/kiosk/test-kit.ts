@@ -46,6 +46,8 @@ export interface Call {
   method: string;
   path: string;
   body: unknown;
+  /** The call options the client passed: the abort signal and `retry`. */
+  opts?: { signal?: AbortSignal; retry?: false };
 }
 
 const full = (path: string) =>
@@ -62,6 +64,7 @@ export function fakeKioskServer(handlers: Record<string, Handler>) {
     path: string,
     schema: z.ZodType | null,
     body?: unknown,
+    opts?: Call['opts'],
   ) => {
     const url = full(path.split('?')[0] ?? path);
     const ep = KIOSK_ALLOWED_ENDPOINTS.find(
@@ -70,10 +73,10 @@ export function fakeKioskServer(handlers: Record<string, Handler>) {
     if (!ep) throw new Error(`Not on the kiosk allowlist: ${method} ${url}`);
     if (ep.request && !ep.request.safeParse(body).success)
       throw new Error(`Body refused by the endpoint schema: ${method} ${url}`);
-    calls.push({ method, path: url, body });
+    calls.push({ method, path: url, body, opts });
     const handler = handlers[`${method} ${ep.path}`];
     if (!handler) throw new Error(`No fake for ${method} ${ep.path}`);
-    const data = handler(body);
+    const data = await handler(body);
     return schema ? schema.parse(data) : undefined;
   }) as ScanRequest;
   const staff = {

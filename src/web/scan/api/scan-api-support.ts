@@ -16,7 +16,8 @@ export interface ScanApiDeps {
 
 export type AdminScope = z.infer<typeof ScanAdminScopeSchema>;
 /** `problems` asks for the refusals and holds of the last 15 minutes instead of the newest scans. */
-export type Call = { signal?: AbortSignal; problems?: boolean };
+/** `retry: false` never resends a 409 on its own: a send that spends a guess or a handle must not repeat. */
+export type Call = { signal?: AbortSignal; problems?: boolean; retry?: false };
 
 export const activityPath = (call?: Call): string =>
   call?.problems ? '/activity?problems=1' : '/activity';

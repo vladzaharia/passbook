@@ -24,7 +24,11 @@ function KioskCode({
   onChange: (next: string) => void;
 }) {
   const ref = useRef<HTMLInputElement>(null);
-  useEffect(() => ref.current?.focus(), []);
+  // On open, when a send ends and after Try again: a disabled input drops focus.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `failed` flips on Try again, which must refocus though `disabled` stays false
+  useEffect(() => {
+    if (!disabled) ref.current?.focus();
+  }, [disabled, failed]);
   const cell = (i: number) => (
     <span
       key={i}
@@ -89,8 +93,17 @@ export function CodePanel({ screen, dispatch }: { screen: Code; dispatch: Dispat
             onBack={() => set(applyKey(value, 'back', 'code'))}
           />
         )}
-        <div className="kpanel-foot" data-solo={failed ? '' : undefined}>
-          {failed ? null : (
+        <div className="kpanel-foot" data-pair={failed ? '' : undefined}>
+          {failed ? (
+            <KioskButton
+              tone="quiet"
+              full
+              onClick={() => dispatch({ type: 'open', to: 'help' })}
+              testId="kiosk-code-help"
+            >
+              {KIOSK_COPY.home.help}
+            </KioskButton>
+          ) : (
             <button
               type="button"
               className="kpanel-del"

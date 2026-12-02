@@ -60,10 +60,11 @@ export function LookupPanel({
   const [alpha, setAlpha] = useState(false);
   const first = useRef<HTMLInputElement>(null);
   const second = useRef<HTMLInputElement>(null);
-  // Focus the first field on open and again after Try again, so a hardware keyboard lands too.
+  // Focus the first field on open, when a send ends and after Try again: a disabled input drops focus, and a hardware keyboard or switch needs it back.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `missed` flips on Try again, which must refocus though `busy` stays false
   useEffect(() => {
-    if (!missed) first.current?.focus();
-  }, [missed]);
+    if (!busy) first.current?.focus();
+  }, [busy, missed]);
   const layout: KeyLayout =
     kind === 'email'
       ? 'email'
@@ -147,6 +148,7 @@ export function LookupPanel({
                     {...PRIVATE_INPUT}
                     ref={second}
                     className="kpanel-input kpanel-mono"
+                    type="password"
                     value={phone}
                     disabled={busy}
                     inputMode="none"
@@ -194,7 +196,21 @@ export function LookupPanel({
             {...(kind === 'member' ? { onLetters: () => setAlpha(!alpha) } : {})}
           />
         )}
-        <div className="kpanel-foot" data-solo="">
+        <div
+          className="kpanel-foot"
+          data-solo={missed ? undefined : ''}
+          data-pair={missed ? '' : undefined}
+        >
+          {missed ? (
+            <KioskButton
+              tone="quiet"
+              full
+              onClick={() => dispatch({ type: 'open', to: 'help' })}
+              testId="kiosk-lookup-help"
+            >
+              {KIOSK_COPY.home.help}
+            </KioskButton>
+          ) : null}
           <KioskButton
             full
             onClick={missed ? () => edit('') : go}

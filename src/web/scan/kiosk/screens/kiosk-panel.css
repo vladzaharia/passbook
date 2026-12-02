@@ -164,6 +164,9 @@
 .kpanel-foot[data-solo] {
   grid-template-columns: minmax(0, 1fr);
 }
+.kpanel-foot[data-pair] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
 .kpanel-del {
   display: grid;
   place-items: center;

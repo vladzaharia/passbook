@@ -158,7 +158,7 @@ export function createScanApi(deps: ScanApiDeps) {
     if (attempt.res.status === 409) {
       const code = problemOf(attempt.data)?.code;
       // A scan still being applied by another request: wait as told, once, with the same key.
-      if (code === 'SCAN_IN_PROGRESS' || code === 'PASS_CONFLICT') {
+      if ((code === 'SCAN_IN_PROGRESS' || code === 'PASS_CONFLICT') && call.retry !== false) {
         await sleep(retryAfterMs(attempt.res) ?? 1000);
         attempt = await once(method, path, body, call);
       }
@@ -166,7 +166,7 @@ export function createScanApi(deps: ScanApiDeps) {
       // Never an unpair: only a 401 means the credential is gone.
       else if (code === 'SCAN_CONFIG_CHANGED' && canReload(deps, path, call)) {
         await deps.refreshConfig?.();
-        attempt = await once(method, path, body, call);
+        if (call.retry !== false) attempt = await once(method, path, body, call);
       }
       // The signed-in staff member changed (role, PIN or access): drop the sign-in so the PIN prompt shows.
       else if (code === 'SCAN_STAFF_CHANGED') await dropStaffSignIn();

@@ -41,6 +41,7 @@ export function createKioskController(deps: KioskDeps) {
   let listFresh = false;
   let cursor: string | null = null;
   let stopped = false;
+  let abort = new AbortController();
   let lastScanId: string | null = null;
   let deadline: unknown = null;
   let beat: unknown = null;
@@ -52,6 +53,7 @@ export function createKioskController(deps: KioskDeps) {
     api,
     dispatch: (e) => dispatch(e),
     state: () => state,
+    signal: () => abort.signal,
     newId,
     scanSent: (id) => {
       lastScanId = id;
@@ -100,6 +102,11 @@ export function createKioskController(deps: KioskDeps) {
     const step = reduce(state, { ...input, now: clock.now() } as Parameters<typeof reduce>[1]);
     const changed = step.state !== state;
     const reconnected = !state.net.online && step.state.net.online;
+    // A wipe moves the epoch: a guest request still in flight is cancelled, not just ignored.
+    if (step.state.epoch !== state.epoch) {
+      abort.abort();
+      abort = new AbortController();
+    }
     state = step.state;
     if (reconnected) offline.kick();
     arm();
@@ -214,6 +221,7 @@ export function createKioskController(deps: KioskDeps) {
     },
     stop() {
       stopped = true;
+      abort.abort();
       for (const t of [deadline, beat, poll]) if (t !== null) clock.clearTimeout(t);
       offline.dispose();
     },
