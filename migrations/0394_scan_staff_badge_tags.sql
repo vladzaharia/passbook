@@ -26,3 +26,12 @@ BEGIN
 END;
 CREATE TRIGGER scan_staff_badge_tags_fixed BEFORE UPDATE ON scan_staff_badge_tags
 BEGIN SELECT RAISE(ABORT, 'scan_staff_badge_tags is immutable'); END;
+
+-- A developer org holds no Live data (0393 left scan_staff_badges without its guard). Created last so
+-- they fire first.
+CREATE TRIGGER scan_staff_badges_developer_no_live BEFORE INSERT ON scan_staff_badges
+WHEN NEW.mode = 'live' AND EXISTS (SELECT 1 FROM orgs o WHERE o.id = NEW.org_id AND o.kind = 'developer')
+BEGIN SELECT RAISE(ABORT, 'a developer org holds no Live data'); END;
+CREATE TRIGGER scan_staff_badge_tags_developer_no_live BEFORE INSERT ON scan_staff_badge_tags
+WHEN NEW.mode = 'live' AND EXISTS (SELECT 1 FROM orgs o WHERE o.id = NEW.org_id AND o.kind = 'developer')
+BEGIN SELECT RAISE(ABORT, 'a developer org holds no Live data'); END;
