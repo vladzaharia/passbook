@@ -17,8 +17,8 @@ export interface KeyConnection {
 
 /**
  * The key a Zapier connection's hooks are made with: `zapier:hooks` only, bound to the connection for life,
- * with no expiry and no children. A connection has one key, in either mode: minting again replaces it (a mint in the
- * other mode too) and clears the connection's disabled hooks, so each Zap subscribes again. The secret is returned once.
+ * with no expiry and no children. A connection has one key per mode: minting again replaces
+ * the principal's mode's key only and clears that mode's disabled hooks, so each Zap subscribes again. The secret is returned once.
  */
 export async function mintConnectionKey(
   ctx: ServiceContext,
@@ -63,7 +63,7 @@ export async function mintConnectionKey(
     last_ip_prefix: null,
     created_amr: authority.kind === 'api_key' ? null : authority.amr,
   };
-  const previous = await openConnectionKeys(ctx.env.DB, connection.id);
+  const previous = await openConnectionKeys(ctx.env.DB, connection.id, mode);
   await insertConnectionKey(
     ctx,
     row,

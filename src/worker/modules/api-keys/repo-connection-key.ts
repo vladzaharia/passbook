@@ -1,5 +1,6 @@
 import { grant } from '../../platform/authority.ts';
-import { exactlyOne, rawCheck } from '../../platform/authority-checks.ts';
+import { exactlyOne } from '../../platform/authority-checks.ts';
+import { tenantCheck } from '../../platform/authority-cond.ts';
 import { all } from '../../platform/db.ts';
 import { ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -12,22 +13,23 @@ import type { ApiKeyRow } from './repo-row.ts';
 
 export type TenantKeyAuthority = Exclude<ApiKeyAuthority, { kind: 'platform' }>;
 
-/** The connection's keys that are not revoked, in any mode: the ones a new key replaces (a retiring one too). */
-export const openConnectionKeys = async (db: D1Database, connectionId: string) =>
+/** The connection's keys of one mode that are not revoked: the ones a new key of that mode replaces (a retiring one too). */
+export const openConnectionKeys = async (db: D1Database, connectionId: string, mode: string) =>
   (
     await all<{ key_id: string }>(
       db,
       `SELECT b.key_id FROM api_key_connections b JOIN api_keys k ON k.id = b.key_id
-       WHERE b.connection_id = ? AND k.revoked_at IS NULL ORDER BY b.created_at, b.key_id`,
-      [connectionId],
+       WHERE b.connection_id = ? AND k.mode = ? AND k.revoked_at IS NULL ORDER BY b.created_at, b.key_id`,
+      [connectionId, mode],
     )
   ).map((row) => row.key_id);
 
 /**
- * Mints a connection's key under `org.api_key.connection` (the connection has one key, whatever its mode), in one
- * batch: the key, its binding, the end of the connection's previous keys and the removal of its disabled owned endpoints
- * (a reconnect: the Zaps subscribe again). The batch refuses when the connection holds an open key outside `previous`
- * (a concurrent mint or rotation got there first). The key takes no `api.keys` slot.
+ * Mints a connection's key under `org_mode.api_key.connection` (the connection has one key per mode, and the grant
+ * stores the principal's mode), in one batch: the key, its binding, the end of the connection's previous keys of that mode
+ * and the removal of its disabled owned endpoints of that mode (a reconnect: the Zaps subscribe again). The batch
+ * refuses when the connection holds an open key of that mode outside `previous` (a concurrent mint or rotation got there
+ * first). The key takes no `api.keys` slot.
  * A session needs `integrations:manage`; a key needs `connections:write` (the route) and `api-keys:write` (here).
  */
 export async function insertConnectionKey(
@@ -51,17 +53,18 @@ export async function insertConnectionKey(
   )
     throw new ForbiddenError();
   const g = grant(ctx, {
-    purpose: 'org.api_key.connection',
+    purpose: 'org_mode.api_key.connection',
     principal: tenantPrincipal(authority),
     target: key.id,
     checks: [
       ...capabilityChecks(authority),
       ...(byKey ? [keyScope(authority.keyId, 'api-keys:write')] : []),
       exactlyOne('connections', { id: connectionId, connector_type: 'zapier' }),
-      rawCheck(
+      tenantCheck(
         'stale',
         `NOT EXISTS (SELECT 1 FROM api_key_connections b JOIN api_keys k ON k.id = b.key_id
-          WHERE b.connection_id = ? AND k.revoked_at IS NULL AND k.id NOT IN (${previous.map(() => '?').join(', ')}))`,
+          WHERE b.connection_id = ? AND k.org_id = {org} AND k.mode = {mode} AND k.revoked_at IS NULL
+            AND k.id NOT IN (${previous.map(() => '?').join(', ')}))`,
         [connectionId, ...previous],
       ),
     ],

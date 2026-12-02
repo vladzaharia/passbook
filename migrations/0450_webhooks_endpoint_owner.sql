@@ -51,25 +51,25 @@ WHEN NOT EXISTS (SELECT 1 FROM api_keys k, connections c
       AND k.kind = 'service' AND k.scopes = '["zapier:hooks"]' AND k.revoked_at IS NULL AND k.last_used_at IS NULL)
 BEGIN SELECT RAISE(ABORT, 'a connection key holds zapier:hooks only'); END;
 
--- Revoking or retiring the connection's last unretired, open key disables its endpoints: Zapier then stops being sent
--- anything. A retiring key does not count (it ends by time, with no write to catch), so revoking its successor during the
--- overlap ends it too. A retired or revoked key whose successor is unretired and open leaves the endpoints alone.
+-- Revoking or retiring the connection's last unretired, open key of a mode disables its endpoints of that mode
+-- (an owned endpoint takes its key's mode): Zapier then stops being sent anything. A retiring key does not count
+-- (it ends by time, with no write to catch), so revoking its successor during the overlap ends it too. A retired or revoked key whose successor is unretired and open leaves the endpoints alone.
 CREATE TRIGGER api_key_connections_revoke AFTER UPDATE OF revoked_at ON api_keys
 WHEN NEW.revoked_at IS NOT NULL AND OLD.revoked_at IS NULL
   AND EXISTS (SELECT 1 FROM api_key_connections b WHERE b.key_id = NEW.id)
   AND NOT EXISTS (
     SELECT 1 FROM api_key_connections b JOIN api_keys o ON o.id = b.key_id
     WHERE b.connection_id = (SELECT connection_id FROM api_key_connections WHERE key_id = NEW.id)
-      AND o.id <> NEW.id AND o.revoked_at IS NULL AND o.retire_at IS NULL
+      AND o.id <> NEW.id AND o.mode = NEW.mode AND o.revoked_at IS NULL AND o.retire_at IS NULL
       AND (o.expires_at IS NULL OR o.expires_at > NEW.revoked_at))
 BEGIN
   UPDATE api_keys SET revoked_at = NEW.revoked_at
-  WHERE revoked_at IS NULL AND retire_at IS NOT NULL AND id <> NEW.id
+  WHERE revoked_at IS NULL AND retire_at IS NOT NULL AND id <> NEW.id AND mode = NEW.mode
     AND id IN (SELECT key_id FROM api_key_connections
                WHERE connection_id = (SELECT connection_id FROM api_key_connections WHERE key_id = NEW.id));
   UPDATE webhook_endpoints SET status = 'disabled', disabled_at = NEW.revoked_at, lane_token = NULL, lane_until = NULL
   WHERE owner_connection_id = (SELECT connection_id FROM api_key_connections WHERE key_id = NEW.id)
-    AND status <> 'disabled';
+    AND mode = NEW.mode AND status <> 'disabled';
 END;
 
 CREATE TRIGGER api_key_connections_retire AFTER UPDATE OF retire_at ON api_keys
@@ -78,13 +78,13 @@ WHEN NEW.retire_at IS NOT NULL AND OLD.retire_at IS NULL AND NEW.revoked_at IS N
   AND NOT EXISTS (
     SELECT 1 FROM api_key_connections b JOIN api_keys o ON o.id = b.key_id
     WHERE b.connection_id = (SELECT connection_id FROM api_key_connections WHERE key_id = NEW.id)
-      AND o.id <> NEW.id AND o.revoked_at IS NULL AND o.retire_at IS NULL
+      AND o.id <> NEW.id AND o.mode = NEW.mode AND o.revoked_at IS NULL AND o.retire_at IS NULL
       AND (o.expires_at IS NULL OR o.expires_at > CAST(strftime('%s', 'now') AS INTEGER) * 1000))
 BEGIN
   UPDATE webhook_endpoints
   SET status = 'disabled', disabled_at = CAST(strftime('%s', 'now') AS INTEGER) * 1000, lane_token = NULL, lane_until = NULL
   WHERE owner_connection_id = (SELECT connection_id FROM api_key_connections WHERE key_id = NEW.id)
-    AND status <> 'disabled';
+    AND mode = NEW.mode AND status <> 'disabled';
 END;
 
 -- Deleting a connection revokes its key; the endpoints go by cascade.

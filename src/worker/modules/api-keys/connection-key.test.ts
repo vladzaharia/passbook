@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
 import { makeApiKey, setLimit } from '../../../../test/helpers/index.ts';
 import { all, first, run } from '../../platform/db.ts';
+import { createApiKeyStore } from './service.ts';
 import { create, f, h, keyBody, member, org, other, setup, teardown } from './test-kit.ts';
 
 const read = vi.hoisted(() => ({ after: null as (() => Promise<unknown>) | null }));
@@ -40,15 +41,16 @@ async function connection(type: string, orgId = org.id) {
   return id;
 }
 
-async function hook(connectionId: string, n = 1, orgId = org.id) {
+async function hook(connectionId: string, n = 1, mode = 'live', orgId = org.id) {
   const now = h.clock.now();
   await run(
     h.env.DB,
     `INSERT INTO webhook_endpoints (id, org_id, mode, url, event_types, api_version, created_at, updated_at, owner_connection_id)
-     VALUES (?, ?, 'live', ?, '["pass.created"]', '2026-01-01', ?, ?, ?)`,
+     VALUES (?, ?, ?, ?, '["pass.created"]', '2026-01-01', ?, ?, ?)`,
     [
       `hook-${connectionId}-${n}`,
       orgId,
+      mode,
       `https://hooks.zapier.com/hooks/standard/${n}/`,
       now,
       now,
@@ -58,8 +60,12 @@ async function hook(connectionId: string, n = 1, orgId = org.id) {
   return `hook-${connectionId}-${n}`;
 }
 
+const testSession = () => ({ ...session, 'x-passbook-mode': 'test' });
 const mint = (id: string, headers = session) =>
   h.call(`/api/v1/connections/${id}/zapier-key`, { method: 'POST', headers });
+const storedMode = async (keyId: string) =>
+  (await first<{ mode: string }>(h.env.DB, 'SELECT mode FROM api_keys WHERE id = ?', [keyId]))
+    ?.mode;
 const status = async (id: string) =>
   (
     await first<{ status: string }>(h.env.DB, 'SELECT status FROM webhook_endpoints WHERE id = ?', [
@@ -168,18 +174,72 @@ describe('Zapier connection key', () => {
     expect(await status(fresh)).toBe('active');
   });
 
-  it('a mint in the other mode replaces the key', async () => {
+  it("stores the principal's mode: a Test mint is a Test key, a Live mint a Live key", async () => {
+    const id = await connection('zapier');
+    const response = await mint(id, testSession());
+    expect(response.status).toBe(201);
+    const test = (await response.json()) as { id: string; mode: string; secret: string };
+    expect(test.mode).toBe('test');
+    expect(await storedMode(test.id)).toBe('test');
+    const store = createApiKeyStore(h.env, h.clock);
+    expect((await store.resolve(test.secret))?.mode).toBe('test');
+    const live = (await (await mint(id)).json()) as { id: string; mode: string; secret: string };
+    expect(live.mode).toBe('live');
+    expect(await storedMode(live.id)).toBe('live');
+    expect((await store.resolve(live.secret))?.mode).toBe('live');
+  });
+
+  it("a mint replaces only its own mode's key and leaves the other mode's hooks alone", async () => {
     const id = await connection('zapier');
     const live = (await (await mint(id)).json()) as { id: string };
-    const endpoint = await hook(id);
-    const response = await mint(id, { ...session, 'x-passbook-mode': 'test' });
-    expect(response.status).toBe(201);
-    const test = (await response.json()) as { id: string };
-    expect((await keyRow(live.id))?.revoked_at).not.toBeNull();
+    const liveHook = await hook(id, 1, 'live');
+    const test = (await (await mint(id, testSession())).json()) as { id: string };
+    const testHook = await hook(id, 2, 'test');
+    expect((await keyRow(live.id))?.revoked_at).toBeNull();
     expect((await keyRow(test.id))?.revoked_at).toBeNull();
-    expect(await status(endpoint)).toBe('active');
-    expect((await mint(id)).status).toBe(201);
+    const test2 = (await (await mint(id, testSession())).json()) as { id: string };
     expect((await keyRow(test.id))?.revoked_at).not.toBeNull();
+    expect((await keyRow(test2.id))?.revoked_at).toBeNull();
+    expect((await keyRow(live.id))?.revoked_at).toBeNull();
+    expect(await status(liveHook)).toBe('active');
+    expect(await status(testHook)).toBe('active');
+    const live2 = (await (await mint(id)).json()) as { id: string };
+    expect((await keyRow(live.id))?.revoked_at).not.toBeNull();
+    expect((await keyRow(test2.id))?.revoked_at).toBeNull();
+    expect((await keyRow(live2.id))?.revoked_at).toBeNull();
+  });
+
+  it("revoking or retiring one mode's key disables only that mode's hooks", async () => {
+    const id = await connection('zapier');
+    const live = (await (await mint(id)).json()) as { id: string };
+    const test = (await (await mint(id, testSession())).json()) as { id: string };
+    const liveHook = await hook(id, 1, 'live');
+    const testHook = await hook(id, 2, 'test');
+    await revokeKey(test.id);
+    expect(await status(testHook)).toBe('disabled');
+    expect(await status(liveHook)).toBe('active');
+    await run(h.env.DB, 'UPDATE api_keys SET retire_at = ? WHERE id = ?', [
+      h.clock.now() + 3_600_000,
+      live.id,
+    ]);
+    expect(await status(liveHook)).toBe('disabled');
+  });
+
+  it('first mints in the same mode at once leave exactly one key bound', async () => {
+    for (const headers of [session, testSession()]) {
+      const id = await connection('zapier');
+      const responses = await Promise.all([mint(id, headers), mint(id, headers)]);
+      const codes = responses.map((response) => response.status).sort();
+      expect(codes[0]).toBe(201);
+      expect([201, 409]).toContain(codes[1]);
+      const open = await all<{ key_id: string }>(
+        h.env.DB,
+        `SELECT b.key_id FROM api_key_connections b JOIN api_keys k ON k.id = b.key_id
+         WHERE b.connection_id = ? AND k.revoked_at IS NULL`,
+        [id],
+      );
+      expect(open).toHaveLength(1);
+    }
   });
 
   it('a mint that lost a race to another mint is refused, and one key is left', async () => {
