@@ -6,7 +6,7 @@ import { ValidationError } from '../../platform/errors.ts';
 import { connectorInfo } from './dto.ts';
 import { runFeeds } from './feed.ts';
 import { runOps } from './ops.ts';
-import { setConnectionOutbound } from './ops-api.ts';
+import { getConnectionOutbound, setConnectionOutbound } from './ops-api.ts';
 import {
   addEvent,
   createdByConnection,
@@ -82,6 +82,17 @@ describe('delete on void', () => {
     expect(on.deleteOnVoid).toBe(true);
     const kept = await setConnectionOutbound(kit.sctx, kit.actor, id, false);
     expect(kept).toMatchObject({ enabled: false, deleteOnVoid: true });
+  });
+
+  it('is read back with the backlog, off before it was ever set', async () => {
+    const { id } = await outboundConnection(kit);
+    await setConnectionOutbound(kit.sctx, kit.actor, id, true, true);
+    expect(await getConnectionOutbound(kit.sctx, id)).toEqual({
+      enabled: true,
+      deleteOnVoid: true,
+      pending: 0,
+      dead: 0,
+    });
   });
 });
 

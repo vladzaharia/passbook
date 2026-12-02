@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-02",
+  "changes": [
+    {
+      "key": "GET /api/v1/connections/{id}/outbound new operation",
+      "class": "additive",
+      "operationId": "connections.getConnectionsByIdOutbound",
+      "op": "GET /api/v1/connections/{id}/outbound",
+      "change": "new operation",
+      "note": "Reads whether outbound sync is on, with the backlog counts."
+    }
+  ]
+}

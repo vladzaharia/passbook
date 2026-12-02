@@ -1556,5 +1556,14 @@
       "expiresAt": 1798790399999
     },
     "description": "Registers or unregisters the vendor-side webhooks of a connector that manages them; `action` is `register` or `unregister`. Register replaces earlier registrations; a vendor refusal on unregister keeps them so the call can be repeated. The connection must be in webhook mode. Needs connections:write."
+  },
+  "connections.getConnectionsByIdOutbound": {
+    "description": "Reads whether outbound sync is on, whether a voided pass deletes the vendor record, and the backlog: pending and dead operations. Needs connections:read.",
+    "response": {
+      "enabled": true,
+      "deleteOnVoid": false,
+      "pending": 2,
+      "dead": 0
+    }
   }
 }

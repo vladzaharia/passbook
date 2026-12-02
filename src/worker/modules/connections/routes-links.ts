@@ -28,7 +28,12 @@ import { requireTenantSessionOrApiKey } from '../passes/http.ts';
 import { authorizeConnection, authorizeStoredConnection } from './access.ts';
 import { bindLink, findLinks, listConnectionLinks, unbindLink } from './links.ts';
 import { connectionListOrg } from './list-routes.ts';
-import { listConnectionOps, retryConnectionOp, setConnectionOutbound } from './ops-api.ts';
+import {
+  getConnectionOutbound,
+  listConnectionOps,
+  retryConnectionOp,
+  setConnectionOutbound,
+} from './ops-api.ts';
 import { registerConnectionConflictRoutes } from './routes-conflicts.ts';
 import { registerConnectionVoidHoldRoute } from './routes-void-hold.ts';
 import { requireConnection } from './service-shared.ts';
@@ -149,6 +154,23 @@ export function registerConnectionOpRoutes(router: OpenAPIHono<AppBindings>): vo
       const { id, opId } = c.req.valid('param');
       await authorizeById(c, id, 'integrations:manage');
       return c.json(await retryConnectionOp(serviceContext(c), actorOf(c.var.auth), id, opId));
+    },
+  );
+  register(
+    router,
+    'connections',
+    {
+      method: 'get',
+      path: '/{id}/outbound',
+      summary: 'Read the outbound sync rules and backlog',
+      params: IdParamSchema,
+      response: OutboundSchema,
+    },
+    async (c) => {
+      assertLive(c);
+      const id = c.req.valid('param').id;
+      await authorizeById(c, id, 'integrations:read');
+      return c.json(await getConnectionOutbound(serviceContext(c), id));
     },
   );
   register(

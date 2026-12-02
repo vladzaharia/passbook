@@ -684,6 +684,12 @@ export const SEEDS: Record<string, unknown> = {
     lastSuccessAt: null,
     runs: [],
   },
+  'connections.getConnectionsByIdOutbound response': {
+    enabled: true,
+    deleteOnVoid: false,
+    pending: 2,
+    dead: 0,
+  },
   'connections.patchConnectionsById request': { intervalSeconds: 1800 },
   'connections.patchConnectionsById response': {
     ...CONNECTION,

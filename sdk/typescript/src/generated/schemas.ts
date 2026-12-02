@@ -1969,6 +1969,13 @@ export type ConnectionsOpsRetryResponse = {
   updatedAt: number;
 };
 
+export type ConnectionsOutboundRetrieveResponse = {
+  enabled: boolean;
+  deleteOnVoid: boolean;
+  pending: number;
+  dead: number;
+};
+
 export type ConnectionsOutboundSetParams = {
   enabled: boolean;
   deleteOnVoid?: boolean;

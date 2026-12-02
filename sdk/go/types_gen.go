@@ -2667,6 +2667,15 @@ type ConnectionsOpsRetryResponse struct {
 
 type ConnectionsOpsRetryResult = ConnectionsOpsRetryResponse
 
+type ConnectionsOutboundRetrieveResponse struct {
+	Enabled      bool  `json:"enabled"`
+	DeleteOnVoid bool  `json:"deleteOnVoid"`
+	Pending      int64 `json:"pending"`
+	Dead         int64 `json:"dead"`
+}
+
+type ConnectionsOutboundRetrieveResult = ConnectionsOutboundRetrieveResponse
+
 type ConnectionsOutboundSetBody = ConnectionsOutboundSetParams
 
 type ConnectionsOutboundSetParams struct {

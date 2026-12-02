@@ -376,6 +376,8 @@ __all__ = [
     "ConnectionsOpsListResult",
     "ConnectionsOpsRetryResponse",
     "ConnectionsOpsRetryResult",
+    "ConnectionsOutboundRetrieveResponse",
+    "ConnectionsOutboundRetrieveResult",
     "ConnectionsOutboundSetBody",
     "ConnectionsOutboundSetParams",
     "ConnectionsOutboundSetResponse",
@@ -4972,6 +4974,12 @@ class ConnectionsOpsRetryResponse(_Model):
     lastErrorCode: str | None
     createdAt: int
     updatedAt: int
+
+class ConnectionsOutboundRetrieveResponse(_Model):
+    enabled: bool
+    deleteOnVoid: bool
+    pending: int
+    dead: int
 
 class ConnectionsOutboundSetParams(_Model):
     enabled: bool
@@ -20194,6 +20202,8 @@ ConnectionsListResult = ConnectionsListResponse
 ConnectionsOpsListResult = ConnectionsOpsListResponse
 
 ConnectionsOpsRetryResult = ConnectionsOpsRetryResponse
+
+ConnectionsOutboundRetrieveResult = ConnectionsOutboundRetrieveResponse
 
 ConnectionsOutboundSetBody = ConnectionsOutboundSetParams
 

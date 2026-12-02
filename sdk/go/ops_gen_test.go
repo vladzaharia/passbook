@@ -602,6 +602,13 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"connections.outbound.retrieve", "GET", "/api/v1/connections/id1/outbound", false,
+		"", `{"enabled":false,"deleteOnVoid":false,"pending":0,"dead":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Connections.Outbound.Retrieve(ctx, "id1")
+		},
+	},
+	{
 		"connections.outbound.set", "PUT", "/api/v1/connections/id1/outbound", false,
 		`{"enabled":false}`, `{"enabled":false,"deleteOnVoid":false,"pending":0,"dead":0}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {

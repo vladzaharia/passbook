@@ -156,3 +156,13 @@ export async function setConnectionOutbound(
     ...(await opTotals(ctx.env.DB, conn.orgId, connectionId)),
   };
 }
+
+export async function getConnectionOutbound(ctx: ServiceContext, connectionId: string) {
+  const conn = await requireConnection(ctx, connectionId);
+  const row = await getOutbound(ctx.env.DB, conn.orgId, connectionId);
+  return {
+    enabled: row?.enabled === 1,
+    deleteOnVoid: row?.delete_on_void === 1,
+    ...(await opTotals(ctx.env.DB, conn.orgId, connectionId)),
+  };
+}

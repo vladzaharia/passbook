@@ -1847,6 +1847,15 @@ func newConnectionsOutboundResource(c *core) *ConnectionsOutboundResource {
 	}
 }
 
+// Retrieve Read the outbound sync rules and backlog `GET /api/v1/connections/{id}/outbound`
+func (r *ConnectionsOutboundResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*ConnectionsOutboundRetrieveResult, error) {
+	var out ConnectionsOutboundRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/connections/" + pathEscape(id) + "/outbound"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Set Turn outbound sync on or off `PUT /api/v1/connections/{id}/outbound`
 func (r *ConnectionsOutboundResource) Set(ctx context.Context, id string, body *ConnectionsOutboundSetBody, opts ...RequestOption) (*ConnectionsOutboundSetResult, error) {
 	var out ConnectionsOutboundSetResult

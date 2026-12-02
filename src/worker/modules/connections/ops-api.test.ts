@@ -143,6 +143,21 @@ describe('ops api', () => {
     const on = await call('PUT', `/connections/${id}/outbound`, { enabled: true });
     expect(await on.json()).toMatchObject({ enabled: true });
   });
+
+  it('reads outbound back with the backlog, and 404s across tenants', async () => {
+    const { id, passIds } = await outboundConnection(kit);
+    await killOp(passIds[0] as string);
+    const got = await call('GET', `/connections/${id}/outbound`);
+    expect(got.status).toBe(200);
+    expect(await got.json()).toEqual({ enabled: true, deleteOnVoid: true, pending: 0, dead: 1 });
+    await call('PUT', `/connections/${id}/outbound`, { enabled: false });
+    expect(await (await call('GET', `/connections/${id}/outbound`)).json()).toMatchObject({
+      enabled: false,
+    });
+    const other = await makeOrg(kit);
+    const foreign = (await createDemo(kit, { orgId: other.id } as never)).id;
+    expect((await call('GET', `/connections/${foreign}/outbound`)).status).toBe(404);
+  });
 });
 
 describe('sync rules over HTTP', () => {

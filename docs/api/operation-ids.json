@@ -108,6 +108,7 @@
   "connections.getConnectionsByIdFiles",
   "connections.getConnectionsByIdLinks",
   "connections.getConnectionsByIdOps",
+  "connections.getConnectionsByIdOutbound",
   "connections.getConnectionsByIdRuns",
   "connections.getConnectionsByIdSetup",
   "connections.getConnectionsByIdWebhookArrivals",

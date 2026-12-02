@@ -2793,6 +2793,31 @@
   }
  },
  {
+  "id": "connections.getConnectionsByIdOutbound",
+  "call": "connections.outbound.retrieve",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/connections/{id}/outbound",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "enabled": false,
+   "deleteOnVoid": false,
+   "pending": 0,
+   "dead": 0
+  }
+ },
+ {
   "id": "connections.putConnectionsByIdOutbound",
   "call": "connections.outbound.set",
   "published": true,

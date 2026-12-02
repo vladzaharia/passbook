@@ -71468,6 +71468,29 @@
           "updatedAt"
         ]
       },
+      "ConnectionsOutboundRetrieveResponse": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "deleteOnVoid": {
+            "type": "boolean"
+          },
+          "pending": {
+            "type": "integer"
+          },
+          "dead": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "enabled",
+          "deleteOnVoid",
+          "pending",
+          "dead"
+        ]
+      },
       "ConnectionsOutboundSetParams": {
         "type": "object",
         "properties": {
@@ -166643,6 +166666,85 @@
       }
     },
     "/api/v1/connections/{id}/outbound": {
+      "get": {
+        "summary": "Read the outbound sync rules and backlog",
+        "tags": [
+          "connections"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionsOutboundRetrieveResponse"
+                },
+                "example": {
+                  "enabled": true,
+                  "deleteOnVoid": false,
+                  "pending": 2,
+                  "dead": 0
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "connections.getConnectionsByIdOutbound",
+        "x-sdk": {
+          "resource": "connections.outbound",
+          "method": "retrieve"
+        },
+        "description": "Reads whether outbound sync is on, whether a voided pass deletes the vendor record, and the backlog: pending and dead operations. Needs connections:read.",
+        "security": [
+          {
+            "apiKey": [
+              "connections:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONNECTION_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      },
       "put": {
         "summary": "Turn outbound sync on or off",
         "tags": [
@@ -166668,7 +166770,8 @@
                 "$ref": "#/components/schemas/ConnectionsOutboundSetParams"
               },
               "example": {
-                "enabled": true
+                "enabled": true,
+                "deleteOnVoid": false
               }
             }
           }
@@ -166683,6 +166786,7 @@
                 },
                 "example": {
                   "enabled": true,
+                  "deleteOnVoid": false,
                   "pending": 7,
                   "dead": 13
                 }

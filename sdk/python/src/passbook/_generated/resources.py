@@ -1665,6 +1665,14 @@ class ConnectionsOutboundResource:
     def __init__(self, core: Core) -> None:
         self._core = core
 
+    def retrieve(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ConnectionsOutboundRetrieveResult:
+        """Read the outbound sync rules and backlog `GET /api/v1/connections/{id}/outbound`"""
+        return self._core.request("GET", f"/api/v1/connections/{_p(id)}/outbound", result=m.ConnectionsOutboundRetrieveResult, **opts)
+
     def set(
         self,
         id: str,
