@@ -1,6 +1,6 @@
 import { idem } from '../../billing/idem.ts';
 import { jobGrant } from '../../platform/authority.ts';
-import { exists } from '../../platform/authority-cond.ts';
+import { exists, notExists } from '../../platform/authority-cond.ts';
 import { lt, lte } from '../../platform/authority-expr.ts';
 import type { Grant } from '../../platform/authority-grant.ts';
 import { BILLING_OUTBOX_PURPOSE } from '../../platform/authority-restricted/billing-provider.ts';
@@ -72,7 +72,11 @@ export function enqueueOutbox(g: Grant, row: OutboxEnqueue, namesOrg: boolean): 
     row.now,
     row.now,
   ];
-  g.upsert('billing_outbox', columns, values, { doNothing: true });
+  g.insertSelect('billing_outbox', columns, values, {
+    when: [
+      notExists('billing_outbox', { provider: row.provider, idempotency_key: row.idempotencyKey }),
+    ],
+  });
 }
 
 /**
