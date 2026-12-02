@@ -3192,6 +3192,9 @@
     "WALLET_PROJECTION_UNSUPPORTED",
     "WORKBENCH_TEST_ONLY"
   ],
+  "hooks post /{provider}": [
+    "UNSAFE_URL"
+  ],
   "identities delete /{id}": [
     "IDENTITY_IN_USE",
     "IDENTITY_NOT_FOUND",

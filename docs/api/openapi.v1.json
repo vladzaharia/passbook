@@ -225155,6 +225155,73 @@
           "WORKBENCH_TEST_ONLY"
         ]
       }
+    },
+    "/hooks/billing/{provider}": {
+      "post": {
+        "summary": "Inbound billing provider webhook (signature verified)",
+        "tags": [
+          "hooks"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "provider",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "accepted": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  },
+                  "required": [
+                    "accepted"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "hooks.postHooksBillingByProvider",
+        "x-sdk": {
+          "resource": "hooks",
+          "method": "receiveBillingWebhook",
+          "sdk": false,
+          "reason": "Inbound billing provider webhook, authenticated by the provider's signature, not an API key."
+        },
+        "security": [],
+        "x-public": true,
+        "x-codes": [
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "VALIDATION"
+        ]
+      }
     }
   },
   "webhooks": {

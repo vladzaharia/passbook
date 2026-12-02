@@ -809,6 +809,12 @@
     "resource": "holders",
     "method": "unassign"
   },
+  "hooks.postHooksBillingByProvider": {
+    "resource": "hooks",
+    "method": "receiveBillingWebhook",
+    "sdk": false,
+    "reason": "Inbound billing provider webhook, authenticated by the provider's signature, not an API key."
+  },
   "identities.deleteIdentitiesById": {
     "resource": "identities",
     "method": "delete"

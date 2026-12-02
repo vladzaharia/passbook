@@ -194,6 +194,7 @@
   "holders.postHoldersClearBlock",
   "holders.postHoldersReassign",
   "holders.postHoldersUnassign",
+  "hooks.postHooksBillingByProvider",
   "identities.deleteIdentitiesById",
   "identities.deleteIdentitiesByIdPushKey",
   "identities.getIdentities",
