@@ -58,6 +58,7 @@ export const TABLES: Record<string, string[]> = {
   brandName: ['Northwind Kids', 'Northwind Cafe', 'Northwind Events'],
   operation: ['Delete sandbox', 'Sync connection', 'Update passes'],
   operationStep: ['Remove Test passes', 'Revoke keys', 'Send pages'],
+  scannerApp: ['AltStore source', 'F-Droid repo', 'TestFlight', 'Google Play'],
   design: ['Day pass, bold', 'Day pass, photo', 'Season card', 'Event ticket'],
 };
 
@@ -97,6 +98,7 @@ const KEYED: [RegExp, RegExp, string][] = [
 const RULES: [RegExp, string][] = [
   // An operation a start answers (`.operation.title`, `.operation.steps[].label`), whatever the area.
   [/^(steps)$/, 'operationStep'],
+  [/^(ios|android)$/, 'scannerApp'],
   [/^(designs?)$/, 'design'],
   [/^(operation)$/, 'operation'],
   [/^(sandbox)$/, 'sandbox'],

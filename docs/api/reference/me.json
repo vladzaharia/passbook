@@ -262,5 +262,27 @@
     "response": {
       "ok": true
     }
+  },
+  "me.getScannerApps": {
+    "response": {
+      "ios": [
+        {
+          "platform": "ios",
+          "kind": "altstore",
+          "label": "AltStore source",
+          "url": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ",
+          "availability": "public"
+        }
+      ],
+      "android": [
+        {
+          "platform": "ios",
+          "kind": "altstore",
+          "label": "AltStore source",
+          "url": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ",
+          "availability": "public"
+        }
+      ]
+    }
   }
 }
