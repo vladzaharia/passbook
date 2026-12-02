@@ -10,7 +10,7 @@ import {
   giveRefusal,
   menuKit,
   send,
-} from './staff-menu-test-kit.ts';
+} from './staff-menu-test-fixtures.ts';
 
 const m = menuKit();
 

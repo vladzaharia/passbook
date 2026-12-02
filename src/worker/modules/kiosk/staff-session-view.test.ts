@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { KioskStaffSessionSchema } from '../../../shared/contracts/scan-kiosk.ts';
 import { pairKiosk } from './lookup-test-fixtures.ts';
-import { boundKiosk, menuKit, send } from './staff-menu-test-kit.ts';
+import { boundKiosk, menuKit, send } from './staff-menu-test-fixtures.ts';
 
 const m = menuKit();
 const CAPS = {

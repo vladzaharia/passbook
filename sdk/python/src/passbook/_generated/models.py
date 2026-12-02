@@ -2405,6 +2405,8 @@ __all__ = [
     "ScanRosterSubjectsItemPItem",
     "ScanSession",
     "ScanSessionLevels",
+    "ScanSessionOrKiosk",
+    "ScanSessionOrKiosk2",
     "ScanSessionStaffListItem",
     "ScanSessionTemplatesItem",
     "ScanSessionTemplatesItemActionsItem",
@@ -2507,6 +2509,8 @@ __all__ = [
     "ScanSummaryOverridesLatestItem",
     "ScanTemplateRef",
     "ScanWorkspace",
+    "ScanWorkspaceOrKiosk",
+    "ScanWorkspaceOrKiosk2",
     "ScanZonesArchiveResponse",
     "ScanZonesArchiveResponseCheckedAtItem",
     "ScanZonesArchiveResponsePlansItem",
@@ -17253,6 +17257,10 @@ class ScanSessionLevels(_Model):
     approve: _Literal["low", "medium", "high", "top"] | str
     access: _Literal["low", "medium"] | str
 
+class ScanSessionOrKiosk2(_Model):
+    staff: _Dict[str, _Any] | None
+    expiresAt: int | None
+
 class ScanSessionStaffListItem(_Model):
     id: str
     name: str
@@ -17919,6 +17927,10 @@ class ScanSummaryOverridesLatestItem(_Model):
     staffName: str | None
     approvedBy: str | None
     reason: str | None
+
+class ScanWorkspaceOrKiosk2(_Model):
+    staff: _Dict[str, _Any] | None
+    expiresAt: int | None
 
 class ScanZonesArchiveResponse(_Model):
     occupancy: _Literal["off", "track", "enforce"] | str
@@ -22622,6 +22634,8 @@ ScanHostsUpdateResult = ScanHostsUpdateResponse
 
 ScanPrevious = _Dict[str, _Any] | None
 
+ScanSessionOrKiosk = ScanSession | ScanSessionOrKiosk2
+
 ScanSetupAnswer = ScanSetupAnswer1 | ScanSetupAnswer2
 
 ScanSetupsListResult = ScanSetupsListResponse
@@ -22643,6 +22657,8 @@ ScanStaffUpdateResult = ScanStaff
 ScanTemplateRef = _Dict[str, _Any] | None
 
 ScanWorkspace = _Dict[str, _Any] | None
+
+ScanWorkspaceOrKiosk = ScanWorkspace | ScanWorkspaceOrKiosk2 | None
 
 ScanZonesArchiveResult = ScanZonesArchiveResponse
 

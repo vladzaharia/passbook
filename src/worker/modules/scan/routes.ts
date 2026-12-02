@@ -7,7 +7,7 @@ import {
   ScanResolveRequestSchema,
   ScanUndoRequestSchema,
 } from '../../../shared/contracts/scan.ts';
-import { KioskStaffSessionSchema } from '../../../shared/contracts/scan-kiosk.ts';
+import { ScanWorkspaceOrKioskSchema } from '../../../shared/contracts/scan-kiosk-views.ts';
 import {
   ScanLookupRequestSchema,
   ScanLookupResultSchema,
@@ -19,16 +19,14 @@ import {
 import { SessionDevicesSchema } from '../../../shared/contracts/scanning-session-devices.ts';
 import {
   ReportScanDeviceSchema,
-  ScanWorkspaceSchema,
   SessionActivitySchema,
 } from '../../../shared/contracts/scanning-sessions.ts';
-import { isKioskRole } from '../../../shared/scan-roles.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { markGuardDone } from '../../platform/request-timing.ts';
 import { ownUse } from '../../platform/router-scope.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { registerKioskLookupRoutes } from '../kiosk/routes-lookup.ts';
-import { kioskStaffSession } from '../kiosk/staff-session-view.ts';
+import { reportDeviceView } from '../kiosk/staff-session-view.ts';
 import { approvalOf } from './approval.ts';
 import { deepFreeze } from './freeze.ts';
 import { actGroup, undoGroup, withBundle } from './group.ts';
@@ -59,7 +57,6 @@ import { registerScanSignOutRoute } from './routes-sign-out.ts';
 import { registerScanStaffRoutes } from './routes-staff-session.ts';
 import { registerScanTagRoutes } from './routes-tags.ts';
 import { capturingContext } from './scan-capture.ts';
-import { reportScanDevice } from './scanning-workspace.ts';
 import { cloneObservedScanActor } from './scanning-workspace-observation.ts';
 import { buildSession } from './session.ts';
 import { sessionActivityFor } from './session-activity.ts';
@@ -157,17 +154,12 @@ register(
     path: '/device',
     summary: 'Report screen and input capabilities',
     body: ReportScanDeviceSchema,
-    response: z.union([ScanWorkspaceSchema.nullable(), KioskStaffSessionSchema]),
+    response: ScanWorkspaceOrKioskSchema,
   },
-  async (c) => {
-    const ctx = serviceContext(c);
-    const actor = scanActorOf(c);
-    const workspace = await reportScanDevice(ctx, actor, c.req.valid('json').capabilities);
-    // A kiosk gets its own staff projection, never the workspace.
-    return c.json(
-      isKioskRole(actor.scanner?.deviceRole) ? await kioskStaffSession(ctx, actor) : workspace,
-    );
-  },
+  async (c) =>
+    c.json(
+      await reportDeviceView(serviceContext(c), scanActorOf(c), c.req.valid('json').capabilities),
+    ),
 );
 
 register(

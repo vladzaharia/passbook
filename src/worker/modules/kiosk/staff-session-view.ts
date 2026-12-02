@@ -1,8 +1,10 @@
 import type { KioskStaffSession } from '../../../shared/contracts/scan-kiosk.ts';
+import { isKioskRole } from '../../../shared/scan-roles.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from '../scan/guard.ts';
 import { getScanner } from '../scan/repo-device.ts';
 import { getStaff } from '../scan/repo-staff.ts';
+import { reportScanDevice } from '../scan/scanning-workspace.ts';
 import { bindingEnd, boundStaff } from '../scan/staff-binding.ts';
 import { staffLimitsOf } from '../scan/staff-limits.ts';
 
@@ -29,4 +31,14 @@ export async function kioskStaffSession(
     staff: { name: bound.name.slice(0, 80), role: bound.role },
     expiresAt: Math.min(idleEnd, bindingEnd(row)),
   };
+}
+
+/** POST /scan/device: the workspace, or for a kiosk its own staff projection. */
+export async function reportDeviceView(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  capabilities: Parameters<typeof reportScanDevice>[2],
+) {
+  const workspace = await reportScanDevice(ctx, actor, capabilities);
+  return isKioskRole(actor.scanner?.deviceRole) ? await kioskStaffSession(ctx, actor) : workspace;
 }

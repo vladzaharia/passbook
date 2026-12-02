@@ -2,7 +2,7 @@ import type { OpenAPIHono } from '@hono/zod-openapi';
 import { z } from 'zod';
 import { CursorQuerySchema } from '../../../shared/contracts/common.ts';
 import { ScanStaffExtendSchema } from '../../../shared/contracts/scan-help.ts';
-import { KioskStaffSessionSchema } from '../../../shared/contracts/scan-kiosk.ts';
+import { ScanSessionOrKioskSchema } from '../../../shared/contracts/scan-kiosk-views.ts';
 import {
   type ScanSession,
   ScanSessionSchema,
@@ -21,8 +21,6 @@ import { extendStaff } from './staff-extend.ts';
 import { setOwnPin } from './staff-self-pin.ts';
 import { searchStaff, signInStaff, signOutStaff } from './staff-session.ts';
 
-/** A kiosk's answer is its own projection (`KioskStaffSessionSchema`); every other device gets the session. */
-const ScanSessionOrKioskSchema = z.union([ScanSessionSchema, KioskStaffSessionSchema]);
 const RosterQuery = z.object({ q: z.string().trim().min(1).max(80) });
 
 export function registerScanStaffRoutes(scanRoutes: OpenAPIHono<AppBindings>): void {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { all, run } from '../../platform/db.ts';
 import { pairKiosk } from './lookup-test-fixtures.ts';
-import { auditsOf, boundKiosk, codeFrom, menuKit, send } from './staff-menu-test-kit.ts';
+import { auditsOf, boundKiosk, codeFrom, menuKit, send } from './staff-menu-test-fixtures.ts';
 
 const m = menuKit();
 
