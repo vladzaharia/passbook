@@ -5,10 +5,12 @@ import type { AppBindings } from '../../platform/context.ts';
 import { NotFoundError } from '../../platform/errors.ts';
 import { register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
+import { registerConnectionKeyRoute } from '../api-keys/routes-connection-key.ts';
 import { authorizeStoredConnection } from './access.ts';
 import { connectionSetup } from './setup.ts';
 
 export function registerConnectionSetupRoute(router: OpenAPIHono<AppBindings>): void {
+  registerConnectionKeyRoute(router);
   register(
     router,
     'connections',

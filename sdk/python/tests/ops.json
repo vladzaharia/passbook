@@ -3424,6 +3424,39 @@
   }
  },
  {
+  "id": "connections.postConnectionsByIdZapierKey",
+  "call": "connections.create_zapier_key",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/connections/{id}/zapier-key",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "orgId": "x",
+   "name": "x",
+   "prefix": "x",
+   "scopes": [
+    "passes:read"
+   ],
+   "createdBy": "x",
+   "createdAt": 0,
+   "lastUsedAt": 0,
+   "expiresAt": 0,
+   "revokedAt": 0
+  }
+ },
+ {
   "id": "connectors.getConnectors",
   "call": "connectors.list",
   "published": true,

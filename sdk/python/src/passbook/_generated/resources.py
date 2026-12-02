@@ -1948,6 +1948,14 @@ class ConnectionsResource:
         """Create a connection `POST /api/v1/connections`"""
         return self._core.request("POST", "/api/v1/connections", body=body, result=m.ConnectionsCreateResult, **opts)
 
+    def create_zapier_key(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ConnectionsCreateZapierKeyResult:
+        """Make a Zapier connection's key (secret shown once); a new key replaces the old one `POST /api/v1/connections/{id}/zapier-key`"""
+        return self._core.request("POST", f"/api/v1/connections/{_p(id)}/zapier-key", result=m.ConnectionsCreateZapierKeyResult, **opts)
+
     def delete(
         self,
         id: str,

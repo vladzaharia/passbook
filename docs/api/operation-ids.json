@@ -159,6 +159,7 @@
   "connections.postConnectionsByIdWebhookFailuresByRetentionIdReplay",
   "connections.postConnectionsByIdWebhookFailuresByRetentionIdResolve",
   "connections.postConnectionsByIdWebhookSecret",
+  "connections.postConnectionsByIdZapierKey",
   "connections.postConnectionsProbe",
   "connections.postConnectionsTestConfig",
   "connections.postConnectionsUploads",

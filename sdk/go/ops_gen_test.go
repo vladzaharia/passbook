@@ -716,6 +716,13 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"connections.createZapierKey", "POST", "/api/v1/connections/id1/zapier-key", false,
+		"", `{"id":"x","orgId":"x","name":"x","prefix":"x","scopes":["passes:read"],"createdBy":"x","createdAt":0,"lastUsedAt":0,"expiresAt":0,"revokedAt":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Connections.CreateZapierKey(ctx, "id1")
+		},
+	},
+	{
 		"connectors.list", "GET", "/api/v1/connectors", false,
 		"", `{"items":[{"type":"x","version":0,"displayName":"x","capabilities":{"poll":false,"delta":false,"webhook":false,"import":false,"snapshot":false},"outputFields":{},"defaults":{"intervalSeconds":0,"maxConcurrency":0,"requestsPerMinute":0,"timeoutMs":0},"entitled":false}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {

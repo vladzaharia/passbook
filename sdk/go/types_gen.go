@@ -2445,6 +2445,8 @@ type ConnectionsCreateResponseVoidWhenItem struct {
 
 type ConnectionsCreateResult = ConnectionsCreateResponse
 
+type ConnectionsCreateZapierKeyResult = ApiKeyMinted
+
 type ConnectionsDeleteResponse struct {
 	Ok bool `json:"ok"`
 }
