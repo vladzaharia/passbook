@@ -4,6 +4,7 @@ import { isApiError } from '../../lib/errors.ts';
 import { useOrgScope } from '../../lib/org-filter.tsx';
 import { useOrgOptions } from '../../lib/search.ts';
 import { markCreated } from '../../ui/created-callout.tsx';
+import { IncludedFromView } from '../../ui/included-from.tsx';
 import {
   PageHeader,
   UnsavedChangesDialog,
@@ -21,6 +22,7 @@ import { buildTiles, type ConnectorTile, OUTBOUND, tileKey } from './connector-t
 import { PASSBOOK_STEPS, railSteps, type SecretOrigin } from './create-wizard-steps.ts';
 import { useUploadDraft } from './files/use-upload-draft.ts';
 import { takeConnectionPrefill, wizardStart } from './import-handoff.ts';
+import { planIncluding } from './included-plan.ts';
 import { type Lifecycle, lifecycleError } from './lifecycle-fields.tsx';
 import { startOAuth } from './oauth-connect.tsx';
 import { useRestSample } from './rest/use-mapping-seed.ts';
@@ -134,6 +136,8 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
   const catalog = connectors.data?.items;
   const tiles = useMemo(() => (catalog ? buildTiles(catalog) : []), [catalog]);
   const recipeNow = draft.config.recipe as string | undefined;
+  const lockedTile = tiles.find((t) => t.key === tileKey(type, recipeNow) && t.locked);
+  const lockedPlan = lockedTile ? planIncluding(lockedTile.type) : undefined;
   const pickTile = (tile: ConnectorTile) => {
     if (tile.key === tileKey(type, recipeNow)) return;
     const hadSender = tileKey(type, recipeNow) !== type;
@@ -265,7 +269,9 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
         onBack={step > 0 ? () => setStep(step - 1) : undefined}
         onNext={next}
         nextLabel={step < REVIEW ? 'Next' : noMappings ? 'Create without mappings' : 'Create'}
-        nextDisabled={(step === 0 && !type) || (step === REVIEW && blockCreate)}
+        nextDisabled={
+          (step === 0 && (!type || Boolean(lockedTile))) || (step === REVIEW && blockCreate)
+        }
         busy={(currentCreate && create.isPending) || Boolean(created)}
       >
         {step === 0 ? (
@@ -280,6 +286,14 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
             orgId={orgId}
             onOrg={setOrgId}
             showErrors={showErrors}
+          />
+        ) : null}
+        {step === 0 && lockedTile && lockedPlan && orgId ? (
+          <IncludedFromView
+            plan={lockedPlan}
+            line={`${lockedTile.label} is part of ${lockedPlan.name}.`}
+            canManage={Boolean(membership?.capabilities.includes('org:manage'))}
+            planHref={`/admin/o/${orgId}/plan`}
           />
         ) : null}
         {step === 0 && connectors.isError ? (

@@ -47,6 +47,7 @@ import { runSync, SyncOperation } from './sync-operation.tsx';
 import { type TestOutcome, TestResult } from './test-result.tsx';
 import { WebhookPanel } from './webhook.tsx';
 import { WebhookFailures } from './webhook-failures.tsx';
+import { ZapsTab } from './zaps-tab.tsx';
 
 export function ConnectionDetail({
   c,
@@ -74,13 +75,16 @@ export function ConnectionDetail({
   // Until the connector loads, fall back to the mode.
   const showWebhook = caps ? caps.webhook : c.mode === 'webhook' || c.mode === 'hybrid';
   const showFile = caps?.upload === true;
+  const showZaps = c.connectorType === 'zapier';
   const sender = connector.data?.recipes.find((r) => r.id === c.config.recipe);
   // Only a sender's own secret is checked for its look; the guide says how.
   const guide = useConnectionSetup(showWebhook && sender?.pasteSecret ? c.id : undefined);
   const canSync = caps ? caps.poll || caps.snapshot || caps.upload : c.mode !== 'webhook';
-  const home = showFile ? 'file' : 'health';
+  const home = showFile ? 'file' : showZaps ? 'zaps' : 'health';
   const tab =
-    (search.tab === 'webhook' && !showWebhook) || (search.tab === 'file' && !showFile)
+    (search.tab === 'webhook' && !showWebhook) ||
+    (search.tab === 'file' && !showFile) ||
+    (search.tab === 'zaps' && !showZaps)
       ? home
       : (search.tab ?? home);
   const setTab = (next: string) =>
@@ -237,6 +241,7 @@ export function ConnectionDetail({
         <Tabs value={tab} onValueChange={setTab} className="min-w-0">
           <TabsList aria-label="Connection sections">
             {showFile ? <TabsTrigger value="file">File</TabsTrigger> : null}
+            {showZaps ? <TabsTrigger value="zaps">Zaps</TabsTrigger> : null}
             <TabsTrigger value="health">Health</TabsTrigger>
             <TabsTrigger value="mapping">Mapping</TabsTrigger>
             <TabsTrigger value="config">Configuration</TabsTrigger>
@@ -252,6 +257,11 @@ export function ConnectionDetail({
                 enabled={c.enabled}
                 runs={c.runs}
               />
+            </TabsContent>
+          ) : null}
+          {showZaps ? (
+            <TabsContent value="zaps">
+              <ZapsTab connectionId={c.id} orgId={c.orgId} name={c.name} canManage={canManage} />
             </TabsContent>
           ) : null}
           <TabsContent value="health">

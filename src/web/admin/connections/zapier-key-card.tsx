@@ -1,0 +1,111 @@
+import { KeyRound } from 'lucide-react';
+import { useState } from 'react';
+import { ZAPIER_COPY } from '@/shared/copy/zapier.ts';
+import { formatDateTime } from '@/web/lib/format.ts';
+import { reconnectZapierConfirm, revokeZapierKeyConfirm } from '../../lib/confirms.ts';
+import {
+  Button,
+  Card,
+  CardBody,
+  CardHeader,
+  ConfirmDialog,
+  KeyValue,
+  SecretReveal,
+  Skeleton,
+  toast,
+} from '../../ui/index.ts';
+import { useZapierActions, useZapierKey } from './zapier-api.ts';
+
+/** The key the Zapier app signs in with: its prefix, last use and mode. Reconnect shows the new secret once. */
+export function ZapierKeyCard({
+  connectionId,
+  orgId,
+  name,
+  canManage,
+}: {
+  connectionId: string;
+  orgId: string;
+  name: string;
+  canManage: boolean;
+}) {
+  const key = useZapierKey(connectionId, orgId, name);
+  const { reconnect, revoke } = useZapierActions(connectionId);
+  const [asking, setAsking] = useState<'reconnect' | 'revoke'>();
+  const [secret, setSecret] = useState<string>();
+  const current = key.data;
+
+  return (
+    <Card>
+      <CardHeader title="Key" />
+      <CardBody className="flex flex-col gap-4">
+        {secret ? (
+          <>
+            <SecretReveal
+              fields={[{ label: 'API key', value: secret, copyLabel: 'Copy API key' }]}
+              savedLabel="I saved the key"
+              onDone={() => setSecret(undefined)}
+            />
+            <p className="text-sm text-fg-muted">{ZAPIER_COPY.reconnectDone}</p>
+          </>
+        ) : key.isPending ? (
+          <Skeleton className="h-16 w-full" />
+        ) : (
+          <KeyValue
+            items={[
+              {
+                label: 'Key',
+                value: current ? (
+                  <code className="font-mono">{current.secretPrefix ?? current.prefix}…</code>
+                ) : (
+                  ZAPIER_COPY.noKey
+                ),
+              },
+              {
+                label: 'Last used',
+                value: current ? formatDateTime(current.lastUsedAt, 'Never') : '—',
+              },
+              { label: 'Mode', value: current ? (current.mode === 'test' ? 'Test' : 'Live') : '—' },
+            ]}
+          />
+        )}
+        {canManage && !secret ? (
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant={current ? 'outline' : 'primary'}
+              iconStart={<KeyRound aria-hidden />}
+              disabled={key.isPending}
+              onClick={() => setAsking('reconnect')}
+            >
+              {current ? 'Reconnect' : 'Make key'}
+            </Button>
+            {current ? (
+              <Button variant="outline" onClick={() => setAsking('revoke')}>
+                Revoke
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
+      </CardBody>
+      <ConfirmDialog
+        open={asking === 'reconnect'}
+        onOpenChange={(o) => !o && setAsking(undefined)}
+        {...reconnectZapierConfirm()}
+        onConfirm={async () => {
+          const minted = await reconnect.mutateAsync();
+          if (minted.secret) setSecret(minted.secret);
+        }}
+      />
+      <ConfirmDialog
+        open={asking === 'revoke'}
+        onOpenChange={(o) => !o && setAsking(undefined)}
+        destructive
+        {...revokeZapierKeyConfirm()}
+        onConfirm={async () => {
+          if (!current) return;
+          await revoke.mutateAsync({ id: current.id, orgId });
+          toast.success('Key revoked');
+        }}
+      />
+    </Card>
+  );
+}

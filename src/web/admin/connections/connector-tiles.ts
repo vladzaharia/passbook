@@ -49,6 +49,8 @@ export interface ConnectorTile {
   keywords: string;
   /** One badge per declared capability, in the picker's fixed order. */
   badges: CapabilityBadge[];
+  /** The plan does not include it: picking it opens `Included from {plan}`. */
+  locked?: boolean;
 }
 
 export type CapabilityBadge =
@@ -125,7 +127,7 @@ export function buildTiles(connectors: readonly Connector[]): ConnectorTile[] {
       c.recipes.every((r) => guided.has(r.id))
     )
       continue;
-    if (c.entitled !== false) {
+    if (c.entitled !== false || c.recipes.length === 0) {
       out.push({
         key: c.type,
         type: c.type,
@@ -136,6 +138,7 @@ export function buildTiles(connectors: readonly Connector[]): ConnectorTile[] {
         icon: ICON[c.type] ?? connectorIcon(c.type),
         keywords: KEYWORDS[c.type] ?? '',
         badges: capabilityBadges(c.capabilities),
+        ...(c.entitled === false ? { locked: true } : {}),
       });
     }
     c.recipes.forEach((r, i) => {
