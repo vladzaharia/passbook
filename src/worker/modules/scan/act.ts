@@ -27,6 +27,7 @@ import {
   replayOrReopenClaim,
   staleScanAuthority,
 } from './act-claim-lifecycle.ts';
+import { FastClaimDenied, GRANT_DENIED } from './act-fast-denial.ts';
 import { overrideEvidenceStmt, StaleScanAuthority } from './act-override.ts';
 import { passRaced, ScanAttemptRaced, staleActorRefusal } from './act-stale-refusal.ts';
 import { recordTagStop } from './act-tag-stop.ts';
@@ -51,19 +52,6 @@ import type { ScanEvaluation } from './scan-evaluation.ts';
 import { scannerRefusal } from './scanner-credential-lost.ts';
 import { type TagAct, tagRefusal } from './tag-scan.ts';
 
-/** What a refused claim grant raises for a scanner that is no longer who the guard saw. */
-const GRANT_DENIED: ReadonlySet<string> = new Set([
-  'ORG_ACCESS_CHANGED',
-  'SCANNER_REPAIR',
-  'ACTOR_CHANGED',
-  'SCAN_CONFIG_CHANGED',
-  'SCAN_STAFF_CHANGED',
-  'AUTHORITY_DENIED',
-]);
-
-/** The fast path's claim grant refused: the request runs again on the path that reads first. */
-class FastClaimDenied extends Error {}
-
 /**
  * `POST /actions` (SA 8.4): claim the key, evaluate, decide, gate, finalize, answer. A tag read brings
  * its reads to the first batch and acts on the pass they choose (design §4.3).
@@ -75,10 +63,10 @@ export async function act(
   tag?: TagAct,
 ): Promise<ScanEvaluation> {
   try {
-    return await actOnce(ctx, actor, request, tag, true);
+    return await actOnce(ctx, actor, request, tag, null);
   } catch (error) {
     if (!(error instanceof FastClaimDenied)) throw error;
-    return await actOnce(ctx, actor, request, tag, false);
+    return await actOnce(ctx, actor, request, tag, error.refusal);
   }
 }
 
@@ -87,7 +75,8 @@ async function actOnce(
   actor: ScanActor,
   request: ActRequestInput,
   tag: TagAct | undefined,
-  allowFast: boolean,
+  /** Null: try the fast path. A refusal: the fast path's grant raised it, so read first. */
+  denied: AppError | null,
 ): Promise<ScanEvaluation> {
   ctx = capturingContext(ctx);
   refuseKeyApproval(actor, request);
@@ -117,7 +106,7 @@ async function actOnce(
     // The door fast path (no tag, one event) skips the first batch: the claim's grant is the same
     // authority check, and settings, entitlements, the replay and the tombstone clear ride its reads.
     const direct = 'tag' in request.input ? null : request.input;
-    const fast = allowFast && direct !== null && !actor.events;
+    const fast = denied === null && direct !== null && !actor.events;
     let initial: D1Result[] = [];
     let req: ActRequest;
     // The actor as the guard saw it: a tag refusal is recorded without the tag the read chose.
@@ -141,8 +130,11 @@ async function actOnce(
         ...(tag?.stmts ?? []),
       ]);
       const settings = initial[1];
-      if (!settings || (initial[2]?.results?.[0] as { authorized?: unknown })?.authorized !== 1)
+      if (!settings || (initial[2]?.results?.[0] as { authorized?: unknown })?.authorized !== 1) {
+        // After a refused grant the change landed between the guard and now: it is that refusal.
+        if (denied) throw (await staleActorRefusal(ctx, actor, false)) ?? denied;
         throw staleScanAuthority();
+      }
       undoWindow = decodePlatformSettings(settings)['scan.undoWindowMinutes'];
       seedEntitlements(
         ctx,
@@ -236,7 +228,7 @@ async function actOnce(
       // The grant is the fast path's authority check. Its refusal takes the path that reads first, so a
       // replay, a stale actor and a lost credential are told apart as they always were.
       if (fast && error instanceof AppError && GRANT_DENIED.has(error.code))
-        throw new FastClaimDenied();
+        throw new FastClaimDenied(error);
       // A read used in between: recorded against the tag, like a sequential replay, without using anything up.
       if (tagId && error instanceof AppError && error.code === 'TAG_SUN_REPLAY') {
         ctx.log.info('scan.tag_refused', { orgId: actor.orgId, code: 'TAG_SUN_REPLAY' });

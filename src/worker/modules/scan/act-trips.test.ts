@@ -5,7 +5,7 @@ import { putMemberPhoto } from '../passes/member-photo.ts';
 import { clearSettingsCache } from '../settings/service.ts';
 import { makePng } from '../templates/package/fixtures.ts';
 import { act, CHECK_IN, kit, out, setupActionFixture, tpl } from './act-test-fixtures.ts';
-import { codeOf } from './test-kit.ts';
+import { codeOf, key } from './test-kit.ts';
 
 beforeAll(setupActionFixture);
 
@@ -133,6 +133,24 @@ describe('scan write round trips (design 4.7)', () => {
         await act(scanner.headers, { code: 'ZZZZ-NOPE', method: 'camera' }),
       );
       expect(outcome.kind).toBe('refused');
+    });
+    expect(seen.trips, heads(seen.calls)).toBeLessThanOrEqual(4);
+  });
+
+  it('a replay of a finished key (claim lost) takes at most four and answers the first scan', async () => {
+    const scanner = await kit.scanner({ templateIds: [tpl] });
+    const pass = await kit.scanPass(tpl);
+    const replayKey = key();
+    const first = await out(
+      await act(scanner.headers, codeOf(pass), { idempotencyKey: replayKey }),
+    );
+    expect(first.kind).toBe('ok');
+    const seen = await tripsOf(scanner.headers, async () => {
+      const again = await out(
+        await act(scanner.headers, codeOf(pass), { idempotencyKey: replayKey }),
+      );
+      expect(again.kind).toBe('ok');
+      expect(again.scanId).toBe(first.scanId);
     });
     expect(seen.trips, heads(seen.calls)).toBeLessThanOrEqual(4);
   });
