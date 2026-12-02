@@ -1,5 +1,9 @@
 import type { z } from 'zod';
-import type { ScanActRequestSchema, ScanCodeInput } from '../../../shared/contracts/scan.ts';
+import type {
+  ScanActRequestSchema,
+  ScanCodeInput,
+  ScanReason,
+} from '../../../shared/contracts/scan.ts';
 import type { ScanHelpRaise } from '../../../shared/contracts/scan-help.ts';
 import { isKioskRole } from '../../../shared/scan-roles.ts';
 import { ValidationError } from '../../platform/errors.ts';
@@ -10,7 +14,7 @@ import { localDay } from './counts.ts';
 import { policyActor } from './dto.ts';
 import type { ScanActor } from './guard.ts';
 import { helpError } from './help-raise-errors.ts';
-import { undoWindowMinutes } from './outcome.ts';
+import { isOverridable, undoWindowMinutes } from './outcome.ts';
 import { helpScan } from './repo-help.ts';
 import { resolveOutcome } from './resolve-outcome.ts';
 import { deskMayApprove, overridePolicyKind, scanPolicy } from './rules.ts';
@@ -170,6 +174,8 @@ async function scanFacts(
       ? overridePolicyKind(scan.reason, scan.outcome)
       : OVERRIDE_KIND[req.topic as keyof typeof OVERRIDE_KIND];
     if (admit && (!scan.pass_id || scan.outcome === 'ok')) throw notFound();
+    if (admit && !isOverridable(scan.reason as ScanReason | null))
+      throw helpError('HELP_NOT_NEEDED', 'This scan cannot be overridden.');
     if (
       !wanted ||
       (wanted !== 'tag_confirm' && overridePolicyKind(scan.reason, scan.outcome) !== wanted)
@@ -195,6 +201,9 @@ export async function deriveHelpFacts(
   actor: ScanActor,
   req: ScanHelpRaise,
 ): Promise<HelpFacts> {
+  // A kiosk asks only about its own held scan; an act or an undo in the body would name another guest's.
+  if (isKioskRole(actor.scanner?.deviceRole) && (req.act || req.undo))
+    throw helpError('HELP_FORBIDDEN', 'A kiosk cannot ask for that.');
   if (req.act) return actFacts(ctx, actor, req.act);
   const scanId = req.undo?.scanId ?? req.scanId;
   if (scanId) return scanFacts(ctx, actor, req, scanId);
