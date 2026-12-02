@@ -1,4 +1,8 @@
-import { QuoteFiguresSchema, type QuoteInput } from '../../../shared/contracts/quotes.ts';
+import {
+  type QuoteFigures,
+  QuoteFiguresSchema,
+  type QuoteInput,
+} from '../../../shared/contracts/quotes.ts';
 import type { QuoteDto } from '../../../shared/contracts/quotes-saved.ts';
 import type { PlatformCaller } from '../../platform/actor.ts';
 import type { Actor } from '../../platform/context.ts';
@@ -11,14 +15,30 @@ import { checkCustomer, checkGuardrails } from './service-quote-save.ts';
 import { loadQuote, readQuote } from './service-quote-view.ts';
 import { figuresFor } from './service-quotes.ts';
 
+/** A platform audit row with no org; the customer is named in the detail. */
 const entry = (actor: Actor, row: QuoteRow, action: string, detail: Record<string, unknown>) => ({
   ...auditActor(actor),
-  orgId: row.org_id,
+  orgId: null,
   action,
   targetType: 'billing_quote',
   targetId: row.id,
-  detail,
+  detail: row.org_id ? { org: row.org_id, ...detail } : detail,
 });
+
+/**
+ * The saved terms a customer is held to: the price and each metered meter's rate and allowance. The paths
+ * that differ between what was saved and what today's catalog works out. Send and accept both use it.
+ */
+export function staleTerms(saved: QuoteFigures, fresh: QuoteFigures): string[] {
+  const differs = (a: unknown, b: unknown) => JSON.stringify(a) !== JSON.stringify(b);
+  const meters = Object.keys(saved.rates) as (keyof QuoteFigures['rates'])[];
+  return [
+    ...(saved.quotedMinor !== fresh.quotedMinor ? ['quotedMinor'] : []),
+    ...(['rates', 'allowances'] as const).flatMap((k) =>
+      meters.filter((m) => differs(saved[k][m], fresh[k][m])).map((m) => `${k}.${m}`),
+    ),
+  ];
+}
 
 const log = (ctx: ServiceContext, event: string, row: QuoteRow) =>
   ctx.log.info(event, { quoteId: row.id, ...(row.org_id ? { orgId: row.org_id } : {}) });
@@ -48,11 +68,7 @@ export async function sendQuote(
   const { figures } = await figuresFor(ctx, { ...input, quotedMinor: row.quoted_minor });
   checkGuardrails(figures, row.note);
   const saved = QuoteFiguresSchema.parse(JSON.parse(row.figures_json));
-  const moved = (['rates', 'allowances'] as const).flatMap((k) =>
-    (['live_passes', 'passes_issued', 'emails'] as const)
-      .filter((m) => JSON.stringify(saved[k][m]) !== JSON.stringify(figures[k][m]))
-      .map((m) => `${k}.${m}`),
-  );
+  const moved = staleTerms(saved, figures);
   if (moved.length)
     throw new ConflictError('The pricing changed since this quote was saved.', 'QUOTE_STALE', {
       issues: moved.map((path) => ({ path, message: 'Changed since the quote was saved.' })),

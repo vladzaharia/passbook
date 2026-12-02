@@ -4,7 +4,7 @@ import type {
   QuoteStatus,
   QuoteSummaryDto,
 } from '../../../shared/contracts/quotes-saved.ts';
-import { NotFoundError } from '../../platform/errors.ts';
+import { NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { effectiveStatus, listQuotes, type QuoteRow, quoteById } from './repo-quotes.ts';
 
@@ -52,7 +52,7 @@ export async function readQuote(ctx: ServiceContext, id: string): Promise<QuoteD
 
 const CURSOR = /^(\d{1,16})_([0-9a-f-]{36})$/;
 
-/** A cursor that does not parse starts from the newest quote. */
+/** A cursor that does not parse is refused. */
 export async function listSavedQuotes(
   ctx: ServiceContext,
   q: {
@@ -64,6 +64,7 @@ export async function listSavedQuotes(
 ): Promise<{ items: QuoteSummaryDto[]; nextCursor: string | null }> {
   const now = ctx.clock.now();
   const m = q.cursor ? CURSOR.exec(q.cursor) : null;
+  if (q.cursor && !m) throw new ValidationError('Invalid cursor.', [], 'INVALID_CURSOR');
   const rows = await listQuotes(ctx.env.DB, {
     statuses: q.status ? (q.status.split(',') as QuoteStatus[]) : undefined,
     orgId: q.orgId,

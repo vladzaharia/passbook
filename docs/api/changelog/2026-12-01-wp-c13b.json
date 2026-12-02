@@ -15,7 +15,7 @@
       "operationId": "billing.postPlatformBillingQuotes",
       "op": "POST /api/v1/platform/billing/quotes",
       "change": "new operation",
-      "note": "Saves an Enterprise quote as a draft; the server works out the figures."
+      "note": "Saves an Enterprise quote as a draft; the server works out the figures. Refuses a bad date or an inactive org."
     },
     {
       "key": "GET /api/v1/platform/billing/quotes new operation",
@@ -23,7 +23,7 @@
       "operationId": "billing.getPlatformBillingQuotes",
       "op": "GET /api/v1/platform/billing/quotes",
       "change": "new operation",
-      "note": "Lists saved quotes, newest first, with status and org filters."
+      "note": "Lists saved quotes, newest first, with status and org filters; a bad cursor is refused."
     },
     {
       "key": "GET /api/v1/platform/billing/quotes/{id} new operation",
@@ -39,7 +39,7 @@
       "operationId": "billing.patchPlatformBillingQuotesById",
       "op": "PATCH /api/v1/platform/billing/quotes/{id}",
       "change": "new operation",
-      "note": "Changes a draft quote; the figures are worked out again."
+      "note": "Changes a draft quote; the figures are worked out again. Refuses a bad date or an inactive org."
     },
     {
       "key": "POST /api/v1/platform/billing/quotes/{id}/send new operation",
@@ -47,7 +47,7 @@
       "operationId": "billing.postPlatformBillingQuotesByIdSend",
       "op": "POST /api/v1/platform/billing/quotes/{id}/send",
       "change": "new operation",
-      "note": "Marks a draft quote sent after checking the rates have not changed."
+      "note": "Marks a draft quote sent after checking the price, rates and allowances have not changed."
     },
     {
       "key": "POST /api/v1/platform/billing/quotes/{id}/expire new operation",

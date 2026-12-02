@@ -28,8 +28,8 @@ CREATE TABLE billing_quotes (
   expired_by TEXT,
   CHECK (org_id IS NOT NULL OR prospect IS NOT NULL),
   CHECK (status = 'accepted' OR (org_id IS NULL) <> (prospect IS NULL)),
-  CHECK (json_extract(figures_json, '$.flags.belowFloor') = 0 OR note IS NOT NULL),
-  CHECK (json_extract(figures_json, '$.flags.marginTooLow') = 0),
+  CHECK (json_type(figures_json, '$.flags.belowFloor') IS 'false' OR note IS NOT NULL),
+  CHECK (json_type(figures_json, '$.flags.marginTooLow') IS 'false'),
   CHECK ((sent_at IS NULL) = (sent_by IS NULL)),
   CHECK (status <> 'sent' OR sent_at IS NOT NULL),
   CHECK ((status = 'accepted') = (accepted_at IS NOT NULL)),
@@ -60,12 +60,13 @@ WHEN OLD.status = 'sent' AND (
     OR NEW.catalog_version IS NOT OLD.catalog_version OR NEW.zone IS NOT OLD.zone
     OR NEW.expires_on IS NOT OLD.expires_on OR NEW.expires_at IS NOT OLD.expires_at
     OR NEW.prospect IS NOT OLD.prospect OR NEW.created_at IS NOT OLD.created_at OR NEW.created_by IS NOT OLD.created_by
-    OR NEW.sent_at IS NOT OLD.sent_at OR NEW.sent_by IS NOT OLD.sent_by)
+    OR NEW.sent_at IS NOT OLD.sent_at OR NEW.sent_by IS NOT OLD.sent_by
+    OR NEW.id IS NOT OLD.id OR NEW.revision < OLD.revision)
 BEGIN SELECT RAISE(ABORT, 'a sent quote is fixed'); END;
--- A draft follows its customer (prospect -> org or back); a prospect quote gets its org on accept; nothing else moves.
+-- A draft follows its customer (prospect -> org or back) while it stays a draft; a prospect quote gets its org on accept; nothing else moves.
 CREATE TRIGGER billing_quotes_org_fixed BEFORE UPDATE OF org_id ON billing_quotes
 WHEN NEW.org_id IS NOT OLD.org_id
-  AND NOT (OLD.status = 'draft' AND NEW.status IN ('draft', 'accepted'))
+  AND NOT (OLD.status = 'draft' AND NEW.status = 'draft')
   AND NOT (OLD.org_id IS NULL AND NEW.status = 'accepted')
 BEGIN SELECT RAISE(ABORT, 'a quote keeps its org'); END;
 CREATE TRIGGER billing_quotes_note_fixed BEFORE UPDATE OF note ON billing_quotes

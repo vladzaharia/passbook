@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { IsoDateSchema } from './broadcasts.ts';
 import { IdSchema, PageQuerySchema, pageOf, TimestampSchema } from './common.ts';
 import { QuoteFiguresSchema, QuoteInputSchema } from './quotes.ts';
 
@@ -7,7 +8,7 @@ export type QuoteStatus = z.infer<typeof QuoteStatusSchema>;
 
 const NoteSchema = z.string().trim().min(1).max(500);
 /** A calendar date; the one place a date is not in an org zone. */
-const DateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const DateSchema = IsoDateSchema;
 
 const WhoSchema = z.object({ at: TimestampSchema, by: z.string() });
 

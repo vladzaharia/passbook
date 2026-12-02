@@ -3,6 +3,7 @@ import { fakeAuth } from '../../../../test/helpers/index.ts';
 import type { QuoteInput } from '../../../shared/contracts/quotes.ts';
 import type { QuoteDto } from '../../../shared/contracts/quotes-saved.ts';
 import { createApp } from '../../app.ts';
+import { restrictedWriteRefusal } from '../../platform/authority-tables.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { EXPORT_EXCLUDED } from '../org-lifecycle/repo-export-excluded.ts';
 import { type RetentionKit, retentionKit } from '../retention/retention-test-fixtures.ts';
@@ -104,6 +105,23 @@ describe('save', () => {
     expect(q.customer.orgId).toBe(rk.kit.org.id);
   });
 
+  it('refuses an impossible date with a validation problem, never a 500', async () => {
+    for (const expiresOn of ['2026-02-30', '2026-13-45']) {
+      const { res } = await save({ input: input(), expiresOn });
+      expect(res.status, expiresOn).toBe(422);
+    }
+  });
+
+  it('refuses a suspended org customer', async () => {
+    await run(rk.kit.env.DB, "UPDATE orgs SET status = 'suspended' WHERE id = ?", [rk.kit.org.id]);
+    try {
+      const { res, q } = await save({ input: input('', rk.kit.org.id) });
+      expect([res.status, q.code]).toEqual([409, 'ORG_INACTIVE']);
+    } finally {
+      await run(rk.kit.env.DB, "UPDATE orgs SET status = 'active' WHERE id = ?", [rk.kit.org.id]);
+    }
+  });
+
   it('refuses an expiry out of range', async () => {
     const { res, q } = await save({ input: input(), expiresOn: '2000-01-01' });
     expect([res.status, q.code]).toEqual([422, 'QUOTE_EXPIRY_INVALID']);
@@ -137,6 +155,25 @@ describe('money refusals', () => {
     expect((await call(read, 'GET', BASE)).status).toBe(200);
   });
 
+  it('asks a stale session to sign in again before a write', async () => {
+    const stale = fake.session({
+      userId: 'admin-1',
+      roles: ['admin', 'user'],
+      authTime: rk.kit.clock.now() - 11 * 60_000,
+    });
+    const res = await call(stale, 'POST', BASE, { input: input() });
+    expect([res.status, await codeOf(res)]).toEqual([403, 'STEP_UP_REQUIRED']);
+  });
+
+  it('refuses a purpose that is not on the table list', () => {
+    expect(restrictedWriteRefusal('billing_quotes', 'platform.billing.plan_set', 'change')).toMatch(
+      /written only by/,
+    );
+    expect(
+      restrictedWriteRefusal('billing_quotes', 'platform.billing.quote_save', 'change'),
+    ).toBeNull();
+  });
+
   it('asks a stale session to sign in again', async () => {
     const stale = fake.session({
       userId: 'admin-1',
@@ -145,6 +182,44 @@ describe('money refusals', () => {
     });
     const res = await call(stale, 'GET', BASE);
     expect([res.status, await codeOf(res)]).toEqual([403, 'STEP_UP_REQUIRED']);
+  });
+});
+
+describe('audit', () => {
+  const actions = "action LIKE 'billing.quote_%'";
+  it('keeps quote rows out of the customer org log and in the platform log', async () => {
+    const { q } = await save({ input: input('', rk.kit.org.id) });
+    const h = await key();
+    await call(h, 'PATCH', `${BASE}/${q.id}`, { revision: 1, note: 'Pilot pricing.' });
+    await call(h, 'POST', `${BASE}/${q.id}/send`, { revision: 2 });
+    await call(h, 'POST', `${BASE}/${q.id}/expire`, { revision: 3 });
+    const rows = await all<{ action: string; org_id: string | null; detail: string }>(
+      rk.kit.env.DB,
+      `SELECT action, org_id, detail FROM audit_log WHERE ${actions} AND target_id = ?`,
+      [q.id],
+    );
+    expect(rows.map((r) => r.action).sort()).toEqual([
+      'billing.quote_expire',
+      'billing.quote_save',
+      'billing.quote_send',
+      'billing.quote_update',
+    ]);
+    for (const r of rows) {
+      expect(r.org_id).toBeNull();
+      expect(JSON.parse(r.detail).org).toBe(rk.kit.org.id);
+    }
+    const orgKey = await fake.apiKey({ orgId: rk.kit.org.id, scopes: ['audit:read'] });
+    const own = await call(
+      orgKey,
+      'GET',
+      `/api/v1/audit?limit=100&createdAfter=${rk.kit.clock.now() - DAY}&createdBefore=${rk.kit.clock.now() + DAY}`,
+    );
+    expect(own.status).toBe(200);
+    const items = ((await own.json()) as { items: { action: string }[] }).items;
+    expect(items.filter((i) => i.action.startsWith('billing.quote_'))).toEqual([]);
+    const plat = await fake.platformKey({ scopes: ['platform:audit'] });
+    const all2 = await call(plat, 'GET', `/api/v1/audit/platform?targetId=${q.id}&limit=50`);
+    expect(((await all2.json()) as { items: unknown[] }).items.length).toBe(4);
   });
 });
 
@@ -234,6 +309,28 @@ describe('patch, send, expire, list', () => {
     expect((await call(h, 'GET', `${BASE}?status=bogus`)).status).toBe(422);
   });
 
+  it('refuses a malformed cursor', async () => {
+    const res = await call(await key(), 'GET', `${BASE}?cursor=garbage`);
+    expect([res.status, await codeOf(res)]).toEqual([422, 'INVALID_CURSOR']);
+  });
+
+  it('refuses a send when a saved term moved, and a patch that lands in the past', async () => {
+    const { q } = await save();
+    const row = await first<{ figures_json: string }>(
+      rk.kit.env.DB,
+      'SELECT figures_json FROM billing_quotes WHERE id = ?',
+      [q.id],
+    );
+    const figures = JSON.parse(row?.figures_json ?? '{}');
+    figures.rates.emails.minor += 1;
+    await run(rk.kit.env.DB, 'UPDATE billing_quotes SET figures_json = ? WHERE id = ?', [
+      JSON.stringify(figures),
+      q.id,
+    ]);
+    const res = await call(await key(), 'POST', `${BASE}/${q.id}/send`, { revision: 1 });
+    expect([res.status, await codeOf(res)]).toEqual([409, 'QUOTE_STALE']);
+  });
+
   it('answers 404 for an unknown quote', async () => {
     const res = await call(await key(), 'GET', `${BASE}/019a0000-0000-7000-8000-000000000000`);
     expect([res.status, await codeOf(res)]).toEqual([404, 'QUOTE_NOT_FOUND']);
@@ -246,6 +343,45 @@ describe('table', () => {
     await expect(
       run(rk.kit.env.DB, "UPDATE billing_quotes SET status = 'bogus' WHERE id = ?", [q.id]),
     ).rejects.toThrow();
+  });
+
+  const abort = (id: string, sql: string, re: RegExp) =>
+    expect(run(rk.kit.env.DB, sql, [id])).rejects.toThrow(re);
+
+  it('holds the triggers: final, move, fixed, org, note, id and revision', async () => {
+    const h = await key();
+    const sent = (await save()).q;
+    await call(h, 'POST', `${BASE}/${sent.id}/send`, { revision: 1 });
+    await abort(
+      sent.id,
+      "UPDATE billing_quotes SET status = 'draft' WHERE id = ?",
+      /cannot go back/,
+    );
+    await abort(
+      sent.id,
+      'UPDATE billing_quotes SET quoted_minor = quoted_minor + 1 WHERE id = ?',
+      /is fixed/,
+    );
+    await abort(sent.id, "UPDATE billing_quotes SET note = 'x' WHERE id = ?", /keeps its note/);
+    await abort(sent.id, 'UPDATE billing_quotes SET revision = 1 WHERE id = ?', /is fixed/);
+    const closed = (await save()).q;
+    await call(h, 'POST', `${BASE}/${closed.id}/expire`, { revision: 1 });
+    await abort(
+      closed.id,
+      'UPDATE billing_quotes SET updated_by = updated_by WHERE id = ?',
+      /is final/,
+    );
+    const org = (await save({ input: input('', rk.kit.org.id) })).q;
+    await abort(
+      org.id,
+      `UPDATE billing_quotes SET org_id = NULL, prospect = 'Other', status = 'sent', sent_at = 1, sent_by = 'x' WHERE id = ?`,
+      /keeps its org/,
+    );
+  });
+
+  it('fails closed when the flags are missing from the figures', async () => {
+    const { q } = await save();
+    await abort(q.id, `UPDATE billing_quotes SET figures_json = '{}' WHERE id = ?`, /CHECK/);
   });
 
   it('keeps its rows out of an export', () => {

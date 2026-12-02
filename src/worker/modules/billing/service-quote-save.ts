@@ -13,6 +13,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditActor } from '../audit/service.ts';
 import { byUserOfCaller } from '../idp/actor.ts';
 import { requireNotPersonal } from '../orgs/personal-guard.ts';
+import { orgIsActive } from '../orgs/repo.ts';
 import { orgIsDeveloper } from '../orgs/repo-entitlements.ts';
 import { getOrgSettings } from '../settings/service.ts';
 import {
@@ -27,12 +28,14 @@ import { figuresFor } from './service-quotes.ts';
 
 const EXPIRY_DAYS = { default: 30, max: 180 };
 
-/** The org must exist, be neither personal nor a developer org; a prospect has nothing to check. */
+/** The org must exist, be active, be neither personal nor a developer org; a prospect has nothing to check. */
 export async function checkCustomer(ctx: ServiceContext, orgId: string | null): Promise<void> {
   if (orgId === null) return;
   const db = ctx.env.DB;
   if (!(await orgExists(db, orgId)))
     throw new NotFoundError('Organization not found.', 'ORG_NOT_FOUND');
+  if (!(await orgIsActive(db, orgId)))
+    throw new ConflictError('This organization is not active.', 'ORG_INACTIVE');
   await requireNotPersonal(db, orgId);
   if (await orgIsDeveloper(db, orgId))
     throw new ValidationError(
@@ -102,6 +105,7 @@ async function fieldsOf(
   };
 }
 
+/** A platform audit row: the customer org is named in the detail, never in `orgId`, so its own log shows no quote before accept. */
 const auditOf = (
   actor: Actor,
   orgId: string | null,
@@ -110,11 +114,11 @@ const auditOf = (
   detail: Record<string, unknown>,
 ) => ({
   ...auditActor(actor),
-  orgId,
+  orgId: null,
+  ...(orgId ? { detail: { org: orgId, ...detail } } : { detail }),
   action,
   targetType: 'billing_quote',
   targetId: id,
-  detail,
 });
 
 /** A platform admin saves a draft. The server works out every figure; a client never sends one. */
@@ -169,7 +173,7 @@ export async function patchQuote(
   const { fields, figures } = await fieldsOf(ctx, input, note, {
     zone,
     on: body.expiresOn ?? row.expires_on,
-    explicit: body.expiresOn !== undefined,
+    explicit: body.expiresOn !== undefined || zone !== row.zone,
   });
   await updateDraft(
     ctx,

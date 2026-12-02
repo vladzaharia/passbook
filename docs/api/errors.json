@@ -3830,6 +3830,7 @@
       ],
       "modules": [
         "audit",
+        "billing",
         "events",
         "operations",
         "retention",
@@ -4878,9 +4879,11 @@
     {
       "code": "ORG_INACTIVE",
       "statuses": [
-        403
+        403,
+        409
       ],
       "modules": [
+        "billing",
         "connections",
         "scan"
       ]

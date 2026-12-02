@@ -41060,7 +41060,7 @@
           },
           "expiresOn": {
             "type": "string",
-            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            "pattern": "^(?:19|2\\d)\\d{2}-\\d{2}-\\d{2}$"
           }
         },
         "required": [
@@ -41691,7 +41691,7 @@
           },
           "expiresOn": {
             "type": "string",
-            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            "pattern": "^(?:19|2\\d)\\d{2}-\\d{2}-\\d{2}$"
           },
           "expiresAt": {
             "type": "integer",
@@ -41879,7 +41879,7 @@
                 },
                 "expiresOn": {
                   "type": "string",
-                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  "pattern": "^(?:19|2\\d)\\d{2}-\\d{2}-\\d{2}$"
                 },
                 "updatedAt": {
                   "type": "integer",
@@ -42533,7 +42533,7 @@
           },
           "expiresOn": {
             "type": "string",
-            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            "pattern": "^(?:19|2\\d)\\d{2}-\\d{2}-\\d{2}$"
           },
           "expiresAt": {
             "type": "integer",
@@ -42923,7 +42923,7 @@
           },
           "expiresOn": {
             "type": "string",
-            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            "pattern": "^(?:19|2\\d)\\d{2}-\\d{2}-\\d{2}$"
           }
         },
         "required": [
@@ -43554,7 +43554,7 @@
           },
           "expiresOn": {
             "type": "string",
-            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            "pattern": "^(?:19|2\\d)\\d{2}-\\d{2}-\\d{2}$"
           },
           "expiresAt": {
             "type": "integer",
@@ -44313,7 +44313,7 @@
           },
           "expiresOn": {
             "type": "string",
-            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            "pattern": "^(?:19|2\\d)\\d{2}-\\d{2}-\\d{2}$"
           },
           "expiresAt": {
             "type": "integer",
@@ -45072,7 +45072,7 @@
           },
           "expiresOn": {
             "type": "string",
-            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            "pattern": "^(?:19|2\\d)\\d{2}-\\d{2}-\\d{2}$"
           },
           "expiresAt": {
             "type": "integer",
@@ -139820,6 +139820,7 @@
           "INVALID_API_KEY",
           "MISSING_SCOPE",
           "MONEY_SCOPE_REQUIRED",
+          "ORG_INACTIVE",
           "ORG_NOT_FOUND",
           "ORG_PERSONAL",
           "PLAN_ORG_KIND_MISMATCH",
@@ -139957,6 +139958,7 @@
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
+          "INVALID_CURSOR",
           "MISSING_SCOPE",
           "MONEY_SCOPE_REQUIRED",
           "RATE_LIMITED",
@@ -140451,6 +140453,7 @@
           "MISSING_SCOPE",
           "MONEY_SCOPE_REQUIRED",
           "NOT_FOUND",
+          "ORG_INACTIVE",
           "ORG_NOT_FOUND",
           "ORG_PERSONAL",
           "PLAN_ORG_KIND_MISMATCH",
@@ -140716,6 +140719,7 @@
           "MISSING_SCOPE",
           "MONEY_SCOPE_REQUIRED",
           "NOT_FOUND",
+          "ORG_INACTIVE",
           "ORG_NOT_FOUND",
           "ORG_PERSONAL",
           "PLAN_ORG_KIND_MISMATCH",

@@ -633,7 +633,9 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "billing get /billing/linkage": [],
-  "billing get /billing/quotes": [],
+  "billing get /billing/quotes": [
+    "INVALID_CURSOR"
+  ],
   "billing get /billing/quotes/{id}": [
     "QUOTE_NOT_FOUND"
   ],
@@ -739,6 +741,7 @@
     "IDEMPOTENCY_KEY_INVALID",
     "IDEMPOTENCY_KEY_REUSED",
     "MISSING_SCOPE",
+    "ORG_INACTIVE",
     "ORG_NOT_FOUND",
     "ORG_PERSONAL",
     "PLAN_ORG_KIND_MISMATCH",
@@ -774,6 +777,7 @@
     "IDEMPOTENCY_KEY_INVALID",
     "IDEMPOTENCY_KEY_REUSED",
     "MISSING_SCOPE",
+    "ORG_INACTIVE",
     "ORG_NOT_FOUND",
     "ORG_PERSONAL",
     "PLAN_ORG_KIND_MISMATCH",
@@ -805,6 +809,7 @@
     "IDEMPOTENCY_KEY_INVALID",
     "IDEMPOTENCY_KEY_REUSED",
     "MISSING_SCOPE",
+    "ORG_INACTIVE",
     "ORG_NOT_FOUND",
     "ORG_PERSONAL",
     "PLAN_ORG_KIND_MISMATCH",
