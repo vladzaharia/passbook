@@ -1,4 +1,4 @@
-import { grant } from '../../platform/authority.ts';
+import { type AuditRow, grant } from '../../platform/authority.ts';
 import { epochIs } from '../../platform/authority-checks.ts';
 import { all, first, stmt } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -36,15 +36,17 @@ export function readScopeRows(db: D1Database, scope: string): Promise<SettingRow
   );
 }
 
+const REVISION_SQL = "SELECT config_revision FROM orgs WHERE id = ? AND status != 'deleted'";
+
 /** The org's `config_revision`: the CAS for a settings save. Null when the org is gone. */
 export async function readOrgConfigRevision(db: D1Database, orgId: string): Promise<number | null> {
-  const row = await first<{ config_revision: number }>(
-    db,
-    "SELECT config_revision FROM orgs WHERE id = ? AND status != 'deleted'",
-    [orgId],
-  );
+  const row = await first<{ config_revision: number }>(db, REVISION_SQL, [orgId]);
   return row?.config_revision ?? null;
 }
+
+/** `readOrgConfigRevision` as a batch statement, to read the revision with the settings it guards. */
+export const orgConfigRevisionStmt = (db: D1Database, orgId: string) =>
+  stmt(db, REVISION_SQL, [orgId]);
 
 /** A platform admin's live session: the principal of a platform-scope settings save. */
 export interface SettingsAdmin {
@@ -67,7 +69,8 @@ const UPDATE = ['value', 'updated_by', 'updated_at'];
  * 409 `SETTINGS_CHANGED`, a revoked actor or suspended org a 403 (grant `org.settings.update`). A save
  * does not move `access_revision` or `updated_at`, so it never fails a pass create, bulk action or import.
  * The platform scope always needs the admin's session (`platform.settings.update`); an org scope without
- * an authority is refused. `floors` ride the same batch: a shortened retention keeps its old days for a week.
+ * an authority is refused. `floors` and the `audit` row ride the same batch: a shortened retention keeps
+ * its old days for a week, and no save commits unaudited.
  */
 export async function writeScope(
   ctx: ServiceContext,
@@ -80,6 +83,7 @@ export async function writeScope(
   admin?: SettingsAdmin | SettingsKey,
   floors: readonly FloorWrite[] = [],
   platformRev?: number,
+  audit?: AuditRow,
 ): Promise<boolean> {
   const now = ctx.clock.now();
   const orgId = orgIdOfScope(scope);
@@ -113,6 +117,7 @@ export async function writeScope(
       });
     for (const key of deletes) g.delete('settings', { where: { scope, key } });
     addFloorWrites(g, floors, true);
+    if (audit) g.audit(audit);
     await g.commit();
     return true;
   }
@@ -134,6 +139,7 @@ export async function writeScope(
       g.upsert('settings', COLUMNS, [key, value, by, now], { update: UPDATE });
     for (const key of deletes) g.delete('settings', { where: { key } });
     addFloorWrites(g, floors, false);
+    if (audit) g.audit(audit);
     // Even an empty save verifies its authority in the grant.
     await g.commit();
     return true;
