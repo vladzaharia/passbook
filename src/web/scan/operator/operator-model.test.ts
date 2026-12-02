@@ -47,6 +47,15 @@ describe('operator model', () => {
     expect(reduceOperator(opened, { t: 'close' }).record).toBeNull();
   });
 
+  it('the first automatic highlight leaves a record opened from search open', () => {
+    const open = reduceOperator(
+      { ...INITIAL, query: 'mar' },
+      { t: 'open', ref: { kind: 'pass', passId: 'p1', from: 'search' } },
+    );
+    const s = reduceOperator(open, { t: 'highlight', index: 0 });
+    expect(s).toMatchObject({ highlight: 0, record: open.record, front: 'record' });
+  });
+
   it('closing the record keeps the highlight, and the next move starts from it', () => {
     const s = play(
       { t: 'query', q: 'mar' },

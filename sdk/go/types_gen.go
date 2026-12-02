@@ -622,6 +622,8 @@ type BillingCreateEventPassResponse struct {
 	AcceptedTotalMinor int64    `json:"acceptedTotalMinor"`
 	StartsAt           *int64   `json:"startsAt"`
 	EndsAt             int64    `json:"endsAt"`
+	Attendees          int64    `json:"attendees"`
+	Emails             int64    `json:"emails"`
 }
 
 type BillingCreateEventPassResult = BillingCreateEventPassResponse
@@ -885,6 +887,8 @@ type BillingRetrieveEventPassResponse struct {
 	AcceptedTotalMinor int64    `json:"acceptedTotalMinor"`
 	StartsAt           *int64   `json:"startsAt"`
 	EndsAt             int64    `json:"endsAt"`
+	Attendees          int64    `json:"attendees"`
+	Emails             int64    `json:"emails"`
 }
 
 type BillingRetrieveEventPassResult = BillingRetrieveEventPassResponse
@@ -10358,6 +10362,27 @@ type PassesActivityListResponseItemsItem struct {
 	At        int64          `json:"at"`
 }
 
+type PassesAgreementsListResponse struct {
+	Items []PassesAgreementsListResponseItemsItem `json:"items"`
+}
+
+type PassesAgreementsListResponseItemsItem struct {
+	ID           string  `json:"id"`
+	AgreementID  string  `json:"agreementId"`
+	VersionID    string  `json:"versionId"`
+	Version      int64   `json:"version"`
+	Kind         string  `json:"kind"`
+	Title        string  `json:"title"`
+	AcceptedAt   int64   `json:"acceptedAt"`
+	SignerRole   string  `json:"signerRole"`
+	TypedName    string  `json:"typedName"`
+	MinorName    *string `json:"minorName"`
+	HasSignature bool    `json:"hasSignature"`
+	Current      bool    `json:"current"`
+}
+
+type PassesAgreementsListResult = PassesAgreementsListResponse
+
 type PassesAssetsDeleteResponse struct {
 	Ok bool `json:"ok"`
 }
@@ -13762,6 +13787,8 @@ type PlatformOrgsBillingStartEventPassResponse struct {
 	AcceptedTotalMinor int64    `json:"acceptedTotalMinor"`
 	StartsAt           *int64   `json:"startsAt"`
 	EndsAt             int64    `json:"endsAt"`
+	Attendees          int64    `json:"attendees"`
+	Emails             int64    `json:"emails"`
 }
 
 type PlatformOrgsBillingStartEventPassResult = PlatformOrgsBillingStartEventPassResponse
@@ -18740,6 +18767,77 @@ type ScanStaff struct {
 	LastScan         map[string]any `json:"lastScan"`
 	Badges           *int64         `json:"badges,omitempty"`
 	BadgePINSet      *bool          `json:"badgePinSet,omitempty"`
+}
+
+type ScanStaffBadgesListResponse struct {
+	Items []ScanStaffBadgesListResponseItemsItem `json:"items"`
+}
+
+type ScanStaffBadgesListResponseItemsItem struct {
+	ID              string                                         `json:"id"`
+	StaffID         string                                         `json:"staffId"`
+	PassID          string                                         `json:"passId"`
+	TemplateName    *string                                        `json:"templateName"`
+	Mode            string                                         `json:"mode"`
+	CreatedByUserID *string                                        `json:"createdByUserId"`
+	CreatedAt       int64                                          `json:"createdAt"`
+	EndedAt         *int64                                         `json:"endedAt"`
+	EndCause        *string                                        `json:"endCause"`
+	Tags            []ScanStaffBadgesListResponseItemsItemTagsItem `json:"tags,omitempty"`
+}
+
+type ScanStaffBadgesListResponseItemsItemTagsItem struct {
+	ID      string                                              `json:"id"`
+	Tier    string                                              `json:"tier"`
+	BoundAt int64                                               `json:"boundAt"`
+	BoundBy ScanStaffBadgesListResponseItemsItemTagsItemBoundBy `json:"boundBy"`
+}
+
+type ScanStaffBadgesListResponseItemsItemTagsItemBoundBy struct {
+	Kind string `json:"kind"`
+	ID   string `json:"id"`
+}
+
+type ScanStaffBadgesPreviewResponse struct {
+	PassID string                                   `json:"passId"`
+	Tags   []ScanStaffBadgesPreviewResponseTagsItem `json:"tags"`
+}
+
+type ScanStaffBadgesPreviewResponseTagsItem struct {
+	ID      string                                        `json:"id"`
+	Tier    string                                        `json:"tier"`
+	BoundAt int64                                         `json:"boundAt"`
+	BoundBy ScanStaffBadgesPreviewResponseTagsItemBoundBy `json:"boundBy"`
+}
+
+type ScanStaffBadgesPreviewResponseTagsItemBoundBy struct {
+	Kind string `json:"kind"`
+	ID   string `json:"id"`
+}
+
+type ScanStaffBadgesRetrieveResponse struct {
+	ID              string                                    `json:"id"`
+	StaffID         string                                    `json:"staffId"`
+	PassID          string                                    `json:"passId"`
+	TemplateName    *string                                   `json:"templateName"`
+	Mode            string                                    `json:"mode"`
+	CreatedByUserID *string                                   `json:"createdByUserId"`
+	CreatedAt       int64                                     `json:"createdAt"`
+	EndedAt         *int64                                    `json:"endedAt"`
+	EndCause        *string                                   `json:"endCause"`
+	Tags            []ScanStaffBadgesRetrieveResponseTagsItem `json:"tags,omitempty"`
+}
+
+type ScanStaffBadgesRetrieveResponseTagsItem struct {
+	ID      string                                         `json:"id"`
+	Tier    string                                         `json:"tier"`
+	BoundAt int64                                          `json:"boundAt"`
+	BoundBy ScanStaffBadgesRetrieveResponseTagsItemBoundBy `json:"boundBy"`
+}
+
+type ScanStaffBadgesRetrieveResponseTagsItemBoundBy struct {
+	Kind string `json:"kind"`
+	ID   string `json:"id"`
 }
 
 type ScanStaffCreateBody = ScanStaffCreateParams

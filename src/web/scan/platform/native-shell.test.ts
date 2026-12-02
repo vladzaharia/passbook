@@ -105,6 +105,15 @@ describe('native shell', () => {
     expect(await p).toEqual({ ok: false, outcome: 'failed', code: 'NO_BROWSER' });
   });
 
+  it('never forwards a setup code fragment to the shell', async () => {
+    const { client, ready, ops } = setup();
+    ready(['nativeSignIn', 'shell']);
+    void client.shell.signIn('/account/badges/setup?badge=b1#setupCode=ABCD-1234');
+    void client.shell.openWindow('admin', '/x#setupCode=ABCD-1234');
+    expect(JSON.stringify(ops('signIn'))).not.toMatch(/ABCD|#/);
+    expect(JSON.stringify(ops('openWindow'))).not.toMatch(/ABCD|#/);
+  });
+
   it('refuses an unsafe signIn next', async () => {
     const { client, ready, ops } = setup();
     ready(['nativeSignIn']);

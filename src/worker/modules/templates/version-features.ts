@@ -22,18 +22,27 @@ export function passJsonFeatures(passJson: unknown): VersionFeature[] {
   return out;
 }
 
+/** Whether a behavior's config can produce a location (a venue table with entries) or a beacon (static or from input). */
+const yields = (behavior: string, config: unknown, lookups: unknown): boolean => {
+  const c = isObject(config) ? config : {};
+  if (behavior === 'beacons')
+    return (nonEmpty(c.beacons) || typeof c.input === 'string') && c.max !== 0;
+  const venues = typeof c.venues === 'string' && isObject(lookups) ? lookups[c.venues] : undefined;
+  return isObject(venues) && Object.keys(venues).length > 0;
+};
+
 /** A version's features: its pass.json's, plus those its behaviors add when a pass is built. */
 export function versionFeatures(version: {
   manifest: unknown;
   passJson: unknown;
 }): VersionFeature[] {
   const out = passJsonFeatures(version.passJson);
-  const used =
-    isObject(version.manifest) && Array.isArray(version.manifest.behaviors)
-      ? version.manifest.behaviors.map((b) => (isObject(b) ? b.use : undefined))
-      : [];
+  const manifest = isObject(version.manifest) ? version.manifest : {};
+  const uses = (Array.isArray(manifest.behaviors) ? manifest.behaviors : []).filter(isObject);
   const add = (key: VersionFeature['key'], behavior: string) => {
-    if (used.includes(behavior) && !out.some((f) => f.key === key)) out.push({ key });
+    if (out.some((f) => f.key === key)) return;
+    if (uses.some((b) => b.use === behavior && yields(behavior, b.config, manifest.lookups)))
+      out.push({ key });
   };
   add('passes.locations', 'venue-locations');
   add('passes.beacons', 'beacons');
