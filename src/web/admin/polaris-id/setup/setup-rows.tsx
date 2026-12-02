@@ -1,4 +1,4 @@
-import { ArrowUpRight, Clock } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import type { SetupItem } from '@/shared/contracts/idp-setup.ts';
 import { IDP_COPY } from '@/shared/copy/idp.ts';
@@ -49,13 +49,7 @@ function pillOf(item: SetupItem) {
     return (
       <StatusPill status={`idp_${item.note}`} tone={item.note === 'live' ? 'success' : 'info'} />
     );
-  const waits = item.status === 'needed' && item.reason?.startsWith('after:');
-  if (waits)
-    return (
-      <StatusPill status="setup_after" tone="neutral" icon={Clock}>
-        {SETUP_COPY.waiting.replace(/^R/, 'r')}
-      </StatusPill>
-    );
+  if (item.status === 'needed' && item.reason?.startsWith('after:')) return null;
   if (item.owner && item.status === 'blocked')
     return (
       <StatusPill status="setup_owner" tone="warning">
@@ -131,9 +125,11 @@ export function SetupRow({
   const runbook =
     item.owner || item.key === 'write_mode' ? setupRunbook(item.key, item.reason) : null;
   const live = item.key === 'write_mode' && item.note === 'live';
+  const links =
+    (item.owner && item.status === 'blocked' && origin) || (runbook && !live) ? true : null;
   return (
     <li
-      className="flex min-h-11 items-start gap-3 py-3 first:pt-0 last:pb-0 @max-[16rem]:flex-wrap"
+      className="flex min-h-11 flex-wrap items-start gap-x-3 gap-y-1 py-3 first:pt-0 last:pb-0 sm:flex-nowrap"
       style={{ '--i': n } as CSSProperties}
     >
       <span className="flex size-6 shrink-0 items-center justify-center">
@@ -153,25 +149,27 @@ export function SetupRow({
         {plan ? <p className="text-xs text-fg-muted">{plan}</p> : null}
         <GroupRows item={item} />
       </div>
-      {item.owner && item.status === 'blocked' && origin ? (
-        <Button asChild variant="ghost" size="sm" iconEnd={<ArrowUpRight aria-hidden />}>
-          <a href={origin} target="_blank" rel="noreferrer">
-            {PAGE_COPY.actions.openIdp}
-          </a>
-        </Button>
-      ) : null}
-      {runbook && !live ? (
-        <div className="flex shrink-0 items-center">
-          <Button asChild variant="ghost" size="sm" iconEnd={<ArrowUpRight aria-hidden />}>
-            <a
-              href={runbook}
-              target="_blank"
-              rel="noreferrer"
-              aria-label={`Runbook for ${SETUP_LABEL[item.key]}`}
-            >
-              Runbook
-            </a>
-          </Button>
+      {links ? (
+        <div className="flex shrink-0 flex-wrap items-center gap-1 max-sm:basis-full max-sm:pl-9">
+          {item.owner && item.status === 'blocked' && origin ? (
+            <Button asChild variant="ghost" size="sm" iconEnd={<ArrowUpRight aria-hidden />}>
+              <a href={origin} target="_blank" rel="noreferrer">
+                {PAGE_COPY.actions.openIdp}
+              </a>
+            </Button>
+          ) : null}
+          {runbook && !live ? (
+            <Button asChild variant="ghost" size="sm" iconEnd={<ArrowUpRight aria-hidden />}>
+              <a
+                href={runbook}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`Runbook for ${SETUP_LABEL[item.key]}`}
+              >
+                Runbook
+              </a>
+            </Button>
+          ) : null}
         </div>
       ) : null}
     </li>

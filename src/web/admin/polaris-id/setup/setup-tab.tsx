@@ -135,6 +135,24 @@ export function SetupTab({
     <Card>
       <CardBody className="flex flex-col gap-4">
         <Facts status={status} />
+        <div className="flex flex-wrap items-center gap-2 max-sm:[&>button]:flex-1">
+          <Button
+            iconStart={<FlaskConical aria-hidden />}
+            disabled={off || blocked}
+            loading={busy || (start.isPending && start.variables?.dryRun !== false)}
+            onClick={() => void preview()}
+          >
+            {busy ? SETUP_COPY.running : SETUP_COPY.preview}
+          </Button>
+          <Button
+            variant="outline"
+            iconStart={<Play aria-hidden />}
+            disabled={off || !todo || blocked}
+            onClick={() => setAsk(true)}
+          >
+            {SETUP_COPY.apply}
+          </Button>
+        </div>
         {status.setupBlock.length > 0 ? (
           <Blockers status={status} />
         ) : setup.isPending ? (
@@ -153,24 +171,6 @@ export function SetupTab({
             ))}
           </ListRows>
         )}
-        <div className="flex flex-wrap items-center gap-2 max-sm:sticky max-sm:bottom-0 max-sm:z-10 max-sm:-mx-4 max-sm:border-t max-sm:border-border max-sm:bg-surface max-sm:px-4 max-sm:pt-3 max-sm:pb-[max(0.75rem,env(safe-area-inset-bottom))] max-sm:[&>button]:flex-1">
-          <Button
-            iconStart={<FlaskConical aria-hidden />}
-            disabled={off || blocked}
-            loading={busy || (start.isPending && start.variables?.dryRun !== false)}
-            onClick={() => void preview()}
-          >
-            {busy ? SETUP_COPY.running : SETUP_COPY.preview}
-          </Button>
-          <Button
-            variant="outline"
-            iconStart={<Play aria-hidden />}
-            disabled={off || !todo || blocked}
-            onClick={() => setAsk(true)}
-          >
-            {SETUP_COPY.apply}
-          </Button>
-        </div>
       </CardBody>
       <ConfirmDialog
         open={ask}

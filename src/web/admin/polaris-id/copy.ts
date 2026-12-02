@@ -63,6 +63,9 @@ export const CONNECTION_LABEL = {
   differences: 'Differences',
 } as const;
 
+/** What the sign-in app card says when there is no app to show. */
+export const APP_COPY = { notRead: 'Not read yet.', notFound: 'Not found in Polaris ID.' } as const;
+
 export const APP_LABEL = {
   app: 'App',
   restricted: 'Restricted',

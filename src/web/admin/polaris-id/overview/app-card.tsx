@@ -1,7 +1,7 @@
 import { IDP_COPY } from '@/shared/copy/idp.ts';
 import { humanizeStatus } from '@/web/lib/status.ts';
 import { Badge, Button, Card, CardBody, CardHeader, KeyValue } from '@/web/ui/index.ts';
-import { APP_LABEL as L, PAGE_COPY } from '../copy.ts';
+import { APP_COPY, APP_LABEL as L, PAGE_COPY } from '../copy.ts';
 import type { Status } from '../states.tsx';
 
 const roleName = (role: string): string =>
@@ -45,7 +45,9 @@ export function AppCard({ status, onSetup }: { status: Status; onSetup: () => vo
             ]}
           />
         ) : (
-          <p className="text-sm text-fg-muted">Not found in Polaris ID.</p>
+          <p className="text-sm text-fg-muted">
+            {status.state === 'ok' ? APP_COPY.notFound : APP_COPY.notRead}
+          </p>
         )}
       </CardBody>
     </Card>
