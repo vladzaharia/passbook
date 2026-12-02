@@ -66,6 +66,55 @@ describe('golden', () => {
       for (const ink of ['colour', 'mono'] as const)
         await expect(
           JSON.stringify(draw([logo('lg', 's')], { ink }, size).scene, null, 1),
-        ).toMatchFileSnapshot(`../__golden__/blocks-kinds-2-${size}-${ink}.json`);
+        ).toMatchFileSnapshot(`../__golden__/blocks-kinds-3-${size}-${ink}.json`);
+  });
+});
+
+describe('image', () => {
+  const img = (id: string, extra: object = {}) =>
+    Block.parse({ id, kind: 'image', slot: 'print-image-1', ...extra });
+  const art = { art: { 'print-image-1': 'map' } };
+  const drawn = (items: SceneItem[]) =>
+    images(items).filter((i) => i.type === 'image' && i.ref === 'map');
+  it('parses the four slots, two fits and three heights', () => {
+    expect(ok({ id: 'i', kind: 'image', slot: 'print-image-4', fit: 'cover', height: 'l' })).toBe(
+      true,
+    );
+    expect(ok({ id: 'i', kind: 'image', slot: 'print-image-5' })).toBe(false);
+    expect(ok({ id: 'i', kind: 'image', slot: 'hero' })).toBe(false);
+    expect(ok({ id: 'i', kind: 'image' })).toBe(false);
+    expect(ok({ id: 'i', kind: 'image', slot: 'print-image-1', fit: 'fill' })).toBe(false);
+    expect(ok({ id: 'i', kind: 'image', slot: 'print-image-1', height: 'xl' })).toBe(false);
+  });
+  it('draws the org image with its fit; a missing slot draws nothing', () => {
+    const { items } = draw([img('m', { fit: 'cover' })], { images: art });
+    expect(drawn(items).map((i) => i.type === 'image' && i.fit)).toContain('cover');
+    expect(drawn(draw([img('m')], { images: { art: {} } }).items)).toEqual([]);
+    expect(JSON.stringify(draw([img('m')], { images: { art: {} } }).scene)).toBe(
+      JSON.stringify(draw([], { images: { art: {} } }).scene),
+    );
+  });
+  it('is content in mono: greyscale in an outline, never left out', () => {
+    const { items } = draw([img('m')], { images: art, ink: 'mono' });
+    expect(drawn(items).every((i) => i.type === 'image' && i.greyscale === true)).toBe(true);
+    expect(items.some((i) => i.type === 'rect' && i.stroke?.width === 0.4)).toBe(true);
+  });
+  it('shrinks a step, drops from the end and keeps `keep`', () => {
+    const many = Array.from({ length: 6 }, (_, i) => img(`m${i}`, { height: 'l' }));
+    const { scene } = draw([...many, img('k', { height: 'l', keep: true })], { images: art });
+    const events = scene.fit ?? [];
+    expect(events.some((e) => e.event === 'dropped')).toBe(true);
+    expect(events.some((e) => e.block === 'k' && e.event === 'dropped')).toBe(false);
+  });
+  it('draws on the regions fixture, on card and half, in both pens', async () => {
+    for (const size of ['cr80', 'half'] as const)
+      for (const ink of ['colour', 'mono'] as const)
+        await expect(
+          JSON.stringify(
+            draw([img('m', { height: 's' })], { images: art, ink }, size).scene,
+            null,
+            1,
+          ),
+        ).toMatchFileSnapshot(`../__golden__/blocks-kinds-4-${size}-${ink}.json`);
   });
 });

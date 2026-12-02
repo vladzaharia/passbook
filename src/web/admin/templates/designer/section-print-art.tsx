@@ -24,6 +24,10 @@ const LABEL: Record<PrintArtSlot, string> = {
   'print-sponsor-3': 'Sponsor 3',
   'print-sponsor-4': 'Sponsor 4',
   'print-sponsor-5': 'Sponsor 5',
+  'print-image-1': 'Image 1',
+  'print-image-2': 'Image 2',
+  'print-image-3': 'Image 3',
+  'print-image-4': 'Image 4',
 };
 
 const TOO_BIG = 'The image is over 4 MB. Export a smaller PNG.';

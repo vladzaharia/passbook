@@ -6,6 +6,7 @@ import { z } from 'zod';
 import {
   common,
   Height,
+  IMAGE_SLOTS,
   Label,
   LIST_ROLES,
   MAX_CHIPS,
@@ -70,6 +71,15 @@ export const columns = z
 export const logo = z.strictObject({
   ...common,
   kind: z.literal('logo'),
+  height: Height.optional(),
+});
+
+/** An org-uploaded art slot (never stock motifs): a venue map, a floor plan, a seating chart. */
+export const image = z.strictObject({
+  ...common,
+  kind: z.literal('image'),
+  slot: z.enum(IMAGE_SLOTS),
+  fit: z.enum(['contain', 'cover']).optional(),
   height: Height.optional(),
 });
 
