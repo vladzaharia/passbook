@@ -7,12 +7,17 @@ import {
   credentialRefKeysetCommitment,
 } from '../passes/credential-keyset.ts';
 import type { Pass } from '../passes/repo-map.ts';
-import { effectiveReleaseIs, usedRelease } from './effective-release.ts';
-import { RACE_PASS_FENCE } from './race-tags.ts';
+import { usedRelease } from './effective-release.ts';
 import {
   validCredentialKeysetCommitment,
   validCredentialTombstoneRefs,
 } from './repo-credential-tombstones.ts';
+import {
+  boundFenceSql,
+  fenceExpected,
+  type SpecFenceRow,
+  specFenceHolds,
+} from './repo-pass-fence-predicates.ts';
 import {
   completeRelease,
   legacyRelease,
@@ -21,7 +26,6 @@ import {
   type WalletStatus,
   walletStatusOf,
 } from './repo-pass-fence-release.ts';
-import { passVisibleSql } from './repo-pass-visible.ts';
 import { passJsonFingerprint, personalizationFingerprint } from './scan-personalization-proof.ts';
 
 /** The pass state read after evaluation and fenced again in the gate transaction. */
@@ -61,6 +65,11 @@ export interface PreparedActionPassFence {
   statement: D1PreparedStatement;
   /** The row must be the result of this statement in the caller's authority batch. */
   complete(row: { rules: string | null } | null | undefined): Promise<ActionPassFence | null>;
+  /**
+   * The row of `specFenceSql` (the pass picked by a speculative CTE). It completes only when that pass is
+   * the one this fence was prepared for, at the same state: the slots of `FENCE_EXPRS` all match.
+   */
+  completeSpec(row: SpecFenceRow | null | undefined): Promise<ActionPassFence | null>;
 }
 
 /**
@@ -140,106 +149,88 @@ export function prepareSnapshotFence(
   const frozenRelease = { ...release, credentialTombstoneRefs: Object.freeze([...refs]) };
   // A live pass is disclosed under F8; a refused or heads-up answer may name a voided or removed
   // one, which stays the same pass: not deleted or quarantined, at its generations, no transfer.
-  const standing =
-    requiredStatus === 'active' || exit
-      ? passVisibleSql('p', {
-          credential: '?',
-          lifecycle: '?',
-          ...(exit ? { anyStatus: true } : {}),
-        })
-      : `(p.deleted_at IS NULL AND p.test_data_quarantined = 0
-        AND p.credential_generation = ? AND p.lifecycle_generation = ?
-        AND NOT EXISTS (SELECT 1 FROM pass_credential_transfers pv_t
-          WHERE pv_t.pass_id = p.id AND pv_t.state = 'pending'))`;
   // An action's claim is a write: an organization suspended and restored since the read moved its
   // access revision, and the client retries.
-  const statement = exactStmt(
-    db,
-    `${RACE_PASS_FENCE} SELECT (SELECT rules FROM pass_check_in c WHERE c.org_id=p.org_id AND c.pass_id=p.id) AS rules
-     FROM passes p WHERE p.id=? AND p.org_id=? AND p.mode=? AND ${standing}
-       AND ${effectiveReleaseIs('p')}${
-         used === null ? ' AND p.release_id IS NULL AND p.template_version=?' : ''
-       }
-       AND EXISTS (SELECT 1 FROM orgs o WHERE o.id=p.org_id AND o.status='active' AND o.access_revision=?)`,
-    [
-      pass.id,
-      pass.orgId,
-      pass.mode,
-      credentialGeneration,
-      lifecycleGeneration,
-      used === null ? null : used[0],
-      ...(used === null ? [pass.templateVersion] : []),
-      orgRevision,
-    ],
-  );
+  const live = requiredStatus === 'active';
+  const expected = fenceExpected(pass, used, orgRevision);
+  const bound = boundFenceSql(expected, live, exit);
+  const statement = exactStmt(db, bound.sql, bound.params);
   const keys = captureCredentialKeyEnv(env);
   const keysetCurrent = credentialRefKeysetCommitment(keys).then((actual) =>
     safeEqual(actual, credentialKeysetCommitment),
   );
+  const complete = async (
+    row: { rules: string | null } | null | undefined,
+  ): Promise<ActionPassFence | null> => {
+    if (!(await keysetCurrent)) return null;
+    if (!row) return null;
+    const rawRules = row.rules;
+    if (evaluatedRules !== undefined) {
+      const rules = CheckInPolicySchema.parse(JSON.parse(rawRules ?? '{}'));
+      if (JSON.stringify(rules) !== evaluatedRules) return null;
+    }
+    const [passJsonHash, personalizationHash, evaluatedPersonalizationHash] = await Promise.all([
+      passJsonFingerprint(keys, passIdentity, passJsonSnapshot, identityRevision),
+      versionPersonalization === null
+        ? null
+        : personalizationFingerprint(
+            keys,
+            passIdentity.orgId,
+            passIdentity.id,
+            walletVersion,
+            versionPersonalization,
+          ),
+      personalizationFingerprint(
+        keys,
+        passIdentity.orgId,
+        passIdentity.id,
+        walletVersion,
+        evaluatedPersonalization,
+      ),
+    ]);
+    if (
+      passJsonHash === null ||
+      (versionPersonalization !== null && personalizationHash === null) ||
+      evaluatedPersonalizationHash === null
+    )
+      return null;
+    return {
+      rules: rawRules,
+      connectionGeneration: connectionGeneration ?? null,
+      activeTemplateVersion,
+      passJsonSnapshot,
+      passJsonHash,
+      walletVersion,
+      walletTemplateVersion,
+      versionPersonalization,
+      personalizationHash,
+      evaluatedPersonalizationHash,
+      walletStatus,
+      identityPassTypeIdentifier,
+      identityTeamIdentifier,
+      identityRevision,
+      credentialGeneration,
+      lifecycleGeneration,
+      noPendingTransfer: true,
+      transferPending: false,
+      credentialTombstoneRefs: frozenRelease.credentialTombstoneRefs,
+      credentialKeysetCommitment,
+      activeReleaseId: frozenRelease.activeReleaseId,
+      activeReleaseGeneration: frozenRelease.activeReleaseGeneration,
+      activeReleaseVersion: frozenRelease.activeReleaseVersion,
+      activeReleaseCandidateHash: frozenRelease.activeReleaseCandidateHash,
+      orgRevision,
+      templateRevision,
+    };
+  };
   return {
     keysetCurrent,
     statement,
-    async complete(row) {
-      if (!(await keysetCurrent)) return null;
-      if (!row) return null;
-      const rawRules = row.rules;
-      if (evaluatedRules !== undefined) {
-        const rules = CheckInPolicySchema.parse(JSON.parse(rawRules ?? '{}'));
-        if (JSON.stringify(rules) !== evaluatedRules) return null;
-      }
-      const [passJsonHash, personalizationHash, evaluatedPersonalizationHash] = await Promise.all([
-        passJsonFingerprint(keys, passIdentity, passJsonSnapshot, identityRevision),
-        versionPersonalization === null
-          ? null
-          : personalizationFingerprint(
-              keys,
-              passIdentity.orgId,
-              passIdentity.id,
-              walletVersion,
-              versionPersonalization,
-            ),
-        personalizationFingerprint(
-          keys,
-          passIdentity.orgId,
-          passIdentity.id,
-          walletVersion,
-          evaluatedPersonalization,
-        ),
-      ]);
-      if (
-        passJsonHash === null ||
-        (versionPersonalization !== null && personalizationHash === null) ||
-        evaluatedPersonalizationHash === null
-      )
-        return null;
-      return {
-        rules: rawRules,
-        connectionGeneration: connectionGeneration ?? null,
-        activeTemplateVersion,
-        passJsonSnapshot,
-        passJsonHash,
-        walletVersion,
-        walletTemplateVersion,
-        versionPersonalization,
-        personalizationHash,
-        evaluatedPersonalizationHash,
-        walletStatus,
-        identityPassTypeIdentifier,
-        identityTeamIdentifier,
-        identityRevision,
-        credentialGeneration,
-        lifecycleGeneration,
-        noPendingTransfer: true,
-        transferPending: false,
-        credentialTombstoneRefs: frozenRelease.credentialTombstoneRefs,
-        credentialKeysetCommitment,
-        activeReleaseId: frozenRelease.activeReleaseId,
-        activeReleaseGeneration: frozenRelease.activeReleaseGeneration,
-        activeReleaseVersion: frozenRelease.activeReleaseVersion,
-        activeReleaseCandidateHash: frozenRelease.activeReleaseCandidateHash,
-        orgRevision,
-        templateRevision,
-      };
+    complete,
+    async completeSpec(row) {
+      // Only the live fence of an active pass is read speculatively (the row's `standing`).
+      if (!live || exit || !row || !specFenceHolds(row, expected)) return null;
+      return complete(row);
     },
   };
 }
