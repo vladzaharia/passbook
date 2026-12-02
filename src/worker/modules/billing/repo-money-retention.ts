@@ -1,4 +1,5 @@
 import { jobGrant } from '../../platform/authority.ts';
+import { isNotNull } from '../../platform/authority-expr.ts';
 import { BILLING_MONEY_RETENTION_PURPOSE } from '../../platform/authority-restricted/billing-statements.ts';
 import { all, first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -53,6 +54,6 @@ export async function deleteMoneyRows(ctx: ServiceContext, orgId: string): Promi
     closedOk: true,
     tables: [...MONEY_TABLES],
   });
-  for (const table of MONEY_TABLES) g.delete(table, { where: {} });
+  for (const table of MONEY_TABLES) g.delete(table, { where: { id: isNotNull() } });
   await g.commit();
 }
