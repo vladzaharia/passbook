@@ -1,0 +1,101 @@
+{
+  "date": "2026-12-02",
+  "changes": [
+    {
+      "key": "GET /api/v1/platform/invitations 200.items[].name: field added",
+      "class": "additive",
+      "operationId": "platform-invitations.getPlatformInvitations",
+      "op": "GET /api/v1/platform/invitations",
+      "change": "200.items[].name: field added",
+      "note": "A platform invitation now includes the `name` it was sent to, or null."
+    },
+    {
+      "key": "GET /api/v1/platform/invitations 200.items[].org: field added",
+      "class": "additive",
+      "operationId": "platform-invitations.getPlatformInvitations",
+      "op": "GET /api/v1/platform/invitations",
+      "change": "200.items[].org: field added",
+      "note": "A platform invitation now includes the `org` it brings: an existing org with its roles, or a new org (its `id` is null until accepted)."
+    },
+    {
+      "key": "GET /api/v1/platform/invitations 200.items[].support: field added",
+      "class": "additive",
+      "operationId": "platform-invitations.getPlatformInvitations",
+      "op": "GET /api/v1/platform/invitations",
+      "change": "200.items[].support: field added",
+      "note": "A platform invitation now says whether it grants the platform `support` role."
+    },
+    {
+      "key": "POST /api/v1/platform/invitations 201.name: field added",
+      "class": "additive",
+      "operationId": "platform-invitations.postPlatformInvitations",
+      "op": "POST /api/v1/platform/invitations",
+      "change": "201.name: field added",
+      "note": "A platform invitation now includes the `name` it was sent to, or null."
+    },
+    {
+      "key": "POST /api/v1/platform/invitations 201.org: field added",
+      "class": "additive",
+      "operationId": "platform-invitations.postPlatformInvitations",
+      "op": "POST /api/v1/platform/invitations",
+      "change": "201.org: field added",
+      "note": "A platform invitation now includes the `org` it brings: an existing org with its roles, or a new org (its `id` is null until accepted)."
+    },
+    {
+      "key": "POST /api/v1/platform/invitations 201.support: field added",
+      "class": "additive",
+      "operationId": "platform-invitations.postPlatformInvitations",
+      "op": "POST /api/v1/platform/invitations",
+      "change": "201.support: field added",
+      "note": "A platform invitation now says whether it grants the platform `support` role."
+    },
+    {
+      "key": "POST /api/v1/platform/invitations body.name: optional input field added",
+      "class": "additive",
+      "operationId": "platform-invitations.postPlatformInvitations",
+      "op": "POST /api/v1/platform/invitations",
+      "change": "body.name: optional input field added",
+      "note": "Takes an optional `name` for the greeting and the pending list."
+    },
+    {
+      "key": "POST /api/v1/platform/invitations body.org: optional input field added",
+      "class": "additive",
+      "operationId": "platform-invitations.postPlatformInvitations",
+      "op": "POST /api/v1/platform/invitations",
+      "change": "body.org: optional input field added",
+      "note": "Takes an optional `org`: an existing org with roles, or a new org to admin. `personal` now defaults on with developer or an org."
+    },
+    {
+      "key": "POST /api/v1/platform/invitations body.support: optional input field added",
+      "class": "additive",
+      "operationId": "platform-invitations.postPlatformInvitations",
+      "op": "POST /api/v1/platform/invitations",
+      "change": "body.support: optional input field added",
+      "note": "Takes `support` to grant the platform support role at accept."
+    },
+    {
+      "key": "POST /api/v1/platform/invitations/{id}/resend 201.name: field added",
+      "class": "additive",
+      "operationId": "platform-invitations.postPlatformInvitationsByIdResend",
+      "op": "POST /api/v1/platform/invitations/{id}/resend",
+      "change": "201.name: field added",
+      "note": "A platform invitation now includes the `name` it was sent to, or null."
+    },
+    {
+      "key": "POST /api/v1/platform/invitations/{id}/resend 201.org: field added",
+      "class": "additive",
+      "operationId": "platform-invitations.postPlatformInvitationsByIdResend",
+      "op": "POST /api/v1/platform/invitations/{id}/resend",
+      "change": "201.org: field added",
+      "note": "A platform invitation now includes the `org` it brings: an existing org with its roles, or a new org (its `id` is null until accepted)."
+    },
+    {
+      "key": "POST /api/v1/platform/invitations/{id}/resend 201.support: field added",
+      "class": "additive",
+      "operationId": "platform-invitations.postPlatformInvitationsByIdResend",
+      "op": "POST /api/v1/platform/invitations/{id}/resend",
+      "change": "201.support: field added",
+      "note": "A platform invitation now says whether it grants the platform `support` role."
+    }
+  ]
+}

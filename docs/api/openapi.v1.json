@@ -39910,6 +39910,11 @@
           "email": {
             "type": "string"
           },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
           "groups": {
             "type": "array",
             "items": {
@@ -39923,9 +39928,93 @@
             "type": "boolean",
             "default": false
           },
-          "personal": {
+          "support": {
             "type": "boolean",
             "default": false
+          },
+          "personal": {
+            "type": "boolean"
+          },
+          "org": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "existing"
+                    ]
+                  },
+                  "orgId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "roles": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "org_admin",
+                        "integration_admin",
+                        "template_author",
+                        "template_reviewer",
+                        "template_publisher",
+                        "pass_operator",
+                        "read_only"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 7
+                  }
+                },
+                "required": [
+                  "mode",
+                  "orgId",
+                  "roles"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "new"
+                    ]
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "slug": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"
+                  },
+                  "preset": {
+                    "type": "string",
+                    "enum": [
+                      "trial",
+                      "starter",
+                      "standard",
+                      "business",
+                      "premium",
+                      "enterprise",
+                      "legacy"
+                    ]
+                  }
+                },
+                "required": [
+                  "mode",
+                  "name",
+                  "slug"
+                ],
+                "additionalProperties": false
+              }
+            ]
           }
         },
         "required": [
@@ -39944,6 +40033,12 @@
           "email": {
             "type": "string"
           },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "groups": {
             "type": "array",
             "items": {
@@ -39953,8 +40048,58 @@
           "developer": {
             "type": "boolean"
           },
+          "support": {
+            "type": "boolean"
+          },
           "personal": {
             "type": "boolean"
+          },
+          "org": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "existing",
+                  "new"
+                ]
+              },
+              "id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "name": {
+                "type": "string"
+              },
+              "roles": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "org_admin",
+                    "integration_admin",
+                    "template_author",
+                    "template_reviewer",
+                    "template_publisher",
+                    "pass_operator",
+                    "read_only"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "mode",
+              "id",
+              "name",
+              "roles"
+            ]
           },
           "state": {
             "type": "string",
@@ -40022,9 +40167,12 @@
         "required": [
           "id",
           "email",
+          "name",
           "groups",
           "developer",
+          "support",
           "personal",
+          "org",
           "state",
           "createdAt",
           "expiresAt",
@@ -40049,6 +40197,12 @@
                 "email": {
                   "type": "string"
                 },
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "groups": {
                   "type": "array",
                   "items": {
@@ -40058,8 +40212,58 @@
                 "developer": {
                   "type": "boolean"
                 },
+                "support": {
+                  "type": "boolean"
+                },
                 "personal": {
                   "type": "boolean"
+                },
+                "org": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "existing",
+                        "new"
+                      ]
+                    },
+                    "id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "roles": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "org_admin",
+                          "integration_admin",
+                          "template_author",
+                          "template_reviewer",
+                          "template_publisher",
+                          "pass_operator",
+                          "read_only"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "mode",
+                    "id",
+                    "name",
+                    "roles"
+                  ]
                 },
                 "state": {
                   "type": "string",
@@ -40124,9 +40328,12 @@
               "required": [
                 "id",
                 "email",
+                "name",
                 "groups",
                 "developer",
+                "support",
                 "personal",
+                "org",
                 "state",
                 "createdAt",
                 "expiresAt",
@@ -40173,6 +40380,12 @@
           "email": {
             "type": "string"
           },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "groups": {
             "type": "array",
             "items": {
@@ -40182,8 +40395,58 @@
           "developer": {
             "type": "boolean"
           },
+          "support": {
+            "type": "boolean"
+          },
           "personal": {
             "type": "boolean"
+          },
+          "org": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "existing",
+                  "new"
+                ]
+              },
+              "id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "name": {
+                "type": "string"
+              },
+              "roles": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "org_admin",
+                    "integration_admin",
+                    "template_author",
+                    "template_reviewer",
+                    "template_publisher",
+                    "pass_operator",
+                    "read_only"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "mode",
+              "id",
+              "name",
+              "roles"
+            ]
           },
           "state": {
             "type": "string",
@@ -40251,9 +40514,12 @@
         "required": [
           "id",
           "email",
+          "name",
           "groups",
           "developer",
+          "support",
           "personal",
+          "org",
           "state",
           "createdAt",
           "expiresAt",
