@@ -1,16 +1,68 @@
+import { Delete, LogIn } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 import { GUEST_CODE_LENGTH } from '../../../../shared/contracts/guest-codes.ts';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
-import { CodeField } from '../../../ui/code-field.tsx';
+import { SCAN_TRAY_COPY } from '../../../../shared/copy/scan-tray.ts';
+import { crockfordCode } from '../../../ui/code-field.tsx';
 import type { KioskScreen } from '../types.ts';
 import { type Dispatch, KioskButton } from './kiosk-chrome.tsx';
-import { PanelNote, PanelShell } from './panel-shell.tsx';
+import { applyKey, KioskKeyboard } from './kiosk-keyboard.tsx';
+import { PanelNote, PanelShell, PRIVATE_INPUT } from './panel-shell.tsx';
 
 type Code = Extract<KioskScreen, { s: 'code' }>;
+
+/** Six cells in two groups of three over one real input, so a hardware keyboard or a paste still lands. */
+function KioskCode({
+  value,
+  disabled,
+  failed,
+  onChange,
+}: {
+  value: string;
+  disabled: boolean;
+  failed: boolean;
+  onChange: (next: string) => void;
+}) {
+  const ref = useRef<HTMLInputElement>(null);
+  useEffect(() => ref.current?.focus(), []);
+  const cell = (i: number) => (
+    <span
+      key={i}
+      className="kcode-cell"
+      aria-hidden
+      data-active={i === Math.min(value.length, GUEST_CODE_LENGTH - 1) ? '' : undefined}
+    >
+      {value[i] ?? ''}
+    </span>
+  );
+  const half = GUEST_CODE_LENGTH / 2;
+  const idx = Array.from({ length: GUEST_CODE_LENGTH }, (_, i) => i);
+  return (
+    <div className="kcode" data-failed={failed ? '' : undefined}>
+      <div className="kcode-group">{idx.slice(0, half).map(cell)}</div>
+      <div className="kcode-group">{idx.slice(half).map(cell)}</div>
+      <input
+        {...PRIVATE_INPUT}
+        ref={ref}
+        id="kiosk-code-input"
+        className="kcode-input"
+        aria-label={KIOSK_COPY.code.title}
+        aria-invalid={failed || undefined}
+        inputMode="none"
+        value={value}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.value)}
+      />
+    </div>
+  );
+}
 
 /** "I have a code": six characters of the guest code alphabet, then the same chooser or confirm as Find me. */
 export function CodePanel({ screen, dispatch }: { screen: Code; dispatch: Dispatch }) {
   const { value, busy, failed } = screen;
   const ready = value.length === GUEST_CODE_LENGTH && !busy;
+  const set = (next: string) =>
+    dispatch({ type: 'edit', value: crockfordCode(next, GUEST_CODE_LENGTH) });
   const go = () => {
     if (ready) dispatch({ type: 'codeGo' });
   };
@@ -28,27 +80,37 @@ export function CodePanel({ screen, dispatch }: { screen: Code; dispatch: Dispat
           go();
         }}
       >
-        <div className="kpanel-code" data-failed={failed ? '' : undefined}>
-          <CodeField
-            id="kiosk-code-input"
-            value={value}
-            length={GUEST_CODE_LENGTH}
-            alphabet="crockford"
-            autoComplete="off"
-            disabled={busy}
-            invalid={failed}
-            onChange={(next) => dispatch({ type: 'edit', value: next })}
-          />
-        </div>
+        <KioskCode value={value} disabled={busy} failed={failed} onChange={set} />
         {failed ? <PanelNote>{KIOSK_COPY.code.bad}</PanelNote> : null}
-        <KioskButton
-          full
-          testId="kiosk-code-go"
-          disabled={!failed && !ready}
-          onClick={failed ? () => dispatch({ type: 'edit', value: '' }) : go}
-        >
-          {failed ? KIOSK_COPY.findMe.tryAgain : KIOSK_COPY.code.checkIn}
-        </KioskButton>
+        {failed ? null : (
+          <KioskKeyboard
+            layout="code"
+            onKey={(k) => set(applyKey(value, k, 'code', GUEST_CODE_LENGTH))}
+            onBack={() => set(applyKey(value, 'back', 'code'))}
+          />
+        )}
+        <div className="kpanel-foot" data-solo={failed ? '' : undefined}>
+          {failed ? null : (
+            <button
+              type="button"
+              className="kpanel-del"
+              aria-label={SCAN_TRAY_COPY.delete}
+              disabled={busy || value.length === 0}
+              onClick={() => set(applyKey(value, 'back', 'code'))}
+            >
+              <Delete aria-hidden />
+            </button>
+          )}
+          <KioskButton
+            full
+            testId="kiosk-code-go"
+            icon={failed ? undefined : <LogIn aria-hidden />}
+            disabled={!failed && !ready}
+            onClick={failed ? () => dispatch({ type: 'edit', value: '' }) : go}
+          >
+            {failed ? KIOSK_COPY.findMe.tryAgain : KIOSK_COPY.code.checkIn}
+          </KioskButton>
+        </div>
       </form>
     </PanelShell>
   );

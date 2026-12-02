@@ -3,6 +3,7 @@ import type { KioskView } from '../../../../shared/contracts/scan-kiosk.ts';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import { type Dispatch, fill, KioskButton } from './kiosk-chrome.tsx';
 import { PanelShell } from './panel-shell.tsx';
+import './kiosk-choose.css';
 
 type Row = NonNullable<KioskView['rows']>[number];
 

@@ -28,7 +28,12 @@ export function GuestPanel({
   const sc = state.screen;
   if (sc.s === 'lookup' && panels.lookup)
     return (
-      <LookupPanel screen={sc} kinds={state.config?.findMeKinds ?? [sc.kind]} dispatch={dispatch} />
+      <LookupPanel
+        key={`${sc.kind}${sc.direction ?? ''}`}
+        screen={sc}
+        kinds={state.config?.findMeKinds ?? [sc.kind]}
+        dispatch={dispatch}
+      />
     );
   if (sc.s === 'code' && panels.code) return <CodePanel screen={sc} dispatch={dispatch} />;
   if (sc.s === 'view' && isChoice(sc.view))

@@ -51,6 +51,7 @@ export function KioskButton({
   testId,
   full,
   disabled,
+  icon,
 }: {
   children: ReactNode;
   onClick: () => void;
@@ -61,6 +62,8 @@ export function KioskButton({
   /** Fills the row. */
   full?: boolean;
   disabled?: boolean;
+  /** A decorative icon before the label. */
+  icon?: ReactNode;
 }) {
   return (
     <button
@@ -75,6 +78,7 @@ export function KioskButton({
       onClick={onClick}
     >
       {hold ? <span className="kbtn-ring" aria-hidden /> : null}
+      {icon}
       <span className="kbtn-label">{children}</span>
     </button>
   );

@@ -1,8 +1,11 @@
+import { LogOut, Search } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import { FormField } from '../../../ui/field.tsx';
 import { Input } from '../../../ui/input.tsx';
 import type { KioskFindMeKind, KioskScreen } from '../types.ts';
 import { type Dispatch, KioskButton } from './kiosk-chrome.tsx';
+import { applyKey, type KeyLayout, KioskKeyboard } from './kiosk-keyboard.tsx';
 import { PanelNote, PanelShell, PRIVATE_INPUT } from './panel-shell.tsx';
 
 type Lookup = Extract<KioskScreen, { s: 'lookup' }>;
@@ -52,6 +55,37 @@ export function LookupPanel({
   };
   const { last, phone } = splitNamePhone(value);
   const aria = KIOSK_COPY.home.findMe;
+  // Which field the keys type into, and whether a member number is on letters; both stay local and die with the panel.
+  const [active, setActive] = useState<'last' | 'phone'>('last');
+  const [alpha, setAlpha] = useState(false);
+  const first = useRef<HTMLInputElement>(null);
+  const second = useRef<HTMLInputElement>(null);
+  // Focus the first field on open and again after Try again, so a hardware keyboard lands too.
+  useEffect(() => {
+    if (!missed) first.current?.focus();
+  }, [missed]);
+  const layout: KeyLayout =
+    kind === 'email'
+      ? 'email'
+      : kind === 'member'
+        ? alpha
+          ? 'email'
+          : 'digits'
+        : active === 'last'
+          ? 'letters'
+          : 'digits';
+  const press = (key: string) => {
+    if (kind === 'name_phone')
+      edit(
+        active === 'last'
+          ? joinNamePhone(applyKey(last, key, 'letters', 40), phone)
+          : joinNamePhone(last, applyKey(phone, key, 'digits', 4)),
+      );
+    else edit(applyKey(value, key, layout, 80));
+  };
+  const nextField = kind === 'name_phone' && active === 'last';
+  const action = () => (nextField ? second.current?.focus() : go());
+  const find = out ? KIOSK_COPY.findMe.checkOut : KIOSK_COPY.findMe.find;
   return (
     <PanelShell
       testId="kiosk-lookup"
@@ -82,7 +116,8 @@ export function LookupPanel({
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
-          go();
+          if (nextField) second.current?.focus();
+          else go();
         }}
       >
         <div className="kpanel-fields" data-kind={kind}>
@@ -93,10 +128,14 @@ export function LookupPanel({
                   <Input
                     {...c}
                     {...PRIVATE_INPUT}
+                    ref={first}
                     className="kpanel-input"
                     value={last}
                     disabled={busy}
+                    inputMode="none"
                     enterKeyHint="next"
+                    data-active={active === 'last' ? '' : undefined}
+                    onFocus={() => setActive('last')}
                     onChange={(e) => edit(joinNamePhone(e.target.value, phone))}
                   />
                 )}
@@ -106,13 +145,16 @@ export function LookupPanel({
                   <Input
                     {...c}
                     {...PRIVATE_INPUT}
+                    ref={second}
                     className="kpanel-input kpanel-mono"
                     value={phone}
                     disabled={busy}
-                    inputMode="numeric"
+                    inputMode="none"
                     pattern="[0-9]*"
                     maxLength={4}
                     enterKeyHint="go"
+                    data-active={active === 'phone' ? '' : undefined}
+                    onFocus={() => setActive('phone')}
                     onChange={(e) =>
                       edit(joinNamePhone(last, e.target.value.replace(/\D/g, '').slice(0, 4)))
                     }
@@ -126,9 +168,10 @@ export function LookupPanel({
                 <Input
                   {...c}
                   {...PRIVATE_INPUT}
+                  ref={first}
                   className="kpanel-input"
                   type={kind === 'email' ? 'email' : 'text'}
-                  inputMode={kind === 'email' ? 'email' : 'text'}
+                  inputMode="none"
                   value={value}
                   disabled={busy}
                   enterKeyHint="go"
@@ -138,19 +181,30 @@ export function LookupPanel({
             </FormField>
           )}
         </div>
-        {missed ? <PanelNote>{KIOSK_COPY.findMe.notFound}</PanelNote> : null}
-        <KioskButton
-          full
-          onClick={missed ? () => edit('') : go}
-          testId="kiosk-lookup-go"
-          disabled={!missed && !ready}
-        >
-          {missed
-            ? KIOSK_COPY.findMe.tryAgain
-            : out
-              ? KIOSK_COPY.findMe.checkOut
-              : KIOSK_COPY.findMe.find}
-        </KioskButton>
+        {missed ? (
+          <PanelNote>{KIOSK_COPY.findMe.notFound}</PanelNote>
+        ) : (
+          <KioskKeyboard
+            layout={layout}
+            onKey={press}
+            onBack={() => press('back')}
+            onAction={action}
+            action={nextField ? undefined : find}
+            actionLabel={nextField ? KIOSK_COPY.walkIn.next : find}
+            {...(kind === 'member' ? { onLetters: () => setAlpha(!alpha) } : {})}
+          />
+        )}
+        <div className="kpanel-foot" data-solo="">
+          <KioskButton
+            full
+            onClick={missed ? () => edit('') : go}
+            testId="kiosk-lookup-go"
+            icon={missed ? undefined : out ? <LogOut aria-hidden /> : <Search aria-hidden />}
+            disabled={!missed && !ready}
+          >
+            {missed ? KIOSK_COPY.findMe.tryAgain : find}
+          </KioskButton>
+        </div>
       </form>
     </PanelShell>
   );

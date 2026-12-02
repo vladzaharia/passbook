@@ -1,0 +1,111 @@
+/* Chooser */
+.kpanel-list {
+  display: grid;
+  gap: 0.6em;
+}
+.kpanel-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.9em;
+  min-height: 72px;
+  padding: 0.5em 1em 0.5em 0.6em;
+  border: 2px solid var(--pk-border-strong);
+  border-radius: 1em;
+  background: var(--pk-surface-page);
+  color: var(--pk-text-strong);
+  font: inherit;
+  text-align: left;
+}
+.kpanel-row[data-on] {
+  border-color: var(--signal);
+  background: color-mix(in oklab, var(--signal) 10%, var(--pk-surface-page));
+}
+.kpanel-avatar {
+  display: grid;
+  place-items: center;
+  width: 2.6em;
+  height: 2.6em;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--signal) 18%, var(--pk-surface-page));
+  color: var(--pk-text-strong);
+  font-size: 1em;
+  font-weight: 750;
+}
+.kpanel-avatar[data-big] {
+  width: 4em;
+  height: 4em;
+  font-size: 1.4em;
+}
+.kpanel-who {
+  display: grid;
+  min-width: 0;
+}
+.kpanel-who strong,
+.kpanel-sure strong {
+  overflow: hidden;
+  font-size: 1.3em;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kpanel-who small,
+.kpanel-sure small {
+  color: var(--pk-text-muted);
+  font-size: 1em;
+}
+.kpanel-chev {
+  width: 1.5em;
+  height: 1.5em;
+  color: var(--pk-text-muted);
+}
+.kpanel-tick {
+  display: grid;
+  place-items: center;
+  width: 1.8em;
+  height: 1.8em;
+  border: 2px solid var(--pk-border-strong);
+  border-radius: 0.5em;
+  color: var(--signal-on);
+}
+.kpanel-row[data-on] .kpanel-tick {
+  border-color: var(--signal);
+  background: var(--signal);
+}
+.kpanel-tick svg {
+  width: 1.2em;
+  height: 1.2em;
+}
+.kpanel-count {
+  color: var(--pk-text-muted);
+  font-size: 1.3em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.kpanel-sure {
+  display: grid;
+  justify-items: center;
+  gap: 0.2em;
+  padding: 0.6em 0;
+  text-align: center;
+}
+.kpanel-sure strong {
+  margin-top: 0.4em;
+  font-size: 1.8em;
+}
+.kpanel-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 0.8em;
+}
+.kpanel-pair .kbtn {
+  width: 100%;
+}
+@media (max-width: 480px) {
+  .kpanel {
+    padding: 0.8em 0.8em 1em;
+  }
+  .kpanel-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
