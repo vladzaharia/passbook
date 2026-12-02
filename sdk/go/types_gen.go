@@ -18244,6 +18244,19 @@ type SessionActivityItemsItem struct {
 	GroupSize  *int64  `json:"groupSize,omitempty"`
 }
 
+type SettingsBadgePolicyRetrieveResponse struct {
+	Enabled               bool                                      `json:"enabled"`
+	Levels                SettingsBadgePolicyRetrieveResponseLevels `json:"levels"`
+	OverrideFactor        string                                    `json:"overrideFactor"`
+	OverrideBudgetPerHour int64                                     `json:"overrideBudgetPerHour"`
+}
+
+type SettingsBadgePolicyRetrieveResponseLevels struct {
+	SignIn  string `json:"signIn"`
+	Approve string `json:"approve"`
+	Access  string `json:"access"`
+}
+
 type SettingsReplyToConfirmParams struct {
 	OrgID string `json:"orgId"`
 	Token string `json:"token"`

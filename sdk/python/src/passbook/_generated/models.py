@@ -2470,6 +2470,8 @@ __all__ = [
     "ScansUndoParams",
     "SessionActivity",
     "SessionActivityItemsItem",
+    "SettingsBadgePolicyRetrieveResponse",
+    "SettingsBadgePolicyRetrieveResponseLevels",
     "SettingsReplyToConfirmParams",
     "SettingsReplyToConfirmResponse",
     "SettingsReplyToResendConfirmationParams",
@@ -17663,6 +17665,17 @@ class SessionActivityItemsItem(_Model):
     method: _Literal["camera", "wedge", "nfc", "manual", "auto", None] | str = None
     undoable: bool | None = None
     groupSize: int | None = None
+
+class SettingsBadgePolicyRetrieveResponse(_Model):
+    enabled: bool
+    levels: SettingsBadgePolicyRetrieveResponseLevels
+    overrideFactor: _Literal["any", "dynamic"] | str
+    overrideBudgetPerHour: int
+
+class SettingsBadgePolicyRetrieveResponseLevels(_Model):
+    signIn: _Literal["low", "medium", "high", "top"] | str
+    approve: _Literal["low", "medium", "high", "top"] | str
+    access: _Literal["low", "medium"] | str
 
 class SettingsReplyToConfirmParams(_Model):
     orgId: str

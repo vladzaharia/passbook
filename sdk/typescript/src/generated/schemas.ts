@@ -15793,6 +15793,17 @@ export type SessionActivity = {
   }>;
 };
 
+export type SettingsBadgePolicyRetrieveResponse = {
+  enabled: boolean;
+  levels: {
+    signIn: "low" | "medium" | "high" | "top";
+    approve: "low" | "medium" | "high" | "top";
+    access: "low" | "medium";
+  };
+  overrideFactor: "any" | "dynamic";
+  overrideBudgetPerHour: number;
+};
+
 export type SettingsReplyToConfirmParams = {
   orgId: string;
   token: string;

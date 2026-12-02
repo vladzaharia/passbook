@@ -86096,6 +86096,69 @@
           "emailOnlyUsers"
         ]
       },
+      "SettingsBadgePolicyRetrieveResponse": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "levels": {
+            "type": "object",
+            "properties": {
+              "signIn": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "top"
+                ]
+              },
+              "approve": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "top"
+                ]
+              },
+              "access": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium"
+                ]
+              }
+            },
+            "required": [
+              "signIn",
+              "approve",
+              "access"
+            ],
+            "additionalProperties": false
+          },
+          "overrideFactor": {
+            "type": "string",
+            "enum": [
+              "any",
+              "dynamic"
+            ]
+          },
+          "overrideBudgetPerHour": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60
+          }
+        },
+        "required": [
+          "enabled",
+          "levels",
+          "overrideFactor",
+          "overrideBudgetPerHour"
+        ],
+        "additionalProperties": false
+      },
       "SettingsReplyToRetrieveResponse": {
         "type": "object",
         "properties": {
@@ -129530,7 +129593,14 @@
                   "released": {
                     "google": false,
                     "samsung": false
-                  }
+                  },
+                  "warnings": [
+                    {
+                      "key": "tier",
+                      "code": "BADGES_ON",
+                      "message": "Apple passes sign with PassBook's shared ID."
+                    }
+                  ]
                 }
               }
             }
@@ -129642,7 +129712,14 @@
                   "released": {
                     "google": false,
                     "samsung": false
-                  }
+                  },
+                  "warnings": [
+                    {
+                      "key": "tier",
+                      "code": "BADGES_ON",
+                      "message": "Apple passes sign with PassBook's shared ID."
+                    }
+                  ]
                 }
               }
             }
@@ -177966,67 +178043,17 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "enabled": {
-                      "type": "boolean"
-                    },
-                    "levels": {
-                      "type": "object",
-                      "properties": {
-                        "signIn": {
-                          "type": "string",
-                          "enum": [
-                            "low",
-                            "medium",
-                            "high",
-                            "top"
-                          ]
-                        },
-                        "approve": {
-                          "type": "string",
-                          "enum": [
-                            "low",
-                            "medium",
-                            "high",
-                            "top"
-                          ]
-                        },
-                        "access": {
-                          "type": "string",
-                          "enum": [
-                            "low",
-                            "medium"
-                          ]
-                        }
-                      },
-                      "required": [
-                        "signIn",
-                        "approve",
-                        "access"
-                      ],
-                      "additionalProperties": false
-                    },
-                    "overrideFactor": {
-                      "type": "string",
-                      "enum": [
-                        "any",
-                        "dynamic"
-                      ]
-                    },
-                    "overrideBudgetPerHour": {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 60
-                    }
+                  "$ref": "#/components/schemas/SettingsBadgePolicyRetrieveResponse"
+                },
+                "example": {
+                  "enabled": true,
+                  "levels": {
+                    "signIn": "low",
+                    "approve": "low",
+                    "access": "low"
                   },
-                  "required": [
-                    "enabled",
-                    "levels",
-                    "overrideFactor",
-                    "overrideBudgetPerHour"
-                  ],
-                  "additionalProperties": false
+                  "overrideFactor": "any",
+                  "overrideBudgetPerHour": 15
                 }
               }
             }
@@ -178043,6 +178070,10 @@
           }
         },
         "operationId": "settings.getSettingsBadgePolicy",
+        "x-sdk": {
+          "resource": "settings.badgePolicy",
+          "method": "retrieve"
+        },
         "security": [
           {
             "session": []
