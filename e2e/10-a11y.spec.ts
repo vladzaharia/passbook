@@ -77,6 +77,9 @@ test.describe('admin', () => {
       test(`${name} has no serious or critical violations (${scheme})`, async ({ page }) => {
         await page.emulateMedia({ colorScheme: scheme });
         await page.goto(path());
+        // The route's chunks arrive after `load`; on CI some stalled past the 5 s the heading check
+        // allows (2026-12-01, audit dark). Wait for the requests to finish, not for a clock.
+        await page.waitForLoadState('networkidle');
         await settle(page, () => expect(page.getByText(heading).first()).toBeVisible());
         expect(await seriousViolations(page)).toEqual([]);
       });
