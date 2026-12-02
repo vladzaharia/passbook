@@ -112,6 +112,8 @@ export function withinLimit(
   adding = 1,
 ): Check {
   if (entitlementDef(key).kind !== 'limit') throw bad(`withinLimit(${key}) needs a limit.`);
+  if (!Number.isSafeInteger(adding) || adding < 1)
+    throw bad(`withinLimit(${key}) adds a whole number of at least 1.`);
   const count = tenantSql(countSql, params);
   return {
     reason: 'limit',
