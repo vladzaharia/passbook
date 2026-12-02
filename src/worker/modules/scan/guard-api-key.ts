@@ -1,6 +1,7 @@
 import type { Context } from 'hono';
 import { SANDBOX_TERMINAL_ALIAS } from '../../../shared/copy/developer.ts';
 import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
+import { meterApiCall } from '../../platform/api-call-meter.ts';
 import { API_KEY_LABEL } from '../../platform/api-key-token.ts';
 import { keyCaller, type ScannerAuth } from '../../platform/auth.ts';
 import type { AppBindings } from '../../platform/context.ts';
@@ -68,6 +69,7 @@ export async function keyTerminalOf(c: Context<AppBindings>, token: string): Pro
     reportDenied(c, 'FORBIDDEN', key);
     throw new ForbiddenError('A platform key cannot scan.', 'API_KEY_ORG_REQUIRED');
   }
+  meterApiCall(c, key);
   if (c.req.method !== 'POST' || !KEY_ROUTE.test(c.req.path)) {
     reportDenied(c, 'FORBIDDEN', key);
     throw new ForbiddenError('An API key cannot call this route.', 'API_KEY_ROUTE');

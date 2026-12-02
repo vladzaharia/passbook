@@ -8685,7 +8685,8 @@
      "bind": {},
      "editable": false
     }
-   ]
+   ],
+   "baseline": {}
   }
  },
  {
@@ -11800,6 +11801,113 @@
   }
  },
  {
+  "id": "billing.getPlatformBillingLinkage",
+  "call": "platform.billing.linkage.list",
+  "published": false,
+  "http": "GET",
+  "path": "/api/v1/platform/billing/linkage",
+  "pathParams": [],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": "cursor",
+  "result": {
+   "items": [
+    {
+     "id": "x",
+     "signal": "admin",
+     "key": "x",
+     "status": "open",
+     "orgs": [
+      {
+       "id": "x",
+       "name": "x",
+       "slug": "x"
+      }
+     ],
+     "payerOrgId": "x",
+     "firstSeenAt": 0,
+     "decidedAt": 0
+    }
+   ],
+   "nextCursor": null
+  }
+ },
+ {
+  "id": "billing.postPlatformBillingLinkageByIdCombine",
+  "call": "platform.billing.linkage.resolve_combine",
+  "published": false,
+  "http": "POST",
+  "path": "/api/v1/platform/billing/linkage/{id}/combine",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "payerOrgId": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "signal": "admin",
+   "key": "x",
+   "status": "open",
+   "orgs": [
+    {
+     "id": "x",
+     "name": "x",
+     "slug": "x"
+    }
+   ],
+   "payerOrgId": "x",
+   "firstSeenAt": 0,
+   "decidedAt": 0
+  }
+ },
+ {
+  "id": "billing.postPlatformBillingLinkageByIdDismiss",
+  "call": "platform.billing.linkage.resolve_dismiss",
+  "published": false,
+  "http": "POST",
+  "path": "/api/v1/platform/billing/linkage/{id}/dismiss",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "signal": "admin",
+   "key": "x",
+   "status": "open",
+   "orgs": [
+    {
+     "id": "x",
+     "name": "x",
+     "slug": "x"
+    }
+   ],
+   "payerOrgId": "x",
+   "firstSeenAt": 0,
+   "decidedAt": 0
+  }
+ },
+ {
   "id": "catalog.getPlatformCatalogVersions",
   "call": "platform.catalog.list_versions",
   "published": false,
@@ -13066,6 +13174,224 @@
    "acceptedTotalMinor": 0,
    "startsAt": 0,
    "endsAt": 0
+  }
+ },
+ {
+  "id": "billing.getPlatformOrgsByIdBillingOverlay",
+  "call": "platform.orgs.billing.retrieve_overlay",
+  "published": false,
+  "http": "GET",
+  "path": "/api/v1/platform/orgs/{id}/billing/overlay",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "orgId": "x",
+   "catalogVersion": 0,
+   "basePlan": "enterprise",
+   "subscriptionId": "x",
+   "terms": {
+    "interval": "month",
+    "priceMinor": 0,
+    "termMonths": 0,
+    "netDays": 0,
+    "meters": {
+     "live_passes": {
+      "kind": "hard",
+      "included": 0
+     },
+     "passes_issued": {
+      "kind": "hard",
+      "included": 0
+     },
+     "emails": {
+      "kind": "hard",
+      "included": 0
+     },
+     "pass_updates": {
+      "kind": "hard",
+      "included": 0
+     },
+     "scans": {
+      "kind": "hard",
+      "included": 0
+     },
+     "api_calls": {
+      "kind": "hard",
+      "included": 0
+     },
+     "webhook_deliveries": {
+      "kind": "hard",
+      "included": 0
+     }
+    },
+    "includedAddons": [
+     {
+      "addonId": "x",
+      "quantity": 0
+     }
+    ],
+    "values": {},
+    "contract": {
+     "uptimePct": 0,
+     "credits": [
+      {
+       "belowPct": 0,
+       "creditPct": 0
+      }
+     ],
+     "namedContact": false
+    }
+   },
+   "note": "x",
+   "acceptedAt": 0
+  }
+ },
+ {
+  "id": "billing.postPlatformOrgsByIdBillingOverlay",
+  "call": "platform.orgs.billing.accept_overlay",
+  "published": false,
+  "http": "POST",
+  "path": "/api/v1/platform/orgs/{id}/billing/overlay",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "terms": {
+    "interval": "month",
+    "priceMinor": 0,
+    "termMonths": 0,
+    "netDays": 0,
+    "meters": {
+     "live_passes": {
+      "kind": "hard",
+      "included": 0
+     },
+     "passes_issued": {
+      "kind": "hard",
+      "included": 0
+     },
+     "emails": {
+      "kind": "hard",
+      "included": 0
+     },
+     "pass_updates": {
+      "kind": "hard",
+      "included": 0
+     },
+     "scans": {
+      "kind": "hard",
+      "included": 0
+     },
+     "api_calls": {
+      "kind": "hard",
+      "included": 0
+     },
+     "webhook_deliveries": {
+      "kind": "hard",
+      "included": 0
+     }
+    },
+    "includedAddons": [
+     {
+      "addonId": "x",
+      "quantity": 0
+     }
+    ],
+    "values": {},
+    "contract": {
+     "uptimePct": 0,
+     "credits": [
+      {
+       "belowPct": 0,
+       "creditPct": 0
+      }
+     ],
+     "namedContact": false
+    }
+   }
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "orgId": "x",
+   "catalogVersion": 0,
+   "basePlan": "enterprise",
+   "subscriptionId": "x",
+   "terms": {
+    "interval": "month",
+    "priceMinor": 0,
+    "termMonths": 0,
+    "netDays": 0,
+    "meters": {
+     "live_passes": {
+      "kind": "hard",
+      "included": 0
+     },
+     "passes_issued": {
+      "kind": "hard",
+      "included": 0
+     },
+     "emails": {
+      "kind": "hard",
+      "included": 0
+     },
+     "pass_updates": {
+      "kind": "hard",
+      "included": 0
+     },
+     "scans": {
+      "kind": "hard",
+      "included": 0
+     },
+     "api_calls": {
+      "kind": "hard",
+      "included": 0
+     },
+     "webhook_deliveries": {
+      "kind": "hard",
+      "included": 0
+     }
+    },
+    "includedAddons": [
+     {
+      "addonId": "x",
+      "quantity": 0
+     }
+    ],
+    "values": {},
+    "contract": {
+     "uptimePct": 0,
+     "credits": [
+      {
+       "belowPct": 0,
+       "creditPct": 0
+      }
+     ],
+     "namedContact": false
+    }
+   },
+   "note": "x",
+   "acceptedAt": 0,
+   "projection": "pending"
   }
  },
  {

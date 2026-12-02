@@ -50,6 +50,7 @@ interface Props {
 /** Ticket class, barcode, holder sheet, the buddy, fold marks and who may print. */
 export function PrintBasics({ saved, kind, onEdit }: Props) {
   const full = PAPER_SPECS[saved.size].layout === 'page';
+  const code128 = supportsCode128(saved.size);
   return (
     <div className="flex flex-col gap-3">
       <FormField label={PRINT_COPY.kindLabel}>
@@ -63,7 +64,7 @@ export function PrintBasics({ saved, kind, onEdit }: Props) {
           />
         )}
       </FormField>
-      {supportsCode128(saved.size) ? (
+      {code128 ? (
         <SegmentedControl
           label={STOCK.barcode}
           options={BARCODES}

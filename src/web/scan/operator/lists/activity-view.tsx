@@ -23,7 +23,7 @@ export function ActivityRow({
   index: number;
   selected: boolean;
   roving: ReturnType<typeof useRoving>;
-  onOpen: (item: ActivityItem) => void;
+  onOpen: (item: ActivityItem, key: string) => void;
   onUndo: (scanId: string) => void;
   timeZone?: string | undefined;
 }) {
@@ -46,7 +46,7 @@ export function ActivityRow({
         aria-current={selected || undefined}
         aria-disabled={!openable || undefined}
         onFocus={() => roving.onFocusRow(index)}
-        onClick={() => openable && onOpen(item)}
+        onClick={() => openable && onOpen(item, row.id)}
       >
         <PersonAvatar name={row.name} tone={row.tone} unknown={row.unknown} />
         <span className="op-row-text">
@@ -99,7 +99,7 @@ export function ActivityView({
   unavailable: boolean;
   selectedPassId: string | null;
   timeZone?: string | undefined;
-  onOpen: (item: ActivityItem) => void;
+  onOpen: (item: ActivityItem, key: string) => void;
   onUndo: (scanId: string) => void;
 }) {
   const roving = useRoving();

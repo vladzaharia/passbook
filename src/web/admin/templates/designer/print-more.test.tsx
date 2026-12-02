@@ -21,6 +21,22 @@ describe('print basics', () => {
     expect(onEdit).toHaveBeenLastCalledWith({ sheet: 'a4' });
   });
 
+  it('hides the barcode control when a saved Code 128 meets a size that refuses it, and offers it on Letter', () => {
+    const refusing = { ...saved({ size: 'half' }), barcode: 'code128' } as never;
+    const { unmount } = render(<PrintBasics saved={refusing} kind="coupon" onEdit={vi.fn()} />);
+    expect(screen.queryByRole('radio', { name: 'Code 128' })).toBeNull();
+    expect(screen.queryByRole('radio', { name: 'QR' })).toBeNull();
+    unmount();
+    render(
+      <PrintBasics
+        saved={saved({ size: 'letter', barcode: 'code128' })}
+        kind="admission"
+        onEdit={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole('radio', { name: 'Code 128' })).toBeEnabled();
+  });
+
   it('edits barcode, holder, buddy and fold marks', async () => {
     const user = userEvent.setup();
     const onEdit = vi.fn();
