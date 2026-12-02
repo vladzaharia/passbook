@@ -29995,8 +29995,7 @@
                     "event_pass",
                     "event_pass_extra",
                     "credit",
-                    "credit_carry",
-                    "adjustment"
+                    "credit_carry"
                   ]
                 },
                 "amountMinor": {
@@ -30262,8 +30261,7 @@
                         "event_pass",
                         "event_pass_extra",
                         "credit",
-                        "credit_carry",
-                        "adjustment"
+                        "credit_carry"
                       ]
                     },
                     "amountMinor": {

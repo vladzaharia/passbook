@@ -583,7 +583,7 @@ export type BillingPreviewPlanChangeResponse = {
   effectiveOn: string;
   timeZone: string;
   lines: Array<{
-    kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry" | "adjustment";
+    kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry";
     amountMinor: number;
     plan?: string;
     to?: string;
@@ -751,7 +751,7 @@ export type BillingSetPlanResponse = {
     effectiveOn: string;
     timeZone: string;
     lines: Array<{
-      kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry" | "adjustment";
+      kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry";
       amountMinor: number;
       plan?: string;
       to?: string;

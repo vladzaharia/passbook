@@ -2,27 +2,11 @@
   "date": "2026-12-02",
   "changes": [
     {
-      "key": "GET /api/v1/orgs/{id}/billing/plan-change/preview 200.lines[].kind: enum value \"adjustment\" added",
-      "class": "notable",
-      "operationId": "billing.getOrgsByIdBillingPlanChangePreview",
-      "op": "GET /api/v1/orgs/{id}/billing/plan-change/preview",
-      "change": "200.lines[].kind: enum value \"adjustment\" added",
-      "note": "A second final in a month lists its difference against the first as an adjustment line."
-    },
-    {
       "key": "POST /api/v1/orgs/{id}/billing/close 200.finalStatement.lines[].kind: enum value \"adjustment\" added",
       "class": "notable",
       "operationId": "billing.postOrgsByIdBillingClose",
       "op": "POST /api/v1/orgs/{id}/billing/close",
       "change": "200.finalStatement.lines[].kind: enum value \"adjustment\" added",
-      "note": "A second final in a month lists its difference against the first as an adjustment line."
-    },
-    {
-      "key": "POST /api/v1/orgs/{id}/billing/plan-change 200.preview.lines[].kind: enum value \"adjustment\" added",
-      "class": "notable",
-      "operationId": "billing.postOrgsByIdBillingPlanChange",
-      "op": "POST /api/v1/orgs/{id}/billing/plan-change",
-      "change": "200.preview.lines[].kind: enum value \"adjustment\" added",
       "note": "A second final in a month lists its difference against the first as an adjustment line."
     }
   ]

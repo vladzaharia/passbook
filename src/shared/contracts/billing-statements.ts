@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { BILLED_METERS } from '../catalog/types.ts';
 import { IdSchema, TimestampSchema } from './common.ts';
 
 export const STATEMENT_KINDS = ['period', 'final', 'one_off', 'credit_note'] as const;
@@ -31,6 +32,17 @@ export const STATEMENT_LINE_SOURCES = ['credit', 'purchase', 'event_pass', 'stat
 export const StatementKindSchema = z.enum(STATEMENT_KINDS);
 export const StatementStatusSchema = z.enum(STATEMENT_STATUSES);
 export const StatementLineKindSchema = z.enum(STATEMENT_LINE_KINDS);
+
+/** A line of the final the close returns: `adjustment` is a second final's difference against the first. */
+export const CloseLineSchema = z.object({
+  kind: StatementLineKindSchema,
+  amountMinor: z.number().int(),
+  plan: z.string().optional(),
+  to: z.string().optional(),
+  addonId: z.string().optional(),
+  meter: z.enum(BILLED_METERS).optional(),
+  quantity: z.number().int().optional(),
+});
 
 export const StatementLineSchema = z.object({
   id: z.string(),

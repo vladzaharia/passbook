@@ -6,6 +6,7 @@ import type {
   PlanChange,
   RateInput,
 } from '../../../shared/billing/rate/types.ts';
+import { planOf } from '../../../shared/catalog/offers.ts';
 import type { Catalog, PlanId } from '../../../shared/catalog/types.ts';
 import { localDate, startOfDay } from '../../../shared/zoned.ts';
 import { NotFoundError } from '../../platform/errors.ts';
@@ -114,13 +115,23 @@ export async function loadStatementInputs(
   const zone = p.time_zone;
   const period: Period = { month: p.month, startMs: p.start_ms, endMs: p.end_ms };
   const history = await subscriptionHistory(db, orgId, p.start_ms, p.end_ms);
-  const inside = history.filter((s) => s.starts_at < p.end_ms);
-  const first = inside[0];
-  if (!first)
+  const started = history.filter((s) => s.starts_at < p.end_ms);
+  const head = started[0];
+  if (!head)
     throw new NotFoundError('The org has no subscription in the period.', 'SUBSCRIPTION_NOT_FOUND');
-  const endSub = inside.at(-1) as ChangeSubscription;
-  const row = await getVersionRow(db, first.catalog_version);
+  const row = await getVersionRow(db, head.catalog_version);
   if (!row) throw new NotFoundError('The catalog is gone.', 'CATALOG_NOT_FOUND');
+  const headCatalog = (await loadCatalog(db, row)).catalog;
+  // A move from a plan that is never billed starts the chain: the D7 one-off billed the rest of that month.
+  const billable = (s: ChangeSubscription) =>
+    planOf(headCatalog, s.plan_id as PlanId)?.billable ?? true;
+  const firstBillable = started.findIndex(billable);
+  const inside = firstBillable > 0 ? started.slice(firstBillable) : started;
+  const first = inside[0] as ChangeSubscription;
+  const endSub = inside.at(-1) as ChangeSubscription;
+  const firstRow = first === head ? row : await getVersionRow(db, first.catalog_version);
+  if (!firstRow) throw new NotFoundError('The catalog is gone.', 'CATALOG_NOT_FOUND');
+  const catalog = first === head ? headCatalog : (await loadCatalog(db, firstRow)).catalog;
   const days = daysBetween(period, zone, p.start_ms, p.end_ms);
   const dayOf = (ms: number) => Math.max(0, days.filter((d) => d.startMs <= ms).length - 1);
   const atEnd = history.find((s) => s.starts_at === p.end_ms && s.change_kind === 'auto_up');
@@ -135,20 +146,18 @@ export async function loadStatementInputs(
     ...(atEnd ? [{ kind: 'auto_up' as const, to: atEnd.plan_id as PlanId }] : []),
     ...(opts.autoUpTo ? [{ kind: 'auto_up' as const, to: opts.autoUpTo }] : []),
   ];
-  const [{ catalog }, usage, held, heldNext, overlayRow, open, next, overlayInput, passes] =
-    await Promise.all([
-      loadCatalog(db, row),
-      periodUsage(db, orgId, p.start_ms, p.end_ms),
-      purchasesHeldAt(db, orgId, p.end_ms - 1),
-      purchasesHeldAt(db, orgId, p.end_ms),
-      activeOverlay(db, orgId),
-      opts.credits === false
-        ? Promise.resolve({ credits: [], remaining: new Map<string, number>() })
-        : creditsOpenAt(db, orgId, p.end_ms, opts.held),
-      usagePeriodStarting(db, orgId, p.end_ms),
-      overlayRateInput(db, orgId, first),
-      eventPassesEnding(db, orgId, p.start_ms, p.end_ms),
-    ]);
+  const [usage, held, heldNext, overlayRow, open, next, overlayInput, passes] = await Promise.all([
+    periodUsage(db, orgId, p.start_ms, p.end_ms),
+    purchasesHeldAt(db, orgId, p.end_ms - 1),
+    purchasesHeldAt(db, orgId, p.end_ms),
+    activeOverlay(db, orgId),
+    opts.credits === false
+      ? Promise.resolve({ credits: [], remaining: new Map<string, number>() })
+      : creditsOpenAt(db, orgId, p.end_ms, opts.held),
+    usagePeriodStarting(db, orgId, p.end_ms),
+    overlayRateInput(db, orgId, first),
+    eventPassesEnding(db, orgId, p.start_ms, p.end_ms),
+  ]);
   const nextPeriod = next
     ? { month: next.month, startMs: next.start_ms, endMs: next.end_ms }
     : followingPeriod(period, zone);

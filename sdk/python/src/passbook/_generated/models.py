@@ -3730,7 +3730,7 @@ class BillingPreviewPlanChangeResponseKeepItem(_Model):
     ticked: bool
 
 class BillingPreviewPlanChangeResponseLinesItem(_Model):
-    kind: _Literal["plan", "addon", "extra", "proration", "auto_up", "addon_included", "addon_mapped", "over_cap", "event_pass", "event_pass_extra", "credit", "credit_carry", "adjustment"] | str
+    kind: _Literal["plan", "addon", "extra", "proration", "auto_up", "addon_included", "addon_mapped", "over_cap", "event_pass", "event_pass_extra", "credit", "credit_carry"] | str
     amountMinor: int
     plan: str | None = None
     to: str | None = None
@@ -3882,7 +3882,7 @@ class BillingSetPlanResponsePreviewKeepItem(_Model):
     ticked: bool
 
 class BillingSetPlanResponsePreviewLinesItem(_Model):
-    kind: _Literal["plan", "addon", "extra", "proration", "auto_up", "addon_included", "addon_mapped", "over_cap", "event_pass", "event_pass_extra", "credit", "credit_carry", "adjustment"] | str
+    kind: _Literal["plan", "addon", "extra", "proration", "auto_up", "addon_included", "addon_mapped", "over_cap", "event_pass", "event_pass_extra", "credit", "credit_carry"] | str
     amountMinor: int
     plan: str | None = None
     to: str | None = None

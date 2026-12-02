@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { RateLineKind } from '../billing/rate/types.ts';
 import { BILLED_METERS } from '../catalog/types.ts';
+import { CloseLineSchema } from './billing-statements.ts';
 import { IdSchema, TimestampSchema } from './common.ts';
 
 const LocalDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -37,9 +38,7 @@ const LINE_KINDS = [
   'event_pass_extra',
   'credit',
   'credit_carry',
-  // A second final's difference against the first (S1 R4).
-  'adjustment',
-] as const satisfies readonly (RateLineKind | 'adjustment')[];
+] as const satisfies readonly RateLineKind[];
 
 const Line = z.object({
   kind: z.enum(LINE_KINDS),
@@ -113,7 +112,7 @@ export const CloseBillingResultSchema = z.object({
   closedAt: TimestampSchema,
   /** The final statement as rated: the lines and what is due. */
   finalStatement: z.object({
-    lines: z.array(Line),
+    lines: z.array(CloseLineSchema),
     totalMinor: z.number().int(),
     period: z.string(),
   }),

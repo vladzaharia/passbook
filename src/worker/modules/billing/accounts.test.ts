@@ -346,6 +346,44 @@ describe('the first advance of a plan set (S1 R1)', () => {
     expect(await planAdvance(period?.id ?? '')).toBe(monthly('standard'));
     const [oneOff] = await oneOffs(p.orgId);
     expect(await planAdvance(oneOff?.id ?? '')).toBe(prorate(monthly('standard'), 3, 30));
+    // The one-off bills the rest of M: the close adds no proration from the non-billable start (S1 R5).
+    const periodLines = await linesOf(rk, period?.id ?? '');
+    expect(periodLines.filter((l) => l.kind === 'proration')).toEqual([]);
+    const arrears = periodLines
+      .filter((l) => l.timing === 'arrears')
+      .reduce((n, l) => n + l.amount_minor, 0);
+    const periodTotal = (
+      await first<{ total_minor: number }>(
+        rk.kit.env.DB,
+        'SELECT total_minor FROM billing_statements WHERE id = ?',
+        [period?.id ?? ''],
+      )
+    )?.total_minor;
+    expect(periodTotal).toBe(monthly('standard') + arrears);
+    expect((periodTotal ?? 0) + (oneOff?.total_minor ?? 0)).toBe(
+      prorate(monthly('standard'), 3, 30) + monthly('standard') + arrears,
+    );
+  });
+
+  it('still prorates a later move between billable plans in the same month (S1 R5)', async () => {
+    const zone = 'America/Los_Angeles';
+    rk.kit.clock.set(DAY_28 - 20 * DAY);
+    const p = await people();
+    rk.kit.clock.set(DAY_28);
+    const root = await freshRoot();
+    await seedUsage(rk, p.orgId, zone, '2030-06', 2);
+    await call('POST', planPath(p.orgId), root, month('standard'));
+    rk.kit.clock.set(DAY_28 + DAY);
+    const next = await freshRoot();
+    expect((await call('POST', planPath(p.orgId), next, month('business'))).status).toBe(200);
+    rk.kit.clock.set(dueAfter(periodOf('2030-06', zone)));
+    expect(await closeOne(jobCtxOf(rk.kit), p.orgId)).toBe('closed');
+    const period = (await statementsOf(rk, p.orgId)).find((r) => r.kind === 'period');
+    const prorations = (await linesOf(rk, period?.id ?? '')).filter((l) => l.kind === 'proration');
+    expect(prorations).toHaveLength(1);
+    expect(prorations[0]?.amount_minor).toBe(
+      prorate(monthly('business') - monthly('standard'), 2, 30),
+    );
   });
 
   it('writes no one-off when the same plan moves to a newer catalog, or is posted again', async () => {
