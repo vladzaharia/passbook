@@ -1,0 +1,171 @@
+import { holdEnd } from '../../../shared/billing/preview/hold.ts';
+import type {
+  AnnualTerm,
+  HeldAddonLine,
+  PlanChange,
+  RateInput,
+} from '../../../shared/billing/rate/types.ts';
+import type { Catalog, PlanId } from '../../../shared/catalog/types.ts';
+import { localDate, startOfDay } from '../../../shared/zoned.ts';
+import { NotFoundError } from '../../platform/errors.ts';
+import { daysBetween, followingPeriod, type Period } from '../usage/periods.ts';
+import { annualTerm } from './plan-change-input.ts';
+import { overlayRateInput } from './rate-overlay.ts';
+import { getVersionRow, loadCatalog } from './repo-catalog.ts';
+import { activeOverlay } from './repo-overlay.ts';
+import { usagePeriodStarting } from './repo-period-due.ts';
+import type { ChangeSubscription } from './repo-plan-change.ts';
+import {
+  creditsOpenAt,
+  periodUsage,
+  purchasesHeldAt,
+  subscriptionHistory,
+} from './repo-statement-input.ts';
+
+/** A billing period as the inputs need it: the usage period's bounds and zone, copied and never recomputed (D1). */
+export interface InputPeriod {
+  start_ms: number;
+  end_ms: number;
+  month: string;
+  time_zone: string;
+}
+
+export interface StatementInputs {
+  closing: RateInput;
+  opening: RateInput;
+  overlayRevision: number | null;
+  catalogVersion: number;
+  /** The plan the org is on at the period end, after an AutoUp. */
+  endPlan: PlanId;
+  /** The subscription the period ends on; an AutoUp ends it. */
+  endSub: ChangeSubscription;
+  /** The next period's end: what the advance lines cover. */
+  nextEndMs: number;
+}
+
+export interface InputOptions {
+  /** An AutoUp the close is about to write: it is a change of the closing period and the opening plan (C14 order). */
+  autoUpTo?: PlanId | null;
+  /** Rate the closing period without credits (a late-usage diff compares lines, not what credits took). */
+  credits?: boolean;
+}
+
+const dayDiff = (a: string, b: string): number =>
+  Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
+
+/** When the subscription's annual term ends: stored, or twelve local months after it started. */
+export const termEndOf = (sub: ChangeSubscription, zone: string): number =>
+  sub.term_ends_at ?? startOfDay(holdEnd(sub.starts_at, zone, 12), zone);
+
+/** The term the next period opens with: a renewal that falls in this period starts a new one. */
+function openingTerm(sub: ChangeSubscription, p: InputPeriod): AnnualTerm {
+  const zone = p.time_zone;
+  const termEnd = termEndOf(sub, zone);
+  if (termEnd > p.start_ms && termEnd <= p.end_ms) {
+    const days = Math.max(
+      1,
+      dayDiff(
+        localDate(p.end_ms, zone),
+        localDate(startOfDay(holdEnd(p.end_ms, zone, 12), zone), zone),
+      ),
+    );
+    return { starts: true, days, daysLeft: days };
+  }
+  return annualTerm(sub, { startMs: p.end_ms }, zone);
+}
+
+/**
+ * The rating inputs of a period from rows only, never from the clock: `at` is the period end, so the same rows rate
+ * the same way on a retry. `closing` is the period; `opening` is the next one, of which only the advance lines count.
+ */
+export async function loadStatementInputs(
+  db: D1Database,
+  orgId: string,
+  p: InputPeriod,
+  opts: InputOptions = {},
+): Promise<StatementInputs> {
+  const zone = p.time_zone;
+  const period: Period = { month: p.month, startMs: p.start_ms, endMs: p.end_ms };
+  const history = await subscriptionHistory(db, orgId, p.start_ms, p.end_ms);
+  const inside = history.filter((s) => s.starts_at < p.end_ms);
+  const first = inside[0];
+  if (!first)
+    throw new NotFoundError('The org has no subscription in the period.', 'SUBSCRIPTION_NOT_FOUND');
+  const endSub = inside.at(-1) as ChangeSubscription;
+  const row = await getVersionRow(db, first.catalog_version);
+  if (!row) throw new NotFoundError('The catalog is gone.', 'CATALOG_NOT_FOUND');
+  const days = daysBetween(period, zone, p.start_ms, p.end_ms);
+  const dayOf = (ms: number) => Math.max(0, days.filter((d) => d.startMs <= ms).length - 1);
+  const atEnd = history.find((s) => s.starts_at === p.end_ms && s.change_kind === 'auto_up');
+  const changes: PlanChange[] = [
+    ...inside
+      .slice(1)
+      .map<PlanChange>((s) =>
+        s.change_kind === 'auto_up'
+          ? { kind: 'auto_up', to: s.plan_id as PlanId }
+          : { kind: 'upgrade', to: s.plan_id as PlanId, day: dayOf(s.starts_at) },
+      ),
+    ...(atEnd ? [{ kind: 'auto_up' as const, to: atEnd.plan_id as PlanId }] : []),
+    ...(opts.autoUpTo ? [{ kind: 'auto_up' as const, to: opts.autoUpTo }] : []),
+  ];
+  const [{ catalog }, usage, held, heldNext, overlayRow, credits, next, overlayInput] =
+    await Promise.all([
+      loadCatalog(db, row),
+      periodUsage(db, orgId, p.start_ms, p.end_ms),
+      purchasesHeldAt(db, orgId, p.end_ms - 1),
+      purchasesHeldAt(db, orgId, p.end_ms),
+      activeOverlay(db, orgId),
+      opts.credits === false ? Promise.resolve([]) : creditsOpenAt(db, orgId, p.end_ms),
+      usagePeriodStarting(db, orgId, p.end_ms),
+      overlayRateInput(db, orgId, first),
+    ]);
+  const nextPeriod = next
+    ? { month: next.month, startMs: next.start_ms, endMs: next.end_ms }
+    : followingPeriod(period, zone);
+  const nextDays = daysBetween(nextPeriod, zone, nextPeriod.startMs, nextPeriod.endMs).length;
+  const lines = (spans: typeof held): HeldAddonLine[] =>
+    spans.map((a) => ({
+      id: a.addon_id,
+      quantity: a.quantity,
+      ...(a.starts_at > p.start_ms && a.starts_at < p.end_ms
+        ? { fromDay: dayOf(a.starts_at) }
+        : {}),
+    }));
+  const openSub =
+    history.find((s) => s.starts_at <= p.end_ms && (s.ends_at ?? Infinity) > p.end_ms) ?? endSub;
+  const endPlan = (opts.autoUpTo ?? openSub.plan_id) as PlanId;
+  const interval = overlayInput.interval ?? first.interval;
+  const closing: RateInput = {
+    catalog,
+    plan: first.plan_id as PlanId,
+    interval,
+    ...overlayInput,
+    days: days.length,
+    usage,
+    addons: lines(held),
+    ...(changes.length ? { changes } : {}),
+    ...(credits.length ? { credits } : {}),
+    at: p.end_ms,
+    ...(interval === 'year' ? { term: annualTerm(first, { startMs: p.start_ms }, zone) } : {}),
+  };
+  const opening: RateInput = {
+    catalog: catalog as Catalog,
+    plan: endPlan,
+    interval,
+    ...overlayInput,
+    days: nextDays,
+    usage: { live_passes: 0, passes_issued: 0, emails: 0 },
+    addons: heldNext.map((a) => ({ id: a.addon_id, quantity: a.quantity })),
+    at: p.end_ms,
+    ...(interval === 'year' ? { term: openingTerm(openSub, p) } : {}),
+  };
+  return {
+    closing,
+    opening,
+    overlayRevision: overlayRow ? 0 : null,
+    catalogVersion: first.catalog_version,
+    endPlan,
+    endSub: openSub,
+    nextEndMs: nextPeriod.endMs,
+  };
+}

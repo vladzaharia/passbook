@@ -3,11 +3,8 @@ import type {
   StatementResult,
 } from '../../../shared/billing/rate/rate-statement.ts';
 import type { StatementKind } from '../../../shared/contracts/billing-statements.ts';
-import { jobGrant } from '../../platform/authority.ts';
 import { exists, type GrantCond } from '../../platform/authority-cond.ts';
 import type { Grant } from '../../platform/authority-grant.ts';
-import { BILLING_PERIOD_JOB_PURPOSE } from '../../platform/authority-restricted/billing-statements.ts';
-import type { ServiceContext } from '../../platform/service-context.ts';
 
 /** The days a line covers: advance fees the next period, the rest the period of the statement. */
 export interface StatementCovers {
@@ -195,24 +192,13 @@ export interface Rerate {
 }
 
 /**
- * Replaces a `rated` statement's figures and lines. The update is a compare-and-set on the status and revision it
- * was computed against and must match one row, or the whole batch aborts with `STATEMENT_CONFLICT` and writes
- * nothing. The new lines are inserted and the old ones deleted only while the statement carries the new revision.
+ * Adds the replacement of a `rated` statement's figures and lines to `g`; the caller commits it. The update is a
+ * compare-and-set on the status and revision it was computed against and must match one row, or the whole batch
+ * aborts and writes nothing. The new lines are inserted and the old ones deleted only while the statement carries
+ * the new revision. Returns the revision it ends on.
  */
-export async function rerateStatement(
-  ctx: ServiceContext,
-  r: Rerate,
-  newId: () => string,
-): Promise<number> {
+export function rerateStatement(g: Grant, r: Rerate, newId: () => string): number {
   const next = r.revision + 1;
-  const g = jobGrant(ctx, {
-    purpose: BILLING_PERIOD_JOB_PURPOSE,
-    job: 'billing-period',
-    orgId: r.orgId,
-    tables: ['billing_statements', 'billing_statement_lines'],
-    inactiveOk: true,
-    codes: { lineage: 'STATEMENT_CONFLICT' },
-  });
   g.update('billing_statements', {
     set: {
       catalog_version: r.catalogVersion,
@@ -234,6 +220,5 @@ export async function rerateStatement(
     where: { statement_id: r.id, statement_revision: r.revision },
     when: gate,
   });
-  await g.commit();
   return next;
 }

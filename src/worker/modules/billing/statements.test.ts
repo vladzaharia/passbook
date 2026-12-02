@@ -71,10 +71,18 @@ async function orgWithStatement(live = 3000) {
   return { orgId, s };
 }
 
-const rerate = (orgId: string, id: string, revision: number, live: number) => {
+const rerate = async (orgId: string, id: string, revision: number, live: number) => {
   const r = rated(live);
-  return rerateStatement(
-    ctx(),
+  const g = jobGrant(ctx(), {
+    purpose: BILLING_PERIOD_JOB_PURPOSE,
+    job: 'billing-period',
+    orgId,
+    tables: ['billing_statements', 'billing_statement_lines'],
+    inactiveOk: true,
+    codes: { lineage: 'STATEMENT_CONFLICT' },
+  });
+  const next = rerateStatement(
+    g,
     {
       orgId,
       id,
@@ -88,6 +96,8 @@ const rerate = (orgId: string, id: string, revision: number, live: number) => {
     },
     newId,
   );
+  await g.commit();
+  return next;
 };
 
 describe('the statement tables', () => {
