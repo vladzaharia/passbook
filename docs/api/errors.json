@@ -4841,6 +4841,15 @@
       ]
     },
     {
+      "code": "ONE_OFF_MISMATCH",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "OPERATION_KIND_UNKNOWN",
       "statuses": [
         500
@@ -7645,6 +7654,15 @@
       ]
     },
     {
+      "code": "STATEMENT_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "STEP_UP_REQUIRED",
       "statuses": [
         403
@@ -7666,6 +7684,15 @@
       "code": "STUB_TOO_MANY_LIVE",
       "statuses": [
         409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "SUBSCRIPTION_NOT_FOUND",
+      "statuses": [
+        404
       ],
       "modules": [
         "billing"
