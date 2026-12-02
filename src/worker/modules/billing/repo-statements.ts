@@ -1,9 +1,12 @@
 import type {
+  OrgStatementDto,
+  OrgStatementWithLinesDto,
   StatementDto,
   StatementKind,
   StatementLineDto,
   StatementWithLinesDto,
 } from '../../../shared/contracts/billing-statements.ts';
+import { OrgStatementSchema } from '../../../shared/contracts/billing-statements.ts';
 import { all, first } from '../../platform/db.ts';
 
 export interface StatementRow {
@@ -91,6 +94,10 @@ export const statementDto = (r: StatementRow): StatementDto => ({
   createdAt: r.created_at,
 });
 
+/** The org's view of a statement: the platform DTO without the admin-only fields. */
+export const orgStatementDto = (r: StatementRow): OrgStatementDto =>
+  OrgStatementSchema.parse(statementDto(r));
+
 export const lineDto = (r: StatementLineRow): StatementLineDto => ({
   id: r.id,
   position: r.position,
@@ -133,13 +140,18 @@ export const statementByKey = (
   );
 
 /** The lines of one revision, in order. Earlier revisions are gone once a re-rate commits. */
-export const statementLines = async (db: D1Database, statementId: string, revision: number) =>
+export const statementLines = async (
+  db: D1Database,
+  orgId: string,
+  statementId: string,
+  revision: number,
+) =>
   (
     await all<StatementLineRow>(
       db,
       `SELECT ${LINE_COLUMNS} FROM billing_statement_lines
-       WHERE statement_id = ? AND statement_revision = ? ORDER BY position`,
-      [statementId, revision],
+       WHERE org_id = ? AND statement_id = ? AND statement_revision = ? ORDER BY position`,
+      [orgId, statementId, revision],
     )
   ).map(lineDto);
 
@@ -150,7 +162,21 @@ export async function statementWithLines(
 ): Promise<StatementWithLinesDto | null> {
   const row = await statementRow(db, orgId, id);
   if (!row) return null;
-  return { ...statementDto(row), lines: await statementLines(db, row.id, row.revision) };
+  return { ...statementDto(row), lines: await statementLines(db, orgId, row.id, row.revision) };
+}
+
+/** The org's own statement once it is issued: a rated or approved one is the platform's working copy. */
+export async function orgStatementWithLines(
+  db: D1Database,
+  orgId: string,
+  id: string,
+): Promise<OrgStatementWithLinesDto | null> {
+  const row = await statementRow(db, orgId, id);
+  if (!row || row.status === 'rated' || row.status === 'approved') return null;
+  return {
+    ...orgStatementDto(row),
+    lines: await statementLines(db, orgId, row.id, row.revision),
+  };
 }
 
 /** One page after `after` (a `periodStartMs_id` cursor), newest period first; asks for one row more than `limit`. */

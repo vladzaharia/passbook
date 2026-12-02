@@ -7,8 +7,13 @@ import { all, first, run } from '../../platform/db.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { type RetentionKit, retentionKit } from '../retention/retention-test-fixtures.ts';
 import { addPeriod, closePeriod, deferPeriod, duePeriods, periodRow } from './repo-periods.ts';
-import { insertStatement, type NewStatement, rerateStatement } from './repo-statement-write.ts';
-import { statementWithLines } from './repo-statements.ts';
+import {
+  insertStatement,
+  type NewStatement,
+  rerateStatement,
+  rerateStatementJob,
+} from './repo-statement-write.ts';
+import { orgStatementWithLines, statementLines, statementWithLines } from './repo-statements.ts';
 
 let rk: RetentionKit;
 beforeAll(async () => {
@@ -73,7 +78,7 @@ async function orgWithStatement(live = 3000) {
 
 const rerate = (orgId: string, id: string, revision: number, live: number) => {
   const r = rated(live);
-  return rerateStatement(
+  return rerateStatementJob(
     ctx(),
     {
       orgId,
@@ -106,6 +111,7 @@ describe('the statement tables', () => {
     ]);
     expect(await fks('billing_statements')).toEqual([
       'replaces_id>billing_statements.id',
+      'org_id>billing_statements.org_id',
       'org_id>orgs.id',
     ]);
     expect(await fks('billing_statement_lines')).toEqual([
@@ -116,19 +122,23 @@ describe('the statement tables', () => {
 
   it('refuses a zero-length period, a negative total and a second statement for a key', async () => {
     const { orgId, s } = await orgWithStatement();
-    const insert = (id: string, total: number, reissue: number) =>
+    const insert = (id: string, total: number, reissue: number, kind = 'period') =>
       run(
         db(),
         `INSERT INTO billing_statements (id, org_id, kind, period_key, reissue, period_start_ms, period_end_ms,
            time_zone, catalog_version, subtotal_minor, credits_minor, total_minor, rating_input_hash, rater_version,
            evidence_json, rated_at, created_at)
-         VALUES (?, ?, 'period', '2026-11', ?, 0, 1, 'UTC', 1, 0, 0, ?, ?, 1, '{}', 0, 0)`,
-        [id, orgId, reissue, total, 'c'.repeat(64)],
+         VALUES (?, ?, ?, '2026-11', ?, 0, 1, 'UTC', 1, 0, 0, ?, ?, 1, '{}', 0, 0)`,
+        [id, orgId, kind, reissue, total, 'c'.repeat(64)],
       );
     await expect(insert('dup', 0, 0)).rejects.toThrow(/UNIQUE/);
-    await expect(insert('neg', -1, 1)).rejects.toThrow(/CHECK/);
+    await expect(insert('neg', -1, 0, 'one_off')).rejects.toThrow(/CHECK/);
     await expect(
-      run(db(), `UPDATE billing_statements SET period_end_ms = 0 WHERE id = ?`, [s.id]),
+      run(
+        db(),
+        `UPDATE billing_statements SET total_minor = -1, revision = revision + 1 WHERE id = ?`,
+        [s.id],
+      ),
     ).rejects.toThrow(/CHECK/);
   });
 
@@ -142,6 +152,226 @@ describe('the statement tables', () => {
         [s.id],
       ),
     ).rejects.toThrow(/FOREIGN KEY/);
+  });
+});
+
+const FIXED = /BILLING_STATEMENT_FIXED/;
+const setStatus = (id: string, status: string) =>
+  run(db(), 'UPDATE billing_statements SET status = ? WHERE id = ?', [status, id]);
+const insertRaw = (
+  orgId: string,
+  id: string,
+  x: { kind?: string; key?: string; reissue?: number; replaces?: string | null; status?: string },
+) =>
+  run(
+    db(),
+    `INSERT INTO billing_statements (id, org_id, kind, period_key, reissue, replaces_id, status, period_start_ms,
+       period_end_ms, time_zone, catalog_version, subtotal_minor, credits_minor, total_minor, rating_input_hash,
+       rater_version, evidence_json, rated_at, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, 0, 1, 'UTC', 1, 0, 0, 0, ?, 1, '{}', 0, 0)`,
+    [
+      id,
+      orgId,
+      x.kind ?? 'period',
+      x.key ?? '2026-10',
+      x.reissue ?? 0,
+      x.replaces ?? null,
+      x.status ?? 'rated',
+      'd'.repeat(64),
+    ],
+  );
+
+describe('immutability', () => {
+  it('lets a rated statement re-rate only with a revision bump, then fixes it once approved', async () => {
+    const { s } = await orgWithStatement();
+    await expect(
+      run(db(), 'UPDATE billing_statements SET total_minor = 5 WHERE id = ?', [s.id]),
+    ).rejects.toThrow(FIXED);
+    await run(
+      db(),
+      'UPDATE billing_statements SET total_minor = 5, revision = revision + 1 WHERE id = ?',
+      [s.id],
+    );
+    await setStatus(s.id, 'approved');
+    await expect(
+      run(
+        db(),
+        'UPDATE billing_statements SET total_minor = 6, revision = revision + 1 WHERE id = ?',
+        [s.id],
+      ),
+    ).rejects.toThrow(FIXED);
+    await expect(
+      run(db(), 'UPDATE billing_statements SET rating_input_hash = ? WHERE id = ?', [
+        'e'.repeat(64),
+        s.id,
+      ]),
+    ).rejects.toThrow(FIXED);
+  });
+
+  it('fixes identity, bounds and zone, and moves the status only forward', async () => {
+    const { s } = await orgWithStatement();
+    for (const col of [
+      "kind = 'final'",
+      "period_key = '2026-12'",
+      'period_start_ms = 1',
+      "time_zone = 'UTC'",
+    ])
+      await expect(
+        run(db(), `UPDATE billing_statements SET ${col} WHERE id = ?`, [s.id]),
+      ).rejects.toThrow(FIXED);
+    await setStatus(s.id, 'issued');
+    await expect(setStatus(s.id, 'rated')).rejects.toThrow(FIXED);
+    await expect(setStatus(s.id, 'approved')).rejects.toThrow(FIXED);
+    await setStatus(s.id, 'paid');
+    await expect(setStatus(s.id, 'void')).rejects.toThrow(FIXED);
+    await expect(setStatus(s.id, 'issued')).rejects.toThrow(FIXED);
+  });
+
+  it('sets a time once and lets the note change only until issue', async () => {
+    const { s } = await orgWithStatement();
+    await run(db(), "UPDATE billing_statements SET note = 'a', approved_at = 5 WHERE id = ?", [
+      s.id,
+    ]);
+    await expect(
+      run(db(), 'UPDATE billing_statements SET approved_at = 6 WHERE id = ?', [s.id]),
+    ).rejects.toThrow(FIXED);
+    await run(db(), "UPDATE billing_statements SET note = 'b' WHERE id = ?", [s.id]);
+    await setStatus(s.id, 'issued');
+    await expect(
+      run(db(), "UPDATE billing_statements SET note = 'c' WHERE id = ?", [s.id]),
+    ).rejects.toThrow(FIXED);
+  });
+
+  it('keeps a statement and its lines from being deleted or changed', async () => {
+    const { s } = await orgWithStatement();
+    await expect(run(db(), 'DELETE FROM billing_statements WHERE id = ?', [s.id])).rejects.toThrow(
+      FIXED,
+    );
+    await expect(
+      run(db(), 'DELETE FROM billing_statement_lines WHERE statement_id = ?', [s.id]),
+    ).rejects.toThrow(FIXED);
+    await expect(
+      run(db(), 'UPDATE billing_statement_lines SET amount_minor = 0 WHERE statement_id = ?', [
+        s.id,
+      ]),
+    ).rejects.toThrow(FIXED);
+  });
+
+  it('adds a line only to the current revision of a rated statement', async () => {
+    const { s } = await orgWithStatement();
+    const line = (revision: number, position: number) =>
+      run(
+        db(),
+        `INSERT INTO billing_statement_lines (id, statement_id, org_id, statement_revision, position, kind, timing,
+           amount_minor, covers_start_ms, covers_end_ms)
+         SELECT ?, id, org_id, ?, ?, 'plan', 'advance', 1, 0, 1 FROM billing_statements WHERE id = ?`,
+        [`ln-${++seq}`, revision, position, s.id],
+      );
+    await expect(line(1, 90)).rejects.toThrow(FIXED);
+    await line(0, 90);
+    await setStatus(s.id, 'approved');
+    await expect(line(0, 91)).rejects.toThrow(FIXED);
+  });
+});
+
+describe('the keys and lines', () => {
+  it('points a reissue at a statement of the same org, and only a reissue', async () => {
+    const a = await orgWithStatement();
+    const b = await rk.org(['org_admin']);
+    await insertRaw(a.orgId, 'rep-ok', {
+      key: '2026-11',
+      reissue: 1,
+      replaces: a.s.id,
+      kind: 'one_off',
+    });
+    await expect(
+      insertRaw(b.orgId, 'rep-x', {
+        key: '2026-11',
+        reissue: 1,
+        replaces: a.s.id,
+        kind: 'one_off',
+      }),
+    ).rejects.toThrow(/FOREIGN KEY/);
+    await expect(
+      insertRaw(a.orgId, 'rep-r', { key: '2026-09', reissue: 1, kind: 'one_off' }),
+    ).rejects.toThrow(/CHECK/);
+    await expect(
+      insertRaw(a.orgId, 'rep-n', {
+        key: '2026-09',
+        reissue: 0,
+        replaces: a.s.id,
+        kind: 'one_off',
+      }),
+    ).rejects.toThrow(/CHECK/);
+  });
+
+  it('refuses a line kind the rater does not write', async () => {
+    const { s } = await orgWithStatement();
+    await expect(
+      run(
+        db(),
+        `INSERT INTO billing_statement_lines (id, statement_id, org_id, statement_revision, position, kind, timing,
+           amount_minor, covers_start_ms, covers_end_ms)
+         SELECT 'badkind', id, org_id, 0, 77, 'bogus', 'advance', 1, 0, 1 FROM billing_statements WHERE id = ?`,
+        [s.id],
+      ),
+    ).rejects.toThrow(/CHECK/);
+  });
+
+  it('finds an org lines by an index', async () => {
+    const plan = await all<{ detail: string }>(
+      db(),
+      "EXPLAIN QUERY PLAN SELECT id FROM billing_statement_lines WHERE org_id = 'o' ORDER BY statement_id",
+    );
+    expect(plan.map((p) => p.detail).join(' ')).toContain('billing_statement_lines_org');
+  });
+
+  it('never holds a final and a period statement for one month', async () => {
+    const { orgId } = await rk.org(['org_admin']);
+    await insertRaw(orgId, 'p-1', { kind: 'period', key: '2026-10' });
+    await expect(insertRaw(orgId, 'f-1', { kind: 'final', key: '2026-10' })).rejects.toThrow(
+      /BILLING_PERIOD_STATEMENT_TAKEN/,
+    );
+    await insertRaw(orgId, 'f-other', { kind: 'final', key: '2026-09' });
+    // A reissue that names the statement it replaces is fine, as is a month whose other statement is void.
+    await insertRaw(orgId, 'p-2', { kind: 'period', key: '2026-10', reissue: 1, replaces: 'p-1' });
+    await setStatus('p-1', 'void');
+    await setStatus('p-2', 'void');
+    await insertRaw(orgId, 'f-2', { kind: 'final', key: '2026-10' });
+    await expect(insertRaw(orgId, 'p-3', { kind: 'period', key: '2026-10' })).rejects.toThrow(
+      /BILLING_PERIOD_STATEMENT_TAKEN/,
+    );
+  });
+});
+
+describe('what an org reads', () => {
+  it('hides a statement until it is issued, then leaves out the admin fields', async () => {
+    const { orgId, s } = await orgWithStatement();
+    await run(db(), "UPDATE billing_statements SET note = 'internal' WHERE id = ?", [s.id]);
+    expect(await orgStatementWithLines(db(), orgId, s.id)).toBeNull();
+    await setStatus(s.id, 'approved');
+    expect(await orgStatementWithLines(db(), orgId, s.id)).toBeNull();
+    await setStatus(s.id, 'issued');
+    const got = await orgStatementWithLines(db(), orgId, s.id);
+    expect(got?.lines.length).toBeGreaterThan(0);
+    expect(got).toMatchObject({ id: s.id, status: 'issued' });
+    for (const k of [
+      'note',
+      'ratingInputHash',
+      'raterVersion',
+      'evidence',
+      'ratedAt',
+      'approvedAt',
+    ])
+      expect(got).not.toHaveProperty(k);
+    expect(await statementWithLines(db(), orgId, s.id)).toHaveProperty('note', 'internal');
+  });
+
+  it('reads lines only inside the org', async () => {
+    const { orgId, s } = await orgWithStatement();
+    const other = await rk.org(['org_admin']);
+    expect((await statementLines(db(), orgId, s.id, 0)).length).toBeGreaterThan(0);
+    expect(await statementLines(db(), other.orgId, s.id, 0)).toEqual([]);
   });
 });
 
@@ -212,6 +442,57 @@ describe('re-rating', () => {
     const got = await statementWithLines(db(), orgId, s.id);
     expect(got?.revision).toBe(0);
     expect(got?.lines).toHaveLength(s.result.lines.length);
+  });
+});
+
+describe('composing a re-rate', () => {
+  const grant = (orgId: string) =>
+    jobGrant(ctx(), {
+      purpose: BILLING_PERIOD_JOB_PURPOSE,
+      job: 'billing-period',
+      orgId,
+      tables: ['billing_statements', 'billing_statement_lines'],
+      inactiveOk: true,
+      codes: { lineage: 'STATEMENT_CONFLICT' },
+    });
+  const input = (id: string, revision: number, live: number) => ({
+    id,
+    revision,
+    catalogVersion: 1,
+    result: rated(live),
+    ratingInputHash: 'b'.repeat(64),
+    raterVersion: RATER_VERSION,
+    covers,
+    now: rk.kit.clock.now(),
+  });
+
+  it('puts two re-rates in the caller grant and commits them together', async () => {
+    const { orgId, s } = await orgWithStatement(3000);
+    const t = statement(`bst-${++seq}`, 3000);
+    t.periodKey = '2026-12';
+    const gi = grantOf(orgId, ['billing_statements', 'billing_statement_lines']);
+    insertStatement(gi, t, newId);
+    await gi.commit();
+    const g = grant(orgId);
+    expect(rerateStatement(g, { orgId, ...input(s.id, 0, 6000) }, newId)).toBe(1);
+    expect(rerateStatement(g, { orgId, ...input(t.id, 0, 6000) }, newId)).toBe(1);
+    await g.commit();
+    expect((await statementWithLines(db(), orgId, s.id))?.revision).toBe(1);
+    expect((await statementWithLines(db(), orgId, t.id))?.revision).toBe(1);
+  });
+
+  it('rolls the first re-rate back when the second loses its compare-and-set', async () => {
+    const { orgId, s } = await orgWithStatement(3000);
+    const t = statement(`bst-${++seq}`, 3000);
+    t.periodKey = '2026-12';
+    const gi = grantOf(orgId, ['billing_statements', 'billing_statement_lines']);
+    insertStatement(gi, t, newId);
+    await gi.commit();
+    const g = grant(orgId);
+    rerateStatement(g, { orgId, ...input(s.id, 0, 6000) }, newId);
+    rerateStatement(g, { orgId, ...input(t.id, 7, 6000) }, newId);
+    await expect(g.commit()).rejects.toMatchObject({ code: 'STATEMENT_CONFLICT' });
+    expect((await statementWithLines(db(), orgId, s.id))?.revision).toBe(0);
   });
 });
 

@@ -55,12 +55,14 @@ export const ratingInputText = (parts: {
   closing: RateInput;
   opening: RateInput;
   adjustments?: readonly StatementAdjustment[];
-  overlayRevision?: number | null;
+  /** The accepted revision of each part's overlay: the closing and the opening period can differ. */
+  closingOverlayRevision?: number | null;
+  openingOverlayRevision?: number | null;
 }): string =>
   canonicalJson({
     v: RATER_VERSION,
-    closing: ratingInputOf(parts.closing, parts.overlayRevision ?? null),
-    opening: ratingInputOf(parts.opening, parts.overlayRevision ?? null),
+    closing: ratingInputOf(parts.closing, parts.closingOverlayRevision ?? null),
+    opening: ratingInputOf(parts.opening, parts.openingOverlayRevision ?? null),
     adjustments: by(
       parts.adjustments ?? [],
       (a) =>

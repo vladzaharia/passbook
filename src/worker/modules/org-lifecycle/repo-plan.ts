@@ -148,6 +148,8 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
     where: "org_id = ?1 AND note <> '-'",
     scrub: "note = '-'",
   },
+  // Statements and lines stay as money records; only a statement's free-text note goes.
+  { table: 'billing_statements', where: 'org_id = ?1 AND note IS NOT NULL', scrub: 'note = NULL' },
   inOrg('billing_accounts'),
   inOrg('data_requests'),
   inOrg('retention_floors'),

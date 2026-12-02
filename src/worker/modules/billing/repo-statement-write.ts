@@ -195,24 +195,14 @@ export interface Rerate {
 }
 
 /**
- * Replaces a `rated` statement's figures and lines. The update is a compare-and-set on the status and revision it
- * was computed against and must match one row, or the whole batch aborts with `STATEMENT_CONFLICT` and writes
- * nothing. The new lines are inserted and the old ones deleted only while the statement carries the new revision.
+ * Adds the re-rate of a `rated` statement to `g`: its figures and lines are replaced. The update is a compare-and-set
+ * on the status and revision it was computed against and must match one row, or the whole batch aborts and writes
+ * nothing; `g` must carry `codes: { lineage: 'STATEMENT_CONFLICT' }` for that to read as a conflict. The new lines
+ * are inserted and the old ones deleted only while the statement carries the new revision. The caller commits `g`
+ * (alone, or in its own batch) and gets the new revision back.
  */
-export async function rerateStatement(
-  ctx: ServiceContext,
-  r: Rerate,
-  newId: () => string,
-): Promise<number> {
+export function rerateStatement(g: Grant, r: Rerate, newId: () => string): number {
   const next = r.revision + 1;
-  const g = jobGrant(ctx, {
-    purpose: BILLING_PERIOD_JOB_PURPOSE,
-    job: 'billing-period',
-    orgId: r.orgId,
-    tables: ['billing_statements', 'billing_statement_lines'],
-    inactiveOk: true,
-    codes: { lineage: 'STATEMENT_CONFLICT' },
-  });
   g.update('billing_statements', {
     set: {
       catalog_version: r.catalogVersion,
@@ -234,6 +224,24 @@ export async function rerateStatement(
     where: { statement_id: r.id, statement_revision: r.revision },
     when: gate,
   });
+  return next;
+}
+
+/** The job path's re-rate (the period close): its own `org.job.billing_period` grant, committed here. */
+export async function rerateStatementJob(
+  ctx: ServiceContext,
+  r: Rerate,
+  newId: () => string,
+): Promise<number> {
+  const g = jobGrant(ctx, {
+    purpose: BILLING_PERIOD_JOB_PURPOSE,
+    job: 'billing-period',
+    orgId: r.orgId,
+    tables: ['billing_statements', 'billing_statement_lines'],
+    inactiveOk: true,
+    codes: { lineage: 'STATEMENT_CONFLICT' },
+  });
+  const next = rerateStatement(g, r, newId);
   await g.commit();
   return next;
 }

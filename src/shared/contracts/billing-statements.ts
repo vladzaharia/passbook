@@ -91,6 +91,20 @@ export const StatementWithLinesSchema = StatementSchema.extend({
   lines: z.array(StatementLineSchema),
 });
 
+/** What an org sees: no admin note, rating hash, evidence or review times. Only issued statements reach it. */
+export const OrgStatementSchema = StatementSchema.omit({
+  note: true,
+  ratingInputHash: true,
+  raterVersion: true,
+  evidence: true,
+  ratedAt: true,
+  approvedAt: true,
+});
+
+export const OrgStatementWithLinesSchema = OrgStatementSchema.extend({
+  lines: z.array(StatementLineSchema),
+});
+
 export const StatementParamsSchema = z.strictObject({ id: IdSchema });
 
 export type StatementKind = z.infer<typeof StatementKindSchema>;
@@ -99,3 +113,5 @@ export type StatementLineKind = z.infer<typeof StatementLineKindSchema>;
 export type StatementLineDto = z.infer<typeof StatementLineSchema>;
 export type StatementDto = z.infer<typeof StatementSchema>;
 export type StatementWithLinesDto = z.infer<typeof StatementWithLinesSchema>;
+export type OrgStatementDto = z.infer<typeof OrgStatementSchema>;
+export type OrgStatementWithLinesDto = z.infer<typeof OrgStatementWithLinesSchema>;

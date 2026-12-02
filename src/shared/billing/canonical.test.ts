@@ -89,10 +89,26 @@ describe('ratingInputHash', () => {
   it('holds the overlay by id and revision, and needs the revision', async () => {
     const withOverlay = parts({ overlay: SIM_OVERLAY });
     expect(() => ratingInputText(withOverlay)).toThrow(RangeError);
-    const t = ratingInputText({ ...withOverlay, overlayRevision: 3 });
+    const both = { closingOverlayRevision: 3, openingOverlayRevision: 3 };
+    const t = ratingInputText({ ...withOverlay, ...both });
     expect(t).toContain(`"overlay":{"id":"${SIM_OVERLAY.id}","revision":3}`);
-    const h3 = await ratingInputHash({ ...withOverlay, overlayRevision: 3 });
-    expect(await ratingInputHash({ ...withOverlay, overlayRevision: 4 })).not.toBe(h3);
+    const h3 = await ratingInputHash({ ...withOverlay, ...both });
+    expect(await ratingInputHash({ ...withOverlay, ...both, closingOverlayRevision: 4 })).not.toBe(
+      h3,
+    );
+  });
+
+  it('changes when only the opening overlay revision moves', async () => {
+    const withOverlay = {
+      closing: parts({ overlay: SIM_OVERLAY }).closing,
+      opening: input({ days: 30, overlay: SIM_OVERLAY }),
+    };
+    const base = { ...withOverlay, closingOverlayRevision: 3, openingOverlayRevision: 3 };
+    const h = await ratingInputHash(base);
+    expect(await ratingInputHash({ ...base, openingOverlayRevision: 4 })).not.toBe(h);
+    expect(() => ratingInputText({ ...withOverlay, closingOverlayRevision: 3 })).toThrow(
+      RangeError,
+    );
   });
 
   it('reads no clock: the same rows hash the same later', async () => {
