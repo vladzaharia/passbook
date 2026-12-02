@@ -134,7 +134,8 @@ export async function actGroup(
     if (step.scanId && step.outcome.kind === 'ok') {
       anchor ??= step.scanId;
       await recordGroup(ctx.env.DB, actor.orgId, anchor, [step.scanId]);
-      if (step.evaluation)
+      // A member the retry found already done was published by the run that did it.
+      if (step.evaluation && !step.outcome.replay)
         publishScan(
           ctx,
           actor,
