@@ -5,6 +5,7 @@ import { handleAppleBump, handleReplaceCode } from '../modules/channels/jobs.ts'
 import { handleConnectionWebhook, handlePassRefresh } from '../modules/connections/jobs.ts';
 import { handleEmailSend, handlePushDeliver } from '../modules/delivery/jobs.ts';
 import { handleJoinResend } from '../modules/join/jobs.ts';
+import { handleKioskLookupBackfill } from '../modules/kiosk/jobs.ts';
 import { handleHolderMail } from '../modules/me/jobs.ts';
 import { handleMessageRuleCheck } from '../modules/message-rules/jobs.ts';
 import { handleLentWindow } from '../modules/nfc/lent-window.ts';
@@ -39,6 +40,7 @@ export const JOB_HANDLERS: { [K in JobKind]: JobHandler<K> } = {
   'email.send': handleEmailSend,
   'join.resend': handleJoinResend,
   'tags.lent_window': handleLentWindow,
+  'kiosk.lookup_backfill': handleKioskLookupBackfill,
   'message_rule.check': handleMessageRuleCheck,
   'pass.holder_mail': handleHolderMail,
   'retention.notice': handleRetentionNotice,
@@ -76,6 +78,8 @@ export function runJob(job: Job, ctx: ServiceContext): Promise<void> {
     case 'join.resend':
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'tags.lent_window':
+      return JOB_HANDLERS[job.kind](job, ctx);
+    case 'kiosk.lookup_backfill':
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'message_rule.check':
       return JOB_HANDLERS[job.kind](job, ctx);

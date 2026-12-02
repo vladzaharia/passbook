@@ -1,4 +1,5 @@
 /* The operator's list rows: avatars, verdict discs, rows, pills. Tokens come from workspace.css. */
+@import "./keys-lists.css";
 .op-list {
   display: flex;
   flex-direction: column;

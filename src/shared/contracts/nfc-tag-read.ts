@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { TagRecordBytesSchema } from './tag-records.ts';
 
 /** One tag read from a reader. Split from `nfc-tags.ts` (which re-exports it) to keep files small. */
 
@@ -29,9 +30,12 @@ export const TagSourceSchema = z.enum(['native', 'webnfc', 'reader', 'keyboard']
 
 /**
  * One tag read from a reader. `uid` or `ndef` is required; the server never trusts `uidRandom` alone.
- * `type`, `chip` (product name, printable ASCII), `ndefWritable`, `capacity` (NDEF bytes) and `locked`
- * (write-protected) are what the reader could tell. They are informational: the write service decides
- * the tier from them plus the org policy.
+ * `type`, `chip` (product name, printable ASCII), `ndefWritable`, `capacity` and `locked` (write-protected)
+ * are what the reader could tell; a field is absent when the evidence was not read, never guessed.
+ * `capacity` is the bytes a single NDEF message may take: for Type 2 the data area minus the NDEF TLV
+ * overhead, for Type 4 the maximum NDEF file size minus the 2-byte NLEN. They are informational: the
+ * write service decides the tier from them plus the org policy.
+ * `incomplete`: the read stopped before the tag's contents were established; never link, write or treat as empty.
  */
 export const TagReadSchema = z
   .strictObject({
@@ -56,11 +60,14 @@ export const TagReadSchema = z
           .refine((v) => utf8Bytes(v) <= NDEF_MAX_BYTES, 'The NDEF record is over 1024 bytes.'),
       })
       .optional(),
+    incomplete: z.boolean().optional(),
+    /** The on-tag record body after the link, base64url (`tag-records.ts`). Untrusted until verified. */
+    record: TagRecordBytesSchema.optional(),
     source: TagSourceSchema,
   })
   .refine((read) => read.uid !== undefined || read.ndef !== undefined, 'The read has no tag data.')
   .refine(
-    (read) => read.source !== 'keyboard' || read.ndef === undefined,
+    (read) => read.source !== 'keyboard' || (read.ndef === undefined && read.record === undefined),
     'A typed UID has no NDEF.',
   )
   .refine(

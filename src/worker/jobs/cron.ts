@@ -24,6 +24,7 @@ import { dailyScimTokens } from '../modules/idp/scim-tokens.ts';
 import { dailyJoin } from '../modules/join/jobs.ts';
 import { resealEnvelopes } from '../modules/keys/reseal.ts';
 import { rewrapEnvelopes } from '../modules/keys/rewrap.ts';
+import { sweepGuestCodes } from '../modules/kiosk/guest-code-jobs.ts';
 import { dailyMessageRules } from '../modules/message-rules/jobs.ts';
 import { tickMessageRules } from '../modules/message-rules/tick.ts';
 import { expireBindings } from '../modules/nfc/expiry.ts';
@@ -180,6 +181,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'usage.close_spans', run: dailyCloseSpans },
     // Near the end: it spends what the other daily hooks left of the query budget.
     { name: 'retention.guest_passes', run: dailyGuestPasses },
+    { name: 'kiosk.guest_codes', run: sweepGuestCodes },
     // Last: a backlog of test data must never starve the checks above.
     { name: 'sandbox.purge', run: dailySandbox },
   ],

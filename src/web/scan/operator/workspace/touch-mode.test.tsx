@@ -15,7 +15,7 @@ function pointer(coarse: boolean) {
 
 const app = () => screen.getByTestId('operator-workspace');
 const statusBar = () => screen.queryByRole('contentinfo');
-const keysCard = () => document.querySelector('.op-keys');
+const keysCard = () => document.querySelector('.op-learn');
 
 afterEach(() => vi.restoreAllMocks());
 

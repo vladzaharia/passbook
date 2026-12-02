@@ -5,6 +5,8 @@ export type CameraRequest =
 export interface CameraHit {
   code: string;
   linear: boolean;
+  /** zxing symbology name, e.g. `Code128`, `EAN-13`. */
+  symbology?: string;
 }
 export type CameraReply =
   | { type: 'ready' }

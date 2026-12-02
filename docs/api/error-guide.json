@@ -3086,7 +3086,7 @@
   "TAG_SUN_RATE_LIMITED": {
     "title": "Tag reads limited",
     "when": "This device failed too many tag signature checks in the window.",
-    "fix": "Wait for Retry-After seconds, then scan again. Check the tag is one of the org\u2019s own.",
+    "fix": "Wait for Retry-After seconds, then scan again. Check the tag is one of the org’s own.",
     "retryable": true
   },
   "TAG_SUN_REPLAY": {
@@ -4857,6 +4857,186 @@
     "title": "Event pass started",
     "when": "The event pass has already started and cannot change.",
     "fix": "Buy another pass for the new dates.",
+    "retryable": false
+  },
+  "GUEST_CODE_EXHAUSTED": {
+    "title": "No free guest code",
+    "when": "Eight random codes in a row were already taken.",
+    "fix": "Retry the request.",
+    "retryable": true
+  },
+  "GUEST_CODE_NOT_ENABLED": {
+    "title": "No guest code on this pass",
+    "when": "The pass is not on a guest plan, or its template has no guest code field.",
+    "fix": "Use a pass on a guest plan whose template names a guest code field.",
+    "retryable": false
+  },
+  "HOST_NOT_FOUND": {
+    "title": "Host not found",
+    "when": "No host with this id exists in this org and mode.",
+    "fix": "List the hosts and use one of their ids.",
+    "retryable": false
+  },
+  "KIOSK_NOT_FOUND": {
+    "title": "Kiosk not found",
+    "when": "The device id is not a kiosk in this session.",
+    "fix": "List the session's devices and use a kiosk's id.",
+    "retryable": false
+  },
+  "KIOSK_FIELDS_UNAVAILABLE": {
+    "title": "Not for a kiosk",
+    "when": "The update sets a field a kiosk does not have, such as a surface or staff input.",
+    "fix": "Remove the field, or change the kiosk's settings under kiosk.",
+    "retryable": false
+  },
+  "KIOSK_SETTINGS_INVALID": {
+    "title": "Kiosk settings invalid",
+    "when": "The kiosk's stored settings no longer pass validation, so it cannot be controlled.",
+    "fix": "Send corrected settings under kiosk, then repeat the request.",
+    "retryable": false
+  },
+  "KIOSK_SETTINGS_NOT_KIOSK": {
+    "title": "Not a kiosk",
+    "when": "The request sends kiosk settings for a device whose role is not kiosk.",
+    "fix": "Create the device with deviceRole kiosk, or leave kiosk out.",
+    "retryable": false
+  },
+  "REACH_CONFIRM_REQUIRED": {
+    "title": "Confirm your PIN",
+    "when": "The action needs a staff PIN entered in the last 2 minutes.",
+    "fix": "Enter the PIN again, then repeat the request.",
+    "retryable": false
+  },
+  "REACH_FORBIDDEN": {
+    "title": "Not allowed for this staff member",
+    "when": "The signed-in staff member's role cannot do this on this device.",
+    "fix": "Ask a manager, or sign in with a role that can.",
+    "retryable": false
+  },
+  "SCAN_UNCONFIRMED": {
+    "title": "Scan not confirmed",
+    "when": "The scan result could not be confirmed.",
+    "fix": "Scan again.",
+    "retryable": true
+  },
+  "STAFF_EXTEND_LIMIT": {
+    "title": "Shift at its longest",
+    "when": "The staff sign-in cannot be extended any further.",
+    "fix": "Sign in again.",
+    "retryable": false
+  },
+  "STAFF_EXTEND_NOT_YET": {
+    "title": "Too early to extend",
+    "when": "Extending opens in the last 10 minutes of a staff sign-in.",
+    "fix": "Try again closer to the end of the sign-in.",
+    "retryable": false
+  },
+  "STAFF_NOT_BOUND": {
+    "title": "Nobody signed in",
+    "when": "No staff member is signed in on that device.",
+    "fix": "Sign in on the device first.",
+    "retryable": false
+  },
+  "APPLE_PROVISIONER_UNAVAILABLE": {
+    "title": "Apple provisioner unavailable",
+    "when": "The service that creates Apple identities cannot be reached right now.",
+    "fix": "Wait a few minutes, then send the request again.",
+    "retryable": true
+  },
+  "BRAND_CHANGED": {
+    "title": "Brand changed",
+    "when": "The brand was edited after you read it, so expectedRevision is stale.",
+    "fix": "Read the brand again, apply your change to the new revision and send it again.",
+    "retryable": false
+  },
+  "BRAND_ID_RETIRED": {
+    "title": "Brand identity retired",
+    "when": "This brand's identity of that provider was retired, and a retirement is final.",
+    "fix": "Create a new brand and start the identity there.",
+    "retryable": false
+  },
+  "BRAND_IN_USE": {
+    "title": "Brand in use",
+    "when": "A template, a Live release or a Live pass still uses the brand, so it cannot be archived.",
+    "fix": "Move its templates and passes to another brand, then archive it.",
+    "retryable": false
+  },
+  "BRAND_NOT_FOUND": {
+    "title": "Brand not found",
+    "when": "No brand with this id exists in the organization.",
+    "fix": "List the brands with GET /api/v1/orgs/{orgId}/brands and use one of its ids.",
+    "retryable": false
+  },
+  "BUNDLE_BRAND_MIXED": {
+    "title": "Bundle mixes brands",
+    "when": "The bundle lists passes that belong to different brands.",
+    "fix": "Keep one brand per bundle: remove the passes of the other brands or make a bundle for each.",
+    "retryable": false
+  },
+  "IDENTITY_BRAND_MISMATCH": {
+    "title": "Identity belongs to another brand",
+    "when": "The signing identity named for a pass belongs to a different brand.",
+    "fix": "Use the brand's own identity, the organization's, or leave identityId out.",
+    "retryable": false
+  },
+  "IDENTITY_BRAND_OWNED": {
+    "title": "Identity belongs to a brand",
+    "when": "The identity set as the organization default belongs to a brand.",
+    "fix": "Choose an organization identity, or give the identity to the brand's own passes instead.",
+    "retryable": false
+  },
+  "IDENTITY_IN_USE": {
+    "title": "Identity in use",
+    "when": "Passes or templates still use this identity, so it cannot be removed.",
+    "fix": "Move them to another identity with PATCH /api/v1/identities/{id}, then send the request again.",
+    "retryable": false
+  },
+  "IDENTITY_KEY_UNREADABLE": {
+    "title": "Signing key unreadable",
+    "when": "The identity's signing key cannot be decrypted.",
+    "fix": "Wait a few minutes, then send the request again. If it persists, contact support.",
+    "retryable": true
+  },
+  "IDENTITY_RETIRE_CONFIRM": {
+    "title": "Name does not match",
+    "when": "confirm is not the brand's name, or the organization's name for its own identity.",
+    "fix": "Send the exact name in confirm, then retry the retire.",
+    "retryable": false
+  },
+  "PASS_SETUP_BRAND_FIELD": {
+    "title": "Not a brand setting",
+    "when": "A pass-setup change with brandId names channels or a field only the organization sets.",
+    "fix": "Send name, passColors, logoHasName, accent or support; change the rest without brandId.",
+    "retryable": false
+  },
+  "PUSH_KEY_UNREADABLE": {
+    "title": "Push key unreadable",
+    "when": "The identity's push key cannot be decrypted.",
+    "fix": "Replace the push key, then send the request again.",
+    "retryable": false
+  },
+  "WALLET_PROVIDER_DISABLED": {
+    "title": "Wallet not released",
+    "when": "The wallet provider named in the request is not released for this platform yet.",
+    "fix": "Use a released provider, then send the request again.",
+    "retryable": false
+  },
+  "WALLET_REISSUE_KEYSET": {
+    "title": "Credentials unavailable",
+    "when": "The reissue could not read its signing credentials.",
+    "fix": "Wait a few minutes, then start the reissue again.",
+    "retryable": true
+  },
+  "APP_SESSION_STEP_UP": {
+    "title": "Fresh sign-in needed in the app",
+    "when": "A session started in the PassBook app called a route that needs a fresh sign-in, and its last sign-in is older than ten minutes.",
+    "fix": "Sign in to the app again, then retry.",
+    "retryable": false
+  },
+  "APP_SESSION_SCOPE": {
+    "title": "Not available in the app",
+    "when": "A session started in the PassBook app called a route outside the scanning allowlist.",
+    "fix": "Use the web console for this.",
     "retryable": false
   }
 }

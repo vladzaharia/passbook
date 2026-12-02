@@ -83,8 +83,12 @@ export function barcodeOnlyInputs(manifest: Pick<TemplateManifest, 'bindings'>):
 }
 
 /** Every input no role may read, as the server and the validator agree. */
-export function secretInputs(manifest: Pick<TemplateManifest, 'inputs' | 'bindings'>): Set<string> {
+export function secretInputs(
+  manifest: Pick<TemplateManifest, 'inputs' | 'bindings'> & { scan?: TemplateManifest['scan'] },
+): Set<string> {
   const out = barcodeOnlyInputs(manifest);
+  // A guest code opens a pass and a host email is personal: neither shows on a scan card or display.
+  for (const name of Object.values(manifest.scan?.roles ?? {})) out.add(name);
   for (const [name, schema] of Object.entries(inputProps(manifest)))
     if (isSecretInput(name, schema)) out.add(name);
   return out;

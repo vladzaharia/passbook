@@ -14,6 +14,7 @@ import { ConflictError, FeatureNotIncludedError, ForbiddenError } from '../../pl
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { tenantAuthorityOf } from '../passes/http.ts';
 import { capabilityChecks, tenantPrincipal } from '../passes/repo-authority.ts';
+import { followOrgEnrolment } from './brand-enrolment-follow.ts';
 import { enrolmentView } from './enrolment-read.ts';
 import { newEnrolmentKeyColumns } from './enrolment-source-key.ts';
 import { credentialById, findActiveCredential } from './repo-credentials.ts';
@@ -68,7 +69,7 @@ async function current(
   provider: Provider,
   expectedRevision: number,
 ): Promise<EnrolmentRow | null> {
-  const row = await findEnrolment(ctx.env.DB, orgId, mode, provider);
+  const row = await findEnrolment(ctx.env.DB, orgId, mode, provider, null);
   if ((row?.enrolment_revision ?? 0) !== expectedRevision) throw changed();
   // A legacy row keeps its configure path until it is migrated onto a source.
   if (row?.credential_id && row.credential_source_id === null)
@@ -99,7 +100,7 @@ async function orgStep(
     orgId,
     auth.mode,
     provider,
-    await findEnrolment(ctx.env.DB, orgId, auth.mode, provider),
+    await findEnrolment(ctx.env.DB, orgId, auth.mode, provider, null),
   );
 }
 
@@ -119,6 +120,7 @@ export async function setEnrolmentSource(
     input.source === 'platform' ? null : orgId,
     mode,
     provider,
+    null,
   );
   if (!source?.current_version_id) throw prerequisite(['source']);
   // A migrated row keeps its identity until PE3 pins candidates to it: the migration resolves a collision with the
@@ -172,7 +174,7 @@ export async function planEnable(
     throw new FeatureNotIncludedError(feature, featureNotIncluded(feature));
   const revision =
     expectedRevision ??
-    (await findEnrolment(ctx.env.DB, orgId, mode, provider))?.enrolment_revision ??
+    (await findEnrolment(ctx.env.DB, orgId, mode, provider, null))?.enrolment_revision ??
     0;
   const row = await current(ctx, orgId, mode, provider, revision);
   if (!row?.credential_source_id || row.revoked_at !== null || row.enabled_at !== null)
@@ -221,7 +223,7 @@ export async function enableEnrolment(
   const mode = sessionOf(auth).mode;
   await tenantAuthorityOf(ctx, auth, orgId, 'integrations:manage');
   const plan = await planEnable(ctx, orgId, mode, provider, input.expectedRevision);
-  return orgStep(
+  const enrolment = await orgStep(
     ctx,
     auth,
     orgId,
@@ -230,6 +232,22 @@ export async function enableEnrolment(
     (w) => plan.build({ type: 'user', id: w.userId }),
     [entitled(plan.feature)],
   );
+  if (provider === 'google') {
+    const w = await orgWriter(ctx, auth, orgId);
+    await followOrgEnrolment(ctx, orgId, {
+      mode,
+      actor: { type: 'user', id: w.userId },
+      grant: () =>
+        grant(ctx, {
+          purpose: 'org_mode.wallet.enrolment_enable',
+          principal: w.principal,
+          checks: w.checks,
+          tables: ENROLMENT_TABLES,
+          codes: { config: 'WALLET_ACCOUNT_CONFLICT' },
+        }),
+    });
+  }
+  return enrolment;
 }
 
 export async function disableEnrolment(

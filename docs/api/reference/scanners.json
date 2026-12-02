@@ -114,11 +114,16 @@
           "assignAll": "desk",
           "level": "off",
           "types": ["generic"],
-          "confirmBasic": "staff"
+          "confirmBasic": "staff",
+          "chooseSeconds": 0,
+          "offlineRecordMaxAge": 30
         },
         "appearance": "system",
         "monitorAudience": "public",
-        "sound": false
+        "sound": false,
+        "display": {
+          "arrangement": "operator-customer"
+        }
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -169,11 +174,16 @@
           "assignAll": "desk",
           "level": "off",
           "types": ["generic"],
-          "confirmBasic": "staff"
+          "confirmBasic": "staff",
+          "chooseSeconds": 0,
+          "offlineRecordMaxAge": 30
         },
         "appearance": "system",
         "monitorAudience": "public",
-        "sound": false
+        "sound": false,
+        "display": {
+          "arrangement": "operator-customer"
+        }
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -228,11 +238,16 @@
           "assignAll": "desk",
           "level": "off",
           "types": ["generic"],
-          "confirmBasic": "staff"
+          "confirmBasic": "staff",
+          "chooseSeconds": 0,
+          "offlineRecordMaxAge": 30
         },
         "appearance": "system",
         "monitorAudience": "public",
-        "sound": false
+        "sound": false,
+        "display": {
+          "arrangement": "operator-customer"
+        }
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -292,11 +307,16 @@
           "assignAll": "desk",
           "level": "off",
           "types": ["generic"],
-          "confirmBasic": "staff"
+          "confirmBasic": "staff",
+          "chooseSeconds": 0,
+          "offlineRecordMaxAge": 30
         },
         "appearance": "system",
         "monitorAudience": "public",
-        "sound": false
+        "sound": false,
+        "display": {
+          "arrangement": "operator-customer"
+        }
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -375,11 +395,16 @@
               "assignAll": "desk",
               "level": "off",
               "types": ["generic"],
-              "confirmBasic": "staff"
+              "confirmBasic": "staff",
+              "chooseSeconds": 0,
+              "offlineRecordMaxAge": 30
             },
             "appearance": "system",
             "monitorAudience": "public",
-            "sound": false
+            "sound": false,
+            "display": {
+              "arrangement": "operator-customer"
+            }
           },
           "timeZone": "America/Los_Angeles",
           "status": "paired",
@@ -444,11 +469,16 @@
           "assignAll": "desk",
           "level": "off",
           "types": ["generic"],
-          "confirmBasic": "staff"
+          "confirmBasic": "staff",
+          "chooseSeconds": 0,
+          "offlineRecordMaxAge": 30
         },
         "appearance": "system",
         "monitorAudience": "public",
-        "sound": false
+        "sound": false,
+        "display": {
+          "arrangement": "operator-customer"
+        }
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -512,7 +542,9 @@
               "assignAll": "desk",
               "level": "off",
               "types": ["generic"],
-              "confirmBasic": "staff"
+              "confirmBasic": "staff",
+              "chooseSeconds": 0,
+              "offlineRecordMaxAge": 30
             },
             "appearance": "system",
             "monitorAudience": "public",
@@ -576,7 +608,9 @@
           "assignAll": "desk",
           "level": "off",
           "types": ["generic"],
-          "confirmBasic": "staff"
+          "confirmBasic": "staff",
+          "chooseSeconds": 0,
+          "offlineRecordMaxAge": 30
         },
         "appearance": "system",
         "monitorAudience": "public",
@@ -631,7 +665,9 @@
               "assignAll": "desk",
               "level": "off",
               "types": ["generic"],
-              "confirmBasic": "staff"
+              "confirmBasic": "staff",
+              "chooseSeconds": 0,
+              "offlineRecordMaxAge": 30
             },
             "appearance": "system",
             "monitorAudience": "public",
@@ -711,6 +747,18 @@
                 "charging": false
               },
               "code": "READER_NOT_FOUND"
+            },
+            "displays": [
+              {
+                "id": "main",
+                "kind": "inner",
+                "width": 320,
+                "height": 100
+              }
+            ],
+            "arrangement": {
+              "key": "tier",
+              "source": "device"
             },
             "draftFailures": 1,
             "surfaces": ["phone"],
@@ -769,7 +817,9 @@
           "assignAll": "desk",
           "level": "off",
           "types": ["generic"],
-          "confirmBasic": "staff"
+          "confirmBasic": "staff",
+          "chooseSeconds": 0,
+          "offlineRecordMaxAge": 30
         },
         "appearance": "system",
         "monitorAudience": "public",
@@ -824,7 +874,9 @@
               "assignAll": "desk",
               "level": "off",
               "types": ["generic"],
-              "confirmBasic": "staff"
+              "confirmBasic": "staff",
+              "chooseSeconds": 0,
+              "offlineRecordMaxAge": 30
             },
             "appearance": "system",
             "monitorAudience": "public",
@@ -904,6 +956,18 @@
                 "charging": false
               },
               "code": "READER_NOT_FOUND"
+            },
+            "displays": [
+              {
+                "id": "main",
+                "kind": "inner",
+                "width": 320,
+                "height": 100
+              }
+            ],
+            "arrangement": {
+              "key": "tier",
+              "source": "device"
             },
             "draftFailures": 1,
             "surfaces": ["phone"],
@@ -963,7 +1027,9 @@
           "assignAll": "desk",
           "level": "off",
           "types": ["generic"],
-          "confirmBasic": "staff"
+          "confirmBasic": "staff",
+          "chooseSeconds": 0,
+          "offlineRecordMaxAge": 30
         },
         "appearance": "system",
         "monitorAudience": "public",
@@ -1021,7 +1087,9 @@
               "assignAll": "desk",
               "level": "off",
               "types": ["generic"],
-              "confirmBasic": "staff"
+              "confirmBasic": "staff",
+              "chooseSeconds": 0,
+              "offlineRecordMaxAge": 30
             },
             "appearance": "system",
             "monitorAudience": "public",
@@ -1102,6 +1170,18 @@
               },
               "code": "READER_NOT_FOUND"
             },
+            "displays": [
+              {
+                "id": "main",
+                "kind": "inner",
+                "width": 320,
+                "height": 100
+              }
+            ],
+            "arrangement": {
+              "key": "tier",
+              "source": "device"
+            },
             "draftFailures": 1,
             "surfaces": ["phone"],
             "preferred": "phone"
@@ -1156,7 +1236,9 @@
           "assignAll": "desk",
           "level": "off",
           "types": ["generic"],
-          "confirmBasic": "staff"
+          "confirmBasic": "staff",
+          "chooseSeconds": 0,
+          "offlineRecordMaxAge": 30
         },
         "appearance": "system",
         "monitorAudience": "public",
@@ -1236,6 +1318,18 @@
             "charging": false
           },
           "code": "READER_NOT_FOUND"
+        },
+        "displays": [
+          {
+            "id": "main",
+            "kind": "inner",
+            "width": 320,
+            "height": 100
+          }
+        ],
+        "arrangement": {
+          "key": "tier",
+          "source": "device"
         },
         "draftFailures": 1,
         "surfaces": ["phone"],
@@ -1290,7 +1384,9 @@
           "assignAll": "desk",
           "level": "off",
           "types": ["generic"],
-          "confirmBasic": "staff"
+          "confirmBasic": "staff",
+          "chooseSeconds": 0,
+          "offlineRecordMaxAge": 30
         },
         "appearance": "system",
         "monitorAudience": "public",
@@ -1370,6 +1466,18 @@
             "charging": false
           },
           "code": "READER_NOT_FOUND"
+        },
+        "displays": [
+          {
+            "id": "main",
+            "kind": "inner",
+            "width": 320,
+            "height": 100
+          }
+        ],
+        "arrangement": {
+          "key": "tier",
+          "source": "device"
         },
         "draftFailures": 1,
         "surfaces": ["phone"],
@@ -1427,11 +1535,16 @@
           "assignAll": "desk",
           "level": "off",
           "types": ["generic"],
-          "confirmBasic": "staff"
+          "confirmBasic": "staff",
+          "chooseSeconds": 0,
+          "offlineRecordMaxAge": 30
         },
         "appearance": "system",
         "monitorAudience": "public",
-        "sound": false
+        "sound": false,
+        "display": {
+          "arrangement": "operator-customer"
+        }
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -1483,11 +1596,16 @@
               "assignAll": "desk",
               "level": "off",
               "types": ["generic"],
-              "confirmBasic": "staff"
+              "confirmBasic": "staff",
+              "chooseSeconds": 0,
+              "offlineRecordMaxAge": 30
             },
             "appearance": "system",
             "monitorAudience": "public",
-            "sound": false
+            "sound": false,
+            "display": {
+              "arrangement": "operator-customer"
+            }
           },
           "timeZone": "America/Los_Angeles",
           "status": "paired",
@@ -1556,11 +1674,16 @@
           "assignAll": "desk",
           "level": "off",
           "types": ["generic"],
-          "confirmBasic": "staff"
+          "confirmBasic": "staff",
+          "chooseSeconds": 0,
+          "offlineRecordMaxAge": 30
         },
         "appearance": "system",
         "monitorAudience": "public",
-        "sound": false
+        "sound": false,
+        "display": {
+          "arrangement": "operator-customer"
+        }
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -1629,11 +1752,16 @@
           "assignAll": "desk",
           "level": "off",
           "types": ["generic"],
-          "confirmBasic": "staff"
+          "confirmBasic": "staff",
+          "chooseSeconds": 0,
+          "offlineRecordMaxAge": 30
         },
         "appearance": "system",
         "monitorAudience": "public",
-        "sound": false
+        "sound": false,
+        "display": {
+          "arrangement": "operator-customer"
+        }
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -1711,7 +1839,9 @@
           "assignAll": "desk",
           "level": "off",
           "types": ["generic"],
-          "confirmBasic": "staff"
+          "confirmBasic": "staff",
+          "chooseSeconds": 0,
+          "offlineRecordMaxAge": 30
         },
         "appearance": "system",
         "monitorAudience": "public",
@@ -1766,7 +1896,9 @@
               "assignAll": "desk",
               "level": "off",
               "types": ["generic"],
-              "confirmBasic": "staff"
+              "confirmBasic": "staff",
+              "chooseSeconds": 0,
+              "offlineRecordMaxAge": 30
             },
             "appearance": "system",
             "monitorAudience": "public",
@@ -1846,6 +1978,18 @@
                 "charging": false
               },
               "code": "READER_NOT_FOUND"
+            },
+            "displays": [
+              {
+                "id": "main",
+                "kind": "inner",
+                "width": 320,
+                "height": 100
+              }
+            ],
+            "arrangement": {
+              "key": "tier",
+              "source": "device"
             },
             "draftFailures": 1,
             "surfaces": ["phone"],
@@ -2033,11 +2177,16 @@
           "assignAll": "desk",
           "level": "off",
           "types": ["generic"],
-          "confirmBasic": "staff"
+          "confirmBasic": "staff",
+          "chooseSeconds": 0,
+          "offlineRecordMaxAge": 30
         },
         "appearance": "system",
         "monitorAudience": "public",
-        "sound": false
+        "sound": false,
+        "display": {
+          "arrangement": "operator-customer"
+        }
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -2206,6 +2355,675 @@
       "grantExpiresAt": 1795570500000,
       "usedScanId": "0193a1b2-7c00-7000-8000-000000000043",
       "version": 3
+    }
+  },
+  "scanners.postScanningSessionsByIdDevicesByDeviceIdPause": {
+    "description": "Pauses a kiosk: it shows the paused screen until resumed. Repeating it changes nothing.",
+    "response": {
+      "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+      "paused": false,
+      "at": 1795570500000
+    }
+  },
+  "scanners.postScanningSessionsByIdDevicesByDeviceIdResume": {
+    "description": "Resumes a paused kiosk. Repeating it changes nothing.",
+    "response": {
+      "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+      "paused": false,
+      "at": 1795570500000
+    }
+  },
+  "scanners.postScanningSessionsByIdDevicesByDeviceIdReload": {
+    "description": "Makes a kiosk reload its settings on its next check-in.",
+    "response": {
+      "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+      "paused": false,
+      "at": 1795570500000
+    }
+  },
+  "scanners.getScanningSessionsByIdDevicesByDeviceIdKioskStatus": {
+    "description": "What a kiosk last reported, with today’s counts by path in the session’s time zone. Empty values before its first report.",
+    "response": {
+      "screen": "welcome",
+      "at": 1795570500000,
+      "battery": {
+        "pct": 17,
+        "charging": false
+      },
+      "camera": "available",
+      "nfcReader": {
+        "state": "ready",
+        "model": "acr1555u",
+        "transport": "usb",
+        "pinned": false,
+        "pinnedBy": "device",
+        "label": "Front desk",
+        "firmware": "1.3.1",
+        "battery": {
+          "percent": 4,
+          "low": false,
+          "charging": false
+        },
+        "code": "READER_NOT_FOUND",
+        "reportedAt": 1795570500000
+      },
+      "today": {
+        "pass": 11,
+        "findMe": 5,
+        "code": 10,
+        "walkIn": 6,
+        "group": 8,
+        "leaving": 31
+      },
+      "help": {
+        "opened": 38,
+        "medianAnswerS": 37
+      },
+      "misses": {
+        "today": 7,
+        "locked": false
+      }
+    }
+  },
+  "scanners.getKioskPresets": {
+    "description": "The nine starting points of the kiosk wizard. A preset leaves the walk-in template and agreements for the admin to pick.",
+    "response": {
+      "items": [
+        {
+          "id": "gym_front_door",
+          "label": "Gym front door",
+          "settings": {
+            "entries": {
+              "pass": false,
+              "findMe": false,
+              "code": false,
+              "walkIn": false,
+              "leaving": false
+            },
+            "findMeKinds": ["name_phone"],
+            "direction": "in",
+            "hours": {
+              "mon": ["09:00-21:00"],
+              "tue": ["09:00-21:00"],
+              "wed": ["09:00-21:00"],
+              "thu": ["09:00-21:00"],
+              "fri": ["09:00-21:00"],
+              "sat": ["09:00-21:00"],
+              "sun": ["09:00-21:00"],
+              "dates": {
+                "2026-12-24": ["09:00-21:00"]
+              }
+            },
+            "staffedHours": {
+              "mon": ["09:00-21:00"],
+              "tue": ["09:00-21:00"],
+              "wed": ["09:00-21:00"],
+              "thu": ["09:00-21:00"],
+              "fri": ["09:00-21:00"],
+              "sat": ["09:00-21:00"],
+              "sun": ["09:00-21:00"],
+              "dates": {
+                "2026-12-24": ["09:00-21:00"]
+              }
+            },
+            "idle": {
+              "warnS": 20,
+              "resetS": 39
+            },
+            "help": {
+              "unstaffedText": "Ask someone at the desk."
+            },
+            "kioskExitRole": "door",
+            "kioskOverrideRole": "door",
+            "network": {
+              "cidrs": ["203.0.113.0/24"]
+            },
+            "signatureRetentionDays": 28,
+            "walkIn": {
+              "fields": [
+                {
+                  "key": "firstName",
+                  "required": false
+                },
+                {
+                  "key": "firstName",
+                  "required": false
+                }
+              ],
+              "emailHost": false,
+              "handoff": "qr"
+            }
+          }
+        },
+        {
+          "id": "office_lobby",
+          "label": "Office lobby",
+          "settings": {
+            "entries": {
+              "pass": false,
+              "findMe": false,
+              "code": false,
+              "walkIn": false,
+              "leaving": false
+            },
+            "findMeKinds": ["name_phone"],
+            "direction": "in",
+            "hours": {
+              "mon": ["09:00-21:00"],
+              "tue": ["09:00-21:00"],
+              "wed": ["09:00-21:00"],
+              "thu": ["09:00-21:00"],
+              "fri": ["09:00-21:00"],
+              "sat": ["09:00-21:00"],
+              "sun": ["09:00-21:00"],
+              "dates": {
+                "2026-12-24": ["09:00-21:00"]
+              }
+            },
+            "staffedHours": {
+              "mon": ["09:00-21:00"],
+              "tue": ["09:00-21:00"],
+              "wed": ["09:00-21:00"],
+              "thu": ["09:00-21:00"],
+              "fri": ["09:00-21:00"],
+              "sat": ["09:00-21:00"],
+              "sun": ["09:00-21:00"],
+              "dates": {
+                "2026-12-24": ["09:00-21:00"]
+              }
+            },
+            "idle": {
+              "warnS": 20,
+              "resetS": 39
+            },
+            "help": {
+              "unstaffedText": "Ask someone at the desk."
+            },
+            "kioskExitRole": "door",
+            "kioskOverrideRole": "door",
+            "network": {
+              "cidrs": ["203.0.113.0/24"]
+            },
+            "signatureRetentionDays": 28,
+            "walkIn": {
+              "fields": [
+                {
+                  "key": "firstName",
+                  "required": false
+                },
+                {
+                  "key": "firstName",
+                  "required": false
+                }
+              ],
+              "emailHost": false,
+              "handoff": "qr"
+            }
+          }
+        },
+        {
+          "id": "event_entry",
+          "label": "Event entry",
+          "settings": {
+            "entries": {
+              "pass": false,
+              "findMe": false,
+              "code": false,
+              "walkIn": false,
+              "leaving": false
+            },
+            "findMeKinds": ["name_phone"],
+            "direction": "in",
+            "hours": {
+              "mon": ["09:00-21:00"],
+              "tue": ["09:00-21:00"],
+              "wed": ["09:00-21:00"],
+              "thu": ["09:00-21:00"],
+              "fri": ["09:00-21:00"],
+              "sat": ["09:00-21:00"],
+              "sun": ["09:00-21:00"],
+              "dates": {
+                "2026-12-24": ["09:00-21:00"]
+              }
+            },
+            "staffedHours": {
+              "mon": ["09:00-21:00"],
+              "tue": ["09:00-21:00"],
+              "wed": ["09:00-21:00"],
+              "thu": ["09:00-21:00"],
+              "fri": ["09:00-21:00"],
+              "sat": ["09:00-21:00"],
+              "sun": ["09:00-21:00"],
+              "dates": {
+                "2026-12-24": ["09:00-21:00"]
+              }
+            },
+            "idle": {
+              "warnS": 20,
+              "resetS": 39
+            },
+            "help": {
+              "unstaffedText": "Ask someone at the desk."
+            },
+            "kioskExitRole": "door",
+            "kioskOverrideRole": "door",
+            "network": {
+              "cidrs": ["203.0.113.0/24"]
+            },
+            "signatureRetentionDays": 28,
+            "walkIn": {
+              "fields": [
+                {
+                  "key": "firstName",
+                  "required": false
+                },
+                {
+                  "key": "firstName",
+                  "required": false
+                }
+              ],
+              "emailHost": false,
+              "handoff": "qr"
+            }
+          }
+        },
+        {
+          "id": "museum",
+          "label": "Museum",
+          "settings": {
+            "entries": {
+              "pass": false,
+              "findMe": false,
+              "code": false,
+              "walkIn": false,
+              "leaving": false
+            },
+            "findMeKinds": ["name_phone"],
+            "direction": "in",
+            "hours": {
+              "mon": ["09:00-21:00"],
+              "tue": ["09:00-21:00"],
+              "wed": ["09:00-21:00"],
+              "thu": ["09:00-21:00"],
+              "fri": ["09:00-21:00"],
+              "sat": ["09:00-21:00"],
+              "sun": ["09:00-21:00"],
+              "dates": {
+                "2026-12-24": ["09:00-21:00"]
+              }
+            },
+            "staffedHours": {
+              "mon": ["09:00-21:00"],
+              "tue": ["09:00-21:00"],
+              "wed": ["09:00-21:00"],
+              "thu": ["09:00-21:00"],
+              "fri": ["09:00-21:00"],
+              "sat": ["09:00-21:00"],
+              "sun": ["09:00-21:00"],
+              "dates": {
+                "2026-12-24": ["09:00-21:00"]
+              }
+            },
+            "idle": {
+              "warnS": 20,
+              "resetS": 39
+            },
+            "help": {
+              "unstaffedText": "Ask someone at the desk."
+            },
+            "kioskExitRole": "door",
+            "kioskOverrideRole": "door",
+            "network": {
+              "cidrs": ["203.0.113.0/24"]
+            },
+            "signatureRetentionDays": 28,
+            "walkIn": {
+              "fields": [
+                {
+                  "key": "firstName",
+                  "required": false
+                },
+                {
+                  "key": "firstName",
+                  "required": false
+                }
+              ],
+              "emailHost": false,
+              "handoff": "qr"
+            }
+          }
+        },
+        {
+          "id": "coworking",
+          "label": "Coworking",
+          "settings": {
+            "entries": {
+              "pass": false,
+              "findMe": false,
+              "code": false,
+              "walkIn": false,
+              "leaving": false
+            },
+            "findMeKinds": ["name_phone"],
+            "direction": "in",
+            "hours": {
+              "mon": ["09:00-21:00"],
+              "tue": ["09:00-21:00"],
+              "wed": ["09:00-21:00"],
+              "thu": ["09:00-21:00"],
+              "fri": ["09:00-21:00"],
+              "sat": ["09:00-21:00"],
+              "sun": ["09:00-21:00"],
+              "dates": {
+                "2026-12-24": ["09:00-21:00"]
+              }
+            },
+            "staffedHours": {
+              "mon": ["09:00-21:00"],
+              "tue": ["09:00-21:00"],
+              "wed": ["09:00-21:00"],
+              "thu": ["09:00-21:00"],
+              "fri": ["09:00-21:00"],
+              "sat": ["09:00-21:00"],
+              "sun": ["09:00-21:00"],
+              "dates": {
+                "2026-12-24": ["09:00-21:00"]
+              }
+            },
+            "idle": {
+              "warnS": 20,
+              "resetS": 39
+            },
+            "help": {
+              "unstaffedText": "Ask someone at the desk."
+            },
+            "kioskExitRole": "door",
+            "kioskOverrideRole": "door",
+            "network": {
+              "cidrs": ["203.0.113.0/24"]
+            },
+            "signatureRetentionDays": 28,
+            "walkIn": {
+              "fields": [
+                {
+                  "key": "firstName",
+                  "required": false
+                },
+                {
+                  "key": "firstName",
+                  "required": false
+                }
+              ],
+              "emailHost": false,
+              "handoff": "qr"
+            }
+          }
+        },
+        {
+          "id": "clinic",
+          "label": "Clinic",
+          "settings": {
+            "entries": {
+              "pass": false,
+              "findMe": false,
+              "code": false,
+              "walkIn": false,
+              "leaving": false
+            },
+            "findMeKinds": ["name_phone"],
+            "direction": "in",
+            "hours": {
+              "mon": ["09:00-21:00"],
+              "tue": ["09:00-21:00"],
+              "wed": ["09:00-21:00"],
+              "thu": ["09:00-21:00"],
+              "fri": ["09:00-21:00"],
+              "sat": ["09:00-21:00"],
+              "sun": ["09:00-21:00"],
+              "dates": {
+                "2026-12-24": ["09:00-21:00"]
+              }
+            },
+            "staffedHours": {
+              "mon": ["09:00-21:00"],
+              "tue": ["09:00-21:00"],
+              "wed": ["09:00-21:00"],
+              "thu": ["09:00-21:00"],
+              "fri": ["09:00-21:00"],
+              "sat": ["09:00-21:00"],
+              "sun": ["09:00-21:00"],
+              "dates": {
+                "2026-12-24": ["09:00-21:00"]
+              }
+            },
+            "idle": {
+              "warnS": 20,
+              "resetS": 39
+            },
+            "help": {
+              "unstaffedText": "Ask someone at the desk."
+            },
+            "kioskExitRole": "door",
+            "kioskOverrideRole": "door",
+            "network": {
+              "cidrs": ["203.0.113.0/24"]
+            },
+            "signatureRetentionDays": 28,
+            "walkIn": {
+              "fields": [
+                {
+                  "key": "firstName",
+                  "required": false
+                },
+                {
+                  "key": "firstName",
+                  "required": false
+                }
+              ],
+              "emailHost": false,
+              "handoff": "qr"
+            }
+          }
+        },
+        {
+          "id": "club",
+          "label": "Club",
+          "settings": {
+            "entries": {
+              "pass": false,
+              "findMe": false,
+              "code": false,
+              "walkIn": false,
+              "leaving": false
+            },
+            "findMeKinds": ["name_phone"],
+            "direction": "in",
+            "hours": {
+              "mon": ["09:00-21:00"],
+              "tue": ["09:00-21:00"],
+              "wed": ["09:00-21:00"],
+              "thu": ["09:00-21:00"],
+              "fri": ["09:00-21:00"],
+              "sat": ["09:00-21:00"],
+              "sun": ["09:00-21:00"],
+              "dates": {
+                "2026-12-24": ["09:00-21:00"]
+              }
+            },
+            "staffedHours": {
+              "mon": ["09:00-21:00"],
+              "tue": ["09:00-21:00"],
+              "wed": ["09:00-21:00"],
+              "thu": ["09:00-21:00"],
+              "fri": ["09:00-21:00"],
+              "sat": ["09:00-21:00"],
+              "sun": ["09:00-21:00"],
+              "dates": {
+                "2026-12-24": ["09:00-21:00"]
+              }
+            },
+            "idle": {
+              "warnS": 20,
+              "resetS": 39
+            },
+            "help": {
+              "unstaffedText": "Ask someone at the desk."
+            },
+            "kioskExitRole": "door",
+            "kioskOverrideRole": "door",
+            "network": {
+              "cidrs": ["203.0.113.0/24"]
+            },
+            "signatureRetentionDays": 28,
+            "walkIn": {
+              "fields": [
+                {
+                  "key": "firstName",
+                  "required": false
+                },
+                {
+                  "key": "firstName",
+                  "required": false
+                }
+              ],
+              "emailHost": false,
+              "handoff": "qr"
+            }
+          }
+        },
+        {
+          "id": "campus",
+          "label": "Campus",
+          "settings": {
+            "entries": {
+              "pass": false,
+              "findMe": false,
+              "code": false,
+              "walkIn": false,
+              "leaving": false
+            },
+            "findMeKinds": ["name_phone"],
+            "direction": "in",
+            "hours": {
+              "mon": ["09:00-21:00"],
+              "tue": ["09:00-21:00"],
+              "wed": ["09:00-21:00"],
+              "thu": ["09:00-21:00"],
+              "fri": ["09:00-21:00"],
+              "sat": ["09:00-21:00"],
+              "sun": ["09:00-21:00"],
+              "dates": {
+                "2026-12-24": ["09:00-21:00"]
+              }
+            },
+            "staffedHours": {
+              "mon": ["09:00-21:00"],
+              "tue": ["09:00-21:00"],
+              "wed": ["09:00-21:00"],
+              "thu": ["09:00-21:00"],
+              "fri": ["09:00-21:00"],
+              "sat": ["09:00-21:00"],
+              "sun": ["09:00-21:00"],
+              "dates": {
+                "2026-12-24": ["09:00-21:00"]
+              }
+            },
+            "idle": {
+              "warnS": 20,
+              "resetS": 39
+            },
+            "help": {
+              "unstaffedText": "Ask someone at the desk."
+            },
+            "kioskExitRole": "door",
+            "kioskOverrideRole": "door",
+            "network": {
+              "cidrs": ["203.0.113.0/24"]
+            },
+            "signatureRetentionDays": 28,
+            "walkIn": {
+              "fields": [
+                {
+                  "key": "firstName",
+                  "required": false
+                },
+                {
+                  "key": "firstName",
+                  "required": false
+                }
+              ],
+              "emailHost": false,
+              "handoff": "qr"
+            }
+          }
+        },
+        {
+          "id": "box_office",
+          "label": "Box office",
+          "settings": {
+            "entries": {
+              "pass": false,
+              "findMe": false,
+              "code": false,
+              "walkIn": false,
+              "leaving": false
+            },
+            "findMeKinds": ["name_phone"],
+            "direction": "in",
+            "hours": {
+              "mon": ["09:00-21:00"],
+              "tue": ["09:00-21:00"],
+              "wed": ["09:00-21:00"],
+              "thu": ["09:00-21:00"],
+              "fri": ["09:00-21:00"],
+              "sat": ["09:00-21:00"],
+              "sun": ["09:00-21:00"],
+              "dates": {
+                "2026-12-24": ["09:00-21:00"]
+              }
+            },
+            "staffedHours": {
+              "mon": ["09:00-21:00"],
+              "tue": ["09:00-21:00"],
+              "wed": ["09:00-21:00"],
+              "thu": ["09:00-21:00"],
+              "fri": ["09:00-21:00"],
+              "sat": ["09:00-21:00"],
+              "sun": ["09:00-21:00"],
+              "dates": {
+                "2026-12-24": ["09:00-21:00"]
+              }
+            },
+            "idle": {
+              "warnS": 20,
+              "resetS": 39
+            },
+            "help": {
+              "unstaffedText": "Ask someone at the desk."
+            },
+            "kioskExitRole": "door",
+            "kioskOverrideRole": "door",
+            "network": {
+              "cidrs": ["203.0.113.0/24"]
+            },
+            "signatureRetentionDays": 28,
+            "walkIn": {
+              "fields": [
+                {
+                  "key": "firstName",
+                  "required": false
+                },
+                {
+                  "key": "firstName",
+                  "required": false
+                }
+              ],
+              "emailHost": false,
+              "handoff": "qr"
+            }
+          }
+        }
+      ]
     }
   }
 }

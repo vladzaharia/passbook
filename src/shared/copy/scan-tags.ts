@@ -90,6 +90,7 @@ export const SCAN_TAG_COPY = {
     secureNeededDoor: { headline: 'Secure tag needed', sub: "Basic tags don't open {zone}." },
     failedCheck: { headline: 'Tag failed its check', sub: 'It may be a copy. Use another tag.' },
     unreadable: { headline: "Can't read this tag", sub: 'Try another tag.' },
+    incomplete: { headline: 'Tag read cut short', sub: 'Tap it again.' },
     unreadableWeb: 'The PassBook app reads more tags.',
     randomId: {
       headline: 'This tag changes its ID',

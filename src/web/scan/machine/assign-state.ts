@@ -47,6 +47,7 @@ export type AssignErrorKind =
   | 'secure_needed'
   | 'failed_check'
   | 'unreadable'
+  | 'incomplete'
   | 'random_id'
   | 'not_assigned'
   | 'too_many'

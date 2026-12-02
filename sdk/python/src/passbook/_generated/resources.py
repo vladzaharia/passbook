@@ -559,10 +559,13 @@ class PlatformAppleIdentityMovesResource:
         *,
         from_identity_id: str,
         to_identity_id: str | None = None,
+        brand_id: str | _Literal["org"] | None = None,
+        template_id: str | None = None,
+        to_brand_id: str | _Literal["org"] | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> m.PlatformAppleIdentityMovesPreviewResult:
         """Dry run of an identity move: what would move and what stays, by reason `GET /api/v1/platform/apple/identity-moves/preview`"""
-        return self._core.request("GET", "/api/v1/platform/apple/identity-moves/preview", query={"fromIdentityId": from_identity_id, "toIdentityId": to_identity_id}, result=m.PlatformAppleIdentityMovesPreviewResult, **opts)
+        return self._core.request("GET", "/api/v1/platform/apple/identity-moves/preview", query={"fromIdentityId": from_identity_id, "toIdentityId": to_identity_id, "brandId": brand_id, "templateId": template_id, "toBrandId": to_brand_id}, result=m.PlatformAppleIdentityMovesPreviewResult, **opts)
 
 
 class PlatformCatalogResource:
@@ -2146,6 +2149,15 @@ class IdentitiesResource:
         """Get a new certificate now (managed identities) `POST /api/v1/identities/{id}/renew`"""
         return self._core.request("POST", f"/api/v1/identities/{_p(id)}/renew", result=m.IdentitiesRenewResult, **opts)
 
+    def retire(
+        self,
+        id: str,
+        body: m.IdentitiesRetireBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.IdentitiesRetireResult:
+        """Retire an identity of the organization for good (Idempotency-Key) `POST /api/v1/identities/{id}/retire`"""
+        return self._core.request("POST", f"/api/v1/identities/{_p(id)}/retire", body=body, result=m.IdentitiesRetireResult, **opts)
+
     def retrieve(
         self,
         id: str,
@@ -2171,6 +2183,125 @@ class IdentitiesResource:
     ) -> m.IdentitiesUpdateResult:
         """Update an Apple identity `PATCH /api/v1/identities/{id}`"""
         return self._core.request("PATCH", f"/api/v1/identities/{_p(id)}", body=body, result=m.IdentitiesUpdateResult, **opts)
+
+
+class ScanningSessionsDevicesResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def create(
+        self,
+        id: str,
+        body: m.ScanningSessionsDevicesCreateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsDevicesCreateResult:
+        """Add a device to a scanning session `POST /api/v1/scanning-sessions/{id}/devices`"""
+        return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/devices", body=body, result=m.ScanningSessionsDevicesCreateResult, **opts)
+
+    def kiosk_status(
+        self,
+        id: str,
+        device_id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsDevicesKioskStatusResult:
+        """A kiosk’s live state and today’s counts `GET /api/v1/scanning-sessions/{id}/devices/{deviceId}/kiosk-status`"""
+        return self._core.request("GET", f"/api/v1/scanning-sessions/{_p(id)}/devices/{_p(device_id)}/kiosk-status", result=m.ScanningSessionsDevicesKioskStatusResult, **opts)
+
+    def pause(
+        self,
+        id: str,
+        device_id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsDevicesPauseResult:
+        """Pause a kiosk `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/pause`"""
+        return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/devices/{_p(device_id)}/pause", result=m.ScanningSessionsDevicesPauseResult, **opts)
+
+    def reload(
+        self,
+        id: str,
+        device_id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsDevicesReloadResult:
+        """Reload a kiosk `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/reload`"""
+        return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/devices/{_p(device_id)}/reload", result=m.ScanningSessionsDevicesReloadResult, **opts)
+
+    def resume(
+        self,
+        id: str,
+        device_id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsDevicesResumeResult:
+        """Resume a kiosk `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/resume`"""
+        return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/devices/{_p(device_id)}/resume", result=m.ScanningSessionsDevicesResumeResult, **opts)
+
+    def update(
+        self,
+        id: str,
+        device_id: str,
+        body: m.ScanningSessionsDevicesUpdateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsDevicesUpdateResult:
+        """Configure one device `PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}`"""
+        return self._core.request("PATCH", f"/api/v1/scanning-sessions/{_p(id)}/devices/{_p(device_id)}", body=body, result=m.ScanningSessionsDevicesUpdateResult, **opts)
+
+
+class ScanningSessionsResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+        self.devices = ScanningSessionsDevicesResource(core)
+
+    def kiosk_presets(
+        self,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsKioskPresetsResult:
+        """Kiosk presets `GET /api/v1/kiosk-presets`"""
+        return self._core.request("GET", "/api/v1/kiosk-presets", result=m.ScanningSessionsKioskPresetsResult, **opts)
+
+    def list(
+        self,
+        *,
+        cursor: str | None = None,
+        limit: int | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> Page[m.ScanningSession]:
+        """Scanning sessions `GET /api/v1/scanning-sessions`"""
+        return self._core.paginate("GET", "/api/v1/scanning-sessions", query={"cursor": cursor, "limit": limit}, result=m.ScanningSessionsListResult, cursor_param="cursor", **opts)
+
+    def override_hours(
+        self,
+        id: str,
+        body: m.ScanningSessionsOverrideHoursBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsOverrideHoursResult:
+        """Close now, open now or go back to the session hours `POST /api/v1/scanning-sessions/{id}/hold`"""
+        return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/hold", body=body, result=m.ScanningSessionsOverrideHoursResult, **opts)
+
+    def retrieve(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsRetrieveResult:
+        """Session rules and devices `GET /api/v1/scanning-sessions/{id}`"""
+        return self._core.request("GET", f"/api/v1/scanning-sessions/{_p(id)}", result=m.ScanningSessionsRetrieveResult, **opts)
+
+    def setup(
+        self,
+        body: m.ScanningSessionsSetupBody | _Dict[str, _Any],
+        *,
+        dry_run: _Literal["true", "false"] | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsSetupResult:
+        """Set up scanning in one call (Idempotency-Key supported) `POST /api/v1/scanning-sessions/setup`"""
+        return self._core.request("POST", "/api/v1/scanning-sessions/setup", body=body, query={"dryRun": dry_run}, idempotent=True, result=m.ScanningSessionsSetupResult, **opts)
+
+    def update(
+        self,
+        id: str,
+        body: m.ScanningSessionsUpdateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsUpdateResult:
+        """Update shared session rules `PATCH /api/v1/scanning-sessions/{id}`"""
+        return self._core.request("PATCH", f"/api/v1/scanning-sessions/{_p(id)}", body=body, result=m.ScanningSessionsUpdateResult, **opts)
 
 
 class MessageRulesRunsResource:
@@ -2424,6 +2555,64 @@ class NfcTagsResource:
         return self._core.request("GET", f"/api/v1/nfc/tags/{_p(id)}", result=m.NfcTagsRetrieveResult, **opts)
 
 
+class NfcTagProgramsResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def cancel(
+        self,
+        id: str,
+        body: m.NfcTagProgramsCancelBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.NfcTagProgramsCancelResult:
+        """Stop setting up a Secure tag `POST /api/v1/nfc/tag-programs/{id}/abort`"""
+        return self._core.request("POST", f"/api/v1/nfc/tag-programs/{_p(id)}/abort", body=body, result=m.NfcTagProgramsCancelResult, **opts)
+
+    def complete(
+        self,
+        id: str,
+        body: m.NfcTagProgramsCompleteBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.NfcTagProgramsCompleteResult:
+        """Finish setting up a Secure tag `POST /api/v1/nfc/tag-programs/{id}/result`"""
+        return self._core.request("POST", f"/api/v1/nfc/tag-programs/{_p(id)}/result", body=body, result=m.NfcTagProgramsCompleteResult, **opts)
+
+    def confirm(
+        self,
+        id: str,
+        body: m.NfcTagProgramsConfirmBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.NfcTagProgramsConfirmResult:
+        """Answer the second authentication `POST /api/v1/nfc/tag-programs/{id}/reauth`"""
+        return self._core.request("POST", f"/api/v1/nfc/tag-programs/{_p(id)}/reauth", body=body, result=m.NfcTagProgramsConfirmResult, **opts)
+
+    def probe(
+        self,
+        id: str,
+        body: m.NfcTagProgramsProbeBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.NfcTagProgramsProbeResult:
+        """Report the tag key versions `POST /api/v1/nfc/tag-programs/{id}/probe`"""
+        return self._core.request("POST", f"/api/v1/nfc/tag-programs/{_p(id)}/probe", body=body, result=m.NfcTagProgramsProbeResult, **opts)
+
+    def start(
+        self,
+        body: m.NfcTagProgramsStartBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.NfcTagProgramsStartResult:
+        """Start setting up a Secure tag `POST /api/v1/nfc/tag-programs`"""
+        return self._core.request("POST", "/api/v1/nfc/tag-programs", body=body, result=m.NfcTagProgramsStartResult, **opts)
+
+    def verify(
+        self,
+        id: str,
+        body: m.NfcTagProgramsVerifyBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.NfcTagProgramsVerifyResult:
+        """Answer auth part 2 `POST /api/v1/nfc/tag-programs/{id}/auth`"""
+        return self._core.request("POST", f"/api/v1/nfc/tag-programs/{_p(id)}/auth", body=body, result=m.NfcTagProgramsVerifyResult, **opts)
+
+
 class NfcTagTypesResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -2471,6 +2660,7 @@ class NfcResource:
         self.bindings = NfcBindingsResource(core)
         self.keysets = NfcKeysetsResource(core)
         self.tags = NfcTagsResource(core)
+        self.tag_programs = NfcTagProgramsResource(core)
         self.tag_types = NfcTagTypesResource(core)
 
 
@@ -2767,10 +2957,12 @@ class OrgsResource:
     def retrieve_pass_setup(
         self,
         org_id: str,
+        *,
+        brand_id: str | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> m.OrgsRetrievePassSetupResult:
         """Read an organization's brand, channels and accounts in the caller's mode `GET /api/v1/orgs/{orgId}/pass-setup`"""
-        return self._core.request("GET", f"/api/v1/orgs/{_p(org_id)}/pass-setup", result=m.OrgsRetrievePassSetupResult, **opts)
+        return self._core.request("GET", f"/api/v1/orgs/{_p(org_id)}/pass-setup", query={"brandId": brand_id}, result=m.OrgsRetrievePassSetupResult, **opts)
 
     def stage_brand_asset(
         self,
@@ -2786,11 +2978,12 @@ class OrgsResource:
         org_id: str,
         body: m.OrgsUpdatePassSetupBody | _Dict[str, _Any],
         *,
+        brand_id: str | None = None,
         dry_run: _Literal["true", "false"] | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> m.OrgsUpdatePassSetupResult:
         """Change an organization's brand and which channels it allows; dryRun answers with the impact (Idempotency-Key on an apply) `PATCH /api/v1/orgs/{orgId}/pass-setup`"""
-        return self._core.request("PATCH", f"/api/v1/orgs/{_p(org_id)}/pass-setup", body=body, query={"dryRun": dry_run}, idempotent=True, result=m.OrgsUpdatePassSetupResult, **opts)
+        return self._core.request("PATCH", f"/api/v1/orgs/{_p(org_id)}/pass-setup", body=body, query={"brandId": brand_id, "dryRun": dry_run}, idempotent=True, result=m.OrgsUpdatePassSetupResult, **opts)
 
 
 class InvitationsResource:
@@ -2895,6 +3088,111 @@ class UsageResource:
         return self._core.request("GET", f"/api/v1/orgs/{_p(id)}/usage/daily", query={"meter": meter, "period": period}, result=m.UsageRetrieveDailyResult, **opts)
 
 
+class BrandsImagesResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def delete(
+        self,
+        org_id: str,
+        brand_id: str,
+        slot: _Literal["logo", "icon"],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BrandsImagesDeleteResult:
+        """Remove the brand logo or icon `DELETE /api/v1/orgs/{orgId}/brands/{brandId}/branding/{slot}`"""
+        return self._core.request("DELETE", f"/api/v1/orgs/{_p(org_id)}/brands/{_p(brand_id)}/branding/{_p(slot)}", result=m.BrandsImagesDeleteResult, **opts)
+
+    def retrieve(
+        self,
+        org_id: str,
+        brand_id: str,
+        slot: _Literal["logo", "icon"],
+        scale: _Literal["2x", "3x"],
+        **opts: _Unpack[RequestOptions],
+    ) -> httpx.Response:
+        """Download the brand logo or icon `GET /api/v1/orgs/{orgId}/brands/{brandId}/branding/{slot}/{scale}`"""
+        return self._core.request("GET", f"/api/v1/orgs/{_p(org_id)}/brands/{_p(brand_id)}/branding/{_p(slot)}/{_p(scale)}", raw=True, **opts)
+
+    def upload(
+        self,
+        org_id: str,
+        brand_id: str,
+        slot: _Literal["logo", "icon"],
+        body: m.BrandsImagesUploadBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BrandsImagesUploadResult:
+        """Upload the brand logo or icon (@3x PNG; @2x derived), same rules as the organization’s `PUT /api/v1/orgs/{orgId}/brands/{brandId}/branding/{slot}`"""
+        return self._core.request("PUT", f"/api/v1/orgs/{_p(org_id)}/brands/{_p(brand_id)}/branding/{_p(slot)}", body=body, result=m.BrandsImagesUploadResult, **opts)
+
+
+class BrandsResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+        self.images = BrandsImagesResource(core)
+
+    def archive(
+        self,
+        org_id: str,
+        brand_id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BrandsArchiveResult:
+        """Archive a brand and free its slot; refused while templates use it `DELETE /api/v1/orgs/{orgId}/brands/{brandId}`"""
+        return self._core.request("DELETE", f"/api/v1/orgs/{_p(org_id)}/brands/{_p(brand_id)}", result=m.BrandsArchiveResult, **opts)
+
+    def create(
+        self,
+        org_id: str,
+        body: m.BrandsCreateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BrandsCreateResult:
+        """Create a brand; it takes a slot of the identity limit (Idempotency-Key) `POST /api/v1/orgs/{orgId}/brands`"""
+        return self._core.request("POST", f"/api/v1/orgs/{_p(org_id)}/brands", body=body, result=m.BrandsCreateResult, **opts)
+
+    def list(
+        self,
+        org_id: str,
+        *,
+        cursor: str | None = None,
+        limit: int | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> Page[m.BrandsListItem]:
+        """List the organization and its brands, with the identity slots in use `GET /api/v1/orgs/{orgId}/brands`"""
+        return self._core.paginate("GET", f"/api/v1/orgs/{_p(org_id)}/brands", query={"cursor": cursor, "limit": limit}, result=m.BrandsListResult, cursor_param="cursor", **opts)
+
+    def retrieve(
+        self,
+        org_id: str,
+        brand_id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BrandsRetrieveResult:
+        """Read a brand `GET /api/v1/orgs/{orgId}/brands/{brandId}`"""
+        return self._core.request("GET", f"/api/v1/orgs/{_p(org_id)}/brands/{_p(brand_id)}", result=m.BrandsRetrieveResult, **opts)
+
+    def update(
+        self,
+        org_id: str,
+        brand_id: str,
+        body: m.BrandsUpdateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BrandsUpdateResult:
+        """Change a brand’s name or look; expectedRevision guards against a stale edit `PATCH /api/v1/orgs/{orgId}/brands/{brandId}`"""
+        return self._core.request("PATCH", f"/api/v1/orgs/{_p(org_id)}/brands/{_p(brand_id)}", body=body, result=m.BrandsUpdateResult, **opts)
+
+
+class IdentityRunsResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def start_managed(
+        self,
+        org_id: str,
+        body: m.IdentityRunsStartManagedBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.IdentityRunsStartManagedResult:
+        """Start the managed Apple identity of an organization (Idempotency-Key) `POST /api/v1/orgs/{orgId}/identities/apple`"""
+        return self._core.request("POST", f"/api/v1/orgs/{_p(org_id)}/identities/apple", body=body, idempotent=True, result=m.IdentityRunsStartManagedResult, **opts)
+
+
 class PrintDesignsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -2942,6 +3240,41 @@ class PrintDesignsResource:
     ) -> m.PrintDesignsRetrieveResult:
         """One print design, with its slots at a size `GET /api/v1/orgs/{orgId}/print-designs/{id}`"""
         return self._core.request("GET", f"/api/v1/orgs/{_p(org_id)}/print-designs/{_p(id)}", query={"size": size}, result=m.PrintDesignsRetrieveResult, **opts)
+
+
+class WalletAccountsGoogleManagedResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def create(
+        self,
+        org_id: str,
+        body: m.WalletAccountsGoogleManagedCreateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.WalletAccountsGoogleManagedCreateResult:
+        """Ask PassBook for a managed Google issuer `POST /api/v1/orgs/{orgId}/wallet-accounts/google/managed`"""
+        return self._core.request("POST", f"/api/v1/orgs/{_p(org_id)}/wallet-accounts/google/managed", body=body, result=m.WalletAccountsGoogleManagedCreateResult, **opts)
+
+
+class WalletAccountsGoogleIssuersResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def retire(
+        self,
+        org_id: str,
+        credential_id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.WalletAccountsGoogleIssuersRetireResult:
+        """Retire a managed Google issuer for good `POST /api/v1/orgs/{orgId}/wallet-accounts/google/{credentialId}/retire`"""
+        return self._core.request("POST", f"/api/v1/orgs/{_p(org_id)}/wallet-accounts/google/{_p(credential_id)}/retire", result=m.WalletAccountsGoogleIssuersRetireResult, **opts)
+
+
+class WalletAccountsResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+        self.google_managed = WalletAccountsGoogleManagedResource(core)
+        self.google_issuers = WalletAccountsGoogleIssuersResource(core)
 
 
 class WalletHealthResource:
@@ -3542,6 +3875,14 @@ class PassesResource:
         """Mint a new scan code; the old code stops working `POST /api/v1/passes/{id}/new-code`"""
         return self._core.request("POST", f"/api/v1/passes/{_p(id)}/new-code", result=m.PassesRotateCodeResult, **opts)
 
+    def rotate_guest_code(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PassesRotateGuestCodeResult:
+        """Mint a new guest code; the old code stops working `POST /api/v1/passes/{id}/guest-code`"""
+        return self._core.request("POST", f"/api/v1/passes/{_p(id)}/guest-code", result=m.PassesRotateGuestCodeResult, **opts)
+
     def rotate_link(
         self,
         id: str,
@@ -3936,6 +4277,39 @@ class ScanHelpResource:
         return self._core.request("GET", f"/api/v1/scan-help/{_p(id)}", result=m.ScanHelpRetrieveResult, **opts)
 
 
+class ScanHostsResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def create(
+        self,
+        body: m.ScanHostsCreateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanHostsCreateResult:
+        """Add a host `POST /api/v1/scan-hosts`"""
+        return self._core.request("POST", "/api/v1/scan-hosts", body=body, result=m.ScanHostsCreateResult, **opts)
+
+    def list(
+        self,
+        *,
+        cursor: str | None = None,
+        limit: int | None = None,
+        q: str | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> Page[m.ScanHostsListItem]:
+        """List hosts `GET /api/v1/scan-hosts`"""
+        return self._core.paginate("GET", "/api/v1/scan-hosts", query={"cursor": cursor, "limit": limit, "q": q}, result=m.ScanHostsListResult, cursor_param="cursor", **opts)
+
+    def update(
+        self,
+        id: str,
+        body: m.ScanHostsUpdateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanHostsUpdateResult:
+        """Edit or deactivate a host `PATCH /api/v1/scan-hosts/{id}`"""
+        return self._core.request("PATCH", f"/api/v1/scan-hosts/{_p(id)}", body=body, result=m.ScanHostsUpdateResult, **opts)
+
+
 class ScanSetupsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -4177,82 +4551,6 @@ class ScannersResource:
         return self._core.request("PATCH", f"/api/v1/scanners/{_p(id)}", body=body, result=m.ScannersUpdateResult, **opts)
 
 
-class ScanningSessionsDevicesResource:
-    def __init__(self, core: Core) -> None:
-        self._core = core
-
-    def create(
-        self,
-        id: str,
-        body: m.ScanningSessionsDevicesCreateBody | _Dict[str, _Any],
-        **opts: _Unpack[RequestOptions],
-    ) -> m.ScanningSessionsDevicesCreateResult:
-        """Add a device to a scanning session `POST /api/v1/scanning-sessions/{id}/devices`"""
-        return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/devices", body=body, result=m.ScanningSessionsDevicesCreateResult, **opts)
-
-    def update(
-        self,
-        id: str,
-        device_id: str,
-        body: m.ScanningSessionsDevicesUpdateBody | _Dict[str, _Any],
-        **opts: _Unpack[RequestOptions],
-    ) -> m.ScanningSessionsDevicesUpdateResult:
-        """Configure one device `PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}`"""
-        return self._core.request("PATCH", f"/api/v1/scanning-sessions/{_p(id)}/devices/{_p(device_id)}", body=body, result=m.ScanningSessionsDevicesUpdateResult, **opts)
-
-
-class ScanningSessionsResource:
-    def __init__(self, core: Core) -> None:
-        self._core = core
-        self.devices = ScanningSessionsDevicesResource(core)
-
-    def list(
-        self,
-        *,
-        cursor: str | None = None,
-        limit: int | None = None,
-        **opts: _Unpack[RequestOptions],
-    ) -> Page[m.ScanningSession]:
-        """Scanning sessions `GET /api/v1/scanning-sessions`"""
-        return self._core.paginate("GET", "/api/v1/scanning-sessions", query={"cursor": cursor, "limit": limit}, result=m.ScanningSessionsListResult, cursor_param="cursor", **opts)
-
-    def override_hours(
-        self,
-        id: str,
-        body: m.ScanningSessionsOverrideHoursBody | _Dict[str, _Any],
-        **opts: _Unpack[RequestOptions],
-    ) -> m.ScanningSessionsOverrideHoursResult:
-        """Close now, open now or go back to the session hours `POST /api/v1/scanning-sessions/{id}/hold`"""
-        return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/hold", body=body, result=m.ScanningSessionsOverrideHoursResult, **opts)
-
-    def retrieve(
-        self,
-        id: str,
-        **opts: _Unpack[RequestOptions],
-    ) -> m.ScanningSessionsRetrieveResult:
-        """Session rules and devices `GET /api/v1/scanning-sessions/{id}`"""
-        return self._core.request("GET", f"/api/v1/scanning-sessions/{_p(id)}", result=m.ScanningSessionsRetrieveResult, **opts)
-
-    def setup(
-        self,
-        body: m.ScanningSessionsSetupBody | _Dict[str, _Any],
-        *,
-        dry_run: _Literal["true", "false"] | None = None,
-        **opts: _Unpack[RequestOptions],
-    ) -> m.ScanningSessionsSetupResult:
-        """Set up scanning in one call (Idempotency-Key supported) `POST /api/v1/scanning-sessions/setup`"""
-        return self._core.request("POST", "/api/v1/scanning-sessions/setup", body=body, query={"dryRun": dry_run}, idempotent=True, result=m.ScanningSessionsSetupResult, **opts)
-
-    def update(
-        self,
-        id: str,
-        body: m.ScanningSessionsUpdateBody | _Dict[str, _Any],
-        **opts: _Unpack[RequestOptions],
-    ) -> m.ScanningSessionsUpdateResult:
-        """Update shared session rules `PATCH /api/v1/scanning-sessions/{id}`"""
-        return self._core.request("PATCH", f"/api/v1/scanning-sessions/{_p(id)}", body=body, result=m.ScanningSessionsUpdateResult, **opts)
-
-
 class ScansResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -4314,6 +4612,30 @@ class TemplatesReviewsResource:
     ) -> m.TemplatesReviewsRequestResult:
         """Request review of a template version (Idempotency-Key required) `POST /api/v1/templates/{id}/review-requests`"""
         return self._core.request("POST", f"/api/v1/templates/{_p(id)}/review-requests", body=body, query={"dryRun": dry_run}, idempotent=True, result=m.TemplatesReviewsRequestResult, **opts)
+
+
+class TemplatesBrandResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def preview(
+        self,
+        id: str,
+        *,
+        brand_id: str | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.TemplatesBrandPreviewResult:
+        """Count the Live passes that stay on their brand if the draft brand changes `GET /api/v1/templates/{id}/brand/preview`"""
+        return self._core.request("GET", f"/api/v1/templates/{_p(id)}/brand/preview", query={"brandId": brand_id}, result=m.TemplatesBrandPreviewResult, **opts)
+
+    def set(
+        self,
+        id: str,
+        body: m.TemplatesBrandSetBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.TemplatesBrandSetResult:
+        """Set the draft brand of a template; Live passes keep theirs until a Live release `PUT /api/v1/templates/{id}/brand`"""
+        return self._core.request("PUT", f"/api/v1/templates/{_p(id)}/brand", body=body, result=m.TemplatesBrandSetResult, **opts)
 
 
 class TemplatesCandidatesResource:
@@ -4461,6 +4783,7 @@ class TemplatesResource:
     def __init__(self, core: Core) -> None:
         self._core = core
         self.reviews = TemplatesReviewsResource(core)
+        self.brand = TemplatesBrandResource(core)
         self.candidates = TemplatesCandidatesResource(core)
         self.channels = TemplatesChannelsResource(core)
         self.releases = TemplatesReleasesResource(core)
@@ -4851,6 +5174,7 @@ class Resources:
         self.events = EventsResource(core)
         self.holders = HoldersResource(core)
         self.identities = IdentitiesResource(core)
+        self.scanning_sessions = ScanningSessionsResource(core)
         self.message_rules = MessageRulesResource(core)
         self.nfc = NfcResource(core)
         self.operations = OperationsResource(core)
@@ -4861,7 +5185,10 @@ class Resources:
         self.invitations = InvitationsResource(core)
         self.memberships = MembershipsResource(core)
         self.usage = UsageResource(core)
+        self.brands = BrandsResource(core)
+        self.identity_runs = IdentityRunsResource(core)
         self.print_designs = PrintDesignsResource(core)
+        self.wallet_accounts = WalletAccountsResource(core)
         self.wallet_health = WalletHealthResource(core)
         self.pass_imports = PassImportsResource(core)
         self.passes = PassesResource(core)
@@ -4873,12 +5200,12 @@ class Resources:
         self.scan_agreements = ScanAgreementsResource(core)
         self.scan_events = ScanEventsResource(core)
         self.scan_help = ScanHelpResource(core)
+        self.scan_hosts = ScanHostsResource(core)
         self.scan_setups = ScanSetupsResource(core)
         self.scan_staff = ScanStaffResource(core)
         self.scan_zones = ScanZonesResource(core)
         self.terminal = TerminalResource(core)
         self.scanners = ScannersResource(core)
-        self.scanning_sessions = ScanningSessionsResource(core)
         self.scans = ScansResource(core)
         self.templates = TemplatesResource(core)
         self.template_imports = TemplateImportsResource(core)

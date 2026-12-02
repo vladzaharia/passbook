@@ -18,12 +18,14 @@ const idle = (s: MachineState) =>
   s.online &&
   s.overlay === null &&
   s.assign == null &&
+  !s.pipe &&
   s.loop.s === 'ready';
 
 export function openRequest(s: MachineState, env: Env, force = false): Out {
   const r = s.tagRequest;
   if (!r || r.opened || (r.later && !force)) return same(s);
   if (r.request.expiresAt <= env.now) return out({ ...s, tagRequest: null });
+  if (s.pipe) return same(s);
   if (!force && !idle(s)) return same(s);
   const ready = s.loop.s === 'ready' ? out(s) : toReady(s, env);
   const base: MachineState = { ...ready.state, card: null, overlay: null };

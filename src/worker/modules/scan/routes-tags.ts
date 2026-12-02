@@ -11,6 +11,7 @@ import type { AppBindings } from '../../platform/context.ts';
 import { ConflictError, ValidationError } from '../../platform/errors.ts';
 import { register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
+import { registerScanProgramRoutes } from '../nfc/routes-programs.ts';
 import { requireScanActor, scanActorOf } from './guard.ts';
 import { bindOnScanner } from './tags-bind.ts';
 import { inspectTag } from './tags-inspect.ts';
@@ -75,4 +76,5 @@ export function registerScanTagRoutes(scanRoutes: OpenAPIHono<AppBindings>): voi
         await undoOnScanner(serviceContext(c), scanActorOf(c), c.req.valid('param').bindingId),
       ),
   );
+  registerScanProgramRoutes(scanRoutes);
 }

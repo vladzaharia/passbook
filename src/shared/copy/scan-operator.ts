@@ -1,5 +1,29 @@
 /** The operator console's words. Reasons, verdicts and holds stay in `scan.ts`; nothing here forks them. */
 export const OPERATOR_COPY = {
+  hints: {
+    move: 'Move',
+    open: 'Open',
+    checkIn: 'Check in',
+    clear: 'Clear',
+    search: 'Search',
+    lookUp: 'Look up code',
+    lists: 'Lists',
+    close: 'Close',
+    note: 'Note',
+    out: 'Mark out',
+    safe: 'Safe',
+    gone: 'Out',
+    next: 'Next',
+    undo: 'Undo',
+    save: 'Save',
+    cancel: 'Cancel',
+    shortcuts: 'Shortcuts',
+  },
+  learn: {
+    title: 'Five keys',
+    all: 'All shortcuts',
+  },
+  keysFor: '{label}: {keys}',
   landmark: {
     banner: 'Session',
     search: 'Find or scan',
@@ -7,8 +31,12 @@ export const OPERATOR_COPY = {
     lists: 'People lists',
     record: 'Person',
     status: 'Status',
+    results: 'Search results',
   },
+  nav: { back: 'Back' },
+  inside: { empty: 'No one is in.', in: 'In {time}' },
   field: {
+    code: 'Code',
     label: 'Name, email or code',
     placeholder: 'Name, email or code',
     offline: 'Scan or type a code',
@@ -49,6 +77,10 @@ export const OPERATOR_COPY = {
     askManager: 'Ask a manager',
   },
   search: {
+    label: 'Search results',
+    people: 'People',
+    in: 'In',
+    out: 'Out',
     results: { one: '{n} result', other: '{n} results' },
     capped: 'Showing {n}. Type more to narrow.',
     showing: 'Showing {n}',
@@ -111,6 +143,9 @@ export const OPERATOR_COPY = {
   },
   record: {
     preview: 'Found by name. Nothing changed yet.',
+    checking: 'Checking',
+    close: 'Close',
+    more: 'Show {n} more',
     tabs: 'Notes and history',
     choose: 'Choose an action',
     saved: 'Saved offline',

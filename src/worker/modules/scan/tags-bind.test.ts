@@ -91,6 +91,14 @@ describe('assign a tag on a scanner', () => {
     expect(await json(ndef)).toMatchObject({ code: 'TAG_UNREADABLE' });
   });
 
+  it('refuses an incomplete read, so the staff member taps again', async () => {
+    const s = await f.desk();
+    const { card } = await f.pass();
+    const res = await f.bind(s, { card, tag: { ...f.read(), incomplete: true } });
+    expect(res.status).toBe(422);
+    expect(await json(res)).toMatchObject({ code: 'TAG_UNREADABLE' });
+  });
+
   it('refuses a loaner tag', async () => {
     const s = await f.desk();
     const { card } = await f.pass();

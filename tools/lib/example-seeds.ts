@@ -1008,6 +1008,27 @@ export const SEEDS: Record<string, unknown> = {
     voidCause: null,
     code: 'P7QK2XJ4MZ3TBWHN5RVC6DLE4A',
   },
+  'scanners.getScanningSessionsByIdDevicesByDeviceIdKioskStatus response': { screen: 'welcome' },
+  'scanners.getKioskPresets response': {
+    items: [
+      'gym_front_door',
+      'office_lobby',
+      'event_entry',
+      'museum',
+      'coworking',
+      'clinic',
+      'club',
+      'campus',
+      'box_office',
+    ].map((id) => ({
+      id,
+      label: id.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase()),
+      settings: {
+        help: { unstaffedText: 'Ask someone at the desk.' },
+        network: { cidrs: ['203.0.113.0/24'] },
+      },
+    })),
+  },
   // The request's own id is not its requester's device id.
   'scanners.getScanHelpById response': { id: uuid('help-request') },
   'scanners.postScanHelpByIdResolve response': { id: uuid('help-request') },

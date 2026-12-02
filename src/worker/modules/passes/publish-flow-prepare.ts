@@ -4,7 +4,9 @@ import { ConflictError, NotFoundError } from '../../platform/errors.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { withoutPersonalizationFiles } from '../apple/personalize-files.ts';
+import { keepGuestCode } from '../kiosk/guest-code-keep.ts';
 import { assertAccessInput } from './access-input.ts';
+import { brandedOrg } from './brand-layer.ts';
 import { type BuildRequest, buildArtifact } from './builder.ts';
 import { credentialTombstoneRef } from './credential-tombstones.ts';
 import type { PublishOptions } from './publish.ts';
@@ -65,9 +67,15 @@ export async function preparePublishAttempt(
     removalPublishedGeneration: removalSnapshot.publishedGeneration,
     imageGeneration: removalSnapshot.imageGeneration,
   };
+  // Once Wallet has personalized the pass, personalization.json must stay out of every build, and out of
+  // the template the guest-code step resolves for the build to reuse.
+  const buildCtx = reads.personalized ? withoutPersonalizationFiles(ctx) : ctx;
   const mutation = options.mutate?.(current) ?? {};
+  const kept = options.allowGuestCode
+    ? { personalization: mutation.personalization ?? current.personalization, template: undefined }
+    : await keepGuestCode(buildCtx, current, mutation.personalization ?? current.personalization);
   const next = {
-    personalization: mutation.personalization ?? current.personalization,
+    personalization: kept.personalization,
     fieldSources: mutation.fieldSources ?? current.fieldSources,
     templateVersion: mutation.templateVersion ?? current.templateVersion,
     status: mutation.status ?? current.status,
@@ -94,10 +102,8 @@ export async function preparePublishAttempt(
   }
   // Re-rendering a pass at its own version is use, not issuance: it needs no head, so a newer,
   // withdrawn or missing release (archived template) never refuses it.
-  const org = reads.org;
-  if (!org) throw new NotFoundError('Organization not found.', 'ORG_NOT_FOUND');
-  // Once Wallet has personalized the pass, personalization.json must stay out of every build.
-  const buildCtx = reads.personalized ? withoutPersonalizationFiles(ctx) : ctx;
+  if (!reads.org) throw new NotFoundError('Organization not found.', 'ORG_NOT_FOUND');
+  const org = await brandedOrg(ctx.env.DB, reads.org, current.brandId, ctx.log);
   const previousJson = reads.previousJson;
   const previous = options.notify === undefined ? null : previousJson;
   // Older passes get their scan code on the first publish after it was introduced.
@@ -154,6 +160,7 @@ export async function preparePublishAttempt(
       previewOnly: org.previewOnly,
       inputs: reads.inputs,
       authSeal: reads.authSeal,
+      template: kept.template,
     },
   };
   let artifact = await buildArtifact(buildCtx, buildRequest);

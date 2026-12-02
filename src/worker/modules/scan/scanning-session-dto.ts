@@ -34,7 +34,7 @@ import { getConsoleScanner } from './repo-scanners.ts';
 import type { ScanningDeviceRow } from './repo-scanning-devices.ts';
 import { type ScanningSessionRow, scanningSessionStats } from './repo-scanning-sessions.ts';
 import { type EventScope, readScannerScope, type ScanEventRow } from './repo-scope.ts';
-import { hash53 } from './scan-epochs.ts';
+import { deviceConfigRevision, kioskOf } from './scanning-device-revision.ts';
 import { activeHold, sessionWindow, storedHours } from './session-hours.ts';
 import { dbScopeReads, type SessionScopeReads } from './session-scope-reads.ts';
 
@@ -215,21 +215,18 @@ export function projectedDeviceSettings(
   return scope.restricted ? { ...settings, acceptAllTemplates: false } : settings;
 }
 
-/** A digest of what an admin edits (name, surface, overrides): a device's own writes (staff sign-in, heartbeat) never move it. */
-export const deviceConfigRevision = (row: ScanningDeviceRow): number =>
-  hash53(JSON.stringify([row.name, row.surface, row.overrides, row.input_mode]));
-
 export const deviceDto = (row: ScanningDeviceRow, now: number, settings?: ScannerSettings) =>
   ScanningDeviceSchema.parse({
     id: row.scanner_id,
     sessionId: row.session_id,
     name: row.name,
     deviceRole: row.device_role,
-    surface: wireSurface(row.surface),
-    effectiveSurface: wireSurface(row.effective_surface),
+    surface: row.device_role === 'kiosk' ? null : wireSurface(row.surface),
+    effectiveSurface: row.device_role === 'kiosk' ? null : wireSurface(row.effective_surface),
     input: isStaffDeviceRole(row.device_role) ? row.input_mode : null,
     overrides: JSON.parse(row.overrides),
     settings: settings ?? parseSettings(row.settings),
+    ...(row.device_role === 'kiosk' ? { kiosk: kioskOf(row) } : {}),
     capabilities: readStoredCapabilities(row.capabilities),
     reportedAt: row.reported_at,
     paired: !!row.token_hash || !!row.admin_user_id,
@@ -324,3 +321,5 @@ export function sessionDeviceViews(
     }),
   );
 }
+
+export { deviceConfigRevision };

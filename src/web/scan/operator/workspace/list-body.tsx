@@ -72,14 +72,11 @@ function Body({
         if (op.touch) searchField()?.blur();
         op.open(passId, 'search');
       }}
-      {...(op.touch
-        ? {
-            onCheckIn: (passId: string) => {
-              searchField()?.blur();
-              op.open(passId, 'search', { run: 'primary-if-check-in' });
-            },
-          }
-        : {})}
+      query={ui.query}
+      onCheckIn={(passId) => {
+        if (op.touch) searchField()?.blur();
+        op.open(passId, 'search', { run: 'primary-if-check-in' });
+      }}
     />
   ) : call ? (
     <RollCallView

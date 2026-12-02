@@ -11,6 +11,7 @@ import {
 } from '../templates/releases.ts';
 import { noRelease, toRelease } from '../templates/releases-domain.ts';
 import { getRelease } from '../templates/repo-releases.ts';
+import { brandedOrg } from './brand-layer.ts';
 import { type Artifact, buildArtifact } from './builder.ts';
 import { type CredentialReference, credentialReferences } from './credential-references.ts';
 import { ownReleaseIssued } from './repo-credential-own-release.ts';
@@ -185,8 +186,9 @@ export async function buildTransfer(
           fieldSources: withKeptGoal(captured.fieldSources, keptGoalOf(p.fieldSources), 'manual'),
         });
   const content: ConnectionTransferContent = { ...captured, ...moved };
-  const org = await getOrg(ctx.env.DB, p.orgId);
-  if (org?.status !== 'active') throw conflict();
+  const base = await getOrg(ctx.env.DB, p.orgId);
+  if (base?.status !== 'active') throw conflict();
+  const org = await brandedOrg(ctx.env.DB, base, p.brandId, ctx.log);
   const credentials = {
     serial: ctx.ids.id(),
     authToken: ctx.ids.token(),

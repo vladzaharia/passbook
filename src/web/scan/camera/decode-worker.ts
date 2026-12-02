@@ -42,7 +42,11 @@ worker.onmessage = async ({ data }) => {
       type: 'frame',
       id: data.id,
       hit: found
-        ? { code: found.text, linear: !['QRCode', 'PDF417', 'Aztec'].includes(found.symbology) }
+        ? {
+            code: found.text,
+            linear: !['QRCode', 'PDF417', 'Aztec'].includes(found.symbology),
+            symbology: found.symbology,
+          }
         : null,
     });
   } catch {

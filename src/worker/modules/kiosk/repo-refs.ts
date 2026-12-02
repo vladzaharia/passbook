@@ -1,0 +1,33 @@
+import type { Mode } from '../../../shared/contracts/common.ts';
+import { all } from '../../platform/db.ts';
+
+/** The ids of this org's live templates among `ids`. */
+export const orgTemplateIds = async (db: D1Database, orgId: string, ids: readonly string[]) =>
+  new Set(
+    (
+      await all<{ id: string }>(
+        db,
+        `SELECT id FROM templates WHERE org_id = ? AND status != 'deleted'
+         AND id IN (SELECT value FROM json_each(?))`,
+        [orgId, JSON.stringify(ids)],
+      )
+    ).map((r) => r.id),
+  );
+
+/** The ids of this org's unarchived agreements in this mode among `ids`. */
+export const orgAgreementIds = async (
+  db: D1Database,
+  orgId: string,
+  mode: Mode,
+  ids: readonly string[],
+) =>
+  new Set(
+    (
+      await all<{ id: string }>(
+        db,
+        `SELECT id FROM scan_agreements WHERE org_id = ? AND mode = ? AND archived_at IS NULL
+         AND id IN (SELECT value FROM json_each(?))`,
+        [orgId, mode, JSON.stringify(ids)],
+      )
+    ).map((r) => r.id),
+  );

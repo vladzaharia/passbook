@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { DEMO_PRINT_CODE } from '../../shared/print-code.ts';
 import { type Credentials, guard } from './guard.ts';
 
-const CODE = 'PK7QM3XRTWA2D5HJN6BV4CEYLZG';
+const CODE = DEMO_PRINT_CODE;
 const creds: Credentials = {
   scanCode: 'SCAN-9f8e7d6c',
   serial: '0193a4b2-7c1d-7e00-8000-000000000001',
@@ -25,6 +26,8 @@ describe('guard', () => {
     expect(guard(claim, creds, 'text')).toBeUndefined();
     expect(guard(`https://x.example/${CODE}/a#${CODE}`, creds, 'claim')).toBeUndefined();
     expect(guard('https://x.example/p/abcdefghabcdefgh12', creds, 'claim')).toBeUndefined();
+    expect(guard(`https://x.example/a#${CODE.slice(0, 20)}`, creds, 'claim')).toBeUndefined();
+    expect(guard(`https://x.example/a#${CODE}K`, creds, 'claim')).toBeUndefined();
   });
 
   it('drops empty strings', () => {
@@ -47,16 +50,16 @@ describe('guard', () => {
     ['a join link', 'https://x.example/j/abcdefghabcdefghabcdef'],
     ['an invite link', 'https://x.example/invite/abcdefghabcdefghabcdef'],
     ['the wallet web service', 'https://x.example/wallet/v1/passes/x'],
-    ['a claim link', 'https://x.example/a#PK7QM3XRTWA'],
+    ['a claim link', `https://x.example/a#${CODE.slice(0, 11)}`],
     ['the print code in text', `Code ${CODE}`],
-    ['the print code grouped', 'PK7Q M3XR TWA2 D5HJ N6BV 4CEY LZG'],
+    ['the print code grouped', CODE.replace(/(.{4})/g, '$1 ').trim()],
   ])('refuses %s', (_, value) => {
     expect(guard(value, creds)).toBeUndefined();
   });
 
   it('lets the print code into code and typed only', () => {
     expect(guard(CODE, creds, 'code')).toBe(CODE);
-    expect(guard('PK7Q M3XR TWA2 D5HJ N6BV 4CEY LZG', creds, 'typed')).toBeDefined();
+    expect(guard(CODE.replace(/(.{4})/g, '$1 ').trim(), creds, 'typed')).toBeDefined();
     expect(guard(CODE, creds, 'text')).toBeUndefined();
   });
 
@@ -121,7 +124,7 @@ describe('guard', () => {
     ['a bundle link', 'x.example/b/AbCdEf1234Ab'],
     ['a device link', 'x.example/d/AbCdEf1234Ab'],
     ['a preview link', 'x.example/preview/AbCdEf1234Ab'],
-    ['a claim fragment', 'x.example/a#PK7QM3XR'],
+    ['a claim fragment', `x.example/a#${CODE.slice(0, 8)}`],
     ['the web service', 'x.example/wallet/v1/devices/abc'],
     ['a pairing fragment', 'x.example/scan#pair=abc123'],
     ['a ?t= token', 'x.example/x?t=abc'],

@@ -15,6 +15,7 @@ export const PRINT_VOID_CAUSES = [
   'transfer',
   'new_code',
   'channel_off',
+  'code_format',
 ] as const;
 export const PrintVoidCauseSchema = z.enum(PRINT_VOID_CAUSES);
 export type PrintVoidCause = z.infer<typeof PrintVoidCauseSchema>;

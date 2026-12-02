@@ -1,0 +1,78 @@
+import type { z } from 'zod';
+import type { KioskConfirmSchema, KioskViewSchema } from '../../../shared/contracts/scan-kiosk.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import { deepFreeze } from '../scan/freeze.ts';
+import { actGroup } from '../scan/group.ts';
+import type { ScanActor } from '../scan/guard.ts';
+import { publishScan } from '../scan/live.ts';
+import { capturingContext } from '../scan/scan-capture.ts';
+import { cloneObservedScanActor } from '../scan/scanning-workspace-observation.ts';
+import { spendHandles } from './handles.ts';
+import { greetName } from './lookup.ts';
+import { withFloor } from './lookup-floor.ts';
+import { confirmOffered, kioskSettingsOf, requireSelfCheckIn } from './lookup-gate.ts';
+import type { HandlePurpose, UsedHandle } from './repo-handles.ts';
+import { passRowsByIds } from './repo-lookup.ts';
+
+type View = z.infer<typeof KioskViewSchema>;
+type Body = z.infer<typeof KioskConfirmSchema>;
+
+/** Handles a kiosk may confirm; `staff` handles are accepted only by the staff admit. */
+const CONFIRMABLE: readonly HandlePurpose[] = ['find', 'leave', 'group', 'admit'];
+const SEE_DESK: View = { screen: 'see_desk' };
+
+/** The scan's own act, once per pass, as at a door: the kiosk learns whether it worked and nothing else. */
+async function actFor(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  passId: string,
+  out: boolean,
+): Promise<boolean> {
+  const scoped = capturingContext(ctx);
+  const frozen = deepFreeze(cloneObservedScanActor(actor));
+  const { outcome, evaluatedSnapshot, credentialContext } = await actGroup(scoped, frozen, {
+    idempotencyKey: ctx.ids.id(),
+    input: { passId, method: 'nfc' },
+    clientTs: ctx.clock.now(),
+    actionId: 'auto',
+    ...(out ? { direction: 'out' as const } : {}),
+  });
+  if (!outcome.replay)
+    publishScan(scoped, frozen, outcome, evaluatedSnapshot, credentialContext, 'nfc', false, false);
+  return outcome.kind === 'ok';
+}
+
+function approvalHolds(used: readonly UsedHandle[], body: Body): boolean {
+  const admits = used.filter((u) => u.purpose === 'admit');
+  if (admits.length === 0) return true;
+  return admits.every(
+    (u) => u.helpRequestId !== null && u.helpRequestId === body.approval?.requestId,
+  );
+}
+
+/** Confirm the people a guest chose: spends the handles, runs the act, answers a view with no reasons. */
+export function kioskConfirm(ctx: ServiceContext, actor: ScanActor, body: Body): Promise<View> {
+  return withFloor(ctx, async () => {
+    await requireSelfCheckIn(ctx, actor);
+    const used = await spendHandles(ctx, actor, body.handles, CONFIRMABLE);
+    if (!used || !approvalHolds(used, body)) return SEE_DESK;
+    const leaving = used.some((u) => u.purpose === 'leave');
+    // One direction per confirm: a leave handle beside a find handle is not a request this kiosk makes.
+    if (leaving && used.some((u) => u.purpose !== 'leave')) return SEE_DESK;
+    if (used.some((u) => u.purpose === 'find' || u.purpose === 'leave')) {
+      if (!confirmOffered(kioskSettingsOf(actor), leaving)) return SEE_DESK;
+    }
+    const passes = await passRowsByIds(
+      ctx.env.DB,
+      actor.orgId,
+      actor.mode,
+      used.map((u) => u.passId),
+    );
+    const done: string[] = [];
+    for (const u of used) if (await actFor(ctx, actor, u.passId, leaving)) done.push(u.passId);
+    const greeted = passes.find((p) => p.id === done[0]);
+    if (!greeted) return SEE_DESK;
+    const view: View = { screen: leaving ? 'goodbye' : 'welcome', greet: greetName(greeted) };
+    return done.length === used.length ? view : { ...view, screen: 'partial' };
+  });
+}

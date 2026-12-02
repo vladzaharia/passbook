@@ -3,6 +3,7 @@
  * record. A tag with neither is reported as an empty read, so the assign flow can say it cannot
  * read it. The page must stay visible, and `scan()` needs a user gesture: `arm()` runs from a tap.
  */
+import { TagUidSchema } from '../../../shared/contracts/nfc-tag-read.ts';
 import type { TagRead } from '../../../shared/contracts/nfc-tags.ts';
 import type { InputSource, RawRead } from './types.ts';
 
@@ -24,13 +25,12 @@ export type NdefReaderCtor = new () => NdefReaderLike;
 
 export type WebNfcStatus = 'idle' | 'on' | 'denied' | 'error';
 
-const UID = /^(?:[0-9a-f]{8}|[0-9a-f]{14}|[0-9a-f]{20})$/;
 const MAX_NDEF_BYTES = 1024;
 
-/** `04:A2:B3:C4` becomes `04a2b3c4`. Anything that is not a 4, 7 or 10 byte ID is none. */
+/** `04:A2:B3:C4` becomes `04a2b3c4`. Anything that is not a 4, 7, 8 or 10 byte ID is none. */
 export function uidOf(serialNumber: string | undefined): string | undefined {
   const hex = (serialNumber ?? '').replace(/[:\s-]/g, '').toLowerCase();
-  return UID.test(hex) ? hex : undefined;
+  return TagUidSchema.safeParse(hex).success ? hex : undefined;
 }
 
 function ndefOf(records: readonly NdefRecord[] | undefined): TagRead['ndef'] {

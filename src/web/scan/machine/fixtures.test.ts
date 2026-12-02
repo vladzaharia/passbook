@@ -63,12 +63,12 @@ describe('scan fixtures', () => {
     expect(states.checkingOverCard().card?.phase).toBe('up');
   });
 
-  it('a verdict opens a different code at T0 + 350', () => {
+  it('a verdict opens a different code at T0 + 150', () => {
     const s = states.verdict('ok');
     expect(s.loop.s === 'verdict' && s.loop.openFrom - s.loop.since).toBe(
       SCAN_TIMING.NEXT_SCAN_AFTER_VERDICT,
     );
-    expect(SCAN_TIMING.NEXT_SCAN_AFTER_VERDICT).toBe(350);
+    expect(SCAN_TIMING.NEXT_SCAN_AFTER_VERDICT).toBe(150);
   });
 
   it('builds a default state with no card layer and the door posture', () => {
@@ -81,7 +81,9 @@ describe('SCAN_TIMING', () => {
     expect(SCAN_TIMING).toMatchObject({
       BEAT_DELAY: 0,
       BEAT_MAX: 550,
-      NEXT_SCAN_AFTER_VERDICT: 350,
+      NEXT_SCAN_AFTER_VERDICT: 150,
+      OK_MIN_DISPLAY: 400,
+      MAX_IN_FLIGHT: 2,
       CARD_RISE: 120,
       CARD_TUCK: 180,
       CARD_SWAP_TUCK: 150,

@@ -61,6 +61,13 @@ const LIVE_ONLY = new Map([
   ['billing.postOrgsByIdBillingPurchases', 'MISSING_SCOPE'],
   ['billing.postOrgsByIdBillingPurchasesPreview', 'MISSING_SCOPE'],
   ['billing.putOrgsByIdBillingOverageCap', 'MISSING_SCOPE'],
+  // Tag programming needs the nfc:keys credential scope, which the world's key never holds.
+  ['nfc-programs.postNfcTagPrograms', 'MISSING_SCOPE'],
+  ['nfc-programs.postNfcTagProgramsByIdAbort', 'MISSING_SCOPE'],
+  ['nfc-programs.postNfcTagProgramsByIdAuth', 'MISSING_SCOPE'],
+  ['nfc-programs.postNfcTagProgramsByIdProbe', 'MISSING_SCOPE'],
+  ['nfc-programs.postNfcTagProgramsByIdReauth', 'MISSING_SCOPE'],
+  ['nfc-programs.postNfcTagProgramsByIdResult', 'MISSING_SCOPE'],
   ['scan-zones.postScanZones', 'MODE_LIVE_REQUIRED'],
   ['brand.patchBrand', 'MODE_LIVE_REQUIRED'],
   ['brand.putBrandWebLogo', 'MODE_LIVE_REQUIRED'],

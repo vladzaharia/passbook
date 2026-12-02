@@ -5,6 +5,8 @@ export const SCAN_TRAY_COPY = {
   fieldCode: 'Code',
   codeLabel: 'Pass code',
   lookUp: 'Look up',
+  notRecognised: 'Code not recognised. Check it and try again.',
+  several: 'More than one pass. Search by name.',
   enter: 'Enter',
   letters: 'ABC',
   digits: '123',

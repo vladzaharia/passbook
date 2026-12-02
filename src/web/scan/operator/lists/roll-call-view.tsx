@@ -10,6 +10,8 @@ import { fill } from '../../ui/copy.ts';
 import { ACCESS_COPY } from '../../ui/copy-access.ts';
 import { sessionTime } from '../../ui/session-time.ts';
 import { type RollFilter, rollCount, rollRows } from '../floor/floor-model.ts';
+import { useCurrentInputMode } from '../workspace/input-mode.ts';
+import { ListEmpty } from './list-empty.tsx';
 import { PersonAvatar } from './person-avatar.tsx';
 import { useRoving } from './use-roving.ts';
 import '../floor/roll-call-strip.css';
@@ -49,6 +51,7 @@ function Row({
     <li
       className="op-row"
       data-trail
+      data-row-list="roll"
       data-row-key={`rc-${p.passId}`}
       data-selected={selected || undefined}
       data-lapsed={p.notConfirmedOut || undefined}
@@ -138,6 +141,7 @@ export function RollCallView({
   onEnd?: (() => void) | undefined;
 }) {
   const roving = useRoving();
+  const keys = useCurrentInputMode() === 'keys';
   const [filter, setFilter] = useState<RollFilter>('open');
   const c = call.counts;
   const confirmed = c.present + c.out;
@@ -196,7 +200,13 @@ export function RollCallView({
         ))}
       </fieldset>
       <div className="op-list-scroll" data-stale={stale || undefined}>
-        {!rows.length ? <p className="op-list-note">{R.empty}</p> : null}
+        {!rows.length ? (
+          keys ? (
+            <ListEmpty>{R.empty}</ListEmpty>
+          ) : (
+            <p className="op-list-note">{R.empty}</p>
+          )
+        ) : null}
         <ul className="op-rows" onKeyDown={roving.onKeyDown} data-testid="roll-call-list">
           {rows.map((p, index) => (
             <Row

@@ -24,11 +24,12 @@ import {
 import { candidateTakesTag, levelAllows } from './tag-assurance.ts';
 import { sunFollowupStmt, sunUse, type TagId } from './tags-sun.ts';
 
-/** Step 1: a fixed UID is a tag; a SUN URL is a Secure tag (verified next); other NDEF text is a pass code. */
+/** Step 1: an incomplete read is no read (the staff member taps again); a fixed UID is a tag; a SUN URL is a Secure tag (verified next); other NDEF text is a pass code. */
 export function tagReadOf(
   read: TagRead,
   env: TagEnv,
 ): { uid: string } | { sun: true } | { code: string } | null {
+  if (read.incomplete === true) return null;
   const found = recogniseTag(read, env);
   if (found?.system === 'uid') return { uid: found.uid };
   if (found?.system === 'sun') return { sun: true };

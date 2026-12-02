@@ -28,7 +28,12 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   inOrg('pass_notes'),
   { ...inOrg('scans'), slices: true },
   inOrg('scan_help_requests'),
+  inOrg('scan_kiosk_status'),
   // Acceptances first: they point at versions, passes and scanners.
+  inOrg('scan_kiosk_handles'),
+  inOrg('scan_kiosk_lookup_keys'),
+  inOrg('pass_guest_codes'),
+  inOrg('scan_hosts'),
   inOrg('scan_agreement_acceptances'),
   inOrg('scan_agreement_versions'),
   inOrg('scan_agreements'),
@@ -178,6 +183,7 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   { table: 'template_version_extras', where: templatesOf },
   { table: 'template_version_hashes', where: templatesOf },
   inOrg('templates'),
+  inOrg('brands'),
 ];
 
 /** The stub: rows a purge leaves, each with the reason. The org row itself is scrubbed, never deleted. */

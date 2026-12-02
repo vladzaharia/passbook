@@ -75,6 +75,8 @@ examples.sort(
  * the test fails when one starts to work, so the entry is removed rather than forgotten.
  */
 const KNOWN_R13: Record<string, string> = {
+  'billing.postOrgsByIdBillingEventPasses':
+    'sandbox keys leave out billing:write (key-scopes.test.ts): it answers MISSING_SCOPE (403)',
   'message-rules.postMessageRules': 'the rule anchors on the Day pass input `validUntil`',
   'message-rules.postMessageRulesPreview': 'the rule anchors on the Day pass input `validUntil`',
   'passes.postPassesBulkRuns':
@@ -89,6 +91,8 @@ const KNOWN_R13: Record<string, string> = {
   'scanners.postScanningSessions': 'needs a credential key, which a sandbox key cannot be (401)',
   'scan-events.postScanEvents':
     'scanner devices are not in the sandbox plan (FEATURE_NOT_INCLUDED)',
+  'wallet-identities.postPlatformAppleIdentityMoves':
+    'a platform route, and a sandbox key is never a platform key (PLATFORM_KEY_REQUIRED, 403)',
   'wallet-providers.postWalletProvidersReissue':
     'Google and Samsung ship dark: it answers WALLET_PROVIDER_DISABLED',
 };
@@ -169,6 +173,7 @@ const call = (method: string, path: string, body: string) =>
 
 /** The examples this test selects: a new one must be added here (and made to work, or listed in KNOWN_R13). */
 const PINNED = [
+  'billing.postOrgsByIdBillingEventPasses',
   'broadcasts.patchBroadcastsById',
   'broadcasts.postBroadcasts',
   'broadcasts.postBroadcastsPreview',
@@ -182,6 +187,7 @@ const PINNED = [
   'scan-events.postScanEvents',
   'scanners.postScanningSessions',
   'templates.postTemplatesByIdPreview',
+  'wallet-identities.postPlatformAppleIdentityMoves',
   'wallet-providers.postWalletProvidersReissue',
   'webhooks.postWebhookEndpoints',
 ];

@@ -268,6 +268,7 @@ describe('createScanApi', () => {
       [
         'act',
         'activity',
+        'appDiagnostics',
         'addNote',
         'addPhoto',
         'deleteNote',
@@ -286,6 +287,7 @@ describe('createScanApi', () => {
         'pushState',
         'pushSubscribe',
         'pushUnsubscribe',
+        'request',
         'batch',
         'endRollCall',
         'history',

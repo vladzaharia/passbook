@@ -28,7 +28,7 @@ export const CAPABILITY_SHAPES: [RegExp, string][] = [
 ];
 
 /** The claim link, which is allowed as the claim QR only (print designs 01 4.3). */
-export const CLAIM_LINK = /\/a#p[a-z2-7]{6,}/i;
+export const CLAIM_LINK = /\/a#[2-9CFHJKMPRTVWX]{32}(?![2-9CFHJKMPRTVWX])/i;
 
 /** The wallet web service (its paths carry a pass serial) and the wallet image route. Refused on paper; logs keep the path. */
 const ROUTE_ONLY = /\/wallet\/v1(?:\/|$)|\/w\/i\//i;

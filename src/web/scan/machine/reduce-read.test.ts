@@ -140,15 +140,18 @@ describe('read: ready and paused', () => {
 });
 
 describe('read: checking and applying', () => {
-  it('the same code is dropped; a different code is kept as next, newest wins', () => {
+  it('the same code is dropped; a different code is piped, then kept as next, newest wins', () => {
     const first = step(states.ready(), readOf('AAAA1111'));
     const same = step(first.state, readOf('AAAA1111'), at(50));
     expect(same.state.loop).toMatchObject({ s: 'checking', next: null });
     const other = step(first.state, readOf('BBBB2222'), at(60));
-    expect(other.state.loop).toMatchObject({ s: 'checking', next: { sig: 'c:BBBB2222' } });
+    expect(other.state.loop).toMatchObject({ s: 'checking', next: null });
+    expect(hasCmd(other.cmds, 'act')).toBe(true);
     const newer = step(other.state, readOf('CCCC3333'), at(70));
     expect(newer.state.loop).toMatchObject({ s: 'checking', next: { sig: 'c:CCCC3333' } });
     expect(hasCmd(newer.cmds, 'act')).toBe(false);
+    const newest = step(newer.state, readOf('DDDD4444'), at(80));
+    expect(newest.state.loop).toMatchObject({ next: { sig: 'c:DDDD4444' } });
   });
 
   it('applying keeps a different code as next too', () => {
@@ -214,12 +217,12 @@ describe('read: verdict', () => {
     expect(done.cmds).toContainEqual({ c: 'camera', op: 'resume' });
   });
 
-  it('a different code at T0 + 349 is held as next; at T0 + 350 it checks', () => {
+  it('a different code at T0 + 149 is held as next; at T0 + 150 it checks', () => {
     const v = verdict();
-    const early = step(v.state, readOf('BBBB2222'), at(100 + 349));
+    const early = step(v.state, readOf('BBBB2222'), at(100 + 149));
     expect(early.state.loop).toMatchObject({ s: 'verdict', next: { sig: 'c:BBBB2222' } });
     expect(hasCmd(early.cmds, 'act')).toBe(false);
-    const late = step(v.state, readOf('BBBB2222'), at(100 + 350));
+    const late = step(v.state, readOf('BBBB2222'), at(100 + 150));
     expect(late.state.loop.s).toBe('checking');
     expect(late.cmds[0]).toEqual({ c: 'beat', beat: 'cut' });
     expect(hasCmd(late.cmds, 'act')).toBe(true);
