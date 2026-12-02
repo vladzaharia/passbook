@@ -3,6 +3,7 @@ import { resetRegion } from '../../print/blocks/baseline.ts';
 import type { Block } from '../../print/blocks/schema.ts';
 import { REGIONS, SIGNATURE } from '../../print/layout-fixtures.ts';
 import type { PrintDesign } from '../../print/schema.ts';
+import { paperManifestIssues } from '../paper-issues.ts';
 import { mergePackages } from './apply.ts';
 import { type Any, baseDoc, edit, man } from './merge-test-fixtures.ts';
 import type { MergeResult, Resolution } from './types.ts';
@@ -135,6 +136,48 @@ describe('paper.blocks merge: the save-time checks gate the result', () => {
     expect(t.conflicts).toEqual([]);
     expect(man(t).paper.design).toBe(SIGNATURE.id);
     expect(regionOf(t, 'stub').blocks[0].text).toBe('mine');
+  });
+
+  it('F4: a theirs size change that puts two codes on one face is one design conflict', () => {
+    const fill = (d: Any) => {
+      put({ lead: { blocks: [] }, info: { blocks: [] } })(d);
+      d.manifest.paper.size = 'cr80';
+    };
+    const both = put({ lead: { blocks: [code('c1')] }, info: { blocks: [code('c2')] } });
+    const theirs = (d: Any) => {
+      d.manifest.paper.size = 'letter';
+    };
+    const run = (picks: Record<string, Resolution> = {}) => merge(fill, both, theirs, picks);
+    const r = run();
+    expect(r.conflicts.map((c) => c.code)).toEqual(['PAPER_BLOCK_MERGE_DESIGN']);
+    expect(man(r).paper.size).toBe(man(merge(fill, both, () => {})).paper.size);
+    const id = r.conflicts[0]?.id as string;
+    expect(run({ [id]: 'ours' }).conflicts).toEqual([]);
+    const t = run({ [id]: 'theirs' });
+    expect(t.conflicts.map((c) => [c.code, c.blocked])).toEqual([
+      ['PAPER_BLOCK_MERGE_DESIGN', true],
+    ]);
+    expect(man(t).paper.size).toBe(man(r).paper.size);
+    expect(idsOf(t, 'lead')).toEqual(['c1']);
+    expect(idsOf(t, 'info')).toEqual(['c2']);
+  });
+
+  it('F4: theirs switching faces from both to front never makes a clean invalid result', () => {
+    const fill = (d: Any) => {
+      put({ lead: { blocks: [] }, info: { blocks: [] } })(d);
+      d.manifest.paper.faces = 'both';
+      d.manifest.paper.size = 'cr80';
+    };
+    const both = put({ lead: { blocks: [code('c1')] }, info: { blocks: [code('c2')] } });
+    const theirs = (d: Any) => {
+      d.manifest.paper.faces = 'front';
+    };
+    const r = merge(fill, both, theirs);
+    const bad = r.status === 'clean' && man(r).paper.faces === 'front';
+    const issues = paperManifestIssues(man(r), { designs: [REGIONS] });
+    expect(
+      bad ? issues.filter((i) => i.severity === 'error' && i.code.startsWith('PAPER_BLOCK')) : [],
+    ).toEqual([]);
   });
 
   it('T5: picking theirs on the removed copy hands the baseline tag to the re-added block', () => {

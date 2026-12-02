@@ -68,7 +68,12 @@ function scan(m: TemplateManifest, passJson: unknown, designs?: readonly PrintDe
   return { hits, undrawn };
 }
 
-const DESIGN_KEYS = ['design', 'custom', 'faces', 'punch'];
+/**
+ * The paper keys that choose the frames, so the regions and faces, a template draws: `designIssues`
+ * resolves the frame from `size` and `design`, and checks `faces`, `punch` and the design's options
+ * (`custom`) against it. There is no single exported list of them.
+ */
+const DESIGN_KEYS = ['size', 'design', 'custom', 'faces', 'punch'];
 const COUNTED = /^(PAPER_BLOCK_CODE|PAPER_BLOCK_KEEP|PAPER_BLOCK)\|/;
 type Placed = Obj & { region: string };
 /** A block that changes what a face holds: new, another kind, kept or not, linked or moved. */
@@ -100,21 +105,28 @@ function revert(
   (into.blocks as Json[]).splice(Math.min((into.blocks as Json[]).length, at), 0, block);
 }
 
+interface Why {
+  ours: string;
+  theirs: string;
+  /** A `theirs` pick would leave an error no block can be blamed for: it stays a blocked conflict. */
+  blocks: boolean;
+}
+
 /**
- * Theirs changed the design so that a region ours holds blocks in is no longer drawn: one conflict
- * that keeps ours' design; a `theirs` pick takes the new design (the lists stay, unprinted).
+ * Theirs changed a key that picks the frames: one conflict that keeps ours' value. A `theirs` pick
+ * takes it, unless that leaves an error no block can be blamed for (`blocks`): then ours stays.
  */
 function settleDesign(
   cx: Cx,
   merged: { manifest: TemplateManifest },
   ours: { manifest: TemplateManifest },
   at: string[],
-  lost: string[],
+  why: Why,
 ) {
   const path = [...at, '#design'];
   const id = conflictId(cx.part, path);
   const pick = cx.picks[id];
-  if (pick === 'theirs') return;
+  if (pick === 'theirs' && !why.blocks) return;
   const [mp, op] = [
     (merged.manifest as { paper?: Obj }).paper as Obj,
     (ours.manifest as { paper?: Obj }).paper as Obj,
@@ -124,7 +136,7 @@ function settleDesign(
     if (op[k] === undefined) delete next[k];
     else next[k] = op[k] as Json;
   (merged.manifest as { paper?: Obj }).paper = next;
-  if (pick === 'ours') return;
+  if (pick === 'ours' || cx.conflicts.some((c) => c.id === id)) return;
   const pick1 = (p: Obj) =>
     Object.fromEntries(DESIGN_KEYS.filter((k) => p[k] !== undefined).map((k) => [k, p[k] as Json]));
   cx.conflicts.push({
@@ -135,10 +147,8 @@ function settleDesign(
     ours: pick1(op),
     theirs: pick1(mp),
     code: 'PAPER_BLOCK_MERGE_DESIGN',
-    text: {
-      ours: `Keeps the blocks of ${lost.join(', ')}.`,
-      theirs: `The design does not draw ${lost.join(', ')}.`,
-    },
+    text: { ours: why.ours, theirs: why.theirs },
+    ...(pick === 'theirs' ? { blocked: true } : {}),
   });
 }
 
@@ -163,7 +173,12 @@ export function gateBlocks(
     const lost = [...scan(merged.manifest, merged.passJson, designs).undrawn].filter(
       (r) => !was.undrawn.has(r) && listOf(ours.manifest, r).length > 0,
     );
-    if (lost.length) settleDesign(cx, merged, ours, at, lost);
+    if (lost.length)
+      settleDesign(cx, merged, ours, at, {
+        ours: `Keeps the blocks of ${lost.join(', ')}.`,
+        theirs: `The design does not draw ${lost.join(', ')}.`,
+        blocks: false,
+      });
     const mine = new Map<string, number>();
     for (const h of was.hits) mine.set(h.key, (mine.get(h.key) ?? 0) + 1);
     const om = byId(ours.manifest);
@@ -187,7 +202,17 @@ export function gateBlocks(
                 .filter(([id, b]) => shifts(om.get(id), b) && counts(over.key, b))
                 .at(-1)
             : undefined;
-      if (!victim) return;
+      if (!victim) {
+        const pm = (merged.manifest as { paper?: Obj }).paper as Obj;
+        const po = (ours.manifest as { paper?: Obj }).paper as Obj;
+        if (!DESIGN_KEYS.some((k) => !eq(pm[k] as V, po[k] as V))) return;
+        settleDesign(cx, merged, ours, at, {
+          ours: 'Keeps the size and design that fit the blocks.',
+          theirs: 'The size or design puts more on a face than it takes.',
+          blocks: true,
+        });
+        continue;
+      }
       const [id, theirs] = victim;
       const was1 = om.get(id);
       revert(
