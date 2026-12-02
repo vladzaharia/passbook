@@ -1,4 +1,4 @@
-/** `meta` (print number and issue time) and `credit` (the plan's mark), in ink (02 1.6). */
+/** `meta` (print number and issue time), in ink (02 1.6). */
 import { PAPER_COPY, PRINT_LABELS } from '../../shared/copy/print.ts';
 import { DEFAULT_TIME_ZONE } from '../../shared/time-zone.ts';
 import { TEXT_RANGE } from './check-types.ts';
@@ -52,7 +52,7 @@ export function metaText(ctx: FaceCtx): string | undefined {
   return `${PAPER_COPY.issued(issued.n, when)} · ${reprint}`;
 }
 
-const foot = (
+export const foot = (
   ctx: FaceCtx,
   id: string,
   rect: { x: number; y: number; w: number; h: number },
@@ -81,9 +81,4 @@ const foot = (
 export const drawMeta: Draw = (ctx, p) => {
   const s = p.slot as SlotOf<'meta'>;
   return foot(ctx, s.id, p.rect, metaText(ctx), s.size, 'left');
-};
-
-export const drawCredit: Draw = (ctx, p) => {
-  const s = p.slot as SlotOf<'credit'>;
-  return foot(ctx, s.id, p.rect, ctx.input.credit, s.size, 'right');
 };

@@ -58,3 +58,33 @@ export async function pinTag(env: object, orgId: string, pin: string): Promise<s
   const mac = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${orgId}:${pin}`));
   return toHex(new Uint8Array(mac));
 }
+
+/**
+ * HMAC-SHA256(K_pin, badge:id:pin), hex: the personal badge PIN (design D16). The same key as the staff
+ * PIN with a `badge:` label inside the message, so the two never produce each other's hash, even when
+ * a person picks their staff PIN as their badge PIN.
+ */
+export async function hashBadgePin(
+  env: object,
+  staffId: string,
+  pin: string,
+  version?: number,
+): Promise<string> {
+  const key = await derivedHmacKey(env, 'scan-pin', version);
+  const message = new TextEncoder().encode(`badge:${staffId}:${pin}`);
+  return toHex(new Uint8Array(await crypto.subtle.sign('HMAC', key, message)));
+}
+
+/** Whether `stored` is the badge hash of `pin`, under the MAC root or, while it is set, the previous one. */
+export async function badgePinMatches(
+  env: object,
+  staffId: string,
+  pin: string,
+  stored: string,
+): Promise<boolean> {
+  const current = await safeEqual(await hashBadgePin(env, staffId, pin), stored);
+  const previous = macPreviousVersion(env);
+  if (previous === null) return current;
+  const old = await safeEqual(await hashBadgePin(env, staffId, pin, previous), stored);
+  return current || old;
+}

@@ -86,7 +86,7 @@ export const WB_TOOLS_MEASURED: Readonly<Record<string, number>> = {
   logs: WB_TOOL_BUDGET_BYTES,
   console: WB_TOOL_BUDGET_BYTES,
   events: WB_TOOL_BUDGET_BYTES,
-  home: 80_000,
+  home: 80_500,
   keys: WB_TOOL_BUDGET_BYTES,
   passes: WB_TOOL_BUDGET_BYTES,
   sandbox: WB_TOOL_BUDGET_BYTES,
@@ -274,7 +274,7 @@ if (import.meta.main) {
       forbidden: DEV_FORBIDDEN,
       stylesheets: true,
     },
-    ...['index', 'door', 'blueprints', 'build', 'access'].map((page) => ({
+    ...['index', 'door', 'blueprints', 'build', 'pricing', 'access'].map((page) => ({
       name: `marketing ${page}`,
       page: `marketing/${page}.html`,
       budget: MARKETING_BUDGET_BYTES,

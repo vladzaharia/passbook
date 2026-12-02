@@ -2,6 +2,7 @@ import { formatDayIn } from '../../shared/format-date.ts';
 import { CALENDAR_ZONE, DEFAULT_TIME_ZONE, isCalendarMidnight } from '../../shared/time-zone.ts';
 
 export { formatClockIn, formatFullIn, formatStampIn } from '../../shared/format-clock.ts';
+export { formatCount } from '../../shared/format-count.ts';
 export { formatEndedOn } from '../../shared/format-date.ts';
 export { formatDayIn };
 
@@ -33,7 +34,6 @@ const UTC_TIME = new Intl.DateTimeFormat(LOCALE, {
   minute: '2-digit',
   timeZone: CALENDAR_ZONE,
 });
-const COUNT = new Intl.NumberFormat(LOCALE);
 const MONEY = new Map<string, Intl.NumberFormat>();
 const RELATIVE = new Intl.RelativeTimeFormat(LOCALE, { numeric: 'auto' });
 
@@ -169,11 +169,6 @@ export function formatWallTime(local: string): string {
   const [, y, mo, d, h, mi] = m.map(Number) as number[];
   const ms = Date.UTC(y ?? 0, (mo ?? 1) - 1, d ?? 1, h ?? 0, mi ?? 0);
   return `${UTC_DAY.format(ms)}, ${UTC_TIME.format(ms)}`;
-}
-
-/** 1,234. */
-export function formatCount(n: number): string {
-  return COUNT.format(n);
 }
 
 /** $42.50, or -$12.00 / +$12.00 with `signed`. No currency: a plain two-decimal number. */

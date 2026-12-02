@@ -62,6 +62,7 @@ export const EXPORT_ENTITIES: readonly ExportEntity[] = [
     'webhook_endpoints',
     'id, mode, url, description, event_types, template_ids, status, created_at, updated_at',
   ),
+  inOrg('brands', 'id, name, branding, status, revision, created_at, updated_at, archived_at'),
   inOrg('bundles', 'id, mode, name, holder_email, created_at'),
   {
     name: 'bundle_passes',
@@ -145,6 +146,10 @@ export const EXPORT_ENTITIES: readonly ExportEntity[] = [
   inOrg(
     'billing_subscriptions',
     'id, catalog_version, plan_id, interval, status, starts_at, ends_at, hold_until, term_ends_at, change_kind, previous_id, created_by',
+  ),
+  inOrg(
+    'catalog_overlays',
+    'id, catalog_version, base_plan, interval, price_minor, term_months, net_days, meters, included_addons, entitlement_values, contract, note, subscription_id, accepted_at, accepted_by',
   ),
   inOrg(
     'billing_purchases',

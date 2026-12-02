@@ -3,7 +3,7 @@
     "description": "The organization's brand kit: accent color, mark level and web logo.",
     "response": {
       "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
-      "name": "Northwind Climbing",
+      "name": "Northwind Kids",
       "accent": "#ffc400",
       "webLogo": {
         "url": "/brand/0193a1b2-7c00-7000-8000-0000000000a1/9f2c4e1a7b3d.png",
@@ -28,7 +28,7 @@
     "response": {
       "id": "0193a1b2-7c00-7000-8000-0000000000a1",
       "slug": "northwind-climbing",
-      "name": "Northwind Climbing",
+      "name": "Northwind Kids",
       "status": "active",
       "personal": false,
       "kind": "standard",
@@ -75,7 +75,7 @@
     "response": {
       "id": "0193a1b2-7c00-7000-8000-0000000000a1",
       "slug": "northwind-climbing",
-      "name": "Northwind Climbing",
+      "name": "Northwind Kids",
       "status": "active",
       "personal": false,
       "kind": "standard",
@@ -118,7 +118,7 @@
     "response": {
       "id": "0193a1b2-7c00-7000-8000-0000000000a1",
       "slug": "northwind-climbing",
-      "name": "Northwind Climbing",
+      "name": "Northwind Kids",
       "status": "active",
       "personal": false,
       "kind": "standard",
