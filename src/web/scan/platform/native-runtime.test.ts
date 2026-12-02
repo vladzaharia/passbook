@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fixtureInput } from '../machine/fixtures.test-support.ts';
 import { buzz } from './haptics.ts';
 import { createNativeRuntime } from './native-runtime.ts';
@@ -20,6 +20,8 @@ function runtime() {
     snapshot: () => ({ state: { started: true, block: null, loop: { s: 'ready' } } }) as never,
     nfcReader: () => false,
     syncCameraMode: vi.fn(),
+    refreshCamera: vi.fn(),
+    diagnostics: vi.fn(),
     tagEnded: new Set(),
     fail: vi.fn(),
   });
@@ -28,6 +30,12 @@ const ready = (features: string[]) =>
   bridge.onmessage?.({
     data: JSON.stringify({ version: 2, event: 'ready', features, capabilities: {} }),
   });
+
+// A `ready` report loads the capability schema on demand. Load it first, or these synchronous tests end
+// while that import is still running and the run fails at teardown.
+beforeAll(async () => {
+  await import('../../../shared/contracts/scanning-sessions.ts');
+}, 60_000);
 
 beforeEach(() => {
   posted.length = 0;

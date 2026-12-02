@@ -33,7 +33,8 @@ export function wrapResolver(base: IdentityResolver): IdentityResolver {
       const found = await base.peekById?.(id);
       return found?.id === SECOND_ID ? peeked() : (found as never);
     },
-    forOrg: (orgId, id, now) => (id === SECOND_ID ? second() : base.forOrg(orgId, id, now)),
+    forOrg: (orgId, id, now, opts) =>
+      id === SECOND_ID ? second() : base.forOrg(orgId, id, now, opts),
     byId: (id) => (id === SECOND_ID ? second() : base.byId(id)),
     byRow: (row) => (row.id === SECOND_ID ? second() : base.byId(row.id)),
   };

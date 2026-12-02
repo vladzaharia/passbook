@@ -99,7 +99,7 @@ export function registerReplayProjection() {
       [manager.id],
     );
     await expectBindingEnded(() => act(scanner.headers, codeOf(pass), { idempotencyKey }));
-    await rebindStaff(kit.env.DB, scanner.id, manager.id, kit.clock.now());
+    await rebindStaff(kit.env, kit.clock, scanner.id, manager.id);
     const replay = await out(await act(scanner.headers, codeOf(pass), { idempotencyKey }));
     expect(replay).toMatchObject({
       kind: 'ok',
@@ -169,7 +169,7 @@ export function registerReplayProjection() {
       [manager.id],
     );
     await expectBindingEnded(() => act(scanner.headers, codeOf(pass), { idempotencyKey }));
-    await rebindStaff(kit.env.DB, scanner.id, manager.id, kit.clock.now());
+    await rebindStaff(kit.env, kit.clock, scanner.id, manager.id);
     const replay = await out(await act(scanner.headers, codeOf(pass), { idempotencyKey }));
     expectReceipt(replay, original);
     expect(replay.action).toBeNull();

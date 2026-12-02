@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { Binds } from '../../platform/authority-principal.ts';
 import { all } from '../../platform/db.ts';
 import { retirementCtes } from './repo-callbacks-tombstone-retirement.ts';
+import { putGoogleCallbackBinding } from './repo-google-callback.ts';
 import { PART_CURRENT_OPERATION } from './repo-instance-claim-sql.ts';
 import {
   walletOpCurrentCheck,
@@ -13,6 +14,7 @@ import {
   walletOpReadCurrentSql,
 } from './repo-instance-current.ts';
 import { walletInstanceOperationCurrentSql } from './repo-instance-proof.ts';
+import { walletOfferSnapshotCurrent } from './repo-offers.ts';
 import { projectionReleaseBindingPredicateSql } from './repo-projection.ts';
 
 /**
@@ -60,7 +62,7 @@ const bindingSql = projectionReleaseBindingPredicateSql({
 });
 
 const CHECK_DEPTH = 36;
-const CHECK_TERMS = 55;
+const CHECK_TERMS = 72;
 const CTE_DEPTH = 30;
 
 describe('expression depth of the largest wallet-provider predicates', () => {
@@ -75,12 +77,13 @@ describe('expression depth of the largest wallet-provider predicates', () => {
   // 0229: the revoke identity check also accepts a Samsung enrolment (repo-instance-current.ts), one more `OR`
   // group on the epoch checks: 25 -> 26 and 32 -> 34 terms, 27 -> 28 and 50 -> 52, check 32 -> 33 and 51 -> 53, CTE 26 -> 27. The Samsung revoke identity then compares the partner of the pinned
   // version (L-N2): epoch checks 29/36 and 31/54, check 36/55, CTE 30.
+  // M4: the claim-time head fence accepts the instance's own superseded release (R9): terms 54 -> 71, check 55 -> 72.
   it.each([
     ['upsert proof', walletInstanceOperationCurrentSql('i', 'op', 'clock.now'), 63, 252],
     ['revoke proof', walletInstanceOperationCurrentSql('i', 'op', 'clock.now', 'revoke'), 28, 58],
     ['release binding', bindingSql, 49, 162],
     ['epoch current (grant part)', walletOpCurrentSql('i', 'op'), 29, 36],
-    ['epoch current (read)', walletOpReadCurrentSql('i', 'op'), 31, 54],
+    ['epoch current (read)', walletOpReadCurrentSql('i', 'op'), 31, 71],
   ])(
     '%s prepares on D1 within its measured depth and terms',
     async (_name, predicate, depth, n) => {
@@ -89,6 +92,60 @@ describe('expression depth of the largest wallet-provider predicates', () => {
       expect(terms(predicate)).toBeLessThanOrEqual(n);
     },
   );
+
+  // M4 took the binding's SELECT to SQLite depth 101 (the routed account under four nested proofs); the account is
+  // now a pass_scope column and the WHERE is grouped: SQLite needs 76 (INSERT) and 78 (SELECT) of D1's 100.
+  it('prepares the Google callback binding batch on D1 within its measured depth and terms', async () => {
+    const sqls: string[] = [];
+    const db = {
+      prepare: (sql: string) => {
+        sqls.push(sql);
+        return env.DB.prepare(sql);
+      },
+      batch: (s: D1PreparedStatement[]) => env.DB.batch(s),
+    } as unknown as D1Database;
+    const scope = {
+      orgId: 'o',
+      mode: 'live',
+      accountId: 'a',
+      accountRevision: 1,
+      providerIdentityHash: 'pi',
+      providerReleaseId: 'pr',
+    } as const;
+    const input = {
+      instanceId: 'i',
+      passId: 'p',
+      releaseId: 'r',
+      credentialGeneration: 1,
+      channelEpoch: 1,
+      operationVersion: 1,
+    };
+    const hashes = { classIdHash: 'c', objectIdHash: 'h' };
+    expect(await putGoogleCallbackBinding(db, scope, input, hashes, 1)).toBe(false);
+    const [insert, select] = sqls;
+    expect(sqls).toHaveLength(2);
+    expect([exprDepth(insert ?? ''), terms(insert ?? '')]).toEqual([60, 247]);
+    expect([exprDepth(select ?? ''), terms(select ?? '')]).toEqual([62, 251]);
+  });
+
+  // The offer fence keeps the routed account inside the projection fence, the nesting that took the binding to 101;
+  // it prepares, and the heuristic figures are pinned so any growth fails here first.
+  it('prepares the offer fence, with the routed account, on D1 within its measured depth and terms', async () => {
+    const sqls: string[] = [];
+    const db = {
+      prepare: (sql: string) => {
+        sqls.push(sql);
+        return env.DB.prepare(sql);
+      },
+    } as unknown as D1Database;
+    const pass = { id: 'p', orgId: 'o', mode: 'live', templateId: 't', version: 1, revision: 1 };
+    const offer = { refHash: 'r', instanceId: 'i', version: 1, now: 1, consumed: false };
+    expect(
+      await walletOfferSnapshotCurrent(db, pass as never, 1, 1, '{}', 'google', 'pr', 1, offer),
+    ).toBe(false);
+    const sql = sqls[0] ?? '';
+    expect([exprDepth(sql), terms(sql)]).toEqual([74, 470]);
+  });
 
   it('measures the composed grant check and the settle CTE of the epoch queue', async () => {
     const b = new Binds();

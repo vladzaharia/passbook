@@ -22,6 +22,10 @@ export interface IdentityRow {
   rotation: 'auto' | 'csr' | 'manual';
   next_rotation_at: number | null;
   handle: string | null;
+  /** The brand the identity signs for; null is the organization itself. */
+  brand_id: string | null;
+  /** Set once by retire; the row then never issues again. */
+  retired_at: number | null;
   /** Only `passes` identities sign for orgs; `device_test` is the platform's own. */
   purpose: 'passes' | 'device_test';
   created_at: number;
@@ -36,7 +40,7 @@ export interface CredentialBlob {
 }
 
 const COLUMNS = `id, org_id, label, pass_type_identifier, team_identifier, source, env_prefix, credential_id,
-  cert_pem, cert_sha256, not_before, not_after, apns_binding, apns_health, nfc_enabled, is_default, issuing, provenance, rotation, next_rotation_at, handle, purpose, created_at, revision`;
+  cert_pem, cert_sha256, not_before, not_after, apns_binding, apns_health, nfc_enabled, is_default, issuing, provenance, rotation, next_rotation_at, handle, brand_id, retired_at, purpose, created_at, revision`;
 
 export function listIdentityRows(db: D1Database): Promise<IdentityRow[]> {
   return all<IdentityRow>(db, `SELECT ${COLUMNS} FROM signing_identities ORDER BY created_at, id`);
@@ -94,7 +98,6 @@ export function getDefaultRow(db: D1Database): Promise<IdentityRow | null> {
   return first<IdentityRow>(db, `SELECT ${COLUMNS} FROM signing_identities WHERE is_default = 1`);
 }
 
-export { orgDefaultIdentityId } from '../orgs/repo.ts';
 export { ensurePlatformIdentity } from './repo-platform.ts';
 
 export function getCredentialBlob(db: D1Database, id: string): Promise<CredentialBlob | null> {

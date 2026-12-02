@@ -1,7 +1,12 @@
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
-import { ConflictError, ForbiddenError, UnauthenticatedError } from '../../platform/errors.ts';
+import {
+  AppError,
+  ConflictError,
+  ForbiddenError,
+  UnauthenticatedError,
+} from '../../platform/errors.ts';
 import { safeEqualBytes } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { captureCredentialKeyEnv } from '../passes/credential-keyset.ts';
@@ -96,12 +101,24 @@ export async function staffSession(
       !staff.pinResetRequired &&
       staff.disabledAt === null
     ) {
-      if (scannerEpochsOf(scanner).config !== scannerEpochsOf(previous).config)
-        throw new ConflictError(
-          'The scanner or staff member changed. Try again.',
-          'SCAN_STAFF_CHANGED',
-        );
-      await checkSignInFence(ctx, scanner, staff);
+      // A refused retry ends the stale binding now, so the next request does not audit its end.
+      try {
+        if (scannerEpochsOf(scanner).config !== scannerEpochsOf(previous).config)
+          throw new ConflictError(
+            'The scanner or staff member changed. Try again.',
+            'SCAN_STAFF_CHANGED',
+          );
+        await checkSignInFence(ctx, scanner, staff);
+      } catch (error) {
+        // The refusal is the answer; a failed cleanup must not replace it.
+        await unbindStaff(ctx, scanner).catch((unbindError: unknown) => {
+          ctx.log.error('scan.staff_unbind_failed', {
+            scannerId: scanner.id,
+            code: unbindError instanceof AppError ? unbindError.code : 'SCAN_STAFF_UNBIND_FAILED',
+          });
+        });
+        throw error;
+      }
       await bindStaff(
         ctx,
         previous,

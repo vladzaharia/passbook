@@ -1,4 +1,5 @@
 /** What the app is told about each read: one terminal per id, then corrections while it is on screen. */
+import type { MachineState } from '../machine/internal.ts';
 import type { ScanOutcome, ScanState } from '../machine/types.ts';
 
 export type ReaderOutcome = 'accepted' | 'rejected' | 'error';
@@ -12,11 +13,13 @@ const MAX_ANSWERED = 8;
 export const outcomeOf = (o: ScanOutcome): ReaderOutcome =>
   !o.local && o.kind === 'ok' ? 'accepted' : o.kind === 'refused' ? 'rejected' : 'error';
 
-/** The ids the machine still owns: the read in the open slot, the parked one, the held one. */
+/** The ids the machine still owns: the open slot, the second request in flight, the parked and held reads. */
 export function liveIds(s: ScanState): Set<string> {
   const l = s.loop;
   const ids = new Set<string>();
   if ('input' in l) ids.add(l.input.id);
+  const pipe = (s as MachineState).pipe;
+  if (pipe) ids.add(pipe.input.id);
   if ('next' in l && l.next) ids.add(l.next.id);
   if ('held' in l && l.held) ids.add(l.held.id);
   return ids;
