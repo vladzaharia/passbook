@@ -221350,6 +221350,7 @@
           "SANDBOX_TEST_ONLY",
           "SCANNER_NOT_FOUND",
           "SCANNING_SESSION_NOT_FOUND",
+          "SCAN_MODE_LIVE_ONLY",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
