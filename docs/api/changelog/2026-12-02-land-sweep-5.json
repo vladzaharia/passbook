@@ -7,7 +7,7 @@
       "operationId": "scan.postScanKioskCode",
       "op": "POST /api/v1/scan/kiosk/code",
       "change": "new operation",
-      "note": "A kiosk submits a guest code typed on screen; wrong guesses are capped per device."
+      "note": "A kiosk submits a guest code typed on screen; wrong guesses are capped per device and per organization."
     }
   ]
 }
