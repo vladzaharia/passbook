@@ -20,6 +20,7 @@ export async function listPassAcceptances(
   if (!pass || pass.mode !== scope.mode)
     throw new NotFoundError('Pass not found.', 'PASS_NOT_FOUND');
   const rows = await acceptancesOfPass(ctx.env.DB, pass.orgId, pass.mode, pass.id, LIMIT + 1);
-  if (rows.length > LIMIT) ctx.log.warn('agreements.list_capped', { orgId: pass.orgId });
+  if (rows.length > LIMIT)
+    ctx.log.warn('agreements.list_capped', { orgId: pass.orgId, code: 'AGREEMENTS_LIST_CAPPED' });
   return { items: rows.slice(0, LIMIT) };
 }
