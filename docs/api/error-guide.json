@@ -5086,5 +5086,41 @@
     "when": "A session started in the PassBook app called a route outside the scanning allowlist.",
     "fix": "Use the web console for this.",
     "retryable": false
+  },
+  "BADGE_PASS_AMBIGUOUS": {
+    "title": "Member number matches more than one pass",
+    "when": "More than one active pass of that template has this member number.",
+    "fix": "Link by passId instead.",
+    "retryable": false
+  },
+  "BADGE_PASS_LINKED": {
+    "title": "Pass is already a badge",
+    "when": "The pass already has an active staff badge link.",
+    "fix": "Unlink it from the other staff member first.",
+    "retryable": false
+  },
+  "BADGE_TAGS_CHANGED": {
+    "title": "Badge tags changed",
+    "when": "The tags bound to the pass or its owner differ from acceptedTags, or acceptedTags is missing while a tag is bound.",
+    "fix": "Read the preview again, review the tags and link with the new list.",
+    "retryable": false
+  },
+  "BADGE_LIMIT": {
+    "title": "Too many badges",
+    "when": "The staff member already has 3 active badges.",
+    "fix": "Unlink one with DELETE /api/v1/scan-staff/{id}/badges/{badgeId}.",
+    "retryable": false
+  },
+  "BADGE_NOT_FOUND": {
+    "title": "Badge not found",
+    "when": "No active badge with this id belongs to this staff member in this mode.",
+    "fix": "List them with GET /api/v1/scan-staff/{id}/badges.",
+    "retryable": false
+  },
+  "BADGE_LINK_LOST": {
+    "title": "Badge not saved",
+    "when": "The link was ended by another change before it could be read back.",
+    "fix": "List the staff member's badges, then link again if it is missing.",
+    "retryable": true
   }
 }

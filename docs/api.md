@@ -933,6 +933,9 @@ A PIN, pairing code or till token appears once, in the answer of the call that m
 | `POST /scan-staff` | `scanning:admin` | Adds a person; the PIN comes back once. A taken name is 409 `STAFF_NAME_TAKEN` |
 | `PATCH /scan-staff/{id}` | `scanning:admin` | Renames, changes the role or disables a person; a disable signs them out everywhere |
 | `POST /scan-staff/{id}/reset-pin` | `scanning:admin` | A new PIN, once; the old one stops and the person is signed out of every device |
+| `POST /scan-staff/{id}/badges` | none: person only | Links a pass (`passId`, or `templateId` and `memberId`) as a staff badge. Needs `org:manage` and a recent sign-in; a key gets 401. `acceptedTags` must equal the tags `GET /scan-staff/{id}/badges/preview` showed, or 409 `BADGE_TAGS_CHANGED`. 409 `BADGE_PASS_LINKED`, `BADGE_PASS_AMBIGUOUS`, `BADGE_LIMIT` |
+| `DELETE /scan-staff/{id}/badges/{badgeId}` | none: person only | Unlinks a badge and signs the person out of every device. Needs `scanning:manage`, no step-up |
+| `POST /scan-staff/{id}/badge-pin/reset` | none: person only | Clears the personal badge PIN; same rule as the link. `GET /scan-staff/{id}/badges`, `/badges/{badgeId}` and `/badges/preview` are session only |
 | `GET /nfc/keysets` | `nfc:keys` | The org's keysets and their key versions; never key material. Another org is 404 `ORG_NOT_FOUND` |
 | `POST /nfc/keysets` | `nfc:keys` | Makes a keyset (needs the `nfc` feature at Secure). Generated keys come back once in `keys`; typed-in keys are never echoed |
 | `POST /nfc/keysets/{id}/rotate` | `nfc:keys` | A new key version; the same once-only rule. A key is never asked for a step-up |
