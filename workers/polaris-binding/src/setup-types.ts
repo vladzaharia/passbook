@@ -1,7 +1,19 @@
-import type { WriteCtx } from './types.ts';
+import type { SignupFacts, WriteCtx } from './types.ts';
 
 /** A setup write says whether it is a dry run: it is never inferred from a missing flag. */
 export type SetupCtx = WriteCtx & { dryRun: boolean };
+
+/** The sign-up step may be told the owner accepts that unverified accounts must verify their email. */
+export type SignupCtx = SetupCtx & { accept?: 'unverified_users'[] };
+export type SignupPolicy = Pick<SignupFacts, 'allowUserSignups' | 'emailVerification'>;
+export interface SignupResult {
+  changed: boolean;
+  from: SignupPolicy;
+  to: SignupPolicy;
+  /** Non-admin accounts with an unverified email; counted only when email verification would change. */
+  unverifiedUsers: number;
+  dryRun: boolean;
+}
 
 /** What `placeRoleGroups` did, or would do, per configured role. */
 export type RolePlacement = 'already' | 'recorded' | 'created' | 'adopted' | 'missing' | 'in_use';
@@ -39,7 +51,7 @@ export interface SetupStatus {
 }
 
 /**
- * The seven setup RPCs. None takes a Polaris ID id, name, URL or endpoint; the only caller value is a fresh SCIM
+ * The eight setup RPCs. None takes a Polaris ID id, name, URL or endpoint; the only caller value is a fresh SCIM
  * token. Part of `IdpRpc` (types.ts extends it) so the main Worker's type-equality test covers them.
  */
 export interface SetupRpc {
@@ -57,4 +69,6 @@ export interface SetupRpc {
     ctx: SetupCtx,
   ): Promise<{ result: 'already' | 'created' | 'rotated'; dryRun: boolean }>;
   syncScim(ctx: SetupCtx): Promise<{ result: 'synced'; dryRun: boolean }>;
+  /** Sets `allowUserSignups` to `withToken` and `emailVerification` to `required`, and nothing else. */
+  ensureSignupSettings(ctx: SignupCtx): Promise<SignupResult>;
 }
