@@ -79,7 +79,7 @@ export const SETUP_SEND_TROUBLE_KEYS = [
 
 export const SetupGuideSchema = z.object({
   direction: z.enum(['inbound', 'outbound']),
-  recipe: RecipeIdSchema.or(z.literal('outbound')),
+  recipe: RecipeIdSchema.or(z.enum(['outbound', 'zapier'])),
   /** Bumps on any change to the steps. Content, not an API version. */
   version: Date10,
   /** Last checked against the sender's docs. */

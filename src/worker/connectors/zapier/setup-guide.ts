@@ -3,7 +3,7 @@ import { SetupGuideSchema } from '../../../shared/contracts/connection-setup.ts'
 /** Two sides of connecting Zapier: the key is made here, then pasted into the PassBook app there. */
 export const zapierSetup = SetupGuideSchema.parse({
   direction: 'outbound',
-  recipe: 'outbound',
+  recipe: 'zapier',
   version: '2026-12-02',
   checkedAt: '2026-12-02',
   provider: {
@@ -14,7 +14,7 @@ export const zapierSetup = SetupGuideSchema.parse({
   secret: {
     origin: 'passbook',
     allowPaste: false,
-    prefix: 'pb_live_',
+    prefix: null,
     minLength: 20,
     whereStep: 'key',
   },

@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { makeSession, makeUser, type SessionFixture } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
 import { denyAllStores } from '../../platform/auth.ts';
+import { run } from '../../platform/db.ts';
 import { createApiKeyStore } from '../api-keys/service.ts';
 import { createSessionStore } from '../auth/sessions.ts';
 import { addMembership, type Kit, makeKit } from './test-kit.ts';
@@ -141,6 +142,46 @@ describe('GET /connections/{id}/setup', () => {
     const hidden = await get(`/api/v1/connections/${hook}/setup`, outsider.headers);
     expect(hidden.status).toBe(404);
     expect(((await hidden.json()) as { code: string }).code).toBe('CONNECTION_NOT_FOUND');
+  });
+});
+
+describe('GET /connections/{id}/setup for Zapier', () => {
+  const zapier = async () => {
+    const id = `conn-zap-${Math.random()}`;
+    await run(
+      kit.env.DB,
+      `INSERT INTO connections (id, org_id, connector_type, name, created_at, updated_at)
+       VALUES (?, ?, 'zapier', 'Zaps', ?, ?)`,
+      [id, kit.org.id, kit.clock.now(), kit.clock.now()],
+    );
+    return id;
+  };
+
+  it('serves the two-sided guide in Live and Test, with no key prefix', async () => {
+    const id = await zapier();
+    for (const headers of [session.headers, { ...session.headers, 'x-passbook-mode': 'test' }]) {
+      const res = await get(`/api/v1/connections/${id}/setup`, headers);
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as {
+        recipe: string;
+        secret: { prefix: string | null };
+        steps: { side: string }[];
+        values: { endpointUrl: string | null };
+      };
+      expect(body.recipe).toBe('zapier');
+      expect(body.secret.prefix).toBeNull();
+      expect(body.steps.map((x) => x.side)).toEqual(['passbook', 'provider', 'provider']);
+      expect(body.values.endpointUrl).toBeNull();
+    }
+  });
+
+  it('still hides a webhook connection from Test mode', async () => {
+    const hook = await create('webhook-push', {}, { mode: 'webhook' });
+    const res = await get(`/api/v1/connections/${hook}/setup`, {
+      ...session.headers,
+      'x-passbook-mode': 'test',
+    });
+    expect(res.status).toBe(404);
   });
 });
 

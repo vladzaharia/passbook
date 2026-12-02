@@ -76418,7 +76418,8 @@
               {
                 "type": "string",
                 "enum": [
-                  "outbound"
+                  "outbound",
+                  "zapier"
                 ]
               }
             ]
@@ -83512,7 +83513,8 @@
               {
                 "type": "string",
                 "enum": [
-                  "outbound"
+                  "outbound",
+                  "zapier"
                 ]
               }
             ]
@@ -84008,7 +84010,8 @@
               {
                 "type": "string",
                 "enum": [
-                  "outbound"
+                  "outbound",
+                  "zapier"
                 ]
               }
             ]
@@ -176220,7 +176223,7 @@
           "resource": "connections.setup",
           "method": "retrieve"
         },
-        "description": "A webhook connection's setup guide with its URL and header names filled in. Never returns the secret.",
+        "description": "A webhook or Zapier connection's setup guide with its URL and header names filled in. Never returns the secret. A Zapier guide reads in Live and Test.",
         "security": [
           {
             "apiKey": [

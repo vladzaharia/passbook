@@ -1254,7 +1254,7 @@
     }
   },
   "connections.getConnectionsByIdSetup": {
-    "description": "A webhook connection's setup guide with its URL and header names filled in. Never returns the secret.",
+    "description": "A webhook or Zapier connection's setup guide with its URL and header names filled in. Never returns the secret. A Zapier guide reads in Live and Test.",
     "response": {
       "direction": "inbound",
       "recipe": "shopify-customers",

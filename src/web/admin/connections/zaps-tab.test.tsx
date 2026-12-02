@@ -2,7 +2,9 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import type { WebhookEndpointDto } from '@/shared/contracts/webhooks.ts';
-import { json, problem, renderApp } from '../../lib/test-utils.tsx';
+import { STATE_COPY } from '@/shared/copy/states.ts';
+import { zapierSetup } from '../../../worker/connectors/zapier/setup-guide.ts';
+import { type FetchHandler, json, problem, renderApp } from '../../lib/test-utils.tsx';
 import { EVENT_LABEL } from '../../ui/webhooks/labels.ts';
 import { CONNECTOR, connectionDetail, ORG } from '../passes/test-fixtures.ts';
 import {
@@ -76,12 +78,26 @@ function setup(
   };
 }
 
-const open = (calls: Calls[], as = manager, endpoints?: WebhookEndpointDto[]) =>
+const GUIDE = {
+  ...zapierSetup,
+  values: { endpointUrl: null, signatureHeader: null, timestampHeader: null, hasSecret: false },
+};
+
+const open = (
+  calls: Calls[],
+  as = manager,
+  endpoints?: WebhookEndpointDto[],
+  extra: Record<string, FetchHandler> = {},
+) =>
   renderApp('/admin/connections/c1?tab=zaps', {
     session: 'admin',
     memberships: [as],
     selectedOrg: ORG.id,
-    handlers: setup(calls, endpoints),
+    handlers: {
+      '/api/v1/connections/c1/setup': () => json(GUIDE),
+      ...setup(calls, endpoints),
+      ...extra,
+    },
   });
 
 describe('Zaps tab', () => {
@@ -159,5 +175,54 @@ describe('Zaps tab', () => {
         expect.objectContaining({ method: 'DELETE', path: '/api/v1/api-keys/k1' }),
       ),
     );
+  });
+
+  it('shows the two-sided guide the API serves, in the Zaps tab', async () => {
+    await open([]);
+    expect(await screen.findByText('Copy the key')).toBeVisible();
+    expect(screen.getByText('Add PassBook to a Zap')).toBeVisible();
+    expect(screen.getByText('Pick a trigger')).toBeVisible();
+  });
+
+  it('renders a refused key read as an error, not as "No key"', async () => {
+    await open([], manager, undefined, {
+      '/api/v1/connections/c1/zapier-key': () =>
+        problem(403, 'FORBIDDEN', 'You cannot read this key.'),
+    });
+    expect(await screen.findByText(STATE_COPY.forbidden)).toBeVisible();
+    expect(screen.queryByText('No key')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Make key' })).toBeDisabled();
+  });
+
+  it('clears the secret when the reveal closes', async () => {
+    const user = userEvent.setup();
+    await open([]);
+    await user.click(await screen.findByRole('button', { name: 'Reconnect' }));
+    await user.click(
+      await within(await screen.findByRole('alertdialog')).findByRole('button', {
+        name: 'Make key',
+      }),
+    );
+    await screen.findByRole('button', { name: 'Copy API key' });
+    await user.click(screen.getByRole('checkbox', { name: 'I saved the key' }));
+    await user.click(screen.getByRole('button', { name: 'Done' }));
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Copy API key' })).toBeNull());
+    expect(screen.queryByText('pb_live_shown_once')).toBeNull();
+  });
+
+  it('says so when a replayed make returns no secret', async () => {
+    const user = userEvent.setup();
+    await open([], manager, undefined, {
+      '/api/v1/connections/c1/zapier-key': (_url: URL, init?: RequestInit) =>
+        !init?.method || init.method === 'GET' ? json(key()) : json(key({ id: 'k2' }), 201),
+    });
+    await user.click(await screen.findByRole('button', { name: 'Reconnect' }));
+    await user.click(
+      await within(await screen.findByRole('alertdialog')).findByRole('button', {
+        name: 'Make key',
+      }),
+    );
+    expect(await screen.findByText(/The key was already made/)).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Copy API key' })).toBeNull();
   });
 });

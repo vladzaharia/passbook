@@ -14,6 +14,7 @@ import {
   Skeleton,
   toast,
 } from '../../ui/index.ts';
+import { QueryFailed } from '../../ui/query-failed.tsx';
 import { useZapierActions, useZapierKey } from './zapier-api.ts';
 
 /** The key the Zapier app signs in with: its prefix, last use and mode. Reconnect shows the new secret once. */
@@ -41,12 +42,17 @@ export function ZapierKeyCard({
             <SecretReveal
               fields={[{ label: 'API key', value: secret, copyLabel: 'Copy API key' }]}
               savedLabel="I saved the key"
-              onDone={() => setSecret(undefined)}
+              onDone={() => {
+                setSecret(undefined);
+                reconnect.reset();
+              }}
             />
             <p className="text-sm text-fg-muted">{ZAPIER_COPY.reconnectDone}</p>
           </>
         ) : key.isPending ? (
           <Skeleton className="h-16 w-full" />
+        ) : key.isError ? (
+          <QueryFailed compact subject="the key" error={key.error} onRetry={() => key.refetch()} />
         ) : (
           <KeyValue
             items={[
@@ -71,7 +77,7 @@ export function ZapierKeyCard({
             <Button
               variant={current ? 'outline' : 'primary'}
               iconStart={<KeyRound aria-hidden />}
-              disabled={key.isPending}
+              disabled={key.isPending || key.isError}
               onClick={() => setAsking('reconnect')}
             >
               {current ? 'Reconnect' : 'Make key'}
@@ -91,6 +97,7 @@ export function ZapierKeyCard({
         onConfirm={async () => {
           const minted = await reconnect.mutateAsync();
           if (minted.secret) setSecret(minted.secret);
+          else toast.info(ZAPIER_COPY.alreadyMade);
         }}
       />
       <ConfirmDialog

@@ -21,7 +21,8 @@ import { toDto } from './service-dto.ts';
 /**
  * `POST /{id}/zapier-key` of the connections router (`connections:write` comes from its guard): the key a Zapier
  * connection's hooks are made with. A session needs `integrations:manage` and a recent sign-in; a key needs
- * `api-keys:write` as well. Calling it again is a reconnect.
+ * `api-keys:write` as well. Calling it again is a reconnect. `GET` reads under the key list's authority: a session
+ * needs `integrations:read`, a key `api-keys:write` (and `connections:read`), and neither needs a recent sign-in.
  */
 export function registerConnectionKeyRoute(router: OpenAPIHono<AppBindings>): void {
   router.post('/:id/zapier-key', requireStepUp(STEP_UP_SECONDS));
@@ -83,11 +84,16 @@ export function registerConnectionKeyRoute(router: OpenAPIHono<AppBindings>): vo
         ctx,
         auth,
         connection.orgId,
-        'integrations:manage',
+        'integrations:read',
       );
       if (connection.connectorType !== 'zapier')
         throw new NotFoundError('Connection not found.', 'CONNECTION_NOT_FOUND');
-      const row = await boundConnectionKey(ctx.env.DB, connection.id, authority.mode);
+      const row = await boundConnectionKey(
+        ctx.env.DB,
+        connection.id,
+        authority.mode,
+        ctx.clock.now(),
+      );
       if (!row) throw new NotFoundError('This connection has no key.', 'NOT_FOUND');
       c.header('cache-control', 'no-store');
       const { id, prefix, secretPrefix, mode, createdAt, lastUsedAt } = toDto(row);

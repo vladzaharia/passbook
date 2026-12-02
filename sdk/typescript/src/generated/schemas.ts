@@ -2669,7 +2669,7 @@ export type ConnectionsSetHooksResponse = {
 
 export type ConnectionsSetupRetrieveResponse = {
   direction: "inbound" | "outbound";
-  recipe: "custom" | "shopify-orders" | "shopify-customers" | "stripe-subscriptions" | "stripe-payments" | "calcom-bookings" | "woocommerce-orders" | "tickettailor-tickets" | "outbound";
+  recipe: "custom" | "shopify-orders" | "shopify-customers" | "stripe-subscriptions" | "stripe-payments" | "calcom-bookings" | "woocommerce-orders" | "tickettailor-tickets" | "outbound" | "zapier";
   version: string;
   checkedAt: string;
   provider: {
@@ -3138,7 +3138,7 @@ export type ConnectorsListResponse = {
 
 export type ConnectorsRecipeSetupRetrieveResponse = {
   direction: "inbound" | "outbound";
-  recipe: "custom" | "shopify-orders" | "shopify-customers" | "stripe-subscriptions" | "stripe-payments" | "calcom-bookings" | "woocommerce-orders" | "tickettailor-tickets" | "outbound";
+  recipe: "custom" | "shopify-orders" | "shopify-customers" | "stripe-subscriptions" | "stripe-payments" | "calcom-bookings" | "woocommerce-orders" | "tickettailor-tickets" | "outbound" | "zapier";
   version: string;
   checkedAt: string;
   provider: {
@@ -19240,7 +19240,7 @@ export type WebhookEndpointsSendTestParams = {
 
 export type WebhookEndpointsSetupRetrieveResponse = {
   direction: "inbound" | "outbound";
-  recipe: "custom" | "shopify-orders" | "shopify-customers" | "stripe-subscriptions" | "stripe-payments" | "calcom-bookings" | "woocommerce-orders" | "tickettailor-tickets" | "outbound";
+  recipe: "custom" | "shopify-orders" | "shopify-customers" | "stripe-subscriptions" | "stripe-payments" | "calcom-bookings" | "woocommerce-orders" | "tickettailor-tickets" | "outbound" | "zapier";
   version: string;
   checkedAt: string;
   provider: {

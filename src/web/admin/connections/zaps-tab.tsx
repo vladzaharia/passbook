@@ -22,6 +22,7 @@ import { EVENT_LABEL } from '../../ui/webhooks/labels.ts';
 import { Deliveries } from './webhooks/deliveries.tsx';
 import { endpointState, STATE_STATUS, stateLabel } from './webhooks/health.ts';
 import { useZapierActions, useZapierHooks } from './zapier-api.ts';
+import { ZapierGuide } from './zapier-guide.tsx';
 import { ZapierKeyCard } from './zapier-key-card.tsx';
 
 const eventOf = (e: WebhookEndpointDto) =>
@@ -117,6 +118,7 @@ export function ZapsTab({
   return (
     <div className="flex flex-col gap-4">
       <ZapierKeyCard connectionId={connectionId} orgId={orgId} canManage={canManage} />
+      <ZapierGuide connectionId={connectionId} />
       {hooks.isError && rows.length === 0 ? (
         <QueryFailed subject="Zaps" error={hooks.error} onRetry={() => hooks.refetch()} />
       ) : (

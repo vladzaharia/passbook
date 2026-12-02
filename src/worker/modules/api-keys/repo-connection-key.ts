@@ -90,11 +90,17 @@ export async function insertConnectionKey(
   await g.commit();
 }
 
-/** The connection's open key of one mode, whatever it is named. */
-export const boundConnectionKey = (db: D1Database, connectionId: string, mode: string) =>
+/** The connection's open key of one mode, whatever it is named; a key past its `retire_at` is not open. */
+export const boundConnectionKey = (
+  db: D1Database,
+  connectionId: string,
+  mode: string,
+  now: number,
+) =>
   first<ApiKeyRow>(
     db,
     `SELECT k.* FROM api_key_connections b JOIN api_keys k ON k.id = b.key_id
-     WHERE b.connection_id = ? AND k.mode = ? AND k.revoked_at IS NULL ORDER BY b.created_at DESC LIMIT 1`,
-    [connectionId, mode],
+     WHERE b.connection_id = ? AND k.mode = ? AND k.revoked_at IS NULL
+       AND (k.retire_at IS NULL OR k.retire_at > ?) ORDER BY b.created_at DESC LIMIT 1`,
+    [connectionId, mode, now],
   );
