@@ -6,12 +6,13 @@ import { jobGrant } from '../../platform/authority.ts';
 import { systemClock } from '../../platform/clock.ts';
 import { first, run as sql } from '../../platform/db.ts';
 import { createJobContext } from '../../platform/service-context.ts';
-import { savePlatformCredential } from './credential-service.ts';
+import { saveOrgCredential, savePlatformCredential } from './credential-service.ts';
 import { disableEnrolment, enableEnrolment, setEnrolmentSource } from './enrolment-service.ts';
 import { newEnrolmentKeyColumns } from './enrolment-source-key.ts';
 import { setWalletProvidersEnabledForTest } from './provider-policy.ts';
 import { commitEnrolmentStep, ENROLMENT_TABLES } from './repo-enrolments.ts';
 import { addCheck, credential, granted } from './repo-wallet-credentials-test-fixtures.ts';
+import { receiptSeeder } from './repo-wallet-enrolments-test-fixtures.ts';
 import { type Kit, kit, type Mode } from './wallet-wa1b-test-fixtures.ts';
 
 const PURPOSE = 'org_mode.job.wallet.enrolment_default';
@@ -333,6 +334,59 @@ describe('the default purpose', () => {
       }),
     ).rejects.toThrow();
     expect(await enabledAt(r.accountId)).toBeNull();
+  });
+});
+
+describe('around a default row', () => {
+  it("Live: another org's Test receipt does not let the row enable", async () => {
+    await platform('test');
+    const other = await defaultRow('test');
+    await receiptSeeder(k.f, other.org.id).google(
+      { id: other.accountId, orgId: other.org.id, mode: 'test', provider: 'google' },
+      Date.now(),
+    );
+    await platform('live');
+    const r = await defaultRow('live');
+    await expect(
+      move({
+        orgId: r.org.id,
+        mode: 'live',
+        accountId: r.accountId,
+        kind: 'enable',
+        from: 1,
+        credentialId: r.credentialId,
+      }),
+    ).rejects.toThrow();
+    expect(await enabledAt(r.accountId)).toBeNull();
+  });
+
+  it('an org user can still name their own source on a default row', async () => {
+    const r = await defaultRow();
+    const m = await k.member(r.org.id, 'test');
+    // Naming the same platform source again is no change, and 0424 refuses a source event without one.
+    await expect(
+      setEnrolmentSource(k.ctx, m.auth, r.org.id, 'google', {
+        source: 'platform',
+        expectedRevision: 1,
+      }),
+    ).rejects.toThrow(/changed/);
+    await saveOrgCredential(k.ctx, m.auth, r.org.id, {
+      provider: 'google',
+      expectedRevision: 0,
+      credentials: k.google('888000111'),
+    });
+    await setEnrolmentSource(k.ctx, m.auth, r.org.id, 'google', {
+      source: 'org',
+      expectedRevision: 1,
+    });
+    expect(
+      (
+        await one<{ n: number }>(
+          'SELECT COUNT(*) AS n FROM wallet_enrolment_events WHERE account_id = ?',
+          [r.accountId],
+        )
+      ).n,
+    ).toBe(2);
   });
 });
 
