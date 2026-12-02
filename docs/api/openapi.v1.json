@@ -210818,6 +210818,7 @@
         },
         "x-codes": [
           "BADGE_LIMIT",
+          "BADGE_LINK_LOST",
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
@@ -211396,6 +211397,7 @@
           "ORG_FORBIDDEN",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
+          "SCAN_STAFF_CHANGED",
           "SCAN_STAFF_NOT_FOUND",
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
