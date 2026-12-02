@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { IdSchema, ModeSchema, PlainLineSchema, pageOf, TimestampSchema } from './common.ts';
 import { TagAssuranceSchema, TagReadSchema } from './nfc-tag-read.ts';
 import { UuidV7Schema } from './scan-base.ts';
+import { TagChooseSecondsSchema, TagRecordMaxAgeSchema } from './tag-records.ts';
 
 /** Tags are third-party NFC tags bound to one pass or one user. `nfc.ts` is the Wallet VAS contract. */
 
@@ -69,6 +70,10 @@ export const ScannerTagsSettingsSchema = z.object({
   level: TagLevelSchema.optional(),
   types: z.array(TagTypeKeySchema).min(1, TYPES_EMPTY).max(12).optional(),
   confirmBasic: TagConfirmSchema.optional(),
+  /** Seconds before the chooser commits its first row; absent is 5, `0` picks the first with no chooser. */
+  chooseSeconds: TagChooseSecondsSchema.optional(),
+  /** Minutes a roster may age before the door stops using records offline; absent is 120. */
+  offlineRecordMaxAge: TagRecordMaxAgeSchema.optional(),
 });
 /** The session's tag rules are the scanner's. */
 export const SessionTagRulesSchema = ScannerTagsSettingsSchema;

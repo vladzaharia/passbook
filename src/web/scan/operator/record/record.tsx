@@ -32,12 +32,13 @@ import {
 } from './record-model.ts';
 import { useMarkOut } from './use-mark-out.ts';
 import { useQuietShortcut } from './use-quiet-shortcut.ts';
-import { useResolved } from './use-resolved.ts';
+import { useAbandon, useResolved } from './use-resolved.ts';
 import { useRunAct } from './use-run-act.ts';
 import './record.css';
 import './record-band.css';
 import './record-body.css';
 import './record-touch.css';
+import './record-keys.css';
 
 const R = OPERATOR_COPY.record;
 
@@ -76,6 +77,7 @@ export interface RecordContext {
   lookUp: (q: string) => void;
   /** A pass opened from a list was read; a one-tap check in acts on it here. */
   resolved?: (passId: string, outcome: ScanOutcome) => void;
+  abandon?: (passId: string) => void;
 }
 
 type Desk = PinDesk & PickerDesk;
@@ -271,6 +273,7 @@ export function RecordPass({
   useEffect(() => {
     if (outcome) ctx.resolved?.(record.passId, outcome);
   }, [outcome]);
+  useAbandon(ctx.abandon, record.passId, failed);
   useEffect(() => {
     if (loaded && document.activeElement?.hasAttribute('data-operator-record')) focusHeading();
   }, [loaded]);

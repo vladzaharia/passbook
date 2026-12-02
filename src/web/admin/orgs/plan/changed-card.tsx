@@ -12,13 +12,13 @@ import {
   Button,
   Card,
   CardBody,
-  EmptyState,
   IconButton,
   ListRow,
   ListRows,
   Select,
 } from '@/web/ui/index.ts';
 import { RowIcon } from '@/web/ui/row-icon.tsx';
+import { StateView } from '@/web/ui/state-view.tsx';
 import { FEATURE_GROUPS } from '../features/values.ts';
 import { type ChangedRow, kindLabel } from './changed-rows.ts';
 
@@ -185,11 +185,12 @@ export function ChangedCard({
       </div>
       <CardBody>
         {rows.length === 0 ? (
-          <EmptyState
-            inline
+          <StateView
+            size="inline"
+            state="empty"
             art="wallet"
             title="Nothing changed for this org."
-            description={`It gets exactly what ${planName ?? 'the plan'} includes.`}
+            line={`It gets exactly what ${planName ?? 'the plan'} includes.`}
           />
         ) : (
           <div className="flex flex-col gap-3">

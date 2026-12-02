@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { type KeyContext, type KeyInput, keyLabel, resolveKey, SHORTCUTS } from './keys.ts';
+import {
+  ariaKeys,
+  type KeyContext,
+  type KeyInput,
+  keyLabel,
+  resolveKey,
+  SHORTCUTS,
+  spokenKeys,
+} from './keys.ts';
 
 const key = (over: Partial<KeyInput> & { key: string }): KeyInput => ({
   code: '',
@@ -38,7 +46,7 @@ describe('the search field', () => {
   it('leaves letters to the field: o and n are text here', () => {
     expect(resolveKey(key({ key: 'o' }), field)).toBeNull();
     expect(resolveKey(key({ key: '/' }), field)).toBeNull();
-    expect(resolveKey(key({ key: '?' }), field)).toBeNull();
+    expect(resolveKey(key({ key: '?' }), { ...field, fieldText: true })).toBeNull();
   });
 });
 
@@ -180,5 +188,64 @@ describe('the sheet', () => {
     const ids = SHORTCUTS.map((row) => row.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids).toEqual(expect.arrayContaining(['scan', 'search', 'undo', 'help', 'primary']));
+  });
+});
+
+describe('⌘↵ is one chord for "do it" (K1)', () => {
+  const chordEnter = key({ key: 'Enter', meta: true });
+  it('checks in the highlighted row from the field', () => {
+    expect(cmd(chordEnter, ctx({ zone: 'search' }))).toEqual({ c: 'check-in-row' });
+    expect(
+      cmd(key({ key: 'Enter', ctrl: true }), ctx({ zone: 'search', platform: 'win' })),
+    ).toEqual({
+      c: 'check-in-row',
+    });
+  });
+  it('is the primary in a record, even on a focused button, and Save in a note', () => {
+    expect(cmd(chordEnter, ctx({ zone: 'record', record: true, interactive: true }))).toEqual({
+      c: 'primary',
+    });
+    expect(resolveKey(chordEnter, ctx({ zone: 'record', record: false }))).toBeNull();
+    expect(cmd(chordEnter, ctx({ zone: 'text' }))).toEqual({ c: 'save-text' });
+  });
+  it('is not the wrong platform modifier', () => {
+    expect(resolveKey(key({ key: 'Enter', ctrl: true }), ctx({ zone: 'search' }))).toBeNull();
+  });
+});
+
+describe('? in the field', () => {
+  it('opens the sheet from an empty field and is a character with text', () => {
+    expect(cmd(key({ key: '?', shift: true }), ctx({ zone: 'search', fieldText: false }))).toEqual({
+      c: 'help',
+    });
+    expect(
+      resolveKey(key({ key: '?', shift: true }), ctx({ zone: 'search', fieldText: true })),
+    ).toBeNull();
+  });
+});
+
+describe('aria-keyshortcuts names', () => {
+  it('maps caps per platform', () => {
+    expect(ariaKeys('⌘K', 'mac')).toBe('Meta+K');
+    expect(ariaKeys('⌘K', 'win')).toBe('Control+K');
+    expect(ariaKeys('⌘↵', 'mac')).toBe('Meta+Enter');
+    expect(ariaKeys('⌥1', 'mac')).toBe('Alt+1');
+    expect(ariaKeys('⌥1', 'linux')).toBe('Alt+Shift+1');
+    expect(ariaKeys('↵', 'win')).toBe('Enter');
+    expect(ariaKeys('Esc', 'linux')).toBe('Escape');
+    expect(ariaKeys('?', 'mac')).toBe('Shift+?');
+    expect(ariaKeys('⌥1-3', 'win')).toBe('Alt+1 Alt+2 Alt+3');
+  });
+  it('speaks them', () => {
+    expect(spokenKeys('⌘↵', 'mac')).toBe('Command Enter');
+    expect(spokenKeys('⌘↵', 'win')).toBe('Control Enter');
+  });
+});
+
+describe('the sheet lists the check in row', () => {
+  it('has it after open, and ⌘↵ as the primary alias', () => {
+    const ids = SHORTCUTS.map((row) => row.id);
+    expect(ids.indexOf('check-in-row')).toBe(ids.indexOf('open') + 1);
+    expect(SHORTCUTS.find((row) => row.id === 'primary')?.keys).toEqual(['↵', '⌘↵']);
   });
 });

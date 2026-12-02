@@ -59,10 +59,19 @@ export function addSessionPropagation(
   const statements: GrantedStatement[] = [];
   for (const device of devices) {
     const set: Record<string, SetValue> = {};
-    if (patch.settings)
-      set.settings = JSON.stringify(
-        mergePatch(JSON.parse(session.settings), withoutFollows(JSON.parse(device.overrides))),
-      );
+    if (patch.settings) {
+      const merged = mergePatch(
+        JSON.parse(session.settings),
+        withoutFollows(JSON.parse(device.overrides)),
+      ) as Json;
+      if (device.device_role === 'kiosk') {
+        // A kiosk's own settings are not session policy: keep them across the edit.
+        const own = JSON.parse(device.settings) as Json;
+        for (const key of ['kiosk', 'reloadedAt'])
+          if (own[key] !== undefined) merged[key] = own[key];
+      }
+      set.settings = JSON.stringify(merged);
+    }
     if (patch.timeZone) set.time_zone = session.time_zone;
     if (patch.accepts !== undefined) set.event_id = patch.accepts.eventId;
     if (Object.keys(set).length === 0) continue;

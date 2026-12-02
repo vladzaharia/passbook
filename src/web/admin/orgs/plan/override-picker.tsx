@@ -20,9 +20,9 @@ import {
   DialogClose,
   DialogContent,
   DialogTrigger,
-  EmptyState,
 } from '@/web/ui/index.ts';
 import { RowIcon } from '@/web/ui/row-icon.tsx';
+import { StateView } from '@/web/ui/state-view.tsx';
 import { FEATURE_GROUPS } from '../features/values.ts';
 
 interface Option {
@@ -129,10 +129,10 @@ export function OverridePicker({
             />
           </div>
           {flat.length === 0 ? (
-            <EmptyState
-              inline
+            <StateView
+              size="inline"
+              state="filtered"
               art="wallet"
-              variant="filtered"
               title={`No feature matches “${query.trim()}”.`}
               action={
                 <Button variant="outline" size="sm" onClick={() => setQuery('')}>

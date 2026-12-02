@@ -1,14 +1,37 @@
+import { useEffect, useState } from 'react';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
 import { sessionTime } from '../../ui/session-time.ts';
-import { keyLabel } from '../keys.ts';
+import { keyLabel, type Zone } from '../keys.ts';
 import { Kbd } from './command-field.tsx';
+import { zoneOf } from './focus.ts';
+import { type HintFacts, hintsOf } from './hints.ts';
 import { useCurrentInputMode } from './input-mode.ts';
 
 const S = OPERATOR_COPY.status;
 
-export interface KeyHint {
-  keys: string;
-  label: string;
+/** Where focus is, as the hints care: the field, a note, or anywhere else. */
+function useFocusZone(): Zone {
+  const [zone, setZone] = useState<Zone>(() => zoneOf(document.activeElement));
+  useEffect(() => {
+    const read = () => setZone(zoneOf(document.activeElement));
+    const out = () => queueMicrotask(read);
+    document.addEventListener('focusin', read);
+    document.addEventListener('focusout', out);
+    return () => {
+      document.removeEventListener('focusin', read);
+      document.removeEventListener('focusout', out);
+    };
+  }, []);
+  return zone;
+}
+
+/** The open record's primary button, as it reads (its keycap left out). */
+function primaryLabelOf(): string | undefined {
+  const button = document.querySelector('[data-operator-record] [data-primary]');
+  if (!button) return undefined;
+  const copy = button.cloneNode(true) as Element;
+  for (const cap of copy.querySelectorAll('.op-keycap')) cap.remove();
+  return copy.textContent?.trim() || undefined;
 }
 
 /** Connection and last sync on the left, the keys that work right now on the right. Fine pointer only. */
@@ -16,29 +39,43 @@ export function StatusBar({
   online,
   syncedAt,
   place,
-  hints,
+  facts,
+  timeZone,
+  onHelp,
 }: {
   online: boolean;
   syncedAt: number | null;
   place: string;
-  hints: readonly KeyHint[];
+  facts: Omit<HintFacts, 'zone' | 'primaryLabel'>;
+  timeZone: string | undefined;
+  onHelp: () => void;
 }) {
+  const zone = useFocusZone();
+  const [primaryLabel, setPrimaryLabel] = useState<string | undefined>();
+  // The record's buttons render after this bar does: read them once the commit is done.
+  useEffect(() => setPrimaryLabel(primaryLabelOf()));
   if (useCurrentInputMode() === 'touch') return null;
+  const hints = hintsOf({ ...facts, zone, primaryLabel });
   return (
     // biome-ignore lint/a11y/useSemanticElements: a footer is only a landmark directly under body
     <div role="contentinfo" className="op-status" aria-label={OPERATOR_COPY.landmark.status}>
       <span className="op-status-left">
         <span className="op-dot" data-off={online ? undefined : ''} aria-hidden />
         {online ? S.online : S.offline}
-        {syncedAt ? ` · ${S.synced.replace('{time}', sessionTime(syncedAt))}` : ''}
+        {syncedAt ? ` · ${S.synced.replace('{time}', sessionTime(syncedAt, timeZone))}` : ''}
         {place ? <span className="op-status-place"> · {place}</span> : null}
       </span>
       <span className="op-status-keys">
-        {hints.map((h) => (
-          <span key={h.label}>
-            <Kbd>{keyLabel(h.keys)}</Kbd> {h.label}
-          </span>
-        ))}
+        <span className="op-status-hints" aria-hidden>
+          {hints.map((h) => (
+            <span key={h.label}>
+              <Kbd>{keyLabel(h.keys)}</Kbd> {h.label}
+            </span>
+          ))}
+        </span>
+        <button type="button" className="op-status-help" onClick={onHelp}>
+          <Kbd>?</Kbd> {OPERATOR_COPY.hints.shortcuts}
+        </button>
       </span>
     </div>
   );

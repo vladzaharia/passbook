@@ -2,8 +2,11 @@
  * Offline check-in for one scanning session: decides reads while the connection is down, keeps the
  * list fresh and the queue draining while it is up. The machine only sees verdicts and counts.
  */
+
+import { normalisePrintCode } from '../../../shared/print-code.ts';
 import type { OfflineMode } from '../../../shared/scan-offline.ts';
 import { todayKey } from '../../lib/format.ts';
+import { typedCode } from '../input/typed-print-code.ts';
 import { localOutcome } from '../machine/outcome.ts';
 import type { ClockPort } from '../machine/ports.ts';
 import type { Counts, ScanInput, ScanOutcome } from '../machine/types.ts';
@@ -19,8 +22,8 @@ const REFRESH_MS = 60_000;
 const DRAIN_MS = 15_000;
 const BACKOFF_MS = [2000, 4000, 8000, 16_000, 32_000, 60_000] as const;
 const CONFLICTS = 'conflicts';
-/** A scan code is 26 base32 characters, a print code `P` plus 26; a typed one may be lower case, spaced or dashed. */
-const SCAN_CODE = /^P?[A-Z2-7]{26}$/;
+/** A scan code is 26 base32 characters; a typed one may be lower case, spaced or dashed. */
+const SCAN_CODE = /^[A-Z2-7]{26}$/;
 
 export interface OfflineEmit {
   outcome(key: string, outcome: ScanOutcome): void;
@@ -48,8 +51,10 @@ export interface OfflineDeps {
 /** The hashes a read could be on the list as: the code as read, and its scan-code form. */
 async function hashesOf(code: string): Promise<string[]> {
   const read = code.trim();
-  const canonical = read.toUpperCase().replace(/[\s-]/g, '');
-  const forms = SCAN_CODE.test(canonical) && canonical !== read ? [read, canonical] : [read];
+  const printed = normalisePrintCode(read);
+  const upper = read.toUpperCase().replace(/[\s-]/g, '');
+  const canonical = 'code' in printed ? printed.code : SCAN_CODE.test(upper) ? upper : read;
+  const forms = canonical !== read ? [read, canonical] : [read];
   return Promise.all(forms.map(rosterHash));
 }
 
@@ -135,6 +140,11 @@ export function createOfflineController(d: OfflineDeps) {
       // A card picked from a search has no code to hash or send: it needs a connection.
       if (!code) {
         d.emit.outcome(key, localOutcome('system', 'network', d.counts()));
+        return;
+      }
+      // A typed paper code that fails its check is a typo: refuse it without a roster lookup. Reads are never refused.
+      if (input.method === 'manual' && typedCode(code) === 'bad') {
+        d.emit.outcome(key, localOutcome('refused', 'not_found', d.counts()));
         return;
       }
       const hashes = d.mode === 'list' ? await hashesOf(code) : [];

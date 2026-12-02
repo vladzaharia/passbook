@@ -171,15 +171,27 @@ function chainOf(
   ];
 }
 
-async function loadApple(ctx: ServiceContext, orgId: string, mode: Mode, managed: boolean) {
+export async function loadApple(
+  ctx: ServiceContext,
+  orgId: string,
+  mode: Mode,
+  managed: boolean,
+  brandId: string | null = null,
+) {
   const db = ctx.env.DB;
   const own = (await listWalletIdentities(ctx, { orgId, limit: 50 })).items.filter(
     (i) => i.kind !== 'platform',
   );
-  // The identity new passes sign with: the default one while it still issues, else the newest issuing one.
+  const ofOrg = own.filter((i) => i.brandId === null);
+  // The identity new passes sign with: the brand's own, else the org's default while it still issues, else the newest issuing one.
   const identity =
-    own.find((i) => i.isDefault && i.issuing) ?? own.findLast((i) => i.issuing) ?? null;
-  const run = await latestRun(db, 'org', orgId, 'provision');
+    (brandId ? own.find((i) => i.brandId === brandId && i.issuing) : undefined) ??
+    ofOrg.find((i) => i.isDefault && i.issuing) ??
+    ofOrg.findLast((i) => i.issuing) ??
+    null;
+  const run = brandId
+    ? await latestRun(db, 'brand', brandId, 'provision')
+    : await latestRun(db, 'org', orgId, 'provision');
   return {
     identity,
     sharedIdentifier: (

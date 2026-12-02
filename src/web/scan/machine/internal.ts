@@ -1,6 +1,18 @@
 /** Reducer plumbing shared by the reduce-*.ts files. Not part of the frozen contract. */
+import type { ScanInput } from '../input/types.ts';
 import type { AssignState, AssignStrip, PendingRequest } from './assign-state.ts';
-import type { Cmd, ScanMachineDeps, ScanState } from './types.ts';
+import type { Cmd, Draft, ScanEvent, ScanMachineDeps, ScanOutcome, ScanState } from './types.ts';
+
+/** A pipelined request (speed C2): in flight beside the loop's own, answered or failed out of order. */
+export interface Pipe {
+  input: ScanInput;
+  key: string;
+  since: number;
+  /** What went out with it: a later arm or disarm does not change what a needs_approval re-sends. */
+  draft: Draft | 'auto';
+  /** The reply that landed before its turn to show. */
+  reply: Extract<ScanEvent, { type: 'answer' | 'fail' }> | null;
+}
 
 /**
  * `ScanState` plus the private clocks the reducer needs. Every extra is optional, so a plain
@@ -21,8 +33,12 @@ export interface MachineState extends ScanState {
   assign?: AssignState | null;
   /** What the strip says after an assign card closed. */
   assignStrip?: AssignStrip | null;
+  /** The second request in flight; its verdict shows after the loop's own, in read order. */
+  pipe?: Pipe | null;
   /** An admin's request waiting for this scanner, or showing. */
   tagRequest?: PendingRequest | null;
+  /** A single-read Code 128 the server did not know: red waits for a confirming read (speed C1). */
+  unknownWait?: { input: ScanInput; outcome: ScanOutcome; key: string; at: number } | null;
 }
 
 export interface Out {

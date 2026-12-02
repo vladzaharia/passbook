@@ -80,6 +80,7 @@ const EXTRA_CODES = {
   add: ['PAPER_ADD', 'add is true or false.'],
   custom: ['PAPER_SLOT', 'custom holds up to 16 slot edits and design options.'],
   back: ['PAPER_BACK', 'back is up to 6 blocks of text or up to 6 fields.'],
+  blocks: ['PAPER_BLOCK', 'blocks is up to 8 blocks per region and 24 in all.'],
 } as const;
 
 /** Static checks for `manifest.paper`. An absent block has no issues. */
@@ -107,12 +108,14 @@ export function paperManifestIssues(
   const paper = parsed.data;
   const extra = parseExtras(paper);
   if (JSON.stringify(raw).length > MAX_PAPER_BYTES)
-    error('PAPER_TOO_LARGE', 'The paper block is over 8 KB.', 'paper');
+    error('PAPER_TOO_LARGE', 'The paper block is over 16 KB.', 'paper');
   for (const { key, reserved } of extra.bad) {
     const [code, message] = EXTRA_CODES[key];
     if (reserved) error('PAPER_KEY', 'A reserved key is not allowed.', `paper.${key}`);
     else error(code, message, `paper.${key}`);
   }
+  for (const { id, region, path } of extra.skipped)
+    warn('PAPER_BLOCK', `Block ${id} cannot print.`, path, { name: id, region });
   const properties = (manifest.inputs?.properties ?? {}) as Record<string, unknown>;
   const lookups = new Set(Object.keys(manifest.lookups ?? {}));
   const lookupInput = (manifest as { scan?: { lookup?: { input?: unknown } } }).scan?.lookup?.input;

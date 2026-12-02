@@ -6,6 +6,7 @@ import type { PassColours } from '../../../passkit/print/palette.ts';
 import { printContext } from '../../../passkit/print/registry.ts';
 import type { PrintDesign, PrintMotif } from '../../../passkit/print/schema.ts';
 import type { PaperDesign } from '../../../passkit/template/paper.ts';
+import { blockListsOf } from '../../../passkit/template/paper-blocks.ts';
 import type { PaperContent } from '../../../passkit/template/paper-content.ts';
 import type { BrandMark } from '../../../shared/contracts/orgs.ts';
 import { passbookCredit } from '../../../shared/copy/passbook-credit.ts';
@@ -39,7 +40,7 @@ const plain = (v: unknown): string | readonly string[] | undefined =>
  * literal or an expression an org bound to a slot is a field under its whole key (`text:Hello`), and
  * the org's back blocks are the `back` role, one block each.
  */
-function layoutContent(c: PaperContent, zone: string): LayoutInput['content'] {
+export function layoutContent(c: PaperContent, zone: string): LayoutInput['content'] {
   const roles: Record<string, string | readonly string[]> = {};
   const fields: Record<string, string | readonly string[]> = {};
   for (const [key, value] of Object.entries(c.bound ?? {})) {
@@ -58,7 +59,16 @@ function layoutContent(c: PaperContent, zone: string): LayoutInput['content'] {
     const at = Date.parse(c[role] ?? '');
     if (Number.isFinite(at)) times[role] = at;
   }
-  return { roles, fields, brand: c.brand, times, zone };
+  const scope = {
+    holder: c.holder,
+    title: c.title,
+    venue: c.venue,
+    address: c.address,
+    room: c.room,
+    type: c.type,
+    seat: c.seat?.seat,
+  };
+  return { roles, fields, brand: c.brand, times, zone, scope };
 }
 
 /** The org's slot edits as the engine takes them: a literal or an expression binds as a field key. */
@@ -152,11 +162,14 @@ export function specInput(
   const custom = typeof paper.palette === 'object' ? paper.palette : undefined;
   const brand = paper.palette === 'brand' ? sheet.brand : undefined;
   const edits = editsOf(paper);
+  const lists = blockListsOf(paper);
+  const blocks = Object.keys(lists).length ? lists : undefined;
   return {
     design: spec,
     size: paper.size,
     ...(paper.faces ? { faces: paper.faces } : {}),
     content: layoutContent(c, zone),
+    ...(blocks ? { blocks } : {}),
     options: Object.fromEntries(paper.custom?.options ?? []),
     colours: {
       pass: brand ?? c.colors,

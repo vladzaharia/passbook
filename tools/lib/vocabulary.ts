@@ -5,7 +5,7 @@ export const METHOD_VERBS: ReadonlySet<string> = new Set(
   `accept add apply approve archive assign attach backfill bind cancel check clear clone close commit complete confirm connect
   consume count create decline delete detach diff disable download enable end ensure export hold import inspect join
   list mark match migrate offboard open override pair pause personalize preview probe promote publish reassign rebind receive
-  reenroll refresh release remove renew reopen replace replay report request resend reset resolve restore resume retire
+  reenroll refresh release reload remove renew reopen replace replay report request resend reset resolve restore resume retire
   retrieve retry reveal revoke rollback rotate save search send set share simulate stage start stop submit sync unassign undo unlock
   unpair unvoid update upload upsert verify void`.split(/\s+/),
 );
@@ -16,6 +16,8 @@ export const NOUN_PREFIXES: Readonly<Record<string, string>> = {
   bulk: 'bulk<Verb> acts on many of the resource at once (passes.bulkReissue)',
   callback: 'a provider redirect lands here (callback, receiveCallback)',
   current: 'a singleton read of the live one (bulkRuns.current)',
+  kiosk:
+    'kioskStatus and kioskPresets read the kiosk mirror and its starting points, as the paths say',
   lookup: 'terminal.lookup reads a code without acting on it',
   make: 'passes.makePrimary: the path says make-primary',
   setup: 'one-shot setup of a whole area (scanSetups.setup)',

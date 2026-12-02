@@ -1,0 +1,145 @@
+import { all, stmt } from '../../platform/db.ts';
+import type { KioskKeyKind } from './lookup-keys.ts';
+
+/** More candidates than a screen shows: more than one pass per typed value is the only ambiguity we resolve. */
+export const CANDIDATE_LIMIT = 9;
+
+export interface KioskPassRow {
+  id: string;
+  mode: 'live' | 'test';
+  serial: string;
+  personalization: Record<string, unknown> | null;
+  holderEmail: string | null;
+  status: string;
+  removedAt: number | null;
+  templateId: string;
+  templateVersion: string;
+}
+
+interface RawPass {
+  id: string;
+  mode: 'live' | 'test';
+  serial: string;
+  personalization: string | null;
+  holder_email: string | null;
+  status: string;
+  removed_at: number | null;
+  template_id: string;
+  template_version: string;
+}
+
+function objectOf(json: string | null): Record<string, unknown> | null {
+  if (!json) return null;
+  try {
+    const value: unknown = JSON.parse(json);
+    return value && typeof value === 'object' && !Array.isArray(value)
+      ? (value as Record<string, unknown>)
+      : null;
+  } catch {
+    // A pass whose personalization is not JSON has no name to find it by.
+    return null;
+  }
+}
+
+const rowOf = (r: RawPass): KioskPassRow => ({
+  id: r.id,
+  mode: r.mode,
+  serial: r.serial,
+  personalization: objectOf(r.personalization),
+  holderEmail: r.holder_email,
+  status: r.status,
+  removedAt: r.removed_at,
+  templateId: r.template_id,
+  templateVersion: r.template_version,
+});
+
+/** The pass's keys, replaced in one batch with the write that changed it. */
+export function replaceKeyStmts(
+  db: D1Database,
+  pass: { id: string; orgId: string; mode: 'live' | 'test' },
+  keys: readonly { kind: KioskKeyKind; key: string }[],
+): D1PreparedStatement[] {
+  return [
+    stmt(db, 'DELETE FROM scan_kiosk_lookup_keys WHERE pass_id = ?', [pass.id]),
+    ...keys.map((k) =>
+      stmt(
+        db,
+        `INSERT OR IGNORE INTO scan_kiosk_lookup_keys (org_id, mode, kind, key, pass_id)
+         VALUES (?, ?, ?, ?, ?)`,
+        [pass.orgId, pass.mode, k.kind, k.key, pass.id],
+      ),
+    ),
+  ];
+}
+
+export async function keyedPassIds(
+  db: D1Database,
+  orgId: string,
+  mode: 'live' | 'test',
+  kind: KioskKeyKind,
+  key: string,
+): Promise<string[]> {
+  const rows = await all<{ pass_id: string }>(
+    db,
+    `SELECT k.pass_id FROM scan_kiosk_lookup_keys k
+     JOIN passes p ON p.id = k.pass_id AND p.status = 'active'
+       AND p.removed_at IS NULL AND p.deleted_at IS NULL
+     WHERE k.org_id = ? AND k.mode = ? AND k.kind = ? AND k.key = ?
+     ORDER BY k.pass_id DESC LIMIT ${CANDIDATE_LIMIT}`,
+    [orgId, mode, kind, key],
+  );
+  return rows.map((r) => r.pass_id);
+}
+
+/** Member numbers: the pass's own `lookup_hash`, indexed on (org_id, lookup_hash). */
+export async function memberPassIds(
+  db: D1Database,
+  orgId: string,
+  mode: 'live' | 'test',
+  lookupHash: string,
+): Promise<string[]> {
+  const rows = await all<{ id: string }>(
+    db,
+    `SELECT id FROM passes
+     WHERE org_id = ? AND lookup_hash = ? AND mode = ? AND status = 'active'
+       AND removed_at IS NULL AND deleted_at IS NULL ORDER BY id LIMIT ${CANDIDATE_LIMIT}`,
+    [orgId, lookupHash, mode],
+  );
+  return rows.map((r) => r.id);
+}
+
+const PASS_COLUMNS =
+  'p.id, p.mode, p.serial, p.personalization, p.holder_email, p.status, p.removed_at, p.template_id, p.template_version';
+
+export async function passRowsByIds(
+  db: D1Database,
+  orgId: string,
+  mode: 'live' | 'test',
+  ids: readonly string[],
+): Promise<KioskPassRow[]> {
+  if (ids.length === 0) return [];
+  const rows = await all<RawPass>(
+    db,
+    `SELECT ${PASS_COLUMNS} FROM passes p
+     WHERE p.org_id = ? AND p.mode = ? AND p.deleted_at IS NULL
+       AND p.id IN (SELECT value FROM json_each(?)) ORDER BY p.id`,
+    [orgId, mode, JSON.stringify(ids)],
+  );
+  return rows.map(rowOf);
+}
+
+/** One page of an org's passes after `after`, for the backfill. */
+export async function passPageAfter(
+  db: D1Database,
+  orgId: string,
+  after: string,
+  limit: number,
+): Promise<KioskPassRow[]> {
+  const rows = await all<RawPass>(
+    db,
+    `SELECT ${PASS_COLUMNS} FROM passes p
+     WHERE p.org_id = ? AND p.id > ? AND p.deleted_at IS NULL ORDER BY p.id LIMIT ?`,
+    [orgId, after, limit],
+  );
+  return rows.map(rowOf);
+}

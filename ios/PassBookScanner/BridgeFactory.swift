@@ -5,6 +5,8 @@ struct BridgeKit {
     let customerDisplay: CustomerDisplayHandler
     let capabilities: CapabilitiesHandler
     let ready: LoadReadyHandler
+    let signIn: SignInHandler
+    let links: LinkRouter
 }
 
 /// One place that builds the handler list, for the view controller and for tests.
@@ -21,10 +23,15 @@ enum BridgeFactory {
         router.register(TagReadHandler(hardware: hardware, scan: scan))
         router.register(HapticHandler())
         router.register(customerDisplay)
+        let signIn = SignInHandler(auth: SystemAuthSession(window: { [weak context] in context?.window }))
+        let links = LinkRouter()
+        links.signIn = signIn
+        router.register(signIn)
+        router.register(links)
         router.registerPlaceholders()
         router.register(capabilities)
         let ready = LoadReadyHandler()
         router.register(ready)
-        return BridgeKit(router: router, scan: scan, customerDisplay: customerDisplay, capabilities: capabilities, ready: ready)
+        return BridgeKit(router: router, scan: scan, customerDisplay: customerDisplay, capabilities: capabilities, ready: ready, signIn: signIn, links: links)
     }
 }

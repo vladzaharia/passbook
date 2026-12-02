@@ -57,6 +57,10 @@ const NOT_COLLECTIONS = new Set([
   '/api/v1/scan/help',
   // People on shift in the requester's session: capped at 100 and deduped live, not a page.
   '/api/v1/scan/approvers',
+  // The kiosk's host picker: a name search capped to a few matches, not a page.
+  '/api/v1/scan/kiosk/hosts',
+  // The kiosk wizard's nine fixed starting points.
+  '/api/v1/kiosk-presets',
 ]);
 /** Streams keep `after`: a position in an ordered log, not a page. */
 const STREAMS = new Set(['/api/v1/events', '/api/v1/scan/live']);

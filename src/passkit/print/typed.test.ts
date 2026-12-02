@@ -8,6 +8,7 @@ import { PrintDesignSchema } from './schema.ts';
 import type { PrintFormat } from './schema-base.ts';
 
 const PT = 25.4 / 72;
+const TWO = ['H6K3 4V5J W3T8 34MM', '494V M3W5 9W3W WK9J'];
 
 /** A design holding one typed slot, so the row split is tested per stock. */
 function typedOn(format: PrintFormat, w: number, lines: 1 | 2, size = 10, h = 14) {
@@ -48,34 +49,33 @@ describe('typed print code', () => {
 
   it('prints in groups of 4 in two rows on card', () => {
     expect(typed('card-landscape', 'cr80', 40, 2).rows).toEqual([
-      'PK7Q M3XR TWA2 D5HJ',
-      'N6BV 4CEY LZG',
+      'H6K3 4V5J W3T8 34MM',
+      '494V M3W5 9W3W WK9J',
     ]);
   });
 
   it('keeps two rows on a strip, even when one would fit', () => {
-    expect(typed('strip', 'atb', 120, 1).rows).toEqual(['PK7Q M3XR TWA2 D5HJ', 'N6BV 4CEY LZG']);
+    expect(typed('strip', 'atb', 120, 1).rows).toEqual(TWO);
   });
 
   it('prints one row on half and page only when it fits at the slot size', () => {
-    const one = ['PK7Q M3XR TWA2 D5HJ N6BV 4CEY LZG'];
-    expect(typed('half', 'half', 80, 1).rows).toEqual(one);
-    expect(typed('page', 'a4', 100, 1).rows).toEqual(one);
-    // Seven groups at 10 pt need about 74.5 mm: a 72 mm column takes two rows at 10 pt.
+    const one = ['H6K3 4V5J W3T8 34MM 494V M3W5 9W3W WK9J'];
+    expect(typed('half', 'half', 100, 1).rows).toEqual(one);
+    expect(typed('page', 'a4', 120, 1).rows).toEqual(one);
+    // Eight groups at 10 pt need about 88 mm: a 72 mm column takes two rows at 10 pt.
     const { rows, texts } = typed('page', 'a4', 72, 1);
-    expect(rows).toEqual(['PK7Q M3XR TWA2 D5HJ', 'N6BV 4CEY LZG']);
+    expect(rows).toEqual(TWO);
     for (const t of texts.slice(1)) expect(t.size).toBeCloseTo(10 * PT, 6);
   });
 
   it('breaks after four groups on paper below 72 mm or when the slot asks for two lines', () => {
-    const two = ['PK7Q M3XR TWA2 D5HJ', 'N6BV 4CEY LZG'];
-    expect(typed('half', 'half', 70, 1).rows).toEqual(two);
-    expect(typed('page', 'a4', 100, 2).rows).toEqual(two);
+    expect(typed('half', 'half', 70, 1).rows).toEqual(TWO);
+    expect(typed('page', 'a4', 100, 2).rows).toEqual(TWO);
   });
 
   it('steps down to the typed floor, then breaks between groups, never mid-group or with an ellipsis', () => {
     const { rows, texts } = typed('card-landscape', 'cr80', 16, 2, 10, 30);
-    expect(rows.join(' ')).toBe('PK7Q M3XR TWA2 D5HJ N6BV 4CEY LZG');
+    expect(rows.join(' ')).toBe('H6K3 4V5J W3T8 34MM 494V M3W5 9W3W WK9J');
     expect(rows.length).toBeGreaterThan(2);
     for (const r of rows) expect(r).not.toContain('…');
     for (const t of texts.slice(1)) expect(t.size).toBeCloseTo(8 * PT, 6);
@@ -105,6 +105,6 @@ describe('typed print code', () => {
       i.type === 'text' ? [i.runs.map((r) => r.text).join('')] : [],
     );
     expect(rows.slice(1)).toEqual(['AB12 CD']);
-    expect(CODE).toHaveLength(27);
+    expect(CODE).toHaveLength(32);
   });
 });

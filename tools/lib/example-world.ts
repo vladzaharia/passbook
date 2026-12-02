@@ -51,6 +51,7 @@ export const IDS: Record<string, string> = {
   incident2: id(0xac),
   file: id(0x14),
   revision: id(0x34),
+  brand: id(0x44),
 };
 
 /** A tag or a key name (singular, lower-case) to the kind of resource whose id it holds. */

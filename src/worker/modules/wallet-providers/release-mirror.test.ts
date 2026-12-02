@@ -1,4 +1,4 @@
-// The release table every migration leaves (0229) equals RELEASE, its rows are fixed, and a release goes back to dark
+// The release table (0229): its rows are fixed, and a release goes back to dark
 // only once every copy of that provider and mode is retired.
 import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
@@ -12,7 +12,6 @@ import {
 import { withoutTrigger } from '../../../../test/helpers/triggers.ts';
 import { all, run } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';
-import { RELEASE } from './release.ts';
 
 const db = () => (env as AppEnv).DB;
 const setState = (state: string, provider = 'google', mode = 'test') =>
@@ -23,15 +22,15 @@ const setState = (state: string, provider = 'google', mode = 'test') =>
   );
 
 describe('wallet_provider_releases', () => {
-  it('equals RELEASE after every migration', async () => {
-    const rows = await all<{
-      provider: 'google' | 'samsung';
-      mode: 'live' | 'test';
-      state: string;
-    }>(db(), 'SELECT provider, mode, state FROM wallet_provider_releases ORDER BY provider, mode');
-    expect(rows).toHaveLength(4);
-    for (const row of rows)
-      expect(row.state, `${row.provider} ${row.mode}`).toBe(RELEASE[row.provider][row.mode]);
+  // Migrations against RELEASE: tools/lib/wallet-release-sql.test.ts and tools/check-migrations.ts fold the migration
+  // files. The worker setup starts this table dark (test/setup/apply-migrations.ts).
+  it('has a row per provider and mode', async () => {
+    expect(
+      await all(
+        db(),
+        'SELECT provider, mode FROM wallet_provider_releases ORDER BY provider, mode',
+      ),
+    ).toHaveLength(4);
   });
 
   it('keeps its four rows', async () => {

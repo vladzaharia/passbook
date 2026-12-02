@@ -1,0 +1,293 @@
+{
+  "date": "2026-12-01",
+  "changes": [
+    {
+      "key": "DELETE /api/v1/scan/staff 200.workspace.device.capabilities.nfcReader.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "class": "notable",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200.workspace.device.capabilities.nfcReader.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "note": "An external reader reports CARD_NO_STABLE_ID for a tag with a random ID and no NDEF."
+    },
+    {
+      "key": "DELETE /api/v1/scan/staff 200.workspace.device.nfcReaderStatus.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "class": "notable",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200.workspace.device.nfcReaderStatus.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "note": "An external reader reports CARD_NO_STABLE_ID for a tag with a random ID and no NDEF."
+    },
+    {
+      "key": "GET /api/v1/scan/session 200.workspace.device.capabilities.nfcReader.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "class": "notable",
+      "operationId": "scan.getScanSession",
+      "op": "GET /api/v1/scan/session",
+      "change": "200.workspace.device.capabilities.nfcReader.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "note": "An external reader reports CARD_NO_STABLE_ID for a tag with a random ID and no NDEF."
+    },
+    {
+      "key": "GET /api/v1/scan/session 200.workspace.device.nfcReaderStatus.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "class": "notable",
+      "operationId": "scan.getScanSession",
+      "op": "GET /api/v1/scan/session",
+      "change": "200.workspace.device.nfcReaderStatus.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "note": "An external reader reports CARD_NO_STABLE_ID for a tag with a random ID and no NDEF."
+    },
+    {
+      "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].capabilities.nfcReader.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "class": "notable",
+      "operationId": "scanners.getScanningSessionsById",
+      "op": "GET /api/v1/scanning-sessions/{id}",
+      "change": "200.devices[].capabilities.nfcReader.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "note": "An external reader reports CARD_NO_STABLE_ID for a tag with a random ID and no NDEF."
+    },
+    {
+      "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].nfcReaderStatus.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "class": "notable",
+      "operationId": "scanners.getScanningSessionsById",
+      "op": "GET /api/v1/scanning-sessions/{id}",
+      "change": "200.devices[].nfcReaderStatus.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "note": "An external reader reports CARD_NO_STABLE_ID for a tag with a random ID and no NDEF."
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].capabilities.nfcReader.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "class": "notable",
+      "operationId": "scanners.patchScanningSessionsById",
+      "op": "PATCH /api/v1/scanning-sessions/{id}",
+      "change": "200.devices[].capabilities.nfcReader.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "note": "An external reader reports CARD_NO_STABLE_ID for a tag with a random ID and no NDEF."
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].nfcReaderStatus.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "class": "notable",
+      "operationId": "scanners.patchScanningSessionsById",
+      "op": "PATCH /api/v1/scanning-sessions/{id}",
+      "change": "200.devices[].nfcReaderStatus.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "note": "An external reader reports CARD_NO_STABLE_ID for a tag with a random ID and no NDEF."
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.capabilities.nfcReader.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "class": "notable",
+      "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+      "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+      "change": "200.capabilities.nfcReader.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "note": "An external reader reports CARD_NO_STABLE_ID for a tag with a random ID and no NDEF."
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.nfcReaderStatus.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "class": "notable",
+      "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+      "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+      "change": "200.nfcReaderStatus.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "note": "An external reader reports CARD_NO_STABLE_ID for a tag with a random ID and no NDEF."
+    },
+    {
+      "key": "POST /api/v1/scan/actions body.input|2.tag.incomplete: optional input field added",
+      "class": "additive",
+      "operationId": "scan.postScanActions",
+      "op": "POST /api/v1/scan/actions",
+      "change": "body.input|2.tag.incomplete: optional input field added",
+      "note": "A tag read may be marked incomplete: it stopped before the contents were known, so never link or write it."
+    },
+    {
+      "key": "POST /api/v1/scan/device 200.device.capabilities.nfcReader.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "class": "notable",
+      "operationId": "scan.postScanDevice",
+      "op": "POST /api/v1/scan/device",
+      "change": "200.device.capabilities.nfcReader.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "note": "An external reader reports CARD_NO_STABLE_ID for a tag with a random ID and no NDEF."
+    },
+    {
+      "key": "POST /api/v1/scan/device 200.device.nfcReaderStatus.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "class": "notable",
+      "operationId": "scan.postScanDevice",
+      "op": "POST /api/v1/scan/device",
+      "change": "200.device.nfcReaderStatus.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "note": "An external reader reports CARD_NO_STABLE_ID for a tag with a random ID and no NDEF."
+    },
+    {
+      "key": "POST /api/v1/scan/device body.capabilities.nfcReader.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "class": "additive",
+      "operationId": "scan.postScanDevice",
+      "op": "POST /api/v1/scan/device",
+      "change": "body.capabilities.nfcReader.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "note": "An external reader reports CARD_NO_STABLE_ID for a tag with a random ID and no NDEF."
+    },
+    {
+      "key": "POST /api/v1/scan/help body.act.input|2.tag.incomplete: optional input field added",
+      "class": "additive",
+      "operationId": "scan.postScanHelp",
+      "op": "POST /api/v1/scan/help",
+      "change": "body.act.input|2.tag.incomplete: optional input field added",
+      "note": "A tag read may be marked incomplete: it stopped before the contents were known, so never link or write it."
+    },
+    {
+      "key": "POST /api/v1/scan/pair 200.workspace.device.capabilities.nfcReader.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "class": "notable",
+      "operationId": "scan.postScanPair",
+      "op": "POST /api/v1/scan/pair",
+      "change": "200.workspace.device.capabilities.nfcReader.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "note": "An external reader reports CARD_NO_STABLE_ID for a tag with a random ID and no NDEF."
+    },
+    {
+      "key": "POST /api/v1/scan/pair 200.workspace.device.nfcReaderStatus.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "class": "notable",
+      "operationId": "scan.postScanPair",
+      "op": "POST /api/v1/scan/pair",
+      "change": "200.workspace.device.nfcReaderStatus.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "note": "An external reader reports CARD_NO_STABLE_ID for a tag with a random ID and no NDEF."
+    },
+    {
+      "key": "POST /api/v1/scan/resolve body.input|2.tag.incomplete: optional input field added",
+      "class": "additive",
+      "operationId": "scan.postScanResolve",
+      "op": "POST /api/v1/scan/resolve",
+      "change": "body.input|2.tag.incomplete: optional input field added",
+      "note": "A tag read may be marked incomplete: it stopped before the contents were known, so never link or write it."
+    },
+    {
+      "key": "POST /api/v1/scan/role 200.workspace.device.capabilities.nfcReader.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "class": "notable",
+      "operationId": "scan.postScanRole",
+      "op": "POST /api/v1/scan/role",
+      "change": "200.workspace.device.capabilities.nfcReader.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "note": "An external reader reports CARD_NO_STABLE_ID for a tag with a random ID and no NDEF."
+    },
+    {
+      "key": "POST /api/v1/scan/role 200.workspace.device.nfcReaderStatus.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "class": "notable",
+      "operationId": "scan.postScanRole",
+      "op": "POST /api/v1/scan/role",
+      "change": "200.workspace.device.nfcReaderStatus.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "note": "An external reader reports CARD_NO_STABLE_ID for a tag with a random ID and no NDEF."
+    },
+    {
+      "key": "POST /api/v1/scan/sign-out body.read.incomplete: optional input field added",
+      "class": "additive",
+      "operationId": "scan.postScanSignOut",
+      "op": "POST /api/v1/scan/sign-out",
+      "change": "body.read.incomplete: optional input field added",
+      "note": "A tag read may be marked incomplete: it stopped before the contents were known, so never link or write it."
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200.workspace.device.capabilities.nfcReader.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "class": "notable",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200.workspace.device.capabilities.nfcReader.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "note": "An external reader reports CARD_NO_STABLE_ID for a tag with a random ID and no NDEF."
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200.workspace.device.nfcReaderStatus.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "class": "notable",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200.workspace.device.nfcReaderStatus.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "note": "An external reader reports CARD_NO_STABLE_ID for a tag with a random ID and no NDEF."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/extend 200.workspace.device.capabilities.nfcReader.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "class": "notable",
+      "operationId": "scan.postScanStaffExtend",
+      "op": "POST /api/v1/scan/staff/extend",
+      "change": "200.workspace.device.capabilities.nfcReader.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "note": "An external reader reports CARD_NO_STABLE_ID for a tag with a random ID and no NDEF."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/extend 200.workspace.device.nfcReaderStatus.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "class": "notable",
+      "operationId": "scan.postScanStaffExtend",
+      "op": "POST /api/v1/scan/staff/extend",
+      "change": "200.workspace.device.nfcReaderStatus.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "note": "An external reader reports CARD_NO_STABLE_ID for a tag with a random ID and no NDEF."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.capabilities.nfcReader.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "class": "notable",
+      "operationId": "scan.postScanStaffPin",
+      "op": "POST /api/v1/scan/staff/pin",
+      "change": "200.session.workspace.device.capabilities.nfcReader.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "note": "An external reader reports CARD_NO_STABLE_ID for a tag with a random ID and no NDEF."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.nfcReaderStatus.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "class": "notable",
+      "operationId": "scan.postScanStaffPin",
+      "op": "POST /api/v1/scan/staff/pin",
+      "change": "200.session.workspace.device.nfcReaderStatus.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "note": "An external reader reports CARD_NO_STABLE_ID for a tag with a random ID and no NDEF."
+    },
+    {
+      "key": "POST /api/v1/scan/tag-enrollments/{id}/complete body.tag.incomplete: optional input field added",
+      "class": "additive",
+      "operationId": "scan.postScanTagEnrollmentsByIdComplete",
+      "op": "POST /api/v1/scan/tag-enrollments/{id}/complete",
+      "change": "body.tag.incomplete: optional input field added",
+      "note": "A tag read may be marked incomplete: it stopped before the contents were known, so never link or write it."
+    },
+    {
+      "key": "POST /api/v1/scan/tags/bind body.tag.incomplete: optional input field added",
+      "class": "additive",
+      "operationId": "scan.postScanTagsBind",
+      "op": "POST /api/v1/scan/tags/bind",
+      "change": "body.tag.incomplete: optional input field added",
+      "note": "A tag read may be marked incomplete: it stopped before the contents were known, so never link or write it."
+    },
+    {
+      "key": "POST /api/v1/scan/tags/inspect body.tag.incomplete: optional input field added",
+      "class": "additive",
+      "operationId": "scan.postScanTagsInspect",
+      "op": "POST /api/v1/scan/tags/inspect",
+      "change": "body.tag.incomplete: optional input field added",
+      "note": "A tag read may be marked incomplete: it stopped before the contents were known, so never link or write it."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions 201.devices[].capabilities.nfcReader.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "class": "notable",
+      "operationId": "scanners.postScanningSessions",
+      "op": "POST /api/v1/scanning-sessions",
+      "change": "201.devices[].capabilities.nfcReader.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "note": "An external reader reports CARD_NO_STABLE_ID for a tag with a random ID and no NDEF."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions 201.devices[].nfcReaderStatus.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "class": "notable",
+      "operationId": "scanners.postScanningSessions",
+      "op": "POST /api/v1/scanning-sessions",
+      "change": "201.devices[].nfcReaderStatus.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "note": "An external reader reports CARD_NO_STABLE_ID for a tag with a random ID and no NDEF."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/devices 201.capabilities.nfcReader.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "class": "notable",
+      "operationId": "scanners.postScanningSessionsByIdDevices",
+      "op": "POST /api/v1/scanning-sessions/{id}/devices",
+      "change": "201.capabilities.nfcReader.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "note": "An external reader reports CARD_NO_STABLE_ID for a tag with a random ID and no NDEF."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/devices 201.nfcReaderStatus.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "class": "notable",
+      "operationId": "scanners.postScanningSessionsByIdDevices",
+      "op": "POST /api/v1/scanning-sessions/{id}/devices",
+      "change": "201.nfcReaderStatus.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "note": "An external reader reports CARD_NO_STABLE_ID for a tag with a random ID and no NDEF."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].capabilities.nfcReader.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "class": "notable",
+      "operationId": "scanners.postScanningSessionsByIdHold",
+      "op": "POST /api/v1/scanning-sessions/{id}/hold",
+      "change": "200.devices[].capabilities.nfcReader.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "note": "An external reader reports CARD_NO_STABLE_ID for a tag with a random ID and no NDEF."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].nfcReaderStatus.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "class": "notable",
+      "operationId": "scanners.postScanningSessionsByIdHold",
+      "op": "POST /api/v1/scanning-sessions/{id}/hold",
+      "change": "200.devices[].nfcReaderStatus.code: enum value \"CARD_NO_STABLE_ID\" added",
+      "note": "An external reader reports CARD_NO_STABLE_ID for a tag with a random ID and no NDEF."
+    }
+  ]
+}

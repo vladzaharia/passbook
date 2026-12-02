@@ -4,6 +4,8 @@
  * sheet is drawn from the same table.
  */
 
+import type { RowList } from './lists/row-keys.ts';
+
 export type OperatorView = 'activity' | 'problems' | 'inside';
 
 /** Where focus is: the command field, another text control (a note), or anywhere else. */
@@ -17,6 +19,8 @@ export type Command =
   | { c: 'move'; by: 1 | -1 }
   | { c: 'open' }
   | { c: 'primary' }
+  | { c: 'check-in-row' }
+  | { c: 'save-text' }
   | { c: 'out' }
   | { c: 'note' }
   | { c: 'photo' }
@@ -51,6 +55,61 @@ export function keyLabel(text: string, platform: Platform = detectPlatform()): s
   return text.replace('⌘', 'Ctrl+').replace('⌥', platform === 'linux' ? 'Alt+Shift+' : 'Alt+');
 }
 
+const SPOKEN: Record<string, string> = {
+  '↵': 'Enter',
+  Esc: 'Escape',
+  '↑': 'Up',
+  '↓': 'Down',
+  '/': 'Slash',
+  '?': 'Question mark',
+};
+
+/** A cap as aria-keyshortcuts names it: `⌘↵` is `Meta+Enter` on a Mac and `Control+Enter` elsewhere. */
+export function ariaKeys(text: string, platform: Platform = detectPlatform()): string {
+  const ARIA: Record<string, string> = {
+    '↵': 'Enter',
+    Esc: 'Escape',
+    '?': 'Shift+?',
+    '↑': 'ArrowUp',
+    '↓': 'ArrowDown',
+  };
+  const range = /^⌥(\d)-(\d)$/.exec(text);
+  if (range) {
+    const [from, to] = [Number(range[1]), Number(range[2])];
+    return Array.from({ length: to - from + 1 }, (_, i) => ariaKeys(`⌥${from + i}`, platform)).join(
+      ' ',
+    );
+  }
+  let rest = text;
+  const mods: string[] = [];
+  if (rest.startsWith('⌘')) {
+    mods.push(platform === 'mac' ? 'Meta' : 'Control');
+    rest = rest.slice(1);
+  }
+  if (rest.startsWith('⌥')) {
+    mods.push('Alt');
+    if (platform === 'linux') mods.push('Shift');
+    rest = rest.slice(1);
+  }
+  return [...mods, ARIA[rest] ?? rest].join('+');
+}
+
+/** A cap as a person says it: "Command Enter", "Control Enter", "Option 1". */
+export function spokenKeys(text: string, platform: Platform = detectPlatform()): string {
+  const words: string[] = [];
+  let rest = text;
+  if (rest.startsWith('⌘')) {
+    words.push(platform === 'mac' ? 'Command' : 'Control');
+    rest = rest.slice(1);
+  }
+  if (rest.startsWith('⌥')) {
+    words.push(platform === 'linux' ? 'Alt Shift' : platform === 'mac' ? 'Option' : 'Alt');
+    rest = rest.slice(1);
+  }
+  words.push(SPOKEN[rest] ?? rest);
+  return words.join(' ');
+}
+
 export interface KeyContext {
   platform: Platform;
   /** The focused control holds text, so ⌘Z there is its own undo. */
@@ -66,6 +125,8 @@ export interface KeyContext {
   record: boolean;
   rollCall: boolean;
   walkIn: boolean;
+  /** The list whose row holds focus: O acts on a Who's in row, S and X on a roll-call row, with no record open. */
+  rowList?: RowList | null;
   /** This device has a scan it may undo now. */
   undoable: boolean;
 }
@@ -96,6 +157,12 @@ function chord(k: KeyInput, c: KeyContext): Resolved | null {
   const letter = k.key.toLowerCase();
   if (stray) return null;
   if (mod && !k.alt) {
+    if (k.key === 'Enter') {
+      // One chord means do it: the row's check in from the field, the primary in a record, Save in a note.
+      if (c.zone === 'search') return now({ c: 'check-in-row' });
+      if (c.zone === 'text') return now({ c: 'save-text' });
+      return c.record ? now({ c: 'primary' }) : null;
+    }
     if (letter === 'k') return now({ c: 'focus-search' });
     // A text control keeps its own undo; with nothing to undo the browser keeps ⌘Z too.
     if (letter === 'z' && !k.shift)
@@ -117,6 +184,8 @@ function inField(k: KeyInput, c: KeyContext): Resolved | null {
   if (k.key === 'ArrowDown') return now({ c: 'move', by: 1 });
   if (k.key === 'ArrowUp') return now({ c: 'move', by: -1 });
   if (k.key === 'Enter') return now({ c: 'open' });
+  // A character in a field with text; on its own it asks for the sheet (a code never starts with it).
+  if (k.key === '?' && !c.fieldText) return now({ c: 'help' });
   return null;
 }
 
@@ -130,6 +199,11 @@ function inRecord(k: KeyInput, c: KeyContext): Resolved | null {
   const letter = k.key.toLowerCase();
   if (k.key === '/') return later({ c: 'focus-search' });
   if (k.key === '?') return later({ c: 'help' });
+  if (c.rowList && !k.shift) {
+    if (c.rowList === 'inside' && letter === 'o') return later({ c: 'out' }, false);
+    if (c.rowList === 'roll' && letter === 's') return later({ c: 'safe' }, false);
+    if (c.rowList === 'roll' && letter === 'x') return later({ c: 'gone' }, false);
+  }
   if (c.record && !k.shift) {
     if (letter === 'o') return later({ c: 'out' }, false);
     if (letter === 'n') return later({ c: 'note' });
@@ -166,9 +240,10 @@ export const SHORTCUTS: readonly ShortcutRow[] = [
   { id: 'search', group: 'find', keys: ['/', '⌘K'], label: 'Search' },
   { id: 'move', group: 'find', keys: ['↑', '↓'], label: 'Move' },
   { id: 'open', group: 'find', keys: ['↵'], label: 'Open, or scan a typed code' },
+  { id: 'check-in-row', group: 'find', keys: ['⌘↵'], label: 'Check in' },
   { id: 'clear', group: 'find', keys: ['Esc'], label: 'Clear, then leave the field' },
   { id: 'walk-in', group: 'find', keys: ['⌥N'], label: 'Add a walk-in', when: 'walkIn' },
-  { id: 'primary', group: 'record', keys: ['↵'], label: 'Primary action', when: 'record' },
+  { id: 'primary', group: 'record', keys: ['↵', '⌘↵'], label: 'Primary action', when: 'record' },
   { id: 'out', group: 'record', keys: ['O'], label: 'Mark out', when: 'record' },
   { id: 'note', group: 'record', keys: ['N'], label: 'Add a note', when: 'record' },
   { id: 'photo', group: 'record', keys: ['P'], label: 'Add a photo', when: 'record' },

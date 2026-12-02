@@ -179,6 +179,8 @@ export async function createRuntime(
     snapshot: store.getSnapshot,
     nfcReader: () => scanner?.settings.reader === 'nfc',
     syncCameraMode,
+    refreshCamera: () => camera.refresh(),
+    diagnostics: (body) => api.appDiagnostics(body),
     tagEnded,
     fail: (key) => store.dispatch({ type: 'fail', key, error: 'timeout' }),
   });

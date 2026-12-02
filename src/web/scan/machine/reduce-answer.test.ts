@@ -122,7 +122,7 @@ describe('answer', () => {
     const closed = step(v.state, { type: 'tick' }, at(100 + SCAN_TIMING.OK_HOLD));
     expect(closed.state.loop.s).toBe('ready');
     expect(closed.state.card?.phase).toBe('tucking');
-    const early = step(v.state, readOf('BBBB2222'), at(300));
+    const early = step(v.state, readOf('BBBB2222'), at(200));
     const closedNext = step(
       early.state,
       { type: 'tick' },
@@ -136,7 +136,7 @@ describe('answer', () => {
   it('a verdict mid-rise swaps once; a desk ready answer opens the member panel', () => {
     const first = sent();
     const v1 = step(first.state, answerOf(first.key), at(100));
-    const second = step(v1.state, readOf('BBBB2222'), at(100 + 350));
+    const second = step(v1.state, readOf('BBBB2222'), at(100 + 150));
     const key2 = requestKey(second.cmds);
     const v2 = step(second.state, answerOf(key2, 'refused', 'voided'), at(100 + 400));
     expect(cmdsOf(v2.cmds, 'card.swap')).toHaveLength(1);

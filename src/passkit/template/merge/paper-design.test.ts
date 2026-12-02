@@ -76,4 +76,27 @@ describe('paper design group', () => {
     );
     expect(man(r).paper).toBeUndefined();
   });
+
+  it('a block is never spliced across kinds', () => {
+    const blk = (d: any, b: object) =>
+      (m(d).paper.blocks = { regions: { details: { blocks: [{ id: 'a', ...b }] } } });
+    const r = run(
+      (d) => blk(d, { kind: 'note', text: 'x', lines: 3 }),
+      (d) => blk(d, { kind: 'heading', text: 'y' }),
+    );
+    const got = man(r).paper.blocks?.regions.details.blocks[0];
+    expect(got.kind === 'heading' ? 'lines' in got : false).toBe(false);
+  });
+
+  it('one side editing a block while the other removes it is not a mixed block', () => {
+    const r = run(
+      (d) =>
+        (m(d).paper.blocks = {
+          regions: { details: { blocks: [{ id: 'a', kind: 'note', text: 'x' }] } },
+        }),
+      (d) => (m(d).paper.blocks = { regions: { details: { blocks: [] } } }),
+    );
+    const list = man(r).paper.blocks?.regions.details.blocks ?? [];
+    for (const b of list) expect(b).toMatchObject({ id: 'a', kind: 'note' });
+  });
 });

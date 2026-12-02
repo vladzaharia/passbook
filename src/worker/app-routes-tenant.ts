@@ -10,6 +10,7 @@ import { orgEventPassRoutes } from './modules/billing/routes-event-pass.ts';
 import { orgOverageRoutes } from './modules/billing/routes-overage.ts';
 import { orgPlanChangeRoutes } from './modules/billing/routes-plan-change.ts';
 import { orgPurchaseRoutes } from './modules/billing/routes-purchase.ts';
+import { brandsRoutes } from './modules/brands/routes.ts';
 import { broadcastsRoutes } from './modules/broadcasts/routes.ts';
 import { bundlesRoutes } from './modules/bundles/routes.ts';
 import { connectionsRoutes, connectorsRoutes } from './modules/connections/routes.ts';
@@ -28,6 +29,9 @@ import { userClaimsRoutes } from './modules/idp/routes-claims.ts';
 import { userHoldRoutes } from './modules/idp/routes-ops.ts';
 import { userAccessRoutes } from './modules/idp/routes-users.ts';
 import { joinLinksRoutes } from './modules/join/routes-admin.ts';
+import { kioskPresetsRoutes } from './modules/kiosk/routes-admin.ts';
+import { scanHostsRoutes } from './modules/kiosk/routes-hosts.ts';
+import { kioskHostRoutes } from './modules/kiosk/routes-hosts-picker.ts';
 import { meRoutes } from './modules/me/routes.ts';
 import { messageRulesRoutes } from './modules/message-rules/routes.ts';
 import { metricsRoutes } from './modules/metrics/routes.ts';
@@ -68,6 +72,7 @@ import { usersRoutes } from './modules/users/routes.ts';
 import { walletProviderAccountRoutes } from './modules/wallet-providers/routes-accounts.ts';
 import { walletCredentialRoutes } from './modules/wallet-providers/routes-credentials.ts';
 import { walletEnrolmentRoutes } from './modules/wallet-providers/routes-enrolments.ts';
+import { googleManagedStartRoutes } from './modules/wallet-providers/routes-google-managed.ts';
 import { walletHealthRoutes } from './modules/wallet-providers/routes-health.ts';
 import { walletReissueRoutes } from './modules/wallet-providers/routes-reissue.ts';
 import { walletProviderStatusRoutes } from './modules/wallet-providers/routes-status.ts';
@@ -111,9 +116,11 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/invitations', invitationRoutes],
     ['/api/v1/orgs', passSetupRoutes],
     ['/api/v1/orgs', passSetupWriteRoutes],
+    ['/api/v1/orgs', brandsRoutes],
     ['/api/v1/orgs', orgsRoutes],
     ['/api/v1/brand', brandRoutes],
     ['/api/v1/orgs', walletCredentialRoutes],
+    ['/api/v1/orgs', googleManagedStartRoutes],
     ['/api/v1/orgs', walletEnrolmentRoutes],
     ['/api/v1/orgs', retentionRoutes],
     ['/api/v1/orgs', orgLifecycleRoutes],
@@ -164,6 +171,8 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/metrics', metricsRoutes],
     ['/api/v1/scan', scanPairRoutes],
     ['/api/v1/scan', scanRoutes],
+    ['/api/v1/scan', kioskHostRoutes],
+    ['/api/v1/scan-hosts', scanHostsRoutes],
     ['/api/v1/scanners', scannersRoutes],
     ['/api/v1/scan-setups', scanSetupsRoutes],
     ['/api/v1/scanning-sessions', scanningSessionsRoutes],
@@ -173,6 +182,7 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/scan-staff', scanStaffRoutes],
     ['/api/v1/scan-zones', scanZonesRoutes],
     ['/api/v1/scan-agreements', scanAgreementsRoutes],
+    ['/api/v1/kiosk-presets', kioskPresetsRoutes],
     ['/api/v1/scans', scansRoutes],
     ['/api/v1/roll-calls', rollCallRoutes],
     ['/api/v1/scan-display', scanDisplayRoutes],

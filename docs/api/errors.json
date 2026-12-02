@@ -621,6 +621,24 @@
       ]
     },
     {
+      "code": "APP_SESSION_SCOPE",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "platform"
+      ]
+    },
+    {
+      "code": "APP_SESSION_STEP_UP",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "platform"
+      ]
+    },
+    {
       "code": "ARCHIVE_TOO_LARGE",
       "statuses": [
         413
@@ -907,6 +925,25 @@
       ]
     },
     {
+      "code": "BRAND_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "brands"
+      ]
+    },
+    {
+      "code": "BRAND_ID_RETIRED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "identities",
+        "wallet-providers"
+      ]
+    },
+    {
       "code": "BRAND_IMAGE_NOT_FOUND",
       "statuses": [
         404
@@ -916,12 +953,35 @@
       ]
     },
     {
+      "code": "BRAND_IN_USE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "brands"
+      ]
+    },
+    {
       "code": "BRAND_MARK_NOT_ALLOWED",
       "statuses": [
         403
       ],
       "modules": [
         "orgs"
+      ]
+    },
+    {
+      "code": "BRAND_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "brands",
+        "identities",
+        "orgs",
+        "passes",
+        "templates",
+        "wallet-providers"
       ]
     },
     {
@@ -1165,6 +1225,15 @@
       ],
       "modules": [
         "passes"
+      ]
+    },
+    {
+      "code": "BUNDLE_BRAND_MIXED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "bundles"
       ]
     },
     {
@@ -1544,7 +1613,8 @@
         409
       ],
       "modules": [
-        "platform"
+        "platform",
+        "wallet-providers"
       ]
     },
     {
@@ -2546,6 +2616,24 @@
       ]
     },
     {
+      "code": "GUEST_CODE_EXHAUSTED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
+      "code": "GUEST_CODE_NOT_ENABLED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
       "code": "HELP_NOT_FOUND",
       "statuses": [
         404
@@ -2616,6 +2704,15 @@
       ],
       "modules": [
         "connections"
+      ]
+    },
+    {
+      "code": "HOST_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "kiosk"
       ]
     },
     {
@@ -2719,6 +2816,25 @@
       ],
       "modules": [
         "identities"
+      ]
+    },
+    {
+      "code": "IDENTITY_BRAND_MISMATCH",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "identities",
+        "passes"
+      ]
+    },
+    {
+      "code": "IDENTITY_BRAND_OWNED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "orgs"
       ]
     },
     {
@@ -3000,6 +3116,15 @@
       "code": "IDENTITY_RETIRED",
       "statuses": [
         409
+      ],
+      "modules": [
+        "identities"
+      ]
+    },
+    {
+      "code": "IDENTITY_RETIRE_CONFIRM",
+      "statuses": [
+        422
       ],
       "modules": [
         "identities"
@@ -3504,6 +3629,7 @@
         404
       ],
       "modules": [
+        "brands",
         "orgs",
         "scan"
       ]
@@ -4052,6 +4178,60 @@
       ],
       "modules": [
         "templates"
+      ]
+    },
+    {
+      "code": "KIOSK_FIELDS_UNAVAILABLE",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
+      "code": "KIOSK_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
+      "code": "KIOSK_ONLY",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
+      "code": "KIOSK_SETTINGS_INVALID",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
+      "code": "KIOSK_SETTINGS_NOT_KIOSK",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
+      "code": "KIOSK_TOO_MANY_LOOKUPS",
+      "statuses": [
+        429
+      ],
+      "modules": [
+        "kiosk"
       ]
     },
     {
@@ -4789,9 +4969,11 @@
       "modules": [
         "api-keys",
         "billing",
+        "brands",
         "broadcasts",
         "connections",
         "identities",
+        "kiosk",
         "message-rules",
         "metrics",
         "nfc",
@@ -5036,6 +5218,7 @@
         409
       ],
       "modules": [
+        "kiosk",
         "passes",
         "prints"
       ]
@@ -5098,6 +5281,15 @@
       ],
       "modules": [
         "passes"
+      ]
+    },
+    {
+      "code": "PASS_SETUP_BRAND_FIELD",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "orgs"
       ]
     },
     {
@@ -6278,6 +6470,7 @@
         409
       ],
       "modules": [
+        "kiosk",
         "scan"
       ]
     },
@@ -6287,6 +6480,7 @@
         404
       ],
       "modules": [
+        "kiosk",
         "scan"
       ]
     },
@@ -6373,6 +6567,7 @@
         404
       ],
       "modules": [
+        "kiosk",
         "scan"
       ]
     },
@@ -7213,9 +7408,15 @@
     {
       "code": "STAFF_SIGN_IN_REQUIRED",
       "statuses": [
+        403,
+        409
+      ],
+      "primary": [
+        403,
         409
       ],
       "modules": [
+        "kiosk",
         "scan"
       ]
     },

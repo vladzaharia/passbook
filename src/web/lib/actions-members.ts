@@ -7,12 +7,14 @@ import {
   UserCog,
   UserMinus,
 } from 'lucide-react';
+import { BILLING_ACTIONS } from './actions-billing.ts';
 import type { Tone } from './status.ts';
 
 const a = (label: string, icon: LucideIcon, tone: Tone) => ({ label, icon, tone });
 
 /** Invitations and memberships: sent, accepted, resent, revoked, joined, changed, removed. */
 export const MEMBER_ACTIONS = {
+  ...BILLING_ACTIONS,
   'org_invitation.accept': a('Invitation accepted', MailCheck, 'success'),
   'org_invitation.create': a('Member invited', MailPlus, 'success'),
   'org_invitation.resend': a('Invitation resent', MailPlus, 'info'),

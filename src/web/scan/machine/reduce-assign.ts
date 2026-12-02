@@ -7,6 +7,7 @@
 import { SCAN_TAG_COPY } from '../../../shared/copy/scan-tags.ts';
 import { WEDGE_UID } from '../assign/tag-reader.ts';
 import type { TagRead } from '../assign/types.ts';
+import { isCompleteRead } from '../input/reader/read-tag.ts';
 import type { ScanInput } from '../input/types.ts';
 import {
   ASSIGN_TIMING,
@@ -82,7 +83,7 @@ const send = (cmd: AssignCmd): Cmd => asCmd(cmd);
 /** Opens the assign card. The loop returns to ready first; a result card is tucked away. */
 export function open(s: MachineState, ev: Of<'assign.open'>, env: Env): Out {
   const l = s.loop;
-  if (s.block || !s.started || l.s === 'checking' || l.s === 'applying') return same(s);
+  if (s.block || !s.started || l.s === 'checking' || l.s === 'applying' || s.pipe) return same(s);
   if (!s.online)
     return out(s, [{ c: 'announce', text: SCAN_TAG_COPY.needsConnection, polite: false }]);
   const ready = l.s === 'ready' ? out(s) : l.s === 'paused' ? out(s) : toReady(s, env);
@@ -143,6 +144,11 @@ export function assignRead(s: MachineState, input: ScanInput, env: Env): Out {
       note: null,
       waiting: false,
     };
+    if (!empty && !isCompleteRead(tag))
+      return put(s, { ...next, step: 'error', error: { kind: 'incomplete' } }, env, [
+        { c: 'sound', tone: 'refused' },
+        { c: 'beat', beat: 'shake' },
+      ]);
     if (empty)
       return put(
         s,

@@ -1,6 +1,8 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import '../../lib/test-utils.tsx';
+import { DEMO_PRINT_CODE } from '../../../shared/print-code.ts';
 import type { ScanApi } from '../api/scan-api.ts';
 import { fixtureOutcome } from '../machine/fixtures.test-support.ts';
 import { LookupTray } from './lookup-tray.tsx';
@@ -77,5 +79,143 @@ describe('Enter code tray', () => {
     const { onClose } = setup();
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(onClose).toHaveBeenCalled();
+  });
+});
+
+describe('typed pass code', () => {
+  const GOOD = DEMO_PRINT_CODE;
+  const typo = `${GOOD.slice(0, 31)}${GOOD.endsWith('2') ? '3' : '2'}`;
+  const swapped = `${GOOD.slice(0, 4)}${GOOD[5]}${GOOD[4]}${GOOD.slice(6)}`;
+  const submitWith = (value: string) => {
+    const s = setup();
+    fireEvent.change(field(), { target: { value } });
+    fireEvent.submit(field().closest('form') as HTMLFormElement);
+    return s;
+  };
+
+  it.each([
+    ['flat', GOOD],
+    ['grouped', GOOD.match(/.{4}/g)?.join(' ') ?? ''],
+    ['hyphenated lower case', GOOD.toLowerCase().match(/.{4}/g)?.join('-') ?? ''],
+    ['aliased', GOOD.replace('6', 'G').replace('M', 'N')],
+  ])('accepts %s input and sends the flat code', async (_name, value) => {
+    const { resolve } = submitWith(value);
+    await waitFor(() => expect(resolve).toHaveBeenCalled());
+    expect(resolve.mock.calls[0]?.[0].input).toMatchObject({ code: GOOD });
+  });
+
+  it.each([
+    ['a wrong character', typo],
+    ['a transposition', swapped],
+  ])('rejects %s before any lookup', (_name, value) => {
+    vi.useFakeTimers();
+    const { resolve, lookup, onCode } = submitWith(value);
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
+    vi.useRealTimers();
+    expect(screen.getByRole('alert').textContent).toContain('Code not recognised');
+    expect(resolve).not.toHaveBeenCalled();
+    expect(lookup).not.toHaveBeenCalled();
+    expect(onCode).not.toHaveBeenCalled();
+  });
+
+  it('shows a code upper case on two rows of four groups but keeps the typed text', async () => {
+    const { resolve } = setup();
+    const lower = GOOD.toLowerCase();
+    fireEvent.change(field(), { target: { value: lower } });
+    const up = GOOD.match(/.{4}/g) ?? [];
+    expect((field() as HTMLTextAreaElement).value).toBe(
+      `${up.slice(0, 4).join(' ')}\n${up.slice(4).join(' ')}`,
+    );
+    fireEvent.submit(field().closest('form') as HTMLFormElement);
+    await waitFor(() => expect(resolve).toHaveBeenCalled());
+    expect(resolve.mock.calls[0]?.[0].input).toMatchObject({ code: GOOD });
+  });
+
+  it('keeps the caret on edits inside a grouped code and Backspace at a gap deletes the character before it', () => {
+    setup();
+    const el = field() as HTMLTextAreaElement;
+    fireEvent.change(el, { target: { value: GOOD.toLowerCase() } });
+    const edit = (value: string, caret: number, inputType: string) => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set?.call(el, value);
+      el.setSelectionRange(caret, caret);
+      fireEvent(el, new InputEvent('input', { bubbles: true, inputType }));
+    };
+    // Backspace right after the first gap removes the space; the character before it goes instead.
+    edit(el.value.replace('H6K3 ', 'H6K3'), 4, 'deleteContentBackward');
+    expect(el.value.startsWith('H6K4 V5JW')).toBe(true);
+    expect(el.selectionStart).toBe(3);
+    // Typing mid-field leaves the caret after the new character.
+    edit(`${el.value.slice(0, 2)}C${el.value.slice(2)}`, 3, 'insertText');
+    expect(el.value.startsWith('H6CK 4V5J')).toBe(true);
+    expect(el.selectionStart).toBe(3);
+  });
+
+  it('stores exactly what was typed: case, hyphens and mid-field edits', async () => {
+    vi.useFakeTimers();
+    const { lookup } = setup();
+    const el = field() as HTMLTextAreaElement;
+    const lookedUp = async () => {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(5000);
+      });
+      return lookup.mock.calls.at(-1)?.[0].q;
+    };
+    fireEvent.change(el, { target: { value: 'c2fhjkmprtvw' } });
+    expect(el.value).toBe('C2FH JKMP RTVW');
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set?.call(
+      el,
+      'C2FH JKMP RTVWx',
+    );
+    el.setSelectionRange(15, 15);
+    fireEvent(el, new InputEvent('input', { bubbles: true, inputType: 'insertText' }));
+    expect(await lookedUp()).toBe('c2fhjkmprtvwx');
+    fireEvent.change(el, { target: { value: 'mc-2345-678x' } });
+    expect(el.value).toBe('mc-2345-678x');
+    expect(await lookedUp()).toBe('mc-2345-678x');
+    vi.useRealTimers();
+  });
+
+  it.each([
+    ['grouped', 'H6K3 4V5J W3T8 34MM 494V M3W5 9W3W WK9J'],
+    ['multi-line', 'H6K3 4V5J W3T8 34MM\n494V M3W5 9W3W WK9J'],
+  ])('shows a pasted %s code on two rows and submits the canonical code', async (_n, pasted) => {
+    const { resolve } = setup();
+    fireEvent.change(field(), { target: { value: pasted } });
+    expect((field() as HTMLTextAreaElement).value).toBe('H6K3 4V5J W3T8 34MM\n494V M3W5 9W3W WK9J');
+    fireEvent.submit(field().closest('form') as HTMLFormElement);
+    await waitFor(() => expect(resolve).toHaveBeenCalled());
+    expect(resolve.mock.calls[0]?.[0].input).toMatchObject({ code: GOOD });
+  });
+
+  it('Enter in the field submits once after a fast burst of input', async () => {
+    const { resolve } = setup();
+    for (let n = 1; n <= GOOD.length; n++)
+      fireEvent.change(field(), { target: { value: GOOD.slice(0, n) } });
+    fireEvent.keyDown(field(), { key: 'Enter' });
+    await waitFor(() => expect(resolve).toHaveBeenCalled());
+    expect(resolve).toHaveBeenCalledTimes(1);
+    expect(resolve.mock.calls[0]?.[0].input).toMatchObject({ code: GOOD });
+  });
+
+  it('searches a name made of code letters as typed', async () => {
+    vi.useFakeTimers();
+    const { lookup } = setup();
+    fireEvent.change(field(), { target: { value: 'Chung Hung' } });
+    expect((field() as HTMLInputElement).value).toBe('Chung Hung');
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5000);
+    });
+    vi.useRealTimers();
+    expect(lookup).toHaveBeenCalledWith({ q: 'Chung Hung' }, expect.anything());
+  });
+
+  it('keeps a member number as typed when it is looked up', async () => {
+    const { resolve } = setup();
+    fireEvent.change(field(), { target: { value: 'MC2345678' } });
+    fireEvent.submit(field().closest('form') as HTMLFormElement);
+    await waitFor(() => expect(resolve).toHaveBeenCalled());
+    expect(resolve.mock.calls[0]?.[0].input).toMatchObject({ code: 'MC2345678' });
   });
 });

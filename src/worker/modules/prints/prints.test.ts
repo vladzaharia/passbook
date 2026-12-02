@@ -46,7 +46,7 @@ describe('prints: mint, reprint, void', () => {
     const { api, withPaper, rows } = await setup();
     const pass = await withPaper();
     const first = (await (await api('POST', `/passes/${pass.id}/prints`)).json()) as Minted;
-    expect(first.code).toMatch(/^P[A-Z2-7]{26}$/);
+    expect(first.code).toMatch(/^[2-9CFHJKMPRTVWX]{32}$/);
     expect(first).toMatchObject({ generation: 1, status: 'active' });
     const second = (await (await api('POST', `/passes/${pass.id}/prints`)).json()) as Minted;
     expect(second.generation).toBe(2);

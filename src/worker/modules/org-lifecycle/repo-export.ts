@@ -62,6 +62,7 @@ export const EXPORT_ENTITIES: readonly ExportEntity[] = [
     'webhook_endpoints',
     'id, mode, url, description, event_types, template_ids, status, created_at, updated_at',
   ),
+  inOrg('brands', 'id, name, branding, status, revision, created_at, updated_at, archived_at'),
   inOrg('bundles', 'id, mode, name, holder_email, created_at'),
   {
     name: 'bundle_passes',
@@ -93,6 +94,7 @@ export const EXPORT_ENTITIES: readonly ExportEntity[] = [
   ),
   inOrg('scanners', 'id, mode, kind, name, event_id, paired_at, created_at, revoked_at'),
   inOrg('scan_staff', 'id, name, role, created_at, disabled_at'),
+  inOrg('scan_hosts', 'id, mode, display_name, email, notify, active, created_at'),
   inOrg(
     'scans',
     'id, mode, pass_id, template_id, scanner_id, event_id, actor_type, actor_id, staff_id, method, state, outcome, reason, action_kind, direction, amount, at, zone_id, session_id',

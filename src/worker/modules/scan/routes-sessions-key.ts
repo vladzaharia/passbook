@@ -1,20 +1,20 @@
 import { z } from 'zod';
 import { IdParamSchema } from '../../../shared/contracts/common.ts';
+import { UpdateSessionDeviceSchema } from '../../../shared/contracts/scan-kiosk-admin.ts';
 import {
   ScanningDeviceSchema,
   ScanningSessionDetailSchema,
   ScanningSessionListSchema,
   ScanningSessionQuerySchema,
   SessionHoldRequestSchema,
-  UpdateScanningDeviceSchema,
   UpdateScanningSessionSchema,
 } from '../../../shared/contracts/scanning-sessions.ts';
 import { currentUserId, modeOf } from '../../platform/auth.ts';
 import { ForbiddenError, NotFoundError, UnauthenticatedError } from '../../platform/errors.ts';
 import { type createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
+import { updateSessionDevice } from '../kiosk/device-update.ts';
 import { authOf, type C, type TenantPassWrite, tenantAuthorityOf } from '../passes/http.ts';
-import { updateScanningDevice } from './scanning-devices.ts';
 import {
   captureConsoleSessionCountAuthority,
   keySessionCountAuthority,
@@ -228,13 +228,13 @@ export function registerSessionWrites(router: Router): void {
       summary: 'Configure one device',
       auth: WRITE,
       params: z.object({ id: z.string().min(1).max(64), deviceId: z.string().min(1).max(64) }),
-      body: UpdateScanningDeviceSchema,
+      body: UpdateSessionDeviceSchema,
       response: ScanningDeviceSchema,
     },
     async (c) => {
       const w = await writer(c, c.req.valid('param').id);
       return c.json(
-        await updateScanningDevice(
+        await updateSessionDevice(
           w.ctx,
           w.actorId,
           w.row.id,

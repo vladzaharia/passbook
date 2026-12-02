@@ -8,6 +8,7 @@ import type { PrintDesign } from '../print/schema.ts';
 import { formatOf, isCard } from '../print/schema-base.ts';
 import type { Expr } from '../types.ts';
 import { checkExpr, recodingFilter } from './expr.ts';
+import { blockIssues } from './paper-block-issues.ts';
 import type { PaperExtras } from './paper-extras.ts';
 import { greyContrast } from './paper-ink.ts';
 import { type PaperKind, STAFF_ONLY_KINDS } from './paper-schema.ts';
@@ -160,6 +161,8 @@ export function designIssues(c: DesignCheck): void {
           );
       }
   }
+
+  blockIssues(c, design);
 
   const { palette, art } = extras;
   if (palette && typeof palette === 'object' && greyContrast(palette.bg, palette.fg) < MIN_CONTRAST)

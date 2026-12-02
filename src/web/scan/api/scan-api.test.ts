@@ -268,6 +268,7 @@ describe('createScanApi', () => {
       [
         'act',
         'activity',
+        'appDiagnostics',
         'addNote',
         'addPhoto',
         'deleteNote',

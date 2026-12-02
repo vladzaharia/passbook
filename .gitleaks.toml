@@ -8,6 +8,7 @@
 #  - a public P-256 key (SPKI, 124 base64 characters ending ==), public by definition;
 #  - the NTAG 424 simulator's test-only originality scalar (src/worker/modules/nfc/ntag424/sim/tag.ts), a stand-in for
 #    NXP's key that signs nothing outside tests;
+#  - the demo print code and one test mint vector (rule passbook-print-code);
 #  - the sender private key and auth secret of the published RFC 8291 appendix A test vector (push-webpush.test.ts).
 # tools/check-gitleaks-allowlist.ts proves the boundary: CI runs it with the pinned binary.
 title = "PassBook"
@@ -42,9 +43,21 @@ regex = '''(?:^|[^A-Za-z0-9_-]|\\[nrt])(pbtry_[A-Za-z0-9_-]{40,}\.[A-Za-z0-9_-]{
 secretGroup = 1
 keywords = ["pbtry_"]
 
+[[rules]]
+id = "passbook-print-code"
+description = "A PassBook print pass code: 32 characters, flat or as eight groups of four"
+regex = '''(?:^|[^A-Za-z0-9_-]|\\[nrt])([2-9CFHJKMPRTVWX]{32}|(?:[2-9CFHJKMPRTVWX]{4} ){7}[2-9CFHJKMPRTVWX]{4})(?:[^A-Za-z0-9_-]|$)'''
+secretGroup = 1
+keywords = []
+
 [allowlist]
 description = "Demo shapes, identifiers and public keys, each anchored"
 regexes = [
+  # The demo print code (DEMO_PRINT_CODE, src/shared/print-code.ts), flat and grouped, and the mint vector in
+  # prints/codes.test.ts (derived from a test key).
+  '''^H6K34V5JW3T834MM494VM3W59W3WWK9J$''',
+  '''^H6K3 4V5J W3T8 34MM 494V M3W5 9W3W WK9J$''',
+  '''^VKMJC9RWK55MPC77C238H7JM6TVRC7FW$''',
   '''^whsec_demo_northwind_[0-9a-f]{6}$''',
   # The same value cut short where a scanner fragment ends inside it: any leading part of the exact shape.
   '''^pb_test_[A-Za-z0-9]{8}_(?:northwind-demo-key-do-not-use-[0-9a-f]{0,12}|(?:n(?:o(?:r(?:t(?:h(?:w(?:i(?:n(?:d(?:-(?:d(?:e(?:m(?:o(?:-(?:k(?:e(?:y(?:-(?:d(?:o(?:-(?:n(?:o(?:t(?:-(?:u(?:s(?:e(?:-)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)$''',
@@ -57,6 +70,8 @@ regexes = [
   '''^0193a1b2-7c00-7000-8000-0000000000aa$''',
   '''^ApiKeyRotationKey[0-9]$''',
   '''^[a-z0-9]+\.privateKeyPem$''',
+  # Tag memory dumps in test/vectors/tag-write.json: hex of ASCII filler (`x`, `h`, `StUv`), not a print code.
+  '''^(?:53745576(?:[67]8){12}|(?:[67]8){16})$''',
   '''^KEY_ALG_RSA_2048$''',
   '''^(?:wallet-completion-v1|incompatible-v2)$''',
   '''^MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE[A-Za-z0-9+/]{86}==$''',

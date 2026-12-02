@@ -64,6 +64,55 @@ export function focusHeading(): boolean {
   return document.activeElement === heading;
 }
 
+const headingEl = (): HTMLElement | null => {
+  const pane = document.querySelector<HTMLElement>('[data-operator-record]');
+  return pane?.querySelector<HTMLElement>(`${HEADING_SELECTOR}, h2, h1`) ?? pane ?? null;
+};
+
+/** The roll-call strip's Next button: S and X leave focus here, so S then Enter walks the list. */
+export const rollNext = (): HTMLElement | null =>
+  document.querySelector<HTMLElement>('[data-rc-next]');
+
+function tryFocus(el: HTMLElement | null): boolean {
+  if (!el?.isConnected) return false;
+  if (el instanceof HTMLInputElement) {
+    el.focus({ preventScroll: true });
+    if (document.activeElement === el && el.value) el.select();
+    return document.activeElement === el;
+  }
+  if (!el.hasAttribute('tabindex') && !el.matches('button, a[href], input, select, textarea'))
+    el.setAttribute('tabindex', '-1');
+  el.focus({ preventScroll: true });
+  return document.activeElement === el;
+}
+
+/**
+ * The one place that moves focus after something the operator did. The chain is the target, the
+ * record heading, then the field (its text selected); it never leaves focus on `<body>`.
+ */
+export function settleFocus(target?: HTMLElement | null): boolean {
+  return tryFocus(target ?? null) || tryFocus(headingEl()) || tryFocus(searchField());
+}
+
+/**
+ * Like `settleFocus`, but the target may not have mounted yet: look again for `frames` frames.
+ * `needed` is asked each frame, so focus the operator placed meanwhile is not taken back.
+ */
+export function settleFocusSoon(
+  find: () => HTMLElement | null,
+  frames = 2,
+  needed: () => boolean = () => true,
+): void {
+  const step = (left: number) =>
+    requestAnimationFrame(() => {
+      if (!needed()) return;
+      const el = find();
+      if (el?.isConnected || left <= 1) settleFocus(el);
+      else step(left - 1);
+    });
+  step(frames);
+}
+
 /** Nothing has focus: the control that held it is gone. */
 export const focusLost = (): boolean =>
   !document.activeElement || document.activeElement === document.body;
@@ -87,10 +136,28 @@ export function focusAfterClose(opener: string | null, touch = false): void {
       : null;
   if (row) row.focus();
   else if (touch) focusPanel();
-  else if (opener === 'search') focusSearch(false);
-  else if (!focusHeading()) focusSearch(false);
+  else if (opener === 'search') settleFocus(searchField());
+  else settleFocus();
 }
 
 /** The key of the list row that holds focus, if one does. */
 export const rowKeyOfFocus = (): string | null =>
   document.activeElement?.closest('[data-row-key]')?.getAttribute('data-row-key') ?? null;
+
+/** The keycap for a command flashes for 160 ms when its key fires. */
+const flashTimers = new WeakMap<HTMLElement, number>();
+export function flashKey(id: string) {
+  const el = document.querySelector<HTMLElement>(`[data-command="${id}"]`);
+  if (!el) return;
+  window.clearTimeout(flashTimers.get(el));
+  el.setAttribute('data-fired', '');
+  flashTimers.set(
+    el,
+    window.setTimeout(() => el.removeAttribute('data-fired'), 160),
+  );
+}
+
+/** A fresh console in keys mode rests on the idle heading, else the field: never on <body>. */
+export function restOnLoad(touch: boolean): void {
+  if (!touch && focusLost()) settleFocusSoon(() => null, 2, focusLost);
+}

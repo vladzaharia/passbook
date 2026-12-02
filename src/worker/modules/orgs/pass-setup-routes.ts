@@ -1,10 +1,15 @@
 import { OrgIdParamSchema } from '../../../shared/contracts/identities.ts';
-import { type PassSetup, PassSetupSchema } from '../../../shared/contracts/pass-setup.ts';
+import {
+  type PassSetup,
+  PassSetupQuerySchema,
+  PassSetupSchema,
+} from '../../../shared/contracts/pass-setup.ts';
 import { viaToken } from '../../platform/auth-workbench.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { authOf, tenantAuthorityOf } from '../passes/http.ts';
 import { getPassSetup } from './pass-setup.ts';
+import { getBrandSetup } from './pass-setup-brand.ts';
 
 const noStore = async (
   c: { header: (name: string, value: string) => void },
@@ -45,6 +50,7 @@ register(
     path: '/{orgId}/pass-setup',
     summary: "Read an organization's brand, channels and accounts in the caller's mode",
     params: OrgIdParamSchema,
+    query: PassSetupQuerySchema,
     response: PassSetupSchema,
     auth: { scope: ['org:read', 'brand:manage'], capability: 'org:read' },
   },
@@ -53,7 +59,10 @@ register(
     const ctx = serviceContext(c);
     const auth = authOf(c);
     await tenantAuthorityOf(ctx, auth, orgId, 'org:read');
-    const { view } = await getPassSetup(ctx, auth, orgId);
+    const { brandId } = c.req.valid('query');
+    const view = brandId
+      ? await getBrandSetup(ctx, auth, orgId, brandId)
+      : (await getPassSetup(ctx, auth, orgId)).view;
     return c.json(viaToken(auth) ? forToken(view) : view);
   },
 );

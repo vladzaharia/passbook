@@ -30,7 +30,7 @@ export type ApiKeyCurrent = {
   orgId: string | null;
   name: string;
   prefix: string;
-  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage">;
+  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
   mode?: "live" | "test";
   createdAt: number;
   lastUsedAt: number | null;
@@ -46,7 +46,7 @@ export type ApiKeyDetail = {
   name: string;
   prefix: string;
   secretPrefix?: string;
-  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage">;
+  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
   mode?: "live" | "test";
   createdBy: string | null;
   createdByName?: string | null;
@@ -82,7 +82,7 @@ export type ApiKeyMinted = {
   name: string;
   prefix: string;
   secretPrefix?: string;
-  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage">;
+  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
   mode?: "live" | "test";
   createdBy: string | null;
   createdByName?: string | null;
@@ -114,7 +114,7 @@ export type ApiKeyRotation = {
     name: string;
     prefix: string;
     secretPrefix?: string;
-    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage">;
+    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
     mode?: "live" | "test";
     createdBy: string | null;
     createdByName?: string | null;
@@ -139,7 +139,7 @@ export type ApiKeyRotation = {
     name: string;
     prefix: string;
     secretPrefix?: string;
-    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage">;
+    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
     mode?: "live" | "test";
     createdBy: string | null;
     createdByName?: string | null;
@@ -164,7 +164,7 @@ export type ApiKeyRotation = {
     name: string;
     prefix: string;
     secretPrefix?: string;
-    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage">;
+    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
     mode?: "live" | "test";
     createdBy: string | null;
     createdByName?: string | null;
@@ -189,7 +189,7 @@ export type ApiKeysCreateParams = {
   orgId: string | null;
   name: string;
   kind?: "service" | "personal" | "platform";
-  scopes?: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "templates:write" | "templates:review" | "templates:publish" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "brand:manage" | "org:read" | "org:write" | "wallet:write" | "scanning:write" | "scan-setup:read" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "api-keys:write" | "audit:read" | "logs:read" | "members:read" | "members:write" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:users" | "platform:orgs" | "platform:groups" | "platform:claims" | "platform:identities" | "platform:status" | "platform:audit" | "platform:settings" | "platform:wallet" | "platform:catalog" | "platform:billing" | "platform:billing.money">;
+  scopes?: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "templates:write" | "templates:review" | "templates:publish" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "brand:manage" | "identities:write" | "org:read" | "org:write" | "wallet:write" | "scanning:write" | "scan-setup:read" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "api-keys:write" | "audit:read" | "logs:read" | "members:read" | "members:write" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:users" | "platform:orgs" | "platform:groups" | "platform:claims" | "platform:identities" | "platform:status" | "platform:audit" | "platform:settings" | "platform:wallet" | "platform:catalog" | "platform:billing" | "platform:billing.money">;
   roles?: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
   ipAllow?: Array<string>;
   templateIds?: Array<string>;
@@ -207,7 +207,7 @@ export type ApiKeysListResponse = {
     name: string;
     prefix: string;
     secretPrefix?: string;
-    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage">;
+    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
     mode?: "live" | "test";
     createdBy: string | null;
     createdByName?: string | null;
@@ -888,6 +888,220 @@ export type BrandUpdateParams = {
 export type BrandWebLogoUploadParams = {
   png: string;
   configRevision?: number;
+};
+
+export type BrandsArchiveResponse = {
+  id: string | null;
+  default: boolean;
+  name: string;
+  branding: OrgBranding;
+  logoUrl: string | null;
+  iconUrl: string | null;
+  status: "active" | "retiring" | "archived";
+  apple: {
+    identityId: string;
+    passTypeIdentifier: string;
+    status: string;
+  } | null;
+  google: {
+    issuerId: string;
+    status: string;
+  } | null;
+  templates: number;
+  passes: number;
+  createdAt: number | null;
+  updatedAt: number | null;
+  revision: number;
+};
+
+export type BrandsCreateParams = {
+  name: string;
+  branding?: {
+    accent?: string;
+    supportEmail?: string;
+    supportUrl?: string;
+    passColors?: {
+      background: string;
+      foreground: string;
+      label: string;
+    };
+    logoHasName?: boolean;
+  };
+};
+
+export type BrandsCreateResponse = {
+  id: string | null;
+  default: boolean;
+  name: string;
+  branding: OrgBranding;
+  logoUrl: string | null;
+  iconUrl: string | null;
+  status: "active" | "retiring" | "archived";
+  apple: {
+    identityId: string;
+    passTypeIdentifier: string;
+    status: string;
+  } | null;
+  google: {
+    issuerId: string;
+    status: string;
+  } | null;
+  templates: number;
+  passes: number;
+  createdAt: number | null;
+  updatedAt: number | null;
+  revision: number;
+};
+
+export type BrandsImagesDeleteResponse = {
+  id: string | null;
+  default: boolean;
+  name: string;
+  branding: OrgBranding;
+  logoUrl: string | null;
+  iconUrl: string | null;
+  status: "active" | "retiring" | "archived";
+  apple: {
+    identityId: string;
+    passTypeIdentifier: string;
+    status: string;
+  } | null;
+  google: {
+    issuerId: string;
+    status: string;
+  } | null;
+  templates: number;
+  passes: number;
+  createdAt: number | null;
+  updatedAt: number | null;
+  revision: number;
+};
+
+export type BrandsImagesUploadParams = {
+  x3: string;
+  x2?: string;
+  configRevision?: number;
+};
+
+export type BrandsImagesUploadResponse = {
+  id: string | null;
+  default: boolean;
+  name: string;
+  branding: OrgBranding;
+  logoUrl: string | null;
+  iconUrl: string | null;
+  status: "active" | "retiring" | "archived";
+  apple: {
+    identityId: string;
+    passTypeIdentifier: string;
+    status: string;
+  } | null;
+  google: {
+    issuerId: string;
+    status: string;
+  } | null;
+  templates: number;
+  passes: number;
+  createdAt: number | null;
+  updatedAt: number | null;
+  revision: number;
+};
+
+export type BrandsListResponse = {
+  items: Array<{
+    id: string | null;
+    default: boolean;
+    name: string;
+    branding: OrgBranding;
+    logoUrl: string | null;
+    iconUrl: string | null;
+    status: "active" | "retiring" | "archived";
+    apple: {
+      identityId: string;
+      passTypeIdentifier: string;
+      status: string;
+    } | null;
+    google: {
+      issuerId: string;
+      status: string;
+    } | null;
+    templates: number;
+    passes: number;
+    createdAt: number | null;
+    updatedAt: number | null;
+    revision: number;
+  }>;
+  nextCursor: string | null;
+  slots: {
+    limit: number | null;
+    apple: number;
+    google: number;
+    brands: number;
+  };
+};
+
+export type BrandsRetrieveResponse = {
+  id: string | null;
+  default: boolean;
+  name: string;
+  branding: OrgBranding;
+  logoUrl: string | null;
+  iconUrl: string | null;
+  status: "active" | "retiring" | "archived";
+  apple: {
+    identityId: string;
+    passTypeIdentifier: string;
+    status: string;
+  } | null;
+  google: {
+    issuerId: string;
+    status: string;
+  } | null;
+  templates: number;
+  passes: number;
+  createdAt: number | null;
+  updatedAt: number | null;
+  revision: number;
+};
+
+export type BrandsUpdateParams = {
+  name?: string;
+  branding?: {
+    accent?: string;
+    supportEmail?: string;
+    supportUrl?: string;
+    passColors?: {
+      background: string;
+      foreground: string;
+      label: string;
+    };
+    logoHasName?: boolean;
+  };
+  expectedRevision: number;
+};
+
+export type BrandsUpdateResponse = {
+  id: string | null;
+  default: boolean;
+  name: string;
+  branding: OrgBranding;
+  logoUrl: string | null;
+  iconUrl: string | null;
+  status: "active" | "retiring" | "archived";
+  apple: {
+    identityId: string;
+    passTypeIdentifier: string;
+    status: string;
+  } | null;
+  google: {
+    issuerId: string;
+    status: string;
+  } | null;
+  templates: number;
+  passes: number;
+  createdAt: number | null;
+  updatedAt: number | null;
+  revision: number;
 };
 
 export type Broadcast = {
@@ -3120,7 +3334,45 @@ export type CreatedScanningDevice = {
     appearance?: "system" | "light" | "dark";
     follows?: Array<string>;
   };
-  settings: ScannerSettings;
+  settings: {
+    checkIn?: {
+      mode?: "single" | "daily" | "unlimited" | "in_out";
+      eventId?: string | null;
+      validFrom?: number | null;
+      validUntil?: number | null;
+      durationMinutes?: number | null;
+      durationFrom?: "first_scan" | "issued";
+      days?: number | null;
+    };
+    direction?: "in" | "out" | "both";
+    showPhoto?: boolean;
+    acceptAllTemplates?: boolean;
+    flow: "auto" | "choose";
+    defaultActionId: string | null;
+    roleWithoutSignIn: "door" | "desk";
+    staffSignIn: boolean;
+    letInAgain: "anyone" | "manager" | "never";
+    reader: "none" | "barcode" | "nfc";
+    lookup: boolean;
+    offline: boolean;
+    whenOffline?: "stop" | "decide" | "list";
+    dailyAmount: number | null;
+    hardLimit?: boolean;
+    approvals?: "managers" | "desk";
+    tags?: {
+      assign?: "desk" | "manager" | "never";
+      assignAll?: "desk" | "manager" | "never";
+      level?: "off" | "basic" | "secure";
+      types?: Array<string | "standard">;
+      confirmBasic?: "none" | "staff" | "manager";
+      chooseSeconds?: 0 | 3 | 5 | 10;
+      offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
+    };
+    appearance?: "system" | "light" | "dark";
+    monitorAudience?: "public" | "staff";
+    sound?: boolean;
+  };
+  kiosk?: Record<string, unknown> | null;
   capabilities: ScanDeviceCapabilities;
   nfcReader?: NfcReaderSettings;
   nfcReaderStatus?: NfcReaderStatus;
@@ -3574,8 +3826,9 @@ export type IdentitiesCertificatesRevokeResponse = {
   id: string;
   orgId: string | null;
   kind: "provision" | "rotate" | "revoke";
-  targetType: "identity" | "org" | "wallet_credential";
+  targetType: "identity" | "org" | "wallet_credential" | "brand";
   targetId: string;
+  brandId?: string | null;
   state: "queued" | "running" | "waiting" | "succeeded" | "failed" | "cancelled";
   step: string | null;
   attempt: number;
@@ -3652,6 +3905,7 @@ export type IdentitiesCreateResponse = {
   issuing?: boolean;
   nextRotationAt?: number | null;
   handle?: string | null;
+  brandId?: string | null;
 };
 
 export type IdentitiesDeleteResponse = {
@@ -3707,6 +3961,7 @@ export type IdentitiesListResponse = {
     issuing?: boolean;
     nextRotationAt?: number | null;
     handle?: string | null;
+    brandId?: string | null;
   }>;
   nextCursor: string | null;
 } | {
@@ -3774,6 +4029,7 @@ export type IdentitiesPushKeyDeleteResponse = {
   issuing?: boolean;
   nextRotationAt?: number | null;
   handle?: string | null;
+  brandId?: string | null;
 };
 
 export type IdentitiesPushKeyUploadParams = {
@@ -3829,14 +4085,16 @@ export type IdentitiesPushKeyUploadResponse = {
   issuing?: boolean;
   nextRotationAt?: number | null;
   handle?: string | null;
+  brandId?: string | null;
 };
 
 export type IdentitiesRenewResponse = {
   id: string;
   orgId: string | null;
   kind: "provision" | "rotate" | "revoke";
-  targetType: "identity" | "org" | "wallet_credential";
+  targetType: "identity" | "org" | "wallet_credential" | "brand";
   targetId: string;
+  brandId?: string | null;
   state: "queued" | "running" | "waiting" | "succeeded" | "failed" | "cancelled";
   step: string | null;
   attempt: number;
@@ -3845,6 +4103,61 @@ export type IdentitiesRenewResponse = {
   createdAt: number;
   updatedAt: number;
   finishedAt: number | null;
+};
+
+export type IdentitiesRetireParams = {
+  confirm: string;
+};
+
+export type IdentitiesRetireResponse = {
+  id: string;
+  orgId: string | null;
+  label: string;
+  passTypeIdentifier: string;
+  teamIdentifier: string;
+  source: "env" | "db";
+  certSha256: string | null;
+  certSubject: string | null;
+  certSerial: string | null;
+  notBefore: number | null;
+  notAfter: number | null;
+  daysRemaining: number | null;
+  apnsBinding: string | null;
+  apnsAvailable: boolean;
+  pushMethod?: "certificate" | "key" | "none";
+  pushKey?: {
+    keyId: string;
+    createdAt: number;
+    rotatedAt: number | null;
+    identityCount: number;
+    dependentCount: number;
+  } | null;
+  apnsHealth: "unknown" | "healthy" | "failing";
+  apnsCheckedAt?: number | null;
+  apnsReason?: string | null;
+  passCount?: number;
+  nfcEnabled: boolean;
+  nfcKeys?: Array<{
+    id: string;
+    identityId: string;
+    orgId: string;
+    keyId: string;
+    state: "active" | "retiring" | "retired";
+    createdAt: number;
+    activatedAt: number;
+    retiredAt: number | null;
+    passCount: number;
+    passesLeft: number | null;
+  }>;
+  isDefault: boolean;
+  createdAt: number;
+  kind?: "platform" | "managed" | "own";
+  status?: "provisioning" | "active" | "renewing" | "expiring" | "expired" | "retired" | "failed";
+  rotation?: "auto" | "csr" | "manual";
+  issuing?: boolean;
+  nextRotationAt?: number | null;
+  handle?: string | null;
+  brandId?: string | null;
 };
 
 export type IdentitiesRetrieveResponse = {
@@ -3895,6 +4208,7 @@ export type IdentitiesRetrieveResponse = {
   issuing?: boolean;
   nextRotationAt?: number | null;
   handle?: string | null;
+  brandId?: string | null;
 };
 
 export type IdentitiesRotateParams = {
@@ -3952,6 +4266,7 @@ export type IdentitiesRotateResponse = {
   issuing?: boolean;
   nextRotationAt?: number | null;
   handle?: string | null;
+  brandId?: string | null;
 };
 
 export type IdentitiesUpdateParams = {
@@ -4011,14 +4326,16 @@ export type IdentitiesUpdateResponse = {
   issuing?: boolean;
   nextRotationAt?: number | null;
   handle?: string | null;
+  brandId?: string | null;
 };
 
 export type IdentityRunsCancelResponse = {
   id: string;
   orgId: string | null;
   kind: "provision" | "rotate" | "revoke";
-  targetType: "identity" | "org" | "wallet_credential";
+  targetType: "identity" | "org" | "wallet_credential" | "brand";
   targetId: string;
+  brandId?: string | null;
   state: "queued" | "running" | "waiting" | "succeeded" | "failed" | "cancelled";
   step: string | null;
   attempt: number;
@@ -4034,8 +4351,9 @@ export type IdentityRunsListResponse = {
     id: string;
     orgId: string | null;
     kind: "provision" | "rotate" | "revoke";
-    targetType: "identity" | "org" | "wallet_credential";
+    targetType: "identity" | "org" | "wallet_credential" | "brand";
     targetId: string;
+    brandId?: string | null;
     state: "queued" | "running" | "waiting" | "succeeded" | "failed" | "cancelled";
     step: string | null;
     attempt: number;
@@ -4052,8 +4370,9 @@ export type IdentityRunsRetrieveResponse = {
   id: string;
   orgId: string | null;
   kind: "provision" | "rotate" | "revoke";
-  targetType: "identity" | "org" | "wallet_credential";
+  targetType: "identity" | "org" | "wallet_credential" | "brand";
   targetId: string;
+  brandId?: string | null;
   state: "queued" | "running" | "waiting" | "succeeded" | "failed" | "cancelled";
   step: string | null;
   attempt: number;
@@ -4068,8 +4387,9 @@ export type IdentityRunsRetryResponse = {
   id: string;
   orgId: string | null;
   kind: "provision" | "rotate" | "revoke";
-  targetType: "identity" | "org" | "wallet_credential";
+  targetType: "identity" | "org" | "wallet_credential" | "brand";
   targetId: string;
+  brandId?: string | null;
   state: "queued" | "running" | "waiting" | "succeeded" | "failed" | "cancelled";
   step: string | null;
   attempt: number;
@@ -4082,14 +4402,16 @@ export type IdentityRunsRetryResponse = {
 
 export type IdentityRunsStartManagedParams = {
   handle?: string;
+  brandId?: string;
 };
 
 export type IdentityRunsStartManagedResponse = {
   id: string;
   orgId: string | null;
   kind: "provision" | "rotate" | "revoke";
-  targetType: "identity" | "org" | "wallet_credential";
+  targetType: "identity" | "org" | "wallet_credential" | "brand";
   targetId: string;
+  brandId?: string | null;
   state: "queued" | "running" | "waiting" | "succeeded" | "failed" | "cancelled";
   step: string | null;
   attempt: number;
@@ -5254,9 +5576,172 @@ export type NfcReaderStatus = {
     low: boolean;
     charging: boolean | null;
   } | null;
-  code: "READER_NOT_FOUND" | "READER_PERMISSION" | "READER_BT_OFF" | "READER_DISCONNECTED" | "READER_NOT_PAIRED" | "READER_AUTH_MODE" | "READER_LOCKED" | "READER_UNSUPPORTED" | "READER_UNENCRYPTED" | "READER_BUSY" | "APDU_REFUSED" | "CARD_LOST" | null;
+  code: "READER_NOT_FOUND" | "READER_PERMISSION" | "READER_BT_OFF" | "READER_DISCONNECTED" | "READER_NOT_PAIRED" | "READER_AUTH_MODE" | "READER_LOCKED" | "READER_UNSUPPORTED" | "READER_UNENCRYPTED" | "READER_BUSY" | "APDU_REFUSED" | "CARD_LOST" | "CARD_NO_STABLE_ID" | null;
   reportedAt: number;
 } | null;
+
+export type NfcTagProgramsCancelParams = {
+  scope?: {
+    setupId?: string;
+    orgId: string;
+    eventId?: string;
+    templateIds?: Array<string>;
+    timeZone: string;
+  };
+  responses: Array<string>;
+  why: "lost" | "cancelled" | "timeout";
+};
+
+export type NfcTagProgramsCancelResponse = {
+  state: "interrupted";
+};
+
+export type NfcTagProgramsCompleteParams = {
+  scope?: {
+    setupId?: string;
+    orgId: string;
+    eventId?: string;
+    templateIds?: Array<string>;
+    timeZone: string;
+  };
+  responses: Array<string>;
+  readback: {
+    uid?: string;
+    uidRandom?: boolean;
+    tech: "a" | "b" | "isodep" | "v" | "f" | "unknown";
+    type?: "type2" | "type3" | "type4" | "type5" | "classic" | "unknown";
+    chip?: string;
+    ndefWritable?: boolean;
+    capacity?: number;
+    locked?: boolean;
+    ndef?: {
+      type: "U" | "T";
+      value: string;
+    };
+    incomplete?: boolean;
+    record?: string;
+    source: "native" | "webnfc" | "reader" | "keyboard";
+  };
+  bind?: {
+    passId: string;
+    scope: "pass" | "user";
+  };
+  enrollmentId?: string;
+};
+
+export type NfcTagProgramsCompleteResponse = {
+  state: "started" | "scripted" | "programmed" | "interrupted" | "failed" | "reset" | "abandoned";
+  tag: {
+    id: string;
+    hint: string;
+  } | null;
+  binding: {
+    id: string;
+    tagId: string;
+    scope: "pass" | "user";
+    passId: string;
+    passTitle: string | null;
+    userId: string | null;
+    holderName: string | null;
+    source: "scanner" | "remote" | "admin";
+    lent?: boolean;
+    boundAt: number;
+    boundByName: string | null;
+    scannerName: string | null;
+    expiresAt?: number | null;
+    endedAt: number | null;
+    endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
+  } | null;
+  refusal: "PASS_NOT_FOUND" | "TAG_ASSIGN_FORBIDDEN" | "TAG_NO_ACCOUNT" | "TAG_HOLDER_CHANGED" | "TAG_PASS_REMOVED" | "TAG_PASS_VOIDED" | "TAG_PASS_EXPIRED" | "TAG_ASSURANCE_LOW" | "TAG_TYPE_NOT_FOUND" | "TAG_TYPE_ARCHIVED" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_CHOOSE" | "TAG_TYPE_MISMATCH" | "TAG_USE_MISMATCH" | "TAG_TYPE_SCOPE" | "TAG_TYPE_LIMIT" | "TAG_BIND_REFUSED" | null;
+};
+
+export type NfcTagProgramsConfirmParams = {
+  scope?: {
+    setupId?: string;
+    orgId: string;
+    eventId?: string;
+    templateIds?: Array<string>;
+    timeZone: string;
+  };
+  responses: Array<string>;
+};
+
+export type NfcTagProgramsConfirmResponse = {
+  apdus: Array<string>;
+};
+
+export type NfcTagProgramsProbeParams = {
+  scope?: {
+    setupId?: string;
+    orgId: string;
+    eventId?: string;
+    templateIds?: Array<string>;
+    timeZone: string;
+  };
+  responses: Array<string>;
+};
+
+export type NfcTagProgramsProbeResponse = {
+  next: "probe";
+  apdus: Array<string>;
+  stopOn: "9100";
+} | {
+  next: "reauth";
+  apdus: Array<string>;
+} | {
+  next: "script";
+  apdus: Array<string>;
+  stopOn: "9100";
+};
+
+export type NfcTagProgramsStartParams = {
+  scope?: {
+    setupId?: string;
+    orgId: string;
+    eventId?: string;
+    templateIds?: Array<string>;
+    timeZone: string;
+  };
+  uid: string;
+  version: string;
+  sig: string;
+  auth1: string;
+  purpose: "blank" | "rekey";
+  transport?: string;
+  keysetId?: string;
+  idem: string;
+};
+
+export type NfcTagProgramsStartResponse = {
+  id: string;
+  resume: boolean;
+  apdus: Array<string>;
+  expiresAt: number;
+};
+
+export type NfcTagProgramsVerifyParams = {
+  scope?: {
+    setupId?: string;
+    orgId: string;
+    eventId?: string;
+    templateIds?: Array<string>;
+    timeZone: string;
+  };
+  responses: Array<string>;
+};
+
+export type NfcTagProgramsVerifyResponse = {
+  next: "probe";
+  apdus: Array<string>;
+  stopOn: "9100";
+} | {
+  next: "reauth";
+  apdus: Array<string>;
+} | {
+  next: "script";
+  apdus: Array<string>;
+  stopOn: "9100";
+};
 
 export type NfcTagTypesArchiveParams = {
   version: number;
@@ -7759,7 +8244,7 @@ export type PassSetup = {
   brand: {
     name: {
       value: string | null;
-      source: "passbook" | "plan" | "org" | "template" | "pass";
+      source: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
     };
     logo: {
       value: {
@@ -7767,7 +8252,7 @@ export type PassSetup = {
         w: number;
         h: number;
       } | null;
-      source: "passbook" | "plan" | "org" | "template" | "pass";
+      source: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       templatesOwn: number;
     };
     icon: {
@@ -7776,7 +8261,7 @@ export type PassSetup = {
         w: number;
         h: number;
       } | null;
-      source: "passbook" | "plan" | "org" | "template" | "pass";
+      source: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       templatesOwn: number;
     };
     webLogo: {
@@ -7785,7 +8270,7 @@ export type PassSetup = {
         w: number;
         h: number;
       } | null;
-      source: "passbook" | "plan" | "org" | "template" | "pass";
+      source: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       sameAsLogo: boolean;
     };
     passColors: {
@@ -7794,16 +8279,16 @@ export type PassSetup = {
         foreground: string;
         label: string;
       } | null;
-      source: "passbook" | "plan" | "org" | "template" | "pass";
+      source: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       templatesOwn: number;
     };
     logoHasName: {
       value: boolean | null;
-      source: "passbook" | "plan" | "org" | "template" | "pass";
+      source: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
     };
     accent: {
       value: string | null;
-      source: "passbook" | "plan" | "org" | "template" | "pass";
+      source: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
     };
     mark: {
       chosen: "full" | "small" | "none";
@@ -7813,17 +8298,17 @@ export type PassSetup = {
     support: {
       email: {
         value: string | null;
-        source: "passbook" | "plan" | "org" | "template" | "pass";
+        source: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       };
       url: {
         value: string | null;
-        source: "passbook" | "plan" | "org" | "template" | "pass";
+        source: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       };
     };
     email: {
       fromName: {
         value: string | null;
-        source: "passbook" | "plan" | "org" | "template" | "pass";
+        source: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       };
       buddy: boolean;
     };
@@ -7833,7 +8318,7 @@ export type PassSetup = {
       on: boolean;
       allowed: boolean;
       levels: Array<{
-        level: "passbook" | "plan" | "org" | "template" | "pass";
+        level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
         state: "ok" | "partial" | "off" | "needs" | "locked";
         reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
         canChange: boolean;
@@ -7872,7 +8357,7 @@ export type PassSetup = {
       on: boolean;
       allowed: boolean;
       levels: Array<{
-        level: "passbook" | "plan" | "org" | "template" | "pass";
+        level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
         state: "ok" | "partial" | "off" | "needs" | "locked";
         reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
         canChange: boolean;
@@ -7911,7 +8396,7 @@ export type PassSetup = {
       on: boolean;
       allowed: boolean;
       levels: Array<{
-        level: "passbook" | "plan" | "org" | "template" | "pass";
+        level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
         state: "ok" | "partial" | "off" | "needs" | "locked";
         reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
         canChange: boolean;
@@ -7950,7 +8435,7 @@ export type PassSetup = {
       on: boolean;
       allowed: boolean;
       levels: Array<{
-        level: "passbook" | "plan" | "org" | "template" | "pass";
+        level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
         state: "ok" | "partial" | "off" | "needs" | "locked";
         reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
         canChange: boolean;
@@ -7989,7 +8474,7 @@ export type PassSetup = {
       on: boolean;
       allowed: boolean;
       levels: Array<{
-        level: "passbook" | "plan" | "org" | "template" | "pass";
+        level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
         state: "ok" | "partial" | "off" | "needs" | "locked";
         reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
         canChange: boolean;
@@ -8028,7 +8513,7 @@ export type PassSetup = {
       on: boolean;
       allowed: boolean;
       levels: Array<{
-        level: "passbook" | "plan" | "org" | "template" | "pass";
+        level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
         state: "ok" | "partial" | "off" | "needs" | "locked";
         reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
         canChange: boolean;
@@ -8069,6 +8554,8 @@ export type PassSetup = {
       id: string;
       provider: "apple";
       orgId: string | null;
+      brandId?: string | null;
+      brandName?: string | null;
       label: string;
       identifier: string;
       kind: "platform" | "managed" | "own";
@@ -8088,8 +8575,9 @@ export type PassSetup = {
       id: string;
       orgId: string | null;
       kind: "provision" | "rotate" | "revoke";
-      targetType: "identity" | "org" | "wallet_credential";
+      targetType: "identity" | "org" | "wallet_credential" | "brand";
       targetId: string;
+      brandId?: string | null;
       state: "queued" | "running" | "waiting" | "succeeded" | "failed" | "cancelled";
       step: string | null;
       attempt: number;
@@ -8535,37 +9023,37 @@ export type PassesChannelsRetrieveResponse = {
   };
   levels: {
     mobile?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     apple?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     google?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     samsung?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     paper?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     nfc?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
@@ -8660,37 +9148,37 @@ export type PassesChannelsUpdateResponse = {
   };
   levels: {
     mobile?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     apple?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     google?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     samsung?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     paper?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     nfc?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
@@ -9049,6 +9537,11 @@ export type PassesRotateCodeResponse = {
   ok: true;
 };
 
+export type PassesRotateGuestCodeResponse = {
+  code: string;
+  expiresAt: number;
+};
+
 export type PassesRotateLinkResponse = {
   downloadUrl: string;
   publicUrl: string;
@@ -9121,8 +9614,9 @@ export type PlatformAppleIdentitiesCreateResponse = {
   id: string;
   orgId: string | null;
   kind: "provision" | "rotate" | "revoke";
-  targetType: "identity" | "org" | "wallet_credential";
+  targetType: "identity" | "org" | "wallet_credential" | "brand";
   targetId: string;
+  brandId?: string | null;
   state: "queued" | "running" | "waiting" | "succeeded" | "failed" | "cancelled";
   step: string | null;
   attempt: number;
@@ -9182,6 +9676,7 @@ export type PlatformAppleIdentitiesListResponse = {
     issuing?: boolean;
     nextRotationAt?: number | null;
     handle?: string | null;
+    brandId?: string | null;
     slot: "root" | "devtest" | null;
     purpose: "passes" | "device_test";
     managed: "connector" | "deployment";
@@ -9242,6 +9737,9 @@ export type PlatformAppleIdentityMovesStartParams = {
   orgId: string;
   fromIdentityId: string;
   toIdentityId?: string | null;
+  brandId?: string | null;
+  templateId?: string;
+  toBrandId?: string | null;
 };
 
 export type PlatformAppleIdentityMovesStartResponse = {
@@ -11497,6 +11995,7 @@ export type PlatformUsersUpdateResponse = {
 
 export type PlatformWalletAccountsGoogleManagedCompleteParams = {
   issuerId: string;
+  brandId?: string;
 };
 
 export type PlatformWalletAccountsGoogleManagedCompleteResponse = {
@@ -11511,6 +12010,7 @@ export type PlatformWalletAccountsGoogleManagedCompleteResponse = {
 
 export type PlatformWalletAccountsGoogleManagedCreateParams = {
   mode: "live";
+  brandId?: string;
 };
 
 export type PlatformWalletAccountsGoogleManagedCreateResponse = {
@@ -12079,7 +12579,7 @@ export type ReleaseResponse = {
     };
   };
   diff: Array<{
-    group: "colors" | "front" | "back" | "images" | "barcode" | "links" | "strings" | "other";
+    group: "brand" | "colors" | "front" | "back" | "images" | "barcode" | "links" | "strings" | "other";
     rows: Array<{
       label: string;
       kind: "added" | "removed" | "changed";
@@ -13063,7 +13563,17 @@ export type ScanDeviceCapabilities = {
       low: boolean;
       charging: boolean | null;
     } | null;
-    code: "READER_NOT_FOUND" | "READER_PERMISSION" | "READER_BT_OFF" | "READER_DISCONNECTED" | "READER_NOT_PAIRED" | "READER_AUTH_MODE" | "READER_LOCKED" | "READER_UNSUPPORTED" | "READER_UNENCRYPTED" | "READER_BUSY" | "APDU_REFUSED" | "CARD_LOST" | null;
+    code: "READER_NOT_FOUND" | "READER_PERMISSION" | "READER_BT_OFF" | "READER_DISCONNECTED" | "READER_NOT_PAIRED" | "READER_AUTH_MODE" | "READER_LOCKED" | "READER_UNSUPPORTED" | "READER_UNENCRYPTED" | "READER_BUSY" | "APDU_REFUSED" | "CARD_LOST" | "CARD_NO_STABLE_ID" | null;
+  };
+  displays?: Array<{
+    id: "main" | "outer" | "external";
+    kind: "inner" | "cover" | "external" | "presentation" | "rearArea";
+    width: number;
+    height: number;
+  }>;
+  arrangement?: {
+    key: string;
+    source: "device" | "admin" | "setup" | "auto";
   };
   draftFailures?: number;
   surfaces: Array<"phone" | "operator">;
@@ -13274,6 +13784,52 @@ export type ScanHelpRetrieveResponse = {
   version: number;
 };
 
+export type ScanHostsCreateParams = {
+  displayName: string;
+  email: string;
+  notify?: boolean;
+};
+
+export type ScanHostsCreateResponse = {
+  id: string;
+  mode: "live" | "test";
+  displayName: string;
+  email: string;
+  notify: boolean;
+  active: boolean;
+  createdAt: number;
+};
+
+export type ScanHostsListResponse = {
+  items: Array<{
+    id: string;
+    mode: "live" | "test";
+    displayName: string;
+    email: string;
+    notify: boolean;
+    active: boolean;
+    createdAt: number;
+  }>;
+  nextCursor: string | null;
+};
+
+export type ScanHostsUpdateParams = {
+  displayName?: string;
+  email?: string;
+  notify?: boolean;
+  active?: boolean;
+};
+
+export type ScanHostsUpdateResponse = {
+  id: string;
+  mode: "live" | "test";
+  displayName: string;
+  email: string;
+  notify: boolean;
+  active: boolean;
+  createdAt: number;
+};
+
 export type ScanLookupRow = {
   passId: string;
   title: string;
@@ -13417,6 +13973,15 @@ export type ScanOutcome = {
       state: "used" | "lets_in" | "refused" | "unchecked" | "not_here";
       reason: string | null;
     }>;
+  } | null;
+  choose?: {
+    kind: "choose";
+    scanId: string;
+    candidates: Array<{
+      index: number;
+      templateName: string;
+    }>;
+    autoPickAt: number;
   } | null;
   occupancy?: {
     place: {
@@ -13610,6 +14175,8 @@ export type ScanRecent = {
 };
 
 export type ScanRecord = {
+  decidedLevel?: "basic" | "secure" | null;
+  sunCheck?: "verified" | "replayed" | "bad" | "missing" | null;
   id: string;
   at: number;
   outcome: "ok" | "heads_up" | "refused";
@@ -13661,6 +14228,22 @@ export type ScanRoster = {
   asOf: number;
   validUntil: number;
   sig?: string;
+  keys?: Array<{
+    kid: number;
+    use: "sign" | "seal";
+    alg: number;
+    x: string;
+  }>;
+  subjects?: Array<{
+    k: string;
+    r: string;
+    until: number;
+    p: Array<{
+      h: string;
+      t: number;
+    }>;
+  }>;
+  subjectsEnded?: Array<string>;
 };
 
 export type ScanSession = {
@@ -13909,6 +14492,8 @@ export type ScanSetupAnswer = {
         level?: "off" | "basic" | "secure";
         types?: Array<string | "standard">;
         confirmBasic?: "none" | "staff" | "manager";
+        chooseSeconds?: 0 | 3 | 5 | 10;
+        offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
       };
       appearance?: "system" | "light" | "dark";
       monitorAudience?: "public" | "staff";
@@ -14013,10 +14598,15 @@ export type ScanSetupsCreateParams = {
       level?: "off" | "basic" | "secure";
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
+      chooseSeconds?: 0 | 3 | 5 | 10;
+      offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
     sound?: boolean;
+    display?: {
+      arrangement?: string;
+    };
   };
   timeZone: string;
   watch?: {
@@ -14214,10 +14804,15 @@ export type ScanSetupsUpdateParams = {
       level?: "off" | "basic" | "secure";
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
+      chooseSeconds?: 0 | 3 | 5 | 10;
+      offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
     sound?: boolean;
+    display?: {
+      arrangement?: string;
+    };
   };
   watch?: {
     scannerIds?: Array<string>;
@@ -14412,7 +15007,45 @@ export type ScanWorkspace = {
       monitorAudience?: "public" | "staff";
       appearance?: "system" | "light" | "dark";
     };
-    settings: ScannerSettings;
+    settings: {
+      checkIn?: {
+        mode?: "single" | "daily" | "unlimited" | "in_out";
+        eventId?: string | null;
+        validFrom?: number | null;
+        validUntil?: number | null;
+        durationMinutes?: number | null;
+        durationFrom?: "first_scan" | "issued";
+        days?: number | null;
+      };
+      direction?: "in" | "out" | "both";
+      showPhoto?: boolean;
+      acceptAllTemplates?: boolean;
+      flow: "auto" | "choose";
+      defaultActionId: string | null;
+      roleWithoutSignIn: "door" | "desk";
+      staffSignIn: boolean;
+      letInAgain: "anyone" | "manager" | "never";
+      reader: "none" | "barcode" | "nfc";
+      lookup: boolean;
+      offline: boolean;
+      whenOffline?: "stop" | "decide" | "list";
+      dailyAmount: number | null;
+      hardLimit?: boolean;
+      approvals?: "managers" | "desk";
+      tags?: {
+        assign?: "desk" | "manager" | "never";
+        assignAll?: "desk" | "manager" | "never";
+        level?: "off" | "basic" | "secure";
+        types?: Array<string | "standard">;
+        confirmBasic?: "none" | "staff" | "manager";
+        chooseSeconds?: 0 | 3 | 5 | 10;
+        offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
+      };
+      appearance?: "system" | "light" | "dark";
+      monitorAudience?: "public" | "staff";
+      sound?: boolean;
+    };
+    kiosk?: Record<string, unknown> | null;
     capabilities: ScanDeviceCapabilities;
     nfcReader?: NfcReaderSettings;
     nfcReaderStatus?: NfcReaderStatus;
@@ -14710,10 +15343,15 @@ export type ScannerSettings = {
     level?: "off" | "basic" | "secure";
     types?: Array<string | "standard">;
     confirmBasic?: "none" | "staff" | "manager";
+    chooseSeconds?: 0 | 3 | 5 | 10;
+    offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
   };
   appearance?: "system" | "light" | "dark";
   monitorAudience?: "public" | "staff";
   sound?: boolean;
+  display?: {
+    arrangement?: string;
+  };
 };
 
 export type ScannerStatusChangedEvent = {
@@ -14788,10 +15426,15 @@ export type ScannersCreateParams = {
       level?: "off" | "basic" | "secure";
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
+      chooseSeconds?: 0 | 3 | 5 | 10;
+      offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
     sound?: boolean;
+    display?: {
+      arrangement?: string;
+    };
   };
   timeZone: string;
 };
@@ -14878,10 +15521,15 @@ export type ScannersUpdateParams = {
       level?: "off" | "basic" | "secure";
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
+      chooseSeconds?: 0 | 3 | 5 | 10;
+      offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
     sound?: boolean;
+    display?: {
+      arrangement?: string;
+    };
   };
 };
 
@@ -14909,7 +15557,45 @@ export type ScanningDevice = {
     appearance?: "system" | "light" | "dark";
     follows?: Array<string>;
   };
-  settings: ScannerSettings;
+  settings: {
+    checkIn?: {
+      mode?: "single" | "daily" | "unlimited" | "in_out";
+      eventId?: string | null;
+      validFrom?: number | null;
+      validUntil?: number | null;
+      durationMinutes?: number | null;
+      durationFrom?: "first_scan" | "issued";
+      days?: number | null;
+    };
+    direction?: "in" | "out" | "both";
+    showPhoto?: boolean;
+    acceptAllTemplates?: boolean;
+    flow: "auto" | "choose";
+    defaultActionId: string | null;
+    roleWithoutSignIn: "door" | "desk";
+    staffSignIn: boolean;
+    letInAgain: "anyone" | "manager" | "never";
+    reader: "none" | "barcode" | "nfc";
+    lookup: boolean;
+    offline: boolean;
+    whenOffline?: "stop" | "decide" | "list";
+    dailyAmount: number | null;
+    hardLimit?: boolean;
+    approvals?: "managers" | "desk";
+    tags?: {
+      assign?: "desk" | "manager" | "never";
+      assignAll?: "desk" | "manager" | "never";
+      level?: "off" | "basic" | "secure";
+      types?: Array<string | "standard">;
+      confirmBasic?: "none" | "staff" | "manager";
+      chooseSeconds?: 0 | 3 | 5 | 10;
+      offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
+    };
+    appearance?: "system" | "light" | "dark";
+    monitorAudience?: "public" | "staff";
+    sound?: boolean;
+  };
+  kiosk?: Record<string, unknown> | null;
   capabilities: ScanDeviceCapabilities;
   nfcReader?: NfcReaderSettings;
   nfcReaderStatus?: NfcReaderStatus;
@@ -14970,6 +15656,8 @@ export type ScanningSession = {
       level?: "off" | "basic" | "secure";
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
+      chooseSeconds?: 0 | 3 | 5 | 10;
+      offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
@@ -15059,6 +15747,8 @@ export type ScanningSessionDetail = {
       level?: "off" | "basic" | "secure";
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
+      chooseSeconds?: 0 | 3 | 5 | 10;
+      offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
@@ -15162,6 +15852,8 @@ export type ScanningSessionsCreateParams = {
       level?: "off" | "basic" | "secure";
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
+      chooseSeconds?: 0 | 3 | 5 | 10;
+      offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
@@ -15189,7 +15881,7 @@ export type ScanningSessionsCreateParams = {
 
 export type ScanningSessionsDevicesCreateParams = {
   name?: string;
-  deviceRole?: "scan" | "customer" | "monitor";
+  deviceRole?: "scan" | "customer" | "monitor" | "kiosk";
   surface?: "auto" | "phone" | "operator";
   input?: "auto" | "touch" | "keys";
   ownership?: "shared" | "personal";
@@ -15207,6 +15899,107 @@ export type ScanningSessionsDevicesCreateParams = {
     appearance?: "system" | "light" | "dark";
     follows?: Array<string>;
   };
+  kiosk?: {
+    entries: {
+      pass: boolean;
+      findMe: boolean;
+      code: boolean;
+      walkIn: boolean;
+      leaving: boolean;
+    };
+    findMeKinds: Array<"name_phone" | "email" | "member">;
+    direction: "in" | "out" | "both";
+    hours: {
+      mon?: Array<string>;
+      tue?: Array<string>;
+      wed?: Array<string>;
+      thu?: Array<string>;
+      fri?: Array<string>;
+      sat?: Array<string>;
+      sun?: Array<string>;
+      dates?: Record<string, Array<string>>;
+    } | null;
+    staffedHours: {
+      mon?: Array<string>;
+      tue?: Array<string>;
+      wed?: Array<string>;
+      thu?: Array<string>;
+      fri?: Array<string>;
+      sat?: Array<string>;
+      sun?: Array<string>;
+      dates?: Record<string, Array<string>>;
+    } | null;
+    idle: {
+      warnS: number;
+      resetS: number;
+    };
+    help: {
+      unstaffedText: string;
+    };
+    walkIn: {
+      templateId: string;
+      fields: Array<{
+        key: "firstName" | "lastName" | "email" | "phone" | "company" | "visiting" | "news";
+        required: boolean;
+      }>;
+      agreementIds: Array<string>;
+      emailHost: boolean;
+      handoff: "qr" | "email" | "both";
+    } | null;
+    kioskExitRole: "door" | "desk" | "manager";
+    kioskOverrideRole: "door" | "desk" | "manager";
+    network: {
+      cidrs: Array<string>;
+    };
+    signatureRetentionDays: number | null;
+    presetId: "gym_front_door" | "office_lobby" | "event_entry" | "museum" | "coworking" | "clinic" | "club" | "campus" | "box_office" | null;
+    nfcReader?: NfcReaderSettings;
+  };
+};
+
+export type ScanningSessionsDevicesKioskStatusResponse = {
+  screen: "welcome" | "goodbye" | "choose" | "partial" | "see_desk" | "locked" | "paused" | "closed" | "home" | null;
+  at: number | null;
+  battery: {
+    pct: number;
+    charging: boolean;
+  } | null;
+  camera: "unknown" | "available" | "unavailable" | null;
+  nfcReader: NfcReaderStatus;
+  today: {
+    pass: number;
+    findMe: number;
+    code: number;
+    walkIn: number;
+    group: number;
+    leaving: number;
+  };
+  help: {
+    opened: number;
+    medianAnswerS: number | null;
+  };
+  misses: {
+    today: number;
+    locked: boolean;
+  };
+};
+
+export type ScanningSessionsDevicesPauseResponse = {
+  scannerId: string;
+  paused: boolean;
+  at: number;
+};
+
+export type ScanningSessionsDevicesReloadResponse = {
+  scannerId: string;
+  paused: boolean;
+  at: number;
+};
+
+export type ScanningSessionsDevicesResumeResponse = {
+  scannerId: string;
+  paused: boolean;
+  at: number;
 };
 
 export type ScanningSessionsDevicesUpdateParams = {
@@ -15229,6 +16022,122 @@ export type ScanningSessionsDevicesUpdateParams = {
     follows?: Array<string>;
   };
   revision?: number;
+  kiosk?: {
+    entries?: {
+      pass: boolean;
+      findMe: boolean;
+      code: boolean;
+      walkIn: boolean;
+      leaving: boolean;
+    };
+    findMeKinds?: Array<"name_phone" | "email" | "member">;
+    direction?: "in" | "out" | "both";
+    hours?: {
+      mon?: Array<string>;
+      tue?: Array<string>;
+      wed?: Array<string>;
+      thu?: Array<string>;
+      fri?: Array<string>;
+      sat?: Array<string>;
+      sun?: Array<string>;
+      dates?: Record<string, Array<string>>;
+    } | null;
+    staffedHours?: {
+      mon?: Array<string>;
+      tue?: Array<string>;
+      wed?: Array<string>;
+      thu?: Array<string>;
+      fri?: Array<string>;
+      sat?: Array<string>;
+      sun?: Array<string>;
+      dates?: Record<string, Array<string>>;
+    } | null;
+    idle?: {
+      warnS: number;
+      resetS: number;
+    };
+    help?: {
+      unstaffedText: string;
+    };
+    walkIn?: {
+      templateId: string;
+      fields: Array<{
+        key: "firstName" | "lastName" | "email" | "phone" | "company" | "visiting" | "news";
+        required: boolean;
+      }>;
+      agreementIds: Array<string>;
+      emailHost: boolean;
+      handoff: "qr" | "email" | "both";
+    } | null;
+    kioskExitRole?: "door" | "desk" | "manager";
+    kioskOverrideRole?: "door" | "desk" | "manager";
+    network?: {
+      cidrs: Array<string>;
+    };
+    signatureRetentionDays?: number | null;
+    presetId?: "gym_front_door" | "office_lobby" | "event_entry" | "museum" | "coworking" | "clinic" | "club" | "campus" | "box_office" | null;
+    nfcReader?: NfcReaderSettings;
+  };
+};
+
+export type ScanningSessionsKioskPresetsResponse = {
+  items: Array<{
+    id: "gym_front_door" | "office_lobby" | "event_entry" | "museum" | "coworking" | "clinic" | "club" | "campus" | "box_office";
+    label: string;
+    settings: {
+      entries: {
+        pass: boolean;
+        findMe: boolean;
+        code: boolean;
+        walkIn: boolean;
+        leaving: boolean;
+      };
+      findMeKinds: Array<"name_phone" | "email" | "member">;
+      direction: "in" | "out" | "both";
+      hours: {
+        mon?: Array<string>;
+        tue?: Array<string>;
+        wed?: Array<string>;
+        thu?: Array<string>;
+        fri?: Array<string>;
+        sat?: Array<string>;
+        sun?: Array<string>;
+        dates?: Record<string, Array<string>>;
+      } | null;
+      staffedHours: {
+        mon?: Array<string>;
+        tue?: Array<string>;
+        wed?: Array<string>;
+        thu?: Array<string>;
+        fri?: Array<string>;
+        sat?: Array<string>;
+        sun?: Array<string>;
+        dates?: Record<string, Array<string>>;
+      } | null;
+      idle: {
+        warnS: number;
+        resetS: number;
+      };
+      help: {
+        unstaffedText: string;
+      };
+      kioskExitRole: "door" | "desk" | "manager";
+      kioskOverrideRole: "door" | "desk" | "manager";
+      network: {
+        cidrs: Array<string>;
+      };
+      signatureRetentionDays: number | null;
+      nfcReader?: NfcReaderSettings;
+      walkIn: {
+        fields: Array<{
+          key: "firstName" | "lastName" | "email" | "phone" | "company" | "visiting" | "news";
+          required: boolean;
+        }>;
+        emailHost: boolean;
+        handoff: "qr" | "email" | "both";
+      } | null;
+    };
+  }>;
 };
 
 export type ScanningSessionsListResponse = {
@@ -15346,6 +16255,8 @@ export type ScanningSessionsSetupParams = {
         level?: "off" | "basic" | "secure";
         types?: Array<string | "standard">;
         confirmBasic?: "none" | "staff" | "manager";
+        chooseSeconds?: 0 | 3 | 5 | 10;
+        offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
       };
       appearance?: "system" | "light" | "dark";
       monitorAudience?: "public" | "staff";
@@ -15403,6 +16314,8 @@ export type ScanningSessionsUpdateParams = {
       level?: "off" | "basic" | "secure";
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
+      chooseSeconds?: 0 | 3 | 5 | 10;
+      offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
@@ -15578,6 +16491,7 @@ export type TemplateDetail = {
   icon?: string | null;
   group?: string | null;
   aliases?: Array<string>;
+  brandId?: string | null;
   fromBlueprint?: {
     id: string;
     name: string;
@@ -15735,7 +16649,7 @@ export type TemplateRollout = {
   running: boolean;
   stalled: boolean;
   changes: Array<{
-    group: "colors" | "front" | "back" | "images" | "barcode" | "links" | "strings" | "other";
+    group: "brand" | "colors" | "front" | "back" | "images" | "barcode" | "links" | "strings" | "other";
     rows: Array<{
       label: string;
       kind: "added" | "removed" | "changed";
@@ -15793,6 +16707,7 @@ export type TemplateSummary = {
   icon?: string | null;
   group?: string | null;
   aliases?: Array<string>;
+  brandId?: string | null;
   fromBlueprint?: {
     id: string;
     name: string;
@@ -15842,6 +16757,20 @@ export type TemplatesApplyOpsResponse = {
   template: (TemplateDetail) & (Record<string, unknown> | null);
 };
 
+export type TemplatesBrandPreviewResponse = {
+  livePassesStay: number;
+  stayBrandId: string | null;
+  livePasses: number;
+};
+
+export type TemplatesBrandSetParams = {
+  brandId: string | null;
+};
+
+export type TemplatesBrandSetResponse = {
+  template: TemplateDetail;
+};
+
 export type TemplatesCandidatesApproveParams = {
   orgId: string;
   mode: "live" | "test";
@@ -15883,6 +16812,7 @@ export type TemplatesCandidatesCreateResponse = {
   audiencePolicyRevision: number;
   authorId: string;
   versionAuthorId: string | null;
+  brandId?: string | null;
   authorName?: string | null;
   versionAuthorName?: string | null;
   createdAt: number;
@@ -15920,6 +16850,7 @@ export type TemplatesCandidatesListResponse = {
     audiencePolicyRevision: number;
     authorId: string;
     versionAuthorId: string | null;
+    brandId?: string | null;
     authorName?: string | null;
     versionAuthorName?: string | null;
     createdAt: number;
@@ -15996,6 +16927,7 @@ export type TemplatesCandidatesPromoteResponse = {
   audiencePolicyRevision: number;
   authorId: string;
   versionAuthorId: string | null;
+  brandId?: string | null;
   authorName?: string | null;
   versionAuthorName?: string | null;
   createdAt: number;
@@ -16109,37 +17041,37 @@ export type TemplatesChannelsRetrieveResponse = {
   };
   levels: {
     mobile?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     apple?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     google?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     samsung?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     paper?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     nfc?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
@@ -16236,37 +17168,37 @@ export type TemplatesChannelsUpdateResponse = {
   };
   levels: {
     mobile?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     apple?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     google?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     samsung?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     paper?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     nfc?: Array<{
-      level: "passbook" | "plan" | "org" | "template" | "pass";
+      level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
       reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
       canChange: boolean;
@@ -16415,6 +17347,7 @@ export type TemplatesReleasesCreateResponse = {
   createdAt: number;
   candidateId: string | null;
   approvalId: string | null;
+  brandId?: string | null;
   sourceReleaseId?: string;
   sourceReleaseGeneration?: number;
   sourceReleaseHash?: string;
@@ -16442,6 +17375,7 @@ export type TemplatesReleasesListResponse = {
     createdAt: number;
     candidateId: string | null;
     approvalId: string | null;
+    brandId?: string | null;
     sourceReleaseId?: string;
     sourceReleaseGeneration?: number;
     sourceReleaseHash?: string;
@@ -16467,6 +17401,7 @@ export type TemplatesReleasesListResponse = {
     createdAt: number;
     candidateId: string | null;
     approvalId: string | null;
+    brandId?: string | null;
     sourceReleaseId?: string;
     sourceReleaseGeneration?: number;
     sourceReleaseHash?: string;
@@ -16568,6 +17503,7 @@ export type TemplatesReleasesRollbackResponse = {
   createdAt: number;
   candidateId: string | null;
   approvalId: string | null;
+  brandId?: string | null;
   sourceReleaseId?: string;
   sourceReleaseGeneration?: number;
   sourceReleaseHash?: string;
@@ -16770,10 +17706,14 @@ export type TerminalActParams = {
         type: "U" | "T";
         value: string;
       };
+      incomplete?: boolean;
+      record?: string;
       source: "native" | "webnfc" | "reader" | "keyboard";
     };
     method: "nfc";
     passId?: string;
+    chooseOf?: string;
+    choice?: number;
   };
   clientTs: number;
   dayStart?: number;
@@ -16825,10 +17765,14 @@ export type TerminalResolveParams = {
         type: "U" | "T";
         value: string;
       };
+      incomplete?: boolean;
+      record?: string;
       source: "native" | "webnfc" | "reader" | "keyboard";
     };
     method: "nfc";
     passId?: string;
+    chooseOf?: string;
+    choice?: number;
   };
   clientTs: number;
   dayStart?: number;
@@ -16876,6 +17820,8 @@ export type TerminalSignOutEverywhereParams = {
       type: "U" | "T";
       value: string;
     };
+    incomplete?: boolean;
+    record?: string;
     source: "native" | "webnfc" | "reader" | "keyboard";
   };
   tag?: "returned" | "not_returned" | "none";
@@ -16914,8 +17860,15 @@ export type UsageRetrieveResponse = {
   }>;
 };
 
+export type WalletAccountsGoogleIssuersRetireResponse = {
+  credentialId: string;
+  brandId: string | null;
+  retiredAt: number;
+};
+
 export type WalletAccountsGoogleManagedCreateParams = {
   mode: "live";
+  brandId?: string;
 };
 
 export type WalletAccountsGoogleManagedCreateResponse = {
@@ -17257,6 +18210,8 @@ export type WalletIdentitiesListResponse = {
     id: string;
     provider: "apple";
     orgId: string | null;
+    brandId?: string | null;
+    brandName?: string | null;
     label: string;
     identifier: string;
     kind: "platform" | "managed" | "own";
