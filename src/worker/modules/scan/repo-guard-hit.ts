@@ -1,5 +1,6 @@
 import { stmt } from '../../platform/db.ts';
 import { HAS_SCREENS_SQL } from './repo-device.ts';
+import { ADMIT_IDS, usable } from './repo-guard.ts';
 import { COLUMNS as STAFF_COLUMNS } from './repo-staff.ts';
 
 /** The one statement a guard-cache hit revalidates with, plus the staff row when the staff binding matters. */
@@ -9,6 +10,7 @@ export function hitStatements(
   orgId: string,
   sessionId: string | null,
   eventIds: string[],
+  templateIds: string[],
   staffMatters: boolean,
 ): D1PreparedStatement[] {
   return [
@@ -21,9 +23,13 @@ export function hitStatements(
          (SELECT config_epoch || ':' || status || ':' || updated_at FROM scanning_sessions WHERE id = ?2) AS session_mark,
          (SELECT group_concat(id || ':' || config_epoch || ':' || COALESCE(archived_at, ''), '|')
             FROM (SELECT id, config_epoch, archived_at FROM scan_events
-                  WHERE id IN (SELECT value FROM json_each(?3)) ORDER BY id)) AS events_mark
+                  WHERE id IN (SELECT value FROM json_each(?3)) ORDER BY id)) AS events_mark,
+         (SELECT group_concat(id, '|') FROM (SELECT t.id FROM scanners k
+            JOIN templates t ON (t.org_id=k.org_id OR t.org_id IS NULL) AND t.status!='deleted'
+              AND (t.id IN (SELECT value FROM json_each(?4)) OR t.id IN (${ADMIT_IDS})) AND ${usable('t.id')}
+            WHERE k.id = ?1 ORDER BY t.id)) AS usable_mark
          FROM scanners WHERE id = ?1`,
-      [scannerId, sessionId, JSON.stringify(eventIds)],
+      [scannerId, sessionId, JSON.stringify(eventIds), JSON.stringify(templateIds)],
     ),
     ...(staffMatters
       ? [

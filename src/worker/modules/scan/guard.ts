@@ -216,7 +216,6 @@ async function establish(
         ? await scanScannerCsrfProof(ctx.env, scanner.id, csrfSecret)
         : null;
       pendingStaff = scope.staff;
-      if (cached) cached.entry.staffSignIn = actor.settings.staffSignIn;
       if (key) keyActor(actor, key);
       c.set('auth', auth);
       withRole(actor, null);
@@ -283,6 +282,9 @@ async function establish(
     const cover = await loadWatchCover(ctx.env.DB, actor);
     if (cover) actor.watchCover = cover;
     denyInvalidScannerScope(actor);
+    // After the linked workspace's policy applies: the device's own settings may be stale.
+    if (cached && actor.principal === 'scanner')
+      cached.entry.staffSignIn = actor.settings.staffSignIn;
     if (actor.principal === 'scanner') {
       const scanner = actor.scanner;
       if (scanner) {
