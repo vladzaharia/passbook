@@ -19,7 +19,9 @@ describe('CreatePlatformInvitationSchema personal', () => {
     expect(CreatePlatformInvitationSchema.parse({ ...base, groups: ['staff'] }).personal).toBe(
       false,
     );
-    expect(CreatePlatformInvitationSchema.parse({ ...base, support: true }).personal).toBe(false);
+    expect(
+      CreatePlatformInvitationSchema.parse({ ...base, developer: true, support: true }).personal,
+    ).toBe(true);
   });
 
   it('can be turned off with developer', () => {
@@ -49,18 +51,32 @@ describe('CreatePlatformInvitationSchema grants', () => {
     expect(r.success).toBe(false);
   });
 
-  it('takes support alone and an org alone', () => {
-    expect(CreatePlatformInvitationSchema.safeParse({ ...base, support: true }).success).toBe(true);
+  it('refuses support alone and takes support with developer or an org', () => {
+    expect(CreatePlatformInvitationSchema.safeParse({ ...base, support: true }).success).toBe(
+      false,
+    );
+    expect(
+      CreatePlatformInvitationSchema.safeParse({ ...base, developer: true, support: true }).success,
+    ).toBe(true);
     expect(CreatePlatformInvitationSchema.safeParse({ ...base, org: created }).success).toBe(true);
   });
 
   it('takes a trimmed name of at most 100 characters', () => {
     expect(
-      CreatePlatformInvitationSchema.safeParse({ ...base, support: true, name: 'x'.repeat(101) })
-        .success,
+      CreatePlatformInvitationSchema.safeParse({
+        ...base,
+        developer: true,
+        support: true,
+        name: 'x'.repeat(101),
+      }).success,
     ).toBe(false);
     expect(
-      CreatePlatformInvitationSchema.safeParse({ ...base, support: true, name: 'Ada' }).success,
+      CreatePlatformInvitationSchema.safeParse({
+        ...base,
+        developer: true,
+        support: true,
+        name: 'Ada',
+      }).success,
     ).toBe(true);
   });
 });

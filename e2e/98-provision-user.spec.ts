@@ -4,6 +4,7 @@ import { stateFile } from './helpers/auth.ts';
 import { snapshotMail } from './helpers/mail.ts';
 import {
   apiSignedInAs,
+  drainUntil,
   nextInvite,
   POLARIS_ORIGIN,
   polaris,
@@ -27,13 +28,15 @@ interface Memberships {
   items: { orgId: string; orgSlug: string; personal: boolean; roles: string[] }[];
 }
 
-test.beforeAll(async ({ browser }) => {
-  admin = await freshAdminApi(browser);
-});
 test.afterAll(async () => await admin?.dispose());
 
 /** The person follows the emailed link: makes a Polaris ID, signs in with it, accepts. */
-async function followInvitation(browser: Browser, secret: string, address: string) {
+async function followInvitation(
+  browser: Browser,
+  secret: string,
+  address: string,
+  developer = false,
+) {
   const context = await browser.newContext();
   const page = await context.newPage();
   await stubTurnstile(page);
@@ -55,10 +58,17 @@ async function followInvitation(browser: Browser, secret: string, address: strin
     name: 'Pat Person',
   });
   await signInLinkAs(page, sub);
-  await page.getByRole('link', { name: 'Sign in with Polaris ID' }).click();
+  // The platform link enrols nobody at signup: this click confirms the address and grants the roles, then signs in.
+  await page.getByRole('button', { name: 'Sign in with Polaris ID' }).click();
   await page.getByRole('button', { name: /^Accept/ }).click();
-  await expect(page.getByRole('heading', { name: /joined|welcome/i })).toBeVisible();
+  // A newly granted group needs one more sign-in, which the page takes to Developers or the admin.
+  await expect(page).toHaveURL(developer ? /\/developers/ : /\/admin/);
   await context.close();
+  // The personal group reaches Polaris ID on the minute drain; the next sign-in makes the personal organization.
+  await drainUntil(
+    async () => (await polarisGroups(sub)).includes('passbook_personal'),
+    'personal group',
+  );
   return { sub, me: await apiSignedInAs(sub) };
 }
 
@@ -89,7 +99,7 @@ test('no organization: developer access and a personal organization', async ({ b
   const address = email('solo');
   const before = await sendFromWizard(browser, address, 'Pat Person');
   const secret = await nextInvite(before, 'p_');
-  const { sub, me } = await followInvitation(browser, secret, address);
+  const { sub, me } = await followInvitation(browser, secret, address, true);
   expect(await polarisGroups(sub)).toContain('passbook_developers');
   const memberships = await me.get<Memberships>('/api/v1/orgs/memberships/me');
   expect(memberships.items.some((m) => m.personal)).toBe(true);

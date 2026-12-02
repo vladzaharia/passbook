@@ -23,10 +23,10 @@ describe('New user wizard bodies', () => {
   it('sends the preselected organization from the Members page', async () => {
     const bodies: unknown[] = [];
     await renderMembers({
-      handlers: {
-        ...handlers(true, sendOk(bodies)).handlers,
+      handlers: handlers(true, {
+        ...sendOk(bodies),
         '/api/v1/orgs/o1/members': () => json({ items: [], nextCursor: null }),
-      } as never,
+      }).handlers,
     });
     const ui = userEvent.setup();
     await ui.click(await screen.findByRole('button', { name: 'New user' }));
