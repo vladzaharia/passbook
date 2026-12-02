@@ -1,5 +1,6 @@
 import { billingAccountsRestricted } from './authority-restricted/billing-accounts.ts';
 import { billingCatalogRestricted } from './authority-restricted/billing-catalog.ts';
+import { billingCollectionRestricted } from './authority-restricted/billing-collection.ts';
 import { billingLinkageRestricted } from './authority-restricted/billing-linkage.ts';
 import { billingOverageRestricted } from './authority-restricted/billing-overage.ts';
 import { billingOverlaysRestricted } from './authority-restricted/billing-overlays.ts';
@@ -26,6 +27,7 @@ const AREAS: readonly RestrictedEntries[] = [
   billingLinkageRestricted,
   billingProviderRestricted,
   billingStatementsRestricted,
+  billingCollectionRestricted,
 ];
 
 function assemble(pick: 'restricted' | 'insertOnly'): Readonly<Record<string, readonly string[]>> {

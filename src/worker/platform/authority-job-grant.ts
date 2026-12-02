@@ -65,6 +65,8 @@ const INACTIVE_OK_PURPOSES: Readonly<Record<string, readonly string[]>> = {
     'billing_statement_lines',
     'billing_subscriptions',
     'billing_credits',
+    'billing_credit_applications',
+    'billing_statement_actions',
   ],
 };
 
@@ -84,6 +86,10 @@ const CLOSED_OK_PURPOSES: Readonly<Record<string, readonly string[]>> = {
     'billing_statements',
     'billing_statement_lines',
     'billing_credits',
+    'billing_credit_applications',
+    'billing_invoices',
+    'billing_payments',
+    'billing_statement_actions',
   ],
 };
 
