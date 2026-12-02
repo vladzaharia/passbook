@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { specStats } from './act-spec-reads.ts';
 import { resetGuardCache } from './guard-cache.ts';
 import {
   checkIn,
@@ -22,18 +23,19 @@ interface Ceiling {
   stmts: number | null;
 }
 const CEILING = {
-  // A1 took the act's first read into the claim batch (one trip); A2 lowers these.
-  'session check-in miss': { trips: 4, stmts: 49 },
-  'session check-in hit': { trips: 3, stmts: 41 },
-  // A1, A2 lower these. G1 raised statements 38 to 42: the guard's one batch carries the session
-  // reads whether or not the device has a session, for 3 fewer trips.
-  'no-session check-in miss': { trips: 4, stmts: 39 },
-  'no-session check-in hit': { trips: 3, stmts: 31 },
+  // A1 took the act's first read into the claim batch; A2 took the preflight into it too (a
+  // speculative read of the pass the credential names): a claim, then the commit.
+  'session check-in miss': { trips: 3, stmts: 47 },
+  'session check-in hit': { trips: 2, stmts: 39 },
+  // G1 raised statements 38 to 42: the guard's one batch carries the session reads whether or not
+  // the device has a session, for 3 fewer trips.
+  'no-session check-in miss': { trips: 3, stmts: 39 },
+  'no-session check-in hit': { trips: 2, stmts: 31 },
   // L1 lowers these.
   'session lookup miss': { trips: 6, stmts: 19 },
   'session lookup hit': { trips: 6, stmts: 12 },
-  // L1 lowers this; cold lookup (6 trips) then the check-in on the entry it warmed (3).
-  'no-session lookup then check-in': { trips: 9, stmts: null },
+  // L1 lowers this; cold lookup (6 trips) then the check-in on the entry it warmed (2).
+  'no-session lookup then check-in': { trips: 8, stmts: null },
   'session resolve miss': { trips: 5, stmts: 25 },
   'session resolve hit': { trips: 5, stmts: 18 },
 } satisfies Record<string, Ceiling>;
@@ -47,6 +49,8 @@ beforeAll(async () => {
     await measure(checkIn(h, await kit.scanPass(f.templateId)));
     await measure(checkIn(h, await kit.scanPass(f.templateId)));
   }
+  specStats.hit = 0;
+  specStats.miss = 0;
 });
 
 afterAll(() => {
@@ -55,7 +59,7 @@ afterAll(() => {
     return `${name.padEnd(38)} ${String(m?.trips ?? '-').padStart(5)}/${String(c.trips).padEnd(5)} ${String(m?.stmts ?? '-').padStart(5)}/${String(c.stmts ?? '-').padEnd(5)} ${String(m?.waitTrips ?? '-').padStart(4)}`;
   });
   process.stdout.write(
-    `\nscan door budget (measured/ceiling)\n${'path'.padEnd(38)} ${'trips'.padStart(11)} ${'stmts'.padStart(11)} ${'wait'.padStart(4)}\n${rows.join('\n')}\n`,
+    `\nscan door budget (measured/ceiling)\n${'path'.padEnd(38)} ${'trips'.padStart(11)} ${'stmts'.padStart(11)} ${'wait'.padStart(4)}\n${rows.join('\n')}\nspeculative preflight: ${specStats.hit} hit, ${specStats.miss} miss\n`,
   );
 });
 
@@ -114,5 +118,11 @@ describe('scan door budget', () => {
     const { miss, hit } = await coldWarm(() => resolve(f.sessionHeaders, pass));
     within('session resolve miss', miss);
     within('session resolve hit', hit);
+  });
+
+  it('answers every measured check-in from the claim batch (the speculative hit rate)', () => {
+    // The rows above run in order, so these are the check-ins they measured: two cold, two warm and the one after a lookup.
+    expect(specStats.miss).toBe(0);
+    expect(specStats.hit).toBe(5);
   });
 });

@@ -1,5 +1,5 @@
 import { first, stmt } from '../../platform/db.ts';
-import type { AdmissionHistory, PresenceRow } from './admission-types.ts';
+import type { AdmissionHistory, AdmissionPreread, PresenceRow } from './admission-types.ts';
 import { VIA_JOIN, VIA_SQL } from './occupancy/repo.ts';
 import type { ScanEventRow } from './repo-scope.ts';
 import {
@@ -158,8 +158,17 @@ export async function admissionReads(
   eventId: string | null,
   knownEvent: ScanEventRow | null,
   additional: readonly D1PreparedStatement[] = [],
+  /** The history and presence a speculative read took; only the event is read here when it is missing. */
+  preread?: Pick<AdmissionPreread, 'history' | 'presence'>,
 ) {
   const needsEventRead = !!eventId && !knownEvent;
+  if (preread && !needsEventRead)
+    return {
+      history: preread.history,
+      presence: preread.presence,
+      event: knownEvent,
+      additional: additional.length ? await db.batch([...additional]) : [],
+    };
   const passRef = boundPassRef(passId);
   const results = await db.batch([
     historyStmt(db, orgId, passRef, eventId, !!knownEvent),

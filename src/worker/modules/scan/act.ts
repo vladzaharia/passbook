@@ -30,6 +30,7 @@ import {
 } from './act-claim-lifecycle.ts';
 import { FastClaimDenied, finalRefusal, GRANT_DENIED } from './act-fast-denial.ts';
 import { overrideEvidenceStmt, StaleScanAuthority } from './act-override.ts';
+import { planSpecReads } from './act-spec-reads.ts';
 import { passRaced, ScanAttemptRaced, staleActorRefusal } from './act-stale-refusal.ts';
 import { recordTagStop } from './act-tag-stop.ts';
 import { narrowForCandidates } from './admits.ts';
@@ -195,6 +196,11 @@ async function actOnce(
     };
     const overrideQuery = overrideEvidenceStmt(ctx, actor, req);
     const g = claimGrant(ctx, actor, claim);
+    // A fast claim, on a credential of its own, reads the preflight of the pass it names in the same trip.
+    const spec =
+      fast && plan.matchInput && !req.overrideOf && !req.approval && !actor.tag
+        ? planSpecReads(ctx, actor, plan.matchInput, plan.now)
+        : null;
     const claimed = claimOnGrant(g, claim);
     tagSeenOnGrant(g, claim);
     sunSeenOnGrant(g, claim);
@@ -229,6 +235,7 @@ async function actOnce(
           ...(fast
             ? [platformSettingsStmt(ctx.env.DB), entitlementRowsStmt(ctx.env.DB, actor.orgId)]
             : []),
+          ...(spec?.stmts ?? []),
         ]),
       );
     } catch (error) {
@@ -266,6 +273,7 @@ async function actOnce(
         (results[collisionIndex + 3]?.results ?? []) as { key: string; value: string }[],
       );
     }
+    spec?.load(results.slice(collisionIndex + 4));
     if (!acquired) {
       return await replayOrReopenClaim(ctx, actor, req, hash, captured, undoWindow, {
         row: replayScanFromResult(results[collisionIndex]),
@@ -290,6 +298,7 @@ async function actOnce(
       undoWindow,
       overrideQuery ? results[overrideIndex] : undefined,
       req.approval ? results[overrideIndex + (overrideQuery ? 1 : 0)] : undefined,
+      spec,
     );
   } catch (error) {
     if (error instanceof FastClaimDenied) throw error;
