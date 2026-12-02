@@ -20,7 +20,7 @@ import { hydrateUnsure } from '../offline/unsure-store.ts';
 import { reconcileScope, wipeLocal } from '../offline/wipe.ts';
 import { sound } from '../sound/player.ts';
 import type { Announcement } from '../ui/live-announcer.tsx';
-import { cameraDisabledFor } from './camera-disabled.ts';
+import { cameraDisabledFor, consoleCameraTurn } from './camera-disabled.ts';
 import { chipText } from './chip-text.ts';
 import { customerBrandingOf, customerSoundOf } from './customer-branding.ts';
 import { loadDevicePrefs } from './device-prefs.ts';
@@ -206,10 +206,14 @@ export async function createRuntime(
     const current = store.getSnapshot().state;
     if (!next?.scanner || current.loop.s !== 'ready' || current.overlay) return;
     pending = null;
+    const was = session;
     session = next;
     scanner = next.scanner;
     store.configure(scanner.settings, next.counts);
     syncCameraMode();
+    const turn = consoleCameraTurn(was, next, store.getSnapshot().state);
+    if (turn === 'stop') store.dispatch({ type: 'camera', status: 'off' });
+    if (turn) camera[turn]();
   };
   const unsubscribe = store.subscribe(() => {
     applyPending();

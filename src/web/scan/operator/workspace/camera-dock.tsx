@@ -57,6 +57,14 @@ export function useCamera(
   useEffect(() => {
     if (open && (op.ui.record || !available)) close();
   }, [op.ui.record, available]);
+  // A camera the console did not open (the reader settings changed under it) is stopped, not shown.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reacts to the camera's state only
+  useEffect(() => {
+    if (!open && state.camera === 'starting') {
+      camera.stop();
+      op.machine({ type: 'camera', status: 'off' });
+    }
+  }, [open, state.camera]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: closes once, when a scan goes live
   useEffect(() => {
     if (open && live) close();

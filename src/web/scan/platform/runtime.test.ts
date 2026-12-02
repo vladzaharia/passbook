@@ -78,7 +78,8 @@ async function start(surface: 'phone' | 'operator') {
   const api = { stats: vi.fn().mockResolvedValue(fixtureCounts()) } as unknown as ScanApi;
   const announce = vi.fn();
   runtime = await createRuntime(session(surface), api, () => null, announce);
-  runtime.start();
+  if (surface === 'operator') runtime.startOperator();
+  else runtime.start();
   return { runtime, announce };
 }
 describe('hardware test hold', () => {
@@ -124,7 +125,7 @@ describe('native reads the page cannot take', () => {
 describe('live scanner runtime configuration', () => {
   it('starts an Operator device without opening a camera and updates it without another Start', async () => {
     const { runtime, announce } = await start('operator');
-    expect(runtime.store.getSnapshot().state).toMatchObject({ started: true, camera: 'disabled' });
+    expect(runtime.store.getSnapshot().state).toMatchObject({ started: true, camera: 'off' });
     expect(ports.camera.start).not.toHaveBeenCalled();
     expect(ports.native.start).toHaveBeenCalledOnce();
     expect(announce).toHaveBeenCalledWith(
@@ -134,14 +135,16 @@ describe('live scanner runtime configuration', () => {
     expect(runtime.store.getSnapshot().state).toMatchObject({
       started: true,
       posture: 'desk',
-      camera: 'disabled',
+      camera: 'off',
     });
+    expect(ports.camera.start).not.toHaveBeenCalled();
     runtime.update(session('phone'));
     expect(ports.camera.start).toHaveBeenCalledOnce();
     expect(runtime.store.getSnapshot().state.started).toBe(true);
     runtime.update(session('operator'));
-    expect(runtime.store.getSnapshot().state.camera).toBe('disabled');
+    expect(ports.camera.start).toHaveBeenCalledOnce();
     expect(ports.camera.stop).toHaveBeenCalled();
+    expect(runtime.store.getSnapshot().state.camera).toBe('off');
     await runtime.clear();
   });
 
@@ -195,7 +198,7 @@ describe('live scanner runtime configuration', () => {
     expect(runtime.store.getSnapshot().state).toMatchObject({
       started: true,
       posture: 'desk',
-      camera: 'disabled',
+      camera: 'off',
     });
     window.dispatchEvent(new Event('offline'));
     vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
