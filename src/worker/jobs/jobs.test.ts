@@ -281,6 +281,7 @@ describe('cron dispatcher', () => {
     expect(CRON_HOOKS[DAILY_CRON]?.map((h) => h.name)).toContain('identities.apns_probe');
     expect(CRON_HOOKS[DAILY_CRON]?.map((h) => h.name)).toContain('retention.guest_passes');
     expect(CRON_HOOKS[MINUTE_CRON]?.map((h) => h.name)).toContain('wallet.sync');
+    expect(CRON_HOOKS[MINUTE_CRON]?.map((h) => h.name)).toContain('wallet.enrolment_default');
     expect(CRON_HOOKS[MINUTE_CRON]?.map((h) => h.name)).toContain('passes.credential_transfers');
     const appEnv = await makeEnv();
     await ensureCredentialRefKeyset(appEnv.DB, appEnv);
