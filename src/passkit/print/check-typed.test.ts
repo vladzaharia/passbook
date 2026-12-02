@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { checkDesign } from './check.ts';
-import { ALTERNATE, EVERY, PARTS, SIGNATURE } from './layout-fixtures.ts';
+import { ALTERNATE, EVERY, PARTS, REGIONS, SIGNATURE } from './layout-fixtures.ts';
 import { type PrintDesign, type PrintDesignInput, PrintDesignSchema } from './schema.ts';
 
 const ground = { id: 'bg', type: 'fill', role: 'paper', box: { l: 0, t: 0, r: 0, b: 0 } };
@@ -66,6 +66,7 @@ describe('the fixture designs', () => {
     ['signature', SIGNATURE],
     ['alternate', ALTERNATE],
     ['every', EVERY],
+    ['regions', REGIONS],
   ] as const)('%s passes checkDesign', (_, design) => {
     expect(checkDesign(design, { motifs: new Set(['rosette']), parts: PARTS })).toEqual([]);
   });

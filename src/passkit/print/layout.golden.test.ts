@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { layoutScene } from './layout.ts';
-import { ALTERNATE, EVERY, inputFor, SIGNATURE } from './layout-fixtures.ts';
+import { ALTERNATE, EVERY, inputFor, REGIONS, SIGNATURE } from './layout-fixtures.ts';
 
 const round = (_: string, v: unknown) => (typeof v === 'number' ? Math.round(v * 1000) / 1000 : v);
 const golden = (name: string, scene: unknown) =>
@@ -18,6 +18,11 @@ describe('golden scenes', () => {
     ['every-half', inputFor(EVERY, 'half')],
     ['every-half-mono', inputFor(EVERY, 'half', { ink: 'mono' })],
     ['every-card-mono', inputFor(EVERY, 'cr80', { ink: 'mono' })],
+    ['regions-card-landscape', inputFor(REGIONS, 'cr80')],
+    ['regions-card-portrait', inputFor(REGIONS, 'cr80p')],
+    ['regions-strip', inputFor(REGIONS, 'stub')],
+    ['regions-half', inputFor(REGIONS, 'half')],
+    ['regions-page', inputFor(REGIONS, 'letter')],
   ] as const)('%s', async (name, input) => {
     await golden(name, layoutScene(input));
   });

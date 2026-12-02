@@ -1,0 +1,210 @@
+{
+  "pages": [
+    {
+      "wMm": 54,
+      "hMm": 85.6,
+      "face": "front",
+      "items": [
+        {
+          "type": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 54,
+          "h": 85.6,
+          "fill": "#1d3557"
+        },
+        {
+          "type": "text",
+          "x": 4,
+          "baseline": 6.258,
+          "width": 36.912,
+          "size": 2.822,
+          "color": "#ffffff",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Harbour Lights: Night Two",
+              "face": "Rubik-Bold"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 4,
+          "baseline": 18.258,
+          "width": 6.703,
+          "size": 2.822,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Lead",
+              "face": "Rubik-SemiBold"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 4,
+          "baseline": 21.716,
+          "width": 24.488,
+          "size": 2.117,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Kept as the design left it.",
+              "face": "Rubik-Regular"
+            }
+          ]
+        },
+        {
+          "type": "rect",
+          "x": 16.256,
+          "y": 47.837,
+          "w": 33.528,
+          "h": 33.528,
+          "fill": "#ffffff"
+        },
+        {
+          "type": "code",
+          "x": 20.32,
+          "y": 51.901,
+          "w": 25.4,
+          "h": 25.4,
+          "drawing": "qr",
+          "module": 1.016,
+          "role": "door"
+        }
+      ]
+    },
+    {
+      "wMm": 54,
+      "hMm": 85.6,
+      "face": "back",
+      "items": [
+        {
+          "type": "text",
+          "x": 4,
+          "baseline": 6.258,
+          "width": 40.962,
+          "size": 2.822,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Valid for one entry. No re-entry",
+              "face": "Rubik-Regular"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 4,
+          "baseline": 9.644,
+          "width": 39.497,
+          "size": 2.822,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "after 9 pm. Keep this card dry.",
+              "face": "Rubik-Regular"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 4,
+          "baseline": 28.258,
+          "width": 9.632,
+          "size": 2.822,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Details",
+              "face": "Rubik-SemiBold"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 4,
+          "baseline": 31.716,
+          "width": 24.488,
+          "size": 2.117,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Kept as the design left it.",
+              "face": "Rubik-Regular"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 4,
+          "baseline": 43.258,
+          "width": 5.568,
+          "size": 2.822,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Info",
+              "face": "Rubik-SemiBold"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 4,
+          "baseline": 46.716,
+          "width": 24.488,
+          "size": 2.117,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Kept as the design left it.",
+              "face": "Rubik-Regular"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 4,
+          "baseline": 58.258,
+          "width": 6.375,
+          "size": 2.822,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Foot",
+              "face": "Rubik-SemiBold"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 4,
+          "baseline": 61.716,
+          "width": 24.488,
+          "size": 2.117,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Kept as the design left it.",
+              "face": "Rubik-Regular"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "lossy": false
+}
