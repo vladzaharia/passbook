@@ -14,7 +14,7 @@ export const FULL_CSS = `.pp-sheet{--org:#333;--org-fg:#fff;--org-label:#ddd;--i
 .pp-door-when{align-self:stretch;margin-top:calc(var(--mm) * 2.2);font-size:calc(var(--mm) * 3.175);font-weight:500;color:var(--ink)}
 .pp-door-code{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}
 .pp-door-code .pp-typed{margin-top:calc(var(--mm) * 0.6);text-align:center}
-.pp-door-code .pp-typed .pp-mono{display:block;margin-top:calc(var(--mm) * 0.8);font-size:calc(var(--mm) * 3.7042);font-weight:700;letter-spacing:.04em;word-spacing:.35em;color:var(--ink)}
+.pp-door-code .pp-typed .pp-mono{display:block;margin-top:calc(var(--mm) * 0.8);font-size:calc(var(--mm) * 3.7042);font-weight:700;letter-spacing:.04em;word-spacing:.16em;color:var(--ink)}
 .pp-door-rows{align-self:stretch;display:flex;gap:calc(var(--mm) * 4);border-top:calc(var(--mm) * 0.25) solid var(--hair);padding-top:calc(var(--mm) * 2.4)}
 .pp-door-rows>div{min-width:0;flex:1 0 auto}
 .pp-door-rows>div.pp-wide,.pp-fact.pp-wide{flex-shrink:1;overflow:hidden}

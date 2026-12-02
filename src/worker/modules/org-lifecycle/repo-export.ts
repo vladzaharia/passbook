@@ -148,6 +148,10 @@ export const EXPORT_ENTITIES: readonly ExportEntity[] = [
     'id, catalog_version, plan_id, interval, status, starts_at, ends_at, hold_until, term_ends_at, change_kind, previous_id, created_by',
   ),
   inOrg(
+    'catalog_overlays',
+    'id, catalog_version, base_plan, interval, price_minor, term_months, net_days, meters, included_addons, entitlement_values, contract, note, subscription_id, accepted_at, accepted_by',
+  ),
+  inOrg(
     'billing_purchases',
     'id, catalog_version, addon_id, quantity, starts_at, ends_at, status, renews, statement_line_id, created_by, idempotency_key, accepted_total_minor, required_by',
   ),

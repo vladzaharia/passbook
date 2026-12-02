@@ -164,9 +164,9 @@ export const PASS_SETUP_COPY = {
     accentPresets: 'Presets',
     mark: 'PassBook footer',
     markOptions: {
-      full: 'Issued with PassBook',
-      small: 'Powered by PassBook',
-      none: 'No PassBook footer',
+      full: 'Text',
+      small: 'Logo',
+      none: 'None',
     },
   },
   support: {

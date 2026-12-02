@@ -4,8 +4,10 @@ import type { PaperContent } from '../../passkit/template/paper-content.ts';
 import { codeSymbolMm } from '../../passkit/template/paper-geometry-sizes.ts';
 import type { BrandMark } from '../../shared/contracts/orgs.ts';
 import { passbookCredit } from '../../shared/copy/passbook-credit.ts';
-import { groupPrintCode, PAPER_COPY, PRINT_COPY, spellPrintCode } from '../../shared/copy/print.ts';
+import { PAPER_COPY, PRINT_COPY, printCodeRows, spellPrintCode } from '../../shared/copy/print.ts';
 import { codeLabelOf } from '../../shared/copy/print-kinds.ts';
+import { PASSBOOK_MARK as M } from '../../shared/passbook-mark.ts';
+import { codePerRowIn } from '../../shared/print-code-layout.ts';
 import type { PaperDrawing } from './drawing.ts';
 import { buddyPose, TicketBuddy } from './ticket-buddy.tsx';
 import { footMeta, type Issued } from './ticket-text.ts';
@@ -97,12 +99,26 @@ export function CodeMark({ p }: { p: TicketProps }) {
   );
 }
 
-/** "Ticket code" and the code in three groups: real text, so staff can read it out. */
-export function Typed({ p }: { p: TicketProps }) {
+/** The label and the code: eight groups of four in two rows, or what the shared chooser gives for `fit`. */
+export function Typed({
+  p,
+  fit,
+}: {
+  p: TicketProps;
+  fit?: { size: number; width?: number; height?: number; tracking?: number };
+}) {
+  const perRow = fit ? codePerRowIn(fit) : 4;
   return (
     <div className="pp-typed">
       <span className="pp-lbl">{codeLabel(p.content)}</span>
-      <span className="pp-mono">{groupPrintCode(p.code)}</span>
+      <span className="pp-mono">
+        {printCodeRows(p.code, perRow).map((row, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: rows are fixed by position
+          <span key={i} className="pp-row">
+            {row}{' '}
+          </span>
+        ))}
+      </span>
     </div>
   );
 }
@@ -170,23 +186,48 @@ export function BuddyCameo({ p }: { p: TicketProps }) {
   return pose ? <TicketBuddy pose={pose} mono={c.ink === 'mono'} /> : null;
 }
 
-/** "Issued with PassBook" or "Powered by PassBook" by the org's footer choice; nothing at `none`. */
+/** The PassBook mark (shared/passbook-mark.ts, the same as the print engines draw) in the ink of the line it ends. */
+function PaperMark({ name, decorative }: { name: string; decorative?: boolean }) {
+  const { smile: sm, pocket: pk } = M;
+  return (
+    <svg
+      viewBox={`0 0 ${M.viewBox} ${M.viewBox}`}
+      role={decorative ? 'presentation' : 'img'}
+      aria-label={decorative ? undefined : name}
+      width={`${M.side}em`}
+      height={`${M.side}em`}
+      fill="none"
+      stroke="currentColor"
+      style={{ verticalAlign: `${-M.drop}em` }}
+    >
+      {M.passes.map(([x1, y1, x2, y2]) => (
+        <path key={x1} d={`M${x1} ${y1}L${x2} ${y2}`} strokeWidth={M.passWidth} />
+      ))}
+      <rect x={pk.x} y={pk.y} width={pk.w} height={pk.h} rx={pk.r} strokeWidth={M.pocketWidth} />
+      {M.eyes.map((e) => (
+        <circle key={e.cx} cx={e.cx} cy={e.cy} r={e.r} fill="currentColor" stroke="none" />
+      ))}
+      <path
+        d={`M${sm.from.join(' ')}Q${sm.via.join(' ')} ${sm.to.join(' ')}`}
+        strokeWidth={sm.width}
+      />
+    </svg>
+  );
+}
+
+/** "Powered by", the mark and the name as a quiet line, or the mark alone, by the org's footer choice; nothing at `none`. */
 export function Credit({ mark }: { mark: BrandMark | undefined }) {
   const credit = passbookCredit(mark);
   return credit ? (
     <span className="pp-passbook">
-      {credit.lead}
-      {credit.name && (
-        <>
-          {' '}
-          <b>{credit.name}</b>
-        </>
-      )}
+      {credit.text && `${credit.text} `}
+      {credit.mark && <PaperMark name={credit.name} decorative={credit.label} />}
+      {credit.label && ` ${credit.name}`}
     </span>
   ) : null;
 }
 
-/** Footer: print number and issue time, then "Issued with PassBook" with the optional buddy above. */
+/** Footer: print number and issue time, then the PassBook credit with the optional buddy above. */
 export function Foot({
   p,
   className = '',

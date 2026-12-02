@@ -140,6 +140,44 @@ export function focusAfterClose(opener: string | null, touch = false): void {
   else settleFocus();
 }
 
+const firstRow = (): HTMLElement | null =>
+  document.querySelector<HTMLElement>('.op-panel [data-roving]');
+
+/**
+ * Compact Back: the list is in front again, so focus goes to the row that opened the record, else
+ * the first row, else the field (the panel on touch, where the field would raise the keyboard).
+ * A record opened from the field returns to the field. Never `<body>`.
+ */
+export function focusAfterBack(opener: string | null, touch = false): void {
+  const row =
+    opener && opener !== 'search'
+      ? document.querySelector<HTMLElement>(`[data-row-key="${CSS.escape(opener)}"] [data-roving]`)
+      : null;
+  if (row) row.focus();
+  else if (opener === 'search' && !touch) settleFocus(searchField());
+  else if (!tryFocus(firstRow())) {
+    if (touch) focusPanel();
+    else settleFocus(searchField());
+  }
+}
+
+/** Esc from an empty field with the list in front: the heading is covered, so the list takes focus. */
+export function leaveField(): void {
+  if (!tryFocus(firstRow())) focusPanel();
+}
+
+/**
+ * Focus sits in a pane that is now covered (inert), or was lost with it: it goes to the record
+ * heading when the record is in front, else the field (on touch the first row, so no keyboard
+ * rises). Focus that is fine is left alone.
+ */
+export function focusOutOfCovered(front: 'list' | 'record', touch = false): void {
+  if (!focusLost() && !document.activeElement?.closest('[inert]')) return;
+  if (front === 'record' && focusHeading()) return;
+  if (touch) leaveField();
+  else settleFocus(searchField());
+}
+
 /** The key of the list row that holds focus, if one does. */
 export const rowKeyOfFocus = (): string | null =>
   document.activeElement?.closest('[data-row-key]')?.getAttribute('data-row-key') ?? null;

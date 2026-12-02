@@ -252,6 +252,8 @@
     "ORG_ACCESS_CHANGED",
     "ORG_FORBIDDEN",
     "ORG_REQUIRED",
+    "PRINT_DESIGN_NOT_FOUND",
+    "PRINT_DESIGN_REQUIRED",
     "RETENTION_CHANGED",
     "SANDBOX_TEST_ONLY",
     "SCANNER_REPAIR",
@@ -392,6 +394,8 @@
     "PASS_INVALID",
     "PASS_NOT_FOUND",
     "PASS_TRANSFER_PENDING",
+    "PRINT_DESIGN_NOT_FOUND",
+    "PRINT_DESIGN_REQUIRED",
     "RETENTION_CHANGED",
     "SANDBOX_TEST_ONLY",
     "SCANNER_REPAIR",
@@ -637,6 +641,10 @@
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
+  "billing get /billing/linkage": [],
+  "billing get /orgs/{id}/billing/overlay": [
+    "OVERLAY_NOT_FOUND"
+  ],
   "billing get /{id}/billing": [
     "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
@@ -729,6 +737,22 @@
     "USAGE_PERIOD_NOT_FOUND",
     "WORKBENCH_TEST_ONLY"
   ],
+  "billing post /billing/linkage/{id}/combine": [
+    "FORBIDDEN",
+    "LINKAGE_ALREADY_DECIDED",
+    "LINKAGE_NOT_FOUND",
+    "LINKAGE_PAYER_NOT_IN_FINDING",
+    "MISSING_SCOPE",
+    "UNAUTHENTICATED"
+  ],
+  "billing post /billing/linkage/{id}/dismiss": [
+    "FORBIDDEN",
+    "LINKAGE_ALREADY_DECIDED",
+    "LINKAGE_NOT_FOUND",
+    "LINKAGE_PAYER_NOT_IN_FINDING",
+    "MISSING_SCOPE",
+    "UNAUTHENTICATED"
+  ],
   "billing post /orgs/{id}/billing/event-passes/{pid}/start": [
     "BILLING_CHANGED",
     "CATALOG_NOT_FOUND",
@@ -741,6 +765,20 @@
     "UNAUTHENTICATED",
     "USAGE_PERIOD_NOT_FOUND"
   ],
+  "billing post /orgs/{id}/billing/overlay": [
+    "ADDON_NOT_FOUND",
+    "BILLING_CHANGED",
+    "CATALOG_NOT_FOUND",
+    "FORBIDDEN",
+    "MISSING_SCOPE",
+    "ORG_NOT_FOUND",
+    "ORG_PERSONAL",
+    "OVERLAY_BELOW_FLOOR",
+    "OVERLAY_NOT_FOUND",
+    "OVERLAY_VALUE_INVALID",
+    "PLAN_ORG_KIND_MISMATCH",
+    "UNAUTHENTICATED"
+  ],
   "billing post /orgs/{id}/billing/plan": [
     "BILLING_CHANGED",
     "CATALOG_NOT_FOUND",
@@ -750,6 +788,7 @@
     "ORG_PERSONAL",
     "PLAN_NOT_FOUND",
     "PLAN_ORG_KIND_MISMATCH",
+    "STUB_ONE_PER_ADMIN",
     "UNAUTHENTICATED"
   ],
   "billing post /{id}/billing/close": [
@@ -801,6 +840,7 @@
     "PLAN_NOT_CHANGEABLE",
     "PLAN_UNCHANGED",
     "SANDBOX_TEST_ONLY",
+    "STUB_ONE_PER_ADMIN",
     "STUB_TOO_MANY_LIVE",
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
@@ -814,6 +854,7 @@
     "ORG_FORBIDDEN",
     "ORG_NOT_FOUND",
     "SANDBOX_TEST_ONLY",
+    "STUB_ONE_PER_ADMIN",
     "UNAUTHENTICATED",
     "UNDO_NOT_ALLOWED",
     "WORKBENCH_TEST_ONLY"
@@ -3491,6 +3532,7 @@
     "INVITATION_CONFLICT",
     "INVITATION_EMAIL_MISMATCH",
     "INVITATION_INVALID",
+    "STUB_ONE_PER_ADMIN",
     "UNAUTHENTICATED"
   ],
   "invitations post /claim-existing": [
@@ -4710,6 +4752,7 @@
     "ORG_NOT_FOUND",
     "ORG_PURGING",
     "ORG_REOPEN_WINDOW",
+    "STUB_ONE_PER_ADMIN",
     "UNAUTHENTICATED"
   ],
   "organization memberships delete /{id}/invitations/{invitationId}": [
@@ -4779,6 +4822,7 @@
     "ORG_FORBIDDEN",
     "ORG_PERSONAL_SINGLE_MEMBER",
     "SANDBOX_TEST_ONLY",
+    "STUB_ONE_PER_ADMIN",
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
@@ -4797,6 +4841,7 @@
     "INVITATION_CONFLICT",
     "INVITATION_EMAIL_MISMATCH",
     "INVITATION_INVALID",
+    "STUB_ONE_PER_ADMIN",
     "UNAUTHENTICATED"
   ],
   "organization memberships post /invitations/preview": [
@@ -4915,6 +4960,7 @@
     "ORG_STATUS_ALONE",
     "SANDBOX_TEST_ONLY",
     "SETTINGS_CHANGED",
+    "STUB_ONE_PER_ADMIN",
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
@@ -4926,6 +4972,7 @@
     "ORG_ADD_ME_NEEDS_PERSON",
     "ORG_SLUG_RESERVED",
     "ORG_SLUG_TAKEN",
+    "STUB_ONE_PER_ADMIN",
     "UNAUTHENTICATED"
   ],
   "orgs post /{id}/status": [
@@ -4934,6 +4981,7 @@
     "ORG_CONFLICT",
     "ORG_NOT_FOUND",
     "ORG_PERSONAL",
+    "STUB_ONE_PER_ADMIN",
     "UNAUTHENTICATED"
   ],
   "orgs put /{id}/branding/{slot}": [
@@ -7061,6 +7109,7 @@
     "ORG_NOT_FOUND",
     "ORG_PERSONAL",
     "SELF_DISABLE",
+    "STUB_ONE_PER_ADMIN",
     "UNAUTHENTICATED",
     "USER_NOT_FOUND"
   ],
@@ -8353,6 +8402,7 @@
   ],
   "scan get /kiosk/hosts": [
     "KIOSK_ONLY",
+    "KIOSK_TOO_MANY_LOOKUPS",
     "SCANNER_UNAUTHENTICATED"
   ],
   "scan get /passes/{passId}/assets/member.png": [
@@ -8854,6 +8904,35 @@
     "SCAN_STAFF_CHANGED",
     "STALE",
     "TEMPLATE_RELEASE_CHANGED"
+  ],
+  "scan post /kiosk/code": [
+    "ACTOR_CHANGED",
+    "ASSET_SLOT",
+    "AUTHORITY_DENIED",
+    "FEATURE_LIMIT_REACHED",
+    "FEATURE_NOT_INCLUDED",
+    "IDENTITY_BRAND_MISMATCH",
+    "IDENTITY_EXPIRED",
+    "IDENTITY_NOT_CONFIGURED",
+    "IDENTITY_NOT_FOUND",
+    "IDENTITY_RETIRED",
+    "INVALID_API_KEY",
+    "KIOSK_ONLY",
+    "KIOSK_TOO_MANY_LOOKUPS",
+    "LINEAGE_CHANGED",
+    "ORG_ACCESS_CHANGED",
+    "RETENTION_CHANGED",
+    "SANDBOX_TEST_ONLY",
+    "SCANNER_REPAIR",
+    "SCANNER_UNAUTHENTICATED",
+    "SCAN_CONFIG_CHANGED",
+    "SCAN_PASS_CHANGED",
+    "SCAN_STAFF_CHANGED",
+    "SCAN_TOO_MANY_MISSES",
+    "STALE",
+    "TEMPLATE_NOT_FOUND",
+    "TEMPLATE_RELEASE_CHANGED",
+    "UNAUTHENTICATED"
   ],
   "scan post /kiosk/confirm": [
     "ACTOR_CHANGED",
@@ -10791,6 +10870,16 @@
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
+  "settings get /badge-policy": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
   "settings get /impact": [],
   "settings get /reply-to": [
     "CONSOLE_ACCESS_REQUIRED",
@@ -11472,6 +11561,8 @@
     "ORG_FORBIDDEN",
     "ORG_PERSONAL",
     "ORG_REQUIRED",
+    "PRINT_DESIGN_NOT_FOUND",
+    "PRINT_DESIGN_REQUIRED",
     "RETENTION_CHANGED",
     "SANDBOX_TEST_ONLY",
     "SCANNER_REPAIR",
@@ -11968,6 +12059,7 @@
     "ORG_NOT_FOUND",
     "ORG_PERSONAL",
     "SELF_DISABLE",
+    "STUB_ONE_PER_ADMIN",
     "UNAUTHENTICATED",
     "USER_NOT_FOUND"
   ],

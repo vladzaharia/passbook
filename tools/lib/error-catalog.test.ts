@@ -8,6 +8,7 @@ import { EXTRA_STATUS_SITES } from './error-status-sites.ts';
 
 /** Each multi-status code with the status shown first: raised at the most sites; on a tie the 5xx when the tie spans 4xx and 5xx, else the lower. */
 const COMMON: Record<string, number> = {
+  ADDON_NOT_FOUND: 404,
   ADDON_REQUIRED: 409,
   DEVICE_REQUIRED: 403,
   EMAIL_TAKEN: 403,
@@ -28,6 +29,7 @@ const COMMON: Record<string, number> = {
 
 /** The statuses tied for most common raise site. */
 const TIES: Record<string, number[]> = {
+  ADDON_NOT_FOUND: [404, 422],
   ADDON_REQUIRED: [409, 422],
   EMAIL_TAKEN: [403, 409],
   OPERATION_NOT_RETRYABLE: [404, 409],
@@ -44,7 +46,7 @@ describe('error catalog statuses', () => {
 
   it('shows a multi-status code with its most common raise site', () => {
     expect(Object.fromEntries(multi.map((c) => [c.code, c.statuses[0]]))).toEqual(COMMON);
-    expect(multi).toHaveLength(16);
+    expect(multi).toHaveLength(17);
   });
 
   it('carries the tied set where raise sites tie', () => {
