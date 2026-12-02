@@ -7,6 +7,9 @@ export const CONNECTION_TABS = [
   'settings',
   'webhook',
   'file',
+  'links',
+  'outbound',
+  'conflicts',
 ] as const;
 
 export const connectionDetailSearchSchema = z.object({

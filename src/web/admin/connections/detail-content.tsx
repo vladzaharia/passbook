@@ -43,8 +43,11 @@ import { OAuthStatus } from './oauth-connect.tsx';
 import type { ConnectionDetailSearch } from './search.ts';
 import { useConnectionSetup } from './setup-api.ts';
 import { heldSecret } from './setup-handoff.ts';
+import { syncTabs } from './sync-capabilities.ts';
 import { runSync, SyncOperation } from './sync-operation.tsx';
+import { SyncTabPanels, SyncTabTriggers } from './sync-tab-panels.tsx';
 import { type TestOutcome, TestResult } from './test-result.tsx';
+import { useDetailTab } from './use-detail-tab.ts';
 import { WebhookPanel } from './webhook.tsx';
 import { WebhookFailures } from './webhook-failures.tsx';
 
@@ -74,21 +77,12 @@ export function ConnectionDetail({
   // Until the connector loads, fall back to the mode.
   const showWebhook = caps ? caps.webhook : c.mode === 'webhook' || c.mode === 'hybrid';
   const showFile = caps?.upload === true;
+  const syncTab = syncTabs(caps);
   const sender = connector.data?.recipes.find((r) => r.id === c.config.recipe);
   // Only a sender's own secret is checked for its look; the guide says how.
   const guide = useConnectionSetup(showWebhook && sender?.pasteSecret ? c.id : undefined);
   const canSync = caps ? caps.poll || caps.snapshot || caps.upload : c.mode !== 'webhook';
-  const home = showFile ? 'file' : 'health';
-  const tab =
-    (search.tab === 'webhook' && !showWebhook) || (search.tab === 'file' && !showFile)
-      ? home
-      : (search.tab ?? home);
-  const setTab = (next: string) =>
-    void navigate({
-      to: '.',
-      search: { tab: next as NonNullable<ConnectionDetailSearch['tab']> },
-      replace: true,
-    });
+  const [tab, setTab] = useDetailTab(search, { webhook: showWebhook, file: showFile, ...syncTab });
   const Icon = connectorIcon(c.connectorType);
   const orgName = orgs.data?.items.find((o) => o.id === c.orgId)?.name ?? '—';
   async function runTest() {
@@ -242,6 +236,7 @@ export function ConnectionDetail({
             <TabsTrigger value="config">Configuration</TabsTrigger>
             <TabsTrigger value="settings">Lifecycle</TabsTrigger>
             {showWebhook ? <TabsTrigger value="webhook">Webhook</TabsTrigger> : null}
+            <SyncTabTriggers tabs={syncTab} />
           </TabsList>
           {showFile ? (
             <TabsContent value="file">
@@ -310,6 +305,7 @@ export function ConnectionDetail({
               />
             </TabsContent>
           ) : null}
+          {live ? <SyncTabPanels tabs={syncTab} c={c} canManage={canManage} /> : null}
         </Tabs>
       </TwoPane>
       {canManage ? (

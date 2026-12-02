@@ -1,0 +1,238 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+import {
+  type FetchHandler,
+  json,
+  membershipFixture,
+  problem,
+  renderApp,
+} from '../../lib/test-utils.tsx';
+import {
+  CONNECTOR,
+  connectionDetail,
+  ORG,
+  templateDetail,
+  templateSummary,
+} from '../passes/test-fixtures.ts';
+
+const membership = membershipFixture(ORG.id, { orgName: ORG.name, orgSlug: ORG.slug });
+const method = (init?: RequestInit) => (init?.method ?? 'GET').toUpperCase();
+const T = 1_700_000_000_000;
+const ID = '0190aaaa-0000-7000-8000-00000000000';
+
+const link = (n: number, over: Record<string, unknown> = {}) => ({
+  id: `${ID}${n}`,
+  connectionId: 'c1',
+  objectType: 'order',
+  externalId: `EXT_${n}`,
+  localId: `${ID}${n + 1}`,
+  role: 'secondary',
+  state: 'active',
+  createdAt: T,
+  updatedAt: T,
+  ...over,
+});
+const op = (n: number, over: Record<string, unknown> = {}) => ({
+  id: `${ID}${n}`,
+  connectionId: 'c1',
+  passId: `${ID}${n + 1}`,
+  objectType: 'customer',
+  kind: 'update',
+  externalId: 'CUST_1',
+  state: 'dead',
+  attempts: 9,
+  dueAt: null,
+  lastErrorCode: 'HTTP_400',
+  createdAt: T,
+  updatedAt: T,
+  ...over,
+});
+const conflict = (n: number, over: Record<string, unknown> = {}) => ({
+  id: `${ID}${n}`,
+  connectionId: 'c1',
+  passId: `${ID}${n + 1}`,
+  objectType: 'customer',
+  field: 'phone',
+  platformValue: '+1 206 555 0148',
+  externalValue: '+1 206 555 0172',
+  winner: 'platform',
+  rule: 'master',
+  state: 'open',
+  kept: null,
+  createdAt: T,
+  resolvedAt: null,
+  ...over,
+});
+
+const caps = {
+  ...CONNECTOR.capabilities,
+  read: { fetch: true, list: true, delta: false, import: false, upload: false },
+  write: { objects: { customer: ['create', 'update'] } },
+  outbound: { events: [] },
+};
+
+type Calls = { method: string; path: string; body?: unknown }[];
+
+function handlers(sub: Record<string, FetchHandler>, calls: Calls = []) {
+  const track =
+    (h: FetchHandler): FetchHandler =>
+    (url, init) => {
+      calls.push({
+        method: method(init),
+        path: url.pathname,
+        body: init?.body ? JSON.parse(String(init.body)) : undefined,
+      });
+      return h(url, init);
+    };
+  return {
+    '/api/v1/orgs': () => json({ items: [ORG], nextCursor: null }),
+    '/api/v1/templates': () => json({ items: [templateSummary()], nextCursor: null }),
+    '/api/v1/templates/tpl1': () => json(templateDetail()),
+    '/api/v1/connectors/http-json': () => json({ ...CONNECTOR, capabilities: caps }),
+    '/api/v1/connections/c1': () => json(connectionDetail({ mode: 'poll' })),
+    ...Object.fromEntries(Object.entries(sub).map(([k, h]) => [k, track(h)])),
+  } satisfies Record<string, FetchHandler>;
+}
+
+const open = (tab: string, h: Record<string, FetchHandler>) =>
+  renderApp(`/admin/connections/c1?tab=${tab}`, {
+    session: 'admin',
+    memberships: [membership],
+    selectedOrg: ORG.id,
+    handlers: handlers(h),
+  });
+
+describe('connection sync tabs', () => {
+  it('shows the three tabs a read and write connector declares', async () => {
+    await open('links', {
+      '/api/v1/connections/c1/links': () => json({ items: [], nextCursor: null }),
+    });
+    expect(await screen.findByRole('tab', { name: 'Links' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Outbound' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Conflicts' })).toBeInTheDocument();
+  });
+
+  it('Links: lists, empty, and failed', async () => {
+    await open('links', {
+      '/api/v1/connections/c1/links': () => json({ items: [link(1)], nextCursor: null }),
+    });
+    expect(await screen.findByText('EXT_1')).toBeInTheDocument();
+  });
+
+  it('Links: empty state', async () => {
+    await open('links', {
+      '/api/v1/connections/c1/links': () => json({ items: [], nextCursor: null }),
+    });
+    expect(await screen.findByText('No links yet')).toBeInTheDocument();
+  });
+
+  it('Links: failed load offers Try again', async () => {
+    await open('links', {
+      '/api/v1/connections/c1/links': () => problem(500, 'internal', 'Boom.'),
+    });
+    expect(await screen.findByRole('button', { name: /try again/i })).toBeInTheDocument();
+  });
+
+  it('Links: unlink asks first, then deletes the link only', async () => {
+    const user = userEvent.setup();
+    const calls: Calls = [];
+    const items = [link(1)];
+    await renderApp('/admin/connections/c1?tab=links', {
+      session: 'admin',
+      memberships: [membership],
+      selectedOrg: ORG.id,
+      handlers: handlers(
+        {
+          '/api/v1/connections/c1/links': () => json({ items, nextCursor: null }),
+          [`/api/v1/connections/c1/links/${items[0]?.id}`]: () => json({ ok: true }),
+        },
+        calls,
+      ),
+    });
+    await user.click(await screen.findByRole('button', { name: 'Unlink EXT_1' }));
+    const dialog = await screen.findByRole('alertdialog');
+    expect(within(dialog).getByText(/The pass stays/)).toBeInTheDocument();
+    expect(calls.some((x) => x.method === 'DELETE')).toBe(false);
+    await user.click(within(dialog).getByRole('button', { name: 'Unlink' }));
+    await waitFor(() => expect(calls.some((x) => x.method === 'DELETE')).toBe(true));
+  });
+
+  it('Outbound: shows n of 9 and Retry calls the API', async () => {
+    const user = userEvent.setup();
+    const calls: Calls = [];
+    const dead = op(1);
+    await renderApp('/admin/connections/c1?tab=outbound', {
+      session: 'admin',
+      memberships: [membership],
+      selectedOrg: ORG.id,
+      handlers: handlers(
+        {
+          '/api/v1/connections/c1/ops': () => json({ items: [dead], nextCursor: null }),
+          [`/api/v1/connections/c1/ops/${dead.id}/retry`]: () =>
+            json({ ...dead, state: 'pending', attempts: 0 }),
+        },
+        calls,
+      ),
+    });
+    expect(await screen.findByText('9 of 9')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Retry update customer' }));
+    await waitFor(() =>
+      expect(calls.some((x) => x.method === 'POST' && x.path.endsWith('/retry'))).toBe(true),
+    );
+  });
+
+  it('Outbound: empty and failed', async () => {
+    await open('outbound', {
+      '/api/v1/connections/c1/ops': () => json({ items: [], nextCursor: null }),
+    });
+    expect(await screen.findByText('No updates sent yet')).toBeInTheDocument();
+  });
+
+  it('Outbound: failed load', async () => {
+    await open('outbound', {
+      '/api/v1/connections/c1/ops': () => problem(500, 'internal', 'Boom.'),
+    });
+    expect(await screen.findByRole('button', { name: /try again/i })).toBeInTheDocument();
+  });
+
+  it('Conflicts: resolve confirms, then keeps the chosen side', async () => {
+    const user = userEvent.setup();
+    const calls: Calls = [];
+    const c = conflict(1);
+    await renderApp('/admin/connections/c1?tab=conflicts', {
+      session: 'admin',
+      memberships: [membership],
+      selectedOrg: ORG.id,
+      handlers: handlers(
+        {
+          '/api/v1/connections/c1/conflicts': () => json({ items: [c], nextCursor: null }),
+          [`/api/v1/connections/c1/conflicts/${c.id}/resolve`]: () =>
+            json({ ...c, state: 'resolved', kept: 'platform', resolvedAt: T }),
+        },
+        calls,
+      ),
+    });
+    await user.click(await screen.findByRole('button', { name: 'Keep PassBook for phone' }));
+    const dialog = await screen.findByRole('alertdialog');
+    expect(calls.some((x) => x.method === 'POST')).toBe(false);
+    await user.click(within(dialog).getByRole('button', { name: 'Keep PassBook' }));
+    await waitFor(() =>
+      expect(calls.find((x) => x.method === 'POST')?.body).toEqual({ keep: 'platform' }),
+    );
+  });
+
+  it('Conflicts: empty and failed', async () => {
+    await open('conflicts', {
+      '/api/v1/connections/c1/conflicts': () => json({ items: [], nextCursor: null }),
+    });
+    expect(await screen.findByText('No conflicts')).toBeInTheDocument();
+  });
+
+  it('Conflicts: failed load', async () => {
+    await open('conflicts', {
+      '/api/v1/connections/c1/conflicts': () => problem(500, 'internal', 'x'),
+    });
+    expect(await screen.findByRole('button', { name: /try again/i })).toBeInTheDocument();
+  });
+});

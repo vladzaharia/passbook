@@ -1,0 +1,51 @@
+import { TabsContent, TabsTrigger } from '../../ui/index.ts';
+import { useConnectorNames } from './api.ts';
+import { ConflictsTab } from './conflicts-tab.tsx';
+import { LinksTab } from './links-tab.tsx';
+import { OutboundTab } from './outbound-tab.tsx';
+import type { syncTabs } from './sync-capabilities.ts';
+
+type Tabs = ReturnType<typeof syncTabs>;
+
+/** Links, Outbound and Conflicts, each only where the connector declares it. */
+export function SyncTabTriggers({ tabs }: { tabs: Tabs }) {
+  return (
+    <>
+      {tabs.links ? <TabsTrigger value="links">Links</TabsTrigger> : null}
+      {tabs.outbound ? <TabsTrigger value="outbound">Outbound</TabsTrigger> : null}
+      {tabs.conflicts ? <TabsTrigger value="conflicts">Conflicts</TabsTrigger> : null}
+    </>
+  );
+}
+
+export function SyncTabPanels({
+  tabs,
+  c,
+  canManage,
+}: {
+  tabs: Tabs;
+  c: { id: string; orgId: string; connectorType: string };
+  canManage: boolean;
+}) {
+  const source = useConnectorNames(c.orgId)(c.connectorType);
+  const connectionId = c.id;
+  return (
+    <>
+      {tabs.links ? (
+        <TabsContent value="links">
+          <LinksTab connectionId={connectionId} canManage={canManage} />
+        </TabsContent>
+      ) : null}
+      {tabs.outbound ? (
+        <TabsContent value="outbound">
+          <OutboundTab connectionId={connectionId} canManage={canManage} />
+        </TabsContent>
+      ) : null}
+      {tabs.conflicts ? (
+        <TabsContent value="conflicts">
+          <ConflictsTab connectionId={connectionId} canManage={canManage} source={source} />
+        </TabsContent>
+      ) : null}
+    </>
+  );
+}
