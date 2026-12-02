@@ -2,11 +2,13 @@
 id: connect-with-oauth
 title: Connect with OAuth
 line: Sign in to a vendor, revoke
-status: ready
+status: soon
 ---
+> Not available yet. No shipped connector signs in with OAuth. The first is Shopify.
+
 A connector that signs in with OAuth connects through the vendor's consent page. PassBook owns the flow: state, PKCE, the callback, refresh and revoke. You end with a connection that holds tokens, and you can disconnect it again.
 
-The flow belongs to a person. A key cannot start it, because the sign-in binds to a session.
+Only a signed-in person starts the flow. A key can disconnect.
 
 ## Check the connector uses OAuth
 
@@ -21,7 +23,16 @@ On any other connection, the start call answers `422` [VALIDATION](/developers/e
 
 ## Create the connection
 
-Create it as usual, without tokens. Keep its `id`.
+Create it without tokens. `orgId`, `connectorType`, `name` and `config` are required. Keep its `id`.
+
+```sh
+curl -X POST "https://passbook.mobile/api/v1/connections" \
+  -H "Authorization: Bearer $PASSBOOK_KEY" \
+  -H "Content-Type: application/json" \
+  -d "{\"orgId\":\"$ORG_ID\",\"connectorType\":\"$CONNECTOR_TYPE\",\"name\":\"Northwind bookings\",\"config\":{},\"mode\":\"poll\"}"
+```
+
+The platform needs the vendor app's credentials as the Worker secrets `OAUTH_<TYPE>_CLIENT_ID` and `OAUTH_<TYPE>_CLIENT_SECRET`, with `<TYPE>` the connector type in upper case. The platform operator sets them, not the organization. Without them the start call fails.
 
 ## Start the sign-in
 
@@ -40,19 +51,20 @@ The callback checks the session cookie and the single-use `state`, then redirect
 | `oauth` | Meaning |
 | --- | --- |
 | `connected` | Tokens stored. The connection can sync. |
-| `refused` | The person declined at the vendor. |
-| `expired` | The `state` ran out. Start again. |
-| `failed` | The vendor's answer was refused. Start again. |
+| `refused` | The vendor answered `error=access_denied`: the person declined. |
+| `expired` | The `state` ran out after ten minutes, or the vendor refused the code as `invalid_grant`. Start again. |
+| `failed` | Any other vendor error, or the code exchange failed. Start again. |
 
+A callback with no session, or with a `state` that is unknown, used, or belongs to another user, session, organization or connector, answers a bare `404 NOT_FOUND` with no redirect.
 Tokens are stored encrypted and refreshed before they expire. You never receive them.
 
 ## Disconnect
 
-Revoking asks the vendor to cancel the grant, then deletes the stored tokens. It needs a recent sign-in too.
+Revoking asks the vendor to cancel the grant, then deletes the stored tokens. A key with `connections:write` can revoke; a person needs a recent sign-in.
 
 ```sh
 curl -X POST "https://passbook.mobile/api/v1/connections/$CONNECTION_ID/oauth/revoke" \
-  -H "Cookie: $SESSION_COOKIE"
+  -H "Authorization: Bearer $PASSBOOK_KEY"
 ```
 
 The answer is `{"revoked":true}`.
@@ -65,7 +77,3 @@ The answer is `{"revoked":true}`.
 | [STEP_UP_REQUIRED](/developers/errors/STEP_UP_REQUIRED) | The session signed in too long ago. | Sign in again. |
 | [404 CONNECTION_NOT_FOUND](/developers/errors/CONNECTION_NOT_FOUND) | Wrong connection, or a Test environment. | Use the live organization. |
 | [422 VALIDATION](/developers/errors/VALIDATION) | The connector does not use OAuth. | Check `capabilities.auth`. |
-
-## Result
-
-The browser returns with `oauth=connected`, and a revoke answers `{"revoked":true}`.

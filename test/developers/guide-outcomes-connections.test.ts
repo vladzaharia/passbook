@@ -1,96 +1,16 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import demo from '../../src/worker/connectors/demo/index.ts';
-import { connectors } from '../../src/worker/connectors/registry.ts';
-import type { AnyConnector } from '../../src/worker/connectors/types.ts';
-import { declareCapabilities } from '../../src/worker/connectors/types-capabilities.ts';
 import { resetDeps, setDeps } from '../../src/worker/modules/connections/deps.ts';
 import { publicResolver } from '../../src/worker/modules/connections/test-kit.ts';
 import { all, run } from '../../src/worker/platform/db.ts';
-import { makeApiKey, makePass, makeTemplate } from '../helpers/index.ts';
 import { mockOAuth } from '../helpers/mock-oauth.ts';
-import { type Answer, fence, guideApi } from './guide-api.ts';
-import { kit } from './snippet-world.ts';
+import { world } from './connections-world.ts';
+import { fence, guideApi } from './guide-api.ts';
 
-/**
- * The connector guides (two-way sync, connect with OAuth, links and external IDs). Stored connections have
- * no Test environment, so these run in a plain organization. No connector ships with OAuth or an upstream
- * writer yet: `demo` stands in for Northwind Climbing's booking system, and its sign-in is a stub vendor.
- */
-const stub = {
-  ...demo,
-  capabilities: declareCapabilities({
-    read: { fetch: true, list: true, delta: true },
-    write: { objects: { booking: ['create', 'update', 'delete'] } },
-    outbound: { events: ['pass.updated', 'pass.voided'] },
-    auth: 'oauth2',
-  }),
-  objects: {
-    booking: { label: 'Booking', fields: { tier: { type: 'string', direction: 'out' } } },
-  },
-  oauth: {
-    hosts: ['auth.northwind.example'],
-    authorizeUrl: () => 'https://auth.northwind.example/authorize',
-    tokenUrl: () => 'https://auth.northwind.example/token',
-    revokeUrl: () => 'https://auth.northwind.example/revoke',
-    scopes: () => ['read', 'write'],
-  },
-  mapEvent: () => [],
-  write: async () => ({ status: 'ok', externalId: 'booking_8841' }),
-} as unknown as AnyConnector;
-
+/** The connector guides (two-way sync, connect with OAuth, links and external IDs), run in a plain organization: stored connections have no Test environment. The edges are in guide-outcomes-connections-edges.test.ts. */
 afterEach(() => {
   vi.restoreAllMocks();
   resetDeps();
 });
-
-async function world() {
-  const get = connectors.get.bind(connectors);
-  vi.spyOn(connectors, 'get').mockImplementation((type) => (type === 'demo' ? stub : get(type)));
-  const api = await guideApi({ sandbox: false });
-  const k = await kit();
-  // Stored connections need a Live key: the world's own is a Test key.
-  const live = await makeApiKey(k.f, {
-    orgId: api.world.orgId,
-    mode: 'live',
-    scopes: ['connections:read', 'connections:write', 'passes:read', 'passes:write'],
-  });
-  const call = async (method: string, path: string, body?: unknown): Promise<Answer> => {
-    const res = await api.world.fetch(`https://passbook.mobile/api/v1${path}`, {
-      method,
-      headers: {
-        ...live.headers,
-        ...(body === undefined ? {} : { 'content-type': 'application/json' }),
-        ...(method === 'POST' ? { 'idempotency-key': crypto.randomUUID() } : {}),
-      },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-    });
-    const text = await res.text();
-    let parsed: Record<string, any> = {};
-    try {
-      parsed = JSON.parse(text);
-    } catch {}
-    return { status: res.status, headers: res.headers, json: parsed, text };
-  };
-  Object.assign(k.env, {
-    OAUTH_DEMO_CLIENT_ID: 'northwind',
-    OAUTH_DEMO_CLIENT_SECRET: 'northwind-secret',
-  });
-  const made = await call('POST', '/connections', {
-    orgId: api.world.orgId,
-    connectorType: 'demo',
-    name: 'Northwind bookings',
-    config: { count: 3 },
-    mode: 'poll',
-  });
-  expect(made.status, made.text).toBe(201);
-  // A stored connection links Live passes only; the world's own are Test passes.
-  const livePass = async () =>
-    makePass(k.f, {
-      orgId: api.world.orgId,
-      template: makeTemplate({ id: k.f.ids.id(), orgId: api.world.orgId }).resolved,
-    });
-  return { ...api, livePass, call, k, connectionId: made.json.id as string };
-}
 
 describe('two-way sync', () => {
   it('reads the capabilities, turns outbound on, and settles a conflict once', async () => {

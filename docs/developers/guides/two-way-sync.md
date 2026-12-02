@@ -2,8 +2,10 @@
 id: two-way-sync
 title: Two-way sync
 line: Outbound, conflicts, retries
-status: ready
+status: soon
 ---
+> Not available yet. No shipped connector writes upstream. The first is Stripe.
+
 A connection can send pass changes upstream as well as read them. Turn that on, watch the outbound queue, and settle the fields both sides changed. You end with outbound on, an empty `dead` count and no open conflicts.
 
 Stored connections have no Test environment: a Test key gets `404` [CONNECTION_NOT_FOUND](/developers/errors/CONNECTION_NOT_FOUND). Reading needs `connections:read`; changing needs `connections:write`.
@@ -34,7 +36,7 @@ Send it as `mapping` when you create or update the connection. A field locked by
 
 ## Turn outbound on
 
-`deleteOnVoid` makes a voided or removed pass delete the upstream record. Left out, it keeps its current value; off keeps the record. Turning outbound on starts at the organization's newest event: it does not replay history.
+`deleteOnVoid` makes a voided or removed pass delete the upstream record. Left out, it keeps its current value. `false`, the default, keeps the upstream record. Turning outbound on starts at the organization's newest event: it does not replay history.
 
 ```json run=connections.putConnectionsByIdOutbound
 {
@@ -72,7 +74,7 @@ curl "https://passbook.mobile/api/v1/connections/$CONNECTION_ID/conflicts?status
   -H "Authorization: Bearer $PASSBOOK_KEY"
 ```
 
-Each item shows `platformValue` and `externalValue`. Keep one side. `platform` locks the field; `external` lifts any lock so the next sync applies the upstream value.
+Each item shows `platformValue` and `externalValue`. Keep one side. `platform` keeps the platform value for that field and this pass, and locks the field; `external` lifts any lock so the next sync applies the upstream value.
 
 ```json run=connections.postConnectionsByIdConflictsByCidResolve
 { "keep": "platform" }
@@ -82,7 +84,7 @@ The answer is the conflict with `state: "resolved"` and `kept`. Resolving again 
 
 ## Held voids
 
-A sync that would void many passes stops and waits. `POST /connections/{id}/void-hold` takes `{"action":"discard"}` to clear the hold. `confirm` lets the voids through and needs a signed-in person: a key gets `403` [FORBIDDEN](/developers/errors/FORBIDDEN).
+A sync that would void many passes stops and waits. `POST /connections/{id}/void-hold` takes `{"action":"discard"}` to clear the hold. `confirm` lets the voids through and needs a signed-in person with a recent sign-in (else [STEP_UP_REQUIRED](/developers/errors/STEP_UP_REQUIRED)): a key gets `403` [FORBIDDEN](/developers/errors/FORBIDDEN).
 
 ## If it fails
 
@@ -91,7 +93,3 @@ A sync that would void many passes stops and waits. `POST /connections/{id}/void
 | [422 VALIDATION](/developers/errors/VALIDATION) | The connector sends nothing upstream, or deletes no upstream record. | Check its capabilities. |
 | [404 CONNECTION_CONFLICT_NOT_FOUND](/developers/errors/CONNECTION_CONFLICT_NOT_FOUND) | The `cid` is not on this connection. | List the conflicts and use an `id` from the page. |
 | [404 CONNECTION_NOT_FOUND](/developers/errors/CONNECTION_NOT_FOUND) | Wrong connection, or a Test key. | Use a live key. |
-
-## Result
-
-`GET /connections/{id}/outbound` shows `enabled: true` and `dead: 0`, and the open conflict list is empty.

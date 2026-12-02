@@ -93,11 +93,7 @@ const failed = (c: Call) => c.status >= 300;
 /** Refusals the guide itself shows and the test expects. */
 const EXPECTED: Record<string, string[]> = { 'bulk-import': ['IMPORT_BUSY'] };
 
-const STORED_CONNECTIONS = new Set([
-  'two-way-sync',
-  'connect-with-oauth',
-  'links-and-external-ids',
-]);
+const STORED_CONNECTIONS = new Set(['links-and-external-ids']);
 
 describe('guides', () => {
   const files = Object.entries(guideText).map(([path, text]) => ({
