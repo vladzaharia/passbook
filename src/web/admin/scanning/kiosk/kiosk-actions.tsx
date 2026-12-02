@@ -1,6 +1,6 @@
 import { Pause, Play, RotateCw } from 'lucide-react';
 import { useState } from 'react';
-import { pauseKioskConfirm, reloadKioskConfirm } from '@/web/lib/confirms.ts';
+import { pauseKioskConfirm, reloadKioskConfirm } from '@/web/lib/confirms-scanner.ts';
 import { Button, ConfirmDialog, toast } from '@/web/ui/index.ts';
 import { type KioskAction, useKioskControl } from './kiosk-api.ts';
 
