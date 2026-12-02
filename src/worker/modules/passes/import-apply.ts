@@ -237,7 +237,7 @@ export async function applyChunk(
   let revoked = false;
   let limited = false;
   for (const row of rows) {
-    // The plan's pass limit stopped the creates: they were marked skipped; updates still apply.
+    // The plan's pass limit or the issue pause stopped the creates: they were marked skipped; updates still apply.
     if (limited && row.action === 'create') continue;
     try {
       const done =
@@ -247,7 +247,11 @@ export async function applyChunk(
       await writeRowResult(ctx, s, { row: row.row_no, state: 'done', code: null, ...done });
     } catch (error) {
       if (!(error instanceof AppError)) throw error;
-      if (error.code === 'FEATURE_LIMIT_REACHED' || error.code === 'SANDBOX_QUOTA') {
+      if (
+        error.code === 'FEATURE_LIMIT_REACHED' ||
+        error.code === 'SANDBOX_QUOTA' ||
+        error.code === 'OVERAGE_CAP_REACHED'
+      ) {
         limited = true;
         ctx.log.info('pass_import.limit_reached', { importId: imp.id, code: error.code });
         await skipCreateRows(ctx, s, error.code);
