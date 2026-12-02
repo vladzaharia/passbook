@@ -6,6 +6,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditActor } from '../audit/service.ts';
 import { loadChangeContext } from './plan-change-input.ts';
 import { accountRow } from './repo-accounts.ts';
+import { customerProviders } from './repo-outbox.ts';
 import { scheduledPurchases, scheduledSubscription } from './repo-plan-change.ts';
 import { type BillingBy, writeClose } from './repo-plan-change-write.ts';
 
@@ -47,6 +48,7 @@ export async function closeOrgBilling(
   });
   if (!c) return null;
   const final = rateFinal(c.input);
+  const providers = await customerProviders(ctx.env.DB, orgId);
   const [sched, scheduled] = await Promise.all([
     scheduledSubscription(ctx.env.DB, orgId),
     scheduledPurchases(ctx.env.DB, orgId),
@@ -65,6 +67,7 @@ export async function closeOrgBilling(
       activePurchaseIds: c.held.map((h) => h.id),
       scheduledPurchaseIds: scheduled.map((p) => p.id),
       accountRevision: c.account.revision,
+      providers,
       now: c.now,
       audit: {
         ...auditActor(actor),
@@ -86,6 +89,7 @@ export async function closeOrgBilling(
       throw new ConflictError('The plan changed. Reload and retry.', 'BILLING_CHANGED');
     throw error;
   }
+  for (const _ of providers) ctx.waitUntil(ctx.env.JOBS.send({ kind: 'billing.outbox', orgId }));
   ctx.log.info('billing.close', { orgId, totalMinor: statement.totalMinor });
   return { closedAt: c.now, finalStatement: statement };
 }
