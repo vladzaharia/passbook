@@ -18,6 +18,7 @@ import {
   type PresetChoice,
   withOwnHours,
 } from './kiosk-draft.ts';
+import { Titled } from './kiosk-titled.tsx';
 import { hoursProblem } from './session-hours.ts';
 
 type Set = (patch: Partial<KioskDraft>) => void;
@@ -56,7 +57,7 @@ export function PresetStep({
 }) {
   if (failed) return <QueryFailed error={failed} subject="presets" />;
   return (
-    <div role="radiogroup" aria-label="Preset" className="grid gap-3 @[34rem]:grid-cols-2">
+    <div role="radiogroup" aria-label="Preset" className="grid gap-3 @[28rem]:grid-cols-2">
       {(presets ?? []).map((p) => (
         <OptionTile
           key={p.id}
@@ -113,27 +114,31 @@ export function DoorStep({
           />
         )}
       </FormField>
-      <SegmentedControl
-        label="Direction"
-        value={draft.direction}
-        onValueChange={(direction) => set({ direction })}
-        options={(['in', 'both', 'out'] as const).map((value) => ({
-          value,
-          label: DIRECTION_LABEL[value],
-        }))}
-      />
-      <div className="grid gap-3">
+      <Titled title="Direction">
         <SegmentedControl
-          label="Hours"
-          value={draft.ownHours ? 'own' : 'session'}
-          onValueChange={(v) =>
-            set({ ownHours: v === 'own', hours: withOwnHours(v === 'own', draft.hours) })
-          }
-          options={[
-            { value: 'session', label: 'Session hours' },
-            { value: 'own', label: 'Own hours' },
-          ]}
+          label="Direction"
+          value={draft.direction}
+          onValueChange={(direction) => set({ direction })}
+          options={(['in', 'both', 'out'] as const).map((value) => ({
+            value,
+            label: DIRECTION_LABEL[value],
+          }))}
         />
+      </Titled>
+      <div className="grid gap-3">
+        <Titled title="Hours">
+          <SegmentedControl
+            label="Hours"
+            value={draft.ownHours ? 'own' : 'session'}
+            onValueChange={(v) =>
+              set({ ownHours: v === 'own', hours: withOwnHours(v === 'own', draft.hours) })
+            }
+            options={[
+              { value: 'session', label: 'Session hours' },
+              { value: 'own', label: 'Own hours' },
+            ]}
+          />
+        </Titled>
         {draft.ownHours ? (
           <>
             <p className="text-xs text-fg-muted">Times are in {zoneLabel(timeZone)}.</p>

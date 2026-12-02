@@ -20,6 +20,7 @@ import {
   WALKIN_KEYS,
   withOwnHours,
 } from './kiosk-draft.ts';
+import { Titled } from './kiosk-titled.tsx';
 import { hoursProblem } from './session-hours.ts';
 
 type Set = (patch: Partial<KioskDraft>) => void;
@@ -96,15 +97,17 @@ export function WalkinStep({
         ))}
         {errors.fields ? <Callout tone="warning">{errors.fields}</Callout> : null}
       </fieldset>
-      <SegmentedControl
-        label="Pass handoff"
-        value={draft.handoff}
-        onValueChange={(handoff) => set({ handoff })}
-        options={(['both', 'qr', 'email'] as const).map((value) => ({
-          value,
-          label: HANDOFF_LABEL[value],
-        }))}
-      />
+      <Titled title="Pass handoff">
+        <SegmentedControl
+          label="Pass handoff"
+          value={draft.handoff}
+          onValueChange={(handoff) => set({ handoff })}
+          options={(['both', 'qr', 'email'] as const).map((value) => ({
+            value,
+            label: HANDOFF_LABEL[value],
+          }))}
+        />
+      </Titled>
       {forms.length ? (
         <fieldset className="m-0 grid gap-2 border-0 p-0">
           <legend className="mb-1 text-sm font-medium text-fg-strong">Agreements</legend>
@@ -144,20 +147,22 @@ export function ScreenStep({
   return (
     <div className="grid gap-6">
       <div className="grid gap-3">
-        <SegmentedControl
-          label="Staffed hours"
-          value={draft.ownStaffed ? 'own' : 'same'}
-          onValueChange={(v) =>
-            set({
-              ownStaffed: v === 'own',
-              staffedHours: withOwnHours(v === 'own', draft.staffedHours),
-            })
-          }
-          options={[
-            { value: 'same', label: 'Same as hours' },
-            { value: 'own', label: 'Own hours' },
-          ]}
-        />
+        <Titled title="Staffed hours">
+          <SegmentedControl
+            label="Staffed hours"
+            value={draft.ownStaffed ? 'own' : 'same'}
+            onValueChange={(v) =>
+              set({
+                ownStaffed: v === 'own',
+                staffedHours: withOwnHours(v === 'own', draft.staffedHours),
+              })
+            }
+            options={[
+              { value: 'same', label: 'Same as hours' },
+              { value: 'own', label: 'Own hours' },
+            ]}
+          />
+        </Titled>
         {draft.ownStaffed ? (
           <>
             <p className="text-xs text-fg-muted">Times are in {zoneLabel(timeZone)}.</p>
@@ -181,12 +186,14 @@ export function ScreenStep({
           />
         )}
       </FormField>
-      <SegmentedControl
-        label="Reset after idle"
-        value={String(draft.idleReset) as `${IdleReset}`}
-        onValueChange={(v) => set({ idleReset: Number(v) as IdleReset })}
-        options={(['30', '45', '60'] as const).map((value) => ({ value, label: `${value} s` }))}
-      />
+      <Titled title="Reset after idle">
+        <SegmentedControl
+          label="Reset after idle"
+          value={String(draft.idleReset) as `${IdleReset}`}
+          onValueChange={(v) => set({ idleReset: Number(v) as IdleReset })}
+          options={(['30', '45', '60'] as const).map((value) => ({ value, label: `${value} s` }))}
+        />
+      </Titled>
     </div>
   );
 }
