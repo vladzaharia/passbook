@@ -9,6 +9,7 @@ import { classifyD1Error } from '../../platform/db.ts';
 import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditActor } from '../audit/service.ts';
+import { guardPlanChange, isStubSlotAbort, stubSlotTaken } from './linkage-guard.ts';
 import {
   type ChangeContext,
   dayOf,
@@ -16,7 +17,12 @@ import {
   midnightAfter,
 } from './plan-change-input.ts';
 import { planFor } from './plan-change-plan.ts';
-import { purchasesEndedAt, scheduledPurchases, scheduledSubscription } from './repo-plan-change.ts';
+import {
+  purchasesEndedAt,
+  scheduledPurchases,
+  scheduledSubscription,
+  subscriptionById,
+} from './repo-plan-change.ts';
 import { type BillingBy, writeChange, writeDrop, writeUndo } from './repo-plan-change-write.ts';
 
 const changed = () => new ConflictError('The plan changed. Reload and retry.', 'BILLING_CHANGED');
@@ -46,6 +52,7 @@ export async function applyPlanChange(
 ): Promise<PlanChangeResultDto> {
   const c = await loadChangeContext(ctx, orgId);
   const p = await planFor(ctx, c, want);
+  await guardPlanChange(ctx, orgId, p.to);
   const [old, oldPurchases] = await Promise.all([
     scheduledSubscription(ctx.env.DB, orgId),
     scheduledPurchases(ctx.env.DB, orgId),
@@ -108,6 +115,7 @@ export async function applyPlanChange(
   } catch (error) {
     if (error instanceof ConflictError && error.code === 'BILLING_CHANGED') throw changed();
     if (classifyD1Error(error)?.kind === 'unique') throw changed();
+    if (isStubSlotAbort(error)) throw stubSlotTaken();
     throw error;
   }
   ctx.log.info('billing.plan_change', { orgId, kind: p.kind, plan: p.to });
@@ -142,6 +150,8 @@ export async function undoPlanChange(
     throw new ConflictError('This change can no longer be undone.', 'UNDO_NOT_ALLOWED');
   const restore = await purchasesEndedAt(ctx.env.DB, orgId, c.sub.starts_at);
   const previousId = c.sub.previous_id;
+  const previous = await subscriptionById(ctx.env.DB, orgId, previousId);
+  if (previous) await guardPlanChange(ctx, orgId, previous.plan_id);
   try {
     await writeUndo(ctx, {
       orgId,
@@ -163,6 +173,7 @@ export async function undoPlanChange(
     });
   } catch (error) {
     if (error instanceof ConflictError && error.code === 'BILLING_CHANGED') throw changed();
+    if (isStubSlotAbort(error)) throw stubSlotTaken();
     throw error;
   }
   return { subscriptionId: previousId, restoredAddonIds: restore.map((r) => r.addon_id) };

@@ -104,4 +104,39 @@ describe('issue pause', () => {
     await setLimit(kit.env.DB, kit.org.id, 'passes.issuePaused', 0);
     expect(await refused(make())).toBeNull();
   });
+
+  it('names the feature, not the pause, for a create the pause does not gate', async () => {
+    await setLimit(kit.env.DB, kit.org.id, 'passes.issuedPerMonth', null);
+    await setLimit(kit.env.DB, kit.org.id, 'passes.issuePaused', 1);
+    await run(
+      kit.env.DB,
+      "INSERT OR REPLACE INTO org_entitlement_overrides (org_id, key, value, updated_at) VALUES (?, 'templates.stylesBlocked', '[\"generic\"]', 1)",
+      [kit.org.id],
+    );
+    try {
+      expect(await refused(make())).toEqual({ code: 'OVERAGE_CAP_REACHED', status: 403 });
+      expect(
+        await refused(
+          createPassRow(jobCtxOf(kit), {
+            orgId: kit.org.id,
+            templateId: kit.template.id,
+            templateVersion: kit.template.version,
+            input: { memberName: 'Moved' },
+            source: 'manual',
+            mode: 'live',
+            actor: { type: 'system', id: null },
+            execution: { kind: 'system' },
+            replacement: true,
+          }),
+        ),
+      ).toEqual({ code: 'FEATURE_NOT_INCLUDED', status: 403 });
+    } finally {
+      await setLimit(kit.env.DB, kit.org.id, 'passes.issuePaused', 0);
+      await run(
+        kit.env.DB,
+        "DELETE FROM org_entitlement_overrides WHERE org_id = ? AND key = 'templates.stylesBlocked'",
+        [kit.org.id],
+      );
+    }
+  });
 });

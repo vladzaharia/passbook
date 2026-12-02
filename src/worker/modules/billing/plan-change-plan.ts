@@ -43,6 +43,12 @@ export async function planFor(
 ): Promise<Planned> {
   const cur = planOf(c.catalog, c.sub.plan_id as PlanId);
   const target = planOf(c.catalog, want.plan as PlanId);
+  if (cur?.quoted)
+    throw new ValidationError(
+      'This contract changes through the platform team. Contact them to change it.',
+      [],
+      'PLAN_NOT_CHANGEABLE',
+    );
   if (!target?.sellable || target.quoted || !target.billable || target.rank === null)
     throw new ValidationError('That plan is not available.', [], 'PLAN_NOT_AVAILABLE');
   if (!cur?.meters || cur.rank === null)

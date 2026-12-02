@@ -16,7 +16,17 @@ export interface ScanApiDeps {
 
 export type AdminScope = z.infer<typeof ScanAdminScopeSchema>;
 /** `problems` asks for the refusals and holds of the last 15 minutes instead of the newest scans. */
-export type Call = { signal?: AbortSignal; problems?: boolean };
+export type Call = {
+  signal?: AbortSignal;
+  problems?: boolean;
+  /**
+   * A body that carries a credential read or a PIN: never replayed by the client (no 409 retry),
+   * no admin scope added, and the path stays out of error text (it can carry a challenge id).
+   */
+  sensitive?: boolean;
+  /** Sees the problem body of a failed `sensitive` call (for `BADGE_PIN_REQUIRED`'s challenge). */
+  errorBody?: (data: unknown) => void;
+};
 
 export const activityPath = (call?: Call): string =>
   call?.problems ? '/activity?problems=1' : '/activity';

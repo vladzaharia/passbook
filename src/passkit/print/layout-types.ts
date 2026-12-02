@@ -57,8 +57,11 @@ export interface LayoutInput<D = unknown> {
   /** The print code and its drawing per symbology. */
   code: { value: string; draw: (symbology: 'qr' | 'code128') => CodeDrawing<D> };
   issued?: { n: number; at: string; zone?: string };
-  /** The plan's mark. */
+  /** The plan's credit: the words before the mark (`Powered by`), or the whole line when no mark is drawn. */
   credit?: string;
+  /** Draw the PassBook mark after `credit`; `creditName` is the word after it. */
+  creditMark?: boolean;
+  creditName?: string;
   credentials: Credentials;
   parts?: ReadonlyMap<string, PrintPart>;
   /** Motif drawings by id; `glyph:blueprint` is the template's `display.icon`, resolved by the caller. */

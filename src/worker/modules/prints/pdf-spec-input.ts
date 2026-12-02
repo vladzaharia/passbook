@@ -215,7 +215,13 @@ export function specInput(
     ...(sheet.issued?.at
       ? { issued: { n: sheet.issued.generation, at: sheet.issued.at, zone } }
       : {}),
-    ...(credit ? { credit: `${credit.lead} ${credit.name}`.trim() } : {}),
+    ...(credit
+      ? {
+          credit: credit.text,
+          creditMark: credit.mark,
+          ...(credit.label ? { creditName: credit.name } : {}),
+        }
+      : {}),
     // What the door and the links hold: the guard keeps all of it off the paper.
     credentials: {
       scanCode: pass.scanCode,

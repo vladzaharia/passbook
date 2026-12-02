@@ -3324,6 +3324,30 @@ export type CreatedScanningDevice = {
   surface: "auto" | "phone" | "operator" | null;
   effectiveSurface: "phone" | "operator" | null;
   allowedSurfaces?: Array<"phone" | "operator">;
+  type?: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+  view?: {
+    type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+    suspended?: {
+      key: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
+      includedFrom: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | null;
+    };
+  };
+  allowedTypes?: Array<{
+    type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+    allowed: boolean;
+    fallback?: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+    reason?: "plan" | "operator-too-small" | "no-input" | "capability-unknown";
+    key?: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
+    includedFrom?: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | null;
+    addonId?: string;
+  }>;
+  typeStatus?: {
+    state: "pending" | "applied" | "failed";
+    requestedAt: number;
+    appliedAt: number | null;
+    reason: "unknown-type" | "unsupported" | "error" | null;
+    refusedOffline?: number;
+  } | null;
   input?: "auto" | "touch" | "keys" | null;
   ownership?: "shared" | "personal";
   personalStaffId?: string | null;
@@ -9849,6 +9873,58 @@ export type PlatformAuditEntriesListResponse = {
   nextCursor: string | null;
 };
 
+export type PlatformBillingLinkageListResponse = {
+  items: Array<{
+    id: string;
+    signal: "admin" | "contact" | "identity" | "domain";
+    key: string;
+    status: "open" | "combined" | "dismissed";
+    orgs: Array<{
+      id: string;
+      name: string;
+      slug: string;
+    }>;
+    payerOrgId: string | null;
+    firstSeenAt: number;
+    decidedAt: number | null;
+  }>;
+  nextCursor: string | null;
+};
+
+export type PlatformBillingLinkageResolveCombineParams = {
+  payerOrgId: string;
+};
+
+export type PlatformBillingLinkageResolveCombineResponse = {
+  id: string;
+  signal: "admin" | "contact" | "identity" | "domain";
+  key: string;
+  status: "open" | "combined" | "dismissed";
+  orgs: Array<{
+    id: string;
+    name: string;
+    slug: string;
+  }>;
+  payerOrgId: string | null;
+  firstSeenAt: number;
+  decidedAt: number | null;
+};
+
+export type PlatformBillingLinkageResolveDismissResponse = {
+  id: string;
+  signal: "admin" | "contact" | "identity" | "domain";
+  key: string;
+  status: "open" | "combined" | "dismissed";
+  orgs: Array<{
+    id: string;
+    name: string;
+    slug: string;
+  }>;
+  payerOrgId: string | null;
+  firstSeenAt: number;
+  decidedAt: number | null;
+};
+
 export type PlatformCatalogCheckVersionResponse = {
   version: number;
   valid: boolean;
@@ -10919,6 +10995,388 @@ export type PlatformMetricsRetrieveOverviewResponse = {
   }>;
 };
 
+export type PlatformOrgsBillingAcceptOverlayParams = {
+  terms: {
+    interval: "month" | "year";
+    priceMinor: number;
+    termMonths: number;
+    netDays: number;
+    meters: {
+      live_passes: {
+        kind: "hard";
+        included: number;
+      } | {
+        kind: "blocks";
+        included: number;
+        blockSize: number;
+        blockMinor: number;
+      } | {
+        kind: "review";
+        upTo: number;
+      } | {
+        kind: "agreed";
+      };
+      passes_issued: {
+        kind: "hard";
+        included: number;
+      } | {
+        kind: "blocks";
+        included: number;
+        blockSize: number;
+        blockMinor: number;
+      } | {
+        kind: "review";
+        upTo: number;
+      } | {
+        kind: "agreed";
+      };
+      emails: {
+        kind: "hard";
+        included: number;
+      } | {
+        kind: "blocks";
+        included: number;
+        blockSize: number;
+        blockMinor: number;
+      } | {
+        kind: "review";
+        upTo: number;
+      } | {
+        kind: "agreed";
+      };
+      pass_updates: {
+        kind: "hard";
+        included: number;
+      } | {
+        kind: "blocks";
+        included: number;
+        blockSize: number;
+        blockMinor: number;
+      } | {
+        kind: "review";
+        upTo: number;
+      } | {
+        kind: "agreed";
+      };
+      scans: {
+        kind: "hard";
+        included: number;
+      } | {
+        kind: "blocks";
+        included: number;
+        blockSize: number;
+        blockMinor: number;
+      } | {
+        kind: "review";
+        upTo: number;
+      } | {
+        kind: "agreed";
+      };
+      api_calls: {
+        kind: "hard";
+        included: number;
+      } | {
+        kind: "blocks";
+        included: number;
+        blockSize: number;
+        blockMinor: number;
+      } | {
+        kind: "review";
+        upTo: number;
+      } | {
+        kind: "agreed";
+      };
+      webhook_deliveries: {
+        kind: "hard";
+        included: number;
+      } | {
+        kind: "blocks";
+        included: number;
+        blockSize: number;
+        blockMinor: number;
+      } | {
+        kind: "review";
+        upTo: number;
+      } | {
+        kind: "agreed";
+      };
+    };
+    includedAddons: Array<{
+      addonId: string;
+      quantity: number;
+    }>;
+    values: Record<string, number | string>;
+    contract: {
+      uptimePct: number | null;
+      credits: Array<{
+        belowPct: number;
+        creditPct: number;
+      }>;
+      namedContact: boolean;
+    };
+  };
+  note?: string;
+};
+
+export type PlatformOrgsBillingAcceptOverlayResponse = {
+  id: string;
+  orgId: string;
+  catalogVersion: number;
+  basePlan: "enterprise";
+  subscriptionId: string;
+  terms: {
+    interval: "month" | "year";
+    priceMinor: number;
+    termMonths: number;
+    netDays: number;
+    meters: {
+      live_passes: {
+        kind: "hard";
+        included: number;
+      } | {
+        kind: "blocks";
+        included: number;
+        blockSize: number;
+        blockMinor: number;
+      } | {
+        kind: "review";
+        upTo: number;
+      } | {
+        kind: "agreed";
+      };
+      passes_issued: {
+        kind: "hard";
+        included: number;
+      } | {
+        kind: "blocks";
+        included: number;
+        blockSize: number;
+        blockMinor: number;
+      } | {
+        kind: "review";
+        upTo: number;
+      } | {
+        kind: "agreed";
+      };
+      emails: {
+        kind: "hard";
+        included: number;
+      } | {
+        kind: "blocks";
+        included: number;
+        blockSize: number;
+        blockMinor: number;
+      } | {
+        kind: "review";
+        upTo: number;
+      } | {
+        kind: "agreed";
+      };
+      pass_updates: {
+        kind: "hard";
+        included: number;
+      } | {
+        kind: "blocks";
+        included: number;
+        blockSize: number;
+        blockMinor: number;
+      } | {
+        kind: "review";
+        upTo: number;
+      } | {
+        kind: "agreed";
+      };
+      scans: {
+        kind: "hard";
+        included: number;
+      } | {
+        kind: "blocks";
+        included: number;
+        blockSize: number;
+        blockMinor: number;
+      } | {
+        kind: "review";
+        upTo: number;
+      } | {
+        kind: "agreed";
+      };
+      api_calls: {
+        kind: "hard";
+        included: number;
+      } | {
+        kind: "blocks";
+        included: number;
+        blockSize: number;
+        blockMinor: number;
+      } | {
+        kind: "review";
+        upTo: number;
+      } | {
+        kind: "agreed";
+      };
+      webhook_deliveries: {
+        kind: "hard";
+        included: number;
+      } | {
+        kind: "blocks";
+        included: number;
+        blockSize: number;
+        blockMinor: number;
+      } | {
+        kind: "review";
+        upTo: number;
+      } | {
+        kind: "agreed";
+      };
+    };
+    includedAddons: Array<{
+      addonId: string;
+      quantity: number;
+    }>;
+    values: Record<string, number | string>;
+    contract: {
+      uptimePct: number | null;
+      credits: Array<{
+        belowPct: number;
+        creditPct: number;
+      }>;
+      namedContact: boolean;
+    };
+  };
+  note: string | null;
+  acceptedAt: number;
+  projection: "pending";
+};
+
+export type PlatformOrgsBillingRetrieveOverlayResponse = {
+  id: string;
+  orgId: string;
+  catalogVersion: number;
+  basePlan: "enterprise";
+  subscriptionId: string;
+  terms: {
+    interval: "month" | "year";
+    priceMinor: number;
+    termMonths: number;
+    netDays: number;
+    meters: {
+      live_passes: {
+        kind: "hard";
+        included: number;
+      } | {
+        kind: "blocks";
+        included: number;
+        blockSize: number;
+        blockMinor: number;
+      } | {
+        kind: "review";
+        upTo: number;
+      } | {
+        kind: "agreed";
+      };
+      passes_issued: {
+        kind: "hard";
+        included: number;
+      } | {
+        kind: "blocks";
+        included: number;
+        blockSize: number;
+        blockMinor: number;
+      } | {
+        kind: "review";
+        upTo: number;
+      } | {
+        kind: "agreed";
+      };
+      emails: {
+        kind: "hard";
+        included: number;
+      } | {
+        kind: "blocks";
+        included: number;
+        blockSize: number;
+        blockMinor: number;
+      } | {
+        kind: "review";
+        upTo: number;
+      } | {
+        kind: "agreed";
+      };
+      pass_updates: {
+        kind: "hard";
+        included: number;
+      } | {
+        kind: "blocks";
+        included: number;
+        blockSize: number;
+        blockMinor: number;
+      } | {
+        kind: "review";
+        upTo: number;
+      } | {
+        kind: "agreed";
+      };
+      scans: {
+        kind: "hard";
+        included: number;
+      } | {
+        kind: "blocks";
+        included: number;
+        blockSize: number;
+        blockMinor: number;
+      } | {
+        kind: "review";
+        upTo: number;
+      } | {
+        kind: "agreed";
+      };
+      api_calls: {
+        kind: "hard";
+        included: number;
+      } | {
+        kind: "blocks";
+        included: number;
+        blockSize: number;
+        blockMinor: number;
+      } | {
+        kind: "review";
+        upTo: number;
+      } | {
+        kind: "agreed";
+      };
+      webhook_deliveries: {
+        kind: "hard";
+        included: number;
+      } | {
+        kind: "blocks";
+        included: number;
+        blockSize: number;
+        blockMinor: number;
+      } | {
+        kind: "review";
+        upTo: number;
+      } | {
+        kind: "agreed";
+      };
+    };
+    includedAddons: Array<{
+      addonId: string;
+      quantity: number;
+    }>;
+    values: Record<string, number | string>;
+    contract: {
+      uptimePct: number | null;
+      credits: Array<{
+        belowPct: number;
+        creditPct: number;
+      }>;
+      namedContact: boolean;
+    };
+  };
+  note: string | null;
+  acceptedAt: number;
+};
+
 export type PlatformOrgsBillingSetPlanParams = {
   plan: string;
   interval: "month" | "year";
@@ -11349,6 +11807,11 @@ export type PlatformSettingsRetrieveResponse = {
     google: boolean;
     samsung: boolean;
   };
+  warnings?: Array<{
+    key: string;
+    code: "BADGES_ON" | "LEVEL_LOWERED_TO_LOW";
+    message: string;
+  }>;
 };
 
 export type PlatformSettingsUpdateParams = {
@@ -11384,6 +11847,11 @@ export type PlatformSettingsUpdateResponse = {
     google: boolean;
     samsung: boolean;
   };
+  warnings?: Array<{
+    key: string;
+    code: "BADGES_ON" | "LEVEL_LOWERED_TO_LOW";
+    message: string;
+  }>;
 };
 
 export type PlatformStatusListIncidentsResponse = {
@@ -12403,6 +12871,218 @@ export type PrintDesignsRetrieveResponse = {
     bind: Record<string, unknown> | null;
     editable: boolean;
   }>;
+  baseline: {
+    lead?: Array<{
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "heading";
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      align?: "left" | "center" | "right";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "note";
+      title?: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+      align?: "left" | "center" | "right";
+      lines?: number;
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "field";
+      label: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "divider";
+      weight?: 1 | 2;
+    }>;
+    details?: Array<{
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "heading";
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      align?: "left" | "center" | "right";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "note";
+      title?: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+      align?: "left" | "center" | "right";
+      lines?: number;
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "field";
+      label: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "divider";
+      weight?: 1 | 2;
+    }>;
+    stub?: Array<{
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "heading";
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      align?: "left" | "center" | "right";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "note";
+      title?: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+      align?: "left" | "center" | "right";
+      lines?: number;
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "field";
+      label: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "divider";
+      weight?: 1 | 2;
+    }>;
+    info?: Array<{
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "heading";
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      align?: "left" | "center" | "right";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "note";
+      title?: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+      align?: "left" | "center" | "right";
+      lines?: number;
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "field";
+      label: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "divider";
+      weight?: 1 | 2;
+    }>;
+    cutout?: Array<{
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "heading";
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      align?: "left" | "center" | "right";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "note";
+      title?: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+      align?: "left" | "center" | "right";
+      lines?: number;
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "field";
+      label: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "divider";
+      weight?: 1 | 2;
+    }>;
+    foot?: Array<{
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "heading";
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      align?: "left" | "center" | "right";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "note";
+      title?: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+      align?: "left" | "center" | "right";
+      lines?: number;
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "field";
+      label: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "divider";
+      weight?: 1 | 2;
+    }>;
+  };
 };
 
 export type PrintJobsCreateParams = {
@@ -13524,6 +14204,7 @@ export type ScanDeviceCapabilities = {
       formats: Array<"ndef" | "wallet-vas" | "tag-uid" | "tag-sun" | "tag-write">;
     };
     haptics?: boolean;
+    lock?: "none" | "manual" | "pinned" | "managed";
     vas: {
       deviceSupported: boolean;
       available: boolean;
@@ -14268,6 +14949,14 @@ export type ScanSession = {
     orgName: string;
     timeZone: string;
     settings: ScannerSettings;
+    type?: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+    view?: {
+      type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+      suspended?: {
+        key: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
+        includedFrom: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | null;
+      };
+    };
   } | null;
   admin: {
     name: string;
@@ -14998,6 +15687,30 @@ export type ScanWorkspace = {
     surface: "auto" | "phone" | "operator" | null;
     effectiveSurface: "phone" | "operator" | null;
     allowedSurfaces?: Array<"phone" | "operator">;
+    type?: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+    view?: {
+      type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+      suspended?: {
+        key: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
+        includedFrom: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | null;
+      };
+    };
+    allowedTypes?: Array<{
+      type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+      allowed: boolean;
+      fallback?: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+      reason?: "plan" | "operator-too-small" | "no-input" | "capability-unknown";
+      key?: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
+      includedFrom?: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | null;
+      addonId?: string;
+    }>;
+    typeStatus?: {
+      state: "pending" | "applied" | "failed";
+      requestedAt: number;
+      appliedAt: number | null;
+      reason: "unknown-type" | "unsupported" | "error" | null;
+      refusedOffline?: number;
+    } | null;
     input?: "auto" | "touch" | "keys" | null;
     ownership?: "shared" | "personal";
     personalStaffId?: string | null;
@@ -15547,6 +16260,30 @@ export type ScanningDevice = {
   surface: "auto" | "phone" | "operator" | null;
   effectiveSurface: "phone" | "operator" | null;
   allowedSurfaces?: Array<"phone" | "operator">;
+  type?: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+  view?: {
+    type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+    suspended?: {
+      key: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
+      includedFrom: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | null;
+    };
+  };
+  allowedTypes?: Array<{
+    type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+    allowed: boolean;
+    fallback?: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+    reason?: "plan" | "operator-too-small" | "no-input" | "capability-unknown";
+    key?: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
+    includedFrom?: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | null;
+    addonId?: string;
+  }>;
+  typeStatus?: {
+    state: "pending" | "applied" | "failed";
+    requestedAt: number;
+    appliedAt: number | null;
+    reason: "unknown-type" | "unsupported" | "error" | null;
+    refusedOffline?: number;
+  } | null;
   input?: "auto" | "touch" | "keys" | null;
   ownership?: "shared" | "personal";
   personalStaffId?: string | null;
@@ -16382,6 +17119,17 @@ export type SessionActivity = {
   }>;
 };
 
+export type SettingsBadgePolicyRetrieveResponse = {
+  enabled: boolean;
+  levels: {
+    signIn: "low" | "medium" | "high" | "top";
+    approve: "low" | "medium" | "high" | "top";
+    access: "low" | "medium";
+  };
+  overrideFactor: "any" | "dynamic";
+  overrideBudgetPerHour: number;
+};
+
 export type SettingsReplyToConfirmParams = {
   orgId: string;
   token: string;
@@ -16434,6 +17182,11 @@ export type SettingsRetrieveResponse = {
     google: boolean;
     samsung: boolean;
   };
+  warnings?: Array<{
+    key: string;
+    code: "BADGES_ON" | "LEVEL_LOWERED_TO_LOW";
+    message: string;
+  }>;
 };
 
 export type SettingsUpdateParams = {
@@ -16470,6 +17223,11 @@ export type SettingsUpdateResponse = {
     google: boolean;
     samsung: boolean;
   };
+  warnings?: Array<{
+    key: string;
+    code: "BADGES_ON" | "LEVEL_LOWERED_TO_LOW";
+    message: string;
+  }>;
 };
 
 export type StagedBrandAsset = {
