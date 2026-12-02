@@ -37,8 +37,8 @@ interface ResolvedBase {
   hasPersonalPin: boolean;
 }
 /**
- * A read resolved to an active link of an enabled staff member. `commit` is required: its `checks` go in the
- * acting grant and `write` in its batch. A Secure read's commit always carries the counter update.
+ * A read resolved to an active link of an enabled staff member. `commit` is required and goes through
+ * `badgeCommitGrant`, which opens the acting grant with its checks and adds a Secure read's counter update.
  */
 export type ResolvedBadge =
   | (ResolvedBase & { factor: 'secure-nfc'; commit: BadgeCommit<BadgeSunUse> })
@@ -194,6 +194,7 @@ async function classify(
     credentialGeneration: facts.credentialGeneration,
     lifecycleGeneration: facts.lifecycleGeneration,
     configRevision,
+    bindingId: target.bindingId ?? null,
   };
   const base = {
     ok: true as const,

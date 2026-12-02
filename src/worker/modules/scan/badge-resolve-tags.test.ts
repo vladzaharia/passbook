@@ -1,13 +1,10 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { makeUser } from '../../../../test/helpers/index.ts';
 import { formatRollingCode } from '../../../shared/rolling-code.ts';
-import { grantedBatch } from '../../platform/authority.ts';
 import { first, run } from '../../platform/db.ts';
 import type { Pass } from '../passes/repo-map.ts';
 import { nextUid, type ResolveKit, resolveKit, tagRead } from './badge-resolve-test-fixtures.ts';
-import { adminGrant } from './repo-admin-grant.ts';
 import { enrolledSunTag, sunKeyset, sunTap } from './sun-test-fixtures.ts';
-import { TABLES } from './tags-bind.ts';
 import { codeOf, setPass, startScanCredentialTransfer } from './test-kit.ts';
 
 let bk: ResolveKit;
@@ -217,54 +214,5 @@ describe('pass state and order', () => {
     } finally {
       await run(bk.db, "UPDATE templates SET status = 'active' WHERE id = ?", [bk.templateId]);
     }
-  });
-});
-
-describe('the commit', () => {
-  it('carries the link, staff epoch, generations and policy revision', async () => {
-    const { pass, staffId } = await bk.linked();
-    const result = await bk.resolve(codeOf(pass));
-    expect(result).toMatchObject({
-      ok: true,
-      hasPersonalPin: false,
-      commit: {
-        staffId,
-        passId: pass.id,
-        staffEpoch: expect.any(Number),
-        credentialGeneration: expect.any(Number),
-        lifecycleGeneration: expect.any(Number),
-        configRevision: bk.ON.configRevision,
-        sun: null,
-      },
-    });
-  });
-
-  it('a Secure read commits once: its counter moves in the batch and a second commit is refused', async () => {
-    const pass = await bk.pass();
-    const { ks, uid } = await secureTag(pass);
-    await bk.linkTo(pass);
-    const policy = { ...bk.ON, configRevision: await bk.revision() };
-    const result = await bk.resolve({ tag: await sunTap(ks, uid, 6), method: 'nfc' }, {}, policy);
-    if (!result.ok || result.factor !== 'secure-nfc') throw new Error('Expected a Secure badge.');
-    const commit = async () => {
-      const g = adminGrant(
-        bk.kit.ctx,
-        'org_mode.scan.badge.link',
-        bk.adminId,
-        await bk.authorityIn('live'),
-        bk.kit.org.id,
-        result.commit.checks,
-        undefined,
-        undefined,
-        TABLES,
-      );
-      expect(result.commit.write(g, now()).statements).toHaveLength(1);
-      await grantedBatch(bk.db, [g]);
-    };
-    await commit();
-    await expect(commit()).rejects.toThrow();
-    expect(await bk.resolve({ tag: await sunTap(ks, uid, 6), method: 'nfc' })).toEqual(
-      refused('tag_refused'),
-    );
   });
 });

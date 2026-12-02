@@ -1,6 +1,7 @@
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
-import { type Check, epochIs, rowIs } from '../../platform/authority-checks.ts';
+import { type Check, epochIs, exactlyOne, rowIs } from '../../platform/authority-checks.ts';
 import { consumeSun, type SunSeen, sunFreshCheck } from '../nfc/repo-sun.ts';
+import { badgePassVisibleCheck } from './repo-badge-reads.ts';
 
 /** What the resolve read and the commit must find unchanged (review-bl4 "What BL5 must be told"). */
 export interface BadgeFence {
@@ -17,6 +18,8 @@ export interface BadgeFence {
   lifecycleGeneration: number;
   /** The org `config_revision` the badge policy was read at (BL8 `readBadgePolicy`). */
   configRevision: number;
+  /** The tag binding a tag read went through; null for a code. Still active at commit (L7). */
+  bindingId: string | null;
 }
 
 /** A Secure read's counter: the tag and the counter, keyset and key version that proved it. */
@@ -25,62 +28,64 @@ export interface BadgeSunUse {
   seen: SunSeen;
 }
 
-declare const written: unique symbol;
+/** A resolved badge's commit. It has no checks or writer of its own: `badgeCommitGrant` builds both. */
+export interface BadgeCommit<S extends BadgeSunUse | null = BadgeSunUse | null> extends BadgeFence {
+  sun: S;
+}
+
+declare const committed: unique symbol;
 /**
- * What `write` returns: the commit's statements are in the grant. BL5's sign-in and challenge writers take
- * one, so a commit that skips the counter update does not compile.
+ * What `badgeCommitGrant` returns: a grant opened with the commit's checks and holding its statements.
+ * BL5's sign-in and challenge writers take one, so a commit that skips the checks or the counter update
+ * does not compile.
  */
-export interface BadgeCommitWritten {
-  readonly [written]: true;
+export interface BadgeCommitted {
+  readonly [committed]: true;
+  g: Grant;
+  /** A Secure read's conditional counter update; empty otherwise. Already in `g`. */
   statements: GrantedStatement[];
 }
 
-export interface BadgeCommit<S extends BadgeSunUse | null = BadgeSunUse | null> extends BadgeFence {
-  sun: S;
-  /** For the commit grant's `checks`: link active, staff epoch and PIN, pass generations, org active and policy revision, SUN fresh. */
-  checks: Check[];
-  /** Puts the commit's statements in the grant: a Secure read's conditional counter update. */
-  write(g: Grant, now: number): BadgeCommitWritten;
-}
-
-/**
- * The commit a resolved badge carries. A Secure read is good until a newer counter of the same tag is
- * used (`sunStale`: counter strictly above the stored one, same keyset, key version not lower; a gap over
- * `SUN_GAP` only logs). There is no time bound in the SUN rules, so the read must be consumed in the batch
- * that first acts on it: `checks` refuse that batch if the counter moved, and `write` moves it.
- */
 export function badgeCommit<S extends BadgeSunUse | null>(
   fence: BadgeFence,
   sun: S,
 ): BadgeCommit<S> {
-  const checks: Check[] = [
-    rowIs('scan_staff_badges', fence.linkId, { ended_at: null, pass_id: fence.passId }, 'stale'),
+  return { ...fence, sun };
+}
+
+/** Link active, staff epoch and PIN, pass visible at its generations, binding active, org and policy revision, SUN fresh. */
+function commitChecks(c: BadgeCommit): Check[] {
+  return [
+    rowIs('scan_staff_badges', c.linkId, { ended_at: null, pass_id: c.passId }, 'stale'),
     rowIs(
       'scan_staff',
-      fence.staffId,
-      { auth_epoch: fence.staffEpoch, disabled_at: null, badge_pin_set_at: fence.badgePinSetAt },
+      c.staffId,
+      { auth_epoch: c.staffEpoch, disabled_at: null, badge_pin_set_at: c.badgePinSetAt },
       'staff',
     ),
-    rowIs(
-      'passes',
-      fence.passId,
-      {
-        credential_generation: fence.credentialGeneration,
-        lifecycle_generation: fence.lifecycleGeneration,
-      },
-      'stale',
-    ),
-    rowIs('orgs', fence.orgId, { status: 'active' }, 'org'),
-    epochIs('orgs', fence.orgId, 'config_revision', fence.configRevision),
-    ...(sun ? sunFreshCheck(sun.tagId, sun.seen) : []),
+    badgePassVisibleCheck(c.passId, c.credentialGeneration, c.lifecycleGeneration),
+    ...(c.bindingId
+      ? [exactlyOne('tag_bindings', { id: c.bindingId, ended_at: null }, 'tag_id', 'stale')]
+      : []),
+    rowIs('orgs', c.orgId, { status: 'active' }, 'org'),
+    epochIs('orgs', c.orgId, 'config_revision', c.configRevision),
+    ...(c.sun ? sunFreshCheck(c.sun.tagId, c.sun.seen) : []),
   ];
-  return {
-    ...fence,
-    sun,
-    checks,
-    write(g, now) {
-      const statements = sun ? [consumeSun(g, sun.tagId, sun.seen, now)] : [];
-      return { statements } as unknown as BadgeCommitWritten;
-    },
-  };
+}
+
+/**
+ * The one way to commit a badge read (L5): `open` builds the acting grant with these checks plus its own,
+ * then the commit's statements go in it. A Secure read is good until a newer counter of the same tag is
+ * used (`sunStale`: counter strictly above the stored one, same keyset, key version not lower; a gap over
+ * `SUN_GAP` only logs). There is no time bound, so the first batch that acts on a read must commit it:
+ * `sunFreshCheck` refuses that batch if the counter moved, and `consumeSun` moves it.
+ */
+export function badgeCommitGrant(
+  commit: BadgeCommit,
+  open: (checks: Check[]) => Grant,
+  now: number,
+): BadgeCommitted {
+  const g = open(commitChecks(commit));
+  const statements = commit.sun ? [consumeSun(g, commit.sun.tagId, commit.sun.seen, now)] : [];
+  return { g, statements } as unknown as BadgeCommitted;
 }

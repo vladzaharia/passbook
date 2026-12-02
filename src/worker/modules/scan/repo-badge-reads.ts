@@ -1,6 +1,35 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
+import { type Check, tenantMatch } from '../../platform/authority-checks.ts';
+import { AuthorityError } from '../../platform/authority-error.ts';
 import { all, first } from '../../platform/db.ts';
 import { passVisibleSql } from './repo-pass-visible.ts';
+
+/**
+ * The badge commit's pass check: the pass is still F8-visible at the generations the read saw (status,
+ * deleted, removed, quarantine, a pending transfer, the template and the connection). `passVisibleSql`
+ * names org columns of its own (the template and connection joins), which `rawCheck` refuses, so this is
+ * a hand-built `Check` pinned to the grant's tenant by `tenantMatch`, like `effectiveReleaseCheck`.
+ */
+export function badgePassVisibleCheck(
+  passId: string,
+  credentialGeneration: number,
+  lifecycleGeneration: number,
+): Check {
+  return {
+    reason: 'stale',
+    ok: (b, scope) => {
+      if (scope === 'platform')
+        throw new AuthorityError('GRANT_SCOPE_OVERRIDE', 'A badge pass check needs a tenant.');
+      const id = b.bind(passId);
+      const tenant = tenantMatch('passes', 'p', scope, 'a');
+      const visible = passVisibleSql('p', {
+        credential: b.bind(credentialGeneration),
+        lifecycle: b.bind(lifecycleGeneration),
+      });
+      return `EXISTS (SELECT 1 FROM passes p WHERE p.id = ${id} AND ${tenant} AND ${visible})`;
+    },
+  };
+}
 
 /** What a badge read needs of a pass: F8 visibility (D3), the generations to fence on, and pass.json for validity. */
 export interface BadgePassFacts {
