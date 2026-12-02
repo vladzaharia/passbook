@@ -5086,5 +5086,29 @@
     "when": "A session started in the PassBook app called a route outside the scanning allowlist.",
     "fix": "Use the web console for this.",
     "retryable": false
+  },
+  "KIOSK_NETWORK": {
+    "title": "Kiosk network",
+    "when": "The kiosk's request came from outside the network it is locked to.",
+    "fix": "Use the kiosk on its configured network, or change the lock in its settings.",
+    "retryable": false
+  },
+  "KIOSK_NOT_ALLOWED": {
+    "title": "Not for a kiosk",
+    "when": "The kiosk key called an endpoint a kiosk may not use.",
+    "fix": "Use the kiosk endpoints, or call from a staff device.",
+    "retryable": false
+  },
+  "KIOSK_PAUSED": {
+    "title": "Kiosk paused",
+    "when": "The kiosk is paused, so it refuses guest requests.",
+    "fix": "Resume the kiosk, then repeat the request.",
+    "retryable": false
+  },
+  "KIOSK_PIN_RESET": {
+    "title": "PIN reset needed",
+    "when": "The staff member must set a new PIN, which a kiosk cannot do.",
+    "fix": "Set the PIN on a staff device, then sign in at the kiosk.",
+    "retryable": false
   }
 }
