@@ -3043,7 +3043,7 @@ export type ConnectionsWebhookArrivalsListResponse = {
     receivedAt: number;
     lastAt: number;
     outcome: "accepted" | "duplicate" | "ignored" | "rejected";
-    reason: "signature_missing" | "signature_mismatch" | "signature_expired" | "payload" | "too_large" | "no_secret" | "unknown_type" | "thin_event" | "test_mode" | "unrecognized_shape" | "no_ref" | "ping" | "stale" | null;
+    reason: "signature_missing" | "signature_mismatch" | "signature_expired" | "payload" | "too_large" | "no_secret" | "unknown_type" | "thin_event" | "test_mode" | "unrecognized_shape" | "no_ref" | "ping" | "stale" | "echo" | null;
     topic: string | null;
     contentClass: "json" | "xml" | "form" | "other";
     eventRef: string | null;

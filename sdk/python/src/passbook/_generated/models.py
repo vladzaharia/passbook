@@ -6099,7 +6099,7 @@ class ConnectionsWebhookArrivalsListItem(_Model):
     receivedAt: int
     lastAt: int
     outcome: _Literal["accepted", "duplicate", "ignored", "rejected"] | str
-    reason: _Literal["signature_missing", "signature_mismatch", "signature_expired", "payload", "too_large", "no_secret", "unknown_type", "thin_event", "test_mode", "unrecognized_shape", "no_ref", "ping", "stale", None] | str
+    reason: _Literal["signature_missing", "signature_mismatch", "signature_expired", "payload", "too_large", "no_secret", "unknown_type", "thin_event", "test_mode", "unrecognized_shape", "no_ref", "ping", "stale", "echo", None] | str
     topic: str | None
     contentClass: _Literal["json", "xml", "form", "other"] | str
     eventRef: str | None
@@ -6116,7 +6116,7 @@ class ConnectionsWebhookArrivalsListResponseItemsItem(_Model):
     receivedAt: int
     lastAt: int
     outcome: _Literal["accepted", "duplicate", "ignored", "rejected"] | str
-    reason: _Literal["signature_missing", "signature_mismatch", "signature_expired", "payload", "too_large", "no_secret", "unknown_type", "thin_event", "test_mode", "unrecognized_shape", "no_ref", "ping", "stale", None] | str
+    reason: _Literal["signature_missing", "signature_mismatch", "signature_expired", "payload", "too_large", "no_secret", "unknown_type", "thin_event", "test_mode", "unrecognized_shape", "no_ref", "ping", "stale", "echo", None] | str
     topic: str | None
     contentClass: _Literal["json", "xml", "form", "other"] | str
     eventRef: str | None

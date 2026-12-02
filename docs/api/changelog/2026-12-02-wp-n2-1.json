@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-02",
+  "changes": [
+    {
+      "key": "GET /api/v1/connections/{id}/webhook-arrivals 200.items[].reason: enum value \"echo\" added",
+      "class": "notable",
+      "operationId": "connections.getConnectionsByIdWebhookArrivals",
+      "op": "GET /api/v1/connections/{id}/webhook-arrivals",
+      "change": "200.items[].reason: enum value \"echo\" added",
+      "note": "A webhook arrival can now be ignored as `echo`, the echo of a change PassBook wrote back."
+    }
+  ]
+}
