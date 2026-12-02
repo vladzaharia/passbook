@@ -85,6 +85,18 @@ describe('camera lifecycle', () => {
     expect(mocks.decoder.close).toHaveBeenCalledOnce();
     expect(await t.camera.toggleTorch()).toBe(false);
   });
+  it('refresh looks at the devices again only while a stream is open', async () => {
+    const t = setup();
+    t.camera.refresh();
+    await flush();
+    expect(t.getUserMedia).not.toHaveBeenCalled();
+    t.camera.start();
+    await flush();
+    t.camera.refresh();
+    await flush();
+    expect(t.getUserMedia).toHaveBeenCalledTimes(2);
+    expect(t.enumerateDevices).toHaveBeenCalledTimes(2);
+  });
   it('keeps a good stream when optional device enumeration fails', async () => {
     const t = setup();
     t.enumerateDevices.mockRejectedValue(new DOMException('denied', 'NotAllowedError'));

@@ -114,5 +114,5 @@ export function hostedPage(input: HostedPageInput): string {
     footer,
     after: orgMarkHtml(brand),
   });
-  return `${documentStart(input.theme)}${appPageHead(input.headTitle ?? input.title, { manifest: input.headTitle === undefined })}${refresh}<title>${escapeHtml(input.headTitle ?? input.title)} · ${escapeHtml(suffix)}</title><style nonce="${input.nonce}">${HOSTED_CSS}${sheet}${input.css ?? ''}</style>${input.head ?? ''}</head><body>${card}${input.replay === false ? '' : REPLAY_SCRIPT}${input.after ?? ''}</body></html>`;
+  return `${documentStart(input.theme, brand)}${appPageHead(input.headTitle ?? input.title, { manifest: input.headTitle === undefined, ...(brand ? { brand } : {}) })}${refresh}<title>${escapeHtml(input.headTitle ?? input.title)} · ${escapeHtml(suffix)}</title><style nonce="${input.nonce}">${HOSTED_CSS}${sheet}${input.css ?? ''}</style>${input.head ?? ''}</head><body>${card}${input.replay === false ? '' : REPLAY_SCRIPT}${input.after ?? ''}</body></html>`;
 }

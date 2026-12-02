@@ -3,11 +3,12 @@ import { DERIVED_PAPER, type PaperDesign } from '../../passkit/template/paper.ts
 import { paperContent } from '../../passkit/template/paper-content.ts';
 import { EVENT_MANIFEST, EVENT_PASS } from '../../passkit/template/paper-fixtures.ts';
 import type { BrandMark } from '../../shared/contracts/orgs.ts';
+import { DEMO_PRINT_CODE } from '../../shared/print-code.ts';
 import { pageRule } from '../../web/paper/css.ts';
 import type { PrintPageModel } from '../modules/prints/page.ts';
 import { PRINT_HEADERS, renderPrintPage } from './print-page.tsx';
 
-const CODE = 'PABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const CODE = DEMO_PRINT_CODE;
 const design = (over: Partial<PaperDesign> = {}): PaperDesign => ({ ...DERIVED_PAPER, ...over });
 const content = (d: PaperDesign) =>
   paperContent({
@@ -133,13 +134,13 @@ describe('print page for a holder', () => {
     expect(html).toContain('Northwind Hall</span></div></header>');
     expect(html).not.toContain('class="band"');
     expect(html.match(/PassBook/g)).toHaveLength(1);
-    expect(html).toContain('Issued with <b>PassBook</b>');
+    expect(html).toContain('Powered by <svg');
   });
 
-  it('follows the org footer choice: small is one quiet line, none says nothing', () => {
+  it('follows the org footer choice: small is the mark alone, none says nothing', () => {
     const small = page(ready(design(), 'small'));
-    expect(small).toContain('Powered by PassBook');
-    expect(small).not.toContain('Issued with');
+    expect(small).toContain('aria-label="PassBook"');
+    expect(small).not.toContain('Powered by');
     const none = page(ready(design(), 'none'));
     expect(none).not.toContain('PassBook');
     expect(none).not.toContain('Issued with');

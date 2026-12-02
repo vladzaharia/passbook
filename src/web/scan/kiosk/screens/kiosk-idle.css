@@ -79,10 +79,12 @@
   }
   .kbtn-ring {
     display: none;
+    animation: none;
   }
   .kstage-buddy,
   .kview-stage,
-  .kview-title,
+  .kview-head,
+  .kview > .kview-title,
   .kiosk-finder-bracket {
     animation: none !important;
   }

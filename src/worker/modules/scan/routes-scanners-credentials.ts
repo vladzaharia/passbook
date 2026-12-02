@@ -9,6 +9,7 @@ import {
 } from '../../../shared/contracts/index.ts';
 import { currentUserId, modeOf } from '../../platform/auth.ts';
 import { NotFoundError, UnauthenticatedError } from '../../platform/errors.ts';
+import { appSessionScope } from '../../platform/errors-denial.ts';
 import { ipPrefix } from '../../platform/ip.ts';
 import { type createRouter, register } from '../../platform/openapi.ts';
 import { clientIp } from '../../platform/rate-limit.ts';
@@ -125,8 +126,10 @@ export function registerScannerCredentials(router: Router): void {
       response: ScannerPairingSchema,
     },
     async (c) => {
-      const t = await target(c, c.req.valid('param').id, 'scanning:manage');
       const restore = restoreOf(c.req.valid('query'));
+      // Restoring a revoked scanner revives a credential: web console only.
+      if (restore && serviceContext(c).client === 'app') throw appSessionScope();
+      const t = await target(c, c.req.valid('param').id, 'scanning:manage');
       const origin = new URL(c.req.url).origin;
       return credentialOnce(c, t.ctx, {
         orgId: t.row.orgId,

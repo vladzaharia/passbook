@@ -177,7 +177,7 @@ describe('requireScanActor: with the faked principal', () => {
 });
 
 describe('requireScanActor: round trips (SA 13.1)', () => {
-  it('a scan request costs at most 5 reads, with one scanner read and no write inside a minute', async () => {
+  it('a scan request costs one batch and no write inside a minute (G1)', async () => {
     const counted = countD1((await makeEnv()).DB);
     const { app, env } = await build({ DB: counted.db });
     const staff = await makeScanStaff(f, { orgId, role: 'desk' });
@@ -192,9 +192,8 @@ describe('requireScanActor: round trips (SA 13.1)', () => {
     const res = await get(app, env, '/ping', s.headers);
     expect(res.status).toBe(200);
     const sql = counted.sql();
-    expect(counted.count(), sql.join('\n')).toBeLessThanOrEqual(5);
-    expect(sql.filter((q) => /FROM scanners/.test(q))).toHaveLength(1);
-    expect(sql.filter((q) => /^\s*UPDATE scanners/.test(q))).toHaveLength(0);
+    expect(counted.count(), sql.join('\n')).toBe(1);
+    expect(sql.filter((q) => /^\s*UPDATE /.test(q))).toHaveLength(0);
   });
 
   it('the touch writes once the row is a minute old', async () => {

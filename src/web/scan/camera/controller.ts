@@ -137,6 +137,10 @@ export function createCamera(
   return {
     start: () => void start(),
     stop,
+    /** Start again from the devices there are now, only while a stream is open. */
+    refresh: () => {
+      if (stream) void start();
+    },
     pause: () => frames?.pause(),
     resume: () => {
       if (stream?.getVideoTracks().some((t) => t.readyState === 'live')) frames?.resume();

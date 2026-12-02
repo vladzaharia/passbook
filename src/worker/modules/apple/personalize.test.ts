@@ -14,6 +14,7 @@ import { type Kit, setupKit } from '../passes/pass-test-fixtures.ts';
 import { publishPass } from '../passes/publish.ts';
 import type { Pass } from '../passes/repo.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
+import { updatePass } from '../passes/service.ts';
 import { devicePrincipal } from './repo-credential.ts';
 
 const ORIGIN = 'https://wallet.test';
@@ -181,6 +182,21 @@ describe('personalize', () => {
     expect(new TextDecoder('latin1').decode(await laterObject?.arrayBuffer())).not.toContain(
       'personalization.json',
     );
+    // A field edit resolves the guest-code template too: it must be the filtered one.
+    await updatePass(
+      jobCtxOf(kit),
+      { type: 'user', id: 'admin-1' },
+      pass.id,
+      { input: { memberName: 'Edited' }, notify: false },
+      { scope: null },
+    );
+    const edited = await getPass(kit.env.DB, pass.id);
+    expect(edited?.version).toBeGreaterThan(later?.version ?? 0);
+    const editedBytes = new TextDecoder('latin1').decode(
+      await (await kit.env.BUCKET.get(edited?.objectKey ?? ''))?.arrayBuffer(),
+    );
+    expect(editedBytes.includes('personalization.json')).toBe(false);
+    expect(editedBytes.includes('personalizationLogo')).toBe(false);
     const audit = await all<{ detail: string }>(
       kit.env.DB,
       "SELECT detail FROM audit_log WHERE action = 'pass.personalized' AND target_id = ?",

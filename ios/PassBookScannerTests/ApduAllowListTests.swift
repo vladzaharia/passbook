@@ -1,0 +1,95 @@
+import XCTest
+@testable import PassBookScanner
+
+/// Every vector in `test/vectors/reader-allow-list.json`, the file the TypeScript and Java matchers answer too.
+final class ApduAllowListTests: XCTestCase {
+    private func vectors() throws -> [String: Any] {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let data = try Data(contentsOf: root.appendingPathComponent("test/vectors/reader-allow-list.json"))
+        return try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+    }
+
+    private func list(_ key: String) throws -> [[String: Any]] {
+        try XCTUnwrap(vectors()[key] as? [[String: Any]])
+    }
+
+    func testApduVectorsAllowedAndRefused() throws {
+        let cases = try list("apdu")
+        XCTAssertGreaterThan(cases.count, 400)
+        var allowed = 0, refused = 0
+        for c in cases {
+            let intent = try XCTUnwrap(ReaderIntent(rawValue: c["intent"] as! String))
+            var options = ApduAllowList.Options()
+            options.passThrough = c["passThrough"] as? Bool ?? true
+            options.chip = (c["chip"] as? String).flatMap(Type2Chip.init(rawValue:)) ?? .unknown
+            options.ccSize = c["ccSize"] as? Int
+            options.lock = c["lock"] as? Bool ?? false
+            let want = c["allowed"] as! Bool
+            XCTAssertEqual(ApduAllowList.isAllowed(c["apdu"] as! String, intent: intent, options: options), want, "\(c)")
+            if want { allowed += 1 } else { refused += 1 }
+        }
+        XCTAssertGreaterThan(allowed, 0)
+        XCTAssertGreaterThan(refused, 0)
+    }
+
+    func testType2FrameVectors() throws {
+        for c in try list("frames") {
+            let chip = try XCTUnwrap(Type2Chip(rawValue: c["chip"] as! String))
+            XCTAssertEqual(ApduAllowList.isType2FrameAllowed(c["frame"] as! String, chip: chip, lock: c["lock"] as? Bool ?? false),
+                           c["allowed"] as? Bool, "\(c)")
+        }
+    }
+
+    func testChipFromVersionVectors() throws {
+        for pair in try XCTUnwrap(vectors()["chips"] as? [[String]]) {
+            XCTAssertEqual(Type2Chip.fromVersion(pair[0]).rawValue, pair[1], pair[0])
+        }
+    }
+
+    func testType4SequencesObserveTheGateAfterEachAllowedStep() throws {
+        for seq in try list("type4") {
+            var gate = Type4Gate()
+            for (index, step) in (seq["steps"] as! [[String: Any]]).enumerated() {
+                var options = ApduAllowList.Options()
+                options.type4 = gate
+                let apdu = step["apdu"] as! String
+                let got = ApduAllowList.isAllowed(apdu, intent: .write, options: options)
+                XCTAssertEqual(got, step["allowed"] as? Bool, "\(seq["name"] ?? "") step \(index + 1)")
+                if got { gate = Type4.observe(gate, apdu: apdu, resp: step["resp"] as! String) }
+            }
+        }
+    }
+
+    func testIdVectorsKeepTheCanonicalOrder() throws {
+        for row in try XCTUnwrap(vectors()["uids"] as? [[String]]) {
+            let (tech, order, uid, canonical) = (row[0], row[1], row[2], row[3])
+            guard tech == "v" else { continue }
+            let raw = Data(try XCTUnwrap(ApduAllowList.bytes(uid)))
+            let manufacturer = try XCTUnwrap(ApduAllowList.bytes(canonical))[1]
+            let declared: TagRecordParser.ByteOrder = order == "lsb" ? .lsb : .msb
+            // Converted as `canonicalTagUid(uid, 'v', order)` does: reverse only when the source is LSB-first.
+            XCTAssertEqual(TagRecordParser.iso15693Uid(raw, manufacturer: manufacturer, order: declared).map(TagRecordParser.hex),
+                           canonical, "\(order) \(uid)")
+            // Read in the other order, the same bytes never come out as this canonical id.
+            let other: TagRecordParser.ByteOrder = declared == .lsb ? .msb : .lsb
+            if Data(raw.reversed()) != raw {
+                XCTAssertNotEqual(TagRecordParser.iso15693Uid(raw, manufacturer: manufacturer, order: other).map(TagRecordParser.hex),
+                                  canonical, "\(order) \(uid)")
+            }
+        }
+    }
+
+    func testBytesRejectBadHex() {
+        XCTAssertNil(ApduAllowList.bytes(""))
+        XCTAssertNil(ApduAllowList.bytes("abc"))
+        XCTAssertNil(ApduAllowList.bytes("zz"))
+        XCTAssertNil(ApduAllowList.bytes(String(repeating: "00", count: 261)))
+        XCTAssertEqual(ApduAllowList.bytes("00a4"), [0x00, 0xA4])
+    }
+
+    func testScannerSessionCannotRunAProgramCommandOnAReadIntent() {
+        XCTAssertFalse(ApduAllowList.isAllowed("9071000000", intent: .read))
+        XCTAssertFalse(ApduAllowList.isAllowed("9071000000", intent: .write))
+        XCTAssertTrue(ApduAllowList.isAllowed("9071000000", intent: .program))
+    }
+}

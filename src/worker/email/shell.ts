@@ -1,6 +1,12 @@
 import { EMAIL_TOKENS as T } from '../../generated/resolved-tokens.ts';
-import { passbookCredit } from '../../shared/copy/passbook-credit.ts';
-import { EMAIL_BADGE, EMAIL_BUDDY, type EmailMood } from '../../shared/email-art.ts';
+import { creditWords, passbookCredit } from '../../shared/copy/passbook-credit.ts';
+import {
+  EMAIL_BADGE,
+  EMAIL_BUDDY,
+  EMAIL_MARK,
+  type EmailMood,
+  markPath,
+} from '../../shared/email-art.ts';
 import { escapeHtml } from '../../shared/html.ts';
 import { buddySliceHtml } from './buddy.ts';
 
@@ -125,19 +131,38 @@ export interface EmailBrand {
   /** Absolute URL and the size to draw it at, in px. */
   logo: { url: string; width: number; height: number } | null;
   mark: 'full' | 'small' | 'none';
+  /** The site's origin, for the mark image; without it the mark is the word. */
+  base?: string;
 }
 
-/** The foot line for a mark level, or null at `none`. */
+/** The foot line for a mark level, or null at `none`: the text line, or the word where the mark is an image. */
 export const markLine = (mark: EmailBrand['mark'] | undefined) => {
   const credit = passbookCredit(mark);
-  return credit ? [credit.lead, credit.name].filter(Boolean).join(' ') : null;
+  return credit ? creditWords(credit) : null;
 };
 
-const markHtml = (mark: EmailBrand['mark'] | undefined) => {
-  const credit = passbookCredit(mark);
+/** The mark as an image (light, with a dark swap) with the alt text `alt`. */
+const markImageHtml = (base: string, alt: string) => {
+  const { size } = EMAIL_MARK;
+  const src = (scheme: 'light' | 'dark') =>
+    escapeHtml(`${base}${markPath(scheme, 2)} 2x, ${base}${markPath(scheme, 3)} 3x`);
+  return `<picture><source srcset="${src('dark')}" media="(prefers-color-scheme: dark)"><img src="${escapeHtml(`${base}${markPath('light', 2)}`)}" srcset="${src('light')}" alt="${alt}" width="${size}" height="${size}" border="0" style="display:inline-block;vertical-align:middle;width:${size}px;height:${size}px;border:0;outline:none;text-decoration:none"></picture>`;
+};
+
+const markHtml = (brand: EmailBrand | undefined) => {
+  const credit = passbookCredit(brand?.mark);
   if (!credit) return '';
-  const text = `${escapeHtml(credit.lead)}${credit.name ? ` <b>${escapeHtml(credit.name)}</b>` : ''}`;
-  return `<tr><td class="e-muted" align="center" style="padding:16px 0 0;${type('xs')};color:${EMAIL_LIGHT.muted}">${text}</td></tr>`;
+  const inner =
+    credit.mark && brand?.base
+      ? [
+          credit.text && `${escapeHtml(credit.text)}&nbsp;`,
+          markImageHtml(brand.base, credit.label ? '' : escapeHtml(credit.name)),
+          credit.label && `&nbsp;${escapeHtml(credit.name)}`,
+        ]
+          .filter(Boolean)
+          .join('')
+      : escapeHtml(creditWords(credit));
+  return `<tr><td class="e-muted" align="center" style="padding:16px 0 0;${type('xs')};color:${EMAIL_LIGHT.muted}">${inner}</td></tr>`;
 };
 
 export interface ShellInput {
@@ -220,7 +245,7 @@ ${input.body}
 </td></tr>
 </table>
 </td></tr>
-${markHtml(input.brand?.mark)}
+${markHtml(input.brand)}
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr>

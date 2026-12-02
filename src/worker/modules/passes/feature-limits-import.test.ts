@@ -69,4 +69,23 @@ describe('a pass import at the plan limit', () => {
     expect((await h.get(d.id)).progress).toMatchObject({ created: 2, skipped: 0 });
     expect(await held()).toBe(before + 2);
   });
+
+  it('stops creating at the issue pause and skips the rest without building them', async () => {
+    await setLimit(h.kit.env.DB, h.kit.org.id, 'passes.live', null);
+    await setLimit(h.kit.env.DB, h.kit.org.id, 'passes.issuePaused', 1);
+    const before = await held();
+    try {
+      const d = await h.draft([HEAD, 'J,1,,N10', 'K,2,,N11', 'L,3,,N12'].join('\n'));
+      await h.commit(d.id);
+      await h.runWorkflow(d.id);
+      expect((await h.get(d.id)).progress).toMatchObject({ created: 0, skipped: 3, failed: 0 });
+      const rows = await rowsOf(d.id);
+      expect(rows.every((r) => r.state === 'skipped' && r.code === 'OVERAGE_CAP_REACHED')).toBe(
+        true,
+      );
+    } finally {
+      await setLimit(h.kit.env.DB, h.kit.org.id, 'passes.issuePaused', 0);
+    }
+    expect(await held()).toBe(before);
+  });
 });

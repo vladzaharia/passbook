@@ -1,15 +1,18 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { ENTITLEMENT_KEYS } from '@/shared/contracts/entitlements.ts';
+import type { ApiError } from '@/web/lib/errors.ts';
 import { toast } from '@/web/ui/index.ts';
 import { type ChangedCells, changedUnderEdits } from './draft-conflicts.ts';
 import { type CellEdits, editCount, NO_EDITS, placeViolations, toPatch } from './draft-edits.ts';
 import { buildMatrix, type CellEdit, isRemove, type Matrix } from './matrix-model.ts';
+import { type PatchProblems, readPatchProblems } from './patch-problems.ts';
 import {
   type CatalogDraft,
   catalogKeys,
   isCatalogConflict,
   isCatalogNotDraft,
+  isPatchInvalid,
   usePatchDraft,
   validateVersion,
 } from './queries.ts';
@@ -55,18 +58,24 @@ export function useSaveDraft(opts: {
   const patch = usePatchDraft(version);
   const [phase, setPhase] = useState<ReviewPhase>({ kind: 'review' });
   const [changed, setChanged] = useState<ChangedCells>({});
+  const [refused, setRefused] = useState<{ edits: CellEdits; cells: PatchProblems['cells'] }>();
 
   const save = async () => {
     const body = toPatch(edits);
     if (!body || !opts.editable) return;
     setPhase({ kind: 'saving' });
+    setRefused(undefined);
     try {
       await patch.mutateAsync({ etag, patch: body });
     } catch (cause) {
       if (isCatalogNotDraft(cause))
         setPhase({ kind: 'published', version, lost: editCount(edits) });
       else if (isCatalogConflict(cause)) setPhase({ kind: 'conflict' });
-      else {
+      else if (isPatchInvalid(cause)) {
+        const problems = readPatchProblems((cause as ApiError).issues, matrix);
+        setRefused({ edits, cells: problems.cells });
+        setPhase({ kind: 'invalid', problems: problems.list });
+      } else {
         setPhase({ kind: 'review' });
         toast.error(cause, 'Could not save the draft');
       }
@@ -112,5 +121,8 @@ export function useSaveDraft(opts: {
     setPhase({ kind: 'review' });
   };
 
-  return { phase, setPhase, save, reload, changed, saving: phase.kind === 'saving' };
+  /** Cells the draft refused, while the edits are the ones that were sent. */
+  const refusedCells = refused?.edits === edits ? refused.cells : undefined;
+
+  return { phase, setPhase, save, reload, changed, refusedCells, saving: phase.kind === 'saving' };
 }
