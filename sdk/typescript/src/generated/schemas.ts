@@ -486,6 +486,8 @@ export type BillingCreateEventPassResponse = {
   acceptedTotalMinor: number;
   startsAt: number | null;
   endsAt: number;
+  attendees: number;
+  emails: number;
 };
 
 export type BillingCreatePurchaseParams = {
@@ -699,6 +701,8 @@ export type BillingRetrieveEventPassResponse = {
   acceptedTotalMinor: number;
   startsAt: number | null;
   endsAt: number;
+  attendees: number;
+  emails: number;
 };
 
 export type BillingRetrieveResponse = {
@@ -8900,6 +8904,23 @@ export type PassesActivityListResponse = {
   nextCursor: string | null;
 };
 
+export type PassesAgreementsListResponse = {
+  items: Array<{
+    id: string;
+    agreementId: string;
+    versionId: string;
+    version: number;
+    kind: "agreement" | "waiver";
+    title: string;
+    acceptedAt: number;
+    signerRole: "self" | "guardian";
+    typedName: string;
+    minorName: string | null;
+    hasSignature: boolean;
+    current: boolean;
+  }>;
+};
+
 export type PassesAssetsDeleteResponse = {
   ok: true;
 };
@@ -11421,6 +11442,8 @@ export type PlatformOrgsBillingStartEventPassResponse = {
   acceptedTotalMinor: number;
   startsAt: number | null;
   endsAt: number;
+  attendees: number;
+  emails: number;
 };
 
 export type PlatformOrgsCreateParams = {

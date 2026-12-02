@@ -622,6 +622,8 @@ type BillingCreateEventPassResponse struct {
 	AcceptedTotalMinor int64    `json:"acceptedTotalMinor"`
 	StartsAt           *int64   `json:"startsAt"`
 	EndsAt             int64    `json:"endsAt"`
+	Attendees          int64    `json:"attendees"`
+	Emails             int64    `json:"emails"`
 }
 
 type BillingCreateEventPassResult = BillingCreateEventPassResponse
@@ -885,6 +887,8 @@ type BillingRetrieveEventPassResponse struct {
 	AcceptedTotalMinor int64    `json:"acceptedTotalMinor"`
 	StartsAt           *int64   `json:"startsAt"`
 	EndsAt             int64    `json:"endsAt"`
+	Attendees          int64    `json:"attendees"`
+	Emails             int64    `json:"emails"`
 }
 
 type BillingRetrieveEventPassResult = BillingRetrieveEventPassResponse
@@ -10358,6 +10362,27 @@ type PassesActivityListResponseItemsItem struct {
 	At        int64          `json:"at"`
 }
 
+type PassesAgreementsListResponse struct {
+	Items []PassesAgreementsListResponseItemsItem `json:"items"`
+}
+
+type PassesAgreementsListResponseItemsItem struct {
+	ID           string  `json:"id"`
+	AgreementID  string  `json:"agreementId"`
+	VersionID    string  `json:"versionId"`
+	Version      int64   `json:"version"`
+	Kind         string  `json:"kind"`
+	Title        string  `json:"title"`
+	AcceptedAt   int64   `json:"acceptedAt"`
+	SignerRole   string  `json:"signerRole"`
+	TypedName    string  `json:"typedName"`
+	MinorName    *string `json:"minorName"`
+	HasSignature bool    `json:"hasSignature"`
+	Current      bool    `json:"current"`
+}
+
+type PassesAgreementsListResult = PassesAgreementsListResponse
+
 type PassesAssetsDeleteResponse struct {
 	Ok bool `json:"ok"`
 }
@@ -13762,6 +13787,8 @@ type PlatformOrgsBillingStartEventPassResponse struct {
 	AcceptedTotalMinor int64    `json:"acceptedTotalMinor"`
 	StartsAt           *int64   `json:"startsAt"`
 	EndsAt             int64    `json:"endsAt"`
+	Attendees          int64    `json:"attendees"`
+	Emails             int64    `json:"emails"`
 }
 
 type PlatformOrgsBillingStartEventPassResult = PlatformOrgsBillingStartEventPassResponse

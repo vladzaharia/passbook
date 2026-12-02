@@ -14,6 +14,13 @@ export interface DestructiveAllowance {
 
 export const DESTRUCTIVE_ALLOWLIST: readonly DestructiveAllowance[] = [
   {
+    file: '0450_usage_event_emails.sql',
+    kind: 'upsert-select',
+    table: 'usage_daily',
+    reason:
+      'Inside the usage_emails_sent and usage_event_emails trigger bodies: counts one sent email per row, runs at send time, not at migration time.',
+  },
+  {
     file: '0350_help_webhook_feed.sql',
     kind: 'table-rebuild',
     table: 'webhook_attempts',
