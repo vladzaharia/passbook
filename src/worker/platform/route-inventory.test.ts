@@ -460,6 +460,7 @@ const PLATFORM_KEY_ROUTES: string[] = [
   'POST /api/v1/platform/billing/linkage/:id/combine',
   'POST /api/v1/platform/billing/linkage/:id/dismiss',
   'POST /api/v1/platform/billing/quotes',
+  'POST /api/v1/platform/billing/quotes/:id/accept',
   'POST /api/v1/platform/billing/quotes/:id/expire',
   'POST /api/v1/platform/billing/quotes/:id/send',
   'POST /api/v1/platform/billing/quotes/estimate',

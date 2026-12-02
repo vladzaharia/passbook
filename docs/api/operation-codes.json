@@ -791,6 +791,33 @@
   "billing post /billing/quotes/estimate": [
     "CATALOG_NOT_FOUND"
   ],
+  "billing post /billing/quotes/{id}/accept": [
+    "ADDON_NOT_FOUND",
+    "BILLING_CHANGED",
+    "CATALOG_NOT_FOUND",
+    "FORBIDDEN",
+    "IDEMPOTENCY_IN_PROGRESS",
+    "IDEMPOTENCY_KEY_INVALID",
+    "IDEMPOTENCY_KEY_REQUIRED",
+    "IDEMPOTENCY_KEY_REUSED",
+    "MISSING_SCOPE",
+    "ORG_INACTIVE",
+    "ORG_NOT_FOUND",
+    "ORG_PERSONAL",
+    "OVERLAY_BELOW_FLOOR",
+    "OVERLAY_NOT_FOUND",
+    "OVERLAY_VALUE_INVALID",
+    "PLAN_ORG_KIND_MISMATCH",
+    "QUOTE_BELOW_FLOOR",
+    "QUOTE_CHANGED",
+    "QUOTE_EXPIRED",
+    "QUOTE_MARGIN_TOO_LOW",
+    "QUOTE_NOT_FOUND",
+    "QUOTE_NOT_OPEN",
+    "QUOTE_ORG_MISMATCH",
+    "QUOTE_STALE",
+    "UNAUTHENTICATED"
+  ],
   "billing post /billing/quotes/{id}/expire": [
     "FORBIDDEN",
     "IDEMPOTENCY_IN_PROGRESS",

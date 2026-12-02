@@ -619,6 +619,15 @@ class PlatformBillingQuotesResource:
     def __init__(self, core: Core) -> None:
         self._core = core
 
+    def accept(
+        self,
+        id: str,
+        body: m.PlatformBillingQuotesAcceptBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformBillingQuotesAcceptResult:
+        """Accept a saved quote for an organization: its terms become the org's Enterprise overlay `POST /api/v1/platform/billing/quotes/{id}/accept`"""
+        return self._core.request("POST", f"/api/v1/platform/billing/quotes/{_p(id)}/accept", body=body, result=m.PlatformBillingQuotesAcceptResult, **opts)
+
     def end(
         self,
         id: str,

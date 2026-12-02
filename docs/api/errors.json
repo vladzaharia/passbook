@@ -1321,7 +1321,8 @@
     {
       "code": "CATALOG_NOT_FOUND",
       "statuses": [
-        404
+        404,
+        409
       ],
       "modules": [
         "billing"
@@ -5777,6 +5778,15 @@
       "code": "QUOTE_NOT_OPEN",
       "statuses": [
         409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "QUOTE_ORG_MISMATCH",
+      "statuses": [
+        422
       ],
       "modules": [
         "billing"

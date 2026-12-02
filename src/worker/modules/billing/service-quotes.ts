@@ -1,4 +1,5 @@
 import { quoteFigures } from '../../../shared/billing/quote/figures.ts';
+import type { Catalog } from '../../../shared/catalog/types.ts';
 import type { QuoteFigures, QuoteInput } from '../../../shared/contracts/quotes.ts';
 import { NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -9,7 +10,7 @@ import { latestPublishedVersion, loadCatalog } from './repo-catalog.ts';
 export async function figuresFor(
   ctx: ServiceContext,
   input: QuoteInput,
-): Promise<{ figures: QuoteFigures; catalogVersion: number }> {
+): Promise<{ figures: QuoteFigures; catalogVersion: number; catalog: Catalog }> {
   const version = await latestPublishedVersion(ctx.env.DB);
   if (!version) throw new NotFoundError('No catalog is published yet.', 'CATALOG_NOT_FOUND');
   const [{ catalog }, settings] = await Promise.all([
@@ -18,6 +19,7 @@ export async function figuresFor(
   ]);
   return {
     catalogVersion: version.version,
+    catalog,
     figures: quoteFigures(
       catalog,
       input,

@@ -65,6 +65,7 @@
   "billing.postPlatformBillingLinkageByIdCombine",
   "billing.postPlatformBillingLinkageByIdDismiss",
   "billing.postPlatformBillingQuotes",
+  "billing.postPlatformBillingQuotesByIdAccept",
   "billing.postPlatformBillingQuotesByIdExpire",
   "billing.postPlatformBillingQuotesByIdSend",
   "billing.postPlatformBillingQuotesEstimate",

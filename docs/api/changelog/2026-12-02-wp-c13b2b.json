@@ -1,0 +1,1709 @@
+{
+  "date": "2026-12-02",
+  "changes": [
+    {
+      "key": "DELETE /api/v1/identities/{id}/push-key 200.brandId: field removed",
+      "class": "breaking",
+      "operationId": "identities.deleteIdentitiesByIdPushKey",
+      "op": "DELETE /api/v1/identities/{id}/push-key",
+      "change": "200.brandId: field removed",
+      "note": ""
+    },
+    {
+      "key": "DELETE /api/v1/orgs/{orgId}/brands/{brandId} operation removed",
+      "class": "breaking",
+      "operationId": "brands.deleteOrgsByOrgIdBrandsByBrandId",
+      "op": "DELETE /api/v1/orgs/{orgId}/brands/{brandId}",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "DELETE /api/v1/orgs/{orgId}/brands/{brandId}/branding/{slot} operation removed",
+      "class": "breaking",
+      "operationId": "brands.deleteOrgsByOrgIdBrandsByBrandIdBrandingBySlot",
+      "op": "DELETE /api/v1/orgs/{orgId}/brands/{brandId}/branding/{slot}",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "DELETE /api/v1/scan/staff 200.scanner.settings.display: field removed",
+      "class": "breaking",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200.scanner.settings.display: field removed",
+      "note": ""
+    },
+    {
+      "key": "DELETE /api/v1/scan/staff 200.workspace.device.capabilities.arrangement: field removed",
+      "class": "breaking",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200.workspace.device.capabilities.arrangement: field removed",
+      "note": ""
+    },
+    {
+      "key": "DELETE /api/v1/scan/staff 200.workspace.device.capabilities.displays: field removed",
+      "class": "breaking",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200.workspace.device.capabilities.displays: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/api-keys 200.items[].scopes[]: enum value \"identities:write\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.getApiKeys",
+      "op": "GET /api/v1/api-keys",
+      "change": "200.items[].scopes[]: enum value \"identities:write\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/api-keys/{id} 200.scopes[]: enum value \"identities:write\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.getApiKeysById",
+      "op": "GET /api/v1/api-keys/{id}",
+      "change": "200.scopes[]: enum value \"identities:write\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"identities:write\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.getApiKeysMe",
+      "op": "GET /api/v1/api-keys/me",
+      "change": "200.scopes[]: enum value \"identities:write\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/developer/home 200.keys[].scopes[]: enum value \"identities:write\" removed",
+      "class": "breaking",
+      "operationId": "developer.getHome",
+      "op": "GET /api/v1/developer/home",
+      "change": "200.keys[].scopes[]: enum value \"identities:write\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/developer/rail 200.scopes[]: enum value \"identities:write\" removed",
+      "class": "breaking",
+      "operationId": "developer.getRail",
+      "op": "GET /api/v1/developer/rail",
+      "change": "200.scopes[]: enum value \"identities:write\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/identities 200|0.items[].brandId: field removed",
+      "class": "breaking",
+      "operationId": "identities.getIdentities",
+      "op": "GET /api/v1/identities",
+      "change": "200|0.items[].brandId: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/identities/{id} 200.brandId: field removed",
+      "class": "breaking",
+      "operationId": "identities.getIdentitiesById",
+      "op": "GET /api/v1/identities/{id}",
+      "change": "200.brandId: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/identity-runs 200.items[].brandId: field removed",
+      "class": "breaking",
+      "operationId": "identity-runs.getIdentityRuns",
+      "op": "GET /api/v1/identity-runs",
+      "change": "200.items[].brandId: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/identity-runs 200.items[].targetType: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "identity-runs.getIdentityRuns",
+      "op": "GET /api/v1/identity-runs",
+      "change": "200.items[].targetType: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/identity-runs/{id} 200.brandId: field removed",
+      "class": "breaking",
+      "operationId": "identity-runs.getIdentityRunsById",
+      "op": "GET /api/v1/identity-runs/{id}",
+      "change": "200.brandId: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/identity-runs/{id} 200.targetType: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "identity-runs.getIdentityRunsById",
+      "op": "GET /api/v1/identity-runs/{id}",
+      "change": "200.targetType: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/me/passes 200.items[].brand: field removed",
+      "class": "breaking",
+      "operationId": "me.getMePasses",
+      "op": "GET /api/v1/me/passes",
+      "change": "200.items[].brand: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/me/passes/{id} 200.brand: field removed",
+      "class": "breaking",
+      "operationId": "me.getMePassesById",
+      "op": "GET /api/v1/me/passes/{id}",
+      "change": "200.brand: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/brands operation removed",
+      "class": "breaking",
+      "operationId": "brands.getOrgsByOrgIdBrands",
+      "op": "GET /api/v1/orgs/{orgId}/brands",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/brands/{brandId} operation removed",
+      "class": "breaking",
+      "operationId": "brands.getOrgsByOrgIdBrandsByBrandId",
+      "op": "GET /api/v1/orgs/{orgId}/brands/{brandId}",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/brands/{brandId}/branding/{slot}/{scale} operation removed",
+      "class": "breaking",
+      "operationId": "brands.getOrgsByOrgIdBrandsByBrandIdBrandingBySlotByScale",
+      "op": "GET /api/v1/orgs/{orgId}/brands/{brandId}/branding/{slot}/{scale}",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.apple.identity.brandId: field removed",
+      "class": "breaking",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.apple.identity.brandId: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.apple.identity.brandName: field removed",
+      "class": "breaking",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.apple.identity.brandName: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.apple.run.brandId: field removed",
+      "class": "breaking",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.apple.run.brandId: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.apple.run.targetType: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.apple.run.targetType: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.brand.accent.source: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.brand.accent.source: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.brand.email.fromName.source: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.brand.email.fromName.source: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.brand.icon.source: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.brand.icon.source: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.brand.logo.source: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.brand.logo.source: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.brand.logoHasName.source: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.brand.logoHasName.source: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.brand.name.source: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.brand.name.source: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.brand.passColors.source: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.brand.passColors.source: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.brand.support.email.source: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.brand.support.email.source: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.brand.support.url.source: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.brand.support.url.source: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.brand.webLogo.source: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.brand.webLogo.source: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.channels.apple.levels[].level: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.channels.apple.levels[].level: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.channels.google.levels[].level: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.channels.google.levels[].level: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.channels.mobile.levels[].level: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.channels.mobile.levels[].level: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.channels.nfc.levels[].level: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.channels.nfc.levels[].level: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.channels.paper.levels[].level: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.channels.paper.levels[].level: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.channels.samsung.levels[].level: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.channels.samsung.levels[].level: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/channels 200.levels.apple[].level: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "passes.getPassesByIdChannels",
+      "op": "GET /api/v1/passes/{id}/channels",
+      "change": "200.levels.apple[].level: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/channels 200.levels.google[].level: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "passes.getPassesByIdChannels",
+      "op": "GET /api/v1/passes/{id}/channels",
+      "change": "200.levels.google[].level: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/channels 200.levels.mobile[].level: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "passes.getPassesByIdChannels",
+      "op": "GET /api/v1/passes/{id}/channels",
+      "change": "200.levels.mobile[].level: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/channels 200.levels.nfc[].level: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "passes.getPassesByIdChannels",
+      "op": "GET /api/v1/passes/{id}/channels",
+      "change": "200.levels.nfc[].level: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/channels 200.levels.paper[].level: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "passes.getPassesByIdChannels",
+      "op": "GET /api/v1/passes/{id}/channels",
+      "change": "200.levels.paper[].level: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/channels 200.levels.samsung[].level: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "passes.getPassesByIdChannels",
+      "op": "GET /api/v1/passes/{id}/channels",
+      "change": "200.levels.samsung[].level: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/platform/apple/identities 200.items[].brandId: field removed",
+      "class": "breaking",
+      "operationId": "wallet-identities.getPlatformAppleIdentities",
+      "op": "GET /api/v1/platform/apple/identities",
+      "change": "200.items[].brandId: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/scan-setups 200.items[].settings.display: field removed",
+      "class": "breaking",
+      "operationId": "scanners.getScanSetups",
+      "op": "GET /api/v1/scan-setups",
+      "change": "200.items[].settings.display: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/scan-setups/{id} 200.settings.display: field removed",
+      "class": "breaking",
+      "operationId": "scanners.getScanSetupsById",
+      "op": "GET /api/v1/scan-setups/{id}",
+      "change": "200.settings.display: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/scan/session 200.scanner.settings.display: field removed",
+      "class": "breaking",
+      "operationId": "scan.getScanSession",
+      "op": "GET /api/v1/scan/session",
+      "change": "200.scanner.settings.display: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/scan/session 200.workspace.device.capabilities.arrangement: field removed",
+      "class": "breaking",
+      "operationId": "scan.getScanSession",
+      "op": "GET /api/v1/scan/session",
+      "change": "200.workspace.device.capabilities.arrangement: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/scan/session 200.workspace.device.capabilities.displays: field removed",
+      "class": "breaking",
+      "operationId": "scan.getScanSession",
+      "op": "GET /api/v1/scan/session",
+      "change": "200.workspace.device.capabilities.displays: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/scanners 200.items[].settings.display: field removed",
+      "class": "breaking",
+      "operationId": "scanners.getScanners",
+      "op": "GET /api/v1/scanners",
+      "change": "200.items[].settings.display: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/scanners/{id} 200.settings.display: field removed",
+      "class": "breaking",
+      "operationId": "scanners.getScannersById",
+      "op": "GET /api/v1/scanners/{id}",
+      "change": "200.settings.display: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].capabilities.arrangement: field removed",
+      "class": "breaking",
+      "operationId": "scanners.getScanningSessionsById",
+      "op": "GET /api/v1/scanning-sessions/{id}",
+      "change": "200.devices[].capabilities.arrangement: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].capabilities.displays: field removed",
+      "class": "breaking",
+      "operationId": "scanners.getScanningSessionsById",
+      "op": "GET /api/v1/scanning-sessions/{id}",
+      "change": "200.devices[].capabilities.displays: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/templates 200.items[].brandId: field removed",
+      "class": "breaking",
+      "operationId": "templates.getTemplates",
+      "op": "GET /api/v1/templates",
+      "change": "200.items[].brandId: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/templates/{id} 200.brandId: field removed",
+      "class": "breaking",
+      "operationId": "templates.getTemplatesById",
+      "op": "GET /api/v1/templates/{id}",
+      "change": "200.brandId: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/brand/preview operation removed",
+      "class": "breaking",
+      "operationId": "templates.getTemplatesByIdBrandPreview",
+      "op": "GET /api/v1/templates/{id}/brand/preview",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/candidates 200.items[].brandId: field removed",
+      "class": "breaking",
+      "operationId": "templates.getTemplatesByIdCandidates",
+      "op": "GET /api/v1/templates/{id}/candidates",
+      "change": "200.items[].brandId: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/channels 200.levels.apple[].level: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "templates.getTemplatesByIdChannels",
+      "op": "GET /api/v1/templates/{id}/channels",
+      "change": "200.levels.apple[].level: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/channels 200.levels.google[].level: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "templates.getTemplatesByIdChannels",
+      "op": "GET /api/v1/templates/{id}/channels",
+      "change": "200.levels.google[].level: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/channels 200.levels.mobile[].level: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "templates.getTemplatesByIdChannels",
+      "op": "GET /api/v1/templates/{id}/channels",
+      "change": "200.levels.mobile[].level: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/channels 200.levels.nfc[].level: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "templates.getTemplatesByIdChannels",
+      "op": "GET /api/v1/templates/{id}/channels",
+      "change": "200.levels.nfc[].level: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/channels 200.levels.paper[].level: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "templates.getTemplatesByIdChannels",
+      "op": "GET /api/v1/templates/{id}/channels",
+      "change": "200.levels.paper[].level: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/channels 200.levels.samsung[].level: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "templates.getTemplatesByIdChannels",
+      "op": "GET /api/v1/templates/{id}/channels",
+      "change": "200.levels.samsung[].level: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/releases 200.active.brandId: field removed",
+      "class": "breaking",
+      "operationId": "templates.getTemplatesByIdReleases",
+      "op": "GET /api/v1/templates/{id}/releases",
+      "change": "200.active.brandId: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/releases 200.items[].brandId: field removed",
+      "class": "breaking",
+      "operationId": "templates.getTemplatesByIdReleases",
+      "op": "GET /api/v1/templates/{id}/releases",
+      "change": "200.items[].brandId: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/rollout 200.changes[].group: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "templates.getTemplatesByIdRollout",
+      "op": "GET /api/v1/templates/{id}/rollout",
+      "change": "200.changes[].group: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/wallet-identities 200.items[].brandId: field removed",
+      "class": "breaking",
+      "operationId": "wallet-identities.getWalletIdentities",
+      "op": "GET /api/v1/wallet-identities",
+      "change": "200.items[].brandId: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/wallet-identities 200.items[].brandName: field removed",
+      "class": "breaking",
+      "operationId": "wallet-identities.getWalletIdentities",
+      "op": "GET /api/v1/wallet-identities",
+      "change": "200.items[].brandName: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /brand/{orgId}/{brandId}/{file} operation removed",
+      "class": "breaking",
+      "operationId": "public.getBrandByOrgIdByBrandIdByFile",
+      "op": "GET /brand/{orgId}/{brandId}/{file}",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/identities/{id} 200.brandId: field removed",
+      "class": "breaking",
+      "operationId": "identities.patchIdentitiesById",
+      "op": "PATCH /api/v1/identities/{id}",
+      "change": "200.brandId: field removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/brands/{brandId} operation removed",
+      "class": "breaking",
+      "operationId": "brands.patchOrgsByOrgIdBrandsByBrandId",
+      "op": "PATCH /api/v1/orgs/{orgId}/brands/{brandId}",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.apple.identity.brandId: field removed",
+      "class": "breaking",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.apple.identity.brandId: field removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.apple.identity.brandName: field removed",
+      "class": "breaking",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.apple.identity.brandName: field removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.apple.run.brandId: field removed",
+      "class": "breaking",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.apple.run.brandId: field removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.apple.run.targetType: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.apple.run.targetType: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.brand.accent.source: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.brand.accent.source: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.brand.email.fromName.source: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.brand.email.fromName.source: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.brand.icon.source: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.brand.icon.source: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.brand.logo.source: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.brand.logo.source: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.brand.logoHasName.source: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.brand.logoHasName.source: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.brand.name.source: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.brand.name.source: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.brand.passColors.source: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.brand.passColors.source: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.brand.support.email.source: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.brand.support.email.source: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.brand.support.url.source: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.brand.support.url.source: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.brand.webLogo.source: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.brand.webLogo.source: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.channels.apple.levels[].level: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.channels.apple.levels[].level: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.channels.google.levels[].level: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.channels.google.levels[].level: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.channels.mobile.levels[].level: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.channels.mobile.levels[].level: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.channels.nfc.levels[].level: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.channels.nfc.levels[].level: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.channels.paper.levels[].level: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.channels.paper.levels[].level: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.channels.samsung.levels[].level: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.channels.samsung.levels[].level: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/scan-setups/{id} 200.settings.display: field removed",
+      "class": "breaking",
+      "operationId": "scanners.patchScanSetupsById",
+      "op": "PATCH /api/v1/scan-setups/{id}",
+      "change": "200.settings.display: field removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/scan-setups/{id} body.settings.display: input field removed",
+      "class": "breaking",
+      "operationId": "scanners.patchScanSetupsById",
+      "op": "PATCH /api/v1/scan-setups/{id}",
+      "change": "body.settings.display: input field removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/scanners/{id} 200.settings.display: field removed",
+      "class": "breaking",
+      "operationId": "scanners.patchScannersById",
+      "op": "PATCH /api/v1/scanners/{id}",
+      "change": "200.settings.display: field removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/scanners/{id} body.settings.display: input field removed",
+      "class": "breaking",
+      "operationId": "scanners.patchScannersById",
+      "op": "PATCH /api/v1/scanners/{id}",
+      "change": "body.settings.display: input field removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].capabilities.arrangement: field removed",
+      "class": "breaking",
+      "operationId": "scanners.patchScanningSessionsById",
+      "op": "PATCH /api/v1/scanning-sessions/{id}",
+      "change": "200.devices[].capabilities.arrangement: field removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].capabilities.displays: field removed",
+      "class": "breaking",
+      "operationId": "scanners.patchScanningSessionsById",
+      "op": "PATCH /api/v1/scanning-sessions/{id}",
+      "change": "200.devices[].capabilities.displays: field removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.capabilities.arrangement: field removed",
+      "class": "breaking",
+      "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+      "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+      "change": "200.capabilities.arrangement: field removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.capabilities.displays: field removed",
+      "class": "breaking",
+      "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+      "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+      "change": "200.capabilities.displays: field removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/templates/{id} 200.brandId: field removed",
+      "class": "breaking",
+      "operationId": "templates.patchTemplatesById",
+      "op": "PATCH /api/v1/templates/{id}",
+      "change": "200.brandId: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys 201.scopes[]: enum value \"identities:write\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeys",
+      "op": "POST /api/v1/api-keys",
+      "change": "201.scopes[]: enum value \"identities:write\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys body.scopes[]: enum value \"identities:write\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeys",
+      "op": "POST /api/v1/api-keys",
+      "change": "body.scopes[]: enum value \"identities:write\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.scopes[]: enum value \"identities:write\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeysByIdRotate",
+      "op": "POST /api/v1/api-keys/{id}/rotate",
+      "change": "201.key|0.scopes[]: enum value \"identities:write\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.scopes[]: enum value \"identities:write\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeysByIdRotate",
+      "op": "POST /api/v1/api-keys/{id}/rotate",
+      "change": "201.key|1.scopes[]: enum value \"identities:write\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.scopes[]: enum value \"identities:write\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeysByIdRotate",
+      "op": "POST /api/v1/api-keys/{id}/rotate",
+      "change": "201.previous.scopes[]: enum value \"identities:write\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"identities:write\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeysMeRotate",
+      "op": "POST /api/v1/api-keys/me/rotate",
+      "change": "201.key|0.scopes[]: enum value \"identities:write\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"identities:write\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeysMeRotate",
+      "op": "POST /api/v1/api-keys/me/rotate",
+      "change": "201.key|1.scopes[]: enum value \"identities:write\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"identities:write\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeysMeRotate",
+      "op": "POST /api/v1/api-keys/me/rotate",
+      "change": "201.previous.scopes[]: enum value \"identities:write\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/identities 201.brandId: field removed",
+      "class": "breaking",
+      "operationId": "identities.postIdentities",
+      "op": "POST /api/v1/identities",
+      "change": "201.brandId: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/identities/{id}/renew 202.brandId: field removed",
+      "class": "breaking",
+      "operationId": "identities.postIdentitiesByIdRenew",
+      "op": "POST /api/v1/identities/{id}/renew",
+      "change": "202.brandId: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/identities/{id}/renew 202.targetType: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "identities.postIdentitiesByIdRenew",
+      "op": "POST /api/v1/identities/{id}/renew",
+      "change": "202.targetType: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/identities/{id}/retire operation removed",
+      "class": "breaking",
+      "operationId": "identities.postIdentitiesByIdRetire",
+      "op": "POST /api/v1/identities/{id}/retire",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/identities/{id}/revoke-certificate 202.brandId: field removed",
+      "class": "breaking",
+      "operationId": "identities.postIdentitiesByIdRevokeCertificate",
+      "op": "POST /api/v1/identities/{id}/revoke-certificate",
+      "change": "202.brandId: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/identities/{id}/revoke-certificate 202.targetType: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "identities.postIdentitiesByIdRevokeCertificate",
+      "op": "POST /api/v1/identities/{id}/revoke-certificate",
+      "change": "202.targetType: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/identities/{id}/rotate 200.brandId: field removed",
+      "class": "breaking",
+      "operationId": "identities.postIdentitiesByIdRotate",
+      "op": "POST /api/v1/identities/{id}/rotate",
+      "change": "200.brandId: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/identity-runs/{id}/cancel 200.brandId: field removed",
+      "class": "breaking",
+      "operationId": "identity-runs.postIdentityRunsByIdCancel",
+      "op": "POST /api/v1/identity-runs/{id}/cancel",
+      "change": "200.brandId: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/identity-runs/{id}/cancel 200.targetType: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "identity-runs.postIdentityRunsByIdCancel",
+      "op": "POST /api/v1/identity-runs/{id}/cancel",
+      "change": "200.targetType: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/identity-runs/{id}/retry 202.brandId: field removed",
+      "class": "breaking",
+      "operationId": "identity-runs.postIdentityRunsByIdRetry",
+      "op": "POST /api/v1/identity-runs/{id}/retry",
+      "change": "202.brandId: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/identity-runs/{id}/retry 202.targetType: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "identity-runs.postIdentityRunsByIdRetry",
+      "op": "POST /api/v1/identity-runs/{id}/retry",
+      "change": "202.targetType: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/nfc/tag-programs operation removed",
+      "class": "breaking",
+      "operationId": "nfc-programs.postNfcTagPrograms",
+      "op": "POST /api/v1/nfc/tag-programs",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/nfc/tag-programs/{id}/abort operation removed",
+      "class": "breaking",
+      "operationId": "nfc-programs.postNfcTagProgramsByIdAbort",
+      "op": "POST /api/v1/nfc/tag-programs/{id}/abort",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/nfc/tag-programs/{id}/auth operation removed",
+      "class": "breaking",
+      "operationId": "nfc-programs.postNfcTagProgramsByIdAuth",
+      "op": "POST /api/v1/nfc/tag-programs/{id}/auth",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/nfc/tag-programs/{id}/probe operation removed",
+      "class": "breaking",
+      "operationId": "nfc-programs.postNfcTagProgramsByIdProbe",
+      "op": "POST /api/v1/nfc/tag-programs/{id}/probe",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/nfc/tag-programs/{id}/reauth operation removed",
+      "class": "breaking",
+      "operationId": "nfc-programs.postNfcTagProgramsByIdReauth",
+      "op": "POST /api/v1/nfc/tag-programs/{id}/reauth",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/nfc/tag-programs/{id}/result operation removed",
+      "class": "breaking",
+      "operationId": "nfc-programs.postNfcTagProgramsByIdResult",
+      "op": "POST /api/v1/nfc/tag-programs/{id}/result",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/orgs/{orgId}/brands operation removed",
+      "class": "breaking",
+      "operationId": "brands.postOrgsByOrgIdBrands",
+      "op": "POST /api/v1/orgs/{orgId}/brands",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/orgs/{orgId}/identities/apple 202.brandId: field removed",
+      "class": "breaking",
+      "operationId": "identity-runs.postOrgsByOrgIdIdentitiesApple",
+      "op": "POST /api/v1/orgs/{orgId}/identities/apple",
+      "change": "202.brandId: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/orgs/{orgId}/identities/apple 202.targetType: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "identity-runs.postOrgsByOrgIdIdentitiesApple",
+      "op": "POST /api/v1/orgs/{orgId}/identities/apple",
+      "change": "202.targetType: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/orgs/{orgId}/identities/apple body.brandId: input field removed",
+      "class": "breaking",
+      "operationId": "identity-runs.postOrgsByOrgIdIdentitiesApple",
+      "op": "POST /api/v1/orgs/{orgId}/identities/apple",
+      "change": "body.brandId: input field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/orgs/{orgId}/wallet-accounts/google/{credentialId}/retire operation removed",
+      "class": "breaking",
+      "operationId": "wallet-credentials.postOrgsByOrgIdWalletAccountsGoogleByCredentialIdRetire",
+      "op": "POST /api/v1/orgs/{orgId}/wallet-accounts/google/{credentialId}/retire",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/orgs/{orgId}/wallet-accounts/google/managed body.brandId: input field removed",
+      "class": "breaking",
+      "operationId": "wallet-credentials.postOrgsByOrgIdWalletAccountsGoogleManaged",
+      "op": "POST /api/v1/orgs/{orgId}/wallet-accounts/google/managed",
+      "change": "body.brandId: input field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/platform/apple/identities 202.brandId: field removed",
+      "class": "breaking",
+      "operationId": "wallet-identities.postPlatformAppleIdentities",
+      "op": "POST /api/v1/platform/apple/identities",
+      "change": "202.brandId: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/platform/apple/identities 202.targetType: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "wallet-identities.postPlatformAppleIdentities",
+      "op": "POST /api/v1/platform/apple/identities",
+      "change": "202.targetType: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/platform/apple/identity-moves body.brandId: input field removed",
+      "class": "breaking",
+      "operationId": "wallet-identities.postPlatformAppleIdentityMoves",
+      "op": "POST /api/v1/platform/apple/identity-moves",
+      "change": "body.brandId: input field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/platform/apple/identity-moves body.templateId: input field removed",
+      "class": "breaking",
+      "operationId": "wallet-identities.postPlatformAppleIdentityMoves",
+      "op": "POST /api/v1/platform/apple/identity-moves",
+      "change": "body.templateId: input field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/platform/apple/identity-moves body.toBrandId: input field removed",
+      "class": "breaking",
+      "operationId": "wallet-identities.postPlatformAppleIdentityMoves",
+      "op": "POST /api/v1/platform/apple/identity-moves",
+      "change": "body.toBrandId: input field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/platform/billing/quotes/{id}/accept new operation",
+      "class": "additive",
+      "operationId": "billing.postPlatformBillingQuotesByIdAccept",
+      "op": "POST /api/v1/platform/billing/quotes/{id}/accept",
+      "change": "new operation",
+      "note": "Accepts a saved quote for an organization: its terms become the org's Enterprise overlay and the quote is closed in one step. Needs an Idempotency-Key."
+    },
+    {
+      "key": "POST /api/v1/platform/orgs/{orgId}/wallet-accounts/google/managed body.brandId: input field removed",
+      "class": "breaking",
+      "operationId": "wallet-platform.postPlatformOrgsByOrgIdWalletAccountsGoogleManaged",
+      "op": "POST /api/v1/platform/orgs/{orgId}/wallet-accounts/google/managed",
+      "change": "body.brandId: input field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/platform/orgs/{orgId}/wallet-accounts/google/managed/complete body.brandId: input field removed",
+      "class": "breaking",
+      "operationId": "wallet-platform.postPlatformOrgsByOrgIdWalletAccountsGoogleManagedComplete",
+      "op": "POST /api/v1/platform/orgs/{orgId}/wallet-accounts/google/managed/complete",
+      "change": "body.brandId: input field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan-setups 201.settings.display: field removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanSetups",
+      "op": "POST /api/v1/scan-setups",
+      "change": "201.settings.display: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan-setups body.settings.display: input field removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanSetups",
+      "op": "POST /api/v1/scan-setups",
+      "change": "body.settings.display: input field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/device 200.device.capabilities.arrangement: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanDevice",
+      "op": "POST /api/v1/scan/device",
+      "change": "200.device.capabilities.arrangement: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/device 200.device.capabilities.displays: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanDevice",
+      "op": "POST /api/v1/scan/device",
+      "change": "200.device.capabilities.displays: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/device body.capabilities.arrangement: input field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanDevice",
+      "op": "POST /api/v1/scan/device",
+      "change": "body.capabilities.arrangement: input field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/device body.capabilities.displays: input field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanDevice",
+      "op": "POST /api/v1/scan/device",
+      "change": "body.capabilities.displays: input field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/device/diagnostics operation removed",
+      "class": "breaking",
+      "operationId": "scan.postScanDeviceDiagnostics",
+      "op": "POST /api/v1/scan/device/diagnostics",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/pair 200.scanner.settings.display: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanPair",
+      "op": "POST /api/v1/scan/pair",
+      "change": "200.scanner.settings.display: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/pair 200.workspace.device.capabilities.arrangement: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanPair",
+      "op": "POST /api/v1/scan/pair",
+      "change": "200.workspace.device.capabilities.arrangement: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/pair 200.workspace.device.capabilities.displays: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanPair",
+      "op": "POST /api/v1/scan/pair",
+      "change": "200.workspace.device.capabilities.displays: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/role 200.scanner.settings.display: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanRole",
+      "op": "POST /api/v1/scan/role",
+      "change": "200.scanner.settings.display: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/role 200.workspace.device.capabilities.arrangement: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanRole",
+      "op": "POST /api/v1/scan/role",
+      "change": "200.workspace.device.capabilities.arrangement: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/role 200.workspace.device.capabilities.displays: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanRole",
+      "op": "POST /api/v1/scan/role",
+      "change": "200.workspace.device.capabilities.displays: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200.scanner.settings.display: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200.scanner.settings.display: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200.workspace.device.capabilities.arrangement: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200.workspace.device.capabilities.arrangement: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200.workspace.device.capabilities.displays: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200.workspace.device.capabilities.displays: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/extend 200.scanner.settings.display: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaffExtend",
+      "op": "POST /api/v1/scan/staff/extend",
+      "change": "200.scanner.settings.display: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/extend 200.workspace.device.capabilities.arrangement: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaffExtend",
+      "op": "POST /api/v1/scan/staff/extend",
+      "change": "200.workspace.device.capabilities.arrangement: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/extend 200.workspace.device.capabilities.displays: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaffExtend",
+      "op": "POST /api/v1/scan/staff/extend",
+      "change": "200.workspace.device.capabilities.displays: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/pin 200.session.scanner.settings.display: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaffPin",
+      "op": "POST /api/v1/scan/staff/pin",
+      "change": "200.session.scanner.settings.display: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.capabilities.arrangement: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaffPin",
+      "op": "POST /api/v1/scan/staff/pin",
+      "change": "200.session.workspace.device.capabilities.arrangement: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.capabilities.displays: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaffPin",
+      "op": "POST /api/v1/scan/staff/pin",
+      "change": "200.session.workspace.device.capabilities.displays: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/tag-programs operation removed",
+      "class": "breaking",
+      "operationId": "scan.postScanTagPrograms",
+      "op": "POST /api/v1/scan/tag-programs",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/tag-programs/{id}/abort operation removed",
+      "class": "breaking",
+      "operationId": "scan.postScanTagProgramsByIdAbort",
+      "op": "POST /api/v1/scan/tag-programs/{id}/abort",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/tag-programs/{id}/auth operation removed",
+      "class": "breaking",
+      "operationId": "scan.postScanTagProgramsByIdAuth",
+      "op": "POST /api/v1/scan/tag-programs/{id}/auth",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/tag-programs/{id}/probe operation removed",
+      "class": "breaking",
+      "operationId": "scan.postScanTagProgramsByIdProbe",
+      "op": "POST /api/v1/scan/tag-programs/{id}/probe",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/tag-programs/{id}/reauth operation removed",
+      "class": "breaking",
+      "operationId": "scan.postScanTagProgramsByIdReauth",
+      "op": "POST /api/v1/scan/tag-programs/{id}/reauth",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/tag-programs/{id}/result operation removed",
+      "class": "breaking",
+      "operationId": "scan.postScanTagProgramsByIdResult",
+      "op": "POST /api/v1/scan/tag-programs/{id}/result",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scanners 201.settings.display: field removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanners",
+      "op": "POST /api/v1/scanners",
+      "change": "201.settings.display: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scanners body.settings.display: input field removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanners",
+      "op": "POST /api/v1/scanners",
+      "change": "body.settings.display: input field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scanners/{id}/mode 200.settings.display: field removed",
+      "class": "breaking",
+      "operationId": "scanners.postScannersByIdMode",
+      "op": "POST /api/v1/scanners/{id}/mode",
+      "change": "200.settings.display: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scanners/{id}/pair-here 200.settings.display: field removed",
+      "class": "breaking",
+      "operationId": "scanners.postScannersByIdPairHere",
+      "op": "POST /api/v1/scanners/{id}/pair-here",
+      "change": "200.settings.display: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scanners/{id}/revoke 200.settings.display: field removed",
+      "class": "breaking",
+      "operationId": "scanners.postScannersByIdRevoke",
+      "op": "POST /api/v1/scanners/{id}/revoke",
+      "change": "200.settings.display: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions 201.devices[].capabilities.arrangement: field removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanningSessions",
+      "op": "POST /api/v1/scanning-sessions",
+      "change": "201.devices[].capabilities.arrangement: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions 201.devices[].capabilities.displays: field removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanningSessions",
+      "op": "POST /api/v1/scanning-sessions",
+      "change": "201.devices[].capabilities.displays: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/devices 201.capabilities.arrangement: field removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanningSessionsByIdDevices",
+      "op": "POST /api/v1/scanning-sessions/{id}/devices",
+      "change": "201.capabilities.arrangement: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/devices 201.capabilities.displays: field removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanningSessionsByIdDevices",
+      "op": "POST /api/v1/scanning-sessions/{id}/devices",
+      "change": "201.capabilities.displays: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].capabilities.arrangement: field removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanningSessionsByIdHold",
+      "op": "POST /api/v1/scanning-sessions/{id}/hold",
+      "change": "200.devices[].capabilities.arrangement: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].capabilities.displays: field removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanningSessionsByIdHold",
+      "op": "POST /api/v1/scanning-sessions/{id}/hold",
+      "change": "200.devices[].capabilities.displays: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/archive 200.brandId: field removed",
+      "class": "breaking",
+      "operationId": "templates.postTemplatesByIdArchive",
+      "op": "POST /api/v1/templates/{id}/archive",
+      "change": "200.brandId: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/candidates 201.brandId: field removed",
+      "class": "breaking",
+      "operationId": "templates.postTemplatesByIdCandidates",
+      "op": "POST /api/v1/templates/{id}/candidates",
+      "change": "201.brandId: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/candidates/promote 201.brandId: field removed",
+      "class": "breaking",
+      "operationId": "templates.postTemplatesByIdCandidatesPromote",
+      "op": "POST /api/v1/templates/{id}/candidates/promote",
+      "change": "201.brandId: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/clone 201.brandId: field removed",
+      "class": "breaking",
+      "operationId": "templates.postTemplatesByIdClone",
+      "op": "POST /api/v1/templates/{id}/clone",
+      "change": "201.brandId: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/ops 200.template.brandId: field removed",
+      "class": "breaking",
+      "operationId": "templates.postTemplatesByIdOps",
+      "op": "POST /api/v1/templates/{id}/ops",
+      "change": "200.template.brandId: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/release 200|1.diff[].group: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "templates.postTemplatesByIdRelease",
+      "op": "POST /api/v1/templates/{id}/release",
+      "change": "200|1.diff[].group: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/releases 201.brandId: field removed",
+      "class": "breaking",
+      "operationId": "templates.postTemplatesByIdReleases",
+      "op": "POST /api/v1/templates/{id}/releases",
+      "change": "201.brandId: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/releases/rollback 201.brandId: field removed",
+      "class": "breaking",
+      "operationId": "templates.postTemplatesByIdReleasesRollback",
+      "op": "POST /api/v1/templates/{id}/releases/rollback",
+      "change": "201.brandId: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/restore 200.brandId: field removed",
+      "class": "breaking",
+      "operationId": "templates.postTemplatesByIdRestore",
+      "op": "POST /api/v1/templates/{id}/restore",
+      "change": "200.brandId: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/review-requests 200|1.diff[].group: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "templates.postTemplatesByIdReviewRequests",
+      "op": "POST /api/v1/templates/{id}/review-requests",
+      "change": "200|1.diff[].group: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/share 200.brandId: field removed",
+      "class": "breaking",
+      "operationId": "templates.postTemplatesByIdShare",
+      "op": "POST /api/v1/templates/{id}/share",
+      "change": "200.brandId: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/use 201.brandId: field removed",
+      "class": "breaking",
+      "operationId": "templates.postTemplatesByIdUse",
+      "op": "POST /api/v1/templates/{id}/use",
+      "change": "201.brandId: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/use/check 200.template.brandId: field removed",
+      "class": "breaking",
+      "operationId": "templates.postTemplatesByIdUseCheck",
+      "op": "POST /api/v1/templates/{id}/use/check",
+      "change": "200.template.brandId: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/versions 200.template.brandId: field removed",
+      "class": "breaking",
+      "operationId": "templates.postTemplatesByIdVersions",
+      "op": "POST /api/v1/templates/{id}/versions",
+      "change": "200.template.brandId: field removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/identities/{id}/push-key 200.brandId: field removed",
+      "class": "breaking",
+      "operationId": "identities.putIdentitiesByIdPushKey",
+      "op": "PUT /api/v1/identities/{id}/push-key",
+      "change": "200.brandId: field removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/orgs/{orgId}/brands/{brandId}/branding/{slot} operation removed",
+      "class": "breaking",
+      "operationId": "brands.putOrgsByOrgIdBrandsByBrandIdBrandingBySlot",
+      "op": "PUT /api/v1/orgs/{orgId}/brands/{brandId}/branding/{slot}",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/channels 200.levels.apple[].level: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "passes.putPassesByIdChannels",
+      "op": "PUT /api/v1/passes/{id}/channels",
+      "change": "200.levels.apple[].level: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/channels 200.levels.google[].level: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "passes.putPassesByIdChannels",
+      "op": "PUT /api/v1/passes/{id}/channels",
+      "change": "200.levels.google[].level: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/channels 200.levels.mobile[].level: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "passes.putPassesByIdChannels",
+      "op": "PUT /api/v1/passes/{id}/channels",
+      "change": "200.levels.mobile[].level: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/channels 200.levels.nfc[].level: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "passes.putPassesByIdChannels",
+      "op": "PUT /api/v1/passes/{id}/channels",
+      "change": "200.levels.nfc[].level: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/channels 200.levels.paper[].level: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "passes.putPassesByIdChannels",
+      "op": "PUT /api/v1/passes/{id}/channels",
+      "change": "200.levels.paper[].level: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/channels 200.levels.samsung[].level: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "passes.putPassesByIdChannels",
+      "op": "PUT /api/v1/passes/{id}/channels",
+      "change": "200.levels.samsung[].level: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/brand operation removed",
+      "class": "breaking",
+      "operationId": "templates.putTemplatesByIdBrand",
+      "op": "PUT /api/v1/templates/{id}/brand",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/channels 200.levels.apple[].level: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "templates.putTemplatesByIdChannels",
+      "op": "PUT /api/v1/templates/{id}/channels",
+      "change": "200.levels.apple[].level: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/channels 200.levels.google[].level: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "templates.putTemplatesByIdChannels",
+      "op": "PUT /api/v1/templates/{id}/channels",
+      "change": "200.levels.google[].level: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/channels 200.levels.mobile[].level: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "templates.putTemplatesByIdChannels",
+      "op": "PUT /api/v1/templates/{id}/channels",
+      "change": "200.levels.mobile[].level: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/channels 200.levels.nfc[].level: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "templates.putTemplatesByIdChannels",
+      "op": "PUT /api/v1/templates/{id}/channels",
+      "change": "200.levels.nfc[].level: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/channels 200.levels.paper[].level: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "templates.putTemplatesByIdChannels",
+      "op": "PUT /api/v1/templates/{id}/channels",
+      "change": "200.levels.paper[].level: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/channels 200.levels.samsung[].level: enum value \"brand\" removed",
+      "class": "breaking",
+      "operationId": "templates.putTemplatesByIdChannels",
+      "op": "PUT /api/v1/templates/{id}/channels",
+      "change": "200.levels.samsung[].level: enum value \"brand\" removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/manifest 200.brandId: field removed",
+      "class": "breaking",
+      "operationId": "templates.putTemplatesByIdManifest",
+      "op": "PUT /api/v1/templates/{id}/manifest",
+      "change": "200.brandId: field removed",
+      "note": ""
+    }
+  ]
+}

@@ -20,6 +20,7 @@ const MONEY_CLASS: Record<string, 'money' | 'none'> = {
   'POST /api/v1/platform/billing/quotes/estimate': 'money',
   'PATCH /api/v1/platform/billing/quotes/:id': 'money',
   'POST /api/v1/platform/billing/quotes/:id/send': 'money',
+  'POST /api/v1/platform/billing/quotes/:id/accept': 'money',
   'POST /api/v1/platform/billing/quotes/:id/expire': 'money',
   'POST /api/v1/orgs/:id/billing/plan-change': 'money',
   'POST /api/v1/orgs/:id/billing/plan-change/undo': 'money',

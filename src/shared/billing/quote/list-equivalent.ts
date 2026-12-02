@@ -12,7 +12,7 @@ import { rateMonth } from '../rate/rate-month.ts';
 import type { HeldAddonLine, RateUsage } from '../rate/types.ts';
 
 /** Counts a self-serve plan covers with its preset, then with packs. */
-const COUNTS: readonly (readonly [keyof QuoteVolumes, string])[] = [
+export const COUNTS: readonly (readonly [keyof QuoteVolumes, string])[] = [
   ['scanners', 'scanning.devices'],
   ['doorStaff', 'scanning.staff'],
   ['teamMembers', 'members'],
@@ -23,7 +23,7 @@ const COUNTS: readonly (readonly [keyof QuoteVolumes, string])[] = [
 ];
 
 /** Features a self-serve plan has, or buys as an add-on. The rest (uptime, named contact, DPA, org API) are uplifts or contract terms. */
-const FEATURES: readonly (readonly [
+export const FEATURES: readonly (readonly [
   keyof QuoteFeatures,
   string,
   (v: EntitlementValue) => boolean,

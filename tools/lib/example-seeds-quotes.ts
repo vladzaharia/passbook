@@ -1,3 +1,6 @@
+import { OVERLAY } from './example-seeds-overlay.ts';
+import { IDS } from './example-world.ts';
+
 /** Enterprise guide figures: worked from the real maths, so the example adds up. */
 const INPUT = {
   customer: {
@@ -191,5 +194,24 @@ export const QUOTE_SEEDS: Record<string, unknown> = {
     revision: 4,
     status: 'expired',
     expired: WHO,
+  },
+  'billing.postPlatformBillingQuotesByIdAccept request': {
+    orgId: IDS.org,
+    note: 'Signed 2026-12-02.',
+  },
+  'billing.postPlatformBillingQuotesByIdAccept response': {
+    quote: {
+      ...QUOTE,
+      revision: 4,
+      status: 'accepted',
+      customer: {
+        orgId: IDS.org,
+        orgName: 'Ridgeline Climbing Gyms',
+        prospect: 'Ridgeline Climbing Gyms',
+      },
+      sent: WHO,
+      accepted: { ...WHO, overlayId: OVERLAY.id },
+    },
+    overlay: { ...OVERLAY, projection: 'pending' },
   },
 };

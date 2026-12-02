@@ -4949,6 +4949,12 @@
     "fix": "Raise the price.",
     "retryable": false
   },
+  "QUOTE_ORG_MISMATCH": {
+    "title": "Quote is for another organization",
+    "when": "The quote already belongs to a different organization than the one in the request.",
+    "fix": "Use the quote's own organization, or save a new quote.",
+    "retryable": false
+  },
   "QUOTE_EXPIRY_INVALID": {
     "title": "Expiry not allowed",
     "when": "The expiry date is in the past or too far ahead.",

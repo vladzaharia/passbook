@@ -11181,6 +11181,383 @@ type PlatformBillingLinkageResolveDismissResponseOrgsItem struct {
 
 type PlatformBillingLinkageResolveDismissResult = PlatformBillingLinkageResolveDismissResponse
 
+type PlatformBillingQuotesAcceptBody = PlatformBillingQuotesAcceptParams
+
+type PlatformBillingQuotesAcceptParams struct {
+	OrgID string  `json:"orgId"`
+	Note  *string `json:"note,omitempty"`
+}
+
+type PlatformBillingQuotesAcceptResponse struct {
+	Quote   PlatformBillingQuotesAcceptResponseQuote   `json:"quote"`
+	Overlay PlatformBillingQuotesAcceptResponseOverlay `json:"overlay"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlay struct {
+	ID             string                                          `json:"id"`
+	OrgID          string                                          `json:"orgId"`
+	CatalogVersion int64                                           `json:"catalogVersion"`
+	BasePlan       string                                          `json:"basePlan"`
+	SubscriptionID string                                          `json:"subscriptionId"`
+	Terms          PlatformBillingQuotesAcceptResponseOverlayTerms `json:"terms"`
+	Note           *string                                         `json:"note"`
+	AcceptedAt     int64                                           `json:"acceptedAt"`
+	Projection     string                                          `json:"projection"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTerms struct {
+	Interval       string                                                              `json:"interval"`
+	PriceMinor     int64                                                               `json:"priceMinor"`
+	TermMonths     int64                                                               `json:"termMonths"`
+	NetDays        int64                                                               `json:"netDays"`
+	Meters         PlatformBillingQuotesAcceptResponseOverlayTermsMeters               `json:"meters"`
+	IncludedAddons []PlatformBillingQuotesAcceptResponseOverlayTermsIncludedAddonsItem `json:"includedAddons"`
+	Values         map[string]any                                                      `json:"values"`
+	Contract       PlatformBillingQuotesAcceptResponseOverlayTermsContract             `json:"contract"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsContract struct {
+	UptimePct    *float64                                                             `json:"uptimePct"`
+	Credits      []PlatformBillingQuotesAcceptResponseOverlayTermsContractCreditsItem `json:"credits"`
+	NamedContact bool                                                                 `json:"namedContact"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsContractCreditsItem struct {
+	BelowPct  float64 `json:"belowPct"`
+	CreditPct float64 `json:"creditPct"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsIncludedAddonsItem struct {
+	AddonID  string `json:"addonId"`
+	Quantity int64  `json:"quantity"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMeters struct {
+	LivePasses        any `json:"live_passes"`
+	PassesIssued      any `json:"passes_issued"`
+	Emails            any `json:"emails"`
+	PassUpdates       any `json:"pass_updates"`
+	Scans             any `json:"scans"`
+	APICalls          any `json:"api_calls"`
+	WebhookDeliveries any `json:"webhook_deliveries"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersApiCalls1 struct {
+	Kind     string `json:"kind"`
+	Included int64  `json:"included"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersApiCalls2 struct {
+	Kind       string `json:"kind"`
+	Included   int64  `json:"included"`
+	BlockSize  int64  `json:"blockSize"`
+	BlockMinor int64  `json:"blockMinor"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersApiCalls3 struct {
+	Kind string `json:"kind"`
+	UpTo int64  `json:"upTo"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersApiCalls4 struct {
+	Kind string `json:"kind"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersEmails1 struct {
+	Kind     string `json:"kind"`
+	Included int64  `json:"included"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersEmails2 struct {
+	Kind       string `json:"kind"`
+	Included   int64  `json:"included"`
+	BlockSize  int64  `json:"blockSize"`
+	BlockMinor int64  `json:"blockMinor"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersEmails3 struct {
+	Kind string `json:"kind"`
+	UpTo int64  `json:"upTo"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersEmails4 struct {
+	Kind string `json:"kind"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersLivePasses1 struct {
+	Kind     string `json:"kind"`
+	Included int64  `json:"included"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersLivePasses2 struct {
+	Kind       string `json:"kind"`
+	Included   int64  `json:"included"`
+	BlockSize  int64  `json:"blockSize"`
+	BlockMinor int64  `json:"blockMinor"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersLivePasses3 struct {
+	Kind string `json:"kind"`
+	UpTo int64  `json:"upTo"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersLivePasses4 struct {
+	Kind string `json:"kind"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassUpdates1 struct {
+	Kind     string `json:"kind"`
+	Included int64  `json:"included"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassUpdates2 struct {
+	Kind       string `json:"kind"`
+	Included   int64  `json:"included"`
+	BlockSize  int64  `json:"blockSize"`
+	BlockMinor int64  `json:"blockMinor"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassUpdates3 struct {
+	Kind string `json:"kind"`
+	UpTo int64  `json:"upTo"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassUpdates4 struct {
+	Kind string `json:"kind"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassesIssued1 struct {
+	Kind     string `json:"kind"`
+	Included int64  `json:"included"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassesIssued2 struct {
+	Kind       string `json:"kind"`
+	Included   int64  `json:"included"`
+	BlockSize  int64  `json:"blockSize"`
+	BlockMinor int64  `json:"blockMinor"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassesIssued3 struct {
+	Kind string `json:"kind"`
+	UpTo int64  `json:"upTo"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassesIssued4 struct {
+	Kind string `json:"kind"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersScans1 struct {
+	Kind     string `json:"kind"`
+	Included int64  `json:"included"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersScans2 struct {
+	Kind       string `json:"kind"`
+	Included   int64  `json:"included"`
+	BlockSize  int64  `json:"blockSize"`
+	BlockMinor int64  `json:"blockMinor"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersScans3 struct {
+	Kind string `json:"kind"`
+	UpTo int64  `json:"upTo"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersScans4 struct {
+	Kind string `json:"kind"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersWebhookDeliveries1 struct {
+	Kind     string `json:"kind"`
+	Included int64  `json:"included"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersWebhookDeliveries2 struct {
+	Kind       string `json:"kind"`
+	Included   int64  `json:"included"`
+	BlockSize  int64  `json:"blockSize"`
+	BlockMinor int64  `json:"blockMinor"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersWebhookDeliveries3 struct {
+	Kind string `json:"kind"`
+	UpTo int64  `json:"upTo"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersWebhookDeliveries4 struct {
+	Kind string `json:"kind"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuote struct {
+	ID             string                                           `json:"id"`
+	Revision       int64                                            `json:"revision"`
+	Status         string                                           `json:"status"`
+	Customer       PlatformBillingQuotesAcceptResponseQuoteCustomer `json:"customer"`
+	Input          PlatformBillingQuotesAcceptResponseQuoteInput    `json:"input"`
+	Figures        PlatformBillingQuotesAcceptResponseQuoteFigures  `json:"figures"`
+	QuotedMinor    int64                                            `json:"quotedMinor"`
+	SuggestedMinor int64                                            `json:"suggestedMinor"`
+	Note           *string                                          `json:"note"`
+	CatalogVersion int64                                            `json:"catalogVersion"`
+	Zone           string                                           `json:"zone"`
+	ExpiresOn      string                                           `json:"expiresOn"`
+	ExpiresAt      int64                                            `json:"expiresAt"`
+	Created        PlatformBillingQuotesAcceptResponseQuoteCreated  `json:"created"`
+	Updated        PlatformBillingQuotesAcceptResponseQuoteUpdated  `json:"updated"`
+	Sent           map[string]any                                   `json:"sent"`
+	Accepted       map[string]any                                   `json:"accepted"`
+	Expired        map[string]any                                   `json:"expired"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuoteCreated struct {
+	At int64  `json:"at"`
+	By string `json:"by"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuoteCustomer struct {
+	OrgID    *string `json:"orgId"`
+	OrgName  *string `json:"orgName"`
+	Prospect *string `json:"prospect"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuoteFigures struct {
+	Cost           PlatformBillingQuotesAcceptResponseQuoteFiguresCost       `json:"cost"`
+	FloorMinor     int64                                                     `json:"floorMinor"`
+	ListEquivalent map[string]any                                            `json:"listEquivalent"`
+	ValueMinor     *int64                                                    `json:"valueMinor"`
+	SuggestedMinor int64                                                     `json:"suggestedMinor"`
+	QuotedMinor    int64                                                     `json:"quotedMinor"`
+	Rates          PlatformBillingQuotesAcceptResponseQuoteFiguresRates      `json:"rates"`
+	RateFloors     PlatformBillingQuotesAcceptResponseQuoteFiguresRateFloors `json:"rateFloors"`
+	Allowances     PlatformBillingQuotesAcceptResponseQuoteFiguresAllowances `json:"allowances"`
+	MarginPct      PlatformBillingQuotesAcceptResponseQuoteFiguresMarginPct  `json:"marginPct"`
+	Flags          PlatformBillingQuotesAcceptResponseQuoteFiguresFlags      `json:"flags"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuoteFiguresAllowances struct {
+	LivePasses   int64 `json:"live_passes"`
+	PassesIssued int64 `json:"passes_issued"`
+	Emails       int64 `json:"emails"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuoteFiguresCost struct {
+	TotalMinor int64                                                          `json:"totalMinor"`
+	Lines      []PlatformBillingQuotesAcceptResponseQuoteFiguresCostLinesItem `json:"lines"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuoteFiguresCostLinesItem struct {
+	Line  string `json:"line"`
+	Minor int64  `json:"minor"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuoteFiguresFlags struct {
+	BelowFloor    bool `json:"belowFloor"`
+	BelowBudget   bool `json:"belowBudget"`
+	MarginTooLow  bool `json:"marginTooLow"`
+	APIAboveTiers bool `json:"apiAboveTiers"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuoteFiguresMarginPct struct {
+	Suggested float64 `json:"suggested"`
+	Quoted    float64 `json:"quoted"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuoteFiguresRateFloors struct {
+	LivePasses   PlatformBillingQuotesAcceptResponseQuoteFiguresRateFloorsLivePasses   `json:"live_passes"`
+	PassesIssued PlatformBillingQuotesAcceptResponseQuoteFiguresRateFloorsPassesIssued `json:"passes_issued"`
+	Emails       PlatformBillingQuotesAcceptResponseQuoteFiguresRateFloorsEmails       `json:"emails"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuoteFiguresRateFloorsEmails struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuoteFiguresRateFloorsLivePasses struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuoteFiguresRateFloorsPassesIssued struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuoteFiguresRates struct {
+	LivePasses   PlatformBillingQuotesAcceptResponseQuoteFiguresRatesLivePasses   `json:"live_passes"`
+	PassesIssued PlatformBillingQuotesAcceptResponseQuoteFiguresRatesPassesIssued `json:"passes_issued"`
+	Emails       PlatformBillingQuotesAcceptResponseQuoteFiguresRatesEmails       `json:"emails"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuoteFiguresRatesEmails struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuoteFiguresRatesLivePasses struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuoteFiguresRatesPassesIssued struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuoteInput struct {
+	Customer    PlatformBillingQuotesAcceptResponseQuoteInputCustomer `json:"customer"`
+	Volumes     PlatformBillingQuotesAcceptResponseQuoteInputVolumes  `json:"volumes"`
+	Features    PlatformBillingQuotesAcceptResponseQuoteInputFeatures `json:"features"`
+	Terms       PlatformBillingQuotesAcceptResponseQuoteInputTerms    `json:"terms"`
+	QuotedMinor *int64                                                `json:"quotedMinor,omitempty"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuoteInputCustomer struct {
+	OrgID         *string        `json:"orgId"`
+	Prospect      *string        `json:"prospect"`
+	Budget        map[string]any `json:"budget"`
+	DiscountClass bool           `json:"discountClass"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuoteInputFeatures struct {
+	UptimePct       string `json:"uptimePct"`
+	TeamSync        bool   `json:"teamSync"`
+	AuditSevenYears bool   `json:"auditSevenYears"`
+	NamedContact    bool   `json:"namedContact"`
+	Dpa             bool   `json:"dpa"`
+	StagingOrgs     bool   `json:"stagingOrgs"`
+	OrgAPI          bool   `json:"orgApi"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuoteInputTerms struct {
+	TermMonths int64  `json:"termMonths"`
+	Billing    string `json:"billing"`
+	NetDays    int64  `json:"netDays"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuoteInputVolumes struct {
+	LivePeak         int64 `json:"livePeak"`
+	PeakMonths       int64 `json:"peakMonths"`
+	IssuedPerMonth   int64 `json:"issuedPerMonth"`
+	EmailsPerMonth   int64 `json:"emailsPerMonth"`
+	Scanners         int64 `json:"scanners"`
+	DoorStaff        int64 `json:"doorStaff"`
+	TeamMembers      int64 `json:"teamMembers"`
+	DeveloperSeats   int64 `json:"developerSeats"`
+	Orgs             int64 `json:"orgs"`
+	WebAddresses     int64 `json:"webAddresses"`
+	ManagedIds       int64 `json:"managedIds"`
+	APIPeakPerMinute int64 `json:"apiPeakPerMinute"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuoteUpdated struct {
+	At int64  `json:"at"`
+	By string `json:"by"`
+}
+
+type PlatformBillingQuotesAcceptResult = PlatformBillingQuotesAcceptResponse
+
 type PlatformBillingQuotesEndBody = PlatformBillingQuotesEndParams
 
 type PlatformBillingQuotesEndParams struct {

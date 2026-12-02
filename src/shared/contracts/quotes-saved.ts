@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { AcceptedOverlaySchema } from './billing-overlay.ts';
 import { IsoDateSchema } from './broadcasts.ts';
 import { IdSchema, PageQuerySchema, pageOf, TimestampSchema } from './common.ts';
 import { QuoteFiguresSchema, QuoteInputSchema } from './quotes.ts';
@@ -88,3 +89,14 @@ export const QuoteListQuerySchema = PageQuerySchema.extend({
   orgId: IdSchema.optional(),
 });
 export const QuoteListSchema = pageOf(QuoteSummarySchema);
+
+export const AcceptQuoteSchema = z.strictObject({
+  /** The organization that takes the terms; a quote saved for an org names that org. */
+  orgId: IdSchema,
+  /** Fills a quote saved without one; required when the price is now below the floor. */
+  note: NoteSchema.optional(),
+});
+export type AcceptQuoteInput = z.infer<typeof AcceptQuoteSchema>;
+
+export const QuoteAcceptedSchema = z.object({ quote: QuoteSchema, overlay: AcceptedOverlaySchema });
+export type QuoteAcceptedDto = z.infer<typeof QuoteAcceptedSchema>;

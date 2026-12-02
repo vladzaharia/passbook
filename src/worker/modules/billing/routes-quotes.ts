@@ -1,7 +1,9 @@
 import { QuoteFiguresSchema, QuoteInputSchema } from '../../../shared/contracts/quotes.ts';
 import {
+  AcceptQuoteSchema,
   CreateQuoteSchema,
   PatchQuoteSchema,
+  QuoteAcceptedSchema,
   QuoteListQuerySchema,
   QuoteListSchema,
   QuoteParamsSchema,
@@ -9,10 +11,13 @@ import {
   QuoteSchema,
 } from '../../../shared/contracts/quotes-saved.ts';
 import { platformActorOf } from '../../platform/actor.ts';
+import { BadRequestError } from '../../platform/errors.ts';
+import { idempotencyKeyHeader } from '../../platform/idempotency.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { requestActor } from '../audit/http.ts';
 import { idpIdempotent } from '../idp/idempotent.ts';
+import { acceptQuote } from './service-quote-accept.ts';
 import { patchQuote, saveQuote } from './service-quote-save.ts';
 import { expireQuote, sendQuote } from './service-quote-status.ts';
 import { listSavedQuotes, readQuote } from './service-quote-view.ts';
@@ -161,5 +166,47 @@ register(
     return idpIdempotent(c, { id, ...body }, 200, (ctx) =>
       expireQuote(ctx, actor, admin, id, body.revision),
     );
+  },
+);
+
+register(
+  platformQuoteRoutes,
+  'billing',
+  {
+    method: 'post',
+    path: '/billing/quotes/{id}/accept',
+    summary:
+      "Accept a saved quote for an organization: its terms become the org's Enterprise overlay",
+    params: QuoteParamsSchema,
+    body: AcceptQuoteSchema,
+    response: QuoteAcceptedSchema,
+    codes: [
+      ...STATE,
+      ...BASE,
+      ...GUARD,
+      'IDEMPOTENCY_KEY_REQUIRED',
+      'QUOTE_NOT_OPEN',
+      'QUOTE_ORG_MISMATCH',
+      'QUOTE_STALE',
+      'ADDON_NOT_FOUND',
+      'OVERLAY_VALUE_INVALID',
+      'OVERLAY_BELOW_FLOOR',
+      'BILLING_CHANGED',
+      'ORG_PERSONAL',
+      'ORG_INACTIVE',
+    ],
+    auth,
+  },
+  async (c) => {
+    if (idempotencyKeyHeader(c.req.header('idempotency-key')) === undefined)
+      throw new BadRequestError('Send an Idempotency-Key.', 'IDEMPOTENCY_KEY_REQUIRED');
+    const { id } = c.req.valid('param');
+    const body = c.req.valid('json');
+    const actor = requestActor(c);
+    const admin = platformActorOf(c, { scope: 'platform:catalog' });
+    return idpIdempotent(c, { id, ...body }, 200, async (ctx) => {
+      const done = await acceptQuote(ctx, actor, admin, id, body);
+      return { quote: done.quote, overlay: { ...done.overlay, projection: 'pending' as const } };
+    });
   },
 );

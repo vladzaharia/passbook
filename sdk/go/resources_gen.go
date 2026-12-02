@@ -656,6 +656,15 @@ func newPlatformBillingQuotesResource(c *core) *PlatformBillingQuotesResource {
 	}
 }
 
+// Accept Accept a saved quote for an organization: its terms become the org's Enterprise overlay `POST /api/v1/platform/billing/quotes/{id}/accept`
+func (r *PlatformBillingQuotesResource) Accept(ctx context.Context, id string, body *PlatformBillingQuotesAcceptBody, opts ...RequestOption) (*PlatformBillingQuotesAcceptResult, error) {
+	var out PlatformBillingQuotesAcceptResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/quotes/" + pathEscape(id) + "/accept", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // End End a draft or sent quote now `POST /api/v1/platform/billing/quotes/{id}/expire`
 func (r *PlatformBillingQuotesResource) End(ctx context.Context, id string, body *PlatformBillingQuotesEndBody, opts ...RequestOption) (*PlatformBillingQuotesEndResult, error) {
 	var out PlatformBillingQuotesEndResult

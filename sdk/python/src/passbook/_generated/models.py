@@ -1511,6 +1511,67 @@ __all__ = [
     "PlatformBillingLinkageResolveDismissResponse",
     "PlatformBillingLinkageResolveDismissResponseOrgsItem",
     "PlatformBillingLinkageResolveDismissResult",
+    "PlatformBillingQuotesAcceptBody",
+    "PlatformBillingQuotesAcceptParams",
+    "PlatformBillingQuotesAcceptResponse",
+    "PlatformBillingQuotesAcceptResponseOverlay",
+    "PlatformBillingQuotesAcceptResponseOverlayTerms",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsContract",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsContractCreditsItem",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsIncludedAddonsItem",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMeters",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersApiCalls1",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersApiCalls2",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersApiCalls3",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersApiCalls4",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersEmails1",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersEmails2",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersEmails3",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersEmails4",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersLivePasses1",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersLivePasses2",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersLivePasses3",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersLivePasses4",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassUpdates1",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassUpdates2",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassUpdates3",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassUpdates4",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassesIssued1",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassesIssued2",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassesIssued3",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassesIssued4",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersScans1",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersScans2",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersScans3",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersScans4",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersWebhookDeliveries1",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersWebhookDeliveries2",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersWebhookDeliveries3",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersWebhookDeliveries4",
+    "PlatformBillingQuotesAcceptResponseQuote",
+    "PlatformBillingQuotesAcceptResponseQuoteCreated",
+    "PlatformBillingQuotesAcceptResponseQuoteCustomer",
+    "PlatformBillingQuotesAcceptResponseQuoteFigures",
+    "PlatformBillingQuotesAcceptResponseQuoteFiguresAllowances",
+    "PlatformBillingQuotesAcceptResponseQuoteFiguresCost",
+    "PlatformBillingQuotesAcceptResponseQuoteFiguresCostLinesItem",
+    "PlatformBillingQuotesAcceptResponseQuoteFiguresFlags",
+    "PlatformBillingQuotesAcceptResponseQuoteFiguresMarginPct",
+    "PlatformBillingQuotesAcceptResponseQuoteFiguresRateFloors",
+    "PlatformBillingQuotesAcceptResponseQuoteFiguresRateFloorsEmails",
+    "PlatformBillingQuotesAcceptResponseQuoteFiguresRateFloorsLivePasses",
+    "PlatformBillingQuotesAcceptResponseQuoteFiguresRateFloorsPassesIssued",
+    "PlatformBillingQuotesAcceptResponseQuoteFiguresRates",
+    "PlatformBillingQuotesAcceptResponseQuoteFiguresRatesEmails",
+    "PlatformBillingQuotesAcceptResponseQuoteFiguresRatesLivePasses",
+    "PlatformBillingQuotesAcceptResponseQuoteFiguresRatesPassesIssued",
+    "PlatformBillingQuotesAcceptResponseQuoteInput",
+    "PlatformBillingQuotesAcceptResponseQuoteInputCustomer",
+    "PlatformBillingQuotesAcceptResponseQuoteInputFeatures",
+    "PlatformBillingQuotesAcceptResponseQuoteInputTerms",
+    "PlatformBillingQuotesAcceptResponseQuoteInputVolumes",
+    "PlatformBillingQuotesAcceptResponseQuoteUpdated",
+    "PlatformBillingQuotesAcceptResult",
     "PlatformBillingQuotesEndBody",
     "PlatformBillingQuotesEndParams",
     "PlatformBillingQuotesEndResponse",
@@ -12230,6 +12291,320 @@ class PlatformBillingLinkageResolveDismissResponseOrgsItem(_Model):
     name: str
     slug: str
 
+class PlatformBillingQuotesAcceptParams(_Model):
+    orgId: str
+    note: str | None = None
+
+class PlatformBillingQuotesAcceptResponse(_Model):
+    quote: PlatformBillingQuotesAcceptResponseQuote
+    overlay: PlatformBillingQuotesAcceptResponseOverlay
+
+class PlatformBillingQuotesAcceptResponseOverlay(_Model):
+    id: str
+    orgId: str
+    catalogVersion: int
+    basePlan: _Literal["enterprise"] | str
+    subscriptionId: str
+    terms: PlatformBillingQuotesAcceptResponseOverlayTerms
+    note: str | None
+    acceptedAt: int
+    projection: _Literal["pending"] | str
+
+class PlatformBillingQuotesAcceptResponseOverlayTerms(_Model):
+    interval: _Literal["month", "year"] | str
+    priceMinor: int
+    termMonths: int
+    netDays: int
+    meters: PlatformBillingQuotesAcceptResponseOverlayTermsMeters
+    includedAddons: _List[PlatformBillingQuotesAcceptResponseOverlayTermsIncludedAddonsItem]
+    values: _Dict[str, float | str]
+    contract: PlatformBillingQuotesAcceptResponseOverlayTermsContract
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsContract(_Model):
+    uptimePct: float | None
+    credits: _List[PlatformBillingQuotesAcceptResponseOverlayTermsContractCreditsItem]
+    namedContact: bool
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsContractCreditsItem(_Model):
+    belowPct: float
+    creditPct: float
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsIncludedAddonsItem(_Model):
+    addonId: str
+    quantity: int
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMeters(_Model):
+    live_passes: PlatformBillingQuotesAcceptResponseOverlayTermsMetersLivePasses1 | PlatformBillingQuotesAcceptResponseOverlayTermsMetersLivePasses2 | PlatformBillingQuotesAcceptResponseOverlayTermsMetersLivePasses3 | PlatformBillingQuotesAcceptResponseOverlayTermsMetersLivePasses4
+    passes_issued: PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassesIssued1 | PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassesIssued2 | PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassesIssued3 | PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassesIssued4
+    emails: PlatformBillingQuotesAcceptResponseOverlayTermsMetersEmails1 | PlatformBillingQuotesAcceptResponseOverlayTermsMetersEmails2 | PlatformBillingQuotesAcceptResponseOverlayTermsMetersEmails3 | PlatformBillingQuotesAcceptResponseOverlayTermsMetersEmails4
+    pass_updates: PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassUpdates1 | PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassUpdates2 | PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassUpdates3 | PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassUpdates4
+    scans: PlatformBillingQuotesAcceptResponseOverlayTermsMetersScans1 | PlatformBillingQuotesAcceptResponseOverlayTermsMetersScans2 | PlatformBillingQuotesAcceptResponseOverlayTermsMetersScans3 | PlatformBillingQuotesAcceptResponseOverlayTermsMetersScans4
+    api_calls: PlatformBillingQuotesAcceptResponseOverlayTermsMetersApiCalls1 | PlatformBillingQuotesAcceptResponseOverlayTermsMetersApiCalls2 | PlatformBillingQuotesAcceptResponseOverlayTermsMetersApiCalls3 | PlatformBillingQuotesAcceptResponseOverlayTermsMetersApiCalls4
+    webhook_deliveries: PlatformBillingQuotesAcceptResponseOverlayTermsMetersWebhookDeliveries1 | PlatformBillingQuotesAcceptResponseOverlayTermsMetersWebhookDeliveries2 | PlatformBillingQuotesAcceptResponseOverlayTermsMetersWebhookDeliveries3 | PlatformBillingQuotesAcceptResponseOverlayTermsMetersWebhookDeliveries4
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersApiCalls1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersApiCalls2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersApiCalls3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersApiCalls4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersEmails1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersEmails2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersEmails3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersEmails4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersLivePasses1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersLivePasses2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersLivePasses3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersLivePasses4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassUpdates1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassUpdates2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassUpdates3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassUpdates4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassesIssued1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassesIssued2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassesIssued3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassesIssued4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersScans1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersScans2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersScans3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersScans4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersWebhookDeliveries1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersWebhookDeliveries2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersWebhookDeliveries3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersWebhookDeliveries4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformBillingQuotesAcceptResponseQuote(_Model):
+    id: str
+    revision: int
+    status: _Literal["draft", "sent", "accepted", "expired"] | str
+    customer: PlatformBillingQuotesAcceptResponseQuoteCustomer
+    input: PlatformBillingQuotesAcceptResponseQuoteInput
+    figures: PlatformBillingQuotesAcceptResponseQuoteFigures
+    quotedMinor: int
+    suggestedMinor: int
+    note: str | None
+    catalogVersion: int
+    zone: str
+    expiresOn: str
+    expiresAt: int
+    created: PlatformBillingQuotesAcceptResponseQuoteCreated
+    updated: PlatformBillingQuotesAcceptResponseQuoteUpdated
+    sent: _Dict[str, _Any] | None
+    accepted: _Dict[str, _Any] | None
+    expired: _Dict[str, _Any] | None
+
+class PlatformBillingQuotesAcceptResponseQuoteCreated(_Model):
+    at: int
+    by: str
+
+class PlatformBillingQuotesAcceptResponseQuoteCustomer(_Model):
+    orgId: str | None
+    orgName: str | None
+    prospect: str | None
+
+class PlatformBillingQuotesAcceptResponseQuoteFigures(_Model):
+    cost: PlatformBillingQuotesAcceptResponseQuoteFiguresCost
+    floorMinor: int
+    listEquivalent: _Dict[str, _Any] | None
+    valueMinor: int | None
+    suggestedMinor: int
+    quotedMinor: int
+    rates: PlatformBillingQuotesAcceptResponseQuoteFiguresRates
+    rateFloors: PlatformBillingQuotesAcceptResponseQuoteFiguresRateFloors
+    allowances: PlatformBillingQuotesAcceptResponseQuoteFiguresAllowances
+    marginPct: PlatformBillingQuotesAcceptResponseQuoteFiguresMarginPct
+    flags: PlatformBillingQuotesAcceptResponseQuoteFiguresFlags
+
+class PlatformBillingQuotesAcceptResponseQuoteFiguresAllowances(_Model):
+    live_passes: int
+    passes_issued: int
+    emails: int
+
+class PlatformBillingQuotesAcceptResponseQuoteFiguresCost(_Model):
+    totalMinor: int
+    lines: _List[PlatformBillingQuotesAcceptResponseQuoteFiguresCostLinesItem]
+
+class PlatformBillingQuotesAcceptResponseQuoteFiguresCostLinesItem(_Model):
+    line: _Literal["live_passes", "emails", "scanners", "support", "payment"] | str
+    minor: int
+
+class PlatformBillingQuotesAcceptResponseQuoteFiguresFlags(_Model):
+    belowFloor: bool
+    belowBudget: bool
+    marginTooLow: bool
+    apiAboveTiers: bool
+
+class PlatformBillingQuotesAcceptResponseQuoteFiguresMarginPct(_Model):
+    suggested: float
+    quoted: float
+
+class PlatformBillingQuotesAcceptResponseQuoteFiguresRateFloors(_Model):
+    live_passes: PlatformBillingQuotesAcceptResponseQuoteFiguresRateFloorsLivePasses
+    passes_issued: PlatformBillingQuotesAcceptResponseQuoteFiguresRateFloorsPassesIssued
+    emails: PlatformBillingQuotesAcceptResponseQuoteFiguresRateFloorsEmails
+
+class PlatformBillingQuotesAcceptResponseQuoteFiguresRateFloorsEmails(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesAcceptResponseQuoteFiguresRateFloorsLivePasses(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesAcceptResponseQuoteFiguresRateFloorsPassesIssued(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesAcceptResponseQuoteFiguresRates(_Model):
+    live_passes: PlatformBillingQuotesAcceptResponseQuoteFiguresRatesLivePasses
+    passes_issued: PlatformBillingQuotesAcceptResponseQuoteFiguresRatesPassesIssued
+    emails: PlatformBillingQuotesAcceptResponseQuoteFiguresRatesEmails
+
+class PlatformBillingQuotesAcceptResponseQuoteFiguresRatesEmails(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesAcceptResponseQuoteFiguresRatesLivePasses(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesAcceptResponseQuoteFiguresRatesPassesIssued(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesAcceptResponseQuoteInput(_Model):
+    customer: PlatformBillingQuotesAcceptResponseQuoteInputCustomer
+    volumes: PlatformBillingQuotesAcceptResponseQuoteInputVolumes
+    features: PlatformBillingQuotesAcceptResponseQuoteInputFeatures
+    terms: PlatformBillingQuotesAcceptResponseQuoteInputTerms
+    quotedMinor: int | None = None
+
+class PlatformBillingQuotesAcceptResponseQuoteInputCustomer(_Model):
+    orgId: str | None
+    prospect: str | None
+    budget: _Dict[str, _Any] | None
+    discountClass: bool
+
+class PlatformBillingQuotesAcceptResponseQuoteInputFeatures(_Model):
+    uptimePct: _Literal["99.5", "99.9"] | str
+    teamSync: bool
+    auditSevenYears: bool
+    namedContact: bool
+    dpa: bool
+    stagingOrgs: bool
+    orgApi: bool
+
+class PlatformBillingQuotesAcceptResponseQuoteInputTerms(_Model):
+    termMonths: _Literal[12] | _Literal[24] | _Literal[36]
+    billing: _Literal["annual", "monthly"] | str
+    netDays: _Literal[30] | _Literal[45] | _Literal[60]
+
+class PlatformBillingQuotesAcceptResponseQuoteInputVolumes(_Model):
+    livePeak: int
+    peakMonths: int
+    issuedPerMonth: int
+    emailsPerMonth: int
+    scanners: int
+    doorStaff: int
+    teamMembers: int
+    developerSeats: int
+    orgs: int
+    webAddresses: int
+    managedIds: int
+    apiPeakPerMinute: int
+
+class PlatformBillingQuotesAcceptResponseQuoteUpdated(_Model):
+    at: int
+    by: str
+
 class PlatformBillingQuotesEndParams(_Model):
     revision: int
 
@@ -22405,6 +22780,10 @@ PlatformBillingLinkageResolveCombineBody = PlatformBillingLinkageResolveCombineP
 PlatformBillingLinkageResolveCombineResult = PlatformBillingLinkageResolveCombineResponse
 
 PlatformBillingLinkageResolveDismissResult = PlatformBillingLinkageResolveDismissResponse
+
+PlatformBillingQuotesAcceptBody = PlatformBillingQuotesAcceptParams
+
+PlatformBillingQuotesAcceptResult = PlatformBillingQuotesAcceptResponse
 
 PlatformBillingQuotesEndBody = PlatformBillingQuotesEndParams
 
