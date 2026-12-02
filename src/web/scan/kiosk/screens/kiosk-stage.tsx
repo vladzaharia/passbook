@@ -9,7 +9,7 @@ import { Attract } from './attract.tsx';
 import { IdleWarning } from './idle-warning.tsx';
 import type { Brand } from './kiosk-chrome.tsx';
 import { KIOSK_PANELS, type KioskPanels } from './panels.ts';
-import { OpenedCard, ResultCard } from './result-card.tsx';
+import { OpenedCard, ResultCard } from './kiosk-greeting-card.tsx';
 import { SlateCard } from './slate.tsx';
 import { useBurnIn } from './use-burn-in.ts';
 import { nfcWired, useKioskInput } from './use-kiosk-input.ts';
