@@ -9,7 +9,7 @@ import { replaceKeyStmts } from './repo-lookup.ts';
 /**
  * Called once where a pass is written and once where it is updated or voided (`publishPass`): its Find me
  * keys are replaced in one batch, and an inactive pass is left with none. It never throws: the pass is
- * already saved. A failure is logged with a code and the org's keys are rebuilt by the backfill job.
+ * already saved. A failure is logged with a code and that pass is re-keyed by a one-pass job.
  */
 export async function indexKioskLookup(
   ctx: ServiceContext,
@@ -41,7 +41,7 @@ export async function indexKioskLookup(
   } catch (error) {
     const code = classifyD1Error(error, { triggers: true })?.kind ?? 'KIOSK_INDEX_ERROR';
     ctx.log.error('kiosk.lookup.index_failed', { orgId: pass.orgId, code });
-    await enqueueKioskLookupBackfill(ctx, pass.orgId).catch(() =>
+    await enqueueKioskLookupBackfill(ctx, pass.orgId, pass.id).catch(() =>
       ctx.log.error('kiosk.lookup.reindex_failed', {
         orgId: pass.orgId,
         code: 'KIOSK_REINDEX_QUEUE',

@@ -53,10 +53,14 @@ export type OperatorEvent =
   | { t: 'clear' }
   | { t: 'help'; open: boolean };
 
-/** Moving to another hit leaves a record opened from search: the new hit is previewed instead. */
+/**
+ * Moving to another hit leaves a record opened from search: the new hit is previewed instead.
+ * With no highlight yet, the first one is automatic and a record already opened stays: a fast tap
+ * lands before the effect that highlights the first result.
+ */
 function withHighlight(s: OperatorState, index: number): OperatorState {
   const fromSearch = s.record?.kind === 'pass' && s.record.from === 'search';
-  if (!fromSearch || index === s.highlight) return { ...s, highlight: index };
+  if (!fromSearch || index === s.highlight || s.highlight === -1) return { ...s, highlight: index };
   return { ...s, highlight: index, record: null, front: 'list' };
 }
 

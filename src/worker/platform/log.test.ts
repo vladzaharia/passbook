@@ -67,6 +67,35 @@ describe('redaction', () => {
       expect(out).toContain(kept);
   });
 
+  it('redacts setup codes by key at any depth', () => {
+    const out = JSON.stringify(
+      redact({
+        setupCode: 'S1',
+        setup_code: 'S2',
+        nested: { 'setup-code': 'S3' },
+        setupIssuedAt: 5,
+      }),
+    );
+    expect(out).not.toMatch(/S[123]/);
+    expect(out).toContain('"setupIssuedAt":5');
+    expect(JSON.stringify(redact({ setupCodeExpiresAt: 99, setupCodeHash: 'h' }))).toBe(
+      '{"setupCodeExpiresAt":99,"setupCodeHash":"[redacted]"}',
+    );
+    expect(
+      redactString('see /account/badges/setup#setupCode=ABCD-1234 and ?setup_code=X1&a=2'),
+    ).toBe('see /account/badges/setup#setupCode=[redacted] and ?setup_code=[redacted]&a=2');
+  });
+
+  it('redacts encoded setup code links', () => {
+    for (const url of [
+      'x%23setupCode%3DABCD1234',
+      'x%3FsetupCode=ABCD1234',
+      'x?a=1%26setup_code%3DABCD1234',
+    ]) {
+      expect(redactString(url)).not.toContain('ABCD');
+    }
+  });
+
   it('redacts pairing codes by key and by link, and keeps a bare code', () => {
     const out = JSON.stringify(
       redact({

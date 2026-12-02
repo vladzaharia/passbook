@@ -3,6 +3,7 @@ import { all, run } from '../../platform/db.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { type RetentionKit, retentionKit } from '../retention/retention-test-fixtures.ts';
 import { clearSettingsCache } from '../settings/service.ts';
+import { syncOrgUsage } from '../usage/usage-daily.ts';
 import { projectOrg } from './projection.ts';
 import { dueOrgs } from './repo-projection.ts';
 
@@ -55,6 +56,12 @@ const grants = (orgId: string) =>
     "SELECT key, value, source_id, expires_at FROM org_entitlement_grants WHERE org_id = ? AND source_id LIKE 'event:%' ORDER BY key",
     [orgId],
   );
+/** Usage periods and days from the clock's month on, as the usage sync makes them for a new org. */
+const syncUsage = async (orgId: string) => {
+  await run(db(), 'DELETE FROM usage_day_bounds WHERE org_id = ?', [orgId]);
+  await run(db(), 'DELETE FROM usage_periods WHERE org_id = ?', [orgId]);
+  await syncOrgUsage(jobCtxOf(rk.kit), orgId);
+};
 const at = async (orgId: string, ms: number) => {
   rk.kit.clock.set(ms);
   await projectOrg(jobCtxOf(rk.kit), orgId);
@@ -86,20 +93,35 @@ describe('door-day grants', () => {
   });
 
   it('is due when a door day opens, and not before', async () => {
-    const o = await org('Pacific/Auckland', ['2030-06-01']);
-    // Auckland is UTC+12 in June: 1 June starts at 12:00Z on 31 May.
-    const opens = Date.UTC(2030, 4, 31, 12);
+    const o = await org('Pacific/Auckland', ['2030-06-10']);
+    // Auckland is UTC+12 in June: 10 June starts at 12:00Z on 9 June.
+    const opens = Date.UTC(2030, 5, 9, 12);
     rk.kit.clock.set(opens - 3_600_000);
-    await run(
-      db(),
-      `INSERT OR IGNORE INTO usage_day_bounds (org_id, local_day, start_ms, end_ms) VALUES (?, '2030-06-01', ?, ?)`,
-      [o.orgId, opens, opens + 86_400_000],
-    );
+    await syncUsage(o.orgId);
     const due = async (now: number) =>
       (await dueOrgs(db(), now, 1000)).some((d) => d.org_id === o.orgId);
     expect(await due(opens - 1)).toBe(false);
     expect(await due(opens)).toBe(true);
     await at(o.orgId, opens);
     expect(await due(opens + 60_000)).toBe(false);
+  });
+
+  it('opens on the usage day after a zone change, so it is not picked again', async () => {
+    const o = await org('Pacific/Auckland', ['2030-06-10']);
+    const opens = Date.UTC(2030, 5, 9, 12);
+    rk.kit.clock.set(opens - 3_600_000);
+    await syncUsage(o.orgId);
+    await run(db(), "UPDATE settings SET value = ? WHERE scope = ? AND key = 'org.timeZone'", [
+      JSON.stringify('America/Los_Angeles'),
+      `org:${o.orgId}`,
+    ]);
+    clearSettingsCache(db());
+    await at(o.orgId, opens);
+    const rows = await grants(o.orgId);
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.every((r) => r.expires_at === opens + 86_400_000)).toBe(true);
+    expect((await dueOrgs(db(), opens + 60_000, 1000)).some((d) => d.org_id === o.orgId)).toBe(
+      false,
+    );
   });
 });

@@ -57,11 +57,16 @@ export async function checkKioskReferences(
   orgId: string,
   mode: Mode,
   settings: KioskDeviceSettings,
+  /** The walk-in template already stored: an unchanged one is not re-checked, so archiving it does not block other edits. */
+  storedTemplateId?: string,
+  /** Agreements already on the kiosk: only newly added ones are checked, so archiving one does not block other edits. */
+  storedAgreementIds: readonly string[] = [],
 ): Promise<void> {
   const kept = settings.signatureRetentionDays;
   if (kept !== null) {
     // Walk-ins are guest passes: a signature never outlives the org's `visitors` retention (K-D10).
-    const pass = (await orgRetention(ctx, orgId)).visitors;
+    // `true` resolves the days a legal hold is suspending: a hold must not lift the cap.
+    const pass = (await orgRetention(ctx, orgId, true)).visitors;
     if (pass.kind === 'run' && kept > pass.days)
       throw refuse(
         `Keep signatures no longer than passes: ${pass.days} days.`,
@@ -71,14 +76,19 @@ export async function checkKioskReferences(
   }
   const walkIn = settings.walkIn;
   if (!walkIn) return;
-  if (!(await orgTemplateIds(ctx.env.DB, orgId, [walkIn.templateId])).has(walkIn.templateId))
+  if (
+    walkIn.templateId !== storedTemplateId &&
+    !(await orgTemplateIds(ctx.env.DB, orgId, [walkIn.templateId])).has(walkIn.templateId)
+  )
     throw refuse(
       'Choose one of this organization’s passes.',
       'walkIn.templateId',
       'KIOSK_WALK_IN_TEMPLATE',
     );
-  const found = await orgAgreementIds(ctx.env.DB, orgId, mode, walkIn.agreementIds);
-  const at = walkIn.agreementIds.findIndex((id) => !found.has(id));
+  const added = walkIn.agreementIds.filter((id) => !storedAgreementIds.includes(id));
+  if (added.length === 0) return;
+  const found = await orgAgreementIds(ctx.env.DB, orgId, mode, added);
+  const at = walkIn.agreementIds.findIndex((id) => added.includes(id) && !found.has(id));
   if (at >= 0)
     throw refuse(
       'Choose an agreement from this organization.',
