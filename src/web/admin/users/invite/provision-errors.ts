@@ -37,5 +37,3 @@ export function provisionError(cause: unknown): unknown {
       return cause;
   }
 }
-
-export const sendMessage = (cause: unknown) => errorMessage(provisionError(cause));

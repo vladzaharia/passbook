@@ -1,11 +1,12 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { MailPlus } from 'lucide-react';
+import { Copy, MailPlus } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { PlatformInvitationCreatedSchema } from '@/shared/contracts/platform-invitations.ts';
 import { IDP_COPY } from '@/shared/copy/idp.ts';
 import { PROVISION_COPY as COPY } from '@/shared/copy/platform-invite.ts';
 import { api } from '@/web/lib/api.ts';
-import { CopyButton, useWizard, WizardDialog, WizardReview } from '@/web/ui/index.ts';
+import { copyText } from '@/web/lib/clipboard.ts';
+import { Button, useWizard, WizardDialog, WizardReview } from '@/web/ui/index.ts';
 import { useIdpStatus } from '../../idp/status-queries.ts';
 import { ROLE_LABELS } from '../../orgs/org-roles.ts';
 import { useOrgNames } from '../../orgs/queries.ts';
@@ -136,7 +137,15 @@ export function NewUserWizard({
               icon: <MailPlus aria-hidden />,
               line: `Sent to ${maskEmail(sent.email)}.`,
               onDone: () => onOpenChange(false),
-              body: sent.link ? <CopyButton value={sent.link} label="Copy link" /> : null,
+              body: sent.link ? (
+                <Button
+                  variant="secondary"
+                  iconStart={<Copy aria-hidden />}
+                  onClick={() => void copyText(sent.link ?? '', 'link')}
+                >
+                  Copy link
+                </Button>
+              ) : null,
             }
           : undefined
       }

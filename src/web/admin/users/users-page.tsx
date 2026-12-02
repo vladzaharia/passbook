@@ -2,6 +2,7 @@ import { UserPlus } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { z } from 'zod';
 import type { UserSummarySchema } from '@/shared/contracts/users.ts';
+import { PROVISION_COPY } from '@/shared/copy/platform-invite.ts';
 import { cn } from '@/web/lib/cn.ts';
 import { useDebouncedCommit } from '@/web/lib/debounce.ts';
 import { ENTITY } from '@/web/lib/entities.ts';
@@ -16,6 +17,7 @@ import {
   MetaLink,
   PageHeader,
   RowLink,
+  SegmentedControl,
   StateView,
   StatusPill,
 } from '@/web/ui/index.ts';
@@ -24,6 +26,7 @@ import { personLabel } from '../../lib/format.ts';
 import { useIdpConnected } from '../idp/status-queries.ts';
 import { NewUserWizard } from './invite/new-user-wizard.tsx';
 import { methodsLabel } from './labels.ts';
+import { PendingList } from './pending/pending-list.tsx';
 import { useUserList } from './queries.ts';
 import type { UsersSearch } from './users-search.ts';
 
@@ -129,6 +132,7 @@ export function UsersPage({
   const list = useUserList(search);
   const connected = useIdpConnected();
   const [inviting, setInviting] = useState(false);
+  const [view, setView] = useState<'users' | 'pending'>('users');
   const rows = useMemo(() => list.data?.pages.flatMap((p) => p.items) ?? [], [list.data]);
   const filtered = Boolean(search.q || search.status);
 
@@ -150,7 +154,21 @@ export function UsersPage({
         }
       />
       {connected ? <NewUserWizard open={inviting} onOpenChange={setInviting} /> : null}
-      {list.isError && rows.length === 0 ? (
+      {connected ? (
+        <SegmentedControl
+          label="View"
+          className="mb-4 self-start"
+          value={view}
+          onValueChange={setView}
+          options={[
+            { value: 'users', label: 'Users' },
+            { value: 'pending', label: PROVISION_COPY.pendingTab },
+          ]}
+        />
+      ) : null}
+      {view === 'pending' && connected ? (
+        <PendingList />
+      ) : list.isError && rows.length === 0 ? (
         <QueryFailed error={list.error} subject="Users" onRetry={() => list.refetch()} />
       ) : (
         <DataTable
