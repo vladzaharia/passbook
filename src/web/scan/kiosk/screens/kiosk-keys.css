@@ -1,0 +1,155 @@
+/* The kiosk's on-screen keyboard: one key height for every layout, 44 px at the least. */
+.kkeys {
+  --kkey-h: clamp(44px, 5.1dvh, 72px);
+  display: grid;
+  gap: 0.5em;
+  padding: 0.6em;
+  border-radius: 1.2em;
+  background: color-mix(in oklab, var(--pk-text-strong) 7%, var(--pk-surface-raised));
+  user-select: none;
+  touch-action: manipulation;
+}
+.kkeys-row,
+.kkeys-grid {
+  display: grid;
+  grid-template-columns: repeat(20, minmax(0, 1fr));
+  gap: 0.4em;
+}
+.kkeys-grid {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+.kkey,
+.kkeys .scan-key {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  height: var(--kkey-h);
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: var(--pk-surface-page);
+  box-shadow: 0 1px 0 var(--pk-border-strong);
+  color: var(--pk-text-strong);
+  font: inherit;
+  font-size: 1.25em;
+  font-weight: 650;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    scale 80ms ease,
+    background-color 80ms ease;
+}
+.kkey:active,
+.kkeys .scan-key:active {
+  scale: 0.95;
+  background: color-mix(in oklab, var(--pk-text-strong) 12%, var(--pk-surface-page));
+}
+.kkey:focus-visible,
+.kkeys .scan-key:focus-visible {
+  outline: 3px solid var(--pk-focus);
+  outline-offset: 2px;
+}
+.kkey svg {
+  width: 1.3em;
+  height: 1.3em;
+}
+.kkey[data-kind="layer"],
+.kkey[data-kind="back"],
+.kkeys .scan-key[data-kind="mode"],
+.kkeys .scan-key[data-kind="delete"] {
+  background: color-mix(in oklab, var(--pk-text-strong) 10%, var(--pk-surface-raised));
+  color: var(--pk-text-strong);
+  font-size: 1em;
+}
+.kkey[data-kind="action"] {
+  background: var(--signal);
+  box-shadow: none;
+  color: var(--signal-on);
+  font-size: 1em;
+}
+.kkey[data-kind="action"]:active {
+  background: color-mix(in oklab, var(--signal) 82%, black);
+}
+.kkeys[data-layout="digits"] {
+  justify-items: center;
+}
+.kkeys[data-layout="digits"] .scan-keypad {
+  width: min(100%, 22em);
+  gap: 0.5em;
+}
+.kkeys .scan-key svg {
+  width: 1.3em;
+  height: 1.3em;
+}
+@media (min-aspect-ratio: 1 / 1) {
+  .kkeys {
+    --kkey-h: clamp(44px, 5.6dvh, 64px);
+    padding: 0.5em;
+  }
+  .kkeys-row,
+  .kkeys-grid {
+    gap: 0.35em;
+  }
+}
+@media (pointer: coarse) and (min-width: 700px) {
+  .kkeys {
+    --kkey-h: clamp(48px, 5.4dvh, 76px);
+  }
+}
+
+/* The six code cells: two groups of three over one real input. */
+.kcode {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  justify-content: center;
+  gap: 1.2em;
+}
+.kcode-group {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 14em;
+  gap: 0.5em;
+}
+.kcode-cell {
+  display: grid;
+  place-items: center;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 4.4em;
+  aspect-ratio: 1;
+  border: 2px solid var(--pk-border-strong);
+  border-radius: 14px;
+  background: var(--pk-surface-page);
+  color: var(--pk-text-strong);
+  font-size: 1.6em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.kcode-cell[data-active] {
+  border-color: var(--signal);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--signal) 28%, transparent);
+}
+.kcode[data-failed] .kcode-cell {
+  border-color: var(--pk-danger-text, var(--pk-text-strong));
+}
+.kcode-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  border: 0;
+  background: none;
+  color: transparent;
+  caret-color: transparent;
+  font-size: 16px;
+}
+fieldset.kkeys {
+  min-width: 0;
+  margin: 0;
+  border: 0;
+}

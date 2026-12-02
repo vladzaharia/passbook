@@ -1376,6 +1376,9 @@ __all__ = [
     "PassesActivityListResponse",
     "PassesActivityListResponseItemsItem",
     "PassesActivityListResult",
+    "PassesAgreementsListResponse",
+    "PassesAgreementsListResponseItemsItem",
+    "PassesAgreementsListResult",
     "PassesAssetsDeleteResponse",
     "PassesAssetsDeleteResult",
     "PassesAssetsListItem",
@@ -3603,6 +3606,8 @@ class BillingCreateEventPassResponse(_Model):
     acceptedTotalMinor: int
     startsAt: int | None
     endsAt: int
+    attendees: int
+    emails: int
 
 class BillingCreatePurchaseParams(_Model):
     addonId: str
@@ -3806,6 +3811,8 @@ class BillingRetrieveEventPassResponse(_Model):
     acceptedTotalMinor: int
     startsAt: int | None
     endsAt: int
+    attendees: int
+    emails: int
 
 class BillingRetrieveResponse(_Model):
     orgId: str
@@ -11612,6 +11619,23 @@ class PassesActivityListResponseItemsItem(_Model):
     data: _Dict[str, _Any]
     at: int
 
+class PassesAgreementsListResponse(_Model):
+    items: _List[PassesAgreementsListResponseItemsItem]
+
+class PassesAgreementsListResponseItemsItem(_Model):
+    id: str
+    agreementId: str
+    versionId: str
+    version: int
+    kind: _Literal["agreement", "waiver"] | str
+    title: str
+    acceptedAt: int
+    signerRole: _Literal["self", "guardian"] | str
+    typedName: str
+    minorName: str | None
+    hasSignature: bool
+    current: bool
+
 class PassesAssetsDeleteResponse(_Model):
     ok: _Literal[True]
 
@@ -14308,6 +14332,8 @@ class PlatformOrgsBillingStartEventPassResponse(_Model):
     acceptedTotalMinor: int
     startsAt: int | None
     endsAt: int
+    attendees: int
+    emails: int
 
 class PlatformOrgsCreateParams(_Model):
     slug: str
@@ -22188,6 +22214,8 @@ PassViewsReplaceBody = PassViewsReplaceParams
 PassViewsReplaceResult = PassViews
 
 PassesActivityListResult = PassesActivityListResponse
+
+PassesAgreementsListResult = PassesAgreementsListResponse
 
 PassesAssetsDeleteResult = PassesAssetsDeleteResponse
 

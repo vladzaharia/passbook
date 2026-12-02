@@ -1,4 +1,4 @@
-// 0451 rebuilds platform_invitations (name, support and an org). These tests hold the rebuild to its promise: the
+// 0461 rebuilds platform_invitations (name, support and an org). These tests hold the rebuild to its promise: the
 // whole sqlite_master differs only in the listed objects, every row comes back unchanged with the new columns at
 // their defaults, the three child tables and their triggers are untouched, and every foreign key still holds.
 // The new CHECKs and triggers: src/worker/modules/idp/invitations/repo-platform-schema.test.ts.
@@ -11,7 +11,7 @@ import {
   withoutTriggers,
 } from './wallet-instances-fixtures.ts';
 
-const file = read(migrationFile('0451'));
+const file = read(migrationFile('0461'));
 const rebuild = /-- rebuild:begin\n([\s\S]*?)-- rebuild:end/.exec(file)?.[1] ?? '';
 const key = (r: string) => r.split('|').slice(0, 2).join('|');
 

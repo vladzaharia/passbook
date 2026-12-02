@@ -3497,6 +3497,19 @@ class PassImportsResource:
         return self._core.request("POST", f"/api/v1/pass-imports/{_p(id)}/undo", body=body, result=m.PassImportsUndoResult, **opts)
 
 
+class PassesAgreementsResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def list(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PassesAgreementsListResult:
+        """The agreements a pass has accepted, newest first `GET /api/v1/passes/{id}/agreements`"""
+        return self._core.request("GET", f"/api/v1/passes/{_p(id)}/agreements", result=m.PassesAgreementsListResult, **opts)
+
+
 class PassesAssetsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -3784,6 +3797,7 @@ class PassesStampsResource:
 class PassesResource:
     def __init__(self, core: Core) -> None:
         self._core = core
+        self.agreements = PassesAgreementsResource(core)
         self.assets = PassesAssetsResource(core)
         self.channels = PassesChannelsResource(core)
         self.check_in_rules = PassesCheckInRulesResource(core)

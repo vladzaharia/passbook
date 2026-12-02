@@ -50,6 +50,8 @@ export function KioskButton({
   hold,
   testId,
   full,
+  disabled,
+  icon,
 }: {
   children: ReactNode;
   onClick: () => void;
@@ -59,6 +61,9 @@ export function KioskButton({
   testId?: string;
   /** Fills the row. */
   full?: boolean;
+  disabled?: boolean;
+  /** A decorative icon before the label. */
+  icon?: ReactNode;
 }) {
   return (
     <button
@@ -69,9 +74,11 @@ export function KioskButton({
       data-hold={hold ? '' : undefined}
       style={hold ? ({ '--kiosk-hold': `${hold}ms` } as React.CSSProperties) : undefined}
       data-testid={testId}
+      disabled={disabled}
       onClick={onClick}
     >
       {hold ? <span className="kbtn-ring" aria-hidden /> : null}
+      {icon}
       <span className="kbtn-label">{children}</span>
     </button>
   );

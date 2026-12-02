@@ -61,6 +61,8 @@ const NOT_COLLECTIONS = new Set([
   '/api/v1/scan/kiosk/hosts',
   // The kiosk wizard's nine fixed starting points.
   '/api/v1/kiosk-presets',
+  // A pass's agreement acceptances: the newest 100, bounded by the frozen contract.
+  '/api/v1/passes/{id}/agreements',
 ]);
 /** Streams keep `after`: a position in an ordered log, not a page. */
 const STREAMS = new Set(['/api/v1/events', '/api/v1/scan/live']);

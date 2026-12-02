@@ -50,13 +50,23 @@ const call = async (method: string, path: string, headers: Headers, body?: unkno
     kit.env,
   );
 };
-const create = async (mode: 'live' | 'test') => {
+const create = async (mode: 'live' | 'test', extra: Record<string, unknown> = {}) => {
   const pass = await makePass(mode);
   return call('POST', '/bundles', fake.admin({ mode }), {
     orgId: kit.org.id,
     name: 'Gate',
     passIds: [pass.id],
+    ...extra,
   });
+};
+
+/** Put the org on a real preset, with no override left to force the value. */
+const setPreset = async (preset: string) => {
+  await run(kit.env.DB, 'DELETE FROM org_entitlement_overrides WHERE org_id = ?', [kit.org.id]);
+  await run(kit.env.DB, 'UPDATE org_entitlements SET preset = ? WHERE org_id = ?', [
+    preset,
+    kit.org.id,
+  ]);
 };
 
 describe('bundle create needs bundles', () => {
@@ -80,6 +90,20 @@ describe('bundle create needs bundles', () => {
     expect((await create('test')).status).toBe(201);
   });
 
+  it('the Admit One starter preset refuses a Live create with no override', async () => {
+    await setPreset('starter');
+    const res = await create('live');
+    expect(res.status).toBe(403);
+    expect(await res.json()).toMatchObject({ code: 'FEATURE_NOT_INCLUDED' });
+    await setPreset('legacy');
+  });
+
+  it('the Admit One starter preset waives the gate in Test with no override', async () => {
+    await setPreset('starter');
+    expect((await create('test')).status).toBe(201);
+    await setPreset('legacy');
+  });
+
   it('existing bundles keep working after a downgrade', async () => {
     await setBundles(1);
     const made = (await (await create('live')).json()) as { id: string };
@@ -89,5 +113,21 @@ describe('bundle create needs bundles', () => {
       200,
     );
     expect((await call('DELETE', `/bundles/${made.id}`, fake.admin())).status).toBe(200);
+  });
+
+  it('send-email still queues the bundle email after a downgrade', async () => {
+    await setBundles(1);
+    const made = (await (await create('live', { holderEmail: 'gate@example.com' })).json()) as {
+      id: string;
+    };
+    await setBundles(0);
+    const res = await call('POST', `/bundles/${made.id}/send-email`, fake.admin(), {});
+    expect(res.status).toBe(202);
+    const queued = await all<{ payload: string }>(
+      kit.env.DB,
+      "SELECT payload FROM outbox WHERE kind = 'email' AND payload LIKE ?",
+      [`%${made.id}%`],
+    );
+    expect(queued.map((r) => JSON.parse(r.payload))).toMatchObject([{ to: 'gate@example.com' }]);
   });
 });

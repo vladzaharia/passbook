@@ -704,3 +704,11 @@ describe('entitlementsOf per request (review L2)', () => {
     expect((await entitlementsOf(ctx(null), org.id)).print).toBe(1);
   });
 });
+
+describe('withinLimit adding', () => {
+  it('refuses an amount that is not a whole number of at least 1', () => {
+    for (const adding of [Number.NaN, Number.POSITIVE_INFINITY, 0, 1.5])
+      expect(() => withinLimit('templates', 'SELECT 0', [], adding)).toThrow(/at least 1/);
+    expect(() => withinLimit('templates', 'SELECT 0', [], 1)).not.toThrow();
+  });
+});
