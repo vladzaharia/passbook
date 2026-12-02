@@ -21,6 +21,8 @@ export interface CandidateRow extends ReleaseScope {
   audiencePolicyRevision: number;
   authorId: string;
   versionAuthorId: string | null;
+  /** The template's brand when the candidate was made; null is the organization itself. */
+  brandId: string | null;
   createdAt: number;
 }
 export type ApprovalKind = 'peer' | 'sole' | 'test';
@@ -48,13 +50,15 @@ export interface ReleaseRow extends ReleaseScope {
   previousReleaseId: string | null;
   rollbackOfReleaseId: string | null;
   createdBy: string | null;
+  brandId: string | null;
   createdAt: number;
 }
 
 const candidateColumns = `id, template_id AS templateId, org_id AS orgId, mode, provider, version,
   candidate_hash AS candidateHash, content_hash AS contentHash, adapter_revision AS adapterRevision,
   adapter_capabilities AS adapterCapabilities, audience_policy_revision AS audiencePolicyRevision,
-  author_id AS authorId, version_author_id AS versionAuthorId, created_at AS createdAt`;
+  author_id AS authorId, version_author_id AS versionAuthorId, brand_id AS brandId,
+  created_at AS createdAt`;
 const approvalColumns = `id, candidate_id AS candidateId, candidate_hash AS candidateHash,
   reviewer_id AS reviewerId, kind, created_at AS createdAt`;
 const releaseColumns = `id, template_id AS templateId, org_id AS orgId, mode, provider, generation,
@@ -62,7 +66,8 @@ const releaseColumns = `id, template_id AS templateId, org_id AS orgId, mode, pr
   adapter_revision AS adapterRevision, adapter_capabilities AS adapterCapabilities,
   audience_policy_revision AS audiencePolicyRevision, source, action, candidate_id AS candidateId,
   approval_id AS approvalId, previous_release_id AS previousReleaseId,
-  rollback_of_release_id AS rollbackOfReleaseId, created_by AS createdBy, created_at AS createdAt`;
+  rollback_of_release_id AS rollbackOfReleaseId, created_by AS createdBy, brand_id AS brandId,
+  created_at AS createdAt`;
 type Stored<T> = Omit<T, 'adapterCapabilities'> & { adapterCapabilities: string };
 function row<T extends { adapterCapabilities: string[] }>(value: Stored<T>): T {
   return { ...value, adapterCapabilities: JSON.parse(value.adapterCapabilities) as string[] } as T;

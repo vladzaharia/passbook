@@ -9,7 +9,7 @@ const db = env.DB;
 const EPOCH_COLUMNS = new Set(EPOCH_TABLES.flatMap((t) => Object.keys(t.epochs)));
 type Row = Record<string, SqlValue>;
 /** A guard trigger or a unique key refused it; never a malformed statement. */
-const GUARD = /UNIQUE constraint failed|immutable|retired|invalid|authority/;
+const GUARD = /UNIQUE constraint failed|immutable|retired|invalid|authority|IMMUTABLE/;
 
 const snapshot = async (table: string, key: string, id: string) =>
   first<Row>(db, `SELECT * FROM ${table} WHERE ${key} = ?`, [id]);
@@ -245,7 +245,7 @@ describe('Rule-2 immutable inputs', () => {
           ]),
           `${t.table}.${column}`,
         ).rejects.toThrow(
-          /connections identity is immutable|orgs identity is immutable|orgs personal marker is immutable|org kind is immutable|passes identity is immutable|scan_events identity is immutable|scan_staff identity is immutable|scanner ID is immutable|scanners identity is immutable|scanning_sessions identity is immutable|invalid wallet provider account transition|provider instance identity is immutable|provider keyset commitment is immutable/,
+          /connections identity is immutable|orgs identity is immutable|orgs personal marker is immutable|org kind is immutable|passes identity is immutable|scan_events identity is immutable|scan_staff identity is immutable|scanner ID is immutable|scanners identity is immutable|scanning_sessions identity is immutable|invalid wallet provider account transition|provider instance identity is immutable|provider keyset commitment is immutable|PASS_BRAND_IMMUTABLE|wallet enrolment brand is immutable/,
         );
       }
     }

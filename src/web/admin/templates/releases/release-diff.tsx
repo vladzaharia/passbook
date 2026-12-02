@@ -13,6 +13,7 @@ const GROUP = {
   back: 'Back',
   images: 'Images',
   barcode: 'Barcode',
+  brand: 'Brand',
   links: 'Links',
   strings: 'Strings',
   other: 'Other changes',

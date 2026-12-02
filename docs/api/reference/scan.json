@@ -1042,6 +1042,18 @@
               },
               "code": "READER_NOT_FOUND"
             },
+            "displays": [
+              {
+                "id": "main",
+                "kind": "inner",
+                "width": 320,
+                "height": 100
+              }
+            ],
+            "arrangement": {
+              "key": "tier",
+              "source": "device"
+            },
             "draftFailures": 1,
             "surfaces": ["phone"],
             "preferred": "phone"
@@ -1107,7 +1119,10 @@
           },
           "appearance": "system",
           "monitorAudience": "public",
-          "sound": false
+          "sound": false,
+          "display": {
+            "arrangement": "operator-customer"
+          }
         }
       },
       "admin": {
@@ -1383,6 +1398,18 @@
               },
               "code": "READER_NOT_FOUND"
             },
+            "displays": [
+              {
+                "id": "main",
+                "kind": "inner",
+                "width": 320,
+                "height": 100
+              }
+            ],
+            "arrangement": {
+              "key": "tier",
+              "source": "device"
+            },
             "draftFailures": 1,
             "surfaces": ["phone"],
             "preferred": "phone"
@@ -1448,7 +1475,10 @@
           },
           "appearance": "system",
           "monitorAudience": "public",
-          "sound": false
+          "sound": false,
+          "display": {
+            "arrangement": "operator-customer"
+          }
         }
       },
       "admin": {
@@ -1745,6 +1775,18 @@
               },
               "code": "READER_NOT_FOUND"
             },
+            "displays": [
+              {
+                "id": "main",
+                "kind": "inner",
+                "width": 320,
+                "height": 100
+              }
+            ],
+            "arrangement": {
+              "key": "tier",
+              "source": "device"
+            },
             "draftFailures": 1,
             "surfaces": ["phone"],
             "preferred": "phone"
@@ -1810,7 +1852,10 @@
           },
           "appearance": "system",
           "monitorAudience": "public",
-          "sound": false
+          "sound": false,
+          "display": {
+            "arrangement": "operator-customer"
+          }
         }
       },
       "admin": {
@@ -2086,6 +2131,18 @@
               },
               "code": "READER_NOT_FOUND"
             },
+            "displays": [
+              {
+                "id": "main",
+                "kind": "inner",
+                "width": 320,
+                "height": 100
+              }
+            ],
+            "arrangement": {
+              "key": "tier",
+              "source": "device"
+            },
             "draftFailures": 1,
             "surfaces": ["phone"],
             "preferred": "phone"
@@ -2151,7 +2208,10 @@
           },
           "appearance": "system",
           "monitorAudience": "public",
-          "sound": false
+          "sound": false,
+          "display": {
+            "arrangement": "operator-customer"
+          }
         }
       },
       "admin": {
@@ -2429,6 +2489,18 @@
                 },
                 "code": "READER_NOT_FOUND"
               },
+              "displays": [
+                {
+                  "id": "main",
+                  "kind": "inner",
+                  "width": 320,
+                  "height": 100
+                }
+              ],
+              "arrangement": {
+                "key": "tier",
+                "source": "device"
+              },
               "draftFailures": 1,
               "surfaces": ["phone"],
               "preferred": "phone"
@@ -2494,7 +2566,10 @@
             },
             "appearance": "system",
             "monitorAudience": "public",
-            "sound": false
+            "sound": false,
+            "display": {
+              "arrangement": "operator-customer"
+            }
           }
         },
         "admin": {
@@ -3557,6 +3632,18 @@
               },
               "code": "READER_NOT_FOUND"
             },
+            "displays": [
+              {
+                "id": "main",
+                "kind": "inner",
+                "width": 320,
+                "height": 100
+              }
+            ],
+            "arrangement": {
+              "key": "tier",
+              "source": "device"
+            },
             "draftFailures": 1,
             "surfaces": ["phone"],
             "preferred": "phone"
@@ -3622,7 +3709,10 @@
           },
           "appearance": "system",
           "monitorAudience": "public",
-          "sound": false
+          "sound": false,
+          "display": {
+            "arrangement": "operator-customer"
+          }
         }
       },
       "admin": {
@@ -4517,6 +4607,18 @@
             },
             "code": "READER_NOT_FOUND"
           },
+          "displays": [
+            {
+              "id": "main",
+              "kind": "inner",
+              "width": 320,
+              "height": 100
+            }
+          ],
+          "arrangement": {
+            "key": "tier",
+            "source": "device"
+          },
           "draftFailures": 1,
           "surfaces": ["phone"],
           "preferred": "phone"
@@ -5397,6 +5499,18 @@
               },
               "code": "READER_NOT_FOUND"
             },
+            "displays": [
+              {
+                "id": "main",
+                "kind": "inner",
+                "width": 320,
+                "height": 100
+              }
+            ],
+            "arrangement": {
+              "key": "tier",
+              "source": "device"
+            },
             "draftFailures": 1,
             "surfaces": ["phone"],
             "preferred": "phone"
@@ -5462,7 +5576,10 @@
           },
           "appearance": "system",
           "monitorAudience": "public",
-          "sound": false
+          "sound": false,
+          "display": {
+            "arrangement": "operator-customer"
+          }
         }
       },
       "admin": {
@@ -5716,6 +5833,119 @@
           "displayName": "Tomas Ortega"
         }
       ]
+    }
+  },
+  "scan.postScanTagPrograms": {
+    "request": {
+      "uid": "04A3B2C1D5E680",
+      "version": "04040404040404040404040404040404040404040404040404040404",
+      "sig": "abababababababababababababababababababababababababababababababababababababababababababababababababababababababab",
+      "auth1": "5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+      "purpose": "blank",
+      "transport": "builtin",
+      "keysetId": "0193a1b2-7c00-7000-8000-000000000041",
+      "idem": "program-0001"
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-000000000043",
+      "resume": false,
+      "apdus": ["a2a2a2a2a2a2a2a2"],
+      "expiresAt": 1798790399999
+    }
+  },
+  "scan.postScanTagProgramsByIdAuth": {
+    "request": {
+      "responses": ["b1b1b1b1b1b1b1b1"]
+    },
+    "response": {
+      "next": "probe",
+      "apdus": ["b2b2b2b2b2b2b2b2"],
+      "stopOn": "9100"
+    }
+  },
+  "scan.postScanTagProgramsByIdProbe": {
+    "request": {
+      "responses": ["c1c1c1c1c1c1c1c1"]
+    },
+    "response": {
+      "next": "probe",
+      "apdus": ["c2c2c2c2c2c2c2c2"],
+      "stopOn": "9100"
+    }
+  },
+  "scan.postScanTagProgramsByIdReauth": {
+    "request": {
+      "responses": ["d1d1d1d1d1d1d1d1"]
+    },
+    "response": {
+      "apdus": ["d2d2d2d2d2d2d2d2"]
+    }
+  },
+  "scan.postScanTagProgramsByIdResult": {
+    "request": {
+      "responses": ["e1e1e1e1e1e1e1e1"],
+      "readback": {
+        "uid": "04A3B2C1D5E680",
+        "uidRandom": false,
+        "tech": "a",
+        "source": "native"
+      },
+      "bind": {
+        "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+        "scope": "pass"
+      },
+      "enrollmentId": "0193a1b2-7c00-7000-8000-d2eb0dbc7382"
+    },
+    "response": {
+      "state": "programmed",
+      "tag": {
+        "id": "0193a1b2-7c00-7000-8000-000000000082",
+        "hint": "316A"
+      },
+      "binding": {
+        "id": "0193a1b2-7c00-7000-8000-faab1deed639",
+        "tagId": "0193a1b2-7c00-7000-8000-000000000082",
+        "scope": "pass",
+        "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+        "passTitle": "Day pass",
+        "userId": null,
+        "holderName": "Ada Example",
+        "source": "scanner",
+        "lent": false,
+        "boundAt": 1795570500000,
+        "boundByName": "Sam Rivera",
+        "scannerName": "Front desk",
+        "expiresAt": 1798790399999,
+        "endedAt": null,
+        "endCause": null
+      },
+      "refusal": null
+    }
+  },
+  "scan.postScanTagProgramsByIdAbort": {
+    "request": {
+      "responses": ["f1f1f1f1f1f1f1f1"],
+      "why": "lost"
+    },
+    "response": {
+      "state": "interrupted"
+    }
+  },
+  "scan.postScanDeviceDiagnostics": {
+    "request": {
+      "reports": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-cfb2300d13ee",
+          "kind": "crash",
+          "at": 1795570500000,
+          "appVersion": "1.4.2",
+          "os": "northwind",
+          "detail": "EXC_BAD_ACCESS SIGSEGV"
+        }
+      ]
+    },
+    "response": {
+      "ids": ["0193a1b2-7c00-7000-8000-6e581695749c"]
     }
   }
 }

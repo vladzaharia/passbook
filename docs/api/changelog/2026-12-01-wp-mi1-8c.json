@@ -1,0 +1,1229 @@
+{
+  "date": "2026-12-01",
+  "changes": [
+    {
+      "key": "DELETE /api/v1/identities/{id}/push-key 200.brandId: field added",
+      "class": "additive",
+      "operationId": "identities.deleteIdentitiesByIdPushKey",
+      "op": "DELETE /api/v1/identities/{id}/push-key",
+      "change": "200.brandId: field added",
+      "note": "The brand the identity or run belongs to; null for the organization itself."
+    },
+    {
+      "key": "DELETE /api/v1/orgs/{orgId}/brands/{brandId} new operation",
+      "class": "additive",
+      "operationId": "brands.deleteOrgsByOrgIdBrandsByBrandId",
+      "op": "DELETE /api/v1/orgs/{orgId}/brands/{brandId}",
+      "change": "new operation",
+      "note": "Archives a brand and frees its slot; 409 BRAND_IN_USE while a template uses it."
+    },
+    {
+      "key": "DELETE /api/v1/orgs/{orgId}/brands/{brandId}/branding/{slot} new operation",
+      "class": "additive",
+      "operationId": "brands.deleteOrgsByOrgIdBrandsByBrandIdBrandingBySlot",
+      "op": "DELETE /api/v1/orgs/{orgId}/brands/{brandId}/branding/{slot}",
+      "change": "new operation",
+      "note": "Removes the brand logo or icon."
+    },
+    {
+      "key": "GET /api/v1/api-keys 200.items[].scopes[]: enum value \"identities:write\" added",
+      "class": "notable",
+      "operationId": "api-keys.getApiKeys",
+      "op": "GET /api/v1/api-keys",
+      "change": "200.items[].scopes[]: enum value \"identities:write\" added",
+      "note": "Live keys can hold identities:write (retire, managed Apple and Google IDs). Roles and child keys never do."
+    },
+    {
+      "key": "GET /api/v1/api-keys/{id} 200.scopes[]: enum value \"identities:write\" added",
+      "class": "notable",
+      "operationId": "api-keys.getApiKeysById",
+      "op": "GET /api/v1/api-keys/{id}",
+      "change": "200.scopes[]: enum value \"identities:write\" added",
+      "note": "Live keys can hold identities:write (retire, managed Apple and Google IDs). Roles and child keys never do."
+    },
+    {
+      "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"identities:write\" added",
+      "class": "notable",
+      "operationId": "api-keys.getApiKeysMe",
+      "op": "GET /api/v1/api-keys/me",
+      "change": "200.scopes[]: enum value \"identities:write\" added",
+      "note": "Live keys can hold identities:write (retire, managed Apple and Google IDs). Roles and child keys never do."
+    },
+    {
+      "key": "GET /api/v1/developer/home 200.keys[].scopes[]: enum value \"identities:write\" added",
+      "class": "notable",
+      "operationId": "developer.getHome",
+      "op": "GET /api/v1/developer/home",
+      "change": "200.keys[].scopes[]: enum value \"identities:write\" added",
+      "note": "Live keys can hold identities:write (retire, managed Apple and Google IDs). Roles and child keys never do."
+    },
+    {
+      "key": "GET /api/v1/developer/rail 200.scopes[]: enum value \"identities:write\" added",
+      "class": "notable",
+      "operationId": "developer.getRail",
+      "op": "GET /api/v1/developer/rail",
+      "change": "200.scopes[]: enum value \"identities:write\" added",
+      "note": "Live keys can hold identities:write (retire, managed Apple and Google IDs). Roles and child keys never do."
+    },
+    {
+      "key": "GET /api/v1/identities 200|0.items[].brandId: field added",
+      "class": "additive",
+      "operationId": "identities.getIdentities",
+      "op": "GET /api/v1/identities",
+      "change": "200|0.items[].brandId: field added",
+      "note": "The brand the identity or run belongs to; null for the organization itself."
+    },
+    {
+      "key": "GET /api/v1/identities/{id} 200.brandId: field added",
+      "class": "additive",
+      "operationId": "identities.getIdentitiesById",
+      "op": "GET /api/v1/identities/{id}",
+      "change": "200.brandId: field added",
+      "note": "The brand the identity or run belongs to; null for the organization itself."
+    },
+    {
+      "key": "GET /api/v1/identity-runs 200.items[].brandId: field added",
+      "class": "additive",
+      "operationId": "identity-runs.getIdentityRuns",
+      "op": "GET /api/v1/identity-runs",
+      "change": "200.items[].brandId: field added",
+      "note": "The brand the identity or run belongs to; null for the organization itself."
+    },
+    {
+      "key": "GET /api/v1/identity-runs 200.items[].targetType: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "identity-runs.getIdentityRuns",
+      "op": "GET /api/v1/identity-runs",
+      "change": "200.items[].targetType: enum value \"brand\" added",
+      "note": "A run for a brand has targetType brand and the brand id as targetId."
+    },
+    {
+      "key": "GET /api/v1/identity-runs/{id} 200.brandId: field added",
+      "class": "additive",
+      "operationId": "identity-runs.getIdentityRunsById",
+      "op": "GET /api/v1/identity-runs/{id}",
+      "change": "200.brandId: field added",
+      "note": "The brand the identity or run belongs to; null for the organization itself."
+    },
+    {
+      "key": "GET /api/v1/identity-runs/{id} 200.targetType: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "identity-runs.getIdentityRunsById",
+      "op": "GET /api/v1/identity-runs/{id}",
+      "change": "200.targetType: enum value \"brand\" added",
+      "note": "A run for a brand has targetType brand and the brand id as targetId."
+    },
+    {
+      "key": "GET /api/v1/me/passes 200.items[].brand: field added",
+      "class": "additive",
+      "operationId": "me.getMePasses",
+      "op": "GET /api/v1/me/passes",
+      "change": "200.items[].brand: field added",
+      "note": "brand is the brand the pass was issued under ({name, logo}); null shows the organization. orgName is the brand's name on a branded pass."
+    },
+    {
+      "key": "GET /api/v1/me/passes/{id} 200.brand: field added",
+      "class": "additive",
+      "operationId": "me.getMePassesById",
+      "op": "GET /api/v1/me/passes/{id}",
+      "change": "200.brand: field added",
+      "note": "brand is the brand the pass was issued under ({name, logo}); null shows the organization. orgName is the brand's name on a branded pass."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/brands new operation",
+      "class": "additive",
+      "operationId": "brands.getOrgsByOrgIdBrands",
+      "op": "GET /api/v1/orgs/{orgId}/brands",
+      "change": "new operation",
+      "note": "List the organization and its brands, with identity slots in use."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/brands/{brandId} new operation",
+      "class": "additive",
+      "operationId": "brands.getOrgsByOrgIdBrandsByBrandId",
+      "op": "GET /api/v1/orgs/{orgId}/brands/{brandId}",
+      "change": "new operation",
+      "note": "Reads a brand."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/brands/{brandId}/branding/{slot}/{scale} new operation",
+      "class": "additive",
+      "operationId": "brands.getOrgsByOrgIdBrandsByBrandIdBrandingBySlotByScale",
+      "op": "GET /api/v1/orgs/{orgId}/brands/{brandId}/branding/{slot}/{scale}",
+      "change": "new operation",
+      "note": "Downloads the brand logo or icon (PNG, @3x or @2x)."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.apple.identity.brandId: field added",
+      "class": "additive",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.apple.identity.brandId: field added",
+      "note": "The brand the identity or run belongs to; null for the organization itself."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.apple.identity.brandName: field added",
+      "class": "additive",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.apple.identity.brandName: field added",
+      "note": "The brand's own name when the identity is set for a brand; null otherwise."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.apple.run.brandId: field added",
+      "class": "additive",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.apple.run.brandId: field added",
+      "note": "The brand the identity or run belongs to; null for the organization itself."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.apple.run.targetType: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.apple.run.targetType: enum value \"brand\" added",
+      "note": "A run for a brand has targetType brand and the brand id as targetId."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.brand.accent.source: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.brand.accent.source: enum value \"brand\" added",
+      "note": "A brand can set it; source brand names it."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.brand.email.fromName.source: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.brand.email.fromName.source: enum value \"brand\" added",
+      "note": "A brand can set it; source brand names it."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.brand.icon.source: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.brand.icon.source: enum value \"brand\" added",
+      "note": "A brand can set it; source brand names it."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.brand.logo.source: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.brand.logo.source: enum value \"brand\" added",
+      "note": "A brand can set it; source brand names it."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.brand.logoHasName.source: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.brand.logoHasName.source: enum value \"brand\" added",
+      "note": "A brand can set it; source brand names it."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.brand.name.source: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.brand.name.source: enum value \"brand\" added",
+      "note": "A brand can set it; source brand names it."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.brand.passColors.source: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.brand.passColors.source: enum value \"brand\" added",
+      "note": "A brand can set it; source brand names it."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.brand.support.email.source: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.brand.support.email.source: enum value \"brand\" added",
+      "note": "A brand can set it; source brand names it."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.brand.support.url.source: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.brand.support.url.source: enum value \"brand\" added",
+      "note": "A brand can set it; source brand names it."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.brand.webLogo.source: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.brand.webLogo.source: enum value \"brand\" added",
+      "note": "A brand can set it; source brand names it."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.channels.apple.levels[].level: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.channels.apple.levels[].level: enum value \"brand\" added",
+      "note": "A brand level is added to the chain."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.channels.google.levels[].level: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.channels.google.levels[].level: enum value \"brand\" added",
+      "note": "A brand level is added to the chain."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.channels.mobile.levels[].level: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.channels.mobile.levels[].level: enum value \"brand\" added",
+      "note": "A brand level is added to the chain."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.channels.nfc.levels[].level: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.channels.nfc.levels[].level: enum value \"brand\" added",
+      "note": "A brand level is added to the chain."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.channels.paper.levels[].level: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.channels.paper.levels[].level: enum value \"brand\" added",
+      "note": "A brand level is added to the chain."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.channels.samsung.levels[].level: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.channels.samsung.levels[].level: enum value \"brand\" added",
+      "note": "A brand level is added to the chain."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup optional parameter query:brandId added",
+      "class": "additive",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "optional parameter query:brandId added",
+      "note": "brandId reads or changes one brand’s setup."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/wallet-accounts/google/managed optional parameter query:brandId added",
+      "class": "additive",
+      "operationId": "wallet-credentials.getOrgsByOrgIdWalletAccountsGoogleManaged",
+      "op": "GET /api/v1/orgs/{orgId}/wallet-accounts/google/managed",
+      "change": "optional parameter query:brandId added",
+      "note": "Reads the latest issuer run of one brand; without it, the organization's."
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/channels 200.levels.apple[].level: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "passes.getPassesByIdChannels",
+      "op": "GET /api/v1/passes/{id}/channels",
+      "change": "200.levels.apple[].level: enum value \"brand\" added",
+      "note": "A brand level is added to the chain."
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/channels 200.levels.google[].level: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "passes.getPassesByIdChannels",
+      "op": "GET /api/v1/passes/{id}/channels",
+      "change": "200.levels.google[].level: enum value \"brand\" added",
+      "note": "A brand level is added to the chain."
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/channels 200.levels.mobile[].level: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "passes.getPassesByIdChannels",
+      "op": "GET /api/v1/passes/{id}/channels",
+      "change": "200.levels.mobile[].level: enum value \"brand\" added",
+      "note": "A brand level is added to the chain."
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/channels 200.levels.nfc[].level: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "passes.getPassesByIdChannels",
+      "op": "GET /api/v1/passes/{id}/channels",
+      "change": "200.levels.nfc[].level: enum value \"brand\" added",
+      "note": "A brand level is added to the chain."
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/channels 200.levels.paper[].level: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "passes.getPassesByIdChannels",
+      "op": "GET /api/v1/passes/{id}/channels",
+      "change": "200.levels.paper[].level: enum value \"brand\" added",
+      "note": "A brand level is added to the chain."
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/channels 200.levels.samsung[].level: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "passes.getPassesByIdChannels",
+      "op": "GET /api/v1/passes/{id}/channels",
+      "change": "200.levels.samsung[].level: enum value \"brand\" added",
+      "note": "A brand level is added to the chain."
+    },
+    {
+      "key": "GET /api/v1/platform/apple/identities 200.items[].brandId: field added",
+      "class": "additive",
+      "operationId": "wallet-identities.getPlatformAppleIdentities",
+      "op": "GET /api/v1/platform/apple/identities",
+      "change": "200.items[].brandId: field added",
+      "note": "The brand the identity or run belongs to; null for the organization itself."
+    },
+    {
+      "key": "GET /api/v1/platform/apple/identity-moves/preview optional parameter query:brandId added",
+      "class": "additive",
+      "operationId": "wallet-identities.getPlatformAppleIdentityMovesPreview",
+      "op": "GET /api/v1/platform/apple/identity-moves/preview",
+      "change": "optional parameter query:brandId added",
+      "note": "brandId limits the move to passes of one brand."
+    },
+    {
+      "key": "GET /api/v1/platform/apple/identity-moves/preview optional parameter query:templateId added",
+      "class": "additive",
+      "operationId": "wallet-identities.getPlatformAppleIdentityMovesPreview",
+      "op": "GET /api/v1/platform/apple/identity-moves/preview",
+      "change": "optional parameter query:templateId added",
+      "note": "templateId limits the move to passes of one template."
+    },
+    {
+      "key": "GET /api/v1/platform/apple/identity-moves/preview optional parameter query:toBrandId added",
+      "class": "additive",
+      "operationId": "wallet-identities.getPlatformAppleIdentityMovesPreview",
+      "op": "GET /api/v1/platform/apple/identity-moves/preview",
+      "change": "optional parameter query:toBrandId added",
+      "note": "toBrandId moves the matching passes to that brand (org for the default); the replacement takes it."
+    },
+    {
+      "key": "GET /api/v1/templates 200.items[].brandId: field added",
+      "class": "additive",
+      "operationId": "templates.getTemplates",
+      "op": "GET /api/v1/templates",
+      "change": "200.items[].brandId: field added",
+      "note": "brandId: the brand the template, candidate or release carries; null is the organization."
+    },
+    {
+      "key": "GET /api/v1/templates/{id} 200.brandId: field added",
+      "class": "additive",
+      "operationId": "templates.getTemplatesById",
+      "op": "GET /api/v1/templates/{id}",
+      "change": "200.brandId: field added",
+      "note": "brandId: the brand the template, candidate or release carries; null is the organization."
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/brand/preview new operation",
+      "class": "additive",
+      "operationId": "templates.getTemplatesByIdBrandPreview",
+      "op": "GET /api/v1/templates/{id}/brand/preview",
+      "change": "new operation",
+      "note": "Counts the Live passes that keep their brand if the template moves to the given brand."
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/candidates 200.items[].brandId: field added",
+      "class": "additive",
+      "operationId": "templates.getTemplatesByIdCandidates",
+      "op": "GET /api/v1/templates/{id}/candidates",
+      "change": "200.items[].brandId: field added",
+      "note": "brandId: the brand the template, candidate or release carries; null is the organization."
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/channels 200.levels.apple[].level: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "templates.getTemplatesByIdChannels",
+      "op": "GET /api/v1/templates/{id}/channels",
+      "change": "200.levels.apple[].level: enum value \"brand\" added",
+      "note": "A brand level is added to the chain."
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/channels 200.levels.google[].level: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "templates.getTemplatesByIdChannels",
+      "op": "GET /api/v1/templates/{id}/channels",
+      "change": "200.levels.google[].level: enum value \"brand\" added",
+      "note": "A brand level is added to the chain."
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/channels 200.levels.mobile[].level: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "templates.getTemplatesByIdChannels",
+      "op": "GET /api/v1/templates/{id}/channels",
+      "change": "200.levels.mobile[].level: enum value \"brand\" added",
+      "note": "A brand level is added to the chain."
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/channels 200.levels.nfc[].level: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "templates.getTemplatesByIdChannels",
+      "op": "GET /api/v1/templates/{id}/channels",
+      "change": "200.levels.nfc[].level: enum value \"brand\" added",
+      "note": "A brand level is added to the chain."
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/channels 200.levels.paper[].level: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "templates.getTemplatesByIdChannels",
+      "op": "GET /api/v1/templates/{id}/channels",
+      "change": "200.levels.paper[].level: enum value \"brand\" added",
+      "note": "A brand level is added to the chain."
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/channels 200.levels.samsung[].level: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "templates.getTemplatesByIdChannels",
+      "op": "GET /api/v1/templates/{id}/channels",
+      "change": "200.levels.samsung[].level: enum value \"brand\" added",
+      "note": "A brand level is added to the chain."
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/releases 200.active.brandId: field added",
+      "class": "additive",
+      "operationId": "templates.getTemplatesByIdReleases",
+      "op": "GET /api/v1/templates/{id}/releases",
+      "change": "200.active.brandId: field added",
+      "note": "brandId: the brand the template, candidate or release carries; null is the organization."
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/releases 200.items[].brandId: field added",
+      "class": "additive",
+      "operationId": "templates.getTemplatesByIdReleases",
+      "op": "GET /api/v1/templates/{id}/releases",
+      "change": "200.items[].brandId: field added",
+      "note": "brandId: the brand the template, candidate or release carries; null is the organization."
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/rollout 200.changes[].group: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "templates.getTemplatesByIdRollout",
+      "op": "GET /api/v1/templates/{id}/rollout",
+      "change": "200.changes[].group: enum value \"brand\" added",
+      "note": "The release diff has a brand group when the brand changes."
+    },
+    {
+      "key": "GET /api/v1/wallet-identities 200.items[].brandId: field added",
+      "class": "additive",
+      "operationId": "wallet-identities.getWalletIdentities",
+      "op": "GET /api/v1/wallet-identities",
+      "change": "200.items[].brandId: field added",
+      "note": "The brand the identity or run belongs to; null for the organization itself."
+    },
+    {
+      "key": "GET /api/v1/wallet-identities 200.items[].brandName: field added",
+      "class": "additive",
+      "operationId": "wallet-identities.getWalletIdentities",
+      "op": "GET /api/v1/wallet-identities",
+      "change": "200.items[].brandName: field added",
+      "note": "The brand's own name when the identity is set for a brand; null otherwise."
+    },
+    {
+      "key": "GET /brand/{orgId}/{brandId}/{file} new operation",
+      "class": "additive",
+      "operationId": "public.getBrandByOrgIdByBrandIdByFile",
+      "op": "GET /brand/{orgId}/{brandId}/{file}",
+      "change": "new operation",
+      "note": "Serves a brand's logo to holder pages and emails without a session; the path names the PNG's digest."
+    },
+    {
+      "key": "PATCH /api/v1/identities/{id} 200.brandId: field added",
+      "class": "additive",
+      "operationId": "identities.patchIdentitiesById",
+      "op": "PATCH /api/v1/identities/{id}",
+      "change": "200.brandId: field added",
+      "note": "The brand the identity or run belongs to; null for the organization itself."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/brands/{brandId} new operation",
+      "class": "additive",
+      "operationId": "brands.patchOrgsByOrgIdBrandsByBrandId",
+      "op": "PATCH /api/v1/orgs/{orgId}/brands/{brandId}",
+      "change": "new operation",
+      "note": "Changes a brand name or look; expectedRevision guards a stale edit (409 BRAND_CHANGED)."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.apple.identity.brandId: field added",
+      "class": "additive",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.apple.identity.brandId: field added",
+      "note": "The brand the identity or run belongs to; null for the organization itself."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.apple.identity.brandName: field added",
+      "class": "additive",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.apple.identity.brandName: field added",
+      "note": "The brand's own name when the identity is set for a brand; null otherwise."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.apple.run.brandId: field added",
+      "class": "additive",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.apple.run.brandId: field added",
+      "note": "The brand the identity or run belongs to; null for the organization itself."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.apple.run.targetType: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.apple.run.targetType: enum value \"brand\" added",
+      "note": "A run for a brand has targetType brand and the brand id as targetId."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.brand.accent.source: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.brand.accent.source: enum value \"brand\" added",
+      "note": "A brand can set it; source brand names it."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.brand.email.fromName.source: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.brand.email.fromName.source: enum value \"brand\" added",
+      "note": "A brand can set it; source brand names it."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.brand.icon.source: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.brand.icon.source: enum value \"brand\" added",
+      "note": "A brand can set it; source brand names it."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.brand.logo.source: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.brand.logo.source: enum value \"brand\" added",
+      "note": "A brand can set it; source brand names it."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.brand.logoHasName.source: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.brand.logoHasName.source: enum value \"brand\" added",
+      "note": "A brand can set it; source brand names it."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.brand.name.source: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.brand.name.source: enum value \"brand\" added",
+      "note": "A brand can set it; source brand names it."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.brand.passColors.source: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.brand.passColors.source: enum value \"brand\" added",
+      "note": "A brand can set it; source brand names it."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.brand.support.email.source: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.brand.support.email.source: enum value \"brand\" added",
+      "note": "A brand can set it; source brand names it."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.brand.support.url.source: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.brand.support.url.source: enum value \"brand\" added",
+      "note": "A brand can set it; source brand names it."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.brand.webLogo.source: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.brand.webLogo.source: enum value \"brand\" added",
+      "note": "A brand can set it; source brand names it."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.channels.apple.levels[].level: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.channels.apple.levels[].level: enum value \"brand\" added",
+      "note": "A brand level is added to the chain."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.channels.google.levels[].level: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.channels.google.levels[].level: enum value \"brand\" added",
+      "note": "A brand level is added to the chain."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.channels.mobile.levels[].level: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.channels.mobile.levels[].level: enum value \"brand\" added",
+      "note": "A brand level is added to the chain."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.channels.nfc.levels[].level: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.channels.nfc.levels[].level: enum value \"brand\" added",
+      "note": "A brand level is added to the chain."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.channels.paper.levels[].level: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.channels.paper.levels[].level: enum value \"brand\" added",
+      "note": "A brand level is added to the chain."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.channels.samsung.levels[].level: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.channels.samsung.levels[].level: enum value \"brand\" added",
+      "note": "A brand level is added to the chain."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup optional parameter query:brandId added",
+      "class": "additive",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "optional parameter query:brandId added",
+      "note": "brandId reads or changes one brand’s setup."
+    },
+    {
+      "key": "PATCH /api/v1/templates/{id} 200.brandId: field added",
+      "class": "additive",
+      "operationId": "templates.patchTemplatesById",
+      "op": "PATCH /api/v1/templates/{id}",
+      "change": "200.brandId: field added",
+      "note": "brandId: the brand the template, candidate or release carries; null is the organization."
+    },
+    {
+      "key": "POST /api/v1/api-keys 201.scopes[]: enum value \"identities:write\" added",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeys",
+      "op": "POST /api/v1/api-keys",
+      "change": "201.scopes[]: enum value \"identities:write\" added",
+      "note": "Live keys can hold identities:write (retire, managed Apple and Google IDs). Roles and child keys never do."
+    },
+    {
+      "key": "POST /api/v1/api-keys body.scopes[]: enum value \"identities:write\" added",
+      "class": "additive",
+      "operationId": "api-keys.postApiKeys",
+      "op": "POST /api/v1/api-keys",
+      "change": "body.scopes[]: enum value \"identities:write\" added",
+      "note": "Live keys can hold identities:write (retire, managed Apple and Google IDs). Roles and child keys never do."
+    },
+    {
+      "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.scopes[]: enum value \"identities:write\" added",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeysByIdRotate",
+      "op": "POST /api/v1/api-keys/{id}/rotate",
+      "change": "201.key|0.scopes[]: enum value \"identities:write\" added",
+      "note": "Live keys can hold identities:write (retire, managed Apple and Google IDs). Roles and child keys never do."
+    },
+    {
+      "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.scopes[]: enum value \"identities:write\" added",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeysByIdRotate",
+      "op": "POST /api/v1/api-keys/{id}/rotate",
+      "change": "201.key|1.scopes[]: enum value \"identities:write\" added",
+      "note": "Live keys can hold identities:write (retire, managed Apple and Google IDs). Roles and child keys never do."
+    },
+    {
+      "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.scopes[]: enum value \"identities:write\" added",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeysByIdRotate",
+      "op": "POST /api/v1/api-keys/{id}/rotate",
+      "change": "201.previous.scopes[]: enum value \"identities:write\" added",
+      "note": "Live keys can hold identities:write (retire, managed Apple and Google IDs). Roles and child keys never do."
+    },
+    {
+      "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"identities:write\" added",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeysMeRotate",
+      "op": "POST /api/v1/api-keys/me/rotate",
+      "change": "201.key|0.scopes[]: enum value \"identities:write\" added",
+      "note": "Live keys can hold identities:write (retire, managed Apple and Google IDs). Roles and child keys never do."
+    },
+    {
+      "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"identities:write\" added",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeysMeRotate",
+      "op": "POST /api/v1/api-keys/me/rotate",
+      "change": "201.key|1.scopes[]: enum value \"identities:write\" added",
+      "note": "Live keys can hold identities:write (retire, managed Apple and Google IDs). Roles and child keys never do."
+    },
+    {
+      "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"identities:write\" added",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeysMeRotate",
+      "op": "POST /api/v1/api-keys/me/rotate",
+      "change": "201.previous.scopes[]: enum value \"identities:write\" added",
+      "note": "Live keys can hold identities:write (retire, managed Apple and Google IDs). Roles and child keys never do."
+    },
+    {
+      "key": "POST /api/v1/identities 201.brandId: field added",
+      "class": "additive",
+      "operationId": "identities.postIdentities",
+      "op": "POST /api/v1/identities",
+      "change": "201.brandId: field added",
+      "note": "The brand the identity or run belongs to; null for the organization itself."
+    },
+    {
+      "key": "POST /api/v1/identities/{id}/renew 202.brandId: field added",
+      "class": "additive",
+      "operationId": "identities.postIdentitiesByIdRenew",
+      "op": "POST /api/v1/identities/{id}/renew",
+      "change": "202.brandId: field added",
+      "note": "The brand the identity or run belongs to; null for the organization itself."
+    },
+    {
+      "key": "POST /api/v1/identities/{id}/renew 202.targetType: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "identities.postIdentitiesByIdRenew",
+      "op": "POST /api/v1/identities/{id}/renew",
+      "change": "202.targetType: enum value \"brand\" added",
+      "note": "A run for a brand has targetType brand and the brand id as targetId."
+    },
+    {
+      "key": "POST /api/v1/identities/{id}/retire new operation",
+      "class": "additive",
+      "operationId": "identities.postIdentitiesByIdRetire",
+      "op": "POST /api/v1/identities/{id}/retire",
+      "change": "new operation",
+      "note": "Retire an identity of your organization for good. Needs a key with identities:write."
+    },
+    {
+      "key": "POST /api/v1/identities/{id}/revoke-certificate 202.brandId: field added",
+      "class": "additive",
+      "operationId": "identities.postIdentitiesByIdRevokeCertificate",
+      "op": "POST /api/v1/identities/{id}/revoke-certificate",
+      "change": "202.brandId: field added",
+      "note": "The brand the identity or run belongs to; null for the organization itself."
+    },
+    {
+      "key": "POST /api/v1/identities/{id}/revoke-certificate 202.targetType: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "identities.postIdentitiesByIdRevokeCertificate",
+      "op": "POST /api/v1/identities/{id}/revoke-certificate",
+      "change": "202.targetType: enum value \"brand\" added",
+      "note": "A run for a brand has targetType brand and the brand id as targetId."
+    },
+    {
+      "key": "POST /api/v1/identities/{id}/rotate 200.brandId: field added",
+      "class": "additive",
+      "operationId": "identities.postIdentitiesByIdRotate",
+      "op": "POST /api/v1/identities/{id}/rotate",
+      "change": "200.brandId: field added",
+      "note": "The brand the identity or run belongs to; null for the organization itself."
+    },
+    {
+      "key": "POST /api/v1/identity-runs/{id}/cancel 200.brandId: field added",
+      "class": "additive",
+      "operationId": "identity-runs.postIdentityRunsByIdCancel",
+      "op": "POST /api/v1/identity-runs/{id}/cancel",
+      "change": "200.brandId: field added",
+      "note": "The brand the identity or run belongs to; null for the organization itself."
+    },
+    {
+      "key": "POST /api/v1/identity-runs/{id}/cancel 200.targetType: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "identity-runs.postIdentityRunsByIdCancel",
+      "op": "POST /api/v1/identity-runs/{id}/cancel",
+      "change": "200.targetType: enum value \"brand\" added",
+      "note": "A run for a brand has targetType brand and the brand id as targetId."
+    },
+    {
+      "key": "POST /api/v1/identity-runs/{id}/retry 202.brandId: field added",
+      "class": "additive",
+      "operationId": "identity-runs.postIdentityRunsByIdRetry",
+      "op": "POST /api/v1/identity-runs/{id}/retry",
+      "change": "202.brandId: field added",
+      "note": "The brand the identity or run belongs to; null for the organization itself."
+    },
+    {
+      "key": "POST /api/v1/identity-runs/{id}/retry 202.targetType: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "identity-runs.postIdentityRunsByIdRetry",
+      "op": "POST /api/v1/identity-runs/{id}/retry",
+      "change": "202.targetType: enum value \"brand\" added",
+      "note": "A run for a brand has targetType brand and the brand id as targetId."
+    },
+    {
+      "key": "POST /api/v1/orgs/{orgId}/brands new operation",
+      "class": "additive",
+      "operationId": "brands.postOrgsByOrgIdBrands",
+      "op": "POST /api/v1/orgs/{orgId}/brands",
+      "change": "new operation",
+      "note": "Creates a brand; it takes a slot of identity.managed (the org holds one, so a limit of 3 allows 2 brands). Over the limit answers 403 FEATURE_LIMIT_REACHED."
+    },
+    {
+      "key": "POST /api/v1/orgs/{orgId}/identities/apple 202.brandId: field added",
+      "class": "additive",
+      "operationId": "identity-runs.postOrgsByOrgIdIdentitiesApple",
+      "op": "POST /api/v1/orgs/{orgId}/identities/apple",
+      "change": "202.brandId: field added",
+      "note": "The brand the identity or run belongs to; null for the organization itself."
+    },
+    {
+      "key": "POST /api/v1/orgs/{orgId}/identities/apple 202.targetType: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "identity-runs.postOrgsByOrgIdIdentitiesApple",
+      "op": "POST /api/v1/orgs/{orgId}/identities/apple",
+      "change": "202.targetType: enum value \"brand\" added",
+      "note": "A run for a brand has targetType brand and the brand id as targetId."
+    },
+    {
+      "key": "POST /api/v1/orgs/{orgId}/identities/apple body.brandId: optional input field added",
+      "class": "additive",
+      "operationId": "identity-runs.postOrgsByOrgIdIdentitiesApple",
+      "op": "POST /api/v1/orgs/{orgId}/identities/apple",
+      "change": "body.brandId: optional input field added",
+      "note": "Optional: start the Apple identity for one brand. Left out, it is for the organization itself."
+    },
+    {
+      "key": "POST /api/v1/orgs/{orgId}/wallet-accounts/google/{credentialId}/retire new operation",
+      "class": "additive",
+      "operationId": "wallet-credentials.postOrgsByOrgIdWalletAccountsGoogleByCredentialIdRetire",
+      "op": "POST /api/v1/orgs/{orgId}/wallet-accounts/google/{credentialId}/retire",
+      "change": "new operation",
+      "note": "Retires a managed Google issuer for good; its passes keep updating and the brand's new start gets 409 BRAND_ID_RETIRED."
+    },
+    {
+      "key": "POST /api/v1/orgs/{orgId}/wallet-accounts/google/managed body.brandId: optional input field added",
+      "class": "additive",
+      "operationId": "wallet-credentials.postOrgsByOrgIdWalletAccountsGoogleManaged",
+      "op": "POST /api/v1/orgs/{orgId}/wallet-accounts/google/managed",
+      "change": "body.brandId: optional input field added",
+      "note": "Starts the issuer for a brand, named after it, with its own enrolment. Counts against identity.managed."
+    },
+    {
+      "key": "POST /api/v1/platform/apple/identities 202.brandId: field added",
+      "class": "additive",
+      "operationId": "wallet-identities.postPlatformAppleIdentities",
+      "op": "POST /api/v1/platform/apple/identities",
+      "change": "202.brandId: field added",
+      "note": "The brand the identity or run belongs to; null for the organization itself."
+    },
+    {
+      "key": "POST /api/v1/platform/apple/identities 202.targetType: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "wallet-identities.postPlatformAppleIdentities",
+      "op": "POST /api/v1/platform/apple/identities",
+      "change": "202.targetType: enum value \"brand\" added",
+      "note": "A run for a brand has targetType brand and the brand id as targetId."
+    },
+    {
+      "key": "POST /api/v1/platform/apple/identity-moves body.brandId: optional input field added",
+      "class": "additive",
+      "operationId": "wallet-identities.postPlatformAppleIdentityMoves",
+      "op": "POST /api/v1/platform/apple/identity-moves",
+      "change": "body.brandId: optional input field added",
+      "note": "brandId limits the move to passes of one brand."
+    },
+    {
+      "key": "POST /api/v1/platform/apple/identity-moves body.templateId: optional input field added",
+      "class": "additive",
+      "operationId": "wallet-identities.postPlatformAppleIdentityMoves",
+      "op": "POST /api/v1/platform/apple/identity-moves",
+      "change": "body.templateId: optional input field added",
+      "note": "templateId limits the move to passes of one template."
+    },
+    {
+      "key": "POST /api/v1/platform/apple/identity-moves body.toBrandId: optional input field added",
+      "class": "additive",
+      "operationId": "wallet-identities.postPlatformAppleIdentityMoves",
+      "op": "POST /api/v1/platform/apple/identity-moves",
+      "change": "body.toBrandId: optional input field added",
+      "note": "toBrandId moves the matching passes to that brand (org for the default); the replacement takes it."
+    },
+    {
+      "key": "POST /api/v1/platform/orgs/{orgId}/wallet-accounts/google/managed body.brandId: optional input field added",
+      "class": "additive",
+      "operationId": "wallet-platform.postPlatformOrgsByOrgIdWalletAccountsGoogleManaged",
+      "op": "POST /api/v1/platform/orgs/{orgId}/wallet-accounts/google/managed",
+      "change": "body.brandId: optional input field added",
+      "note": "Starts the issuer for one brand of the org."
+    },
+    {
+      "key": "POST /api/v1/platform/orgs/{orgId}/wallet-accounts/google/managed/complete body.brandId: optional input field added",
+      "class": "additive",
+      "operationId": "wallet-platform.postPlatformOrgsByOrgIdWalletAccountsGoogleManagedComplete",
+      "op": "POST /api/v1/platform/orgs/{orgId}/wallet-accounts/google/managed/complete",
+      "change": "body.brandId: optional input field added",
+      "note": "Finishes the parked issuer of one brand of the org."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/archive 200.brandId: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdArchive",
+      "op": "POST /api/v1/templates/{id}/archive",
+      "change": "200.brandId: field added",
+      "note": "brandId: the brand the template, candidate or release carries; null is the organization."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/candidates 201.brandId: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdCandidates",
+      "op": "POST /api/v1/templates/{id}/candidates",
+      "change": "201.brandId: field added",
+      "note": "brandId: the brand the template, candidate or release carries; null is the organization."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/candidates/promote 201.brandId: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdCandidatesPromote",
+      "op": "POST /api/v1/templates/{id}/candidates/promote",
+      "change": "201.brandId: field added",
+      "note": "brandId: the brand the template, candidate or release carries; null is the organization."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/clone 201.brandId: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdClone",
+      "op": "POST /api/v1/templates/{id}/clone",
+      "change": "201.brandId: field added",
+      "note": "brandId: the brand the template, candidate or release carries; null is the organization."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/ops 200.template.brandId: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdOps",
+      "op": "POST /api/v1/templates/{id}/ops",
+      "change": "200.template.brandId: field added",
+      "note": "brandId: the brand the template, candidate or release carries; null is the organization."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/release 200|1.diff[].group: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "templates.postTemplatesByIdRelease",
+      "op": "POST /api/v1/templates/{id}/release",
+      "change": "200|1.diff[].group: enum value \"brand\" added",
+      "note": "The release diff has a brand group when the brand changes."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/releases 201.brandId: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdReleases",
+      "op": "POST /api/v1/templates/{id}/releases",
+      "change": "201.brandId: field added",
+      "note": "brandId: the brand the template, candidate or release carries; null is the organization."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/releases/rollback 201.brandId: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdReleasesRollback",
+      "op": "POST /api/v1/templates/{id}/releases/rollback",
+      "change": "201.brandId: field added",
+      "note": "brandId: the brand the template, candidate or release carries; null is the organization."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/restore 200.brandId: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdRestore",
+      "op": "POST /api/v1/templates/{id}/restore",
+      "change": "200.brandId: field added",
+      "note": "brandId: the brand the template, candidate or release carries; null is the organization."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/review-requests 200|1.diff[].group: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "templates.postTemplatesByIdReviewRequests",
+      "op": "POST /api/v1/templates/{id}/review-requests",
+      "change": "200|1.diff[].group: enum value \"brand\" added",
+      "note": "The release diff has a brand group when the brand changes."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/share 200.brandId: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdShare",
+      "op": "POST /api/v1/templates/{id}/share",
+      "change": "200.brandId: field added",
+      "note": "brandId: the brand the template, candidate or release carries; null is the organization."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/use 201.brandId: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdUse",
+      "op": "POST /api/v1/templates/{id}/use",
+      "change": "201.brandId: field added",
+      "note": "brandId: the brand the template, candidate or release carries; null is the organization."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/use/check 200.template.brandId: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdUseCheck",
+      "op": "POST /api/v1/templates/{id}/use/check",
+      "change": "200.template.brandId: field added",
+      "note": "brandId: the brand the template, candidate or release carries; null is the organization."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/versions 200.template.brandId: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdVersions",
+      "op": "POST /api/v1/templates/{id}/versions",
+      "change": "200.template.brandId: field added",
+      "note": "brandId: the brand the template, candidate or release carries; null is the organization."
+    },
+    {
+      "key": "PUT /api/v1/identities/{id}/push-key 200.brandId: field added",
+      "class": "additive",
+      "operationId": "identities.putIdentitiesByIdPushKey",
+      "op": "PUT /api/v1/identities/{id}/push-key",
+      "change": "200.brandId: field added",
+      "note": "The brand the identity or run belongs to; null for the organization itself."
+    },
+    {
+      "key": "PUT /api/v1/orgs/{orgId}/brands/{brandId}/branding/{slot} new operation",
+      "class": "additive",
+      "operationId": "brands.putOrgsByOrgIdBrandsByBrandIdBrandingBySlot",
+      "op": "PUT /api/v1/orgs/{orgId}/brands/{brandId}/branding/{slot}",
+      "change": "new operation",
+      "note": "Uploads the brand logo or icon (@3x PNG, @2x derived); same size and type rules as the organization pass images."
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/channels 200.levels.apple[].level: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "passes.putPassesByIdChannels",
+      "op": "PUT /api/v1/passes/{id}/channels",
+      "change": "200.levels.apple[].level: enum value \"brand\" added",
+      "note": "A brand level is added to the chain."
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/channels 200.levels.google[].level: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "passes.putPassesByIdChannels",
+      "op": "PUT /api/v1/passes/{id}/channels",
+      "change": "200.levels.google[].level: enum value \"brand\" added",
+      "note": "A brand level is added to the chain."
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/channels 200.levels.mobile[].level: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "passes.putPassesByIdChannels",
+      "op": "PUT /api/v1/passes/{id}/channels",
+      "change": "200.levels.mobile[].level: enum value \"brand\" added",
+      "note": "A brand level is added to the chain."
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/channels 200.levels.nfc[].level: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "passes.putPassesByIdChannels",
+      "op": "PUT /api/v1/passes/{id}/channels",
+      "change": "200.levels.nfc[].level: enum value \"brand\" added",
+      "note": "A brand level is added to the chain."
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/channels 200.levels.paper[].level: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "passes.putPassesByIdChannels",
+      "op": "PUT /api/v1/passes/{id}/channels",
+      "change": "200.levels.paper[].level: enum value \"brand\" added",
+      "note": "A brand level is added to the chain."
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/channels 200.levels.samsung[].level: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "passes.putPassesByIdChannels",
+      "op": "PUT /api/v1/passes/{id}/channels",
+      "change": "200.levels.samsung[].level: enum value \"brand\" added",
+      "note": "A brand level is added to the chain."
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/brand new operation",
+      "class": "additive",
+      "operationId": "templates.putTemplatesByIdBrand",
+      "op": "PUT /api/v1/templates/{id}/brand",
+      "change": "new operation",
+      "note": "Sets a template's draft brand (null is the organization). Live passes keep their brand until a Live release."
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/channels 200.levels.apple[].level: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "templates.putTemplatesByIdChannels",
+      "op": "PUT /api/v1/templates/{id}/channels",
+      "change": "200.levels.apple[].level: enum value \"brand\" added",
+      "note": "A brand level is added to the chain."
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/channels 200.levels.google[].level: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "templates.putTemplatesByIdChannels",
+      "op": "PUT /api/v1/templates/{id}/channels",
+      "change": "200.levels.google[].level: enum value \"brand\" added",
+      "note": "A brand level is added to the chain."
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/channels 200.levels.mobile[].level: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "templates.putTemplatesByIdChannels",
+      "op": "PUT /api/v1/templates/{id}/channels",
+      "change": "200.levels.mobile[].level: enum value \"brand\" added",
+      "note": "A brand level is added to the chain."
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/channels 200.levels.nfc[].level: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "templates.putTemplatesByIdChannels",
+      "op": "PUT /api/v1/templates/{id}/channels",
+      "change": "200.levels.nfc[].level: enum value \"brand\" added",
+      "note": "A brand level is added to the chain."
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/channels 200.levels.paper[].level: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "templates.putTemplatesByIdChannels",
+      "op": "PUT /api/v1/templates/{id}/channels",
+      "change": "200.levels.paper[].level: enum value \"brand\" added",
+      "note": "A brand level is added to the chain."
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/channels 200.levels.samsung[].level: enum value \"brand\" added",
+      "class": "notable",
+      "operationId": "templates.putTemplatesByIdChannels",
+      "op": "PUT /api/v1/templates/{id}/channels",
+      "change": "200.levels.samsung[].level: enum value \"brand\" added",
+      "note": "A brand level is added to the chain."
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/manifest 200.brandId: field added",
+      "class": "additive",
+      "operationId": "templates.putTemplatesByIdManifest",
+      "op": "PUT /api/v1/templates/{id}/manifest",
+      "change": "200.brandId: field added",
+      "note": "brandId: the brand the template, candidate or release carries; null is the organization."
+    }
+  ]
+}

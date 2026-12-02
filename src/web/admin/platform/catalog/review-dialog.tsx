@@ -8,6 +8,7 @@ export type ReviewPhase =
   | { kind: 'review' }
   | { kind: 'saving' }
   | { kind: 'conflict' }
+  | { kind: 'invalid'; problems: readonly string[] }
   | { kind: 'published'; version: number; lost: number }
   | { kind: 'result'; violations: readonly Violation[]; unplaced: readonly Violation[] };
 
@@ -110,6 +111,13 @@ export function ReviewDialog(p: ReviewDialogProps) {
               <p role="alert" className="text-sm text-danger">
                 The draft changed since you opened it. Reload to continue.
               </p>
+            ) : null}
+            {phase.kind === 'invalid' ? (
+              <ul role="alert" className="flex flex-col gap-1 text-sm text-danger">
+                {phase.problems.map((m) => (
+                  <li key={m}>{m}</li>
+                ))}
+              </ul>
             ) : null}
             {phase.kind === 'published' ? (
               <p role="alert" className="text-sm text-danger">

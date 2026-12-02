@@ -15,6 +15,7 @@ export const PASS_SETUP_COPY = {
     passbook: 'PassBook',
     plan: 'Plan',
     org: 'Organization',
+    brand: 'Brand',
     template: 'Template',
     pass: 'This pass',
   } satisfies Record<ChainLevel, string>,

@@ -6,7 +6,11 @@ import { crc32 } from '../templates/package/hash.ts';
 import { parsePng } from '../templates/package/png.ts';
 import { setArtTransformForTest } from './assets.ts';
 import { mockProvidersUrl } from './mock-endpoint.ts';
-import { setWalletProvidersEnabledForTest, setWalletReleaseForTest } from './provider-policy.ts';
+import {
+  setWalletProvidersEnabledForTest,
+  setWalletReleaseForTest,
+  walletProviderReleaseState,
+} from './provider-policy.ts';
 import { setReleaseRows } from './repo-e2e-release.ts';
 
 /**
@@ -116,12 +120,17 @@ const E2E_RELEASE_CONTROL = '/__e2e/wallet-release';
 /**
  * The rollback rehearsal on an opened e2e server: both providers in both modes go to `draining` or back to
  * `released`, in the isolate (RELEASE is frozen) and in the table the database's guards read, as a flip migration
- * would change both. Anything else answers 400; a server the release refused answers 403.
+ * would change both. A GET reads the state; anything else answers 400; a server the release refused answers 403.
  */
 export async function controlE2eRelease(request: Request, source: object): Promise<Response> {
   const json = (status: number, body: unknown) => Response.json(body, { status });
   if (e2eReleaseRefusal(source)) return json(403, { error: 'not an e2e release server' });
-  if (request.method !== 'POST') return json(405, { error: 'POST only' });
+  if (request.method === 'GET')
+    return json(200, {
+      google: walletProviderReleaseState('google', 'test'),
+      samsung: walletProviderReleaseState('samsung', 'test'),
+    });
+  if (request.method !== 'POST') return json(405, { error: 'GET or POST only' });
   const { state } = (await request.json().catch(() => ({}))) as { state?: unknown };
   if (state !== 'draining' && state !== 'released')
     return json(400, { error: 'state is draining or released' });
