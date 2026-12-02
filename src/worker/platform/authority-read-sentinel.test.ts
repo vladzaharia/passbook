@@ -2,7 +2,7 @@
 // over six expressions on every guarded table, return no row for an absent actor and the same rows as the rows form
 // (which has no anchor row to wrap) for a present one. LIKE, GLOB and string-stripping functions are the documented
 // exceptions; the guard refuses them (authority-read-shape.ts).
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { db } from './authority-ext-fixtures.ts';
 import { authorityPredicate } from './authority-read.ts';
 import { actors, seed } from './authority-read-join-fixtures.ts';
@@ -63,33 +63,40 @@ describe('the absent anchor row is a sentinel', () => {
     expect(typeof own?.o).toBe('string');
   });
 
-  it('seven NULL-absorbing wrappers over six expressions select nothing for an absent actor and the same rows for a present one', async () => {
-    const s = await seed();
-    await seedAbsentLookalikes();
-    const now = s.f.clock.now();
-    const all_ = await actors(s);
-    const pick = (name: string) => all_.find((a) => a.name === name);
-    const chosen = [
-      'member live',
-      'scanner good epoch',
-      'platform key live, all orgs',
-      'missing key',
-      'scanner bad epoch',
-      'member stale session',
-    ].map((n) => pick(n));
+  describe('seven NULL-absorbing wrappers over six expressions select nothing for an absent actor and the same rows for a present one', () => {
+    let now = 0;
+    let chosen: Awaited<ReturnType<typeof actors>> = [];
     let absentRuns = 0;
     let presentRuns = 0;
-    for (const actor of chosen) {
-      if (!actor) throw new Error('actor missing from the fixtures');
-      const p = authorityPredicate(actor.principal, { scope: actor.scope, now });
-      const [live] = await all<{ n: number }>(
-        db,
-        `WITH ${p.ctes} SELECT count(*) AS n FROM actor_ok`,
-        p.params,
-      );
-      const present = (live?.n ?? 0) === 1;
-      for (const [table, t] of Object.entries(GUARDED_TABLES)) {
-        if (t.org === null) continue;
+    beforeAll(async () => {
+      const s = await seed();
+      await seedAbsentLookalikes();
+      now = s.f.clock.now();
+      const all_ = await actors(s);
+      chosen = [
+        'member live',
+        'scanner good epoch',
+        'platform key live, all orgs',
+        'missing key',
+        'scanner bad epoch',
+        'member stale session',
+      ].map((n) => {
+        const found = all_.find((a) => a.name === n);
+        if (!found) throw new Error('actor missing from the fixtures');
+        return found;
+      });
+    }, 60_000);
+
+    const tables = Object.entries(GUARDED_TABLES).filter(([, t]) => t.org !== null);
+    it.each(tables)('%s', async (table, t) => {
+      for (const actor of chosen) {
+        const p = authorityPredicate(actor.principal, { scope: actor.scope, now });
+        const [live] = await all<{ n: number }>(
+          db,
+          `WITH ${p.ctes} SELECT count(*) AS n FROM actor_ok`,
+          p.params,
+        );
+        const present = (live?.n ?? 0) === 1;
         const orgCol = t.org === 'scope' ? 'scope' : t.org;
         const expressions = [
           p.tenant('x', table, 'org'),
@@ -123,8 +130,11 @@ describe('the absent anchor row is a sentinel', () => {
             }
           }
       }
-    }
-    expect(absentRuns).toBeGreaterThan(1000);
-    expect(presentRuns).toBeGreaterThan(1000);
+    });
+
+    it('ran both kinds of case in volume', () => {
+      expect(absentRuns).toBeGreaterThan(1000);
+      expect(presentRuns).toBeGreaterThan(1000);
+    });
   });
 });
