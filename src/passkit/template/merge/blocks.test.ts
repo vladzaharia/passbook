@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { REGIONS } from '../../print/layout-fixtures.ts';
 import { mergePackages } from './apply.ts';
 import { type Any, baseDoc, edit, man } from './merge-test-fixtures.ts';
 import type { MergeResult, PackageDoc, Resolution } from './types.ts';
 
+const withDesign = (d: Any) => {
+  d.manifest.paper.design = REGIONS.id;
+};
 const note = (id: string, text: string, extra: Any = {}) => ({ id, kind: 'note', text, ...extra });
 const setRegions = (d: Any, regions: Any) => {
   d.manifest.paper.blocks = { regions };
@@ -58,9 +62,9 @@ function merge(
   picks: Record<string, Resolution> = {},
   flipped = false,
 ): MergeResult {
-  const base = edit(baseDoc(), fill);
+  const base = edit(edit(baseDoc(), withDesign), fill);
   const f = (d: PackageDoc) => (flipped ? (flip(d) as PackageDoc) : d);
-  return mergePackages(f(base), f(edit(base, o)), f(edit(base, t)), { picks });
+  return mergePackages(f(base), f(edit(base, o)), f(edit(base, t)), { picks, designs: [REGIONS] });
 }
 const regionOf = (r: MergeResult, name = 'details') => man(r).paper.blocks?.regions?.[name];
 const blocksOf = (r: MergeResult, name = 'details'): Any[] => regionOf(r, name)?.blocks ?? [];

@@ -78,6 +78,8 @@ export interface Conflict {
   text?: { base?: string; ours?: string; theirs?: string };
   /** A stable code for conflicts the console words itself, for example `PAPER_BLOCK_MERGE_REMOVED`. */
   code?: string;
+  /** A theirs pick cannot be applied yet (it needs room): the conflict stays and ours is kept. */
+  blocked?: boolean;
 }
 
 export interface Change {

@@ -10,21 +10,21 @@
  * - `removed` merges as a set; theirs' copy of a block ours removed (a tombstone) is a conflict
  *   offering the block; a live copy beats a tombstone, so a pick that restores a block clears it;
  * - `base` is a leaf, so a re-materialised list brings its new hash with its blocks;
- * - over a limit (8 per region, 24, `keep`, codes, images, 16 tombstones) ours is kept whole and
- *   theirs' additions are admitted in order until the limit; each one refused is a conflict, and a
- *   pick admits it past the limit. Faces are not known here, so codes and images are counted for
- *   the two faces a print has.
+ * - over a count limit (8 per region, 24, 16 tombstones) ours is kept whole and theirs' additions are
+ *   admitted in order while they fit; each one refused is a conflict, and a `theirs` pick cannot
+ *   apply it (it stays, `blocked`, until there is room). The other save-time checks run in
+ *   `blocks-gate.ts` on the merged result;
+ * - a theirs-added block that repeats the `from` of a live copy of ours loses its tag, so no two
+ *   live copies share one; theirs dropping a region ours changed is one conflict that keeps ours.
  */
 import {
   BLOCK_REGIONS,
   MAX_BLOCKS_PER_PRINT,
   MAX_BLOCKS_PER_REGION,
-  MAX_CODES_PER_FACE,
-  MAX_IMAGES_PER_FACE,
-  MAX_KEEP,
   MAX_TOMBSTONES,
 } from '../../print/blocks/limits.ts';
 import type { Json } from '../../types.ts';
+import { refuse } from './blocks-gate.ts';
 import {
   container,
   decide,
@@ -107,17 +107,12 @@ function orderOf(cx: Cx, path: string[], r: string, ids: string[], b: V, o: V, t
   return spliceOrder(sides[first], sides[second], keep);
 }
 
-const count = (items: Item[], pred: (b: Obj) => boolean) =>
-  items.filter((i) => pred(i.block)).length;
 function fits(items: Item[]): boolean {
   const per = new Map<string, number>();
   for (const i of items) per.set(i.region, (per.get(i.region) ?? 0) + 1);
   return (
     [...per.values()].every((n) => n <= MAX_BLOCKS_PER_REGION) &&
-    items.length <= MAX_BLOCKS_PER_PRINT &&
-    count(items, (b) => b.keep === true) <= MAX_KEEP &&
-    count(items, (b) => b.kind === 'code') <= MAX_CODES_PER_FACE * 2 &&
-    count(items, (b) => b.kind === 'image') <= MAX_IMAGES_PER_FACE * 2
+    items.length <= MAX_BLOCKS_PER_PRINT
   );
 }
 
@@ -140,10 +135,12 @@ function admit(cx: Cx, path: string[], items: Item[], ours: Obj): Item[] {
     cur[at] = i;
     if (fits(live())) return;
     cur[at] = before;
-    const v = decide(cx, [...path, i.id], 'invalid', undefined, ours[i.id] as V, i.block, {
-      code: 'PAPER_BLOCK_MERGE_LIMIT',
-    });
-    cur[at] = asItem(i.id, v) ?? before;
+    refuse(cx, [...path, i.id], ours[i.id] as V, i.block);
+    // What was left to say about its fields is moot: the block stays as ours has it.
+    cx.conflicts = cx.conflicts.filter(
+      (c) =>
+        c.part !== cx.part || c.path[path.length] !== i.id || c.path.length === path.length + 1,
+    );
   });
   return live();
 }
@@ -159,8 +156,28 @@ function codeOf(c: Conflict, depth: number): string {
   return 'PAPER_BLOCK_MERGE_FIELD';
 }
 
-export const blocksRule: Rule = (cx, path, b, o, t) => {
+/** Theirs dropped a stored region ours changed: ours keeps it unless `theirs` is picked. */
+function settleRegions(cx: Cx, path: string[], b: V, o: V, t: V): [V, V] {
+  let [oo, tt] = [o, t];
+  for (const r of Object.keys(regionsOf(o))) {
+    const [rb, ro] = [regionsOf(b)[r], regionsOf(o)[r]];
+    if (r in regionsOf(t) || rb === undefined || eq(ro as V, rb as V)) continue;
+    const keep = decide(cx, [...path, 'regions', r], 'modify-delete', rb, ro, undefined, {
+      code: 'PAPER_BLOCK_MERGE_REGION',
+    });
+    const set = (v: V, x: Json | undefined): V => {
+      const { [r]: _, ...rest } = regionsOf(v);
+      return { ...(isObj(v) ? v : {}), regions: x === undefined ? rest : { ...rest, [r]: x } };
+    };
+    if (keep === undefined) oo = set(oo, undefined);
+    else tt = set(tt, ro);
+  }
+  return [oo, tt];
+}
+
+export const blocksRule: Rule = (cx, path, b, o0, t0) => {
   const from = cx.conflicts.length;
+  const [o, t] = settleRegions(cx, path, b, o0, t0);
   const [bm, om, tm] = [byId(b), byId(o), byId(t)];
   const merged = (blocksById(cx, path, bm, om, tm) ?? {}) as Obj;
   const names = regionNames(b, o, t, {
@@ -194,6 +211,18 @@ export const blocksRule: Rule = (cx, path, b, o, t) => {
       }) !== undefined
     );
   });
+  // Theirs re-added a block ours still has an edited copy of: the new one is free, not a second copy.
+  const mineFrom = new Set(
+    Object.values(om).flatMap((x) =>
+      isObj(x) && typeof x.from === 'string' ? [`${x.region}/${x.from}`] : [],
+    ),
+  );
+  items = items.map((i) => {
+    const { from: x, fromHash: _, ...free } = i.block;
+    return !(i.id in om) && typeof x === 'string' && mineFrom.has(`${i.region}/${x}`)
+      ? { ...i, block: free }
+      : i;
+  });
   items = admit(cx, path, items, om);
   const regions: Obj = {};
   for (const r of names) {
@@ -206,13 +235,11 @@ export const blocksRule: Rule = (cx, path, b, o, t) => {
     const room = Math.max(0, MAX_TOMBSTONES - all.filter((x) => mine.has(x)).length);
     const removed = [
       ...all.filter((x) => mine.has(x)),
-      ...extra.filter(
-        (x, n) =>
-          n < room ||
-          decide(cx, [...path, 'regions', r, 'removed', x], 'invalid', undefined, undefined, x, {
-            code: 'PAPER_BLOCK_MERGE_LIMIT',
-          }) !== undefined,
-      ),
+      ...extra.filter((x, n) => {
+        if (n < room) return true;
+        refuse(cx, [...path, 'regions', r, 'removed', x], undefined, x);
+        return false;
+      }),
     ];
     const base = leaf(
       cx,

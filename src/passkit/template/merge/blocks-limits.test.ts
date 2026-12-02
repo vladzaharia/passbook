@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest';
+import { BlocksExtra } from '../../print/blocks/schema.ts';
+import { REGIONS } from '../../print/layout-fixtures.ts';
 import { mergePackages } from './apply.ts';
 import { type Any, baseDoc, edit, man } from './merge-test-fixtures.ts';
 import type { MergeResult, Resolution } from './types.ts';
 
+const withDesign = (d: Any) => {
+  d.manifest.paper.design = REGIONS.id;
+};
 const note = (id: string, text: string, extra: Any = {}) => ({ id, kind: 'note', text, ...extra });
 const withRegions = (regions: Any) => (d: Any) => {
   d.manifest.paper.blocks = { regions };
@@ -16,8 +21,8 @@ function merge(
   t: (d: Any) => void,
   picks: Record<string, Resolution> = {},
 ): MergeResult {
-  const base = edit(baseDoc(), fill);
-  return mergePackages(base, edit(base, o), edit(base, t), { picks });
+  const base = edit(edit(baseDoc(), withDesign), fill);
+  return mergePackages(base, edit(base, o), edit(base, t), { picks, designs: [REGIONS] });
 }
 const regionOf = (r: MergeResult, name = 'details') => man(r).paper.blocks?.regions?.[name];
 const blocksOf = (r: MergeResult, name = 'details'): Any[] => regionOf(r, name)?.blocks ?? [];
@@ -37,7 +42,7 @@ describe('paper.blocks merge: limits are per block', () => {
     expect(r.conflicts.map((c) => c.path.at(-1)).sort()).toEqual(['t1', 't2']);
   });
 
-  it('E1: an edit on each side survives a limit conflict, and a pick adds one block only', () => {
+  it('E1 and N1: every pick of the three refused blocks gives a valid result with ours kept', () => {
     const fill = details(many('b', 4));
     const ours = details([note('b0', 'o-edit'), ...many('b', 4).slice(1), ...many('o', 3)]);
     const theirs = details([
@@ -50,14 +55,28 @@ describe('paper.blocks merge: limits are per block', () => {
     expect(textOf(r, 'b0')).toBe('o-edit');
     expect(textOf(r, 'b1')).toBe('t-edit');
     expect(idsOf(r)).toHaveLength(8);
-    expect(r.conflicts).toHaveLength(3);
-    const pick = r.conflicts.find((c) => c.path.at(-1) === 't2')?.id as string;
-    const p = merge(fill, ours, theirs, { [pick]: 'theirs' });
-    expect(idsOf(p)).toContain('t2');
-    expect(idsOf(p)).not.toContain('t1');
-    expect(textOf(p, 'b0')).toBe('o-edit');
-    expect(textOf(p, 'b1')).toBe('t-edit');
-    expect(p.conflicts).toHaveLength(2);
+    expect(codes(r)).toEqual(Array(3).fill('PAPER_BLOCK_MERGE_LIMIT'));
+    const ids = ['t1', 't2', 't3'].map(
+      (t) => r.conflicts.find((c) => c.path.at(-1) === t)?.id as string,
+    );
+    const modes = [undefined, 'ours', 'theirs'] as const;
+    for (const x of modes)
+      for (const y of modes)
+        for (const z of modes) {
+          const picks: Record<string, Resolution> = {};
+          for (const [n, m] of [x, y, z].entries()) if (m) picks[ids[n] as string] = m;
+          const p = merge(fill, ours, theirs, picks);
+          const blocks = man(p).paper.blocks;
+          expect(BlocksExtra.safeParse(blocks).success).toBe(true);
+          expect(idsOf(p).length).toBeLessThanOrEqual(8);
+          expect(idsOf(p)).toEqual(expect.arrayContaining(['o0', 'o1', 'o2', 't0']));
+          expect(textOf(p, 'b0')).toBe('o-edit');
+          expect(textOf(p, 'b1')).toBe('t-edit');
+          const left = p.conflicts.filter((c) => c.path.at(-1)?.startsWith('t'));
+          expect(left).toHaveLength([x, y, z].filter((m) => m !== 'ours').length);
+          for (const c of left) expect(c.blocked === true).toBe(picks[c.id] === 'theirs');
+          expect(p.status).toBe(left.length ? 'conflicted' : 'clean');
+        }
   });
 
   it('over 24 in a print refuses the one block that does not fit', () => {
