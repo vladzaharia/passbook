@@ -1,4 +1,12 @@
-import { all } from '../../platform/db.ts';
+import { all, first } from '../../platform/db.ts';
+
+/** The org's usage day holding `now`, in the zone its period was opened with: the day `dueOrgs` opens door days by. */
+export const usageDayAt = (db: D1Database, orgId: string, now: number) =>
+  first<{ local_day: string; end_ms: number }>(
+    db,
+    'SELECT local_day, end_ms FROM usage_day_bounds WHERE org_id = ? AND start_ms <= ? AND end_ms > ?',
+    [orgId, now, now],
+  );
 
 export interface DoorDayRow {
   id: string;

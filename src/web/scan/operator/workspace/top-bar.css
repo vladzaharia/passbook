@@ -210,7 +210,6 @@
   color: var(--op-muted);
   font-size: 12px;
 }
-
 .op-chip-roll {
   border-color: transparent;
   background: var(--pk-danger);
@@ -224,7 +223,6 @@
     display: none;
   }
 }
-
 /* Under 720 the staff chip is its avatar; the name and role stay the button's accessible name. */
 @container op-app (max-width: 719px) {
   .op-staff-name,
@@ -272,7 +270,7 @@
   }
 }
 
-/* touch: the last scan's Undo, before In now */
+/* the last scan's Undo, before In now */
 .op-top-undo {
   display: inline-flex;
   flex: none;
@@ -292,4 +290,10 @@
 .op-top-undo svg {
   width: 18px;
   height: 18px;
+}
+.op-app[data-input="keys"] .op-top-undo {
+  height: 32px;
+  padding: 0 6px 0 12px;
+  border-width: 1px;
+  font-size: 13px;
 }

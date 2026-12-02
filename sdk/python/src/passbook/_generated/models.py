@@ -1376,6 +1376,9 @@ __all__ = [
     "PassesActivityListResponse",
     "PassesActivityListResponseItemsItem",
     "PassesActivityListResult",
+    "PassesAgreementsListResponse",
+    "PassesAgreementsListResponseItemsItem",
+    "PassesAgreementsListResult",
     "PassesAssetsDeleteResponse",
     "PassesAssetsDeleteResult",
     "PassesAssetsListItem",
@@ -2484,6 +2487,16 @@ __all__ = [
     "ScanSetupsUpdateResponseAccepts2",
     "ScanSetupsUpdateResponseAccepts3",
     "ScanStaff",
+    "ScanStaffBadgesListResponse",
+    "ScanStaffBadgesListResponseItemsItem",
+    "ScanStaffBadgesListResponseItemsItemTagsItem",
+    "ScanStaffBadgesListResponseItemsItemTagsItemBoundBy",
+    "ScanStaffBadgesPreviewResponse",
+    "ScanStaffBadgesPreviewResponseTagsItem",
+    "ScanStaffBadgesPreviewResponseTagsItemBoundBy",
+    "ScanStaffBadgesRetrieveResponse",
+    "ScanStaffBadgesRetrieveResponseTagsItem",
+    "ScanStaffBadgesRetrieveResponseTagsItemBoundBy",
     "ScanStaffCreateBody",
     "ScanStaffCreateParams",
     "ScanStaffCreateResponse",
@@ -3603,6 +3616,8 @@ class BillingCreateEventPassResponse(_Model):
     acceptedTotalMinor: int
     startsAt: int | None
     endsAt: int
+    attendees: int
+    emails: int
 
 class BillingCreatePurchaseParams(_Model):
     addonId: str
@@ -3806,6 +3821,8 @@ class BillingRetrieveEventPassResponse(_Model):
     acceptedTotalMinor: int
     startsAt: int | None
     endsAt: int
+    attendees: int
+    emails: int
 
 class BillingRetrieveResponse(_Model):
     orgId: str
@@ -11612,6 +11629,23 @@ class PassesActivityListResponseItemsItem(_Model):
     data: _Dict[str, _Any]
     at: int
 
+class PassesAgreementsListResponse(_Model):
+    items: _List[PassesAgreementsListResponseItemsItem]
+
+class PassesAgreementsListResponseItemsItem(_Model):
+    id: str
+    agreementId: str
+    versionId: str
+    version: int
+    kind: _Literal["agreement", "waiver"] | str
+    title: str
+    acceptedAt: int
+    signerRole: _Literal["self", "guardian"] | str
+    typedName: str
+    minorName: str | None
+    hasSignature: bool
+    current: bool
+
 class PassesAssetsDeleteResponse(_Model):
     ok: _Literal[True]
 
@@ -14282,6 +14316,8 @@ class PlatformOrgsBillingStartEventPassResponse(_Model):
     acceptedTotalMinor: int
     startsAt: int | None
     endsAt: int
+    attendees: int
+    emails: int
 
 class PlatformOrgsCreateParams(_Model):
     slug: str
@@ -17829,6 +17865,67 @@ class ScanStaff(_Model):
     lastScan: _Dict[str, _Any] | None
     badges: int | None = None
     badgePinSet: bool | None = None
+
+class ScanStaffBadgesListResponse(_Model):
+    items: _List[ScanStaffBadgesListResponseItemsItem]
+
+class ScanStaffBadgesListResponseItemsItem(_Model):
+    id: str
+    staffId: str
+    passId: str
+    templateName: str | None
+    mode: _Literal["live", "test"] | str
+    createdByUserId: str | None
+    createdAt: int
+    endedAt: int | None
+    endCause: _Literal["unlinked", "holder_changed", "staff_removed", "pass_removed", None] | str
+    tags: _List[ScanStaffBadgesListResponseItemsItemTagsItem] | None = None
+
+class ScanStaffBadgesListResponseItemsItemTagsItem(_Model):
+    id: str
+    tier: _Literal["secure", "basic"] | str
+    boundAt: int
+    boundBy: ScanStaffBadgesListResponseItemsItemTagsItemBoundBy
+
+class ScanStaffBadgesListResponseItemsItemTagsItemBoundBy(_Model):
+    kind: _Literal["user", "staff", "scanner"] | str
+    id: str
+
+class ScanStaffBadgesPreviewResponse(_Model):
+    passId: str
+    tags: _List[ScanStaffBadgesPreviewResponseTagsItem]
+
+class ScanStaffBadgesPreviewResponseTagsItem(_Model):
+    id: str
+    tier: _Literal["secure", "basic"] | str
+    boundAt: int
+    boundBy: ScanStaffBadgesPreviewResponseTagsItemBoundBy
+
+class ScanStaffBadgesPreviewResponseTagsItemBoundBy(_Model):
+    kind: _Literal["user", "staff", "scanner"] | str
+    id: str
+
+class ScanStaffBadgesRetrieveResponse(_Model):
+    id: str
+    staffId: str
+    passId: str
+    templateName: str | None
+    mode: _Literal["live", "test"] | str
+    createdByUserId: str | None
+    createdAt: int
+    endedAt: int | None
+    endCause: _Literal["unlinked", "holder_changed", "staff_removed", "pass_removed", None] | str
+    tags: _List[ScanStaffBadgesRetrieveResponseTagsItem] | None = None
+
+class ScanStaffBadgesRetrieveResponseTagsItem(_Model):
+    id: str
+    tier: _Literal["secure", "basic"] | str
+    boundAt: int
+    boundBy: ScanStaffBadgesRetrieveResponseTagsItemBoundBy
+
+class ScanStaffBadgesRetrieveResponseTagsItemBoundBy(_Model):
+    kind: _Literal["user", "staff", "scanner"] | str
+    id: str
 
 class ScanStaffCreateParams(_Model):
     orgId: str
@@ -22169,6 +22266,8 @@ PassViewsReplaceBody = PassViewsReplaceParams
 PassViewsReplaceResult = PassViews
 
 PassesActivityListResult = PassesActivityListResponse
+
+PassesAgreementsListResult = PassesAgreementsListResponse
 
 PassesAssetsDeleteResult = PassesAssetsDeleteResponse
 

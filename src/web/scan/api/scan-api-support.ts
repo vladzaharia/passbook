@@ -19,6 +19,8 @@ export type AdminScope = z.infer<typeof ScanAdminScopeSchema>;
 export type Call = {
   signal?: AbortSignal;
   problems?: boolean;
+  /** `retry: false` never resends a 409 on its own: a send that spends a guess or a handle must not repeat. */
+  retry?: false;
   /**
    * A body that carries a credential read or a PIN: never replayed by the client (no 409 retry),
    * no admin scope added, and the path stays out of error text (it can carry a challenge id).

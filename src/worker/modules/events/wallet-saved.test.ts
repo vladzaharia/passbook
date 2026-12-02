@@ -2,7 +2,9 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { deviceToken } from '../../../../test/helpers/index.ts';
 import { PassDevicesSchema } from '../../../shared/contracts/events.ts';
 import { createApp } from '../../app.ts';
+import { first } from '../../platform/db.ts';
 import { type Kit, setupKit } from '../passes/pass-test-fixtures.ts';
+import { spansOfPass } from '../usage/repo-spans.ts';
 import { ALL_TYPES, feedOf, seedEndpoint } from '../webhooks/webhooks-test-fixtures.ts';
 import { hashDevice, recordPassEvent } from './record.ts';
 import { type EventAuth, eventAuth, eventStores } from './test-auth-fixtures.ts';
@@ -29,6 +31,24 @@ describe.each(['google', 'samsung'])('wallet.saved from %s', (provider) => {
       data: { provider },
     });
     expect((await feedOf(kit.env.DB, pass.id)).map((r) => r.type)).toEqual(['pass.issued']);
+  });
+
+  it('opens a live span on its provider and the pass usage row', async () => {
+    const pass = await kit.pass();
+    const at = kit.clock.now();
+    await recordPassEvent(kit.ctx, {
+      orgId: pass.orgId,
+      passId: pass.id,
+      mode: pass.mode,
+      kind: 'wallet.saved',
+      data: { provider },
+    });
+    expect(await spansOfPass(kit.env.DB, pass.orgId, pass.id)).toMatchObject([
+      { platform: provider, liveFrom: at, liveTo: null },
+    ]);
+    expect(
+      await first(kit.env.DB, 'SELECT first_taken_at FROM pass_usage WHERE pass_id = ?', [pass.id]),
+    ).toEqual({ first_taken_at: at });
   });
 
   it('leaves an Apple device row unchanged', async () => {
