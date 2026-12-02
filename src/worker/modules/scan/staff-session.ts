@@ -3,6 +3,7 @@ import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { isKioskRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import {
   AppError,
+  BadRequestError,
   ConflictError,
   ForbiddenError,
   UnauthenticatedError,
@@ -182,6 +183,9 @@ export async function signInStaff(
 ): Promise<ScanSession> {
   const scanner = requireSignIn(actor);
   const { staffId, pin } = input;
+  // A kiosk signs in by PIN alone; a name would route around its own counters.
+  if (isKioskRole(scanner.deviceRole) && staffId)
+    throw new BadRequestError('A kiosk signs in with a PIN only.');
   // With no name, the PIN picks the person among the org's active staff.
   const staff = staffId
     ? await getStaff(ctx.env.DB, actor.orgId, staffId)

@@ -84,7 +84,7 @@ describe('a kiosk never sets a PIN', () => {
     const staff = await kit.staff('desk');
     await run(kit.env.DB, 'UPDATE scan_staff SET pin_reset_required = 1 WHERE id = ?', [staff.id]);
     const k = await pairKiosk(kit, templateId, {}, { settings: { staffSignIn: true } });
-    const res = await send('POST', '/staff', k.headers, { staffId: staff.id, pin: staff.pin });
+    const res = await send('POST', '/staff', k.headers, { pin: staff.pin });
     expect([res.status, await codeOf(res)]).toEqual([409, 'KIOSK_PIN_RESET']);
     expect(
       await all(kit.env.DB, 'SELECT id FROM scanners WHERE id = ? AND staff_id IS NOT NULL', [

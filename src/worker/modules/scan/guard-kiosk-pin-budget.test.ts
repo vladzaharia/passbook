@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { fakeAuth } from '../../../../test/helpers/index.ts';
+import { fakeAuth, makeScanStaff } from '../../../../test/helpers/index.ts';
 import { localDate, startOfDay } from '../../../shared/zoned.ts';
 import { createApp } from '../../app.ts';
 import { all, run } from '../../platform/db.ts';
@@ -63,15 +63,15 @@ const settle = async () => {
 };
 
 describe('kiosk daily PIN budget', () => {
-  it('scales with the staff count and never passes 20', () => {
-    expect([10, 100, 1000].map(kioskDailyCap)).toEqual([20, 4, 4]);
-    expect(kioskDailyCap(10)).toBe(Math.min(20, pinOnlyDailyCap(10)));
+  it('is half the org day budget, between 2 and 20', () => {
+    expect([10, 100, 1000].map(kioskDailyCap)).toEqual([20, 2, 2]);
+    expect(kioskDailyCap(30)).toBe(Math.floor(pinOnlyDailyCap(30) / 2));
   });
 
   it('stops a kiosk at the scaled cap, in the org day, with one audit and kiosk copy', async () => {
     for (let i = 0; i < 30; i++) await kit.staff('desk');
     const cap = kioskDailyCap(30);
-    expect(cap).toBe(13);
+    expect(cap).toBe(6);
     const k = await pairKiosk(kit, templateId, {}, { settings: { staffSignIn: true } });
     await seed(`scan:pinonly:d:kiosk:${k.id}`, orgDay(), cap - 1);
     expect((await miss(k.headers)).code).toBe('PIN_INVALID');
@@ -116,5 +116,74 @@ describe('kiosk daily PIN budget', () => {
       kit.env,
     );
     expect(ok.status).toBe(200);
+  });
+
+  it('lets a second kiosk sign in after one kiosk spent its day at 100 staff', async () => {
+    for (let i = 0; i < 99; i++) await kit.staff('desk');
+    const one = await makeScanStaff(kit.fx, { orgId: kit.org.id, role: 'desk', pin: '654321' });
+    const a = await pairKiosk(kit, templateId, {}, { settings: { staffSignIn: true } });
+    const b = await pairKiosk(kit, templateId, {}, { settings: { staffSignIn: true } });
+    const cap = kioskDailyCap(100);
+    expect(cap).toBeLessThan(pinOnlyDailyCap(100));
+    for (let i = 0; i < cap; i++) expect((await miss(a.headers)).code).toBe('PIN_INVALID');
+    await settle();
+    expect((await miss(a.headers)).code).toBe('KIOSK_PIN_LOCKED');
+    const ok = await app.request(
+      `${ORIGIN}/api/v1/scan/staff`,
+      {
+        method: 'POST',
+        headers: { ...b.headers, 'content-type': 'application/json' },
+        body: JSON.stringify({ pin: one.pin }),
+      },
+      kit.env,
+    );
+    // The PIN is accepted: what follows is the fixture's missing scanning session, not the budget.
+    expect(ok.status).not.toBe(429);
+    expect(((await ok.json()) as { code?: string }).code).not.toBe('PIN_INVALID');
+  });
+
+  it('audits a window once even when a refund brings the count back to cap-1', async () => {
+    await kit.staff('desk');
+    const k = await pairKiosk(kit, templateId, {}, { settings: { staffSignIn: true } });
+    const cap = kioskDailyCap(1);
+    await seed(`scan:pinonly:d:kiosk:${k.id}`, orgDay(), cap - 1);
+    expect((await miss(k.headers)).code).toBe('PIN_INVALID');
+    await settle();
+    await seed(`scan:pinonly:d:kiosk:${k.id}`, orgDay(), cap - 1);
+    expect((await miss(k.headers)).code).toBe('PIN_INVALID');
+    await settle();
+    expect(
+      (await audits('scanner.kiosk_pin_daily_limit')).filter((r) => r.actor_id === k.id).length,
+    ).toBe(1);
+  });
+
+  it('refuses a staff name from a kiosk without touching a counter', async () => {
+    const staff = await kit.staff('desk');
+    const k = await pairKiosk(kit, templateId, {}, { settings: { staffSignIn: true } });
+    const res = await app.request(
+      `${ORIGIN}/api/v1/scan/staff`,
+      {
+        method: 'POST',
+        headers: { ...k.headers, 'content-type': 'application/json' },
+        body: JSON.stringify({ staffId: staff.id, pin: staff.pin }),
+      },
+      kit.env,
+    );
+    expect(res.status).toBe(400);
+    expect(((await res.json()) as { code?: string }).code).toBe('BAD_REQUEST');
+    const rows = await all<{ key: string }>(kit.env.DB, 'SELECT key FROM counters');
+    expect(rows.filter((r) => r.key.includes(k.id) || r.key.includes(kit.org.id))).toEqual([]);
+  });
+
+  it('answers a kiosk with its own code when PIN-only is unavailable', async () => {
+    for (let i = 0; i < 101; i++) await kit.staff('desk');
+    const k = await pairKiosk(kit, templateId, {}, { settings: { staffSignIn: true } });
+    const res = await miss(k.headers);
+    expect(res.code).toBe('KIOSK_STAFF_SIGN_IN_OFF');
+    expect(JSON.stringify(res)).toContain(
+      'Staff sign-in is off on this kiosk. Use a staff device.',
+    );
+    const staffDevice = await kit.scanner({ settings: { staffSignIn: true } });
+    expect((await miss(staffDevice.headers)).code).toBe('STAFF_NAME_REQUIRED');
   });
 });

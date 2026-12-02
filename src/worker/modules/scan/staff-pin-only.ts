@@ -1,5 +1,6 @@
 import { KIOSK_COPY } from '../../../shared/copy/scan-kiosk.ts';
 import { isKioskRole } from '../../../shared/scan-roles.ts';
+import { claim } from '../../platform/counters.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditStmt } from '../audit/repo.ts';
@@ -43,12 +44,15 @@ export const PIN_ONLY_LOCKOUT_DAYS = 3;
 /** A kiosk's own wrong-PIN budget: guests typing PINs spend this device's, never the org's. */
 export const KIOSK_PIN_HOURLY_CAP = 6;
 export const KIOSK_PIN_DAILY_CAP = 20;
-/** A kiosk's day budget follows the org's (it falls as staff grow) and is never above `KIOSK_PIN_DAILY_CAP`. */
+/** A kiosk's day budget is half the org's (it falls as staff grow), so one kiosk cannot spend the org-wide kiosk counter. */
 export const kioskDailyCap = (staff: number) =>
-  Math.min(KIOSK_PIN_DAILY_CAP, pinOnlyDailyCap(staff));
+  Math.min(KIOSK_PIN_DAILY_CAP, Math.max(2, Math.floor(pinOnlyDailyCap(staff) / 2)));
 
 const nameRequired = () =>
   new AppError('STAFF_NAME_REQUIRED', 409, 'Pick your name, then enter your PIN.');
+
+const kioskSignInOff = () =>
+  new AppError('KIOSK_STAFF_SIGN_IN_OFF', 409, KIOSK_COPY.staff.signInOff);
 
 const kioskLocked = () => new AppError('KIOSK_PIN_LOCKED', 429, KIOSK_COPY.staff.pinLocked);
 
@@ -61,6 +65,7 @@ async function recordMiss(
   scanner: ScannerRow,
   counts: { hour: number | undefined; day: number | undefined; org?: number },
   caps: { hour: number; day: number; org?: number },
+  windows: { hour: number; day: number; org?: number },
   matched: readonly { id: string; role: string }[],
   perDevice: boolean,
 ) {
@@ -93,7 +98,10 @@ async function recordMiss(
         ['org', 'scanner.kiosk_pin_org_limit', 'KIOSK_PIN_ORG_LIMIT'],
       ] as const
     ).filter(([k]) => counts[k] !== undefined && counts[k] === caps[k]);
-    for (const [, action, code] of spent) {
+    for (const [which, action, code] of spent) {
+      // A refunded sign-in can bring the count back to cap-1, so the same window must not audit twice.
+      const key = `scan:kioskaudit:${action}:${which === 'org' ? orgId : scannerId}`;
+      if (!(await claim(db, key, windows[which] ?? windows.day))) continue;
       audits.push(entry(action, 'scanner', scannerId));
       ctx.log.warn(`scan.${action.slice('scanner.'.length)}`, { orgId, scannerId, code });
     }
@@ -146,9 +154,9 @@ export async function checkPinOnly(
     orgTimeZoneStmt(db, orgId),
   ]);
   const staff = countOf(total) ?? 0;
-  if ((lock && setting && pinOnlyIsOff(lock, setting)) || staff > PIN_ONLY_MAX_STAFF)
-    throw nameRequired();
   const perDevice = isKioskRole(scanner.deviceRole);
+  if ((lock && setting && pinOnlyIsOff(lock, setting)) || staff > PIN_ONLY_MAX_STAFF)
+    throw perDevice ? kioskSignInOff() : nameRequired();
   const budget = budgetStatements(
     ctx,
     perDevice ? `kiosk:${scannerId}` : orgId,
@@ -169,7 +177,9 @@ export async function checkPinOnly(
     for (const which of ['hour', 'day', 'org'] as const)
       if (counts[which] !== undefined) await db.batch(budget.release(which));
     if (perDevice) {
-      ctx.log.warn('scan.kiosk_pin_locked', { orgId, scannerId, code: 'KIOSK_PIN_LOCKED' });
+      // Once per window, like the audit entry.
+      if (await claim(db, `scan:kiosklocked:${scannerId}`, budget.hour.window))
+        ctx.log.warn('scan.kiosk_pin_locked', { orgId, scannerId, code: 'KIOSK_PIN_LOCKED' });
       throw kioskLocked();
     }
     ctx.log.warn('scan.pin_only_paused', { orgId, scannerId, code: 'PIN_ONLY_PAUSED' });
@@ -205,6 +215,7 @@ export async function checkPinOnly(
             scanner,
             counts as { hour: number; day: number; org?: number },
             { hour: budget.hour.cap, day: budget.day.cap, org: budget.orgDay?.cap },
+            { hour: budget.hour.window, day: budget.day.window, org: budget.orgDay?.window },
             only.matched(),
             perDevice,
           ).catch((cause: unknown) =>
