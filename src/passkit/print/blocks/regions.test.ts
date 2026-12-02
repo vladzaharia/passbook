@@ -22,6 +22,7 @@ describe('region policy', () => {
       'chips',
       'columns',
       'terms',
+      'logo',
     ]);
     expect(allowedKinds('details', 'half')).toEqual(BLOCK_KINDS);
   });

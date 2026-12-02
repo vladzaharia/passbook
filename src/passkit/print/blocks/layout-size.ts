@@ -29,4 +29,6 @@ export interface Laid {
   lossy: boolean;
   /** Spacing only: a block like this at the end of a region draws nothing. */
   quiet?: boolean;
+  /** Cannot be placed here at all (a code with no room): nothing drawn, one `dropped` event. */
+  dropped?: boolean;
 }

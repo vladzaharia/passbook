@@ -38,6 +38,15 @@ const eventOf = (
   ...(pt === undefined ? {} : { pt }),
 });
 
+/** One event per block and kind: a block that cannot be placed is reported once, however often it is tried. */
+const once = (events: FitEvent[]): FitEvent[] => {
+  const seen = new Set<string>();
+  return events.filter((e) => {
+    const k = `${e.block}:${e.event}`;
+    return !seen.has(k) && seen.add(k);
+  });
+};
+
 function flow(
   ctx: FaceCtx,
   slot: string,
@@ -54,6 +63,10 @@ function flow(
   for (const b of list) {
     const l: Laid | undefined = layoutBlock(ctx, b, rect.x, y, rect.w, level, oneLine);
     if (!l) continue;
+    if (l.dropped) {
+      events.push(eventOf(ctx, slot, b.id, 'dropped'));
+      continue;
+    }
     if (!sceneSafe({ items: l.items, h: l.h }, 'text', ctx.input.credentials)) {
       ctx.blank(slot);
       continue;
@@ -90,7 +103,7 @@ export function fitRegion(
   const dropped: FitEvent[] = [];
   for (;;) {
     const r = flow(ctx, slot, list, rect, MAX_SHRINK, false);
-    if (r.fits) return { ...r, events: [...r.events, ...dropped] };
+    if (r.fits) return { ...r, events: once([...r.events, ...dropped]) };
     // Terms go first (03 3.5 step 6), then the rest from the end.
     const free = list.flatMap((b, i) => (kept.has(b) ? [] : [i]));
     const last = free.findLast((i) => list[i]?.kind === 'terms') ?? free.at(-1) ?? -1;
@@ -99,7 +112,7 @@ export function fitRegion(
     if (gone) dropped.push(eventOf(ctx, slot, gone.id, 'dropped'));
   }
   const r = flow(ctx, slot, list, rect, MAX_SHRINK, true);
-  const events = [...r.events, ...dropped];
+  const events = once([...r.events, ...dropped]);
   if (!r.fits) for (const b of list) events.push(eventOf(ctx, slot, b.id, 'overflow'));
   return { ...r, events };
 }

@@ -66,6 +66,13 @@ export const columns = z
     'columns have pairs or fields',
   );
 
+/** The org logo, or the brand plate with its initials; sized by `height` and capped by the region's width. */
+export const logo = z.strictObject({
+  ...common,
+  kind: z.literal('logo'),
+  height: Height.optional(),
+});
+
 /** The org's terms: `text`, else the template's `paper.terms`. Always the smallest step. */
 export const terms = z.strictObject({ ...common, kind: z.literal('terms'), text: Text.optional() });
 

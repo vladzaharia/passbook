@@ -13,6 +13,7 @@ import {
   layoutSpacer,
   layoutTerms,
 } from './layout-kinds.ts';
+import { layoutLogo } from './layout-media.ts';
 import { type Laid, sizeAt } from './layout-size.ts';
 import type { Block } from './schema.ts';
 import { evalBlockText } from './scope.ts';
@@ -40,6 +41,7 @@ export function layoutBlock(
   if (b.kind === 'columns') return layoutColumns(ctx, b, x, y, w, level, oneLine);
   if (b.kind === 'terms') return layoutTerms(ctx, b, x, y, w);
   if (b.kind === 'chips') return layoutChips(ctx, b, x, y, w, level);
+  if (b.kind === 'logo') return layoutLogo(ctx, b, x, y, w, level);
   if (b.kind === 'divider') {
     const items: SceneItem[] = [
       {

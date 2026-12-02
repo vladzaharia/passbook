@@ -4,7 +4,7 @@
  */
 import { z } from 'zod';
 import { Id } from '../schema-base.ts';
-import { chips, columns, list, spacer, terms } from './kinds.ts';
+import { chips, columns, list, logo, spacer, terms } from './kinds.ts';
 import {
   Align,
   type BlockRegion,
@@ -57,6 +57,7 @@ export const Block = z.discriminatedUnion('kind', [
   chips,
   columns,
   terms,
+  logo,
 ]);
 export type Block = z.infer<typeof Block>;
 export type BlockKind = Block['kind'];
