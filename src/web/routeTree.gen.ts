@@ -75,6 +75,7 @@ import { Route as AdminPlatformGroupsIndexRouteImport } from './routes/admin/pla
 import { Route as AdminPlatformGroupsKeyRouteImport } from './routes/admin/platform/groups/$key'
 import { Route as AdminPlatformOrgsIndexRouteImport } from './routes/admin/platform/orgs/index'
 import { Route as AdminPlatformOrgsOrgIdRouteImport } from './routes/admin/platform/orgs/$orgId'
+import { Route as AdminPlatformPolarisIdIndexRouteImport } from './routes/admin/platform/polaris-id/index'
 import { Route as AdminPlatformRetentionIndexRouteImport } from './routes/admin/platform/retention/index'
 import { Route as AdminPlatformSettingsIndexRouteImport } from './routes/admin/platform/settings/index'
 import { Route as AdminPlatformStatusIndexRouteImport } from './routes/admin/platform/status/index'
@@ -492,6 +493,12 @@ const AdminPlatformOrgsOrgIdRoute = AdminPlatformOrgsOrgIdRouteImport.update({
   path: '/orgs/$orgId',
   getParentRoute: () => AdminPlatformRouteRoute,
 } as any)
+const AdminPlatformPolarisIdIndexRoute =
+  AdminPlatformPolarisIdIndexRouteImport.update({
+    id: '/polaris-id/',
+    path: '/polaris-id/',
+    getParentRoute: () => AdminPlatformRouteRoute,
+  } as any)
 const AdminPlatformRetentionIndexRoute =
   AdminPlatformRetentionIndexRouteImport.update({
     id: '/retention/',
@@ -980,6 +987,7 @@ export interface FileRoutesByFullPath {
   '/admin/platform/catalog/': typeof AdminPlatformCatalogIndexRoute
   '/admin/platform/groups/': typeof AdminPlatformGroupsIndexRoute
   '/admin/platform/orgs/': typeof AdminPlatformOrgsIndexRoute
+  '/admin/platform/polaris-id/': typeof AdminPlatformPolarisIdIndexRoute
   '/admin/platform/retention/': typeof AdminPlatformRetentionIndexRoute
   '/admin/platform/settings/': typeof AdminPlatformSettingsIndexRoute
   '/admin/platform/status/': typeof AdminPlatformStatusIndexRoute
@@ -1113,6 +1121,7 @@ export interface FileRoutesByTo {
   '/admin/platform/catalog': typeof AdminPlatformCatalogIndexRoute
   '/admin/platform/groups': typeof AdminPlatformGroupsIndexRoute
   '/admin/platform/orgs': typeof AdminPlatformOrgsIndexRoute
+  '/admin/platform/polaris-id': typeof AdminPlatformPolarisIdIndexRoute
   '/admin/platform/retention': typeof AdminPlatformRetentionIndexRoute
   '/admin/platform/settings': typeof AdminPlatformSettingsIndexRoute
   '/admin/platform/status': typeof AdminPlatformStatusIndexRoute
@@ -1253,6 +1262,7 @@ export interface FileRoutesById {
   '/admin/platform/catalog/': typeof AdminPlatformCatalogIndexRoute
   '/admin/platform/groups/': typeof AdminPlatformGroupsIndexRoute
   '/admin/platform/orgs/': typeof AdminPlatformOrgsIndexRoute
+  '/admin/platform/polaris-id/': typeof AdminPlatformPolarisIdIndexRoute
   '/admin/platform/retention/': typeof AdminPlatformRetentionIndexRoute
   '/admin/platform/settings/': typeof AdminPlatformSettingsIndexRoute
   '/admin/platform/status/': typeof AdminPlatformStatusIndexRoute
@@ -1394,6 +1404,7 @@ export interface FileRouteTypes {
     | '/admin/platform/catalog/'
     | '/admin/platform/groups/'
     | '/admin/platform/orgs/'
+    | '/admin/platform/polaris-id/'
     | '/admin/platform/retention/'
     | '/admin/platform/settings/'
     | '/admin/platform/status/'
@@ -1527,6 +1538,7 @@ export interface FileRouteTypes {
     | '/admin/platform/catalog'
     | '/admin/platform/groups'
     | '/admin/platform/orgs'
+    | '/admin/platform/polaris-id'
     | '/admin/platform/retention'
     | '/admin/platform/settings'
     | '/admin/platform/status'
@@ -1666,6 +1678,7 @@ export interface FileRouteTypes {
     | '/admin/platform/catalog/'
     | '/admin/platform/groups/'
     | '/admin/platform/orgs/'
+    | '/admin/platform/polaris-id/'
     | '/admin/platform/retention/'
     | '/admin/platform/settings/'
     | '/admin/platform/status/'
@@ -2197,6 +2210,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminPlatformOrgsOrgIdRouteImport
       parentRoute: typeof AdminPlatformRouteRoute
     }
+    '/admin/platform/polaris-id/': {
+      id: '/admin/platform/polaris-id/'
+      path: '/polaris-id'
+      fullPath: '/admin/platform/polaris-id/'
+      preLoaderRoute: typeof AdminPlatformPolarisIdIndexRouteImport
+      parentRoute: typeof AdminPlatformRouteRoute
+    }
     '/admin/platform/retention/': {
       id: '/admin/platform/retention/'
       path: '/retention'
@@ -2725,6 +2745,7 @@ interface AdminPlatformRouteRouteChildren {
   AdminPlatformCatalogIndexRoute: typeof AdminPlatformCatalogIndexRoute
   AdminPlatformGroupsIndexRoute: typeof AdminPlatformGroupsIndexRoute
   AdminPlatformOrgsIndexRoute: typeof AdminPlatformOrgsIndexRoute
+  AdminPlatformPolarisIdIndexRoute: typeof AdminPlatformPolarisIdIndexRoute
   AdminPlatformRetentionIndexRoute: typeof AdminPlatformRetentionIndexRoute
   AdminPlatformSettingsIndexRoute: typeof AdminPlatformSettingsIndexRoute
   AdminPlatformStatusIndexRoute: typeof AdminPlatformStatusIndexRoute
@@ -2747,6 +2768,7 @@ const AdminPlatformRouteRouteChildren: AdminPlatformRouteRouteChildren = {
   AdminPlatformCatalogIndexRoute: AdminPlatformCatalogIndexRoute,
   AdminPlatformGroupsIndexRoute: AdminPlatformGroupsIndexRoute,
   AdminPlatformOrgsIndexRoute: AdminPlatformOrgsIndexRoute,
+  AdminPlatformPolarisIdIndexRoute: AdminPlatformPolarisIdIndexRoute,
   AdminPlatformRetentionIndexRoute: AdminPlatformRetentionIndexRoute,
   AdminPlatformSettingsIndexRoute: AdminPlatformSettingsIndexRoute,
   AdminPlatformStatusIndexRoute: AdminPlatformStatusIndexRoute,

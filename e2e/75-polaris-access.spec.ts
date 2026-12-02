@@ -79,10 +79,10 @@ test.beforeAll(async ({ browser }) => {
 test.afterAll(async () => await admin?.dispose());
 
 test.describe('connected', () => {
-  test('Settings and Groups show Polaris ID access', async ({ browser }) => {
+  test('Polaris ID and Groups show Polaris ID access', async ({ browser }) => {
     const { page, context } = await adminPage(browser);
-    await page.goto('/admin/platform/settings');
-    await expect(page.getByRole('heading', { name: 'Polaris ID access' })).toBeVisible();
+    await page.goto('/admin/platform/polaris-id');
+    await expect(page.getByRole('heading', { name: 'Polaris ID' }).first()).toBeVisible();
     await expect(page.getByRole('button', { name: 'Check now' })).toBeEnabled();
     await page.goto('/admin/platform/groups');
     await expect(page.getByRole('heading', { name: 'Groups' }).first()).toBeVisible();

@@ -3,7 +3,7 @@ import { DriftListSchema, FrozenSchema, IdpCallListSchema } from '@/shared/contr
 import { StartedOperationSchema } from '@/shared/contracts/operations.ts';
 import { api } from '@/web/lib/api.ts';
 import { trackOperation } from '@/web/ui/operation/index.ts';
-import { IDP_KEY } from '../../idp/status-queries.ts';
+import { IDP_KEY } from '../idp/status-queries.ts';
 
 const BASE = '/api/v1/platform/idp';
 

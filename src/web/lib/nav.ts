@@ -102,6 +102,15 @@ export const PLATFORM_NAV: readonly (readonly NavSection[])[] = [
       ...page('Groups', '/groups', 'group', ['polaris id', 'claims', 'rules', 'access']),
       requires: 'polaris',
     },
+    page('Polaris ID', '/polaris-id', 'group', [
+      'idp',
+      'sso',
+      'sign-in',
+      'groups',
+      'scim',
+      'sign-up',
+      'invitations',
+    ]),
   ],
   [page('Status', '/status', 'status', ['health']), audit, retention],
   [
