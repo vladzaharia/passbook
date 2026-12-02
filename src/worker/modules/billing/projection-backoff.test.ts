@@ -70,7 +70,18 @@ describe('back-off and cursor of the projection', () => {
     };
     const t = rk.kit.clock.now();
     const saved = await failed();
-    await run(db(), 'UPDATE org_entitlements SET updated_at = ? WHERE org_id = ?', [t + 1, saved]);
+    await run(
+      db(),
+      "UPDATE org_entitlements SET updated_at = ?, updated_by = 'admin-1' WHERE org_id = ?",
+      [t + 1, saved],
+    );
+    // The expiry job bumps updated_at with no person: that alone does not end the back-off.
+    const expired = await failed();
+    await run(
+      db(),
+      'UPDATE org_entitlements SET updated_at = ?, updated_by = NULL WHERE org_id = ?',
+      [t + 1, expired],
+    );
     const bought = await failed();
     await run(
       db(),
@@ -89,6 +100,7 @@ describe('back-off and cursor of the projection', () => {
     expect(before).toContain(saved);
     expect(before).not.toContain(bought);
     expect(before).not.toContain(moved);
+    expect(await dueIds(t + 1)).not.toContain(expired);
     const due = await dueIds(t + 1);
     expect(due).toEqual(expect.arrayContaining([saved, bought, moved]));
   });
