@@ -53,6 +53,7 @@ export function createGrant(
   ctx: ServiceContext,
   row: NewPassRow,
   retained: RetainedIssuanceScope | undefined,
+  fallbackMonth: string,
 ): Grant {
   const ex = row.execution;
   const checks: Check[] = [
@@ -61,7 +62,7 @@ export function createGrant(
     releaseSnapshotCheck(row),
     releaseOrgCheck(row.release),
     passLimit(row.mode),
-    ...(row.replacement ? [] : issueGateChecks(row.mode, row.now)),
+    ...(row.replacement ? [] : issueGateChecks(row.mode, row.now, fallbackMonth)),
     ...passFeatureChecks(row),
   ];
   if (row.uniqueExternalId && row.externalId !== null)

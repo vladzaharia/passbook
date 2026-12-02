@@ -1,5 +1,6 @@
 import { ConnectionModeSchema } from '../../../shared/contracts/connections.ts';
 import { isJobContext, type ServiceContext } from '../../platform/service-context.ts';
+import { orgLocalMonth } from '../usage/org-month.ts';
 import { createGrant, createRefusal } from './create-grant.ts';
 import { addCreateStatements } from './create-records.ts';
 import { starterFits } from './repo-bulk-principal.ts';
@@ -141,8 +142,9 @@ export async function insertPass(
     }
   }
   let owner = await attachableOwner(ctx.env.DB, row);
+  const fallbackMonth = await orgLocalMonth(ctx, row.orgId, row.now);
   for (let attempt = 0; ; attempt++) {
-    const g = createGrant(ctx, row, retainedScope);
+    const g = createGrant(ctx, row, retainedScope, fallbackMonth);
     try {
       const at = await addCreateStatements(ctx, g, row, owner);
       const results = await g.commit();
