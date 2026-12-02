@@ -6,6 +6,7 @@ import {
   planSwitchFill as fill,
   PLAN_LISTED,
 } from '@/shared/copy/plan-switch.ts';
+import { CALENDAR_ZONE } from '@/shared/time-zone.ts';
 import { managedIdAddOn } from '@/web/admin/brands/addon-price.ts';
 import { errorMessage, isApiError } from '@/web/lib/errors.ts';
 import { formatDayIn } from '@/web/lib/format.ts';
@@ -86,7 +87,7 @@ export function SwitchPlanDialog({
       toast.success(
         fill(COPY.scheduled, {
           plan: target.name,
-          date: formatDayIn(Date.parse(`${out.effectiveOn}T12:00:00Z`), 'UTC'),
+          date: formatDayIn(Date.parse(`${out.effectiveOn}T12:00:00Z`), CALENDAR_ZONE),
         }),
       );
       close();
@@ -129,7 +130,7 @@ export function SwitchPlanDialog({
             {target ? <PlanIcon id={target.id} className="size-5" /> : null}
             {fill(COPY.when, {
               plan: target?.name ?? '',
-              date: formatDayIn(Date.parse(`${preview.data.effectiveOn}T12:00:00Z`), 'UTC'),
+              date: formatDayIn(Date.parse(`${preview.data.effectiveOn}T12:00:00Z`), CALENDAR_ZONE),
             })}
           </p>
         ) : null}
