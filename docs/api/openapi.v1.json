@@ -38594,6 +38594,33 @@
               "google",
               "samsung"
             ]
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string",
+                  "enum": [
+                    "BADGES_ON",
+                    "LEVEL_LOWERED_TO_LOW"
+                  ]
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key",
+                "code",
+                "message"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
@@ -38758,6 +38785,33 @@
               "google",
               "samsung"
             ]
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string",
+                  "enum": [
+                    "BADGES_ON",
+                    "LEVEL_LOWERED_TO_LOW"
+                  ]
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key",
+                "code",
+                "message"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
@@ -90037,6 +90091,33 @@
               "google",
               "samsung"
             ]
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string",
+                  "enum": [
+                    "BADGES_ON",
+                    "LEVEL_LOWERED_TO_LOW"
+                  ]
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key",
+                "code",
+                "message"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
@@ -90216,6 +90297,33 @@
               "google",
               "samsung"
             ]
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string",
+                  "enum": [
+                    "BADGES_ON",
+                    "LEVEL_LOWERED_TO_LOW"
+                  ]
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key",
+                "code",
+                "message"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
@@ -90232,6 +90340,69 @@
         "required": [
           "emailOnlyUsers"
         ]
+      },
+      "SettingsBadgePolicyRetrieveResponse": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "levels": {
+            "type": "object",
+            "properties": {
+              "signIn": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "top"
+                ]
+              },
+              "approve": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "top"
+                ]
+              },
+              "access": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium"
+                ]
+              }
+            },
+            "required": [
+              "signIn",
+              "approve",
+              "access"
+            ],
+            "additionalProperties": false
+          },
+          "overrideFactor": {
+            "type": "string",
+            "enum": [
+              "any",
+              "dynamic"
+            ]
+          },
+          "overrideBudgetPerHour": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60
+          }
+        },
+        "required": [
+          "enabled",
+          "levels",
+          "overrideFactor",
+          "overrideBudgetPerHour"
+        ],
+        "additionalProperties": false
       },
       "SettingsReplyToRetrieveResponse": {
         "type": "object",
@@ -136081,7 +136252,14 @@
                   "released": {
                     "google": false,
                     "samsung": false
-                  }
+                  },
+                  "warnings": [
+                    {
+                      "key": "tier",
+                      "code": "BADGES_ON",
+                      "message": "Apple passes sign with PassBook's shared ID."
+                    }
+                  ]
                 }
               }
             }
@@ -136193,7 +136371,14 @@
                   "released": {
                     "google": false,
                     "samsung": false
-                  }
+                  },
+                  "warnings": [
+                    {
+                      "key": "tier",
+                      "code": "BADGES_ON",
+                      "message": "Apple passes sign with PassBook's shared ID."
+                    }
+                  ]
                 }
               }
             }
@@ -185098,6 +185283,82 @@
           "IDP_SIGN_IN_REQUIRED",
           "RATE_LIMITED",
           "UNAUTHENTICATED"
+        ]
+      }
+    },
+    "/api/v1/settings/badge-policy": {
+      "get": {
+        "summary": "The org's badge sign-in policy",
+        "tags": [
+          "settings"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsBadgePolicyRetrieveResponse"
+                },
+                "example": {
+                  "enabled": true,
+                  "levels": {
+                    "signIn": "low",
+                    "approve": "low",
+                    "access": "low"
+                  },
+                  "overrideFactor": "any",
+                  "overrideBudgetPerHour": 15
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "settings.getSettingsBadgePolicy",
+        "x-sdk": {
+          "resource": "settings.badgePolicy",
+          "method": "retrieve"
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
         ]
       }
     },

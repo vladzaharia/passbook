@@ -2789,6 +2789,10 @@
     "resource": "settings",
     "method": "retrieve"
   },
+  "settings.getSettingsBadgePolicy": {
+    "resource": "settings.badgePolicy",
+    "method": "retrieve"
+  },
   "settings.getSettingsImpact": {
     "resource": "platform.settings",
     "method": "retrieveImpact"

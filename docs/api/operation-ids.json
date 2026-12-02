@@ -642,6 +642,7 @@
   "session.getSession",
   "settings.getPlatformSettings",
   "settings.getSettings",
+  "settings.getSettingsBadgePolicy",
   "settings.getSettingsImpact",
   "settings.getSettingsReplyTo",
   "settings.postSettingsReplyToConfirm",

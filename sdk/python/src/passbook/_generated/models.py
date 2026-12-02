@@ -1860,6 +1860,7 @@ __all__ = [
     "PlatformSettingsRetrieveResponseItemsItem",
     "PlatformSettingsRetrieveResponseOidc",
     "PlatformSettingsRetrieveResponseReleased",
+    "PlatformSettingsRetrieveResponseWarningsItem",
     "PlatformSettingsRetrieveResult",
     "PlatformSettingsUpdateBody",
     "PlatformSettingsUpdateParams",
@@ -1867,6 +1868,7 @@ __all__ = [
     "PlatformSettingsUpdateResponseItemsItem",
     "PlatformSettingsUpdateResponseOidc",
     "PlatformSettingsUpdateResponseReleased",
+    "PlatformSettingsUpdateResponseWarningsItem",
     "PlatformSettingsUpdateResult",
     "PlatformStatusListIncidentsItem",
     "PlatformStatusListIncidentsResponse",
@@ -2577,6 +2579,8 @@ __all__ = [
     "ScansUndoParams",
     "SessionActivity",
     "SessionActivityItemsItem",
+    "SettingsBadgePolicyRetrieveResponse",
+    "SettingsBadgePolicyRetrieveResponseLevels",
     "SettingsReplyToConfirmParams",
     "SettingsReplyToConfirmResponse",
     "SettingsReplyToResendConfirmationParams",
@@ -2586,11 +2590,13 @@ __all__ = [
     "SettingsRetrieveResponseItemsItem",
     "SettingsRetrieveResponseOidc",
     "SettingsRetrieveResponseReleased",
+    "SettingsRetrieveResponseWarningsItem",
     "SettingsUpdateParams",
     "SettingsUpdateResponse",
     "SettingsUpdateResponseItemsItem",
     "SettingsUpdateResponseOidc",
     "SettingsUpdateResponseReleased",
+    "SettingsUpdateResponseWarningsItem",
     "StagedBrandAsset",
     "TemplateDetail",
     "TemplateDetailRelease",
@@ -13969,6 +13975,7 @@ class PlatformSettingsRetrieveResponse(_Model):
     configRevision: int | None = None
     oidc: PlatformSettingsRetrieveResponseOidc | None = None
     released: PlatformSettingsRetrieveResponseReleased | None = None
+    warnings: _List[PlatformSettingsRetrieveResponseWarningsItem] | None = None
 
 class PlatformSettingsRetrieveResponseItemsItem(_Model):
     scope: _Literal["platform"] | str | str
@@ -13996,6 +14003,11 @@ class PlatformSettingsRetrieveResponseReleased(_Model):
     google: bool
     samsung: bool
 
+class PlatformSettingsRetrieveResponseWarningsItem(_Model):
+    key: str
+    code: _Literal["BADGES_ON", "LEVEL_LOWERED_TO_LOW"] | str
+    message: str
+
 class PlatformSettingsUpdateParams(_Model):
     values: _Dict[str, _Any]
     configRevision: int | None = None
@@ -14005,6 +14017,7 @@ class PlatformSettingsUpdateResponse(_Model):
     configRevision: int | None = None
     oidc: PlatformSettingsUpdateResponseOidc | None = None
     released: PlatformSettingsUpdateResponseReleased | None = None
+    warnings: _List[PlatformSettingsUpdateResponseWarningsItem] | None = None
 
 class PlatformSettingsUpdateResponseItemsItem(_Model):
     scope: _Literal["platform"] | str | str
@@ -14031,6 +14044,11 @@ class PlatformSettingsUpdateResponseOidc(_Model):
 class PlatformSettingsUpdateResponseReleased(_Model):
     google: bool
     samsung: bool
+
+class PlatformSettingsUpdateResponseWarningsItem(_Model):
+    key: str
+    code: _Literal["BADGES_ON", "LEVEL_LOWERED_TO_LOW"] | str
+    message: str
 
 class PlatformStatusListIncidentsItem(_Model):
     id: str
@@ -18496,6 +18514,17 @@ class SessionActivityItemsItem(_Model):
     undoable: bool | None = None
     groupSize: int | None = None
 
+class SettingsBadgePolicyRetrieveResponse(_Model):
+    enabled: bool
+    levels: SettingsBadgePolicyRetrieveResponseLevels
+    overrideFactor: _Literal["any", "dynamic"] | str
+    overrideBudgetPerHour: int
+
+class SettingsBadgePolicyRetrieveResponseLevels(_Model):
+    signIn: _Literal["low", "medium", "high", "top"] | str
+    approve: _Literal["low", "medium", "high", "top"] | str
+    access: _Literal["low", "medium"] | str
+
 class SettingsReplyToConfirmParams(_Model):
     orgId: str
     token: str
@@ -18520,6 +18549,7 @@ class SettingsRetrieveResponse(_Model):
     configRevision: int | None = None
     oidc: SettingsRetrieveResponseOidc | None = None
     released: SettingsRetrieveResponseReleased | None = None
+    warnings: _List[SettingsRetrieveResponseWarningsItem] | None = None
 
 class SettingsRetrieveResponseItemsItem(_Model):
     scope: _Literal["platform"] | str | str
@@ -18547,6 +18577,11 @@ class SettingsRetrieveResponseReleased(_Model):
     google: bool
     samsung: bool
 
+class SettingsRetrieveResponseWarningsItem(_Model):
+    key: str
+    code: _Literal["BADGES_ON", "LEVEL_LOWERED_TO_LOW"] | str
+    message: str
+
 class SettingsUpdateParams(_Model):
     scope: _Literal["platform"] | str | str | None = None
     values: _Dict[str, _Any]
@@ -18557,6 +18592,7 @@ class SettingsUpdateResponse(_Model):
     configRevision: int | None = None
     oidc: SettingsUpdateResponseOidc | None = None
     released: SettingsUpdateResponseReleased | None = None
+    warnings: _List[SettingsUpdateResponseWarningsItem] | None = None
 
 class SettingsUpdateResponseItemsItem(_Model):
     scope: _Literal["platform"] | str | str
@@ -18583,6 +18619,11 @@ class SettingsUpdateResponseOidc(_Model):
 class SettingsUpdateResponseReleased(_Model):
     google: bool
     samsung: bool
+
+class SettingsUpdateResponseWarningsItem(_Model):
+    key: str
+    code: _Literal["BADGES_ON", "LEVEL_LOWERED_TO_LOW"] | str
+    message: str
 
 class StagedBrandAsset(_Model):
     slot: _Literal["logo", "icon", "webLogo"] | str
