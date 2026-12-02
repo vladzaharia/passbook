@@ -668,6 +668,7 @@ POST /api/v1/platform/orgs/:id/billing/credits
 GET /api/v1/platform/orgs/:id/billing/credits
 GET /api/v1/platform/orgs/:id/billing/credits
 GET /api/v1/platform/orgs/:id/billing/credits
+GET /api/v1/platform/orgs/:id/billing/credits
 ALL /api/v1/platform/*
 POST /api/v1/platform/orgs/:id/billing/event-passes/:pid/start
 POST /api/v1/platform/orgs/:id/billing/event-passes/:pid/start
@@ -2936,6 +2937,7 @@ POST /hooks/connections/:id
 GET /hooks/oauth/:type/callback
 GET /hooks/oauth/:type/callback
 GET /hooks/oauth/:type/callback
+ALL /hooks/billing/*
 ALL /hooks/billing/*
 ALL /hooks/billing/*
 POST /hooks/billing/:provider
