@@ -9,6 +9,7 @@ describe('formatCell', () => {
     expect(formatCell('connectors', ['shopify/*'])).toBe('Shopify, all');
     expect(formatCell('connectors', ['*'])).toBe('Any');
     expect(formatCell('connectors', [])).toBe('None');
+    expect(formatCell('connectors', ['constructor'])).toBe('Constructor');
   });
 
   it('leaves other features to the shared formatter', () => {

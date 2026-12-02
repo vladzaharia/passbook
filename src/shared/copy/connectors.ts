@@ -14,4 +14,6 @@ export const CONNECTOR_NAME = {
 
 /** A connector type's name, or undefined for a type this build does not know. */
 export const connectorName = (type: string): string | undefined =>
-  (CONNECTOR_NAME as Readonly<Record<string, string>>)[type];
+  Object.hasOwn(CONNECTOR_NAME, type)
+    ? (CONNECTOR_NAME as Readonly<Record<string, string>>)[type]
+    : undefined;
