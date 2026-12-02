@@ -54,7 +54,7 @@ describe('soft meters replace the day', () => {
     expect(await meter(o.orgId, 'scans')).toEqual([]);
   });
 
-  it('does not count system reissues as pass updates', async () => {
+  it('counts template reissues but not re-signs as pass updates', async () => {
     const o = await freshOrg();
     const pass = await kit().pass({ orgId: o.orgId });
     for (const [version, cause] of [
@@ -72,7 +72,7 @@ describe('soft meters replace the day', () => {
     }
     await closeDays(kit().ctx, o.orgId);
     expect(await meter(o.orgId, 'pass_updates')).toEqual([
-      { local_day: '2026-11-14', quantity: 2 },
+      { local_day: '2026-11-14', quantity: 3 },
     ]);
   });
 });
@@ -136,6 +136,31 @@ describe('API calls from Analytics Engine', () => {
     }
     expect(signals.length).toBeGreaterThan(0);
     expect(signals.every((s) => s instanceof AbortSignal)).toBe(true);
+  });
+
+  it('leaves the day after a short run alone', async () => {
+    const o = await freshOrg();
+    const days = await all<{ local_day: string; start_ms: number }>(
+      db(),
+      'SELECT local_day, start_ms FROM usage_day_bounds WHERE org_id = ? AND start_ms <= ? ORDER BY start_ms',
+      [o.orgId, NOV15],
+    );
+    expect(days.length).toBeGreaterThan(8);
+    const after = days[7] as { local_day: string; start_ms: number };
+    const pass = await kit().pass({ orgId: o.orgId });
+    await addScan(o.orgId, pass.id, `after-${o.orgId}`, after.start_ms + 7_200_000);
+    await run(
+      db(),
+      "INSERT INTO usage_daily (org_id, meter, local_day, quantity, utc_fallback) VALUES (?, 'scans', ?, 1, 0)",
+      [o.orgId, after.local_day],
+    );
+    globalThis.fetch = (async () => Response.json({ data: [] })) as typeof fetch;
+    try {
+      await closeDays(withToken(), o.orgId);
+    } finally {
+      globalThis.fetch = real;
+    }
+    expect(await meter(o.orgId, 'scans')).toEqual([{ local_day: after.local_day, quantity: 1 }]);
   });
 
   it('stops the run at a refused token instead of failing every day', async () => {
