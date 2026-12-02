@@ -1,8 +1,8 @@
 /** The print design spec (01 2.3): one strict JSON shape for designs, motifs and parts. */
 import { z } from 'zod';
-import { Block, BlockRegionName } from './blocks/schema.ts';
 import { PAPER_KINDS } from '../template/paper-schema.ts';
 import { PAPER_SIZES } from '../template/paper-sizes.ts';
+import { Block, BlockRegionName } from './blocks/schema.ts';
 import { PRINT_NEEDS } from './roles.ts';
 import {
   Box,

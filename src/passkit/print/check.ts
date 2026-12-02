@@ -1,8 +1,8 @@
 /** `checkDesign`: every static rule of 01 2.7 over every face of a resolved design, at every size. */
 import { checkDoorCode, checkSecondCode, checkTyped, type DoorCode } from './check-code.ts';
 import { type CheckContext, checkKeys, checkOptionIds, checkRefs } from './check-refs.ts';
-import { at, type PlacedFace, type PrintIssue, stockClass } from './check-types.ts';
 import { checkRegions } from './check-regions.ts';
+import { at, type PlacedFace, type PrintIssue, stockClass } from './check-types.ts';
 import { checkText, checkZones } from './check-zones.ts';
 import { facesOf, pageRect, placeSlots } from './frames.ts';
 import type { PrintDesign, PrintPart } from './schema.ts';

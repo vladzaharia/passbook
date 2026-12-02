@@ -9,9 +9,9 @@ import {
   regionStock,
 } from './blocks/regions.ts';
 import { BLOCK_REGIONS, type BlockKind } from './blocks/schema.ts';
+import type { DoorCode } from './check-code.ts';
 import { checkRegionBoxes } from './check-region-boxes.ts';
 import { at, type PlacedFace, type PrintIssue } from './check-types.ts';
-import type { DoorCode } from './check-code.ts';
 import { type Declared, declarationsOf, fingerprint, resolveRegion } from './region-decl.ts';
 import type { SlotOf } from './schema-slots.ts';
 

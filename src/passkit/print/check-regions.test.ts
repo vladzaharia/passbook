@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import signature from './fixtures/designs/fixture-signature/design.json' with { type: 'json' };
 import { checkDesign } from './check.ts';
+import signature from './fixtures/designs/fixture-signature/design.json' with { type: 'json' };
 import { PARTS } from './layout-fixtures.ts';
 import { type PrintDesignInput, PrintDesignSchema } from './schema.ts';
 

@@ -1,4 +1,6 @@
 /** Region boxes against the locked zone and the keep-outs (03 3.6): code tile, typed, meta, credit, safe margin, punch. */
+
+import { REGION_FLOOR_MM } from './blocks/regions.ts';
 import { inset, inside, overlaps, type Rect } from './box.ts';
 import type { DoorCode } from './check-code.ts';
 import {
@@ -8,7 +10,6 @@ import {
   PUNCH_KEEP_OUT,
   SAFE_MARGIN_MM,
 } from './check-types.ts';
-import { REGION_FLOOR_MM } from './blocks/regions.ts';
 import type { SlotOf } from './schema-slots.ts';
 
 /** 02 1.3: nothing within 1.5 mm of a QR's quiet zone. */
