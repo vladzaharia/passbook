@@ -619,6 +619,26 @@ class PlatformBillingQuotesResource:
     def __init__(self, core: Core) -> None:
         self._core = core
 
+    def end(
+        self,
+        id: str,
+        body: m.PlatformBillingQuotesEndBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformBillingQuotesEndResult:
+        """End a draft or sent quote now `POST /api/v1/platform/billing/quotes/{id}/expire`"""
+        return self._core.request("POST", f"/api/v1/platform/billing/quotes/{_p(id)}/expire", body=body, result=m.PlatformBillingQuotesEndResult, **opts)
+
+    def list(
+        self,
+        *,
+        cursor: str | None = None,
+        limit: int | None = None,
+        status: str | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> Page[m.PlatformBillingQuotesListItem]:
+        """List saved Enterprise quotes, newest first `GET /api/v1/platform/billing/quotes`"""
+        return self._core.paginate("GET", "/api/v1/platform/billing/quotes", query={"cursor": cursor, "limit": limit, "status": status}, result=m.PlatformBillingQuotesListResult, cursor_param="cursor", **opts)
+
     def preview(
         self,
         body: m.PlatformBillingQuotesPreviewBody | _Dict[str, _Any],
@@ -626,6 +646,40 @@ class PlatformBillingQuotesResource:
     ) -> m.PlatformBillingQuotesPreviewResult:
         """Work out the floor, suggested and list-equivalent prices for Enterprise terms; saves nothing `POST /api/v1/platform/billing/quotes/estimate`"""
         return self._core.request("POST", "/api/v1/platform/billing/quotes/estimate", body=body, result=m.PlatformBillingQuotesPreviewResult, **opts)
+
+    def retrieve(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformBillingQuotesRetrieveResult:
+        """Read a saved Enterprise quote `GET /api/v1/platform/billing/quotes/{id}`"""
+        return self._core.request("GET", f"/api/v1/platform/billing/quotes/{_p(id)}", result=m.PlatformBillingQuotesRetrieveResult, **opts)
+
+    def save(
+        self,
+        body: m.PlatformBillingQuotesSaveBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformBillingQuotesSaveResult:
+        """Save an Enterprise quote as a draft; the server works out the figures `POST /api/v1/platform/billing/quotes`"""
+        return self._core.request("POST", "/api/v1/platform/billing/quotes", body=body, result=m.PlatformBillingQuotesSaveResult, **opts)
+
+    def send(
+        self,
+        id: str,
+        body: m.PlatformBillingQuotesSendBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformBillingQuotesSendResult:
+        """Send a draft quote: its terms are fixed from then on `POST /api/v1/platform/billing/quotes/{id}/send`"""
+        return self._core.request("POST", f"/api/v1/platform/billing/quotes/{_p(id)}/send", body=body, result=m.PlatformBillingQuotesSendResult, **opts)
+
+    def update(
+        self,
+        id: str,
+        body: m.PlatformBillingQuotesUpdateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformBillingQuotesUpdateResult:
+        """Change a draft quote; the figures are worked out again `PATCH /api/v1/platform/billing/quotes/{id}`"""
+        return self._core.request("PATCH", f"/api/v1/platform/billing/quotes/{_p(id)}", body=body, result=m.PlatformBillingQuotesUpdateResult, **opts)
 
 
 class PlatformBillingResource:

@@ -4901,6 +4901,60 @@
     "fix": "Use a listed value for each key.",
     "retryable": false
   },
+  "QUOTE_NOT_FOUND": {
+    "title": "No such quote",
+    "when": "The quote does not exist.",
+    "fix": "Check the id.",
+    "retryable": false
+  },
+  "QUOTE_NOT_DRAFT": {
+    "title": "Quote is not a draft",
+    "when": "Only a draft can be changed or sent.",
+    "fix": "Save a new quote instead.",
+    "retryable": false
+  },
+  "QUOTE_NOT_OPEN": {
+    "title": "Quote is not open",
+    "when": "The quote is already accepted or expired.",
+    "fix": "Save a new quote.",
+    "retryable": false
+  },
+  "QUOTE_EXPIRED": {
+    "title": "Quote expired",
+    "when": "The quote passed its expiry date.",
+    "fix": "Save a new quote.",
+    "retryable": false
+  },
+  "QUOTE_CHANGED": {
+    "title": "Quote changed",
+    "when": "The quote was edited since you loaded it.",
+    "fix": "Reload and apply the change again.",
+    "retryable": false
+  },
+  "QUOTE_STALE": {
+    "title": "Rates changed",
+    "when": "The catalog rates or allowances changed since the draft was saved.",
+    "fix": "Review the new figures, then save the quote again.",
+    "retryable": false
+  },
+  "QUOTE_BELOW_FLOOR": {
+    "title": "Below the quote floor",
+    "when": "The quoted price is under the floor.",
+    "fix": "Raise the price.",
+    "retryable": false
+  },
+  "QUOTE_MARGIN_TOO_LOW": {
+    "title": "Margin too low",
+    "when": "The margin at the quoted price is under the minimum.",
+    "fix": "Raise the price.",
+    "retryable": false
+  },
+  "QUOTE_EXPIRY_INVALID": {
+    "title": "Expiry not allowed",
+    "when": "The expiry date is in the past or too far ahead.",
+    "fix": "Pick a date within the allowed range.",
+    "retryable": false
+  },
   "GUEST_CODE_EXHAUSTED": {
     "title": "No free guest code",
     "when": "Eight random codes in a row were already taken.",

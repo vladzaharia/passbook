@@ -11188,6 +11188,237 @@
   }
  },
  {
+  "id": "billing.getPlatformBillingQuotes",
+  "call": "platform.billing.quotes.list",
+  "published": false,
+  "http": "GET",
+  "path": "/api/v1/platform/billing/quotes",
+  "pathParams": [],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": "cursor",
+  "result": {
+   "items": [
+    {
+     "id": "x",
+     "status": "draft",
+     "customer": {
+      "orgId": "x",
+      "orgName": "x",
+      "prospect": "x"
+     },
+     "suggestedMinor": 0,
+     "quotedMinor": 0,
+     "marginPct": 0,
+     "expiresOn": "x",
+     "updatedAt": 0
+    }
+   ],
+   "nextCursor": null
+  }
+ },
+ {
+  "id": "billing.postPlatformBillingQuotes",
+  "call": "platform.billing.quotes.save",
+  "published": false,
+  "http": "POST",
+  "path": "/api/v1/platform/billing/quotes",
+  "pathParams": [],
+  "query": [],
+  "body": {
+   "input": {
+    "customer": {
+     "orgId": "x",
+     "prospect": "x",
+     "budget": {
+      "lowMinor": 0,
+      "highMinor": 0
+     },
+     "discountClass": false
+    },
+    "volumes": {
+     "livePeak": 0,
+     "peakMonths": 0,
+     "issuedPerMonth": 0,
+     "emailsPerMonth": 0,
+     "scanners": 0,
+     "doorStaff": 0,
+     "teamMembers": 0,
+     "developerSeats": 0,
+     "orgs": 0,
+     "webAddresses": 0,
+     "managedIds": 0,
+     "apiPeakPerMinute": 0
+    },
+    "features": {
+     "uptimePct": "99.5",
+     "teamSync": false,
+     "auditSevenYears": false,
+     "namedContact": false,
+     "dpa": false,
+     "stagingOrgs": false,
+     "orgApi": false
+    },
+    "terms": {
+     "termMonths": 12,
+     "billing": "annual",
+     "netDays": 30
+    }
+   }
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "revision": 0,
+   "status": "draft",
+   "customer": {
+    "orgId": "x",
+    "orgName": "x",
+    "prospect": "x"
+   },
+   "input": {
+    "customer": {
+     "orgId": "x",
+     "prospect": "x",
+     "budget": {
+      "lowMinor": 0,
+      "highMinor": 0
+     },
+     "discountClass": false
+    },
+    "volumes": {
+     "livePeak": 0,
+     "peakMonths": 0,
+     "issuedPerMonth": 0,
+     "emailsPerMonth": 0,
+     "scanners": 0,
+     "doorStaff": 0,
+     "teamMembers": 0,
+     "developerSeats": 0,
+     "orgs": 0,
+     "webAddresses": 0,
+     "managedIds": 0,
+     "apiPeakPerMinute": 0
+    },
+    "features": {
+     "uptimePct": "99.5",
+     "teamSync": false,
+     "auditSevenYears": false,
+     "namedContact": false,
+     "dpa": false,
+     "stagingOrgs": false,
+     "orgApi": false
+    },
+    "terms": {
+     "termMonths": 12,
+     "billing": "annual",
+     "netDays": 30
+    }
+   },
+   "figures": {
+    "cost": {
+     "totalMinor": 0,
+     "lines": [
+      {
+       "line": "live_passes",
+       "minor": 0
+      }
+     ]
+    },
+    "floorMinor": 0,
+    "listEquivalent": {
+     "plan": "x",
+     "totalMinor": 0,
+     "addons": [
+      {
+       "id": "x",
+       "quantity": 0
+      }
+     ]
+    },
+    "valueMinor": 0,
+    "suggestedMinor": 0,
+    "quotedMinor": 0,
+    "rates": {
+     "live_passes": {
+      "per": 0,
+      "minor": 0
+     },
+     "passes_issued": {
+      "per": 0,
+      "minor": 0
+     },
+     "emails": {
+      "per": 0,
+      "minor": 0
+     }
+    },
+    "rateFloors": {
+     "live_passes": {
+      "per": 0,
+      "minor": 0
+     },
+     "passes_issued": {
+      "per": 0,
+      "minor": 0
+     },
+     "emails": {
+      "per": 0,
+      "minor": 0
+     }
+    },
+    "allowances": {
+     "live_passes": 0,
+     "passes_issued": 0,
+     "emails": 0
+    },
+    "marginPct": {
+     "suggested": 0,
+     "quoted": 0
+    },
+    "flags": {
+     "belowFloor": false,
+     "belowBudget": false,
+     "marginTooLow": false,
+     "apiAboveTiers": false
+    }
+   },
+   "quotedMinor": 0,
+   "suggestedMinor": 0,
+   "note": "x",
+   "catalogVersion": 0,
+   "zone": "x",
+   "expiresOn": "x",
+   "expiresAt": 0,
+   "created": {
+    "at": 0,
+    "by": "x"
+   },
+   "updated": {
+    "at": 0,
+    "by": "x"
+   },
+   "sent": {
+    "at": 0,
+    "by": "x"
+   },
+   "accepted": {
+    "at": 0,
+    "by": "x",
+    "overlayId": "x"
+   },
+   "expired": {
+    "at": 0,
+    "by": "x"
+   }
+  }
+ },
+ {
   "id": "billing.postPlatformBillingQuotesEstimate",
   "call": "platform.billing.quotes.preview",
   "published": false,
@@ -11304,6 +11535,671 @@
     "belowBudget": false,
     "marginTooLow": false,
     "apiAboveTiers": false
+   }
+  }
+ },
+ {
+  "id": "billing.getPlatformBillingQuotesById",
+  "call": "platform.billing.quotes.retrieve",
+  "published": false,
+  "http": "GET",
+  "path": "/api/v1/platform/billing/quotes/{id}",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "revision": 0,
+   "status": "draft",
+   "customer": {
+    "orgId": "x",
+    "orgName": "x",
+    "prospect": "x"
+   },
+   "input": {
+    "customer": {
+     "orgId": "x",
+     "prospect": "x",
+     "budget": {
+      "lowMinor": 0,
+      "highMinor": 0
+     },
+     "discountClass": false
+    },
+    "volumes": {
+     "livePeak": 0,
+     "peakMonths": 0,
+     "issuedPerMonth": 0,
+     "emailsPerMonth": 0,
+     "scanners": 0,
+     "doorStaff": 0,
+     "teamMembers": 0,
+     "developerSeats": 0,
+     "orgs": 0,
+     "webAddresses": 0,
+     "managedIds": 0,
+     "apiPeakPerMinute": 0
+    },
+    "features": {
+     "uptimePct": "99.5",
+     "teamSync": false,
+     "auditSevenYears": false,
+     "namedContact": false,
+     "dpa": false,
+     "stagingOrgs": false,
+     "orgApi": false
+    },
+    "terms": {
+     "termMonths": 12,
+     "billing": "annual",
+     "netDays": 30
+    }
+   },
+   "figures": {
+    "cost": {
+     "totalMinor": 0,
+     "lines": [
+      {
+       "line": "live_passes",
+       "minor": 0
+      }
+     ]
+    },
+    "floorMinor": 0,
+    "listEquivalent": {
+     "plan": "x",
+     "totalMinor": 0,
+     "addons": [
+      {
+       "id": "x",
+       "quantity": 0
+      }
+     ]
+    },
+    "valueMinor": 0,
+    "suggestedMinor": 0,
+    "quotedMinor": 0,
+    "rates": {
+     "live_passes": {
+      "per": 0,
+      "minor": 0
+     },
+     "passes_issued": {
+      "per": 0,
+      "minor": 0
+     },
+     "emails": {
+      "per": 0,
+      "minor": 0
+     }
+    },
+    "rateFloors": {
+     "live_passes": {
+      "per": 0,
+      "minor": 0
+     },
+     "passes_issued": {
+      "per": 0,
+      "minor": 0
+     },
+     "emails": {
+      "per": 0,
+      "minor": 0
+     }
+    },
+    "allowances": {
+     "live_passes": 0,
+     "passes_issued": 0,
+     "emails": 0
+    },
+    "marginPct": {
+     "suggested": 0,
+     "quoted": 0
+    },
+    "flags": {
+     "belowFloor": false,
+     "belowBudget": false,
+     "marginTooLow": false,
+     "apiAboveTiers": false
+    }
+   },
+   "quotedMinor": 0,
+   "suggestedMinor": 0,
+   "note": "x",
+   "catalogVersion": 0,
+   "zone": "x",
+   "expiresOn": "x",
+   "expiresAt": 0,
+   "created": {
+    "at": 0,
+    "by": "x"
+   },
+   "updated": {
+    "at": 0,
+    "by": "x"
+   },
+   "sent": {
+    "at": 0,
+    "by": "x"
+   },
+   "accepted": {
+    "at": 0,
+    "by": "x",
+    "overlayId": "x"
+   },
+   "expired": {
+    "at": 0,
+    "by": "x"
+   }
+  }
+ },
+ {
+  "id": "billing.patchPlatformBillingQuotesById",
+  "call": "platform.billing.quotes.update",
+  "published": false,
+  "http": "PATCH",
+  "path": "/api/v1/platform/billing/quotes/{id}",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "revision": 0
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "revision": 0,
+   "status": "draft",
+   "customer": {
+    "orgId": "x",
+    "orgName": "x",
+    "prospect": "x"
+   },
+   "input": {
+    "customer": {
+     "orgId": "x",
+     "prospect": "x",
+     "budget": {
+      "lowMinor": 0,
+      "highMinor": 0
+     },
+     "discountClass": false
+    },
+    "volumes": {
+     "livePeak": 0,
+     "peakMonths": 0,
+     "issuedPerMonth": 0,
+     "emailsPerMonth": 0,
+     "scanners": 0,
+     "doorStaff": 0,
+     "teamMembers": 0,
+     "developerSeats": 0,
+     "orgs": 0,
+     "webAddresses": 0,
+     "managedIds": 0,
+     "apiPeakPerMinute": 0
+    },
+    "features": {
+     "uptimePct": "99.5",
+     "teamSync": false,
+     "auditSevenYears": false,
+     "namedContact": false,
+     "dpa": false,
+     "stagingOrgs": false,
+     "orgApi": false
+    },
+    "terms": {
+     "termMonths": 12,
+     "billing": "annual",
+     "netDays": 30
+    }
+   },
+   "figures": {
+    "cost": {
+     "totalMinor": 0,
+     "lines": [
+      {
+       "line": "live_passes",
+       "minor": 0
+      }
+     ]
+    },
+    "floorMinor": 0,
+    "listEquivalent": {
+     "plan": "x",
+     "totalMinor": 0,
+     "addons": [
+      {
+       "id": "x",
+       "quantity": 0
+      }
+     ]
+    },
+    "valueMinor": 0,
+    "suggestedMinor": 0,
+    "quotedMinor": 0,
+    "rates": {
+     "live_passes": {
+      "per": 0,
+      "minor": 0
+     },
+     "passes_issued": {
+      "per": 0,
+      "minor": 0
+     },
+     "emails": {
+      "per": 0,
+      "minor": 0
+     }
+    },
+    "rateFloors": {
+     "live_passes": {
+      "per": 0,
+      "minor": 0
+     },
+     "passes_issued": {
+      "per": 0,
+      "minor": 0
+     },
+     "emails": {
+      "per": 0,
+      "minor": 0
+     }
+    },
+    "allowances": {
+     "live_passes": 0,
+     "passes_issued": 0,
+     "emails": 0
+    },
+    "marginPct": {
+     "suggested": 0,
+     "quoted": 0
+    },
+    "flags": {
+     "belowFloor": false,
+     "belowBudget": false,
+     "marginTooLow": false,
+     "apiAboveTiers": false
+    }
+   },
+   "quotedMinor": 0,
+   "suggestedMinor": 0,
+   "note": "x",
+   "catalogVersion": 0,
+   "zone": "x",
+   "expiresOn": "x",
+   "expiresAt": 0,
+   "created": {
+    "at": 0,
+    "by": "x"
+   },
+   "updated": {
+    "at": 0,
+    "by": "x"
+   },
+   "sent": {
+    "at": 0,
+    "by": "x"
+   },
+   "accepted": {
+    "at": 0,
+    "by": "x",
+    "overlayId": "x"
+   },
+   "expired": {
+    "at": 0,
+    "by": "x"
+   }
+  }
+ },
+ {
+  "id": "billing.postPlatformBillingQuotesByIdExpire",
+  "call": "platform.billing.quotes.end",
+  "published": false,
+  "http": "POST",
+  "path": "/api/v1/platform/billing/quotes/{id}/expire",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "revision": 0
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "revision": 0,
+   "status": "draft",
+   "customer": {
+    "orgId": "x",
+    "orgName": "x",
+    "prospect": "x"
+   },
+   "input": {
+    "customer": {
+     "orgId": "x",
+     "prospect": "x",
+     "budget": {
+      "lowMinor": 0,
+      "highMinor": 0
+     },
+     "discountClass": false
+    },
+    "volumes": {
+     "livePeak": 0,
+     "peakMonths": 0,
+     "issuedPerMonth": 0,
+     "emailsPerMonth": 0,
+     "scanners": 0,
+     "doorStaff": 0,
+     "teamMembers": 0,
+     "developerSeats": 0,
+     "orgs": 0,
+     "webAddresses": 0,
+     "managedIds": 0,
+     "apiPeakPerMinute": 0
+    },
+    "features": {
+     "uptimePct": "99.5",
+     "teamSync": false,
+     "auditSevenYears": false,
+     "namedContact": false,
+     "dpa": false,
+     "stagingOrgs": false,
+     "orgApi": false
+    },
+    "terms": {
+     "termMonths": 12,
+     "billing": "annual",
+     "netDays": 30
+    }
+   },
+   "figures": {
+    "cost": {
+     "totalMinor": 0,
+     "lines": [
+      {
+       "line": "live_passes",
+       "minor": 0
+      }
+     ]
+    },
+    "floorMinor": 0,
+    "listEquivalent": {
+     "plan": "x",
+     "totalMinor": 0,
+     "addons": [
+      {
+       "id": "x",
+       "quantity": 0
+      }
+     ]
+    },
+    "valueMinor": 0,
+    "suggestedMinor": 0,
+    "quotedMinor": 0,
+    "rates": {
+     "live_passes": {
+      "per": 0,
+      "minor": 0
+     },
+     "passes_issued": {
+      "per": 0,
+      "minor": 0
+     },
+     "emails": {
+      "per": 0,
+      "minor": 0
+     }
+    },
+    "rateFloors": {
+     "live_passes": {
+      "per": 0,
+      "minor": 0
+     },
+     "passes_issued": {
+      "per": 0,
+      "minor": 0
+     },
+     "emails": {
+      "per": 0,
+      "minor": 0
+     }
+    },
+    "allowances": {
+     "live_passes": 0,
+     "passes_issued": 0,
+     "emails": 0
+    },
+    "marginPct": {
+     "suggested": 0,
+     "quoted": 0
+    },
+    "flags": {
+     "belowFloor": false,
+     "belowBudget": false,
+     "marginTooLow": false,
+     "apiAboveTiers": false
+    }
+   },
+   "quotedMinor": 0,
+   "suggestedMinor": 0,
+   "note": "x",
+   "catalogVersion": 0,
+   "zone": "x",
+   "expiresOn": "x",
+   "expiresAt": 0,
+   "created": {
+    "at": 0,
+    "by": "x"
+   },
+   "updated": {
+    "at": 0,
+    "by": "x"
+   },
+   "sent": {
+    "at": 0,
+    "by": "x"
+   },
+   "accepted": {
+    "at": 0,
+    "by": "x",
+    "overlayId": "x"
+   },
+   "expired": {
+    "at": 0,
+    "by": "x"
+   }
+  }
+ },
+ {
+  "id": "billing.postPlatformBillingQuotesByIdSend",
+  "call": "platform.billing.quotes.send",
+  "published": false,
+  "http": "POST",
+  "path": "/api/v1/platform/billing/quotes/{id}/send",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "revision": 0
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "revision": 0,
+   "status": "draft",
+   "customer": {
+    "orgId": "x",
+    "orgName": "x",
+    "prospect": "x"
+   },
+   "input": {
+    "customer": {
+     "orgId": "x",
+     "prospect": "x",
+     "budget": {
+      "lowMinor": 0,
+      "highMinor": 0
+     },
+     "discountClass": false
+    },
+    "volumes": {
+     "livePeak": 0,
+     "peakMonths": 0,
+     "issuedPerMonth": 0,
+     "emailsPerMonth": 0,
+     "scanners": 0,
+     "doorStaff": 0,
+     "teamMembers": 0,
+     "developerSeats": 0,
+     "orgs": 0,
+     "webAddresses": 0,
+     "managedIds": 0,
+     "apiPeakPerMinute": 0
+    },
+    "features": {
+     "uptimePct": "99.5",
+     "teamSync": false,
+     "auditSevenYears": false,
+     "namedContact": false,
+     "dpa": false,
+     "stagingOrgs": false,
+     "orgApi": false
+    },
+    "terms": {
+     "termMonths": 12,
+     "billing": "annual",
+     "netDays": 30
+    }
+   },
+   "figures": {
+    "cost": {
+     "totalMinor": 0,
+     "lines": [
+      {
+       "line": "live_passes",
+       "minor": 0
+      }
+     ]
+    },
+    "floorMinor": 0,
+    "listEquivalent": {
+     "plan": "x",
+     "totalMinor": 0,
+     "addons": [
+      {
+       "id": "x",
+       "quantity": 0
+      }
+     ]
+    },
+    "valueMinor": 0,
+    "suggestedMinor": 0,
+    "quotedMinor": 0,
+    "rates": {
+     "live_passes": {
+      "per": 0,
+      "minor": 0
+     },
+     "passes_issued": {
+      "per": 0,
+      "minor": 0
+     },
+     "emails": {
+      "per": 0,
+      "minor": 0
+     }
+    },
+    "rateFloors": {
+     "live_passes": {
+      "per": 0,
+      "minor": 0
+     },
+     "passes_issued": {
+      "per": 0,
+      "minor": 0
+     },
+     "emails": {
+      "per": 0,
+      "minor": 0
+     }
+    },
+    "allowances": {
+     "live_passes": 0,
+     "passes_issued": 0,
+     "emails": 0
+    },
+    "marginPct": {
+     "suggested": 0,
+     "quoted": 0
+    },
+    "flags": {
+     "belowFloor": false,
+     "belowBudget": false,
+     "marginTooLow": false,
+     "apiAboveTiers": false
+    }
+   },
+   "quotedMinor": 0,
+   "suggestedMinor": 0,
+   "note": "x",
+   "catalogVersion": 0,
+   "zone": "x",
+   "expiresOn": "x",
+   "expiresAt": 0,
+   "created": {
+    "at": 0,
+    "by": "x"
+   },
+   "updated": {
+    "at": 0,
+    "by": "x"
+   },
+   "sent": {
+    "at": 0,
+    "by": "x"
+   },
+   "accepted": {
+    "at": 0,
+    "by": "x",
+    "overlayId": "x"
+   },
+   "expired": {
+    "at": 0,
+    "by": "x"
    }
   }
  },

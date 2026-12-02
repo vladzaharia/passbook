@@ -8,6 +8,54 @@
       "op": "POST /api/v1/platform/billing/quotes/estimate",
       "change": "new operation",
       "note": "Works out an Enterprise quote: floor, suggested, list-equivalent price, rates and margins. Saves nothing."
+    },
+    {
+      "key": "POST /api/v1/platform/billing/quotes new operation",
+      "class": "additive",
+      "operationId": "billing.postPlatformBillingQuotes",
+      "op": "POST /api/v1/platform/billing/quotes",
+      "change": "new operation",
+      "note": "Saves an Enterprise quote as a draft; the server works out the figures."
+    },
+    {
+      "key": "GET /api/v1/platform/billing/quotes new operation",
+      "class": "additive",
+      "operationId": "billing.getPlatformBillingQuotes",
+      "op": "GET /api/v1/platform/billing/quotes",
+      "change": "new operation",
+      "note": "Lists saved quotes, newest first, with status and org filters."
+    },
+    {
+      "key": "GET /api/v1/platform/billing/quotes/{id} new operation",
+      "class": "additive",
+      "operationId": "billing.getPlatformBillingQuotesById",
+      "op": "GET /api/v1/platform/billing/quotes/{id}",
+      "change": "new operation",
+      "note": "Returns one saved quote with its figures."
+    },
+    {
+      "key": "PATCH /api/v1/platform/billing/quotes/{id} new operation",
+      "class": "additive",
+      "operationId": "billing.patchPlatformBillingQuotesById",
+      "op": "PATCH /api/v1/platform/billing/quotes/{id}",
+      "change": "new operation",
+      "note": "Changes a draft quote; the figures are worked out again."
+    },
+    {
+      "key": "POST /api/v1/platform/billing/quotes/{id}/send new operation",
+      "class": "additive",
+      "operationId": "billing.postPlatformBillingQuotesByIdSend",
+      "op": "POST /api/v1/platform/billing/quotes/{id}/send",
+      "change": "new operation",
+      "note": "Marks a draft quote sent after checking the rates have not changed."
+    },
+    {
+      "key": "POST /api/v1/platform/billing/quotes/{id}/expire new operation",
+      "class": "additive",
+      "operationId": "billing.postPlatformBillingQuotesByIdExpire",
+      "op": "POST /api/v1/platform/billing/quotes/{id}/expire",
+      "change": "new operation",
+      "note": "Ends a draft or sent quote."
     }
   ]
 }

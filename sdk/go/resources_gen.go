@@ -656,10 +656,60 @@ func newPlatformBillingQuotesResource(c *core) *PlatformBillingQuotesResource {
 	}
 }
 
+// End End a draft or sent quote now `POST /api/v1/platform/billing/quotes/{id}/expire`
+func (r *PlatformBillingQuotesResource) End(ctx context.Context, id string, body *PlatformBillingQuotesEndBody, opts ...RequestOption) (*PlatformBillingQuotesEndResult, error) {
+	var out PlatformBillingQuotesEndResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/quotes/" + pathEscape(id) + "/expire", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// List List saved Enterprise quotes, newest first `GET /api/v1/platform/billing/quotes`
+func (r *PlatformBillingQuotesResource) List(ctx context.Context, query *PlatformBillingQuotesListQuery, opts ...RequestOption) *Pager[PlatformBillingQuotesListItem] {
+	return newPager[PlatformBillingQuotesListItem](r.c, call{method: "GET", path: "/api/v1/platform/billing/quotes", query: queryValues(query)}, "cursor", opts)
+}
+
 // Preview Work out the floor, suggested and list-equivalent prices for Enterprise terms; saves nothing `POST /api/v1/platform/billing/quotes/estimate`
 func (r *PlatformBillingQuotesResource) Preview(ctx context.Context, body *PlatformBillingQuotesPreviewBody, opts ...RequestOption) (*PlatformBillingQuotesPreviewResult, error) {
 	var out PlatformBillingQuotesPreviewResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/quotes/estimate", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Retrieve Read a saved Enterprise quote `GET /api/v1/platform/billing/quotes/{id}`
+func (r *PlatformBillingQuotesResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*PlatformBillingQuotesRetrieveResult, error) {
+	var out PlatformBillingQuotesRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/platform/billing/quotes/" + pathEscape(id)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Save Save an Enterprise quote as a draft; the server works out the figures `POST /api/v1/platform/billing/quotes`
+func (r *PlatformBillingQuotesResource) Save(ctx context.Context, body *PlatformBillingQuotesSaveBody, opts ...RequestOption) (*PlatformBillingQuotesSaveResult, error) {
+	var out PlatformBillingQuotesSaveResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/quotes", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Send Send a draft quote: its terms are fixed from then on `POST /api/v1/platform/billing/quotes/{id}/send`
+func (r *PlatformBillingQuotesResource) Send(ctx context.Context, id string, body *PlatformBillingQuotesSendBody, opts ...RequestOption) (*PlatformBillingQuotesSendResult, error) {
+	var out PlatformBillingQuotesSendResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/quotes/" + pathEscape(id) + "/send", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Update Change a draft quote; the figures are worked out again `PATCH /api/v1/platform/billing/quotes/{id}`
+func (r *PlatformBillingQuotesResource) Update(ctx context.Context, id string, body *PlatformBillingQuotesUpdateBody, opts ...RequestOption) (*PlatformBillingQuotesUpdateResult, error) {
+	var out PlatformBillingQuotesUpdateResult
+	if err := r.c.do(ctx, call{method: "PATCH", path: "/api/v1/platform/billing/quotes/" + pathEscape(id), body: body}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil

@@ -1511,6 +1511,38 @@ __all__ = [
     "PlatformBillingLinkageResolveDismissResponse",
     "PlatformBillingLinkageResolveDismissResponseOrgsItem",
     "PlatformBillingLinkageResolveDismissResult",
+    "PlatformBillingQuotesEndBody",
+    "PlatformBillingQuotesEndParams",
+    "PlatformBillingQuotesEndResponse",
+    "PlatformBillingQuotesEndResponseCreated",
+    "PlatformBillingQuotesEndResponseCustomer",
+    "PlatformBillingQuotesEndResponseFigures",
+    "PlatformBillingQuotesEndResponseFiguresAllowances",
+    "PlatformBillingQuotesEndResponseFiguresCost",
+    "PlatformBillingQuotesEndResponseFiguresCostLinesItem",
+    "PlatformBillingQuotesEndResponseFiguresFlags",
+    "PlatformBillingQuotesEndResponseFiguresMarginPct",
+    "PlatformBillingQuotesEndResponseFiguresRateFloors",
+    "PlatformBillingQuotesEndResponseFiguresRateFloorsEmails",
+    "PlatformBillingQuotesEndResponseFiguresRateFloorsLivePasses",
+    "PlatformBillingQuotesEndResponseFiguresRateFloorsPassesIssued",
+    "PlatformBillingQuotesEndResponseFiguresRates",
+    "PlatformBillingQuotesEndResponseFiguresRatesEmails",
+    "PlatformBillingQuotesEndResponseFiguresRatesLivePasses",
+    "PlatformBillingQuotesEndResponseFiguresRatesPassesIssued",
+    "PlatformBillingQuotesEndResponseInput",
+    "PlatformBillingQuotesEndResponseInputCustomer",
+    "PlatformBillingQuotesEndResponseInputFeatures",
+    "PlatformBillingQuotesEndResponseInputTerms",
+    "PlatformBillingQuotesEndResponseInputVolumes",
+    "PlatformBillingQuotesEndResponseUpdated",
+    "PlatformBillingQuotesEndResult",
+    "PlatformBillingQuotesListItem",
+    "PlatformBillingQuotesListItemCustomer",
+    "PlatformBillingQuotesListResponse",
+    "PlatformBillingQuotesListResponseItemsItem",
+    "PlatformBillingQuotesListResponseItemsItemCustomer",
+    "PlatformBillingQuotesListResult",
     "PlatformBillingQuotesPreviewBody",
     "PlatformBillingQuotesPreviewParams",
     "PlatformBillingQuotesPreviewParamsCustomer",
@@ -1532,6 +1564,118 @@ __all__ = [
     "PlatformBillingQuotesPreviewResponseRatesLivePasses",
     "PlatformBillingQuotesPreviewResponseRatesPassesIssued",
     "PlatformBillingQuotesPreviewResult",
+    "PlatformBillingQuotesRetrieveResponse",
+    "PlatformBillingQuotesRetrieveResponseCreated",
+    "PlatformBillingQuotesRetrieveResponseCustomer",
+    "PlatformBillingQuotesRetrieveResponseFigures",
+    "PlatformBillingQuotesRetrieveResponseFiguresAllowances",
+    "PlatformBillingQuotesRetrieveResponseFiguresCost",
+    "PlatformBillingQuotesRetrieveResponseFiguresCostLinesItem",
+    "PlatformBillingQuotesRetrieveResponseFiguresFlags",
+    "PlatformBillingQuotesRetrieveResponseFiguresMarginPct",
+    "PlatformBillingQuotesRetrieveResponseFiguresRateFloors",
+    "PlatformBillingQuotesRetrieveResponseFiguresRateFloorsEmails",
+    "PlatformBillingQuotesRetrieveResponseFiguresRateFloorsLivePasses",
+    "PlatformBillingQuotesRetrieveResponseFiguresRateFloorsPassesIssued",
+    "PlatformBillingQuotesRetrieveResponseFiguresRates",
+    "PlatformBillingQuotesRetrieveResponseFiguresRatesEmails",
+    "PlatformBillingQuotesRetrieveResponseFiguresRatesLivePasses",
+    "PlatformBillingQuotesRetrieveResponseFiguresRatesPassesIssued",
+    "PlatformBillingQuotesRetrieveResponseInput",
+    "PlatformBillingQuotesRetrieveResponseInputCustomer",
+    "PlatformBillingQuotesRetrieveResponseInputFeatures",
+    "PlatformBillingQuotesRetrieveResponseInputTerms",
+    "PlatformBillingQuotesRetrieveResponseInputVolumes",
+    "PlatformBillingQuotesRetrieveResponseUpdated",
+    "PlatformBillingQuotesRetrieveResult",
+    "PlatformBillingQuotesSaveBody",
+    "PlatformBillingQuotesSaveParams",
+    "PlatformBillingQuotesSaveParamsInput",
+    "PlatformBillingQuotesSaveParamsInputCustomer",
+    "PlatformBillingQuotesSaveParamsInputFeatures",
+    "PlatformBillingQuotesSaveParamsInputTerms",
+    "PlatformBillingQuotesSaveParamsInputVolumes",
+    "PlatformBillingQuotesSaveResponse",
+    "PlatformBillingQuotesSaveResponseCreated",
+    "PlatformBillingQuotesSaveResponseCustomer",
+    "PlatformBillingQuotesSaveResponseFigures",
+    "PlatformBillingQuotesSaveResponseFiguresAllowances",
+    "PlatformBillingQuotesSaveResponseFiguresCost",
+    "PlatformBillingQuotesSaveResponseFiguresCostLinesItem",
+    "PlatformBillingQuotesSaveResponseFiguresFlags",
+    "PlatformBillingQuotesSaveResponseFiguresMarginPct",
+    "PlatformBillingQuotesSaveResponseFiguresRateFloors",
+    "PlatformBillingQuotesSaveResponseFiguresRateFloorsEmails",
+    "PlatformBillingQuotesSaveResponseFiguresRateFloorsLivePasses",
+    "PlatformBillingQuotesSaveResponseFiguresRateFloorsPassesIssued",
+    "PlatformBillingQuotesSaveResponseFiguresRates",
+    "PlatformBillingQuotesSaveResponseFiguresRatesEmails",
+    "PlatformBillingQuotesSaveResponseFiguresRatesLivePasses",
+    "PlatformBillingQuotesSaveResponseFiguresRatesPassesIssued",
+    "PlatformBillingQuotesSaveResponseInput",
+    "PlatformBillingQuotesSaveResponseInputCustomer",
+    "PlatformBillingQuotesSaveResponseInputFeatures",
+    "PlatformBillingQuotesSaveResponseInputTerms",
+    "PlatformBillingQuotesSaveResponseInputVolumes",
+    "PlatformBillingQuotesSaveResponseUpdated",
+    "PlatformBillingQuotesSaveResult",
+    "PlatformBillingQuotesSendBody",
+    "PlatformBillingQuotesSendParams",
+    "PlatformBillingQuotesSendResponse",
+    "PlatformBillingQuotesSendResponseCreated",
+    "PlatformBillingQuotesSendResponseCustomer",
+    "PlatformBillingQuotesSendResponseFigures",
+    "PlatformBillingQuotesSendResponseFiguresAllowances",
+    "PlatformBillingQuotesSendResponseFiguresCost",
+    "PlatformBillingQuotesSendResponseFiguresCostLinesItem",
+    "PlatformBillingQuotesSendResponseFiguresFlags",
+    "PlatformBillingQuotesSendResponseFiguresMarginPct",
+    "PlatformBillingQuotesSendResponseFiguresRateFloors",
+    "PlatformBillingQuotesSendResponseFiguresRateFloorsEmails",
+    "PlatformBillingQuotesSendResponseFiguresRateFloorsLivePasses",
+    "PlatformBillingQuotesSendResponseFiguresRateFloorsPassesIssued",
+    "PlatformBillingQuotesSendResponseFiguresRates",
+    "PlatformBillingQuotesSendResponseFiguresRatesEmails",
+    "PlatformBillingQuotesSendResponseFiguresRatesLivePasses",
+    "PlatformBillingQuotesSendResponseFiguresRatesPassesIssued",
+    "PlatformBillingQuotesSendResponseInput",
+    "PlatformBillingQuotesSendResponseInputCustomer",
+    "PlatformBillingQuotesSendResponseInputFeatures",
+    "PlatformBillingQuotesSendResponseInputTerms",
+    "PlatformBillingQuotesSendResponseInputVolumes",
+    "PlatformBillingQuotesSendResponseUpdated",
+    "PlatformBillingQuotesSendResult",
+    "PlatformBillingQuotesUpdateBody",
+    "PlatformBillingQuotesUpdateParams",
+    "PlatformBillingQuotesUpdateParamsInput",
+    "PlatformBillingQuotesUpdateParamsInputCustomer",
+    "PlatformBillingQuotesUpdateParamsInputFeatures",
+    "PlatformBillingQuotesUpdateParamsInputTerms",
+    "PlatformBillingQuotesUpdateParamsInputVolumes",
+    "PlatformBillingQuotesUpdateResponse",
+    "PlatformBillingQuotesUpdateResponseCreated",
+    "PlatformBillingQuotesUpdateResponseCustomer",
+    "PlatformBillingQuotesUpdateResponseFigures",
+    "PlatformBillingQuotesUpdateResponseFiguresAllowances",
+    "PlatformBillingQuotesUpdateResponseFiguresCost",
+    "PlatformBillingQuotesUpdateResponseFiguresCostLinesItem",
+    "PlatformBillingQuotesUpdateResponseFiguresFlags",
+    "PlatformBillingQuotesUpdateResponseFiguresMarginPct",
+    "PlatformBillingQuotesUpdateResponseFiguresRateFloors",
+    "PlatformBillingQuotesUpdateResponseFiguresRateFloorsEmails",
+    "PlatformBillingQuotesUpdateResponseFiguresRateFloorsLivePasses",
+    "PlatformBillingQuotesUpdateResponseFiguresRateFloorsPassesIssued",
+    "PlatformBillingQuotesUpdateResponseFiguresRates",
+    "PlatformBillingQuotesUpdateResponseFiguresRatesEmails",
+    "PlatformBillingQuotesUpdateResponseFiguresRatesLivePasses",
+    "PlatformBillingQuotesUpdateResponseFiguresRatesPassesIssued",
+    "PlatformBillingQuotesUpdateResponseInput",
+    "PlatformBillingQuotesUpdateResponseInputCustomer",
+    "PlatformBillingQuotesUpdateResponseInputFeatures",
+    "PlatformBillingQuotesUpdateResponseInputTerms",
+    "PlatformBillingQuotesUpdateResponseInputVolumes",
+    "PlatformBillingQuotesUpdateResponseUpdated",
+    "PlatformBillingQuotesUpdateResult",
     "PlatformCatalogCheckVersionResponse",
     "PlatformCatalogCheckVersionResponseViolationsItem",
     "PlatformCatalogCheckVersionResult",
@@ -12086,6 +12230,187 @@ class PlatformBillingLinkageResolveDismissResponseOrgsItem(_Model):
     name: str
     slug: str
 
+class PlatformBillingQuotesEndParams(_Model):
+    revision: int
+
+class PlatformBillingQuotesEndResponse(_Model):
+    id: str
+    revision: int
+    status: _Literal["draft", "sent", "accepted", "expired"] | str
+    customer: PlatformBillingQuotesEndResponseCustomer
+    input: PlatformBillingQuotesEndResponseInput
+    figures: PlatformBillingQuotesEndResponseFigures
+    quotedMinor: int
+    suggestedMinor: int
+    note: str | None
+    catalogVersion: int
+    zone: str
+    expiresOn: str
+    expiresAt: int
+    created: PlatformBillingQuotesEndResponseCreated
+    updated: PlatformBillingQuotesEndResponseUpdated
+    sent: _Dict[str, _Any] | None
+    accepted: _Dict[str, _Any] | None
+    expired: _Dict[str, _Any] | None
+
+class PlatformBillingQuotesEndResponseCreated(_Model):
+    at: int
+    by: str
+
+class PlatformBillingQuotesEndResponseCustomer(_Model):
+    orgId: str | None
+    orgName: str | None
+    prospect: str | None
+
+class PlatformBillingQuotesEndResponseFigures(_Model):
+    cost: PlatformBillingQuotesEndResponseFiguresCost
+    floorMinor: int
+    listEquivalent: _Dict[str, _Any] | None
+    valueMinor: int | None
+    suggestedMinor: int
+    quotedMinor: int
+    rates: PlatformBillingQuotesEndResponseFiguresRates
+    rateFloors: PlatformBillingQuotesEndResponseFiguresRateFloors
+    allowances: PlatformBillingQuotesEndResponseFiguresAllowances
+    marginPct: PlatformBillingQuotesEndResponseFiguresMarginPct
+    flags: PlatformBillingQuotesEndResponseFiguresFlags
+
+class PlatformBillingQuotesEndResponseFiguresAllowances(_Model):
+    live_passes: int
+    passes_issued: int
+    emails: int
+
+class PlatformBillingQuotesEndResponseFiguresCost(_Model):
+    totalMinor: int
+    lines: _List[PlatformBillingQuotesEndResponseFiguresCostLinesItem]
+
+class PlatformBillingQuotesEndResponseFiguresCostLinesItem(_Model):
+    line: _Literal["live_passes", "emails", "scanners", "support", "payment"] | str
+    minor: int
+
+class PlatformBillingQuotesEndResponseFiguresFlags(_Model):
+    belowFloor: bool
+    belowBudget: bool
+    marginTooLow: bool
+    apiAboveTiers: bool
+
+class PlatformBillingQuotesEndResponseFiguresMarginPct(_Model):
+    suggested: float
+    quoted: float
+
+class PlatformBillingQuotesEndResponseFiguresRateFloors(_Model):
+    live_passes: PlatformBillingQuotesEndResponseFiguresRateFloorsLivePasses
+    passes_issued: PlatformBillingQuotesEndResponseFiguresRateFloorsPassesIssued
+    emails: PlatformBillingQuotesEndResponseFiguresRateFloorsEmails
+
+class PlatformBillingQuotesEndResponseFiguresRateFloorsEmails(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesEndResponseFiguresRateFloorsLivePasses(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesEndResponseFiguresRateFloorsPassesIssued(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesEndResponseFiguresRates(_Model):
+    live_passes: PlatformBillingQuotesEndResponseFiguresRatesLivePasses
+    passes_issued: PlatformBillingQuotesEndResponseFiguresRatesPassesIssued
+    emails: PlatformBillingQuotesEndResponseFiguresRatesEmails
+
+class PlatformBillingQuotesEndResponseFiguresRatesEmails(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesEndResponseFiguresRatesLivePasses(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesEndResponseFiguresRatesPassesIssued(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesEndResponseInput(_Model):
+    customer: PlatformBillingQuotesEndResponseInputCustomer
+    volumes: PlatformBillingQuotesEndResponseInputVolumes
+    features: PlatformBillingQuotesEndResponseInputFeatures
+    terms: PlatformBillingQuotesEndResponseInputTerms
+    quotedMinor: int | None = None
+
+class PlatformBillingQuotesEndResponseInputCustomer(_Model):
+    orgId: str | None
+    prospect: str | None
+    budget: _Dict[str, _Any] | None
+    discountClass: bool
+
+class PlatformBillingQuotesEndResponseInputFeatures(_Model):
+    uptimePct: _Literal["99.5", "99.9"] | str
+    teamSync: bool
+    auditSevenYears: bool
+    namedContact: bool
+    dpa: bool
+    stagingOrgs: bool
+    orgApi: bool
+
+class PlatformBillingQuotesEndResponseInputTerms(_Model):
+    termMonths: _Literal[12] | _Literal[24] | _Literal[36]
+    billing: _Literal["annual", "monthly"] | str
+    netDays: _Literal[30] | _Literal[45] | _Literal[60]
+
+class PlatformBillingQuotesEndResponseInputVolumes(_Model):
+    livePeak: int
+    peakMonths: int
+    issuedPerMonth: int
+    emailsPerMonth: int
+    scanners: int
+    doorStaff: int
+    teamMembers: int
+    developerSeats: int
+    orgs: int
+    webAddresses: int
+    managedIds: int
+    apiPeakPerMinute: int
+
+class PlatformBillingQuotesEndResponseUpdated(_Model):
+    at: int
+    by: str
+
+class PlatformBillingQuotesListItem(_Model):
+    id: str
+    status: _Literal["draft", "sent", "accepted", "expired"] | str
+    customer: PlatformBillingQuotesListItemCustomer
+    suggestedMinor: int
+    quotedMinor: int
+    marginPct: float
+    expiresOn: str
+    updatedAt: int
+
+class PlatformBillingQuotesListItemCustomer(_Model):
+    orgId: str | None
+    orgName: str | None
+    prospect: str | None
+
+class PlatformBillingQuotesListResponse(_Model):
+    items: _List[PlatformBillingQuotesListResponseItemsItem]
+    nextCursor: str | None
+
+class PlatformBillingQuotesListResponseItemsItem(_Model):
+    id: str
+    status: _Literal["draft", "sent", "accepted", "expired"] | str
+    customer: PlatformBillingQuotesListResponseItemsItemCustomer
+    suggestedMinor: int
+    quotedMinor: int
+    marginPct: float
+    expiresOn: str
+    updatedAt: int
+
+class PlatformBillingQuotesListResponseItemsItemCustomer(_Model):
+    orgId: str | None
+    orgName: str | None
+    prospect: str | None
+
 class PlatformBillingQuotesPreviewParams(_Model):
     customer: PlatformBillingQuotesPreviewParamsCustomer
     volumes: PlatformBillingQuotesPreviewParamsVolumes
@@ -12196,6 +12521,678 @@ class PlatformBillingQuotesPreviewResponseRatesLivePasses(_Model):
 class PlatformBillingQuotesPreviewResponseRatesPassesIssued(_Model):
     per: int
     minor: int
+
+class PlatformBillingQuotesRetrieveResponse(_Model):
+    id: str
+    revision: int
+    status: _Literal["draft", "sent", "accepted", "expired"] | str
+    customer: PlatformBillingQuotesRetrieveResponseCustomer
+    input: PlatformBillingQuotesRetrieveResponseInput
+    figures: PlatformBillingQuotesRetrieveResponseFigures
+    quotedMinor: int
+    suggestedMinor: int
+    note: str | None
+    catalogVersion: int
+    zone: str
+    expiresOn: str
+    expiresAt: int
+    created: PlatformBillingQuotesRetrieveResponseCreated
+    updated: PlatformBillingQuotesRetrieveResponseUpdated
+    sent: _Dict[str, _Any] | None
+    accepted: _Dict[str, _Any] | None
+    expired: _Dict[str, _Any] | None
+
+class PlatformBillingQuotesRetrieveResponseCreated(_Model):
+    at: int
+    by: str
+
+class PlatformBillingQuotesRetrieveResponseCustomer(_Model):
+    orgId: str | None
+    orgName: str | None
+    prospect: str | None
+
+class PlatformBillingQuotesRetrieveResponseFigures(_Model):
+    cost: PlatformBillingQuotesRetrieveResponseFiguresCost
+    floorMinor: int
+    listEquivalent: _Dict[str, _Any] | None
+    valueMinor: int | None
+    suggestedMinor: int
+    quotedMinor: int
+    rates: PlatformBillingQuotesRetrieveResponseFiguresRates
+    rateFloors: PlatformBillingQuotesRetrieveResponseFiguresRateFloors
+    allowances: PlatformBillingQuotesRetrieveResponseFiguresAllowances
+    marginPct: PlatformBillingQuotesRetrieveResponseFiguresMarginPct
+    flags: PlatformBillingQuotesRetrieveResponseFiguresFlags
+
+class PlatformBillingQuotesRetrieveResponseFiguresAllowances(_Model):
+    live_passes: int
+    passes_issued: int
+    emails: int
+
+class PlatformBillingQuotesRetrieveResponseFiguresCost(_Model):
+    totalMinor: int
+    lines: _List[PlatformBillingQuotesRetrieveResponseFiguresCostLinesItem]
+
+class PlatformBillingQuotesRetrieveResponseFiguresCostLinesItem(_Model):
+    line: _Literal["live_passes", "emails", "scanners", "support", "payment"] | str
+    minor: int
+
+class PlatformBillingQuotesRetrieveResponseFiguresFlags(_Model):
+    belowFloor: bool
+    belowBudget: bool
+    marginTooLow: bool
+    apiAboveTiers: bool
+
+class PlatformBillingQuotesRetrieveResponseFiguresMarginPct(_Model):
+    suggested: float
+    quoted: float
+
+class PlatformBillingQuotesRetrieveResponseFiguresRateFloors(_Model):
+    live_passes: PlatformBillingQuotesRetrieveResponseFiguresRateFloorsLivePasses
+    passes_issued: PlatformBillingQuotesRetrieveResponseFiguresRateFloorsPassesIssued
+    emails: PlatformBillingQuotesRetrieveResponseFiguresRateFloorsEmails
+
+class PlatformBillingQuotesRetrieveResponseFiguresRateFloorsEmails(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesRetrieveResponseFiguresRateFloorsLivePasses(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesRetrieveResponseFiguresRateFloorsPassesIssued(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesRetrieveResponseFiguresRates(_Model):
+    live_passes: PlatformBillingQuotesRetrieveResponseFiguresRatesLivePasses
+    passes_issued: PlatformBillingQuotesRetrieveResponseFiguresRatesPassesIssued
+    emails: PlatformBillingQuotesRetrieveResponseFiguresRatesEmails
+
+class PlatformBillingQuotesRetrieveResponseFiguresRatesEmails(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesRetrieveResponseFiguresRatesLivePasses(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesRetrieveResponseFiguresRatesPassesIssued(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesRetrieveResponseInput(_Model):
+    customer: PlatformBillingQuotesRetrieveResponseInputCustomer
+    volumes: PlatformBillingQuotesRetrieveResponseInputVolumes
+    features: PlatformBillingQuotesRetrieveResponseInputFeatures
+    terms: PlatformBillingQuotesRetrieveResponseInputTerms
+    quotedMinor: int | None = None
+
+class PlatformBillingQuotesRetrieveResponseInputCustomer(_Model):
+    orgId: str | None
+    prospect: str | None
+    budget: _Dict[str, _Any] | None
+    discountClass: bool
+
+class PlatformBillingQuotesRetrieveResponseInputFeatures(_Model):
+    uptimePct: _Literal["99.5", "99.9"] | str
+    teamSync: bool
+    auditSevenYears: bool
+    namedContact: bool
+    dpa: bool
+    stagingOrgs: bool
+    orgApi: bool
+
+class PlatformBillingQuotesRetrieveResponseInputTerms(_Model):
+    termMonths: _Literal[12] | _Literal[24] | _Literal[36]
+    billing: _Literal["annual", "monthly"] | str
+    netDays: _Literal[30] | _Literal[45] | _Literal[60]
+
+class PlatformBillingQuotesRetrieveResponseInputVolumes(_Model):
+    livePeak: int
+    peakMonths: int
+    issuedPerMonth: int
+    emailsPerMonth: int
+    scanners: int
+    doorStaff: int
+    teamMembers: int
+    developerSeats: int
+    orgs: int
+    webAddresses: int
+    managedIds: int
+    apiPeakPerMinute: int
+
+class PlatformBillingQuotesRetrieveResponseUpdated(_Model):
+    at: int
+    by: str
+
+class PlatformBillingQuotesSaveParams(_Model):
+    input: PlatformBillingQuotesSaveParamsInput
+    note: str | None = None
+    expiresOn: str | None = None
+
+class PlatformBillingQuotesSaveParamsInput(_Model):
+    customer: PlatformBillingQuotesSaveParamsInputCustomer
+    volumes: PlatformBillingQuotesSaveParamsInputVolumes
+    features: PlatformBillingQuotesSaveParamsInputFeatures
+    terms: PlatformBillingQuotesSaveParamsInputTerms
+    quotedMinor: int | None = None
+
+class PlatformBillingQuotesSaveParamsInputCustomer(_Model):
+    orgId: str | None
+    prospect: str | None
+    budget: _Dict[str, _Any] | None
+    discountClass: bool
+
+class PlatformBillingQuotesSaveParamsInputFeatures(_Model):
+    uptimePct: _Literal["99.5", "99.9"] | str
+    teamSync: bool
+    auditSevenYears: bool
+    namedContact: bool
+    dpa: bool
+    stagingOrgs: bool
+    orgApi: bool
+
+class PlatformBillingQuotesSaveParamsInputTerms(_Model):
+    termMonths: _Literal[12] | _Literal[24] | _Literal[36]
+    billing: _Literal["annual", "monthly"] | str
+    netDays: _Literal[30] | _Literal[45] | _Literal[60]
+
+class PlatformBillingQuotesSaveParamsInputVolumes(_Model):
+    livePeak: int
+    peakMonths: int
+    issuedPerMonth: int
+    emailsPerMonth: int
+    scanners: int
+    doorStaff: int
+    teamMembers: int
+    developerSeats: int
+    orgs: int
+    webAddresses: int
+    managedIds: int
+    apiPeakPerMinute: int
+
+class PlatformBillingQuotesSaveResponse(_Model):
+    id: str
+    revision: int
+    status: _Literal["draft", "sent", "accepted", "expired"] | str
+    customer: PlatformBillingQuotesSaveResponseCustomer
+    input: PlatformBillingQuotesSaveResponseInput
+    figures: PlatformBillingQuotesSaveResponseFigures
+    quotedMinor: int
+    suggestedMinor: int
+    note: str | None
+    catalogVersion: int
+    zone: str
+    expiresOn: str
+    expiresAt: int
+    created: PlatformBillingQuotesSaveResponseCreated
+    updated: PlatformBillingQuotesSaveResponseUpdated
+    sent: _Dict[str, _Any] | None
+    accepted: _Dict[str, _Any] | None
+    expired: _Dict[str, _Any] | None
+
+class PlatformBillingQuotesSaveResponseCreated(_Model):
+    at: int
+    by: str
+
+class PlatformBillingQuotesSaveResponseCustomer(_Model):
+    orgId: str | None
+    orgName: str | None
+    prospect: str | None
+
+class PlatformBillingQuotesSaveResponseFigures(_Model):
+    cost: PlatformBillingQuotesSaveResponseFiguresCost
+    floorMinor: int
+    listEquivalent: _Dict[str, _Any] | None
+    valueMinor: int | None
+    suggestedMinor: int
+    quotedMinor: int
+    rates: PlatformBillingQuotesSaveResponseFiguresRates
+    rateFloors: PlatformBillingQuotesSaveResponseFiguresRateFloors
+    allowances: PlatformBillingQuotesSaveResponseFiguresAllowances
+    marginPct: PlatformBillingQuotesSaveResponseFiguresMarginPct
+    flags: PlatformBillingQuotesSaveResponseFiguresFlags
+
+class PlatformBillingQuotesSaveResponseFiguresAllowances(_Model):
+    live_passes: int
+    passes_issued: int
+    emails: int
+
+class PlatformBillingQuotesSaveResponseFiguresCost(_Model):
+    totalMinor: int
+    lines: _List[PlatformBillingQuotesSaveResponseFiguresCostLinesItem]
+
+class PlatformBillingQuotesSaveResponseFiguresCostLinesItem(_Model):
+    line: _Literal["live_passes", "emails", "scanners", "support", "payment"] | str
+    minor: int
+
+class PlatformBillingQuotesSaveResponseFiguresFlags(_Model):
+    belowFloor: bool
+    belowBudget: bool
+    marginTooLow: bool
+    apiAboveTiers: bool
+
+class PlatformBillingQuotesSaveResponseFiguresMarginPct(_Model):
+    suggested: float
+    quoted: float
+
+class PlatformBillingQuotesSaveResponseFiguresRateFloors(_Model):
+    live_passes: PlatformBillingQuotesSaveResponseFiguresRateFloorsLivePasses
+    passes_issued: PlatformBillingQuotesSaveResponseFiguresRateFloorsPassesIssued
+    emails: PlatformBillingQuotesSaveResponseFiguresRateFloorsEmails
+
+class PlatformBillingQuotesSaveResponseFiguresRateFloorsEmails(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesSaveResponseFiguresRateFloorsLivePasses(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesSaveResponseFiguresRateFloorsPassesIssued(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesSaveResponseFiguresRates(_Model):
+    live_passes: PlatformBillingQuotesSaveResponseFiguresRatesLivePasses
+    passes_issued: PlatformBillingQuotesSaveResponseFiguresRatesPassesIssued
+    emails: PlatformBillingQuotesSaveResponseFiguresRatesEmails
+
+class PlatformBillingQuotesSaveResponseFiguresRatesEmails(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesSaveResponseFiguresRatesLivePasses(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesSaveResponseFiguresRatesPassesIssued(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesSaveResponseInput(_Model):
+    customer: PlatformBillingQuotesSaveResponseInputCustomer
+    volumes: PlatformBillingQuotesSaveResponseInputVolumes
+    features: PlatformBillingQuotesSaveResponseInputFeatures
+    terms: PlatformBillingQuotesSaveResponseInputTerms
+    quotedMinor: int | None = None
+
+class PlatformBillingQuotesSaveResponseInputCustomer(_Model):
+    orgId: str | None
+    prospect: str | None
+    budget: _Dict[str, _Any] | None
+    discountClass: bool
+
+class PlatformBillingQuotesSaveResponseInputFeatures(_Model):
+    uptimePct: _Literal["99.5", "99.9"] | str
+    teamSync: bool
+    auditSevenYears: bool
+    namedContact: bool
+    dpa: bool
+    stagingOrgs: bool
+    orgApi: bool
+
+class PlatformBillingQuotesSaveResponseInputTerms(_Model):
+    termMonths: _Literal[12] | _Literal[24] | _Literal[36]
+    billing: _Literal["annual", "monthly"] | str
+    netDays: _Literal[30] | _Literal[45] | _Literal[60]
+
+class PlatformBillingQuotesSaveResponseInputVolumes(_Model):
+    livePeak: int
+    peakMonths: int
+    issuedPerMonth: int
+    emailsPerMonth: int
+    scanners: int
+    doorStaff: int
+    teamMembers: int
+    developerSeats: int
+    orgs: int
+    webAddresses: int
+    managedIds: int
+    apiPeakPerMinute: int
+
+class PlatformBillingQuotesSaveResponseUpdated(_Model):
+    at: int
+    by: str
+
+class PlatformBillingQuotesSendParams(_Model):
+    revision: int
+
+class PlatformBillingQuotesSendResponse(_Model):
+    id: str
+    revision: int
+    status: _Literal["draft", "sent", "accepted", "expired"] | str
+    customer: PlatformBillingQuotesSendResponseCustomer
+    input: PlatformBillingQuotesSendResponseInput
+    figures: PlatformBillingQuotesSendResponseFigures
+    quotedMinor: int
+    suggestedMinor: int
+    note: str | None
+    catalogVersion: int
+    zone: str
+    expiresOn: str
+    expiresAt: int
+    created: PlatformBillingQuotesSendResponseCreated
+    updated: PlatformBillingQuotesSendResponseUpdated
+    sent: _Dict[str, _Any] | None
+    accepted: _Dict[str, _Any] | None
+    expired: _Dict[str, _Any] | None
+
+class PlatformBillingQuotesSendResponseCreated(_Model):
+    at: int
+    by: str
+
+class PlatformBillingQuotesSendResponseCustomer(_Model):
+    orgId: str | None
+    orgName: str | None
+    prospect: str | None
+
+class PlatformBillingQuotesSendResponseFigures(_Model):
+    cost: PlatformBillingQuotesSendResponseFiguresCost
+    floorMinor: int
+    listEquivalent: _Dict[str, _Any] | None
+    valueMinor: int | None
+    suggestedMinor: int
+    quotedMinor: int
+    rates: PlatformBillingQuotesSendResponseFiguresRates
+    rateFloors: PlatformBillingQuotesSendResponseFiguresRateFloors
+    allowances: PlatformBillingQuotesSendResponseFiguresAllowances
+    marginPct: PlatformBillingQuotesSendResponseFiguresMarginPct
+    flags: PlatformBillingQuotesSendResponseFiguresFlags
+
+class PlatformBillingQuotesSendResponseFiguresAllowances(_Model):
+    live_passes: int
+    passes_issued: int
+    emails: int
+
+class PlatformBillingQuotesSendResponseFiguresCost(_Model):
+    totalMinor: int
+    lines: _List[PlatformBillingQuotesSendResponseFiguresCostLinesItem]
+
+class PlatformBillingQuotesSendResponseFiguresCostLinesItem(_Model):
+    line: _Literal["live_passes", "emails", "scanners", "support", "payment"] | str
+    minor: int
+
+class PlatformBillingQuotesSendResponseFiguresFlags(_Model):
+    belowFloor: bool
+    belowBudget: bool
+    marginTooLow: bool
+    apiAboveTiers: bool
+
+class PlatformBillingQuotesSendResponseFiguresMarginPct(_Model):
+    suggested: float
+    quoted: float
+
+class PlatformBillingQuotesSendResponseFiguresRateFloors(_Model):
+    live_passes: PlatformBillingQuotesSendResponseFiguresRateFloorsLivePasses
+    passes_issued: PlatformBillingQuotesSendResponseFiguresRateFloorsPassesIssued
+    emails: PlatformBillingQuotesSendResponseFiguresRateFloorsEmails
+
+class PlatformBillingQuotesSendResponseFiguresRateFloorsEmails(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesSendResponseFiguresRateFloorsLivePasses(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesSendResponseFiguresRateFloorsPassesIssued(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesSendResponseFiguresRates(_Model):
+    live_passes: PlatformBillingQuotesSendResponseFiguresRatesLivePasses
+    passes_issued: PlatformBillingQuotesSendResponseFiguresRatesPassesIssued
+    emails: PlatformBillingQuotesSendResponseFiguresRatesEmails
+
+class PlatformBillingQuotesSendResponseFiguresRatesEmails(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesSendResponseFiguresRatesLivePasses(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesSendResponseFiguresRatesPassesIssued(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesSendResponseInput(_Model):
+    customer: PlatformBillingQuotesSendResponseInputCustomer
+    volumes: PlatformBillingQuotesSendResponseInputVolumes
+    features: PlatformBillingQuotesSendResponseInputFeatures
+    terms: PlatformBillingQuotesSendResponseInputTerms
+    quotedMinor: int | None = None
+
+class PlatformBillingQuotesSendResponseInputCustomer(_Model):
+    orgId: str | None
+    prospect: str | None
+    budget: _Dict[str, _Any] | None
+    discountClass: bool
+
+class PlatformBillingQuotesSendResponseInputFeatures(_Model):
+    uptimePct: _Literal["99.5", "99.9"] | str
+    teamSync: bool
+    auditSevenYears: bool
+    namedContact: bool
+    dpa: bool
+    stagingOrgs: bool
+    orgApi: bool
+
+class PlatformBillingQuotesSendResponseInputTerms(_Model):
+    termMonths: _Literal[12] | _Literal[24] | _Literal[36]
+    billing: _Literal["annual", "monthly"] | str
+    netDays: _Literal[30] | _Literal[45] | _Literal[60]
+
+class PlatformBillingQuotesSendResponseInputVolumes(_Model):
+    livePeak: int
+    peakMonths: int
+    issuedPerMonth: int
+    emailsPerMonth: int
+    scanners: int
+    doorStaff: int
+    teamMembers: int
+    developerSeats: int
+    orgs: int
+    webAddresses: int
+    managedIds: int
+    apiPeakPerMinute: int
+
+class PlatformBillingQuotesSendResponseUpdated(_Model):
+    at: int
+    by: str
+
+class PlatformBillingQuotesUpdateParams(_Model):
+    revision: int
+    input: PlatformBillingQuotesUpdateParamsInput | None = None
+    note: str | None = None
+    expiresOn: str | None = None
+
+class PlatformBillingQuotesUpdateParamsInput(_Model):
+    customer: PlatformBillingQuotesUpdateParamsInputCustomer
+    volumes: PlatformBillingQuotesUpdateParamsInputVolumes
+    features: PlatformBillingQuotesUpdateParamsInputFeatures
+    terms: PlatformBillingQuotesUpdateParamsInputTerms
+    quotedMinor: int | None = None
+
+class PlatformBillingQuotesUpdateParamsInputCustomer(_Model):
+    orgId: str | None
+    prospect: str | None
+    budget: _Dict[str, _Any] | None
+    discountClass: bool
+
+class PlatformBillingQuotesUpdateParamsInputFeatures(_Model):
+    uptimePct: _Literal["99.5", "99.9"] | str
+    teamSync: bool
+    auditSevenYears: bool
+    namedContact: bool
+    dpa: bool
+    stagingOrgs: bool
+    orgApi: bool
+
+class PlatformBillingQuotesUpdateParamsInputTerms(_Model):
+    termMonths: _Literal[12] | _Literal[24] | _Literal[36]
+    billing: _Literal["annual", "monthly"] | str
+    netDays: _Literal[30] | _Literal[45] | _Literal[60]
+
+class PlatformBillingQuotesUpdateParamsInputVolumes(_Model):
+    livePeak: int
+    peakMonths: int
+    issuedPerMonth: int
+    emailsPerMonth: int
+    scanners: int
+    doorStaff: int
+    teamMembers: int
+    developerSeats: int
+    orgs: int
+    webAddresses: int
+    managedIds: int
+    apiPeakPerMinute: int
+
+class PlatformBillingQuotesUpdateResponse(_Model):
+    id: str
+    revision: int
+    status: _Literal["draft", "sent", "accepted", "expired"] | str
+    customer: PlatformBillingQuotesUpdateResponseCustomer
+    input: PlatformBillingQuotesUpdateResponseInput
+    figures: PlatformBillingQuotesUpdateResponseFigures
+    quotedMinor: int
+    suggestedMinor: int
+    note: str | None
+    catalogVersion: int
+    zone: str
+    expiresOn: str
+    expiresAt: int
+    created: PlatformBillingQuotesUpdateResponseCreated
+    updated: PlatformBillingQuotesUpdateResponseUpdated
+    sent: _Dict[str, _Any] | None
+    accepted: _Dict[str, _Any] | None
+    expired: _Dict[str, _Any] | None
+
+class PlatformBillingQuotesUpdateResponseCreated(_Model):
+    at: int
+    by: str
+
+class PlatformBillingQuotesUpdateResponseCustomer(_Model):
+    orgId: str | None
+    orgName: str | None
+    prospect: str | None
+
+class PlatformBillingQuotesUpdateResponseFigures(_Model):
+    cost: PlatformBillingQuotesUpdateResponseFiguresCost
+    floorMinor: int
+    listEquivalent: _Dict[str, _Any] | None
+    valueMinor: int | None
+    suggestedMinor: int
+    quotedMinor: int
+    rates: PlatformBillingQuotesUpdateResponseFiguresRates
+    rateFloors: PlatformBillingQuotesUpdateResponseFiguresRateFloors
+    allowances: PlatformBillingQuotesUpdateResponseFiguresAllowances
+    marginPct: PlatformBillingQuotesUpdateResponseFiguresMarginPct
+    flags: PlatformBillingQuotesUpdateResponseFiguresFlags
+
+class PlatformBillingQuotesUpdateResponseFiguresAllowances(_Model):
+    live_passes: int
+    passes_issued: int
+    emails: int
+
+class PlatformBillingQuotesUpdateResponseFiguresCost(_Model):
+    totalMinor: int
+    lines: _List[PlatformBillingQuotesUpdateResponseFiguresCostLinesItem]
+
+class PlatformBillingQuotesUpdateResponseFiguresCostLinesItem(_Model):
+    line: _Literal["live_passes", "emails", "scanners", "support", "payment"] | str
+    minor: int
+
+class PlatformBillingQuotesUpdateResponseFiguresFlags(_Model):
+    belowFloor: bool
+    belowBudget: bool
+    marginTooLow: bool
+    apiAboveTiers: bool
+
+class PlatformBillingQuotesUpdateResponseFiguresMarginPct(_Model):
+    suggested: float
+    quoted: float
+
+class PlatformBillingQuotesUpdateResponseFiguresRateFloors(_Model):
+    live_passes: PlatformBillingQuotesUpdateResponseFiguresRateFloorsLivePasses
+    passes_issued: PlatformBillingQuotesUpdateResponseFiguresRateFloorsPassesIssued
+    emails: PlatformBillingQuotesUpdateResponseFiguresRateFloorsEmails
+
+class PlatformBillingQuotesUpdateResponseFiguresRateFloorsEmails(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesUpdateResponseFiguresRateFloorsLivePasses(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesUpdateResponseFiguresRateFloorsPassesIssued(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesUpdateResponseFiguresRates(_Model):
+    live_passes: PlatformBillingQuotesUpdateResponseFiguresRatesLivePasses
+    passes_issued: PlatformBillingQuotesUpdateResponseFiguresRatesPassesIssued
+    emails: PlatformBillingQuotesUpdateResponseFiguresRatesEmails
+
+class PlatformBillingQuotesUpdateResponseFiguresRatesEmails(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesUpdateResponseFiguresRatesLivePasses(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesUpdateResponseFiguresRatesPassesIssued(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesUpdateResponseInput(_Model):
+    customer: PlatformBillingQuotesUpdateResponseInputCustomer
+    volumes: PlatformBillingQuotesUpdateResponseInputVolumes
+    features: PlatformBillingQuotesUpdateResponseInputFeatures
+    terms: PlatformBillingQuotesUpdateResponseInputTerms
+    quotedMinor: int | None = None
+
+class PlatformBillingQuotesUpdateResponseInputCustomer(_Model):
+    orgId: str | None
+    prospect: str | None
+    budget: _Dict[str, _Any] | None
+    discountClass: bool
+
+class PlatformBillingQuotesUpdateResponseInputFeatures(_Model):
+    uptimePct: _Literal["99.5", "99.9"] | str
+    teamSync: bool
+    auditSevenYears: bool
+    namedContact: bool
+    dpa: bool
+    stagingOrgs: bool
+    orgApi: bool
+
+class PlatformBillingQuotesUpdateResponseInputTerms(_Model):
+    termMonths: _Literal[12] | _Literal[24] | _Literal[36]
+    billing: _Literal["annual", "monthly"] | str
+    netDays: _Literal[30] | _Literal[45] | _Literal[60]
+
+class PlatformBillingQuotesUpdateResponseInputVolumes(_Model):
+    livePeak: int
+    peakMonths: int
+    issuedPerMonth: int
+    emailsPerMonth: int
+    scanners: int
+    doorStaff: int
+    teamMembers: int
+    developerSeats: int
+    orgs: int
+    webAddresses: int
+    managedIds: int
+    apiPeakPerMinute: int
+
+class PlatformBillingQuotesUpdateResponseUpdated(_Model):
+    at: int
+    by: str
 
 class PlatformCatalogCheckVersionResponse(_Model):
     version: int
@@ -21409,9 +22406,29 @@ PlatformBillingLinkageResolveCombineResult = PlatformBillingLinkageResolveCombin
 
 PlatformBillingLinkageResolveDismissResult = PlatformBillingLinkageResolveDismissResponse
 
+PlatformBillingQuotesEndBody = PlatformBillingQuotesEndParams
+
+PlatformBillingQuotesEndResult = PlatformBillingQuotesEndResponse
+
+PlatformBillingQuotesListResult = PlatformBillingQuotesListResponse
+
 PlatformBillingQuotesPreviewBody = PlatformBillingQuotesPreviewParams
 
 PlatformBillingQuotesPreviewResult = PlatformBillingQuotesPreviewResponse
+
+PlatformBillingQuotesRetrieveResult = PlatformBillingQuotesRetrieveResponse
+
+PlatformBillingQuotesSaveBody = PlatformBillingQuotesSaveParams
+
+PlatformBillingQuotesSaveResult = PlatformBillingQuotesSaveResponse
+
+PlatformBillingQuotesSendBody = PlatformBillingQuotesSendParams
+
+PlatformBillingQuotesSendResult = PlatformBillingQuotesSendResponse
+
+PlatformBillingQuotesUpdateBody = PlatformBillingQuotesUpdateParams
+
+PlatformBillingQuotesUpdateResult = PlatformBillingQuotesUpdateResponse
 
 PlatformCatalogCheckVersionResult = PlatformCatalogCheckVersionResponse
 
