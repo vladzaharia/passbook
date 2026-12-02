@@ -34,7 +34,7 @@ export const addScannerRevoke = (
   g.update('scanners', {
     set: {
       revoked_at: now,
-      ...(reason === undefined ? {} : { revoked_reason: reason }),
+      revoked_reason: reason ?? null,
       updated_at: maxNow(now),
       pair_code_hash: null,
       pair_expires_at: null,
