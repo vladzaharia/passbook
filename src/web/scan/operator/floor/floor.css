@@ -10,7 +10,7 @@
   background: var(--op-page);
   overscroll-behavior: contain;
 }
-@media (min-width: 1280px) {
+@container op-app (min-width: 1280px) {
   .op-body[data-floor] {
     grid-template-columns: 360px minmax(0, 1fr) 296px;
   }

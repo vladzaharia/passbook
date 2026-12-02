@@ -41,7 +41,6 @@ export function PrintReview({
   const offered = detail ? new Set(detail.slots.map((x) => x.id)) : undefined;
   const edits = Object.entries(custom.slots ?? {}).filter(([id]) => !offered || offered.has(id));
   const hidden = edits.filter(([, e]) => e.hide).map(([id]) => id);
-  const blocks = Array.isArray(paper.back) ? paper.back.length : 0;
   const palette =
     typeof paper.palette === 'string' ? paper.palette : paper.palette ? 'custom' : 'pass';
   const sections: WizardReviewSection<PrintStep>[] = [
@@ -88,7 +87,6 @@ export function PrintReview({
       title: COPY.step.colours,
       items: [{ label: COPY.palette, value: palette[0]?.toUpperCase() + palette.slice(1) }],
     },
-    { id: 'back', title: COPY.step.back, items: [{ label: COPY.blocks, value: blocks }] },
   ];
   return (
     <div className="flex flex-col gap-3">

@@ -13,6 +13,7 @@ export function ViewTabs({
   counts,
   onChange,
   status = null,
+  inert,
 }: {
   views: readonly OperatorView[];
   view: OperatorView;
@@ -20,6 +21,8 @@ export function ViewTabs({
   onChange: (view: OperatorView) => void;
   /** Touch: the search's count, in this row. */
   status?: string | null;
+  /** The record is in front on one pane: nothing here takes focus. */
+  inert?: boolean | undefined;
 }) {
   const touch = useCurrentInputMode() === 'touch';
   const root = useRef<HTMLDivElement>(null);
@@ -39,6 +42,7 @@ export function ViewTabs({
       role="tablist"
       aria-label={OPERATOR_COPY.landmark.tabs}
       className="op-tabs"
+      inert={touch ? undefined : inert}
       onKeyDown={onKeyDown}
     >
       {views.map((v, index) => {
@@ -69,7 +73,7 @@ export function ViewTabs({
     </div>
   );
   return touch ? (
-    <div className="op-tabs-row">
+    <div className="op-tabs-row" inert={inert}>
       {tabs}
       <span className="op-tabs-status" aria-hidden>
         {status}

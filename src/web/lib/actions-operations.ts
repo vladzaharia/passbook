@@ -8,6 +8,7 @@ export const OPERATION_ACTIONS = {
   'operation.cancelled': a('Stopped an action', Ban, 'warning'),
   'operation.retried': a('Retried an action', RotateCcw, 'info'),
   'org.billing_plan_set': a('Plan changed', Pencil, 'info'),
+  'org.billing_overlay_accept': a('Custom plan accepted', Pencil, 'info'),
   'org.billing_purchase': a('Add-on bought', Pencil, 'info'),
   'org.billing_purchase_remove': a('Add-on removed', Ban, 'warning'),
   'org.billing_event_pass': a('Event pass bought', Pencil, 'info'),

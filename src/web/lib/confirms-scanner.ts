@@ -9,3 +9,23 @@ export function signOutDeviceConfirm(name: string): ConfirmCopy {
     typed: false,
   };
 }
+
+/** Pause hides the kiosk's check-in from guests until Resume. */
+export function pauseKioskConfirm(name: string): ConfirmCopy {
+  return {
+    title: `Pause ${name}?`,
+    confirmLabel: 'Pause',
+    description: 'Guests see a paused screen and cannot check in until you resume it.',
+    typed: false,
+  };
+}
+
+/** Reload restarts the kiosk app; a guest mid check-in loses their place. */
+export function reloadKioskConfirm(name: string): ConfirmCopy {
+  return {
+    title: `Reload ${name}?`,
+    confirmLabel: 'Reload',
+    description: 'A guest mid check-in loses their place. The kiosk is back in a few seconds.',
+    typed: false,
+  };
+}
