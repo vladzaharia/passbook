@@ -177,7 +177,8 @@ describe('fence: one predicate list, two renderings', () => {
         [pass.id],
       );
     }
-    expectSame(await forms(pass.id, expected), expected, true);
+    // Quarantine, delete and void bump the generations: the restored pass fails the old fence in both forms.
+    expectSame(await forms(pass.id, expected), expected, false);
   });
 
   it('rejects a spec pass that is not the expected one', async () => {
