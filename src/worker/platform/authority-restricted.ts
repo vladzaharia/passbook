@@ -5,6 +5,7 @@ import { billingOverageRestricted } from './authority-restricted/billing-overage
 import { billingOverlaysRestricted } from './authority-restricted/billing-overlays.ts';
 import { billingProjectionRestricted } from './authority-restricted/billing-projection.ts';
 import { billingPurchasesRestricted } from './authority-restricted/billing-purchases.ts';
+import { billingQuotesRestricted } from './authority-restricted/billing-quotes.ts';
 import { entitlementsRestricted } from './authority-restricted/entitlements.ts';
 import { nfcRestricted } from './authority-restricted/nfc.ts';
 import type { RestrictedEntries } from './authority-restricted/types.ts';
@@ -22,6 +23,7 @@ const AREAS: readonly RestrictedEntries[] = [
   billingPurchasesRestricted,
   billingOverageRestricted,
   billingLinkageRestricted,
+  billingQuotesRestricted,
 ];
 
 function assemble(pick: 'restricted' | 'insertOnly'): Readonly<Record<string, readonly string[]>> {
