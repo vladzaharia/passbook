@@ -1,5 +1,6 @@
 import type { ScanRowDoc, ScanText } from '@/passkit/template/scan-display/schema.ts';
 import { CheckboxField, SwitchRow } from '../../../../ui/index.ts';
+import { ScanExpressionField, ScanTextField } from '../shared/template-text-field.tsx';
 import { ScanConditionField } from './scan-condition-fields.tsx';
 import { effectiveScanRole, ScanIconField, ScanRoleField } from './scan-fields.tsx';
 import {
@@ -13,7 +14,6 @@ import {
 } from './scan-row-editor-common.tsx';
 import { HistoryEditor } from './scan-row-history-editor.tsx';
 import { ItemEditor } from './scan-row-item-editor.tsx';
-import { ScanExpressionField, ScanTextField } from './scan-text-fields.tsx';
 
 /** The row is replaced once per gesture; inputs send merge keys for the existing undo coalescer. */
 export function ScanRowEditor({ row, manifest, onChange, role = 'door', passJson }: RowProps) {

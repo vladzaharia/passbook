@@ -28,7 +28,7 @@ function ProblemRow({
   selected: boolean;
   timeZone?: string | undefined;
   action?: ReactNode;
-  onOpen: (item: ActivityItem) => void;
+  onOpen: (item: ActivityItem, key: string) => void;
 }) {
   const row = viewOf(item);
   return (
@@ -46,7 +46,7 @@ function ProblemRow({
         tabIndex={roving.tabIndexOf(index)}
         aria-disabled={row.passId === null || undefined}
         onFocus={() => roving.onFocusRow(index)}
-        onClick={() => row.passId && onOpen(item)}
+        onClick={() => row.passId && onOpen(item, item.id)}
       >
         <PersonAvatar name={row.name} tone={row.tone} unknown={row.unknown} />
         <span className="op-row-text">
@@ -80,7 +80,7 @@ export function ProblemsView({
   resolved: readonly ResolvedProblem[];
   selectedPassId: string | null;
   timeZone?: string | undefined;
-  onOpen: (item: ActivityItem) => void;
+  onOpen: (item: ActivityItem, key: string) => void;
   onLetIn: (item: ActivityItem) => void;
   onSeen: (id: string) => void;
 }) {

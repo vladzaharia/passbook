@@ -177,7 +177,7 @@
   font-size: 12px;
 }
 
-@media (max-width: 760px) {
+@container op-app (max-width: 760px) {
   .op-rec-body[data-cols="2"] {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -191,7 +191,7 @@
 .op-rec-tabs {
   display: none;
 }
-@media (max-width: 599px) {
+@container op-app (max-width: 599px) {
   .op-rec-tabs {
     display: flex;
     gap: 4px;

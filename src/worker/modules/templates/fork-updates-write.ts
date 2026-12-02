@@ -17,7 +17,7 @@ import {
   candidateHash,
 } from './release-content.ts';
 import { snapshot } from './releases-candidate.ts';
-import { type NewVersion, versionStatementSql } from './repo.ts';
+import { getTemplate, type NewVersion, versionStatementSql } from './repo.ts';
 import {
   FORK_STALE,
   type ForkState,
@@ -192,6 +192,7 @@ async function candidates(
   u: UpdateKey,
   m: CleanMerge,
 ): Promise<CandidateRow[]> {
+  const brandId = (await getTemplate(ctx.env.DB, u.templateId))?.brandId ?? null;
   const out: CandidateRow[] = [];
   for (const mode of m.modes) {
     const row: CandidateRow = {
@@ -208,6 +209,7 @@ async function candidates(
       audiencePolicyRevision: AUDIENCE_POLICY_REVISION,
       authorId: MERGE_AUTHOR,
       versionAuthorId: m.version.createdBy,
+      brandId,
       createdAt: ctx.clock.now(),
     };
     row.candidateHash = await candidateHash(snapshot(row));

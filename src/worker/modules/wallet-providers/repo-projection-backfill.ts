@@ -42,7 +42,7 @@ export async function listBackfillEnrolments(
     `SELECT a.id, a.org_id, a.mode, a.provider FROM wallet_provider_accounts a
      JOIN wallet_provider_releases rel ON rel.provider = a.provider AND rel.mode = a.mode
      WHERE (${pairs.map(() => '(a.provider = ? AND a.mode = ?)').join(' OR ')})
-       AND ${walletEnrolmentIssuesSql('a.org_id', 'a.mode', 'a.provider')}
+       AND ${walletEnrolmentIssuesSql('a.org_id', 'a.mode', 'a.provider', 'a.id')}
        AND EXISTS (SELECT 1 FROM orgs o WHERE o.id = a.org_id AND o.status = 'active')
        AND (a.projection_backfilled_at IS NULL
          OR a.projection_backfilled_at < COALESCE(a.enabled_at, 0)

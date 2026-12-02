@@ -27,7 +27,7 @@ const BASE_CSS = `${FALLBACK_FONT_CSS}
 .pp-sheet{--mm:calc(100cqw / var(--w));--ink:#000;--text:#14171F;--muted:#4A5163;--rule:#9CA3B1;--hair:#C9CED8;--wash:#F1F3F7;position:relative;display:block;box-sizing:border-box;width:100%;height:100%;overflow:hidden;background:#fff;color:var(--text);font-family:Rubik,"${FALLBACK_FAMILY}",var(--pk-font-sans,system-ui,sans-serif);font-size:${pt(9)};line-height:1.3;font-variant-numeric:tabular-nums;border-radius:${mm(1.5)};box-shadow:0 0 0 1px rgb(0 0 0/.14),0 8px 24px rgb(0 0 0/.18)}
 .pp-sheet *{box-sizing:border-box;margin:0;padding:0}
 .pp-sheet h2{color:inherit}
-.pp-mono{font-family:var(--pk-font-mono,"JetBrains Mono",ui-monospace,Menlo,monospace)}
+.pp-row{display:block;white-space:nowrap}.pp-mono{font-family:var(--pk-font-mono,"JetBrains Mono",ui-monospace,Menlo,monospace)}
 .pp-lbl{font-size:${pt(6.6)};font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .pp-qr,.pp-bar{display:block}
 .pp-plate{display:grid;place-items:center;flex:none;border-radius:${mm(2)};overflow:hidden}

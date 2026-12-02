@@ -13,7 +13,6 @@ import {
 } from '../../platform/errors.ts';
 import { platformHostsOf, urlRefusal } from '../../platform/safe-fetch.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { auditActor, recordAudit } from '../audit/service.ts';
 import { purgeOrgBodies } from '../developer/repo-request-log.ts';
 import { orgIsReadable } from '../orgs/repo.ts';
 import { planRetentionChange } from '../retention/changes.ts';
@@ -32,6 +31,7 @@ import {
   type SettingsKey,
   writeScope,
 } from './repo.ts';
+import { saveAudit } from './save-audit.ts';
 
 export type { SettingEntry } from './inherit.ts';
 export { platformSettingsStmt } from './repo.ts';
@@ -127,7 +127,7 @@ async function assertScope(ctx: ServiceContext, scope: string): Promise<void> {
 }
 
 /** Stored values over registry defaults; no platform inheritance applied. */
-async function listStored(ctx: ServiceContext, scope: string): Promise<SettingEntry[]> {
+export async function listStored(ctx: ServiceContext, scope: string): Promise<SettingEntry[]> {
   await assertScope(ctx, scope);
   const stored = new Map((await readScopeRows(ctx.env.DB, scope)).map((row) => [row.key, row]));
   const registry = registryFor(scope);
@@ -219,7 +219,13 @@ export async function checkValues(
 export async function updateSettings(
   ctx: ServiceContext,
   actor: Actor,
-  input: { scope: string; values: Record<string, unknown>; configRevision?: number | undefined },
+  input: {
+    scope: string;
+    values: Record<string, unknown>;
+    configRevision?: number | undefined;
+    /** The save needed a fresh step-up; the audit row says so. */
+    stepUp?: boolean;
+  },
   authority?: SettingsAuthority,
   admin?: SettingsAdmin | SettingsKey,
 ): Promise<SettingEntry[]> {
@@ -245,7 +251,13 @@ export async function updateSettings(
     throw new NotFoundError('Organization not found.', 'ORG_NOT_FOUND');
   // The client's revision is the one its form was loaded with: older than the stored one is a 409.
   const revision = input.configRevision ?? current;
+  // `before` is read after the revision the write fences on, so the audit row matches what commits.
   const before = await listStored(ctx, scope);
+  const { changes, audit } = saveAudit(ctx, actor, { scope, orgId, stepUp: input.stepUp }, before, {
+    upserts,
+    deletes,
+    floors: retention.floors,
+  });
   const written = await writeScope(
     ctx,
     scope,
@@ -257,41 +269,10 @@ export async function updateSettings(
     admin,
     retention.floors,
     retention.platformRev,
+    audit,
   );
   if (!written) throw new ForbiddenError();
   clearSettingsCache(ctx.env.DB);
-  const stored = await listStored(ctx, scope);
-
-  const prior = new Map(before.map((e) => [e.key, e.value]));
-  const wasStored = new Map(before.map((e) => [e.key, e.source === 'org']));
-  const changes: Record<string, { from: unknown; to: unknown }> = {};
-  for (const entry of stored) {
-    // The org's zone defaults to Seattle: saving that value is a choice, so it is audited.
-    const chosen =
-      entry.key === 'org.timeZone' && wasStored.get(entry.key) !== (entry.source === 'org');
-    if (chosen || JSON.stringify(prior.get(entry.key)) !== JSON.stringify(entry.value))
-      changes[entry.key] = { from: prior.get(entry.key) ?? null, to: entry.value };
-  }
-  if (Object.keys(changes).length > 0)
-    await recordAudit(ctx, {
-      ...auditActor(actor),
-      orgId,
-      action: 'settings.update',
-      targetType: 'settings',
-      targetId: scope,
-      detail: {
-        changes,
-        ...(retention.floors.length
-          ? {
-              retentionFloors: retention.floors.flatMap((f) =>
-                f.change.kind === 'set'
-                  ? [{ orgId: f.orgId, cls: f.cls, days: f.change.days, until: f.change.until }]
-                  : [],
-              ),
-            }
-          : {}),
-      },
-    });
   // Turning request bodies off blanks the ones already stored, so nothing outlives the switch.
   if (orgId !== null && changes['requestLog.bodies'] && changes['requestLog.bodies'].to !== true)
     await purgeOrgBodies(ctx.env.DB, orgId);

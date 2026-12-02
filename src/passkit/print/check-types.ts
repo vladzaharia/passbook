@@ -1,4 +1,5 @@
 /** Shared types and stock facts for `checkDesign` (01 2.7, 02 1.3 to 1.8). */
+import { PRINT_CODE_C128_MODULES } from '../../shared/print-code-layout.ts';
 import type { Rect } from './box.ts';
 import type { FaceRef, Placed } from './frames.ts';
 import type { PrintDesign } from './schema.ts';
@@ -35,7 +36,7 @@ export const DOT_MM = 25.4 / 300;
 export const QR_MODULES = 25;
 export const QR_QUIET = 4;
 /** Code 128 of the print code: modules, quiet zone per side in modules, and the floor in dots and mm. */
-export const C128_MODULES = 332;
+export const C128_MODULES = PRINT_CODE_C128_MODULES;
 export const C128_QUIET = 10;
 export const C128_DOTS = 3;
 export const C128_MIN_H_MM = 8;

@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 import type { ApplyOpsResponse, ApplyOpsSchema, Json } from '../../../shared/contracts/index.ts';
-import { applyOp } from '../../../shared/designer-ops/apply.ts';
+import { applyOpWith } from '../../../shared/designer-ops/apply.ts';
 import { type DesignDoc, type DraftAsset, styleOf } from '../../../shared/designer-ops/doc.ts';
 import { assetName, toBase64 } from '../../../shared/designer-ops/images.ts';
 import { OpSchema } from '../../../shared/designer-ops/schema.ts';
@@ -16,6 +16,7 @@ import {
   ValidationError,
 } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { getDesign } from '../print-designs/catalogue.ts';
 import { authorizeTemplateWrite } from './access.ts';
 import { pruneForDesign } from './ops-paper-prune.ts';
 import { staleBase } from './persist.ts';
@@ -153,6 +154,31 @@ export function parseOps(
   return ops;
 }
 
+type Baselines = NonNullable<NonNullable<Parameters<typeof applyOpWith>[2]>['baselines']>;
+
+/**
+ * The baseline blocks of the print design the paper names, for the block ops: the same lists the
+ * designer sends. A block op on a paper with no resolvable design fails; it never saves a region
+ * without its baseline.
+ */
+function baselinesFor(doc: DesignDoc): Baselines {
+  const paper = doc.manifest.paper as { design?: unknown; size?: unknown } | undefined;
+  if (typeof paper?.design !== 'string' || typeof paper.size !== 'string')
+    throw new ValidationError(
+      'Block ops need a print design.',
+      [
+        {
+          path: 'paper.design',
+          message: 'Pick a print design first.',
+          code: 'PRINT_DESIGN_REQUIRED',
+        },
+      ],
+      'PRINT_DESIGN_REQUIRED',
+    );
+  // Throws NotFoundError (PRINT_DESIGN_NOT_FOUND) for an unknown design.
+  return getDesign(paper.design, paper.size as Parameters<typeof getDesign>[1]).baseline;
+}
+
 export function applyAll(
   doc: DesignDoc,
   ops: readonly Op[],
@@ -160,9 +186,10 @@ export function applyAll(
 ): DesignDoc {
   let next = doc;
   ops.forEach((op, index) => {
+    const baselines = op.op.startsWith('paper-block-') ? baselinesFor(next) : undefined;
     try {
       const before = next;
-      next = applyOp(next, op);
+      next = applyOpWith(next, op, { baselines });
       if (op.op === 'paper') next = pruneForDesign(before, next);
     } catch (error) {
       log?.warn('templates.ops_failed', { code: 'OPS_FAILED', op: op.op, index, error });

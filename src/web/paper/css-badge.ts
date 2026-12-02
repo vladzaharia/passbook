@@ -14,7 +14,7 @@ export const BADGE_CSS = `.pp-bd-front{background:var(--org);color:var(--org-fg)
 .pp-bd-back .pp-bd-code{display:flex;align-items:center;justify-content:center}
 .pp-bd-back .pp-bd-note{display:flex;flex-direction:column;gap:calc(var(--mm) * 1.4)}
 .pp-bd-back .pp-lbl{font-size:calc(var(--mm) * 1.7639)}
-.pp-bd-back .pp-mono{display:block;font-size:calc(var(--mm) * 2.54);font-weight:700;letter-spacing:.03em;word-spacing:.25em;color:var(--ink)}
+.pp-bd-back .pp-mono{display:block;font-size:calc(var(--mm) * 2.54);font-weight:700;letter-spacing:.03em;word-spacing:.16em;color:var(--ink)}
 .pp-bd-back .pp-typed{text-align:center}
 .pp-bd-back p{font-size:calc(var(--mm) * 2.1167);line-height:1.3}
 .pp-bd-back .pp-bd-help{display:-webkit-box;-webkit-line-clamp:var(--lines,4);-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}

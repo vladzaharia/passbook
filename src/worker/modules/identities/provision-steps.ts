@@ -54,10 +54,10 @@ export async function stepLoad(
   if (platform) {
     await loadPlatform(ctx, loaded);
   } else if (run.kind === 'provision') {
-    const org = await getOrgRow(db, run.target_id);
+    const org = run.org_id ? await getOrgRow(db, run.org_id) : null;
     if (!org || org.status === 'deleted')
       throw new NotFoundError('Organization not found.', 'ORG_NOT_FOUND');
-    const existing = await managedIdentityOf(db, org.id);
+    const existing = await managedIdentityOf(db, org.id, run.brand_id);
     if (existing?.cert_pem)
       throw new ConflictError(
         'This organization already has a managed identity.',
@@ -111,7 +111,7 @@ export async function stepKey(ctx: ServiceContext, runId: string): Promise<void>
     const target = provisionTarget(run, ref);
     const { passType } = target;
     const existing = await identityByPassType(db, passType);
-    if (existing && existing.org_id !== target.orgId)
+    if (existing && (existing.org_id !== target.orgId || existing.brand_id !== target.brandId))
       throw new ConflictError('This pass type belongs to another identity.', 'IDENTITY_PTI_TAKEN');
     if (!existing) {
       if (!ref.ascPassTypeId)
@@ -122,6 +122,7 @@ export async function stepKey(ctx: ServiceContext, runId: string): Promise<void>
       await insertProvisioningIdentity(db, {
         id: identityId,
         orgId: target.orgId,
+        brandId: target.brandId,
         label: target.label,
         passTypeIdentifier: passType,
         teamIdentifier: ctx.env.PLATFORM_TEAM_ID,
@@ -298,7 +299,7 @@ export async function stepActivate(ctx: ServiceContext, runId: string): Promise<
   );
 }
 
-/** Provision only: the identity takes new passes, and the org signs new passes with it. */
+/** Provision only: the identity takes new passes; the org brand's also becomes the org's default. */
 export async function stepDefault(ctx: ServiceContext, runId: string): Promise<void> {
   const { run, ref } = await beginStep(ctx, runId, 'default');
   if (!ref.identityId)
@@ -308,5 +309,7 @@ export async function stepDefault(ctx: ServiceContext, runId: string): Promise<v
   if (cert?.state !== 'active' || cert.identity_id !== ref.identityId)
     throw new ConflictError('The identity was not activated by this run.', 'IDENTITY_CHANGED');
   await openIdentity(ctx.env.DB, ref.identityId);
-  await setOrgDefaultIdentity(ctx, run.target_id, ref.identityId);
+  // A brand's ID never becomes the org default: it is found by brand (design 2.2).
+  if (run.brand_id === null && run.org_id)
+    await setOrgDefaultIdentity(ctx, run.org_id, ref.identityId);
 }

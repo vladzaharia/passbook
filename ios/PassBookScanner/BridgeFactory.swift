@@ -5,6 +5,8 @@ struct BridgeKit {
     let customerDisplay: CustomerDisplayHandler
     let capabilities: CapabilitiesHandler
     let ready: LoadReadyHandler
+    let signIn: SignInHandler
+    let links: LinkRouter
 }
 
 /// One place that builds the handler list, for the view controller and for tests.
@@ -19,12 +21,27 @@ enum BridgeFactory {
         capabilities.router = router
         router.register(scan)
         router.register(TagReadHandler(hardware: hardware, scan: scan))
+        let clock = SystemTagSessionClock()
+        let tagMachine = TagSessionMachine(
+            emitter: context.emitter, clock: clock,
+            makePort: { request, events in CoreNFCTagSession.make(prompt: request.prompt, events: events) },
+            onActiveChange: { [weak hardware] active in
+                hardware?.tagSessionActive = active
+                hardware?.setNFCReading(active)
+            })
+        router.register(TagSessionHandler(machine: tagMachine, clock: clock, isAvailable: { CoreNFCTagSession.available },
+                                          isBusy: { [weak scan, weak hardware] in (scan?.isBusy ?? false) || (hardware?.tagReading ?? false) }))
         router.register(HapticHandler())
         router.register(customerDisplay)
+        let signIn = SignInHandler(auth: SystemAuthSession(window: { [weak context] in context?.window }))
+        let links = LinkRouter()
+        links.signIn = signIn
+        router.register(signIn)
+        router.register(links)
         router.registerPlaceholders()
         router.register(capabilities)
         let ready = LoadReadyHandler()
         router.register(ready)
-        return BridgeKit(router: router, scan: scan, customerDisplay: customerDisplay, capabilities: capabilities, ready: ready)
+        return BridgeKit(router: router, scan: scan, customerDisplay: customerDisplay, capabilities: capabilities, ready: ready, signIn: signIn, links: links)
     }
 }

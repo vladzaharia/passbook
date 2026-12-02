@@ -1,0 +1,117 @@
+import UIKit
+import WebKit
+
+/// The scanner web view's navigation and UI delegate. Every way into a load (a main-frame navigation, a
+/// frame, a new window, `createWebViewWith`) goes through `NavigationPolicy.plan`, after the bridge handlers
+/// had their say, so no path skips the sign-in intercept or the issuer cancel.
+@MainActor
+final class ScannerNavigationDelegate: NSObject, WKNavigationDelegate, WKUIDelegate {
+    weak var webView: WKWebView?
+    private let router: BridgeRouter
+    private let load: LoadStateController
+    private let camera: CameraPermissionController
+    private let scanURL: () -> URL
+    private let pageFinished: () -> Void
+    private let openExternally: (URL) -> Void
+
+    init(router: BridgeRouter, load: LoadStateController, camera: CameraPermissionController,
+         scanURL: @escaping () -> URL, pageFinished: @escaping () -> Void,
+         openExternally: @escaping (URL) -> Void = { UIApplication.shared.open($0) }) {
+        self.router = router
+        self.load = load
+        self.camera = camera
+        self.scanURL = scanURL
+        self.pageFinished = pageFinished
+        self.openExternally = openExternally
+    }
+
+    /// The plan for an action, with the handlers' verdict applied.
+    func plan(for action: WKNavigationAction) -> NavigationPolicy.Plan {
+        NavigationPolicy.plan(NavigationInfo(action), routed: router.decideNavigation(action), scan: scanURL())
+    }
+
+    private func perform(_ plan: NavigationPolicy.Plan, original: URLRequest?) {
+        switch plan {
+        case .allow: break
+        case .cancel: Log.bridge.info("nav.blocked")
+        case .refuse:
+            Log.bridge.info("nav.blocked")
+            if load.hasCover || !NavigationPolicy.isBridgeURL(webView?.url) { load.showError() }
+        case .load(let url):
+            webView?.load(original?.url == url ? original! : URLRequest(url: url))
+        case .openExternally(let url):
+            openExternally(url)
+            // The scanner page stays up. If there is none (a redirect on first load), offer Reload.
+            if !NavigationPolicy.isBridgeURL(webView?.url) { load.showError() }
+        }
+    }
+
+    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
+                 decisionHandler: @escaping @MainActor @Sendable (WKNavigationActionPolicy) -> Void) {
+        let plan = plan(for: navigationAction)
+        if plan == .allow {
+            decisionHandler(.allow)
+        } else {
+            decisionHandler(.cancel)
+            perform(plan, original: navigationAction.request)
+        }
+    }
+
+    func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
+                 for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
+        let plan = plan(for: navigationAction)
+        if plan != .allow { perform(plan, original: navigationAction.request) }
+        return nil
+    }
+
+    func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse,
+                 decisionHandler: @escaping @MainActor @Sendable (WKNavigationResponsePolicy) -> Void) {
+        guard navigationResponse.isForMainFrame, let http = navigationResponse.response as? HTTPURLResponse,
+              ResponsePolicy.isFailure(statusCode: http.statusCode, path: http.url?.path) else { decisionHandler(.allow); return }
+        Log.bridge.error("load.status")
+        decisionHandler(.cancel)
+        load.removeCover()
+        load.showError()
+    }
+
+    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        router.pageStarted()
+    }
+
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        Log.bridge.error("web.terminated")
+        router.webContentTerminated()
+        load.processTerminated()
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        pageFinished()
+        load.pageFinished()
+        router.pageLoaded()
+    }
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        failed(error)
+    }
+
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        failed(error)
+    }
+
+    /// Cancelled and policy-interrupted loads are not failures.
+    private func failed(_ error: Error) {
+        let nsError = error as NSError
+        let benign = (nsError.domain == NSURLErrorDomain && nsError.code == NSURLErrorCancelled)
+            || (nsError.domain == "WebKitErrorDomain" && nsError.code == 102)
+        guard !benign else { return }
+        load.removeCover()
+        Log.bridge.error("load.failed")
+        router.pageFailed(error)
+        load.showError()
+    }
+
+    func webView(_ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin, initiatedByFrame frame: WKFrameInfo,
+                 type: WKMediaCaptureType, decisionHandler: @escaping @MainActor @Sendable (WKPermissionDecision) -> Void) {
+        camera.requestCapture(origin: origin, frame: frame, type: type, decisionHandler: decisionHandler)
+    }
+}

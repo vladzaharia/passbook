@@ -185,6 +185,7 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   { table: 'template_version_extras', where: templatesOf },
   { table: 'template_version_hashes', where: templatesOf },
   inOrg('templates'),
+  inOrg('brands'),
 ];
 
 /** The stub: rows a purge leaves, each with the reason. The org row itself is scrubbed, never deleted. */

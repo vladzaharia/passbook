@@ -3,9 +3,11 @@ import type {
   ReleaseDiffGroup,
   ReleaseDiffValue,
 } from '../../../shared/contracts/template-releases.ts';
+import { getBrand } from '../brands/repo.ts';
 import { diffLists, MAX_ROWS } from './release-impact-diff.ts';
 import type { StringsFiles } from './release-strings.ts';
 import type { VersionRow } from './repo.ts';
+import { getOrgName } from './repo.ts';
 
 type Side = Pick<VersionRow, 'passJson' | 'assets' | 'version' | 'manifest'> & {
   strings?: StringsFiles;
@@ -66,4 +68,25 @@ export function groupedDiff(from: Side | null, to: Side): ReleaseDiffGroup[] {
     group('other', diff.other, text),
   ];
   return groups.filter((g) => g.rows.length > 0 || g.more > 0);
+}
+
+async function brandName(db: D1Database, orgId: string, id: string | null): Promise<string> {
+  if (id === null) return (await getOrgName(db, orgId))?.name ?? 'Organization';
+  return (await getBrand(db, orgId, id))?.name ?? 'Removed brand';
+}
+
+/** "Brand: Henry's -> Kids Club"; a null id is the organization. Absent when the brand stays. */
+export async function brandDiffGroup(
+  db: D1Database,
+  orgId: string,
+  fromId: string | null,
+  toId: string | null,
+): Promise<ReleaseDiffGroup | null> {
+  if (fromId === toId) return null;
+  const [from, to] = await Promise.all([brandName(db, orgId, fromId), brandName(db, orgId, toId)]);
+  return {
+    group: 'brand',
+    rows: [{ label: 'Brand', kind: 'changed', from: text(from), to: text(to) }],
+    more: 0,
+  };
 }
