@@ -1,4 +1,5 @@
 /** Checks of `paper.blocks` (print designs 03 3.4, 3.8): a region the design has, text paper may print, no credential. */
+import { linkIssues } from '../print/blocks/code-link.ts';
 import { blockTexts } from '../print/blocks/kinds.ts';
 import type { Block, BlockRegion } from '../print/blocks/schema.ts';
 import { fieldKeysOf, textProblem } from '../print/blocks/scope.ts';
@@ -80,6 +81,7 @@ export function blockIssues(c: BlockCheck, design: PrintDesign | undefined): voi
     for (const [i, b] of list.blocks.entries()) {
       const path = `paper.blocks.regions.${region}.blocks.${i}`;
       bindIssues(c, b, path);
+      linkIssues(c, b, path);
       for (const { path: at, text } of blockTexts(b)) {
         const problem = textProblem(text);
         if (problem) c.error('PAPER_BLOCK_BIND', problem, `${path}.${at}`, { name: b.id });

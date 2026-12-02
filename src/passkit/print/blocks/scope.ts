@@ -16,6 +16,7 @@ import {
 } from '../../template/scan-display/text.ts';
 import type { Json } from '../../types.ts';
 import type { LayoutContent } from '../layout-types.ts';
+import { roleOfPath } from './scope-roles.ts';
 
 export const PRINT_ROOTS: ReadonlySet<string> = new Set([
   'holder',
@@ -63,6 +64,9 @@ export function textProblem(text: string): string | null {
         return 'fields takes a plain key.';
       if (split.root === 'pass' && !PRINT_PASS_KEYS.has(split.rest[0] ?? ''))
         return `pass.${split.rest[0] ?? ''} is not available on paper.`;
+      // Past the root checks, a path no role supplies would draw empty on every pass.
+      if (split.root !== 'fields' && roleOfPath(split.root, split.rest) === undefined)
+        return `${part.path} is not available on paper.`;
     }
     if (
       part.filter !== undefined &&
