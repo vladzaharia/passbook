@@ -69,4 +69,21 @@ describe('retryOnStaleGuard', () => {
     ).rejects.toMatchObject({ code: 'SCANNER_REVOKED' });
     expect(runs).toBe(1);
   });
+
+  it('does not re-run the guard for a staff or actor denial', async () => {
+    for (const denial of [
+      new ConflictError('Staff changed.', 'SCAN_STAFF_CHANGED'),
+      new ConflictError('Actor changed.', 'ACTOR_CHANGED'),
+    ]) {
+      const c = ctx();
+      let redos = 0;
+      registerGuardRedo(c, async () => void redos++);
+      await expect(
+        retryOnStaleGuard(c, async () => {
+          throw denial;
+        }),
+      ).rejects.toMatchObject({ code: denial.code });
+      expect(redos).toBe(0);
+    }
+  });
 });

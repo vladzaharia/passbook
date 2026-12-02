@@ -183,7 +183,7 @@ function jumpAfterKey<T>(by: number, call: () => Promise<T>): Promise<T> {
     .finally(() => Object.assign(kit.env, { DB: real }));
 }
 
-async function answer(ready: Ready, passCode: ReturnType<typeof codeOf>) {
+async function answer(ready: Ready, passCode: ReturnType<typeof codeOf>, warm: boolean) {
   const body = {
     ...(ready.scope ? { scope: ready.scope } : {}),
     input: passCode,
@@ -195,6 +195,14 @@ async function answer(ready: Ready, passCode: ReturnType<typeof codeOf>) {
     ready.till
       ? t.call(ready.headers, '/actions', body)
       : kit.post(ready.headers, '/actions', body);
+  // A first admitted request fills the guard cache, so the raced one is served from it.
+  if (warm) {
+    const first = await kit.scanPass(t.templateId);
+    const warmBody = { ...body, input: codeOf(first), idempotencyKey: key() };
+    await (ready.till
+      ? t.call(ready.headers, '/actions', warmBody)
+      : kit.post(ready.headers, '/actions', warmBody));
+  }
   let res: Response;
   if (ready.jump !== undefined) res = await jumpAfterKey(ready.jump, send);
   else {
@@ -212,24 +220,29 @@ async function answer(ready: Ready, passCode: ReturnType<typeof codeOf>) {
   return `${res.status} ${json.code ?? json.kind}`;
 }
 
-describe('a change after the guard is answered as the read-first path answers it', () => {
-  it.each(CASES)('%s', async (name, setup, main) => {
-    const pass = await kit.scanPass(t.templateId);
-    const ready = await setup();
-    const shown = await answer(ready, codeOf(pass));
-    await ready.restore?.(kit.env.DB);
-    expect([name, shown]).toEqual([name, main]);
-    expect(
-      await first(kit.env.DB, "SELECT 1 FROM scans WHERE pass_id = ? AND state = 'done'", [
-        pass.id,
-      ]),
-    ).toBeNull();
-    expect(
-      await first(
-        kit.env.DB,
-        "SELECT 1 FROM pass_events WHERE pass_id = ? AND kind LIKE 'scan.%'",
-        [pass.id],
-      ),
-    ).toBeNull();
-  });
-});
+describe.each([false, true])(
+  'a change after the guard is answered as the read-first path answers it (warm cache: %s)',
+  (warm) => {
+    // A warm device row is answered by the guard re-run (what a miss would say, or success): guard-cache-act covers it.
+    const rows = warm ? CASES.filter(([name]) => !name.startsWith('device:')) : CASES;
+    it.each(rows)('%s', async (name, setup, main) => {
+      const pass = await kit.scanPass(t.templateId);
+      const ready = await setup();
+      const shown = await answer(ready, codeOf(pass), warm);
+      await ready.restore?.(kit.env.DB);
+      expect([name, shown]).toEqual([name, main]);
+      expect(
+        await first(kit.env.DB, "SELECT 1 FROM scans WHERE pass_id = ? AND state = 'done'", [
+          pass.id,
+        ]),
+      ).toBeNull();
+      expect(
+        await first(
+          kit.env.DB,
+          "SELECT 1 FROM pass_events WHERE pass_id = ? AND kind LIKE 'scan.%'",
+          [pass.id],
+        ),
+      ).toBeNull();
+    });
+  },
+);
