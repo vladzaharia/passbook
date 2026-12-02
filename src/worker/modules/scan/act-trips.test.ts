@@ -51,7 +51,7 @@ async function tripsOf(headers: Record<string, string>, run: () => Promise<unkno
 const heads = (calls: string[]) => `\n${calls.join('\n')}`;
 
 describe('scan write round trips (design 4.7)', () => {
-  it('a cold check-in with history and photo takes at most five', async () => {
+  it('a cold check-in with history and photo takes at most four', async () => {
     const templateId = await kit.scanTemplate('Cold visit history trips', {
       actions: [{ ...CHECK_IN, repeat: 'always' }],
       display: {
@@ -85,10 +85,10 @@ describe('scan write round trips (design 4.7)', () => {
     const seen = await tripsOf(scanner.headers, async () => {
       expect((await out(await act(scanner.headers, codeOf(pass)))).kind).toBe('ok');
     });
-    expect(seen.trips, heads(seen.calls)).toBeLessThanOrEqual(5);
+    expect(seen.trips, heads(seen.calls)).toBeLessThanOrEqual(4);
   });
 
-  it('a cold admission with a photo takes at most five', async () => {
+  it('a cold admission with a photo takes at most four', async () => {
     const scanner = await kit.scanner({ templateIds: [tpl] });
     const pass = await kit.scanPass(tpl);
     await putPassCheckIn(kit.ctx, { type: 'system', id: null }, pass.id, { mode: 'in_out' }, null);
@@ -103,7 +103,7 @@ describe('scan write round trips (design 4.7)', () => {
     const seen = await tripsOf(scanner.headers, async () => {
       expect((await out(await act(scanner.headers, codeOf(pass)))).kind).toBe('ok');
     });
-    expect(seen.trips, heads(seen.calls)).toBeLessThanOrEqual(5);
+    expect(seen.trips, heads(seen.calls)).toBeLessThanOrEqual(4);
   });
 
   it('a held scan (already done) takes at most four', async () => {
