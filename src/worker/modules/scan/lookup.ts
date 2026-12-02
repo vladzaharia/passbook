@@ -235,17 +235,16 @@ export async function lookup(
     if (entries.length >= 11 || exhausted || capped) {
       const countMiss = exhausted && !uncertain && entries.length === 0;
       // The last final batch carries the audit row. More pages may follow only when neither holds.
-      audited = (exhausted || capped) && !countMiss;
+      audited = (exhausted || capped) && !countMiss && entries.length > 0;
       // An empty page that is a miss has nothing to disclose: the miss's own grant holds the actor.
+      const audit = audited
+        ? { orgId: actor.orgId, count: Math.min(entries.length, 10), written: false }
+        : undefined;
       const final = countMiss
         ? []
-        : await finalizeLookup(
-            ctx,
-            actor,
-            entries,
-            keys?.credentialTombstoneRefs ?? [],
-            audited ? { orgId: actor.orgId, count: Math.min(entries.length, 10) } : undefined,
-          );
+        : await finalizeLookup(ctx, actor, entries, keys?.credentialTombstoneRefs ?? [], audit);
+      // Not written when an entry fell out of the final batch: the end of the lookup audits what it shows.
+      if (audit && !audit.written) audited = false;
       if (!final) return { items: [], more: false };
       if (final.length !== entries.length) uncertain = true;
       // A miss is counted in its own grant: the search window is the one the read saw.

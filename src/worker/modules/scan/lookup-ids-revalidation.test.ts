@@ -86,6 +86,15 @@ describe('lookup privacy', () => {
       const real = kit.env.DB;
       const expected = await getHolderPass(real, pass.id, null);
       if (!expected) throw new Error('Missing transfer source');
+      // The search and candidate read share one snapshot, so only the final fence can see a change
+      // after it: a transfer. A plain revoke is applied before the lookup and must not match.
+      if (!transfer) {
+        await run(real, `UPDATE passes SET ${column} = NULL, revision=revision+1 WHERE id = ?`, [
+          pass.id,
+        ]);
+        expect(await search(query, scanner.headers)).toEqual({ items: [], more: false });
+        return;
+      }
       const race = afterLookupRead(
         real,
         pass.id,
