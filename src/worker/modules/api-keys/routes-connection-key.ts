@@ -4,6 +4,7 @@ import { IdParamSchema } from '../../../shared/contracts/common.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { ForbiddenError } from '../../platform/errors.ts';
 import { register } from '../../platform/openapi.ts';
+import { enforceRateLimit } from '../../platform/rate-limit.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import {
   assertStrictSignIn,
@@ -46,6 +47,7 @@ export function registerConnectionKeyRoute(router: OpenAPIHono<AppBindings>): vo
         connection.orgId,
         'integrations:manage',
       );
+      await enforceRateLimit(c.env, 'RL_REFRESH', `RL_REFRESH:zapier-key:${connection.id}`);
       c.header('cache-control', 'no-store');
       return idempotentSecret(
         c,

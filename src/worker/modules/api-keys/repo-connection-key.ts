@@ -1,5 +1,5 @@
 import { grant } from '../../platform/authority.ts';
-import { exactlyOne } from '../../platform/authority-checks.ts';
+import { exactlyOne, rawCheck } from '../../platform/authority-checks.ts';
 import { all } from '../../platform/db.ts';
 import { ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -12,7 +12,7 @@ import type { ApiKeyRow } from './repo-row.ts';
 
 export type TenantKeyAuthority = Exclude<ApiKeyAuthority, { kind: 'platform' }>;
 
-/** The connection's keys that are not revoked: the one a new key replaces (a retiring one too). */
+/** The connection's keys that are not revoked, in any mode: the ones a new key replaces (a retiring one too). */
 export const openConnectionKeys = async (db: D1Database, connectionId: string) =>
   (
     await all<{ key_id: string }>(
@@ -24,8 +24,10 @@ export const openConnectionKeys = async (db: D1Database, connectionId: string) =
   ).map((row) => row.key_id);
 
 /**
- * Mints a connection's key under `org_mode.api_key.connection`, in one batch: the key, its binding, the end of the
- * connection's previous keys and the owned endpoints back to `active` (a reconnect). The key takes no `api.keys` slot.
+ * Mints a connection's key under `org.api_key.connection` (the connection has one key, whatever its mode), in one
+ * batch: the key, its binding, the end of the connection's previous keys and the removal of its disabled owned endpoints
+ * (a reconnect: the Zaps subscribe again). The batch refuses when the connection holds an open key outside `previous`
+ * (a concurrent mint or rotation got there first). The key takes no `api.keys` slot.
  * A session needs `integrations:manage`; a key needs `connections:write` (the route) and `api-keys:write` (here).
  */
 export async function insertConnectionKey(
@@ -49,15 +51,21 @@ export async function insertConnectionKey(
   )
     throw new ForbiddenError();
   const g = grant(ctx, {
-    purpose: 'org_mode.api_key.connection',
+    purpose: 'org.api_key.connection',
     principal: tenantPrincipal(authority),
     target: key.id,
     checks: [
       ...capabilityChecks(authority),
       ...(byKey ? [keyScope(authority.keyId, 'api-keys:write')] : []),
       exactlyOne('connections', { id: connectionId, connector_type: 'zapier' }),
+      rawCheck(
+        'stale',
+        `NOT EXISTS (SELECT 1 FROM api_key_connections b JOIN api_keys k ON k.id = b.key_id
+          WHERE b.connection_id = ? AND k.revoked_at IS NULL AND k.id NOT IN (${previous.map(() => '?').join(', ')}))`,
+        [connectionId, ...previous],
+      ),
     ],
-    codes: { lineage: 'CONNECTION_NOT_FOUND' },
+    codes: { lineage: 'CONNECTION_NOT_FOUND', stale: 'CONNECTION_KEY_CHANGED' },
   });
   const { columns, values } = keyInsert(key);
   g.insertSelect('api_keys', ['id', ...columns], [key.id, ...values]);
@@ -72,14 +80,7 @@ export async function insertConnectionKey(
       where: { id, revoked_at: null },
       require: 'one',
     });
-  g.update('webhook_endpoints', {
-    set: {
-      status: 'active',
-      disabled_at: null,
-      consecutive_failures: 0,
-      failing_since: null,
-      updated_at: key.created_at,
-    },
+  g.delete('webhook_endpoints', {
     where: { owner_connection_id: connectionId, status: 'disabled' },
   });
   g.add(grantedAudit(g, ctx, audit));

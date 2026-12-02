@@ -1668,6 +1668,15 @@
       ]
     },
     {
+      "code": "CONNECTION_KEY_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "api-keys"
+      ]
+    },
+    {
       "code": "CONNECTION_NOT_FOUND",
       "statuses": [
         404,

@@ -175667,6 +175667,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "API_KEY_SCOPE_EXCEEDS_SANDBOX",
+          "CONNECTION_KEY_CHANGED",
           "CONNECTION_NOT_FOUND",
           "CONNECTION_NOT_ZAPIER",
           "CONSOLE_ACCESS_REQUIRED",
