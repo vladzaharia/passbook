@@ -4,7 +4,24 @@ import { inputFor, REGIONS } from '../layout-fixtures.ts';
 import { B, EMPTY, list, note, terms } from './fit-fixtures.ts';
 import type { Block } from './schema.ts';
 
-const calls = { n: 0 };
+const calls = { n: 0, measure: 0 };
+vi.mock('../measure.ts', async (original) => {
+  const m = await original<typeof import('../measure.ts')>();
+  const count =
+    <A extends unknown[], R>(f: (...a: A) => R) =>
+    (...a: A): R => {
+      calls.measure++;
+      return f(...a);
+    };
+  return {
+    ...m,
+    fontRuns: count(m.fontRuns),
+    textWidth: count(m.textWidth),
+    wrapText: count(m.wrapText),
+    ellipsize: count(m.ellipsize),
+    fitText: count(m.fitText),
+  };
+});
 vi.mock('./layout.ts', async (original) => {
   const m = await original<typeof import('./layout.ts')>();
   return {
@@ -24,10 +41,11 @@ const columns = (id: string): Block => B({ id, kind: 'columns', pairs });
 const many = (n: number, make: (id: string) => Block, prefix = 'b') =>
   Array.from({ length: n }, (_, i) => make(`${prefix}${i}`));
 
-function layoutCalls(blocks: Record<string, Block[]>): number {
+function layoutCalls(blocks: Record<string, Block[]>): { layouts: number; measures: number } {
   calls.n = 0;
+  calls.measure = 0;
   layoutScene(inputFor(REGIONS, 'letter', { blocks: { ...EMPTY, ...blocks } }));
-  return calls.n;
+  return { layouts: calls.n, measures: calls.measure };
 }
 
 /**
@@ -39,6 +57,9 @@ function layoutCalls(blocks: Record<string, Block[]>): number {
  * not time, so a slow machine cannot fail it.
  */
 const BUDGET = 2000;
+
+/** Calls into measure.ts from layout: 6,000 to 11,000 for these inputs; each is a plain-text sum, about 10 ms CPU per thousand. */
+const MEASURES = 15000;
 
 describe('fitter budget', () => {
   it.each([
@@ -69,8 +90,9 @@ describe('fitter budget', () => {
       },
     ],
   ])('%s: layout calls stay under the budget', (_name, blocks) => {
-    const n = layoutCalls(blocks);
-    expect(n).toBeGreaterThan(0);
-    expect(n).toBeLessThan(BUDGET);
+    const { layouts, measures } = layoutCalls(blocks);
+    expect(layouts).toBeGreaterThan(0);
+    expect(layouts).toBeLessThan(BUDGET);
+    expect(measures).toBeLessThan(MEASURES);
   });
 });
