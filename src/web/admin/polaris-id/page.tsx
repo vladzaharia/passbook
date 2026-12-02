@@ -90,7 +90,7 @@ export function PolarisIdPage({
         className="flex flex-col gap-6"
       >
         <TabsList aria-label="Polaris ID">
-          <TabsTrigger value="overview">
+          <TabsTrigger value="overview" label={PAGE_COPY.tabs.overview}>
             {PAGE_COPY.tabs.overview}
             {issues > 0 ? (
               <span className="ml-1.5 inline-flex min-w-5 justify-center rounded-full bg-warning/15 px-1.5 text-xs text-warning">
@@ -98,13 +98,19 @@ export function PolarisIdPage({
               </span>
             ) : null}
           </TabsTrigger>
-          <TabsTrigger value="setup">
+          <TabsTrigger value="setup" label={PAGE_COPY.tabs.setup}>
             {PAGE_COPY.tabs.setup}
             <SetupDot status={data} />
           </TabsTrigger>
-          <TabsTrigger value="groups">{PAGE_COPY.tabs.groups}</TabsTrigger>
-          <TabsTrigger value="sync">{PAGE_COPY.tabs.sync}</TabsTrigger>
-          <TabsTrigger value="activity">{PAGE_COPY.tabs.activity}</TabsTrigger>
+          <TabsTrigger value="groups" label={PAGE_COPY.tabs.groups}>
+            {PAGE_COPY.tabs.groups}
+          </TabsTrigger>
+          <TabsTrigger value="sync" label={PAGE_COPY.tabs.sync}>
+            {PAGE_COPY.tabs.sync}
+          </TabsTrigger>
+          <TabsTrigger value="activity" label={PAGE_COPY.tabs.activity}>
+            {PAGE_COPY.tabs.activity}
+          </TabsTrigger>
         </TabsList>
         <TabsContent value="overview">
           <Overview status={data} checkedAt={status.dataUpdatedAt} onSetup={() => onTab('setup')} />

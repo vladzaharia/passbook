@@ -2,14 +2,17 @@ import { ArrowUpRight } from 'lucide-react';
 import { useMemo } from 'react';
 import type { Group } from '@/shared/contracts/idp-access.ts';
 import { GROUPS_TAB as T } from '@/shared/copy/idp-page.ts';
+import { ENTITY } from '@/web/lib/entities.ts';
 import { formatCount } from '@/web/lib/format.ts';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
-import { Button, Card, CardHeader, DataTable, StatusPill } from '@/web/ui/index.ts';
+import { Button, Card, CardHeader, DataTable, StateView, StatusPill } from '@/web/ui/index.ts';
 import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { groupLabel } from '../../platform/groups/group-ui.tsx';
 import { useGroups } from '../../platform/groups/queries.ts';
+import { useSettings } from '../../settings/queries.ts';
 import type { Status } from '../states.tsx';
 import { GroupsFooter } from './groups-footer.tsx';
+import { protectedRows, type Row } from './protected-rows.ts';
 import { SignInGroupsCard } from './sign-in-groups.tsx';
 
 type Link = 'linked' | 'notLinked' | 'renamed';
@@ -21,26 +24,31 @@ const linkOf = (g: Group): Link =>
       : 'linked';
 const TONE = { linked: 'success', notLinked: 'neutral', renamed: 'warning' } as const;
 
-function columns(status: Status, onSetup: () => void): DataColumnDef<Group, never>[] {
+function columns(status: Status, onSetup: () => void): DataColumnDef<Row, never>[] {
   const onApp = new Set(status.client?.allowedRoles ?? []);
   return [
     {
       header: T.group,
       id: 'group',
-      cell: ({ row }) => (
-        <div className="min-w-0">
-          <span className="text-fg-strong">{groupLabel(row.original)}</span>
-          <code className="block truncate font-mono text-xs text-fg-muted">
-            {row.original.name}
-          </code>
-        </div>
-      ),
+      cell: ({ row }) => {
+        const r = row.original;
+        return (
+          <div className="min-w-0">
+            <span className="text-fg-strong">{r.protected ? r.label : groupLabel(r.group)}</span>
+            <code className="block truncate font-mono text-xs text-fg-muted">
+              {r.protected ? r.name : r.group.name}
+            </code>
+          </div>
+        );
+      },
     },
     {
       header: T.linked,
       id: 'linked',
       cell: ({ row }) => {
-        const link = linkOf(row.original);
+        const r = row.original;
+        if (r.protected) return <span className="text-fg-muted">{T.notManaged}</span>;
+        const link = linkOf(r.group);
         return (
           <StatusPill status={`group_link_${link}`} tone={TONE[link]}>
             {T[link]}
@@ -52,23 +60,29 @@ function columns(status: Status, onSetup: () => void): DataColumnDef<Group, neve
       header: T.onApp,
       id: 'app',
       meta: { hideBelow: 'sm', nowrap: true },
-      cell: ({ row }) => (onApp.has(row.original.key) ? T.yes : T.no),
+      cell: ({ row }) => {
+        const r = row.original;
+        return r.protected ? '—' : onApp.has(r.group.key) ? T.yes : T.no;
+      },
     },
     {
       header: T.members,
       id: 'members',
       meta: { numeric: true },
-      cell: ({ row }) => (
-        <span className="tabular-nums">
-          {row.original.members === null ? '—' : formatCount(row.original.members)}
-        </span>
-      ),
+      cell: ({ row }) => {
+        const members = row.original.protected ? null : row.original.group.members;
+        return (
+          <span className="tabular-nums">{members === null ? '—' : formatCount(members)}</span>
+        );
+      },
     },
     {
       header: () => <span className="sr-only">Action</span>,
       id: 'action',
       cell: ({ row }) => {
-        const link = linkOf(row.original);
+        const r = row.original;
+        if (r.protected) return null;
+        const link = linkOf(r.group);
         if (link === 'linked') return null;
         return (
           <div className="flex justify-end">
@@ -100,6 +114,14 @@ export function GroupsTab({ status, onSetup }: { status: Status; onSetup: () => 
   const groups = useGroups();
   const items = groups.data?.items ?? [];
   const roles = useMemo(() => items.filter((g) => g.kind === 'role'), [items]);
+  const settings = useSettings('platform');
+  const rows = useMemo<Row[]>(
+    () => [
+      ...roles.map((group): Row => ({ protected: false, group })),
+      ...protectedRows(settings.data?.oidc),
+    ],
+    [roles, settings.data],
+  );
   const cols = useMemo(() => columns(status, onSetup), [status, onSetup]);
   return (
     <div className="flex flex-col gap-6">
@@ -119,8 +141,9 @@ export function GroupsTab({ status, onSetup }: { status: Status; onSetup: () => 
             bare
             caption="Role groups"
             loading={groups.isPending}
-            data={roles}
-            getRowId={(g) => g.key}
+            data={rows}
+            getRowId={(r) => (r.protected ? r.name : r.group.key)}
+            empty={<StateView size="panel" art={ENTITY.group.art} title={T.none} />}
             columns={cols}
             footer={<GroupsFooter custom={items.length - roles.length} />}
           />

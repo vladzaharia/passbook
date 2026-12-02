@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 import type { IdpStatusSchema } from '@/shared/contracts/idp-access.ts';
-import { Banner, Button, EmptyState } from '@/web/ui/index.ts';
+import { Banner, Button, StateView } from '@/web/ui/index.ts';
 import { PAGE_COPY, RUNBOOK } from './copy.ts';
 
 export type Status = z.infer<typeof IdpStatusSchema>;
@@ -91,7 +91,8 @@ export function StateBanner({
 /** Replaces the tabs while the binding is not deployed. */
 export function AbsentState() {
   return (
-    <EmptyState
+    <StateView
+      size="panel"
       art="plugs"
       title={PAGE_COPY.absent.title}
       action={

@@ -1,5 +1,5 @@
 import { FlaskConical, Play } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { SETUP_ACTIONS, type SetupItem } from '@/shared/contracts/idp-setup.ts';
 import { issueText } from '@/shared/copy/idp-platform.ts';
 import { ApiError, errorMessage, UserMessageError } from '@/web/lib/errors.ts';
@@ -16,7 +16,7 @@ import {
 import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { PAGE_COPY, SETUP_COPY, SETUP_STEPS } from '../copy.ts';
 import { IssueAction } from '../overview/issues-card.tsx';
-import { type Status, setupDisabled } from '../states.tsx';
+import { AbsentState, type Status, setupDisabled } from '../states.tsx';
 import { isUnavailable, useSetupActions, useSetupStatus } from './setup-queries.tsx';
 import { SetupRow } from './setup-rows.tsx';
 
@@ -90,7 +90,10 @@ export function SetupTab({
   const { setup: start } = useSetupActions();
   const [ask, setAsk] = useState(false);
   const [seen, setSeen] = useState<number | null>(null);
-  if (isUnavailable(setup.error)) return null;
+  // A fresh read replaces the count an earlier refusal left behind.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the timestamp is the trigger
+  useEffect(() => setSeen(null), [setup.dataUpdatedAt]);
+  if (isUnavailable(setup.error)) return <AbsentState />;
   const items = setup.data?.items ?? [];
   const steps = SETUP_STEPS.flatMap((key) => items.find((i) => i.key === key) ?? []);
   const signup = items.find((i) => i.key === 'signup_settings');
@@ -121,7 +124,7 @@ export function SetupTab({
   };
   async function preview() {
     try {
-      await run(true)();
+      if (!(await run(true)())) toast.info(SETUP_COPY.stepUp);
     } catch (cause) {
       toast.error(errorMessage(cause), SETUP_COPY.couldNotPreview);
     }
@@ -174,12 +177,16 @@ export function SetupTab({
       </CardBody>
       <ConfirmDialog
         open={ask}
-        onOpenChange={setAsk}
+        onOpenChange={(open) => {
+          setAsk(open);
+          if (!open) setSeen(null);
+        }}
         title={SETUP_COPY.confirmTitle}
         description={body}
         confirmLabel={SETUP_COPY.confirmLabel}
         onConfirm={async () => {
           if (await run(false)()) toast.success(SETUP_COPY.applied);
+          else toast.info(SETUP_COPY.stepUp);
         }}
       />
     </Card>

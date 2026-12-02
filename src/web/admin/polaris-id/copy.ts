@@ -114,6 +114,7 @@ export const SETUP_COPY = {
   owner: 'Owner step',
   waiting: 'Runs after',
   applied: 'Set up applied.',
+  stepUp: 'Sign in again, then run it again.',
   noBlock: 'Nothing is blocking set up.',
   confirmTitle: 'Apply set up?',
   confirmBody: 'This changes Polaris ID now.',

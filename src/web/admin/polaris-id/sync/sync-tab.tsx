@@ -16,6 +16,7 @@ import {
   toast,
   useNow,
 } from '@/web/ui/index.ts';
+import { SETUP_COPY } from '../copy.ts';
 import { useIdpActions } from '../idp-queries.ts';
 import { isUnavailable, useSetupActions, useSetupStatus } from '../setup/setup-queries.tsx';
 import { type Status, setupDisabled } from '../states.tsx';
@@ -55,6 +56,7 @@ export function SyncTab({
       toast.success(T.rotated);
     } catch (cause) {
       if (!isStepUp(cause)) throw cause;
+      toast.info(SETUP_COPY.stepUp);
     }
   };
   return (
