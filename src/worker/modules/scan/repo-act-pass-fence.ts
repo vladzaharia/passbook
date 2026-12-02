@@ -229,7 +229,8 @@ export function prepareSnapshotFence(
     complete,
     async completeSpec(row) {
       // Only the live fence of an active pass is read speculatively (the row's `standing`).
-      if (!live || exit || !row || !specFenceHolds(row, expected)) return null;
+      // A release-less pass is fenced by its pinned version at the preflight only: main's timing decides it.
+      if (!live || exit || used === null || !row || !specFenceHolds(row, expected)) return null;
       return complete(row);
     },
   };

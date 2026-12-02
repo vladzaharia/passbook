@@ -1,10 +1,11 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { persistTemplate } from '../../../../test/helpers/index.ts';
+import { countD1, persistTemplate } from '../../../../test/helpers/index.ts';
 import { ScanOutcomeSchema } from '../../../shared/contracts/scan.ts';
 import { first, run } from '../../platform/db.ts';
 import { approveAppleRelease } from '../passes/apple-release-test-fixtures.ts';
 import { ensureCredentialRefKeyset } from '../passes/credential-keyset.ts';
 import { ICON_PNG } from '../passes/pass-test-fixtures.ts';
+import { specStats } from './act-spec-reads.ts';
 import {
   ACTION,
   action,
@@ -18,7 +19,8 @@ import {
   raceRaw,
   stageVersion,
 } from './action-template-read-race-test-fixtures.ts';
-import { RACE_PASS_FENCE } from './race-tags.ts';
+import { afterBatch } from './batch-interceptor-test-support.ts';
+import { RACE_PASS_FENCE, RACE_SCAN_CLAIM } from './race-tags.ts';
 import { effects } from './repo-action-template-read-race-test-fixtures.ts';
 import { candidateById } from './repo-lookup.ts';
 import { makeLegacyScanPass, type ScanKit, setupScanKit } from './test-kit.ts';
@@ -228,13 +230,33 @@ describe('captured action template reads at the final CAS', () => {
     const control = await makeLegacyScanPass(kit.fx, { orgId: kit.org.id, template });
     expect((await action(kit, scanner.headers, body(kit, control.id))).kind).toBe('ok');
     const pass = await makeLegacyScanPass(kit.fx, { orgId: kit.org.id, template });
-    const response = await raceRaw(
-      kit,
-      scanner.headers,
-      body(kit, pass.id),
-      RACE_PASS_FENCE,
-      (db) => run(db, "UPDATE passes SET template_version='v2' WHERE id=?", [pass.id]),
-    );
+    // A release-less pass is a speculative miss: claim, preflight, commit. The repin lands after the claim.
+    const real = kit.env.DB;
+    const counted = countD1(real);
+    Object.assign(kit.env, { DB: counted.db });
+    let log: string[][];
+    let response: Response;
+    let fired: boolean;
+    const before = { ...specStats };
+    try {
+      await kit.post(scanner.headers, '/actions', {});
+      counted.reset();
+      ({ result: response, fired } = await afterBatch(
+        kit.env,
+        RACE_SCAN_CLAIM,
+        () => run(real, "UPDATE passes SET template_version='v2' WHERE id=?", [pass.id]),
+        () => kit.post(scanner.headers, '/actions', body(kit, pass.id)),
+      ));
+      log = counted.tripLog();
+    } finally {
+      Object.assign(kit.env, { DB: real });
+    }
+    // The speculation misses: trip 2 is main's separate preflight read, and it sees the repin.
+    expect(specStats.miss - before.miss).toBe(1);
+    expect(log[0]?.some((sql) => sql.includes(RACE_SCAN_CLAIM))).toBe(true);
+    expect(log[1]?.[0]).toContain(RACE_PASS_FENCE);
+    expect(log[1]).toHaveLength(3);
+    expect(fired).toBe(true);
     // A race, not a miss: the client retries the same key.
     expect(response.status).toBe(409);
     expect(await response.json()).toMatchObject({ code: 'SCAN_IN_PROGRESS' });
