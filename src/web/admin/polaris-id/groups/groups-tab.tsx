@@ -39,7 +39,6 @@ function columns(status: Status, onSetup: () => void): DataColumnDef<Group, neve
     {
       header: T.linked,
       id: 'linked',
-      meta: { nowrap: true },
       cell: ({ row }) => {
         const link = linkOf(row.original);
         return (
@@ -75,8 +74,13 @@ function columns(status: Status, onSetup: () => void): DataColumnDef<Group, neve
           <div className="flex justify-end">
             {link === 'renamed' && status.origin ? (
               <Button asChild size="sm" variant="ghost" iconEnd={<ArrowUpRight aria-hidden />}>
-                <a href={status.origin} target="_blank" rel="noreferrer">
-                  Open Polaris ID
+                <a
+                  href={status.origin}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Open Polaris ID"
+                >
+                  {T.open}
                 </a>
               </Button>
             ) : (

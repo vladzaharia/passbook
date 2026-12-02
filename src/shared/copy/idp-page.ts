@@ -5,6 +5,7 @@ export const GROUPS_TAB = {
   linked: 'Linked',
   notLinked: 'Not linked',
   renamed: 'Renamed',
+  open: 'Open',
   onApp: 'On app',
   members: 'Members',
   yes: 'Yes',
