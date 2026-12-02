@@ -205,6 +205,24 @@ jobs:
 
   # Unit and web tests run in four shards under v8 coverage (one job took 20-27 min, the longest in the run);
   # the merge job applies the thresholds, as for the worker suite.
+  combined:
+    # The cross-cutting tests (inventories, snapshots, budgets) on one runner, first verdict on a combined head. Does not gate the shards.
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      # The baked sync only settles when the generated stamp strips are in public/.
+      - run: node tools/build-templates.ts
+      # The ticket PDF's Noto Sans TTFs are copied into public/fonts by gen; worker tests read them from ASSETS.
+      - run: node tools/build-ssr-tokens.ts
+      - run: npm run check:combined
+
   coverage-node:
     # Draft PRs skip CI; marking a PR ready runs it.
     if: ${{ !github.event.pull_request.draft }}

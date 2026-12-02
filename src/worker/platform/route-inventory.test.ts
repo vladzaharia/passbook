@@ -46,6 +46,7 @@ const PUBLIC = [
   'GET /preview/:token/assets/:name',
   'GET /preview/:token/art/:name',
   'GET /brand/:orgId/:file',
+  'GET /brand/:orgId/:brandId/:file',
   'GET /scan/sw.js',
   'GET /auth/breakglass',
   'GET /auth/magic',
@@ -155,9 +156,11 @@ const SCANNER = [
   'POST /api/v1/scan/actions',
   'POST /api/v1/scan/batch',
   'POST /api/v1/scan/device',
+  'POST /api/v1/scan/kiosk/code',
   'POST /api/v1/scan/kiosk/confirm',
   'POST /api/v1/scan/kiosk/lookup',
   'POST /api/v1/scan/kiosk/staff/lookup',
+  'POST /api/v1/scan/device/diagnostics',
   'POST /api/v1/scan/lookup',
   'POST /api/v1/scan/mark-out',
   'POST /api/v1/scan/overrides',
@@ -194,6 +197,12 @@ const SCANNER = [
   'POST /api/v1/scan/devices/:id/sign-out',
   'POST /api/v1/scan/devices/:id/pause',
   'POST /api/v1/scan/devices/:id/resume',
+  'POST /api/v1/scan/tag-programs',
+  'POST /api/v1/scan/tag-programs/:id/auth',
+  'POST /api/v1/scan/tag-programs/:id/probe',
+  'POST /api/v1/scan/tag-programs/:id/reauth',
+  'POST /api/v1/scan/tag-programs/:id/result',
+  'POST /api/v1/scan/tag-programs/:id/abort',
 ];
 
 /** Guarded inside the handler or by a dispatching guard this test cannot see; migrate each to `auth`. */

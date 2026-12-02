@@ -25,6 +25,10 @@ interface BridgeHandler {
     default void onHello() {}
     /** The page session ended (navigation, error, reload, renderer loss, destroy). */
     default void onReset() {}
+    /** The WebView began loading a page. */
+    default void onPageStarted() {}
+    /** The WebView finished loading a page, or failed to. */
+    default void onPageEnded() {}
     /** True for a catch-all that may share ops with other handlers; it is skipped by the duplicate-op check. */
     default boolean fallback() { return false; }
     /** After {@code super.onCreate}, before STARTED: register an ActivityResultLauncher here. The activity is the LifecycleOwner. */

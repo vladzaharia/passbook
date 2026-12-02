@@ -196,6 +196,7 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   { table: 'template_version_extras', where: templatesOf },
   { table: 'template_version_hashes', where: templatesOf },
   inOrg('templates'),
+  inOrg('brands'),
 ];
 
 const MONEY_RECORD =

@@ -1,5 +1,5 @@
 import { Info } from 'lucide-react';
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { Fragment, lazy, Suspense, useEffect, useState } from 'react';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
 import type { ScanApi } from '../../api/scan-api.ts';
 import { DisplayPanels } from '../../display/display-panels.tsx';
@@ -215,7 +215,10 @@ export function RecordBody({
       {columns.map((col, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: the columns are fixed positions
         <div key={i} className="op-col">
-          {col}
+          {col.filter(Boolean).map((c, j) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: the blocks are fixed positions
+            <Fragment key={j}>{c}</Fragment>
+          ))}
         </div>
       ))}
     </div>

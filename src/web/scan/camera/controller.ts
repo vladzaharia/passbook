@@ -8,12 +8,14 @@ export function createCamera(
   formats: () => CodeFormat[],
   emit: (read: RawRead) => void,
   status: (s: CameraStatus) => void,
+  /** A kiosk faces the guest: `user` starts on the front camera. */
+  options: { facing?: 'environment' | 'user' } = {},
 ) {
   let stream: MediaStream | null = null;
   let decoder: ReturnType<typeof createDecoder> | null = null;
   let frames: ReturnType<typeof createFrames> | null = null;
   let generation = 0;
-  let facing: 'environment' | 'user' = 'environment';
+  let facing: 'environment' | 'user' = options.facing ?? 'environment';
   let torch = false;
   let wideId: string | undefined;
   let useWide = false;
@@ -135,6 +137,10 @@ export function createCamera(
   return {
     start: () => void start(),
     stop,
+    /** Start again from the devices there are now, only while a stream is open. */
+    refresh: () => {
+      if (stream) void start();
+    },
     pause: () => frames?.pause(),
     resume: () => {
       if (stream?.getVideoTracks().some((t) => t.readyState === 'live')) frames?.resume();

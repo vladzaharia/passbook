@@ -40,16 +40,16 @@ export const mockState = async (): Promise<{
   samsung: { refs: Record<string, { state: string; type: string; cardId: string }> };
 }> => (await fetch(`${MOCK}/__mock/state`)).json() as never;
 
-/** The platform's release flags as the server reports them (settings, platform scope). */
-export async function releasedOn(admin: Api): Promise<Record<Provider, boolean> | undefined> {
-  return (
-    await admin.get<{ released?: Record<Provider, boolean> }>('/api/v1/settings?scope=platform')
-  ).released;
+/** The e2e release state the server reports (its control route); undefined on a server without the e2e release. */
+export async function releasedOn(): Promise<Record<Provider, string> | undefined> {
+  const res = await fetch(`${BASE}/__e2e/wallet-release`).catch(() => undefined);
+  if (!res?.ok || !res.headers.get('content-type')?.includes('json')) return undefined;
+  return (await res.json()) as Record<Provider, string>;
 }
 
 /** Fails at once on a server started without the e2e release (a reused main e2e server). */
-export async function requireE2eRelease(admin: Api): Promise<void> {
-  const mismatch = e2eReleaseMismatch(await releasedOn(admin), true);
+export async function requireE2eRelease(_admin?: Api): Promise<void> {
+  const mismatch = e2eReleaseMismatch(await releasedOn(), true);
   if (mismatch) throw new Error(mismatch);
 }
 

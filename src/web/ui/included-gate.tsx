@@ -14,7 +14,7 @@ import { StateView } from './state-view.tsx';
 const isKey = (k: string): k is EntitlementKey => (ENTITLEMENT_KEYS as string[]).includes(k);
 
 /** The first plan on the ladder that includes the feature. */
-function firstPlan(key: EntitlementKey): { id: string; name: string } | undefined {
+export function firstPlan(key: EntitlementKey): { id: string; name: string } | undefined {
   const def = entitlementDef(key);
   for (const id of ENTITLEMENT_PRESETS) {
     if (id === 'legacy' || id === 'developer') continue;

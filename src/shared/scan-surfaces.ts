@@ -9,12 +9,14 @@ import type { DeviceRoleSchema } from './contracts/scanners.ts';
 import { isCustomerRole, isMonitorRole } from './scan-roles.ts';
 
 type DeviceRole = z.infer<typeof DeviceRoleSchema>;
+/** Narrowest CSS px width at which the Console (Operator) works; below it the Handheld takes over. */
+export const CONSOLE_MIN_WIDTH = 900;
 const ALL_SURFACES: readonly ScanSurface[] = ['phone', 'operator'];
 type ScreenOrStaff = Exclude<DeviceRole, 'kiosk'>;
 
 export function reportedCapabilities(raw: ReportedScanDeviceCapabilities): ScanDeviceCapabilities {
   const surfaces: ScanSurface[] = ['phone', 'operator'];
-  return { ...raw, surfaces, preferred: raw.width >= 900 ? 'operator' : 'phone' };
+  return { ...raw, surfaces, preferred: raw.width >= CONSOLE_MIN_WIDTH ? 'operator' : 'phone' };
 }
 
 /**

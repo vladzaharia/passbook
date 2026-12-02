@@ -121,6 +121,7 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   revisions: BOOKKEEPING,
   sandbox_forward_passes: 'Test mode forwarding queue',
   sandbox_forwards: 'Test mode forwarding queue',
+  scan_badge_challenges: 'one-use badge sign-in challenges that expire in minutes',
   scan_code_rotations: 'old scan code hashes',
   scan_gates: DERIVED,
   template_rollout_failures:
@@ -144,6 +145,8 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   scan_retention_event_transitions: BOOKKEEPING,
   scan_retention_proofs: BOOKKEEPING,
   scan_session_changes: BOOKKEEPING,
+  scan_staff_badges:
+    'makes a pass a staff sign-in badge, like the staff PIN the archive leaves out: link the badge again',
   scanner_setups: BOOKKEEPING,
   scanning_devices: BOOKKEEPING,
   settings: 'org settings, some of them secret: set again in the console',

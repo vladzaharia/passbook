@@ -62,6 +62,7 @@ export const EXPORT_ENTITIES: readonly ExportEntity[] = [
     'webhook_endpoints',
     'id, mode, url, description, event_types, template_ids, status, created_at, updated_at',
   ),
+  inOrg('brands', 'id, name, branding, status, revision, created_at, updated_at, archived_at'),
   inOrg('bundles', 'id, mode, name, holder_email, created_at'),
   {
     name: 'bundle_passes',

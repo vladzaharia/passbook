@@ -74,12 +74,25 @@ export function paperBoxes(
   if (layout === 'strip')
     return stripBoxes(size, options.barcode ? { barcode: options.barcode } : {});
   if (size === 'half' && (kind === 'permit' || kind === 'coupon')) {
-    const barcode = options.barcode ?? (kind === 'coupon' ? 'code128' : 'qr');
+    const barcode = options.barcode ?? 'qr';
     const code = codeSize(size, barcode);
     const side: Box =
       kind === 'permit'
         ? { x: W - PAPER_INSET - 54, y: 31, w: 54, h: 84 }
-        : { x: W - 10.5 - 97, y: 10.5 + COUPON_BAND + 4, w: 97, h: H - 21 - COUPON_BAND - 4 - 14 };
+        : barcode === 'qr'
+          ? // The QR's own quiet zone clears the band; the label and two code rows (12 mm) sit under it, above the footer; moved 13 mm in from the edge column to keep the buddy 10 mm from the code box.
+            {
+              x: W - 10.5 - 93,
+              y: 10.5 + COUPON_BAND + 1,
+              w: 80,
+              h: H - 21 - COUPON_BAND - 1 - 14 - 12,
+            }
+          : {
+              x: W - 10.5 - 97,
+              y: 10.5 + COUPON_BAND + 4,
+              w: 97,
+              h: H - 21 - COUPON_BAND - 4 - 14,
+            };
     const out: PaperBoxes = { page, code: centred(side, code.w, code.h) };
     if (options.buddy && kind === 'coupon') out.buddy = buddyBox(W - 10.5 - 4, H - 10.5 - 11);
     return out;
