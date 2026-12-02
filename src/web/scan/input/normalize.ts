@@ -3,6 +3,7 @@
  * the device: control characters, size, and links that must never be sent.
  */
 import type { TagRead } from '../../../shared/contracts/nfc-tags.ts';
+import { isSetupUrl } from './setup-url.ts';
 import type { LocalRefusal, RawRead } from './types.ts';
 
 export interface Normalized {
@@ -16,11 +17,6 @@ export interface Normalized {
 const MAX_BYTES = 1024;
 // biome-ignore lint/suspicious/noControlCharactersInRegex: stripping control characters is the point
 const CONTROLS = /[\u0000-\u001f\u007f]/g;
-/**
- * The badge setup card URL (`/account/badges/setup?badge=<id>#<code>`), on any host. Defined here until
- * BO10 puts one pattern in `src/shared`; swap it then. Matched on the text, not a parsed URL, so a bare host or an odd origin is caught too.
- */
-const SETUP_URL = /\/account\/badges\/setup(?:[/?#]|$)/i;
 const bytes = (text: string) => new TextEncoder().encode(text).length;
 
 function ownLink(code: string, origins: readonly string[]): URL | null {
@@ -50,7 +46,7 @@ export function tagSignature(tag: TagRead): string {
 /** `origins` are the origins whose links are ours: `location.origin` and the public base URL. */
 export function normalizeRead(raw: RawRead, origins: readonly string[]): Normalized {
   // The setup code never leaves the read: no tag, code or signature of it is kept.
-  if (SETUP_URL.test((raw.tag?.ndef?.value ?? raw.code ?? '').replace(CONTROLS, '')))
+  if (isSetupUrl(raw.tag?.ndef?.value ?? raw.code ?? ''))
     return { sig: 'setup', local: 'not_found' };
   if (raw.tag) {
     const tag: TagRead = {
