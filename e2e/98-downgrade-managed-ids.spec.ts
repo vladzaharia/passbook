@@ -1,6 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { apiAs, BASE, createPass, requireActiveTemplateRelease, uid } from './helpers/api.ts';
+import { stepUpAdmin } from './helpers/auth.ts';
 import { d1 } from './helpers/platform-root.ts';
 import { templateFromBlueprint } from './helpers/releases.ts';
 
@@ -44,6 +45,7 @@ const path = (orgId: string, tail: string) => `/api/v1/orgs/${orgId}/billing/${t
 test('All Access to Backstage is refused while managed IDs are held, and allowed with kept add-ons', async ({
   page,
 }) => {
+  await stepUpAdmin(page);
   const { api, orgId, ids } = await allAccessOrg();
   const template = await templateFromBlueprint(api, orgId, 'Downgrade card');
   const pass = await createPass(api, orgId, {
