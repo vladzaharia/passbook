@@ -76,6 +76,7 @@ export async function planBind(
     holderGeneration: facts.credentialGeneration,
     holderOwner: facts.ownerUserId,
     clearsLost: false,
+    lends: policy.type?.use === 'visitor',
     source: 'scanner',
     actor: a.actor.staffId
       ? { type: 'staff', id: a.actor.staffId }

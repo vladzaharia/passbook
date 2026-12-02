@@ -80,6 +80,7 @@ export async function place(
       system: tag.system,
       tag,
       ending: decision.end?.id ?? null,
+      existing: !spare,
     });
     const plan: BindPlan = {
       tagId,
