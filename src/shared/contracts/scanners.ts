@@ -10,6 +10,7 @@ import {
 import {
   ScanMethodSchema,
   ScannerSettingsSchema,
+  ScannerSettingsWriteSchema,
   ScanReasonSchema,
   ScanRecordKindSchema,
   ScanRecordMethodSchema,
@@ -89,13 +90,13 @@ export const CreateScannerSchema = z.object({
   /** Creating a display is a later stream; widening this enum is additive. */
   kind: z.enum(['device', 'terminal']),
   accepts: ScannerAcceptsSchema,
-  settings: ScannerSettingsSchema.partial().optional(),
+  settings: ScannerSettingsWriteSchema.partial().optional(),
   timeZone: TimeZoneSchema,
 });
 export const UpdateScannerSchema = z.object({
   name: PlainLineSchema(40).optional(),
   accepts: ScannerAcceptsSchema.optional(),
-  settings: ScannerSettingsSchema.partial().optional(),
+  settings: ScannerSettingsWriteSchema.partial().optional(),
 });
 /** `detachEvent` lets the change go through while the scanner sits on an event of the old mode. */
 export const ScannerModeSchema = z.object({

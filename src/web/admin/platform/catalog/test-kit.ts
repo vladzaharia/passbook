@@ -33,7 +33,7 @@ export const versionResponse = (
   status: 'draft' | 'published',
   templates: number,
 ) =>
-  new Response(JSON.stringify(detail(version, status, templates)), {
+  new Response(JSON.stringify({ ...detail(version, status, templates), etag: `"v${version}"` }), {
     status: 200,
     headers: { 'content-type': 'application/json', etag: `"v${version}"` },
   });

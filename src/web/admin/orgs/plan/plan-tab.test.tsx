@@ -15,6 +15,7 @@ import { PRESET_LABEL } from '@/shared/copy/entitlements.ts';
 import { STATE_COPY } from '@/shared/copy/states.ts';
 import { dailyFixture, planFixture, usageFixture } from '@/web/admin/plan/plan-fixtures.ts';
 import { json, problem, renderApp } from '@/web/lib/test-utils.tsx';
+import { catalogHandlers } from './catalog-fixtures.ts';
 
 const PATH = '/api/v1/platform/orgs/o1/entitlements';
 const LABEL = PRESET_LABEL;
@@ -74,14 +75,26 @@ const org = {
   countsCapped: false,
 };
 
+const billing = {
+  orgId: 'o1',
+  payerOrgId: null,
+  billable: true,
+  timeZone: 'America/Los_Angeles',
+  subscription: null,
+  purchases: [],
+};
+
 interface Server {
   current: OrgEntitlementsDto;
   puts: Record<string, unknown>[];
+  /** Bodies posted to the billing plan route. */
+  posts?: Record<string, unknown>[];
   conflict?: boolean;
 }
 
 const PLATFORM = '/api/v1/platform/orgs/o1';
 const platform = (plan: OrgPlanDto = planFixture()) => ({
+  ...catalogHandlers(),
   [`${PLATFORM}/plan`]: () => json(plan),
   [`${PLATFORM}/usage`]: () => json(usageFixture()),
   [`${PLATFORM}/usage/daily`]: () => json(dailyFixture()),
@@ -93,6 +106,10 @@ function open(server: Server, plan?: OrgPlanDto) {
     handlers: {
       '/api/v1/orgs/o1': () => json(org),
       ...platform(plan),
+      [`${PLATFORM}/billing/plan`]: (_url, init) => {
+        server.posts?.push(JSON.parse(String(init?.body)));
+        return json(billing);
+      },
       [PATH]: (_url, init) => {
         if (init?.method !== 'PUT') return json(server.current);
         server.puts.push(JSON.parse(String(init.body)));
@@ -435,7 +452,9 @@ describe('Plan tab', () => {
     server.current = state('standard', {}, 4);
     await user.click(within(confirm).getByRole('button', { name: 'Apply' }));
     expect(
-      await within(confirm).findByText('The features changed. Reload and retry.'),
+      await within(confirm).findByText(
+        'Subscription moved to Stub. Features not saved: The features changed. Reload and retry.',
+      ),
     ).toBeVisible();
     // The tab reloaded behind the dialogs: Season Pass is stored now, and the pick is measured against it.
     expect((await screen.findAllByText('Stub instead of Season Pass'))[0]).toBeVisible();

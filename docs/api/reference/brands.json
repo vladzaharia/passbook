@@ -1,0 +1,400 @@
+{
+  "brands.getOrgsByOrgIdBrands": {
+    "description": "Returns the organization first (id null, default true), then its brands, and the identity.managed slots in use. Needs org:read or brand:manage.",
+    "response": {
+      "items": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-1815554acff1",
+          "default": true,
+          "name": "Northwind Cafe",
+          "branding": {
+            "accent": "#ffc400",
+            "supportEmail": "help@example.com",
+            "supportUrl": "https://northwind.example.com/help",
+            "passColors": {
+              "background": "#112a4a",
+              "foreground": "#ffffff",
+              "label": "#ffc400"
+            },
+            "logo": {
+              "sha": "a9016a361ac7e81f4b9f7930803963a5520766866ac60e83b8bd614b46c428d7",
+              "w": 480,
+              "h": 150
+            },
+            "icon": {
+              "sha": "75f727ad6211e58f247a8a19ee351e8b8fdf4193ef4e9a65c5c21ab21ee8b7d9",
+              "w": 87,
+              "h": 87
+            },
+            "web": {
+              "sha": "4618533984281d57f7f04514914eb54c226d804672c5923c3e1a11eb23d239ca",
+              "w": 480,
+              "h": 150
+            },
+            "mark": "full",
+            "logoHasName": false
+          },
+          "logoUrl": "https://passbook.mobile/orgs/0193a1b2-7c00-7000-8000-0000000000a1/branding/logo/3x?v=1",
+          "iconUrl": "https://passbook.mobile/orgs/0193a1b2-7c00-7000-8000-0000000000a1/branding/icon/3x?v=1",
+          "status": "active",
+          "apple": {
+            "identityId": "0193a1b2-7c00-7000-8000-0000000000d1",
+            "passTypeIdentifier": "pass.mobile.passbook.northwind",
+            "status": "ok"
+          },
+          "google": {
+            "issuerId": "3388000000022843210",
+            "status": "ok"
+          },
+          "templates": 21,
+          "passes": 37,
+          "createdAt": 1794362400000,
+          "updatedAt": 1795399200000,
+          "revision": 3
+        }
+      ],
+      "nextCursor": "c1.4812",
+      "slots": {
+        "limit": 25,
+        "apple": 38,
+        "google": 11,
+        "brands": 9
+      }
+    }
+  },
+  "brands.postOrgsByOrgIdBrands": {
+    "description": "Creates a brand. The organization holds one slot of identity.managed and each active brand another, so a limit of 3 allows 2 brands; past that it answers 403 FEATURE_LIMIT_REACHED. Needs brand:manage.",
+    "request": {
+      "name": "Northwind Kids",
+      "branding": {
+        "accent": "#ffc400",
+        "supportEmail": "help@example.com"
+      }
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-5cab824a9d38",
+      "default": true,
+      "name": "Northwind Kids",
+      "branding": {
+        "accent": "#ffc400",
+        "supportEmail": "help@example.com",
+        "supportUrl": "https://northwind.example.com/help",
+        "passColors": {
+          "background": "#112a4a",
+          "foreground": "#ffffff",
+          "label": "#ffc400"
+        },
+        "logo": {
+          "sha": "b9d5f7064bdca2e7b0e245a36d89c2706e27b412fa8991bdcf2a56d737c65ec6",
+          "w": 480,
+          "h": 150
+        },
+        "icon": {
+          "sha": "e0a44ba13217ba6ceac1a190c72761643d89b6bdb9e257c8318add2fd3d5ff3c",
+          "w": 87,
+          "h": 87
+        },
+        "web": {
+          "sha": "3ae6a5e159bdb427d7a42166ee23b978bef0c30335fa1d83511cac724ce5e373",
+          "w": 480,
+          "h": 150
+        },
+        "mark": "full",
+        "logoHasName": false
+      },
+      "logoUrl": "https://passbook.mobile/orgs/0193a1b2-7c00-7000-8000-0000000000a1/branding/logo/3x?v=1",
+      "iconUrl": "https://passbook.mobile/orgs/0193a1b2-7c00-7000-8000-0000000000a1/branding/icon/3x?v=1",
+      "status": "active",
+      "apple": {
+        "identityId": "0193a1b2-7c00-7000-8000-0000000000d1",
+        "passTypeIdentifier": "pass.mobile.passbook.northwind",
+        "status": "ok"
+      },
+      "google": {
+        "issuerId": "3388000000022843210",
+        "status": "ok"
+      },
+      "templates": 21,
+      "passes": 37,
+      "createdAt": 1794362400000,
+      "updatedAt": 1795399200000,
+      "revision": 3
+    }
+  },
+  "brands.getOrgsByOrgIdBrandsByBrandId": {
+    "description": "Returns one brand of the organization; another organization brand is 404 BRAND_NOT_FOUND.",
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-0f9e850b232d",
+      "default": true,
+      "name": "Northwind Kids",
+      "branding": {
+        "accent": "#ffc400",
+        "supportEmail": "help@example.com",
+        "supportUrl": "https://northwind.example.com/help",
+        "passColors": {
+          "background": "#112a4a",
+          "foreground": "#ffffff",
+          "label": "#ffc400"
+        },
+        "logo": {
+          "sha": "f1937e62bfc132dcf26ebbaba583e3d5cf300602bd270ce6db8371282c6c5bb4",
+          "w": 480,
+          "h": 150
+        },
+        "icon": {
+          "sha": "ae0eba113b15558aa52c289107c6590c6c5d5717b7c24d8846b745916297eb3c",
+          "w": 87,
+          "h": 87
+        },
+        "web": {
+          "sha": "50cd639ca280c6c6273a2351e82b77259b12400130bd2bbcc1d7fdcd846944c8",
+          "w": 480,
+          "h": 150
+        },
+        "mark": "full",
+        "logoHasName": false
+      },
+      "logoUrl": "https://passbook.mobile/orgs/0193a1b2-7c00-7000-8000-0000000000a1/branding/logo/3x?v=1",
+      "iconUrl": "https://passbook.mobile/orgs/0193a1b2-7c00-7000-8000-0000000000a1/branding/icon/3x?v=1",
+      "status": "active",
+      "apple": {
+        "identityId": "0193a1b2-7c00-7000-8000-0000000000d1",
+        "passTypeIdentifier": "pass.mobile.passbook.northwind",
+        "status": "ok"
+      },
+      "google": {
+        "issuerId": "3388000000022843210",
+        "status": "ok"
+      },
+      "templates": 21,
+      "passes": 37,
+      "createdAt": 1794362400000,
+      "updatedAt": 1795399200000,
+      "revision": 3
+    }
+  },
+  "brands.patchOrgsByOrgIdBrandsByBrandId": {
+    "description": "Changes the name or the look overrides. Send the revision you read as expectedRevision; a stale one answers 409 BRAND_CHANGED. Needs brand:manage.",
+    "request": {
+      "name": "Northwind Kids",
+      "branding": {
+        "accent": "#ffc400",
+        "supportEmail": "help@example.com"
+      },
+      "expectedRevision": 3
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-e88b84578cb4",
+      "default": true,
+      "name": "Northwind Kids",
+      "branding": {
+        "accent": "#ffc400",
+        "supportEmail": "help@example.com",
+        "supportUrl": "https://northwind.example.com/help",
+        "passColors": {
+          "background": "#112a4a",
+          "foreground": "#ffffff",
+          "label": "#ffc400"
+        },
+        "logo": {
+          "sha": "23eb90d2f0f5429e6d6d9c9b4db77bcc0fb694d9e079394ce5fb96849eeaeff2",
+          "w": 480,
+          "h": 150
+        },
+        "icon": {
+          "sha": "8490cadfcac48d97ad5a425597a0421ba7b4d3e915efa38afdf35815dcaf1323",
+          "w": 87,
+          "h": 87
+        },
+        "web": {
+          "sha": "87c7bfd6be81791edb58ab7ae25331210761e1cbeb095361d86f2a6153ca224a",
+          "w": 480,
+          "h": 150
+        },
+        "mark": "full",
+        "logoHasName": false
+      },
+      "logoUrl": "https://passbook.mobile/orgs/0193a1b2-7c00-7000-8000-0000000000a1/branding/logo/3x?v=1",
+      "iconUrl": "https://passbook.mobile/orgs/0193a1b2-7c00-7000-8000-0000000000a1/branding/icon/3x?v=1",
+      "status": "active",
+      "apple": {
+        "identityId": "0193a1b2-7c00-7000-8000-0000000000d1",
+        "passTypeIdentifier": "pass.mobile.passbook.northwind",
+        "status": "ok"
+      },
+      "google": {
+        "issuerId": "3388000000022843210",
+        "status": "ok"
+      },
+      "templates": 21,
+      "passes": 37,
+      "createdAt": 1794362400000,
+      "updatedAt": 1795399200000,
+      "revision": 3
+    }
+  },
+  "brands.deleteOrgsByOrgIdBrandsByBrandId": {
+    "description": "Archives the brand and frees its slot. Answers 409 BRAND_IN_USE while a template uses it. Needs brand:manage.",
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-32b12c9f6a47",
+      "default": true,
+      "name": "Northwind Kids",
+      "branding": {
+        "accent": "#ffc400",
+        "supportEmail": "help@example.com",
+        "supportUrl": "https://northwind.example.com/help",
+        "passColors": {
+          "background": "#112a4a",
+          "foreground": "#ffffff",
+          "label": "#ffc400"
+        },
+        "logo": {
+          "sha": "2e1147dfb9438c9d471d9511f6a08277d0552614c19c899ad1801a7d241d1f30",
+          "w": 480,
+          "h": 150
+        },
+        "icon": {
+          "sha": "d65891ce33891011dcd828d07f7da5ce09c69fef4536443659e5be711dcc6b94",
+          "w": 87,
+          "h": 87
+        },
+        "web": {
+          "sha": "d84eacdad07e4e0100e57c8a18022bd980828c8159496240aa0257711c84840d",
+          "w": 480,
+          "h": 150
+        },
+        "mark": "full",
+        "logoHasName": false
+      },
+      "logoUrl": "https://passbook.mobile/orgs/0193a1b2-7c00-7000-8000-0000000000a1/branding/logo/3x?v=1",
+      "iconUrl": "https://passbook.mobile/orgs/0193a1b2-7c00-7000-8000-0000000000a1/branding/icon/3x?v=1",
+      "status": "active",
+      "apple": {
+        "identityId": "0193a1b2-7c00-7000-8000-0000000000d1",
+        "passTypeIdentifier": "pass.mobile.passbook.northwind",
+        "status": "ok"
+      },
+      "google": {
+        "issuerId": "3388000000022843210",
+        "status": "ok"
+      },
+      "templates": 21,
+      "passes": 37,
+      "createdAt": 1794362400000,
+      "updatedAt": 1795399200000,
+      "revision": 3
+    }
+  },
+  "brands.putOrgsByOrgIdBrandsByBrandIdBrandingBySlot": {
+    "description": "Uploads the brand logo or icon as a PNG at @3x; the @2x is derived when absent. Same size and type rules as the organization pass images: 413 over the size cap, 422 IMAGE_SIZE or IMAGE_INVALID. Needs brand:manage.",
+    "request": {
+      "x3": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+      "x2": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+      "configRevision": 3
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-ed6d82202e4b",
+      "default": true,
+      "name": "Northwind Kids",
+      "branding": {
+        "accent": "#ffc400",
+        "supportEmail": "help@example.com",
+        "supportUrl": "https://northwind.example.com/help",
+        "passColors": {
+          "background": "#112a4a",
+          "foreground": "#ffffff",
+          "label": "#ffc400"
+        },
+        "logo": {
+          "sha": "5eb38a5b53484db62513146d86a671284d864fe8e50054cfc3946aa6489174a9",
+          "w": 480,
+          "h": 150
+        },
+        "icon": {
+          "sha": "6077b71cd3881db494c0a8a814fb1f1e74eaf52de0964474e93e55021e2d579a",
+          "w": 87,
+          "h": 87
+        },
+        "web": {
+          "sha": "1e3c58e5570408171c20d9d6e4065e092584ac5e2c1b7e2a33087308f4535809",
+          "w": 480,
+          "h": 150
+        },
+        "mark": "full",
+        "logoHasName": false
+      },
+      "logoUrl": "https://passbook.mobile/orgs/0193a1b2-7c00-7000-8000-0000000000a1/branding/logo/3x?v=1",
+      "iconUrl": "https://passbook.mobile/orgs/0193a1b2-7c00-7000-8000-0000000000a1/branding/icon/3x?v=1",
+      "status": "active",
+      "apple": {
+        "identityId": "0193a1b2-7c00-7000-8000-0000000000d1",
+        "passTypeIdentifier": "pass.mobile.passbook.northwind",
+        "status": "ok"
+      },
+      "google": {
+        "issuerId": "3388000000022843210",
+        "status": "ok"
+      },
+      "templates": 21,
+      "passes": 37,
+      "createdAt": 1794362400000,
+      "updatedAt": 1795399200000,
+      "revision": 3
+    }
+  },
+  "brands.deleteOrgsByOrgIdBrandsByBrandIdBrandingBySlot": {
+    "description": "Removes the brand logo or icon. Needs brand:manage.",
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-fdddedef9905",
+      "default": true,
+      "name": "Northwind Kids",
+      "branding": {
+        "accent": "#ffc400",
+        "supportEmail": "help@example.com",
+        "supportUrl": "https://northwind.example.com/help",
+        "passColors": {
+          "background": "#112a4a",
+          "foreground": "#ffffff",
+          "label": "#ffc400"
+        },
+        "logo": {
+          "sha": "1606b0bb837fd8cdd1b5eac3bc30a76aa63d20001d5599e56ca4678466df9f31",
+          "w": 480,
+          "h": 150
+        },
+        "icon": {
+          "sha": "7a8f93745f91bbc733a23643cfb0b87f4040b7e87b519e33ad0440482b0b631d",
+          "w": 87,
+          "h": 87
+        },
+        "web": {
+          "sha": "1317751b0e29670e1d0b52ef8dcecd46162e073a6c84d82efab73cfa0bd68df4",
+          "w": 480,
+          "h": 150
+        },
+        "mark": "full",
+        "logoHasName": false
+      },
+      "logoUrl": "https://passbook.mobile/orgs/0193a1b2-7c00-7000-8000-0000000000a1/branding/logo/3x?v=1",
+      "iconUrl": "https://passbook.mobile/orgs/0193a1b2-7c00-7000-8000-0000000000a1/branding/icon/3x?v=1",
+      "status": "active",
+      "apple": {
+        "identityId": "0193a1b2-7c00-7000-8000-0000000000d1",
+        "passTypeIdentifier": "pass.mobile.passbook.northwind",
+        "status": "ok"
+      },
+      "google": {
+        "issuerId": "3388000000022843210",
+        "status": "ok"
+      },
+      "templates": 21,
+      "passes": 37,
+      "createdAt": 1794362400000,
+      "updatedAt": 1795399200000,
+      "revision": 3
+    }
+  },
+  "brands.getOrgsByOrgIdBrandsByBrandIdBrandingBySlotByScale": {
+    "description": "Downloads the brand logo or icon as a PNG; scale is 3x or 2x. Needs org:read or brand:manage."
+  }
+}

@@ -1,7 +1,8 @@
 {
   "wallet-platform.postPlatformOrgsByOrgIdWalletAccountsGoogleManaged": {
     "request": {
-      "mode": "live"
+      "mode": "live",
+      "brandId": "0193a1b2-7c00-7000-8000-000000000044"
     },
     "response": {
       "runId": "0193a1b2-7c00-7000-8000-000000000023",
@@ -15,7 +16,8 @@
   },
   "wallet-platform.postPlatformOrgsByOrgIdWalletAccountsGoogleManagedComplete": {
     "request": {
-      "issuerId": "3388000000022843210"
+      "issuerId": "3388000000022843210",
+      "brandId": "0193a1b2-7c00-7000-8000-000000000044"
     },
     "response": {
       "runId": "0193a1b2-7c00-7000-8000-000000000023",

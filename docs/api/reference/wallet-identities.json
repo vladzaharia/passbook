@@ -6,6 +6,8 @@
           "id": "0193a1b2-7c00-7000-8000-035e09af762f",
           "provider": "apple",
           "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+          "brandId": "0193a1b2-7c00-7000-8000-000000000044",
+          "brandName": "Northwind Kids",
           "label": "Northwind staging identity",
           "identifier": "pass.mobile.passbook.northwind",
           "kind": "platform",
@@ -165,7 +167,9 @@
     "request": {
       "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
       "fromIdentityId": "0193a1b2-7c00-7000-8000-0000000000d1",
-      "toIdentityId": "0193a1b2-7c00-7000-8000-0000000000d1"
+      "toIdentityId": "0193a1b2-7c00-7000-8000-0000000000d1",
+      "brandId": "0193a1b2-7c00-7000-8000-000000000044",
+      "templateId": "0193a1b2-7c00-7000-8000-0000000000b1"
     },
     "response": {
       "id": "0193a1b2-7c00-7000-8000-67a34975ea5c",

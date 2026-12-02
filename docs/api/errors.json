@@ -621,6 +621,24 @@
       ]
     },
     {
+      "code": "APP_SESSION_SCOPE",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "platform"
+      ]
+    },
+    {
+      "code": "APP_SESSION_STEP_UP",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "platform"
+      ]
+    },
+    {
       "code": "ARCHIVE_TOO_LARGE",
       "statuses": [
         413
@@ -907,6 +925,25 @@
       ]
     },
     {
+      "code": "BRAND_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "brands"
+      ]
+    },
+    {
+      "code": "BRAND_ID_RETIRED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "identities",
+        "wallet-providers"
+      ]
+    },
+    {
       "code": "BRAND_IMAGE_NOT_FOUND",
       "statuses": [
         404
@@ -916,12 +953,35 @@
       ]
     },
     {
+      "code": "BRAND_IN_USE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "brands"
+      ]
+    },
+    {
       "code": "BRAND_MARK_NOT_ALLOWED",
       "statuses": [
         403
       ],
       "modules": [
         "orgs"
+      ]
+    },
+    {
+      "code": "BRAND_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "brands",
+        "identities",
+        "orgs",
+        "passes",
+        "templates",
+        "wallet-providers"
       ]
     },
     {
@@ -1165,6 +1225,15 @@
       ],
       "modules": [
         "passes"
+      ]
+    },
+    {
+      "code": "BUNDLE_BRAND_MIXED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "bundles"
       ]
     },
     {
@@ -1544,7 +1613,8 @@
         409
       ],
       "modules": [
-        "platform"
+        "platform",
+        "wallet-providers"
       ]
     },
     {
@@ -2749,6 +2819,25 @@
       ]
     },
     {
+      "code": "IDENTITY_BRAND_MISMATCH",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "identities",
+        "passes"
+      ]
+    },
+    {
+      "code": "IDENTITY_BRAND_OWNED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "orgs"
+      ]
+    },
+    {
       "code": "IDENTITY_CERT_CAP",
       "statuses": [
         409
@@ -3027,6 +3116,15 @@
       "code": "IDENTITY_RETIRED",
       "statuses": [
         409
+      ],
+      "modules": [
+        "identities"
+      ]
+    },
+    {
+      "code": "IDENTITY_RETIRE_CONFIRM",
+      "statuses": [
+        422
       ],
       "modules": [
         "identities"
@@ -3531,6 +3629,7 @@
         404
       ],
       "modules": [
+        "brands",
         "orgs",
         "scan"
       ]
@@ -4870,6 +4969,7 @@
       "modules": [
         "api-keys",
         "billing",
+        "brands",
         "broadcasts",
         "connections",
         "identities",
@@ -5182,6 +5282,15 @@
       ],
       "modules": [
         "passes"
+      ]
+    },
+    {
+      "code": "PASS_SETUP_BRAND_FIELD",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "orgs"
       ]
     },
     {

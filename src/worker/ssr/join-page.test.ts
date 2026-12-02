@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { OrgBrand } from '../../shared/contracts/brand.ts';
 import { JOIN_COPY } from '../../shared/copy/join.ts';
 import type { DeviceInfo } from '../../shared/device.ts';
 import { assets, fixtures } from '../../shared/pass-view/fixtures/index.ts';
@@ -31,6 +32,22 @@ const form = (over: Partial<Extract<JoinPage, { kind: 'form' }>> = {}): JoinPage
   ...over,
 });
 
+const SHA = 'a'.repeat(64);
+const orgBrand: OrgBrand = {
+  orgId: 'org-1',
+  name: 'Dos Olas',
+  accent: '#0a7a5c',
+  logo: { path: `/brand/org-1/${SHA}.png`, w: 400, h: 100 },
+  supportEmail: null,
+  supportUrl: null,
+  mark: 'full',
+};
+const kidsBrand: OrgBrand = {
+  ...orgBrand,
+  name: 'Dos Olas Kids',
+  logo: { path: `/brand/org-1/brand-1/${SHA}.png`, w: 480, h: 150 },
+};
+
 const refused = (reason: Refusal): JoinPage => ({ kind: 'refused', reason });
 const NONCE = 'n0nce';
 const render = (page: JoinPage, theme?: 'light' | 'dark') => renderJoinPage(page, NONCE, theme);
@@ -56,6 +73,8 @@ const STATES: Record<string, JoinPage> = {
   'form, test link': form({ test: true }),
   'form, no card': form({ card: null }),
   'form, in-app browser': form({ device: IPHONE_APP }),
+  'form, org brand': form({ brand: orgBrand }),
+  'form, brand': form({ orgName: 'Dos Olas Kids', brand: kidsBrand }),
   'check email': { kind: 'check_email', orgName: 'Dos Olas', email: 'ana@example.com' },
   'device limit': refused('device_limit'),
   'too many tries': refused('too_many'),

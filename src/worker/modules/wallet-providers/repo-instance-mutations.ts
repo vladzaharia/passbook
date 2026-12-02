@@ -5,6 +5,7 @@ import type {
   WalletOperationKind,
 } from './instance-types.ts';
 import { sourcePinSql } from './repo-account-source.ts';
+import { brandRouteSql } from './repo-brand-route.ts';
 import {
   walletInstanceOperationCurrentSql,
   walletInstanceProofSql,
@@ -119,6 +120,7 @@ export async function insertInstance(
         i.credential_generation, i.channel_epoch, i.credential_keyset_commitment, 1, i.desired_operation_id, ?, ?, (SELECT CASE WHEN c.provider = 'samsung' THEN COALESCE(json_extract(c.projection_json, '$.cardType'), json_extract(c.projection_json, '$.type')) END FROM template_releases r JOIN template_candidates c ON c.id = r.candidate_id WHERE r.id = i.identity_projection_release_id) FROM i, op
       WHERE ${walletInstanceOperationCurrentSql('i', 'op', '?')}
         AND ${slotFreeSql}
+        AND ${brandRouteSql('i')}
         ${channelEpoch === 1 ? '' : successorGuardSql}
         ${offer ? `AND ${offerAuthoritySql}` : ''}`,
       [...proofValues(p), p.now, p.now, p.now, ...offerAuthorityValues(offer)],

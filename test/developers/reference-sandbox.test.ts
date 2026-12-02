@@ -91,6 +91,8 @@ const KNOWN_R13: Record<string, string> = {
   'scanners.postScanningSessions': 'needs a credential key, which a sandbox key cannot be (401)',
   'scan-events.postScanEvents':
     'scanner devices are not in the sandbox plan (FEATURE_NOT_INCLUDED)',
+  'wallet-identities.postPlatformAppleIdentityMoves':
+    'a platform route, and a sandbox key is never a platform key (PLATFORM_KEY_REQUIRED, 403)',
   'wallet-providers.postWalletProvidersReissue':
     'Google and Samsung ship dark: it answers WALLET_PROVIDER_DISABLED',
 };
@@ -185,6 +187,7 @@ const PINNED = [
   'scan-events.postScanEvents',
   'scanners.postScanningSessions',
   'templates.postTemplatesByIdPreview',
+  'wallet-identities.postPlatformAppleIdentityMoves',
   'wallet-providers.postWalletProvidersReissue',
   'webhooks.postWebhookEndpoints',
 ];

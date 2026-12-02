@@ -120,7 +120,10 @@
         },
         "appearance": "system",
         "monitorAudience": "public",
-        "sound": false
+        "sound": false,
+        "display": {
+          "arrangement": "operator-customer"
+        }
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -177,7 +180,10 @@
         },
         "appearance": "system",
         "monitorAudience": "public",
-        "sound": false
+        "sound": false,
+        "display": {
+          "arrangement": "operator-customer"
+        }
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -238,7 +244,10 @@
         },
         "appearance": "system",
         "monitorAudience": "public",
-        "sound": false
+        "sound": false,
+        "display": {
+          "arrangement": "operator-customer"
+        }
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -304,7 +313,10 @@
         },
         "appearance": "system",
         "monitorAudience": "public",
-        "sound": false
+        "sound": false,
+        "display": {
+          "arrangement": "operator-customer"
+        }
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -389,7 +401,10 @@
             },
             "appearance": "system",
             "monitorAudience": "public",
-            "sound": false
+            "sound": false,
+            "display": {
+              "arrangement": "operator-customer"
+            }
           },
           "timeZone": "America/Los_Angeles",
           "status": "paired",
@@ -460,7 +475,10 @@
         },
         "appearance": "system",
         "monitorAudience": "public",
-        "sound": false
+        "sound": false,
+        "display": {
+          "arrangement": "operator-customer"
+        }
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -730,6 +748,18 @@
               },
               "code": "READER_NOT_FOUND"
             },
+            "displays": [
+              {
+                "id": "main",
+                "kind": "inner",
+                "width": 320,
+                "height": 100
+              }
+            ],
+            "arrangement": {
+              "key": "tier",
+              "source": "device"
+            },
             "draftFailures": 1,
             "surfaces": ["phone"],
             "preferred": "phone"
@@ -926,6 +956,18 @@
                 "charging": false
               },
               "code": "READER_NOT_FOUND"
+            },
+            "displays": [
+              {
+                "id": "main",
+                "kind": "inner",
+                "width": 320,
+                "height": 100
+              }
+            ],
+            "arrangement": {
+              "key": "tier",
+              "source": "device"
             },
             "draftFailures": 1,
             "surfaces": ["phone"],
@@ -1128,6 +1170,18 @@
               },
               "code": "READER_NOT_FOUND"
             },
+            "displays": [
+              {
+                "id": "main",
+                "kind": "inner",
+                "width": 320,
+                "height": 100
+              }
+            ],
+            "arrangement": {
+              "key": "tier",
+              "source": "device"
+            },
             "draftFailures": 1,
             "surfaces": ["phone"],
             "preferred": "phone"
@@ -1265,6 +1319,18 @@
           },
           "code": "READER_NOT_FOUND"
         },
+        "displays": [
+          {
+            "id": "main",
+            "kind": "inner",
+            "width": 320,
+            "height": 100
+          }
+        ],
+        "arrangement": {
+          "key": "tier",
+          "source": "device"
+        },
         "draftFailures": 1,
         "surfaces": ["phone"],
         "preferred": "phone"
@@ -1401,6 +1467,18 @@
           },
           "code": "READER_NOT_FOUND"
         },
+        "displays": [
+          {
+            "id": "main",
+            "kind": "inner",
+            "width": 320,
+            "height": 100
+          }
+        ],
+        "arrangement": {
+          "key": "tier",
+          "source": "device"
+        },
         "draftFailures": 1,
         "surfaces": ["phone"],
         "preferred": "phone"
@@ -1463,7 +1541,10 @@
         },
         "appearance": "system",
         "monitorAudience": "public",
-        "sound": false
+        "sound": false,
+        "display": {
+          "arrangement": "operator-customer"
+        }
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -1521,7 +1602,10 @@
             },
             "appearance": "system",
             "monitorAudience": "public",
-            "sound": false
+            "sound": false,
+            "display": {
+              "arrangement": "operator-customer"
+            }
           },
           "timeZone": "America/Los_Angeles",
           "status": "paired",
@@ -1596,7 +1680,10 @@
         },
         "appearance": "system",
         "monitorAudience": "public",
-        "sound": false
+        "sound": false,
+        "display": {
+          "arrangement": "operator-customer"
+        }
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -1671,7 +1758,10 @@
         },
         "appearance": "system",
         "monitorAudience": "public",
-        "sound": false
+        "sound": false,
+        "display": {
+          "arrangement": "operator-customer"
+        }
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -1889,6 +1979,18 @@
               },
               "code": "READER_NOT_FOUND"
             },
+            "displays": [
+              {
+                "id": "main",
+                "kind": "inner",
+                "width": 320,
+                "height": 100
+              }
+            ],
+            "arrangement": {
+              "key": "tier",
+              "source": "device"
+            },
             "draftFailures": 1,
             "surfaces": ["phone"],
             "preferred": "phone"
@@ -2081,7 +2183,10 @@
         },
         "appearance": "system",
         "monitorAudience": "public",
-        "sound": false
+        "sound": false,
+        "display": {
+          "arrangement": "operator-customer"
+        }
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",

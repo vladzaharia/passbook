@@ -6,6 +6,7 @@ import { type LayoutView, normalize, type PassView } from '../../../shared/pass-
 import { NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { brandingFiles } from '../orgs/branding-files.ts';
+import { brandedOrg } from '../passes/brand-layer.ts';
 import { appliedBranding, readBranding, tenantPassJson } from '../passes/branding.ts';
 import { depsOf } from '../passes/deps.ts';
 import { getOrg } from '../passes/repo-read-issuance.ts';
@@ -55,13 +56,19 @@ export async function joinPreview(
   view: { locale: string; timeZone: string },
 ): Promise<PassView> {
   const { template, readiness } = open;
-  const org = await getOrg(ctx.env.DB, link.orgId);
+  const base = await getOrg(ctx.env.DB, link.orgId);
+  const org = base ? await brandedOrg(ctx.env.DB, base, open.brandId, ctx.log) : null;
   const branding = appliedBranding(readBranding(org?.branding), template.manifest);
   const input: Personalization = applyDefaults(template.manifest, {});
   for (const g of readiness.generated) input[g.key] = GENERATED;
   const tenant = {
     ...template,
-    passJson: tenantPassJson(template.passJson, link.orgName, branding, org?.personal === true),
+    passJson: tenantPassJson(
+      template.passJson,
+      open.brandId ? (org?.name ?? link.orgName) : link.orgName,
+      branding,
+      org?.personal === true,
+    ),
   };
   const { pass, droppedImages } = bindPass(tenant, input, {});
   delete pass.barcode;
@@ -100,7 +107,8 @@ export async function previewImage(
 ): Promise<PreviewImage> {
   if (!IMAGE.test(name) || printArtSlot(name))
     throw new NotFoundError('Image not found.', 'ASSET_NOT_FOUND');
-  const org = await getOrg(ctx.env.DB, link.orgId);
+  const base = await getOrg(ctx.env.DB, link.orgId);
+  const org = base ? await brandedOrg(ctx.env.DB, base, open.brandId, ctx.log) : null;
   const own = (
     await brandingFiles(
       ctx.env.BUCKET,
