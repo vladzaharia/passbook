@@ -14,11 +14,16 @@ import { QueryFailed } from '../../ui/query-failed.tsx';
 import { fromRows, type MappingRow } from '../mapping/mapping.ts';
 import { targetsOf } from '../mapping/mapping-editor.tsx';
 import { describeSchema, flatFields } from '../passes/schema-form/index.ts';
-import { useTemplate } from '../templates/api.ts';
 import { useConnector, useConnectors } from './api.ts';
 import { ConnectorStep } from './connector-picker.tsx';
 import { buildTiles, type ConnectorTile, OUTBOUND, tileKey } from './connector-tiles.ts';
-import { PASSBOOK_STEPS, railSteps, type SecretOrigin, STEP } from './create-wizard-steps.ts';
+import {
+  nextLabelOf,
+  PASSBOOK_STEPS,
+  railSteps,
+  type SecretOrigin,
+  STEP,
+} from './create-wizard-steps.ts';
 import { useUploadDraft } from './files/use-upload-draft.ts';
 import { takeConnectionPrefill, wizardStart } from './import-handoff.ts';
 import { type Lifecycle, lifecycleError } from './lifecycle-fields.tsx';
@@ -28,6 +33,7 @@ import { useRecipeSetup } from './setup-api.ts';
 import { readOnly } from './sync-rules-step.tsx';
 import { useAfterCreate } from './use-after-create.ts';
 import { useConnectionCreation } from './use-connection-creation.ts';
+import { useSelectedTemplate } from './use-selected-template.ts';
 import { useWizardRecipe } from './use-wizard-recipe.ts';
 import { WizardBody } from './wizard-body.tsx';
 import { useWizardConfig } from './wizard-config.ts';
@@ -82,17 +88,11 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
   }>();
   const created = createdResult?.scope === scopeToken ? createdResult : undefined;
   const connector = useConnector(type === OUTBOUND ? undefined : type, orgId);
-  const templateOrg = membership?.capabilities.includes('templates:read') ? orgId : undefined;
-  const template = useTemplate(
-    templateOrg ? life.defaultTemplateId || undefined : undefined,
-    templateOrg,
+  const { templateOrg, selectedTemplate } = useSelectedTemplate(
+    membership,
+    orgId,
+    life.defaultTemplateId,
   );
-  const selectedTemplate =
-    templateOrg &&
-    template.data &&
-    (template.data.orgId === null || template.data.orgId === templateOrg)
-      ? template.data
-      : undefined;
 
   const [restSample, setRestSample] = useRestSample(selectedTemplate, rows, setRows, setLife);
   const upload = useUploadDraft({ orgId, setDraft, onSample: setRestSample });
@@ -239,15 +239,7 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
         onCancel={() => void navigate({ to: '/admin/connections' })}
         onBack={step > 0 ? () => setStep(step - 1) : undefined}
         onNext={next}
-        nextLabel={
-          step < STEP.review
-            ? 'Next'
-            : currentCreate && create.isError
-              ? 'Try again'
-              : noMappings
-                ? 'Create without mappings'
-                : 'Create'
-        }
+        nextLabel={nextLabelOf(step, currentCreate && create.isError, noMappings)}
         nextDisabled={(step === 0 && !type) || (step === STEP.review && blockCreate)}
         busy={(currentCreate && create.isPending) || Boolean(created)}
       >

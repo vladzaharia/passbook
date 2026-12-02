@@ -73,3 +73,13 @@ export function railSteps({
   }));
   return [...first, ...second];
 }
+
+/** The primary button: Next until Review, then what Create will do. */
+export const nextLabelOf = (step: number, failed: boolean, noMappings: boolean): string =>
+  step < STEP.review
+    ? 'Next'
+    : failed
+      ? 'Try again'
+      : noMappings
+        ? 'Create without mappings'
+        : 'Create';
