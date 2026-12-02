@@ -41,12 +41,10 @@ function statusLine(e: WebhookEndpointDto, now: number): string {
 export function ZapsTab({
   connectionId,
   orgId,
-  name,
   canManage,
 }: {
   connectionId: string;
   orgId: string;
-  name: string;
   canManage: boolean;
 }) {
   const hooks = useZapierHooks(connectionId, orgId);
@@ -118,7 +116,7 @@ export function ZapsTab({
 
   return (
     <div className="flex flex-col gap-4">
-      <ZapierKeyCard connectionId={connectionId} orgId={orgId} name={name} canManage={canManage} />
+      <ZapierKeyCard connectionId={connectionId} orgId={orgId} canManage={canManage} />
       {hooks.isError && rows.length === 0 ? (
         <QueryFailed subject="Zaps" error={hooks.error} onRetry={() => hooks.refetch()} />
       ) : (

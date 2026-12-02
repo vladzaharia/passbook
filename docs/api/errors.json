@@ -4674,6 +4674,7 @@
         404
       ],
       "modules": [
+        "api-keys",
         "connections",
         "platform"
       ]

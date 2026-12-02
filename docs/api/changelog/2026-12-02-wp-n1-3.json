@@ -2,6 +2,14 @@
   "date": "2026-12-02",
   "changes": [
     {
+      "key": "GET /api/v1/connections/{id}/zapier-key new operation",
+      "class": "additive",
+      "operationId": "connections.getConnectionsByIdZapierKey",
+      "op": "GET /api/v1/connections/{id}/zapier-key",
+      "change": "new operation",
+      "note": ""
+    },
+    {
       "key": "GET /api/v1/webhook-endpoints 200.items[].disabledReason: field added",
       "class": "additive",
       "operationId": "webhooks.getWebhookEndpoints",

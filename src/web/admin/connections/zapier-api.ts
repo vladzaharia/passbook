@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ApiKeyListSchema, MintedApiKeySchema } from '@/shared/contracts/api-keys.ts';
+import { MintedApiKeySchema, ZapierKeySchema } from '@/shared/contracts/api-keys.ts';
 import { WebhookEndpointListSchema } from '@/shared/contracts/webhooks.ts';
 import { api } from '../../lib/api.ts';
+import { ApiError } from '../../lib/errors.ts';
 import { useMode } from '../../lib/mode.ts';
 import { webhookKeys } from './webhooks/api.ts';
 
@@ -26,25 +27,22 @@ export function useZapierHooks(connectionId: string, orgId: string) {
   });
 }
 
-/** The connection's open key in this mode: the one named for it, with only the hooks scope. */
-export function useZapierKey(connectionId: string, orgId: string, name: string) {
+/** The connection's key in this mode, or null when it has none. */
+export function useZapierKey(connectionId: string) {
   const mode = useMode();
   return useQuery({
     queryKey: keys.key(connectionId, mode),
     queryFn: async ({ signal }) => {
-      const page = await api.get('/api/v1/api-keys', ApiKeyListSchema, {
-        query: { orgId, state: 'live', limit: 100 },
-        signal,
-      });
-      return (
-        page.items.find(
-          (k) =>
-            k.mode === mode &&
-            k.name === `Zapier: ${name}`.slice(0, 120) &&
-            k.scopes.length === 1 &&
-            k.scopes[0] === 'zapier:hooks',
-        ) ?? null
-      );
+      try {
+        return await api.get(
+          `/api/v1/connections/${encodeURIComponent(connectionId)}/zapier-key`,
+          ZapierKeySchema,
+          { signal },
+        );
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 404) return null;
+        throw error;
+      }
     },
   });
 }

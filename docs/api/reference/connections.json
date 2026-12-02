@@ -1577,5 +1577,15 @@
   },
   "connections.deleteConnectionsByIdZapierHooksByHookId": {
     "description": "Removes one hook of a Zapier connection. Its Zap stops getting events."
+  },
+  "connections.getConnectionsByIdZapierKey": {
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-000000000051",
+      "prefix": "k3Qx9Zt2",
+      "secretPrefix": "pb_test_k3Qx9Zt2",
+      "mode": "test",
+      "createdAt": 1794362400000,
+      "lastUsedAt": 1795570500000
+    }
   }
 }

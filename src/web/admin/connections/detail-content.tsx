@@ -250,7 +250,7 @@ export function ConnectionDetail({
           ) : null}
           {showZaps ? (
             <TabsContent value="zaps">
-              <ZapsTab connectionId={c.id} orgId={c.orgId} name={c.name} canManage={canManage} />
+              <ZapsTab connectionId={c.id} orgId={c.orgId} canManage={canManage} />
             </TabsContent>
           ) : null}
           <TabsContent value="health">

@@ -1,8 +1,8 @@
 import type { OpenAPIHono } from '@hono/zod-openapi';
-import { MintedApiKeySchema } from '../../../shared/contracts/api-keys.ts';
+import { MintedApiKeySchema, ZapierKeySchema } from '../../../shared/contracts/api-keys.ts';
 import { IdParamSchema } from '../../../shared/contracts/common.ts';
 import type { AppBindings } from '../../platform/context.ts';
-import { ForbiddenError } from '../../platform/errors.ts';
+import { ForbiddenError, NotFoundError } from '../../platform/errors.ts';
 import { register } from '../../platform/openapi.ts';
 import { enforceRateLimit } from '../../platform/rate-limit.ts';
 import { serviceContext } from '../../platform/service-context.ts';
@@ -14,7 +14,9 @@ import {
 import { authorizeStoredConnection } from '../connections/access.ts';
 import { requireConnection } from '../connections/service-shared.ts';
 import { idempotentSecret } from './idempotent-secret.ts';
+import { boundConnectionKey } from './repo-connection-key.ts';
 import { mintConnectionKey } from './service-connection-key.ts';
+import { toDto } from './service-dto.ts';
 
 /**
  * `POST /{id}/zapier-key` of the connections router (`connections:write` comes from its guard): the key a Zapier
@@ -58,6 +60,38 @@ export function registerConnectionKeyRoute(router: OpenAPIHono<AppBindings>): vo
         () => mintConnectionKey(ctx, authority, connection),
         ({ secret: _secret, ...stored }) => stored,
       );
+    },
+  );
+
+  register(
+    router,
+    'connections',
+    {
+      method: 'get',
+      path: '/{id}/zapier-key',
+      summary: "A Zapier connection's key in the caller's mode, never its secret",
+      params: IdParamSchema,
+      response: ZapierKeySchema,
+    },
+    async (c) => {
+      const ctx = serviceContext(c);
+      const auth = c.var.auth;
+      if (auth?.kind === 'api_key' && !auth.scopes.includes('api-keys:write'))
+        throw new ForbiddenError('The API key lacks the api-keys:write scope.', 'MISSING_SCOPE');
+      const connection = await requireConnection(ctx, c.req.valid('param').id);
+      const authority = await authorizeStoredConnection(
+        ctx,
+        auth,
+        connection.orgId,
+        'integrations:manage',
+      );
+      if (authority.kind === 'platform' || connection.connectorType !== 'zapier')
+        throw new NotFoundError('Connection not found.', 'CONNECTION_NOT_FOUND');
+      const row = await boundConnectionKey(ctx.env.DB, connection.id, authority.mode);
+      if (!row) throw new NotFoundError('This connection has no key.', 'NOT_FOUND');
+      c.header('cache-control', 'no-store');
+      const { id, prefix, secretPrefix, mode, createdAt, lastUsedAt } = toDto(row);
+      return c.json({ id, prefix, secretPrefix, mode, createdAt, lastUsedAt });
     },
   );
 }

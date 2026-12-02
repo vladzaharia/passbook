@@ -126,6 +126,7 @@
   "connections.getConnectionsByIdSetup",
   "connections.getConnectionsByIdWebhookArrivals",
   "connections.getConnectionsByIdWebhookFailures",
+  "connections.getConnectionsByIdZapierKey",
   "connections.getConnectionsSummary",
   "connections.getConnectionsUploadsByFileId",
   "connections.getHooksOauthByTypeCallback",

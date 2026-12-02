@@ -20,15 +20,13 @@ import { useZapierActions, useZapierKey } from './zapier-api.ts';
 export function ZapierKeyCard({
   connectionId,
   orgId,
-  name,
   canManage,
 }: {
   connectionId: string;
   orgId: string;
-  name: string;
   canManage: boolean;
 }) {
-  const key = useZapierKey(connectionId, orgId, name);
+  const key = useZapierKey(connectionId);
   const { reconnect, revoke } = useZapierActions(connectionId);
   const [asking, setAsking] = useState<'reconnect' | 'revoke'>();
   const [secret, setSecret] = useState<string>();
