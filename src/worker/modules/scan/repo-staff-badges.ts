@@ -85,6 +85,17 @@ export const addStaffBadgeLink = (g: Grant, input: LinkBadgeInput): GrantedState
     [input.id, input.staffId, input.passId, input.createdByUserId, input.now],
   );
 
+/** Records one tag binding the link accepted (0394); written with the link, in its grant, never changed. */
+export const addStaffBadgeTag = (
+  g: Grant,
+  input: { badgeId: string; bindingId: string; now: number },
+): GrantedStatement =>
+  g.insertSelect(
+    'scan_staff_badge_tags',
+    ['badge_id', 'binding_id', 'created_at'],
+    [input.badgeId, input.bindingId, input.now],
+  );
+
 /** Ends one active link; a link already ended or not the tenant's changes nothing. */
 export const addStaffBadgeEnd = (
   g: Grant,

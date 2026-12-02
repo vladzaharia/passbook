@@ -175,3 +175,17 @@ export async function bindingBoundAt(
   );
   return row?.bound_at ?? null;
 }
+
+/** Whether the link accepted this binding when it was made (BL7, 0394); the row is fixed for the link's life. */
+export async function badgeTagAccepted(
+  db: D1Database,
+  badgeId: string,
+  bindingId: string,
+): Promise<boolean> {
+  const row = await first<{ one: number }>(
+    db,
+    'SELECT 1 AS one FROM scan_staff_badge_tags WHERE badge_id = ? AND binding_id = ?',
+    [badgeId, bindingId],
+  );
+  return row !== null;
+}
