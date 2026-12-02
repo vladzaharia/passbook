@@ -227,4 +227,41 @@ describe('the invitation page', () => {
     expect(screen.queryByRole('button', { name: copy.accept })).toBeNull();
     expect(screen.getByRole('link', { name: copy.signIn })).toBeInTheDocument();
   });
+
+  it('offers no admin link after a groups-only platform invitation', async () => {
+    open(`p_${'c'.repeat(43)}`);
+    await renderApp('/invite', {
+      session: 'user',
+      handlers: {
+        ...previewed(preview({ kind: 'platform', orgName: null, roles: [], developer: false })),
+        '/api/v1/invitations/accept': () =>
+          json({ outcome: 'joined', kind: 'platform', orgName: null, membership: null }),
+      },
+    });
+    await userEvent.click(await screen.findByRole('button', { name: copy.accept }));
+    await screen.findByRole('heading', { name: copy.joined('platform', null) });
+    expect(screen.queryByRole('link', { name: copy.openAdmin })).toBeNull();
+  });
+
+  it('brings the Polaris ID choices back when the made account has another address', async () => {
+    open(`p_${'c'.repeat(43)}`);
+    vi.spyOn(window, 'open').mockReturnValue({ location: { href: '' } } as unknown as Window);
+    const confirm = vi.fn(() =>
+      problem(403, 'INVITATION_EMAIL_MISMATCH', 'This invitation is for a•••@agency.test.'),
+    );
+    await renderApp('/invite', {
+      session: 'anon',
+      handlers: {
+        ...previewed(preview({ kind: 'platform', orgName: null, roles: [], developer: true })),
+        '/api/v1/invitations/setup': () =>
+          json({ setupUrl: 'https://id.test/st/abc', expiresAt: 1 }),
+        '/api/v1/invitations/confirm': confirm,
+      },
+    });
+    await userEvent.click(await screen.findByRole('button', { name: copy.create }));
+    await userEvent.click(await screen.findByRole('button', { name: copy.signIn }));
+    expect(await screen.findByText('This invitation is for a•••@agency.test.')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: copy.create })).toBeInTheDocument();
+    expect(screen.queryByText(copy.afterSetup)).toBeNull();
+  });
 });

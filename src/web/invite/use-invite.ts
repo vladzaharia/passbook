@@ -177,6 +177,8 @@ export function useInvite() {
     } catch (cause) {
       fail(cause);
       if (cause instanceof ApiError && cause.code === 'IDP_SIGN_IN_REQUIRED') goTo(SIGN_IN_HREF);
+      // Another address made the account: confirming again keeps failing, so the choices come back.
+      if (cause instanceof ApiError && cause.code === 'INVITATION_EMAIL_MISMATCH') setPhase('idle');
     } finally {
       setWorking(null);
     }
