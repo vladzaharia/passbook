@@ -83,6 +83,17 @@ describe('clear a kiosk PIN lock', () => {
     expect(JSON.parse(audits[0]?.detail ?? '{}')).not.toHaveProperty('orgWide');
   });
 
+  it('a same-org scanning:write key clears the lock', async () => {
+    const k = await made();
+    const now = await starts();
+    await seed(`scan:pinonly:h:kiosk:${k.id}`, now.hour, KIOSK_PIN_HOURLY_CAP);
+    fx.fake.bindApiKeys(fx.kit.env, fx.kit.clock);
+    const key = fx.fake.apiKey({ orgId: fx.kit.org.id, scopes: ['scanning:write'] });
+    const res = await fx.call('POST', url(k, 'clear-pin-lock'), {}, key);
+    expect(res.status, await res.clone().text()).toBe(200);
+    expect((await status(k)).pinLocked).toBe(false);
+  });
+
   it('is refused for a kiosk of another org, a Staff device and a read key', async () => {
     const k = await made();
     const staff = await fx.device(k.sid, `Staff ${crypto.randomUUID().slice(0, 4)}`);

@@ -64,5 +64,9 @@ export const clearOrgKioskParts = (
     counter.window,
     counter.cap,
   ]),
-  writePart('DELETE FROM counters WHERE key = ? AND {grant}', [markerKey]),
+  // Only once the counter row is gone: a refund that left it in place keeps its marker.
+  writePart(
+    'DELETE FROM counters WHERE key = ? AND NOT EXISTS (SELECT 1 FROM counters WHERE key = ? AND window_start = ?) AND {grant}',
+    [markerKey, counter.key, counter.window],
+  ),
 ];
