@@ -6,6 +6,7 @@ import { wrapText } from '../measure.ts';
 import { textColour } from '../palette.ts';
 import type { SceneItem } from '../scene.ts';
 import type { Colour } from '../schema-base.ts';
+import { layoutCode } from './layout-code.ts';
 import {
   layoutChips,
   layoutColumns,
@@ -42,6 +43,7 @@ export function layoutBlock(
   if (b.kind === 'terms') return layoutTerms(ctx, b, x, y, w);
   if (b.kind === 'chips') return layoutChips(ctx, b, x, y, w, level);
   if (b.kind === 'logo') return layoutLogo(ctx, b, x, y, w, level);
+  if (b.kind === 'code') return layoutCode(ctx, b, x, y, w);
   if (b.kind === 'image') return layoutImage(ctx, b, x, y, w, level);
   if (b.kind === 'divider') {
     const items: SceneItem[] = [

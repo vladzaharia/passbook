@@ -24,6 +24,7 @@ describe('region policy', () => {
       'terms',
       'logo',
       'image',
+      'code',
     ]);
     expect(allowedKinds('details', 'half')).toEqual(BLOCK_KINDS);
   });

@@ -83,6 +83,21 @@ export const image = z.strictObject({
   height: Height.optional(),
 });
 
+/**
+ * A secondary code. Only the org's site for now: a link from a field ships later, after its security
+ * review, and parses so the check can refuse it with a stable error. Always a QR.
+ */
+export const code = z.strictObject({
+  ...common,
+  kind: z.literal('code'),
+  link: z.union([
+    z.literal('org-site'),
+    z.strictObject({ field: z.string().trim().min(1).max(64) }),
+  ]),
+  symbology: z.literal('qr').optional(),
+  size: z.enum(['s', 'm']).optional(),
+});
+
 /** The org's terms: `text`, else the template's `paper.terms`. Always the smallest step. */
 export const terms = z.strictObject({ ...common, kind: z.literal('terms'), text: Text.optional() });
 
