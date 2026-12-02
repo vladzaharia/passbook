@@ -15,7 +15,7 @@ import { deleteFileObjects } from './files-store.ts';
 import { schedules } from './health.ts';
 import { revokeOAuth } from './oauth-tokens.ts';
 import { resolveObjects } from './objects.ts';
-import { saveCreateOutbound } from './ops-api.ts';
+import { createOutbound } from './ops-api.ts';
 import { type ConnectionRow, deleteConnection, insertConnection } from './repo.ts';
 import { fileIdsOf } from './repo-files.ts';
 import { listConnections } from './repo-list.ts';
@@ -193,14 +193,15 @@ export async function create(
       row.webhookSecretFp = await secretFingerprint(sctx, input.webhookSecret);
       await assertSecretFree(sctx, row.webhookSecretFp, null, { orgId: input.orgId, config });
     }
-    await insertConnection(sctx, row, { orgId: row.orgId, authority, issuing: issues }, bind);
-    try {
-      outbound = await saveCreateOutbound(sctx, row, input);
-    } catch (error) {
-      // No half-made connection: the rules are part of what was asked for.
-      await deleteConnection(sctx, id, { orgId: row.orgId, authority });
-      throw error;
-    }
+    const rules = await createOutbound(sctx, row.orgId, input);
+    await insertConnection(
+      sctx,
+      row,
+      { orgId: row.orgId, authority, issuing: issues },
+      bind,
+      rules,
+    );
+    if (rules) outbound = { enabled: rules.enabled, deleteOnVoid: rules.deleteOnVoid };
   } catch (error) {
     await dropCredentials(sctx, newCredentials);
     return rethrowSecretReuse(sctx, error);

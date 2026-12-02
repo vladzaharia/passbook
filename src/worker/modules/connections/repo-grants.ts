@@ -52,6 +52,7 @@ const CONNECTION_TABLES = [
   'connections',
   'connection_files',
   'connection_links',
+  'connection_outbound',
   'connection_runs',
   'connection_ref_versions',
   'connection_webhook_items',
