@@ -4,14 +4,26 @@ import { isNotNull } from '../../platform/authority-expr.ts';
 import { first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 
-const grantOf = (ctx: ServiceContext, orgId: string, name: 'plan_disable' | 'plan_resume') =>
+const grantOf = (
+  ctx: ServiceContext,
+  orgId: string,
+  name: 'plan_disable' | 'plan_resume',
+  tables: ('webhook_endpoints' | 'webhook_deliveries')[],
+) =>
   jobGrant(ctx, {
     purpose: `org_mode.job.zapier.${name}`,
     job: 'zapier-plan',
     orgId,
     mode: 'live',
-    tables: ['webhook_endpoints', 'webhook_deliveries'],
+    tables,
   });
+
+/** True at commit while no newer entitlement revision exists: a job of an older plan writes nothing. */
+const notStale = (revision: number) =>
+  tenantSql(
+    'NOT EXISTS (SELECT 1 FROM org_entitlements x WHERE x.org_id = {org} AND x.revision > ?)',
+    [revision],
+  );
 
 /**
  * The org's plan no longer includes the Zapier connector: its Live owned hooks stop, with their pending deliveries
@@ -22,6 +34,7 @@ export async function disableOwnedForPlan(
   ctx: ServiceContext,
   orgId: string,
   now: number,
+  revision: number,
 ): Promise<number> {
   const open = await first<{ n: number }>(
     ctx.env.DB,
@@ -36,7 +49,7 @@ export async function disableOwnedForPlan(
     disabled_at: now,
     owner_connection_id: isNotNull(),
   };
-  const g = grantOf(ctx, orgId, 'plan_disable');
+  const g = grantOf(ctx, orgId, 'plan_disable', ['webhook_endpoints', 'webhook_deliveries']);
   const disabled = g.update('webhook_endpoints', {
     set: {
       status: 'disabled',
@@ -46,6 +59,7 @@ export async function disableOwnedForPlan(
       lane_until: null,
     },
     where: { status: 'active', owner_connection_id: isNotNull() },
+    when: [notStale(revision)],
     returning: ['id'],
   });
   g.update('webhook_deliveries', {
@@ -87,8 +101,9 @@ export async function resumeOwnedForPlan(
   ctx: ServiceContext,
   orgId: string,
   now: number,
+  revision: number,
 ): Promise<number> {
-  const g = grantOf(ctx, orgId, 'plan_resume');
+  const g = grantOf(ctx, orgId, 'plan_resume', ['webhook_endpoints']);
   const resumed = g.update('webhook_endpoints', {
     set: {
       status: 'active',
@@ -99,6 +114,7 @@ export async function resumeOwnedForPlan(
     },
     where: { status: 'disabled', disabled_reason: 'plan', owner_connection_id: isNotNull() },
     when: [
+      notStale(revision),
       tenantSql(
         `EXISTS (SELECT 1 FROM api_key_connections b JOIN api_keys k ON k.id = b.key_id
            WHERE b.connection_id = {row}.owner_connection_id AND k.org_id = {org} AND k.mode = {mode}

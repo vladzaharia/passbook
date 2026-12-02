@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
+import { fakeRateLimiter } from '../../../../test/helpers/fakes.ts';
 import { setLimit } from '../../../../test/helpers/limits.ts';
 import { run } from '../../platform/db.ts';
 import { auditOf, BASE, GOOD, rowCount } from '../webhooks/api-test-fixtures.ts';
@@ -13,7 +14,7 @@ import {
   setupWorld,
   subscribe,
   type World,
-} from './test-fixtures.ts';
+} from './hooks-test-fixtures.ts';
 
 let w: World;
 let admin: Record<string, string>;
@@ -103,6 +104,52 @@ describe('the hooks API', () => {
       await expectProblem(res, 422, 'ZAPIER_HOOK_HOST');
     }
     expect(await rowCount(w.api.rig.db, 'webhook_endpoints')).toBe(0);
+  });
+
+  it('refuses a port, userinfo, a trailing dot and an IDN look-alike; accepts upper case', async () => {
+    const refused = [
+      'https://hooks.zapier.com:8443/x',
+      'https://user:pass@hooks.zapier.com/x',
+      'https://hooks.zapier.com./x',
+      'https://h\u043eoks.zapier.com/x',
+      'http://hooks.zapier.com/x',
+    ];
+    for (const hookUrl of refused) {
+      const res = await w.api.call('POST', HOOKS, { hookUrl, event: 'pass.issued' }, key);
+      expect({ hookUrl, status: res.status }).toEqual({ hookUrl, status: 422 });
+    }
+    expect(await rowCount(w.api.rig.db, 'webhook_endpoints')).toBe(0);
+    const upper = await w.api.call(
+      'POST',
+      HOOKS,
+      { hookUrl: 'https://HOOKS.ZAPIER.COM/hooks/standard/4242/up/', event: 'pass.issued' },
+      key,
+    );
+    expect(upper.status).toBe(201);
+  });
+
+  it('limits subscribe and unsubscribe per connection after authorization, with RATE_LIMITED', async () => {
+    const limiter = fakeRateLimiter({ limit: 2 });
+    Object.assign(w.api.rig.kit.env, { RL_API_KEY_T60: limiter });
+    try {
+      const id = (await subscribe(w.api, key, 1)).json.id as string;
+      expect((await subscribe(w.api, key, 2)).status).toBe(201);
+      await expectProblem(await subscribe(w.api, key, 3), 429, 'RATE_LIMITED');
+      await expectProblem(
+        await w.api.call('DELETE', `${HOOKS}/${id}`, undefined, key),
+        429,
+        'RATE_LIMITED',
+      );
+      expect(await hookRow(w.api.rig.db, id)).toMatchObject({ status: 'active' });
+      // The budget is per connection, and a refused caller is not counted: an unbound key never reaches it.
+      const unbound = await w.api.key({ scopes: ['zapier:hooks'] });
+      expect((await w.api.call('GET', '/api/v1/zapier/me', undefined, unbound)).status).toBe(403);
+      expect([...limiter.counts.keys()].filter((k) => k.startsWith('zapier-hooks:'))).toEqual([
+        `zapier-hooks:${connectionId}`,
+      ]);
+    } finally {
+      Object.assign(w.api.rig.kit.env, { RL_API_KEY_T60: fakeRateLimiter({ limit: 100_000 }) });
+    }
   });
 
   it("answers 204 for another org's hook, another connection's hook and an unknown id, and keeps the row", async () => {

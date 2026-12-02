@@ -1,5 +1,6 @@
 {
   "zapier.getZapierMe": {
+    "description": "Returns the organization, mode and connection this Zapier key is bound to. The Zap uses it to test the connection.",
     "response": {
       "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
       "orgName": "Northwind Climbing",
@@ -8,6 +9,7 @@
     }
   },
   "zapier.postZapierHooks": {
+    "description": "Subscribes a Zap: creates a webhook endpoint owned by this connection. `hookUrl` must be a Zapier hook URL. Up to 100 hooks per connection.",
     "request": {
       "hookUrl": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ",
       "event": "pass.issued",
@@ -20,6 +22,7 @@
     }
   },
   "zapier.getZapierSamplesByEvent": {
+    "description": "Returns a sample event of this type, shaped as the Zap trigger reads it.",
     "response": [
       {
         "id": "0193a1b2-7c00-7000-8000-000000000033",
@@ -39,5 +42,8 @@
         }
       }
     ]
+  },
+  "zapier.deleteZapierHooksById": {
+    "description": "Unsubscribes a Zap: removes the hook. Answers 204 also for an id this connection does not own."
   }
 }

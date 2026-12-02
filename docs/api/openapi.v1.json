@@ -175901,6 +175901,7 @@
           "resource": "connections.zapierHooks",
           "method": "delete"
         },
+        "description": "Removes one hook of a Zapier connection. Its Zap stops getting events.",
         "security": [
           {
             "apiKey": [
@@ -183225,6 +183226,7 @@
           "resource": "zapier",
           "method": "retrieveCurrent"
         },
+        "description": "Returns the organization, mode and connection this Zapier key is bound to. The Zap uses it to test the connection.",
         "security": [
           {
             "apiKey": [
@@ -183303,6 +183305,7 @@
           "resource": "zapier.hooks",
           "method": "create"
         },
+        "description": "Subscribes a Zap: creates a webhook endpoint owned by this connection. `hookUrl` must be a Zapier hook URL. Up to 100 hooks per connection.",
         "security": [
           {
             "apiKey": [
@@ -183385,6 +183388,7 @@
           "resource": "zapier.hooks",
           "method": "delete"
         },
+        "description": "Unsubscribes a Zap: removes the hook. Answers 204 also for an id this connection does not own.",
         "security": [
           {
             "apiKey": [
@@ -183516,6 +183520,7 @@
           "resource": "zapier.samples",
           "method": "retrieve"
         },
+        "description": "Returns a sample event of this type, shaped as the Zap trigger reads it.",
         "security": [
           {
             "apiKey": [

@@ -6,7 +6,7 @@ import { onEntitlementsChanged } from '../channels/entitlement-apply.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { auditOf, BASE, GOOD } from '../webhooks/api-test-fixtures.ts';
 import { deliverNow, deliveryOf } from '../webhooks/deliver-test-fixtures.ts';
-import { handleZapierPlan } from './jobs.ts';
+import { deleteGoneEndpoint } from '../webhooks/repo-delivery-state.ts';
 import {
   connection,
   HOOKS,
@@ -15,7 +15,9 @@ import {
   setupWorld,
   subscribe,
   type World,
-} from './test-fixtures.ts';
+} from './hooks-test-fixtures.ts';
+import { handleZapierPlan } from './jobs.ts';
+import { disableOwnedForPlan } from './repo-plan.ts';
 
 let w: World;
 let admin: Record<string, string>;
@@ -29,21 +31,42 @@ const db = () => w.api.rig.db;
 async function changePlan(preset: string) {
   const ctx = w.api.rig.ctx;
   const before = await entitlementsOf(ctx, w.orgId);
-  await setPlan(preset);
+  const revision = await setPlan(preset);
   const sent = w.api.rig.kit.queue.sent as { kind: string; orgId?: string }[];
   const from = sent.length;
-  await onEntitlementsChanged(ctx, w.orgId, before, await entitlementsOf(ctx, w.orgId), 'test', 1);
+  await onEntitlementsChanged(
+    ctx,
+    w.orgId,
+    before,
+    await entitlementsOf(ctx, w.orgId),
+    'test',
+    revision,
+  );
   // The hook only queues the job; run it as the queue consumer would.
   const jobs = sent.slice(from).filter((m) => m.kind === 'zapier.plan');
-  expect(jobs).toEqual([{ kind: 'zapier.plan', orgId: w.orgId }]);
-  await handleZapierPlan({ kind: 'zapier.plan', orgId: w.orgId }, jobCtxOf(w.api.rig.kit));
+  expect(jobs).toEqual([{ kind: 'zapier.plan', orgId: w.orgId, revision }]);
+  await handleZapierPlan(
+    { kind: 'zapier.plan', orgId: w.orgId, revision },
+    jobCtxOf(w.api.rig.kit),
+  );
 }
 
-async function setPlan(preset: string) {
-  await run(db(), 'UPDATE org_entitlements SET preset = ? WHERE org_id = ?', [preset, w.orgId]);
+/** Moves the org to a plan the way a save does: the entitlement revision goes up. Returns it. */
+async function setPlan(preset: string): Promise<number> {
+  await run(
+    db(),
+    'UPDATE org_entitlements SET preset = ?, revision = revision + 1 WHERE org_id = ?',
+    [preset, w.orgId],
+  );
   await run(db(), "DELETE FROM org_entitlement_overrides WHERE org_id = ? AND key = 'connectors'", [
     w.orgId,
   ]);
+  const row = await first<{ revision: number }>(
+    db(),
+    'SELECT revision FROM org_entitlements WHERE org_id = ?',
+    [w.orgId],
+  );
+  return row?.revision ?? 0;
 }
 
 beforeAll(async () => {
@@ -179,6 +202,48 @@ describe('the plan', () => {
     expect(revoke.status).toBe(200);
     await changePlan(original);
     expect(await hookRow(db(), id)).toMatchObject({ status: 'disabled' });
+  });
+
+  it('skips a plan job older than the org revision: a late job leaves the newer plan alone', async () => {
+    const id = (await subscribe(w.api, key, 1)).json.id as string;
+    await changePlan('trial');
+    expect(await hookRow(db(), id)).toMatchObject({ status: 'disabled', disabled_reason: 'plan' });
+    const stale = await first<{ revision: number }>(
+      db(),
+      'SELECT revision FROM org_entitlements WHERE org_id = ?',
+      [w.orgId],
+    );
+    // The plan is back (a newer revision) but its job has not run yet; the older job arrives first.
+    const current = await setPlan(original);
+    const jobCtx = jobCtxOf(w.api.rig.kit);
+    await handleZapierPlan(
+      { kind: 'zapier.plan', orgId: w.orgId, revision: stale?.revision ?? 0 },
+      jobCtx,
+    );
+    expect(await hookRow(db(), id)).toMatchObject({ status: 'disabled', disabled_reason: 'plan' });
+    await handleZapierPlan({ kind: 'zapier.plan', orgId: w.orgId, revision: current }, jobCtx);
+    expect(await hookRow(db(), id)).toMatchObject({ status: 'active', disabled_reason: null });
+  });
+
+  it('a plan job older than the org revision does not disable either', async () => {
+    const id = (await subscribe(w.api, key, 1)).json.id as string;
+    const jobCtx = jobCtxOf(w.api.rig.kit);
+    const older = (await setPlan('trial')) - 1;
+    await setPlan(original);
+    expect(await disableOwnedForPlan(jobCtx, w.orgId, w.api.rig.kit.clock.now(), older)).toBe(0);
+    expect(await hookRow(db(), id)).toMatchObject({ status: 'active', disabled_reason: null });
+  });
+
+  it('writes no gone audit row when the endpoint was already deleted', async () => {
+    const before = (await auditOf(db(), 'webhook.endpoint_gone')).length;
+    const url = 'https://hooks.zapier.com/hooks/standard/4242/gone/';
+    const removed = await deleteGoneEndpoint(
+      db(),
+      { id: 'already-deleted', orgId: w.orgId, mode: 'live', url },
+      w.api.rig.kit.clock.now(),
+    );
+    expect(removed).toBe(false);
+    expect(await auditOf(db(), 'webhook.endpoint_gone')).toHaveLength(before);
   });
 
   it('cancels at delivery time when the plan changed without the hook running', async () => {
