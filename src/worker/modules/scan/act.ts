@@ -46,7 +46,6 @@ import { refuseKeyApproval } from './guard-api-key.ts';
 import { notAcceptedOutcome, unknownOutcome } from './outcome.ts';
 import { isOverrideOnceViolation } from './override-scope.ts';
 import { replayScanByKeyStmt, replayScanFromResult } from './repo-act-authority.ts';
-import { credentialTombstonesClearStmt } from './repo-credential-tombstones.ts';
 import { approverForRequest } from './repo-staff.ts';
 import { findCandidates, planCandidateReads } from './resolve-candidates.ts';
 import { afterReads, capturingContext } from './scan-capture.ts';
@@ -211,13 +210,6 @@ async function actOnce(
               ]
             : []),
           replayScanByKeyStmt(ctx.env.DB, actor.actorKey, req.idempotencyKey),
-          credentialTombstonesClearStmt(
-            ctx.env.DB,
-            actor.orgId,
-            actor.mode,
-            captured.credentialTombstoneRefs,
-            captured.credentialKeysetCommitment,
-          ),
           ...(fast
             ? [platformSettingsStmt(ctx.env.DB), entitlementRowsStmt(ctx.env.DB, actor.orgId)]
             : []),
@@ -250,20 +242,21 @@ async function actOnce(
     const overrideIndex = plan.stmts.length + (plan.capacityStmt ? 1 : 0);
     const collisionIndex = overrideIndex + (overrideQuery ? 1 : 0) + (req.approval ? 1 : 0);
     if (fast) {
-      const settings = results[collisionIndex + 2];
+      const settings = results[collisionIndex + 1];
       if (!settings) return await settingsMissing(ctx, actor, req, hash, acquired);
       undoWindow = decodePlatformSettings(settings)['scan.undoWindowMinutes'];
       seedEntitlements(
         ctx,
         actor.orgId,
-        (results[collisionIndex + 3]?.results ?? []) as { key: string; value: string }[],
+        (results[collisionIndex + 2]?.results ?? []) as { key: string; value: string }[],
       );
     }
-    spec?.load(results.slice(collisionIndex + 4));
+    spec?.load(results.slice(collisionIndex + 3));
     if (!acquired) {
       return await replayOrReopenClaim(ctx, actor, req, hash, captured, undoWindow, {
         row: replayScanFromResult(results[collisionIndex]),
-        credentialsClear: !!results[collisionIndex + 1]?.results?.length,
+        // The candidate plan's own tombstone clear (its first read) answers it.
+        credentialsClear: !!results[0]?.results?.length,
       });
     }
     if (
