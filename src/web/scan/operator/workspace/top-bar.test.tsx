@@ -41,6 +41,28 @@ describe('TopBar count', () => {
   });
 });
 
+describe('TopBar roll call', () => {
+  it('shows the roll chip in place of In now while a call runs', () => {
+    const props = {
+      session: sessionFixture({}),
+      chip,
+      counts: { today: 7, event: null, place: { name: 'Gym', inNow: 4, capacity: 10 } },
+      logoUrl: null,
+      modeLabel: 'Operator',
+      chips: null,
+      menu: null,
+      testing: null,
+      onStaff: () => undefined,
+    } as unknown as React.ComponentProps<typeof TopBar>;
+    const { rerender } = render(<TopBar {...props} />);
+    expect(screen.getByTestId('op-in-now')).toBeInTheDocument();
+    expect(screen.queryByRole('status')).toBeNull();
+    rerender(<TopBar {...props} rollCall={{ done: 2, total: 5 }} />);
+    expect(screen.queryByTestId('op-in-now')).toBeNull();
+    expect(screen.getByRole('status')).toHaveTextContent('2');
+  });
+});
+
 describe('TopBar Undo', () => {
   const withUndo = (mode: 'touch' | 'keys', undo: { run: () => void; what: string } | null) =>
     render(
@@ -68,11 +90,21 @@ describe('TopBar Undo', () => {
     expect(run).toHaveBeenCalledOnce();
   });
 
-  it('is absent with nothing to undo, and in keys mode', () => {
+  it('is absent with nothing to undo, in either mode', () => {
     withUndo('touch', null);
     expect(screen.queryByTestId('op-top-undo')).toBeNull();
-    withUndo('keys', { run: () => undefined, what: 'Maya Ruiz' });
+    withUndo('keys', null);
     expect(screen.queryByTestId('op-top-undo')).toBeNull();
+  });
+
+  it('shows the pill in keys mode too, with its shortcut, and runs the same Undo', () => {
+    const run = vi.fn();
+    withUndo('keys', { run, what: 'Maya Ruiz' });
+    const pill = screen.getByTestId('op-top-undo');
+    expect(pill).toHaveAccessibleName('Undo Maya Ruiz');
+    expect(pill.querySelector('.op-kbd')).toHaveTextContent(/⌘Z|Ctrl\+Z/);
+    fireEvent.click(pill);
+    expect(run).toHaveBeenCalledOnce();
   });
 
   it('undoOf names the newest scan and undoes it by id', () => {

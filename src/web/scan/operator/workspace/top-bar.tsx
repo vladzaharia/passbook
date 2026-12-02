@@ -7,8 +7,10 @@ import { plural } from '../../../../shared/plural.ts';
 import { CountUp } from '../../../ui/count-up.tsx';
 import type { Recent } from '../../machine/types.ts';
 import { ScanOrgLogo } from '../../platform/scan-branding.tsx';
+import { keyLabel } from '../keys.ts';
 import { initialsOf } from '../lists/person-avatar.tsx';
 import { bandOf } from '../record/record-model.ts';
+import { Kbd } from './command-field.tsx';
 import { useCurrentInputMode } from './input-mode.ts';
 import { admitNames, inNowOf, type SessionChip } from './session-state.ts';
 
@@ -35,8 +37,11 @@ export function undoOf(op: {
   return { run: () => op.undo(scanId), what };
 }
 
-/** Touch only: there is no Cmd+Z, so the last scan's Undo is one tap in the top bar. */
-function UndoPill({ undo }: { undo: TopUndo }) {
+/**
+ * The last scan's Undo, one tap in the top bar in both modes: in compact the band's Undo can sit
+ * behind the list. Keys mode shows the shortcut on it.
+ */
+function UndoPill({ undo, keys }: { undo: TopUndo; keys: boolean }) {
   return (
     <button
       type="button"
@@ -46,6 +51,7 @@ function UndoPill({ undo }: { undo: TopUndo }) {
       onClick={undo.run}
     >
       <Undo2 aria-hidden /> {T_INPUT.undoLast}
+      {keys ? <Kbd>{keyLabel('⌘Z')}</Kbd> : null}
     </button>
   );
 }
@@ -173,8 +179,8 @@ export function TopBar({
           </span>
         ) : null}
         {chips}
-        {touch && undo ? <UndoPill undo={undo} /> : null}
-        <InNowChip counts={counts} hideToday={Boolean(chips)} />
+        {undo ? <UndoPill undo={undo} keys={!touch} /> : null}
+        {rollCall ? null : <InNowChip counts={counts} hideToday={Boolean(chips)} />}
         {staff ? (
           <button type="button" className="op-staff" onClick={onStaff}>
             <span className="op-staff-av" aria-hidden>
