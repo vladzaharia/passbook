@@ -4,8 +4,6 @@ import { formatDayIn } from '../../../shared/format-date.ts';
 import { downgradeNoticeEmail } from '../../email/downgrade-notice.ts';
 import { baseUrl } from '../../platform/env.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { createEmailBindingMailer } from '../delivery/mailer.ts';
-import { readOrgAdminEmails } from '../retention/repo.ts';
 import { loadChangeContext } from './plan-change-input.ts';
 import { orgName } from './repo-overage.ts';
 import { scheduledSubscription } from './repo-plan-change.ts';
@@ -42,19 +40,4 @@ export async function downgradeNotice(ctx: ServiceContext, orgId: string) {
     brands: goingBrands,
     link: `${base}/admin/plan`,
   });
-}
-
-/** Mails the org's admins the notice; run seven local days before the downgrade starts. */
-export async function sendDowngradeNotice(ctx: ServiceContext, orgId: string): Promise<boolean> {
-  const mail = await downgradeNotice(ctx, orgId);
-  if (!mail) return false;
-  const mailer = createEmailBindingMailer(ctx.env);
-  for (const to of await readOrgAdminEmails(ctx.env.DB, orgId)) {
-    try {
-      await mailer.send({ to, ...mail });
-    } catch {
-      ctx.log.error('billing.downgrade_notice_failed', { orgId, code: 'BILLING_NOTICE_FAILED' });
-    }
-  }
-  return true;
 }

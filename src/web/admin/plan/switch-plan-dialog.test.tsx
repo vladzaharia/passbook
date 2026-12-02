@@ -19,6 +19,7 @@ const refusal = () =>
         { path: 'identity.managed/a', message: 'Org: pass.test.0', code: 'apple' },
         { path: 'identity.managed/b', message: 'Kids Club: pass.test.1', code: 'apple' },
         { path: 'identity.managed/c', message: 'Teens: pass.test.2', code: 'apple' },
+        { path: 'identity.managed/brand-1', message: 'Teens', code: 'brand' },
       ],
     }),
     { status: 409, headers: { 'content-type': 'application/problem+json' } },

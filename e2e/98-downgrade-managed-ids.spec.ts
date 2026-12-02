@@ -1,7 +1,8 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { apiAs, BASE, createPass, uid } from './helpers/api.ts';
+import { apiAs, BASE, createPass, requireActiveTemplateRelease, uid } from './helpers/api.ts';
 import { d1 } from './helpers/platform-root.ts';
+import { templateFromBlueprint } from './helpers/releases.ts';
 
 const DIR = process.env.SHOTS_DIR;
 
@@ -44,7 +45,11 @@ test('All Access to Backstage is refused while managed IDs are held, and allowed
   page,
 }) => {
   const { api, orgId, ids } = await allAccessOrg();
-  const pass = await createPass(api, orgId, { email: `${uid('p98')}@example.com` });
+  const template = await templateFromBlueprint(api, orgId, 'Downgrade card');
+  const pass = await createPass(api, orgId, {
+    email: `${uid('p98')}@example.com`,
+    release: await requireActiveTemplateRelease(api, orgId, template.id),
+  });
 
   const csrf = ((await (await api.ctx.get('/api/v1/session')).json()) as { csrfToken: string })
     .csrfToken;
@@ -56,7 +61,7 @@ test('All Access to Backstage is refused while managed IDs are held, and allowed
   expect(refused.status()).toBe(409);
   const body = await refused.json();
   expect(body).toMatchObject({ code: 'OVER_NEW_LIMIT', need: 3, limit: 0 });
-  expect(body.issues).toHaveLength(3);
+  expect(body.issues).toHaveLength(5);
 
   await page.goto(`/admin/o/${orgId}/plan`);
   const plans = page.getByRole('region', { name: 'Plans' });
@@ -67,7 +72,13 @@ test('All Access to Backstage is refused while managed IDs are held, and allowed
   await expect(apply).toBeDisabled();
   if (DIR) {
     mkdirSync(DIR, { recursive: true });
-    await page.screenshot({ path: `${DIR}/refusal.png` });
+    for (const scheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme: scheme });
+      for (const width of [390, 820, 1440]) {
+        await page.setViewportSize({ width, height: width < 600 ? 900 : 1000 });
+        await page.screenshot({ path: `${DIR}/refusal-${width}-${scheme}.png` });
+      }
+    }
   }
 
   for (const keep of await dialog.getByRole('checkbox').all()) await keep.check();
@@ -81,10 +92,10 @@ test('All Access to Backstage is refused while managed IDs are held, and allowed
   // Passes still update after the downgrade is scheduled.
   const patched = await api.ctx.fetch(`/api/v1/passes/${pass.id}`, {
     method: 'PATCH',
-    data: { input: { holder: 'Renamed' } },
-    headers: { Origin: BASE, 'X-CSRF-Token': csrf, 'If-Match': `"${pass.revision}"` },
+    data: { externalId: uid('ext98') },
+    headers: { Origin: BASE, 'X-CSRF-Token': csrf },
   });
-  expect(patched.status()).toBe(200);
+  expect(patched.status(), await patched.text()).toBe(200);
 
   // Retiring the IDs lets the plain downgrade through.
   const again = await apiAs('admin');

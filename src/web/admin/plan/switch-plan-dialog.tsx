@@ -64,7 +64,9 @@ export function SwitchPlanDialog({
   const err = preview.error;
   const refusal = isApiError(err) && err.code === 'OVER_NEW_LIMIT' ? err : null;
   const idIssues = refusal?.feature === 'identity.managed' ? refusal.issues : [];
-  const rows = idIssues.filter((i) => i.path.startsWith('identity.managed/')).map(rowOf);
+  const rows = idIssues
+    .filter((i) => i.path.startsWith('identity.managed/') && i.code !== 'brand')
+    .map(rowOf);
   const limit = refusal?.limit ?? 0;
   const need = refusal?.need ?? 0;
   const over = Math.max(0, need - limit);
