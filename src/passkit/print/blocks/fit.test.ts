@@ -104,17 +104,18 @@ describe('ladder', () => {
     `);
   });
 
-  it('draws keep blocks past the region and raises overflow when they alone cannot fit', () => {
+  it('clamps keep blocks to the region and raises overflow when they alone cannot fit', () => {
     const keep = ['k', 'k2', 'k3'].map((id) => list(id, 12, { keep: true }));
     const { events } = run('cr80p', { ...EMPTY, details: keep });
     expect(events).toMatchInlineSnapshot(`
       [
         "r-details:k:shrunk",
         "r-details:k2:shrunk",
-        "r-details:k3:shrunk",
-        "r-details:k:cut=1",
+        "r-details:k:cut=2",
         "r-details:k2:cut=1",
-        "r-details:k3:overflow",
+        "r-details:k3:moved>r-info",
+        "r-info:k3:shrunk",
+        "r-info:k3:cut=4",
       ]
     `);
   });

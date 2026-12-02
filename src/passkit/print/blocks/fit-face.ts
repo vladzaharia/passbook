@@ -6,7 +6,7 @@
  */
 import type { FaceCtx } from '../layout-types.ts';
 import type { SceneItem } from '../scene.ts';
-import { compileFace } from './compile.ts';
+import { compileFace, type RegionPlan } from './compile.ts';
 import { fitRegion, type Put } from './fit.ts';
 import type { Block, BlockRegion } from './schema.ts';
 import type { FitEvent } from './types.ts';
@@ -27,25 +27,70 @@ export function fitFace(ctx: FaceCtx): FaceFit {
   const plans = compileFace(ctx);
   const byRegion = new Map(plans.map((p) => [p.region, p]));
   const incoming = new Map<BlockRegion, Block[]>();
+  const give = (to: RegionPlan, bs: readonly Block[]) =>
+    incoming.set(to.region, [...(incoming.get(to.region) ?? []), ...bs]);
+  const nextOf = (p: RegionPlan) => (p.next === 'drop' ? undefined : byRegion.get(p.next));
+  const scaledOf = (p: RegionPlan): FaceCtx => ({
+    ...ctx,
+    scale: { base: p.slot.base, max: p.slot.max },
+  });
+  /** A kept block with nowhere in the chain to go stays where it is. */
+  const room = (t: RegionPlan, b: Block): boolean =>
+    fitRegion(
+      scaledOf(t),
+      t,
+      [...t.blocks, ...(incoming.get(t.region) ?? []), b],
+      t.next === 'drop',
+    ).puts.some((q) => q.block === b);
+  /** The first later region of the chain that allows the kind; a kept block also needs room there. */
+  const home = (from: RegionPlan, b: Block): RegionPlan | undefined => {
+    for (let t = nextOf(from); t; t = nextOf(t))
+      if (t.allow.has(b.kind) && (!b.keep || room(t, b))) return t;
+    return undefined;
+  };
   const fit: FaceFit = { slots: new Map(), puts: [], events: [] };
   let lossy = false;
   for (const plan of plans) {
-    const scaled: FaceCtx = { ...ctx, scale: { base: plan.slot.base, max: plan.slot.max } };
-    const list = [...plan.blocks, ...(incoming.get(plan.region) ?? [])];
-    const r = fitRegion(scaled, plan, list, plan.next === 'drop');
+    const base = (b: Block) => ({
+      slot: plan.slot.id,
+      block: b.id,
+      face: ctx.face,
+      size: ctx.input.size,
+    });
+    const arrived = [...plan.blocks, ...(incoming.get(plan.region) ?? [])];
+    // A kind the region does not allow is kept, not drawn: it goes to a region that does, or is dropped.
+    const moves: FitEvent[] = [];
+    const send = (b: Block, to: RegionPlan | undefined) => {
+      if (to) give(to, [b]);
+      moves.push(
+        to ? { ...base(b), event: 'moved', to: to.slot.id } : { ...base(b), event: 'dropped' },
+      );
+    };
+    for (const b of arrived) if (!plan.allow.has(b.kind)) send(b, home(plan, b));
+    let list = arrived.filter((b) => plan.allow.has(b.kind));
+    const clamp = new Set<string>();
+    let r = fitRegion(scaledOf(plan), plan, list, plan.next === 'drop', clamp);
+    // A kept block the region cannot hold moves to a later region with room, else is clamped to its box.
+    while (r.stuck[0]) {
+      const b = r.stuck[0];
+      const to = home(plan, b);
+      if (to) {
+        send(b, to);
+        list = list.filter((q) => q !== b);
+      } else clamp.add(b.id);
+      r = fitRegion(scaledOf(plan), plan, list, plan.next === 'drop', clamp);
+    }
     fit.events.push(...r.events);
-    const target = plan.next === 'drop' ? undefined : byRegion.get(plan.next);
+    const target = nextOf(plan);
     const goes = (b: Block) => target?.allow.has(b.kind) === true;
-    if (target)
-      incoming.set(target.region, [...(incoming.get(target.region) ?? []), ...r.out.filter(goes)]);
-    for (const b of r.evicted) {
-      const base = { slot: plan.slot.id, block: b.id, face: ctx.face, size: ctx.input.size };
+    if (target) give(target, r.out.filter(goes));
+    fit.events.push(...moves);
+    for (const b of r.evicted)
       fit.events.push(
         target && goes(b)
-          ? { ...base, event: 'moved', to: target.slot.id }
-          : { ...base, event: 'dropped' },
+          ? { ...base(b), event: 'moved', to: target.slot.id }
+          : { ...base(b), event: 'dropped' },
       );
-    }
     fit.events.push(...r.late);
     lossy ||= r.lossy;
     const bottom = Math.max(0, ...r.puts.map((q) => q.rect.y + q.rect.h));

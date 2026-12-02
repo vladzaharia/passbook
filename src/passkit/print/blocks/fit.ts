@@ -10,8 +10,9 @@ import type { Rect } from '../box.ts';
 import { sceneSafe } from '../guard-scene.ts';
 import type { FaceCtx } from '../layout-types.ts';
 import type { SceneItem } from '../scene.ts';
-import type { RegionPlan } from './compile.ts';
+import type { Cell, RegionPlan } from './compile.ts';
 import { type Effort, type Lay, memoLay } from './fit-cache.ts';
+import { squeeze } from './fit-clamp.ts';
 import { layoutBlock } from './layout.ts';
 import { type Laid, MAX_SHRINK } from './layout-size.ts';
 import { REGION_TOL_MM } from './regions.ts';
@@ -31,6 +32,8 @@ export interface Put {
 interface Placement {
   puts: Put[];
   unplaced: Block[];
+  /** Kept blocks drawn cut under their fewest: each raises `overflow`. */
+  clamped: Block[];
   cuts: Map<string, NonNullable<Laid['cuts']>>;
   lossy: boolean;
 }
@@ -46,10 +49,13 @@ export interface RegionFit {
   /** Ellipsized and overflow, after them. */
   late: FitEvent[];
   lossy: boolean;
-  /** The ladder gave up: these blocks sit past the region (a hard issue). */
+  /** The ladder gave up on these kept blocks: cut under their fewest or not drawn (a hard issue). */
   overflow: Block[];
+  /** Kept blocks no cell holds and the caller has not cleared to be clamped: it moves them or clamps them. */
+  stuck: Block[];
 }
 
+const NO_CLAMP: ReadonlySet<string> = new Set();
 const quiet = (l: Laid, b: Block) => b.kind === 'divider' || l.quiet === true;
 
 function place(
@@ -58,15 +64,19 @@ function place(
   plan: RegionPlan,
   list: readonly Block[],
   e: Effort,
+  clamp: ReadonlySet<string> = NO_CLAMP,
 ): Placement {
   const { cells, gap } = plan;
   const puts: Put[] = [];
   const unplaced: Block[] = [];
+  const clamped: Block[] = [];
   const cuts = new Map<string, NonNullable<Laid['cuts']>>();
   let lossy = false;
   let ci = 0;
   let y = cells[0]?.rect.y ?? 0;
   for (const b of list) {
+    const startCell = ci;
+    const startY = y;
     for (;;) {
       const cell = cells[ci];
       const at = cell ?? cells[cells.length - 1];
@@ -76,7 +86,22 @@ function place(
       if (!l) break;
       if (l.cuts) cuts.set(b.id, l.cuts);
       if (!cell) {
-        unplaced.push(b);
+        const sq = clamp.has(b.id) ? squeeze(lay, plan, b, l, e, startCell, startY) : undefined;
+        if (!sq) unplaced.push(b);
+        else {
+          const at = plan.cells[sq.cell] as Cell;
+          puts.push({
+            block: b,
+            cell: sq.cell,
+            rect: { x: at.rect.x, y: sq.y, w: at.rect.w, h: sq.laid.h },
+            items: sq.laid.items,
+            laid: sq.laid,
+          });
+          clamped.push(b);
+          lossy ||= sq.laid.lossy;
+          ci = sq.cell;
+          y = sq.y + sq.laid.h + gap;
+        }
         break;
       }
       if (!sceneSafe({ items: l.items, h: l.h }, 'text', ctx.input.credentials)) {
@@ -99,7 +124,7 @@ function place(
         break;
       }
       // Spacing that does not fit separates nothing: it goes, and no block moves for it.
-      if (!l.dropped && quiet(l, b)) break;
+      if (!l.dropped && !b.keep && quiet(l, b)) break;
       ci++;
       y = cells[ci]?.rect.y ?? y;
     }
@@ -109,7 +134,7 @@ function place(
     const p = puts[i];
     if (p && quiet(p.laid, p.block) && puts[i + 1]?.cell !== p.cell) puts.splice(i, 1);
   }
-  return { puts, unplaced, cuts, lossy };
+  return { puts, unplaced, clamped, cuts, lossy };
 }
 
 const NONE: ReadonlyMap<string, number> = new Map();
@@ -187,6 +212,7 @@ export function fitRegion(
   plan: RegionPlan,
   input: readonly Block[],
   last: boolean,
+  clamp: ReadonlySet<string> = NO_CLAMP,
 ): RegionFit {
   // A block that binds nothing draws nothing: it frees no room and raises no event.
   const list = input.filter((b) => layoutBlock(ctx, b, 0, 0, 100, MAX_SHRINK, false) !== undefined);
@@ -214,26 +240,12 @@ export function fitRegion(
     const show = new Map<string, number>();
     const first = place(lay, ctx, plan, list, { level: MAX_SHRINK, oneLine: false, show });
     for (const [id, c] of first.cuts) show.set(id, c.min);
-    p = place(lay, ctx, plan, list, { level: MAX_SHRINK, oneLine: true, show });
-    overflow = p.unplaced;
+    p = place(lay, ctx, plan, list, { level: MAX_SHRINK, oneLine: true, show }, clamp);
+    overflow = [...p.unplaced, ...p.clamped];
   }
+  // A kept block no cell holds is not drawn here: the caller moves it or sends it back clamped.
+  const stuck = p.unplaced.filter((b) => !clamp.has(b.id));
   const puts = [...p.puts];
-  // Still too tall with nothing left to give: the block is drawn past the region, never lost, and reported.
-  const lastCell = plan.cells.length - 1;
-  for (const b of overflow) {
-    const c = plan.cells[lastCell];
-    const under = puts.filter((q) => q.cell === lastCell).at(-1);
-    const y = under ? under.rect.y + under.rect.h + plan.gap : (c?.rect.y ?? 0);
-    const l = c && layoutBlock(ctx, b, c.rect.x, y, c.rect.w, MAX_SHRINK, true);
-    if (c && l)
-      puts.push({
-        block: b,
-        cell: lastCell,
-        rect: { x: c.rect.x, y, w: c.rect.w, h: l.h },
-        items: l.items,
-        laid: l,
-      });
-  }
   const index = (b: Block) => input.indexOf(b);
   for (const q of puts)
     if (q.laid.pt < q.laid.base) events.push(ev(ctx, plan, q.block, 'shrunk', { pt: q.laid.pt }));
@@ -246,5 +258,5 @@ export function fitRegion(
   out.sort((a, b) => index(a) - index(b));
   for (const q of puts) if (q.laid.ellipsized) late.push(ev(ctx, plan, q.block, 'ellipsized'));
   for (const b of overflow) late.push(ev(ctx, plan, b, 'overflow'));
-  return { puts, out, evicted, events, late, lossy: p.lossy, overflow };
+  return { puts, out, evicted, events, late, lossy: p.lossy, overflow, stuck };
 }

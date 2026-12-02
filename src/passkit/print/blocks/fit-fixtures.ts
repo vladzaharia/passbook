@@ -56,3 +56,79 @@ export function run(
   );
   return { scene, events };
 }
+
+/** mulberry32: a seeded generator, so the same seed is the same blocks everywhere. */
+export function rng(seed: number) {
+  let a = seed;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const REGIONS_DRAWN = ['lead', 'details', 'info', 'foot', 'cutout'] as const;
+
+/**
+ * Raw blocks, as an API client would send them. `flip` writes each object's keys the other way
+ * round. `wild` adds columns and chips, and marks many more blocks `keep`, in any region.
+ */
+export function raw(seed: number, flip: boolean, wild = false): Record<string, Block[]> {
+  const next = rng(seed);
+  const pick = (n: number) => Math.floor(next() * n);
+  const kinds = ['heading', 'note', 'list', 'terms', 'spacer', 'divider', 'columns', 'chips'];
+  const keepable = wild
+    ? kinds.filter((k) => k !== 'spacer' && k !== 'divider')
+    : kinds.slice(0, 3);
+  let keeps = 0;
+  const out: Record<string, Block[]> = {};
+  for (const region of REGIONS_DRAWN) {
+    const blocks: Block[] = [];
+    for (let i = 0; i < 1 + pick(8); i++) {
+      const id = `${region}-${i}`;
+      const kind = kinds[pick(wild ? 8 : 6)] as string;
+      const o: Record<string, unknown> = { id, kind };
+      if (kind === 'heading') o.text = `Head ${'w'.repeat(1 + pick(12))}`;
+      if (kind === 'note') o.text = 'alpha beta gamma '.repeat(1 + pick(10));
+      if (kind === 'list')
+        o.lines = Array.from({ length: 1 + pick(12) }, (_, k) => `Row ${k} ${id}`);
+      if (kind === 'terms') o.text = 'Terms apply. '.repeat(1 + pick(14));
+      if (kind === 'columns')
+        o.pairs = Array.from({ length: 2 + pick(7) }, (_, k) => ({
+          label: `Label ${k}`,
+          text: 'value '.repeat(1 + pick(8)),
+        }));
+      if (kind === 'chips')
+        o.items = Array.from({ length: 1 + pick(6) }, (_, k) => `Chip ${k} ${'c'.repeat(pick(8))}`);
+      if (
+        keepable.includes(kind) &&
+        (wild || (region !== 'lead' && region !== 'cutout')) &&
+        keeps < 3 &&
+        next() < (wild ? 0.5 : 0.2)
+      ) {
+        o.keep = true;
+        keeps++;
+      }
+      const e = Object.entries(o);
+      blocks.push(B(Object.fromEntries(flip ? e.reverse() : e)));
+    }
+    out[region] = blocks;
+  }
+  if (!flip) return out;
+  return Object.fromEntries(Object.entries(out).reverse());
+}
+
+/** The regions fixture with the boxes of some slots of one face replaced. */
+export function withBoxes(
+  format: 'card-portrait' | 'page' | 'half',
+  face: 'front' | 'back',
+  boxes: Record<string, object[]>,
+): PrintDesign {
+  const d = structuredClone(REGIONS) as unknown as {
+    formats: Record<string, Partial<Record<'front' | 'back', Face>>>;
+  };
+  for (const s of d.formats[format]?.[face]?.slots ?? [])
+    if (s.id && boxes[s.id as string]) s.boxes = boxes[s.id as string];
+  return PrintDesignSchema.parse(d as unknown as PrintDesignInput);
+}
